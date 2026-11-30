@@ -6,6 +6,8 @@
 //! `render_image` draws a display list offscreen; `clipboard_read` and `clipboard_write` are the
 //! general pasteboard, with the forms a copy can have at once (`ClipboardItem`).
 //!
+//! `spell_check` and `spell_suggest` are the system's spelling checker, for a thread of its own.
+//!
 //! A window can be read by assistive tools: the scene answers `Scene::a11y_*` (the tree is built
 //! only while a tool is attached), and the window hands a tool the updates and the scene its
 //! requests.
@@ -17,13 +19,15 @@ mod clipboard;
 mod gpu;
 mod input;
 mod scene;
+mod spell;
 mod system;
 
 pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
     rtf_to_text,
 };
-pub use scene::{Cursor, KeyEvent, Mods, Scene, render_image, run_scene};
+pub use scene::{Cursor, KeyEvent, Mods, Scene, Waker, render_image, run_scene};
+pub use spell::{spell_check, spell_suggest};
 pub use system::{
     clipboard_read, clipboard_read_text, clipboard_read_without_picture, clipboard_write,
     reduce_motion,

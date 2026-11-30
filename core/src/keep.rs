@@ -106,8 +106,16 @@ impl<S> Node<S> {
             self.list = None;
         }
         match (&self.props.field, &mut self.field) {
-            (Some(f), Some(state)) => state.sync(f),
-            (Some(f), None) => self.field = Some(Box::new(FieldState::new(f))),
+            (Some(f), Some(state)) => {
+                state.sync(f);
+                // A text the view set moves the marks too.
+                state.spell_note(f.checks_spelling(self.props.disabled), None);
+            }
+            (Some(f), None) => {
+                let mut state = FieldState::new(f);
+                state.spell_note(f.checks_spelling(self.props.disabled), None);
+                self.field = Some(Box::new(state));
+            }
             (None, _) => self.field = None,
         }
         if self.scroll.is_none() && self.list.is_none() {

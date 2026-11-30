@@ -124,6 +124,8 @@ pub struct Colors {
 
     pub focus_ring: Color,
     pub selection: Color,
+    /// The wavy dotted line under a word a spelling checker says is wrong.
+    pub misspelled: Color,
 }
 
 /// A 4-based scale of lengths in logical pixels.
@@ -358,7 +360,7 @@ blend_fields! {
         text_strong, text_body, text_muted, text_faint, on_accent,
         line, line_strong,
         accent, accent_hover, danger, warning, success,
-        focus_ring, selection,
+        focus_ring, selection, misspelled,
     }
     Spacing { s1, s2, s3, s4, s5, s6, s7, s8 }
     Radii { small, medium, large, pill }
@@ -519,6 +521,7 @@ impl Theme {
                 success: hex(0x1B7F45),
                 focus_ring: accent.with_alpha(0.55),
                 selection: accent.with_alpha(0.22),
+                misspelled: hex(0xC9302A),
             },
             spacing: shared_spacing(),
             radii: shared_radii(),
@@ -577,6 +580,7 @@ impl Theme {
                 success: hex(0x45D38A),
                 focus_ring: accent.with_alpha(0.65),
                 selection: accent.with_alpha(0.34),
+                misspelled: hex(0xFF6B62),
             },
             spacing: shared_spacing(),
             radii: shared_radii(),

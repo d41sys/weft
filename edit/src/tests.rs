@@ -934,3 +934,17 @@ fn boundaries_are_found_in_any_text() {
     assert_eq!(grapheme_before(&t, 1), 0);
     assert_eq!(grapheme_before(&t, 0), 0);
 }
+
+#[test]
+fn a_replacement_made_alone_is_not_joined_by_the_typing_after_it() {
+    // The word is mended with one letter, then a letter is typed at once: with the grouping of
+    // typing the two would be one step, so undo would take back both.
+    let mut b = buf("q|");
+    b.replace_range_alone(0..1, "a", 0.0);
+    b.insert("b", 0.1);
+    assert_eq!(b.text(), "ab");
+    b.undo();
+    assert_eq!(b.text(), "a");
+    b.undo();
+    assert_eq!(b.text(), "q");
+}

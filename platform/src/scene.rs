@@ -89,6 +89,10 @@ impl KeyEvent {
     }
 }
 
+/// Wakes the window's event loop from any thread: what a scene calls when something it waits
+/// for (a spelling check on a thread of its own) has come in, so that the window calls `poll`.
+pub type Waker = Arc<dyn Fn() + Send + Sync>;
+
 /// What a window shows and how it reacts. All methods run on the main thread. Positions are
 /// logical px from the window's top left.
 pub trait Scene {
@@ -143,6 +147,21 @@ pub trait Scene {
 
     /// `seconds` of real time passed since the last frame in which the scene was animating.
     fn advance(&mut self, _seconds: f32) {}
+
+    /// The seconds until something the scene does after a pause with no input (a spelling
+    /// check after typing stops) is due, for the window to wake at and call `advance`; `None`
+    /// when nothing waits.
+    fn wake_delay(&self) -> Option<f32> {
+        None
+    }
+
+    /// Called once when the window opens: `waker` wakes the event loop from any thread, and the
+    /// event loop then calls `poll`.
+    fn attach(&mut self, _waker: Waker) {}
+
+    /// Takes in what came from other threads since the last call. Whatever it changed is
+    /// seen through `is_dirty`.
+    fn poll(&mut self) {}
 
     // ---- Text input ----
     //
@@ -347,6 +366,12 @@ impl Host {
         // The adapter is made while the window is not yet shown.
         self.tool = Some(Tool::new(el, &window, self.proxy.clone()));
         let scale = window.scale_factor() as f32;
+        {
+            let proxy = self.proxy.clone();
+            self.scene
+                .borrow_mut()
+                .attach(Arc::new(move || drop(proxy.send_event(HostEvent::Wake))));
+        }
         self.scene
             .borrow_mut()
             .set_dark(window.theme().is_some_and(dark));
@@ -422,6 +447,19 @@ impl Host {
         }
         self.sync_ime(false);
         self.sync_a11y();
+        self.sync_wake();
+    }
+
+    /// Arranges to wake up when the scene has something due after a pause, and to pass it the
+    /// real time that went by until then.
+    fn sync_wake(&mut self) {
+        let Some(delay) = self.scene.borrow().wake_delay() else {
+            return;
+        };
+        let now = Instant::now();
+        let at = now + Duration::from_secs_f32(delay.max(0.001));
+        self.wake_at = Some(self.wake_at.map_or(at, |w| w.min(at)));
+        self.last_tick.get_or_insert(now);
     }
 
     /// Gives an attached assistive tool what changed in the tree, and arranges to wake up for
@@ -457,6 +495,7 @@ impl Host {
         }
         self.sync_ime(true);
         self.sync_a11y();
+        self.sync_wake();
     }
 
     /// The input method is on while a field that takes text has the focus, and told where the
@@ -498,9 +537,13 @@ impl Host {
 
 impl ApplicationHandler<HostEvent> for Host {
     fn user_event(&mut self, _el: &ActiveEventLoop, event: HostEvent) {
-        let HostEvent::Access(event) = event;
-        if let Some(tool) = &mut self.tool {
-            tool.handle(&mut *self.scene.borrow_mut(), event);
+        match event {
+            HostEvent::Access(event) => {
+                if let Some(tool) = &mut self.tool {
+                    tool.handle(&mut *self.scene.borrow_mut(), event);
+                }
+            }
+            HostEvent::Wake => self.scene.borrow_mut().poll(),
         }
         self.after_input();
     }

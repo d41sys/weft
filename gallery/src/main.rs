@@ -35,10 +35,11 @@ pub enum Page {
     Streaming,
     Selection,
     TextFields,
+    Spelling,
 }
 
 impl Page {
-    pub const ALL: [Page; 14] = [
+    pub const ALL: [Page; 15] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -53,6 +54,7 @@ impl Page {
         Page::Streaming,
         Page::Selection,
         Page::TextFields,
+        Page::Spelling,
     ];
 
     pub fn name(self) -> &'static str {
@@ -71,6 +73,7 @@ impl Page {
             Page::Streaming => "Streaming",
             Page::Selection => "Selection",
             Page::TextFields => "Text fields",
+            Page::Spelling => "Spelling",
         }
     }
 
@@ -92,6 +95,7 @@ impl Page {
             Page::Streaming => "streaming",
             Page::Selection => "selection",
             Page::TextFields => "fields",
+            Page::Spelling => "spelling",
         }
     }
 
@@ -126,6 +130,9 @@ impl Page {
             }
             Page::TextFields => {
                 "Fields of one line and of many, a placeholder, read-only and disabled, a message box."
+            }
+            Page::Spelling => {
+                "Wavy dotted lines under misspelled words, checked off the main thread once typing pauses."
             }
         }
     }
@@ -185,6 +192,10 @@ pub struct Gallery {
     pub bio: String,
     pub draft: String,
     pub messages: Vec<String>,
+    /// Spelling: what the checked fields hold.
+    pub note: String,
+    pub spell_line: String,
+    pub spell_vi: String,
 }
 
 /// What a link in a document does: the page says which it was.
@@ -225,6 +236,9 @@ impl Gallery {
             bio: "Writes small tools.\nLikes plain text.".to_string(),
             draft: String::new(),
             messages: Vec::new(),
+            note: "Teh quick brown fox jumpd over the lazy dog.".to_string(),
+            spell_line: "Plese check this".to_string(),
+            spell_vi: "Xin chào, tiêng Việt".to_string(),
         }
     }
 
@@ -347,6 +361,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Streaming => pages::streaming(s, cx),
         Page::Selection => pages::selection(s, cx),
         Page::TextFields => pages::text_fields(s, t),
+        Page::Spelling => pages::spelling(s, t),
     };
     col()
         .key(format!("page-{}", s.page.id()))

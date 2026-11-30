@@ -1,0 +1,51 @@
+# The Spelling page: misspelled words get a dotted wavy line once typing has paused, and not
+# while the caret is in the word being typed. The runtime has no window here, so a word list
+# stands for the system's checker.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/spelling.weft
+size 1100 760
+press nav-spelling
+settle
+speller en: the quick brown fox jumped over lazy dog please check this a and typed text same typo left alone | vi: xin chào tiếng việt
+
+# Nothing is marked before the pause is over.
+expect-clean note
+tick 300
+expect-clean note
+tick 200
+expect-misspelled note Teh
+expect-misspelled note jumpd
+expect-misspelled spell-line Plese
+
+# A field of one line is checked only when it asks, and a typo in it stays unmarked.
+expect-clean spell-off
+
+# The words of the language asked for are right: Vietnamese is not flagged, a wrong one is.
+tick 500
+expect-misspelled spell-vi tiêng
+snapshot spelling-light
+
+# The word being typed is not marked until the caret leaves it.
+focus note
+key End cmd
+type  and typd
+tick 600
+expect-not-misspelled note typd
+expect-misspelled note Teh
+type  
+expect-misspelled note typd
+tick 500
+
+# A correction is one change, and one undo takes it back.
+replace-word note typd typed
+expect note value = "Teh quick brown fox jumpd over the lazy dog. and typed "
+key z cmd
+expect note value = "Teh quick brown fox jumpd over the lazy dog. and typd "
+tick 500
+focus spell-off
+expect-misspelled note typd
+
+dark on
+settle
+snapshot spelling-dark
+dark off

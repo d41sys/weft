@@ -36,6 +36,7 @@ mod paste;
 mod rows;
 mod scrolling;
 mod selecting;
+mod spelling;
 
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
@@ -141,6 +142,10 @@ pub struct Runtime<S> {
     sel_stale: bool,
     /// What is kept for an assistive tool that is attached.
     a11y: crate::a11y::State,
+    /// The spelling checker, when there is one (see `spell`).
+    spell: Option<crate::spell::Service>,
+    /// What wakes the window when the checker's thread has an answer.
+    spell_waker: Option<weft_platform::Waker>,
 }
 
 impl<S> Runtime<S> {
@@ -191,6 +196,8 @@ impl<S> Runtime<S> {
             selection: None,
             sel_stale: false,
             a11y: Default::default(),
+            spell: None,
+            spell_waker: None,
         }
     }
 
@@ -269,6 +276,7 @@ impl<S> Runtime<S> {
         }
         self.clock += f64::from(seconds);
         self.a11y_tick();
+        self.spell_tick();
         self.step_blink(seconds);
         self.autoscroll(seconds);
         let dt = seconds.min(MAX_STEP);
@@ -841,6 +849,9 @@ impl<S> Runtime<S> {
                 Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopySelection { markdown } => {
                     self.copy_selected(markdown);
+                }
+                Request::ReplaceWord(key, range, text) => {
+                    self.replace_word(key.as_str(), range, &text);
                 }
                 Request::Frame => self.list = None,
             }
