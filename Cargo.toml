@@ -11,6 +11,7 @@ members = [
     "harness",
     "devtools",
     "platform",
+    "core",
     "gallery",
 ]
 

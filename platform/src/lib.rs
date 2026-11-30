@@ -6,6 +6,9 @@
 //! titlebar double click), hosts the AccessKit adapter, the devtools window
 //! (Cmd+Option+I) and the harness (control socket or headless).
 //!
+//! `run_scene` hosts anything that implements `Scene` (what to draw, how to take a press)
+//! without a `Ui`; `render_image` draws a display list offscreen.
+//!
 //! Frames are drawn on demand only: after input, app messages, or when the
 //! `Ui` reports an animation or timer due.
 //!
@@ -28,8 +31,10 @@ mod headless;
 mod input;
 mod mac;
 mod runner;
+mod scene;
 mod state;
 
+pub use scene::{Scene, render_image, run_scene};
 pub use weft_base::{Point, Size, ThemeMode};
 pub use weft_ui::{Ui, UiEvent};
 
