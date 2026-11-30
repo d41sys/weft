@@ -12,7 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use std::rc::Rc;
 
-use weft::{Act, Cx, El, Key, Theme, col, memo};
+use weft::{Act, Cx, El, Key, Prose, Theme, col, memo};
 
 use crate::block::{self, Block, Item, Refs};
 use crate::highlight::{Highlighter, Lang, Run};
@@ -72,6 +72,8 @@ pub struct Markdown<S> {
     /// built again when it is not the look it was built in.
     theme: RefCell<Option<Rc<Theme>>>,
     looks: Cell<u64>,
+    /// The prose tokens this message is drawn with in place of the theme's own.
+    prose: Option<Prose>,
 }
 
 impl<S> Default for Markdown<S> {
@@ -103,6 +105,7 @@ impl<S> Markdown<S> {
             },
             theme: RefCell::new(None),
             looks: Cell::new(0),
+            prose: None,
         }
     }
 
@@ -142,6 +145,14 @@ impl<S> Markdown<S> {
     /// theme's tokens.
     pub fn style(mut self, style: MdStyle) -> Self {
         self.opts.style = style;
+        self.restyle();
+        self
+    }
+
+    /// Draws this message with these prose tokens (margins, padding, quote and table text)
+    /// instead of the theme's, whatever the theme is: the rest of the look still follows it.
+    pub fn prose(mut self, prose: Prose) -> Self {
+        self.prose = Some(prose);
         self.restyle();
         self
     }
@@ -325,10 +336,14 @@ impl<S> Markdown<S> {
     /// The tokens of the look: the blocks are built again when the theme or an option changes.
     fn look(&self, cx: &Cx) -> Rc<Theme> {
         let mut cached = self.theme.borrow_mut();
+        let mut want = std::borrow::Cow::Borrowed(cx.theme());
+        if let Some(p) = &self.prose {
+            want.to_mut().prose = p.clone();
+        }
         match &*cached {
-            Some(t) if **t == *cx.theme() => Rc::clone(t),
+            Some(t) if **t == *want => Rc::clone(t),
             _ => {
-                let t = Rc::new(cx.theme().clone());
+                let t = Rc::new(want.into_owned());
                 *cached = Some(Rc::clone(&t));
                 self.looks.set(self.looks.get() + 1);
                 t

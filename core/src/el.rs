@@ -185,6 +185,42 @@ pub(crate) enum Len {
     Full,
 }
 
+/// Room on each side of a box, in logical px.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Edges {
+    pub top: f32,
+    pub right: f32,
+    pub bottom: f32,
+    pub left: f32,
+}
+
+impl Edges {
+    /// The same room on all four sides.
+    pub const fn all(v: f32) -> Edges {
+        Edges::xy(v, v)
+    }
+
+    /// `x` at the left and the right, `y` at the top and the bottom.
+    pub const fn xy(x: f32, y: f32) -> Edges {
+        Edges {
+            top: y,
+            right: x,
+            bottom: y,
+            left: x,
+        }
+    }
+
+    /// Left plus right.
+    pub fn x(&self) -> f32 {
+        self.left + self.right
+    }
+
+    /// Top plus bottom.
+    pub fn y(&self) -> f32 {
+        self.top + self.bottom
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Dir {
     Row,
@@ -207,8 +243,7 @@ pub(crate) struct Props<S> {
     pub grow: f32,
     pub shrink: f32,
     pub gap: f32,
-    pub pad_x: f32,
-    pub pad_y: f32,
+    pub pad: Edges,
     pub align: Option<Align>,
     pub justify: Option<Justify>,
     pub absolute: bool,
@@ -307,8 +342,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             grow: 0.0,
             shrink: 1.0,
             gap: 0.0,
-            pad_x: 0.0,
-            pad_y: 0.0,
+            pad: Edges::all(0.0),
             align: None,
             justify: None,
             absolute: false,
@@ -494,9 +528,14 @@ impl<S> El<S> {
     }
 
     #[track_caller]
-    pub fn pad_xy(mut self, x: f32, y: f32) -> Self {
-        self.p().pad_x = x;
-        self.p().pad_y = y;
+    pub fn pad_xy(self, x: f32, y: f32) -> Self {
+        self.pad_edges(Edges::xy(x, y))
+    }
+
+    /// Room inside the box, a different amount on each side.
+    #[track_caller]
+    pub fn pad_edges(mut self, pad: Edges) -> Self {
+        self.p().pad = pad;
         self
     }
 

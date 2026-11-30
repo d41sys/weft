@@ -369,7 +369,8 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
     tp.font_size = p.font_size;
     tp.weight = p.weight;
     tp.color = p.color;
-    tp.pad_x = CARET_ROOM;
+    tp.pad.left = CARET_ROOM;
+    tp.pad.right = CARET_ROOM;
     tp.para.line_height = p.para.line_height;
     tp.para.align = p.para.align;
     tp.para.no_wrap = !f.multiline;

@@ -5,7 +5,7 @@
 #   cargo run -p weft-gallery -- --script gallery/scripts/markdown.weft
 # The page is far taller than the default window, so the window is made tall enough for all,
 # styles included.
-size 1100 2640
+size 1100 3300
 press nav-markdown
 settle
 expect page-markdown w = 856
@@ -42,6 +42,17 @@ expect plain/b2/label text = rust
 expect soft/b2/strip y > 0
 expect soft/b3/r0c0/rule h = 1
 expect-missing plain/b3/r0c0/rule
+
+# The same text with the theme's prose and with prose tokens of its own: the heading takes its
+# margin, the rule its margin round the line, the cells their own type and room.
+expect prose-default/b1 h = 34
+expect prose-set/b1 h = 42
+expect prose-default/b5 h = 1
+expect prose-set/b5 h = 17
+expect prose-set/b5/line h = 1
+expect-missing prose-default/b5/line
+expect prose-default/b7/r1c0/t h = 18
+expect prose-set/b7/r1c0/t h = 16
 
 settle
 snapshot markdown-light

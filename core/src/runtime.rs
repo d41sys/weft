@@ -1884,10 +1884,10 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
             height: tf::LengthPercentage::length(p.gap),
         },
         padding: taffy::geometry::Rect {
-            left: tf::LengthPercentage::length(p.pad_x),
-            right: tf::LengthPercentage::length(p.pad_x),
-            top: tf::LengthPercentage::length(p.pad_y),
-            bottom: tf::LengthPercentage::length(p.pad_y),
+            left: tf::LengthPercentage::length(p.pad.left),
+            right: tf::LengthPercentage::length(p.pad.right),
+            top: tf::LengthPercentage::length(p.pad.top),
+            bottom: tf::LengthPercentage::length(p.pad.bottom),
         },
         ..tf::Style::default()
     };
@@ -1979,11 +1979,12 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
         if let Some(l) = parent.list.as_deref()
             && let Some(row) = l.pinned.filter(|_| l.pinned_id == Some(n.id))
         {
-            let y = (l.heights.offset(row) - l.heights.offset(l.first)) as f32 + parent.props.pad_y;
+            let y =
+                (l.heights.offset(row) - l.heights.offset(l.first)) as f32 + parent.props.pad.top;
             st.position = tf::Position::Absolute;
             st.inset = taffy::geometry::Rect {
-                left: tf::LengthPercentageAuto::length(parent.props.pad_x),
-                right: tf::LengthPercentageAuto::length(parent.props.pad_x),
+                left: tf::LengthPercentageAuto::length(parent.props.pad.left),
+                right: tf::LengthPercentageAuto::length(parent.props.pad.right),
                 top: tf::LengthPercentageAuto::length(y),
                 bottom: tf::LengthPercentageAuto::auto(),
             };
@@ -1992,7 +1993,7 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
     if let Some(l) = n.list.as_deref()
         && rows::sized_by_rows(&n.props)
     {
-        let edge = 2.0 * (n.props.pad_y + n.props.border.map_or(0.0, |(w, _)| w));
+        let edge = n.props.pad.y() + 2.0 * n.props.border.map_or(0.0, |(w, _)| w);
         st.size.height = tf::Dimension::length(l.heights.total() as f32 + edge);
     }
     if let Some((min, max)) = limits[i] {

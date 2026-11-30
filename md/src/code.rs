@@ -110,7 +110,7 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
                 .unselectable()
                 .h(32.0)
                 .shrink(0.0)
-                .pad_xy(p.code_pad, 0.0)
+                .pad_xy(p.code_pad_x, 0.0)
                 .fill(k.strip)
                 .align(Align::Center)
                 .justify(Justify::SpaceBetween)
@@ -147,10 +147,13 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
     }
     // The block scrolls along x when its lines do not wrap, and along y when it is taller than
     // the height it was given.
-    let mut body = col().key(format!("{key}/body")).pad(p.code_pad).child(body);
+    let mut body = col()
+        .key(format!("{key}/body"))
+        .pad_xy(p.code_pad_x, p.code_pad_y)
+        .child(body);
     if let Some(max) = cx.opts.code_max_height {
         let lines = c.text.split('\n').count().max(1) as f32;
-        if lines * line + 2.0 * p.code_pad > max {
+        if lines * line + 2.0 * p.code_pad_y > max {
             body = body.h(max).scroll_y();
         }
     }
