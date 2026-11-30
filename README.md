@@ -93,7 +93,7 @@ Text that is not in a field is selected where an element says `.selectable()` (a
 
 `core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `core/examples/long.rs` is a log of thousands of wrapped rows and `md/examples/conversation.rs` a conversation of Markdown messages in a long list, each with a headless `--bench`; `gallery/` is a larger one.
 
-The renderer makes what it needs when a frame first needs it: a pipeline when something is drawn with it, a glyph atlas page when text first has a glyph, a buffer when a frame has something to put in it, a layer's texture when a layer first draws. A window that has drawn nothing for two seconds gives back the layer textures and buffers a busy one keeps for its next frame (the event loop is told when to wake for it, and does not poll) and makes them again when a frame needs them. `Renderer::usage()` says what is held, and `Renderer::warm` makes every pipeline at once, for a test that wants every shader checked. The first use of the GPU by a process also costs what the system's graphics driver takes for itself; that is not the renderer's.
+A window that has drawn nothing for two seconds gives back the layer textures a busy one keeps for its next frame (the event loop is told when to wake for it, and does not poll) and makes them again when a layer next draws. `Renderer::usage()` says what is held.
 
 ## Status
 

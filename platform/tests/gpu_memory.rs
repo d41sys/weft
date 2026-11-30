@@ -1,6 +1,5 @@
-//! What the renderer holds on the GPU, and when: pipelines are made by the frames that need
-//! them, and a window that has gone idle gives back the textures and buffers only a busy one
-//! needs, without losing the frame it shows.
+//! What the renderer holds on the GPU once a window has gone idle: the textures only a busy one
+//! needs are given back, and the frame it shows is not lost.
 //!
 //! These draw with the machine's GPU; on one with none they say so and pass.
 
@@ -115,63 +114,7 @@ impl Rig {
 }
 
 #[test]
-fn a_new_renderer_has_made_no_pipeline_and_holds_no_buffer() {
-    let Some(rig) = rig() else { return };
-    let u = rig.renderer.usage();
-    assert_eq!(
-        u.pipelines, 0,
-        "nothing is compiled before a frame needs it"
-    );
-    assert_eq!(u.buffer_bytes, 0);
-    assert_eq!(u.pool_textures, 0);
-    assert_eq!(u.atlas_pages, 0);
-}
-
-#[test]
-fn a_frame_makes_the_pipelines_it_draws_with_and_no_others() {
-    let Some(mut rig) = rig() else { return };
-    rig.draw(&flat(10.0));
-    let first = rig.renderer.usage().pipelines;
-    assert!(
-        (1..=3).contains(&first),
-        "the first frame fills and blits, and does not make all of them: {first}"
-    );
-    // The change of the next frame is redrawn over the last: the rectangle pipelines.
-    rig.draw(&flat(30.0));
-    let flat_only = rig.renderer.usage().pipelines;
-    assert!(
-        flat_only < 6,
-        "rectangles take the rectangle pipelines and the blit, not all of them: {flat_only}"
-    );
-    rig.draw(&flat(50.0));
-    assert_eq!(
-        rig.renderer.usage().pipelines,
-        flat_only,
-        "a frame like the last makes nothing"
-    );
-    rig.draw(&layered(50.0));
-    assert!(
-        rig.renderer.usage().pipelines > flat_only,
-        "the layer's composite is made when a layer first draws"
-    );
-}
-
-#[test]
-fn warm_makes_every_pipeline_and_so_every_shader_is_checked() {
-    let Some(mut rig) = rig() else { return };
-    rig.renderer.warm(&rig.device);
-    // The 14 of the frame, and the blit.
-    assert_eq!(rig.renderer.usage().pipelines, 15);
-    rig.renderer.warm(&rig.device);
-    assert_eq!(
-        rig.renderer.usage().pipelines,
-        15,
-        "warming twice makes nothing new"
-    );
-}
-
-#[test]
-fn an_idle_trim_gives_back_the_layer_textures_and_buffers_but_not_the_frame() {
+fn an_idle_trim_gives_back_the_layer_textures_but_not_the_frame() {
     let Some(mut rig) = rig() else { return };
     rig.draw(&layered(10.0));
     let busy = rig.renderer.usage();
@@ -179,7 +122,6 @@ fn an_idle_trim_gives_back_the_layer_textures_and_buffers_but_not_the_frame() {
         busy.pool_textures >= 2,
         "the frame and the layer's texture are held: {busy:?}"
     );
-    assert!(busy.buffer_bytes > 0);
 
     rig.renderer.trim_idle();
     let idle = rig.renderer.usage();
@@ -188,11 +130,6 @@ fn an_idle_trim_gives_back_the_layer_textures_and_buffers_but_not_the_frame() {
         "only the retained frame is kept: {idle:?}"
     );
     assert!(idle.pool_bytes < busy.pool_bytes);
-    assert_eq!(idle.buffer_bytes, 0);
-    assert_eq!(
-        idle.pipelines, busy.pipelines,
-        "pipelines are the small part: kept"
-    );
 
     // The next frame is drawn as if nothing had been given back.
     let want = rig.picture(&layered(40.0));
@@ -200,10 +137,7 @@ fn an_idle_trim_gives_back_the_layer_textures_and_buffers_but_not_the_frame() {
     assert!(stats.draw_calls > 0 && stats.damage.is_some());
     assert_eq!(rig.picture(&layered(40.0)), want);
     let after = rig.renderer.usage();
-    assert!(
-        after.pool_textures >= 2 && after.buffer_bytes > 0,
-        "made again: {after:?}"
-    );
+    assert!(after.pool_textures >= 2, "made again: {after:?}");
 }
 
 #[test]

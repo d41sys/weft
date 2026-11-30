@@ -1,8 +1,7 @@
 //! When a window gives back what it holds only for frames that are coming.
 //!
-//! The renderer keeps the textures the layers drew into and the buffers of the last frame, so
-//! that the next frame is quick. A window that has drawn nothing for a moment does not need
-//! them, and a frame is what trims them otherwise, so an idle window would keep its peak. The
+//! The renderer keeps the textures the layers drew into, so that the next frame is quick. A window that has drawn nothing for a moment does not
+//! need them, and a frame is what trims them otherwise, so an idle window would keep its peak. The
 //! event loop does not poll for this: it is told the instant the window is due to trim
 //! (`ControlFlow::WaitUntil`) and sleeps until then, or until something else wakes it.
 

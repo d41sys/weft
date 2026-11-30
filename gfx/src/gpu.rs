@@ -88,80 +88,7 @@ pub(crate) enum Pipe {
 
 const PIPE_COUNT: usize = 14;
 
-/// The shader files; each is compiled when the first pipeline made from it is.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Shader {
-    Prim,
-    Glyph,
-    Image,
-    Comp,
-    Fx,
-    Blit,
-}
-
-const SHADER_COUNT: usize = 6;
-
-/// Which bind groups a pipeline reads.
-#[derive(Clone, Copy)]
-enum Layout {
-    Prim,
-    Tex,
-    Adv,
-}
-
-/// How a pipeline blends what it draws with what is there.
-#[derive(Clone, Copy)]
-enum Blend {
-    Over,
-    DestOut,
-    Plus,
-    DestIn,
-    Replace,
-}
-
-impl Blend {
-    fn state(self) -> wgpu::BlendState {
-        use wgpu::BlendFactor as F;
-        match self {
-            Blend::Over => wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING,
-            Blend::DestOut => blend(F::Zero, F::OneMinusSrcAlpha),
-            Blend::Plus => blend(F::One, F::One),
-            Blend::DestIn => blend(F::Zero, F::SrcAlpha),
-            Blend::Replace => wgpu::BlendState::REPLACE,
-        }
-    }
-}
-
-/// What a pipeline is made of.
-struct Spec {
-    label: &'static str,
-    layout: Layout,
-    shader: Shader,
-    vs: &'static str,
-    fs: &'static str,
-    attrs: &'static [wgpu::VertexAttribute],
-    blend: Blend,
-}
-
 impl Pipe {
-    /// Every pipeline, in the order of their numbers.
-    pub const ALL: [Pipe; PIPE_COUNT] = [
-        Pipe::Prim,
-        Pipe::Erase,
-        Pipe::Fill,
-        Pipe::GlyphMask,
-        Pipe::GlyphColor,
-        Pipe::Image,
-        Pipe::Normal,
-        Pipe::Plus,
-        Pipe::DstIn,
-        Pipe::DstOut,
-        Pipe::Adv,
-        Pipe::Replace,
-        Pipe::Blur,
-        Pipe::Down,
-    ];
-
     /// Bytes per instance of this pipeline's vertex layout.
     pub fn stride(self) -> usize {
         match self {
@@ -172,146 +99,6 @@ impl Pipe {
                 size_of::<CompInst>()
             }
             Pipe::Blur | Pipe::Down => size_of::<FxInst>(),
-        }
-    }
-
-    fn spec(self) -> Spec {
-        let (label, layout, shader, vs, fs, attrs, blend): (_, _, _, _, _, &[_], _) = match self {
-            Pipe::Prim => (
-                "prim",
-                Layout::Prim,
-                Shader::Prim,
-                "vs_prim",
-                "fs_prim",
-                &PRIM_ATTRS,
-                Blend::Over,
-            ),
-            Pipe::Erase => (
-                "erase",
-                Layout::Prim,
-                Shader::Prim,
-                "vs_prim",
-                "fs_prim",
-                &PRIM_ATTRS,
-                Blend::DestOut,
-            ),
-            Pipe::Fill => (
-                "fill",
-                Layout::Prim,
-                Shader::Prim,
-                "vs_prim",
-                "fs_fill",
-                &PRIM_ATTRS,
-                Blend::Replace,
-            ),
-            Pipe::GlyphMask => (
-                "glyph mask",
-                Layout::Tex,
-                Shader::Glyph,
-                "vs_glyph",
-                "fs_mask",
-                &GLYPH_ATTRS,
-                Blend::Over,
-            ),
-            Pipe::GlyphColor => (
-                "glyph color",
-                Layout::Tex,
-                Shader::Glyph,
-                "vs_glyph",
-                "fs_color",
-                &GLYPH_ATTRS,
-                Blend::Over,
-            ),
-            Pipe::Image => (
-                "image",
-                Layout::Tex,
-                Shader::Image,
-                "vs_image",
-                "fs_image",
-                &IMAGE_ATTRS,
-                Blend::Over,
-            ),
-            Pipe::Normal => (
-                "comp normal",
-                Layout::Tex,
-                Shader::Comp,
-                "vs_comp",
-                "fs_comp",
-                &COMP_ATTRS,
-                Blend::Over,
-            ),
-            Pipe::Plus => (
-                "comp plus",
-                Layout::Tex,
-                Shader::Comp,
-                "vs_comp",
-                "fs_comp",
-                &COMP_ATTRS,
-                Blend::Plus,
-            ),
-            Pipe::DstIn => (
-                "comp dst-in",
-                Layout::Tex,
-                Shader::Comp,
-                "vs_comp",
-                "fs_comp",
-                &COMP_ATTRS,
-                Blend::DestIn,
-            ),
-            Pipe::DstOut => (
-                "comp dst-out",
-                Layout::Tex,
-                Shader::Comp,
-                "vs_comp",
-                "fs_comp",
-                &COMP_ATTRS,
-                Blend::DestOut,
-            ),
-            Pipe::Adv => (
-                "comp adv",
-                Layout::Adv,
-                Shader::Comp,
-                "vs_comp",
-                "fs_adv",
-                &COMP_ATTRS,
-                Blend::Over,
-            ),
-            Pipe::Replace => (
-                "comp replace",
-                Layout::Tex,
-                Shader::Comp,
-                "vs_comp",
-                "fs_comp",
-                &COMP_ATTRS,
-                Blend::Replace,
-            ),
-            Pipe::Blur => (
-                "blur",
-                Layout::Tex,
-                Shader::Fx,
-                "vs_fx",
-                "fs_blur",
-                &FX_ATTRS,
-                Blend::Replace,
-            ),
-            Pipe::Down => (
-                "down",
-                Layout::Tex,
-                Shader::Fx,
-                "vs_fx",
-                "fs_down",
-                &FX_ATTRS,
-                Blend::Replace,
-            ),
-        };
-        Spec {
-            label,
-            layout,
-            shader,
-            vs,
-            fs,
-            attrs,
-            blend,
         }
     }
 }
@@ -357,17 +144,8 @@ pub(crate) struct Gpu {
     /// Group 1 for separable blend modes: source and a copy of the destination.
     pub bgl_adv: wgpu::BindGroupLayout,
     pub sampler: wgpu::Sampler,
-    layout_prim: wgpu::PipelineLayout,
-    layout_tex: wgpu::PipelineLayout,
-    layout_adv: wgpu::PipelineLayout,
-    layout_blit: wgpu::PipelineLayout,
-    /// Shader modules, made when the first pipeline from the file is.
-    modules: [Option<wgpu::ShaderModule>; SHADER_COUNT],
-    /// Pipelines, made when the first draw with them is (`ensure`).
-    pipes: [Option<wgpu::RenderPipeline>; PIPE_COUNT],
-    blit: Option<wgpu::RenderPipeline>,
-    /// The format of the final blit's target.
-    format: wgpu::TextureFormat,
+    pipes: Vec<wgpu::RenderPipeline>,
+    pub blit: wgpu::RenderPipeline,
     /// Stride of per-pass uniform slots.
     pub uniform_stride: u64,
     pub max_dim: u32,
@@ -409,8 +187,7 @@ fn storage_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
 }
 
 impl Gpu {
-    /// Makes the layouts and the sampler, which are small; no shader is compiled and no
-    /// pipeline made until a draw needs it (`ensure`). `format` is the target of the final blit.
+    /// Builds every pipeline (so shader validation runs at startup). `format` is the target of the final blit.
     pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Gpu {
         let bgl0 = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("weft pass"),
@@ -469,158 +246,274 @@ impl Gpu {
             immediate_size: 0,
         });
 
+        let module = |label: &str, src: String| {
+            device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some(label),
+                source: wgpu::ShaderSource::Wgsl(src.into()),
+            })
+        };
+        let common = include_str!("shaders/common.wgsl");
+        let prim = module(
+            "weft prim",
+            format!("{common}\n{}", include_str!("shaders/prim.wgsl")),
+        );
+        let glyph = module(
+            "weft glyph",
+            format!("{common}\n{}", include_str!("shaders/glyph.wgsl")),
+        );
+        let image = module(
+            "weft image",
+            format!("{common}\n{}", include_str!("shaders/image.wgsl")),
+        );
+        let comp = module(
+            "weft comp",
+            format!("{common}\n{}", include_str!("shaders/comp.wgsl")),
+        );
+        let fx = module(
+            "weft fx",
+            format!("{common}\n{}", include_str!("shaders/fx.wgsl")),
+        );
+        let blit = module("weft blit", include_str!("shaders/blit.wgsl").to_string());
+
+        use wgpu::BlendFactor as F;
+        let over = wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING;
+        let dest_out = blend(F::Zero, F::OneMinusSrcAlpha);
+        let plus = blend(F::One, F::One);
+        let dest_in = blend(F::Zero, F::SrcAlpha);
+        let replace = wgpu::BlendState::REPLACE;
+
+        let make = |label: &str,
+                    layout: &wgpu::PipelineLayout,
+                    module: &wgpu::ShaderModule,
+                    vs: &str,
+                    fs: &str,
+                    buffer: wgpu::VertexBufferLayout<'_>,
+                    state: wgpu::BlendState| {
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some(label),
+                layout: Some(layout),
+                vertex: wgpu::VertexState {
+                    module,
+                    entry_point: Some(vs),
+                    buffers: &[Some(buffer)],
+                    compilation_options: Default::default(),
+                },
+                fragment: Some(wgpu::FragmentState {
+                    module,
+                    entry_point: Some(fs),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format: FMT,
+                        blend: Some(state),
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                    compilation_options: Default::default(),
+                }),
+                primitive: wgpu::PrimitiveState {
+                    topology: wgpu::PrimitiveTopology::TriangleStrip,
+                    ..Default::default()
+                },
+                depth_stencil: None,
+                multisample: wgpu::MultisampleState::default(),
+                cache: None,
+                multiview_mask: None,
+            })
+        };
+
+        let pl = |p: &Pipe| -> wgpu::RenderPipeline {
+            match p {
+                Pipe::Prim => make(
+                    "prim",
+                    &layout_prim,
+                    &prim,
+                    "vs_prim",
+                    "fs_prim",
+                    instance_layout(160, &PRIM_ATTRS),
+                    over,
+                ),
+                Pipe::Erase => make(
+                    "erase",
+                    &layout_prim,
+                    &prim,
+                    "vs_prim",
+                    "fs_prim",
+                    instance_layout(160, &PRIM_ATTRS),
+                    dest_out,
+                ),
+                Pipe::Fill => make(
+                    "fill",
+                    &layout_prim,
+                    &prim,
+                    "vs_prim",
+                    "fs_fill",
+                    instance_layout(160, &PRIM_ATTRS),
+                    replace,
+                ),
+                Pipe::GlyphMask => make(
+                    "glyph mask",
+                    &layout_tex,
+                    &glyph,
+                    "vs_glyph",
+                    "fs_mask",
+                    instance_layout(48, &GLYPH_ATTRS),
+                    over,
+                ),
+                Pipe::GlyphColor => make(
+                    "glyph color",
+                    &layout_tex,
+                    &glyph,
+                    "vs_glyph",
+                    "fs_color",
+                    instance_layout(48, &GLYPH_ATTRS),
+                    over,
+                ),
+                Pipe::Image => make(
+                    "image",
+                    &layout_tex,
+                    &image,
+                    "vs_image",
+                    "fs_image",
+                    instance_layout(size_of::<ImageInst>(), &IMAGE_ATTRS),
+                    over,
+                ),
+                Pipe::Normal => make(
+                    "comp normal",
+                    &layout_tex,
+                    &comp,
+                    "vs_comp",
+                    "fs_comp",
+                    instance_layout(144, &COMP_ATTRS),
+                    over,
+                ),
+                Pipe::Plus => make(
+                    "comp plus",
+                    &layout_tex,
+                    &comp,
+                    "vs_comp",
+                    "fs_comp",
+                    instance_layout(144, &COMP_ATTRS),
+                    plus,
+                ),
+                Pipe::DstIn => make(
+                    "comp dst-in",
+                    &layout_tex,
+                    &comp,
+                    "vs_comp",
+                    "fs_comp",
+                    instance_layout(144, &COMP_ATTRS),
+                    dest_in,
+                ),
+                Pipe::DstOut => make(
+                    "comp dst-out",
+                    &layout_tex,
+                    &comp,
+                    "vs_comp",
+                    "fs_comp",
+                    instance_layout(144, &COMP_ATTRS),
+                    dest_out,
+                ),
+                Pipe::Adv => make(
+                    "comp adv",
+                    &layout_adv,
+                    &comp,
+                    "vs_comp",
+                    "fs_adv",
+                    instance_layout(144, &COMP_ATTRS),
+                    over,
+                ),
+                Pipe::Replace => make(
+                    "comp replace",
+                    &layout_tex,
+                    &comp,
+                    "vs_comp",
+                    "fs_comp",
+                    instance_layout(144, &COMP_ATTRS),
+                    replace,
+                ),
+                Pipe::Blur => make(
+                    "blur",
+                    &layout_tex,
+                    &fx,
+                    "vs_fx",
+                    "fs_blur",
+                    instance_layout(48, &FX_ATTRS),
+                    replace,
+                ),
+                Pipe::Down => make(
+                    "down",
+                    &layout_tex,
+                    &fx,
+                    "vs_fx",
+                    "fs_down",
+                    instance_layout(48, &FX_ATTRS),
+                    replace,
+                ),
+            }
+        };
+        let order = [
+            Pipe::Prim,
+            Pipe::Erase,
+            Pipe::Fill,
+            Pipe::GlyphMask,
+            Pipe::GlyphColor,
+            Pipe::Image,
+            Pipe::Normal,
+            Pipe::Plus,
+            Pipe::DstIn,
+            Pipe::DstOut,
+            Pipe::Adv,
+            Pipe::Replace,
+            Pipe::Blur,
+            Pipe::Down,
+        ];
+        debug_assert_eq!(order.len(), PIPE_COUNT);
+        let pipes: Vec<wgpu::RenderPipeline> = order.iter().map(pl).collect();
+
+        let fs_blit = if format.is_srgb() {
+            "fs_blit_srgb"
+        } else {
+            "fs_blit"
+        };
+        let blit_pipe = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("blit"),
+            layout: Some(&layout_blit),
+            vertex: wgpu::VertexState {
+                module: &blit,
+                entry_point: Some("vs_blit"),
+                buffers: &[],
+                compilation_options: Default::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &blit,
+                entry_point: Some(fs_blit),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format,
+                    blend: Some(wgpu::BlendState::REPLACE),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+                compilation_options: Default::default(),
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(),
+            cache: None,
+            multiview_mask: None,
+        });
+
         let limits = device.limits();
         Gpu {
             bgl0,
             bgl_tex,
             bgl_adv,
             sampler,
-            layout_prim,
-            layout_tex,
-            layout_adv,
-            layout_blit,
-            modules: std::array::from_fn(|_| None),
-            pipes: std::array::from_fn(|_| None),
-            blit: None,
-            format,
+            pipes,
+            blit: blit_pipe,
             uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(16),
             max_dim: limits.max_texture_dimension_2d,
         }
     }
 
-    /// The module of a shader file, compiled the first time a pipeline needs it.
-    fn module(&mut self, device: &wgpu::Device, s: Shader) -> &wgpu::ShaderModule {
-        self.modules[s as usize].get_or_insert_with(|| {
-            let common = include_str!("shaders/common.wgsl");
-            let (label, body) = match s {
-                Shader::Prim => ("weft prim", include_str!("shaders/prim.wgsl")),
-                Shader::Glyph => ("weft glyph", include_str!("shaders/glyph.wgsl")),
-                Shader::Image => ("weft image", include_str!("shaders/image.wgsl")),
-                Shader::Comp => ("weft comp", include_str!("shaders/comp.wgsl")),
-                Shader::Fx => ("weft fx", include_str!("shaders/fx.wgsl")),
-                Shader::Blit => ("weft blit", include_str!("shaders/blit.wgsl")),
-            };
-            // The blit shader stands alone; the others share the common definitions.
-            let src = if s == Shader::Blit {
-                body.to_string()
-            } else {
-                format!("{common}\n{body}")
-            };
-            device.create_shader_module(wgpu::ShaderModuleDescriptor {
-                label: Some(label),
-                source: wgpu::ShaderSource::Wgsl(src.into()),
-            })
-        })
-    }
-
-    /// Makes pipeline `p` if it does not exist yet. Called for every pipeline a frame draws
-    /// with, before its passes are recorded.
-    pub fn ensure(&mut self, device: &wgpu::Device, p: Pipe) {
-        if self.pipes[p as usize].is_some() {
-            return;
-        }
-        let spec = p.spec();
-        self.module(device, spec.shader);
-        let module = self.modules[spec.shader as usize]
-            .as_ref()
-            .expect("the module was just made");
-        let layout = match spec.layout {
-            Layout::Prim => &self.layout_prim,
-            Layout::Tex => &self.layout_tex,
-            Layout::Adv => &self.layout_adv,
-        };
-        let pipe = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some(spec.label),
-            layout: Some(layout),
-            vertex: wgpu::VertexState {
-                module,
-                entry_point: Some(spec.vs),
-                buffers: &[Some(instance_layout(p.stride(), spec.attrs))],
-                compilation_options: Default::default(),
-            },
-            fragment: Some(wgpu::FragmentState {
-                module,
-                entry_point: Some(spec.fs),
-                targets: &[Some(wgpu::ColorTargetState {
-                    format: FMT,
-                    blend: Some(spec.blend.state()),
-                    write_mask: wgpu::ColorWrites::ALL,
-                })],
-                compilation_options: Default::default(),
-            }),
-            primitive: wgpu::PrimitiveState {
-                topology: wgpu::PrimitiveTopology::TriangleStrip,
-                ..Default::default()
-            },
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            cache: None,
-            multiview_mask: None,
-        });
-        self.pipes[p as usize] = Some(pipe);
-    }
-
-    /// Makes the pipeline of the final blit if it does not exist yet.
-    pub fn ensure_blit(&mut self, device: &wgpu::Device) {
-        if self.blit.is_some() {
-            return;
-        }
-        let fs_blit = if self.format.is_srgb() {
-            "fs_blit_srgb"
-        } else {
-            "fs_blit"
-        };
-        let format = self.format;
-        self.module(device, Shader::Blit);
-        let module = self.modules[Shader::Blit as usize]
-            .as_ref()
-            .expect("the module was just made");
-        self.blit = Some(
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("blit"),
-                layout: Some(&self.layout_blit),
-                vertex: wgpu::VertexState {
-                    module,
-                    entry_point: Some("vs_blit"),
-                    buffers: &[],
-                    compilation_options: Default::default(),
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module,
-                    entry_point: Some(fs_blit),
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format,
-                        blend: Some(wgpu::BlendState::REPLACE),
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })],
-                    compilation_options: Default::default(),
-                }),
-                primitive: wgpu::PrimitiveState::default(),
-                depth_stencil: None,
-                multisample: wgpu::MultisampleState::default(),
-                cache: None,
-                multiview_mask: None,
-            }),
-        );
-    }
-
-    /// How many pipelines exist (the blit's included).
-    pub fn pipelines_built(&self) -> usize {
-        self.pipes.iter().filter(|p| p.is_some()).count() + usize::from(self.blit.is_some())
-    }
-
-    /// Pipeline `p`, which `ensure` made before the pass that uses it was recorded.
     pub fn pipe(&self, p: Pipe) -> &wgpu::RenderPipeline {
-        self.pipes[p as usize]
-            .as_ref()
-            .expect("a pipeline is made before the pass that draws with it")
-    }
-
-    /// The blit pipeline, which `ensure_blit` made.
-    pub fn blit(&self) -> &wgpu::RenderPipeline {
-        self.blit
-            .as_ref()
-            .expect("the blit pipeline is made before the blit")
+        &self.pipes[p as usize]
     }
 
     pub fn tex_bind(&self, device: &wgpu::Device, view: &wgpu::TextureView) -> wgpu::BindGroup {
@@ -759,17 +652,8 @@ impl Pool {
         self.slots[id].as_ref().expect("pooled texture in use")
     }
 
-    /// Drops idle textures that have not been used for a while.
-    pub fn trim(&mut self, frame: u64) {
-        for s in &mut self.slots {
-            if matches!(s, Some(t) if !t.busy && frame.saturating_sub(t.last_used) > POOL_IDLE_FRAMES)
-            {
-                *s = None;
-            }
-        }
-    }
-
-    /// Drops every texture nothing holds, whatever its age: for a window that stopped drawing.
+    /// Drops every texture that is not in use, however recently it was: for a window that has
+    /// gone idle, whose layers are made again when it next draws them.
     pub fn trim_idle(&mut self) {
         for s in &mut self.slots {
             if matches!(s, Some(t) if !t.busy) {
@@ -787,25 +671,32 @@ impl Pool {
             (n + 1, b + u64::from(t.w) * u64::from(t.h) * 4)
         })
     }
+
+    /// Drops idle textures that have not been used for a while.
+    pub fn trim(&mut self, frame: u64) {
+        for s in &mut self.slots {
+            if matches!(s, Some(t) if !t.busy && frame.saturating_sub(t.last_used) > POOL_IDLE_FRAMES)
+            {
+                *s = None;
+            }
+        }
+    }
 }
 
-/// A buffer that only grows; `upload` rewrites its contents each frame. It is made by the
-/// first `upload`, and `release` gives it back until the next.
+/// A buffer that only grows; `upload` rewrites its contents each frame.
 pub(crate) struct GrowBuf {
-    buf: Option<wgpu::Buffer>,
+    pub buf: wgpu::Buffer,
     cap: u64,
     usage: wgpu::BufferUsages,
     label: &'static str,
 }
 
-/// The size of the first buffer made, in bytes.
-const FIRST_BUF: u64 = 4096;
-
 impl GrowBuf {
-    pub fn new(label: &'static str, usage: wgpu::BufferUsages) -> GrowBuf {
+    pub fn new(device: &wgpu::Device, label: &'static str, usage: wgpu::BufferUsages) -> GrowBuf {
+        let cap = 4096;
         GrowBuf {
-            buf: None,
-            cap: 0,
+            buf: Self::make(device, label, usage, cap),
+            cap,
             usage,
             label,
         }
@@ -825,36 +716,18 @@ impl GrowBuf {
         })
     }
 
-    /// The buffer, which `upload` made.
-    pub fn buf(&self) -> &wgpu::Buffer {
-        self.buf
-            .as_ref()
-            .expect("a buffer is uploaded before it is used")
-    }
-
-    /// Writes `data` (length a multiple of 4) at offset 0. Returns true when the buffer was made or recreated.
+    /// Writes `data` (length a multiple of 4) at offset 0. Returns true when the buffer was recreated.
     pub fn upload(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, data: &[u8]) -> bool {
         let need = data.len() as u64;
         let mut replaced = false;
-        if self.buf.is_none() || need > self.cap {
-            self.cap = need.next_power_of_two().max(FIRST_BUF);
-            self.buf = Some(Self::make(device, self.label, self.usage, self.cap));
+        if need > self.cap {
+            self.cap = need.next_power_of_two();
+            self.buf = Self::make(device, self.label, self.usage, self.cap);
             replaced = true;
         }
         if !data.is_empty() {
-            queue.write_buffer(self.buf(), 0, data);
+            queue.write_buffer(&self.buf, 0, data);
         }
         replaced
-    }
-
-    /// Gives the buffer back; the next `upload` makes one of the size it needs.
-    pub fn release(&mut self) {
-        self.buf = None;
-        self.cap = 0;
-    }
-
-    /// Bytes held.
-    pub fn bytes(&self) -> u64 {
-        if self.buf.is_some() { self.cap } else { 0 }
     }
 }
