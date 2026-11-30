@@ -68,7 +68,7 @@ Nothing after this can be trusted without it.
 
 **Done when:** a sentence typed with Telex, including the space that ends a word, is exactly what was meant; a conversation can be read and answered with VoiceOver alone.
 
-### 3. A whole app (about 4 weeks)
+### 3. A whole app (about 6 weeks)
 
 | # | What | How | Days |
 |---|---|---|---|
@@ -84,6 +84,10 @@ Nothing after this can be trusted without it.
 | 3.10 | Events as in a document | Listeners with capture and bubble; `focusin`/`focusout`, `dblclick`, `wheel`, `transitionend` | 6–8 |
 | 3.11 | Leaving with a transition; reduced motion keeps fades | | 2 |
 | 3.12 | Find in text | Matches wrapped in `mark` | 1.5 |
+| 3.13 | A field that offers choices | A text field with a filtered list under it: fuzzy match, arrow keys, no choice taken while an input method composes. The same list serves `@` and `/` in a message box | 3 |
+| 3.14 | More than one window; a panel that does not take focus | A table of windows that share the GPU and the fonts, each with a document of its own | 5–8 |
+| 3.15 | The system around the app | Notifications with an answer when one is clicked; an item in the menu bar; a shortcut that works from any app; one running copy; links that open the app | 5–6 |
+| 3.16 | Secret fields | `type=password`: dots, no copy, the text wiped from memory when the field goes | 1 |
 
 **Done when:** every screen of the first app exists on weft and is driven by a script in the gate.
 
@@ -94,9 +98,15 @@ Nothing after this can be trusted without it.
 - `content-visibility: auto`.
 - A GPU path primitive: `clip-path`, masks, animated strokes.
 - Text: decoration styles, font features, direction per paragraph, dithered and conic gradients.
-- More than one window; a panel that does not take focus.
+- Words in other languages: message catalogs checked when the app is built, plurals, numbers and lists by locale, right-to-left layout.
+- What the person set in the system: larger text, less transparency, more contrast, the accent colour; wide colour.
+- Moving through text that is not in a field with the caret and the keyboard.
 - A file watcher that reloads stylesheets and markup while the app runs.
-- A diff view; a split view.
+- A record of frames: what each cost and why; a film of a script.
+- A diff view; a split view; a tree and a table of data that build only the rows in view; rows and tabs reordered by dragging.
+- Small components as behaviour: a notice that leaves by itself, a card on hover, a number field, a segmented choice.
+- Marks inside a field: a mention or an attached file as one unit in the text.
+- Animated pictures; trackpad gestures (pinch, rotate).
 - A second platform.
 
 ## Measures weft is held to
@@ -121,6 +131,10 @@ Each is measured in the gate or written in the pull request that changes it.
 - A view-rebuilding layer with memoisation: the tree is the state.
 - A component library with a look of its own: components are behaviour; the look is the app's stylesheet.
 - A scripting runtime, a diagram renderer, a maths renderer, effects for show.
+- Sound and video players.
+- Changing the app's Rust code while it runs: a stylesheet and markup reload instead.
+- A page of static HTML written out from a running app.
+- A colour picker, a shortcut recorder, a graph editor.
 - Windows, Linux, web and mobile hosts before the first app is done on macOS.
 
 ## Rules for this work
