@@ -127,6 +127,28 @@ fn absolute_children_sit_at_their_edges() {
 }
 
 #[test]
+fn absolute_children_of_a_nested_box_sit_at_its_edges_not_the_windows() {
+    fn view(_: &(), _: &Cx) -> El<()> {
+        col().pad(10.0).child(
+            col().key("well").pad(5.0).h(100.0).child(
+                el().key("corner")
+                    .absolute()
+                    .right(8.0)
+                    .bottom(8.0)
+                    .size(40.0, 24.0),
+            ),
+        )
+    }
+    let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+    let well = rt.rect_of("well").unwrap();
+    let r = rt.rect_of("corner").unwrap();
+    assert_eq!(
+        (r.right(), r.bottom()),
+        (well.right() - 8.0, well.bottom() - 8.0)
+    );
+}
+
+#[test]
 fn pressing_the_switch_by_key_flips_state_and_the_tree() {
     let mut rt = toggle();
     let before = rt.tree();

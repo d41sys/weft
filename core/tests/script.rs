@@ -409,6 +409,28 @@ fn without_pictures_snapshots_compare_the_tree_alone() {
 }
 
 #[test]
+fn a_tree_with_fractions_matches_the_golden_it_wrote() {
+    fn view(_: &Scene, _: &Cx) -> El<Scene> {
+        col().child(el().key("odd").size(425.32, 99.646_55))
+    }
+    let dir = TempDir::new();
+    let state = Scene {
+        on: false,
+        accent: false,
+        glide: 0.0,
+        keys: Vec::new(),
+    };
+    let mut rt = Runtime::new(state, view, (500.0, 300.0), 1.0, false);
+    let mut update = options(&dir);
+    update.update = true;
+    update.pictures = false;
+    script::run(&mut rt, "snapshot t\n", &update).unwrap();
+    let mut compare = options(&dir);
+    compare.pictures = false;
+    script::run(&mut rt, "snapshot t\n", &compare).unwrap();
+}
+
+#[test]
 fn shot_and_tree_write_files() {
     let dir = TempDir::new();
     let png = dir.path().join("out").join("a.png");

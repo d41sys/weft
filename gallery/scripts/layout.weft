@@ -1,0 +1,29 @@
+# The Layout page: free width shared by grow, alignment, and absolute placement from the
+# edges of the parent. The goldens are gallery/tests/snapshots/layout-*; WEFT_UPDATE_SNAPSHOTS=1
+# writes them again.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/layout.weft
+expect page-layout w = 856
+expect-missing page-text
+
+# The 72 px tile keeps its width; the rest is shared 1 to 2.
+expect grow-fixed w = 72
+expect grow-1 w = 88
+expect grow-2 w = 176
+
+# Each well is the size it was given, and the tiles in it stay inside.
+expect across-start w = 84
+expect along-between w = 84
+
+# The corners sit 8 px in from the edges of the well (1 px of which is its border).
+expect abs-tl x = 694
+expect abs-tl y = 402
+expect abs-tr x = 1014
+expect abs-bl y = 472
+expect abs-br x = 1014
+expect abs-br y = 472
+
+snapshot layout-light
+dark on
+settle
+snapshot layout-dark

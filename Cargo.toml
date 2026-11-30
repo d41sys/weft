@@ -43,6 +43,7 @@ weft-ui = { path = "ui" }
 weft-harness = { path = "harness" }
 weft-devtools = { path = "devtools" }
 weft-platform = { path = "platform" }
+weft = { path = "core" }
 
 accesskit = "0.25"
 accesskit_winit = { version = "0.34", default-features = false, features = ["rwh_06"] }

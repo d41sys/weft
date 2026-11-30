@@ -2324,8 +2324,7 @@ dependencies = [
 name = "weft-gallery"
 version = "0.1.0"
 dependencies = [
- "weft-platform",
- "weft-ui",
+ "weft",
 ]
 
 [[package]]

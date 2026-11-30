@@ -1089,6 +1089,9 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
         },
         flex_grow: p.grow,
         flex_shrink: p.shrink,
+        // Relative, so that an absolute child is placed from the edges of this box and not of
+        // some box further out: taffy's default does not make a box a containing block.
+        position: tf::Position::Relative,
         gap: TSize {
             width: tf::LengthPercentage::length(p.gap),
             height: tf::LengthPercentage::length(p.gap),

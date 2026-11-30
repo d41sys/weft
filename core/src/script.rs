@@ -798,7 +798,10 @@ fn snapshot<S>(
     let json_path = dir.join(format!("{name}.json"));
     let actual_png = dir.join(format!("{name}.actual.png"));
     let actual_json = dir.join(format!("{name}.actual.json"));
-    let tree = rt.tree();
+    // The golden is read back from text, so the tree is compared as text too: a number that
+    // does not survive being written and read (an f32 as f64) would differ from itself.
+    let tree = serde_json::from_str::<Value>(&tree_text(&rt.tree()))
+        .map_err(|e| format!("cannot read the tree back: {e}"))?;
     let picture = if opts.pictures {
         Some(rt.snapshot()?)
     } else {

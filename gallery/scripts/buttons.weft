@@ -1,0 +1,64 @@
+# The Buttons page: the counter, the switch, disabled buttons, and the three looks a button
+# has besides its own: hover, pressed and the focus ring.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/buttons.weft
+press nav-buttons
+settle
+expect page-buttons w = 856
+expect count text = 0
+expect minus disabled = true
+expect reset disabled = true
+expect primary-off disabled = true
+
+press plus
+press primary
+press secondary
+expect count text = 3
+expect minus disabled = false
+expect reset disabled = false
+press minus
+expect count text = 2
+press reset
+expect count text = 0
+expect reset disabled = true
+
+# The switch flips, and its label and the text next to it follow.
+expect notify checked = true
+expect notify-state text = Notifications are on
+press notify
+settle
+expect notify checked = false
+expect notify-state text = Notifications are off
+press notify
+settle
+expect notify checked = true
+
+# Focus by keyboard: the list first, then the buttons in order. A disabled one is skipped.
+key Tab
+expect sidebar focused = true
+key Tab
+expect primary focused = true
+key Tab
+expect secondary focused = true
+key Space
+expect count text = 1
+
+# Hover the quiet button while the secondary one keeps its ring.
+move 497 149
+settle
+expect quiet hovered = true
+expect secondary focused = true
+snapshot buttons-light
+dark on
+settle
+snapshot buttons-dark
+
+# Held down, the button shows its pressed fill; it presses when the button comes up over it.
+dark off
+settle
+down 904 257
+settle
+expect plus hovered = true
+snapshot buttons-pressed-light
+up 904 257
+expect count text = 2

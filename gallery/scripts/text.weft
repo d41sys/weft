@@ -1,0 +1,17 @@
+# The Text page: the same paragraph wrapped at two widths, the narrower one taller.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/text.weft
+press nav-text
+settle
+expect page-text w = 856
+expect-missing page-layout
+expect wrap-220 w = 220
+expect wrap-150 w = 150
+expect wrap-220 h > 90
+expect wrap-220 h < 150
+expect wrap-150 h > 150
+
+snapshot text-light
+dark on
+settle
+snapshot text-dark

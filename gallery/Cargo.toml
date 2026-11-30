@@ -3,10 +3,10 @@ name = "weft-gallery"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Pages that show what weft can draw today, built on the core alone."
 
 [dependencies]
-weft-platform.workspace = true
-weft-ui.workspace = true
+weft.workspace = true
 
 [lints]
 workspace = true
