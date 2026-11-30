@@ -5,10 +5,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use weft_base::Rect;
+use weft_base::{Rect, Transform};
 use weft_text::TextLayout;
 
 use crate::el::{El, Key, Props};
+use crate::motion::{self, Anim};
 use crate::shaping::{Stats, TextCache};
 
 /// A name for a node that is the same for as long as the node is kept.
@@ -33,10 +34,17 @@ pub(crate) struct Node<S> {
     pub pressed: bool,
     /// The version of the `memo` that built this subtree.
     pub memo_version: Option<u64>,
+    /// What moves on this node, made when the node first has something that moves.
+    pub anim: Option<Anim>,
+    /// The node came in new (not in the first frame) and has an `enter` to play.
+    pub entering: bool,
+    /// The view no longer has this node; it stays, drawn and out of reach, while its `exit`
+    /// plays. It is out of the layout, and keeps the place it had.
+    pub leaving: bool,
 }
 
 impl<S> Node<S> {
-    fn fresh(id: NodeId, props: Props<S>) -> Node<S> {
+    fn fresh(id: NodeId, props: Props<S>, entering: bool) -> Node<S> {
         Node {
             id,
             props,
@@ -50,6 +58,21 @@ impl<S> Node<S> {
             hovered: false,
             pressed: false,
             memo_version: None,
+            anim: None,
+            entering,
+            leaving: false,
+        }
+    }
+
+    /// The box as drawn, and the transform that carries it and what is in it to where it
+    /// shows, in its parent's space.
+    pub fn shape(&self) -> (Rect, Transform) {
+        match &self.anim {
+            Some(a) => a.shape(self.rect.origin()),
+            None => (
+                self.rect,
+                motion::transform(self.rect, self.props.translate, self.props.scale),
+            ),
         }
     }
 }
@@ -91,14 +114,17 @@ struct Recon<'a, S> {
     stats: &'a mut Stats,
     /// Something that decides places or text changed: a node came, went, moved or was restyled.
     changed: bool,
+    /// There were no nodes before: nothing in this frame is new to the screen.
+    first: bool,
 }
 
 /// Matches `root` to the kept nodes (root first, children after their parent) and returns the
 /// nodes for the new frame, and whether anything that affects layout is different.
 ///
 /// A child matches the kept child with its key when it has one, else the kept child at its
-/// position when that has no key and is of the same kind. What does not match is new; kept
-/// nodes nothing matched are dropped.
+/// position (not counting nodes that are leaving) when that has no key and is of the same
+/// kind. What does not match is new. Kept nodes nothing matched are dropped, except a keyed
+/// node with an `exit`: it stays in its parent as leaving.
 pub(crate) fn reconcile<S>(
     old: Vec<Node<S>>,
     root: El<S>,
@@ -106,7 +132,9 @@ pub(crate) fn reconcile<S>(
     stats: &mut Stats,
 ) -> (Vec<Node<S>>, bool) {
     let old_root = old.first().is_some_and(|n| fits(n, &root)).then_some(0);
+    let first = old.is_empty();
     let mut r = Recon {
+        first,
         old: old.into_iter().map(Some).collect(),
         out: Vec::new(),
         next_id,
@@ -155,9 +183,10 @@ impl<S> Recon<'_, S> {
 
         let (mut node, old_children) = match old_i.and_then(|i| self.old[i].take()) {
             Some(mut n) => {
-                if !layout_eq(&n.props, &props) {
+                if !layout_eq(&n.props, &props) || n.leaving {
                     self.changed = true;
                 }
+                n.leaving = false;
                 n.props = props;
                 let kids = std::mem::take(&mut n.children);
                 (n, kids)
@@ -166,7 +195,8 @@ impl<S> Recon<'_, S> {
                 self.changed = true;
                 let id = *self.next_id;
                 *self.next_id += 1;
-                (Node::fresh(id, props), Vec::new())
+                let entering = !self.first && props.enter.is_some();
+                (Node::fresh(id, props, entering), Vec::new())
             }
         };
         node.parent = parent;
@@ -191,12 +221,25 @@ impl<S> Recon<'_, S> {
         } else {
             HashMap::new()
         };
+        // Leaving nodes are not part of the view's list: positions count the others only.
+        let leaving: Vec<bool> = old_children
+            .iter()
+            .map(|&oi| self.old[oi].as_ref().is_some_and(|n| n.leaving))
+            .collect();
+        let mut rank = vec![0; old_children.len()];
+        let mut plain = Vec::new();
+        for (j, &gone) in leaving.iter().enumerate() {
+            if !gone {
+                rank[j] = plain.len();
+                plain.push(j);
+            }
+        }
         let mut used = vec![false; old_children.len()];
         let mut kids = Vec::with_capacity(children.len());
         for (pos, child) in children.into_iter().enumerate() {
             let candidate = match &child.props.key {
                 Some(k) => by_key.get(k).copied(),
-                None => (pos < old_children.len()).then_some(pos),
+                None => plain.get(pos).copied(),
             };
             let matched = candidate.filter(|&j| {
                 !used[j]
@@ -206,11 +249,26 @@ impl<S> Recon<'_, S> {
             });
             if let Some(j) = matched {
                 used[j] = true;
-                self.changed |= j != pos;
+                self.changed |= !leaving[j] && rank[j] != pos;
             }
             kids.push(self.build(Some(at), matched.map(|j| old_children[j]), child));
         }
-        self.changed |= kids.len() != old_children.len();
+        self.changed |= kids.len() != plain.len();
+        // A keyed node with an `exit` that the view dropped stays, where it was in the list.
+        for (j, &oi) in old_children.iter().enumerate() {
+            let stays = !used[j]
+                && self.old[oi]
+                    .as_ref()
+                    .is_some_and(|n| n.props.key.is_some() && n.props.exit.is_some());
+            if stays {
+                let gone = self.keep(Some(at), oi);
+                if !leaving[j] {
+                    self.out[gone].leaving = true;
+                    self.changed = true;
+                }
+                kids.insert(j.min(kids.len()), gone);
+            }
+        }
         self.out[at].children = kids;
         at
     }

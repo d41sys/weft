@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use taffy::geometry::Size as TSize;
 use taffy::style::{self as tf, AvailableSpace};
 use taffy::{LayoutInput, LayoutOutput, TaffyTree};
-use weft_base::{Point, Rect, Size};
+use weft_base::{Point, Rect, Size, Transform};
 use weft_gfx::{DisplayList, RgbaImage};
 use weft_text::FontSystem;
 
@@ -17,6 +17,7 @@ use crate::el::{
     Role, WheelEvent,
 };
 use crate::keep::{self, Node, NodeId};
+use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
 use crate::shaping::{Stats, TextCache};
 
@@ -57,6 +58,13 @@ pub struct Runtime<S> {
     /// The last input was a key (not the pointer).
     keyboard: bool,
     press: Option<Press>,
+    /// Movement and scale are applied at once; opacity and colour still fade, briefly.
+    reduced: bool,
+    /// Something is moving: as of the last frame or `advance`.
+    animating: bool,
+    /// What the nodes ask for may differ from what the motions aim at (the view or layout
+    /// ran, or the pointer changed a fill): `retarget` has to look.
+    targets_stale: bool,
 }
 
 impl<S> Runtime<S> {
@@ -85,6 +93,9 @@ impl<S> Runtime<S> {
             focus_visible: false,
             keyboard: false,
             press: None,
+            reduced: false,
+            animating: false,
+            targets_stale: true,
         }
     }
 
@@ -114,6 +125,63 @@ impl<S> Runtime<S> {
         self.view_stale || self.layout_stale || self.list.is_none()
     }
 
+    /// Whether anything moves with time: `advance`, then `frame` again. Input that changed
+    /// what the screen asks for counts as moving until the next `frame` or `advance` has
+    /// looked whether anything starts to; so `while rt.is_animating() { rt.advance(dt) }`
+    /// after a press runs the movement it caused to its end. When it is false, nothing
+    /// changes with time.
+    pub fn is_animating(&self) -> bool {
+        self.animating || self.view_stale || self.layout_stale || self.targets_stale
+    }
+
+    /// Moves every motion `seconds` on: values that are moving get nearer their targets, and
+    /// a leaving element whose exit is over is dropped. Nothing else reads time, so a test
+    /// steps a screen with a fixed `advance(1.0 / 60.0)`. When nothing moves it does no work
+    /// beyond what changed input left to do: the view and layout do not run.
+    pub fn advance(&mut self, seconds: f32) {
+        self.ensure_layout();
+        if !(seconds > 0.0) {
+            return;
+        }
+        let dt = seconds.min(MAX_STEP);
+        let mut stepped = false;
+        let mut any = false;
+        for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
+            if a.running() {
+                stepped = true;
+                any |= a.step(dt);
+            }
+        }
+        if stepped {
+            self.list = None;
+        }
+        self.animating = any;
+        self.drop_finished();
+    }
+
+    /// Reduced motion: movement and scale are applied at once; opacity and colour still fade,
+    /// for no longer than a moment.
+    pub fn set_reduced_motion(&mut self, reduced: bool) {
+        if self.reduced == reduced {
+            return;
+        }
+        self.reduced = reduced;
+        self.targets_stale = true;
+        if reduced {
+            let mut any = false;
+            for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
+                a.reduce();
+                any |= a.running();
+            }
+            self.animating = any;
+            self.list = None;
+        }
+    }
+
+    pub fn reduced_motion(&self) -> bool {
+        self.reduced
+    }
+
     /// A new logical size and display scale.
     pub fn resize(&mut self, size: (f32, f32), scale: f32) {
         if self.size != size {
@@ -129,6 +197,7 @@ impl<S> Runtime<S> {
     pub fn set_dark(&mut self, dark: bool) {
         if self.dark != dark {
             self.dark = dark;
+            self.targets_stale = true;
             self.list = None;
         }
     }
@@ -179,10 +248,13 @@ impl<S> Runtime<S> {
         handler.is_some_and(|h| self.run(&h))
     }
 
-    /// Where the element with this key is, in window space.
+    /// Where the element with this key is drawn, in window space: with its motion and its
+    /// transforms, so while it moves this is where it is now. An element that is leaving is
+    /// found too.
     pub fn rect_of(&mut self, key: &str) -> Option<Rect> {
         self.ensure_layout();
-        self.find_key(key).map(|i| self.nodes[i].rect)
+        let i = self.find_key(key).or_else(|| self.find_leaving(key))?;
+        Some(self.on_screen(i))
     }
 
     /// The elements as data: role, name or text, key, state and bounds, nested.
@@ -191,7 +263,7 @@ impl<S> Runtime<S> {
         if self.nodes.is_empty() {
             return Value::Null;
         }
-        self.node_json(0, false)
+        self.node_json(0, false, false, &Transform::IDENTITY)
     }
 
     /// The window drawn offscreen at `size × scale`. `Err` when there is no GPU to draw with.
@@ -253,6 +325,7 @@ impl<S> Runtime<S> {
             self.nodes[i].pressed = true;
             if self.nodes[i].props.pressed_fill.is_some() {
                 self.list = None;
+                self.targets_stale = true;
             }
         }
         self.press = Some(Press {
@@ -395,10 +468,49 @@ impl<S> Runtime<S> {
         self.nodes.iter().position(|n| n.id == id)
     }
 
+    /// The node with this key that is not leaving.
     fn find_key(&self, key: &str) -> Option<usize> {
-        self.nodes
-            .iter()
-            .position(|n| n.props.key.as_ref().is_some_and(|k| k.as_str() == key))
+        (0..self.nodes.len()).find(|&i| self.has_key(i, key) && !self.is_leaving(i))
+    }
+
+    fn find_leaving(&self, key: &str) -> Option<usize> {
+        (0..self.nodes.len()).find(|&i| self.has_key(i, key))
+    }
+
+    fn has_key(&self, i: usize, key: &str) -> bool {
+        self.nodes[i]
+            .props
+            .key
+            .as_ref()
+            .is_some_and(|k| k.as_str() == key)
+    }
+
+    /// The node or something around it is leaving: drawn still, but out of reach.
+    fn is_leaving(&self, mut i: usize) -> bool {
+        loop {
+            if self.nodes[i].leaving {
+                return true;
+            }
+            match self.nodes[i].parent {
+                Some(p) => i = p,
+                None => return false,
+            }
+        }
+    }
+
+    /// The box of a node where it is drawn in the window: carried by its own transform and
+    /// by those of everything around it.
+    fn on_screen(&self, i: usize) -> Rect {
+        let mut r = self.nodes[i].shape().0;
+        let mut at = Some(i);
+        while let Some(j) = at {
+            let (_, xf) = self.nodes[j].shape();
+            if !xf.is_identity() {
+                r = xf.map_rect(&r);
+            }
+            at = self.nodes[j].parent;
+        }
+        r
     }
 
     /// The node or something around it is disabled.
@@ -424,9 +536,23 @@ impl<S> Runtime<S> {
         path
     }
 
+    /// `p` is in the space of the node's parent; the node's own transform carries its box and
+    /// what is in it away from the layout.
     fn descend(&self, i: usize, p: Point, path: &mut Vec<usize>) -> bool {
         let n = &self.nodes[i];
-        if n.props.clip && !n.rect.contains(p) {
+        if n.leaving {
+            return false;
+        }
+        let (rect, xf) = n.shape();
+        let p = if xf.is_identity() {
+            p
+        } else {
+            match xf.invert() {
+                Some(inv) => inv.apply(p),
+                None => return false,
+            }
+        };
+        if n.props.clip && !rect.contains(p) {
             return false;
         }
         path.push(i);
@@ -435,7 +561,7 @@ impl<S> Runtime<S> {
                 return true;
             }
         }
-        if n.rect.contains(p) {
+        if rect.contains(p) {
             return true;
         }
         path.pop();
@@ -469,6 +595,7 @@ impl<S> Runtime<S> {
             n.hovered = now;
             if n.props.hover_fill.is_some() {
                 self.list = None;
+                self.targets_stale = true;
             }
             if let Some(h) = &n.props.on_hover {
                 if now { &mut entered } else { &mut left }.push(h.clone());
@@ -490,6 +617,7 @@ impl<S> Runtime<S> {
             n.pressed = on;
             if n.props.pressed_fill.is_some() || n.props.hover_fill.is_some() {
                 self.list = None;
+                self.targets_stale = true;
             }
         }
     }
@@ -545,7 +673,7 @@ impl<S> Runtime<S> {
     fn focus_order(&self) -> Vec<usize> {
         fn walk<S>(nodes: &[Node<S>], i: usize, out: &mut Vec<usize>) {
             let n = &nodes[i];
-            if n.props.disabled {
+            if n.props.disabled || n.leaving {
                 return;
             }
             if n.props.focusable {
@@ -582,10 +710,11 @@ impl<S> Runtime<S> {
         true
     }
 
-    fn node_json(&self, i: usize, disabled: bool) -> Value {
+    fn node_json(&self, i: usize, disabled: bool, leaving: bool, acc: &Transform) -> Value {
         let n = &self.nodes[i];
         let p = &n.props;
         let disabled = disabled || p.disabled;
+        let leaving = leaving || n.leaving;
         let role = p.role.unwrap_or(Role::Generic);
         let mut obj = serde_json::Map::new();
         obj.insert("role".into(), json!(role.as_str()));
@@ -601,18 +730,28 @@ impl<S> Runtime<S> {
         if let Some(c) = p.checked {
             obj.insert("checked".into(), json!(c));
         }
-        if self.focus == Some(n.id) {
-            obj.insert("focused".into(), json!(true));
+        if leaving {
+            obj.insert("leaving".into(), json!(true));
+        } else {
+            if self.focus == Some(n.id) {
+                obj.insert("focused".into(), json!(true));
+            }
+            if n.hovered {
+                obj.insert("hovered".into(), json!(true));
+            }
+            if disabled {
+                obj.insert("disabled".into(), json!(true));
+            } else if p.focusable {
+                obj.insert("focusable".into(), json!(true));
+            }
         }
-        if n.hovered {
-            obj.insert("hovered".into(), json!(true));
-        }
-        if disabled {
-            obj.insert("disabled".into(), json!(true));
-        } else if p.focusable {
-            obj.insert("focusable".into(), json!(true));
-        }
-        let r = n.rect;
+        let (rect, xf) = n.shape();
+        let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
+        let r = if to_window.is_identity() {
+            rect
+        } else {
+            to_window.map_rect(&rect)
+        };
         obj.insert(
             "bounds".into(),
             json!({ "x": r.x, "y": r.y, "w": r.w, "h": r.h }),
@@ -621,7 +760,7 @@ impl<S> Runtime<S> {
             let kids: Vec<Value> = n
                 .children
                 .iter()
-                .map(|&c| self.node_json(c, disabled))
+                .map(|&c| self.node_json(c, disabled, leaving, &to_window))
                 .collect();
             obj.insert("children".into(), Value::Array(kids));
         }
@@ -636,6 +775,7 @@ impl<S> Runtime<S> {
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
             self.view_stale = false;
+            self.targets_stale = true;
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
@@ -643,28 +783,154 @@ impl<S> Runtime<S> {
         if self.layout_stale {
             self.layout();
             self.layout_stale = false;
+            self.targets_stale = true;
             self.list = None;
         }
+        if self.targets_stale {
+            self.retarget();
+        }
+    }
+
+    /// What the view, the layout and the pointer say a node should look like.
+    fn targets(&self, i: usize, disabled: bool) -> Targets {
+        let n = &self.nodes[i];
+        let p = &n.props;
+        let origin = n
+            .parent
+            .map_or(Point::ZERO, |pi| self.nodes[pi].rect.origin());
+        Targets {
+            pos: Point::new(n.rect.x - origin.x, n.rect.y - origin.y),
+            size: n.rect.size(),
+            translate: p.translate,
+            scale: p.scale,
+            opacity: p.opacity.clamp(0.0, 1.0),
+            radius: p.radius,
+            fill: paint::fill_target(n, disabled),
+            border: p.border.filter(|(w, _)| *w > 0.0).map(|(_, c)| c),
+            text: p.text.is_some().then(|| paint::text_color(n, self.dark)),
+        }
+    }
+
+    /// Points what moves on the nodes at what the nodes now ask for. A value that differs
+    /// from the target it had starts to move to the new one; a node that is leaving moves to
+    /// how its `exit` ends; a node that came in new starts from how its `enter` begins.
+    fn retarget(&mut self) {
+        self.targets_stale = false;
+        let moves = |n: &Node<S>| {
+            n.anim.is_some()
+                || n.props.animate.is_some()
+                || n.props.enter.is_some()
+                || n.props.exit.is_some()
+        };
+        if !self.nodes.iter().any(moves) {
+            self.animating = false;
+            return;
+        }
+        let reduced = self.reduced;
+        let count = self.nodes.len();
+        let mut disabled = vec![false; count];
+        let mut gone = vec![false; count];
+        for i in 0..count {
+            let n = &self.nodes[i];
+            let (d, g) = n.parent.map_or((false, false), |p| (disabled[p], gone[p]));
+            disabled[i] = d || n.props.disabled;
+            gone[i] = g || n.leaving;
+            if g || !moves(n) {
+                continue;
+            }
+            let t = self.targets(i, disabled[i]);
+            let n = &mut self.nodes[i];
+            if n.leaving {
+                let Some(exit) = n.props.exit else { continue };
+                let a = n.anim.get_or_insert_with(|| Anim::at(&t, &Away::PRESENT));
+                a.go_away(&Away::of(&exit, reduced), Some(exit.motion), reduced);
+                continue;
+            }
+            let from = match (std::mem::take(&mut n.entering), n.props.enter) {
+                (true, Some(enter)) => Away::of(&enter, reduced),
+                _ => Away::PRESENT,
+            };
+            let a = n.anim.get_or_insert_with(|| Anim::at(&t, &from));
+            a.go(&t, n.props.animate, reduced);
+            let back = n.props.enter.or(n.props.exit).map(|e| e.motion);
+            a.go_away(&Away::PRESENT, back, reduced);
+        }
+        for n in &mut self.nodes {
+            if !moves(n) {
+                n.anim = None;
+            }
+        }
+        self.animating = self
+            .nodes
+            .iter()
+            .filter_map(|n| n.anim.as_ref())
+            .any(Anim::running);
+        self.drop_finished();
+    }
+
+    /// Takes out the leaving nodes whose exit is over, with what is in them.
+    fn drop_finished(&mut self) {
+        let done = |n: &Node<S>| n.leaving && n.anim.as_ref().is_some_and(|a| !a.away_running());
+        if !self.nodes.iter().any(done) {
+            return;
+        }
+        let count = self.nodes.len();
+        let mut dead = vec![false; count];
+        let mut at = vec![0usize; count];
+        let mut live = 0;
+        for i in 0..count {
+            let n = &self.nodes[i];
+            dead[i] = done(n) || n.parent.is_some_and(|p| dead[p]);
+            at[i] = live;
+            live += usize::from(!dead[i]);
+        }
+        let old = std::mem::take(&mut self.nodes);
+        self.nodes = old
+            .into_iter()
+            .enumerate()
+            .filter(|&(i, _)| !dead[i])
+            .map(|(_, mut n)| {
+                n.parent = n.parent.map(|p| at[p]);
+                n.children = n
+                    .children
+                    .iter()
+                    .filter(|&&c| !dead[c])
+                    .map(|&c| at[c])
+                    .collect();
+                n
+            })
+            .collect();
+        self.list = None;
+        self.prune();
     }
 
     /// Lets go of what the new tree no longer has or allows.
     fn prune(&mut self) {
         if let Some(id) = self.focus {
-            let ok = self
-                .index_of(id)
-                .is_some_and(|i| self.nodes[i].props.focusable && !self.is_disabled(i));
+            let ok = self.index_of(id).is_some_and(|i| {
+                self.nodes[i].props.focusable && !self.is_disabled(i) && !self.is_leaving(i)
+            });
             if !ok {
                 self.focus = None;
                 self.focus_visible = false;
             }
         }
+        let alive = |rt: &Self, id: NodeId| rt.index_of(id).is_some_and(|i| !rt.is_leaving(i));
+        let target_gone = self
+            .press
+            .as_ref()
+            .and_then(|p| p.target)
+            .is_some_and(|id| !alive(self, id));
+        let drag_gone = self
+            .press
+            .as_ref()
+            .and_then(|p| p.drag.as_ref())
+            .is_some_and(|d| !alive(self, d.id));
         if let Some(press) = &mut self.press {
-            let nodes = &self.nodes;
-            let alive = |id: NodeId| nodes.iter().any(|n| n.id == id);
-            if press.target.is_some_and(|id| !alive(id)) {
+            if target_gone {
                 press.target = None;
             }
-            if press.drag.as_ref().is_some_and(|d| !alive(d.id)) {
+            if drag_gone {
                 press.drag = None;
             }
         }
@@ -857,6 +1123,7 @@ fn build<S>(
         let kids: Vec<taffy::NodeId> = nodes[i]
             .children
             .iter()
+            .filter(|&&c| !nodes[c].leaving)
             .map(|&c| build(tree, nodes, c, viewport, ids))
             .collect();
         tree.new_with_children(style, &kids)
@@ -901,12 +1168,17 @@ fn collect<S>(
             Some(inner.max(0.0) + WRAP_SLACK),
         )
     });
+    let kids: Vec<usize> = nodes[i]
+        .children
+        .iter()
+        .copied()
+        .filter(|&c| !nodes[c].leaving)
+        .collect();
     let n = &mut nodes[i];
     n.rect = rect;
     n.border = border;
     n.padding = padding;
     n.text = text;
-    let kids = n.children.clone();
     for c in kids {
         collect(tree, nodes, caches, fonts, stats, c, rect.origin(), ids);
     }

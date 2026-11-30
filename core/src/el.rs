@@ -8,6 +8,8 @@ use std::sync::Arc;
 use weft_base::{Color, Point};
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
+use crate::motion::{Motion, Transition};
+
 /// What a handler is: it runs with the app's state and may change it.
 pub(crate) type Handler<S> = Rc<dyn Fn(&mut S)>;
 
@@ -217,6 +219,11 @@ pub(crate) struct Props<S> {
     pub focusable: bool,
     pub disabled: bool,
     pub focus_ring: Option<Color>,
+    pub translate: Point,
+    pub scale: f32,
+    pub animate: Option<Motion>,
+    pub enter: Option<Transition>,
+    pub exit: Option<Transition>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -275,6 +282,11 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             focusable: false,
             disabled: false,
             focus_ring: None,
+            translate: Point::ZERO,
+            scale: 1.0,
+            animate: None,
+            enter: None,
+            exit: None,
         },
         children: Vec::new(),
         memo: None,
@@ -574,6 +586,48 @@ impl<S> El<S> {
     /// from the keyboard.
     pub fn focus_ring(mut self, color: Color) -> Self {
         self.props.focus_ring = Some(color);
+        self
+    }
+
+    /// Moves the element and what is in it by `(x, y)` px when it is drawn. Layout does not
+    /// see it, and a press lands where the element is drawn.
+    pub fn translate(mut self, x: f32, y: f32) -> Self {
+        self.props.translate = Point::new(x, y);
+        self
+    }
+
+    /// Scales the element and what is in it about its centre when it is drawn. Layout does
+    /// not see it, and a press lands where the element is drawn.
+    pub fn scale(mut self, scale: f32) -> Self {
+        self.props.scale = scale;
+        self
+    }
+
+    /// When the fill, text or border colour, opacity, radius, translate, scale, size or place
+    /// (from layout) of this kept element differs from the last frame's, it moves to the new
+    /// value with `motion`, a spring from the theme's tokens or one of `Motion`'s, instead of
+    /// jumping. A change while it is moving carries on from where it is and, for a spring,
+    /// at the speed it has. Needs a `key`, or the same place in the tree, to be the same
+    /// element from frame to frame. What is in the element moves with it; its size changes
+    /// but what is in it is placed at once.
+    pub fn animate(mut self, motion: impl Into<Motion>) -> Self {
+        self.props.animate = Some(motion.into());
+        self
+    }
+
+    /// How the element comes in when it is new to the view (not in the first frame): it
+    /// moves from the look `transition` names to its own.
+    pub fn enter(mut self, transition: Transition) -> Self {
+        self.props.enter = Some(transition);
+        self
+    }
+
+    /// How a keyed element goes when the view stops having it: it stays, drawn but out of
+    /// reach of the pointer, focus and keys (the tree dump marks it `leaving`), while it moves
+    /// to the look `transition` names, and is dropped then. It is out of the layout at once.
+    /// If the view has it again meanwhile it comes back.
+    pub fn exit(mut self, transition: Transition) -> Self {
+        self.props.exit = Some(transition);
         self
     }
 }

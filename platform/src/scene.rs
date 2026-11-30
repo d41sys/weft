@@ -2,6 +2,7 @@
 //! offscreen, with no `weft_ui` document: the host of the code-built element tree.
 
 use std::sync::Arc;
+use std::time::Instant;
 
 use weft_base::{Point, Size};
 use weft_gfx::{DisplayList, Renderer, RgbaImage};
@@ -114,6 +115,15 @@ pub trait Scene {
     /// Whether `frame` would return something new. Input that leaves this false draws nothing.
     fn is_dirty(&self) -> bool;
 
+    /// Whether something moves with time: while it does the window asks for a frame after
+    /// each frame, and tells the scene how much real time passed with `advance`.
+    fn is_animating(&self) -> bool {
+        false
+    }
+
+    /// `seconds` of real time passed since the last frame in which the scene was animating.
+    fn advance(&mut self, _seconds: f32) {}
+
     /// What to draw now, with the fonts its text needs. Called for every redraw; a scene with
     /// nothing new returns the list it returned before.
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem);
@@ -142,7 +152,14 @@ struct Host<'a, S: Scene> {
     /// The shape the window shows now.
     cursor: Cursor,
     error: Option<String>,
+    /// When the last frame was drawn while the scene was animating; `None` while it is not,
+    /// so the first frame of a movement has no time behind it.
+    last_tick: Option<Instant>,
 }
+
+/// The longest time one frame advances the scene: a stall (a dragged window, a sleeping
+/// machine) must not make a movement jump.
+const MAX_FRAME_SECONDS: f32 = 0.1;
 
 /// How many logical px one notch of a wheel that counts in lines moves.
 const LINE_PX: f32 = 40.0;
@@ -219,8 +236,19 @@ impl<S: Scene> Host<'_, S> {
 
     fn redraw(&mut self) {
         let Some(live) = &mut self.live else { return };
+        let now = Instant::now();
+        if let Some(last) = self.last_tick {
+            let dt = now.duration_since(last).as_secs_f32();
+            self.scene.advance(dt.min(MAX_FRAME_SECONDS));
+        }
         let (list, fonts) = self.scene.frame();
         live.surf.draw(fonts, list);
+        if self.scene.is_animating() {
+            self.last_tick = Some(now);
+            live.surf.window.request_redraw();
+        } else {
+            self.last_tick = None;
+        }
     }
 
     /// After input: the pointer shape follows the scene, and a frame is asked for only when
@@ -338,7 +366,8 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
 
 /// Opens a window of logical `size` and runs `scene` in it until the window closes.
 /// Frames are drawn on demand: after input that made the scene dirty, a resize, a change of
-/// scale or of the system appearance.
+/// scale or of the system appearance, and, while the scene says it is animating, one after
+/// another with the real time between them passed to `Scene::advance`.
 pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), String> {
     if objc2_foundation::MainThreadMarker::new().is_none() {
         return Err("weft_platform::run_scene must be called on the main thread".to_string());
@@ -354,6 +383,7 @@ pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), 
         mods: Mods::default(),
         cursor: Cursor::Default,
         error: None,
+        last_tick: None,
     };
     event_loop
         .run_app(&mut host)

@@ -10,6 +10,7 @@ name = "weft"
 
 [dependencies]
 weft-base.workspace = true
+weft-anim.workspace = true
 weft-text.workspace = true
 weft-gfx.workspace = true
 weft-platform.workspace = true

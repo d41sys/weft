@@ -20,13 +20,17 @@
 //! A `Runtime` holds the state, runs the view when the state changed, lays the
 //! elements out, shapes their text and builds a display list. It keeps the tree between
 //! frames, matching a new one to it by key, so what did not change is not shaped or placed
-//! again. It takes pointer, focus and key input. It needs no window: tests press elements,
-//! move the pointer, send keys, read the tree as JSON and take pictures.
+//! again. It takes pointer, focus and key input. An element with `animate` moves to a new
+//! value over time instead of jumping, and one with `enter` and `exit` comes and goes the
+//! same way (see the `motion` module); the clock is the caller's: `Runtime::advance`. It
+//! needs no window: tests press elements, move the pointer, send keys, step time, read the
+//! tree as JSON and take pictures.
 //! `run` shows the same runtime in a window.
 
 mod cli;
 mod el;
 mod keep;
+pub mod motion;
 mod paint;
 mod runtime;
 mod shaping;
@@ -37,6 +41,7 @@ pub use el::{
     Align, Cursor, DragEvent, DragPhase, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
     WheelEvent, col, el, memo, row, text,
 };
+pub use motion::Transition;
 pub use runtime::Runtime;
 pub use shaping::Stats;
 pub use theme::{
@@ -90,6 +95,14 @@ impl<S> Scene for Runtime<S> {
         Runtime::is_dirty(self)
     }
 
+    fn is_animating(&self) -> bool {
+        Runtime::is_animating(self)
+    }
+
+    fn advance(&mut self, seconds: f32) {
+        Runtime::advance(self, seconds);
+    }
+
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {
         self.parts()
     }
@@ -97,7 +110,7 @@ impl<S> Scene for Runtime<S> {
 
 /// Opens a window of logical `size` and runs `view` over `state` until the window closes.
 /// A frame is drawn only after something changed: a press that ran a handler, a resize,
-/// a change of scale or of the system appearance.
+/// a change of scale or of the system appearance, or, while something moves, every frame.
 pub fn run<S: 'static>(
     title: &str,
     size: (f32, f32),
