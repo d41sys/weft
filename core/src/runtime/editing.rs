@@ -160,11 +160,7 @@ impl<S> Runtime<S> {
                     self.copy(t);
                 }
             }
-            Intent::Paste => {
-                if let Some(t) = self.clipboard() {
-                    self.edit_field(fi, |b, _, now| b.insert(&t, now));
-                }
-            }
+            Intent::Paste => self.paste_clipboard(fi),
             Intent::Undo => {
                 self.edit_field(fi, |b, _, _| b.undo());
             }

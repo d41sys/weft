@@ -19,8 +19,10 @@ mod block;
 mod code;
 mod doc;
 pub mod highlight;
+mod html;
 mod repair;
 mod table;
 mod view;
 
 pub use doc::Markdown;
+pub use html::to_html;

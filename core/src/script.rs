@@ -26,6 +26,8 @@
 //! dblclick 40 60            # two clicks in a row (a word is selected); tripleclick: three
 //! shift-click 90 60         # a click with Shift held (grows a field's selection)
 //! paste some text           # puts the text into the focused field, as a paste does
+//! paste-html <p>Hi</p>      # the clipboard holds only this HTML, and it is pasted: a field takes
+//!                           # its text
 //! select-all                # selects all the text of the focused field; with none, all the
 //!                           # selectable text in the scroll view that has the focus, or the window
 //! copy                      # Cmd+C's copy of the selection of text outside fields
@@ -54,6 +56,7 @@
 //! a11y out.json             # the tree the tool has, written to a file
 //! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard; `\n`, `\t` and
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
+//! expect-clipboard-html <ul>  # the HTML that a copy put on the clipboard has this in it
 //! expect-missing dialog     # no element has this key
 //! shot out.png              # the picture, written to a file
 //! tree out.json             # the elements, written to a file
@@ -332,6 +335,7 @@ enum Cmd {
     },
     ImeUnmark,
     Paste(String),
+    PasteHtml(String),
     SelectAll,
     Copy,
     CopyMarkdown,
@@ -353,6 +357,7 @@ enum Cmd {
         want: String,
     },
     ExpectClipboard(String),
+    ExpectClipboardHtml(String),
     ExpectMissing(String),
     Shot(PathBuf),
     Tree(PathBuf),
@@ -604,6 +609,7 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             Cmd::ImeUnmark
         }
         "paste" => Cmd::Paste(rest_text(rest, name)?),
+        "paste-html" => Cmd::PasteHtml(rest_text(rest, name)?),
         "ime-cancel" => {
             w.end()?;
             Cmd::ImeCancel
@@ -662,6 +668,13 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 _ => raw,
             };
             Cmd::ExpectClipboard(unescape(text))
+        }
+        "expect-clipboard-html" => {
+            let raw = w.rest.trim();
+            if raw.is_empty() {
+                return Err("`expect-clipboard-html` needs the text".into());
+            }
+            Cmd::ExpectClipboardHtml(unescape(raw))
         }
         "expect-missing" => {
             let key = w.word("a key")?.to_string();
@@ -941,6 +954,15 @@ fn execute<S>(
                 return Err("no text field has the focus".into());
             }
         }
+        Cmd::PasteHtml(html) => {
+            rt.set_clipboard_item(weft_platform::ClipboardItem {
+                html: Some(html.clone()),
+                ..Default::default()
+            });
+            if !rt.paste() {
+                return Err("no text field has the focus".into());
+            }
+        }
         Cmd::SelectAll => {
             if !rt.select_all() && !rt.select_all_content() {
                 return Err("no text field has the focus and nothing is selectable".into());
@@ -1017,6 +1039,21 @@ fn execute<S>(
                         format!("expected the clipboard to hold {want:?}, but it holds {h:?}")
                     }
                     None => format!("expected the clipboard to hold {want:?}, but it is empty"),
+                });
+            }
+        }
+        Cmd::ExpectClipboardHtml(want) => {
+            let have = rt.clipboard_item().html;
+            if !have.as_deref().is_some_and(|h| h.contains(want.as_str())) {
+                return Err(match have {
+                    Some(h) => {
+                        format!(
+                            "expected the clipboard's HTML to have {want:?} in it, but it is {h:?}"
+                        )
+                    }
+                    None => format!(
+                        "expected the clipboard to hold HTML with {want:?}, but it has none"
+                    ),
                 });
             }
         }

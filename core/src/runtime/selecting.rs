@@ -21,7 +21,10 @@ use crate::el::Mods;
 use crate::field::{Grain, Part};
 use crate::keep::NodeId;
 use crate::list::{ListSpec, ListState};
-use crate::select::{CopySep, END, Pos, Seg, Selection, align, byte_of_grapheme, graphemes_before};
+use crate::select::{
+    CopySep, END, Pos, Seg, Selection, align, byte_of_grapheme, graphemes_before, paragraph_html,
+};
+use weft_platform::ClipboardItem;
 
 /// How near the edge of a view the pointer has to be, in px, for a selection being dragged to
 /// scroll it.
@@ -803,9 +806,10 @@ impl<S> Runtime<S> {
         }
     }
 
-    /// The source of the blocks the parts are in, as Markdown, one blank line between pieces; the
-    /// text of what has no source.
-    fn markdown_text(&self, items: &[Item], flags: &Flags) -> String {
+    /// The pieces of the selection as the blocks they are in: the source of a block that has one
+    /// (as Markdown, or as the HTML of it when `html`), the text of the rest (as written, or as a
+    /// paragraph of HTML).
+    fn source_chunks(&self, items: &[Item], flags: &Flags, html: bool) -> Vec<String> {
         let mut chunks: Vec<String> = Vec::new();
         let mut i = 0;
         while i < items.len() {
@@ -821,28 +825,61 @@ impl<S> Runtime<S> {
                     {
                         j += 1;
                     }
-                    chunks.push(self.block_markdown(b, &items[i..j], items.len() == 1, flags));
+                    let md = self.block_markdown(b, &items[i..j], items.len() == 1, flags);
+                    chunks.push(match self.nodes[b].props.source.as_deref() {
+                        Some(src) if html && !md.is_empty() => (src.html)(&md),
+                        _ => md,
+                    });
                     i = j;
                 }
                 None => {
-                    chunks.push(self.item_text(&items[i]));
+                    let t = self.item_text(&items[i]);
+                    chunks.push(if html && !t.is_empty() {
+                        paragraph_html(&t)
+                    } else {
+                        t
+                    });
                     i += 1;
                 }
             }
         }
         chunks.retain(|c| !c.is_empty());
-        chunks.join("\n\n")
+        chunks
     }
 
-    /// The selected text: plain, or as Markdown. `None` when nothing is selected. Works on the
-    /// tree as it is, without bringing it up to date.
-    fn selection_string(&self, markdown: bool) -> Option<String> {
+    /// The source of the blocks the parts are in, as Markdown, one blank line between pieces; the
+    /// text of what has no source.
+    fn markdown_text(&self, items: &[Item], flags: &Flags) -> String {
+        self.source_chunks(items, flags, false).join("\n\n")
+    }
+
+    /// The parts as HTML built from their structure: a block made from Markdown as what that
+    /// says (lists, tables, code, links), other text as paragraphs.
+    fn selection_html(&self, items: &[Item], flags: &Flags) -> String {
+        let body = self.source_chunks(items, flags, true).concat();
+        if body.is_empty() {
+            return body;
+        }
+        // The charset line is how a program that pastes knows the text is UTF-8.
+        format!("<meta charset=\"utf-8\">{body}")
+    }
+
+    /// What is selected, cut into parts, with the flags that say which text can be copied.
+    /// `None` when nothing is selected. Works on the tree as it is.
+    fn selection_items(&self) -> Option<(Vec<Item>, Flags)> {
         let sel = self.selection.as_ref().filter(|s| !s.is_empty())?;
         let (a, f) = sel.ordered();
         let (start, end) = (self.cut_of(a)?, self.cut_of(f)?);
         let flags = self.flags();
         let mut items = Vec::new();
         self.collect(0, &start, &end, &flags, &mut items);
+        Some((items, flags))
+    }
+
+    /// The selected text: plain, or as Markdown. `None` when nothing is selected. Works on the
+    /// tree as it is, without bringing it up to date.
+    fn selection_string(&self, markdown: bool) -> Option<String> {
+        let (items, flags) = self.selection_items()?;
         Some(if markdown {
             self.markdown_text(&items, &flags)
         } else {
@@ -869,14 +906,27 @@ impl<S> Runtime<S> {
         self.copy_selected(true)
     }
 
+    /// Copies the selection: as Markdown the text alone; else the text and, beside it, the HTML
+    /// built from the structure it was cut from.
     pub(super) fn copy_selected(&mut self, markdown: bool) -> bool {
-        match self.selection_string(markdown) {
-            Some(t) if !t.is_empty() => {
-                self.copy(t);
-                true
+        let Some((items, flags)) = self.selection_items() else {
+            return false;
+        };
+        if markdown {
+            let text = self.markdown_text(&items, &flags);
+            if text.is_empty() {
+                return false;
             }
-            _ => false,
+            self.copy(text);
+        } else {
+            let text = self.plain_text(&items, &flags);
+            if text.is_empty() {
+                return false;
+            }
+            let html = self.selection_html(&items, &flags);
+            self.copy_item(ClipboardItem::text_and_html(text, html));
         }
+        true
     }
 
     // ---- Selecting ----

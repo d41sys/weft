@@ -91,6 +91,7 @@ pub use theme::{
 };
 pub use weft_base::{Color, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, ImageData, RgbaImage};
+pub use weft_platform::{CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat};
 
 use weft_platform::Scene;
 use weft_text::FontSystem;
