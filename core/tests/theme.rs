@@ -1,6 +1,6 @@
 //! Tokens: contrast that people can read, themes that blend, accents that keep their text legible.
 
-use weft::{Color, ColorExt, Scheme, Theme};
+use weft::{Color, ColorExt, Edges, Margin, Scheme, TextSize, Theme};
 
 fn both() -> [(&'static str, Theme); 2] {
     [("light", Theme::light()), ("dark", Theme::dark())]
@@ -92,6 +92,47 @@ fn mix_moves_colours_and_numbers_between_the_ends() {
 
     assert_eq!(Theme::mix(&a, &b, 0.25).scheme, Scheme::Light);
     assert_eq!(Theme::mix(&a, &b, 0.75).scheme, Scheme::Dark);
+}
+
+#[test]
+fn prose_tokens_blend_like_the_rest() {
+    let a = Theme::light();
+    let mut b = a.clone();
+    b.prose.heading_margin[1] = Margin::new(20.0, 10.0);
+    b.prose.rule_margin = Margin::new(8.0, 8.0);
+    b.prose.cell_pad = Edges::xy(20.0, 12.0);
+    b.prose.quote_text = Some(Color::BLACK);
+    b.prose.cell_text = Some(TextSize {
+        size: 17.0,
+        line: 30.0,
+    });
+    let m = Theme::mix(&a, &b, 0.25);
+    assert_eq!(m.prose.heading_margin[0], Margin::default());
+    assert_eq!(m.prose.heading_margin[1], Margin::new(5.0, 2.5));
+    assert_eq!(m.prose.rule_margin, Margin::new(2.0, 2.0));
+    assert_eq!(m.prose.cell_pad, Edges::xy(12.5, 7.5));
+    // A value that is there at one end and not at the other switches halfway.
+    assert_eq!(Theme::mix(&a, &b, 0.25).prose.quote_text, None);
+    assert_eq!(
+        Theme::mix(&a, &b, 0.75).prose.quote_text,
+        Some(Color::BLACK)
+    );
+    assert_eq!(m.prose.cell_text, None);
+}
+
+#[test]
+fn the_prose_defaults_are_the_values_the_blocks_always_had() {
+    for (name, t) in both() {
+        let p = t.prose;
+        assert_eq!(p.heading_margin, [Margin::default(); 6], "{name}");
+        assert_eq!(p.rule_margin, Margin::default(), "{name}");
+        assert_eq!((p.quote_pad_x, p.quote_pad_y), (12.0, 12.0), "{name}");
+        assert_eq!(p.quote_bar_pad_y, 0.0, "{name}");
+        assert_eq!(p.quote_text, None, "{name}");
+        assert_eq!((p.code_pad_x, p.code_pad_y), (12.0, 12.0), "{name}");
+        assert_eq!(p.cell_text, None, "{name}");
+        assert_eq!(p.cell_pad, Edges::xy(10.0, 6.0), "{name}");
+    }
 }
 
 #[test]

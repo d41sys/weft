@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, CopySep, El, Role, Span, TextAlign, Theme, col, el, icon, rich, row, span,
-    text,
+    Act, Align, Builtin, CopySep, Edges, El, Margin, Role, Span, TextAlign, Theme, col, el, icon,
+    rich, row, span, text,
 };
 
 use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, Item, Run, STRIKE};
@@ -153,7 +153,7 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
         } => list(*start, *tight, items, key, cx),
         Block::Code(c) => code::code_block(c, key, cx),
         Block::Table(tb) => table::table(tb, key, cx),
-        Block::Rule => el().key(key).h(1.0).shrink(0.0).fill(cx.t.colors.line),
+        Block::Rule => rule(key, cx),
         Block::Html(h) => {
             let t = cx.t;
             rich([span(h.as_str()).mono()])
@@ -163,6 +163,24 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
                 .color(t.colors.text_muted)
         }
     }
+}
+
+/// A thematic break: a line, with its margin above and below when the theme gives it any.
+fn rule<S: 'static>(key: String, cx: &Ctx<S>) -> El<S> {
+    let t = cx.t;
+    let m = t.prose.rule_margin;
+    let line = el().h(1.0).shrink(0.0).fill(t.colors.line);
+    if m == Margin::default() {
+        return line.key(key);
+    }
+    col()
+        .key(key.clone())
+        .pad_edges(Edges {
+            top: m.above,
+            bottom: m.below,
+            ..Edges::default()
+        })
+        .child(line.key(format!("{key}/line")))
 }
 
 fn heading<S: 'static>(level: u8, runs: &[Run], key: String, cx: &Ctx<S>) -> El<S> {
@@ -182,9 +200,15 @@ fn heading<S: 'static>(level: u8, runs: &[Run], key: String, cx: &Ctx<S>) -> El<
         t.colors.text_strong
     };
     let c = Ctx { ink, ..*cx };
+    let m = p.heading_margin[usize::from(level.clamp(1, 6) - 1)];
     runs_el(runs, h.size, h.line, &c, key)
         .role(Role::Heading)
         .weight(p.heading_weight)
+        .pad_edges(Edges {
+            top: m.above,
+            bottom: m.below,
+            ..Edges::default()
+        })
 }
 
 /// A quote: its blocks first, then the box with a bar or a panel round them.
@@ -192,8 +216,15 @@ fn quote<S: 'static>(blocks: &[Block], key: String, cx: &Ctx<S>) -> El<S> {
     let t = cx.t;
     let soft = cx.opts.style.quote == Quote::Soft;
     // The soft panel has the text in its own colour: the tint is what sets it apart.
-    let inner = cx.nested(if soft { cx.ink } else { t.colors.text_muted });
-    let body = as_body(stack(blocks, &key, &inner, t.prose.gap, None), &key);
+    let ink = t
+        .prose
+        .quote_text
+        .unwrap_or(if soft { cx.ink } else { t.colors.text_muted });
+    let inner = cx.nested(ink);
+    let mut body = as_body(stack(blocks, &key, &inner, t.prose.gap, None), &key);
+    if !soft {
+        body = body.pad_xy(0.0, t.prose.quote_bar_pad_y);
+    }
     quote_box(body, key, soft, cx)
 }
 
@@ -205,12 +236,12 @@ fn quote_box<S: 'static>(body: El<S>, key: String, soft: bool, cx: &Ctx<S>) -> E
             .key(key)
             .fill(t.colors.sunken)
             .radius(t.radii.medium)
-            .pad(p.quote_pad)
+            .pad_xy(p.quote_pad_x, p.quote_pad_y)
             .child(body);
     }
     row()
         .key(key.clone())
-        .gap(p.quote_pad)
+        .gap(p.quote_pad_x)
         .child(
             el().key(format!("{key}/bar"))
                 .w(p.quote_bar)

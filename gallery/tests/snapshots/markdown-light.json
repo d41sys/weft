@@ -1,6 +1,6 @@
 {
   "bounds": {
-    "h": 2640.0,
+    "h": 3300.0,
     "w": 1100.0,
     "x": 0.0,
     "y": 0.0
@@ -8,7 +8,7 @@
   "children": [
     {
       "bounds": {
-        "h": 2616.0,
+        "h": 3276.0,
         "w": 208.0,
         "x": 12.0,
         "y": 12.0
@@ -407,7 +407,7 @@
         },
         {
           "bounds": {
-            "h": 1889.0,
+            "h": 2549.0,
             "w": 190.0,
             "x": 21.0,
             "y": 697.0
@@ -419,7 +419,7 @@
             "h": 29.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 2590.0
+            "y": 3250.0
           },
           "role": "text",
           "text": "Tab, then the arrow keys"
@@ -431,7 +431,7 @@
     },
     {
       "bounds": {
-        "h": 2616.0,
+        "h": 3276.0,
         "w": 856.0,
         "x": 232.0,
         "y": 12.0
@@ -470,7 +470,7 @@
         },
         {
           "bounds": {
-            "h": 2315.0,
+            "h": 2825.0,
             "w": 840.0,
             "x": 240.0,
             "y": 84.0
@@ -3604,6 +3604,895 @@
                       },
                       "role": "text",
                       "text": "Markdown::style picks between a few looks, all drawn from the theme."
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 494.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 2415.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 2432.0
+                  },
+                  "role": "heading",
+                  "text": "Prose tokens"
+                },
+                {
+                  "bounds": {
+                    "h": 430.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 2462.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 402.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 2462.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 368.0,
+                            "w": 395.0,
+                            "x": 257.0,
+                            "y": 2462.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 351.0,
+                                "w": 395.0,
+                                "x": 257.0,
+                                "y": 2462.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 34.0,
+                                    "w": 395.0,
+                                    "x": 257.0,
+                                    "y": 2462.0
+                                  },
+                                  "key": "prose-default/b1",
+                                  "role": "heading",
+                                  "text": "A heading"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 395.0,
+                                    "x": 257.0,
+                                    "y": 2508.0
+                                  },
+                                  "key": "prose-default/b2",
+                                  "role": "text",
+                                  "text": "Some text under it, then a smaller heading."
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 28.0,
+                                    "w": 395.0,
+                                    "x": 257.0,
+                                    "y": 2542.0
+                                  },
+                                  "key": "prose-default/b3",
+                                  "role": "heading",
+                                  "text": "The next one"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 395.0,
+                                    "x": 257.0,
+                                    "y": 2582.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 3.0,
+                                        "x": 257.0,
+                                        "y": 2582.0
+                                      },
+                                      "key": "prose-default/b4/bar",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 380.0,
+                                        "x": 272.0,
+                                        "y": 2582.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 22.0,
+                                            "w": 380.0,
+                                            "x": 272.0,
+                                            "y": 2582.0
+                                          },
+                                          "key": "prose-default/b4/0",
+                                          "role": "text",
+                                          "text": "A quote, with room of its own and a colour."
+                                        }
+                                      ],
+                                      "key": "prose-default/b4/body",
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "prose-default/b4",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 1.0,
+                                    "w": 395.0,
+                                    "x": 257.0,
+                                    "y": 2616.0
+                                  },
+                                  "key": "prose-default/b5",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 78.0,
+                                    "w": 395.0,
+                                    "x": 257.0,
+                                    "y": 2629.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 32.0,
+                                        "w": 393.0,
+                                        "x": 258.0,
+                                        "y": 2630.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 13.0,
+                                            "w": 21.34291648864746,
+                                            "x": 270.0,
+                                            "y": 2639.5
+                                          },
+                                          "key": "prose-default/b6/label",
+                                          "role": "text",
+                                          "text": "rust"
+                                        },
+                                        {
+                                          "bounds": {
+                                            "h": 24.0,
+                                            "w": 60.67765426635742,
+                                            "x": 578.3223876953125,
+                                            "y": 2634.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 13.0,
+                                                "w": 13.0,
+                                                "x": 586.3223876953125,
+                                                "y": 2639.5
+                                              },
+                                              "decorative": true,
+                                              "role": "image"
+                                            },
+                                            {
+                                              "bounds": {
+                                                "h": 13.0,
+                                                "w": 27.677654266357425,
+                                                "x": 603.3223876953125,
+                                                "y": 2639.5
+                                              },
+                                              "role": "text",
+                                              "text": "Copy"
+                                            }
+                                          ],
+                                          "focusable": true,
+                                          "key": "prose-default/b6/copy",
+                                          "label": "Copy code",
+                                          "role": "button"
+                                        }
+                                      ],
+                                      "key": "prose-default/b6/strip",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 44.0,
+                                        "w": 393.0,
+                                        "x": 258.0,
+                                        "y": 2662.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 20.0,
+                                            "w": 369.0,
+                                            "x": 270.0,
+                                            "y": 2674.0
+                                          },
+                                          "key": "prose-default/b6/code",
+                                          "role": "text",
+                                          "text": "let n = words(\"a b c\");"
+                                        }
+                                      ],
+                                      "key": "prose-default/b6/body",
+                                      "role": "generic",
+                                      "scroll": {
+                                        "at_end": true,
+                                        "max_x": 0.0,
+                                        "max_y": 0.0,
+                                        "x": 0.0,
+                                        "y": 0.0
+                                      }
+                                    }
+                                  ],
+                                  "key": "prose-default/b6",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 94.0,
+                                    "w": 395.0,
+                                    "x": 257.0,
+                                    "y": 2719.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 94.0,
+                                        "w": 395.0,
+                                        "x": 257.0,
+                                        "y": 2719.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 94.0,
+                                            "w": 114.28103637695312,
+                                            "x": 257.0,
+                                            "y": 2719.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 92.0,
+                                                "w": 112.28103637695312,
+                                                "x": 258.0,
+                                                "y": 2720.0
+                                              },
+                                              "children": [
+                                                {
+                                                  "bounds": {
+                                                    "h": 30.0,
+                                                    "w": 54.61697769165039,
+                                                    "x": 258.0,
+                                                    "y": 2720.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 18.0,
+                                                        "w": 34.61697769165039,
+                                                        "x": 268.0,
+                                                        "y": 2726.0
+                                                      },
+                                                      "key": "prose-default/b7/r0c0/t",
+                                                      "role": "text",
+                                                      "text": "name"
+                                                    }
+                                                  ],
+                                                  "key": "prose-default/b7/r0c0",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 30.0,
+                                                    "w": 56.664058685302734,
+                                                    "x": 313.6169738769531,
+                                                    "y": 2720.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 18.0,
+                                                        "w": 36.664058685302734,
+                                                        "x": 323.6169738769531,
+                                                        "y": 2726.0
+                                                      },
+                                                      "key": "prose-default/b7/r0c1/t",
+                                                      "role": "text",
+                                                      "text": "kind"
+                                                    }
+                                                  ],
+                                                  "key": "prose-default/b7/r0c1",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 30.0,
+                                                    "w": 54.61697769165039,
+                                                    "x": 258.0,
+                                                    "y": 2751.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 18.0,
+                                                        "w": 34.61697769165039,
+                                                        "x": 268.0,
+                                                        "y": 2757.0
+                                                      },
+                                                      "key": "prose-default/b7/r1c0/t",
+                                                      "role": "text",
+                                                      "text": "alpha"
+                                                    }
+                                                  ],
+                                                  "key": "prose-default/b7/r1c0",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 30.0,
+                                                    "w": 56.664058685302734,
+                                                    "x": 313.6169738769531,
+                                                    "y": 2751.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 18.0,
+                                                        "w": 36.664058685302734,
+                                                        "x": 323.6169738769531,
+                                                        "y": 2757.0
+                                                      },
+                                                      "key": "prose-default/b7/r1c1/t",
+                                                      "role": "text",
+                                                      "text": "text"
+                                                    }
+                                                  ],
+                                                  "key": "prose-default/b7/r1c1",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 30.0,
+                                                    "w": 54.61697769165039,
+                                                    "x": 258.0,
+                                                    "y": 2782.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 18.0,
+                                                        "w": 34.61697769165039,
+                                                        "x": 268.0,
+                                                        "y": 2788.0
+                                                      },
+                                                      "key": "prose-default/b7/r2c0/t",
+                                                      "role": "text",
+                                                      "text": "beta"
+                                                    }
+                                                  ],
+                                                  "key": "prose-default/b7/r2c0",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 30.0,
+                                                    "w": 56.664058685302734,
+                                                    "x": 313.6169738769531,
+                                                    "y": 2782.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 18.0,
+                                                        "w": 36.664058685302734,
+                                                        "x": 323.6169738769531,
+                                                        "y": 2788.0
+                                                      },
+                                                      "key": "prose-default/b7/r2c1/t",
+                                                      "role": "text",
+                                                      "text": "image"
+                                                    }
+                                                  ],
+                                                  "key": "prose-default/b7/r2c1",
+                                                  "role": "generic"
+                                                }
+                                              ],
+                                              "key": "prose-default/b7/grid",
+                                              "role": "generic"
+                                            }
+                                          ],
+                                          "key": "prose-default/b7/box",
+                                          "role": "generic"
+                                        }
+                                      ],
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "prose-default/b7",
+                                  "role": "generic",
+                                  "scroll": {
+                                    "at_end": true,
+                                    "max_x": 0.0,
+                                    "max_y": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0
+                                  }
+                                }
+                              ],
+                              "key": "prose-default",
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 395.0,
+                                "x": 257.0,
+                                "y": 2817.0
+                              },
+                              "role": "text",
+                              "text": "the theme's prose"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 402.0,
+                            "w": 395.0,
+                            "x": 668.0,
+                            "y": 2462.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 385.0,
+                                "w": 395.0,
+                                "x": 668.0,
+                                "y": 2462.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 42.0,
+                                    "w": 395.0,
+                                    "x": 668.0,
+                                    "y": 2462.0
+                                  },
+                                  "key": "prose-set/b1",
+                                  "role": "heading",
+                                  "text": "A heading"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 395.0,
+                                    "x": 668.0,
+                                    "y": 2516.0
+                                  },
+                                  "key": "prose-set/b2",
+                                  "role": "text",
+                                  "text": "Some text under it, then a smaller heading."
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 395.0,
+                                    "x": 668.0,
+                                    "y": 2550.0
+                                  },
+                                  "key": "prose-set/b3",
+                                  "role": "heading",
+                                  "text": "The next one"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 34.0,
+                                    "w": 395.0,
+                                    "x": 668.0,
+                                    "y": 2606.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 34.0,
+                                        "w": 3.0,
+                                        "x": 668.0,
+                                        "y": 2606.0
+                                      },
+                                      "key": "prose-set/b4/bar",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 34.0,
+                                        "w": 372.0,
+                                        "x": 691.0,
+                                        "y": 2606.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 22.0,
+                                            "w": 372.0,
+                                            "x": 691.0,
+                                            "y": 2612.0
+                                          },
+                                          "key": "prose-set/b4/0",
+                                          "role": "text",
+                                          "text": "A quote, with room of its own and a colour."
+                                        }
+                                      ],
+                                      "key": "prose-set/b4/body",
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "prose-set/b4",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 17.0,
+                                    "w": 395.0,
+                                    "x": 668.0,
+                                    "y": 2652.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 1.0,
+                                        "w": 395.0,
+                                        "x": 668.0,
+                                        "y": 2660.0
+                                      },
+                                      "key": "prose-set/b5/line",
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "prose-set/b5",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 66.0,
+                                    "w": 395.0,
+                                    "x": 668.0,
+                                    "y": 2681.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 32.0,
+                                        "w": 393.0,
+                                        "x": 669.0,
+                                        "y": 2682.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 13.0,
+                                            "w": 21.34291648864746,
+                                            "x": 689.0,
+                                            "y": 2691.5
+                                          },
+                                          "key": "prose-set/b6/label",
+                                          "role": "text",
+                                          "text": "rust"
+                                        },
+                                        {
+                                          "bounds": {
+                                            "h": 24.0,
+                                            "w": 60.67765426635742,
+                                            "x": 981.3223876953124,
+                                            "y": 2686.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 13.0,
+                                                "w": 13.0,
+                                                "x": 989.3223876953124,
+                                                "y": 2691.5
+                                              },
+                                              "decorative": true,
+                                              "role": "image"
+                                            },
+                                            {
+                                              "bounds": {
+                                                "h": 13.0,
+                                                "w": 27.677654266357425,
+                                                "x": 1006.3223876953124,
+                                                "y": 2691.5
+                                              },
+                                              "role": "text",
+                                              "text": "Copy"
+                                            }
+                                          ],
+                                          "focusable": true,
+                                          "key": "prose-set/b6/copy",
+                                          "label": "Copy code",
+                                          "role": "button"
+                                        }
+                                      ],
+                                      "key": "prose-set/b6/strip",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 32.0,
+                                        "w": 393.0,
+                                        "x": 669.0,
+                                        "y": 2714.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 20.0,
+                                            "w": 353.0,
+                                            "x": 689.0,
+                                            "y": 2720.0
+                                          },
+                                          "key": "prose-set/b6/code",
+                                          "role": "text",
+                                          "text": "let n = words(\"a b c\");"
+                                        }
+                                      ],
+                                      "key": "prose-set/b6/body",
+                                      "role": "generic",
+                                      "scroll": {
+                                        "at_end": true,
+                                        "max_x": 0.0,
+                                        "max_y": 0.0,
+                                        "x": 0.0,
+                                        "y": 0.0
+                                      }
+                                    }
+                                  ],
+                                  "key": "prose-set/b6",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 88.0,
+                                    "w": 395.0,
+                                    "x": 668.0,
+                                    "y": 2759.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 88.0,
+                                        "w": 395.0,
+                                        "x": 668.0,
+                                        "y": 2759.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 88.0,
+                                            "w": 133.43069458007812,
+                                            "x": 668.0,
+                                            "y": 2759.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 86.0,
+                                                "w": 131.43069458007812,
+                                                "x": 669.0,
+                                                "y": 2760.0
+                                              },
+                                              "children": [
+                                                {
+                                                  "bounds": {
+                                                    "h": 28.0,
+                                                    "w": 64.23538208007812,
+                                                    "x": 669.0,
+                                                    "y": 2760.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 16.0,
+                                                        "w": 32.235382080078125,
+                                                        "x": 685.0,
+                                                        "y": 2764.0
+                                                      },
+                                                      "key": "prose-set/b7/r0c0/t",
+                                                      "role": "text",
+                                                      "text": "name"
+                                                    }
+                                                  ],
+                                                  "key": "prose-set/b7/r0c0",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 28.0,
+                                                    "w": 66.1953125,
+                                                    "x": 734.2353515625,
+                                                    "y": 2760.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 16.0,
+                                                        "w": 34.1953125,
+                                                        "x": 750.2353515625,
+                                                        "y": 2764.0
+                                                      },
+                                                      "key": "prose-set/b7/r0c1/t",
+                                                      "role": "text",
+                                                      "text": "kind"
+                                                    }
+                                                  ],
+                                                  "key": "prose-set/b7/r0c1",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 28.0,
+                                                    "w": 64.23538208007812,
+                                                    "x": 669.0,
+                                                    "y": 2789.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 16.0,
+                                                        "w": 32.235382080078125,
+                                                        "x": 685.0,
+                                                        "y": 2793.0
+                                                      },
+                                                      "key": "prose-set/b7/r1c0/t",
+                                                      "role": "text",
+                                                      "text": "alpha"
+                                                    }
+                                                  ],
+                                                  "key": "prose-set/b7/r1c0",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 28.0,
+                                                    "w": 66.1953125,
+                                                    "x": 734.2353515625,
+                                                    "y": 2789.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 16.0,
+                                                        "w": 34.1953125,
+                                                        "x": 750.2353515625,
+                                                        "y": 2793.0
+                                                      },
+                                                      "key": "prose-set/b7/r1c1/t",
+                                                      "role": "text",
+                                                      "text": "text"
+                                                    }
+                                                  ],
+                                                  "key": "prose-set/b7/r1c1",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 28.0,
+                                                    "w": 64.23538208007812,
+                                                    "x": 669.0,
+                                                    "y": 2818.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 16.0,
+                                                        "w": 32.235382080078125,
+                                                        "x": 685.0,
+                                                        "y": 2822.0
+                                                      },
+                                                      "key": "prose-set/b7/r2c0/t",
+                                                      "role": "text",
+                                                      "text": "beta"
+                                                    }
+                                                  ],
+                                                  "key": "prose-set/b7/r2c0",
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 28.0,
+                                                    "w": 66.1953125,
+                                                    "x": 734.2353515625,
+                                                    "y": 2818.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 16.0,
+                                                        "w": 34.1953125,
+                                                        "x": 750.2353515625,
+                                                        "y": 2822.0
+                                                      },
+                                                      "key": "prose-set/b7/r2c1/t",
+                                                      "role": "text",
+                                                      "text": "image"
+                                                    }
+                                                  ],
+                                                  "key": "prose-set/b7/r2c1",
+                                                  "role": "generic"
+                                                }
+                                              ],
+                                              "key": "prose-set/b7/grid",
+                                              "role": "generic"
+                                            }
+                                          ],
+                                          "key": "prose-set/b7/box",
+                                          "role": "generic"
+                                        }
+                                      ],
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "prose-set/b7",
+                                  "role": "generic",
+                                  "scroll": {
+                                    "at_end": true,
+                                    "max_x": 0.0,
+                                    "max_y": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0
+                                  }
+                                }
+                              ],
+                              "key": "prose-set",
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 395.0,
+                                "x": 668.0,
+                                "y": 2851.0
+                              },
+                              "role": "text",
+                              "text": "margins, room in quote, code and cells, a quote colour, cell type"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 2876.0
+                      },
+                      "role": "text",
+                      "text": "Markdown::prose sets the spacing, quote colour and table type of one message."
                     }
                   ],
                   "role": "generic"

@@ -8,6 +8,7 @@
 use weft_base::{Color, Point};
 
 use crate::Shadow;
+use crate::el::Edges;
 
 /// The two looks the system can ask for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -249,13 +250,52 @@ pub struct Prose {
     pub h5: TextSize,
     pub h6: TextSize,
     pub heading_weight: u16,
-    /// The bar at the side of a block quote, and the room between it and the text.
+    /// Room added above and below a heading, by level (1 to 6, so `heading_margin[0]` is the
+    /// `h1`'s). It comes on top of `gap`, which is between every two blocks; none by default.
+    pub heading_margin: [Margin; 6],
+    /// Room added above and below a thematic break (`---`), on top of `gap`.
+    pub rule_margin: Margin,
+    /// The width of the bar at the side of a block quote.
     pub quote_bar: f32,
-    pub quote_pad: f32,
-    /// The room inside a code block and inside a table cell.
-    pub code_pad: f32,
-    pub cell_pad_x: f32,
-    pub cell_pad_y: f32,
+    /// A quote's room along the line: between its bar and the text, and at the left and right
+    /// of a soft panel's text.
+    pub quote_pad_x: f32,
+    /// A soft quote's room above and below its text.
+    pub quote_pad_y: f32,
+    /// Room above and below the text of a quote with a bar; the bar is as tall as the quote
+    /// is, so it grows with this. None by default: the bar runs the height of the text.
+    pub quote_bar_pad_y: f32,
+    /// The colour of a quote's text, or `None` for the usual: `text_muted` beside a bar, and
+    /// the body's colour on a soft panel.
+    pub quote_text: Option<Color>,
+    /// The room inside a block of code, and at the sides of the strip over it.
+    pub code_pad_x: f32,
+    pub code_pad_y: f32,
+    /// The size and line height of the text in a table cell, or `None` for `Type::sm`.
+    pub cell_text: Option<TextSize>,
+    /// The room inside a table cell.
+    pub cell_pad: Edges,
+}
+
+/// Room above and below a block, in logical px.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Margin {
+    pub above: f32,
+    pub below: f32,
+}
+
+impl Margin {
+    pub const fn new(above: f32, below: f32) -> Margin {
+        Margin { above, below }
+    }
+}
+
+impl Prose {
+    /// The same margins above and below the headings of every level.
+    pub fn heading_margins(mut self, margin: Margin) -> Prose {
+        self.heading_margin = [margin; 6];
+        self
+    }
 }
 
 /// The colours of code: the surface it sits on and the text drawn on it. Each reads at AA
@@ -324,6 +364,22 @@ impl Blend for &'static str {
     }
 }
 
+impl<T: Blend> Blend for Option<T> {
+    fn blend(&self, to: &Option<T>, t: f32) -> Option<T> {
+        match (self, to) {
+            (Some(a), Some(b)) => Some(a.blend(b, t)),
+            _ if t < 0.5 => self.clone(),
+            _ => to.clone(),
+        }
+    }
+}
+
+impl<T: Blend, const N: usize> Blend for [T; N] {
+    fn blend(&self, to: &[T; N], t: f32) -> [T; N] {
+        std::array::from_fn(|i| self[i].blend(&to[i], t))
+    }
+}
+
 impl Blend for Scheme {
     fn blend(&self, to: &Scheme, t: f32) -> Scheme {
         if t < 0.5 { *self } else { *to }
@@ -373,8 +429,11 @@ blend_fields! {
     Scrollbar { width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade }
     Prose {
         gap, gap_tight, indent, marker_w, h1, h2, h3, h4, h5, h6, heading_weight,
-        quote_bar, quote_pad, code_pad, cell_pad_x, cell_pad_y,
+        heading_margin, rule_margin, quote_bar, quote_pad_x, quote_pad_y, quote_bar_pad_y,
+        quote_text, code_pad_x, code_pad_y, cell_text, cell_pad,
     }
+    Margin { above, below }
+    Edges { top, right, bottom, left }
     Code {
         surface, strip, plain, keyword, string, number, comment, function, ty, punctuation,
         added, removed,
@@ -437,11 +496,17 @@ fn shared_prose() -> Prose {
         h5: size(15.0, 22.0),
         h6: size(13.0, 20.0),
         heading_weight: 700,
+        heading_margin: [Margin::new(0.0, 0.0); 6],
+        rule_margin: Margin::new(0.0, 0.0),
         quote_bar: 3.0,
-        quote_pad: 12.0,
-        code_pad: 12.0,
-        cell_pad_x: 10.0,
-        cell_pad_y: 6.0,
+        quote_pad_x: 12.0,
+        quote_pad_y: 12.0,
+        quote_bar_pad_y: 0.0,
+        quote_text: None,
+        code_pad_x: 12.0,
+        code_pad_y: 12.0,
+        cell_text: None,
+        cell_pad: Edges::xy(10.0, 6.0),
     }
 }
 

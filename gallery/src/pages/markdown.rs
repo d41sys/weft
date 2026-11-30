@@ -1,6 +1,6 @@
 //! A long document with every kind of block and run: what a reply or a README is drawn as.
 
-use weft::{Align, Theme, col, row};
+use weft::{Align, Color, Edges, Margin, Prose, TextSize, Theme, col, row};
 use weft_md::{CodeHeader, Markdown, MdStyle, Quote, TableRules};
 
 use crate::Gallery;
@@ -119,6 +119,53 @@ pub const SOFT: MdStyle = MdStyle {
     table_rules: TableRules::HeadLine,
 };
 
+/// A short document with headings, a rule, a quote, code and a table: what the prose tokens set.
+pub const PROSE: &str = r#"# A heading
+
+Some text under it, then a smaller heading.
+
+## The next one
+
+> A quote, with room of its own and a colour.
+
+---
+
+```rust
+let n = words("a b c");
+```
+
+| name | kind |
+|------|------|
+| alpha | text |
+| beta | image |
+"#;
+
+/// The tokens the second copy of `PROSE` is drawn with: margins round headings and the rule,
+/// a quote with room above and below and a colour of its own, code with less room above and
+/// below than at the sides, and a table in smaller type with room that differs by side.
+pub fn spaced_prose() -> Prose {
+    let mut p = Theme::light().prose;
+    p.heading_margin[0] = Margin::new(0.0, 8.0);
+    p.heading_margin[1] = Margin::new(16.0, 0.0);
+    p.rule_margin = Margin::new(8.0, 8.0);
+    p.quote_pad_x = 20.0;
+    p.quote_bar_pad_y = 6.0;
+    p.quote_text = Some(Color::rgba8(0x3d, 0x8f, 0x7a, 255));
+    p.code_pad_x = 20.0;
+    p.code_pad_y = 6.0;
+    p.cell_text = Some(TextSize {
+        size: 12.0,
+        line: 16.0,
+    });
+    p.cell_pad = Edges {
+        top: 4.0,
+        right: 16.0,
+        bottom: 8.0,
+        left: 16.0,
+    };
+    p
+}
+
 fn doc(t: &Theme, md: &Markdown<Gallery>, cx: &weft::Cx) -> View {
     let _ = t;
     md.view(cx)
@@ -166,6 +213,26 @@ pub fn markdown(s: &Gallery, cx: &weft::Cx) -> View {
                 .child(caption(
                     t,
                     "Markdown::style picks between a few looks, all drawn from the theme.",
+                )),
+        ))
+        .child(section(
+            t,
+            "Prose tokens",
+            col()
+                .gap(t.spacing.s3)
+                .child(
+                    row()
+                        .gap(t.spacing.s4)
+                        .align(Align::Start)
+                        .child(variant("the theme's prose", &s.prose[0]))
+                        .child(variant(
+                            "margins, room in quote, code and cells, a quote colour, cell type",
+                            &s.prose[1],
+                        )),
+                )
+                .child(caption(
+                    t,
+                    "Markdown::prose sets the spacing, quote colour and table type of one message.",
                 )),
         ))
 }

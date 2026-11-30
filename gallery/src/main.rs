@@ -186,6 +186,8 @@ pub struct Gallery {
     pub markdown: Markdown<Gallery>,
     /// Markdown: the same short text in two styles.
     pub styled: [Markdown<Gallery>; 2],
+    /// Markdown: the same short text with the theme's prose tokens and with others.
+    pub prose: [Markdown<Gallery>; 2],
     /// Streaming: the reply so far, and how many of its pieces have come.
     pub stream: Markdown<Gallery>,
     pub sent: usize,
@@ -242,6 +244,21 @@ impl Gallery {
                         .on_link(follow)
                         .style(pages::SOFT);
                     md.set(pages::STYLED);
+                    md
+                },
+            ],
+            prose: [
+                {
+                    let mut md = Markdown::new().key("prose-default").on_link(follow);
+                    md.set(pages::PROSE);
+                    md
+                },
+                {
+                    let mut md = Markdown::new()
+                        .key("prose-set")
+                        .on_link(follow)
+                        .prose(pages::spaced_prose());
+                    md.set(pages::PROSE);
                     md
                 },
             ],

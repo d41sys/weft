@@ -23,7 +23,7 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         .max(tb.head.len())
         .max(tb.rows.iter().map(Vec::len).max().unwrap_or(0))
         .max(1);
-    let size = t.text.sm;
+    let size = p.cell_text.unwrap_or(t.text.sm);
     let rules = cx.opts.style.table_rules;
     let cell = |cells: &[Cell], j: usize, head: bool, row: usize| -> El<S> {
         let runs: &[_] = cells.get(j).map_or(&[], |c| c.as_slice());
@@ -45,7 +45,7 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
             } else {
                 CopySep::Tab
             })
-            .pad_xy(p.cell_pad_x, p.cell_pad_y);
+            .pad_edges(p.cell_pad);
         match rules {
             TableRules::Grid => cell = cell.fill(if head { c.sunken } else { c.raised }),
             // One line under the header, along the foot of each of its cells.

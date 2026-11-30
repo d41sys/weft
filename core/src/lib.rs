@@ -81,7 +81,7 @@ pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
 pub use el::{
-    Align, Cursor, DragEvent, DragPhase, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
+    Align, Cursor, DragEvent, DragPhase, Edges, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
     WheelEvent, col, el, memo, row, text,
 };
 pub use field::{text_area, text_field};
@@ -96,7 +96,7 @@ pub use select::CopySep;
 pub use shaping::Stats;
 pub use spell::{PAUSE as SPELL_PAUSE, Speller, SystemSpeller, WordList};
 pub use theme::{
-    Code, ColorExt, Colors, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
+    Code, ColorExt, Colors, Margin, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
     Spacing, SpringSpec, TextSize, Theme, Type, Weights,
 };
 pub use weft_base::{Color, Point, Rect, Size, TextAlign};

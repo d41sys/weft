@@ -12,7 +12,8 @@
 //! emphasis, strong, strike, inline code, links and line breaks are runs of a paragraph, laid
 //! out by `weft::rich`. A link calls the `on_link` the app set. What it all looks like comes
 //! from the theme's tokens (`prose`, `code` and the colours); `Markdown::style` chooses between a
-//! few looks (a bar or a soft quote, code with or without a line and a strip, a ruled or an open table).
+//! few looks (a bar or a soft quote, code with or without a line and a strip, a ruled or an open table),
+//! and `Markdown::prose` draws one message with prose tokens of its own.
 //!
 //! The crate stays on top of the core: the core knows no parser.
 
