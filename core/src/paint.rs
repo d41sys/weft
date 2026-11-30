@@ -131,7 +131,7 @@ pub(crate) fn display_list<S>(
     }
 }
 
-fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
+pub(crate) fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
     Rect::new(r.x + dx, r.y + dy, r.w, r.h)
 }
 
@@ -241,7 +241,7 @@ fn node<S>(
         );
         icon::draw(paint, inner, look.text, ctx.scale, icons, cmds);
     }
-    rich::paint_under(n, cmds);
+    rich::paint_under(n, (dx, dy), cmds);
     if let Some(layout) = &n.text {
         let origin = Point::new(
             rect.x + n.border[3] + n.padding[3],
@@ -256,7 +256,7 @@ fn node<S>(
             layout: Arc::clone(layout),
             colors,
         });
-        rich::paint_over(nodes, i, look.text, cmds);
+        rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
     let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
     for &c in &n.children {
@@ -291,7 +291,7 @@ fn node<S>(
         } else {
             // A link that wraps has a ring around each of its pieces.
             for f in &n.frags {
-                draw(*f, FRAGMENT_RING_OFFSET, 2.0);
+                draw(moved(*f, dx, dy), FRAGMENT_RING_OFFSET, 2.0);
             }
         }
     }

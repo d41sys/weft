@@ -22,6 +22,7 @@ use weft_text::{FontMetrics, FontSystem, LayoutOptions, TextLayout, TextRun, Tex
 use crate::act::Act;
 use crate::el::{Cursor, El, Props, Role, el};
 use crate::keep::Node;
+use crate::paint::moved;
 
 /// Extra room a highlight takes around the letters, so that they do not touch its edge.
 const BACKGROUND_PAD_X: f32 = 1.5;
@@ -578,15 +579,16 @@ pub(crate) fn run_colors(spans: &[Span], text: Color) -> Arc<[Color]> {
 }
 
 /// What is drawn behind the letters of a text node: the highlights of its runs.
-pub(crate) fn paint_under<S>(n: &Node<S>, cmds: &mut Vec<Cmd>) {
+pub(crate) fn paint_under<S>(n: &Node<S>, (dx, dy): (f32, f32), cmds: &mut Vec<Cmd>) {
     let Some(spans) = &n.props.para.spans else {
         return;
     };
     for m in n.marks.iter().filter(|m| m.kind == Kind::Background) {
         if let Some(color) = spans[m.run].background {
+            let rect = moved(m.rect, dx, dy);
             cmds.push(Cmd::Rect {
-                rect: m.rect,
-                radii: Radii::all(BACKGROUND_RADIUS).clamp_to(m.rect.size()),
+                rect,
+                radii: Radii::all(BACKGROUND_RADIUS).clamp_to(rect.size()),
                 paint: Paint::Solid(color),
             });
         }
@@ -595,14 +597,20 @@ pub(crate) fn paint_under<S>(n: &Node<S>, cmds: &mut Vec<Cmd>) {
 
 /// What is drawn over the letters of a text node: underlines and strikes, and the underline
 /// of the link the pointer is over.
-pub(crate) fn paint_over<S>(nodes: &[Node<S>], i: usize, text: Color, cmds: &mut Vec<Cmd>) {
+pub(crate) fn paint_over<S>(
+    nodes: &[Node<S>],
+    i: usize,
+    text: Color,
+    (dx, dy): (f32, f32),
+    cmds: &mut Vec<Cmd>,
+) {
     let n = &nodes[i];
     let Some(spans) = &n.props.para.spans else {
         return;
     };
     let line = |m: &Mark, cmds: &mut Vec<Cmd>| {
         cmds.push(Cmd::Rect {
-            rect: m.rect,
+            rect: moved(m.rect, dx, dy),
             radii: Radii::ZERO,
             paint: Paint::Solid(spans[m.run].color.unwrap_or(text)),
         });
