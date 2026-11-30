@@ -12,10 +12,14 @@
 //! only while a tool is attached), and the window hands a tool the updates and the scene its
 //! requests.
 //!
+//! A window can play its own keys and clicks as real events (`WEFT_SELF_DRIVE`, see `drive`),
+//! which checks the path of a key through the window's view without a person at the keyboard.
+//!
 //! Frames are drawn on demand only: after input, or while the scene reports motion in flight.
 
 mod a11y;
 mod clipboard;
+mod drive;
 mod gpu;
 mod input;
 mod scene;

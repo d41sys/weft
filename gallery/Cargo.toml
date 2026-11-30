@@ -9,5 +9,8 @@ description = "Pages that show what weft can draw today, built on the core alone
 weft.workspace = true
 weft-md.workspace = true
 
+[dev-dependencies]
+serde_json.workspace = true
+
 [lints]
 workspace = true

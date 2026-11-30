@@ -19,6 +19,7 @@ use winit::keyboard::{Key, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId};
 
 use crate::a11y::{HostEvent, Tool};
+use crate::drive::{Drive, Turn};
 use crate::gpu::{Gpu, Surf};
 use crate::input;
 use crate::system;
@@ -249,6 +250,13 @@ pub trait Scene {
         None
     }
 
+    /// The elements as JSON (role, key, text, the value of a field, state, bounds, nested), made
+    /// with no assistive tool attached. What a self-driven run (`WEFT_SELF_DRIVE_OUT`) writes
+    /// when its steps are done; `None` for a scene with no such tree.
+    fn tree_json(&mut self) -> Option<String> {
+        None
+    }
+
     /// What to draw now, with the fonts its text needs. Called for every redraw; a scene with
     /// nothing new returns the list it returned before.
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem);
@@ -279,6 +287,8 @@ struct Host {
     /// The shape the window shows now.
     cursor: Cursor,
     error: Option<String>,
+    /// The keys and clicks the window plays into itself, when the environment asks for them.
+    drive: Option<Drive>,
     /// The system's reduce-motion setting as the scene was last told.
     reduced: bool,
     /// When the last frame was drawn while the scene was animating; `None` while it is not,
@@ -448,6 +458,38 @@ impl Host {
         self.sync_ime(false);
         self.sync_a11y();
         self.sync_wake();
+        if let Some(drive) = &mut self.drive {
+            drive.frame_drawn();
+        }
+    }
+
+    /// Lets the self-drive send its next step into the window, or end the run.
+    fn drive_turn(&mut self, el: &ActiveEventLoop) {
+        let (Some(drive), Some(live)) = (&mut self.drive, &self.live) else {
+            return;
+        };
+        match drive.turn(&live.surf.window) {
+            Turn::Wait => {}
+            Turn::Sent => live.surf.window.request_redraw(),
+            Turn::Failed(e) => {
+                self.error = Some(e);
+                el.exit();
+            }
+            Turn::Finished => {
+                if let Some(out) = drive.out.clone() {
+                    let written = match self.scene.borrow_mut().tree_json() {
+                        Some(json) => std::fs::write(&out, json)
+                            .map_err(|e| format!("cannot write {}: {e}", out.display())),
+                        None => Err("the scene has no tree to write".to_string()),
+                    };
+                    if let Err(e) = written {
+                        self.error = Some(e);
+                    }
+                }
+                self.drive = None;
+                el.exit();
+            }
+        }
     }
 
     /// Arranges to wake up when the scene has something due after a pause, and to pass it the
@@ -558,6 +600,12 @@ impl ApplicationHandler<HostEvent> for Host {
 
     /// While a scene waits for its next blink the loop sleeps until it is due.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
+        self.drive_turn(el);
+        // Steps being played are looked at on every turn: a frame ends the wait for the next.
+        if self.drive.is_some() {
+            el.set_control_flow(ControlFlow::Poll);
+            return;
+        }
         el.set_control_flow(match self.wake_at {
             Some(at) => ControlFlow::WaitUntil(at),
             None => ControlFlow::Wait,
@@ -694,6 +742,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         mods: Mods::default(),
         cursor: Cursor::Default,
         error: None,
+        drive: Drive::from_env()?,
         reduced: false,
         last_tick: None,
         wake_at: None,

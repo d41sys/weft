@@ -47,10 +47,10 @@ const WINIT_VIEW: &str = "WinitView";
 const WEFT_VIEW: &str = "WeftTextView";
 
 /// The bits of `NSEvent.modifierFlags` that matter.
-const SHIFT: usize = 1 << 17;
-const CONTROL: usize = 1 << 18;
-const OPTION: usize = 1 << 19;
-const COMMAND: usize = 1 << 20;
+pub(crate) const SHIFT: usize = 1 << 17;
+pub(crate) const CONTROL: usize = 1 << 18;
+pub(crate) const OPTION: usize = 1 << 19;
+pub(crate) const COMMAND: usize = 1 << 20;
 
 struct Client {
     scene: Rc<RefCell<dyn Scene>>,
@@ -74,6 +74,8 @@ thread_local! {
     /// Text came in since the host last drew.
     static ACTIVITY: Cell<bool> = const { Cell::new(false) };
     static OUTCOME: Cell<Outcome> = const { Cell::new(Outcome { touched: false, forward: false }) };
+    /// Shift is held on the key being offered to the input method.
+    static SHIFT_HELD: Cell<bool> = const { Cell::new(false) };
 }
 
 /// Puts the view of `window` in charge of answering the text input protocol from `scene`.
@@ -335,6 +337,11 @@ extern "C" fn insert_text(
 extern "C" fn do_command(_this: *mut AnyObject, _: Sel, command: Sel) {
     touched();
     let name = command.name();
+    let name = if SHIFT_HELD.get() {
+        with_shift(name)
+    } else {
+        name
+    };
     match with_scene(|s| s.ime_command(name)) {
         Some(true) => changed(),
         _ => OUTCOME.with(|o| {
@@ -342,6 +349,16 @@ extern "C" fn do_command(_this: *mut AnyObject, _: Sel, command: Sel) {
             v.forward = true;
             o.set(v);
         }),
+    }
+}
+
+/// The system names the command of Return the same with Shift held (an app is to look at the
+/// modifiers of the event), so Shift+Enter would send what Enter sends. What Shift means for it
+/// is a line break.
+fn with_shift(command: &str) -> &str {
+    match command {
+        "insertNewline:" => "insertLineBreak:",
+        other => other,
     }
 }
 
@@ -434,12 +451,14 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
     // A chord with Command or Control is a shortcut: it does not compose.
     if ENABLED.get() && !mods.cmd && !mods.ctrl {
         OUTCOME.set(Outcome::default());
+        SHIFT_HELD.set(mods.shift);
         // SAFETY: the system's own way to offer a key to the input method; it calls the
         // methods above while it runs.
         unsafe {
             let events: Retained<AnyObject> = msg_send_id![class!(NSArray), arrayWithObject: event];
             let _: () = msg_send![this, interpretKeyEvents: &*events];
         }
+        SHIFT_HELD.set(false);
         let outcome = OUTCOME.replace(Outcome::default());
         let composing = with_scene(|s| s.ime_marked_range().is_some()).unwrap_or(false);
         // Text, a command and the keys an input method keeps for itself (it said nothing, but is
@@ -530,6 +549,13 @@ mod tests {
         assert_eq!(named_key(122), Some("F1"));
         // The letter A.
         assert_eq!(named_key(0), None);
+    }
+
+    #[test]
+    fn shift_makes_return_a_line_break() {
+        assert_eq!(with_shift("insertNewline:"), "insertLineBreak:");
+        assert_eq!(with_shift("insertBacktab:"), "insertBacktab:");
+        assert_eq!(with_shift("moveLeft:"), "moveLeft:");
     }
 
     #[test]
