@@ -1,6 +1,6 @@
 {
   "bounds": {
-    "h": 760.0,
+    "h": 860.0,
     "w": 1100.0,
     "x": 0.0,
     "y": 0.0
@@ -8,7 +8,7 @@
   "children": [
     {
       "bounds": {
-        "h": 736.0,
+        "h": 836.0,
         "w": 208.0,
         "x": 12.0,
         "y": 12.0
@@ -407,7 +407,7 @@
         },
         {
           "bounds": {
-            "h": 9.0,
+            "h": 109.0,
             "w": 190.0,
             "x": 21.0,
             "y": 697.0
@@ -419,7 +419,7 @@
             "h": 29.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 710.0
+            "y": 810.0
           },
           "role": "text",
           "text": "Tab, then the arrow keys"
@@ -431,7 +431,7 @@
     },
     {
       "bounds": {
-        "h": 736.0,
+        "h": 836.0,
         "w": 856.0,
         "x": 232.0,
         "y": 12.0
@@ -463,14 +463,14 @@
                 "y": 50.0
               },
               "role": "text",
-              "text": "Rows, columns, grow, gap, alignment and absolute placement."
+              "text": "Rows, columns, grow, gap, alignment, absolute placement and a most for a width."
             }
           ],
           "role": "generic"
         },
         {
           "bounds": {
-            "h": 758.0,
+            "h": 694.0,
             "w": 840.0,
             "x": 240.0,
             "y": 84.0
@@ -478,7 +478,7 @@
           "children": [
             {
               "bounds": {
-                "h": 758.0,
+                "h": 694.0,
                 "w": 412.0,
                 "x": 240.0,
                 "y": 84.0
@@ -1219,7 +1219,7 @@
                 },
                 {
                   "bounds": {
-                    "h": 258.0,
+                    "h": 194.0,
                     "w": 412.0,
                     "x": 240.0,
                     "y": 584.0
@@ -1237,7 +1237,7 @@
                     },
                     {
                       "bounds": {
-                        "h": 194.0,
+                        "h": 130.0,
                         "w": 378.0,
                         "x": 257.0,
                         "y": 631.0
@@ -1245,7 +1245,7 @@
                       "children": [
                         {
                           "bounds": {
-                            "h": 154.0,
+                            "h": 106.0,
                             "w": 378.0,
                             "x": 257.0,
                             "y": 631.0
@@ -1301,13 +1301,13 @@
                         },
                         {
                           "bounds": {
-                            "h": 32.0,
+                            "h": 16.0,
                             "w": 378.0,
                             "x": 257.0,
-                            "y": 793.0
+                            "y": 745.0
                           },
                           "role": "text",
-                          "text": "max_w, min_w, max_h, min_h and aspect; the parent puts what is narrower in the middle."
+                          "text": "The parent puts what is narrower than its room in the middle."
                         }
                       ],
                       "role": "generic"

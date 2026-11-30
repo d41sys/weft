@@ -254,7 +254,7 @@ fn limits(t: &Theme) -> View {
             )
             .child(caption(
                 t,
-                "max_w, min_w, max_h, min_h and aspect; the parent puts what is narrower in the middle.",
+                "The parent puts what is narrower than its room in the middle.",
             )),
     )
 }

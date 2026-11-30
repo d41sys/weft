@@ -3,6 +3,8 @@
 # writes them again.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/layout.weft
+# The page is a little taller than the default window: the last section is below it.
+size 1100 860
 expect page-layout w = 856
 expect-missing page-text
 

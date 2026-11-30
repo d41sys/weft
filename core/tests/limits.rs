@@ -196,3 +196,45 @@ fn the_layer_of_a_faded_box_reaches_the_widest_shadow() {
     );
     assert!(bounds.x <= 40.0 - 24.0, "{bounds:?}");
 }
+
+fn ratio_in_a_column(_: &Page, _: &Cx) -> El<Page> {
+    col().child(
+        col().key("around").align(Align::Center).child(
+            el().key("picture")
+                .w_full()
+                .max_w(160.0)
+                .aspect(4.0)
+                .fill(Color::BLACK),
+        ),
+    )
+}
+
+#[test]
+fn a_ratio_with_a_most_is_as_tall_as_the_clamped_width_gives_and_so_is_what_is_around_it() {
+    let mut rt = runtime(ratio_in_a_column, 400.0);
+    let picture = rect(&mut rt, "picture");
+    assert_eq!(picture.w, 160.0);
+    assert!((picture.h - 40.0).abs() < 0.01, "{}", picture.h);
+    assert!(
+        (rect(&mut rt, "around").h - 40.0).abs() < 0.01,
+        "the column is not as tall as 400 wide would have made it"
+    );
+
+    // And the other way: a most on the height limits the width the ratio gives.
+    fn by_height(_: &Page, _: &Cx) -> El<Page> {
+        col().child(
+            col().key("around").align(Align::Center).child(
+                el().key("picture")
+                    .w_full()
+                    .max_h(30.0)
+                    .aspect(4.0)
+                    .fill(Color::BLACK),
+            ),
+        )
+    }
+    let mut rt = runtime(by_height, 400.0);
+    let picture = rect(&mut rt, "picture");
+    assert_eq!(picture.h, 30.0);
+    assert!((picture.w - 120.0).abs() < 0.01, "{}", picture.w);
+    assert!((rect(&mut rt, "around").h - 30.0).abs() < 0.01);
+}

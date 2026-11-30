@@ -1896,9 +1896,20 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
         width: limit(p.min_w),
         height: limit(p.min_h),
     };
+    // A ratio with a most on one side has the matching most on the other: without it the box
+    // is as tall as its unclamped width would make it when what is around it is measured.
+    let (mut max_w, mut max_h) = (p.max_w, p.max_h);
+    if let Some(r) = p.aspect.filter(|r| *r > 0.0) {
+        if let Some(w) = p.max_w {
+            max_h = Some(max_h.map_or(w / r, |h| h.min(w / r)));
+        }
+        if let Some(h) = p.max_h {
+            max_w = Some(max_w.map_or(h * r, |w| w.min(h * r)));
+        }
+    }
     st.max_size = TSize {
-        width: limit(p.max_w),
-        height: limit(p.max_h),
+        width: limit(max_w),
+        height: limit(max_h),
     };
     st.aspect_ratio = p.aspect;
     if let Some((w, _)) = p.border {

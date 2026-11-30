@@ -463,7 +463,7 @@
                 "y": 50.0
               },
               "role": "text",
-              "text": "Fills, borders, radii, shadows, opacity and clipping."
+              "text": "Fills, borders, radii, one shadow or several, opacity and clipping."
             }
           ],
           "role": "generic"
