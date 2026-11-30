@@ -2,7 +2,7 @@
 //! colour of its own; the core knows nothing about buttons or sections.
 
 use weft::motion::Motion;
-use weft::{Align, Color, ColorExt, Cursor, El, Justify, Role, Theme, col, el, row, text};
+use weft::{Act, Align, Color, ColorExt, Cursor, El, Justify, Role, Theme, col, el, row, text};
 
 use crate::Gallery;
 
@@ -97,7 +97,7 @@ pub fn button(
     label: &str,
     kind: Kind,
     disabled: bool,
-    on_press: impl Fn(&mut Gallery) + 'static,
+    on_press: impl Fn(&mut Gallery, &mut Act) + 'static,
 ) -> View {
     let c = &t.colors;
     let (fill, hover, pressed, ink) = match kind {
@@ -129,7 +129,7 @@ pub fn button(
         .opacity(if disabled { 0.45 } else { 1.0 })
         .align(Align::Center)
         .justify(Justify::Center)
-        .on_press(on_press)
+        .on_press_with(on_press)
         .child(
             text(label)
                 .font_size(t.text.sm.size)
@@ -149,7 +149,7 @@ pub fn switch(
     key: &str,
     label: &str,
     on: bool,
-    on_press: impl Fn(&mut Gallery) + 'static,
+    on_press: impl Fn(&mut Gallery, &mut Act) + 'static,
 ) -> View {
     let c = &t.colors;
     let (track, hover) = if on {
@@ -175,7 +175,7 @@ pub fn switch(
         .focus_ring(c.focus_ring)
         .align(Align::Center)
         .justify(if on { Justify::End } else { Justify::Start })
-        .on_press(on_press)
+        .on_press_with(on_press)
         .child(
             el().key(format!("{key}-knob"))
                 .size(22.0, 22.0)

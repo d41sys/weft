@@ -36,6 +36,7 @@ weft = { path = "core" }
 
 bytemuck = { version = "1.25.2", features = ["derive"] }
 objc2 = "0.5"
+objc2-app-kit = { version = "0.2", default-features = false }
 objc2-foundation = { version = "0.2", default-features = false }
 objc2-core-foundation = "0.3"
 objc2-core-graphics = "0.3"

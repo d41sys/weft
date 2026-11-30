@@ -160,11 +160,18 @@ fn down_move_off_up_does_not_press() {
     assert!(!rt.pointer_up(r.right() + 40.0, c.y));
     assert_eq!(rt.state().presses, 0);
 
-    // Leaving and coming back before the button goes up is still a press given up.
+    // Leaving, and not coming back, then a release elsewhere: still nothing, whatever the
+    // pointer did on the way.
     rt.pointer_down(c.x, c.y);
     rt.pointer_move(r.right() + 40.0, c.y);
-    rt.pointer_move(c.x, c.y);
-    assert!(!rt.pointer_up(c.x, c.y));
+    rt.pointer_move(r.right() + 60.0, c.y + 10.0);
+    assert!(!rt.pointer_up(r.right() + 60.0, c.y + 10.0));
+    assert_eq!(rt.state().presses, 0);
+
+    // The button went up while the pointer was out of the window.
+    rt.pointer_down(c.x, c.y);
+    rt.pointer_leave();
+    assert!(!rt.pointer_up(r.right() + 40.0, c.y));
     assert_eq!(rt.state().presses, 0);
 
     // Down on one element, up on another: nothing.
@@ -175,6 +182,50 @@ fn down_move_off_up_does_not_press() {
 
     // An up with no down is no press.
     assert!(!rt.pointer_up(c.x, c.y));
+}
+
+#[test]
+fn a_press_arms_again_when_the_pointer_comes_back_with_the_button_down() {
+    let mut rt = rt();
+    let r = rt.rect_of("switch").unwrap();
+    let c = r.center();
+    let off = (r.right() + 40.0, c.y);
+
+    // Down, off, back, up: it presses, and the pressed fill follows the pointer out and in.
+    rt.pointer_down(c.x, c.y);
+    assert_eq!(fills(rt.frame(), PRESSED), 1);
+    rt.pointer_move(off.0, off.1);
+    assert_eq!(
+        fills(rt.frame(), PRESSED),
+        0,
+        "off the element it is not pressed"
+    );
+    rt.pointer_move(c.x, c.y);
+    assert_eq!(fills(rt.frame(), PRESSED), 1, "back on it, pressed again");
+    assert!(rt.pointer_up(c.x, c.y));
+    assert_eq!(rt.state().presses, 1);
+    assert_eq!(fills(rt.frame(), PRESSED), 0);
+
+    // Down, off, up: no press.
+    rt.pointer_down(c.x, c.y);
+    rt.pointer_move(off.0, off.1);
+    assert!(!rt.pointer_up(off.0, off.1));
+    assert_eq!(rt.state().presses, 1);
+
+    // Off and back and off again, then up: no press either.
+    rt.pointer_down(c.x, c.y);
+    rt.pointer_move(off.0, off.1);
+    rt.pointer_move(c.x, c.y);
+    rt.pointer_move(off.0, off.1);
+    assert!(!rt.pointer_up(off.0, off.1));
+    assert_eq!(rt.state().presses, 1);
+
+    // Out of the window and back in, still down.
+    rt.pointer_down(c.x, c.y);
+    rt.pointer_leave();
+    rt.pointer_move(c.x, c.y);
+    assert!(rt.pointer_up(c.x, c.y));
+    assert_eq!(rt.state().presses, 2);
 }
 
 #[test]

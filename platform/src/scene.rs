@@ -15,6 +15,7 @@ use winit::keyboard::{Key, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId};
 
 use crate::gpu::{Gpu, Surf};
+use crate::system;
 
 /// The pointer shape an element asks for while the pointer is over it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -91,6 +92,9 @@ pub trait Scene {
     /// The system appearance is dark (also called once at the start).
     fn set_dark(&mut self, dark: bool);
 
+    /// The person's wish for less motion changed (also called once at the start).
+    fn set_reduced_motion(&mut self, reduced: bool);
+
     /// The pointer moved to `at`.
     fn pointer_move(&mut self, at: Point);
 
@@ -152,6 +156,8 @@ struct Host<'a, S: Scene> {
     /// The shape the window shows now.
     cursor: Cursor,
     error: Option<String>,
+    /// The system's reduce-motion setting as the scene was last told.
+    reduced: bool,
     /// When the last frame was drawn while the scene was animating; `None` while it is not,
     /// so the first frame of a movement has no time behind it.
     last_tick: Option<Instant>,
@@ -218,11 +224,27 @@ impl<S: Scene> Host<'_, S> {
         let surf = Surf::new(&gpu, window.clone(), surface)?;
         let scale = window.scale_factor() as f32;
         self.scene.set_dark(window.theme().is_some_and(dark));
+        self.reduced = system::reduce_motion();
+        self.scene.set_reduced_motion(self.reduced);
         self.live = Some(Live { surf, scale });
         self.sync_size();
         window.set_visible(true);
         window.request_redraw();
         Ok(())
+    }
+
+    /// Reads the system's reduce-motion setting again and tells the scene if it changed. The
+    /// setting is changed in the system's settings, which takes the focus from the window, so
+    /// the window looks again when it gets the focus back and when the appearance changes.
+    fn sync_reduced_motion(&mut self) {
+        let reduced = system::reduce_motion();
+        if reduced != self.reduced {
+            self.reduced = reduced;
+            self.scene.set_reduced_motion(reduced);
+            if let Some(live) = &self.live {
+                live.surf.window.request_redraw();
+            }
+        }
     }
 
     /// Tells the scene the window's logical size.
@@ -297,7 +319,9 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
                     }
                 }
             }
+            WindowEvent::Focused(true) => self.sync_reduced_motion(),
             WindowEvent::ThemeChanged(theme) => {
+                self.sync_reduced_motion();
                 self.scene.set_dark(dark(theme));
                 if let Some(live) = &mut self.live {
                     live.surf.renderer.invalidate();
@@ -366,7 +390,7 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
 
 /// Opens a window of logical `size` and runs `scene` in it until the window closes.
 /// Frames are drawn on demand: after input that made the scene dirty, a resize, a change of
-/// scale or of the system appearance, and, while the scene says it is animating, one after
+/// scale, of the system appearance or of reduced motion, and, while the scene says it is animating, one after
 /// another with the real time between them passed to `Scene::advance`.
 pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), String> {
     if objc2_foundation::MainThreadMarker::new().is_none() {
@@ -383,6 +407,7 @@ pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), 
         mods: Mods::default(),
         cursor: Cursor::Default,
         error: None,
+        reduced: false,
         last_tick: None,
     };
     event_loop

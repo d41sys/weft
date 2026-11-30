@@ -64,6 +64,7 @@
               "text": "Layout"
             }
           ],
+          "focusable": true,
           "key": "nav-layout",
           "label": "Layout",
           "role": "listitem"
@@ -87,6 +88,8 @@
               "text": "Text"
             }
           ],
+          "focusable": true,
+          "focused": true,
           "key": "nav-text",
           "label": "Text",
           "role": "listitem"
@@ -110,6 +113,7 @@
               "text": "Surfaces"
             }
           ],
+          "focusable": true,
           "key": "nav-surfaces",
           "label": "Surfaces",
           "role": "listitem"
@@ -133,6 +137,7 @@
               "text": "Buttons and states"
             }
           ],
+          "focusable": true,
           "key": "nav-buttons",
           "label": "Buttons and states",
           "role": "listitem"
@@ -156,6 +161,7 @@
               "text": "Motion"
             }
           ],
+          "focusable": true,
           "key": "nav-motion",
           "label": "Motion",
           "role": "listitem"
@@ -179,6 +185,7 @@
               "text": "Tokens"
             }
           ],
+          "focusable": true,
           "key": "nav-tokens",
           "label": "Tokens",
           "role": "listitem"
@@ -203,8 +210,6 @@
           "text": "Tab, then the arrow keys"
         }
       ],
-      "focusable": true,
-      "focused": true,
       "key": "sidebar",
       "label": "Pages",
       "role": "list"

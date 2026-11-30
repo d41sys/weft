@@ -5,6 +5,8 @@
 //! ```text
 //! size 640 420              # the logical size of the window
 //! dark on                   # the system appearance: on | off
+//! scheme dark               # the app's own choice: light | dark | system (follow the system)
+//! reduced on                # the system's reduced motion: on | off
 //! press switch              # run the on_press of the element with this key
 //! press-at 320 200          # the primary button goes down and up at a point
 //! move 10 10                # the pointer moves
@@ -20,6 +22,7 @@
 //! expect switch checked = true
 //! expect title text contains weft
 //! expect card w > 300
+//! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard
 //! expect-missing dialog     # no element has this key
 //! shot out.png              # the picture, written to a file
 //! tree out.json             # the elements, written to a file
@@ -53,7 +56,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use weft_gfx::{RgbaImage, encode_png};
 
-use crate::{KeyEvent, Mods, Runtime};
+use crate::{KeyEvent, Mods, Runtime, SchemeChoice};
 
 /// The share of a picture's pixels that may differ from the golden.
 pub const PICTURE_TOLERANCE: f64 = 0.005;
@@ -221,6 +224,8 @@ enum Want {
 enum Cmd {
     Size(f32, f32),
     Dark(bool),
+    Scheme(SchemeChoice),
+    Reduced(bool),
     Press(String),
     PressAt(f32, f32),
     Move(f32, f32),
@@ -238,6 +243,7 @@ enum Cmd {
         op: Op,
         want: Want,
     },
+    ExpectClipboard(String),
     ExpectMissing(String),
     Shot(PathBuf),
     Tree(PathBuf),
@@ -287,6 +293,15 @@ impl<'a> Words<'a> {
     }
 }
 
+/// `on` or `off`, the word of a switch command.
+fn on_off(w: &mut Words, command: &str) -> Result<bool, String> {
+    match w.word("`on` or `off`")? {
+        "on" => Ok(true),
+        "off" => Ok(false),
+        other => Err(format!("`{command}` wants `on` or `off`, got `{other}`")),
+    }
+}
+
 fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
     let line = line.trim_start();
     if line.is_empty() || line.starts_with('#') {
@@ -308,13 +323,28 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             Cmd::Size(width, height)
         }
         "dark" => {
-            let v = match w.word("`on` or `off`")? {
-                "on" => true,
-                "off" => false,
-                other => return Err(format!("`dark` wants `on` or `off`, got `{other}`")),
-            };
+            let v = on_off(&mut w, "dark")?;
             w.end()?;
             Cmd::Dark(v)
+        }
+        "reduced" => {
+            let v = on_off(&mut w, "reduced")?;
+            w.end()?;
+            Cmd::Reduced(v)
+        }
+        "scheme" => {
+            let v = match w.word("`light`, `dark` or `system`")? {
+                "light" => SchemeChoice::Light,
+                "dark" => SchemeChoice::Dark,
+                "system" => SchemeChoice::System,
+                other => {
+                    return Err(format!(
+                        "`scheme` wants `light`, `dark` or `system`, got `{other}`"
+                    ));
+                }
+            };
+            w.end()?;
+            Cmd::Scheme(v)
         }
         "press" => {
             let key = w.word("a key")?.to_string();
@@ -379,6 +409,17 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             Cmd::Settle
         }
         "expect" => parse_expect(&mut w)?,
+        "expect-clipboard" => {
+            let raw = w.rest.trim();
+            if raw.is_empty() {
+                return Err("`expect-clipboard` needs the text".into());
+            }
+            let text = match raw.strip_prefix('"').and_then(|r| r.strip_suffix('"')) {
+                Some(inner) if raw.len() >= 2 => inner,
+                _ => raw,
+            };
+            Cmd::ExpectClipboard(text.to_string())
+        }
         "expect-missing" => {
             let key = w.word("a key")?.to_string();
             w.end()?;
@@ -491,6 +532,8 @@ fn execute<S>(
             rt.resize((*w, *h), scale);
         }
         Cmd::Dark(on) => rt.set_dark(*on),
+        Cmd::Scheme(choice) => rt.set_scheme(*choice),
+        Cmd::Reduced(on) => rt.set_reduced_motion(*on),
         Cmd::Press(key) => {
             if rt.rect_of(key).is_none() {
                 return Err(format!("no element has the key `{key}`"));
@@ -564,6 +607,17 @@ fn execute<S>(
             op,
             want,
         } => expect(&rt.tree(), key, *field, *op, want)?,
+        Cmd::ExpectClipboard(want) => {
+            let have = rt.clipboard();
+            if have.as_deref() != Some(want.as_str()) {
+                return Err(match have {
+                    Some(h) => {
+                        format!("expected the clipboard to hold {want:?}, but it holds {h:?}")
+                    }
+                    None => format!("expected the clipboard to hold {want:?}, but it is empty"),
+                });
+            }
+        }
         Cmd::ExpectMissing(key) => {
             if find(&rt.tree(), key).is_some() {
                 return Err(format!("`{key}` is there, and was expected to be missing"));

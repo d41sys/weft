@@ -57,6 +57,20 @@ fn main() -> Result<(), String> {
 }
 ```
 
+A handler that needs the window takes a second argument, an `Act`, through the `_with` form of the handler (`on_press_with`, `on_hover_with`, `on_drag_with`, `on_wheel_with`, `on_key_with`). It can move the focus, choose the scheme or the theme, turn reduced motion on or off, copy text, ask for an element to be scrolled into view and ask for a frame:
+
+```rust
+text("Dark")
+    .key("dark")
+    .focusable()
+    .on_press_with(|_: &mut Counter, a| {
+        a.set_scheme(weft::Scheme::Dark); // holds when the system's appearance changes
+        a.focus("dark");
+    })
+```
+
+The window follows the system's light or dark appearance and its reduced-motion setting until the app chooses for itself; `a.set_scheme(weft::SchemeChoice::System)` follows the system again. `Act::copy` writes to the system's pasteboard in a window, and to a clipboard in memory (`Runtime::clipboard`) in tests and scripts.
+
 `core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `gallery/` is a larger one.
 
 ## Status

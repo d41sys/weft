@@ -33,9 +33,9 @@ press notify
 settle
 expect notify checked = true
 
-# Focus by keyboard: the list first, then the buttons in order. A disabled one is skipped.
-key Tab
-expect sidebar focused = true
+# Focus by keyboard: from the last entry of the list Tab goes to the buttons in order. A
+# disabled one is skipped.
+focus nav-tokens
 key Tab
 expect primary focused = true
 key Tab

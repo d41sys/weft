@@ -27,9 +27,12 @@
 //! tree as JSON and take pictures; the `script` module runs a line-based script of such
 //! steps, with expectations and snapshots.
 //! The view's second argument, a [`Cx`], carries the theme (following the system appearance), the
-//! window's size, the display scale and reduced motion.
+//! window's size, the display scale and reduced motion. A handler's second argument, with the
+//! `_with` forms (`on_press_with`, `on_key_with`, ...), is an [`Act`]: it moves the focus,
+//! changes the scheme or the theme, copies text, and asks for a frame.
 //! `run` shows the same runtime in a window.
 
+mod act;
 mod cli;
 mod cx;
 mod el;
@@ -41,6 +44,7 @@ pub mod script;
 mod shaping;
 mod theme;
 
+pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
 pub use el::{
@@ -51,8 +55,8 @@ pub use motion::Transition;
 pub use runtime::Runtime;
 pub use shaping::Stats;
 pub use theme::{
-    ColorExt, Colors, Motion, Radii, Scheme, Shadows, Spacing, SpringSpec, TextSize, Theme, Type,
-    Weights,
+    ColorExt, Colors, Motion, Radii, Scheme, SchemeChoice, Shadows, Spacing, SpringSpec, TextSize,
+    Theme, Type, Weights,
 };
 pub use weft_base::{Color, Point, Rect, Size};
 pub use weft_gfx::{DisplayList, RgbaImage};
@@ -67,6 +71,10 @@ impl<S> Scene for Runtime<S> {
 
     fn set_dark(&mut self, dark: bool) {
         Runtime::set_dark(self, dark);
+    }
+
+    fn set_reduced_motion(&mut self, reduced: bool) {
+        Runtime::set_reduced_motion(self, reduced);
     }
 
     fn pointer_move(&mut self, at: Point) {
@@ -116,13 +124,15 @@ impl<S> Scene for Runtime<S> {
 
 /// Opens a window of logical `size` and runs `view` over `state` until the window closes.
 /// A frame is drawn only after something changed: a press that ran a handler, a resize,
-/// a change of scale or of the system appearance, or, while something moves, every frame.
+/// a change of scale, of the system appearance or of reduced motion, or, while something
+/// moves, every frame. `Act::copy` writes to the system's pasteboard here.
 pub fn run<S: 'static>(
     title: &str,
     size: (f32, f32),
     state: S,
     view: fn(&S, &Cx) -> El<S>,
 ) -> Result<(), String> {
-    let runtime = Runtime::new(state, view, size, 1.0, false);
+    let mut runtime = Runtime::new(state, view, size, 1.0, false);
+    runtime.use_system_clipboard();
     weft_platform::run_scene(title, Size::new(size.0, size.1), runtime)
 }

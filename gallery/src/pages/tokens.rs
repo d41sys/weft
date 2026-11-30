@@ -1,8 +1,9 @@
 //! The theme's colours, type, spacing, radii and shadows as swatches.
 
-use weft::{Align, Color, Role, Theme, col, el, row, text};
+use weft::{Act, Align, Color, Role, Scheme, SchemeChoice, Theme, col, el, row, text};
 
-use crate::kit::{View, section, tag};
+use crate::Gallery;
+use crate::kit::{Kind, View, button, caption, section, tag};
 
 fn hex(c: Color) -> String {
     let [r, g, b, a] = c.to_rgba8();
@@ -148,7 +149,66 @@ fn radii_and_shadows(t: &Theme) -> View {
     )
 }
 
+/// A button that asks for the other scheme, and one that goes back to the system's. The
+/// app's choice holds when the system's appearance changes, until the second is pressed.
+fn scheme_switch(t: &Theme) -> View {
+    let (to, name) = match t.scheme {
+        Scheme::Light => (Scheme::Dark, "Switch to dark"),
+        Scheme::Dark => (Scheme::Light, "Switch to light"),
+    };
+    let c = &t.colors;
+    row()
+        .align(Align::Center)
+        .gap(t.spacing.s4)
+        .pad_xy(t.spacing.s4, t.spacing.s3)
+        .fill(c.raised)
+        .border(1.0, c.line)
+        .radius(t.radii.large)
+        .shadow(t.shadows.low)
+        .child(
+            text("Scheme")
+                .role(Role::Heading)
+                .font_size(t.text.md.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong),
+        )
+        .child(button(
+            t,
+            "scheme",
+            name,
+            Kind::Primary,
+            false,
+            move |_: &mut Gallery, a: &mut Act| a.set_scheme(to),
+        ))
+        .child(button(
+            t,
+            "scheme-system",
+            "Follow the system",
+            Kind::Secondary,
+            false,
+            |_: &mut Gallery, a: &mut Act| a.set_scheme(SchemeChoice::System),
+        ))
+        .child(
+            caption(
+                t,
+                if t.scheme.is_dark() {
+                    "The theme is dark."
+                } else {
+                    "The theme is light."
+                },
+            )
+            .key("scheme-state"),
+        )
+}
+
 pub fn tokens(t: &Theme) -> View {
+    col()
+        .gap(t.spacing.s4)
+        .child(scheme_switch(t))
+        .child(palette(t))
+}
+
+fn palette(t: &Theme) -> View {
     let c = &t.colors;
     row()
         .gap(t.spacing.s4)
