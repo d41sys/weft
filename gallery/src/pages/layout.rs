@@ -1,0 +1,248 @@
+//! Rows, columns, grow, gap, alignment and absolute placement.
+
+use weft::{Align, Justify, Theme, col, el, row};
+
+use crate::kit::{View, caption, section, tag, tile, well};
+
+/// A thin bar; one with no height stretches when its row stretches its children.
+fn bar(color: weft::Color, h: Option<f32>) -> View {
+    let b = el().w(18.0).radius(3.0).fill(color);
+    match h {
+        Some(h) => b.h(h),
+        None => b,
+    }
+}
+
+fn rows_and_columns(t: &Theme) -> View {
+    let c = &t.colors;
+    let s = &t.spacing;
+    let small = |v: View| v.pad(s.s2);
+    let in_row = small(well(t)).child(
+        row()
+            .gap(s.s2)
+            .child(tile(t, "1", c.accent).size(32.0, 32.0))
+            .child(tile(t, "2", c.success).size(32.0, 32.0))
+            .child(tile(t, "3", c.warning).size(32.0, 32.0)),
+    );
+    let in_col = small(well(t)).child(
+        col()
+            .gap(s.s2)
+            .child(tile(t, "1", c.accent).size(32.0, 20.0))
+            .child(tile(t, "2", c.success).size(32.0, 20.0))
+            .child(tile(t, "3", c.warning).size(32.0, 20.0)),
+    );
+    let nested = small(well(t)).child(
+        row()
+            .gap(s.s2)
+            .child(tile(t, "side", c.accent).size(32.0, 60.0))
+            .child(
+                col()
+                    .gap(s.s2)
+                    .child(tile(t, "top", c.success).size(56.0, 26.0))
+                    .child(tile(t, "bottom", c.warning).size(56.0, 26.0)),
+            ),
+    );
+    section(
+        t,
+        "Rows and columns",
+        row()
+            .gap(s.s4)
+            .align(Align::Start)
+            .child(col().gap(s.s2).child(in_row).child(tag(t, "row")))
+            .child(col().gap(s.s2).child(in_col).child(tag(t, "col")))
+            .child(col().gap(s.s2).child(nested).child(tag(t, "nested"))),
+    )
+}
+
+fn grow(t: &Theme) -> View {
+    let c = &t.colors;
+    let s = &t.spacing;
+    section(
+        t,
+        "Grow",
+        col()
+            .gap(s.s2)
+            .child(
+                well(t).child(
+                    row()
+                        .gap(s.s2)
+                        .child(
+                            tile(t, "72", c.line_strong)
+                                .key("grow-fixed")
+                                .w(72.0)
+                                .h(40.0),
+                        )
+                        // A width of 0 to start from, so the free width is shared 1 to 2.
+                        .child(
+                            tile(t, "grow 1", c.accent)
+                                .key("grow-1")
+                                .w(0.0)
+                                .grow(1.0)
+                                .h(40.0),
+                        )
+                        .child(
+                            tile(t, "grow 2", c.success)
+                                .key("grow-2")
+                                .w(0.0)
+                                .grow(2.0)
+                                .h(40.0),
+                        ),
+                ),
+            )
+            .child(caption(
+                t,
+                "The free width is shared 1 to 2 between the two that grow.",
+            )),
+    )
+}
+
+fn gaps(t: &Theme) -> View {
+    let c = &t.colors;
+    let s = &t.spacing;
+    let strip = |name: &str, gap: f32| {
+        col()
+            .gap(s.s1)
+            .child(
+                well(t).pad(s.s2).child(
+                    row()
+                        .gap(gap)
+                        .child(el().size(20.0, 20.0).radius(4.0).fill(c.accent))
+                        .child(el().size(20.0, 20.0).radius(4.0).fill(c.accent))
+                        .child(el().size(20.0, 20.0).radius(4.0).fill(c.accent)),
+                ),
+            )
+            .child(tag(t, format!("{name} = {gap}")))
+    };
+    section(
+        t,
+        "Gap",
+        row()
+            .gap(s.s3)
+            .child(strip("s1", s.s1))
+            .child(strip("s3", s.s3))
+            .child(strip("s5", s.s5)),
+    )
+}
+
+fn alignment(t: &Theme) -> View {
+    let s = &t.spacing;
+    let across = |name: &str, a: Align| {
+        let c = &t.colors;
+        let h = |v| (a != Align::Stretch).then_some(v);
+        let (x, y, z) = (
+            bar(c.accent, h(20.0)),
+            bar(c.success, h(40.0)),
+            bar(c.warning, h(28.0)),
+        );
+        col()
+            .gap(s.s1)
+            .child(
+                well(t)
+                    .key(format!("across-{name}"))
+                    .w(84.0)
+                    .h(84.0)
+                    .pad(s.s2)
+                    .child(row().h_full().gap(4.0).align(a).child(x).child(y).child(z)),
+            )
+            .child(tag(t, name))
+    };
+    let along = |name: &str, j: Justify| {
+        col()
+            .gap(s.s1)
+            .child(
+                well(t)
+                    .key(format!("along-{name}"))
+                    .w(84.0)
+                    .h(52.0)
+                    .pad(s.s2)
+                    .child(
+                        row()
+                            .h_full()
+                            .align(Align::Center)
+                            .justify(j)
+                            .child(el().size(12.0, 24.0).radius(3.0).fill(t.colors.accent))
+                            .child(el().size(12.0, 24.0).radius(3.0).fill(t.colors.success))
+                            .child(el().size(12.0, 24.0).radius(3.0).fill(t.colors.warning)),
+                    ),
+            )
+            .child(tag(t, name))
+    };
+    section(
+        t,
+        "Alignment",
+        col()
+            .gap(s.s3)
+            .child(
+                row()
+                    .gap(s.s2)
+                    .child(across("start", Align::Start))
+                    .child(across("center", Align::Center))
+                    .child(across("end", Align::End))
+                    .child(across("stretch", Align::Stretch)),
+            )
+            .child(
+                row()
+                    .gap(s.s2)
+                    .child(along("start", Justify::Start))
+                    .child(along("center", Justify::Center))
+                    .child(along("end", Justify::End))
+                    .child(along("between", Justify::SpaceBetween)),
+            ),
+    )
+}
+
+fn absolute(t: &Theme) -> View {
+    let c = &t.colors;
+    let s = &t.spacing;
+    let corner = |name: &str, fill| {
+        tile(t, name, fill)
+            .key(format!("abs-{name}"))
+            .size(40.0, 24.0)
+            .absolute()
+    };
+    section(
+        t,
+        "Absolute",
+        col()
+            .gap(s.s2)
+            .child(
+                well(t)
+                    .key("absolute-area")
+                    .h(112.0)
+                    .center()
+                    .child(tag(t, "in the flow"))
+                    .child(corner("tl", c.accent).left(8.0).top(8.0))
+                    .child(corner("tr", c.success).right(8.0).top(8.0))
+                    .child(corner("bl", c.warning).left(8.0).bottom(8.0))
+                    .child(corner("br", c.danger).right(8.0).bottom(8.0)),
+            )
+            .child(caption(
+                t,
+                "Out of the flow; placed from the edges of the parent.",
+            )),
+    )
+}
+
+pub fn layout(t: &Theme) -> View {
+    let s = &t.spacing;
+    row()
+        .gap(s.s4)
+        .align(Align::Start)
+        .child(
+            col()
+                .w(0.0)
+                .grow(1.0)
+                .gap(s.s4)
+                .child(rows_and_columns(t))
+                .child(grow(t))
+                .child(gaps(t)),
+        )
+        .child(
+            col()
+                .w(0.0)
+                .grow(1.0)
+                .gap(s.s4)
+                .child(alignment(t))
+                .child(absolute(t)),
+        )
+}

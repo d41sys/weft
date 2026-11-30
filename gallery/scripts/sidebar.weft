@@ -1,0 +1,61 @@
+# The sidebar by pointer and by keyboard. A press on an entry opens its page. Tab reaches the
+# list and shows its ring; the arrow keys, Home and End move through the pages and stop at the
+# ends.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/sidebar.weft
+expect page-layout w = 856
+expect sidebar focused = false
+expect nav-layout label = Layout
+
+# The pointer: the page changes, the list takes the focus, and no ring is drawn for a press.
+press-at 100 195
+settle
+expect page-surfaces w = 856
+expect-missing page-layout
+expect sidebar focused = true
+
+# The keyboard: arrows move one page, Home and End the first and last.
+key ArrowUp
+key ArrowUp
+settle
+expect page-layout w = 856
+key ArrowUp
+settle
+expect page-layout w = 856
+key ArrowDown
+key ArrowDown
+key ArrowDown
+settle
+expect page-buttons w = 856
+key End
+settle
+expect page-tokens w = 856
+key ArrowDown
+settle
+expect page-tokens w = 856
+key Home
+settle
+expect page-layout w = 856
+
+# Tab leaves the list for the first thing on the page that takes the focus, and Shift+Tab
+# comes back; the ring is drawn now, because a key moved the focus.
+key ArrowDown
+key ArrowDown
+key ArrowDown
+settle
+expect page-buttons w = 856
+key Tab
+expect sidebar focused = false
+expect primary focused = true
+key Tab shift
+expect sidebar focused = true
+key ArrowUp
+key ArrowUp
+settle
+expect page-text w = 856
+# The pointer is off the list, so only the keyboard shows.
+move 700 740
+snapshot sidebar-light
+dark on
+settle
+snapshot sidebar-dark

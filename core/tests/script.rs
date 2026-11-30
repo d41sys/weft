@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use weft::motion::Motion;
 use weft::script::{self, Options};
-use weft::{Align, Color, El, Justify, KeyEvent, Role, Runtime, col, el, row, text};
+use weft::{Align, Color, Cx, El, Justify, KeyEvent, Role, Runtime, col, el, row, text};
 
 struct Scene {
     on: bool,
@@ -34,7 +34,7 @@ fn glide_scene(accent: bool, glide: f32) -> Runtime<Scene> {
     Runtime::new(state, view, (240.0, 160.0), 1.0, false)
 }
 
-fn view(s: &Scene) -> El<Scene> {
+fn view(s: &Scene, _: &Cx) -> El<Scene> {
     let track = match (s.on, s.accent) {
         (false, false) => Color::new(0.7, 0.7, 0.72, 1.0),
         (true, false) => Color::new(0.2, 0.75, 0.35, 1.0),
@@ -409,6 +409,28 @@ fn without_pictures_snapshots_compare_the_tree_alone() {
 }
 
 #[test]
+fn a_tree_with_fractions_matches_the_golden_it_wrote() {
+    fn view(_: &Scene, _: &Cx) -> El<Scene> {
+        col().child(el().key("odd").size(425.32, 99.646_55))
+    }
+    let dir = TempDir::new();
+    let state = Scene {
+        on: false,
+        accent: false,
+        glide: 0.0,
+        keys: Vec::new(),
+    };
+    let mut rt = Runtime::new(state, view, (500.0, 300.0), 1.0, false);
+    let mut update = options(&dir);
+    update.update = true;
+    update.pictures = false;
+    script::run(&mut rt, "snapshot t\n", &update).unwrap();
+    let mut compare = options(&dir);
+    compare.pictures = false;
+    script::run(&mut rt, "snapshot t\n", &compare).unwrap();
+}
+
+#[test]
 fn shot_and_tree_write_files() {
     let dir = TempDir::new();
     let png = dir.path().join("out").join("a.png");
@@ -455,7 +477,7 @@ fn passes(name: &str, args: &[&str]) {
 #[test]
 fn hello_passes_its_scripts_and_matches_its_goldens() {
     passes("hello", &["--script", "scripts/hello.weft"]);
-    passes("hello", &["--dark", "--script", "scripts/hello-dark.weft"]);
+    passes("hello", &["--script", "scripts/hello-dark.weft"]);
 }
 
 #[test]

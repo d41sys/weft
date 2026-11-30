@@ -8,32 +8,8 @@ license.workspace = true
 weft-base.workspace = true
 weft-gfx.workspace = true
 weft-text.workspace = true
-weft-ui.workspace = true
-weft-harness.workspace = true
-weft-devtools.workspace = true
-accesskit.workspace = true
-accesskit_winit.workspace = true
-objc2.workspace = true
-objc2-app-kit = { workspace = true, features = [
-    "NSAccessibility",
-    "NSButton",
-    "NSColor",
-    "NSColorSpace",
-    "NSControl",
-    "NSEvent",
-    "NSGraphics",
-    "NSPasteboard",
-    "NSResponder",
-    "NSView",
-    "NSVisualEffectView",
-    "NSWindow",
-    "NSApplication",
-    "NSRunningApplication",
-    "NSWorkspace",
-] }
-objc2-foundation = { workspace = true, features = ["NSGeometry", "NSString", "NSArray", "NSURL", "NSUserDefaults"] }
+objc2-foundation.workspace = true
 pollster.workspace = true
-serde_json.workspace = true
 wgpu.workspace = true
 winit.workspace = true
 

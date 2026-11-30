@@ -1,0 +1,14 @@
+# The Tokens page, in light and then in dark: the swatches follow the appearance.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/tokens.weft
+press nav-tokens
+settle
+expect page-tokens w = 856
+expect swatch-page w = 80
+expect swatch-accent w = 80
+
+snapshot tokens-light
+dark on
+settle
+expect swatch-page w = 80
+snapshot tokens-dark

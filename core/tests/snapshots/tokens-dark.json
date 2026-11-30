@@ -44,29 +44,6 @@
             }
           ],
           "role": "generic"
-        },
-        {
-          "bounds": {
-            "h": 36.0,
-            "w": 87.91014099121094,
-            "x": 788.08984375,
-            "y": 30.0
-          },
-          "children": [
-            {
-              "bounds": {
-                "h": 16.0,
-                "w": 55.91014099121094,
-                "x": 804.08984375,
-                "y": 40.0
-              },
-              "role": "text",
-              "text": "Use light"
-            }
-          ],
-          "key": "scheme",
-          "label": "Use light",
-          "role": "button"
         }
       ],
       "role": "generic"

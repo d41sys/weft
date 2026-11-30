@@ -2,8 +2,8 @@
 
 use serde_json::Value;
 use weft::{
-    Align, Color, Cursor, DragEvent, DragPhase, El, Justify, KeyEvent, Runtime, WheelEvent, col,
-    el, row, text,
+    Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Justify, KeyEvent, Runtime, WheelEvent,
+    col, el, row, text,
 };
 use weft_gfx::{Cmd, DisplayList, Paint};
 
@@ -51,7 +51,7 @@ fn switch(key: &'static str, disabled: bool) -> El<Ui> {
         )
 }
 
-fn ui(s: &Ui) -> El<Ui> {
+fn ui(s: &Ui, _: &Cx) -> El<Ui> {
     col()
         .key("outer")
         .pad(20.0)
@@ -345,7 +345,7 @@ fn the_cursor_is_the_deepest_hovered_ones_and_hover_events_pair_up() {
 #[test]
 fn on_hover_tells_enter_and_leave() {
     struct H(Vec<bool>);
-    fn view(_: &H) -> El<H> {
+    fn view(_: &H, _: &Cx) -> El<H> {
         col().child(
             el().key("a")
                 .size(50.0, 50.0)
@@ -364,7 +364,7 @@ fn on_hover_tells_enter_and_leave() {
 }
 
 fn three(locked_middle: bool) -> Runtime<bool> {
-    fn view(locked: &bool) -> El<bool> {
+    fn view(locked: &bool, _: &Cx) -> El<bool> {
         row()
             .gap(10.0)
             .child(el().key("1").size(40.0, 20.0).focusable())
@@ -415,7 +415,7 @@ fn tab_walks_the_focusable_elements_in_order_and_wraps() {
 
 #[test]
 fn tab_with_nothing_to_focus_does_nothing_and_ctrl_tab_is_left_alone() {
-    fn view(_: &()) -> El<()> {
+    fn view(_: &(), _: &Cx) -> El<()> {
         col().child(el().key("a").size(10.0, 10.0))
     }
     let mut rt = Runtime::new((), view, (50.0, 50.0), 1.0, false);
@@ -428,7 +428,7 @@ fn tab_with_nothing_to_focus_does_nothing_and_ctrl_tab_is_left_alone() {
 #[test]
 fn a_focused_element_that_becomes_disabled_lets_go_of_the_focus() {
     struct Lock(bool);
-    fn view(s: &Lock) -> El<Lock> {
+    fn view(s: &Lock, _: &Cx) -> El<Lock> {
         col()
             .child(
                 el().key("lock")
@@ -512,7 +512,7 @@ fn an_unhandled_key_goes_outward_and_a_handled_one_stops() {
 #[test]
 fn keys_start_at_the_focused_element_and_stop_where_one_says_so() {
     struct Chain(Vec<String>);
-    fn view(_: &Chain) -> El<Chain> {
+    fn view(_: &Chain, _: &Cx) -> El<Chain> {
         col()
             .on_key(|s: &mut Chain, k: &KeyEvent| {
                 s.0.push(format!("root {}", k.key));
@@ -572,7 +572,7 @@ fn space_and_enter_press_the_focused_element() {
 #[test]
 fn an_element_that_takes_the_key_itself_is_not_pressed_by_it() {
     struct K(u32, u32);
-    fn view(_: &K) -> El<K> {
+    fn view(_: &K, _: &Cx) -> El<K> {
         el().key("b")
             .size(30.0, 30.0)
             .focusable()
@@ -592,7 +592,7 @@ fn an_element_that_takes_the_key_itself_is_not_pressed_by_it() {
 
 #[test]
 fn text_is_not_focusable_by_default_and_focus_needs_a_key() {
-    fn view(_: &()) -> El<()> {
+    fn view(_: &(), _: &Cx) -> El<()> {
         col()
             .child(text("hello").key("t"))
             .child(el().size(10.0, 10.0).focusable())

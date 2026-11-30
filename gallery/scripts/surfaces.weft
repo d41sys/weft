@@ -1,0 +1,14 @@
+# The Surfaces page: a box that clips keeps its size, and what hangs out of it is cut.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/surfaces.weft
+press nav-surfaces
+settle
+expect page-surfaces w = 856
+expect frame-open w = 96
+expect frame-clipped w = 96
+expect frame-open h = 64
+
+snapshot surfaces-light
+dark on
+settle
+snapshot surfaces-dark

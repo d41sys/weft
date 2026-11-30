@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use weft_gfx::{DisplayList, FrameStats, Renderer};
-use weft_ui::FontSystem;
+use weft_text::FontSystem;
 use winit::window::Window;
 
 /// One adapter and device shared by every window of the process.
@@ -11,7 +11,8 @@ pub struct Gpu {
     pub adapter: wgpu::Adapter,
     pub device: wgpu::Device,
     pub queue: wgpu::Queue,
-    instance: wgpu::Instance,
+    /// Held so the instance outlives the surfaces made from it.
+    _instance: wgpu::Instance,
 }
 
 fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue), String> {
@@ -41,7 +42,7 @@ impl Gpu {
                 adapter,
                 device,
                 queue,
-                instance,
+                _instance: instance,
             },
             surface,
         ))
@@ -60,15 +61,8 @@ impl Gpu {
             adapter,
             device,
             queue,
-            instance,
+            _instance: instance,
         })
-    }
-
-    /// A second window's surface on the same device.
-    pub fn surface_for(&self, window: &Arc<Window>) -> Result<wgpu::Surface<'static>, String> {
-        self.instance
-            .create_surface(window.clone())
-            .map_err(|e| format!("cannot create the surface: {e}"))
     }
 }
 
@@ -79,8 +73,6 @@ pub struct Surf {
     config: wgpu::SurfaceConfiguration,
     device: wgpu::Device,
     queue: wgpu::Queue,
-    /// A composite mode that lets what is behind the window show through, if the surface has one.
-    translucent: Option<wgpu::CompositeAlphaMode>,
     pub renderer: Renderer,
 }
 
@@ -89,7 +81,6 @@ impl Surf {
         gpu: &Gpu,
         window: Arc<Window>,
         surface: wgpu::Surface<'static>,
-        transparent: bool,
     ) -> Result<Surf, String> {
         let caps = surface.get_capabilities(&gpu.adapter);
         // The renderer writes sRGB-encoded values, so a non-sRGB format.
@@ -101,12 +92,6 @@ impl Surf {
             .or_else(|| caps.formats.iter().copied().find(|f| !f.is_srgb()))
             .or_else(|| caps.formats.first().copied())
             .ok_or("the surface offers no texture format")?;
-        let translucent = caps.alpha_modes.iter().copied().find(|m| {
-            matches!(
-                m,
-                wgpu::CompositeAlphaMode::PreMultiplied | wgpu::CompositeAlphaMode::PostMultiplied
-            )
-        });
         let size = window.inner_size();
         let config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
@@ -114,11 +99,7 @@ impl Surf {
             width: size.width.max(1),
             height: size.height.max(1),
             present_mode: wgpu::PresentMode::Fifo,
-            alpha_mode: if transparent {
-                translucent.unwrap_or(wgpu::CompositeAlphaMode::Opaque)
-            } else {
-                wgpu::CompositeAlphaMode::Opaque
-            },
+            alpha_mode: wgpu::CompositeAlphaMode::Opaque,
             view_formats: vec![],
             desired_maximum_frame_latency: 1,
             color_space: wgpu::SurfaceColorSpace::Auto,
@@ -131,17 +112,8 @@ impl Surf {
             config,
             device: gpu.device.clone(),
             queue: gpu.queue.clone(),
-            translucent,
             renderer,
         })
-    }
-
-    pub fn device(&self) -> &wgpu::Device {
-        &self.device
-    }
-
-    pub fn queue(&self) -> &wgpu::Queue {
-        &self.queue
     }
 
     /// Physical size of the surface.
@@ -159,22 +131,6 @@ impl Surf {
         self.config.height = height;
         self.surface.configure(&self.device, &self.config);
         self.renderer.invalidate();
-        true
-    }
-
-    /// Lets the desktop show through (`on`) or draws opaque. False when the surface has no alpha mode.
-    pub fn set_translucent(&mut self, on: bool) -> bool {
-        let mode = if on {
-            self.translucent
-        } else {
-            Some(wgpu::CompositeAlphaMode::Opaque)
-        };
-        let Some(mode) = mode else { return false };
-        if self.config.alpha_mode != mode {
-            self.config.alpha_mode = mode;
-            self.surface.configure(&self.device, &self.config);
-            self.renderer.invalidate();
-        }
         true
     }
 

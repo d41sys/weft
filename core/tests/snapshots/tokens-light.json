@@ -44,29 +44,6 @@
             }
           ],
           "role": "generic"
-        },
-        {
-          "bounds": {
-            "h": 36.0,
-            "w": 88.16786193847656,
-            "x": 787.8321533203125,
-            "y": 30.0
-          },
-          "children": [
-            {
-              "bounds": {
-                "h": 16.0,
-                "w": 56.16786193847656,
-                "x": 803.8321533203125,
-                "y": 40.0
-              },
-              "role": "text",
-              "text": "Use dark"
-            }
-          ],
-          "key": "scheme",
-          "label": "Use dark",
-          "role": "button"
         }
       ],
       "role": "generic"

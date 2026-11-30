@@ -1,0 +1,1040 @@
+{
+  "bounds": {
+    "h": 760.0,
+    "w": 1100.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "children": [
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 208.0,
+        "x": 12.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 72.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 21.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 33.0
+              },
+              "role": "text",
+              "text": "weft"
+            },
+            {
+              "bounds": {
+                "h": 16.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 65.0
+              },
+              "role": "text",
+              "text": "gallery"
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 97.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 43.353515625,
+                "x": 33.0,
+                "y": 106.5
+              },
+              "role": "text",
+              "text": "Layout"
+            }
+          ],
+          "key": "nav-layout",
+          "label": "Layout",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 137.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 28.50908851623535,
+                "x": 33.0,
+                "y": 146.5
+              },
+              "role": "text",
+              "text": "Text"
+            }
+          ],
+          "key": "nav-text",
+          "label": "Text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 177.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 57.3740234375,
+                "x": 33.0,
+                "y": 186.5
+              },
+              "role": "text",
+              "text": "Surfaces"
+            }
+          ],
+          "key": "nav-surfaces",
+          "label": "Surfaces",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 217.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 121.2490234375,
+                "x": 33.0,
+                "y": 226.5
+              },
+              "role": "text",
+              "text": "Buttons and states"
+            }
+          ],
+          "key": "nav-buttons",
+          "label": "Buttons and states",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 257.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 44.5908203125,
+                "x": 33.0,
+                "y": 266.5
+              },
+              "role": "text",
+              "text": "Motion"
+            }
+          ],
+          "key": "nav-motion",
+          "label": "Motion",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 297.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 306.5
+              },
+              "role": "text",
+              "text": "Tokens"
+            }
+          ],
+          "key": "nav-tokens",
+          "label": "Tokens",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 369.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 29.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 710.0
+          },
+          "role": "text",
+          "text": "Tab, then the arrow keys"
+        }
+      ],
+      "focusable": true,
+      "key": "sidebar",
+      "label": "Pages",
+      "role": "list"
+    },
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 856.0,
+        "x": 232.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 48.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 20.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 20.0
+              },
+              "role": "heading",
+              "text": "Text"
+            },
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 50.0
+              },
+              "role": "text",
+              "text": "Sizes, weights, wrapping and colours from the type tokens."
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 586.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 84.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 586.0,
+                "w": 524.0,
+                "x": 240.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 194.0,
+                    "w": 524.0,
+                    "x": 240.0,
+                    "y": 84.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 101.0
+                      },
+                      "role": "heading",
+                      "text": "Sizes"
+                    },
+                    {
+                      "bounds": {
+                        "h": 130.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 13.0,
+                            "w": 490.0,
+                            "x": 257.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 257.0,
+                                "y": 131.0
+                              },
+                              "role": "text",
+                              "text": "xs  11/16"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 140.59912109375,
+                                "x": 347.0,
+                                "y": 131.0
+                              },
+                              "role": "text",
+                              "text": "The quick brown fox jumps"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 16.0,
+                            "w": 490.0,
+                            "x": 257.0,
+                            "y": 152.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 257.0,
+                                "y": 153.5
+                              },
+                              "role": "text",
+                              "text": "sm  13/18"
+                            },
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 162.35400390625,
+                                "x": 347.0,
+                                "y": 152.0
+                              },
+                              "role": "text",
+                              "text": "The quick brown fox jumps"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 490.0,
+                            "x": 257.0,
+                            "y": 176.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 257.0,
+                                "y": 178.5
+                              },
+                              "role": "text",
+                              "text": "md  15/22"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 183.66943359375,
+                                "x": 347.0,
+                                "y": 176.0
+                              },
+                              "role": "text",
+                              "text": "The quick brown fox jumps"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 21.0,
+                            "w": 490.0,
+                            "x": 257.0,
+                            "y": 202.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 257.0,
+                                "y": 206.0
+                              },
+                              "role": "text",
+                              "text": "lg  18/26"
+                            },
+                            {
+                              "bounds": {
+                                "h": 21.0,
+                                "w": 224.4641876220703,
+                                "x": 347.0,
+                                "y": 202.0
+                              },
+                              "role": "text",
+                              "text": "The quick brown fox jumps"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 30.0,
+                            "w": 490.0,
+                            "x": 257.0,
+                            "y": 231.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 257.0,
+                                "y": 239.5
+                              },
+                              "role": "text",
+                              "text": "xl  26/34"
+                            },
+                            {
+                              "bounds": {
+                                "h": 30.0,
+                                "w": 322.474365234375,
+                                "x": 347.0,
+                                "y": 231.0
+                              },
+                              "role": "text",
+                              "text": "The quick brown fox jumps"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 109.0,
+                    "w": 524.0,
+                    "x": 240.0,
+                    "y": 294.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 311.0
+                      },
+                      "role": "heading",
+                      "text": "Weights"
+                    },
+                    {
+                      "bounds": {
+                        "h": 45.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 341.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 69.23312377929688,
+                            "x": 257.0,
+                            "y": 341.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 30.0,
+                                "w": 69.23312377929688,
+                                "x": 257.0,
+                                "y": 341.0
+                              },
+                              "role": "text",
+                              "text": "Aa Gg"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 69.23312377929688,
+                                "x": 257.0,
+                                "y": 373.0
+                              },
+                              "role": "text",
+                              "text": "regular 400"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 70.6534423828125,
+                            "x": 350.2331237792969,
+                            "y": 341.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 30.0,
+                                "w": 70.6534423828125,
+                                "x": 350.2331237792969,
+                                "y": 341.0
+                              },
+                              "role": "text",
+                              "text": "Aa Gg"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 70.6534423828125,
+                                "x": 350.2331237792969,
+                                "y": 373.0
+                              },
+                              "role": "text",
+                              "text": "medium 500"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 71.8544921875,
+                            "x": 444.8865661621094,
+                            "y": 341.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 30.0,
+                                "w": 71.8544921875,
+                                "x": 444.8865661621094,
+                                "y": 341.0
+                              },
+                              "role": "text",
+                              "text": "Aa Gg"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 71.8544921875,
+                                "x": 444.8865661621094,
+                                "y": 373.0
+                              },
+                              "role": "text",
+                              "text": "semibold 600"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 73.10636901855469,
+                            "x": 540.7410888671875,
+                            "y": 341.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 30.0,
+                                "w": 73.10636901855469,
+                                "x": 540.7410888671875,
+                                "y": 341.0
+                              },
+                              "role": "text",
+                              "text": "Aa Gg"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 73.10636901855469,
+                                "x": 540.7410888671875,
+                                "y": 373.0
+                              },
+                              "role": "text",
+                              "text": "bold 700"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 251.0,
+                    "w": 524.0,
+                    "x": 240.0,
+                    "y": 419.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 436.0
+                      },
+                      "role": "heading",
+                      "text": "Wrapping"
+                    },
+                    {
+                      "bounds": {
+                        "h": 187.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 466.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 139.0,
+                            "w": 220.0,
+                            "x": 257.0,
+                            "y": 466.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 122.0,
+                                "w": 220.0,
+                                "x": 257.0,
+                                "y": 466.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 96.0,
+                                    "w": 194.0,
+                                    "x": 270.0,
+                                    "y": 479.0
+                                  },
+                                  "role": "text",
+                                  "text": "Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
+                                }
+                              ],
+                              "key": "wrap-220",
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 220.0,
+                                "x": 257.0,
+                                "y": 592.0
+                              },
+                              "role": "text",
+                              "text": "220 px wide"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 187.0,
+                            "w": 150.0,
+                            "x": 489.0,
+                            "y": 466.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 170.0,
+                                "w": 150.0,
+                                "x": 489.0,
+                                "y": 466.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 144.0,
+                                    "w": 124.0,
+                                    "x": 502.0,
+                                    "y": 479.0
+                                  },
+                                  "role": "text",
+                                  "text": "Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
+                                }
+                              ],
+                              "key": "wrap-150",
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 150.0,
+                                "x": 489.0,
+                                "y": 640.0
+                              },
+                              "role": "text",
+                              "text": "150 px wide"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 304.0,
+                "w": 300.0,
+                "x": 780.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 304.0,
+                    "w": 300.0,
+                    "x": 780.0,
+                    "y": 84.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 266.0,
+                        "x": 797.0,
+                        "y": 101.0
+                      },
+                      "role": "heading",
+                      "text": "Colours"
+                    },
+                    {
+                      "bounds": {
+                        "h": 240.0,
+                        "w": 266.0,
+                        "x": 797.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 133.5
+                              },
+                              "role": "text",
+                              "text": "strong"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 131.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 157.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 159.5
+                              },
+                              "role": "text",
+                              "text": "body"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 157.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 183.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 185.5
+                              },
+                              "role": "text",
+                              "text": "muted"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 183.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 209.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 211.5
+                              },
+                              "role": "text",
+                              "text": "faint"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 209.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 235.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 237.5
+                              },
+                              "role": "text",
+                              "text": "accent"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 235.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 261.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 263.5
+                              },
+                              "role": "text",
+                              "text": "danger"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 261.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 287.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 289.5
+                              },
+                              "role": "text",
+                              "text": "warning"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 287.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 313.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 78.0,
+                                "x": 797.0,
+                                "y": 315.5
+                              },
+                              "role": "text",
+                              "text": "success"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 135.84228515625,
+                                "x": 887.0,
+                                "y": 313.0
+                              },
+                              "role": "text",
+                              "text": "Words in this colour"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 339.0
+                          },
+                          "role": "text",
+                          "text": "Muted and faint are for what can be skipped."
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            }
+          ],
+          "role": "generic"
+        }
+      ],
+      "key": "page-text",
+      "role": "generic"
+    }
+  ],
+  "role": "generic"
+}

@@ -1,6 +1,6 @@
-//! weft-edit: the model behind `<input>` and `<textarea>`. Text, caret and
+//! weft-edit: the model behind a text field. Text, caret and
 //! selection, grapheme- and word-aware movement, undo/redo, IME preedit.
-//! No drawing; `weft-ui` draws it with a `weft-text` layout.
+//! No drawing; the caller draws it with a `weft-text` layout.
 //!
 //! CONTRACT (fixed; other crates code against it): every `pub` item in this
 //! file.

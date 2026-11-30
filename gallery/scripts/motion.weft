@@ -1,0 +1,73 @@
+# The Motion page: balls that ease and spring, a list item that comes and goes, and reduced
+# motion. The clock is the script's: `tick` and `settle` move it, nothing reads the wall clock.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/motion.weft
+press nav-motion
+settle
+expect page-motion w = 856
+expect ball-ease x = 380
+expect move label = Move
+expect item-3 y = 235
+
+# The balls: all three leave together and get there at different speeds. The ease is past the
+# half way at 100 ms, the gentle spring not yet, and the bouncy one goes past the end.
+press move
+tick 100
+expect ball-ease x > 500
+expect ball-ease x < 668
+expect ball-gentle x > 380
+expect ball-gentle x < 520
+tick 150
+expect ball-bouncy x > 668
+settle
+expect ball-ease x = 668
+expect ball-gentle x = 668
+expect ball-bouncy x = 668
+expect move label = Move back
+
+# A new item comes in from above while it fades in, and settles in its place.
+press add
+tick 40
+expect item-4 y < 287
+settle
+expect item-4 y = 287
+expect add disabled = false
+
+# An item that is removed stays, drawn, while it leaves to the right; the ones under it close
+# the gap with a spring.
+press remove-2
+tick 50
+expect item-2 x > 757
+expect item-3 y > 183
+settle
+expect item-3 y = 183
+expect item-4 y = 235
+expect-missing item-2
+
+# Five is the most; the add button says so.
+press add
+press add
+settle
+expect add disabled = true
+press remove-6
+settle
+expect add disabled = false
+snapshot motion-light
+dark on
+settle
+snapshot motion-dark
+dark off
+settle
+
+# Reduced motion: movement is applied at once, with nothing between.
+press reduce
+settle
+expect reduce checked = true
+expect motion-state text contains Reduced
+press move
+expect ball-ease x = 380
+expect ball-bouncy x = 380
+press remove-3
+expect item-4 y = 183
+settle
+snapshot motion-reduced-light

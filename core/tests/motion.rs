@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 use weft::motion::Motion;
-use weft::{Align, Color, El, Justify, Runtime, Scheme, Theme, Transition, col, el, row, text};
+use weft::{Align, Color, Cx, El, Justify, Runtime, Scheme, Theme, Transition, col, el, row, text};
 use weft_gfx::{Cmd, Paint};
 
 const FRAME: f32 = 1.0 / 60.0;
@@ -18,7 +18,7 @@ struct Switch {
     presses: u32,
 }
 
-fn switch_view(s: &Switch) -> El<Switch> {
+fn switch_view(s: &Switch, _: &Cx) -> El<Switch> {
     let m = Theme::for_scheme(Scheme::Light).motion;
     let mut knob = el()
         .key("knob")
@@ -215,7 +215,7 @@ fn control<S: 'static>(key: &'static str, f: fn(&mut S)) -> El<S> {
         .on_press(f)
 }
 
-fn slide_view(s: &Slide) -> El<Slide> {
+fn slide_view(s: &Slide, _: &Cx) -> El<Slide> {
     row()
         .child(el().key("box").size(40.0, 40.0).animate(s.motion).fill(RED))
         .child(control("go", |s: &mut Slide| s.right = true))
@@ -351,7 +351,7 @@ fn controls(c: El<List>) -> El<List> {
     )
 }
 
-fn list_view(s: &List) -> El<List> {
+fn list_view(s: &List, _: &Cx) -> El<List> {
     controls(el().child(col().gap(4.0).children(s.items.iter().map(|&i| {
         text(format!("item {i}"))
             .key(i)
@@ -363,7 +363,7 @@ fn list_view(s: &List) -> El<List> {
     }))))
 }
 
-fn plain_list_view(s: &List) -> El<List> {
+fn plain_list_view(s: &List, _: &Cx) -> El<List> {
     controls(el().child(col().gap(4.0).children(s.items.iter().map(|&i| {
         text(format!("item {i}"))
             .key(i)
@@ -373,7 +373,7 @@ fn plain_list_view(s: &List) -> El<List> {
     }))))
 }
 
-fn list(view: fn(&List) -> El<List>) -> Runtime<List> {
+fn list(view: fn(&List, &Cx) -> El<List>) -> Runtime<List> {
     Runtime::new(
         List {
             items: vec![1, 2, 3],
@@ -592,7 +592,7 @@ struct Moved {
     pressed: Vec<&'static str>,
 }
 
-fn moved_view(_: &Moved) -> El<Moved> {
+fn moved_view(_: &Moved, _: &Cx) -> El<Moved> {
     row()
         .gap(10.0)
         .pad_xy(0.0, 30.0)
@@ -690,7 +690,7 @@ struct Grow {
     wide: bool,
 }
 
-fn grow_view(s: &Grow) -> El<Grow> {
+fn grow_view(s: &Grow, _: &Cx) -> El<Grow> {
     row()
         .child(
             el().key("bar")
@@ -723,7 +723,7 @@ struct Mixed {
     pokes: u32,
 }
 
-fn mixed_view(s: &Mixed) -> El<Mixed> {
+fn mixed_view(s: &Mixed, _: &Cx) -> El<Mixed> {
     el().child(
         col()
             .children(s.show.then(|| {
@@ -772,7 +772,7 @@ fn what_stays_is_not_shaped_or_placed_again_while_another_leaves() {
 
 struct Hover;
 
-fn hover_view(_: &Hover) -> El<Hover> {
+fn hover_view(_: &Hover, _: &Cx) -> El<Hover> {
     el().child(
         el().key("tile")
             .size(40.0, 40.0)

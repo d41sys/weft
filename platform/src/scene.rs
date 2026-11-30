@@ -1,5 +1,5 @@
 //! Hosts anything that can say what to draw and take pointer and key input, in a window or
-//! offscreen, with no `weft_ui` document: the host of the code-built element tree.
+//! offscreen.
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -215,7 +215,7 @@ impl<S: Scene> Host<'_, S> {
                 .map_err(|e| format!("cannot create the window: {e}"))?,
         );
         let (gpu, surface) = Gpu::with_window(&window)?;
-        let surf = Surf::new(&gpu, window.clone(), surface, false)?;
+        let surf = Surf::new(&gpu, window.clone(), surface)?;
         let scale = window.scale_factor() as f32;
         self.scene.set_dark(window.theme().is_some_and(dark));
         self.live = Some(Live { surf, scale });

@@ -6,7 +6,7 @@ The first app it has to carry is a chat app for bots: long conversations with Ma
 
 ## The design
 
-- **A screen is a function.** `view(&State, &mut Cx) -> El` builds a tree of elements with builders (`row()`, `col()`, `text()`, `.fill()`, `.on_press()`). The app's state is plain Rust; a handler gets `&mut State`.
+- **A screen is a function.** `view(&State, &Cx) -> El<State>` builds a tree of elements with builders (`row()`, `col()`, `text()`, `.fill()`, `.on_press()`). The app's state is plain Rust; a handler gets `&mut State`.
 - **The tree is kept between frames.** Elements have keys. A new tree is matched to the old one by key, so what did not change is not laid out, shaped or painted again, and motion, scroll and focus live on.
 - **The look is tokens.** Colours, sizes, radii, type and motion are values of a theme, light and dark, changed while the app runs. A component reads tokens; it has no colour of its own.
 - **Meaning is said once.** An element's role, name and state serve assistive tools, tests and scripts alike.
@@ -15,18 +15,20 @@ The first app it has to carry is a chat app for bots: long conversations with Ma
 
 ## Where it stands (2026-11-30)
 
-weft began as an engine that read markup and stylesheets. That front is replaced by the design above; what is under it stays.
+weft began as an engine that read markup and stylesheets. That front is replaced by the design above and deleted; the gallery runs on the new tree with a script for each page.
 
 | Part | State |
 |---|---|
-| Drawing (`gfx`): rounded boxes, borders, shadows, gradients, layers, clips, blend modes, backdrop blur, redraw of the changed region | Kept |
-| Text (`text`): system fonts with fallback, emoji, shaping, line breaking, a glyph atlas | Kept |
-| Editing model (`edit`): caret, selection, words, undo, composition | Kept |
-| Motion (`anim`): easing and springs | Kept |
-| Window (`platform`): a window, a Metal surface, materials, pasteboard, headless mode | Kept, opened to the new tree |
-| Scripts (`harness`): press, type, picture, expect | Kept, opened to the new tree |
-| Markup, stylesheets, the cascade (`style`, `ui`), the inspector's style panes | Go once the gallery is drawn by the new tree |
-| Elements as code, state, keys, tokens | Missing: phase 0 |
+| Drawing (`gfx`): rounded boxes, borders, shadows, gradients, layers, clips, blend modes, backdrop blur, redraw of the changed region | Done |
+| Text (`text`): system fonts with fallback, emoji, shaping, line breaking, a glyph atlas | Done |
+| Editing model (`edit`): caret, selection, words, undo, composition | Done; no field uses it yet (1.4) |
+| Motion (`anim`): easing and springs | Done |
+| Window (`platform`): a window, a Metal surface, offscreen pictures | Done |
+| Window materials, title bar, pasteboard, opening links | Removed with the old front; written again when the new tree needs them (phases 2 and 3) |
+| Elements as code, state, keys, input, focus, tokens, motion on elements (`core`) | Done: 0.1 to 0.6 |
+| Scripts and snapshots (`core`: `script`): press, type, keys, picture, expect | Done |
+| The gallery (`gallery`): six pages and a script for each | Done: 0.7 |
+| Markup, stylesheets, the cascade, the inspector | Deleted |
 
 ## Order of work
 
@@ -42,7 +44,7 @@ weft began as an engine that read markup and stylesheets. That front is replaced
 | 0.6 | Scripts and tests | Script events for press, type, keys, wheel, composition and paste on a fixed clock; pictures and trees as snapshots; the gate runs them | 2–3 |
 | 0.7 | The gallery again, then the old front goes | Every gallery page drawn by the new tree; `style`, the markup parser and the style panes removed | 3 |
 
-**Done when:** the gallery runs on the new tree with a script for each page in the gate, and the old front is deleted.
+**Done when:** the gallery runs on the new tree with a script for each page in the gate, and the old front is deleted. Reached.
 
 ### 1. A conversation (about 5 weeks)
 

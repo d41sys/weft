@@ -8,10 +8,10 @@
   "children": [
     {
       "bounds": {
-        "h": 183.0,
+        "h": 180.0,
         "w": 380.0,
         "x": 130.0,
-        "y": 118.5
+        "y": 120.0
       },
       "children": [
         {
@@ -19,17 +19,17 @@
             "h": 28.0,
             "w": 330.0,
             "x": 155.0,
-            "y": 143.5
+            "y": 145.0
           },
           "role": "heading",
           "text": "Hello, weft"
         },
         {
           "bounds": {
-            "h": 51.0,
+            "h": 48.0,
             "w": 330.0,
             "x": 155.0,
-            "y": 183.5
+            "y": 185.0
           },
           "role": "text",
           "text": "A screen is a function from the app's state to a tree of elements. Change the state and the tree is built again, laid out, and drawn."
@@ -39,7 +39,7 @@
             "h": 30.0,
             "w": 330.0,
             "x": 155.0,
-            "y": 246.5
+            "y": 245.0
           },
           "children": [
             {
@@ -47,7 +47,7 @@
                 "h": 18.0,
                 "w": 86.5283203125,
                 "x": 155.0,
-                "y": 252.5
+                "y": 251.0
               },
               "role": "text",
               "text": "Notifications"
@@ -57,7 +57,7 @@
                 "h": 30.0,
                 "w": 50.0,
                 "x": 435.0,
-                "y": 246.5
+                "y": 245.0
               },
               "checked": false,
               "children": [
@@ -66,7 +66,7 @@
                     "h": 24.0,
                     "w": 24.0,
                     "x": 438.0,
-                    "y": 249.5
+                    "y": 248.0
                   },
                   "key": "knob",
                   "role": "generic"

@@ -1,0 +1,1264 @@
+{
+  "bounds": {
+    "h": 760.0,
+    "w": 1100.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "children": [
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 208.0,
+        "x": 12.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 72.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 21.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 33.0
+              },
+              "role": "text",
+              "text": "weft"
+            },
+            {
+              "bounds": {
+                "h": 16.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 65.0
+              },
+              "role": "text",
+              "text": "gallery"
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 97.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 43.353515625,
+                "x": 33.0,
+                "y": 106.5
+              },
+              "role": "text",
+              "text": "Layout"
+            }
+          ],
+          "key": "nav-layout",
+          "label": "Layout",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 137.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 27.056640625,
+                "x": 33.0,
+                "y": 146.5
+              },
+              "role": "text",
+              "text": "Text"
+            }
+          ],
+          "key": "nav-text",
+          "label": "Text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 177.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 60.1252326965332,
+                "x": 33.0,
+                "y": 186.5
+              },
+              "role": "text",
+              "text": "Surfaces"
+            }
+          ],
+          "key": "nav-surfaces",
+          "label": "Surfaces",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 217.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 121.2490234375,
+                "x": 33.0,
+                "y": 226.5
+              },
+              "role": "text",
+              "text": "Buttons and states"
+            }
+          ],
+          "key": "nav-buttons",
+          "label": "Buttons and states",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 257.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 44.5908203125,
+                "x": 33.0,
+                "y": 266.5
+              },
+              "role": "text",
+              "text": "Motion"
+            }
+          ],
+          "key": "nav-motion",
+          "label": "Motion",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 297.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 306.5
+              },
+              "role": "text",
+              "text": "Tokens"
+            }
+          ],
+          "key": "nav-tokens",
+          "label": "Tokens",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 369.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 29.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 710.0
+          },
+          "role": "text",
+          "text": "Tab, then the arrow keys"
+        }
+      ],
+      "focusable": true,
+      "key": "sidebar",
+      "label": "Pages",
+      "role": "list"
+    },
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 856.0,
+        "x": 232.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 48.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 20.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 20.0
+              },
+              "role": "heading",
+              "text": "Surfaces"
+            },
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 50.0
+              },
+              "role": "text",
+              "text": "Fills, borders, radii, shadows, opacity and clipping."
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 463.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 84.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 431.0,
+                "w": 412.0,
+                "x": 240.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 125.0,
+                    "w": 412.0,
+                    "x": 240.0,
+                    "y": 84.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 101.0
+                      },
+                      "role": "heading",
+                      "text": "Fills"
+                    },
+                    {
+                      "bounds": {
+                        "h": 61.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 257.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 257.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 26.0283203125,
+                                "x": 257.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "page"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 333.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 333.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 32.162109375,
+                                "x": 333.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "raised"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 409.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 409.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 37.38818359375,
+                                "x": 409.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "sunken"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 485.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 485.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 37.5654296875,
+                                "x": 485.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "overlay"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 561.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 561.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 35.46533203125,
+                                "x": 561.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "accent"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 125.0,
+                    "w": 412.0,
+                    "x": 240.0,
+                    "y": 225.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 242.0
+                      },
+                      "role": "heading",
+                      "text": "Radii"
+                    },
+                    {
+                      "bounds": {
+                        "h": 61.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 272.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 257.0,
+                            "y": 272.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 257.0,
+                                "y": 272.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 25.8779296875,
+                                "x": 257.0,
+                                "y": 320.0
+                              },
+                              "role": "text",
+                              "text": "none"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 333.0,
+                            "y": 272.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 333.0,
+                                "y": 272.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 27.28515625,
+                                "x": 333.0,
+                                "y": 320.0
+                              },
+                              "role": "text",
+                              "text": "small"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 409.0,
+                            "y": 272.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 409.0,
+                                "y": 272.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 41.70654296875,
+                                "x": 409.0,
+                                "y": 320.0
+                              },
+                              "role": "text",
+                              "text": "medium"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 485.0,
+                            "y": 272.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 485.0,
+                                "y": 272.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 26.189453125,
+                                "x": 485.0,
+                                "y": 320.0
+                              },
+                              "role": "text",
+                              "text": "large"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 561.0,
+                            "y": 272.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 561.0,
+                                "y": 272.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 15.25390625,
+                                "x": 561.0,
+                                "y": 320.0
+                              },
+                              "role": "text",
+                              "text": "pill"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 149.0,
+                    "w": 412.0,
+                    "x": 240.0,
+                    "y": 366.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 383.0
+                      },
+                      "role": "heading",
+                      "text": "Opacity"
+                    },
+                    {
+                      "bounds": {
+                        "h": 85.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 413.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 413.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 61.0,
+                                "w": 64.0,
+                                "x": 257.0,
+                                "y": 413.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 64.0,
+                                    "x": 257.0,
+                                    "y": 413.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 18.0,
+                                        "w": 19.251708984375,
+                                        "x": 279.3741455078125,
+                                        "y": 426.0
+                                      },
+                                      "role": "text",
+                                      "text": "Aa"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 29.39599609375,
+                                    "x": 257.0,
+                                    "y": 461.0
+                                  },
+                                  "role": "text",
+                                  "text": "100%"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 61.0,
+                                "w": 64.0,
+                                "x": 333.0,
+                                "y": 413.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 64.0,
+                                    "x": 333.0,
+                                    "y": 413.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 18.0,
+                                        "w": 19.251708984375,
+                                        "x": 355.3741455078125,
+                                        "y": 426.0
+                                      },
+                                      "role": "text",
+                                      "text": "Aa"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 23.40185546875,
+                                    "x": 333.0,
+                                    "y": 461.0
+                                  },
+                                  "role": "text",
+                                  "text": "70%"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 61.0,
+                                "w": 64.0,
+                                "x": 409.0,
+                                "y": 413.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 64.0,
+                                    "x": 409.0,
+                                    "y": 413.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 18.0,
+                                        "w": 19.251708984375,
+                                        "x": 431.3741455078125,
+                                        "y": 426.0
+                                      },
+                                      "role": "text",
+                                      "text": "Aa"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 24.37939453125,
+                                    "x": 409.0,
+                                    "y": 461.0
+                                  },
+                                  "role": "text",
+                                  "text": "40%"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 61.0,
+                                "w": 64.0,
+                                "x": 485.0,
+                                "y": 413.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 64.0,
+                                    "x": 485.0,
+                                    "y": 413.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 18.0,
+                                        "w": 19.251708984375,
+                                        "x": 507.3741455078125,
+                                        "y": 426.0
+                                      },
+                                      "role": "text",
+                                      "text": "Aa"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 22.27392578125,
+                                    "x": 485.0,
+                                    "y": 461.0
+                                  },
+                                  "role": "text",
+                                  "text": "15%"
+                                }
+                              ],
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 16.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 482.0
+                          },
+                          "role": "text",
+                          "text": "It applies to the box and what is in it."
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 463.0,
+                "w": 412.0,
+                "x": 668.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 125.0,
+                    "w": 412.0,
+                    "x": 668.0,
+                    "y": 84.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 685.0,
+                        "y": 101.0
+                      },
+                      "role": "heading",
+                      "text": "Borders"
+                    },
+                    {
+                      "bounds": {
+                        "h": 61.0,
+                        "w": 378.0,
+                        "x": 685.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 685.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 685.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 26.78564453125,
+                                "x": 685.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "1 line"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 761.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 761.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 42.06103515625,
+                                "x": 761.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "1 strong"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 837.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 837.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 45.32666015625,
+                                "x": 837.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "2 accent"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 61.0,
+                            "w": 64.0,
+                            "x": 913.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 44.0,
+                                "w": 64.0,
+                                "x": 913.0,
+                                "y": 131.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 47.10986328125,
+                                "x": 913.0,
+                                "y": 179.0
+                              },
+                              "role": "text",
+                              "text": "4 danger"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 161.0,
+                    "w": 412.0,
+                    "x": 668.0,
+                    "y": 225.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 685.0,
+                        "y": 242.0
+                      },
+                      "role": "heading",
+                      "text": "Shadows"
+                    },
+                    {
+                      "bounds": {
+                        "h": 97.0,
+                        "w": 378.0,
+                        "x": 685.0,
+                        "y": 272.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 65.0,
+                            "w": 72.0,
+                            "x": 701.0,
+                            "y": 288.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 48.0,
+                                "w": 72.0,
+                                "x": 701.0,
+                                "y": 288.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 17.7783203125,
+                                "x": 701.0,
+                                "y": 340.0
+                              },
+                              "role": "text",
+                              "text": "low"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 65.0,
+                            "w": 72.0,
+                            "x": 797.0,
+                            "y": 288.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 48.0,
+                                "w": 72.0,
+                                "x": 797.0,
+                                "y": 288.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 19.2392578125,
+                                "x": 797.0,
+                                "y": 340.0
+                              },
+                              "role": "text",
+                              "text": "mid"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 65.0,
+                            "w": 72.0,
+                            "x": 893.0,
+                            "y": 288.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 48.0,
+                                "w": 72.0,
+                                "x": 893.0,
+                                "y": 288.0
+                              },
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 22.623046875,
+                                "x": 893.0,
+                                "y": 340.0
+                              },
+                              "role": "text",
+                              "text": "high"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 145.0,
+                    "w": 412.0,
+                    "x": 668.0,
+                    "y": 402.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 685.0,
+                        "y": 419.0
+                      },
+                      "role": "heading",
+                      "text": "Clip"
+                    },
+                    {
+                      "bounds": {
+                        "h": 81.0,
+                        "w": 378.0,
+                        "x": 685.0,
+                        "y": 449.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 81.0,
+                            "w": 96.0,
+                            "x": 685.0,
+                            "y": 449.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 64.0,
+                                "w": 96.0,
+                                "x": 685.0,
+                                "y": 449.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 56.0,
+                                    "w": 56.0,
+                                    "x": 750.0,
+                                    "y": 454.0
+                                  },
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "frame-open",
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 58.84033203125,
+                                "x": 685.0,
+                                "y": 517.0
+                              },
+                              "role": "text",
+                              "text": "not clipped"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 81.0,
+                            "w": 96.0,
+                            "x": 829.0,
+                            "y": 449.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 64.0,
+                                "w": 96.0,
+                                "x": 829.0,
+                                "y": 449.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 56.0,
+                                    "w": 56.0,
+                                    "x": 894.0,
+                                    "y": 454.0
+                                  },
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "frame-clipped",
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 38.5751953125,
+                                "x": 829.0,
+                                "y": 517.0
+                              },
+                              "role": "text",
+                              "text": "clipped"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            }
+          ],
+          "role": "generic"
+        }
+      ],
+      "key": "page-surfaces",
+      "role": "generic"
+    }
+  ],
+  "role": "generic"
+}

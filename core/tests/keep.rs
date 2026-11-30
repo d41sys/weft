@@ -4,7 +4,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use serde_json::Value;
-use weft::{Color, El, Runtime, col, el, memo, row, text};
+use weft::{Color, Cx, El, Runtime, col, el, memo, row, text};
 
 const RED: Color = Color::new(0.9, 0.1, 0.1, 1.0);
 const BLUE: Color = Color::new(0.1, 0.2, 0.9, 1.0);
@@ -36,7 +36,7 @@ struct Lines {
 }
 
 /// One line that counts, and 199 that never change.
-fn lines(s: &Lines) -> El<Lines> {
+fn lines(s: &Lines, _: &Cx) -> El<Lines> {
     col()
         .child(
             el().key("bump")
@@ -140,7 +140,7 @@ fn a_change_that_only_recolours_runs_the_view_but_not_layout_or_shaping() {
 #[test]
 fn a_resize_places_again_and_a_wrapped_text_is_shaped_for_the_new_width_only() {
     struct Para;
-    fn view(_: &Para) -> El<Para> {
+    fn view(_: &Para, _: &Cx) -> El<Para> {
         col().child(
             text("A long paragraph of words that wraps differently at different widths of the window.")
                 .key("p"),
@@ -170,7 +170,7 @@ struct Rows {
     log: Vec<String>,
 }
 
-fn rows(s: &Rows) -> El<Rows> {
+fn rows(s: &Rows, _: &Cx) -> El<Rows> {
     col()
         .child(
             el().key("rotate")
@@ -236,7 +236,7 @@ struct Memos {
     built: Rc<Cell<u32>>,
 }
 
-fn memos(s: &Memos) -> El<Memos> {
+fn memos(s: &Memos, _: &Cx) -> El<Memos> {
     col()
         .child(
             el().key("edit")
@@ -313,7 +313,7 @@ fn a_kept_memo_is_drawn_where_the_new_layout_puts_it() {
         gap: f32,
         built: Rc<Cell<u32>>,
     }
-    fn view(s: &Pad) -> El<Pad> {
+    fn view(s: &Pad, _: &Cx) -> El<Pad> {
         let built = Rc::clone(&s.built);
         col()
             .child(

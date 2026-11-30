@@ -12,6 +12,7 @@ use weft_base::{Point, Rect, Size, Transform};
 use weft_gfx::{DisplayList, RgbaImage};
 use weft_text::FontSystem;
 
+use crate::cx::{Cx, READ_REDUCED, READ_SCALE, READ_SIZE};
 use crate::el::{
     Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, Len, Props,
     Role, WheelEvent,
@@ -20,6 +21,7 @@ use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
 use crate::shaping::{Stats, TextCache};
+use crate::theme::{Scheme, Theme};
 
 /// Text that wraps at `width` may not fit by the last float bit; this much slack keeps a line
 /// that was measured to fit from wrapping when it is laid out again at that width.
@@ -39,10 +41,14 @@ struct Drag {
 
 pub struct Runtime<S> {
     state: S,
-    view: fn(&S) -> El<S>,
+    view: fn(&S, &Cx) -> El<S>,
     size: (f32, f32),
     scale: f32,
-    dark: bool,
+    /// Follows the system appearance unless `set_theme` put another one in.
+    theme: Theme,
+    /// Which of size, scale and reduced motion the last run of the view read: a change of one
+    /// of these runs the view again, a change of one it did not read does not.
+    view_reads: u8,
     fonts: FontSystem,
     pub(crate) nodes: Vec<Node<S>>,
     next_id: NodeId,
@@ -68,10 +74,11 @@ pub struct Runtime<S> {
 }
 
 impl<S> Runtime<S> {
-    /// `size` is logical px, `scale` the physical px per logical px.
+    /// `size` is logical px, `scale` the physical px per logical px, `dark` the appearance the
+    /// theme starts in.
     pub fn new(
         state: S,
-        view: fn(&S) -> El<S>,
+        view: fn(&S, &Cx) -> El<S>,
         size: (f32, f32),
         scale: f32,
         dark: bool,
@@ -81,7 +88,8 @@ impl<S> Runtime<S> {
             view,
             size,
             scale,
-            dark,
+            theme: Theme::for_scheme(Scheme::from_dark(dark)),
+            view_reads: 0,
             fonts: FontSystem::new(),
             nodes: Vec::new(),
             next_id: 1,
@@ -112,7 +120,16 @@ impl<S> Runtime<S> {
     }
 
     pub fn dark(&self) -> bool {
-        self.dark
+        self.theme.scheme.is_dark()
+    }
+
+    pub fn scheme(&self) -> Scheme {
+        self.theme.scheme
+    }
+
+    /// The tokens the view sees through `Cx::theme`.
+    pub fn theme(&self) -> &Theme {
+        &self.theme
     }
 
     /// What the runtime has done so far: views run, texts shaped, layouts made.
@@ -167,6 +184,7 @@ impl<S> Runtime<S> {
         }
         self.reduced = reduced;
         self.targets_stale = true;
+        self.view_stale |= self.view_reads & READ_REDUCED != 0;
         if reduced {
             let mut any = false;
             for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
@@ -182,21 +200,36 @@ impl<S> Runtime<S> {
         self.reduced
     }
 
-    /// A new logical size and display scale.
+    /// A new logical size and display scale. The view runs again only if it read the one that
+    /// changed.
     pub fn resize(&mut self, size: (f32, f32), scale: f32) {
         if self.size != size {
             self.size = size;
             self.layout_stale = true;
+            self.view_stale |= self.view_reads & READ_SIZE != 0;
         }
         if self.scale != scale {
             self.scale = scale;
+            self.view_stale |= self.view_reads & READ_SCALE != 0;
         }
         self.list = None;
     }
 
+    /// The system appearance. When it differs from the theme's scheme the theme becomes the
+    /// default one of that scheme and the view runs again.
     pub fn set_dark(&mut self, dark: bool) {
-        if self.dark != dark {
-            self.dark = dark;
+        if self.theme.scheme.is_dark() != dark {
+            self.set_theme(Theme::for_scheme(Scheme::from_dark(dark)));
+        }
+    }
+
+    /// Replaces the tokens the view reads, an accent of one's own for instance; the scheme is
+    /// the theme's. The view runs again when the theme is not the one it has. The next
+    /// `set_dark` that changes the appearance puts the default theme of that scheme back.
+    pub fn set_theme(&mut self, theme: Theme) {
+        if self.theme != theme {
+            self.theme = theme;
+            self.view_stale = true;
             self.targets_stale = true;
             self.list = None;
         }
@@ -220,7 +253,7 @@ impl<S> Runtime<S> {
                 &self.nodes,
                 Size::new(self.size.0, self.size.1),
                 self.scale,
-                self.dark,
+                self.theme.scheme.is_dark(),
                 ring,
             );
             self.stats.lists_built += 1;
@@ -770,7 +803,9 @@ impl<S> Runtime<S> {
     fn ensure_layout(&mut self) {
         if self.view_stale {
             self.stats.views_run += 1;
-            let root = (self.view)(&self.state);
+            let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced);
+            let root = (self.view)(&self.state, &cx);
+            self.view_reads = cx.reads();
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
@@ -807,7 +842,10 @@ impl<S> Runtime<S> {
             radius: p.radius,
             fill: paint::fill_target(n, disabled),
             border: p.border.filter(|(w, _)| *w > 0.0).map(|(_, c)| c),
-            text: p.text.is_some().then(|| paint::text_color(n, self.dark)),
+            text: p
+                .text
+                .is_some()
+                .then(|| paint::text_color(n, self.theme.scheme.is_dark())),
         }
     }
 
@@ -1051,6 +1089,9 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
         },
         flex_grow: p.grow,
         flex_shrink: p.shrink,
+        // Relative, so that an absolute child is placed from the edges of this box and not of
+        // some box further out: taffy's default does not make a box a containing block.
+        position: tf::Position::Relative,
         gap: TSize {
             width: tf::LengthPercentage::length(p.gap),
             height: tf::LengthPercentage::length(p.gap),

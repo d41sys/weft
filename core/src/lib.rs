@@ -1,11 +1,11 @@
 //! weft: a screen is a function from the app's state to a tree of elements.
 //!
 //! ```no_run
-//! use weft::{El, col, text};
+//! use weft::{Cx, El, col, text};
 //!
 //! struct Counter(u32);
 //!
-//! fn view(s: &Counter) -> El<Counter> {
+//! fn view(s: &Counter, _: &Cx) -> El<Counter> {
 //!     col()
 //!         .pad(16.0)
 //!         .child(text(format!("{} presses", s.0)))
@@ -26,9 +26,12 @@
 //! needs no window: tests press elements, move the pointer, send keys, step time, read the
 //! tree as JSON and take pictures; the `script` module runs a line-based script of such
 //! steps, with expectations and snapshots.
+//! The view's second argument, a [`Cx`], carries the theme (following the system appearance), the
+//! window's size, the display scale and reduced motion.
 //! `run` shows the same runtime in a window.
 
 mod cli;
+mod cx;
 mod el;
 mod keep;
 pub mod motion;
@@ -39,6 +42,7 @@ mod shaping;
 mod theme;
 
 pub use cli::Args;
+pub use cx::Cx;
 pub use el::{
     Align, Cursor, DragEvent, DragPhase, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
     WheelEvent, col, el, memo, row, text,
@@ -117,7 +121,7 @@ pub fn run<S: 'static>(
     title: &str,
     size: (f32, f32),
     state: S,
-    view: fn(&S) -> El<S>,
+    view: fn(&S, &Cx) -> El<S>,
 ) -> Result<(), String> {
     let runtime = Runtime::new(state, view, size, 1.0, false);
     weft_platform::run_scene(title, Size::new(size.0, size.1), runtime)

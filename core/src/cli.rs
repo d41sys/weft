@@ -17,7 +17,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::script::{self, Options};
-use crate::{El, Runtime, run};
+use crate::{Cx, El, Runtime, run};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Args {
@@ -110,7 +110,7 @@ impl Args {
         title: &str,
         size: (f32, f32),
         state: S,
-        view: fn(&S) -> El<S>,
+        view: fn(&S, &Cx) -> El<S>,
     ) -> Result<(), String> {
         let size = self.size.unwrap_or(size);
         if !self.headless() {
