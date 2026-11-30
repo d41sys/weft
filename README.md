@@ -1,6 +1,6 @@
 # weft
 
-A small engine that draws a native macOS app from HTML-like markup and CSS on the GPU: a browser engine cut down to what an app needs. It is built only from public specifications (CSS, HTML, ARIA, Apple documentation) and open-source crates.
+A small engine that draws a native macOS app on the GPU. A screen is Rust code: a function from the app's state to a tree of elements, styled by the tokens of a theme.
 
 ```mermaid
 flowchart TB
@@ -46,7 +46,7 @@ Implement `weft_platform::App`: build the document in `init` (`Ui::append_html`,
 
 ## Status
 
-Early. It draws real stylesheets and runs headless, but it has no long lists, no icons from vector paths, no Markdown and almost no tests yet. [ROADMAP.md](ROADMAP.md) says what is missing and in which order it is built.
+Early, and changing its front: weft began as an engine that read markup and stylesheets, which is what the crates and the gallery below still are. That front is being replaced by elements built in code ([ROADMAP.md](ROADMAP.md), phase 0); the drawing, text, editing, motion, window and script crates stay.
 
 ## Licence
 
