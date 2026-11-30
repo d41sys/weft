@@ -5,11 +5,18 @@
 //! - `--size WxH` the logical size of the window or picture.
 //! - `--scale N` physical px per logical px of the picture (2 by default).
 //! - `--dark` the dark appearance of a picture or tree.
+//! - `--script file.weft` runs a script (see `script`) with no window and exits with 0 when it
+//!   passes and 1 when a line fails, after printing `file:line: message`. `--snap` and `--tree`
+//!   then show the state the script left.
+//! - `--snapshots dir` where the script's `snapshot` goldens are: by default `tests/snapshots`
+//!   next to the folder the script is in (`core/scripts/a.weft` uses `core/tests/snapshots`).
+//!   `WEFT_UPDATE_SNAPSHOTS=1` writes them instead of comparing.
 //!
-//! With neither `--snap` nor `--tree` the example opens a window.
+//! With none of `--snap`, `--tree` and `--script` the example opens a window.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
+use crate::script::{self, Options};
 use crate::{El, Runtime, run};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -19,6 +26,8 @@ pub struct Args {
     pub size: Option<(f32, f32)>,
     pub scale: f32,
     pub dark: bool,
+    pub script: Option<PathBuf>,
+    pub snapshots: Option<PathBuf>,
 }
 
 impl Default for Args {
@@ -29,8 +38,20 @@ impl Default for Args {
             size: None,
             scale: 2.0,
             dark: false,
+            script: None,
+            snapshots: None,
         }
     }
+}
+
+/// `tests/snapshots` beside the folder the script is in.
+fn default_snapshots(script: &Path) -> PathBuf {
+    let dir = script.parent().unwrap_or(Path::new(""));
+    let up = match dir.file_name() {
+        Some(name) if name != ".." => dir.parent().unwrap_or(Path::new("")).to_path_buf(),
+        _ => dir.join(".."),
+    };
+    up.join("tests").join("snapshots")
 }
 
 fn parse_size(s: &str) -> Result<(f32, f32), String> {
@@ -68,6 +89,8 @@ impl Args {
                 }
                 "--tree" => out.tree = true,
                 "--dark" => out.dark = true,
+                "--script" => out.script = Some(PathBuf::from(value("--script")?)),
+                "--snapshots" => out.snapshots = Some(PathBuf::from(value("--snapshots")?)),
                 other => return Err(format!("unknown argument `{other}`")),
             }
         }
@@ -76,11 +99,12 @@ impl Args {
 
     /// Whether the run draws and prints without a window.
     pub fn headless(&self) -> bool {
-        self.snap.is_some() || self.tree
+        self.snap.is_some() || self.tree || self.script.is_some()
     }
 
-    /// Does what the arguments ask: a picture and/or the tree with no window, or a window.
-    /// `size` is used when `--size` is not given.
+    /// Does what the arguments ask: a script, a picture and/or the tree with no window, or a
+    /// window. `size` is used when `--size` is not given. A script that fails prints
+    /// `file:line: message` on stderr and ends the process with exit code 1.
     pub fn launch<S: 'static>(
         &self,
         title: &str,
@@ -93,6 +117,19 @@ impl Args {
             return run(title, size, state, view);
         }
         let mut rt = Runtime::new(state, view, size, self.scale, self.dark);
+        if let Some(path) = &self.script {
+            let source = std::fs::read_to_string(path)
+                .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+            let snapshots = self
+                .snapshots
+                .clone()
+                .unwrap_or_else(|| default_snapshots(path));
+            let opts = Options::from_env(path.display().to_string(), snapshots);
+            if let Err(e) = script::run(&mut rt, &source, &opts) {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        }
         if self.tree {
             let text = serde_json::to_string_pretty(&rt.tree())
                 .map_err(|e| format!("cannot print the tree: {e}"))?;
@@ -118,14 +155,37 @@ mod tests {
     #[test]
     fn reads_every_flag() {
         let a = parse(&[
-            "--snap", "out.png", "--size", "640x420", "--dark", "--tree", "--scale", "1",
+            "--snap",
+            "out.png",
+            "--size",
+            "640x420",
+            "--dark",
+            "--tree",
+            "--scale",
+            "1",
+            "--script",
+            "a/b.weft",
+            "--snapshots",
+            "goldens",
         ])
         .unwrap();
+        assert_eq!(a.script, Some(PathBuf::from("a/b.weft")));
+        assert_eq!(a.snapshots, Some(PathBuf::from("goldens")));
         assert_eq!(a.snap, Some(PathBuf::from("out.png")));
         assert_eq!(a.size, Some((640.0, 420.0)));
         assert!(a.dark && a.tree && a.headless());
         assert_eq!(a.scale, 1.0);
         assert!(!parse(&[]).unwrap().headless());
+        assert!(parse(&["--script", "a.weft"]).unwrap().headless());
+    }
+
+    #[test]
+    fn goldens_are_beside_the_scripts_folder() {
+        let d = |p: &str| default_snapshots(Path::new(p));
+        assert_eq!(d("core/scripts/a.weft"), Path::new("core/tests/snapshots"));
+        assert_eq!(d("scripts/a.weft"), Path::new("tests/snapshots"));
+        assert_eq!(d("a.weft"), Path::new("../tests/snapshots"));
+        assert_eq!(d("../a.weft"), Path::new("../../tests/snapshots"));
     }
 
     #[test]
@@ -134,5 +194,6 @@ mod tests {
         assert!(parse(&["--snap"]).is_err());
         assert!(parse(&["--bogus"]).is_err());
         assert!(parse(&["--scale", "0"]).is_err());
+        assert!(parse(&["--script"]).is_err());
     }
 }

@@ -2282,6 +2282,7 @@ dependencies = [
 name = "weft"
 version = "0.1.0"
 dependencies = [
+ "png",
  "serde_json",
  "taffy",
  "weft-anim",

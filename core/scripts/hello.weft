@@ -1,0 +1,29 @@
+# The hello example in the light appearance: the switch by key, by keyboard and by pointer.
+#
+#   cargo run -p weft --example hello -- --script core/scripts/hello.weft
+#
+# The goldens are core/tests/snapshots/hello-light.*; WEFT_UPDATE_SNAPSHOTS=1 writes them again.
+expect card w = 380
+expect switch checked = false
+expect switch label = Notifications off
+expect-missing dialog
+
+press switch
+expect switch checked = true
+expect switch label = Notifications on
+
+# Tab reaches the switch, Space flips it back; the ring shows because a key moved the focus.
+key Tab
+expect switch focused = true
+key Space
+expect switch checked = false
+expect switch label = Notifications off
+snapshot hello-light
+
+# The pointer: over the switch it is hovered, away from it it is not.
+move 460 261
+expect switch hovered = true
+move 5 5
+expect switch hovered = false
+press-at 460 261
+expect switch checked = true
