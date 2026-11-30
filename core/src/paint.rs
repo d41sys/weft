@@ -275,6 +275,17 @@ fn node<S>(
         if let Some((st, _)) = editing {
             selection(st, layout, origin, ctx.theme.colors.selection, cmds);
         }
+        if let Some(range) = &n.selected
+            && layout.text_len == p.text.as_deref().map_or(0, str::len)
+        {
+            highlight(
+                layout,
+                range.clone(),
+                origin,
+                ctx.theme.colors.selection,
+                cmds,
+            );
+        }
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
@@ -408,6 +419,25 @@ fn selection(
         return;
     }
     for r in layout.selection_rects(sel) {
+        let rect = moved(r, origin.x, origin.y);
+        cmds.push(Cmd::Rect {
+            rect,
+            radii: Radii::all(2.0).clamp_to(rect.size()),
+            paint: Paint::Solid(color),
+        });
+    }
+}
+
+/// The highlight of text that is selected outside fields: a rectangle for each line the bytes
+/// `range` of the text are on.
+fn highlight(
+    layout: &weft_text::TextLayout,
+    range: std::ops::Range<usize>,
+    origin: Point,
+    color: Color,
+    cmds: &mut Vec<Cmd>,
+) {
+    for r in layout.selection_rects(range) {
         let rect = moved(r, origin.x, origin.y);
         cmds.push(Cmd::Rect {
             rect,

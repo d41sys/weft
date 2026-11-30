@@ -12,6 +12,8 @@
 //! move 10 10                # the pointer moves
 //! down 10 10                # the primary button goes down
 //! up 10 10                  # ... and up
+//! drag 10 10 200 80         # the button goes down at the first point, the pointer moves to the
+//!                           # second and the button goes up: selects text between them
 //! wheel 10 10 0 -40         # the wheel at a point: dx dy (a negative dy scrolls down)
 //! scroll chat 120           # the scroll view with this key goes 120 px further down (dy, then
 //!                           # optionally dx; negative goes back), as the keys and bars do
@@ -24,7 +26,10 @@
 //! dblclick 40 60            # two clicks in a row (a word is selected); tripleclick: three
 //! shift-click 90 60         # a click with Shift held (grows a field's selection)
 //! paste some text           # puts the text into the focused field, as a paste does
-//! select-all                # selects all the text of the focused field
+//! select-all                # selects all the text of the focused field; with none, all the
+//!                           # selectable text in the scroll view that has the focus, or the window
+//! copy                      # Cmd+C's copy of the selection of text outside fields
+//! copy-markdown             # ... as Markdown: the source of the blocks it covers
 //! ime-preedit tie           # the input method composes this text (replacing the selection)
 //! ime-commit tiếng          # ... and commits this text; ime-cancel drops the composition
 //! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
@@ -34,7 +39,8 @@
 //! expect card w > 300
 //! expect chat scroll_y = 120
 //! expect chat at_end = true
-//! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard
+//! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard; `\n`, `\t` and
+//!                           # `\\` in the text stand for a new line, a tab and a backslash
 //! expect-missing dialog     # no element has this key
 //! shot out.png              # the picture, written to a file
 //! tree out.json             # the elements, written to a file
@@ -276,6 +282,7 @@ enum Cmd {
     Move(f32, f32),
     Down(f32, f32),
     Up(f32, f32),
+    Drag(f32, f32, f32, f32),
     Wheel(f32, f32, f32, f32),
     Scroll(String, f32, f32),
     ScrollToEnd(String),
@@ -289,6 +296,8 @@ enum Cmd {
     ImeCancel,
     Paste(String),
     SelectAll,
+    Copy,
+    CopyMarkdown,
     Focus(String),
     Tick(u32),
     Settle,
@@ -425,6 +434,11 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 _ => Cmd::Up(x, y),
             }
         }
+        "drag" => {
+            let c = Cmd::Drag(w.num("x1")?, w.num("y1")?, w.num("x2")?, w.num("y2")?);
+            w.end()?;
+            c
+        }
         "wheel" => {
             let c = Cmd::Wheel(w.num("x")?, w.num("y")?, w.num("dx")?, w.num("dy")?);
             w.end()?;
@@ -483,6 +497,14 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             w.end()?;
             Cmd::SelectAll
         }
+        "copy" | "copy-markdown" => {
+            w.end()?;
+            if name == "copy" {
+                Cmd::Copy
+            } else {
+                Cmd::CopyMarkdown
+            }
+        }
         "type" => {
             // The text is the rest of the line after one separator, spaces and all.
             let text = rest.strip_prefix(char::is_whitespace).unwrap_or(rest);
@@ -518,7 +540,7 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 Some(inner) if raw.len() >= 2 => inner,
                 _ => raw,
             };
-            Cmd::ExpectClipboard(text.to_string())
+            Cmd::ExpectClipboard(unescape(text))
         }
         "expect-missing" => {
             let key = w.word("a key")?.to_string();
@@ -673,6 +695,11 @@ fn execute<S>(
         Cmd::Up(x, y) => {
             rt.pointer_up(*x, *y);
         }
+        Cmd::Drag(x1, y1, x2, y2) => {
+            rt.pointer_down(*x1, *y1);
+            rt.pointer_move(*x2, *y2);
+            rt.pointer_up(*x2, *y2);
+        }
         Cmd::Wheel(x, y, dx, dy) => {
             rt.wheel(*x, *y, *dx, *dy);
         }
@@ -744,8 +771,18 @@ fn execute<S>(
             }
         }
         Cmd::SelectAll => {
-            if !rt.select_all() {
-                return Err("no text field has the focus".into());
+            if !rt.select_all() && !rt.select_all_content() {
+                return Err("no text field has the focus and nothing is selectable".into());
+            }
+        }
+        Cmd::Copy | Cmd::CopyMarkdown => {
+            let done = if matches!(cmd, Cmd::CopyMarkdown) {
+                rt.copy_selection_markdown()
+            } else {
+                rt.copy_selection()
+            };
+            if !done {
+                return Err("nothing is selected to copy".into());
             }
         }
         Cmd::Focus(key) => {
@@ -1138,6 +1175,29 @@ fn snapshot<S>(
     } else {
         Err(format!("snapshot `{name}`: {}", problems.join("; ")))
     }
+}
+
+/// `text` with `\n`, `\t` and `\\` written out.
+fn unescape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match chars.next() {
+            Some('n') => out.push('\n'),
+            Some('t') => out.push('\t'),
+            Some('\\') => out.push('\\'),
+            Some(other) => {
+                out.push('\\');
+                out.push(other);
+            }
+            None => out.push('\\'),
+        }
+    }
+    out
 }
 
 #[cfg(test)]

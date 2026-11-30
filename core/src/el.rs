@@ -16,6 +16,7 @@ use crate::list::ListSpec;
 use crate::motion::{Motion, Transition};
 use crate::rich::{Link, LinkHandler, Para};
 use crate::scroll::ScrollProps;
+use crate::select::{CopySep, SourceRef};
 
 /// What a handler is: it runs with the app's state, which it may change, and the window,
 /// which it may ask things of.
@@ -256,6 +257,13 @@ pub(crate) struct Props<S> {
     pub field: Option<Box<FieldProps<S>>>,
     /// Which part of a field this element is, when it is one the runtime made for it.
     pub part: Part,
+    /// Whether the text in this element is selectable: `None` follows the element around it.
+    pub selectable: Option<bool>,
+    /// What a copy puts after the last text in this element, and before the first.
+    pub copy_after: Option<CopySep>,
+    pub copy_prefix: Option<String>,
+    /// The Markdown this element was made from, for copying as Markdown.
+    pub source: Option<Box<SourceRef>>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -330,6 +338,10 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             list: None,
             field: None,
             part: Part::None,
+            selectable: None,
+            copy_after: None,
+            copy_prefix: None,
+            source: None,
         },
         children: Vec::new(),
         memo: None,

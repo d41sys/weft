@@ -33,11 +33,12 @@ pub enum Page {
     RichText,
     Markdown,
     Streaming,
+    Selection,
     TextFields,
 }
 
 impl Page {
-    pub const ALL: [Page; 13] = [
+    pub const ALL: [Page; 14] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -50,6 +51,7 @@ impl Page {
         Page::RichText,
         Page::Markdown,
         Page::Streaming,
+        Page::Selection,
         Page::TextFields,
     ];
 
@@ -67,6 +69,7 @@ impl Page {
             Page::RichText => "Rich text",
             Page::Markdown => "Markdown",
             Page::Streaming => "Streaming",
+            Page::Selection => "Selection",
             Page::TextFields => "Text fields",
         }
     }
@@ -87,6 +90,7 @@ impl Page {
             Page::RichText => "rich",
             Page::Markdown => "markdown",
             Page::Streaming => "streaming",
+            Page::Selection => "selection",
             Page::TextFields => "fields",
         }
     }
@@ -116,6 +120,9 @@ impl Page {
             }
             Page::Streaming => {
                 "A reply that arrives in pieces: only its last block is parsed and shaped again."
+            }
+            Page::Selection => {
+                "Drag over a conversation, double-click a word, copy as text or as Markdown."
             }
             Page::TextFields => {
                 "Fields of one line and of many, a placeholder, read-only and disabled, a message box."
@@ -169,6 +176,8 @@ pub struct Gallery {
     /// Streaming: the reply so far, and how many of its pieces have come.
     pub stream: Markdown<Gallery>,
     pub sent: usize,
+    /// Selection: the bot's reply in a short conversation.
+    pub chat: Markdown<Gallery>,
     /// Text fields: what each holds, and the messages sent.
     pub name: String,
     pub greeting: Option<String>,
@@ -205,6 +214,11 @@ impl Gallery {
             },
             stream: Markdown::new().key("reply").on_link(follow),
             sent: 0,
+            chat: {
+                let mut reply = Markdown::new().key("chat").on_link(follow);
+                reply.set(pages::CHAT_REPLY);
+                reply
+            },
             name: String::new(),
             greeting: None,
             short: String::new(),
@@ -331,6 +345,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::RichText => pages::rich_text(s, t),
         Page::Markdown => pages::markdown(s, cx),
         Page::Streaming => pages::streaming(s, cx),
+        Page::Selection => pages::selection(s, cx),
         Page::TextFields => pages::text_fields(s, t),
     };
     col()

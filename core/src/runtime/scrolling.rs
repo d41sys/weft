@@ -613,6 +613,7 @@ impl<S> Runtime<S> {
                 drag: None,
                 bar: grab,
                 field: None,
+                select: None,
             });
             return true;
         }

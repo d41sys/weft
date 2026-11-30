@@ -1,0 +1,53 @@
+# The Selection page: a short conversation that is selectable all the way through. A drag
+# goes from one message into another, a double-click takes a word, a triple-click a paragraph,
+# Shift+click grows what is selected, Cmd+A takes the whole conversation; the buttons (and
+# Cmd+C) copy it, as text or as Markdown.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/selection.weft
+size 1100 800
+press nav-selection
+settle
+
+# From the middle of the question, across the first paragraph, into the first list item. The
+# copy has a blank line between messages and between paragraphs.
+drag 800 195 500 290
+settle
+snapshot selection-drag-light
+copy
+expect-clipboard "on keep its place while rows come and go?\n\nSure. A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the anchor is where the press "
+
+# Pressing a button does not take the selection away, and the Markdown copy gives the source
+# of the blocks it reaches (whole lines of the ones it only reaches into).
+press sel-copy-md
+expect-clipboard on keep its place while rows come and go?\n\nSure. A selection is **two positions**, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the *anchor* is where the press began
+press sel-copy
+expect-clipboard "on keep its place while rows come and go?\n\nSure. A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the anchor is where the press "
+
+# Two clicks take a word, three the paragraph, and Shift+click grows it from where it began.
+dblclick 300 508
+settle
+copy
+expect-clipboard Copying
+tripleclick 300 508
+settle
+copy
+expect-clipboard Copying gives the words, and the Markdown copy gives the source:
+shift-click 300 632
+settle
+copy
+expect-clipboard Copying gives the words, and the Markdown copy gives the source:\n\nlet words = rt.selected_text();\n\nMore i
+
+# Cmd+A takes all of the conversation and nothing around it: the list has its marks, the table
+# its tabs, the link its text; as Markdown it is the source of every block.
+press-at 700 760
+select-all
+settle
+copy
+expect-clipboard How does a selection keep its place while rows come and go?\n\nSure. A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the anchor is where the press began\n- the focus is where the pointer is now\n  - it moves when you drag\n  - or when you press Shift and click\n\nPart\tKept as\nanchor\ta path and an offset\nfocus\tthe same\n\nCopying gives the words, and the Markdown copy gives the source:\n\nlet words = rt.selected_text();\n\nMore in the docs.\n\nThanks, that is what I needed to know.
+copy-markdown
+expect-clipboard How does a selection keep its place while rows come and go?\n\nSure. A selection is **two positions**, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the *anchor* is where the press began\n- the *focus* is where the pointer is now\n  - it moves when you drag\n  - or when you press Shift and click\n\n| Part | Kept as |\n|------|---------|\n| anchor | a path and an offset |\n| focus | the same |\n\nCopying gives the words, and the Markdown copy gives the source:\n\n```rust\nlet words = rt.selected_text();\n```\n\nMore in [the docs](https://example.org/selection).\n\nThanks, that is what I needed to know.
+
+dark on
+settle
+settle
+snapshot selection-all-dark

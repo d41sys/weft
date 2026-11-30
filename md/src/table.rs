@@ -7,7 +7,7 @@
 //! is re-measured when its text wraps differently. The box of the table sits in a row so that
 //! it is as wide as its columns and no wider.
 
-use weft::{El, Track, col, row};
+use weft::{CopySep, El, Track, col, row};
 
 use crate::block::{Cell, Table};
 use crate::view::{Ctx, align_of, runs_el};
@@ -38,6 +38,11 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         }
         col()
             .key(k)
+            .copy_after(if j + 1 == columns {
+                CopySep::Line
+            } else {
+                CopySep::Tab
+            })
             .pad_xy(p.cell_pad_x, p.cell_pad_y)
             .fill(if head { c.sunken } else { c.raised })
             .child(text)
@@ -66,5 +71,9 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         .radius(t.radii.medium)
         .clip()
         .child(grid);
-    col().key(key).scroll_x().child(row().child(boxed))
+    col()
+        .key(key)
+        .copy_after(CopySep::Blank)
+        .scroll_x()
+        .child(row().child(boxed))
 }

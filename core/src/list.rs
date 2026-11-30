@@ -33,6 +33,8 @@ pub(crate) struct ListSpec<S> {
     pub row: Rc<dyn Fn(&S, &Cx, usize) -> El<S>>,
     pub estimate: Option<Rc<dyn Fn(usize) -> f32>>,
     pub overscan: f32,
+    /// The full text of row `i`, for a copy that takes in rows that are not built.
+    pub row_text: Option<Rc<dyn Fn(&S, usize) -> String>>,
 }
 
 impl<S> Clone for ListSpec<S> {
@@ -43,6 +45,7 @@ impl<S> Clone for ListSpec<S> {
             row: Rc::clone(&self.row),
             estimate: self.estimate.clone(),
             overscan: self.overscan,
+            row_text: self.row_text.clone(),
         }
     }
 }
@@ -92,6 +95,7 @@ pub fn list<S, K: Into<Key>>(
         row: Rc::new(row),
         estimate: None,
         overscan: OVERSCAN,
+        row_text: None,
     });
     e
 }
@@ -113,12 +117,22 @@ impl<S> El<S> {
         self
     }
 
+    /// The whole text of row `i`, for copying: a selection that takes in rows that are not built
+    /// (they have no elements to read) copies this for each of them, a line or a blank line apart
+    /// as the rows say (`copy_after`). Without it a copy has what is built of the selection, and
+    /// the rows between that are not built are left out. Called only when a copy needs a row.
+    #[track_caller]
+    pub fn row_text(mut self, text: impl Fn(&S, usize) -> String + 'static) -> Self {
+        self.list_spec().row_text = Some(Rc::new(text));
+        self
+    }
+
     #[track_caller]
     fn list_spec(&mut self) -> &mut ListSpec<S> {
         self.p()
             .list
             .as_mut()
-            .expect("`estimate` and `overscan` are for the element `list(..)` made")
+            .expect("`estimate`, `overscan` and `row_text` are for the element `list(..)` made")
     }
 }
 

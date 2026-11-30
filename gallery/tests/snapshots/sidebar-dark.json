@@ -345,9 +345,33 @@
             {
               "bounds": {
                 "h": 17.0,
-                "w": 65.9326171875,
+                "w": 60.060546875,
                 "x": 33.0,
                 "y": 586.5
+              },
+              "role": "text",
+              "text": "Selection"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-selection",
+          "label": "Selection",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 617.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 65.9326171875,
+                "x": 33.0,
+                "y": 626.5
               },
               "role": "text",
               "text": "Text fields"
@@ -360,10 +384,10 @@
         },
         {
           "bounds": {
-            "h": 89.0,
+            "h": 49.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 617.0
+            "y": 657.0
           },
           "role": "generic"
         },

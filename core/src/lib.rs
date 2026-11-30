@@ -41,6 +41,10 @@
 //! A [`text_field`] (one line) or [`text_area`] (many) shows the text the app gives it with
 //! `value` and reports each change a person makes to `on_change`; the caret, the selection, the
 //! undo history, the scroll and a composition in progress are kept on the node.
+//! Text outside fields is selectable where an element says `selectable`: a press and drag
+//! selects from any selectable text to any other, across paragraphs and rows of a long list,
+//! and Cmd+C copies it as plain text that follows the structure, or as Markdown. A selection is
+//! kept as positions in the tree (keys and rows), not as elements.
 //! `run` shows the same runtime in a window.
 
 mod act;
@@ -58,6 +62,7 @@ mod rich;
 mod runtime;
 pub mod script;
 mod scroll;
+mod select;
 mod shaping;
 mod theme;
 
@@ -75,6 +80,7 @@ pub use list::list;
 pub use motion::Transition;
 pub use rich::{Span, rich, span};
 pub use runtime::Runtime;
+pub use select::CopySep;
 pub use shaping::Stats;
 pub use theme::{
     Code, ColorExt, Colors, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,

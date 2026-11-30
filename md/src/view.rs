@@ -4,7 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, El, Role, Span, TextAlign, Theme, col, el, icon, rich, row, span, text,
+    Act, Align, Builtin, CopySep, El, Role, Span, TextAlign, Theme, col, el, icon, rich, row, span,
+    text,
 };
 
 use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, Item, Run, STRIKE};
@@ -166,7 +167,7 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
                         .fill(t.colors.line_strong),
                 )
                 .child(
-                    stack(blocks, &key, &inner, p.gap)
+                    stack(blocks, &key, &inner, p.gap, None)
                         .key(format!("{key}/body"))
                         .w(0.0)
                         .grow(1.0),
@@ -188,14 +189,23 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
     }
 }
 
-/// Blocks one under the other, named `<key>/<n>`.
-fn stack<S: 'static>(blocks: &[Block], key: &str, cx: &Ctx<S>, gap: f32) -> El<S> {
-    col().gap(gap).children(
-        blocks
-            .iter()
-            .enumerate()
-            .map(|(i, b)| block(b, format!("{key}/{i}"), cx)),
-    )
+/// Blocks one under the other, named `<key>/<n>`. With `after`, a copy puts that between them.
+fn stack<S: 'static>(
+    blocks: &[Block],
+    key: &str,
+    cx: &Ctx<S>,
+    gap: f32,
+    after: Option<CopySep>,
+) -> El<S> {
+    col()
+        .gap(gap)
+        .children(blocks.iter().enumerate().map(|(i, b)| {
+            let e = block(b, format!("{key}/{i}"), cx);
+            match after {
+                Some(sep) => e.copy_after(sep),
+                None => e,
+            }
+        }))
 }
 
 fn list<S: 'static>(
@@ -225,21 +235,31 @@ fn list<S: 'static>(
                 .font_size(t.text.md.size)
                 .line_height(t.text.md.line)
                 .color(t.colors.text_muted)
-                .text_align(TextAlign::End),
+                .text_align(TextAlign::End)
+                .unselectable(),
             (None, None) => text(["•", "◦", "▪"][cx.depth.min(2)])
                 .key(format!("{ik}/m"))
                 .font_size(t.text.md.size)
                 .line_height(t.text.md.line)
                 .color(t.colors.text_muted)
-                .text_align(TextAlign::Center),
+                .text_align(TextAlign::Center)
+                .unselectable(),
+        };
+        // What a copy says for the mark: `- `, `1. `, `- [x] `, further in for a list in a list.
+        let said = match (item.task, start) {
+            (Some(done), _) => format!("- [{}] ", if done { 'x' } else { ' ' }),
+            (None, Some(n)) => format!("{}. ", n + i as u64),
+            (None, None) => "- ".to_string(),
         };
         let mut r = row()
             .key(ik.clone())
             .role(Role::ListItem)
             .gap(t.spacing.s2)
+            .copy_prefix(format!("{}{said}", "  ".repeat(cx.depth)))
+            .copy_after(CopySep::Line)
             .child(col().w(width).shrink(0.0).align(Align::Stretch).child(mark))
             .child(
-                stack(&item.blocks, &ik, &inner, gap)
+                stack(&item.blocks, &ik, &inner, gap, Some(CopySep::Line))
                     .key(format!("{ik}/body"))
                     .w(0.0)
                     .grow(1.0),
@@ -252,6 +272,7 @@ fn list<S: 'static>(
     row()
         .key(key.clone())
         .role(Role::List)
+        .copy_after(CopySep::Blank)
         .child(el().w(p.indent).shrink(0.0))
         .child(
             col()

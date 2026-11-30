@@ -59,6 +59,8 @@ pub(crate) struct Node<S> {
     /// Where what is in this node is drawn, from where layout put it: minus the offset of a
     /// scroll view, plus the start of the first row built in a list. Window space, logical px.
     pub shift: (f64, f64),
+    /// The bytes of this text that the selection covers, when it is selectable text.
+    pub selected: Option<std::ops::Range<usize>>,
 }
 
 impl<S> Node<S> {
@@ -85,6 +87,7 @@ impl<S> Node<S> {
             list: None,
             field: None,
             shift: (0.0, 0.0),
+            selected: None,
         }
     }
 

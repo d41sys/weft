@@ -53,6 +53,8 @@ expect nav-markdown focused = true
 key ArrowDown
 expect nav-streaming focused = true
 key ArrowDown
+expect nav-selection focused = true
+key ArrowDown
 expect nav-fields focused = true
 key ArrowDown
 expect nav-fields focused = true
@@ -86,6 +88,7 @@ expect nav-fields focused = false
 expect name focused = true
 key Tab shift
 expect nav-fields focused = true
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp

@@ -98,6 +98,7 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
         );
     let strip = row()
         .key(format!("{key}/strip"))
+        .unselectable()
         .h(32.0)
         .shrink(0.0)
         .pad_xy(p.code_pad, 0.0)

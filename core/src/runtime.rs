@@ -24,14 +24,17 @@ use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
 use crate::rich::{self, Spec};
+use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
 use crate::theme::{Scheme, SchemeChoice, Theme};
 
 mod editing;
 mod rows;
 mod scrolling;
+mod selecting;
 
 use scrolling::{Grab, ReqKind, ScrollReq};
+use selecting::SelPress;
 
 /// Text that wraps at `width` may not fit by the last float bit; this much slack keeps a line
 /// that was measured to fit from wrapping when it is laid out again at that width.
@@ -47,6 +50,8 @@ struct Press {
     bar: Option<Grab>,
     /// The text field the button went down in, whose selection a drag grows.
     field: Option<NodeId>,
+    /// The selection of text outside fields a pressed button is making.
+    select: Option<SelPress>,
 }
 
 /// Where `Act::copy` puts text.
@@ -122,6 +127,10 @@ pub struct Runtime<S> {
     clipboard: Clipboard,
     /// Seconds `advance` has been given: what groups typing for undo.
     clock: f64,
+    /// What is selected outside fields, as places in the tree.
+    selection: Option<Selection>,
+    /// The places of the selection are to be found again in the tree.
+    sel_stale: bool,
 }
 
 impl<S> Runtime<S> {
@@ -167,6 +176,8 @@ impl<S> Runtime<S> {
             bars_fading: false,
             clipboard: Clipboard::Memory(None),
             clock: 0.0,
+            selection: None,
+            sel_stale: false,
         }
     }
 
@@ -214,7 +225,7 @@ impl<S> Runtime<S> {
     /// after a press runs the movement it caused to its end. When it is false, nothing
     /// changes with time.
     pub fn is_animating(&self) -> bool {
-        self.is_moving() || self.is_blinking()
+        self.is_moving() || self.is_blinking() || self.is_autoscrolling()
     }
 
     /// `is_animating` without the blink of a caret, which never ends while a field has the
@@ -241,6 +252,7 @@ impl<S> Runtime<S> {
         }
         self.clock += f64::from(seconds);
         self.step_blink(seconds);
+        self.autoscroll(seconds);
         let dt = seconds.min(MAX_STEP);
         let mut stepped = false;
         let mut any = false;
@@ -425,13 +437,18 @@ impl<S> Runtime<S> {
         Some(self.on_screen(i))
     }
 
-    /// The elements as data: role, name or text, key, state and bounds, nested.
+    /// The elements as data: role, name or text, key, state and bounds, nested. The root also
+    /// has the `selection` of text outside fields, as the two places it is between.
     pub fn tree(&mut self) -> Value {
         self.ensure_layout();
         if self.nodes.is_empty() {
             return Value::Null;
         }
-        self.node_json(0, None, false, false, &Transform::IDENTITY)
+        let mut root = self.node_json(0, None, false, false, &Transform::IDENTITY);
+        if let (Some(sel), Some(obj)) = (self.selection_json(), root.as_object_mut()) {
+            obj.insert("selection".into(), sel);
+        }
+        root
     }
 
     /// The window drawn offscreen at `size × scale`. `Err` when there is no GPU to draw with.
@@ -454,6 +471,7 @@ impl<S> Runtime<S> {
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
         self.field_drag(p);
+        self.select_drag(p);
         self.bar_drag(p);
         self.settle_focus();
     }
@@ -528,10 +546,12 @@ impl<S> Runtime<S> {
             }),
             bar: None,
             field: field.map(|i| self.nodes[i].id),
+            select: None,
         });
         if let Some(fi) = field {
             self.field_press(fi, p, clicks, mods, gained);
         }
+        self.select_press(&path, p, clicks, mods, field.is_some());
         self.drag(p, DragPhase::Start);
     }
 
@@ -679,6 +699,13 @@ impl<S> Runtime<S> {
         if handled {
             return true;
         }
+        if ev.mods.cmd && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.shift {
+            match ev.key.to_ascii_lowercase().as_str() {
+                "c" => return self.copy_selected(false),
+                "a" => return self.select_all_content(),
+                _ => {}
+            }
+        }
         let m = ev.mods;
         if m.ctrl || m.alt || m.cmd {
             return false;
@@ -766,6 +793,9 @@ impl<S> Runtime<S> {
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row) => self.request_row(key, row),
                 Request::Copy(text) => self.copy(text),
+                Request::CopySelection { markdown } => {
+                    self.copy_selected(markdown);
+                }
                 Request::Frame => self.list = None,
             }
         }
@@ -1240,6 +1270,7 @@ impl<S> Runtime<S> {
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
+            self.sel_stale = true;
             // The rows of the lists are made again with this state.
             self.rows_force = true;
             self.settle_stale = true;
@@ -1276,6 +1307,9 @@ impl<S> Runtime<S> {
         self.stats.elements_alive = self.nodes.len() as u64;
         if self.targets_stale {
             self.retarget();
+        }
+        if self.sel_stale {
+            self.refresh_selection();
         }
         relaid
     }
@@ -1393,6 +1427,7 @@ impl<S> Runtime<S> {
             })
             .collect();
         self.list = None;
+        self.sel_stale = true;
         self.prune();
     }
 

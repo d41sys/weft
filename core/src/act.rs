@@ -17,6 +17,7 @@ pub(crate) enum Request {
     ScrollToEnd(Key),
     ScrollToRow(Key, usize),
     Copy(String),
+    CopySelection { markdown: bool },
     Frame,
 }
 
@@ -127,6 +128,20 @@ impl Act {
     /// pasteboard; a runtime with no window keeps it in memory (`Runtime::clipboard`).
     pub fn copy(&mut self, text: impl Into<String>) {
         self.requests.push(Request::Copy(text.into()));
+    }
+
+    /// Copies the text the person has selected in the window (not in a field) to the clipboard
+    /// as plain text, as Cmd+C does with no field in focus: see `selectable`. Nothing is
+    /// copied when nothing is selected.
+    pub fn copy_selection(&mut self) {
+        self.requests
+            .push(Request::CopySelection { markdown: false });
+    }
+
+    /// `copy_selection` as Markdown: the source of the Markdown blocks the selection covers.
+    pub fn copy_selection_markdown(&mut self) {
+        self.requests
+            .push(Request::CopySelection { markdown: true });
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a

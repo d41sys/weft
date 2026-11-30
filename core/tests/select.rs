@@ -1,0 +1,528 @@
+//! Selecting and copying text outside fields, with no window: what a person drags over is what
+//! lands on the clipboard, across paragraphs and across the rows of a long list, rows that are not
+//! built included.
+
+use weft::{Align, CopySep, Cx, El, KeyEvent, Mods, Runtime, col, list, row, text, text_field};
+use weft_gfx::{Cmd, Paint};
+
+struct Ui {
+    count: usize,
+}
+
+const SHORT: Mods = Mods {
+    shift: false,
+    ctrl: false,
+    alt: false,
+    cmd: false,
+};
+const SHIFT: Mods = Mods {
+    shift: true,
+    ..SHORT
+};
+const CMD: Mods = Mods { cmd: true, ..SHORT };
+
+/// How many rectangles of the selection colour the frame has: a line of selected text is one.
+fn highlights(rt: &mut Runtime<Ui>) -> usize {
+    let color = rt.theme().colors.selection;
+    rt.frame()
+        .cmds
+        .iter()
+        .filter(|c| matches!(c, Cmd::Rect { paint: Paint::Solid(p), .. } if *p == color))
+        .count()
+}
+
+fn chord(rt: &mut Runtime<Ui>, key: &str, mods: Mods) -> bool {
+    rt.key_down(&KeyEvent {
+        key: key.to_string(),
+        mods,
+    })
+}
+
+// ---- A page of paragraphs ----
+
+const P1: &str = "First paragraph of the page";
+const P2: &str = "Second paragraph here";
+const P3: &str = "A third one at the end";
+
+fn page(_: &Ui, _: &Cx) -> El<Ui> {
+    col()
+        .key("doc")
+        .w(360.0)
+        .pad(20.0)
+        .gap(12.0)
+        .align(Align::Start)
+        .selectable()
+        .child(text("A heading outside the scroller").key("out"))
+        .child(
+            col()
+                .key("sc")
+                .w(320.0)
+                .h(200.0)
+                .gap(12.0)
+                .align(Align::Start)
+                .scroll_y()
+                .focusable()
+                .child(text(P1).key("p1"))
+                .child(text(P2).key("p2"))
+                .child(text("Not for copying").key("skip").unselectable())
+                .child(text(P3).key("p3")),
+        )
+}
+
+fn runtime(view: fn(&Ui, &Cx) -> El<Ui>) -> Runtime<Ui> {
+    Runtime::new(Ui { count: 0 }, view, (400.0, 600.0), 1.0, false)
+}
+
+/// The middle of the text with this key, vertically, and `at` of its width along.
+fn spot(rt: &mut Runtime<Ui>, key: &str, at: f32) -> (f32, f32) {
+    let r = rt
+        .rect_of(key)
+        .unwrap_or_else(|| panic!("{key} is not built"));
+    let x = if at >= 1.0 {
+        r.right() - 0.5
+    } else {
+        r.x + r.w * at
+    };
+    (x, r.y + r.h / 2.0)
+}
+
+fn drag(rt: &mut Runtime<Ui>, from: (f32, f32), to: (f32, f32)) {
+    rt.pointer_down(from.0, from.1);
+    rt.pointer_move(to.0, to.1);
+    rt.pointer_up(to.0, to.1);
+}
+
+#[test]
+fn a_drag_across_two_paragraphs_selects_the_end_of_one_and_the_start_of_the_next() {
+    let mut rt = runtime(page);
+    let (from, to) = (spot(&mut rt, "p1", 0.5), spot(&mut rt, "p2", 0.5));
+    drag(&mut rt, from, to);
+    let got = rt.selected_text().expect("something is selected");
+    let (a, b) = got
+        .split_once("\n\n")
+        .expect("a blank line between paragraphs");
+    assert!(
+        !a.is_empty() && a.len() < P1.len() && P1.ends_with(a),
+        "{got:?}"
+    );
+    assert!(
+        !b.is_empty() && b.len() < P2.len() && P2.starts_with(b),
+        "{got:?}"
+    );
+    assert_eq!(highlights(&mut rt), 2, "a highlight on each paragraph");
+    assert!(rt.copy_selection());
+    assert_eq!(rt.clipboard().as_deref(), Some(got.as_str()));
+    let tree = rt.tree();
+    assert_eq!(
+        tree["selection"]["anchor"]["offset"]
+            .as_u64()
+            .map(|o| o > 0),
+        Some(true)
+    );
+    assert!(
+        tree["selection"]["focus"]["path"]
+            .as_str()
+            .unwrap()
+            .contains("p2")
+    );
+}
+
+#[test]
+fn a_drag_from_before_one_paragraph_to_past_the_next_takes_both_whole() {
+    let mut rt = runtime(page);
+    let (x, y) = spot(&mut rt, "p1", 0.0);
+    let to = spot(&mut rt, "p2", 1.0);
+    drag(&mut rt, (x + 0.5, y), to);
+    assert_eq!(rt.selected_text().unwrap(), format!("{P1}\n\n{P2}"));
+}
+
+#[test]
+fn text_marked_unselectable_is_skipped_and_a_drag_upwards_copies_in_document_order() {
+    let mut rt = runtime(page);
+    let from = spot(&mut rt, "p3", 1.0);
+    let to = spot(&mut rt, "p2", 0.0);
+    drag(&mut rt, from, (to.0 + 0.5, to.1));
+    assert_eq!(rt.selected_text().unwrap(), format!("{P2}\n\n{P3}"));
+}
+
+#[test]
+fn a_press_on_text_that_is_not_selectable_selects_nothing() {
+    let mut rt = runtime(page);
+    let (x, y) = spot(&mut rt, "skip", 0.5);
+    drag(&mut rt, (x, y), (x + 5.0, y));
+    assert_eq!(rt.selected_text(), None);
+    assert!(!rt.copy_selection());
+    assert!(rt.tree().get("selection").is_none());
+}
+
+#[test]
+fn a_double_click_selects_a_word_and_a_triple_click_the_paragraph() {
+    let mut rt = runtime(page);
+    let (x, y) = spot(&mut rt, "p2", 0.0);
+    // "Second paragraph here": the word under a point a little way in is "Second".
+    rt.press_at_with(x + 6.0, y, 2, SHORT);
+    assert_eq!(rt.selected_text().as_deref(), Some("Second"));
+    rt.press_at_with(x + 6.0, y, 3, SHORT);
+    assert_eq!(rt.selected_text().as_deref(), Some(P2));
+}
+
+#[test]
+fn shift_click_grows_the_selection_from_where_it_began_and_a_press_elsewhere_clears_it() {
+    let mut rt = runtime(page);
+    let (x, y) = spot(&mut rt, "p1", 0.0);
+    rt.press_at(x + 0.5, y);
+    let to = spot(&mut rt, "p2", 1.0);
+    rt.press_at_with(to.0, to.1, 1, SHIFT);
+    assert_eq!(rt.selected_text().unwrap(), format!("{P1}\n\n{P2}"));
+    // Shift again, back inside the first: the anchor stays at the start of the first.
+    let mid = spot(&mut rt, "p1", 0.5);
+    rt.press_at_with(mid.0, mid.1, 1, SHIFT);
+    let got = rt.selected_text().unwrap();
+    assert!(
+        !got.is_empty() && P1.starts_with(&got) && got.len() < P1.len(),
+        "{got:?}"
+    );
+    // A press where there is no text takes it away.
+    rt.press_at(390.0, 590.0);
+    assert_eq!(rt.selected_text(), None);
+    assert!(rt.tree().get("selection").is_none());
+    assert_eq!(highlights(&mut rt), 0, "and the highlight goes");
+}
+
+#[test]
+fn cmd_a_selects_what_is_in_the_scroller_that_has_the_focus_and_cmd_c_copies_it() {
+    let mut rt = runtime(page);
+    // A press in the scroller's text gives the scroller the focus.
+    let (x, y) = spot(&mut rt, "p1", 0.2);
+    rt.press_at(x, y);
+    assert!(chord(&mut rt, "a", CMD));
+    assert_eq!(
+        rt.selected_text().unwrap(),
+        format!("{P1}\n\n{P2}\n\n{P3}"),
+        "not the heading outside, not the text that is marked unselectable"
+    );
+    assert!(chord(&mut rt, "c", CMD));
+    assert_eq!(rt.clipboard().unwrap(), format!("{P1}\n\n{P2}\n\n{P3}"));
+}
+
+#[test]
+fn cmd_a_with_the_focus_elsewhere_selects_the_whole_window() {
+    let mut rt = runtime(page);
+    let (x, y) = spot(&mut rt, "out", 0.2);
+    rt.press_at(x, y);
+    assert!(chord(&mut rt, "a", CMD));
+    assert_eq!(
+        rt.selected_text().unwrap(),
+        format!("A heading outside the scroller\n\n{P1}\n\n{P2}\n\n{P3}")
+    );
+}
+
+// ---- With a field ----
+
+fn with_field(_: &Ui, _: &Cx) -> El<Ui> {
+    col()
+        .w(360.0)
+        .pad(20.0)
+        .gap(12.0)
+        .align(Align::Start)
+        .selectable()
+        .child(text(P1).key("p1"))
+        .child(text_field("f").key("f").w(200.0).value("text in the field"))
+}
+
+#[test]
+fn cmd_c_in_a_focused_field_copies_the_fields_selection_not_the_pages() {
+    let mut rt = runtime(with_field);
+    let (from, to) = (spot(&mut rt, "p1", 0.1), spot(&mut rt, "p1", 0.9));
+    drag(&mut rt, from, to);
+    assert!(rt.selected_text().is_some());
+    assert!(rt.focus("f"));
+    assert!(chord(&mut rt, "a", CMD));
+    assert!(chord(&mut rt, "c", CMD));
+    assert_eq!(rt.clipboard().as_deref(), Some("text in the field"));
+}
+
+#[test]
+fn a_press_in_a_field_takes_the_selection_of_the_page_away() {
+    let mut rt = runtime(with_field);
+    let (from, to) = (spot(&mut rt, "p1", 0.1), spot(&mut rt, "p1", 0.9));
+    drag(&mut rt, from, to);
+    let (x, y) = spot(&mut rt, "f", 0.5);
+    rt.press_at(x, y);
+    assert_eq!(rt.selected_text(), None);
+}
+
+// ---- A long list ----
+
+/// What row `i` says: in the row, and in `row_text` for a row that is not built.
+fn row_says(i: usize) -> String {
+    format!("Row number {i} says something")
+}
+
+fn rows(s: &Ui, _: &Cx) -> El<Ui> {
+    col().w(380.0).h(400.0).pad(10.0).selectable().child(
+        col()
+            .key("sc")
+            .w(360.0)
+            .h(380.0)
+            .scroll_y()
+            .align(Align::Start)
+            .child(
+                list(
+                    "l",
+                    s.count,
+                    |i| format!("r{i}"),
+                    |_: &Ui, _: &Cx, i| {
+                        row()
+                            .h(30.0)
+                            .copy_after(CopySep::Line)
+                            .child(text(row_says(i)).key(format!("t{i}")))
+                    },
+                )
+                .row_text(|_: &Ui, i| row_says(i)),
+            ),
+    )
+}
+
+fn long() -> Runtime<Ui> {
+    Runtime::new(Ui { count: 5000 }, rows, (400.0, 400.0), 1.0, false)
+}
+
+fn lines(from: usize, to: usize) -> String {
+    (from..=to).map(row_says).collect::<Vec<_>>().join("\n")
+}
+
+fn to_row(rt: &mut Runtime<Ui>, i: usize) {
+    rt.scroll_by("sc", 0.0, (i as f32) * 30.0 - 120.0);
+    rt.frame();
+    assert!(rt.rect_of(&format!("t{i}")).is_some(), "row {i} is built");
+}
+
+#[test]
+fn a_selection_from_row_ten_to_row_three_thousand_copies_the_rows_between_that_are_not_built() {
+    let mut rt = long();
+    let (x, y) = spot(&mut rt, "t10", 0.0);
+    rt.press_at(x + 0.5, y);
+    to_row(&mut rt, 3000);
+    assert!(
+        rt.rect_of("t100").is_none(),
+        "the rows between are not built"
+    );
+    let end = spot(&mut rt, "t3000", 1.0);
+    rt.press_at_with(end.0, end.1, 1, SHIFT);
+    assert_eq!(rt.selected_text().unwrap(), lines(10, 3000));
+    assert!(chord(&mut rt, "c", CMD));
+    assert_eq!(rt.clipboard().unwrap(), lines(10, 3000));
+}
+
+#[test]
+fn a_selection_that_ends_part_way_into_a_row_that_is_not_built_copies_only_that_part() {
+    let mut rt = long();
+    let (x, y) = spot(&mut rt, "t10", 0.0);
+    rt.press_at(x + 0.5, y);
+    to_row(&mut rt, 3000);
+    let mid = spot(&mut rt, "t3000", 0.5);
+    rt.press_at_with(mid.0, mid.1, 1, SHIFT);
+    // Go away from the row, then ask.
+    rt.scroll_by("sc", 0.0, -90_000.0);
+    rt.frame();
+    assert!(rt.rect_of("t3000").is_none());
+    let got = rt.selected_text().unwrap();
+    let last = got.rsplit('\n').next().unwrap();
+    let full = row_says(3000);
+    assert!(
+        !last.is_empty() && last.len() < full.len() && full.starts_with(last),
+        "{last:?}"
+    );
+    assert!(got.starts_with(&lines(10, 11)), "{}", &got[..80]);
+}
+
+#[test]
+fn a_selection_survives_its_rows_scrolling_out_and_back() {
+    let mut rt = long();
+    let (from, to) = (spot(&mut rt, "t3", 0.0), spot(&mut rt, "t6", 1.0));
+    drag(&mut rt, (from.0 + 0.5, from.1), to);
+    let before = rt.selected_text().unwrap();
+    assert_eq!(before, lines(3, 6));
+    assert_eq!(highlights(&mut rt), 4);
+    rt.scroll_by("sc", 0.0, 60_000.0);
+    rt.frame();
+    assert!(rt.rect_of("t3").is_none(), "the rows left");
+    assert_eq!(
+        rt.selected_text().unwrap(),
+        before,
+        "still selected, though not built"
+    );
+    assert!(rt.tree().get("selection").is_some());
+    assert_eq!(highlights(&mut rt), 0, "nothing built is selected");
+    rt.scroll_by("sc", 0.0, -60_000.0);
+    rt.frame();
+    assert!(rt.rect_of("t3").is_some(), "the rows are back");
+    assert_eq!(highlights(&mut rt), 4, "and so is the highlight");
+    assert_eq!(rt.selected_text().unwrap(), before);
+}
+
+#[test]
+fn a_selection_that_reaches_rows_that_are_not_built_and_have_no_row_text_copies_what_is_built() {
+    fn bare(s: &Ui, _: &Cx) -> El<Ui> {
+        col().w(380.0).h(400.0).selectable().child(
+            col().key("sc").w(360.0).h(380.0).scroll_y().child(list(
+                "l",
+                s.count,
+                |i| format!("r{i}"),
+                |_: &Ui, _: &Cx, i| {
+                    row()
+                        .h(30.0)
+                        .copy_after(CopySep::Line)
+                        .child(text(row_says(i)).key(format!("t{i}")))
+                },
+            )),
+        )
+    }
+    let mut rt = Runtime::new(Ui { count: 5000 }, bare, (400.0, 400.0), 1.0, false);
+    let (x, y) = spot(&mut rt, "t2", 0.0);
+    rt.press_at(x + 0.5, y);
+    to_row(&mut rt, 3000);
+    let end = spot(&mut rt, "t3000", 1.0);
+    rt.press_at_with(end.0, end.1, 1, SHIFT);
+    let got = rt.selected_text().unwrap();
+    assert!(got.contains(&row_says(3000)));
+    assert!(
+        !got.contains(&row_says(1500)),
+        "a row that is not built cannot be copied"
+    );
+    assert!(got.lines().count() < 100);
+}
+
+#[test]
+fn cmd_a_in_a_long_list_selects_the_first_row_to_the_last_even_though_they_are_not_built() {
+    let mut rt = long();
+    let (x, y) = spot(&mut rt, "t3", 0.3);
+    rt.press_at(x, y);
+    to_row(&mut rt, 2500);
+    assert!(chord(&mut rt, "a", CMD));
+    assert_eq!(rt.selected_text().unwrap(), lines(0, 4999));
+}
+
+#[test]
+fn dragging_below_the_scroller_scrolls_it_on_the_clock_and_extends_the_selection() {
+    let mut rt = long();
+    let (x, y) = spot(&mut rt, "t2", 0.0);
+    rt.pointer_down(x + 0.5, y);
+    // The pointer is below the view: it is not moving, and the view goes on.
+    rt.pointer_move(x + 40.0, 399.0);
+    let start = rt.scroll_offset("sc").unwrap().1;
+    assert!(rt.is_animating(), "a selection at the edge scrolls");
+    for _ in 0..60 {
+        rt.advance(1.0 / 60.0);
+    }
+    let end = rt.scroll_offset("sc").unwrap().1;
+    assert!(end > start + 200.0, "scrolled {start} to {end}");
+    rt.pointer_up(x + 40.0, 399.0);
+    for _ in 0..30 {
+        rt.advance(1.0 / 60.0);
+    }
+    assert_eq!(
+        rt.scroll_offset("sc").unwrap().1,
+        end,
+        "it stops with the button"
+    );
+    let got = rt.selected_text().unwrap();
+    assert!(got.lines().count() > 10, "{} lines", got.lines().count());
+    assert!(got.starts_with(&row_says(2)));
+}
+
+// ---- Rows that come in front ----
+
+struct Feed {
+    count: usize,
+    /// The id of row 0: rows added in front make it smaller.
+    origin: i64,
+}
+
+fn said_id(id: i64) -> String {
+    format!("Message {id} says something")
+}
+
+fn feed(s: &Feed, _: &Cx) -> El<Feed> {
+    let origin = s.origin;
+    col()
+        .w(380.0)
+        .h(400.0)
+        .selectable()
+        .child(
+            weft::el()
+                .key("prepend")
+                .size(10.0, 10.0)
+                .on_press(|s: &mut Feed| {
+                    s.count += 50;
+                    s.origin -= 50;
+                }),
+        )
+        .child(
+            col().key("sc").w(360.0).h(360.0).scroll_y().child(
+                list(
+                    "l",
+                    s.count,
+                    move |i| format!("m{}", i as i64 + origin),
+                    move |_: &Feed, _: &Cx, i| {
+                        let id = i as i64 + origin;
+                        row()
+                            .h(30.0)
+                            .copy_after(CopySep::Line)
+                            .child(text(said_id(id)).key(format!("t{id}")))
+                    },
+                )
+                .row_text(move |_: &Feed, i| said_id(i as i64 + origin)),
+            ),
+        )
+}
+
+#[test]
+fn a_selection_stays_on_the_same_rows_when_rows_are_added_in_front_of_them() {
+    let mut rt = Runtime::new(
+        Feed {
+            count: 5000,
+            origin: 0,
+        },
+        feed,
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
+    let r = |rt: &mut Runtime<Feed>, id: i64, at: f32| {
+        let r = rt.rect_of(&format!("t{id}")).expect("built");
+        (
+            if at >= 1.0 {
+                r.right() - 0.5
+            } else {
+                r.x + 0.5
+            },
+            r.y + r.h / 2.0,
+        )
+    };
+    let (from, to) = (r(&mut rt, 3, 0.0), r(&mut rt, 5, 1.0));
+    rt.pointer_down(from.0, from.1);
+    rt.pointer_move(to.0, to.1);
+    rt.pointer_up(to.0, to.1);
+    let want = format!("{}\n{}\n{}", said_id(3), said_id(4), said_id(5));
+    assert_eq!(rt.selected_text().as_deref(), Some(want.as_str()));
+    // Rows come in front while the selected rows are out of view, then they are built again.
+    rt.scroll_by("sc", 0.0, 90_000.0);
+    rt.frame();
+    assert!(rt.rect_of("t3").is_none());
+    assert!(rt.press_key("prepend"));
+    assert_eq!(
+        rt.selected_text().as_deref(),
+        Some(want.as_str()),
+        "the same rows"
+    );
+    rt.scroll_by("sc", 0.0, -1_000_000.0);
+    rt.frame();
+    assert_eq!(rt.selected_text().as_deref(), Some(want.as_str()));
+    // Row 3 has the place 53 now.
+    rt.scroll_by("sc", 0.0, 53.0 * 30.0 - 60.0);
+    rt.frame();
+    assert!(rt.rect_of("t3").is_some());
+    assert_eq!(rt.selected_text().as_deref(), Some(want.as_str()));
+}

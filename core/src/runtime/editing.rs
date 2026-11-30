@@ -41,7 +41,7 @@ impl<S> Runtime<S> {
     }
 
     /// The top left of the text of a field in the window: where its layout begins.
-    fn text_origin(&self, t: usize) -> Point {
+    pub(super) fn text_origin(&self, t: usize) -> Point {
         let r = self.on_screen(t);
         let n = &self.nodes[t];
         Point::new(
