@@ -1,0 +1,116 @@
+# The Text fields page: typing, the caret and the selection, undo, a field that cannot be
+# changed, an area that grows, composition, and a message box that sends on Enter.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/fields.weft
+press nav-fields
+settle
+expect page-fields w = 856
+expect-missing page-text
+
+# Nothing has the focus yet: the fields show their placeholders and the ring is nowhere.
+expect name value = ""
+expect name placeholder = Your name
+expect off disabled = true
+expect read-only read_only = true
+expect bio multiline = true
+snapshot fields-light
+
+# A click into the field gives it the focus; typed text is the app's state.
+focus name
+type Ada Lovelace
+expect name value = Ada Lovelace
+expect name caret = 12
+expect greeting text = Press Enter to say hello.
+key Enter
+expect greeting text = Hello, Ada Lovelace.
+
+# Caret keys and Shift extend; typing replaces what is selected; undo brings it back.
+key ArrowLeft shift alt
+expect name selection = 4,12
+type Byron
+expect name value = Ada Byron
+key z cmd
+expect name value = Ada Lovelace
+key z cmd shift
+expect name value = Ada Byron
+tick 1200
+
+# Double click selects a word, triple click all of a line; the selection is drawn.
+dblclick 285 149
+expect name selection = 0,3
+tripleclick 285 149
+expect name selection = 0,9
+settle
+snapshot fields-select-light
+
+# Letters with marks and an emoji are one step each.
+select-all
+type tiếng Việt 👍🏽
+expect name value = tiếng Việt 👍🏽
+key Backspace
+expect name value = "tiếng Việt "
+key Backspace alt
+expect name value = "tiếng "
+
+# A limit counts graphemes, not bytes.
+focus short
+type tiếng Việt, xin chào
+expect short value = "tiếng Việt, "
+
+# A field that cannot be changed still selects and copies.
+focus read-only
+type nothing
+expect read-only value = tiếng Việt, 日本語 and 👍🏽
+select-all
+key c cmd
+expect-clipboard tiếng Việt, 日本語 and 👍🏽
+expect read-only selection = 0,21
+
+# The area grows from two rows to five and then scrolls, with the caret kept in view.
+focus bio
+key ArrowDown cmd
+key Enter
+type third
+expect bio h > 60
+key Enter
+type fourth
+key Enter
+type fifth
+key Enter
+type sixth
+key Enter
+type seventh
+expect bio scroll_y > 0
+settle
+snapshot fields-area-light
+
+# Composition: the text under the input method is underlined and is not the value until it is
+# committed; Enter does not send while it goes on.
+focus message
+ime-preedit tie
+expect message value = ""
+expect message preedit = tie
+ime-preedit tiế
+ime-preedit tiến
+key Enter
+expect-missing sent-0
+settle
+snapshot fields-compose-light
+ime-commit tiếng
+expect message value = tiếng
+expect message preedit = ""
+type  Việt
+
+# The message box sends on Enter, and Shift+Enter starts a line.
+key Enter shift
+type second line
+settle
+snapshot fields-message-light
+key Enter
+expect sent-0 text contains second line
+expect message value = ""
+expect message caret = 0
+
+dark on
+settle
+snapshot fields-dark

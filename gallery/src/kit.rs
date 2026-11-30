@@ -185,3 +185,16 @@ pub fn switch(
                 .animate(t.motion.spring_snappy),
         )
 }
+
+/// The look of a text field: a raised box with a border, padded, in the body type. The ring that
+/// shows the focus comes from the core.
+pub fn input(t: &Theme, field: View) -> View {
+    let c = &t.colors;
+    field
+        .pad_xy(t.spacing.s3, t.spacing.s2)
+        .fill(c.raised)
+        .border(1.0, c.line_strong)
+        .radius(t.radii.medium)
+        .font_size(t.text.md.size)
+        .color(c.text_strong)
+}

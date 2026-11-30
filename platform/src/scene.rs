@@ -1,15 +1,16 @@
 //! Hosts anything that can say what to draw and take pointer and key input, in a window or
 //! offscreen.
 
+use std::ops::Range;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use weft_base::{Point, Size};
+use weft_base::{Point, Rect, Size};
 use weft_gfx::{DisplayList, Renderer, RgbaImage};
 use weft_text::FontSystem;
 use winit::application::ApplicationHandler;
-use winit::dpi::LogicalSize;
-use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::dpi::{LogicalPosition, LogicalSize};
+use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{Key, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId};
@@ -101,8 +102,10 @@ pub trait Scene {
     /// The pointer left the window.
     fn pointer_leave(&mut self);
 
-    /// The primary button went down at `at`.
-    fn pointer_down(&mut self, at: Point);
+    /// The primary button went down at `at`, with `mods` held. `clicks` counts the presses in
+    /// a row at about the same place and time: 1 for a single click, 2 for the second of a
+    /// double click, and so on.
+    fn pointer_down(&mut self, at: Point, clicks: u8, mods: Mods);
 
     /// The primary button went up at `at`.
     fn pointer_up(&mut self, at: Point);
@@ -125,8 +128,33 @@ pub trait Scene {
         false
     }
 
+    /// When `is_animating` is true only for something that changes at set times (the blink of
+    /// a caret): the seconds until the next change. The window then sleeps until then instead of
+    /// drawing frame after frame. `None` while anything else moves, and for a scene that does
+    /// not blink.
+    fn frame_delay(&self) -> Option<f32> {
+        None
+    }
+
     /// `seconds` of real time passed since the last frame in which the scene was animating.
     fn advance(&mut self, _seconds: f32) {}
+
+    /// The input method is composing `text`; `cursor` is a byte range in it that it marks (its
+    /// own caret). An empty `text` ends the composition.
+    fn ime_preedit(&mut self, _text: &str, _cursor: Option<Range<usize>>) {}
+
+    /// The input method committed `text`.
+    fn ime_commit(&mut self, _text: &str) {}
+
+    /// The input method was switched off or gave up: what it composes is dropped.
+    fn ime_cancel(&mut self) {}
+
+    /// Where text goes in, in logical px from the window's top left, when something takes text
+    /// from an input method now: the window enables the input method then, and puts its
+    /// candidate list beside this. `None` when nothing does.
+    fn ime_cursor_rect(&mut self) -> Option<Rect> {
+        None
+    }
 
     /// What to draw now, with the fonts its text needs. Called for every redraw; a scene with
     /// nothing new returns the list it returned before.
@@ -161,7 +189,18 @@ struct Host<'a, S: Scene> {
     /// When the last frame was drawn while the scene was animating; `None` while it is not,
     /// so the first frame of a movement has no time behind it.
     last_tick: Option<Instant>,
+    /// The scene is animating only for a blink: when it is to be drawn next.
+    wake_at: Option<Instant>,
+    /// The last press of the primary button: when, where, and how many in a row.
+    last_click: Option<(Instant, Point, u8)>,
+    /// An input method is enabled, and where it was last told text goes.
+    ime: Option<Rect>,
 }
+
+/// Presses of the primary button in a row count as one click each when they are this close in
+/// time and in place.
+const MULTI_CLICK_SECONDS: f32 = 0.5;
+const MULTI_CLICK_SLOP: f32 = 4.0;
 
 /// The longest time one frame advances the scene: a stall (a dragged window, a sleeping
 /// machine) must not make a movement jump.
@@ -263,13 +302,23 @@ impl<S: Scene> Host<'_, S> {
         let now = Instant::now();
         if let Some(last) = self.last_tick {
             let dt = now.duration_since(last).as_secs_f32();
-            self.scene.advance(dt.min(MAX_FRAME_SECONDS));
+            // A scene that slept until its next blink was not stalled: it gets the time it slept.
+            let dt = if self.wake_at.is_some() {
+                dt
+            } else {
+                dt.min(MAX_FRAME_SECONDS)
+            };
+            self.scene.advance(dt);
         }
+        self.wake_at = None;
         let (list, fonts) = self.scene.frame();
         live.surf.draw(fonts, list);
         if self.scene.is_animating() {
             self.last_tick = Some(now);
-            live.surf.window.request_redraw();
+            match self.scene.frame_delay() {
+                Some(delay) => self.wake_at = Some(now + Duration::from_secs_f32(delay)),
+                None => live.surf.window.request_redraw(),
+            }
         } else {
             self.last_tick = None;
         }
@@ -285,12 +334,76 @@ impl<S: Scene> Host<'_, S> {
             live.surf.window.set_cursor(icon(cursor));
         }
         if self.scene.is_dirty() {
+            // What came in restarts a blink: time before it does not count towards the next.
+            if self.wake_at.is_some() {
+                self.last_tick = None;
+            }
             live.surf.window.request_redraw();
         }
+        self.sync_ime();
+    }
+
+    /// The input method is on while a field that takes text has the focus, and told where the
+    /// caret is.
+    fn sync_ime(&mut self) {
+        let Some(live) = &self.live else { return };
+        let area = self.scene.ime_cursor_rect();
+        match (area, self.ime) {
+            (Some(r), old) => {
+                if old.is_none() {
+                    live.surf.window.set_ime_allowed(true);
+                }
+                if old != Some(r) {
+                    live.surf.window.set_ime_cursor_area(
+                        LogicalPosition::new(f64::from(r.x), f64::from(r.y)),
+                        LogicalSize::new(f64::from(r.w), f64::from(r.h)),
+                    );
+                    self.ime = Some(r);
+                }
+            }
+            (None, Some(_)) => {
+                live.surf.window.set_ime_allowed(false);
+                self.ime = None;
+            }
+            (None, None) => {}
+        }
+    }
+
+    /// How many presses in a row this one is.
+    fn count_click(&mut self) -> u8 {
+        let now = Instant::now();
+        let clicks = match self.last_click {
+            Some((at, p, n))
+                if now.duration_since(at).as_secs_f32() <= MULTI_CLICK_SECONDS
+                    && (p.x - self.pointer.x).abs() <= MULTI_CLICK_SLOP
+                    && (p.y - self.pointer.y).abs() <= MULTI_CLICK_SLOP =>
+            {
+                n.saturating_add(1)
+            }
+            _ => 1,
+        };
+        self.last_click = Some((now, self.pointer, clicks));
+        clicks
     }
 }
 
 impl<S: Scene> ApplicationHandler for Host<'_, S> {
+    fn new_events(&mut self, _el: &ActiveEventLoop, cause: StartCause) {
+        if matches!(cause, StartCause::ResumeTimeReached { .. })
+            && let Some(live) = &self.live
+        {
+            live.surf.window.request_redraw();
+        }
+    }
+
+    /// While a scene waits for its next blink the loop sleeps until it is due.
+    fn about_to_wait(&mut self, el: &ActiveEventLoop) {
+        el.set_control_flow(match self.wake_at {
+            Some(at) => ControlFlow::WaitUntil(at),
+            None => ControlFlow::Wait,
+        });
+    }
+
     fn resumed(&mut self, el: &ActiveEventLoop) {
         if self.live.is_none()
             && let Err(e) = self.open(el)
@@ -350,7 +463,10 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
                 ..
             } => {
                 match state {
-                    ElementState::Pressed => self.scene.pointer_down(self.pointer),
+                    ElementState::Pressed => {
+                        let clicks = self.count_click();
+                        self.scene.pointer_down(self.pointer, clicks, self.mods);
+                    }
                     ElementState::Released => self.scene.pointer_up(self.pointer),
                 }
                 self.after_input();
@@ -380,6 +496,17 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
                     });
                     self.after_input();
                 }
+            }
+            WindowEvent::Ime(event) => {
+                match event {
+                    Ime::Preedit(text, cursor) => self
+                        .scene
+                        .ime_preedit(&text, cursor.map(|(from, to)| from..to)),
+                    Ime::Commit(text) => self.scene.ime_commit(&text),
+                    Ime::Disabled => self.scene.ime_cancel(),
+                    Ime::Enabled => {}
+                }
+                self.after_input();
             }
             WindowEvent::RedrawRequested => self.redraw(),
             WindowEvent::Occluded(false) => {
@@ -413,6 +540,9 @@ pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), 
         error: None,
         reduced: false,
         last_tick: None,
+        wake_at: None,
+        last_click: None,
+        ime: None,
     };
     event_loop
         .run_app(&mut host)

@@ -10,6 +10,7 @@ mod rich;
 mod scrolling;
 mod streaming;
 mod surfaces;
+mod text_fields;
 mod tokens;
 mod typography;
 
@@ -23,5 +24,6 @@ pub use rich::rich_text;
 pub use scrolling::scrolling;
 pub use streaming::streaming;
 pub use surfaces::surfaces;
+pub use text_fields::text_fields;
 pub use tokens::tokens;
 pub use typography::typography;

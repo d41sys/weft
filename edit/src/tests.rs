@@ -1,0 +1,895 @@
+use super::*;
+
+/// A buffer from a picture of it: `|` is the caret, `[..|]` or `[|..]` a selection with the caret
+/// at its end or its start.
+fn buf(picture: &str) -> EditBuffer {
+    let (mut text, mut anchor, mut head) = (String::new(), None, None);
+    for c in picture.chars() {
+        match c {
+            '[' => anchor = Some(text.len()),
+            ']' => {}
+            '|' => head = Some(text.len()),
+            c => text.push(c),
+        }
+    }
+    let mut b = EditBuffer::new(&text, true);
+    let head = head.expect("a picture has a caret");
+    let anchor = match (anchor, picture.find('[')) {
+        // `[|..]`: the caret is at the start, so the anchor is at the `]`.
+        (Some(start), Some(_)) if head == start => {
+            let mut at = 0;
+            let mut n = 0;
+            for c in picture.chars() {
+                match c {
+                    '[' | '|' => {}
+                    ']' => break,
+                    c => {
+                        n += c.len_utf8();
+                        at = n;
+                    }
+                }
+            }
+            at
+        }
+        (Some(start), _) => start,
+        (None, _) => head,
+    };
+    b.set_selection(anchor, head);
+    b
+}
+
+/// The picture of a buffer, the inverse of `buf`.
+fn show(b: &EditBuffer) -> String {
+    let sel = b.selection();
+    let t = b.text();
+    if sel.is_empty() {
+        return format!("{}|{}", &t[..sel.start], &t[sel.start..]);
+    }
+    let inner = &t[sel.clone()];
+    let (open, close) = if b.head() == sel.end {
+        ("[", "|]")
+    } else {
+        ("[|", "]")
+    };
+    format!("{}{open}{inner}{close}{}", &t[..sel.start], &t[sel.end..])
+}
+
+fn go(picture: &str, motion: Motion, extend: bool) -> String {
+    let mut b = buf(picture);
+    b.move_caret(motion, extend, None);
+    show(&b)
+}
+
+fn back(picture: &str, unit: Unit) -> String {
+    let mut b = buf(picture);
+    b.delete_backward(unit, None);
+    show(&b)
+}
+
+fn forward(picture: &str, unit: Unit) -> String {
+    let mut b = buf(picture);
+    b.delete_forward(unit, None);
+    show(&b)
+}
+
+/// Text in cells of equal width, wrapped at `cols` columns: enough of a layout to move by lines.
+struct Grid {
+    lines: Vec<(usize, usize)>,
+    text: String,
+    cols: usize,
+}
+
+impl Grid {
+    fn new(text: &str, cols: usize) -> Grid {
+        let mut lines = Vec::new();
+        let mut start = 0;
+        for para in text.split('\n') {
+            let mut at = 0;
+            let chars: Vec<(usize, char)> = para.char_indices().collect();
+            if chars.is_empty() {
+                lines.push((start, start));
+            }
+            while at < chars.len() {
+                let end = (at + cols).min(chars.len());
+                let from = start + chars[at].0;
+                let to = start + chars.get(end).map_or(para.len(), |c| c.0);
+                lines.push((from, to));
+                at = end;
+            }
+            start += para.len() + 1;
+        }
+        Grid {
+            lines,
+            text: text.to_string(),
+            cols,
+        }
+    }
+
+    fn col(&self, line: usize, offset: usize) -> usize {
+        self.text[self.lines[line].0..offset].chars().count()
+    }
+}
+
+impl LineNav for Grid {
+    fn line_count(&self) -> usize {
+        self.lines.len()
+    }
+
+    fn line_of(&self, offset: usize) -> usize {
+        self.lines
+            .iter()
+            .rposition(|&(s, _)| s <= offset)
+            .unwrap_or(0)
+    }
+
+    fn line_range(&self, line: usize) -> (usize, usize) {
+        self.lines[line]
+    }
+
+    fn x_of(&self, offset: usize) -> f32 {
+        self.col(self.line_of(offset), offset) as f32 * 10.0
+    }
+
+    fn offset_at(&self, line: usize, x: f32) -> usize {
+        let (s, e) = self.lines[line];
+        let want = (x / 10.0).round() as usize;
+        let mut at = s;
+        for _ in 0..want {
+            match self.text[at..e].chars().next() {
+                Some(c) => at += c.len_utf8(),
+                None => break,
+            }
+        }
+        at
+    }
+
+    fn page_lines(&self) -> usize {
+        self.cols.min(2)
+    }
+}
+
+#[test]
+fn the_picture_helpers_round_trip() {
+    for p in ["|", "a|b", "[ab|]c", "x[|ab]c", "[|a]"] {
+        assert_eq!(show(&buf(p)), p);
+    }
+}
+
+// ---- Movement ----
+
+#[test]
+fn caret_moves_by_grapheme_in_ascii() {
+    assert_eq!(go("a|bc", Motion::Right, false), "ab|c");
+    assert_eq!(go("a|bc", Motion::Left, false), "|abc");
+    assert_eq!(go("|abc", Motion::Left, false), "|abc");
+    assert_eq!(go("abc|", Motion::Right, false), "abc|");
+    assert_eq!(go("a|bc", Motion::Right, true), "a[b|]c");
+    assert_eq!(go("a|bc", Motion::Left, true), "[|a]bc");
+}
+
+#[test]
+fn a_selection_collapses_to_the_side_the_arrow_points_to() {
+    assert_eq!(go("a[bc|]d", Motion::Left, false), "a|bcd");
+    assert_eq!(go("a[bc|]d", Motion::Right, false), "abc|d");
+    assert_eq!(go("a[|bc]d", Motion::Right, false), "abc|d");
+    // With Shift the head moves on from where it is.
+    assert_eq!(go("a[bc|]d", Motion::Right, true), "a[bcd|]");
+    assert_eq!(go("a[bc|]d", Motion::Left, true), "a[b|]cd");
+}
+
+#[test]
+fn caret_moves_by_word() {
+    assert_eq!(
+        go("foo, bar  baz|", Motion::WordLeft, false),
+        "foo, bar  |baz"
+    );
+    assert_eq!(
+        go("foo, bar  |baz", Motion::WordLeft, false),
+        "foo, |bar  baz"
+    );
+    assert_eq!(
+        go("foo, |bar  baz", Motion::WordLeft, false),
+        "|foo, bar  baz"
+    );
+    assert_eq!(
+        go("|foo, bar  baz", Motion::WordRight, false),
+        "foo|, bar  baz"
+    );
+    assert_eq!(
+        go("foo|, bar  baz", Motion::WordRight, false),
+        "foo, bar|  baz"
+    );
+    assert_eq!(
+        go("foo, bar|  baz", Motion::WordRight, false),
+        "foo, bar  baz|"
+    );
+    // From inside a word, to the start or the end of that word.
+    assert_eq!(
+        go("foo, b|ar  baz", Motion::WordLeft, false),
+        "foo, |bar  baz"
+    );
+    assert_eq!(
+        go("foo, b|ar  baz", Motion::WordRight, false),
+        "foo, bar|  baz"
+    );
+    assert_eq!(
+        go("foo, b|ar  baz", Motion::WordLeft, true),
+        "foo, [|b]ar  baz"
+    );
+    assert_eq!(
+        go("foo, b|ar  baz", Motion::WordRight, true),
+        "foo, b[ar|]  baz"
+    );
+}
+
+#[test]
+fn a_word_keeps_its_apostrophe_and_digits() {
+    assert_eq!(go("don't stop|", Motion::WordLeft, false), "don't |stop");
+    assert_eq!(go("|don't stop", Motion::WordRight, false), "don't| stop");
+    assert_eq!(go("|v2.5 beta", Motion::WordRight, false), "v2.5| beta");
+}
+
+#[test]
+fn caret_moves_to_the_ends_of_the_paragraph_and_the_text() {
+    assert_eq!(go("ab\nc|d\nef", Motion::LineStart, false), "ab\n|cd\nef");
+    assert_eq!(go("ab\nc|d\nef", Motion::LineEnd, false), "ab\ncd|\nef");
+    assert_eq!(go("ab\nc|d\nef", Motion::DocStart, false), "|ab\ncd\nef");
+    assert_eq!(go("ab\nc|d\nef", Motion::DocEnd, false), "ab\ncd\nef|");
+    assert_eq!(go("ab\nc|d\nef", Motion::DocStart, true), "[|ab\nc]d\nef");
+    assert_eq!(go("ab\nc|d\nef", Motion::LineEnd, true), "ab\nc[d|]\nef");
+}
+
+#[test]
+fn up_and_down_keep_the_column_across_short_lines() {
+    let mut b = buf("abcd\nx\nabcd|");
+    b.move_caret(Motion::Up, false, None);
+    assert_eq!(show(&b), "abcd\nx|\nabcd");
+    b.move_caret(Motion::Up, false, None);
+    assert_eq!(show(&b), "abcd|\nx\nabcd");
+    b.move_caret(Motion::Down, false, None);
+    assert_eq!(show(&b), "abcd\nx|\nabcd");
+    b.move_caret(Motion::Down, false, None);
+    assert_eq!(show(&b), "abcd\nx\nabcd|");
+    // Off the first and the last line, to the start and to the end.
+    b.move_caret(Motion::Down, false, None);
+    assert_eq!(show(&b), "abcd\nx\nabcd|");
+    let mut b = buf("ab|c\nd");
+    b.move_caret(Motion::Up, false, None);
+    assert_eq!(show(&b), "|abc\nd");
+    let mut b = buf("ab\nc|d");
+    b.move_caret(Motion::Down, false, None);
+    assert_eq!(show(&b), "ab\ncd|");
+    let mut b = buf("ab|c\nde");
+    b.move_caret(Motion::Down, true, None);
+    assert_eq!(show(&b), "ab[c\nde|]");
+}
+
+#[test]
+fn up_and_down_follow_wrapped_lines_and_keep_the_column() {
+    let text = "abcdef\nxy\nabcdef";
+    let g = Grid::new(text, 4);
+    // Lines: abcd | ef | xy | abcd | ef
+    assert_eq!(g.line_count(), 5);
+    let mut b = EditBuffer::new(text, true);
+    b.set_selection(3, 3);
+    b.move_caret(Motion::Down, false, Some(&g));
+    assert_eq!(show(&b), "abcdef|\nxy\nabcdef");
+    b.move_caret(Motion::Down, false, Some(&g));
+    assert_eq!(show(&b), "abcdef\nxy|\nabcdef");
+    b.move_caret(Motion::Down, false, Some(&g));
+    assert_eq!(show(&b), "abcdef\nxy\nabc|def");
+    b.move_caret(Motion::Up, false, Some(&g));
+    b.move_caret(Motion::Up, false, Some(&g));
+    assert_eq!(show(&b), "abcdef|\nxy\nabcdef");
+    b.move_caret(Motion::Up, false, Some(&g));
+    assert_eq!(show(&b), "abc|def\nxy\nabcdef");
+    b.move_caret(Motion::Up, false, Some(&g));
+    assert_eq!(show(&b), "|abcdef\nxy\nabcdef");
+    // A move sideways forgets the column.
+    let mut b = EditBuffer::new(text, true);
+    b.set_selection(3, 3);
+    b.move_caret(Motion::Down, false, Some(&g));
+    b.move_caret(Motion::Left, false, Some(&g));
+    b.move_caret(Motion::Down, false, Some(&g));
+    assert_eq!(show(&b), "abcdef\nx|y\nabcdef");
+}
+
+#[test]
+fn line_start_and_end_with_a_layout_follow_the_visual_line() {
+    let text = "abcdef\nxy";
+    let g = Grid::new(text, 4);
+    let mut b = EditBuffer::new(text, true);
+    b.set_selection(5, 5);
+    b.move_caret(Motion::LineStart, false, Some(&g));
+    assert_eq!(b.head(), 4);
+    b.move_caret(Motion::LineEnd, false, Some(&g));
+    assert_eq!(b.head(), 6);
+    b.set_selection(1, 1);
+    b.move_caret(Motion::LineEnd, true, Some(&g));
+    assert_eq!(b.selection(), 1..4);
+    // Deleting to the start of the visual line: "ab" stays on the first, "x" goes from the second.
+    b.set_selection(8, 8);
+    b.delete_backward(Unit::Line, Some(&g));
+    assert_eq!(show(&b), "abcdef\n|y");
+    let mut b = EditBuffer::new(text, true);
+    b.set_selection(4, 4);
+    b.delete_forward(Unit::Line, Some(&g));
+    assert_eq!(show(&b), "abcd|\nxy");
+}
+
+#[test]
+fn pages_move_by_the_layouts_page() {
+    let text = "a\nb\nc\nd\ne";
+    let g = Grid::new(text, 4);
+    let mut b = EditBuffer::new(text, true);
+    b.set_selection(0, 0);
+    b.move_caret(Motion::PageDown, false, Some(&g));
+    assert_eq!(show(&b), "a\nb\n|c\nd\ne");
+    b.move_caret(Motion::PageDown, false, Some(&g));
+    assert_eq!(show(&b), "a\nb\nc\nd\n|e");
+    b.move_caret(Motion::PageDown, false, Some(&g));
+    assert_eq!(show(&b), "a\nb\nc\nd\ne|");
+    b.move_caret(Motion::PageUp, false, Some(&g));
+    assert_eq!(show(&b), "a\nb\n|c\nd\ne");
+}
+
+// ---- Graphemes ----
+
+const PRECOMPOSED: &str = "ti\u{1EBF}ng Vi\u{1EC7}t";
+const DECOMPOSED: &str = "tie\u{302}\u{301}ng Vie\u{323}\u{302}t";
+
+#[test]
+fn a_vietnamese_letter_is_one_step_precomposed_or_decomposed() {
+    for text in [PRECOMPOSED, DECOMPOSED] {
+        let n = text.graphemes(true).count();
+        assert_eq!(n, 10, "{text:?}");
+        let mut b = EditBuffer::new(text, false);
+        let mut steps = 0;
+        b.set_selection(0, 0);
+        while b.head() < text.len() {
+            b.move_caret(Motion::Right, false, None);
+            steps += 1;
+        }
+        assert_eq!(steps, 10);
+        for _ in 0..10 {
+            b.move_caret(Motion::Left, false, None);
+        }
+        assert_eq!(b.head(), 0);
+    }
+}
+
+#[test]
+fn one_delete_removes_a_letter_with_its_marks() {
+    for text in [PRECOMPOSED, DECOMPOSED] {
+        // The letter after "ti".
+        let mut b = EditBuffer::new(text, false);
+        let at = text.grapheme_indices(true).nth(2).unwrap().0;
+        let next = text.grapheme_indices(true).nth(3).unwrap().0;
+        b.set_selection(next, next);
+        b.delete_backward(Unit::Grapheme, None);
+        assert_eq!(b.text(), format!("ti{}", &text[next..]));
+        assert_eq!(b.head(), at);
+        let mut b = EditBuffer::new(text, false);
+        b.set_selection(at, at);
+        b.delete_forward(Unit::Grapheme, None);
+        assert_eq!(b.text(), format!("ti{}", &text[next..]));
+        assert_eq!(b.head(), at);
+    }
+}
+
+#[test]
+fn a_caret_inside_a_letter_snaps_to_its_start() {
+    let mut b = EditBuffer::new(DECOMPOSED, false);
+    // Between the e and its first mark.
+    b.set_selection(3, 3);
+    assert_eq!(b.head(), 2);
+    // In the middle of a two-byte letter.
+    let mut b = EditBuffer::new(PRECOMPOSED, false);
+    b.set_selection(3, 3);
+    assert_eq!(b.head(), 2);
+    b.set_selection(100, 100);
+    assert_eq!(b.head(), PRECOMPOSED.len());
+}
+
+const FLAG: &str = "\u{1F1FB}\u{1F1F3}";
+const FAMILY: &str = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}";
+const THUMB: &str = "\u{1F44D}\u{1F3FD}";
+const KEYCAP: &str = "1\u{FE0F}\u{20E3}";
+
+#[test]
+fn an_emoji_sequence_is_one_step_and_one_delete() {
+    for e in [FLAG, FAMILY, THUMB, KEYCAP] {
+        let text = format!("a{e}b");
+        let mut b = EditBuffer::new(&text, false);
+        b.set_selection(1, 1);
+        b.move_caret(Motion::Right, false, None);
+        assert_eq!(b.head(), 1 + e.len(), "{e:?}");
+        b.move_caret(Motion::Left, false, None);
+        assert_eq!(b.head(), 1);
+        b.set_selection(1 + e.len(), 1 + e.len());
+        b.delete_backward(Unit::Grapheme, None);
+        assert_eq!(b.text(), "ab", "{e:?}");
+        let mut b = EditBuffer::new(&text, false);
+        b.set_selection(1, 1);
+        b.delete_forward(Unit::Grapheme, None);
+        assert_eq!(b.text(), "ab", "{e:?}");
+    }
+}
+
+#[test]
+fn two_flags_in_a_row_are_two_steps() {
+    let text = format!("{FLAG}{}", "\u{1F1EF}\u{1F1F5}");
+    let mut b = EditBuffer::new(&text, false);
+    b.set_selection(0, 0);
+    b.move_caret(Motion::Right, false, None);
+    assert_eq!(b.head(), FLAG.len());
+    b.move_caret(Motion::Right, false, None);
+    assert_eq!(b.head(), text.len());
+}
+
+#[test]
+fn cjk_moves_and_deletes_one_character_at_a_time() {
+    let text = "你好，世界";
+    let mut b = EditBuffer::new(text, false);
+    b.set_selection(0, 0);
+    b.move_caret(Motion::Right, false, None);
+    assert_eq!(b.head(), 3);
+    b.move_caret(Motion::DocEnd, false, None);
+    b.delete_backward(Unit::Grapheme, None);
+    assert_eq!(b.text(), "你好，世");
+    b.move_caret(Motion::Left, false, None);
+    b.delete_forward(Unit::Grapheme, None);
+    assert_eq!(b.text(), "你好，");
+    assert_eq!(b.grapheme_index(b.head()), 3);
+}
+
+#[test]
+fn cjk_words_are_found_and_selected() {
+    let b = EditBuffer::new("你好 world", false);
+    assert_eq!(&b.text()[b.word_range_at(1)], "你");
+    assert_eq!(&b.text()[b.word_range_at(7)], "world");
+    assert_eq!(&b.text()[b.word_range_at(6)], " ");
+}
+
+#[test]
+fn indices_count_graphemes() {
+    let text = format!("a{FAMILY}{DECOMPOSED}");
+    let mut b = EditBuffer::new(&text, false);
+    b.set_selection(1, 1 + FAMILY.len());
+    assert_eq!(b.selection_graphemes(), 1..2);
+    b.select_all();
+    assert_eq!(b.selection_graphemes(), 0..12);
+    assert_eq!(b.grapheme_index(text.len()), 12);
+}
+
+// ---- Deleting ----
+
+#[test]
+fn backspace_and_delete_remove_a_grapheme_or_the_selection() {
+    assert_eq!(back("ab|c", Unit::Grapheme), "a|c");
+    assert_eq!(back("|abc", Unit::Grapheme), "|abc");
+    assert_eq!(back("a[bc|]d", Unit::Grapheme), "a|d");
+    assert_eq!(back("a[|bc]d", Unit::Grapheme), "a|d");
+    assert_eq!(forward("a|bc", Unit::Grapheme), "a|c");
+    assert_eq!(forward("abc|", Unit::Grapheme), "abc|");
+    assert_eq!(forward("a[bc|]d", Unit::Grapheme), "a|d");
+    // A selection is what is deleted whatever the unit.
+    assert_eq!(back("a[bc|]d", Unit::Word), "a|d");
+    assert_eq!(forward("a[bc|]d", Unit::Line), "a|d");
+}
+
+#[test]
+fn delete_by_word_goes_to_the_edge_of_the_word() {
+    assert_eq!(back("foo bar|", Unit::Word), "foo |");
+    assert_eq!(back("foo ba|r", Unit::Word), "foo |r");
+    assert_eq!(back("foo |bar", Unit::Word), "|bar");
+    assert_eq!(back("|foo", Unit::Word), "|foo");
+    assert_eq!(forward("|foo bar", Unit::Word), "| bar");
+    assert_eq!(forward("fo|o bar", Unit::Word), "fo| bar");
+    assert_eq!(forward("foo| bar", Unit::Word), "foo|");
+    assert_eq!(forward("foo bar|", Unit::Word), "foo bar|");
+}
+
+#[test]
+fn delete_by_line_goes_to_the_edge_of_the_paragraph() {
+    assert_eq!(back("ab\ncd|ef", Unit::Line), "ab\n|ef");
+    assert_eq!(forward("ab\nc|def", Unit::Line), "ab\nc|");
+    // At the edge, it takes the line break.
+    assert_eq!(back("ab\n|cd", Unit::Line), "ab|cd");
+    assert_eq!(forward("ab|\ncd", Unit::Line), "ab|cd");
+}
+
+#[test]
+fn cut_takes_the_selection_and_copy_leaves_it() {
+    let mut b = buf("a[bc|]d");
+    assert_eq!(b.copy().as_deref(), Some("bc"));
+    assert_eq!(b.text(), "abcd");
+    assert_eq!(b.cut().as_deref(), Some("bc"));
+    assert_eq!(show(&b), "a|d");
+    assert_eq!(b.cut(), None);
+    assert_eq!(b.copy(), None);
+    assert!(b.undo());
+    assert_eq!(show(&b), "a[bc|]d");
+}
+
+// ---- Inserting ----
+
+#[test]
+fn typing_inserts_at_the_caret_and_replaces_a_selection() {
+    let mut b = buf("ab|c");
+    b.insert("X", 0.0);
+    assert_eq!(show(&b), "abX|c");
+    let mut b = buf("a[bc|]d");
+    b.insert("XY", 0.0);
+    assert_eq!(show(&b), "aXY|d");
+    let mut b = buf("a[|bc]d");
+    b.insert("", 0.0);
+    assert_eq!(show(&b), "a[|bc]d");
+}
+
+#[test]
+fn newlines_become_spaces_in_a_single_line_buffer() {
+    let mut b = EditBuffer::new("", false);
+    b.insert("one\ntwo\r\nthree\rfour", 0.0);
+    assert_eq!(b.text(), "one two three four");
+    let mut b = EditBuffer::new("", true);
+    b.insert("one\ntwo\r\nthree\rfour", 0.0);
+    assert_eq!(b.text(), "one\ntwo\nthree\nfour");
+    let b = EditBuffer::new("a\nb", false);
+    assert_eq!(b.text(), "a b");
+}
+
+#[test]
+fn max_len_counts_graphemes_and_cuts_what_does_not_fit() {
+    let mut b = EditBuffer::new("", false);
+    b.set_max_len(Some(3));
+    b.insert("ab", 0.0);
+    b.insert("cdef", 0.0);
+    assert_eq!(b.text(), "abc");
+    b.insert("g", 0.0);
+    assert_eq!(b.text(), "abc");
+    // A family is one grapheme, a letter with marks is one.
+    let mut b = EditBuffer::new("", false);
+    b.set_max_len(Some(3));
+    b.insert(FAMILY, 0.0);
+    b.insert(DECOMPOSED, 0.0);
+    assert_eq!(b.text(), format!("{FAMILY}ti"));
+    // Never in the middle of one.
+    let mut b = EditBuffer::new("", false);
+    b.set_max_len(Some(2));
+    b.insert(&format!("a{FAMILY}{FAMILY}"), 0.0);
+    assert_eq!(b.text(), format!("a{FAMILY}"));
+    // What a selection replaces is given back.
+    let mut b = EditBuffer::new("abc", false);
+    b.set_max_len(Some(3));
+    b.set_selection(0, 2);
+    b.insert("xyz", 0.0);
+    assert_eq!(b.text(), "xyc");
+}
+
+// ---- Undo ----
+
+#[test]
+fn undo_and_redo_round_trip() {
+    let mut b = EditBuffer::new("", true);
+    for (i, c) in "hello".chars().enumerate() {
+        b.insert(&c.to_string(), i as f64 * 0.1);
+    }
+    assert_eq!(b.text(), "hello");
+    assert!(b.undo());
+    assert_eq!(show(&b), "|");
+    assert!(!b.can_undo());
+    assert!(b.can_redo());
+    assert!(b.redo());
+    assert_eq!(show(&b), "hello|");
+    assert!(!b.redo());
+    assert!(b.undo());
+    assert!(b.redo());
+    assert!(b.undo());
+    assert_eq!(b.text(), "");
+}
+
+#[test]
+fn typing_a_word_after_a_pause_is_a_new_step() {
+    let mut b = EditBuffer::new("", true);
+    for (i, c) in "hello".chars().enumerate() {
+        b.insert(&c.to_string(), i as f64 * 0.1);
+    }
+    for (i, c) in "world".chars().enumerate() {
+        b.insert(&c.to_string(), 3.0 + i as f64 * 0.1);
+    }
+    assert_eq!(b.text(), "helloworld");
+    b.undo();
+    assert_eq!(b.text(), "hello");
+    b.undo();
+    assert_eq!(b.text(), "");
+}
+
+#[test]
+fn a_space_starts_a_new_step_for_the_next_word() {
+    let mut b = EditBuffer::new("", true);
+    for (i, c) in "one two three".chars().enumerate() {
+        b.insert(&c.to_string(), i as f64 * 0.05);
+    }
+    b.undo();
+    assert_eq!(b.text(), "one two");
+    b.undo();
+    assert_eq!(b.text(), "one");
+    b.undo();
+    assert_eq!(b.text(), "");
+}
+
+#[test]
+fn a_move_or_a_delete_ends_the_typing_step() {
+    let mut b = EditBuffer::new("", true);
+    b.insert("a", 0.0);
+    b.insert("b", 0.1);
+    b.move_caret(Motion::Left, false, None);
+    b.move_caret(Motion::Right, false, None);
+    b.insert("c", 0.2);
+    assert_eq!(b.text(), "abc");
+    b.undo();
+    assert_eq!(b.text(), "ab");
+    b.insert("c", 0.3);
+    b.delete_backward(Unit::Grapheme, None);
+    b.insert("d", 0.4);
+    b.undo();
+    assert_eq!(b.text(), "ab");
+    b.undo();
+    assert_eq!(b.text(), "abc");
+}
+
+#[test]
+fn undo_brings_back_the_text_and_the_selection() {
+    let mut b = buf("a[bc|]d");
+    b.insert("X", 0.0);
+    assert_eq!(show(&b), "aX|d");
+    b.undo();
+    assert_eq!(show(&b), "a[bc|]d");
+    b.redo();
+    assert_eq!(show(&b), "aX|d");
+    // A new edit clears what could have been redone.
+    b.undo();
+    b.insert("Y", 1.0);
+    assert!(!b.can_redo());
+}
+
+#[test]
+fn a_paste_and_a_delete_are_each_a_step() {
+    let mut b = EditBuffer::new("", true);
+    b.insert("one two", 0.0);
+    b.insert(" three", 0.1);
+    b.delete_backward(Unit::Word, None);
+    assert_eq!(b.text(), "one two ");
+    b.undo();
+    assert_eq!(b.text(), "one two three");
+    b.undo();
+    assert_eq!(b.text(), "one two");
+    b.undo();
+    assert_eq!(b.text(), "");
+}
+
+#[test]
+fn history_is_bounded() {
+    let mut b = EditBuffer::new("", true);
+    for i in 0..(MAX_UNDO + 50) {
+        b.insert("x\n", i as f64 * 10.0);
+    }
+    let mut n = 0;
+    while b.undo() {
+        n += 1;
+    }
+    assert_eq!(n, MAX_UNDO);
+}
+
+// ---- Selecting ----
+
+#[test]
+fn select_all_words_and_paragraphs() {
+    let mut b = buf("ab |cd ef\ngh");
+    b.select_all();
+    assert_eq!(show(&b), "[ab cd ef\ngh|]");
+    b.select_word_at(4);
+    assert_eq!(show(&b), "ab [cd|] ef\ngh");
+    b.select_word_at(2);
+    assert_eq!(show(&b), "ab[ |]cd ef\ngh");
+    b.select_paragraph_at(4);
+    assert_eq!(show(&b), "[ab cd ef|]\ngh");
+    b.select_paragraph_at(11);
+    assert_eq!(show(&b), "ab cd ef\n[gh|]");
+    // Past the end, the last word.
+    b.select_word_at(100);
+    assert_eq!(show(&b), "ab cd ef\n[gh|]");
+}
+
+#[test]
+fn a_selection_is_snapped_to_graphemes_and_clamped() {
+    let mut b = EditBuffer::new(&format!("a{FAMILY}b"), false);
+    b.set_selection(2, 100);
+    assert_eq!(b.selection(), 1..b.text().len());
+    assert_eq!(b.anchor(), 1);
+    assert_eq!(b.head(), b.text().len());
+}
+
+// ---- Composition ----
+
+#[test]
+fn a_preedit_is_drawn_at_the_caret_and_is_not_text() {
+    let mut b = buf("ab|cd");
+    let rev = b.revision();
+    b.set_preedit("tiế", Some(0.."tiế".len()));
+    assert_eq!(b.text(), "abcd");
+    assert_eq!(b.display_text(), "abtiếcd");
+    assert_eq!(b.preedit_range(), Some(2..2 + "tiế".len()));
+    assert_eq!(b.preedit_cursor(), Some(2..2 + "tiế".len()));
+    assert!(b.is_composing());
+    assert_eq!(b.preedit_text(), Some("tiế"));
+    assert_eq!(b.revision(), rev);
+    assert_eq!(b.to_display(1), 1);
+    assert_eq!(b.to_display(2), 2);
+    assert_eq!(b.to_display(3), 3 + "tiế".len());
+    b.clear_preedit();
+    assert_eq!(b.display_text(), "abcd");
+    assert!(!b.is_composing());
+    assert_eq!(b.preedit_range(), None);
+}
+
+#[test]
+fn a_preedit_takes_the_place_of_the_selection_and_cancelling_gives_it_back() {
+    let mut b = buf("a[bc|]d");
+    b.set_preedit("X", None);
+    assert_eq!(b.display_text(), "aXd");
+    assert_eq!(b.preedit_range(), Some(1..2));
+    assert_eq!(b.to_display(0), 0);
+    assert_eq!(b.to_display(1), 1);
+    assert_eq!(b.to_display(2), 1);
+    assert_eq!(b.to_display(3), 2);
+    assert_eq!(b.to_display(4), 3);
+    b.set_preedit("", None);
+    assert_eq!(b.display_text(), "abcd");
+    assert_eq!(show(&b), "a[bc|]d");
+    b.set_preedit("Y", None);
+    b.insert("tiếng", 0.0);
+    assert_eq!(show(&b), "atiếng|d");
+    assert!(!b.is_composing());
+}
+
+#[test]
+fn a_preedit_cursor_is_clamped_to_the_preedit() {
+    let mut b = buf("|");
+    b.set_preedit("ế", Some(1..50));
+    let c = b.preedit_cursor().unwrap();
+    assert!(c.start <= c.end && c.end <= "ế".len());
+    assert!(b.display_text().is_char_boundary(c.start));
+}
+
+// ---- A text set from outside ----
+
+#[test]
+fn a_different_text_from_outside_is_adopted_with_the_caret_kept() {
+    let mut b = EditBuffer::new("", false);
+    for (i, c) in "hello".chars().enumerate() {
+        b.insert(&c.to_string(), i as f64 * 0.1);
+        let upper = b.text().to_uppercase();
+        b.adopt(&upper);
+    }
+    assert_eq!(show(&b), "HELLO|");
+    // Typed in the middle: the caret is after what was typed.
+    b.set_selection(2, 2);
+    b.insert("x", 1.0);
+    assert_eq!(show(&b), "HEx|LLO");
+    assert!(b.adopt("HEX LLO".replace(' ', "").as_str()));
+    assert_eq!(show(&b), "HEX|LLO");
+    // The history survived, and holds what was typed.
+    assert!(b.undo());
+    assert_eq!(show(&b), "HE|LLO");
+}
+
+#[test]
+fn undo_still_removes_what_was_typed_when_the_text_is_changed_from_outside_as_it_goes() {
+    let mut b = EditBuffer::new("", false);
+    for (i, c) in "abc".chars().enumerate() {
+        b.insert(&c.to_string(), i as f64 * 0.1);
+        let upper = b.text().to_uppercase();
+        b.adopt(&upper);
+    }
+    assert_eq!(b.text(), "ABC");
+    assert!(b.undo());
+    assert_eq!(b.text(), "");
+    assert!(b.redo());
+    assert_eq!(b.text(), "ABC");
+}
+
+#[test]
+fn a_change_elsewhere_clears_the_history() {
+    // Inside what the last edit inserted, the history stays and is patched.
+    let mut b = EditBuffer::new("", false);
+    b.insert("hello", 0.0);
+    assert!(b.adopt("jello"));
+    assert!(b.undo());
+    assert_eq!(show(&b), "|");
+    // Outside it, there is nothing the old steps could be applied to.
+    let mut b = EditBuffer::new("", false);
+    b.insert("hello", 0.0);
+    b.insert(" world", 0.1);
+    assert!(b.adopt("jello world"));
+    assert!(!b.can_undo());
+    assert_eq!(show(&b), "jello world|");
+    let mut b = EditBuffer::new("", false);
+    b.insert("hello", 0.0);
+    assert!(b.adopt(""));
+    assert_eq!(show(&b), "|");
+    assert!(!b.can_undo());
+    assert!(!b.adopt(""));
+}
+
+#[test]
+fn an_adopted_text_keeps_the_selection_on_what_did_not_change() {
+    let mut b = buf("one [two|] three");
+    assert!(b.adopt("one two three, four"));
+    assert_eq!(show(&b), "one [two|] three, four");
+    assert!(b.adopt("zero one two three, four"));
+    assert_eq!(show(&b), "zero one [two|] three, four");
+    // A caret inside what was replaced goes to the end of the replacement.
+    let mut b = buf("ab|cd");
+    assert!(b.adopt("aXYZd"));
+    assert_eq!(show(&b), "aXYZ|d");
+    // A shorter text clamps.
+    let mut b = buf("abcdef|");
+    assert!(b.adopt("ab"));
+    assert_eq!(show(&b), "ab|");
+}
+
+#[test]
+fn an_adopted_text_is_cut_at_a_character_and_snapped_to_a_grapheme() {
+    let mut b = EditBuffer::new("e\u{301}x", false);
+    b.set_selection(3, 3);
+    assert!(b.adopt("e\u{302}x"));
+    assert!(b.text().is_char_boundary(b.head()));
+    assert_eq!(b.head(), 3);
+    // A text that differs only by a newline in a single-line buffer is the same text.
+    let mut b = EditBuffer::new("a b", false);
+    assert!(!b.adopt("a\nb"));
+}
+
+#[test]
+fn adopting_drops_a_composition() {
+    let mut b = buf("ab|");
+    b.set_preedit("x", None);
+    assert!(b.adopt("abc"));
+    assert!(!b.is_composing());
+}
+
+// ---- Typing text and boundaries ----
+
+#[test]
+fn typed_text_is_grouped_as_if_keys_made_it() {
+    let mut b = EditBuffer::new("", true);
+    b.type_text("one two", 0.0);
+    assert_eq!(b.text(), "one two");
+    b.undo();
+    assert_eq!(b.text(), "one");
+    b.undo();
+    assert_eq!(b.text(), "");
+    // A letter with its marks, and a family, go in whole.
+    b.type_text(&format!("{DECOMPOSED}{FAMILY}"), 9.0);
+    assert_eq!(b.grapheme_index(b.text().len()), 11);
+    let mut b = EditBuffer::new("", false);
+    b.set_max_len(Some(2));
+    b.type_text(&format!("{FAMILY}{FLAG}{THUMB}"), 0.0);
+    assert_eq!(b.text(), format!("{FAMILY}{FLAG}"));
+}
+
+#[test]
+fn boundaries_are_found_in_any_text() {
+    let t = format!("a{FAMILY}e\u{301}");
+    assert_eq!(grapheme_start(&t, 0), 0);
+    assert_eq!(grapheme_start(&t, 5), 1);
+    assert_eq!(grapheme_start(&t, 1000), t.len());
+    assert_eq!(grapheme_after(&t, 0), 1);
+    assert_eq!(grapheme_after(&t, 1), 1 + FAMILY.len());
+    assert_eq!(grapheme_after(&t, t.len()), t.len());
+    assert_eq!(grapheme_before(&t, t.len()), 1 + FAMILY.len());
+    assert_eq!(grapheme_before(&t, 1), 0);
+    assert_eq!(grapheme_before(&t, 0), 0);
+}

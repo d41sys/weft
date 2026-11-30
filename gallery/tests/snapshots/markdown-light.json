@@ -335,10 +335,34 @@
         },
         {
           "bounds": {
-            "h": 1429.0,
+            "h": 36.0,
             "w": 190.0,
             "x": 21.0,
             "y": 577.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 65.9326171875,
+                "x": 33.0,
+                "y": 586.5
+              },
+              "role": "text",
+              "text": "Text fields"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-fields",
+          "label": "Text fields",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 1389.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 617.0
           },
           "role": "generic"
         },
