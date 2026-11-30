@@ -19,7 +19,6 @@ mod block;
 mod code;
 mod doc;
 pub mod highlight;
-mod hooks;
 mod repair;
 mod table;
 mod view;

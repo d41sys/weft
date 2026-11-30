@@ -1,6 +1,6 @@
 //! Tables: a grid whose columns are as wide as their text, shrink towards their longest word
 //! when the table is narrow, and, when even that is too wide, run past the box of the table,
-//! which scrolls (see `hooks`).
+//! which scrolls along x.
 //!
 //! The core has a grid for this (`El::grid`, `Track::Auto`): the layout that already measures
 //! text finds the widths, so the crate needs no font of its own and no second pass, and a column
@@ -10,7 +10,6 @@
 use weft::{El, Track, col, row};
 
 use crate::block::{Cell, Table};
-use crate::hooks;
 use crate::view::{Ctx, align_of, runs_el};
 
 pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
@@ -60,12 +59,12 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         .children(cells);
     // The table's box is as wide as its columns (a row gives it its width from its content and
     // lets it shrink to the room there is, never below its longest words); the column around it
-    // is what a scroller will move.
+    // is what scrolls.
     let boxed = col()
         .key(format!("{key}/box"))
         .border(1.0, c.line)
         .radius(t.radii.medium)
         .clip()
         .child(grid);
-    hooks::scroll_x(col().key(key).child(row().child(boxed)))
+    col().key(key).scroll_x().child(row().child(boxed))
 }

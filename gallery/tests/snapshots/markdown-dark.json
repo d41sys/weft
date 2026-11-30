@@ -176,9 +176,57 @@
             {
               "bounds": {
                 "h": 17.0,
-                "w": 45.6298828125,
+                "w": 56.041015625,
                 "x": 33.0,
                 "y": 306.5
+              },
+              "role": "text",
+              "text": "Scrolling"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-scrolling",
+          "label": "Scrolling",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 54.509765625,
+                "x": 33.0,
+                "y": 346.5
+              },
+              "role": "text",
+              "text": "Long list"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-long",
+          "label": "Long list",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 377.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 386.5
               },
               "role": "text",
               "text": "Tokens"
@@ -194,7 +242,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 337.0
+            "y": 417.0
           },
           "children": [
             {
@@ -202,7 +250,7 @@
                 "h": 17.0,
                 "w": 34.5966796875,
                 "x": 33.0,
-                "y": 346.5
+                "y": 426.5
               },
               "role": "text",
               "text": "Icons"
@@ -218,7 +266,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 377.0
+            "y": 457.0
           },
           "children": [
             {
@@ -226,7 +274,7 @@
                 "h": 17.0,
                 "w": 56.396484375,
                 "x": 33.0,
-                "y": 386.5
+                "y": 466.5
               },
               "role": "text",
               "text": "Rich text"
@@ -242,7 +290,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 417.0
+            "y": 497.0
           },
           "children": [
             {
@@ -250,7 +298,7 @@
                 "h": 17.0,
                 "w": 70.10966491699219,
                 "x": 33.0,
-                "y": 426.5
+                "y": 506.5
               },
               "role": "text",
               "text": "Markdown"
@@ -266,7 +314,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 457.0
+            "y": 537.0
           },
           "children": [
             {
@@ -274,7 +322,7 @@
                 "h": 17.0,
                 "w": 65.84375,
                 "x": 33.0,
-                "y": 466.5
+                "y": 546.5
               },
               "role": "text",
               "text": "Streaming"
@@ -287,10 +335,10 @@
         },
         {
           "bounds": {
-            "h": 1509.0,
+            "h": 1429.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 497.0
+            "y": 577.0
           },
           "role": "generic"
         },
@@ -1497,7 +1545,15 @@
                               "text": "/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
                             }
                           ],
-                          "role": "generic"
+                          "key": "doc/b9/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
                         }
                       ],
                       "key": "doc/b9",
@@ -1588,7 +1644,15 @@
                               "text": "def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
                             }
                           ],
-                          "role": "generic"
+                          "key": "doc/b10/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
                         }
                       ],
                       "key": "doc/b10",
@@ -1679,7 +1743,15 @@
                               "text": "{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
                             }
                           ],
-                          "role": "generic"
+                          "key": "doc/b11/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
                         }
                       ],
                       "key": "doc/b11",
@@ -1770,7 +1842,15 @@
                               "text": "--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
                             }
                           ],
-                          "role": "generic"
+                          "key": "doc/b12/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
                         }
                       ],
                       "key": "doc/b12",
@@ -1861,7 +1941,15 @@
                               "text": "A language that is not known stays plain."
                             }
                           ],
-                          "role": "generic"
+                          "key": "doc/b13/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
                         }
                       ],
                       "key": "doc/b13",
@@ -2222,7 +2310,14 @@
                         }
                       ],
                       "key": "doc/b15",
-                      "role": "generic"
+                      "role": "generic",
+                      "scroll": {
+                        "at_end": true,
+                        "max_x": 0.0,
+                        "max_y": 0.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      }
                     },
                     {
                       "bounds": {
@@ -2361,7 +2456,14 @@
                         }
                       ],
                       "key": "doc/b16",
-                      "role": "generic"
+                      "role": "generic",
+                      "scroll": {
+                        "at_end": true,
+                        "max_x": 0.0,
+                        "max_y": 0.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      }
                     },
                     {
                       "bounds": {
@@ -2514,7 +2616,15 @@
                               "text": "Indented text is code too."
                             }
                           ],
-                          "role": "generic"
+                          "key": "doc/b21/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
                         }
                       ],
                       "key": "doc/b21",

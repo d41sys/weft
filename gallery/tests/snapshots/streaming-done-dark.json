@@ -176,9 +176,57 @@
             {
               "bounds": {
                 "h": 17.0,
-                "w": 45.6298828125,
+                "w": 56.041015625,
                 "x": 33.0,
                 "y": 306.5
+              },
+              "role": "text",
+              "text": "Scrolling"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-scrolling",
+          "label": "Scrolling",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 54.509765625,
+                "x": 33.0,
+                "y": 346.5
+              },
+              "role": "text",
+              "text": "Long list"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-long",
+          "label": "Long list",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 377.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 386.5
               },
               "role": "text",
               "text": "Tokens"
@@ -194,7 +242,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 337.0
+            "y": 417.0
           },
           "children": [
             {
@@ -202,7 +250,7 @@
                 "h": 17.0,
                 "w": 34.5966796875,
                 "x": 33.0,
-                "y": 346.5
+                "y": 426.5
               },
               "role": "text",
               "text": "Icons"
@@ -218,7 +266,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 377.0
+            "y": 457.0
           },
           "children": [
             {
@@ -226,7 +274,7 @@
                 "h": 17.0,
                 "w": 56.396484375,
                 "x": 33.0,
-                "y": 386.5
+                "y": 466.5
               },
               "role": "text",
               "text": "Rich text"
@@ -242,7 +290,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 417.0
+            "y": 497.0
           },
           "children": [
             {
@@ -250,7 +298,7 @@
                 "h": 17.0,
                 "w": 66.9580078125,
                 "x": 33.0,
-                "y": 426.5
+                "y": 506.5
               },
               "role": "text",
               "text": "Markdown"
@@ -266,7 +314,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 457.0
+            "y": 537.0
           },
           "children": [
             {
@@ -274,7 +322,7 @@
                 "h": 17.0,
                 "w": 69.32659149169922,
                 "x": 33.0,
-                "y": 466.5
+                "y": 546.5
               },
               "role": "text",
               "text": "Streaming"
@@ -287,10 +335,10 @@
         },
         {
           "bounds": {
-            "h": 249.0,
+            "h": 169.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 497.0
+            "y": 577.0
           },
           "role": "generic"
         },
@@ -787,7 +835,15 @@
                               "text": "fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");\n}"
                             }
                           ],
-                          "role": "generic"
+                          "key": "reply/b4/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
                         }
                       ],
                       "key": "reply/b4",
@@ -1033,7 +1089,14 @@
                         }
                       ],
                       "key": "reply/b6",
-                      "role": "generic"
+                      "role": "generic",
+                      "scroll": {
+                        "at_end": true,
+                        "max_x": 0.0,
+                        "max_y": 0.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      }
                     },
                     {
                       "bounds": {

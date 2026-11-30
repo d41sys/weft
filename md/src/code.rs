@@ -8,7 +8,6 @@ use weft::{
 
 use crate::block::CodeBlock;
 use crate::highlight::Kind;
-use crate::hooks;
 use crate::view::Ctx;
 
 /// The spans of a block's text: each coloured run, and the plain text between.
@@ -121,18 +120,18 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
     if !cx.opts.wrap_code {
         body = body.wrap(false);
     }
-    let mut body = col().pad(p.code_pad).child(body);
+    // The block scrolls along x when its lines do not wrap, and along y when it is taller than
+    // the height it was given.
+    let mut body = col().key(format!("{key}/body")).pad(p.code_pad).child(body);
     if let Some(max) = cx.opts.code_max_height {
         let lines = c.text.split('\n').count().max(1) as f32;
         if lines * line + 2.0 * p.code_pad > max {
-            body = hooks::scroll_y(body.h(max));
+            body = body.h(max).scroll_y();
         }
     }
-    let body = if cx.opts.wrap_code {
-        body
-    } else {
-        hooks::scroll_x(body)
-    };
+    if !cx.opts.wrap_code {
+        body = body.scroll_x();
+    }
     col()
         .key(key)
         .fill(k.surface)

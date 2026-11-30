@@ -77,7 +77,7 @@ fn a_table_narrower_than_its_longest_words_is_clipped_in_its_own_box() {
     // The rest of the page is not pushed wider by it.
     let root = bounds(&tree);
     assert!(bounds(find(&tree, "md").unwrap()).2 <= root.2);
-    // HOOK: with a scroller this box scrolls along x; until then its overflow is clipped.
+    // The box scrolls along x, so the columns that do not fit are reached by scrolling it.
 }
 
 #[test]
