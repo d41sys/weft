@@ -357,6 +357,10 @@ impl<S> Runtime<S> {
         for &si in &views {
             self.settle_view(si, stale);
         }
+        // A caret that moved is brought into view of the field it is in.
+        if !stale {
+            self.reveal_carets();
+        }
         // What was asked for is met against a layout that has the rows as they are measured.
         if !stale {
             again |= self.resolve_requests();
@@ -608,6 +612,7 @@ impl<S> Runtime<S> {
                 target: None,
                 drag: None,
                 bar: grab,
+                field: None,
             });
             return true;
         }

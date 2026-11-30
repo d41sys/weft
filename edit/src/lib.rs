@@ -1,6 +1,8 @@
 //! weft-edit: the model behind a text field. Text, caret and
 //! selection, grapheme- and word-aware movement, undo/redo, IME preedit.
-//! No drawing; the caller draws it with a `weft-text` layout.
+//! No drawing; the caller draws it with a `weft-text` layout. Nothing here reads a clock:
+//! typing is grouped for undo by the `now` (seconds, from any steady clock) the caller
+//! passes to `insert`.
 //!
 //! CONTRACT (fixed; other crates code against it): every `pub` item in this
 //! file.
@@ -8,7 +10,6 @@
 use std::borrow::Cow;
 use std::collections::VecDeque;
 use std::ops::Range;
-use std::time::{Duration, Instant};
 
 use unicode_segmentation::{GraphemeCursor, UnicodeSegmentation};
 
@@ -53,10 +54,44 @@ pub trait LineNav {
     fn page_lines(&self) -> usize;
 }
 
+/// The grapheme boundary at or before `offset` in `text` (clamped to it).
+pub fn grapheme_start(text: &str, offset: usize) -> usize {
+    let mut offset = offset.min(text.len());
+    while !text.is_char_boundary(offset) {
+        offset -= 1;
+    }
+    let mut cursor = GraphemeCursor::new(offset, text.len(), true);
+    if cursor.is_boundary(text, 0).unwrap_or(true) {
+        offset
+    } else {
+        cursor.prev_boundary(text, 0).ok().flatten().unwrap_or(0)
+    }
+}
+
+/// The grapheme boundary after `offset` in `text`; the end of the text from its last one.
+pub fn grapheme_after(text: &str, offset: usize) -> usize {
+    let offset = grapheme_start(text, offset);
+    GraphemeCursor::new(offset, text.len(), true)
+        .next_boundary(text, 0)
+        .ok()
+        .flatten()
+        .unwrap_or(text.len())
+}
+
+/// The grapheme boundary before `offset` in `text`; 0 from the first one.
+pub fn grapheme_before(text: &str, offset: usize) -> usize {
+    let offset = grapheme_start(text, offset);
+    GraphemeCursor::new(offset, text.len(), true)
+        .prev_boundary(text, 0)
+        .ok()
+        .flatten()
+        .unwrap_or(0)
+}
+
 /// Undo entries kept before the oldest is dropped.
 const MAX_UNDO: usize = 1000;
-/// Typing pauses longer than this start a new undo group.
-const TYPING_GROUP_WINDOW: Duration = Duration::from_secs(1);
+/// Typing pauses longer than this many seconds start a new undo group.
+const TYPING_GROUP_WINDOW: f64 = 1.0;
 /// Paragraphs per PageUp/PageDown when there is no `LineNav`.
 const PARAGRAPHS_PER_PAGE: usize = 10;
 
@@ -90,7 +125,8 @@ pub struct EditBuffer {
     redo: Vec<Edit>,
     /// The newest undo entry may absorb the next typed text.
     typing_open: bool,
-    last_edit: Instant,
+    /// When the last text change was made, in the caller's seconds.
+    last_edit: f64,
     /// Horizontal position kept across consecutive Up/Down (with a `LineNav`).
     goal_x: Option<f32>,
     /// Column in graphemes kept across consecutive Up/Down (without one).
@@ -111,7 +147,7 @@ impl EditBuffer {
             undo: VecDeque::new(),
             redo: Vec::new(),
             typing_open: false,
-            last_edit: Instant::now(),
+            last_edit: 0.0,
             goal_x: None,
             goal_col: None,
             revision: 0,
@@ -141,7 +177,7 @@ impl EditBuffer {
         self.revision += 1;
     }
 
-    /// Characters allowed in total; `None` = unlimited.
+    /// Graphemes allowed in total (typing and paste are cut to fit); `None` = unlimited.
     pub fn set_max_len(&mut self, max: Option<usize>) {
         self.max_len = max;
     }
@@ -169,26 +205,123 @@ impl EditBuffer {
         self.place(0, self.text.len());
     }
 
-    /// Double-click: the word (or run of spaces/punctuation) around `offset`.
-    pub fn select_word_at(&mut self, offset: usize) {
+    /// The word (or run of spaces/punctuation) around `offset`; what a double-click selects.
+    pub fn word_range_at(&self, offset: usize) -> Range<usize> {
         let offset = self.snap(offset);
-        let mut found = None;
+        let mut found = 0..0;
         for (start, seg) in self.text.split_word_bound_indices() {
-            found = Some((start, start + seg.len()));
+            found = start..start + seg.len();
             if offset < start + seg.len() {
                 break;
             }
         }
-        if let Some((start, end)) = found {
-            self.place(start, end);
-        }
+        found
     }
 
-    /// Triple-click: the paragraph around `offset` (without its newline).
-    pub fn select_paragraph_at(&mut self, offset: usize) {
+    /// The paragraph around `offset`, without its newline; what a triple-click selects.
+    pub fn paragraph_range_at(&self, offset: usize) -> Range<usize> {
         let offset = self.snap(offset);
         let (start, end) = self.paragraph(offset);
-        self.place(start, end);
+        start..end
+    }
+
+    /// Double-click: selects the word around `offset`.
+    pub fn select_word_at(&mut self, offset: usize) {
+        let r = self.word_range_at(offset);
+        self.place(r.start, r.end);
+    }
+
+    /// Triple-click: selects the paragraph around `offset`.
+    pub fn select_paragraph_at(&mut self, offset: usize) {
+        let r = self.paragraph_range_at(offset);
+        self.place(r.start, r.end);
+    }
+
+    /// The selection as indices of graphemes (start <= end), for readers that do not count bytes.
+    pub fn selection_graphemes(&self) -> Range<usize> {
+        let sel = self.selection();
+        self.grapheme_index(sel.start)..self.grapheme_index(sel.end)
+    }
+
+    /// The grapheme index of the byte offset `offset`.
+    pub fn grapheme_index(&self, offset: usize) -> usize {
+        let offset = self.snap(offset);
+        self.text[..offset].graphemes(true).count()
+    }
+
+    /// Takes `text` as the new content when the owner of the text sets one that differs from
+    /// what is held (a controlled field). The caret and the selection stay where they were
+    /// relative to what did not change, and the history stays when the change lies inside what
+    /// the last edit inserted (a field that upper-cases what is typed); any other change makes
+    /// the history meaningless and clears it. Any composition is dropped. True when the text
+    /// changed.
+    pub fn adopt(&mut self, text: &str) -> bool {
+        let new = self.sanitize(text).into_owned();
+        if new == self.text {
+            return false;
+        }
+        let old = std::mem::take(&mut self.text);
+        let mut prefix = old
+            .bytes()
+            .zip(new.bytes())
+            .take_while(|(a, b)| a == b)
+            .count();
+        while !(old.is_char_boundary(prefix) && new.is_char_boundary(prefix)) {
+            prefix -= 1;
+        }
+        let room = old.len().min(new.len()) - prefix;
+        let mut suffix = old
+            .bytes()
+            .rev()
+            .zip(new.bytes().rev())
+            .take(room)
+            .take_while(|(a, b)| a == b)
+            .count();
+        while !(old.is_char_boundary(old.len() - suffix)
+            && new.is_char_boundary(new.len() - suffix))
+        {
+            suffix -= 1;
+        }
+        let (old_end, new_end) = (old.len() - suffix, new.len() - suffix);
+        let map = |x: usize| {
+            if x <= prefix {
+                x
+            } else if x >= old_end {
+                x - old_end + new_end
+            } else {
+                new_end
+            }
+        };
+        let (anchor, head) = (map(self.anchor), map(self.head));
+        let inside_last = self
+            .undo
+            .back()
+            .is_some_and(|e| e.pos <= prefix && old_end <= e.pos + e.inserted.len());
+        if inside_last {
+            if let Some(e) = self.undo.back_mut() {
+                let from = prefix - e.pos;
+                let to = old_end - e.pos;
+                e.inserted.replace_range(from..to, &new[prefix..new_end]);
+                e.after = (head, head);
+            }
+            if self
+                .undo
+                .back()
+                .is_some_and(|e| e.inserted.is_empty() && e.removed.is_empty())
+            {
+                self.undo.pop_back();
+            }
+        } else {
+            self.undo.clear();
+        }
+        self.redo.clear();
+        self.text = new;
+        self.preedit = None;
+        self.anchor = self.snap(anchor);
+        self.head = self.snap(head);
+        self.reset_goal();
+        self.revision += 1;
+        true
     }
 
     /// Moves the head; `extend` keeps the anchor (Shift). Without `extend`,
@@ -238,9 +371,11 @@ impl EditBuffer {
         self.head = target;
     }
 
-    /// Replaces the selection with `s` (typing, paste). Consecutive typing
-    /// merges into one undo step.
-    pub fn insert(&mut self, s: &str) {
+    /// Replaces the selection with `s` (typing, paste, a committed composition). A single
+    /// grapheme typed right after the last one, with no pause of a second between them (`now`
+    /// is the caller's clock, in seconds) and no word boundary in between, joins the same undo
+    /// step; so typing a word, pausing and typing another makes two.
+    pub fn insert(&mut self, s: &str, now: f64) {
         let s = self.sanitize(s);
         let range = self.selection();
         let s = self.fit(&s, &range);
@@ -248,14 +383,22 @@ impl EditBuffer {
             return;
         }
         let mergeable = !s.contains('\n') && s.graphemes(true).nth(1).is_none();
-        self.replace(range, s, mergeable);
+        self.replace(range, s, mergeable, now);
+    }
+
+    /// Types `s` one grapheme at a time, as keys would: the same grouping for undo as typing
+    /// each of them at `now`, and the same limit on the length.
+    pub fn type_text(&mut self, s: &str, now: f64) {
+        for g in s.graphemes(true) {
+            self.insert(g, now);
+        }
     }
 
     /// Backspace (with a selection: deletes it).
     pub fn delete_backward(&mut self, unit: Unit, nav: Option<&dyn LineNav>) {
         let sel = self.selection();
         if !sel.is_empty() {
-            return self.replace(sel, "", false);
+            return self.replace(sel, "", false, self.last_edit);
         }
         let nav = nav.filter(|n| n.line_count() > 0);
         let mut start = match unit {
@@ -267,7 +410,7 @@ impl EditBuffer {
             start = self.prev_grapheme(self.head);
         }
         if start < self.head {
-            self.replace(start..self.head, "", false);
+            self.replace(start..self.head, "", false, self.last_edit);
         }
     }
 
@@ -275,7 +418,7 @@ impl EditBuffer {
     pub fn delete_forward(&mut self, unit: Unit, nav: Option<&dyn LineNav>) {
         let sel = self.selection();
         if !sel.is_empty() {
-            return self.replace(sel, "", false);
+            return self.replace(sel, "", false, self.last_edit);
         }
         let nav = nav.filter(|n| n.line_count() > 0);
         let mut end = match unit {
@@ -287,7 +430,7 @@ impl EditBuffer {
             end = self.next_grapheme(self.head);
         }
         if end > self.head {
-            self.replace(self.head..end, "", false);
+            self.replace(self.head..end, "", false, self.last_edit);
         }
     }
 
@@ -299,7 +442,7 @@ impl EditBuffer {
 
     pub fn cut(&mut self) -> Option<String> {
         let copied = self.copy()?;
-        self.replace(self.selection(), "", false);
+        self.replace(self.selection(), "", false, self.last_edit);
         Some(copied)
     }
 
@@ -333,8 +476,9 @@ impl EditBuffer {
         true
     }
 
-    /// IME composition shown at the caret, not yet part of `text()`.
-    /// `cursor` is a byte range inside `preedit`.
+    /// IME composition shown at the caret, not yet part of `text()`: it takes the place of
+    /// the selection while it lasts, and `text()` is not changed until a commit (`insert`).
+    /// `cursor` is a byte range inside `preedit`; an empty `preedit` ends the composition.
     pub fn set_preedit(&mut self, preedit: &str, cursor: Option<Range<usize>>) {
         if preedit.is_empty() {
             self.preedit = None;
@@ -358,15 +502,26 @@ impl EditBuffer {
         self.preedit = None;
     }
 
-    /// `text()` with the preedit spliced in at the caret (what to draw).
+    /// Whether a composition is in progress.
+    pub fn is_composing(&self) -> bool {
+        self.preedit.is_some()
+    }
+
+    /// The composition's text, if any.
+    pub fn preedit_text(&self) -> Option<&str> {
+        self.preedit.as_ref().map(|p| p.text.as_str())
+    }
+
+    /// `text()` with the preedit spliced in where the selection is (what to draw).
     pub fn display_text(&self) -> Cow<'_, str> {
         match &self.preedit {
             None => Cow::Borrowed(&self.text),
             Some(p) => {
+                let sel = self.selection();
                 let mut s = String::with_capacity(self.text.len() + p.text.len());
-                s.push_str(&self.text[..self.head]);
+                s.push_str(&self.text[..sel.start]);
                 s.push_str(&p.text);
-                s.push_str(&self.text[self.head..]);
+                s.push_str(&self.text[sel.end..]);
                 Cow::Owned(s)
             }
         }
@@ -374,23 +529,32 @@ impl EditBuffer {
 
     /// Byte range of the preedit in `display_text()`.
     pub fn preedit_range(&self) -> Option<Range<usize>> {
-        self.preedit
-            .as_ref()
-            .map(|p| self.head..self.head + p.text.len())
+        let at = self.selection().start;
+        self.preedit.as_ref().map(|p| at..at + p.text.len())
     }
 
     /// The IME's cursor/highlight range inside the preedit, in `display_text()` bytes.
     pub fn preedit_cursor(&self) -> Option<Range<usize>> {
         let p = self.preedit.as_ref()?;
         let c = p.cursor.as_ref()?;
-        Some(self.head + c.start..self.head + c.end)
+        let at = self.selection().start;
+        Some(at + c.start..at + c.end)
     }
 
-    /// Maps an offset in `text()` to `display_text()` (shifts past the preedit).
+    /// Maps an offset in `text()` to `display_text()`: what lies after the selection shifts by
+    /// the preedit's length less the selection's, and what lies inside it goes to the preedit's
+    /// start.
     pub fn to_display(&self, offset: usize) -> usize {
-        match &self.preedit {
-            Some(p) if offset > self.head => offset + p.text.len(),
-            _ => offset,
+        let Some(p) = &self.preedit else {
+            return offset;
+        };
+        let sel = self.selection();
+        if offset <= sel.start {
+            offset
+        } else if offset >= sel.end {
+            offset - sel.len() + p.text.len()
+        } else {
+            sel.start
         }
     }
 
@@ -430,32 +594,27 @@ impl EditBuffer {
         let Some(max) = self.max_len else {
             return s;
         };
-        let used = self.text.chars().count() - self.text[replacing.clone()].chars().count();
+        let used = self.text.graphemes(true).count()
+            - self.text[replacing.clone()].graphemes(true).count();
         let allowed = max.saturating_sub(used);
-        if s.chars().count() <= allowed {
-            return s;
-        }
-        let (mut chars, mut end) = (0, 0);
-        for g in s.graphemes(true) {
-            let n = g.chars().count();
-            if chars + n > allowed {
-                break;
+        let mut end = 0;
+        for (n, g) in s.graphemes(true).enumerate() {
+            if n == allowed {
+                return &s[..end];
             }
-            chars += n;
             end += g.len();
         }
-        &s[..end]
+        s
     }
 
     /// Replaces `range` with `s`, records undo, and puts the caret after `s`.
     /// `typing` marks single-grapheme input that may merge with adjacent typing.
-    fn replace(&mut self, range: Range<usize>, s: &str, typing: bool) {
+    fn replace(&mut self, range: Range<usize>, s: &str, typing: bool, now: f64) {
         let before = (self.anchor, self.head);
-        let now = Instant::now();
         let merge = typing
             && self.typing_open
             && range.is_empty()
-            && now.duration_since(self.last_edit) < TYPING_GROUP_WINDOW
+            && now - self.last_edit < TYPING_GROUP_WINDOW
             && self.undo.back().is_some_and(|e| {
                 let word_break = s.starts_with(char::is_whitespace)
                     && e.inserted
@@ -644,3 +803,6 @@ impl EditBuffer {
         offset.min(end)
     }
 }
+
+#[cfg(test)]
+mod tests;

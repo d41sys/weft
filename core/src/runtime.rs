@@ -15,9 +15,10 @@ use weft_text::FontSystem;
 use crate::act::{Act, Request};
 use crate::cx::{Cx, READ_REDUCED, READ_SCALE, READ_SIZE};
 use crate::el::{
-    Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, Len, Props,
-    Role, WheelEvent,
+    Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, Len, Mods,
+    Props, Role, WheelEvent,
 };
+use crate::field::Part;
 use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
@@ -26,6 +27,7 @@ use crate::rich::{self, Spec};
 use crate::shaping::{Stats, TextCache};
 use crate::theme::{Scheme, SchemeChoice, Theme};
 
+mod editing;
 mod rows;
 mod scrolling;
 
@@ -43,6 +45,8 @@ struct Press {
     drag: Option<Drag>,
     /// The thumb of a scroll bar the button went down on.
     bar: Option<Grab>,
+    /// The text field the button went down in, whose selection a drag grows.
+    field: Option<NodeId>,
 }
 
 /// Where `Act::copy` puts text.
@@ -116,6 +120,8 @@ pub struct Runtime<S> {
     /// Some scroll bar is on its way out.
     bars_fading: bool,
     clipboard: Clipboard,
+    /// Seconds `advance` has been given: what groups typing for undo.
+    clock: f64,
 }
 
 impl<S> Runtime<S> {
@@ -160,6 +166,7 @@ impl<S> Runtime<S> {
             rows_wanted: false,
             bars_fading: false,
             clipboard: Clipboard::Memory(None),
+            clock: 0.0,
         }
     }
 
@@ -207,6 +214,13 @@ impl<S> Runtime<S> {
     /// after a press runs the movement it caused to its end. When it is false, nothing
     /// changes with time.
     pub fn is_animating(&self) -> bool {
+        self.is_moving() || self.is_blinking()
+    }
+
+    /// `is_animating` without the blink of a caret, which never ends while a field has the
+    /// focus: whether anything but that moves, or is to be placed again. A script that waits
+    /// for the screen to settle waits for this.
+    pub fn is_moving(&self) -> bool {
         self.animating
             || self.bars_fading
             || self.view_stale
@@ -218,12 +232,15 @@ impl<S> Runtime<S> {
     /// Moves every motion `seconds` on: values that are moving get nearer their targets, and
     /// a leaving element whose exit is over is dropped. Nothing else reads time, so a test
     /// steps a screen with a fixed `advance(1.0 / 60.0)`. When nothing moves it does no work
-    /// beyond what changed input left to do: the view and layout do not run.
+    /// beyond what changed input left to do: the view and layout do not run. The caret of a
+    /// focused field blinks with this time, and the undo of typing is grouped by it.
     pub fn advance(&mut self, seconds: f32) {
         self.ensure_layout();
         if !(seconds > 0.0) {
             return;
         }
+        self.clock += f64::from(seconds);
+        self.step_blink(seconds);
         let dt = seconds.min(MAX_STEP);
         let mut stepped = false;
         let mut any = false;
@@ -257,6 +274,9 @@ impl<S> Runtime<S> {
                 any |= a.running();
             }
             self.animating = any;
+            for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
+                f.caret_on = true;
+            }
             self.list = None;
         }
     }
@@ -351,16 +371,17 @@ impl<S> Runtime<S> {
     pub fn parts(&mut self) -> (&DisplayList, &mut FontSystem) {
         self.ensure_layout();
         if self.list.is_none() {
-            let ring = self
-                .focus
-                .filter(|_| self.focus_visible)
-                .and_then(|id| self.index_of(id));
+            // A field shows its ring however it got the focus: a person who clicks into one
+            // wants to see where the text will go.
+            let focus = self.focus.and_then(|id| self.index_of(id));
+            let ring = focus.filter(|&i| self.focus_visible || self.nodes[i].field.is_some());
             let list = paint::display_list(
                 &self.nodes,
                 Size::new(self.size.0, self.size.1),
                 self.scale,
                 &self.theme,
                 ring,
+                focus,
                 &mut self.icons,
             );
             self.stats.lists_built += 1;
@@ -374,6 +395,12 @@ impl<S> Runtime<S> {
     /// press handler ran.
     pub fn press_at(&mut self, x: f32, y: f32) -> bool {
         self.pointer_down(x, y);
+        self.pointer_up(x, y)
+    }
+
+    /// `press_at` as the `clicks`th click in a row, with the modifier keys held.
+    pub fn press_at_with(&mut self, x: f32, y: f32, clicks: u8, mods: Mods) -> bool {
+        self.pointer_down_with(x, y, clicks, mods);
         self.pointer_up(x, y)
     }
 
@@ -426,6 +453,7 @@ impl<S> Runtime<S> {
         self.follow(&path);
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
+        self.field_drag(p);
         self.bar_drag(p);
         self.settle_focus();
     }
@@ -443,11 +471,19 @@ impl<S> Runtime<S> {
     /// focus (no ring is drawn for that); an element with `on_press` is held until the button
     /// goes up; an element with `on_drag` starts a drag. Nothing happens on a disabled element.
     pub fn pointer_down(&mut self, x: f32, y: f32) {
-        self.hold(x, y);
+        self.pointer_down_with(x, y, 1, Mods::default());
+    }
+
+    /// `pointer_down` for the `clicks`th press in a row at about the same place (a second is a
+    /// double click, a third a triple click) with the modifier keys held. In a text field, one
+    /// click puts the caret (Shift: grows the selection to it), two select a word, three a
+    /// paragraph, and dragging with the button down grows the selection by the same unit.
+    pub fn pointer_down_with(&mut self, x: f32, y: f32, clicks: u8, mods: Mods) {
+        self.hold(x, y, clicks, mods);
         self.settle_focus();
     }
 
-    fn hold(&mut self, x: f32, y: f32) {
+    fn hold(&mut self, x: f32, y: f32, clicks: u8, mods: Mods) {
         self.ensure_layout();
         let p = Point::new(x, y);
         self.pointer = Some(p);
@@ -466,6 +502,7 @@ impl<S> Runtime<S> {
             .rev()
             .find(|&&i| self.nodes[i].props.focusable)
             .map(|&i| self.nodes[i].id);
+        let gained = self.focus != focus;
         self.set_focus(focus, false);
         let target = path
             .iter()
@@ -480,6 +517,9 @@ impl<S> Runtime<S> {
         if let Some(i) = target {
             self.set_pressed(i, true);
         }
+        let field = focus
+            .and_then(|id| self.index_of(id))
+            .filter(|&i| self.nodes[i].field.is_some() && path.contains(&i));
         self.press = Some(Press {
             target: target.map(|i| self.nodes[i].id),
             drag: drag.map(|i| Drag {
@@ -487,7 +527,11 @@ impl<S> Runtime<S> {
                 start: p,
             }),
             bar: None,
+            field: field.map(|i| self.nodes[i].id),
         });
+        if let Some(fi) = field {
+            self.field_press(fi, p, clicks, mods, gained);
+        }
         self.drag(p, DragPhase::Start);
     }
 
@@ -507,6 +551,9 @@ impl<S> Runtime<S> {
         let path = self.path_at(p);
         self.set_hover(&path);
         self.drag(p, DragPhase::End);
+        if let Some(id) = self.press.as_ref().and_then(|p| p.field) {
+            self.field_release(id);
+        }
         self.bar_release();
         let Some(press) = self.press.take() else {
             return false;
@@ -618,6 +665,10 @@ impl<S> Runtime<S> {
                     handled = true;
                     break;
                 }
+            }
+            if Some(i) == focus && self.nodes[i].field.is_some() && self.field_key(i, ev) {
+                handled = true;
+                break;
             }
             at = self.nodes[i].parent;
         }
@@ -960,9 +1011,13 @@ impl<S> Runtime<S> {
 
     fn set_focus(&mut self, id: Option<NodeId>, visible: bool) {
         if self.focus != id || self.focus_visible != visible {
+            let old = self.focus;
             self.focus = id;
             self.focus_visible = visible;
             self.list = None;
+            if old != id {
+                self.field_focus_changed(old, id);
+            }
         }
     }
 
@@ -1040,10 +1095,30 @@ impl<S> Runtime<S> {
         if let Some(c) = p.checked {
             obj.insert("checked".into(), json!(c));
         }
+        if let (Some(st), Some(f)) = (n.field.as_deref(), p.field.as_deref()) {
+            // Positions are counted in graphemes, as a person counts letters.
+            obj.insert("value".into(), json!(st.buf.text()));
+            if let Some(ph) = &f.placeholder {
+                obj.insert("placeholder".into(), json!(ph));
+            }
+            let sel = st.buf.selection_graphemes();
+            obj.insert("selection".into(), json!([sel.start, sel.end]));
+            obj.insert("caret".into(), json!(st.buf.grapheme_index(st.buf.head())));
+            obj.insert("multiline".into(), json!(f.multiline));
+            obj.insert("read_only".into(), json!(f.read_only));
+            if let Some(pre) = st.buf.preedit_text() {
+                obj.insert("preedit".into(), json!(pre));
+            }
+        }
         if let Some(r) = row {
             obj.insert("index".into(), json!(r));
         }
-        if let Some(sc) = n.scroll.as_deref() {
+        // A field scrolls inside the parts it is made of; the textbox says how far.
+        let scrolled = n.scroll.as_deref().or_else(|| {
+            self.field_parts(i)
+                .and_then(|(view, _)| self.nodes[view].scroll.as_deref())
+        });
+        if let Some(sc) = scrolled {
             obj.insert(
                 "scroll".into(),
                 json!({
@@ -1107,7 +1182,8 @@ impl<S> Runtime<S> {
                 .collect();
             obj.insert("fragments".into(), Value::Array(frags));
         }
-        if !n.children.is_empty() {
+        // A field is one node to what reads the tree; the parts it is made of are not shown.
+        if !n.children.is_empty() && n.field.is_none() {
             // What is in the node is carried by its shift on the way to the window.
             let inner = if n.shift == (0.0, 0.0) {
                 to_window
@@ -1367,6 +1443,7 @@ impl<S> Runtime<S> {
             ..
         } = self;
         let mono = theme.text.family_mono;
+        let limits = row_limits(nodes, fonts);
         let mut caches: Vec<TextCache> = nodes
             .iter_mut()
             .map(|n| std::mem::take(&mut n.cache))
@@ -1374,7 +1451,7 @@ impl<S> Runtime<S> {
         let mut tree: TaffyTree<usize> = TaffyTree::new();
         tree.disable_rounding();
         let mut ids = vec![taffy::NodeId::from(0u64); nodes.len()];
-        let root = build(&mut tree, nodes, 0, *size, &mut ids);
+        let root = build(&mut tree, nodes, 0, *size, &mut ids, &limits);
         let avail = TSize {
             width: AvailableSpace::Definite(size.0),
             height: AvailableSpace::Definite(size.1),
@@ -1436,6 +1513,40 @@ impl<S> Runtime<S> {
             n.cache = c;
         }
     }
+}
+
+/// The least and most height of the viewport of each area with no height of its own: that many
+/// of its rows, a row being as tall as the line height or, without one, the font's.
+fn row_limits<S>(nodes: &[Node<S>], fonts: &mut FontSystem) -> Vec<RowLimit> {
+    let mut out = vec![None; nodes.len()];
+    for n in nodes {
+        let Some(f) = n.props.field.as_deref().filter(|f| f.multiline) else {
+            continue;
+        };
+        if n.props.height != Len::Auto {
+            continue;
+        }
+        let Some(&view) = n
+            .children
+            .iter()
+            .find(|&&c| nodes[c].props.part == Part::Viewport)
+        else {
+            continue;
+        };
+        let p = &n.props;
+        let m = fonts.metrics(&weft_text::TextStyle {
+            size: p.font_size,
+            weight: p.weight,
+            line_height: p.para.line_height,
+            ..weft_text::TextStyle::default()
+        });
+        let row = p
+            .para
+            .line_height
+            .unwrap_or(m.ascent.round() + m.descent.round() + m.leading.round());
+        out[view] = Some((f.min_rows as f32 * row, f.max_rows.map(|r| r as f32 * row)));
+    }
+    out
 }
 
 fn shape<S>(
@@ -1538,10 +1649,14 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
     st
 }
 
+/// The heights an area's viewport is held to: at least `.0` and, if it has one, at most `.1`.
+type RowLimit = Option<(f32, Option<f32>)>;
+
 /// What the style of node `i` has besides what its props say: a scroll view does not give way to
 /// its content, what is in it does not give way to the view, a list is as long as its rows are
-/// together, and a row kept built for the focus is out of the flow, where it would be.
-fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style) {
+/// together, a row kept built for the focus is out of the flow, where it would be, and the
+/// viewport of an area is as tall as its rows, between its least and its most.
+fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[RowLimit]) {
     let n = &nodes[i];
     if n.props.scroll.x {
         st.overflow.x = tf::Overflow::Hidden;
@@ -1572,6 +1687,12 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style) {
         let edge = 2.0 * (n.props.pad_y + n.props.border.map_or(0.0, |(w, _)| w));
         st.size.height = tf::Dimension::length(l.heights.total() as f32 + edge);
     }
+    if let Some((min, max)) = limits[i] {
+        st.min_size.height = tf::LengthPercentageAuto::length(min);
+        if let Some(max) = max {
+            st.max_size.height = tf::LengthPercentageAuto::length(max);
+        }
+    }
 }
 
 fn build<S>(
@@ -1580,10 +1701,11 @@ fn build<S>(
     i: usize,
     viewport: (f32, f32),
     ids: &mut [taffy::NodeId],
+    limits: &[RowLimit],
 ) -> taffy::NodeId {
     let root = (i == 0).then_some(viewport);
     let mut style = style_of(&nodes[i].props, root);
-    adjust_style(nodes, i, &mut style);
+    adjust_style(nodes, i, &mut style, limits);
     let id = if nodes[i].props.text.is_some() {
         tree.new_leaf_with_context(style, i)
     } else {
@@ -1591,7 +1713,7 @@ fn build<S>(
             .children
             .iter()
             .filter(|&&c| !nodes[c].leaving)
-            .map(|&c| build(tree, nodes, c, viewport, ids))
+            .map(|&c| build(tree, nodes, c, viewport, ids, limits))
             .collect();
         tree.new_with_children(style, &kids)
     }

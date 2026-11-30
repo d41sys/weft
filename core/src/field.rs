@@ -1,0 +1,673 @@
+//! Text fields: `text_field(key)` for one line and `text_area(key)` for many.
+//!
+//! The app owns the text. A field is given its text with `value` and told of every change with
+//! `on_change`, and the view runs again with the new text, so what a field shows is always what
+//! the state says. What the app does not own lives on the kept node: the caret and the
+//! selection, the undo history, how far the text is scrolled, a composition in progress and
+//! the blink of the caret. When the view sets a text that differs from the node's, the node
+//! takes it: the caret stays on what did not change, and the history stays when only what was
+//! just typed was changed (see `EditBuffer::adopt`).
+//!
+//! Inside, a field is made of a box (the field, with the padding, fill and border the view
+//! gives it), a viewport in it that scrolls (sideways for one line, up and down for an area)
+//! and the text in the viewport. The runtime makes the last two; the tree dump shows one node,
+//! the textbox. The editing itself (keys, pointer, clipboard, composition) is in
+//! `runtime/editing.rs`; the caret, the selection and the composition are drawn by `paint`.
+
+use std::ops::Range;
+use std::rc::Rc;
+use std::sync::Arc;
+
+use weft_base::Point;
+use weft_edit::{
+    EditBuffer, LineNav, Motion, Unit, grapheme_after, grapheme_before, grapheme_start,
+};
+use weft_text::TextLayout;
+
+use crate::act::Act;
+use crate::el::{Align, Cursor, El, Handler, Key, KeyEvent, Role, col, row, text};
+use crate::scroll::ScrollProps;
+
+/// Room left of and right of the text inside its viewport, so that a caret at either end of
+/// a line is not cut by the viewport's edge.
+pub(crate) const CARET_ROOM: f32 = 2.0;
+
+/// The width of the caret, in px.
+pub(crate) const CARET_WIDTH: f32 = 1.5;
+
+/// Seconds the caret is shown, and then hidden, while it blinks. Every edit and every move
+/// of the caret shows it again, so it is solid while someone types.
+pub(crate) const BLINK_HALF: f32 = 0.53;
+
+/// What `on_change` runs: the state, the window and the text the field has now.
+pub(crate) type ChangeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+
+/// Which part of a field an element is, for the elements the runtime makes for it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Part {
+    #[default]
+    None,
+    /// The box that clips and scrolls the text.
+    Viewport,
+    /// The text of the field, with a composition in it.
+    Text,
+    /// The placeholder, shown in the place of the text while there is none.
+    Placeholder,
+}
+
+/// What the app says about a field.
+pub(crate) struct FieldProps<S> {
+    pub multiline: bool,
+    /// The text, when the app owns it (it always should).
+    pub value: Option<String>,
+    pub placeholder: Option<String>,
+    pub read_only: bool,
+    pub max_len: Option<usize>,
+    pub on_change: Option<ChangeHandler<S>>,
+    pub on_submit: Option<Handler<S>>,
+    pub min_rows: u32,
+    pub max_rows: Option<u32>,
+    pub submit_on_enter: bool,
+    pub select_all_on_focus: bool,
+}
+
+impl<S> FieldProps<S> {
+    /// Whether two fields are placed alike.
+    pub(crate) fn layout_eq(&self, o: &FieldProps<S>) -> bool {
+        self.multiline == o.multiline && self.min_rows == o.min_rows && self.max_rows == o.max_rows
+    }
+}
+
+fn make<S>(key: Key, multiline: bool) -> El<S> {
+    // A field of one line keeps its text level with the middle however tall it is made.
+    let mut e = row::<S>().key(key);
+    if !multiline {
+        e = e.align(Align::Center);
+    }
+    let p = &mut e.props;
+    p.role = Some(Role::Textbox);
+    p.focusable = true;
+    p.cursor = Some(Cursor::Text);
+    p.field = Some(Box::new(FieldProps {
+        multiline,
+        value: None,
+        placeholder: None,
+        read_only: false,
+        max_len: None,
+        on_change: None,
+        on_submit: None,
+        min_rows: if multiline { 2 } else { 1 },
+        max_rows: None,
+        submit_on_enter: false,
+        select_all_on_focus: false,
+    }));
+    e
+}
+
+/// A field of one line. Give it a width (`w`, `w_full`, `grow`), a look (`pad_xy`, `fill`,
+/// `border`, `radius`), the text it shows (`value`) and what to do when the text changes
+/// (`on_change`):
+///
+/// ```no_run
+/// use weft::{El, text_field};
+///
+/// struct Form {
+///     name: String,
+/// }
+///
+/// fn name_field(s: &Form) -> El<Form> {
+///     text_field("name")
+///         .w(240.0)
+///         .pad_xy(8.0, 6.0)
+///         .value(&s.name)
+///         .placeholder("Your name")
+///         .on_change(|s: &mut Form, _, text| s.name = text.to_string())
+/// }
+/// ```
+///
+/// Pasted newlines become spaces. Enter runs `on_submit`.
+pub fn text_field<S>(key: impl Into<Key>) -> El<S> {
+    make(key.into(), false)
+}
+
+/// A field of many lines: the lines wrap to its width, Enter starts a new one and Cmd+Enter runs
+/// `on_submit` (`submit_on_enter` swaps them: Enter submits and Shift+Enter starts a line). It
+/// is `min_rows` tall (2 by default) and grows with its text up to `max_rows` (no limit by
+/// default), then scrolls; a height of its own (`h`) fixes it instead.
+pub fn text_area<S>(key: impl Into<Key>) -> El<S> {
+    make(key.into(), true)
+}
+
+impl<S> El<S> {
+    #[track_caller]
+    fn field_props(&mut self, what: &str) -> &mut FieldProps<S> {
+        let p = self.p();
+        if p.field.is_none() {
+            panic!("`{what}` is for the elements made by `text_field` and `text_area`");
+        }
+        p.field.as_deref_mut().expect("checked above")
+    }
+
+    /// The text of the field. The app owns it: set it from the state on every view, and
+    /// change the state in `on_change`. A text that differs from what the field holds
+    /// replaces it (the caret stays on what did not change).
+    #[track_caller]
+    pub fn value(mut self, value: &str) -> Self {
+        self.field_props("value").value = Some(value.to_string());
+        self
+    }
+
+    /// Runs after every change of the text a person makes (typing, deleting, pasting, cutting,
+    /// undo, redo, a composition that is committed), with the new text. Not for a text the
+    /// view sets, and not while a composition is in progress.
+    #[track_caller]
+    pub fn on_change(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
+        self.field_props("on_change").on_change = Some(Rc::new(handler));
+        self
+    }
+
+    /// Shown, in the muted colour, while the field has no text.
+    #[track_caller]
+    pub fn placeholder(mut self, text: &str) -> Self {
+        self.field_props("placeholder").placeholder = Some(text.to_string());
+        self
+    }
+
+    /// A field that can be focused, selected in and copied from, but not changed.
+    #[track_caller]
+    pub fn read_only(mut self, on: bool) -> Self {
+        self.field_props("read_only").read_only = on;
+        self
+    }
+
+    /// The most graphemes the text may have: what a person types or pastes is cut to fit.
+    #[track_caller]
+    pub fn max_len(mut self, graphemes: usize) -> Self {
+        self.field_props("max_len").max_len = Some(graphemes);
+        self
+    }
+
+    /// Runs on Enter in a field, and on Cmd+Enter in an area (Enter when it `submit_on_enter`).
+    #[track_caller]
+    pub fn on_submit(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.field_props("on_submit").on_submit = Some(Rc::new(handler));
+        self
+    }
+
+    /// For an area: whether Enter submits and Shift+Enter starts a new line, instead of the
+    /// other way round. Cmd+Enter submits either way.
+    #[track_caller]
+    pub fn submit_on_enter(mut self, on: bool) -> Self {
+        self.field_props("submit_on_enter").submit_on_enter = on;
+        self
+    }
+
+    /// For an area: the fewest lines it is tall, whatever its text.
+    #[track_caller]
+    pub fn min_rows(mut self, rows: u32) -> Self {
+        self.field_props("min_rows").min_rows = rows.max(1);
+        self
+    }
+
+    /// For an area: the most lines it grows to; a text of more lines scrolls.
+    #[track_caller]
+    pub fn max_rows(mut self, rows: u32) -> Self {
+        self.field_props("max_rows").max_rows = Some(rows.max(1));
+        self
+    }
+
+    /// Everything in the field is selected when it gets the focus (by Tab, by `focus`, and by
+    /// a press that was not on it before).
+    #[track_caller]
+    pub fn select_all_on_focus(mut self, on: bool) -> Self {
+        self.field_props("select_all_on_focus").select_all_on_focus = on;
+        self
+    }
+}
+
+/// What a field holds on its kept node.
+pub(crate) struct FieldState {
+    pub buf: EditBuffer,
+    /// Seconds on the motion clock since the caret was last called up by an edit or a move.
+    pub blink: f32,
+    /// The caret is drawn now (it blinks).
+    pub caret_on: bool,
+    /// The caret is to be scrolled into view once the layout has the text it is in.
+    pub reveal: bool,
+    /// A selection that a pressed button is making.
+    pub drag: Option<SelDrag>,
+}
+
+/// The unit a drag selects by: a click selects characters, two a word, three a paragraph.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Grain {
+    Char,
+    Word,
+    Paragraph,
+}
+
+pub(crate) struct SelDrag {
+    pub grain: Grain,
+    /// What the press selected, which a drag grows from.
+    pub origin: Range<usize>,
+}
+
+impl FieldState {
+    pub(crate) fn new<S>(f: &FieldProps<S>) -> FieldState {
+        let mut buf = EditBuffer::new(f.value.as_deref().unwrap_or(""), f.multiline);
+        buf.set_max_len(f.max_len);
+        FieldState {
+            buf,
+            blink: 0.0,
+            caret_on: true,
+            reveal: true,
+            drag: None,
+        }
+    }
+
+    /// Takes what the view says: the limit, and a text that differs from the one held.
+    pub(crate) fn sync<S>(&mut self, f: &FieldProps<S>) {
+        if self.buf.is_multiline() != f.multiline {
+            *self = FieldState::new(f);
+            return;
+        }
+        self.buf.set_max_len(f.max_len);
+        if let Some(v) = &f.value
+            && self.buf.adopt(v)
+        {
+            self.reveal = true;
+        }
+    }
+
+    /// Calls up the caret: shown now, and again for a moment after the next edit.
+    pub(crate) fn wake(&mut self) {
+        self.blink = 0.0;
+        self.caret_on = true;
+        self.reveal = true;
+    }
+
+    /// Whether the caret is shown `t` seconds after it was called up.
+    pub(crate) fn caret_shown(t: f32) -> bool {
+        ((t / BLINK_HALF) as u64).is_multiple_of(2)
+    }
+}
+
+/// The elements a field is made of for the text it holds: a viewport with the text in it. The
+/// text is the placeholder, in its own part, while there is no text to show.
+pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>> {
+    let f = p.field.as_deref().expect("a field has its props");
+    let key = p
+        .key
+        .as_ref()
+        .map(|k| k.as_str().to_string())
+        .unwrap_or_default();
+    let shown = st.buf.display_text();
+    let placeholder = shown.is_empty() && f.placeholder.as_deref().is_some_and(|s| !s.is_empty());
+    let mut t = text::<S>(if placeholder {
+        f.placeholder.clone().unwrap_or_default()
+    } else {
+        shown.into_owned()
+    })
+    .key(format!("{key}/text"));
+    let tp = &mut t.props;
+    tp.part = if placeholder {
+        Part::Placeholder
+    } else {
+        Part::Text
+    };
+    tp.font_size = p.font_size;
+    tp.weight = p.weight;
+    tp.color = p.color;
+    tp.pad_x = CARET_ROOM;
+    tp.para.line_height = p.para.line_height;
+    tp.para.align = p.para.align;
+    tp.para.no_wrap = !f.multiline;
+    if placeholder && !f.multiline {
+        tp.para.max_lines = Some(1);
+    }
+    let mut v = if f.multiline { col::<S>() } else { row::<S>() }
+        .key(format!("{key}/view"))
+        .w(0.0)
+        .grow(1.0)
+        .child(t);
+    let vp = &mut v.props;
+    vp.part = Part::Viewport;
+    vp.clip = true;
+    vp.scroll = if f.multiline {
+        ScrollProps {
+            y: true,
+            ..ScrollProps::default()
+        }
+    } else {
+        ScrollProps {
+            x: true,
+            hide_bar_x: true,
+            ..ScrollProps::default()
+        }
+    };
+    vec![v]
+}
+
+// ---- Lines ----
+
+/// The lines of a shaped text for the model to move by, and for a point to be turned into an
+/// offset. Offsets are bytes of the text the layout was made from.
+pub(crate) struct Lines {
+    layout: Arc<TextLayout>,
+    text: String,
+    page: usize,
+}
+
+impl Lines {
+    pub(crate) fn new(layout: Arc<TextLayout>, text: String, page: usize) -> Lines {
+        Lines { layout, text, page }
+    }
+
+    fn is_wrapped(&self, line: usize) -> bool {
+        self.layout
+            .lines
+            .get(line + 1)
+            .is_some_and(|n| n.range.start == self.layout.lines[line].range.end)
+    }
+
+    /// Where the caret goes to at the end of a line. A line that wrapped ends before the spaces
+    /// that hang off it, or, if there are none, before its last grapheme: the offset where one
+    /// line ends and the next begins is the start of the next, and the caret never goes there
+    /// by moving along the line.
+    fn visual_end(&self, line: usize) -> usize {
+        let l = &self.layout.lines[line];
+        let (start, end) = (l.range.start, l.range.end);
+        if !self.is_wrapped(line) {
+            return end;
+        }
+        let kept = start
+            + self.text[start..end]
+                .trim_end_matches(char::is_whitespace)
+                .len();
+        if kept < end {
+            kept
+        } else {
+            grapheme_before(&self.text, end).max(start)
+        }
+    }
+
+    /// The nearest grapheme boundary to `x` among those around `offset`.
+    fn nearest_boundary(&self, offset: usize, x: f32) -> usize {
+        let at = grapheme_start(&self.text, offset);
+        if at == offset {
+            return offset;
+        }
+        let after = grapheme_after(&self.text, offset);
+        let (l, r) = (
+            self.layout.caret_rect(at).x,
+            self.layout.caret_rect(after).x,
+        );
+        if (x - l).abs() <= (r - x).abs() {
+            at
+        } else {
+            after
+        }
+    }
+
+    /// The offset in the text of the point `p`, from the top left of the layout: the grapheme
+    /// boundary nearest it, on the line it is level with (the first or the last when it is above
+    /// or below them all).
+    pub(crate) fn hit(&self, p: Point) -> usize {
+        let n = self.layout.lines.len();
+        if n == 0 {
+            return 0;
+        }
+        let line = self
+            .layout
+            .lines
+            .iter()
+            .position(|l| p.y < l.y + l.height)
+            .unwrap_or(n - 1);
+        self.offset_at(line, p.x)
+    }
+}
+
+impl LineNav for Lines {
+    fn line_count(&self) -> usize {
+        self.layout.lines.len()
+    }
+
+    fn line_of(&self, offset: usize) -> usize {
+        self.layout
+            .line_of(offset)
+            .min(self.layout.lines.len().saturating_sub(1))
+    }
+
+    fn line_range(&self, line: usize) -> (usize, usize) {
+        (self.layout.lines[line].range.start, self.visual_end(line))
+    }
+
+    fn x_of(&self, offset: usize) -> f32 {
+        self.layout.caret_rect(offset).x
+    }
+
+    fn offset_at(&self, line: usize, x: f32) -> usize {
+        let line = line.min(self.layout.lines.len().saturating_sub(1));
+        let o = self.layout.offset_at(line, x);
+        self.nearest_boundary(o, x).min(self.visual_end(line))
+    }
+
+    fn page_lines(&self) -> usize {
+        self.page
+    }
+}
+
+// ---- Keys ----
+
+/// What a key means in a field.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Intent {
+    Move(Motion, bool),
+    Back(Unit),
+    Forward(Unit),
+    Insert(String),
+    Newline,
+    Cut,
+    Paste,
+    Undo,
+    Redo,
+    SelectAll,
+    Copy,
+    Submit,
+}
+
+impl Intent {
+    /// Whether it changes the text, so a read-only field does not do it.
+    pub(crate) fn edits(&self) -> bool {
+        matches!(
+            self,
+            Intent::Back(_)
+                | Intent::Forward(_)
+                | Intent::Insert(_)
+                | Intent::Newline
+                | Intent::Cut
+                | Intent::Paste
+                | Intent::Undo
+                | Intent::Redo
+        )
+    }
+}
+
+/// The text a key types, if it types any: a character, or "Space". The others have names
+/// (`Enter`, `ArrowLeft`, `F1`) that are plain words.
+fn typed(key: &str) -> Option<&str> {
+    if key == "Space" {
+        return Some(" ");
+    }
+    let named = key.chars().count() > 1 && key.chars().all(|c| c.is_ascii_alphanumeric());
+    (!named && !key.is_empty() && !key.chars().any(char::is_control)).then_some(key)
+}
+
+/// What the key means in a field, or `None` when it is not for the field (Tab, Escape, a
+/// chord the field does not know), so that it goes on outward.
+pub(crate) fn intent(ev: &KeyEvent, multiline: bool, submit_on_enter: bool) -> Option<Intent> {
+    use Intent::*;
+    let m = ev.mods;
+    let key = ev.key.as_str();
+    if m.cmd {
+        return match key.to_ascii_lowercase().as_str() {
+            "a" => Some(SelectAll),
+            "c" => Some(Copy),
+            "x" => Some(Cut),
+            "v" => Some(Paste),
+            "z" => Some(if m.shift { Redo } else { Undo }),
+            "arrowleft" => Some(Move(Motion::LineStart, m.shift)),
+            "arrowright" => Some(Move(Motion::LineEnd, m.shift)),
+            "arrowup" | "home" => Some(Move(Motion::DocStart, m.shift)),
+            "arrowdown" | "end" => Some(Move(Motion::DocEnd, m.shift)),
+            "backspace" => Some(Back(Unit::Line)),
+            "delete" => Some(Forward(Unit::Line)),
+            "enter" => Some(Submit),
+            _ => None,
+        };
+    }
+    if m.ctrl {
+        return match key.to_ascii_lowercase().as_str() {
+            "a" => Some(Move(Motion::LineStart, m.shift)),
+            "e" => Some(Move(Motion::LineEnd, m.shift)),
+            "b" => Some(Move(Motion::Left, m.shift)),
+            "f" => Some(Move(Motion::Right, m.shift)),
+            "p" => Some(Move(Motion::Up, m.shift)),
+            "n" => Some(Move(Motion::Down, m.shift)),
+            "d" => Some(Forward(Unit::Grapheme)),
+            "h" => Some(Back(Unit::Grapheme)),
+            "k" => Some(Forward(Unit::Line)),
+            _ => None,
+        };
+    }
+    let by_word = m.alt;
+    match key {
+        "ArrowLeft" => Some(Move(
+            if by_word {
+                Motion::WordLeft
+            } else {
+                Motion::Left
+            },
+            m.shift,
+        )),
+        "ArrowRight" => Some(Move(
+            if by_word {
+                Motion::WordRight
+            } else {
+                Motion::Right
+            },
+            m.shift,
+        )),
+        "ArrowUp" => Some(Move(Motion::Up, m.shift)),
+        "ArrowDown" => Some(Move(Motion::Down, m.shift)),
+        "Home" => Some(Move(Motion::LineStart, m.shift)),
+        "End" => Some(Move(Motion::LineEnd, m.shift)),
+        "PageUp" if multiline => Some(Move(Motion::PageUp, m.shift)),
+        "PageDown" if multiline => Some(Move(Motion::PageDown, m.shift)),
+        "Backspace" => Some(Back(if by_word { Unit::Word } else { Unit::Grapheme })),
+        "Delete" => Some(Forward(if by_word { Unit::Word } else { Unit::Grapheme })),
+        "Enter" => Some(if !multiline || (submit_on_enter && !m.shift) {
+            Submit
+        } else {
+            Newline
+        }),
+        _ => typed(key).map(|t| Insert(t.to_string())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ev(key: &str) -> KeyEvent {
+        KeyEvent::new(key)
+    }
+
+    #[test]
+    fn keys_that_type_and_keys_that_do_not() {
+        assert_eq!(typed("a"), Some("a"));
+        assert_eq!(typed("Space"), Some(" "));
+        assert_eq!(typed("é"), Some("é"));
+        assert_eq!(typed("1"), Some("1"));
+        assert_eq!(typed("/"), Some("/"));
+        assert_eq!(typed("Enter"), None);
+        assert_eq!(typed("Tab"), None);
+        assert_eq!(typed("F1"), None);
+        assert_eq!(typed("e\u{302}\u{301}"), Some("e\u{302}\u{301}"));
+        assert_eq!(typed(""), None);
+        assert_eq!(typed("\u{7f}"), None);
+    }
+
+    #[test]
+    fn the_keys_of_a_field_on_the_mac() {
+        let i = |e: KeyEvent| intent(&e, true, false);
+        assert_eq!(i(ev("a")), Some(Intent::Insert("a".into())));
+        assert_eq!(i(ev("ArrowLeft")), Some(Intent::Move(Motion::Left, false)));
+        assert_eq!(
+            i(ev("ArrowLeft").alt().shift()),
+            Some(Intent::Move(Motion::WordLeft, true))
+        );
+        assert_eq!(
+            i(ev("ArrowRight").cmd()),
+            Some(Intent::Move(Motion::LineEnd, false))
+        );
+        assert_eq!(
+            i(ev("ArrowUp").cmd().shift()),
+            Some(Intent::Move(Motion::DocStart, true))
+        );
+        assert_eq!(i(ev("Backspace").alt()), Some(Intent::Back(Unit::Word)));
+        assert_eq!(i(ev("Backspace").cmd()), Some(Intent::Back(Unit::Line)));
+        assert_eq!(i(ev("Delete")), Some(Intent::Forward(Unit::Grapheme)));
+        assert_eq!(i(ev("z").cmd()), Some(Intent::Undo));
+        assert_eq!(i(ev("Z").cmd().shift()), Some(Intent::Redo));
+        assert_eq!(i(ev("a").cmd()), Some(Intent::SelectAll));
+        assert_eq!(
+            i(ev("a").ctrl()),
+            Some(Intent::Move(Motion::LineStart, false))
+        );
+        // Not the field's: they go on outward.
+        assert_eq!(i(ev("Tab")), None);
+        assert_eq!(i(ev("Escape")), None);
+        assert_eq!(i(ev("k").cmd()), None);
+        assert_eq!(i(ev("q").ctrl()), None);
+    }
+
+    #[test]
+    fn enter_is_a_new_line_or_a_submit() {
+        let enter = |shift: bool, cmd: bool, multi: bool, submit: bool| {
+            let mut e = ev("Enter");
+            e.mods.shift = shift;
+            e.mods.cmd = cmd;
+            intent(&e, multi, submit)
+        };
+        // One line: always a submit.
+        assert_eq!(enter(false, false, false, false), Some(Intent::Submit));
+        assert_eq!(enter(true, false, false, false), Some(Intent::Submit));
+        // Many lines: Enter makes a line, Cmd+Enter submits.
+        assert_eq!(enter(false, false, true, false), Some(Intent::Newline));
+        assert_eq!(enter(true, false, true, false), Some(Intent::Newline));
+        assert_eq!(enter(false, true, true, false), Some(Intent::Submit));
+        // Submit on Enter: Shift+Enter makes the line.
+        assert_eq!(enter(false, false, true, true), Some(Intent::Submit));
+        assert_eq!(enter(true, false, true, true), Some(Intent::Newline));
+        assert_eq!(enter(false, true, true, true), Some(Intent::Submit));
+    }
+
+    #[test]
+    fn pages_are_for_an_area() {
+        assert_eq!(intent(&ev("PageDown"), false, false), None);
+        assert_eq!(
+            intent(&ev("PageDown"), true, false),
+            Some(Intent::Move(Motion::PageDown, false))
+        );
+    }
+
+    #[test]
+    fn the_caret_blinks_on_and_off() {
+        assert!(FieldState::caret_shown(0.0));
+        assert!(FieldState::caret_shown(BLINK_HALF * 0.99));
+        assert!(!FieldState::caret_shown(BLINK_HALF * 1.01));
+        assert!(!FieldState::caret_shown(BLINK_HALF * 1.99));
+        assert!(FieldState::caret_shown(BLINK_HALF * 2.01));
+    }
+}

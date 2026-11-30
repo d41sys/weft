@@ -5,6 +5,7 @@ use std::sync::Arc;
 use weft_base::{BlendMode, Color, Edges, Point, Radii, Rect, Size, Transform};
 use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint};
 
+use crate::field::{CARET_WIDTH, FieldState, Part};
 use crate::icon::{self, IconCache};
 use crate::keep::Node;
 use crate::rich;
@@ -100,6 +101,8 @@ struct Ctx<'a> {
     dark: bool,
     /// The node to draw the focus ring around, if any.
     ring: Option<usize>,
+    /// The node that has the focus, whether or not a ring is drawn.
+    focus: Option<usize>,
     /// Physical px per logical px.
     scale: f32,
 }
@@ -110,6 +113,7 @@ pub(crate) fn display_list<S>(
     scale: f32,
     theme: &Theme,
     ring: Option<usize>,
+    focus: Option<usize>,
     icons: &mut IconCache,
 ) -> DisplayList {
     let dark = theme.scheme.is_dark();
@@ -117,6 +121,7 @@ pub(crate) fn display_list<S>(
         theme,
         dark,
         ring,
+        focus,
         scale,
     };
     let mut cmds = Vec::new();
@@ -247,15 +252,48 @@ fn node<S>(
             rect.x + n.border[3] + n.padding[3],
             rect.y + n.border[0] + n.padding[0],
         );
+        let field = field_of(nodes, i);
+        let mut ink = look.text;
+        if field.is_some() {
+            if p.part == Part::Placeholder {
+                ink = ctx.theme.colors.text_muted;
+            }
+            if disabled {
+                ink = ink.with_alpha(ink.a * 0.5);
+            }
+        }
         let colors = match &p.para.spans {
-            Some(spans) => rich::run_colors(spans, look.text),
-            None => Arc::from([look.text]),
+            Some(spans) => rich::run_colors(spans, ink),
+            None => Arc::from([ink]),
         };
+        let editing = field.filter(|&(f, _)| ctx.focus == Some(f)).map(|(f, st)| {
+            (
+                st,
+                nodes[f].props.field.as_deref().is_some_and(|f| f.read_only),
+            )
+        });
+        if let Some((st, _)) = editing {
+            selection(st, layout, origin, ctx.theme.colors.selection, cmds);
+        }
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
             colors,
         });
+        if let Some((st, read_only)) = editing {
+            composition(st, layout, origin, ink, cmds);
+            if !read_only {
+                let empty = p.part == Part::Placeholder;
+                caret(
+                    st,
+                    layout,
+                    origin,
+                    empty,
+                    ctx.theme.colors.text_strong,
+                    cmds,
+                );
+            }
+        }
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
     let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
@@ -269,7 +307,13 @@ fn node<S>(
         cmds.push(Cmd::PopClip);
     }
     if ctx.ring == Some(i) {
-        let color = p.focus_ring.unwrap_or_else(ring_color);
+        let color = p.focus_ring.unwrap_or_else(|| {
+            if p.field.is_some() {
+                ctx.theme.colors.focus_ring
+            } else {
+                ring_color()
+            }
+        });
         let mut draw = |around: Rect, offset: f32, radius: f32| {
             let reach = offset + RING_WIDTH;
             let outer = Rect::new(
@@ -338,4 +382,97 @@ fn bars(
             paint: Paint::Solid(fade(color)),
         });
     }
+}
+
+/// The field a text node is the text of, and what it holds.
+fn field_of<S>(nodes: &[Node<S>], i: usize) -> Option<(usize, &FieldState)> {
+    let n = &nodes[i];
+    if !matches!(n.props.part, Part::Text | Part::Placeholder) {
+        return None;
+    }
+    let f = n.parent.and_then(|v| nodes[v].parent)?;
+    nodes[f].field.as_deref().map(|st| (f, st))
+}
+
+/// The highlight of the selection of a field that has the focus, a rectangle for each line it
+/// is on. A composition replaces the selection, so there is none to draw while it goes on.
+fn selection(
+    st: &FieldState,
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    color: Color,
+    cmds: &mut Vec<Cmd>,
+) {
+    let sel = st.buf.selection();
+    if sel.is_empty() || st.buf.is_composing() || layout.text_len != st.buf.text().len() {
+        return;
+    }
+    for r in layout.selection_rects(sel) {
+        let rect = moved(r, origin.x, origin.y);
+        cmds.push(Cmd::Rect {
+            rect,
+            radii: Radii::all(2.0).clamp_to(rect.size()),
+            paint: Paint::Solid(color),
+        });
+    }
+}
+
+/// A line under the composition in a field, thicker under the part the input method marks.
+fn composition(
+    st: &FieldState,
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    color: Color,
+    cmds: &mut Vec<Cmd>,
+) {
+    let Some(range) = st.buf.preedit_range() else {
+        return;
+    };
+    let mut line = |range: std::ops::Range<usize>, thickness: f32| {
+        for r in layout.selection_rects(range) {
+            let r = moved(r, origin.x, origin.y);
+            cmds.push(Cmd::Rect {
+                rect: Rect::new(r.x, r.bottom() - thickness - 1.0, r.w, thickness),
+                radii: Radii::ZERO,
+                paint: Paint::Solid(color),
+            });
+        }
+    };
+    line(range, 1.0);
+    if let Some(marked) = st.buf.preedit_cursor().filter(|c| !c.is_empty()) {
+        line(marked, 2.0);
+    }
+}
+
+/// The caret of a field that has the focus, while it is in its shown half of the blink.
+fn caret(
+    st: &FieldState,
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    empty: bool,
+    color: Color,
+    cmds: &mut Vec<Cmd>,
+) {
+    if !st.caret_on {
+        return;
+    }
+    // With nothing typed the layout is the placeholder's, and the caret is before it.
+    let at = if empty {
+        Some(0)
+    } else if st.buf.is_composing() {
+        st.buf.preedit_cursor().map(|c| c.end)
+    } else if st.buf.selection().is_empty() {
+        Some(st.buf.head())
+    } else {
+        None
+    };
+    let Some(at) = at.filter(|_| empty || layout.text_len == st.buf.display_text().len()) else {
+        return;
+    };
+    let c = layout.caret_rect(at);
+    cmds.push(Cmd::Rect {
+        rect: Rect::new(origin.x + c.x, origin.y + c.y, CARET_WIDTH, c.h),
+        radii: Radii::ZERO,
+        paint: Paint::Solid(color),
+    });
 }

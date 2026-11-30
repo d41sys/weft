@@ -1,0 +1,156 @@
+//! Fields of one line and of many: placeholder, a field that cannot be changed and one that is
+//! off, an area that grows with its text, and a message box that sends on Enter.
+
+use weft::{Align, Theme, col, row, text, text_area, text_field};
+
+use crate::kit::{Kind, View, button, caption, input, section, tag};
+use crate::{Gallery, Page};
+
+/// A field with the label it goes by under it.
+fn labelled(t: &Theme, name: &str, field: View) -> View {
+    col().gap(t.spacing.s1).child(field).child(tag(t, name))
+}
+
+fn lines(s: &Gallery, t: &Theme) -> View {
+    let hello = match &s.greeting {
+        Some(name) if !name.is_empty() => format!("Hello, {name}."),
+        Some(_) => "Nobody to greet yet.".to_string(),
+        None => "Press Enter to say hello.".to_string(),
+    };
+    section(
+        t,
+        "One line",
+        col()
+            .gap(t.spacing.s3)
+            .child(labelled(
+                t,
+                "text_field with a placeholder; Enter submits",
+                input(
+                    t,
+                    text_field("name")
+                        .placeholder("Your name")
+                        .value(&s.name)
+                        .on_change(|s: &mut Gallery, _, v| s.name = v.to_string())
+                        .on_submit(|s: &mut Gallery, _| {
+                            s.greeting = Some(s.name.trim().to_string())
+                        }),
+                ),
+            ))
+            .child(caption(t, hello).key("greeting"))
+            .child(labelled(
+                t,
+                "read_only: selects and copies",
+                input(
+                    t,
+                    text_field("read-only")
+                        .read_only(true)
+                        .value("tiếng Việt, 日本語 and 👍🏽"),
+                ),
+            ))
+            .child(labelled(
+                t,
+                "disabled",
+                input(t, text_field("off").disabled(true).value("Not for editing")),
+            ))
+            .child(labelled(
+                t,
+                "max_len(12), counted in graphemes",
+                input(
+                    t,
+                    text_field("short")
+                        .max_len(12)
+                        .placeholder("At most twelve")
+                        .value(&s.short)
+                        .on_change(|s: &mut Gallery, _, v| s.short = v.to_string()),
+                ),
+            )),
+    )
+}
+
+fn grows(s: &Gallery, t: &Theme) -> View {
+    section(
+        t,
+        "Many lines",
+        col()
+            .gap(t.spacing.s2)
+            .child(labelled(
+                t,
+                "text_area: two rows to five, then it scrolls",
+                input(
+                    t,
+                    text_area("bio")
+                        .min_rows(2)
+                        .max_rows(5)
+                        .placeholder("A few words about you")
+                        .value(&s.bio)
+                        .on_change(|s: &mut Gallery, _, v| s.bio = v.to_string()),
+                ),
+            ))
+            .child(caption(
+                t,
+                "Enter starts a line; Cmd+Enter submits. Undo is Cmd+Z.",
+            )),
+    )
+}
+
+fn message(s: &Gallery, t: &Theme) -> View {
+    let c = &t.colors;
+    let sent = if s.messages.is_empty() {
+        caption(t, "Nothing sent yet.").key("sent-log")
+    } else {
+        col()
+            .key("sent-log")
+            .gap(t.spacing.s1)
+            .children(s.messages.iter().enumerate().map(|(i, m)| {
+                text(m.clone())
+                    .key(format!("sent-{i}"))
+                    .font_size(t.text.sm.size)
+                    .color(c.text_body)
+            }))
+    };
+    section(
+        t,
+        "A message box",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s2)
+                    .align(Align::End)
+                    .child(input(
+                        t,
+                        text_area("message")
+                            .w(0.0)
+                            .grow(1.0)
+                            .min_rows(1)
+                            .max_rows(4)
+                            .submit_on_enter(true)
+                            .placeholder("Write a message")
+                            .value(&s.draft)
+                            .on_change(|s: &mut Gallery, _, v| s.draft = v.to_string())
+                            .on_submit(|s: &mut Gallery, a| s.send(a)),
+                    ))
+                    .child(button(
+                        t,
+                        "send",
+                        "Send",
+                        Kind::Primary,
+                        s.draft.trim().is_empty(),
+                        |s, a| s.send(a),
+                    )),
+            )
+            .child(caption(t, "Enter sends; Shift+Enter starts a new line."))
+            .child(sent),
+    )
+}
+
+pub fn text_fields(s: &Gallery, t: &Theme) -> View {
+    debug_assert_eq!(s.page, Page::TextFields);
+    // Two columns, each taking half of what the page has.
+    let half = || col().w(0.0).grow(1.0).gap(t.spacing.s4);
+    row()
+        .gap(t.spacing.s4)
+        .align(Align::Start)
+        .child(half().child(lines(s, t)))
+        .child(half().child(grows(s, t)).child(message(s, t)))
+}

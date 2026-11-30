@@ -38,12 +38,16 @@
 //! children of it for focus, pointer and the tree.
 //! A grid (`El::grid`, [`Track`]) lays children out in rows of columns that are sized from
 //! their content, the way a table does.
+//! A [`text_field`] (one line) or [`text_area`] (many) shows the text the app gives it with
+//! `value` and reports each change a person makes to `on_change`; the caret, the selection, the
+//! undo history, the scroll and a composition in progress are kept on the node.
 //! `run` shows the same runtime in a window.
 
 mod act;
 mod cli;
 mod cx;
 mod el;
+mod field;
 mod grid;
 mod icon;
 mod keep;
@@ -64,6 +68,7 @@ pub use el::{
     Align, Cursor, DragEvent, DragPhase, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
     WheelEvent, col, el, memo, row, text,
 };
+pub use field::{text_area, text_field};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use list::list;
@@ -102,8 +107,8 @@ impl<S> Scene for Runtime<S> {
         Runtime::pointer_leave(self);
     }
 
-    fn pointer_down(&mut self, at: Point) {
-        Runtime::pointer_down(self, at.x, at.y);
+    fn pointer_down(&mut self, at: Point, clicks: u8, mods: Mods) {
+        Runtime::pointer_down_with(self, at.x, at.y, clicks, mods);
     }
 
     fn pointer_up(&mut self, at: Point) {
@@ -132,6 +137,26 @@ impl<S> Scene for Runtime<S> {
 
     fn advance(&mut self, seconds: f32) {
         Runtime::advance(self, seconds);
+    }
+
+    fn frame_delay(&self) -> Option<f32> {
+        Runtime::blink_delay(self)
+    }
+
+    fn ime_preedit(&mut self, text: &str, cursor: Option<std::ops::Range<usize>>) {
+        Runtime::ime_preedit(self, text, cursor);
+    }
+
+    fn ime_commit(&mut self, text: &str) {
+        Runtime::ime_commit(self, text);
+    }
+
+    fn ime_cancel(&mut self) {
+        Runtime::ime_cancel(self);
+    }
+
+    fn ime_cursor_rect(&mut self) -> Option<Rect> {
+        Runtime::ime_cursor_rect(self)
     }
 
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {

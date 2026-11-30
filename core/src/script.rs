@@ -18,8 +18,15 @@
 //! scroll-to-end chat        # the scroll view with this key goes to its end
 //! key Tab                   # a key, with any of: shift cmd alt ctrl
 //! key a cmd shift
-//! type Hello there          # each character of the rest of the line is a key event
+//! type Hello there          # the rest of the line goes into the focused field as typed text,
+//!                           # or, with none, is a key event for each character
 //! focus switch              # give the focus to the element with this key
+//! dblclick 40 60            # two clicks in a row (a word is selected); tripleclick: three
+//! shift-click 90 60         # a click with Shift held (grows a field's selection)
+//! paste some text           # puts the text into the focused field, as a paste does
+//! select-all                # selects all the text of the focused field
+//! ime-preedit tie           # the input method composes this text (replacing the selection)
+//! ime-commit tiếng          # ... and commits this text; ime-cancel drops the composition
 //! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
 //! settle                    # the clock moves in steps of 16 ms until nothing is moving
 //! expect switch checked = true
@@ -36,7 +43,10 @@
 //!
 //! `expect <key> <field> <op> <value>`: `field` is one of `text label checked focused hovered
 //! disabled x y w h`, or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
-//! far it can go) and `at_end` (a flag); `op` is `=`, `!=`, `<`, `>` (numbers only) or `contains` (text only).
+//! far it can go) and `at_end` (a flag), or, for a text field, `value placeholder preedit`
+//! (text), `selection` (the two positions it is between, as `2,5`), `caret` (a number: where it
+//! is) and `read_only multiline` (flags); positions count graphemes. `op` is `=`, `!=`, `<`, `>`
+//! (numbers only) or `contains` (text only).
 //! The value is the rest of the line; put it in double quotes to keep spaces at its ends. A
 //! missing text or label reads as the empty string, a missing flag as `false`. A number
 //! equals another when they differ by less than 0.005.
@@ -72,6 +82,9 @@ pub const CHANNEL_TOLERANCE: u8 = 8;
 
 /// Longest step of the clock `tick` and `settle` take, in milliseconds.
 const TICK_STEP_MS: u32 = 16;
+
+/// What a command for an input method says when no field can be changed.
+const NO_FIELD: &str = "no text field that can be changed has the focus";
 
 /// How much simulated time `settle` waits for motion to end, in milliseconds.
 pub const SETTLE_LIMIT_MS: u32 = 10_000;
@@ -184,6 +197,13 @@ enum Field {
     MaxX,
     MaxY,
     AtEnd,
+    Value,
+    Placeholder,
+    Preedit,
+    Selection,
+    Caret,
+    ReadOnly,
+    Multiline,
 }
 
 impl Field {
@@ -205,6 +225,13 @@ impl Field {
             "max_x" => Field::MaxX,
             "max_y" => Field::MaxY,
             "at_end" => Field::AtEnd,
+            "value" => Field::Value,
+            "placeholder" => Field::Placeholder,
+            "preedit" => Field::Preedit,
+            "selection" => Field::Selection,
+            "caret" => Field::Caret,
+            "read_only" => Field::ReadOnly,
+            "multiline" => Field::Multiline,
             _ => return None,
         })
     }
@@ -254,6 +281,14 @@ enum Cmd {
     ScrollToEnd(String),
     Key(KeyEvent),
     Type(String),
+    DoubleClick(f32, f32),
+    TripleClick(f32, f32),
+    ShiftClick(f32, f32),
+    ImePreedit(String),
+    ImeCommit(String),
+    ImeCancel,
+    Paste(String),
+    SelectAll,
     Focus(String),
     Tick(u32),
     Settle,
@@ -320,6 +355,15 @@ fn on_off(w: &mut Words, command: &str) -> Result<bool, String> {
         "off" => Ok(false),
         other => Err(format!("`{command}` wants `on` or `off`, got `{other}`")),
     }
+}
+
+/// The text a command takes as the rest of its line, after one separator, spaces and all.
+fn rest_text(rest: &str, command: &str) -> Result<String, String> {
+    let text = rest.strip_prefix(char::is_whitespace).unwrap_or(rest);
+    if text.is_empty() {
+        return Err(format!("`{command}` needs text"));
+    }
+    Ok(text.to_string())
 }
 
 fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
@@ -419,6 +463,26 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             }
             Cmd::Key(ev)
         }
+        "dblclick" | "tripleclick" | "shift-click" => {
+            let (x, y) = (w.num("x")?, w.num("y")?);
+            w.end()?;
+            match name {
+                "dblclick" => Cmd::DoubleClick(x, y),
+                "tripleclick" => Cmd::TripleClick(x, y),
+                _ => Cmd::ShiftClick(x, y),
+            }
+        }
+        "ime-preedit" => Cmd::ImePreedit(rest_text(rest, name)?),
+        "ime-commit" => Cmd::ImeCommit(rest_text(rest, name)?),
+        "paste" => Cmd::Paste(rest_text(rest, name)?),
+        "ime-cancel" => {
+            w.end()?;
+            Cmd::ImeCancel
+        }
+        "select-all" => {
+            w.end()?;
+            Cmd::SelectAll
+        }
         "type" => {
             // The text is the rest of the line after one separator, spaces and all.
             let text = rest.strip_prefix(char::is_whitespace).unwrap_or(rest);
@@ -494,7 +558,8 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
     let field = Field::parse(field_name).ok_or_else(|| {
         format!(
             "`{field_name}` is not a field; the fields are text label url checked focused hovered \
-             disabled x y w h scroll_x scroll_y max_x max_y at_end"
+             disabled x y w h scroll_x scroll_y max_x max_y at_end value placeholder preedit \
+             selection caret read_only multiline"
         )
     })?;
     let op = match w.word("an operator")? {
@@ -518,14 +583,24 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         _ => raw,
     };
     let want = match field {
-        Field::Text | Field::Label | Field::Url => Want::Text(value.to_string()),
-        Field::Checked | Field::Focused | Field::Hovered | Field::Disabled | Field::AtEnd => {
-            match value {
-                "true" => Want::Bool(true),
-                "false" => Want::Bool(false),
-                _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
-            }
-        }
+        Field::Text
+        | Field::Label
+        | Field::Url
+        | Field::Value
+        | Field::Placeholder
+        | Field::Preedit
+        | Field::Selection => Want::Text(value.to_string()),
+        Field::Checked
+        | Field::Focused
+        | Field::Hovered
+        | Field::Disabled
+        | Field::AtEnd
+        | Field::ReadOnly
+        | Field::Multiline => match value {
+            "true" => Want::Bool(true),
+            "false" => Want::Bool(false),
+            _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
+        },
         Field::X
         | Field::Y
         | Field::W
@@ -533,7 +608,8 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::ScrollX
         | Field::ScrollY
         | Field::MaxX
-        | Field::MaxY => Want::Num(
+        | Field::MaxY
+        | Field::Caret => Want::Num(
             value
                 .parse::<f32>()
                 .ok()
@@ -615,16 +691,61 @@ fn execute<S>(
             rt.key_down(ev);
         }
         Cmd::Type(text) => {
-            for c in text.chars() {
-                let key = if c == ' ' {
-                    "Space".to_string()
-                } else {
-                    c.to_string()
-                };
-                rt.key_down(&KeyEvent {
-                    key,
-                    mods: Mods::default(),
-                });
+            // Into a field that has the focus, as text; to anything else, as keys.
+            if !rt.type_text(text) {
+                for c in text.chars() {
+                    let key = if c == ' ' {
+                        "Space".to_string()
+                    } else {
+                        c.to_string()
+                    };
+                    rt.key_down(&KeyEvent {
+                        key,
+                        mods: Mods::default(),
+                    });
+                }
+            }
+        }
+        Cmd::DoubleClick(x, y) => {
+            rt.press_at_with(*x, *y, 1, Mods::default());
+            rt.press_at_with(*x, *y, 2, Mods::default());
+        }
+        Cmd::TripleClick(x, y) => {
+            for clicks in 1..=3 {
+                rt.press_at_with(*x, *y, clicks, Mods::default());
+            }
+        }
+        Cmd::ShiftClick(x, y) => {
+            let mods = Mods {
+                shift: true,
+                ..Mods::default()
+            };
+            rt.press_at_with(*x, *y, 1, mods);
+        }
+        Cmd::ImePreedit(text) => {
+            // The input method's own caret is at the end of what it composes.
+            if !rt.ime_preedit(text, Some(text.len()..text.len())) {
+                return Err(NO_FIELD.into());
+            }
+        }
+        Cmd::ImeCommit(text) => {
+            if !rt.ime_commit(text) {
+                return Err(NO_FIELD.into());
+            }
+        }
+        Cmd::ImeCancel => {
+            if !rt.ime_cancel() {
+                return Err("nothing is being composed".into());
+            }
+        }
+        Cmd::Paste(text) => {
+            if !rt.paste_text(text) {
+                return Err("no text field has the focus".into());
+            }
+        }
+        Cmd::SelectAll => {
+            if !rt.select_all() {
+                return Err("no text field has the focus".into());
             }
         }
         Cmd::Focus(key) => {
@@ -645,7 +766,7 @@ fn execute<S>(
         }
         Cmd::Settle => {
             let mut waited = 0;
-            while rt.is_animating() {
+            while rt.is_moving() {
                 if waited >= SETTLE_LIMIT_MS {
                     return Err(format!(
                         "still moving after {} s of simulated time",
@@ -721,13 +842,29 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
     let scroll = |name: &str| node["scroll"][name].as_f64().unwrap_or(f64::NAN) as f32;
     let flag = |name: &str| node.get(name).and_then(Value::as_bool).unwrap_or(false);
     let string = |name: &str| node.get(name).and_then(Value::as_str).unwrap_or("");
+    // The selection of a field, as the two positions it is between: "2,5".
+    let selection = node
+        .get("selection")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(Value::as_u64)
+                .map(|n| n.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        })
+        .unwrap_or_default();
     let (ok, actual) = match want {
         Want::Text(w) => {
-            let a = string(match field {
-                Field::Text => "text",
-                Field::Url => "url",
-                _ => "label",
-            });
+            let a = match field {
+                Field::Selection => selection.as_str(),
+                Field::Text => string("text"),
+                Field::Url => string("url"),
+                Field::Value => string("value"),
+                Field::Placeholder => string("placeholder"),
+                Field::Preedit => string("preedit"),
+                _ => string("label"),
+            };
             let ok = match op {
                 Op::Eq => a == w,
                 Op::Ne => a != w,
@@ -741,6 +878,8 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::Focused => flag("focused"),
                 Field::Hovered => flag("hovered"),
                 Field::AtEnd => node["scroll"]["at_end"].as_bool().unwrap_or(false),
+                Field::ReadOnly => flag("read_only"),
+                Field::Multiline => flag("multiline"),
                 _ => flag("disabled"),
             };
             (if op == Op::Eq { a == *w } else { a != *w }, a.to_string())
@@ -754,6 +893,7 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::ScrollX => scroll("x"),
                 Field::ScrollY => scroll("y"),
                 Field::MaxX => scroll("max_x"),
+                Field::Caret => node["caret"].as_f64().unwrap_or(f64::NAN) as f32,
                 _ => scroll("max_y"),
             };
             let ok = match op {

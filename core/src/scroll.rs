@@ -30,6 +30,8 @@ pub(crate) struct ScrollProps {
     pub x: bool,
     pub y: bool,
     pub stick: bool,
+    /// The sideways bar is not drawn (a text field scrolls sideways without one).
+    pub hide_bar_x: bool,
 }
 
 impl ScrollProps {
@@ -164,7 +166,7 @@ pub(crate) fn bars(
     };
     let make = |axis: Axis| {
         let (on, max) = match axis {
-            Axis::X => (props.x, sc.max_x),
+            Axis::X => (props.x && !props.hide_bar_x, sc.max_x),
             Axis::Y => (props.y, sc.max_y),
         };
         if !on || !(max > 0.0) {

@@ -33,10 +33,11 @@ pub enum Page {
     RichText,
     Markdown,
     Streaming,
+    TextFields,
 }
 
 impl Page {
-    pub const ALL: [Page; 12] = [
+    pub const ALL: [Page; 13] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -49,6 +50,7 @@ impl Page {
         Page::RichText,
         Page::Markdown,
         Page::Streaming,
+        Page::TextFields,
     ];
 
     pub fn name(self) -> &'static str {
@@ -65,6 +67,7 @@ impl Page {
             Page::RichText => "Rich text",
             Page::Markdown => "Markdown",
             Page::Streaming => "Streaming",
+            Page::TextFields => "Text fields",
         }
     }
 
@@ -84,6 +87,7 @@ impl Page {
             Page::RichText => "rich",
             Page::Markdown => "markdown",
             Page::Streaming => "streaming",
+            Page::TextFields => "fields",
         }
     }
 
@@ -112,6 +116,9 @@ impl Page {
             }
             Page::Streaming => {
                 "A reply that arrives in pieces: only its last block is parsed and shaped again."
+            }
+            Page::TextFields => {
+                "Fields of one line and of many, a placeholder, read-only and disabled, a message box."
             }
         }
     }
@@ -162,6 +169,13 @@ pub struct Gallery {
     /// Streaming: the reply so far, and how many of its pieces have come.
     pub stream: Markdown<Gallery>,
     pub sent: usize,
+    /// Text fields: what each holds, and the messages sent.
+    pub name: String,
+    pub greeting: Option<String>,
+    pub short: String,
+    pub bio: String,
+    pub draft: String,
+    pub messages: Vec<String>,
 }
 
 /// What a link in a document does: the page says which it was.
@@ -191,7 +205,23 @@ impl Gallery {
             },
             stream: Markdown::new().key("reply").on_link(follow),
             sent: 0,
+            name: String::new(),
+            greeting: None,
+            short: String::new(),
+            bio: "Writes small tools.\nLikes plain text.".to_string(),
+            draft: String::new(),
+            messages: Vec::new(),
         }
+    }
+
+    /// Sends the message being written, if it says anything, and keeps the focus in the box.
+    fn send(&mut self, act: &mut Act) {
+        let text = self.draft.trim().to_string();
+        if !text.is_empty() {
+            self.messages.push(text);
+            self.draft.clear();
+        }
+        act.focus("message");
     }
 }
 
@@ -301,6 +331,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::RichText => pages::rich_text(s, t),
         Page::Markdown => pages::markdown(s, cx),
         Page::Streaming => pages::streaming(s, cx),
+        Page::TextFields => pages::text_fields(s, t),
     };
     col()
         .key(format!("page-{}", s.page.id()))

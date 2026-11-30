@@ -9,6 +9,7 @@ use weft_base::{Color, Point};
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 use crate::act::Act;
+use crate::field::{FieldProps, Part};
 use crate::grid::Track;
 use crate::icon::IconPaint;
 use crate::list::ListSpec;
@@ -112,6 +113,7 @@ pub enum Role {
     Image,
     List,
     ListItem,
+    Textbox,
 }
 
 impl Role {
@@ -128,6 +130,7 @@ impl Role {
             Role::Image => "image",
             Role::List => "list",
             Role::ListItem => "listitem",
+            Role::Textbox => "textbox",
         }
     }
 }
@@ -249,6 +252,10 @@ pub(crate) struct Props<S> {
     pub reuse: bool,
     /// `Some` for an element made by `list`: its rows are built by the runtime.
     pub list: Option<ListSpec<S>>,
+    /// `Some` for a `text_field` or a `text_area`: what the app sets on it.
+    pub field: Option<Box<FieldProps<S>>>,
+    /// Which part of a field this element is, when it is one the runtime made for it.
+    pub part: Part,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -321,6 +328,8 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             scroll: ScrollProps::default(),
             reuse: false,
             list: None,
+            field: None,
+            part: Part::None,
         },
         children: Vec::new(),
         memo: None,

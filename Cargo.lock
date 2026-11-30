@@ -2137,6 +2137,7 @@ dependencies = [
  "taffy",
  "weft-anim",
  "weft-base",
+ "weft-edit",
  "weft-gfx",
  "weft-platform",
  "weft-text",

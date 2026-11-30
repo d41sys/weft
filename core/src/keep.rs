@@ -9,6 +9,7 @@ use weft_base::{Rect, Transform};
 use weft_text::TextLayout;
 
 use crate::el::{El, Key, Props};
+use crate::field::{self, FieldState};
 use crate::list::ListState;
 use crate::motion::{self, Anim};
 use crate::rich::{self, Mark};
@@ -53,6 +54,8 @@ pub(crate) struct Node<S> {
     pub scroll: Option<Box<Scroll>>,
     /// What a long list holds: the heights of its rows and which rows are built.
     pub list: Option<Box<ListState>>,
+    /// What a text field holds: its text, caret, selection and history.
+    pub field: Option<Box<FieldState>>,
     /// Where what is in this node is drawn, from where layout put it: minus the offset of a
     /// scroll view, plus the start of the first row built in a list. Window space, logical px.
     pub shift: (f64, f64),
@@ -80,6 +83,7 @@ impl<S> Node<S> {
             frags: Vec::new(),
             scroll: None,
             list: None,
+            field: None,
             shift: (0.0, 0.0),
         }
     }
@@ -97,6 +101,11 @@ impl<S> Node<S> {
             self.list.get_or_insert_with(Default::default);
         } else {
             self.list = None;
+        }
+        match (&self.props.field, &mut self.field) {
+            (Some(f), Some(state)) => state.sync(f),
+            (Some(f), None) => self.field = Some(Box::new(FieldState::new(f))),
+            (None, _) => self.field = None,
         }
         if self.scroll.is_none() && self.list.is_none() {
             self.shift = (0.0, 0.0);
@@ -141,6 +150,12 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.para.layout_eq(&b.para)
         && a.scroll == b.scroll
         && a.list.is_some() == b.list.is_some()
+        && match (&a.field, &b.field) {
+            (None, None) => true,
+            (Some(a), Some(b)) => a.layout_eq(b),
+            _ => false,
+        }
+        && a.part == b.part
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
@@ -290,6 +305,10 @@ impl<S> Recon<'_, S> {
         if is_text {
             // Children given to a text element are ignored; its links are its children.
             children = rich::link_els(&self.out[at].props);
+        }
+        if let Some(state) = self.out[at].field.as_deref() {
+            // A field is made of the parts the runtime makes for the text it holds.
+            children = field::part_els(&self.out[at].props, state);
         }
         if is_list {
             // The rows are made by the runtime, which knows the state and what is in view
