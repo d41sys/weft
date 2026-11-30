@@ -5,9 +5,7 @@
 //! the app through `on_change` and the view then runs again with the new text; a change of the
 //! caret or selection only needs the picture drawn again.
 
-use std::ops::Range;
-
-use weft_base::{Point, Rect};
+use weft_base::Point;
 use weft_edit::{EditBuffer, LineNav};
 
 use super::Runtime;
@@ -18,13 +16,13 @@ use crate::scroll::into_view;
 
 impl<S> Runtime<S> {
     /// The text field that has the focus.
-    fn focused_field(&self) -> Option<usize> {
+    pub(super) fn focused_field(&self) -> Option<usize> {
         let i = self.index_of(self.focus?)?;
         self.nodes[i].field.is_some().then_some(i)
     }
 
     /// The text field that has the focus, when it can be changed.
-    fn editable_field(&self) -> Option<usize> {
+    pub(super) fn editable_field(&self) -> Option<usize> {
         let i = self.focused_field()?;
         let f = self.nodes[i].props.field.as_deref()?;
         (!f.read_only).then_some(i)
@@ -52,7 +50,7 @@ impl<S> Runtime<S> {
 
     /// The lines of the field's text as they are laid out, to move by and to hit. `None` while
     /// it has no layout for the text it shows.
-    fn field_lines(&self, fi: usize) -> Option<Lines> {
+    pub(super) fn field_lines(&self, fi: usize) -> Option<Lines> {
         let (view, text) = self.field_parts(fi)?;
         let n = &self.nodes[text];
         if n.props.part != Part::Text {
@@ -238,7 +236,7 @@ impl<S> Runtime<S> {
         true
     }
 
-    // ---- Input method ----
+    // ---- Composition ----
 
     /// Ends a composition in field `fi` without a change to the text.
     pub(super) fn cancel_composition(&mut self, fi: usize) -> bool {
@@ -252,84 +250,6 @@ impl<S> Runtime<S> {
         st.wake();
         self.state_changed();
         true
-    }
-
-    /// The input method is composing `text`, with `cursor` (a byte range in it) as its own
-    /// caret or highlighted part. The composition is drawn, underlined, in the field that has
-    /// the focus, in the place of the selection; the text of the field does not have it and
-    /// `on_change` does not run. An empty `text` ends the composition. False when the focus is
-    /// not on a field that can be changed.
-    pub fn ime_preedit(&mut self, text: &str, cursor: Option<Range<usize>>) -> bool {
-        self.ensure_layout();
-        let Some(fi) = self.editable_field() else {
-            return false;
-        };
-        let st = self.nodes[fi].field.as_deref_mut().expect("a field");
-        let was = st.buf.is_composing();
-        st.buf.set_preedit(text, cursor);
-        if was || st.buf.is_composing() {
-            st.wake();
-            self.state_changed();
-        }
-        self.settle_focus();
-        true
-    }
-
-    /// The input method is done: `text` is put in the place of the selection (or of the
-    /// composition), as one change. False when the focus is not on a field that can be changed.
-    pub fn ime_commit(&mut self, text: &str) -> bool {
-        self.ensure_layout();
-        let Some(fi) = self.editable_field() else {
-            return false;
-        };
-        let was = self.cancel_composition(fi);
-        if !text.is_empty() {
-            self.edit_field(fi, |b, _, now| b.insert(text, now));
-        }
-        if was {
-            self.state_changed();
-        }
-        self.settle_focus();
-        true
-    }
-
-    /// The input method gave up: the composition goes and the text is as it was.
-    pub fn ime_cancel(&mut self) -> bool {
-        self.ensure_layout();
-        let Some(fi) = self.focused_field() else {
-            return false;
-        };
-        let was = self.cancel_composition(fi);
-        self.settle_focus();
-        was
-    }
-
-    /// Where the caret of the field that has the focus is, in the window, for the input method
-    /// to put its candidate list beside. `None` when the focus is not on a field that can be
-    /// changed: the input method is not wanted then.
-    pub fn ime_cursor_rect(&mut self) -> Option<Rect> {
-        self.ensure_layout();
-        let fi = self.editable_field()?;
-        let (_, t) = self.field_parts(fi)?;
-        let st = self.nodes[fi].field.as_deref()?;
-        let layout = self.nodes[t].text.clone()?;
-        let offset = if self.nodes[t].props.part == Part::Placeholder {
-            0
-        } else if let Some(c) = st.buf.preedit_cursor() {
-            c.end
-        } else if let Some(r) = st.buf.preedit_range() {
-            r.end
-        } else {
-            st.buf.head()
-        };
-        let caret = layout.caret_rect(offset.min(layout.text_len));
-        let o = self.text_origin(t);
-        Some(Rect::new(
-            o.x + caret.x,
-            o.y + caret.y,
-            caret.w.max(1.0),
-            caret.h,
-        ))
     }
 
     // ---- Focus ----
@@ -368,7 +288,7 @@ impl<S> Runtime<S> {
     // ---- Pointer ----
 
     /// The offset in the text of field `fi` that the window point `p` is nearest.
-    fn field_offset(&self, fi: usize, p: Point) -> usize {
+    pub(super) fn field_offset(&self, fi: usize, p: Point) -> usize {
         let Some(st) = self.nodes[fi].field.as_deref() else {
             return 0;
         };

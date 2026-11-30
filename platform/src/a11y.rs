@@ -46,7 +46,7 @@ impl Tool {
     }
 
     /// A tool attached, detached or asked for something.
-    pub(crate) fn handle<S: Scene>(&mut self, scene: &mut S, event: Event) {
+    pub(crate) fn handle(&mut self, scene: &mut dyn Scene, event: Event) {
         match event.window_event {
             Access::InitialTreeRequested => {
                 self.attached = true;
@@ -67,7 +67,7 @@ impl Tool {
     }
 
     /// Gives the tool what changed in the tree since it last looked.
-    pub(crate) fn push<S: Scene>(&mut self, scene: &mut S) {
+    pub(crate) fn push(&mut self, scene: &mut dyn Scene) {
         if self.attached
             && let Some(update) = scene.a11y_update()
         {

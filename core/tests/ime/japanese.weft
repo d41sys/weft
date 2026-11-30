@@ -1,0 +1,36 @@
+# Japanese: "nihongo", the conversion, and Enter that confirms it.
+#
+# Romaji becomes kana as it is typed, marked. Space converts it: the marked text is the
+# conversion, and the part the input method has chosen to change is its selection. Enter
+# confirms: the input method takes the key and commits, so the field is not submitted by it.
+# The next Enter is the field's.
+size 320 200
+focus line
+
+ime-marked n 1 0
+ime-marked に 1 0
+ime-marked にh 2 0
+ime-marked にほ 2 0
+ime-marked にほn 3 0
+ime-marked にほんg 4 0
+ime-marked にほんご 4 0
+expect line preedit = にほんご
+
+# Space: converted, the whole of it the clause being chosen.
+ime-marked 日本語 0 3
+expect line preedit = 日本語
+expect line value = ""
+
+# Enter: kept from the field while it composes, and committed by the input method.
+key Enter
+expect submits text = 0
+ime-insert 日本語
+expect line value = 日本語
+expect line preedit = ""
+expect submits text = 0
+expect changes text = 1
+
+# Now it is the field's Enter.
+key Enter
+expect submits text = 1
+expect changes text = 1

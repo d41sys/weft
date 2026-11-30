@@ -30,6 +30,7 @@ use crate::theme::{Scheme, SchemeChoice, Theme};
 
 mod a11y;
 mod editing;
+mod ime;
 mod rows;
 mod scrolling;
 mod selecting;

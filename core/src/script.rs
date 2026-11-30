@@ -32,6 +32,14 @@
 //! copy-markdown             # ... as Markdown: the source of the blocks it covers
 //! ime-preedit tie           # the input method composes this text (replacing the selection)
 //! ime-commit tiếng          # ... and commits this text; ime-cancel drops the composition
+//! ime-marked "tiế" 3 0      # the input method marks this text (in double quotes when it has
+//!                           # spaces) with its caret at 3 and 0 long, in UTF-16 units of the text;
+//!                           # two more numbers, `5 2`, are the place in the document of what the
+//!                           # text replaces, from 5 and 2 long, in UTF-16 units, letters that are
+//!                           # already typed included
+//! ime-insert "tiếng " 0 4   # the input method puts this text in, in the place of what it marked,
+//!                           # or, with two numbers, of that place of the document
+//! ime-unmark                # it takes the marking away and keeps the marked text as it is
 //! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
 //! settle                    # the clock moves in steps of 16 ms until nothing is moving
 //! expect switch checked = true
@@ -88,6 +96,7 @@
 
 use std::fmt;
 use std::io::Cursor;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -312,6 +321,16 @@ enum Cmd {
     ImePreedit(String),
     ImeCommit(String),
     ImeCancel,
+    ImeMarked {
+        text: String,
+        selected: Range<usize>,
+        replace: Option<Range<usize>>,
+    },
+    ImeInsert {
+        text: String,
+        replace: Option<Range<usize>>,
+    },
+    ImeUnmark,
     Paste(String),
     SelectAll,
     Copy,
@@ -370,6 +389,54 @@ impl<'a> Words<'a> {
             .ok()
             .filter(|v| v.is_finite())
             .ok_or_else(|| format!("{what} must be a number, got `{w}`"))
+    }
+
+    /// A whole number (a place in UTF-16 units).
+    fn index(&mut self, what: &str) -> Result<usize, String> {
+        let w = self.word(what)?;
+        w.parse::<usize>()
+            .map_err(|_| format!("{what} must be a whole number, got `{w}`"))
+    }
+
+    /// A text that may hold spaces: a word, or what is between double quotes (`\"` is a quote,
+    /// and `\n`, `\t` and `\\` are as in `expect-clipboard`).
+    fn text(&mut self, what: &str) -> Result<String, String> {
+        let t = self.rest.trim_start();
+        let Some(inner) = t.strip_prefix('"') else {
+            return Ok(unescape(self.word(what)?));
+        };
+        let mut end = None;
+        let mut chars = inner.char_indices();
+        while let Some((i, c)) = chars.next() {
+            match c {
+                '\\' => {
+                    chars.next();
+                }
+                '"' => {
+                    end = Some(i);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        let Some(end) = end else {
+            return Err(format!(
+                "`{}` has a text with no closing quote",
+                self.command
+            ));
+        };
+        self.rest = &inner[end + 1..];
+        Ok(unescape(&inner[..end].replace("\\\"", "\"")))
+    }
+
+    /// An optional place `start length`, as a range.
+    fn place(&mut self, what: &str) -> Result<Option<Range<usize>>, String> {
+        if self.rest.trim().is_empty() {
+            return Ok(None);
+        }
+        let start = self.index(what)?;
+        let len = self.index("a length")?;
+        Ok(Some(start..start.saturating_add(len)))
     }
 
     fn end(&mut self) -> Result<(), String> {
@@ -514,6 +581,28 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
         }
         "ime-preedit" => Cmd::ImePreedit(rest_text(rest, name)?),
         "ime-commit" => Cmd::ImeCommit(rest_text(rest, name)?),
+        "ime-marked" => {
+            let text = w.text("the marked text")?;
+            let start = w.index("where the input method's caret starts")?;
+            let len = w.index("how long its selection is")?;
+            let replace = w.place("where the text it replaces starts")?;
+            w.end()?;
+            Cmd::ImeMarked {
+                text,
+                selected: start..start.saturating_add(len),
+                replace,
+            }
+        }
+        "ime-insert" => {
+            let text = w.text("the text")?;
+            let replace = w.place("where the text it replaces starts")?;
+            w.end()?;
+            Cmd::ImeInsert { text, replace }
+        }
+        "ime-unmark" => {
+            w.end()?;
+            Cmd::ImeUnmark
+        }
         "paste" => Cmd::Paste(rest_text(rest, name)?),
         "ime-cancel" => {
             w.end()?;
@@ -821,6 +910,25 @@ fn execute<S>(
         Cmd::ImeCommit(text) => {
             if !rt.ime_commit(text) {
                 return Err(NO_FIELD.into());
+            }
+        }
+        Cmd::ImeMarked {
+            text,
+            selected,
+            replace,
+        } => {
+            if !rt.ime_marked(text, selected.clone(), replace.clone()) {
+                return Err(NO_FIELD.into());
+            }
+        }
+        Cmd::ImeInsert { text, replace } => {
+            if !rt.ime_insert(text, replace.clone()) {
+                return Err(NO_FIELD.into());
+            }
+        }
+        Cmd::ImeUnmark => {
+            if !rt.ime_unmark() {
+                return Err("nothing is marked".into());
             }
         }
         Cmd::ImeCancel => {

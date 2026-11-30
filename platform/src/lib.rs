@@ -14,6 +14,7 @@
 
 mod a11y;
 mod gpu;
+mod input;
 mod scene;
 mod system;
 

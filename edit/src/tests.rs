@@ -763,6 +763,47 @@ fn a_preedit_cursor_is_clamped_to_the_preedit() {
     assert!(b.display_text().is_char_boundary(c.start));
 }
 
+#[test]
+fn a_preedit_can_stand_in_for_letters_that_are_already_in_the_text() {
+    let mut b = buf("Vie|t");
+    // The input method marks "Vie" again with a rewritten word.
+    b.set_preedit_over(0..3, "Viê", Some(0..4));
+    assert_eq!(b.text(), "Viet");
+    assert_eq!(b.display_text(), "Viêt");
+    assert_eq!(b.preedit_over(), Some(0..3));
+    assert_eq!(b.preedit_range(), Some(0..4));
+    assert_eq!(b.preedit_cursor(), Some(0..4));
+    assert_eq!(b.to_display(0), 0);
+    assert_eq!(b.to_display(2), 0);
+    assert_eq!(b.to_display(3), 4);
+    assert_eq!(b.to_display(4), 5);
+    // Display places go back to the text: a place inside the composition is one of its edges.
+    assert_eq!(b.from_display(4..5), 3..4);
+    assert_eq!(b.from_display(1..3), 0..3);
+    assert_eq!(b.from_display(0..0), 0..0);
+    b.clear_preedit();
+    assert_eq!(b.display_text(), "Viet");
+}
+
+#[test]
+fn a_range_is_replaced_as_one_undoable_change() {
+    let mut b = buf("Vie|t");
+    b.replace_range(2..3, "ệ", 0.0);
+    assert_eq!(show(&b), "Việ|t");
+    b.replace_range(0..0, "", 0.0);
+    assert_eq!(b.text(), "Việt");
+    // Deleting a range.
+    b.replace_range(2..5, "", 0.0);
+    assert_eq!(b.text(), "Vit");
+    assert!(b.undo());
+    assert_eq!(b.text(), "Việt");
+    assert!(b.undo());
+    assert_eq!(b.text(), "Viet");
+    // A range inside a character is moved back to its start; one past the end is cut.
+    b.replace_range(3..100, "!", 0.0);
+    assert_eq!(b.text(), "Vie!");
+}
+
 // ---- A text set from outside ----
 
 #[test]

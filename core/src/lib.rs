@@ -55,6 +55,7 @@ mod el;
 mod field;
 mod grid;
 mod icon;
+mod ime;
 mod keep;
 mod list;
 pub mod motion;
@@ -151,16 +152,48 @@ impl<S> Scene for Runtime<S> {
         Runtime::blink_delay(self)
     }
 
-    fn ime_preedit(&mut self, text: &str, cursor: Option<std::ops::Range<usize>>) {
-        Runtime::ime_preedit(self, text, cursor);
+    fn ime_selected_range(&mut self) -> Option<std::ops::Range<usize>> {
+        Runtime::ime_selected_range(self)
     }
 
-    fn ime_commit(&mut self, text: &str) {
-        Runtime::ime_commit(self, text);
+    fn ime_marked_range(&mut self) -> Option<std::ops::Range<usize>> {
+        Runtime::ime_marked_range(self)
     }
 
-    fn ime_cancel(&mut self) {
-        Runtime::ime_cancel(self);
+    fn ime_text(
+        &mut self,
+        range: std::ops::Range<usize>,
+    ) -> Option<(String, std::ops::Range<usize>)> {
+        Runtime::ime_text(self, range)
+    }
+
+    fn ime_rect(&mut self, range: std::ops::Range<usize>) -> Option<Rect> {
+        Runtime::ime_rect(self, range)
+    }
+
+    fn ime_index_at(&mut self, at: Point) -> Option<usize> {
+        Runtime::ime_index_at(self, at)
+    }
+
+    fn ime_marked(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+    ) {
+        Runtime::ime_marked(self, text, selected, replace);
+    }
+
+    fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) {
+        Runtime::ime_insert(self, text, replace);
+    }
+
+    fn ime_unmark(&mut self) {
+        Runtime::ime_unmark(self);
+    }
+
+    fn ime_command(&mut self, selector: &str) -> bool {
+        Runtime::ime_command(self, selector)
     }
 
     fn ime_cursor_rect(&mut self) -> Option<Rect> {

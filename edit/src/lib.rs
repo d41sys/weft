@@ -110,6 +110,9 @@ struct Edit {
 struct Preedit {
     text: String,
     cursor: Option<Range<usize>>,
+    /// The bytes of `text()` the composition stands in for: the selection when it began, or
+    /// what the input method asked to replace.
+    over: Range<usize>,
 }
 
 /// Editable text. All offsets are byte offsets on grapheme boundaries.
@@ -376,10 +379,21 @@ impl EditBuffer {
     /// is the caller's clock, in seconds) and no word boundary in between, joins the same undo
     /// step; so typing a word, pausing and typing another makes two.
     pub fn insert(&mut self, s: &str, now: f64) {
-        let s = self.sanitize(s);
-        let range = self.selection();
-        let s = self.fit(&s, &range);
         if s.is_empty() {
+            return;
+        }
+        self.replace_range(self.selection(), s, now);
+    }
+
+    /// Replaces the bytes `range` (on character boundaries; cut to the text) with `s`, as one
+    /// undoable change, and puts the caret after `s`: what an input method asks for when it
+    /// rewrites letters that are already in the text. An empty `s` deletes `range`. Grouped for
+    /// undo like `insert`.
+    pub fn replace_range(&mut self, range: Range<usize>, s: &str, now: f64) {
+        let range = self.clamp_range(range);
+        let s = self.sanitize(s);
+        let s = self.fit(&s, &range);
+        if s.is_empty() && range.is_empty() {
             return;
         }
         let mergeable = !s.contains('\n') && s.graphemes(true).nth(1).is_none();
@@ -480,6 +494,19 @@ impl EditBuffer {
     /// the selection while it lasts, and `text()` is not changed until a commit (`insert`).
     /// `cursor` is a byte range inside `preedit`; an empty `preedit` ends the composition.
     pub fn set_preedit(&mut self, preedit: &str, cursor: Option<Range<usize>>) {
+        self.set_preedit_over(self.selection(), preedit, cursor);
+    }
+
+    /// As `set_preedit`, but the composition takes the place of the bytes `over` of `text()`
+    /// (cut to the text, on character boundaries) instead of the selection: an input method
+    /// that rewrites letters already typed marks them again with new ones. The letters stay in
+    /// `text()` until a commit.
+    pub fn set_preedit_over(
+        &mut self,
+        over: Range<usize>,
+        preedit: &str,
+        cursor: Option<Range<usize>>,
+    ) {
         if preedit.is_empty() {
             self.preedit = None;
             return;
@@ -492,9 +519,11 @@ impl EditBuffer {
             i
         };
         let cursor = cursor.map(|r| clamp(r.start)..clamp(r.end).max(clamp(r.start)));
+        let over = self.clamp_range(over);
         self.preedit = Some(Preedit {
             text: preedit.to_string(),
             cursor,
+            over,
         });
     }
 
@@ -512,16 +541,20 @@ impl EditBuffer {
         self.preedit.as_ref().map(|p| p.text.as_str())
     }
 
-    /// `text()` with the preedit spliced in where the selection is (what to draw).
+    /// The bytes of `text()` the composition stands in for.
+    pub fn preedit_over(&self) -> Option<Range<usize>> {
+        self.preedit.as_ref().map(|p| p.over.clone())
+    }
+
+    /// `text()` with the preedit spliced in where it stands (what to draw).
     pub fn display_text(&self) -> Cow<'_, str> {
         match &self.preedit {
             None => Cow::Borrowed(&self.text),
             Some(p) => {
-                let sel = self.selection();
                 let mut s = String::with_capacity(self.text.len() + p.text.len());
-                s.push_str(&self.text[..sel.start]);
+                s.push_str(&self.text[..p.over.start]);
                 s.push_str(&p.text);
-                s.push_str(&self.text[sel.end..]);
+                s.push_str(&self.text[p.over.end..]);
                 Cow::Owned(s)
             }
         }
@@ -529,33 +562,57 @@ impl EditBuffer {
 
     /// Byte range of the preedit in `display_text()`.
     pub fn preedit_range(&self) -> Option<Range<usize>> {
-        let at = self.selection().start;
-        self.preedit.as_ref().map(|p| at..at + p.text.len())
+        let p = self.preedit.as_ref()?;
+        Some(p.over.start..p.over.start + p.text.len())
     }
 
     /// The IME's cursor/highlight range inside the preedit, in `display_text()` bytes.
     pub fn preedit_cursor(&self) -> Option<Range<usize>> {
         let p = self.preedit.as_ref()?;
         let c = p.cursor.as_ref()?;
-        let at = self.selection().start;
-        Some(at + c.start..at + c.end)
+        Some(p.over.start + c.start..p.over.start + c.end)
     }
 
-    /// Maps an offset in `text()` to `display_text()`: what lies after the selection shifts by
-    /// the preedit's length less the selection's, and what lies inside it goes to the preedit's
-    /// start.
+    /// Maps an offset in `text()` to `display_text()`: what lies after the composition's place
+    /// shifts by the preedit's length less the place's, and what lies inside it goes to the
+    /// preedit's start.
     pub fn to_display(&self, offset: usize) -> usize {
         let Some(p) = &self.preedit else {
             return offset;
         };
-        let sel = self.selection();
-        if offset <= sel.start {
+        if offset <= p.over.start {
             offset
-        } else if offset >= sel.end {
-            offset - sel.len() + p.text.len()
+        } else if offset >= p.over.end {
+            offset - p.over.len() + p.text.len()
         } else {
-            sel.start
+            p.over.start
         }
+    }
+
+    /// Maps a byte range of `display_text()` to the bytes of `text()` it covers: a place
+    /// inside the preedit goes to the start of what the preedit stands in for when it begins
+    /// the range and to the end of it when it ends it. The inverse of `to_display` for what
+    /// lies outside the preedit.
+    pub fn from_display(&self, range: Range<usize>) -> Range<usize> {
+        let Some(p) = &self.preedit else {
+            return self.clamp_range(range);
+        };
+        let shown_end = p.over.start + p.text.len();
+        let start = if range.start <= p.over.start {
+            range.start
+        } else if range.start >= shown_end {
+            range.start - p.text.len() + p.over.len()
+        } else {
+            p.over.start
+        };
+        let end = if range.end <= p.over.start {
+            range.end
+        } else if range.end >= shown_end {
+            range.end - p.text.len() + p.over.len()
+        } else {
+            p.over.end
+        };
+        self.clamp_range(start..end.max(start))
     }
 
     /// Counts edits; changes whenever `text()` changes.
@@ -564,6 +621,19 @@ impl EditBuffer {
     }
 
     // ---- internals ----
+
+    /// `range` ordered, cut to the text and moved back to character boundaries.
+    fn clamp_range(&self, range: Range<usize>) -> Range<usize> {
+        let floor = |mut i: usize| {
+            i = i.min(self.text.len());
+            while !self.text.is_char_boundary(i) {
+                i -= 1;
+            }
+            i
+        };
+        let (a, b) = (floor(range.start), floor(range.end));
+        a..b.max(a)
+    }
 
     /// Newlines become spaces in single-line mode; line endings are `\n` otherwise.
     fn sanitize<'a>(&self, s: &'a str) -> Cow<'a, str> {
