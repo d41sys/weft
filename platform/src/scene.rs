@@ -167,8 +167,10 @@ struct Host<'a, S: Scene> {
 /// machine) must not make a movement jump.
 const MAX_FRAME_SECONDS: f32 = 0.1;
 
-/// How many logical px one notch of a wheel that counts in lines moves.
+/// How many logical px one line of a wheel that counts in lines is, and how many lines a notch
+/// of it moves.
 const LINE_PX: f32 = 40.0;
+const LINES_PER_NOTCH: f32 = 3.0;
 
 fn icon(c: Cursor) -> CursorIcon {
     match c {
@@ -356,7 +358,9 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
             WindowEvent::MouseWheel { delta, .. } => {
                 if let Some(live) = &self.live {
                     let (dx, dy) = match delta {
-                        MouseScrollDelta::LineDelta(x, y) => (x * LINE_PX, y * LINE_PX),
+                        MouseScrollDelta::LineDelta(x, y) => {
+                            (x * LINE_PX * LINES_PER_NOTCH, y * LINE_PX * LINES_PER_NOTCH)
+                        }
                         MouseScrollDelta::PixelDelta(p) => {
                             (p.x as f32 / live.scale, p.y as f32 / live.scale)
                         }

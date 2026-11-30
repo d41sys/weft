@@ -1,0 +1,86 @@
+# The Scrolling page: a scroller inside a scroller, a log that sticks to its end, and a strip
+# that scrolls sideways.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/scrolling.weft
+press nav-scrolling
+settle
+expect page-scrolling w = 856
+expect outer scroll_y = 0
+expect outer max_y > 100
+expect inner scroll_y = 0
+expect inner max_y > 100
+expect strip max_x > 100
+
+# The wheel over the inner list moves it, and the page stays where it is, until the list is at
+# its end: then the wheel moves the page.
+wheel 450 350 0 -60
+expect inner scroll_y = 60
+expect outer scroll_y = 0
+wheel 450 350 0 -5000
+expect inner at_end = true
+expect outer scroll_y = 0
+wheel 450 350 0 -80
+expect outer scroll_y = 80
+expect inner at_end = true
+# And back up: the page first, as the pointer is over the page again.
+wheel 450 350 0 5000
+expect outer scroll_y = 0
+expect inner at_end = true
+
+# The log starts at its end and follows what is added.
+expect feed at_end = true
+expect line-count text = "18 lines"
+press add-line
+press add-line
+expect line-count text = "20 lines"
+expect feed at_end = true
+expect feed scroll_y = 191
+
+# Scrolled back by 100 px it lets go: a new line does not move what is read.
+scroll feed -100
+expect feed at_end = false
+expect feed scroll_y = 91
+press add-line
+expect feed at_end = false
+expect feed scroll_y = 91
+expect feed max_y = 217
+
+# The button takes it back to the end, and it holds on again.
+press to-end
+expect feed at_end = true
+press add-line
+expect feed at_end = true
+expect feed scroll_y = 243
+
+# The keyboard: with the focus in the log, an arrow moves it by a line of 40 px, Page Up and
+# Down most of a page, Home goes to the start and End to the end.
+focus feed
+key Home
+expect feed scroll_y = 0
+key ArrowDown
+key ArrowDown
+expect feed scroll_y = 80
+key PageDown
+expect feed at_end = true
+key PageUp
+expect feed at_end = false
+key Home
+expect feed scroll_y = 0
+key End
+expect feed at_end = true
+
+# The strip goes sideways with a sideways wheel and stops at its end.
+wheel 800 650 -200 0
+expect strip scroll_x = 200
+wheel 800 650 -5000 0
+expect strip scroll_x = 1185
+expect strip scroll_y = 0
+
+# A bar shows while the view scrolls. With the pointer on the bar it stays, wider, with its track.
+wheel 800 300 0 120
+move 1058 300
+settle
+snapshot scrolling-light
+dark on
+settle
+snapshot scrolling-dark

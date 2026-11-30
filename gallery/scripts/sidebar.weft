@@ -39,6 +39,10 @@ expect nav-buttons focused = true
 key ArrowDown
 expect nav-motion focused = true
 key ArrowDown
+expect nav-scrolling focused = true
+key ArrowDown
+expect nav-long focused = true
+key ArrowDown
 expect nav-tokens focused = true
 key ArrowDown
 expect nav-icons focused = true
@@ -76,6 +80,8 @@ expect nav-rich focused = false
 expect links/link-0 focused = true
 key Tab shift
 expect nav-rich focused = true
+key ArrowUp
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp

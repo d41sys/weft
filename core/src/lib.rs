@@ -26,10 +26,12 @@
 //! needs no window: tests press elements, move the pointer, send keys, step time, read the
 //! tree as JSON and take pictures; the `script` module runs a line-based script of such
 //! steps, with expectations and snapshots.
+//! A box with `scroll_y`, `scroll_x` or `scroll` clips its content and moves it by an offset kept
+//! on the node; `list` builds only the rows of a long list that are in and around the view.
 //! The view's second argument, a [`Cx`], carries the theme (following the system appearance), the
 //! window's size, the display scale and reduced motion. A handler's second argument, with the
 //! `_with` forms (`on_press_with`, `on_key_with`, ...), is an [`Act`]: it moves the focus,
-//! changes the scheme or the theme, copies text, and asks for a frame.
+//! changes the scheme or the theme, copies text, scrolls, and asks for a frame.
 //! An [`icon`] is SVG drawn at the exact device size and tinted with the text colour; the
 //! picture is kept per icon and size, so a change of colour makes no new one.
 //! A paragraph of several runs (`rich`, `span`) wraps and is shaped as one text; its links are
@@ -42,11 +44,13 @@ mod cx;
 mod el;
 mod icon;
 mod keep;
+mod list;
 pub mod motion;
 mod paint;
 mod rich;
 mod runtime;
 pub mod script;
+mod scroll;
 mod shaping;
 mod theme;
 
@@ -58,13 +62,14 @@ pub use el::{
     WheelEvent, col, el, memo, row, text,
 };
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
+pub use list::list;
 pub use motion::Transition;
 pub use rich::{Span, rich, span};
 pub use runtime::Runtime;
 pub use shaping::Stats;
 pub use theme::{
-    ColorExt, Colors, Motion, Radii, Scheme, SchemeChoice, Shadows, Spacing, SpringSpec, TextSize,
-    Theme, Type, Weights,
+    ColorExt, Colors, Motion, Radii, Scheme, SchemeChoice, Scrollbar, Shadows, Spacing, SpringSpec,
+    TextSize, Theme, Type, Weights,
 };
 pub use weft_base::{Color, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, ImageData, RgbaImage};

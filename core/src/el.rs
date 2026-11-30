@@ -10,8 +10,10 @@ pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 use crate::act::Act;
 use crate::icon::IconPaint;
+use crate::list::ListSpec;
 use crate::motion::{Motion, Transition};
 use crate::rich::{Link, LinkHandler, Para};
+use crate::scroll::ScrollProps;
 
 /// What a handler is: it runs with the app's state, which it may change, and the window,
 /// which it may ask things of.
@@ -239,6 +241,11 @@ pub(crate) struct Props<S> {
     /// Set on the element a link of a rich paragraph is.
     pub link: Option<Link>,
     pub on_link: Option<LinkHandler<S>>,
+    pub scroll: ScrollProps,
+    /// Stands for the kept node it matches, as it is (a row of a list that is already built).
+    pub reuse: bool,
+    /// `Some` for an element made by `list`: its rows are built by the runtime.
+    pub list: Option<ListSpec<S>>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -307,6 +314,9 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             para: Para::default(),
             link: None,
             on_link: None,
+            scroll: ScrollProps::default(),
+            reuse: false,
+            list: None,
         },
         children: Vec::new(),
         memo: None,

@@ -25,18 +25,22 @@ pub enum Page {
     Surfaces,
     Buttons,
     Motion,
+    Scrolling,
+    LongList,
     Tokens,
     Icons,
     RichText,
 }
 
 impl Page {
-    pub const ALL: [Page; 8] = [
+    pub const ALL: [Page; 10] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
         Page::Buttons,
         Page::Motion,
+        Page::Scrolling,
+        Page::LongList,
         Page::Tokens,
         Page::Icons,
         Page::RichText,
@@ -49,6 +53,8 @@ impl Page {
             Page::Surfaces => "Surfaces",
             Page::Buttons => "Buttons and states",
             Page::Motion => "Motion",
+            Page::Scrolling => "Scrolling",
+            Page::LongList => "Long list",
             Page::Tokens => "Tokens",
             Page::Icons => "Icons",
             Page::RichText => "Rich text",
@@ -64,6 +70,8 @@ impl Page {
             Page::Surfaces => "surfaces",
             Page::Buttons => "buttons",
             Page::Motion => "motion",
+            Page::Scrolling => "scrolling",
+            Page::LongList => "long",
             Page::Tokens => "tokens",
             Page::Icons => "icons",
             Page::RichText => "rich",
@@ -79,6 +87,10 @@ impl Page {
             Page::Motion => {
                 "Easing against springs, a list item that comes and goes, reduced motion."
             }
+            Page::Scrolling => {
+                "Nested scrollers, a log that sticks to its end, a strip that goes sideways."
+            }
+            Page::LongList => "Ten thousand rows of which only those in view exist.",
             Page::Tokens => "The colours, type, spacing, radii and shadows of the theme.",
             Page::Icons => {
                 "Vector icons drawn at the exact device size and tinted with the text colour."
@@ -125,6 +137,11 @@ pub struct Gallery {
     pub moon: bool,
     /// Rich text: the address of the link last pressed.
     pub link: Option<String>,
+    /// Scrolling: the lines of the log.
+    pub lines: u32,
+    /// Long list: how many rows, and the id of row 0 (it goes down as rows are added above).
+    pub list_count: usize,
+    pub list_origin: i64,
 }
 
 impl Gallery {
@@ -139,6 +156,9 @@ impl Gallery {
             reduce: false,
             moon: false,
             link: None,
+            lines: 18,
+            list_count: 10_000,
+            list_origin: 0,
         }
     }
 }
@@ -242,6 +262,8 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Surfaces => pages::surfaces(t),
         Page::Buttons => pages::buttons(s, t),
         Page::Motion => pages::motion(s, cx),
+        Page::Scrolling => pages::scrolling(s, t),
+        Page::LongList => pages::long_list(s, t),
         Page::Tokens => pages::tokens(t),
         Page::Icons => pages::icons(s, t),
         Page::RichText => pages::rich_text(s, t),

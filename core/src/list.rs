@@ -1,0 +1,513 @@
+//! Long lists: rows by count, key and builder. Only the rows in and around the view are built
+//! as elements; the rest of the list is the space they would take. This file holds the builder
+//! (`list`), what a kept list node remembers (`ListState`) and the sum of the row heights, which
+//! answers "where does row `i` start" and "which row is at `y`" in time that does not depend on
+//! the length of the list. The runtime builds the rows and measures them (`runtime/rows.rs`).
+//!
+//! The rows of a list sit in it one after the other from its top, as in any column, and the list
+//! carries them by a shift to where they belong in the full length: the shift is the start of
+//! the first row built. Nothing is laid out for the others, so what a frame costs does not
+//! grow with the count, and a number that is millions of px (a long list) never takes part in a
+//! layout, where `f32` would blur it.
+
+use std::rc::Rc;
+
+use crate::cx::Cx;
+use crate::el::{El, Key, Role, col};
+use crate::keep::NodeId;
+
+/// The height a row is taken to have before any row is measured, in px.
+const FIRST_ESTIMATE: f64 = 40.0;
+
+/// The most rows built at once, whatever the heights say: rows that measure nothing must not
+/// make a frame build the whole list.
+pub(crate) const MAX_BUILT: usize = 1024;
+
+/// How far past the view rows are built, in px, unless the list says otherwise.
+pub(crate) const OVERSCAN: f32 = 240.0;
+
+/// What a `list` element asks for.
+pub(crate) struct ListSpec<S> {
+    pub count: usize,
+    pub key: Rc<dyn Fn(usize) -> Key>,
+    pub row: Rc<dyn Fn(&S, &Cx, usize) -> El<S>>,
+    pub estimate: Option<Rc<dyn Fn(usize) -> f32>>,
+    pub overscan: f32,
+}
+
+impl<S> Clone for ListSpec<S> {
+    fn clone(&self) -> Self {
+        ListSpec {
+            count: self.count,
+            key: Rc::clone(&self.key),
+            row: Rc::clone(&self.row),
+            estimate: self.estimate.clone(),
+            overscan: self.overscan,
+        }
+    }
+}
+
+/// Rows by count, key and builder.
+///
+/// `row_key(i)` names row `i` and must stay the same for the same row when rows come and go
+/// before or after it: it is how a row that is built again is matched to the one it was, so its
+/// shaped text, its focus and its motion carry on, and how the list tells that rows were added
+/// above the one being read. `row(state, cx, i)` makes row `i`; it is called only for the rows in
+/// and around the view, each time the view runs and when the view moves to rows not built yet,
+/// so give it `memo` for a row that is costly. The row takes the key `row_key` gave.
+///
+/// The list is a column: put it in a vertical scroller (`.scroll_y()`) of its own height, or give
+/// it `.scroll_y()` and a height itself. Rows are measured as they are built and remembered by
+/// their place in the list; the height of one not built is `estimate(i)` when the list has one
+/// (`.estimate(..)`) and the average of those measured until then. When a row above the view is
+/// measured, what is in view stays where it is.
+///
+/// A row that has the focus stays built while it has. `Act::scroll_to_row` brings a row that is
+/// not built into view.
+///
+/// ```
+/// use weft::{Cx, El, col, list, text};
+///
+/// struct Log(Vec<String>);
+///
+/// fn view(s: &Log, _: &Cx) -> El<Log> {
+///     col().h(300.0).scroll_y().child(list(
+///         "log",
+///         s.0.len(),
+///         |i| i,
+///         |s: &Log, _: &Cx, i| text(s.0[i].clone()),
+///     ))
+/// }
+/// ```
+pub fn list<S, K: Into<Key>>(
+    key: impl Into<Key>,
+    count: usize,
+    row_key: impl Fn(usize) -> K + 'static,
+    row: impl Fn(&S, &Cx, usize) -> El<S> + 'static,
+) -> El<S> {
+    let mut e = col().key(key).role(Role::List);
+    e.props.list = Some(ListSpec {
+        count,
+        key: Rc::new(move |i| row_key(i).into()),
+        row: Rc::new(row),
+        estimate: None,
+        overscan: OVERSCAN,
+    });
+    e
+}
+
+impl<S> El<S> {
+    /// The height of row `i` of a `list` before it is built, in px (from its text, say). Without
+    /// it a row not built is as tall as the average of those measured. It is asked once for each
+    /// row, when the list first has the row, so it must be cheap.
+    #[track_caller]
+    pub fn estimate(mut self, estimate: impl Fn(usize) -> f32 + 'static) -> Self {
+        self.list_spec().estimate = Some(Rc::new(estimate));
+        self
+    }
+
+    /// How far past the view, in px, a `list` builds rows (240 by default).
+    #[track_caller]
+    pub fn overscan(mut self, px: f32) -> Self {
+        self.list_spec().overscan = px.max(0.0);
+        self
+    }
+
+    #[track_caller]
+    fn list_spec(&mut self) -> &mut ListSpec<S> {
+        self.p()
+            .list
+            .as_mut()
+            .expect("`estimate` and `overscan` are for the element `list(..)` made")
+    }
+}
+
+/// How a row's height is known.
+const UNSET: u8 = 0;
+const GUESS: u8 = 1;
+const MEASURED: u8 = 2;
+
+/// The heights of the rows of a list, and the sums of them: a Fenwick tree over the heights that
+/// are known, plus a count of the rows that have one, so the rows with none count as the average
+/// of those measured without being visited. Every question costs `O(log n)`.
+///
+/// Sums are of `f64`: heights are added and taken away many times over a long list.
+#[derive(Debug, Default)]
+pub(crate) struct Heights {
+    pub gap: f64,
+    vals: Vec<f32>,
+    kind: Vec<u8>,
+    /// Fenwick trees, 1-based (`[0]` is unused): sums of `vals`, and counts of rows with a value.
+    a: Vec<f64>,
+    b: Vec<f64>,
+    measured_sum: f64,
+    measured_n: usize,
+}
+
+fn prefix(tree: &[f64], mut i: usize) -> f64 {
+    let mut s = 0.0;
+    while i > 0 {
+        s += tree[i];
+        i &= i - 1;
+    }
+    s
+}
+
+impl Heights {
+    pub fn len(&self) -> usize {
+        self.vals.len()
+    }
+
+    /// What a row with no height of its own counts as.
+    pub fn average(&self) -> f64 {
+        if self.measured_n == 0 {
+            FIRST_ESTIMATE
+        } else {
+            self.measured_sum / self.measured_n as f64
+        }
+    }
+
+    fn rebuild(&mut self) {
+        let n = self.vals.len();
+        self.a = vec![0.0; n + 1];
+        self.b = vec![0.0; n + 1];
+        for i in 1..=n {
+            self.a[i] += f64::from(self.vals[i - 1]);
+            if self.kind[i - 1] != UNSET {
+                self.b[i] += 1.0;
+            }
+            let j = i + (i & i.wrapping_neg());
+            if j <= n {
+                let (a, b) = (self.a[i], self.b[i]);
+                self.a[j] += a;
+                self.b[j] += b;
+            }
+        }
+    }
+
+    fn push(&mut self, val: f32, kind: u8) {
+        let n = self.vals.len() + 1;
+        let low = n & n.wrapping_neg();
+        let flag = f64::from(u8::from(kind != UNSET));
+        let a = f64::from(val) + prefix(&self.a, n - 1) - prefix(&self.a, n - low);
+        let b = flag + prefix(&self.b, n - 1) - prefix(&self.b, n - low);
+        if self.a.is_empty() {
+            self.a.push(0.0);
+            self.b.push(0.0);
+        }
+        self.a.push(a);
+        self.b.push(b);
+        self.vals.push(val);
+        self.kind.push(kind);
+        if kind == MEASURED {
+            self.measured_sum += f64::from(val);
+            self.measured_n += 1;
+        }
+    }
+
+    /// Makes the list `count` rows long: rows are added at the end with the estimate (or none),
+    /// or taken from it.
+    pub fn resize(&mut self, count: usize, estimate: Option<&dyn Fn(usize) -> f32>) {
+        let have = self.vals.len();
+        if count < have {
+            for i in count..have {
+                if self.kind[i] == MEASURED {
+                    self.measured_sum -= f64::from(self.vals[i]);
+                    self.measured_n -= 1;
+                }
+            }
+            self.vals.truncate(count);
+            self.kind.truncate(count);
+            self.a.truncate(count + 1);
+            self.b.truncate(count + 1);
+        } else if count - have > 64 {
+            for i in have..count {
+                match estimate {
+                    Some(f) => {
+                        self.vals.push(f(i).max(0.0));
+                        self.kind.push(GUESS);
+                    }
+                    None => {
+                        self.vals.push(0.0);
+                        self.kind.push(UNSET);
+                    }
+                }
+            }
+            self.rebuild();
+        } else {
+            for i in have..count {
+                match estimate {
+                    Some(f) => self.push(f(i).max(0.0), GUESS),
+                    None => self.push(0.0, UNSET),
+                }
+            }
+        }
+        if self.a.is_empty() {
+            self.rebuild();
+        }
+    }
+
+    /// `k` rows were added before the first: they have no height yet.
+    pub fn prepend(&mut self, k: usize, estimate: Option<&dyn Fn(usize) -> f32>) {
+        let mut vals = Vec::with_capacity(k + self.vals.len());
+        let mut kind = Vec::with_capacity(k + self.vals.len());
+        for i in 0..k {
+            match estimate {
+                Some(f) => {
+                    vals.push(f(i).max(0.0));
+                    kind.push(GUESS);
+                }
+                None => {
+                    vals.push(0.0);
+                    kind.push(UNSET);
+                }
+            }
+        }
+        vals.append(&mut self.vals);
+        kind.append(&mut self.kind);
+        self.vals = vals;
+        self.kind = kind;
+        self.rebuild();
+    }
+
+    /// The first `k` rows were taken away.
+    pub fn remove_front(&mut self, k: usize) {
+        let k = k.min(self.vals.len());
+        for i in 0..k {
+            if self.kind[i] == MEASURED {
+                self.measured_sum -= f64::from(self.vals[i]);
+                self.measured_n -= 1;
+            }
+        }
+        self.vals.drain(..k);
+        self.kind.drain(..k);
+        self.rebuild();
+    }
+
+    /// Row `i` measured `h`. True when that is not what it was taken to be.
+    pub fn set(&mut self, i: usize, h: f32) -> bool {
+        let Some(&old) = self.vals.get(i) else {
+            return false;
+        };
+        let kind = self.kind[i];
+        if kind == MEASURED && (old - h).abs() < 0.001 {
+            return false;
+        }
+        let da = f64::from(h) - f64::from(old);
+        let db = if kind == UNSET { 1.0 } else { 0.0 };
+        if kind == MEASURED {
+            self.measured_sum += da;
+        } else {
+            self.measured_sum += f64::from(h);
+            self.measured_n += 1;
+        }
+        let n = self.vals.len();
+        let mut j = i + 1;
+        while j <= n {
+            self.a[j] += da;
+            self.b[j] += db;
+            j += j & j.wrapping_neg();
+        }
+        self.vals[i] = h;
+        self.kind[i] = MEASURED;
+        true
+    }
+
+    /// The height row `i` is taken to have.
+    pub fn height(&self, i: usize) -> f64 {
+        match self.kind.get(i) {
+            Some(&UNSET) | None => self.average(),
+            Some(_) => f64::from(self.vals[i]),
+        }
+    }
+
+    /// Where row `i` starts, from the start of row 0, with the gap after each row before it.
+    pub fn offset(&self, i: usize) -> f64 {
+        let i = i.min(self.vals.len());
+        if i == 0 {
+            return 0.0;
+        }
+        let known = prefix(&self.b, i);
+        prefix(&self.a, i) + (i as f64 - known) * self.average() + i as f64 * self.gap
+    }
+
+    /// The length of the whole list.
+    pub fn total(&self) -> f64 {
+        if self.vals.is_empty() {
+            0.0
+        } else {
+            (self.offset(self.vals.len()) - self.gap).max(0.0)
+        }
+    }
+
+    /// The row that is at `y` from the start (the last one past the end, the first before it).
+    pub fn row_at(&self, y: f64) -> usize {
+        let n = self.vals.len();
+        if n == 0 || y <= 0.0 {
+            return 0;
+        }
+        let avg = self.average();
+        let mut pos = 0usize;
+        let mut rem = y;
+        let mut step = 1usize << (usize::BITS - 1 - n.leading_zeros());
+        while step > 0 {
+            let next = pos + step;
+            if next <= n {
+                let w = self.a[next] + (step as f64 - self.b[next]) * avg + step as f64 * self.gap;
+                if w <= rem {
+                    pos = next;
+                    rem -= w;
+                }
+            }
+            step >>= 1;
+        }
+        pos.min(n - 1)
+    }
+}
+
+/// What a kept `list` node remembers.
+#[derive(Debug, Default)]
+pub(crate) struct ListState {
+    pub heights: Heights,
+    /// The count the heights were made for.
+    pub count: usize,
+    /// The rows built in a run: from `first` to `last` (not including it).
+    pub first: usize,
+    pub last: usize,
+    /// A row outside the run that is built because it has the focus.
+    pub pinned: Option<usize>,
+    pub pinned_id: Option<NodeId>,
+    /// The row of each child of the node, in order.
+    pub idx: Vec<usize>,
+    /// The key of row `first`, to tell where it went when rows are added or taken away.
+    pub first_key: Option<Key>,
+    /// The length of the list at the last layout, which is the height the list was given.
+    pub laid_total: f64,
+    /// Where row `first` starts in the list as of the last layout: what the rows are shifted by.
+    pub shift: f64,
+}
+
+impl ListState {
+    /// Row `i`'s place among the children of the node, if it is built.
+    pub fn child_of(&self, i: usize) -> Option<usize> {
+        self.idx.iter().position(|&j| j == i)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The slow way: every row visited.
+    struct Naive {
+        h: Vec<Option<f32>>,
+        gap: f64,
+    }
+
+    impl Naive {
+        fn avg(&self) -> f64 {
+            let m: Vec<f64> = self.h.iter().flatten().map(|&v| f64::from(v)).collect();
+            if m.is_empty() {
+                FIRST_ESTIMATE
+            } else {
+                m.iter().sum::<f64>() / m.len() as f64
+            }
+        }
+
+        fn offset(&self, i: usize) -> f64 {
+            let avg = self.avg();
+            self.h[..i]
+                .iter()
+                .map(|h| h.map_or(avg, f64::from) + self.gap)
+                .sum()
+        }
+    }
+
+    /// A small deterministic stream of numbers.
+    fn next(seed: &mut u64) -> u64 {
+        *seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        *seed >> 33
+    }
+
+    #[test]
+    fn sums_and_searches_match_the_slow_way_through_every_change() {
+        let mut seed = 7;
+        let mut heights = Heights {
+            gap: 3.0,
+            ..Heights::default()
+        };
+        let mut naive = Naive {
+            h: Vec::new(),
+            gap: 3.0,
+        };
+        for round in 0..400 {
+            match next(&mut seed) % 6 {
+                0 => {
+                    let n = (next(&mut seed) % 12) as usize + naive.h.len();
+                    heights.resize(n, None);
+                    naive.h.resize(n, None);
+                }
+                1 if !naive.h.is_empty() => {
+                    let n = naive.h.len() - (next(&mut seed) as usize % naive.h.len().min(10));
+                    heights.resize(n, None);
+                    naive.h.truncate(n);
+                }
+                2 => {
+                    let k = (next(&mut seed) % 5) as usize;
+                    heights.prepend(k, None);
+                    naive.h.splice(0..0, vec![None; k]);
+                }
+                3 if naive.h.len() > 3 => {
+                    heights.remove_front(2);
+                    naive.h.drain(..2);
+                }
+                _ => {
+                    if !naive.h.is_empty() {
+                        let i = next(&mut seed) as usize % naive.h.len();
+                        let h = (next(&mut seed) % 200) as f32 + 0.5;
+                        heights.set(i, h);
+                        naive.h[i] = Some(h);
+                    }
+                }
+            }
+            assert_eq!(heights.len(), naive.h.len(), "round {round}");
+            for i in 0..=naive.h.len() {
+                let (a, b) = (heights.offset(i), naive.offset(i));
+                assert!(
+                    (a - b).abs() < 1e-6 * b.max(1.0),
+                    "round {round}, offset({i})"
+                );
+            }
+            if !naive.h.is_empty() {
+                let total = naive.offset(naive.h.len());
+                for _ in 0..20 {
+                    let y = (next(&mut seed) % 1000) as f64 / 1000.0 * total;
+                    let r = heights.row_at(y);
+                    assert!(naive.offset(r) <= y + 1e-6, "round {round}, row_at({y})");
+                    assert!(
+                        r + 1 == naive.h.len() || y < naive.offset(r + 1) + 1e-6,
+                        "round {round}, row_at({y}) = {r}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn estimates_count_until_a_row_is_measured_and_a_gap_is_not_added_after_the_last() {
+        let mut h = Heights {
+            gap: 2.0,
+            ..Heights::default()
+        };
+        h.resize(4, Some(&|i| 10.0 * (i + 1) as f32));
+        assert_eq!(h.offset(2), 10.0 + 2.0 + 20.0 + 2.0);
+        assert_eq!(h.total(), 10.0 + 20.0 + 30.0 + 40.0 + 3.0 * 2.0);
+        assert!(h.set(3, 50.0));
+        assert!(!h.set(3, 50.0));
+        assert_eq!(h.total(), 10.0 + 20.0 + 30.0 + 50.0 + 3.0 * 2.0);
+        assert_eq!(h.row_at(12.0), 1);
+        assert_eq!(h.row_at(1e9), 3);
+    }
+}

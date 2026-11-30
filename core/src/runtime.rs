@@ -26,6 +26,11 @@ use crate::rich::{self, Spec};
 use crate::shaping::{Stats, TextCache};
 use crate::theme::{Scheme, SchemeChoice, Theme};
 
+mod rows;
+mod scrolling;
+
+use scrolling::{Grab, ReqKind, ScrollReq};
+
 /// Text that wraps at `width` may not fit by the last float bit; this much slack keeps a line
 /// that was measured to fit from wrapping when it is laid out again at that width.
 const WRAP_SLACK: f32 = 0.01;
@@ -36,6 +41,8 @@ struct Press {
     /// off it: coming back with the button still down arms the press again.
     target: Option<NodeId>,
     drag: Option<Drag>,
+    /// The thumb of a scroll bar the button went down on.
+    bar: Option<Grab>,
 }
 
 /// Where `Act::copy` puts text.
@@ -48,6 +55,10 @@ enum Clipboard {
 
 /// How many times `ensure_layout` goes round when hover handlers keep changing the state.
 const SETTLE_PASSES: usize = 4;
+
+/// How many times a frame lays out and settles again, as rows are built and measured and what is
+/// in view moves, before it is left for the next call to finish.
+const LAYOUT_PASSES: usize = 12;
 
 struct Drag {
     id: NodeId,
@@ -94,7 +105,16 @@ pub struct Runtime<S> {
     pointer: Option<Point>,
     /// A focus request that could not be met yet: tried again when the view next runs.
     pending_focus: Option<Key>,
-    scroll: Option<Key>,
+    /// What handlers asked of the scroll views, done when there is a layout with what it names.
+    scroll_reqs: Vec<ScrollReq>,
+    /// The scroll views' offsets, sizes and rows are to be settled against the layout.
+    settle_stale: bool,
+    /// The rows of the lists are to be made again with the state as it is.
+    rows_force: bool,
+    /// Some list has rows built for somewhere other than where its view is.
+    rows_wanted: bool,
+    /// Some scroll bar is on its way out.
+    bars_fading: bool,
     clipboard: Clipboard,
 }
 
@@ -134,7 +154,11 @@ impl<S> Runtime<S> {
             choice: SchemeChoice::System,
             pointer: None,
             pending_focus: None,
-            scroll: None,
+            scroll_reqs: Vec::new(),
+            settle_stale: false,
+            rows_force: false,
+            rows_wanted: false,
+            bars_fading: false,
             clipboard: Clipboard::Memory(None),
         }
     }
@@ -164,7 +188,7 @@ impl<S> Runtime<S> {
         &self.theme
     }
 
-    /// What the runtime has done so far: views run, texts shaped, layouts made.
+    /// What the runtime has done so far: views run, texts shaped, layouts made, rows built.
     pub fn stats(&self) -> Stats {
         Stats {
             icons_rasterised: self.icons.rasterised,
@@ -174,7 +198,7 @@ impl<S> Runtime<S> {
 
     /// Whether the next `frame` has anything new to draw.
     pub fn is_dirty(&self) -> bool {
-        self.view_stale || self.layout_stale || self.list.is_none()
+        self.view_stale || self.layout_stale || self.settle_stale || self.list.is_none()
     }
 
     /// Whether anything moves with time: `advance`, then `frame` again. Input that changed
@@ -183,7 +207,12 @@ impl<S> Runtime<S> {
     /// after a press runs the movement it caused to its end. When it is false, nothing
     /// changes with time.
     pub fn is_animating(&self) -> bool {
-        self.animating || self.view_stale || self.layout_stale || self.targets_stale
+        self.animating
+            || self.bars_fading
+            || self.view_stale
+            || self.layout_stale
+            || self.settle_stale
+            || self.targets_stale
     }
 
     /// Moves every motion `seconds` on: values that are moving get nearer their targets, and
@@ -208,6 +237,7 @@ impl<S> Runtime<S> {
             self.list = None;
         }
         self.animating = any;
+        self.bars_fading = self.step_bars(dt);
         self.drop_finished();
     }
 
@@ -311,17 +341,6 @@ impl<S> Runtime<S> {
         self.clipboard = Clipboard::System;
     }
 
-    /// The element the last `Act::scroll_into_view` named, if no scroll view has taken it.
-    /// Nothing scrolls yet.
-    pub fn scroll_request(&self) -> Option<&Key> {
-        self.scroll.as_ref()
-    }
-
-    /// `scroll_request`, taking it.
-    pub fn take_scroll_request(&mut self) -> Option<Key> {
-        self.scroll.take()
-    }
-
     /// Runs the view if the state changed, places the elements, shapes the text and
     /// returns what to draw. A frame with nothing new returns the last list.
     pub fn frame(&mut self) -> &DisplayList {
@@ -340,7 +359,7 @@ impl<S> Runtime<S> {
                 &self.nodes,
                 Size::new(self.size.0, self.size.1),
                 self.scale,
-                self.theme.scheme.is_dark(),
+                &self.theme,
                 ring,
                 &mut self.icons,
             );
@@ -385,7 +404,7 @@ impl<S> Runtime<S> {
         if self.nodes.is_empty() {
             return Value::Null;
         }
-        self.node_json(0, false, false, &Transform::IDENTITY)
+        self.node_json(0, None, false, false, &Transform::IDENTITY)
     }
 
     /// The window drawn offscreen at `size × scale`. `Err` when there is no GPU to draw with.
@@ -405,7 +424,9 @@ impl<S> Runtime<S> {
         self.pointer = Some(p);
         let path = self.path_at(p);
         self.follow(&path);
+        self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
+        self.bar_drag(p);
         self.settle_focus();
     }
 
@@ -414,6 +435,7 @@ impl<S> Runtime<S> {
         self.ensure_layout();
         self.pointer = None;
         self.follow(&[]);
+        self.bar_hover(&[], Point::ZERO);
         self.settle_focus();
     }
 
@@ -434,6 +456,9 @@ impl<S> Runtime<S> {
         self.keyboard = false;
         self.press = None;
         if path.iter().any(|&i| self.nodes[i].props.disabled) {
+            return;
+        }
+        if self.bar_press(&path, p) {
             return;
         }
         let focus = path
@@ -461,6 +486,7 @@ impl<S> Runtime<S> {
                 id: self.nodes[i].id,
                 start: p,
             }),
+            bar: None,
         });
         self.drag(p, DragPhase::Start);
     }
@@ -481,6 +507,7 @@ impl<S> Runtime<S> {
         let path = self.path_at(p);
         self.set_hover(&path);
         self.drag(p, DragPhase::End);
+        self.bar_release();
         let Some(press) = self.press.take() else {
             return false;
         };
@@ -491,22 +518,29 @@ impl<S> Runtime<S> {
         (path.contains(&i) && !self.is_disabled(i)) && self.press(i)
     }
 
-    /// The wheel or trackpad scrolled by `(dx, dy)` logical px over `(x, y)`. The deepest
-    /// element under the point with `on_wheel` gets it. True when one did.
+    /// The wheel or trackpad scrolled by `(dx, dy)` logical px over `(x, y)`, as the system
+    /// reports it: positive `dy` moves the content down. Going out from the deepest element
+    /// under the point, the first one with `on_wheel` gets it, and the first scroll view that
+    /// can move that way scrolls. True when one did.
     pub fn wheel(&mut self, x: f32, y: f32, dx: f32, dy: f32) -> bool {
         self.ensure_layout();
-        let path = self.path_at(Point::new(x, y));
-        let Some(handler) = path
-            .iter()
-            .rev()
-            .find_map(|&i| self.nodes[i].props.on_wheel.clone())
-        else {
-            return false;
-        };
-        self.pointer = Some(Point::new(x, y));
-        self.act(|s, a| handler(s, a, WheelEvent { dx, dy }));
-        self.settle_focus();
-        true
+        let at = Point::new(x, y);
+        let path = self.path_at(at);
+        for &i in path.iter().rev() {
+            if let Some(handler) = self.nodes[i].props.on_wheel.clone() {
+                self.pointer = Some(at);
+                self.act(|s, a| handler(s, a, WheelEvent { dx, dy }));
+                self.settle_focus();
+                return true;
+            }
+            if self.nodes[i].scroll.is_some() && self.wheel_scroll(i, dx, dy) {
+                self.pointer = Some(at);
+                self.after_scroll();
+                self.settle_focus();
+                return true;
+            }
+        }
+        false
     }
 
     /// The pointer shape for where the pointer is: the one the deepest hovered element that
@@ -551,13 +585,18 @@ impl<S> Runtime<S> {
         }
         let id = self.nodes[i].id;
         self.set_focus(Some(id), self.keyboard);
+        if self.keyboard {
+            self.request_scroll(ReqKind::IntoNode(id));
+        }
         true
     }
 
     /// A key went down. It goes to the `on_key` of the element in focus, then of each element
     /// around it outward, until one returns true. Unhandled, Tab and Shift+Tab move the focus
     /// through the focusable elements in tree order, wrapping at the ends; Space and Enter
-    /// press the focused element when it has `on_press`. True when the key did something.
+    /// press the focused element when it has `on_press`; and when the focus is in a scroll
+    /// view that can move that way, the arrow keys, Page Up and Down, Home and End, and Space
+    /// (Shift+Space goes back) scroll it. True when the key did something.
     pub fn key_down(&mut self, ev: &KeyEvent) -> bool {
         let handled = self.dispatch_key(ev);
         self.settle_focus();
@@ -595,7 +634,15 @@ impl<S> Runtime<S> {
         }
         match ev.key.as_str() {
             "Tab" => self.move_focus(!m.shift),
-            "Enter" | "Space" | " " => focus.is_some_and(|i| self.press(i)),
+            "Enter" | "Space" | " " => focus.is_some_and(|i| {
+                if Self::presses(&self.nodes[i]) {
+                    self.press(i)
+                } else {
+                    self.scroll_key(i, ev)
+                }
+            }),
+            "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "PageUp" | "PageDown"
+            | "Home" | "End" => focus.is_some_and(|i| self.scroll_key(i, ev)),
             _ => false,
         }
     }
@@ -664,7 +711,9 @@ impl<S> Runtime<S> {
                 Request::Scheme(choice) => self.set_scheme(choice),
                 Request::Theme(theme) => self.set_theme(*theme),
                 Request::ReducedMotion(on) => self.set_reduced_motion(on),
-                Request::ScrollIntoView(key) => self.scroll = Some(key),
+                Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
+                Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
+                Request::ScrollToRow(key, row) => self.request_row(key, row),
                 Request::Copy(text) => self.copy(text),
                 Request::Frame => self.list = None,
             }
@@ -737,6 +786,13 @@ impl<S> Runtime<S> {
                 r = xf.map_rect(&r);
             }
             at = self.nodes[j].parent;
+            // What is in the parent is carried by its shift (a scroll offset, a list's rows).
+            if let Some(p) = at {
+                let (dx, dy) = self.nodes[p].shift;
+                if (dx, dy) != (0.0, 0.0) {
+                    r = Rect::new(r.x + dx as f32, r.y + dy as f32, r.w, r.h);
+                }
+            }
         }
         r
     }
@@ -784,8 +840,10 @@ impl<S> Runtime<S> {
             return false;
         }
         path.push(i);
+        // What is in the node is where its shift puts it: the point is that much the other way.
+        let inner = Point::new(p.x - n.shift.0 as f32, p.y - n.shift.1 as f32);
         for &c in n.children.iter().rev() {
-            if self.descend(c, p, path) {
+            if self.descend(c, inner, path) {
                 return true;
             }
         }
@@ -829,6 +887,12 @@ impl<S> Runtime<S> {
             if n.props.hover_fill.is_some() || n.props.link.is_some() {
                 self.list = None;
                 self.targets_stale = true;
+            }
+            if let Some(sc) = n.scroll.as_deref_mut() {
+                // The bars show while the pointer is over the view, and fade after it left.
+                sc.wake();
+                self.bars_fading = true;
+                self.list = None;
             }
             if let Some(h) = &n.props.on_hover {
                 if now { &mut entered } else { &mut left }.push(h.clone());
@@ -940,10 +1004,18 @@ impl<S> Runtime<S> {
         };
         let id = self.nodes[order[next]].id;
         self.set_focus(Some(id), true);
+        self.request_scroll(ReqKind::IntoNode(id));
         true
     }
 
-    fn node_json(&self, i: usize, disabled: bool, leaving: bool, acc: &Transform) -> Value {
+    fn node_json(
+        &self,
+        i: usize,
+        row: Option<usize>,
+        disabled: bool,
+        leaving: bool,
+        acc: &Transform,
+    ) -> Value {
         let n = &self.nodes[i];
         let p = &n.props;
         let disabled = disabled || p.disabled;
@@ -967,6 +1039,32 @@ impl<S> Runtime<S> {
         }
         if let Some(c) = p.checked {
             obj.insert("checked".into(), json!(c));
+        }
+        if let Some(r) = row {
+            obj.insert("index".into(), json!(r));
+        }
+        if let Some(sc) = n.scroll.as_deref() {
+            obj.insert(
+                "scroll".into(),
+                json!({
+                    "x": sc.x as f32,
+                    "y": sc.y as f32,
+                    "max_x": sc.max_x as f32,
+                    "max_y": sc.max_y as f32,
+                    "at_end": sc.at_end(),
+                }),
+            );
+        }
+        if let (Some(st), Some(spec)) = (n.list.as_deref(), p.list.as_ref()) {
+            let mut list = json!({
+                "count": spec.count,
+                "first": st.first,
+                "last": st.last.saturating_sub(1).max(st.first),
+            });
+            if let Some(pin) = st.pinned {
+                list["pinned"] = json!(pin);
+            }
+            obj.insert("list".into(), list);
         }
         if leaving {
             obj.insert("leaving".into(), json!(true));
@@ -1010,10 +1108,21 @@ impl<S> Runtime<S> {
             obj.insert("fragments".into(), Value::Array(frags));
         }
         if !n.children.is_empty() {
+            // What is in the node is carried by its shift on the way to the window.
+            let inner = if n.shift == (0.0, 0.0) {
+                to_window
+            } else {
+                Transform::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
+            };
+            let rows = n.list.as_deref().map(|l| &l.idx);
             let kids: Vec<Value> = n
                 .children
                 .iter()
-                .map(|&c| self.node_json(c, disabled, leaving, &to_window))
+                .enumerate()
+                .map(|(k, &c)| {
+                    let row = rows.and_then(|r| r.get(k).copied());
+                    self.node_json(c, row, disabled, leaving, &inner)
+                })
                 .collect();
             obj.insert("children".into(), Value::Array(kids));
         }
@@ -1033,7 +1142,7 @@ impl<S> Runtime<S> {
                 let path = self.path_at(p);
                 self.follow(&path);
             }
-            if !(self.view_stale || self.layout_stale || self.targets_stale) {
+            if !(self.view_stale || self.layout_stale || self.targets_stale || self.settle_stale) {
                 return;
             }
         }
@@ -1055,17 +1164,40 @@ impl<S> Runtime<S> {
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
+            // The rows of the lists are made again with this state.
+            self.rows_force = true;
+            self.settle_stale = true;
+        }
+        // Rows are built for where the view is, laid out and measured, which moves the view
+        // (what is read stays where it is while the rows above are measured) and asks for other
+        // rows: so it goes round until it holds still. What it does not finish is left for the
+        // next call.
+        for _ in 0..LAYOUT_PASSES {
+            self.sync_rows();
             if let Some(key) = self.pending_focus.take() {
                 self.try_focus(key.as_str());
             }
+            if self.layout_stale {
+                self.stamp_lists();
+                self.layout();
+                self.layout_stale = false;
+                self.targets_stale = true;
+                self.list = None;
+                self.settle_stale = true;
+                relaid = true;
+            }
+            if !self.settle_stale {
+                break;
+            }
+            self.settle_stale = false;
+            if self.settle() {
+                self.settle_stale = true;
+            }
+            if !(self.settle_stale || self.layout_stale || self.rows_wanted) {
+                break;
+            }
         }
-        if self.layout_stale {
-            self.layout();
-            self.layout_stale = false;
-            self.targets_stale = true;
-            self.list = None;
-            relaid = true;
-        }
+        self.stats.elements_alive = self.nodes.len() as u64;
         if self.targets_stale {
             self.retarget();
         }
@@ -1399,6 +1531,42 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
     st
 }
 
+/// What the style of node `i` has besides what its props say: a scroll view does not give way to
+/// its content, what is in it does not give way to the view, a list is as long as its rows are
+/// together, and a row kept built for the focus is out of the flow, where it would be.
+fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style) {
+    let n = &nodes[i];
+    if n.props.scroll.x {
+        st.overflow.x = tf::Overflow::Hidden;
+    }
+    if n.props.scroll.y {
+        st.overflow.y = tf::Overflow::Hidden;
+    }
+    if let Some(parent) = n.parent.map(|p| &nodes[p]) {
+        if parent.props.scroll.any() {
+            st.flex_shrink = 0.0;
+        }
+        if let Some(l) = parent.list.as_deref()
+            && let Some(row) = l.pinned.filter(|_| l.pinned_id == Some(n.id))
+        {
+            let y = (l.heights.offset(row) - l.heights.offset(l.first)) as f32 + parent.props.pad_y;
+            st.position = tf::Position::Absolute;
+            st.inset = taffy::geometry::Rect {
+                left: tf::LengthPercentageAuto::length(parent.props.pad_x),
+                right: tf::LengthPercentageAuto::length(parent.props.pad_x),
+                top: tf::LengthPercentageAuto::length(y),
+                bottom: tf::LengthPercentageAuto::auto(),
+            };
+        }
+    }
+    if let Some(l) = n.list.as_deref()
+        && rows::sized_by_rows(&n.props)
+    {
+        let edge = 2.0 * (n.props.pad_y + n.props.border.map_or(0.0, |(w, _)| w));
+        st.size.height = tf::Dimension::length(l.heights.total() as f32 + edge);
+    }
+}
+
 fn build<S>(
     tree: &mut TaffyTree<usize>,
     nodes: &[Node<S>],
@@ -1407,7 +1575,8 @@ fn build<S>(
     ids: &mut [taffy::NodeId],
 ) -> taffy::NodeId {
     let root = (i == 0).then_some(viewport);
-    let style = style_of(&nodes[i].props, root);
+    let mut style = style_of(&nodes[i].props, root);
+    adjust_style(nodes, i, &mut style);
     let id = if nodes[i].props.text.is_some() {
         tree.new_leaf_with_context(style, i)
     } else {
