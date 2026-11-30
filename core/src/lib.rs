@@ -26,10 +26,15 @@ mod cli;
 mod el;
 mod paint;
 mod runtime;
+mod theme;
 
 pub use cli::Args;
 pub use el::{Align, El, Justify, Key, Role, Shadow, col, el, row, text};
 pub use runtime::Runtime;
+pub use theme::{
+    ColorExt, Colors, Motion, Radii, Scheme, Shadows, Spacing, SpringSpec, TextSize, Theme, Type,
+    Weights,
+};
 pub use weft_base::{Color, Point, Rect, Size};
 pub use weft_gfx::{DisplayList, RgbaImage};
 
