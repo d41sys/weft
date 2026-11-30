@@ -1,0 +1,20 @@
+[package]
+name = "weft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Elements built in code, a runtime that lays them out and paints them."
+
+[lib]
+name = "weft"
+
+[dependencies]
+weft-base.workspace = true
+weft-text.workspace = true
+weft-gfx.workspace = true
+weft-platform.workspace = true
+serde_json.workspace = true
+taffy.workspace = true
+
+[lints]
+workspace = true

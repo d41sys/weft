@@ -2279,6 +2279,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "taffy",
+ "weft-base",
+ "weft-gfx",
+ "weft-platform",
+ "weft-text",
+]
+
+[[package]]
 name = "weft-anim"
 version = "0.1.0"
 dependencies = [
@@ -2351,6 +2363,7 @@ dependencies = [
  "weft-devtools",
  "weft-gfx",
  "weft-harness",
+ "weft-text",
  "weft-ui",
  "wgpu",
  "winit",
