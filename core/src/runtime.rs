@@ -10,6 +10,7 @@ use taffy::style::{self as tf, AvailableSpace};
 use taffy::{LayoutInput, LayoutOutput, TaffyTree};
 use weft_base::{Point, Rect, Size, Transform};
 use weft_gfx::{DisplayList, RgbaImage};
+use weft_platform::ClipboardItem;
 use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
@@ -30,6 +31,8 @@ use crate::theme::{Scheme, SchemeChoice, Theme};
 
 mod a11y;
 mod editing;
+mod ime;
+mod paste;
 mod rows;
 mod scrolling;
 mod selecting;
@@ -57,8 +60,8 @@ struct Press {
 
 /// Where `Act::copy` puts text.
 enum Clipboard {
-    /// Kept here, for a runtime with no window.
-    Memory(Option<String>),
+    /// Kept here, for a runtime with no window: every form of the last copy.
+    Memory(Option<ClipboardItem>),
     /// The system's pasteboard.
     System,
 }
@@ -372,13 +375,38 @@ impl<S> Runtime<S> {
         }
     }
 
-    /// What `Act::copy` last put on the clipboard of a runtime with no window; in a window
-    /// (`use_system_clipboard`), what the system's pasteboard holds as plain text.
+    /// The plain text `Act::copy` last put on the clipboard of a runtime with no window; in a
+    /// window (`use_system_clipboard`), what the system's pasteboard holds as plain text.
     pub fn clipboard(&self) -> Option<String> {
         match &self.clipboard {
-            Clipboard::Memory(slot) => slot.clone(),
+            Clipboard::Memory(slot) => slot.as_ref().and_then(|i| i.text.clone()),
+            Clipboard::System => weft_platform::clipboard_read_text(),
+        }
+    }
+
+    /// Every form of what the clipboard holds (text, HTML, a picture, files): what the last
+    /// copy put on the clipboard of a runtime with no window, or the system's pasteboard in a
+    /// window. This is what a paste reads.
+    pub fn clipboard_item(&self) -> ClipboardItem {
+        match &self.clipboard {
+            Clipboard::Memory(slot) => slot.clone().unwrap_or_default(),
             Clipboard::System => weft_platform::clipboard_read(),
         }
+    }
+
+    /// `clipboard_item` for a paste into something that cannot take a picture: the system's
+    /// pasteboard is not asked for one.
+    pub(crate) fn clipboard_item_without_picture(&self) -> ClipboardItem {
+        match &self.clipboard {
+            Clipboard::Memory(_) => self.clipboard_item(),
+            Clipboard::System => weft_platform::clipboard_read_without_picture(),
+        }
+    }
+
+    /// Replaces what the clipboard holds, as a copy in another program would: what a test or a
+    /// script has the next paste read.
+    pub fn set_clipboard_item(&mut self, item: ClipboardItem) {
+        self.copy_item(item);
     }
 
     /// Makes `Act::copy` write to the system's pasteboard and `clipboard` read it. A runtime
@@ -810,6 +838,7 @@ impl<S> Runtime<S> {
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row) => self.request_row(key, row),
                 Request::Copy(text) => self.copy(text),
+                Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopySelection { markdown } => {
                     self.copy_selected(markdown);
                 }
@@ -828,9 +857,13 @@ impl<S> Runtime<S> {
     }
 
     fn copy(&mut self, text: String) {
+        self.copy_item(ClipboardItem::text(text));
+    }
+
+    fn copy_item(&mut self, item: ClipboardItem) {
         match &mut self.clipboard {
-            Clipboard::Memory(slot) => *slot = Some(text),
-            Clipboard::System => weft_platform::clipboard_write(&text),
+            Clipboard::Memory(slot) => *slot = Some(item),
+            Clipboard::System => weft_platform::clipboard_write(&item),
         }
     }
 

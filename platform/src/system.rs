@@ -1,5 +1,10 @@
 //! What the system around the window says and holds: the person's wish for less motion, and
-//! the general pasteboard as plain text.
+//! the general pasteboard.
+
+use crate::clipboard::{
+    CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, file_url_of_path,
+    path_of_file_url,
+};
 
 /// Whether the person turned on "Reduce motion" in the system's accessibility settings.
 /// Read now; ask again to see a change.
@@ -7,56 +12,172 @@ pub fn reduce_motion() -> bool {
     imp::reduce_motion()
 }
 
-/// The plain text on the general pasteboard; `None` when it holds none.
-pub fn clipboard_read() -> Option<String> {
-    imp::clipboard_read()
+/// Everything the general pasteboard holds that weft reads: plain text, HTML, RTF, a picture
+/// (PNG, else TIFF) and files. A form over `CLIPBOARD_LIMIT` bytes is not read and the item is
+/// marked `oversized`.
+pub fn clipboard_read() -> ClipboardItem {
+    imp::clipboard_read(true)
 }
 
-/// Replaces what the general pasteboard holds with `text`, as plain text.
-pub fn clipboard_write(text: &str) {
-    imp::clipboard_write(text);
+/// `clipboard_read` without the picture (left `None`, and not counted when it is too big): for a
+/// paste into something that cannot take one, which should not read megabytes to drop them.
+pub fn clipboard_read_without_picture() -> ClipboardItem {
+    imp::clipboard_read(false)
+}
+
+/// The plain text on the general pasteboard; `None` when it holds none, or more than
+/// `CLIPBOARD_LIMIT` bytes of it. Reads nothing else.
+pub fn clipboard_read_text() -> Option<String> {
+    imp::clipboard_read_text()
+}
+
+/// Replaces what the general pasteboard holds with `item`: its text, HTML, picture and files at
+/// once, as one copy. Its RTF is not written.
+pub fn clipboard_write(item: &ClipboardItem) {
+    imp::clipboard_write(item);
 }
 
 #[cfg(target_os = "macos")]
 mod imp {
-    use objc2_app_kit::{NSPasteboard, NSPasteboardTypeString, NSWorkspace};
-    use objc2_foundation::NSString;
+    use objc2::runtime::ProtocolObject;
+    use objc2_app_kit::{
+        NSPasteboard, NSPasteboardItem, NSPasteboardTypeFileURL, NSPasteboardTypeHTML,
+        NSPasteboardTypePNG, NSPasteboardTypeRTF, NSPasteboardTypeString, NSPasteboardTypeTIFF,
+        NSPasteboardWriting, NSWorkspace,
+    };
+    use objc2_foundation::{NSArray, NSData, NSString};
+
+    use super::{
+        CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat,
+        file_url_of_path, path_of_file_url,
+    };
 
     pub fn reduce_motion() -> bool {
         // SAFETY: a plain property read of the shared workspace.
         unsafe { NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion() }
     }
 
-    pub fn clipboard_read() -> Option<String> {
-        // SAFETY: the general pasteboard and its string type are always there; the string, if
-        // any, is copied out before the pasteboard is touched again.
-        unsafe {
-            NSPasteboard::generalPasteboard()
-                .stringForType(NSPasteboardTypeString)
-                .map(|s| s.to_string())
-        }
+    pub fn clipboard_read_text() -> Option<String> {
+        // SAFETY: the general pasteboard and its string type are always there; the bytes are
+        // copied out, within the limit, before the pasteboard is touched again.
+        let data = unsafe { NSPasteboard::generalPasteboard().dataForType(NSPasteboardTypeString) };
+        bytes(data, &mut false).map(|b| String::from_utf8_lossy(&b).into_owned())
     }
 
-    pub fn clipboard_write(text: &str) {
-        let string = NSString::from_str(text);
-        // SAFETY: as above; clearing first makes the string the only item.
+    /// The bytes of a form, copied out, when it is there and within the limit.
+    fn bytes(data: Option<objc2::rc::Retained<NSData>>, over: &mut bool) -> Option<Vec<u8>> {
+        let data = data?;
+        if data.len() > CLIPBOARD_LIMIT {
+            *over = true;
+            return None;
+        }
+        Some(data.bytes().to_vec())
+    }
+
+    pub fn clipboard_read(picture: bool) -> ClipboardItem {
+        let mut item = ClipboardItem::default();
+        // SAFETY: the general pasteboard and its types are always there; each form is copied
+        // out, within the limit, before the pasteboard is touched again.
         unsafe {
-            let pasteboard = NSPasteboard::generalPasteboard();
-            pasteboard.clearContents();
-            pasteboard.setString_forType(&string, NSPasteboardTypeString);
+            let pb = NSPasteboard::generalPasteboard();
+            let text = |data: Option<_>, over: &mut bool| {
+                bytes(data, over).map(|b| String::from_utf8_lossy(&b).into_owned())
+            };
+            let mut over = false;
+            item.text = text(pb.dataForType(NSPasteboardTypeString), &mut over);
+            item.html = text(pb.dataForType(NSPasteboardTypeHTML), &mut over);
+            item.rtf = text(pb.dataForType(NSPasteboardTypeRTF), &mut over);
+            item.image = if !picture {
+                None
+            } else {
+                bytes(pb.dataForType(NSPasteboardTypePNG), &mut over)
+                    .map(|data| ClipboardImage {
+                        format: ImageFormat::Png,
+                        data,
+                    })
+                    .or_else(|| {
+                        bytes(pb.dataForType(NSPasteboardTypeTIFF), &mut over).map(|data| {
+                            ClipboardImage {
+                                format: ImageFormat::Tiff,
+                                data,
+                            }
+                        })
+                    })
+            };
+            if let Some(items) = pb.pasteboardItems() {
+                for it in items.iter().take(CLIPBOARD_FILES) {
+                    if let Some(path) = it
+                        .stringForType(NSPasteboardTypeFileURL)
+                        .and_then(|u| path_of_file_url(&u.to_string()))
+                    {
+                        item.files.push(path);
+                    }
+                }
+            }
+            item.oversized = over;
+        }
+        item
+    }
+
+    pub fn clipboard_write(item: &ClipboardItem) {
+        // SAFETY: as above; the items written are made here and handed over whole.
+        unsafe {
+            let pb = NSPasteboard::generalPasteboard();
+            pb.clearContents();
+            let mut items: Vec<_> = Vec::new();
+            let main = NSPasteboardItem::new();
+            let mut any = false;
+            if let Some(t) = &item.text {
+                main.setString_forType(&NSString::from_str(t), NSPasteboardTypeString);
+                any = true;
+            }
+            if let Some(h) = &item.html {
+                main.setString_forType(&NSString::from_str(h), NSPasteboardTypeHTML);
+                any = true;
+            }
+            if let Some(img) = &item.image {
+                let ty = match img.format {
+                    ImageFormat::Png => NSPasteboardTypePNG,
+                    ImageFormat::Tiff => NSPasteboardTypeTIFF,
+                };
+                main.setData_forType(&NSData::with_bytes(&img.data), ty);
+                any = true;
+            }
+            if any {
+                items.push(ProtocolObject::<dyn NSPasteboardWriting>::from_retained(
+                    main,
+                ));
+            }
+            for f in item.files.iter().take(CLIPBOARD_FILES) {
+                let it = NSPasteboardItem::new();
+                it.setString_forType(
+                    &NSString::from_str(&file_url_of_path(f)),
+                    NSPasteboardTypeFileURL,
+                );
+                items.push(ProtocolObject::<dyn NSPasteboardWriting>::from_retained(it));
+            }
+            if !items.is_empty() {
+                pb.writeObjects(&NSArray::from_vec(items));
+            }
         }
     }
 }
 
 #[cfg(not(target_os = "macos"))]
 mod imp {
+    use super::ClipboardItem;
+
     pub fn reduce_motion() -> bool {
         false
     }
 
-    pub fn clipboard_read() -> Option<String> {
+    pub fn clipboard_read_text() -> Option<String> {
         None
     }
 
-    pub fn clipboard_write(_text: &str) {}
+    pub fn clipboard_read(_picture: bool) -> ClipboardItem {
+        ClipboardItem::default()
+    }
+
+    pub fn clipboard_write(_item: &ClipboardItem) {}
 }

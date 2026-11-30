@@ -2,6 +2,7 @@
 
 use crate::el::Key;
 use crate::theme::{SchemeChoice, Theme};
+use weft_platform::ClipboardItem;
 
 /// One thing a handler asked for, in the order it asked.
 #[derive(Clone, Debug, PartialEq)]
@@ -17,6 +18,7 @@ pub(crate) enum Request {
     ScrollToEnd(Key),
     ScrollToRow(Key, usize),
     Copy(String),
+    CopyRich(Box<ClipboardItem>),
     CopySelection { markdown: bool },
     Frame,
 }
@@ -128,6 +130,13 @@ impl Act {
     /// pasteboard; a runtime with no window keeps it in memory (`Runtime::clipboard`).
     pub fn copy(&mut self, text: impl Into<String>) {
         self.requests.push(Request::Copy(text.into()));
+    }
+
+    /// Puts several forms of one copy on the clipboard at once: its text, HTML, a picture, files
+    /// (`ClipboardItem`). A program that pastes takes the richest form it knows; a field takes
+    /// the text.
+    pub fn copy_rich(&mut self, item: ClipboardItem) {
+        self.requests.push(Request::CopyRich(Box::new(item)));
     }
 
     /// Copies the text the person has selected in the window (not in a field) to the clipboard

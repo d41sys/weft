@@ -357,8 +357,11 @@ impl<S: 'static> Markdown<S> {
             );
             let (src, range) = (Rc::clone(src), range.clone());
             memo(key.clone(), version, move || {
-                view::block(&block, k.clone(), &Ctx::new(&theme, &opts))
-                    .markdown_source(Rc::clone(&src), range.clone())
+                view::block(&block, k.clone(), &Ctx::new(&theme, &opts)).markdown_source(
+                    Rc::clone(&src),
+                    range.clone(),
+                    crate::html::to_html,
+                )
             })
         };
         let mut root = col().key(self.opts.key.clone()).gap(gap);

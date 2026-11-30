@@ -1,0 +1,48 @@
+# Vietnamese Telex: "tieesng Vieejt", the space that ends the first word included.
+#
+# Two ways an input method of this kind works. The first word is typed the way the system's own
+# Telex does it: every key marks the word so far (aa makes â, ee ê, s puts a rising tone on the
+# vowel before it, j a heavy one) and the space that ends the word commits it with the space,
+# as one change. The second is typed the way a method that commits as it goes does it: each
+# letter is put in, and ee and j rewrite the letter typed before by naming it in the text.
+size 320 200
+focus line
+
+# t i e e s n g
+ime-marked t 1 0
+expect line preedit = t
+ime-marked ti 2 0
+ime-marked tie 3 0
+ime-marked tiê 3 0
+ime-marked tiế 3 0
+ime-marked tiến 4 0
+ime-marked tiếng 5 0
+expect line preedit = tiếng
+expect line value = ""
+expect changes text = 0
+
+# The space ends the word.
+ime-insert "tiếng "
+expect line value = "tiếng "
+expect line preedit = ""
+expect changes text = 1
+
+# V i e: put in as typed.
+ime-insert V
+ime-insert i
+ime-insert e
+expect line value = "tiếng Vie"
+# e: ee is ê, which takes the place of the e before it (UTF-16 units 8 to 9).
+ime-insert ê 8 1
+expect line value = "tiếng Viê"
+# j: a heavy tone on that ê.
+ime-insert ệ 8 1
+expect line value = "tiếng Việ"
+# t
+ime-insert t
+expect line value = tiếng Việt
+expect line caret = 10
+
+# One change for each: the first word, and V, i, e, ê, ệ, t.
+expect changes text = 7
+expect submits text = 0

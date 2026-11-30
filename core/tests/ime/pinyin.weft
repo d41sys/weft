@@ -1,0 +1,34 @@
+# Chinese Pinyin: "nihao", the candidates, and the space that picks the first.
+#
+# The letters are shown as pinyin, marked, while they are typed; the candidate window is the
+# input method's own and the field hears nothing of it. Backspace shortens the marked text.
+# The space picks the first candidate and the input method commits it.
+size 320 200
+focus line
+
+ime-marked n 1 0
+ime-marked ni 2 0
+ime-marked "ni h" 4 0
+ime-marked "ni ha" 5 0
+ime-marked "ni hao" 6 0
+expect line preedit = ni hao
+expect line value = ""
+
+# A slip: Backspace, and the letter again.
+ime-marked "ni ha" 5 0
+expect line preedit = ni ha
+ime-marked "ni hao" 6 0
+
+# Space: the first candidate.
+ime-insert 你好
+expect line value = 你好
+expect line preedit = ""
+expect line caret = 2
+expect changes text = 1
+
+# A second phrase goes after it; the full stop of the method is one more commit.
+ime-marked "xie xie" 7 0
+ime-insert 谢谢
+ime-insert 。
+expect line value = 你好谢谢。
+expect changes text = 3

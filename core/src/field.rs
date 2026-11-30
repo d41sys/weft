@@ -22,6 +22,7 @@ use weft_base::Point;
 use weft_edit::{
     EditBuffer, LineNav, Motion, Unit, grapheme_after, grapheme_before, grapheme_start,
 };
+use weft_platform::ClipboardItem;
 use weft_text::TextLayout;
 
 use crate::act::Act;
@@ -41,6 +42,9 @@ pub(crate) const BLINK_HALF: f32 = 0.53;
 
 /// What `on_change` runs: the state, the window and the text the field has now.
 pub(crate) type ChangeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+
+/// What `on_paste` runs: the state, the window and what was pasted that is not text.
+pub(crate) type PasteHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ClipboardItem)>;
 
 /// Which part of a field an element is, for the elements the runtime makes for it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -65,6 +69,7 @@ pub(crate) struct FieldProps<S> {
     pub max_len: Option<usize>,
     pub on_change: Option<ChangeHandler<S>>,
     pub on_submit: Option<Handler<S>>,
+    pub on_paste: Option<PasteHandler<S>>,
     pub min_rows: u32,
     pub max_rows: Option<u32>,
     pub submit_on_enter: bool,
@@ -96,6 +101,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         max_len: None,
         on_change: None,
         on_submit: None,
+        on_paste: None,
         min_rows: if multiline { 2 } else { 1 },
         max_rows: None,
         submit_on_enter: false,
@@ -163,6 +169,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn on_change(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
         self.field_props("on_change").on_change = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when a picture or files are pasted into the field, with what was pasted
+    /// (`ClipboardItem`: its `image`, its `files`). Without it such a paste does nothing. A paste
+    /// that has text is that text; HTML or RTF alone is turned into plain text; a paste over
+    /// 20 MB is refused.
+    #[track_caller]
+    pub fn on_paste(mut self, handler: impl Fn(&mut S, &mut Act, ClipboardItem) + 'static) -> Self {
+        self.field_props("on_paste").on_paste = Some(Rc::new(handler));
         self
     }
 

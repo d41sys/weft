@@ -57,6 +57,8 @@ impl CopySep {
 pub(crate) struct SourceRef {
     pub text: Rc<String>,
     pub range: Range<usize>,
+    /// Makes HTML of a piece of that Markdown, for the clipboard.
+    pub html: fn(&str) -> String,
 }
 
 impl<S> El<S> {
@@ -94,12 +96,39 @@ impl<S> El<S> {
     }
 
     /// Says that this element was made from `range` of the Markdown `text`: copying as Markdown
-    /// gives that slice when a selection covers all the text in the element.
+    /// gives that slice when a selection covers all the text in the element, and a plain copy
+    /// writes `html` of it beside the text (so a list pastes as a list, a table as a table).
     #[track_caller]
-    pub fn markdown_source(mut self, text: Rc<String>, range: Range<usize>) -> Self {
-        self.p().source = Some(Box::new(SourceRef { text, range }));
+    pub fn markdown_source(
+        mut self,
+        text: Rc<String>,
+        range: Range<usize>,
+        html: fn(&str) -> String,
+    ) -> Self {
+        self.p().source = Some(Box::new(SourceRef { text, range, html }));
         self
     }
+}
+
+/// `text` as HTML text: the characters that mean something in HTML written as themselves.
+pub(crate) fn escape_html(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// `text` as a paragraph of HTML, a line break where it has a newline.
+pub(crate) fn paragraph_html(text: &str) -> String {
+    format!("<p>{}</p>\n", escape_html(text).replace('\n', "<br>\n"))
 }
 
 // ---- Positions ----

@@ -10,14 +10,15 @@ accesskit_winit.workspace = true
 weft-base.workspace = true
 weft-gfx.workspace = true
 weft-text.workspace = true
+objc2.workspace = true
 objc2-foundation.workspace = true
 pollster.workspace = true
 wgpu.workspace = true
 winit.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSPasteboard", "NSWorkspace"] }
-objc2-foundation = { workspace = true, features = ["NSString"] }
+objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSPasteboard", "NSPasteboardItem", "NSWorkspace"] }
+objc2-foundation = { workspace = true, features = ["NSString", "NSRange", "NSGeometry", "NSArray", "NSData"] }
 
 [lints]
 workspace = true

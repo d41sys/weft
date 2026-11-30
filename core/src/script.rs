@@ -26,12 +26,22 @@
 //! dblclick 40 60            # two clicks in a row (a word is selected); tripleclick: three
 //! shift-click 90 60         # a click with Shift held (grows a field's selection)
 //! paste some text           # puts the text into the focused field, as a paste does
+//! paste-html <p>Hi</p>      # the clipboard holds only this HTML, and it is pasted: a field takes
+//!                           # its text
 //! select-all                # selects all the text of the focused field; with none, all the
 //!                           # selectable text in the scroll view that has the focus, or the window
 //! copy                      # Cmd+C's copy of the selection of text outside fields
 //! copy-markdown             # ... as Markdown: the source of the blocks it covers
 //! ime-preedit tie           # the input method composes this text (replacing the selection)
 //! ime-commit tiếng          # ... and commits this text; ime-cancel drops the composition
+//! ime-marked "tiế" 3 0      # the input method marks this text (in double quotes when it has
+//!                           # spaces) with its caret at 3 and 0 long, in UTF-16 units of the text;
+//!                           # two more numbers, `5 2`, are the place in the document of what the
+//!                           # text replaces, from 5 and 2 long, in UTF-16 units, letters that are
+//!                           # already typed included
+//! ime-insert "tiếng " 0 4   # the input method puts this text in, in the place of what it marked,
+//!                           # or, with two numbers, of that place of the document
+//! ime-unmark                # it takes the marking away and keeps the marked text as it is
 //! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
 //! settle                    # the clock moves in steps of 16 ms until nothing is moving
 //! expect switch checked = true
@@ -46,6 +56,7 @@
 //! a11y out.json             # the tree the tool has, written to a file
 //! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard; `\n`, `\t` and
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
+//! expect-clipboard-html <ul>  # the HTML that a copy put on the clipboard has this in it
 //! expect-missing dialog     # no element has this key
 //! shot out.png              # the picture, written to a file
 //! tree out.json             # the elements, written to a file
@@ -88,6 +99,7 @@
 
 use std::fmt;
 use std::io::Cursor;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -312,7 +324,18 @@ enum Cmd {
     ImePreedit(String),
     ImeCommit(String),
     ImeCancel,
+    ImeMarked {
+        text: String,
+        selected: Range<usize>,
+        replace: Option<Range<usize>>,
+    },
+    ImeInsert {
+        text: String,
+        replace: Option<Range<usize>>,
+    },
+    ImeUnmark,
     Paste(String),
+    PasteHtml(String),
     SelectAll,
     Copy,
     CopyMarkdown,
@@ -334,6 +357,7 @@ enum Cmd {
         want: String,
     },
     ExpectClipboard(String),
+    ExpectClipboardHtml(String),
     ExpectMissing(String),
     Shot(PathBuf),
     Tree(PathBuf),
@@ -370,6 +394,54 @@ impl<'a> Words<'a> {
             .ok()
             .filter(|v| v.is_finite())
             .ok_or_else(|| format!("{what} must be a number, got `{w}`"))
+    }
+
+    /// A whole number (a place in UTF-16 units).
+    fn index(&mut self, what: &str) -> Result<usize, String> {
+        let w = self.word(what)?;
+        w.parse::<usize>()
+            .map_err(|_| format!("{what} must be a whole number, got `{w}`"))
+    }
+
+    /// A text that may hold spaces: a word, or what is between double quotes (`\"` is a quote,
+    /// and `\n`, `\t` and `\\` are as in `expect-clipboard`).
+    fn text(&mut self, what: &str) -> Result<String, String> {
+        let t = self.rest.trim_start();
+        let Some(inner) = t.strip_prefix('"') else {
+            return Ok(unescape(self.word(what)?));
+        };
+        let mut end = None;
+        let mut chars = inner.char_indices();
+        while let Some((i, c)) = chars.next() {
+            match c {
+                '\\' => {
+                    chars.next();
+                }
+                '"' => {
+                    end = Some(i);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        let Some(end) = end else {
+            return Err(format!(
+                "`{}` has a text with no closing quote",
+                self.command
+            ));
+        };
+        self.rest = &inner[end + 1..];
+        Ok(unescape(&inner[..end].replace("\\\"", "\"")))
+    }
+
+    /// An optional place `start length`, as a range.
+    fn place(&mut self, what: &str) -> Result<Option<Range<usize>>, String> {
+        if self.rest.trim().is_empty() {
+            return Ok(None);
+        }
+        let start = self.index(what)?;
+        let len = self.index("a length")?;
+        Ok(Some(start..start.saturating_add(len)))
     }
 
     fn end(&mut self) -> Result<(), String> {
@@ -514,7 +586,30 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
         }
         "ime-preedit" => Cmd::ImePreedit(rest_text(rest, name)?),
         "ime-commit" => Cmd::ImeCommit(rest_text(rest, name)?),
+        "ime-marked" => {
+            let text = w.text("the marked text")?;
+            let start = w.index("where the input method's caret starts")?;
+            let len = w.index("how long its selection is")?;
+            let replace = w.place("where the text it replaces starts")?;
+            w.end()?;
+            Cmd::ImeMarked {
+                text,
+                selected: start..start.saturating_add(len),
+                replace,
+            }
+        }
+        "ime-insert" => {
+            let text = w.text("the text")?;
+            let replace = w.place("where the text it replaces starts")?;
+            w.end()?;
+            Cmd::ImeInsert { text, replace }
+        }
+        "ime-unmark" => {
+            w.end()?;
+            Cmd::ImeUnmark
+        }
         "paste" => Cmd::Paste(rest_text(rest, name)?),
+        "paste-html" => Cmd::PasteHtml(rest_text(rest, name)?),
         "ime-cancel" => {
             w.end()?;
             Cmd::ImeCancel
@@ -573,6 +668,13 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 _ => raw,
             };
             Cmd::ExpectClipboard(unescape(text))
+        }
+        "expect-clipboard-html" => {
+            let raw = w.rest.trim();
+            if raw.is_empty() {
+                return Err("`expect-clipboard-html` needs the text".into());
+            }
+            Cmd::ExpectClipboardHtml(unescape(raw))
         }
         "expect-missing" => {
             let key = w.word("a key")?.to_string();
@@ -823,6 +925,25 @@ fn execute<S>(
                 return Err(NO_FIELD.into());
             }
         }
+        Cmd::ImeMarked {
+            text,
+            selected,
+            replace,
+        } => {
+            if !rt.ime_marked(text, selected.clone(), replace.clone()) {
+                return Err(NO_FIELD.into());
+            }
+        }
+        Cmd::ImeInsert { text, replace } => {
+            if !rt.ime_insert(text, replace.clone()) {
+                return Err(NO_FIELD.into());
+            }
+        }
+        Cmd::ImeUnmark => {
+            if !rt.ime_unmark() {
+                return Err("nothing is marked".into());
+            }
+        }
         Cmd::ImeCancel => {
             if !rt.ime_cancel() {
                 return Err("nothing is being composed".into());
@@ -830,6 +951,15 @@ fn execute<S>(
         }
         Cmd::Paste(text) => {
             if !rt.paste_text(text) {
+                return Err("no text field has the focus".into());
+            }
+        }
+        Cmd::PasteHtml(html) => {
+            rt.set_clipboard_item(weft_platform::ClipboardItem {
+                html: Some(html.clone()),
+                ..Default::default()
+            });
+            if !rt.paste() {
                 return Err("no text field has the focus".into());
             }
         }
@@ -909,6 +1039,21 @@ fn execute<S>(
                         format!("expected the clipboard to hold {want:?}, but it holds {h:?}")
                     }
                     None => format!("expected the clipboard to hold {want:?}, but it is empty"),
+                });
+            }
+        }
+        Cmd::ExpectClipboardHtml(want) => {
+            let have = rt.clipboard_item().html;
+            if !have.as_deref().is_some_and(|h| h.contains(want.as_str())) {
+                return Err(match have {
+                    Some(h) => {
+                        format!(
+                            "expected the clipboard's HTML to have {want:?} in it, but it is {h:?}"
+                        )
+                    }
+                    None => format!(
+                        "expected the clipboard to hold HTML with {want:?}, but it has none"
+                    ),
                 });
             }
         }
