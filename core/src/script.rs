@@ -1,0 +1,986 @@
+//! Scripts: a line-based language that drives a `Runtime` the way a person would, and checks
+//! what the person would see. One command per line; a line whose first character (after
+//! spaces) is `#` is a comment, and so is a blank one.
+//!
+//! ```text
+//! size 640 420              # the logical size of the window
+//! dark on                   # the system appearance: on | off
+//! press switch              # run the on_press of the element with this key
+//! press-at 320 200          # the primary button goes down and up at a point
+//! move 10 10                # the pointer moves
+//! down 10 10                # the primary button goes down
+//! up 10 10                  # ... and up
+//! wheel 10 10 0 -40         # the wheel at a point: dx dy
+//! key Tab                   # a key, with any of: shift cmd alt ctrl
+//! key a cmd shift
+//! type Hello there          # each character of the rest of the line is a key event
+//! focus switch              # give the focus to the element with this key
+//! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
+//! settle                    # the clock moves in steps of 16 ms until nothing is moving
+//! expect switch checked = true
+//! expect title text contains weft
+//! expect card w > 300
+//! expect-missing dialog     # no element has this key
+//! shot out.png              # the picture, written to a file
+//! tree out.json             # the elements, written to a file
+//! snapshot hello-light      # compared with the golden picture and tree
+//! ```
+//!
+//! `expect <key> <field> <op> <value>`: `field` is one of `text label checked focused hovered
+//! disabled x y w h`; `op` is `=`, `!=`, `<`, `>` (numbers only) or `contains` (text only).
+//! The value is the rest of the line; put it in double quotes to keep spaces at its ends. A
+//! missing text or label reads as the empty string, a missing flag as `false`. A number
+//! equals another when they differ by less than 0.005.
+//!
+//! `snapshot <name>` writes `<name>.png` and `<name>.json` in `Options::snapshots` when
+//! `Options::update` is set (the command line sets it with `WEFT_UPDATE_SNAPSHOTS=1`);
+//! otherwise it compares with them. The tree must be equal. The picture must have the same size
+//! and at most [`PICTURE_TOLERANCE`] of its pixels may differ by more than [`CHANNEL_TOLERANCE`]
+//! in any channel. A picture that does not match is written next to its golden as
+//! `<name>.actual.png`, and a tree as `<name>.actual.json`.
+//!
+//! The whole script is read before anything runs, so a typo on the last line stops it before
+//! the first. A failing line stops the run with an error that prints as `file:line: message`.
+//! Nothing in a script reads the wall clock: `tick` and `settle` move the runtime's clock
+//! (`Runtime::advance`) by themselves. What a press sets moving keeps moving, so a script
+//! `settle`s (or `tick`s) after a press before it expects a place or a colour or takes a
+//! snapshot; `settle` fails when motion has not ended after [`SETTLE_LIMIT_MS`] of that time.
+
+use std::fmt;
+use std::io::Cursor;
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+use weft_gfx::{RgbaImage, encode_png};
+
+use crate::{KeyEvent, Mods, Runtime};
+
+/// The share of a picture's pixels that may differ from the golden.
+pub const PICTURE_TOLERANCE: f64 = 0.005;
+
+/// A pixel differs when any channel is further than this from the golden's.
+pub const CHANNEL_TOLERANCE: u8 = 8;
+
+/// Longest step of the clock `tick` and `settle` take, in milliseconds.
+const TICK_STEP_MS: u32 = 16;
+
+/// How much simulated time `settle` waits for motion to end, in milliseconds.
+pub const SETTLE_LIMIT_MS: u32 = 10_000;
+
+/// How a script runs.
+#[derive(Clone, Debug)]
+pub struct Options {
+    /// What errors call the script: usually its path.
+    pub name: String,
+    /// Where `snapshot` keeps its goldens.
+    pub snapshots: PathBuf,
+    /// `snapshot` writes the goldens instead of comparing with them.
+    pub update: bool,
+    /// Pictures are drawn and compared. Off on a machine with no GPU: `shot` is skipped and
+    /// `snapshot` compares the tree alone. `Report::pictures_skipped` counts what was skipped.
+    pub pictures: bool,
+}
+
+impl Options {
+    /// Compare with goldens in `snapshots`, pictures on.
+    pub fn new(name: impl Into<String>, snapshots: impl Into<PathBuf>) -> Options {
+        Options {
+            name: name.into(),
+            snapshots: snapshots.into(),
+            update: false,
+            pictures: true,
+        }
+    }
+
+    /// As `new`, then `WEFT_UPDATE_SNAPSHOTS=1` turns on `update` and a set `WEFT_NO_GPU` turns
+    /// off `pictures`.
+    pub fn from_env(name: impl Into<String>, snapshots: impl Into<PathBuf>) -> Options {
+        let mut o = Options::new(name, snapshots);
+        o.update = std::env::var("WEFT_UPDATE_SNAPSHOTS").is_ok_and(|v| v == "1");
+        o.pictures = std::env::var_os("WEFT_NO_GPU").is_none();
+        o
+    }
+}
+
+/// What a script that ran to its end did.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Report {
+    /// Commands run (blank lines and comments are not commands).
+    pub commands: usize,
+    /// Snapshots compared with their goldens.
+    pub compared: usize,
+    /// Snapshots written as goldens.
+    pub written: usize,
+    /// Pictures not drawn or compared because `Options::pictures` is off.
+    pub pictures_skipped: usize,
+}
+
+/// A script that did not run to its end.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ScriptError {
+    pub file: String,
+    /// Counted from 1.
+    pub line: usize,
+    pub message: String,
+}
+
+impl fmt::Display for ScriptError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}:{}: {}", self.file, self.line, self.message)
+    }
+}
+
+impl std::error::Error for ScriptError {}
+
+/// Runs the script against the runtime. Stops at the first line that fails.
+pub fn run<S>(rt: &mut Runtime<S>, source: &str, opts: &Options) -> Result<Report, ScriptError> {
+    let fail = |line: usize, message: String| ScriptError {
+        file: opts.name.clone(),
+        line,
+        message,
+    };
+    let mut commands = Vec::new();
+    for (i, text) in source.lines().enumerate() {
+        match parse_line(text) {
+            Ok(Some(c)) => commands.push((i + 1, c)),
+            Ok(None) => {}
+            Err(m) => return Err(fail(i + 1, m)),
+        }
+    }
+    let mut report = Report::default();
+    for (line, cmd) in commands {
+        execute(rt, &cmd, opts, &mut report).map_err(|m| fail(line, m))?;
+        report.commands += 1;
+    }
+    Ok(report)
+}
+
+// ---- Parsing ----
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Field {
+    Text,
+    Label,
+    Checked,
+    Focused,
+    Hovered,
+    Disabled,
+    X,
+    Y,
+    W,
+    H,
+}
+
+impl Field {
+    fn parse(s: &str) -> Option<Field> {
+        Some(match s {
+            "text" => Field::Text,
+            "label" => Field::Label,
+            "checked" => Field::Checked,
+            "focused" => Field::Focused,
+            "hovered" => Field::Hovered,
+            "disabled" => Field::Disabled,
+            "x" => Field::X,
+            "y" => Field::Y,
+            "w" => Field::W,
+            "h" => Field::H,
+            _ => return None,
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Op {
+    Eq,
+    Ne,
+    Lt,
+    Gt,
+    Contains,
+}
+
+impl Op {
+    fn as_str(self) -> &'static str {
+        match self {
+            Op::Eq => "=",
+            Op::Ne => "!=",
+            Op::Lt => "<",
+            Op::Gt => ">",
+            Op::Contains => "contains",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Want {
+    Text(String),
+    Bool(bool),
+    Num(f32),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Cmd {
+    Size(f32, f32),
+    Dark(bool),
+    Press(String),
+    PressAt(f32, f32),
+    Move(f32, f32),
+    Down(f32, f32),
+    Up(f32, f32),
+    Wheel(f32, f32, f32, f32),
+    Key(KeyEvent),
+    Type(String),
+    Focus(String),
+    Tick(u32),
+    Settle,
+    Expect {
+        key: String,
+        field: Field,
+        op: Op,
+        want: Want,
+    },
+    ExpectMissing(String),
+    Shot(PathBuf),
+    Tree(PathBuf),
+    Snapshot(String),
+}
+
+/// The words of a line, one at a time; what is left is `rest`.
+struct Words<'a> {
+    command: &'a str,
+    rest: &'a str,
+}
+
+impl<'a> Words<'a> {
+    fn next(&mut self) -> Option<&'a str> {
+        let t = self.rest.trim_start();
+        if t.is_empty() {
+            self.rest = t;
+            return None;
+        }
+        let end = t.find(char::is_whitespace).unwrap_or(t.len());
+        let (word, rest) = t.split_at(end);
+        self.rest = rest;
+        Some(word)
+    }
+
+    fn word(&mut self, what: &str) -> Result<&'a str, String> {
+        self.next()
+            .ok_or_else(|| format!("`{}` needs {what}", self.command))
+    }
+
+    fn num(&mut self, what: &str) -> Result<f32, String> {
+        let w = self.word(what)?;
+        w.parse::<f32>()
+            .ok()
+            .filter(|v| v.is_finite())
+            .ok_or_else(|| format!("{what} must be a number, got `{w}`"))
+    }
+
+    fn end(&mut self) -> Result<(), String> {
+        match self.next() {
+            None => Ok(()),
+            Some(extra) => Err(format!(
+                "`{}` has more than it takes: `{extra}`",
+                self.command
+            )),
+        }
+    }
+}
+
+fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
+    let line = line.trim_start();
+    if line.is_empty() || line.starts_with('#') {
+        return Ok(None);
+    }
+    let name_end = line.find(char::is_whitespace).unwrap_or(line.len());
+    let (name, rest) = line.split_at(name_end);
+    let mut w = Words {
+        command: name,
+        rest,
+    };
+    let cmd = match name {
+        "size" => {
+            let (width, height) = (w.num("a width")?, w.num("a height")?);
+            w.end()?;
+            if width < 1.0 || height < 1.0 {
+                return Err("`size` wants a width and a height of at least 1".into());
+            }
+            Cmd::Size(width, height)
+        }
+        "dark" => {
+            let v = match w.word("`on` or `off`")? {
+                "on" => true,
+                "off" => false,
+                other => return Err(format!("`dark` wants `on` or `off`, got `{other}`")),
+            };
+            w.end()?;
+            Cmd::Dark(v)
+        }
+        "press" => {
+            let key = w.word("a key")?.to_string();
+            w.end()?;
+            Cmd::Press(key)
+        }
+        "press-at" | "move" | "down" | "up" => {
+            let (x, y) = (w.num("x")?, w.num("y")?);
+            w.end()?;
+            match name {
+                "press-at" => Cmd::PressAt(x, y),
+                "move" => Cmd::Move(x, y),
+                "down" => Cmd::Down(x, y),
+                _ => Cmd::Up(x, y),
+            }
+        }
+        "wheel" => {
+            let c = Cmd::Wheel(w.num("x")?, w.num("y")?, w.num("dx")?, w.num("dy")?);
+            w.end()?;
+            c
+        }
+        "key" => {
+            let mut ev = KeyEvent::new(w.word("a key name")?);
+            while let Some(m) = w.next() {
+                match m {
+                    "shift" => ev.mods.shift = true,
+                    "cmd" => ev.mods.cmd = true,
+                    "alt" => ev.mods.alt = true,
+                    "ctrl" => ev.mods.ctrl = true,
+                    other => {
+                        return Err(format!(
+                            "`key` knows the modifiers shift, cmd, alt and ctrl, not `{other}`"
+                        ));
+                    }
+                }
+            }
+            Cmd::Key(ev)
+        }
+        "type" => {
+            // The text is the rest of the line after one separator, spaces and all.
+            let text = rest.strip_prefix(char::is_whitespace).unwrap_or(rest);
+            if text.is_empty() {
+                return Err("`type` needs text".into());
+            }
+            Cmd::Type(text.to_string())
+        }
+        "focus" => {
+            let key = w.word("a key")?.to_string();
+            w.end()?;
+            Cmd::Focus(key)
+        }
+        "tick" => {
+            let v = w.word("milliseconds")?;
+            let ms = v
+                .parse::<u32>()
+                .map_err(|_| format!("`tick` wants whole milliseconds, got `{v}`"))?;
+            w.end()?;
+            Cmd::Tick(ms)
+        }
+        "settle" => {
+            w.end()?;
+            Cmd::Settle
+        }
+        "expect" => parse_expect(&mut w)?,
+        "expect-missing" => {
+            let key = w.word("a key")?.to_string();
+            w.end()?;
+            Cmd::ExpectMissing(key)
+        }
+        "shot" | "tree" => {
+            let file = w.word("a file name")?;
+            w.end()?;
+            if name == "shot" {
+                Cmd::Shot(PathBuf::from(file))
+            } else {
+                Cmd::Tree(PathBuf::from(file))
+            }
+        }
+        "snapshot" => {
+            let n = w.word("a name")?;
+            w.end()?;
+            let ok = !n.starts_with('.')
+                && n.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'));
+            if !ok {
+                return Err(format!(
+                    "a snapshot name is letters, digits, `-`, `_` and `.`, and does not start with `.`; got `{n}`"
+                ));
+            }
+            Cmd::Snapshot(n.to_string())
+        }
+        other => return Err(format!("unknown command `{other}`")),
+    };
+    Ok(Some(cmd))
+}
+
+fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
+    let key = w.word("a key")?.to_string();
+    let field_name = w.word("a field")?;
+    let field = Field::parse(field_name).ok_or_else(|| {
+        format!(
+            "`{field_name}` is not a field; the fields are text label checked focused hovered \
+             disabled x y w h"
+        )
+    })?;
+    let op = match w.word("an operator")? {
+        "=" => Op::Eq,
+        "!=" => Op::Ne,
+        "<" => Op::Lt,
+        ">" => Op::Gt,
+        "contains" => Op::Contains,
+        other => {
+            return Err(format!(
+                "`{other}` is not an operator; the operators are = != < > contains"
+            ));
+        }
+    };
+    let raw = w.rest.trim();
+    if raw.is_empty() {
+        return Err("`expect` needs a value".into());
+    }
+    let value = match raw.strip_prefix('"').and_then(|r| r.strip_suffix('"')) {
+        Some(inner) if raw.len() >= 2 => inner,
+        _ => raw,
+    };
+    let want = match field {
+        Field::Text | Field::Label => Want::Text(value.to_string()),
+        Field::Checked | Field::Focused | Field::Hovered | Field::Disabled => match value {
+            "true" => Want::Bool(true),
+            "false" => Want::Bool(false),
+            _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
+        },
+        Field::X | Field::Y | Field::W | Field::H => Want::Num(
+            value
+                .parse::<f32>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .ok_or_else(|| format!("`{field_name}` is a number, got `{value}`"))?,
+        ),
+    };
+    match (&want, op) {
+        (Want::Num(_), Op::Contains) | (Want::Bool(_), Op::Contains) => {
+            return Err(format!(
+                "`contains` is for text; `{field_name}` is not text"
+            ));
+        }
+        (Want::Text(_), Op::Lt | Op::Gt) | (Want::Bool(_), Op::Lt | Op::Gt) => {
+            return Err(format!(
+                "`{}` is for numbers; `{field_name}` is not a number",
+                op.as_str()
+            ));
+        }
+        _ => {}
+    }
+    Ok(Cmd::Expect {
+        key,
+        field,
+        op,
+        want,
+    })
+}
+
+// ---- Running ----
+
+fn execute<S>(
+    rt: &mut Runtime<S>,
+    cmd: &Cmd,
+    opts: &Options,
+    report: &mut Report,
+) -> Result<(), String> {
+    match cmd {
+        Cmd::Size(w, h) => {
+            let scale = rt.scale();
+            rt.resize((*w, *h), scale);
+        }
+        Cmd::Dark(on) => rt.set_dark(*on),
+        Cmd::Press(key) => {
+            if rt.rect_of(key).is_none() {
+                return Err(format!("no element has the key `{key}`"));
+            }
+            if !rt.press_key(key) {
+                return Err(format!(
+                    "`{key}` cannot be pressed: it is disabled or has no on_press"
+                ));
+            }
+        }
+        Cmd::PressAt(x, y) => {
+            rt.press_at(*x, *y);
+        }
+        Cmd::Move(x, y) => rt.pointer_move(*x, *y),
+        Cmd::Down(x, y) => rt.pointer_down(*x, *y),
+        Cmd::Up(x, y) => {
+            rt.pointer_up(*x, *y);
+        }
+        Cmd::Wheel(x, y, dx, dy) => {
+            rt.wheel(*x, *y, *dx, *dy);
+        }
+        Cmd::Key(ev) => {
+            rt.key_down(ev);
+        }
+        Cmd::Type(text) => {
+            for c in text.chars() {
+                let key = if c == ' ' {
+                    "Space".to_string()
+                } else {
+                    c.to_string()
+                };
+                rt.key_down(&KeyEvent {
+                    key,
+                    mods: Mods::default(),
+                });
+            }
+        }
+        Cmd::Focus(key) => {
+            if !rt.focus(key) {
+                return Err(format!(
+                    "`{key}` cannot take the focus: no such element, not focusable, or disabled"
+                ));
+            }
+        }
+        Cmd::Tick(ms) => {
+            let mut left = *ms;
+            while left > 0 {
+                let step = left.min(TICK_STEP_MS);
+                rt.advance(step as f32 / 1000.0);
+                left -= step;
+            }
+            rt.frame();
+        }
+        Cmd::Settle => {
+            let mut waited = 0;
+            while rt.is_animating() {
+                if waited >= SETTLE_LIMIT_MS {
+                    return Err(format!(
+                        "still moving after {} s of simulated time",
+                        SETTLE_LIMIT_MS / 1000
+                    ));
+                }
+                rt.advance(TICK_STEP_MS as f32 / 1000.0);
+                waited += TICK_STEP_MS;
+            }
+            rt.frame();
+        }
+        Cmd::Expect {
+            key,
+            field,
+            op,
+            want,
+        } => expect(&rt.tree(), key, *field, *op, want)?,
+        Cmd::ExpectMissing(key) => {
+            if find(&rt.tree(), key).is_some() {
+                return Err(format!("`{key}` is there, and was expected to be missing"));
+            }
+        }
+        Cmd::Shot(path) => {
+            if opts.pictures {
+                let image = rt.snapshot()?;
+                write(path, &encode_png(&image))?;
+            } else {
+                report.pictures_skipped += 1;
+            }
+        }
+        Cmd::Tree(path) => write(path, tree_text(&rt.tree()).as_bytes())?,
+        Cmd::Snapshot(name) => snapshot(rt, name, opts, report)?,
+    }
+    Ok(())
+}
+
+fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+        std::fs::create_dir_all(dir).map_err(|e| format!("cannot make {}: {e}", dir.display()))?;
+    }
+    std::fs::write(path, bytes).map_err(|e| format!("cannot write {}: {e}", path.display()))
+}
+
+/// The first node in the tree with this key.
+fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
+    if node.get("key").and_then(Value::as_str) == Some(key) {
+        return Some(node);
+    }
+    node.get("children")?
+        .as_array()?
+        .iter()
+        .find_map(|c| find(c, key))
+}
+
+fn number(n: f32) -> String {
+    format!("{n}")
+}
+
+fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<(), String> {
+    let node = find(tree, key).ok_or_else(|| format!("no element has the key `{key}`"))?;
+    let bound = |name: &str| node["bounds"][name].as_f64().unwrap_or(f64::NAN) as f32;
+    let flag = |name: &str| node.get(name).and_then(Value::as_bool).unwrap_or(false);
+    let string = |name: &str| node.get(name).and_then(Value::as_str).unwrap_or("");
+    let (ok, actual) = match want {
+        Want::Text(w) => {
+            let a = string(if field == Field::Text {
+                "text"
+            } else {
+                "label"
+            });
+            let ok = match op {
+                Op::Eq => a == w,
+                Op::Ne => a != w,
+                _ => a.contains(w.as_str()),
+            };
+            (ok, format!("{a:?}"))
+        }
+        Want::Bool(w) => {
+            let name = match field {
+                Field::Checked => "checked",
+                Field::Focused => "focused",
+                Field::Hovered => "hovered",
+                _ => "disabled",
+            };
+            let a = flag(name);
+            (if op == Op::Eq { a == *w } else { a != *w }, a.to_string())
+        }
+        Want::Num(w) => {
+            let a = bound(match field {
+                Field::X => "x",
+                Field::Y => "y",
+                Field::W => "w",
+                _ => "h",
+            });
+            let ok = match op {
+                Op::Eq => (a - w).abs() < 0.005,
+                Op::Ne => (a - w).abs() >= 0.005,
+                Op::Lt => a < *w,
+                _ => a > *w,
+            };
+            (ok, number(a))
+        }
+    };
+    if ok {
+        return Ok(());
+    }
+    let wanted = match want {
+        Want::Text(w) => format!("{w:?}"),
+        Want::Bool(b) => b.to_string(),
+        Want::Num(n) => number(*n),
+    };
+    let field_name = format!("{field:?}").to_lowercase();
+    Err(format!(
+        "expected {key}.{field_name} {} {wanted}, but it is {actual}",
+        op.as_str()
+    ))
+}
+
+// ---- Snapshots ----
+
+fn tree_text(tree: &Value) -> String {
+    let mut text = serde_json::to_string_pretty(tree).expect("a tree is JSON");
+    text.push('\n');
+    text
+}
+
+/// Where two trees first differ, as a path and the two values; `None` when they are equal.
+fn first_difference(golden: &Value, now: &Value, path: &str) -> Option<String> {
+    if golden == now {
+        return None;
+    }
+    match (golden, now) {
+        (Value::Object(a), Value::Object(b)) => {
+            for (k, av) in a {
+                match b.get(k) {
+                    Some(bv) => {
+                        if let Some(d) = first_difference(av, bv, &format!("{path}/{k}")) {
+                            return Some(d);
+                        }
+                    }
+                    None => return Some(format!("{path}/{k} is gone (golden has {av})")),
+                }
+            }
+            let new = b.keys().find(|k| !a.contains_key(*k))?;
+            Some(format!("{path}/{new} is new ({})", b[new]))
+        }
+        (Value::Array(a), Value::Array(b)) => {
+            for (i, (av, bv)) in a.iter().zip(b).enumerate() {
+                if let Some(d) = first_difference(av, bv, &format!("{path}/{i}")) {
+                    return Some(d);
+                }
+            }
+            Some(format!(
+                "{path} has {} children, the golden has {}",
+                b.len(),
+                a.len()
+            ))
+        }
+        _ => Some(format!("{path}: golden {golden}, now {now}")),
+    }
+}
+
+fn decode_png(bytes: &[u8]) -> Result<RgbaImage, String> {
+    let mut reader = png::Decoder::new(Cursor::new(bytes))
+        .read_info()
+        .map_err(|e| e.to_string())?;
+    let mut data = vec![
+        0;
+        reader
+            .output_buffer_size()
+            .ok_or("the picture is too large")?
+    ];
+    let info = reader.next_frame(&mut data).map_err(|e| e.to_string())?;
+    if info.color_type != png::ColorType::Rgba || info.bit_depth != png::BitDepth::Eight {
+        return Err(format!(
+            "expected 8-bit RGBA, found {:?} {:?}",
+            info.color_type, info.bit_depth
+        ));
+    }
+    data.truncate(info.buffer_size());
+    Ok(RgbaImage {
+        width: info.width,
+        height: info.height,
+        data,
+    })
+}
+
+/// How far a picture is from its golden.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct PictureDiff {
+    /// Pixels with a channel further than `CHANNEL_TOLERANCE` from the golden's.
+    differing: usize,
+    total: usize,
+    /// The largest difference in any channel.
+    worst: u8,
+}
+
+impl PictureDiff {
+    fn share(&self) -> f64 {
+        self.differing as f64 / self.total.max(1) as f64
+    }
+}
+
+/// `None` when the sizes differ.
+fn compare_pictures(golden: &RgbaImage, now: &RgbaImage) -> Option<PictureDiff> {
+    if (golden.width, golden.height) != (now.width, now.height)
+        || golden.data.len() != now.data.len()
+    {
+        return None;
+    }
+    let mut differing = 0;
+    let mut worst = 0;
+    for (a, b) in golden.data.chunks_exact(4).zip(now.data.chunks_exact(4)) {
+        let d = a
+            .iter()
+            .zip(b)
+            .map(|(x, y)| x.abs_diff(*y))
+            .max()
+            .unwrap_or(0);
+        worst = worst.max(d);
+        if d > CHANNEL_TOLERANCE {
+            differing += 1;
+        }
+    }
+    Some(PictureDiff {
+        differing,
+        total: golden.data.len() / 4,
+        worst,
+    })
+}
+
+fn read(path: &Path, what: &str, name: &str) -> Result<Vec<u8>, String> {
+    std::fs::read(path).map_err(|e| {
+        format!(
+            "no golden {what} for `{name}` ({}: {e}); write it with WEFT_UPDATE_SNAPSHOTS=1",
+            path.display()
+        )
+    })
+}
+
+fn snapshot<S>(
+    rt: &mut Runtime<S>,
+    name: &str,
+    opts: &Options,
+    report: &mut Report,
+) -> Result<(), String> {
+    let dir = &opts.snapshots;
+    let png_path = dir.join(format!("{name}.png"));
+    let json_path = dir.join(format!("{name}.json"));
+    let actual_png = dir.join(format!("{name}.actual.png"));
+    let actual_json = dir.join(format!("{name}.actual.json"));
+    let tree = rt.tree();
+    let picture = if opts.pictures {
+        Some(rt.snapshot()?)
+    } else {
+        report.pictures_skipped += 1;
+        None
+    };
+
+    if opts.update {
+        write(&json_path, tree_text(&tree).as_bytes())?;
+        if let Some(image) = &picture {
+            write(&png_path, &encode_png(image))?;
+        }
+        let _ = std::fs::remove_file(&actual_png);
+        let _ = std::fs::remove_file(&actual_json);
+        report.written += 1;
+        return Ok(());
+    }
+
+    let mut problems = Vec::new();
+    let golden_tree = read(&json_path, "tree", name).and_then(|b| {
+        serde_json::from_slice::<Value>(&b)
+            .map_err(|e| format!("the golden tree {} is not JSON: {e}", json_path.display()))
+    })?;
+    match first_difference(&golden_tree, &tree, "") {
+        None => {
+            let _ = std::fs::remove_file(&actual_json);
+        }
+        Some(d) => {
+            write(&actual_json, tree_text(&tree).as_bytes())?;
+            problems.push(format!(
+                "the tree differs from {} at {d} (the tree now is in {})",
+                json_path.display(),
+                actual_json.display()
+            ));
+        }
+    }
+    if let Some(image) = &picture {
+        let golden = read(&png_path, "picture", name).and_then(|b| {
+            decode_png(&b).map_err(|e| format!("cannot read {}: {e}", png_path.display()))
+        })?;
+        let bad = match compare_pictures(&golden, image) {
+            None => Some(format!(
+                "the picture is {}x{} px, the golden {} is {}x{}",
+                image.width,
+                image.height,
+                png_path.display(),
+                golden.width,
+                golden.height
+            )),
+            Some(d) if d.share() > PICTURE_TOLERANCE => Some(format!(
+                "{:.3}% of the picture's pixels ({} of {}) differ by more than {} in a channel, \
+                 at most {:.1}% may (the largest difference is {}); golden {}",
+                d.share() * 100.0,
+                d.differing,
+                d.total,
+                CHANNEL_TOLERANCE,
+                PICTURE_TOLERANCE * 100.0,
+                d.worst,
+                png_path.display()
+            )),
+            Some(_) => None,
+        };
+        match bad {
+            None => {
+                let _ = std::fs::remove_file(&actual_png);
+            }
+            Some(m) => {
+                write(&actual_png, &encode_png(image))?;
+                problems.push(format!(
+                    "{m}; the picture now is in {}",
+                    actual_png.display()
+                ));
+            }
+        }
+    }
+    if problems.is_empty() {
+        report.compared += 1;
+        Ok(())
+    } else {
+        Err(format!("snapshot `{name}`: {}", problems.join("; ")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(line: &str) -> Result<Option<Cmd>, String> {
+        parse_line(line)
+    }
+
+    #[test]
+    fn blank_lines_and_comments_are_nothing() {
+        assert_eq!(parse(""), Ok(None));
+        assert_eq!(parse("   "), Ok(None));
+        assert_eq!(parse("  # press x"), Ok(None));
+    }
+
+    #[test]
+    fn type_keeps_the_text_as_written() {
+        assert_eq!(
+            parse("type  a  b # not a comment "),
+            Ok(Some(Cmd::Type(" a  b # not a comment ".into())))
+        );
+        assert!(parse("type").is_err());
+    }
+
+    #[test]
+    fn key_takes_its_modifiers_in_any_order() {
+        let Ok(Some(Cmd::Key(ev))) = parse("key a cmd shift") else {
+            panic!("not a key");
+        };
+        assert_eq!(ev.key, "a");
+        assert!(ev.mods.cmd && ev.mods.shift && !ev.mods.alt && !ev.mods.ctrl);
+        assert!(parse("key a hyper").is_err());
+    }
+
+    #[test]
+    fn expect_checks_the_field_against_the_operator() {
+        assert!(parse("expect a w > 3").is_ok());
+        assert!(parse("expect a w contains 3").is_err());
+        assert!(parse("expect a text > 3").is_err());
+        assert!(parse("expect a checked = maybe").is_err());
+        assert!(parse("expect a w = wide").is_err());
+        assert!(parse("expect a colour = red").is_err());
+        assert!(parse("expect a text").is_err());
+        assert_eq!(
+            parse("expect a text = \" x \""),
+            Ok(Some(Cmd::Expect {
+                key: "a".into(),
+                field: Field::Text,
+                op: Op::Eq,
+                want: Want::Text(" x ".into()),
+            }))
+        );
+    }
+
+    #[test]
+    fn numbers_and_counts_are_checked() {
+        assert!(parse("press-at 1").is_err());
+        assert!(parse("press-at 1 2 3").is_err());
+        assert!(parse("size 0 10").is_err());
+        assert!(parse("tick -5").is_err());
+        assert_eq!(parse("settle"), Ok(Some(Cmd::Settle)));
+        assert!(parse("settle now").is_err());
+        assert!(parse("snapshot ../x").is_err());
+        assert!(parse("frobnicate").is_err());
+    }
+
+    fn picture(w: u32, h: u32, rgba: [u8; 4]) -> RgbaImage {
+        RgbaImage {
+            width: w,
+            height: h,
+            data: rgba.repeat((w * h) as usize),
+        }
+    }
+
+    #[test]
+    fn small_differences_pass_and_large_ones_count() {
+        let a = picture(10, 10, [100, 100, 100, 255]);
+        let near = picture(10, 10, [108, 92, 100, 255]);
+        assert_eq!(compare_pictures(&a, &near).unwrap().differing, 0);
+        let mut far = a.clone();
+        far.data[0] = 120;
+        let d = compare_pictures(&a, &far).unwrap();
+        assert_eq!((d.differing, d.total, d.worst), (1, 100, 20));
+        assert!(d.share() > PICTURE_TOLERANCE);
+        assert!(compare_pictures(&a, &picture(10, 11, [100, 100, 100, 255])).is_none());
+    }
+
+    #[test]
+    fn the_first_difference_names_a_path() {
+        let a = serde_json::json!({"children": [{"w": 1.0}, {"w": 2.0}]});
+        let b = serde_json::json!({"children": [{"w": 1.0}, {"w": 3.0}]});
+        let d = first_difference(&a, &b, "").unwrap();
+        assert_eq!(d, "/children/1/w: golden 2.0, now 3.0");
+        assert!(first_difference(&a, &a, "").is_none());
+    }
+
+    #[test]
+    fn a_picture_survives_the_round_trip_through_png() {
+        let a = picture(3, 2, [1, 2, 3, 255]);
+        assert_eq!(decode_png(&encode_png(&a)).unwrap().data, a.data);
+    }
+}

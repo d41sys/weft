@@ -1,0 +1,13 @@
+# The hello example in the dark appearance. Run it with --dark: the example's view sees only
+# its own state, so it takes its colours from that flag and `dark on` alone does not change them.
+#
+#   cargo run -p weft --example hello -- --dark --script core/scripts/hello-dark.weft
+dark on
+expect switch checked = false
+press-at 460 261
+settle
+expect switch checked = true
+move 5 5
+settle
+expect switch hovered = false
+snapshot hello-dark

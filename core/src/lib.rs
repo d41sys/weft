@@ -24,7 +24,8 @@
 //! value over time instead of jumping, and one with `enter` and `exit` comes and goes the
 //! same way (see the `motion` module); the clock is the caller's: `Runtime::advance`. It
 //! needs no window: tests press elements, move the pointer, send keys, step time, read the
-//! tree as JSON and take pictures.
+//! tree as JSON and take pictures; the `script` module runs a line-based script of such
+//! steps, with expectations and snapshots.
 //! `run` shows the same runtime in a window.
 
 mod cli;
@@ -33,6 +34,7 @@ mod keep;
 pub mod motion;
 mod paint;
 mod runtime;
+pub mod script;
 mod shaping;
 mod theme;
 

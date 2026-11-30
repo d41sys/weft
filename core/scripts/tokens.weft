@@ -1,0 +1,12 @@
+# The tokens page in light, then in dark after the button is pressed.
+#
+#   cargo run -p weft --example tokens -- --script core/scripts/tokens.weft
+expect scheme label = Use dark
+expect swatch-page w = 100
+snapshot tokens-light
+
+press scheme
+settle
+dark on
+expect scheme label = Use light
+snapshot tokens-dark
