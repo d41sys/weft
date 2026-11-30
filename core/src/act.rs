@@ -1,5 +1,7 @@
 //! What a handler can ask of the window besides changing the app's state.
 
+use std::ops::Range;
+
 use crate::el::Key;
 use crate::theme::{SchemeChoice, Theme};
 use weft_platform::ClipboardItem;
@@ -20,6 +22,7 @@ pub(crate) enum Request {
     Copy(String),
     CopyRich(Box<ClipboardItem>),
     CopySelection { markdown: bool },
+    ReplaceWord(Key, Range<usize>, String),
     Frame,
 }
 
@@ -151,6 +154,21 @@ impl Act {
     pub fn copy_selection_markdown(&mut self) {
         self.requests
             .push(Request::CopySelection { markdown: true });
+    }
+
+    /// Puts `text` in the place of the misspelled word `range` (bytes of the text of the field
+    /// with this key, as `Runtime::misspellings` and `Runtime::misspelling_at` give them): what
+    /// choosing a suggestion does. It is one change, so one undo takes it back, the caret goes
+    /// after it, and `on_change` runs once. Dropped when `range` is not a misspelled word of the
+    /// text as it is when the request is met.
+    pub fn replace_word(
+        &mut self,
+        key: impl Into<Key>,
+        range: Range<usize>,
+        text: impl Into<String>,
+    ) {
+        self.requests
+            .push(Request::ReplaceWord(key.into(), range, text.into()));
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a

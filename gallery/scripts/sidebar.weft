@@ -57,9 +57,11 @@ expect nav-selection focused = true
 key ArrowDown
 expect nav-fields focused = true
 key ArrowDown
-expect nav-fields focused = true
+expect nav-spelling focused = true
+key ArrowDown
+expect nav-spelling focused = true
 settle
-expect page-fields w = 856
+expect page-spelling w = 856
 
 # Home and End.
 key Home
@@ -67,9 +69,9 @@ expect nav-layout focused = true
 settle
 expect page-layout w = 856
 key End
-expect nav-fields focused = true
+expect nav-spelling focused = true
 settle
-expect page-fields w = 856
+expect page-spelling w = 856
 
 # The script can give an entry the focus too, and Enter opens it.
 focus nav-text
@@ -82,12 +84,13 @@ expect page-text w = 856
 # Tab walks the entries, and leaves the list for the page; Shift+Tab comes back.
 key End
 settle
-expect page-fields w = 856
+expect page-spelling w = 856
 key Tab
-expect nav-fields focused = false
-expect name focused = true
+expect nav-spelling focused = false
+expect note focused = true
 key Tab shift
-expect nav-fields focused = true
+expect nav-spelling focused = true
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp

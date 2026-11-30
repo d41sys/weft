@@ -13,6 +13,8 @@ use crate::scene::Scene;
 /// What wakes the window's event loop from the adapter.
 pub(crate) enum HostEvent {
     Access(Event),
+    /// Something the scene waits for came in from another thread (see `Scene::attach`).
+    Wake,
 }
 
 impl From<Event> for HostEvent {

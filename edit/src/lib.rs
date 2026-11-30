@@ -390,13 +390,24 @@ impl EditBuffer {
     /// rewrites letters that are already in the text. An empty `s` deletes `range`. Grouped for
     /// undo like `insert`.
     pub fn replace_range(&mut self, range: Range<usize>, s: &str, now: f64) {
+        self.replace_grouped(range, s, true, now);
+    }
+
+    /// As `replace_range`, but always a step of its own: what is typed after it is not joined
+    /// to it, so one undo takes back this change and nothing else. For a correction chosen from
+    /// a list.
+    pub fn replace_range_alone(&mut self, range: Range<usize>, s: &str, now: f64) {
+        self.replace_grouped(range, s, false, now);
+    }
+
+    fn replace_grouped(&mut self, range: Range<usize>, s: &str, group: bool, now: f64) {
         let range = self.clamp_range(range);
         let s = self.sanitize(s);
         let s = self.fit(&s, &range);
         if s.is_empty() && range.is_empty() {
             return;
         }
-        let mergeable = !s.contains('\n') && s.graphemes(true).nth(1).is_none();
+        let mergeable = group && !s.contains('\n') && s.graphemes(true).nth(1).is_none();
         self.replace(range, s, mergeable, now);
     }
 

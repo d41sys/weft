@@ -41,6 +41,9 @@
 //! A [`text_field`] (one line) or [`text_area`] (many) shows the text the app gives it with
 //! `value` and reports each change a person makes to `on_change`; the caret, the selection, the
 //! undo history, the scroll and a composition in progress are kept on the node.
+//! A field with `spellcheck` (an area by default) has its misspelled words underlined once typing
+//! has paused: a [`Speller`] (the system's in a window, a [`WordList`] in tests) is asked off the
+//! main thread, and its answer is used only for the text it was asked about (see `spell`).
 //! Text outside fields is selectable where an element says `selectable`: a press and drag
 //! selects from any selectable text to any other, across paragraphs and rows of a long list,
 //! and Cmd+C copies it as plain text that follows the structure, or as Markdown. A selection is
@@ -66,6 +69,7 @@ pub mod script;
 mod scroll;
 mod select;
 mod shaping;
+mod spell;
 mod theme;
 
 pub use a11y::{Live, announced};
@@ -85,6 +89,7 @@ pub use rich::{Span, rich, span};
 pub use runtime::Runtime;
 pub use select::CopySep;
 pub use shaping::Stats;
+pub use spell::{PAUSE as SPELL_PAUSE, Speller, SystemSpeller, WordList};
 pub use theme::{
     Code, ColorExt, Colors, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
     Spacing, SpringSpec, TextSize, Theme, Type, Weights,
@@ -224,6 +229,18 @@ impl<S> Scene for Runtime<S> {
     fn a11y_delay(&self) -> Option<f32> {
         Runtime::a11y_delay(self)
     }
+
+    fn wake_delay(&self) -> Option<f32> {
+        Runtime::spell_delay(self)
+    }
+
+    fn attach(&mut self, waker: weft_platform::Waker) {
+        Runtime::set_spell_waker(self, waker);
+    }
+
+    fn poll(&mut self) {
+        Runtime::finish_spelling(self);
+    }
 }
 
 /// Opens a window of logical `size` and runs `view` over `state` until the window closes.
@@ -238,5 +255,6 @@ pub fn run<S: 'static>(
 ) -> Result<(), String> {
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
     runtime.use_system_clipboard();
+    runtime.use_system_speller();
     weft_platform::run_scene(title, Size::new(size.0, size.1), runtime)
 }

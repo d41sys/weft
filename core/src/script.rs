@@ -54,6 +54,13 @@
 //! expect-a11y save role = button
 //! expect-a11y save states contains disabled
 //! a11y out.json             # the tree the tool has, written to a file
+//! speller en: the cat sat | vi: xin chào   # the runtime checks spelling with these words: a list
+//!                           # for each language, the lists divided by `|` (`speller off` removes it)
+//! expect-misspelled bio teh # the field with this key has a word marked as misspelled: `teh`
+//! expect-clean bio          # ... and has none (the word the caret is in is not marked)
+//! expect-not-misspelled bio teh   # ... and has no marked `teh`
+//! expect-suggestion bio teh the   # the checker suggests `the` for the marked word `teh`
+//! replace-word bio teh the  # puts `the` in the place of the marked word `teh`, as one change
 //! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard; `\n`, `\t` and
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
 //! expect-clipboard-html <ul>  # the HTML that a copy put on the clipboard has this in it
@@ -359,6 +366,26 @@ enum Cmd {
     ExpectClipboard(String),
     ExpectClipboardHtml(String),
     ExpectMissing(String),
+    Speller(Option<Vec<(String, Vec<String>)>>),
+    ExpectMisspelled {
+        key: String,
+        word: String,
+    },
+    ExpectClean(String),
+    ExpectNotMisspelled {
+        key: String,
+        word: String,
+    },
+    ExpectSuggestion {
+        key: String,
+        word: String,
+        suggestion: String,
+    },
+    ReplaceWord {
+        key: String,
+        word: String,
+        text: String,
+    },
     Shot(PathBuf),
     Tree(PathBuf),
     Snapshot(String),
@@ -681,6 +708,42 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             w.end()?;
             Cmd::ExpectMissing(key)
         }
+        "speller" => parse_speller(rest)?,
+        "expect-misspelled" => {
+            let key = w.word("a key")?.to_string();
+            let word = w.text("the misspelled word")?;
+            w.end()?;
+            Cmd::ExpectMisspelled { key, word }
+        }
+        "expect-not-misspelled" => {
+            let key = w.word("a key")?.to_string();
+            let word = w.text("the word")?;
+            w.end()?;
+            Cmd::ExpectNotMisspelled { key, word }
+        }
+        "expect-clean" => {
+            let key = w.word("a key")?.to_string();
+            w.end()?;
+            Cmd::ExpectClean(key)
+        }
+        "expect-suggestion" => {
+            let key = w.word("a key")?.to_string();
+            let word = w.text("the misspelled word")?;
+            let suggestion = w.text("the suggestion")?;
+            w.end()?;
+            Cmd::ExpectSuggestion {
+                key,
+                word,
+                suggestion,
+            }
+        }
+        "replace-word" => {
+            let key = w.word("a key")?.to_string();
+            let word = w.text("the misspelled word")?;
+            let text = w.text("the text to put in its place")?;
+            w.end()?;
+            Cmd::ReplaceWord { key, word, text }
+        }
         "shot" | "tree" => {
             let file = w.word("a file name")?;
             w.end()?;
@@ -706,6 +769,29 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
         other => return Err(format!("unknown command `{other}`")),
     };
     Ok(Some(cmd))
+}
+
+/// `speller off`, or `speller en: some words | vi: some more`.
+fn parse_speller(rest: &str) -> Result<Cmd, String> {
+    let rest = rest.trim();
+    if rest == "off" {
+        return Ok(Cmd::Speller(None));
+    }
+    let mut lists = Vec::new();
+    for part in rest.split('|') {
+        let Some((lang, words)) = part.split_once(':') else {
+            return Err("`speller` wants `off`, or lists like `en: the cat | vi: xin chào`".into());
+        };
+        let lang = lang.trim();
+        if lang.is_empty() || lang.contains(char::is_whitespace) {
+            return Err(format!("`{lang}` is not a language tag"));
+        }
+        lists.push((
+            lang.to_string(),
+            words.split_whitespace().map(str::to_string).collect(),
+        ));
+    }
+    Ok(Cmd::Speller(Some(lists)))
 }
 
 fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
@@ -827,6 +913,21 @@ fn parse_expect_a11y(w: &mut Words) -> Result<Cmd, String> {
 }
 
 // ---- Running ----
+
+/// The marked words of the field with this key, and where they are.
+fn marked_words<S>(rt: &mut Runtime<S>, key: &str) -> Result<Vec<(Range<usize>, String)>, String> {
+    rt.misspelled_words(key)
+        .ok_or_else(|| format!("no text field has the key `{key}`"))
+}
+
+/// Where the first marked `word` of the field with this key is.
+fn marked_word<S>(rt: &mut Runtime<S>, key: &str, word: &str) -> Result<Range<usize>, String> {
+    marked_words(rt, key)?
+        .into_iter()
+        .find(|(_, w)| w == word)
+        .map(|(r, _)| r)
+        .ok_or_else(|| format!("`{key}` has no word {word:?} marked as misspelled"))
+}
 
 fn execute<S>(
     rt: &mut Runtime<S>,
@@ -1055,6 +1156,60 @@ fn execute<S>(
                         "expected the clipboard to hold HTML with {want:?}, but it has none"
                     ),
                 });
+            }
+        }
+        Cmd::Speller(lists) => match lists {
+            None => rt.remove_speller(),
+            Some(lists) => {
+                let mut words = crate::WordList::new();
+                for (lang, list) in lists {
+                    words = words.language(lang, list);
+                }
+                rt.use_speller(std::sync::Arc::new(words));
+            }
+        },
+        Cmd::ExpectMisspelled { key, word } => {
+            let marked = marked_words(rt, key)?;
+            if !marked.iter().any(|(_, w)| w == word) {
+                return Err(format!(
+                    "expected `{key}` to have {word:?} marked as misspelled, but its marked words are {:?}",
+                    marked.iter().map(|(_, w)| w.as_str()).collect::<Vec<_>>()
+                ));
+            }
+        }
+        Cmd::ExpectNotMisspelled { key, word } => {
+            if marked_words(rt, key)?.iter().any(|(_, w)| w == word) {
+                return Err(format!(
+                    "expected `{key}` not to have {word:?} marked as misspelled"
+                ));
+            }
+        }
+        Cmd::ExpectClean(key) => {
+            let marked = marked_words(rt, key)?;
+            if !marked.is_empty() {
+                return Err(format!(
+                    "expected `{key}` to have no word marked as misspelled, but it has {:?}",
+                    marked.iter().map(|(_, w)| w.as_str()).collect::<Vec<_>>()
+                ));
+            }
+        }
+        Cmd::ExpectSuggestion {
+            key,
+            word,
+            suggestion,
+        } => {
+            let at = marked_word(rt, key, word)?;
+            let said = rt.suggestions_at(key, at.end);
+            if !said.contains(suggestion) {
+                return Err(format!(
+                    "expected a suggestion {suggestion:?} for {word:?}, but they are {said:?}"
+                ));
+            }
+        }
+        Cmd::ReplaceWord { key, word, text } => {
+            let at = marked_word(rt, key, word)?;
+            if !rt.replace_word(key, at, text) {
+                return Err(format!("`{key}` cannot have {word:?} replaced"));
             }
         }
         Cmd::ExpectMissing(key) => {

@@ -28,6 +28,7 @@ use weft_text::TextLayout;
 use crate::act::Act;
 use crate::el::{Align, Cursor, El, Handler, Key, KeyEvent, Role, col, row, text};
 use crate::scroll::ScrollProps;
+use crate::spell::SpellState;
 
 /// Room left of and right of the text inside its viewport, so that a caret at either end of
 /// a line is not cut by the viewport's edge.
@@ -74,9 +75,19 @@ pub(crate) struct FieldProps<S> {
     pub max_rows: Option<u32>,
     pub submit_on_enter: bool,
     pub select_all_on_focus: bool,
+    /// Whether the text is checked for spelling; `None` is the default: on in an area, off in a
+    /// field of one line.
+    pub spellcheck: Option<bool>,
+    /// The language the text is checked in; empty lets the checker choose.
+    pub spell_lang: String,
 }
 
 impl<S> FieldProps<S> {
+    /// Whether the text is checked: it was asked for (or is an area), and it can be changed.
+    pub(crate) fn checks_spelling(&self, disabled: bool) -> bool {
+        self.spellcheck.unwrap_or(self.multiline) && !self.read_only && !disabled
+    }
+
     /// Whether two fields are placed alike.
     pub(crate) fn layout_eq(&self, o: &FieldProps<S>) -> bool {
         self.multiline == o.multiline && self.min_rows == o.min_rows && self.max_rows == o.max_rows
@@ -106,6 +117,8 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         max_rows: None,
         submit_on_enter: false,
         select_all_on_focus: false,
+        spellcheck: None,
+        spell_lang: String::new(),
     }));
     e
 }
@@ -232,6 +245,24 @@ impl<S> El<S> {
         self
     }
 
+    /// Whether the text is checked for spelling, once typing has paused: the words that are
+    /// wrong get a dotted wavy line (the theme's `misspelled`). On by default in an area, off in
+    /// a field of one line. A field that cannot be changed is not checked. Needs a checker in
+    /// the runtime (a window has the system's; see `Runtime::use_speller`).
+    #[track_caller]
+    pub fn spellcheck(mut self, on: bool) -> Self {
+        self.field_props("spellcheck").spellcheck = Some(on);
+        self
+    }
+
+    /// The language the text is checked in, as a tag (`"en"`, `"vi"`); the checker chooses
+    /// without one.
+    #[track_caller]
+    pub fn spell_lang(mut self, lang: &str) -> Self {
+        self.field_props("spell_lang").spell_lang = lang.to_string();
+        self
+    }
+
     /// Everything in the field is selected when it gets the focus (by Tab, by `focus`, and by
     /// a press that was not on it before).
     #[track_caller]
@@ -252,6 +283,8 @@ pub(crate) struct FieldState {
     pub reveal: bool,
     /// A selection that a pressed button is making.
     pub drag: Option<SelDrag>,
+    /// The misspelled words, and what is needed to keep and renew them (see `spell`).
+    pub spell: SpellState,
 }
 
 /// The unit a drag selects by: a click selects characters, two a word, three a paragraph.
@@ -272,12 +305,14 @@ impl FieldState {
     pub(crate) fn new<S>(f: &FieldProps<S>) -> FieldState {
         let mut buf = EditBuffer::new(f.value.as_deref().unwrap_or(""), f.multiline);
         buf.set_max_len(f.max_len);
+        let spell = SpellState::new(buf.text(), buf.revision());
         FieldState {
             buf,
             blink: 0.0,
             caret_on: true,
             reveal: true,
             drag: None,
+            spell,
         }
     }
 

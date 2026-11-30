@@ -94,6 +94,7 @@ impl<S> Runtime<S> {
             self.settle_stale = true;
         }
         if changed {
+            self.spell_edited(fi);
             self.field_changed(fi);
         }
         out

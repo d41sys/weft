@@ -291,6 +291,16 @@ fn node<S>(
             layout: Arc::clone(layout),
             colors,
         });
+        if let Some((f, st)) = field.filter(|_| p.part == Part::Text) {
+            spelling(
+                st,
+                layout,
+                origin,
+                ctx.focus == Some(f),
+                ctx.theme.colors.misspelled,
+                cmds,
+            );
+        }
         if let Some((st, read_only)) = editing {
             composition(st, layout, origin, ink, cmds);
             if !read_only {
@@ -444,6 +454,42 @@ fn highlight(
             radii: Radii::all(2.0).clamp_to(rect.size()),
             paint: Paint::Solid(color),
         });
+    }
+}
+
+/// The line under each word of a field that a spelling checker says is wrong: dots, every
+/// other one a little lower, so that it reads as a wave at the size of text. The word the caret is
+/// in is left alone while the field has the focus.
+fn spelling(
+    st: &FieldState,
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    focused: bool,
+    color: Color,
+    cmds: &mut Vec<Cmd>,
+) {
+    const DOT: f32 = 1.5;
+    const STEP: f32 = 2.5;
+    if layout.text_len != st.buf.display_text().len() {
+        return;
+    }
+    for range in st.spell.shown(&st.buf, focused) {
+        for r in layout.selection_rects(range) {
+            let r = moved(r, origin.x, origin.y);
+            let mut x = r.x;
+            let mut low = false;
+            while x < r.right() {
+                let w = DOT.min(r.right() - x);
+                let y = r.bottom() - DOT - 0.5 - if low { 0.0 } else { 1.5 };
+                cmds.push(Cmd::Rect {
+                    rect: Rect::new(x, y, w, DOT),
+                    radii: Radii::ZERO,
+                    paint: Paint::Solid(color),
+                });
+                x += STEP;
+                low = !low;
+            }
+        }
     }
 }
 

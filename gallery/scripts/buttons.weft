@@ -35,7 +35,7 @@ expect notify checked = true
 
 # Focus by keyboard: from the last entry of the list Tab goes to the buttons in order. A
 # disabled one is skipped.
-focus nav-fields
+focus nav-spelling
 key Tab
 expect primary focused = true
 key Tab
