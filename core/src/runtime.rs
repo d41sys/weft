@@ -123,6 +123,10 @@ pub struct Runtime<S> {
     rows_force: bool,
     /// Some list has rows built for somewhere other than where its view is.
     rows_wanted: bool,
+    /// What a frame may spend building rows that came into view, and what it has.
+    row_budget: crate::list::RowBudget,
+    /// Some list shows placeholders for rows not built yet.
+    rows_pending: bool,
     /// Some scroll bar is on its way out.
     bars_fading: bool,
     clipboard: Clipboard,
@@ -176,6 +180,8 @@ impl<S> Runtime<S> {
             settle_stale: false,
             rows_force: false,
             rows_wanted: false,
+            row_budget: crate::list::RowBudget::new(crate::list::ROW_BUDGET),
+            rows_pending: false,
             bars_fading: false,
             clipboard: Clipboard::Memory(None),
             clock: 0.0,
@@ -239,6 +245,7 @@ impl<S> Runtime<S> {
         self.animating
             || self.bars_fading
             || self.view_stale
+            || self.rows_pending
             || self.layout_stale
             || self.settle_stale
             || self.targets_stale
@@ -250,6 +257,9 @@ impl<S> Runtime<S> {
     /// beyond what changed input left to do: the view and layout do not run. The caret of a
     /// focused field blinks with this time, and the undo of typing is grouped by it.
     pub fn advance(&mut self, seconds: f32) {
+        if seconds > 0.0 {
+            self.row_budget.begin(self.stats.texts_shaped);
+        }
         self.ensure_layout();
         if !(seconds > 0.0) {
             return;
@@ -387,6 +397,8 @@ impl<S> Runtime<S> {
     /// `frame` together with the fonts the list's text needs to be drawn.
     pub fn parts(&mut self) -> (&DisplayList, &mut FontSystem) {
         self.ensure_layout();
+        // The next frame has the whole budget again.
+        self.row_budget.begin(self.stats.texts_shaped);
         if self.list.is_none() {
             // A field shows its ring however it got the focus: a person who clicks into one
             // wants to see where the text will go.
@@ -1233,7 +1245,11 @@ impl<S> Runtime<S> {
                 .enumerate()
                 .map(|(k, &c)| {
                     let row = rows.and_then(|r| r.get(k).copied());
-                    self.node_json(c, row, disabled, leaving, &inner)
+                    let mut kid = self.node_json(c, row, disabled, leaving, &inner);
+                    if n.list.as_deref().is_some_and(|l| l.is_placeholder(k)) {
+                        kid["placeholder"] = json!(true);
+                    }
+                    kid
                 })
                 .collect();
             obj.insert("children".into(), Value::Array(kids));

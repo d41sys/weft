@@ -220,10 +220,13 @@ impl<S> Runtime<S> {
                 let Some(spec) = n.props.list.as_ref().filter(|_| n.list.is_some()) else {
                     return Resolved::Gone;
                 };
-                let built = n.children.iter().copied().find(|&c| {
-                    seg.key.is_some()
+                // A placeholder is a row that is not built: it has no text to find.
+                let built = n.children.iter().copied().enumerate().find_map(|(k, c)| {
+                    let found = seg.key.is_some()
                         && self.nodes[c].props.key == seg.key
                         && !self.nodes[c].leaving
+                        && n.list.as_deref().is_some_and(|l| !l.is_placeholder(k));
+                    found.then_some(c)
                 });
                 match built {
                     Some(c) => cur = c,
@@ -343,7 +346,7 @@ impl<S> Runtime<S> {
             if spec.count == 0 {
                 return None;
             }
-            if let Some(k) = st.idx.iter().position(|&r| r == 0) {
+            if let Some(k) = st.child_of(0) {
                 return self.first_edge(n.children[k], flags);
             }
             return self.list_ok(i, flags).then(|| self.row_pos(i, 0, false));
@@ -364,7 +367,7 @@ impl<S> Runtime<S> {
             if spec.count == 0 {
                 return None;
             }
-            if let Some(k) = st.idx.iter().position(|&r| r + 1 == spec.count) {
+            if let Some(k) = st.child_of(spec.count - 1) {
                 return self.last_edge(n.children[k], flags);
             }
             return self
@@ -519,6 +522,7 @@ impl<S> Runtime<S> {
             .iter()
             .copied()
             .zip(self.nodes[li].children.iter().copied())
+            .filter(|(r, _)| !st.placeholders.contains(r))
             .collect();
         let chars = |cut: &Cut, row: usize| match *cut {
             Cut::Row {

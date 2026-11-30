@@ -363,6 +363,35 @@ fn a_selection_survives_its_rows_scrolling_out_and_back() {
 }
 
 #[test]
+fn a_selection_whose_rows_come_back_as_placeholders_is_all_there_and_is_marked_once_they_are_built()
+{
+    let mut rt = long();
+    rt.set_row_budget(2);
+    rt.finish_rows();
+    let (from, to) = (spot(&mut rt, "t3", 0.0), spot(&mut rt, "t6", 1.0));
+    drag(&mut rt, (from.0 + 0.5, from.1), to);
+    let before = rt.selected_text().unwrap();
+    assert_eq!(before, lines(3, 6));
+    rt.scroll_by("sc", 0.0, 60_000.0);
+    rt.finish_rows();
+    rt.scroll_by("sc", 0.0, -60_000.0);
+    rt.frame();
+    // One frame of a budget of two texts builds a few of the rows: the others are placeholders.
+    assert!(
+        (3..=6).any(|i| rt.rect_of(&format!("t{i}")).is_none()),
+        "some of the selected rows wait"
+    );
+    assert_eq!(
+        rt.selected_text().unwrap(),
+        before,
+        "a placeholder is a row that is not built: its words come from the list"
+    );
+    rt.finish_rows();
+    assert_eq!(highlights(&mut rt), 4, "built, they are marked");
+    assert_eq!(rt.selected_text().unwrap(), before);
+}
+
+#[test]
 fn a_selection_that_reaches_rows_that_are_not_built_and_have_no_row_text_copies_what_is_built() {
     fn bare(s: &Ui, _: &Cx) -> El<Ui> {
         col().w(380.0).h(400.0).selectable().child(

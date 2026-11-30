@@ -2,6 +2,7 @@
 //! it is while rows come, are measured and go, and the work does not grow with the count.
 
 use serde_json::Value;
+use weft::script::{self, Options};
 use weft::{Cx, El, Runtime, col, el, list, text};
 
 struct Ui {
@@ -91,6 +92,16 @@ fn view(s: &Ui, _: &Cx) -> El<Ui> {
                 .on_press_with(|_, a| a.scroll_to_row("l", 7000)),
         )
         .child(
+            el().key("near")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_to_row("l", 4_000)),
+        )
+        .child(
+            el().key("far")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_to_row("l", 40_000)),
+        )
+        .child(
             el().key("jump end")
                 .size(10.0, 10.0)
                 .on_press_with(|s: &mut Ui, a| a.scroll_to_row("l", s.count - 1)),
@@ -122,18 +133,20 @@ fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
 }
 
 fn y_of(rt: &mut Runtime<Ui>, key: &str) -> f32 {
+    rt.frame();
     rt.rect_of(key)
         .unwrap_or_else(|| panic!("{key} is not built"))
         .y
 }
 
-/// The first row that is wholly in view (in a 400 px view at the top), by its id.
+/// The first row that is built and wholly in view (in a 400 px view at the top), by its id.
 fn first_in_view(rt: &mut Runtime<Ui>) -> (String, f32) {
+    rt.frame();
     let tree = rt.tree();
     let l = find(&tree, "l").unwrap();
     for r in l["children"].as_array().unwrap() {
         let y = r["bounds"]["y"].as_f64().unwrap() as f32;
-        if y >= 0.0 {
+        if y >= 0.0 && r["placeholder"] != true {
             return (r["key"].as_str().unwrap().to_string(), y);
         }
     }
@@ -407,6 +420,8 @@ fn an_edit_to_one_row_costs_the_same_with_a_few_hundred_rows_and_with_sixty_thou
         let after = stats(&mut rt);
         // And the same when it is in the middle.
         rt.scroll_by("sc", 0.0, count as f32 * 20.0);
+        // The rows that came into view are all built, so the edit is the only thing left to do.
+        rt.finish_rows();
         let before_mid = stats(&mut rt);
         assert!(rt.press_key("word"));
         let after_mid = stats(&mut rt);
@@ -421,10 +436,12 @@ fn an_edit_to_one_row_costs_the_same_with_a_few_hundred_rows_and_with_sixty_thou
     let small = cost(600);
     let big = cost(60_000);
     assert_eq!(
-        (small.0, small.1, small.2 / 5, small.3),
-        (big.0, big.1, big.2 / 5, big.3),
+        (small.0, small.1, small.3),
+        (big.0, big.1, big.3),
         "(rows built, texts shaped) for the edit does not depend on the count"
     );
+    // In the middle the rows in view are the ones the heights say, a row or two apart.
+    assert!(small.2.abs_diff(big.2) <= 4, "{small:?} {big:?}");
     assert!(big.0 < 100, "{big:?}");
     assert!(big.4 < 300, "{big:?}");
 }
@@ -511,4 +528,186 @@ fn a_list_with_a_height_of_its_own_scrolls_by_itself() {
     assert!(rt.scroll_offset("l").unwrap().1 >= 2_000.0);
     rt.frame();
     assert!(rt.stats().elements_alive < 100);
+}
+
+// ---- A jump does not stall a frame ----
+
+/// The rows built, in order, as the tree has them.
+fn rows_of(rt: &mut Runtime<Ui>) -> Vec<Value> {
+    let tree = rt.tree();
+    find(&tree, "l").unwrap()["children"]
+        .as_array()
+        .unwrap()
+        .clone()
+}
+
+fn is_placeholder(row: &Value) -> bool {
+    row["placeholder"] == true
+}
+
+fn placeholders(rt: &mut Runtime<Ui>) -> usize {
+    rows_of(rt).iter().filter(|r| is_placeholder(r)).count()
+}
+
+/// Whether a row of the tree is at least in part in the 400 px view (the view is at the top of
+/// the window).
+fn shows(row: &Value) -> bool {
+    let y = row["bounds"]["y"].as_f64().unwrap();
+    let h = row["bounds"]["h"].as_f64().unwrap();
+    y + h > 0.0 && y < 400.0
+}
+
+/// Texts shaped by one frame.
+fn shaped_by_frame(rt: &mut Runtime<Ui>) -> u64 {
+    let before = rt.stats().texts_shaped;
+    rt.frame();
+    rt.stats().texts_shaped - before
+}
+
+const BUDGET: usize = 8;
+
+/// A runtime with a small budget whose first screen is built: the next thing to happen is the jump.
+fn small_budget() -> Runtime<Ui> {
+    let mut rt = runtime(60_000);
+    rt.set_row_budget(BUDGET);
+    rt.finish_rows();
+    rt.frame();
+    assert_eq!(placeholders(&mut rt), 0);
+    rt
+}
+
+#[test]
+fn a_jump_to_row_forty_thousand_shapes_no_more_than_the_budget_in_its_frame() {
+    let mut rt = small_budget();
+    let before = stats(&mut rt);
+    assert!(rt.press_key("far"));
+    let after = stats(&mut rt);
+    let shaped = after.texts_shaped - before.texts_shaped;
+    assert!(
+        (1..=BUDGET as u64).contains(&shaped),
+        "{shaped} texts shaped for the jump"
+    );
+    // What is not built waits as a placeholder of the height the list guesses.
+    let rows = rows_of(&mut rt);
+    assert!(rows.iter().any(is_placeholder));
+    assert!(rows.iter().any(|r| !is_placeholder(r)));
+    for r in rows.iter().filter(|r| is_placeholder(r)) {
+        assert!(r["bounds"]["h"].as_f64().unwrap() > 1.0);
+        assert!(r.get("text").is_none() && r.get("children").is_none());
+    }
+}
+
+#[test]
+fn the_rows_nearest_the_middle_of_the_view_are_built_first_and_those_that_show_before_overscan() {
+    let mut rt = small_budget();
+    rt.press_key("far");
+    rt.frame();
+    let rows = rows_of(&mut rt);
+    let middle = rows
+        .iter()
+        .find(|r| {
+            let y = r["bounds"]["y"].as_f64().unwrap();
+            y <= 200.0 && 200.0 < y + r["bounds"]["h"].as_f64().unwrap()
+        })
+        .expect("a row is in the middle of the view");
+    assert!(!is_placeholder(middle), "the row in the middle is built");
+    let built_outside = rows.iter().any(|r| !is_placeholder(r) && !shows(r));
+    let waiting_inside = rows.iter().any(|r| is_placeholder(r) && shows(r));
+    assert!(
+        !(built_outside && waiting_inside),
+        "a row that shows is built before one that only lies near the view"
+    );
+}
+
+#[test]
+fn the_frames_after_a_jump_build_the_rest_within_the_budget_until_the_view_is_whole() {
+    let mut rt = small_budget();
+    rt.press_key("far");
+    rt.frame();
+    let mut frames = 1;
+    while placeholders(&mut rt) > 0 {
+        assert!(rt.is_moving(), "the window keeps drawing while rows wait");
+        let shaped = shaped_by_frame(&mut rt);
+        assert!(shaped <= BUDGET as u64, "{shaped} texts in frame {frames}");
+        frames += 1;
+        assert!(frames < 40, "the rows never all came");
+    }
+    assert!(frames > 2, "it took {frames} frames");
+    let rows = rows_of(&mut rt);
+    assert!(rows.iter().filter(|r| shows(r)).count() >= 8);
+    assert!(rows.iter().all(|r| r["text"].is_null()));
+    assert!(rt.stats().elements_alive < 300);
+}
+
+#[test]
+fn a_visible_row_does_not_move_when_a_placeholder_above_it_is_built() {
+    // A shorter list: a row far down a list of millions of px is placed by the drawing only to
+    // within a few hundredths of a px, which is not what this test is about.
+    let mut rt = runtime(10_000);
+    rt.set_row_budget(BUDGET);
+    rt.finish_rows();
+    rt.press_key("near");
+    rt.frame();
+    let mut replaced = 0;
+    for _ in 0..40 {
+        let rows = rows_of(&mut rt);
+        let waiting_above = |rows: &[Value], key: &Value| {
+            rows.iter()
+                .take_while(|r| r["key"] != *key)
+                .filter(|r| is_placeholder(r))
+                .count()
+        };
+        // The rows that show, from the first that is built on to the first that is not: they are
+        // what is being read.
+        let Some(top) = rows.iter().position(|r| shows(r) && !is_placeholder(r)) else {
+            break;
+        };
+        let read: Vec<(String, f64)> = rows[top..]
+            .iter()
+            .take_while(|r| !is_placeholder(r) && shows(r))
+            .map(|r| {
+                (
+                    r["key"].as_str().unwrap().to_string(),
+                    r["bounds"]["y"].as_f64().unwrap(),
+                )
+            })
+            .collect();
+        let above = waiting_above(&rows, &rows[top]["key"]);
+        rt.frame();
+        let now = rows_of(&mut rt);
+        replaced += above.saturating_sub(waiting_above(&now, &rows[top]["key"]));
+        for (key, y) in read {
+            let at = now.iter().find(|r| r["key"] == key.as_str()).unwrap();
+            assert!(
+                (at["bounds"]["y"].as_f64().unwrap() - y).abs() < 0.05,
+                "{key} was at {y} and is at {}",
+                at["bounds"]["y"]
+            );
+        }
+        if placeholders(&mut rt) == 0 {
+            break;
+        }
+    }
+    assert!(replaced > 0, "no placeholder above what is read was built");
+}
+
+#[test]
+fn a_script_settle_after_a_jump_leaves_no_placeholder() {
+    let mut rt = small_budget();
+    let opts = Options::new("jump.weft", std::env::temp_dir());
+    script::run(&mut rt, "press far", &opts).unwrap();
+    assert!(placeholders(&mut rt) > 0, "rows wait after the jump");
+    script::run(&mut rt, "settle", &opts).unwrap();
+    assert_eq!(placeholders(&mut rt), 0);
+    assert!(rt.rect_of("r40000").is_some());
+}
+
+#[test]
+fn a_jump_with_no_limit_builds_the_view_in_one_frame() {
+    let mut rt = runtime(60_000);
+    rt.set_row_budget(usize::MAX);
+    rt.frame();
+    rt.press_key("far");
+    rt.frame();
+    assert_eq!(placeholders(&mut rt), 0);
 }

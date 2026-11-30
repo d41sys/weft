@@ -142,6 +142,10 @@ impl<S> Walk<'_, S> {
         let count = n.props.list.as_ref().map(|s| s.count);
         let mut out = Vec::new();
         for (k, &c) in n.children.iter().enumerate() {
+            // A placeholder is a row not built yet: it has nothing to read.
+            if n.list.as_deref().is_some_and(|l| l.is_placeholder(k)) {
+                continue;
+            }
             let row = match (rows, count) {
                 (Some(r), Some(count)) => r.get(k).map(|&r| (r, count)),
                 _ => None,
