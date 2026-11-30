@@ -152,6 +152,12 @@ impl Scratch {
         self.adv.clear();
         self.glyphs = 0;
     }
+
+    /// Empties the staging and gives back its room. The bind groups of the last frame go too:
+    /// they keep the textures they name alive.
+    pub fn release(&mut self) {
+        *self = Scratch::new();
+    }
 }
 
 fn push_draw<T: Pod>(

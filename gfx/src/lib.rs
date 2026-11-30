@@ -23,7 +23,7 @@ use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Trans
 use weft_text::{FontSystem, TextLayout};
 
 use crate::atlas::{Atlas, Images};
-use crate::gpu::{Gpu, GrowBuf, Pool};
+use crate::gpu::{Gpu, GrowBuf, Pipe, Pool};
 use crate::plan::{Bind, IRect, Planner, Scratch, Step};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -182,6 +182,20 @@ pub struct FrameStats {
     pub cpu_ms: f32,
 }
 
+/// What a `Renderer` holds on the GPU (see `Renderer::usage`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GpuUse {
+    /// Pipelines made so far (the blit's included); a frame makes the ones it draws with.
+    pub pipelines: u32,
+    /// Layer textures held (the retained frame's too), and their bytes.
+    pub pool_textures: u32,
+    pub pool_bytes: u64,
+    /// The instance, clip, stop and pass buffers.
+    pub buffer_bytes: u64,
+    /// Glyph atlas pages.
+    pub atlas_pages: u32,
+}
+
 /// Pixels read back from the GPU: RGBA8, sRGB, straight alpha, rows packed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RgbaImage {
@@ -235,8 +249,9 @@ pub struct Renderer {
 }
 
 impl Renderer {
-    /// `format` is the surface (or target) texture format the frames end in.
-    /// Every pipeline is created here, so shader validation errors surface at startup.
+    /// `format` is the surface (or target) texture format the frames end in. Nothing is built
+    /// here but layouts: each pipeline, atlas page, texture and buffer is made when a frame
+    /// first needs it (`warm` builds every pipeline at once).
     pub fn new(
         device: &wgpu::Device,
         _queue: &wgpu::Queue,
@@ -248,10 +263,10 @@ impl Renderer {
             images: Images::new(),
             pool: Pool::new(),
             scratch: Scratch::new(),
-            inst_buf: GrowBuf::new(device, "weft instances", wgpu::BufferUsages::VERTEX),
-            clip_buf: GrowBuf::new(device, "weft clips", wgpu::BufferUsages::STORAGE),
-            stop_buf: GrowBuf::new(device, "weft stops", wgpu::BufferUsages::STORAGE),
-            pass_buf: GrowBuf::new(device, "weft passes", wgpu::BufferUsages::UNIFORM),
+            inst_buf: GrowBuf::new("weft instances", wgpu::BufferUsages::VERTEX),
+            clip_buf: GrowBuf::new("weft clips", wgpu::BufferUsages::STORAGE),
+            stop_buf: GrowBuf::new("weft stops", wgpu::BufferUsages::STORAGE),
+            pass_buf: GrowBuf::new("weft passes", wgpu::BufferUsages::UNIFORM),
             pass_bytes: Vec::new(),
             bg0: None,
             retained: None,
@@ -326,6 +341,7 @@ impl Renderer {
         } else {
             0
         };
+        self.gpu.ensure_blit(device);
         self.blit(&mut encoder, target);
         draw_calls += 1;
         queue.submit(Some(encoder.finish()));
@@ -469,6 +485,45 @@ impl Renderer {
         self.prev = None;
     }
 
+    /// Builds every pipeline now, which a frame would do one at a time as it needs them: to
+    /// see at once whether every shader is valid, or to take the cost before the first frame.
+    pub fn warm(&mut self, device: &wgpu::Device) {
+        for p in Pipe::ALL {
+            self.gpu.ensure(device, p);
+        }
+        self.gpu.ensure_blit(device);
+    }
+
+    /// Gives back what the renderer keeps only to be quick when frames come: the textures the
+    /// layers drew into, the buffers of the last frame and the room its plan took. The retained
+    /// frame stays, so the next frame redraws only what changed; what is needed again is made
+    /// again then. A window that has drawn nothing for a while calls this.
+    pub fn trim_idle(&mut self) {
+        self.pool.trim_idle();
+        self.inst_buf.release();
+        self.clip_buf.release();
+        self.stop_buf.release();
+        self.pass_buf.release();
+        self.bg0 = None;
+        self.scratch.release();
+        self.pass_bytes = Vec::new();
+    }
+
+    /// What the renderer holds on the GPU now.
+    pub fn usage(&self) -> GpuUse {
+        let (pool_textures, pool_bytes) = self.pool.usage();
+        GpuUse {
+            pipelines: self.gpu.pipelines_built() as u32,
+            pool_textures: pool_textures as u32,
+            pool_bytes,
+            buffer_bytes: self.inst_buf.bytes()
+                + self.clip_buf.bytes()
+                + self.stop_buf.bytes()
+                + self.pass_buf.bytes(),
+            atlas_pages: self.atlas.pages.len() as u32,
+        }
+    }
+
     pub fn last_stats(&self) -> FrameStats {
         self.stats
     }
@@ -571,6 +626,13 @@ impl Renderer {
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
     ) -> u32 {
+        for step in &self.scratch.steps {
+            if let Step::Pass { draws, .. } = step {
+                for d in draws {
+                    self.gpu.ensure(device, d.pipe);
+                }
+            }
+        }
         let stride = self.gpu.uniform_stride as usize;
         self.pass_bytes.clear();
         for step in &self.scratch.steps {
@@ -599,18 +661,18 @@ impl Renderer {
                     wgpu::BindGroupEntry {
                         binding: 0,
                         resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
-                            buffer: &self.pass_buf.buf,
+                            buffer: self.pass_buf.buf(),
                             offset: 0,
                             size: NonZeroU64::new(16),
                         }),
                     },
                     wgpu::BindGroupEntry {
                         binding: 1,
-                        resource: self.clip_buf.buf.as_entire_binding(),
+                        resource: self.clip_buf.buf().as_entire_binding(),
                     },
                     wgpu::BindGroupEntry {
                         binding: 2,
-                        resource: self.stop_buf.buf.as_entire_binding(),
+                        resource: self.stop_buf.buf().as_entire_binding(),
                     },
                 ],
             }));
@@ -709,7 +771,7 @@ impl Renderer {
                         }
                         let start = d.start as u64;
                         let end = start + u64::from(d.count) * d.pipe.stride() as u64;
-                        pass.set_vertex_buffer(0, self.inst_buf.buf.slice(start..end));
+                        pass.set_vertex_buffer(0, self.inst_buf.buf().slice(start..end));
                         pass.draw(0..4, 0..d.count);
                         calls += 1;
                     }
@@ -738,7 +800,7 @@ impl Renderer {
             occlusion_query_set: None,
             multiview_mask: None,
         });
-        pass.set_pipeline(&self.gpu.blit);
+        pass.set_pipeline(self.gpu.blit());
         pass.set_bind_group(0, &self.pool.get(root).bind, &[]);
         pass.draw(0..3, 0..1);
     }

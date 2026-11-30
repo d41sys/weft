@@ -21,6 +21,7 @@ use winit::window::{CursorIcon, Theme, Window, WindowId};
 use crate::a11y::{HostEvent, Tool};
 use crate::drive::{Drive, Turn};
 use crate::gpu::{Gpu, Surf};
+use crate::idle::IdleTrim;
 use crate::input;
 use crate::system;
 
@@ -305,6 +306,8 @@ struct Host {
     last_click: Option<(Instant, Point, u8)>,
     /// Where an input method was last told text goes; `None` while it is off.
     ime: Option<Rect>,
+    /// When the window next gives back its spare GPU memory.
+    trim: IdleTrim,
     /// Text was marked as the scene was last asked.
     marked: bool,
     proxy: EventLoopProxy<HostEvent>,
@@ -451,6 +454,7 @@ impl Host {
             live.surf.draw(fonts, list);
             (scene.is_animating(), scene.frame_delay())
         };
+        self.trim.drawn(Instant::now());
         if animating {
             self.last_tick = Some(now);
             match delay {
@@ -596,24 +600,35 @@ impl ApplicationHandler<HostEvent> for Host {
     }
 
     fn new_events(&mut self, _el: &ActiveEventLoop, cause: StartCause) {
-        if matches!(cause, StartCause::ResumeTimeReached { .. })
+        // A wait that ended for the idle trim alone is no reason for a frame.
+        if let StartCause::ResumeTimeReached {
+            requested_resume, ..
+        } = cause
+            && self.wake_at.is_some_and(|at| at <= requested_resume)
             && let Some(live) = &self.live
         {
             live.surf.window.request_redraw();
         }
     }
 
-    /// While a scene waits for its next blink the loop sleeps until it is due.
+    /// While a scene waits for its next blink the loop sleeps until it is due, or until the
+    /// window has been idle long enough to give back its spare GPU memory.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
         self.drive_turn(el);
+        if self.trim.due(Instant::now())
+            && let Some(live) = &mut self.live
+        {
+            live.surf.trim_idle();
+        }
         // Steps being played are looked at on every turn: a frame ends the wait for the next.
         if self.drive.is_some() {
             el.set_control_flow(ControlFlow::Poll);
             return;
         }
-        el.set_control_flow(match self.wake_at {
-            Some(at) => ControlFlow::WaitUntil(at),
-            None => ControlFlow::Wait,
+        el.set_control_flow(match (self.wake_at, self.trim.deadline()) {
+            (Some(a), Some(b)) => ControlFlow::WaitUntil(a.min(b)),
+            (Some(at), None) | (None, Some(at)) => ControlFlow::WaitUntil(at),
+            (None, None) => ControlFlow::Wait,
         });
     }
 
@@ -752,6 +767,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         reduced: false,
         last_tick: None,
         wake_at: None,
+        trim: IdleTrim::default(),
         last_click: None,
         ime: None,
         marked: false,
