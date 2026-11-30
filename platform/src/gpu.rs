@@ -121,6 +121,12 @@ impl Surf {
         (self.config.width, self.config.height)
     }
 
+    /// Gives back what the renderer keeps for frames that are coming (see
+    /// `Renderer::trim_idle`): for a window that has drawn nothing for a while.
+    pub fn trim_idle(&mut self) {
+        self.renderer.trim_idle();
+    }
+
     /// Reconfigures for a new physical size. False when nothing changed.
     pub fn resize(&mut self, width: u32, height: u32) -> bool {
         let (width, height) = (width.max(1), height.max(1));

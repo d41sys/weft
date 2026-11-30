@@ -652,6 +652,26 @@ impl Pool {
         self.slots[id].as_ref().expect("pooled texture in use")
     }
 
+    /// Drops every texture that is not in use, however recently it was: for a window that has
+    /// gone idle, whose layers are made again when it next draws them.
+    pub fn trim_idle(&mut self) {
+        for s in &mut self.slots {
+            if matches!(s, Some(t) if !t.busy) {
+                *s = None;
+            }
+        }
+        while matches!(self.slots.last(), Some(None)) {
+            self.slots.pop();
+        }
+    }
+
+    /// How many textures are held, and their bytes.
+    pub fn usage(&self) -> (usize, u64) {
+        self.slots.iter().flatten().fold((0, 0), |(n, b), t| {
+            (n + 1, b + u64::from(t.w) * u64::from(t.h) * 4)
+        })
+    }
+
     /// Drops idle textures that have not been used for a while.
     pub fn trim(&mut self, frame: u64) {
         for s in &mut self.slots {

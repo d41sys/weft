@@ -115,6 +115,8 @@ pub enum Role {
     List,
     ListItem,
     Textbox,
+    /// A text field that holds a secret (`El::masked`).
+    Password,
 }
 
 impl Role {
@@ -132,6 +134,7 @@ impl Role {
             Role::List => "list",
             Role::ListItem => "listitem",
             Role::Textbox => "textbox",
+            Role::Password => "password",
         }
     }
 }
@@ -243,6 +246,10 @@ pub(crate) struct Props<S> {
     pub grow: f32,
     pub shrink: f32,
     pub gap: f32,
+    /// The space between the lines of a row that wraps; `gap` when `None`.
+    pub line_gap: Option<f32>,
+    /// A row whose children flow on to the next line when they do not fit.
+    pub wrap: bool,
     pub pad: Edges,
     pub align: Option<Align>,
     pub justify: Option<Justify>,
@@ -342,6 +349,8 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             grow: 0.0,
             shrink: 1.0,
             gap: 0.0,
+            line_gap: None,
+            wrap: false,
             pad: Edges::all(0.0),
             align: None,
             justify: None,
@@ -409,6 +418,19 @@ pub fn el<S>() -> El<S> {
 /// A box whose children sit left to right.
 pub fn row<S>() -> El<S> {
     make(Dir::Row, None)
+}
+
+/// A box whose children sit left to right and flow on to the next line when they do not fit:
+/// buttons in a card, tags under a title. Each child keeps its own width (a child that is
+/// wider than the row is shrunk to it, on a line of its own), and the lines are as tall as
+/// their tallest child. `gap` is the space between children and between lines (`line_gap`
+/// sets the space between lines alone), `justify` and `align` place the children in a line
+/// and in the line's height. Without a width of its own the row is as wide as the box it is
+/// in leaves it, and as tall as its lines.
+pub fn wrap_row<S>() -> El<S> {
+    let mut e = make(Dir::Row, None);
+    e.props.wrap = true;
+    e
 }
 
 /// A box whose children stack top to bottom.
@@ -515,10 +537,19 @@ impl<S> El<S> {
         self
     }
 
-    /// Space between children.
+    /// Space between children. In a row that wraps (`wrap_row`) it is the space between lines
+    /// as well, unless `line_gap` says another.
     #[track_caller]
     pub fn gap(mut self, gap: f32) -> Self {
         self.p().gap = gap;
+        self
+    }
+
+    /// For a row that wraps (`wrap_row`): the space between its lines, when it is not the
+    /// `gap` between the children of a line.
+    #[track_caller]
+    pub fn line_gap(mut self, gap: f32) -> Self {
+        self.p().line_gap = Some(gap);
         self
     }
 

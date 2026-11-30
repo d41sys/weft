@@ -288,3 +288,102 @@ fn an_ordinary_motion_is_not_paused_by_a_hidden_window() {
     rt.advance(1.5);
     assert!(near(opacity(&mut rt), 0.2));
 }
+
+/// A dot that breathes for ever next to a box that grows once.
+struct Pair {
+    dim: bool,
+    wide: bool,
+}
+
+fn pair_view(s: &Pair, _: &Cx) -> El<Pair> {
+    col()
+        .child(
+            el().key("dot")
+                .size(10.0, 10.0)
+                .fill(Color::BLACK)
+                .opacity(if s.dim { 0.2 } else { 1.0 })
+                .animate(breathing()),
+        )
+        .child(
+            el().key("box")
+                .size(if s.wide { 80.0 } else { 40.0 }, 10.0)
+                .fill(Color::BLACK)
+                .animate(Motion::ease(0.3)),
+        )
+}
+
+fn pair() -> Runtime<Pair> {
+    Runtime::new(
+        Pair {
+            dim: false,
+            wide: false,
+        },
+        pair_view,
+        (200.0, 100.0),
+        1.0,
+        false,
+    )
+}
+
+fn run_script(
+    rt: &mut Runtime<Pair>,
+    source: &str,
+) -> Result<weft::script::Report, weft::script::ScriptError> {
+    let dir = std::env::temp_dir();
+    let mut options = weft::script::Options::new("repeat.weft", &dir);
+    options.pictures = false;
+    weft::script::run(rt, source, &options)
+}
+
+#[test]
+fn settle_ends_with_a_dot_that_breathes_and_leaves_it_breathing() {
+    let mut rt = pair();
+    rt.frame();
+    // The dot is moving for ever; the box grows over 0.3 s. `settle` waits for the box only.
+    rt.update(|s, _| {
+        s.dim = true;
+        s.wide = true;
+    });
+    run_script(&mut rt, "settle\nexpect box w = 80\n").expect("settles");
+    assert!(rt.is_animating(), "the dot still breathes");
+    assert!(rt.is_moving(), "and the window is still drawn for it");
+    assert!(!rt.is_settling(), "but nothing is on its way to rest");
+}
+
+#[test]
+fn settle_is_the_same_on_every_run_with_the_dot_breathing() {
+    let phase = || {
+        let mut rt = pair();
+        rt.frame();
+        rt.update(|s, _| {
+            s.dim = true;
+            s.wide = true;
+        });
+        run_script(&mut rt, "settle\n").expect("settles");
+        first_layer_opacity(&mut rt)
+    };
+    assert_eq!(phase(), phase());
+}
+
+fn first_layer_opacity(rt: &mut Runtime<Pair>) -> f32 {
+    rt.frame()
+        .cmds
+        .iter()
+        .find_map(|c| match c {
+            Cmd::PushLayer(l) => Some(l.opacity),
+            _ => None,
+        })
+        .unwrap_or(1.0)
+}
+
+#[test]
+fn settle_still_waits_for_plays_that_end() {
+    let mut rt = dot(Motion::linear(1.0).repeat(Repeat::Times(3), true));
+    dim(&mut rt);
+    let dir = std::env::temp_dir();
+    let mut options = weft::script::Options::new("repeat.weft", &dir);
+    options.pictures = false;
+    weft::script::run(&mut rt, "settle\n", &options).expect("settles");
+    assert!(!rt.is_animating(), "five legs of a second, then at rest");
+    assert!(near(opacity(&mut rt), 0.2));
+}

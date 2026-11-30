@@ -948,3 +948,38 @@ fn a_replacement_made_alone_is_not_joined_by_the_typing_after_it() {
     b.undo();
     assert_eq!(b.text(), "q");
 }
+
+// ---- A secure buffer (a password) ----
+
+fn secure(picture: &str) -> EditBuffer {
+    let mut b = buf(picture);
+    b.set_secure(true);
+    b
+}
+
+#[test]
+fn a_secure_buffer_neither_copies_nor_cuts() {
+    let mut b = secure("[one two|]");
+    assert_eq!(b.copy(), None);
+    assert_eq!(b.cut(), None);
+    assert_eq!(b.display_text(), "one two", "and a cut takes nothing out");
+    let mut open = buf("[one two|]");
+    assert_eq!(open.copy().as_deref(), Some("one two"));
+    assert_eq!(open.cut().as_deref(), Some("one two"));
+}
+
+#[test]
+fn a_secure_buffer_has_no_words() {
+    let b = secure("one two|");
+    assert_eq!(b.word_range_at(5), 0..7, "a double click takes all of it");
+    let mut b = secure("one |two");
+    b.move_caret(Motion::WordLeft, false, None);
+    assert_eq!(
+        b.selection(),
+        0..0,
+        "to the start, not to the start of a word"
+    );
+    let mut b = secure("one |two");
+    b.move_caret(Motion::WordRight, false, None);
+    assert_eq!(b.selection(), 7..7);
+}

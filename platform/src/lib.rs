@@ -21,6 +21,7 @@ mod a11y;
 mod clipboard;
 mod drive;
 mod gpu;
+mod idle;
 mod input;
 mod scene;
 mod spell;

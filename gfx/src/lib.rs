@@ -182,6 +182,14 @@ pub struct FrameStats {
     pub cpu_ms: f32,
 }
 
+/// What a `Renderer` holds on the GPU (see `Renderer::usage`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GpuUse {
+    /// Layer textures held (the retained frame's too), and their bytes.
+    pub pool_textures: u32,
+    pub pool_bytes: u64,
+}
+
 /// Pixels read back from the GPU: RGBA8, sRGB, straight alpha, rows packed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RgbaImage {
@@ -467,6 +475,24 @@ impl Renderer {
     /// (after a resize, a lost surface, or a theme change).
     pub fn invalidate(&mut self) {
         self.prev = None;
+    }
+
+    /// Gives back what the renderer keeps only to be quick when frames come: the textures the
+    /// layers drew into, and the room and bind groups of the last frame's plan. The retained
+    /// frame stays, so the next frame redraws only what changed; what is needed again is made
+    /// again then. A window that has drawn nothing for a while calls this.
+    pub fn trim_idle(&mut self) {
+        self.pool.trim_idle();
+        self.scratch.release();
+    }
+
+    /// What the renderer holds on the GPU now.
+    pub fn usage(&self) -> GpuUse {
+        let (pool_textures, pool_bytes) = self.pool.usage();
+        GpuUse {
+            pool_textures: pool_textures as u32,
+            pool_bytes,
+        }
     }
 
     pub fn last_stats(&self) -> FrameStats {

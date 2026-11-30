@@ -67,6 +67,43 @@ fn lines(s: &Gallery, t: &Theme) -> View {
     )
 }
 
+fn password(s: &Gallery, t: &Theme) -> View {
+    let shown = s.show_password;
+    section(
+        t,
+        "A secret",
+        col()
+            .gap(t.spacing.s2)
+            .child(
+                row()
+                    .gap(t.spacing.s2)
+                    .align(Align::Center)
+                    .child(input(
+                        t,
+                        text_field("password")
+                            .w(0.0)
+                            .grow(1.0)
+                            .masked(!shown)
+                            .placeholder("Password")
+                            .value(&s.password)
+                            .on_change(|s: &mut Gallery, _, v| s.password = v.to_string()),
+                    ))
+                    .child(button(
+                        t,
+                        "show-password",
+                        if shown { "Hide" } else { "Show" },
+                        Kind::Secondary,
+                        false,
+                        |s, _| s.show_password = !s.show_password,
+                    )),
+            )
+            .child(caption(
+                t,
+                "masked: dots, no copy or cut, no input method. The app drives the toggle.",
+            )),
+    )
+}
+
 fn grows(s: &Gallery, t: &Theme) -> View {
     section(
         t,
@@ -151,6 +188,6 @@ pub fn text_fields(s: &Gallery, t: &Theme) -> View {
     row()
         .gap(t.spacing.s4)
         .align(Align::Start)
-        .child(half().child(lines(s, t)))
+        .child(half().child(lines(s, t)).child(password(s, t)))
         .child(half().child(grows(s, t)).child(message(s, t)))
 }

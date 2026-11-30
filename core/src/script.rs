@@ -43,7 +43,8 @@
 //!                           # or, with two numbers, of that place of the document
 //! ime-unmark                # it takes the marking away and keeps the marked text as it is
 //! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
-//! settle                    # the clock moves in steps of 16 ms until nothing is moving
+//! settle                    # the clock moves in steps of 16 ms until nothing is moving (but motion
+//!                           # that repeats for ever)
 //! expect switch checked = true
 //! expect title text contains weft
 //! expect card w > 300
@@ -74,7 +75,8 @@
 //! disabled x y w h`, or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
 //! far it can go) and `at_end` (a flag), or, for a text field, `value placeholder preedit`
 //! (text), `selection` (the two positions it is between, as `2,5`), `caret` (a number: where it
-//! is) and `read_only multiline` (flags); positions count graphemes. `op` is `=`, `!=`, `<`, `>`
+//! is) and `read_only multiline masked` (flags); positions count graphemes. A masked field has
+//! no `value` in the tree, only its `length` (a number). `op` is `=`, `!=`, `<`, `>`
 //! (numbers only) or `contains` (text only).
 //! The value is the rest of the line; put it in double quotes to keep spaces at its ends. A
 //! missing text or label reads as the empty string, a missing flag as `false`. A number
@@ -101,6 +103,9 @@
 //! (`Runtime::advance`) by themselves. What a press sets moving keeps moving, so a script
 //! `settle`s (or `tick`s) after a press before it expects a place or a colour or takes a
 //! snapshot; `settle` fails when motion has not ended after [`SETTLE_LIMIT_MS`] of that time.
+//! A motion that repeats for ever (`Repeat::Forever`, a dot that breathes) never ends and does
+//! not count: `settle` leaves it going, and what follows sees it where the clock has taken it,
+//! the same on every run. A script that wants it at a given moment `tick`s to it.
 //! `settle` also builds the rows of long lists that wait their turn, so what a script looks at
 //! after it is whole.
 
@@ -247,6 +252,8 @@ enum Field {
     Caret,
     ReadOnly,
     Multiline,
+    Masked,
+    Length,
 }
 
 impl Field {
@@ -275,6 +282,8 @@ impl Field {
             "caret" => Field::Caret,
             "read_only" => Field::ReadOnly,
             "multiline" => Field::Multiline,
+            "masked" => Field::Masked,
+            "length" => Field::Length,
             _ => return None,
         })
     }
@@ -801,7 +810,7 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         format!(
             "`{field_name}` is not a field; the fields are text label url checked focused hovered \
              disabled x y w h scroll_x scroll_y max_x max_y at_end value placeholder preedit \
-             selection caret read_only multiline"
+             selection caret read_only multiline masked length"
         )
     })?;
     let op = match w.word("an operator")? {
@@ -838,7 +847,8 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::Disabled
         | Field::AtEnd
         | Field::ReadOnly
-        | Field::Multiline => match value {
+        | Field::Multiline
+        | Field::Masked => match value {
             "true" => Want::Bool(true),
             "false" => Want::Bool(false),
             _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
@@ -851,7 +861,8 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::ScrollY
         | Field::MaxX
         | Field::MaxY
-        | Field::Caret => Want::Num(
+        | Field::Caret
+        | Field::Length => Want::Num(
             value
                 .parse::<f32>()
                 .ok()
@@ -1099,7 +1110,7 @@ fn execute<S>(
             let mut waited = 0;
             // Rows that wait their turn are built now: a script looks at what is there.
             rt.finish_rows();
-            while rt.is_moving() {
+            while rt.is_settling() {
                 if waited >= SETTLE_LIMIT_MS {
                     return Err(format!(
                         "still moving after {} s of simulated time",
@@ -1297,6 +1308,7 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::AtEnd => node["scroll"]["at_end"].as_bool().unwrap_or(false),
                 Field::ReadOnly => flag("read_only"),
                 Field::Multiline => flag("multiline"),
+                Field::Masked => flag("masked"),
                 _ => flag("disabled"),
             };
             (if op == Op::Eq { a == *w } else { a != *w }, a.to_string())
@@ -1311,6 +1323,7 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::ScrollY => scroll("y"),
                 Field::MaxX => scroll("max_x"),
                 Field::Caret => node["caret"].as_f64().unwrap_or(f64::NAN) as f32,
+                Field::Length => node["length"].as_f64().unwrap_or(f64::NAN) as f32,
                 _ => scroll("max_y"),
             };
             let ok = match op {

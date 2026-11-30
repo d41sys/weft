@@ -4,7 +4,7 @@
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/layout.weft
 # The page is a little taller than the default window: the last section is below it.
-size 1100 860
+size 1100 980
 expect page-layout w = 856
 expect-missing page-text
 
@@ -34,6 +34,21 @@ expect limit-max x = 326
 expect limit-aspect w = 160
 expect limit-aspect h = 40
 expect limit-aspect x = 366
+
+# A wrapping row: chips of 23 px with 4 px between lines. The wide well holds six of them on
+# the first line and the rest on a second; the narrow one, 150 px, breaks after two, three,
+# two, two and two, and every line starts at the left edge.
+expect wrap h = 50
+expect wrap-row y = 622
+expect wrap-align y = 649
+expect wrap-narrow h = 131
+expect wrap-narrow-column y = 706
+expect wrap-narrow-grow y = 733
+expect wrap-narrow-grow x = 698
+expect wrap-narrow-wrap y = 760
+expect wrap-narrow-justify y = 787
+expect wrap-narrow-aspect y = 814
+expect wrap-narrow-aspect x = 698
 
 snapshot layout-light
 dark on

@@ -426,10 +426,11 @@ fn selection(
     cmds: &mut Vec<Cmd>,
 ) {
     let sel = st.buf.selection();
-    if sel.is_empty() || st.buf.is_composing() || layout.text_len != st.buf.text().len() {
+    let shown = st.shown();
+    if sel.is_empty() || st.buf.is_composing() || layout.text_len != shown.len() {
         return;
     }
-    for r in layout.selection_rects(sel) {
+    for r in layout.selection_rects(shown.range(sel)) {
         let rect = moved(r, origin.x, origin.y);
         cmds.push(Cmd::Rect {
             rect,
@@ -543,10 +544,11 @@ fn caret(
     } else {
         None
     };
-    let Some(at) = at.filter(|_| empty || layout.text_len == st.buf.display_text().len()) else {
+    let shown = st.shown();
+    let Some(at) = at.filter(|_| empty || layout.text_len == shown.len()) else {
         return;
     };
-    let c = layout.caret_rect(at);
+    let c = layout.caret_rect(shown.at(at));
     cmds.push(Cmd::Rect {
         rect: Rect::new(origin.x + c.x, origin.y + c.y, CARET_WIDTH, c.h),
         radii: Radii::ZERO,

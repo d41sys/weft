@@ -82,7 +82,7 @@ pub use cli::Args;
 pub use cx::Cx;
 pub use el::{
     Align, Cursor, DragEvent, DragPhase, Edges, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
-    WheelEvent, col, el, memo, row, text,
+    WheelEvent, col, el, memo, row, text, wrap_row,
 };
 pub use field::{text_area, text_field};
 pub use grid::Track;
