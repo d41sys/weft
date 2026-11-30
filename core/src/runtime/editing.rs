@@ -244,6 +244,7 @@ impl<S> Runtime<S> {
         }
         st.buf.clear_preedit();
         st.wake();
+        self.settle_stale = true;
         self.state_changed();
         true
     }

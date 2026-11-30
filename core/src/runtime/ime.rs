@@ -208,6 +208,7 @@ impl<S> Runtime<S> {
         st.buf.set_preedit_over(over, text, cursor);
         if was || st.buf.is_composing() {
             st.wake();
+            self.settle_stale = true;
             self.state_changed();
         }
     }
@@ -234,6 +235,7 @@ impl<S> Runtime<S> {
             None => {}
         }
         if was {
+            self.settle_stale = true;
             self.state_changed();
         }
         self.settle_focus();

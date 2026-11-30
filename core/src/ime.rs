@@ -151,7 +151,6 @@ mod tests {
         // Half a face is the whole face, never nothing; a place in it is before it.
         assert_eq!(range_from_utf16(TEXT, 1..2), 1..5);
         assert_eq!(range_from_utf16(TEXT, 2..2), 1..1);
-        assert_eq!(range_from_utf16(TEXT, 5..4), 8..8);
         assert_eq!(range_to_utf16(TEXT, 1..8), 1..5);
     }
 

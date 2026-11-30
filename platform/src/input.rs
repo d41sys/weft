@@ -87,7 +87,7 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> bo
     };
     // SAFETY: the handle's view is the window's content view, which lives as long as the window.
     let view: &AnyObject = unsafe { h.ns_view.cast::<AnyObject>().as_ref() };
-    if view.class().name() != WINIT_VIEW {
+    if !is_winit_view(view.class()) {
         return false;
     }
     let Some(class) = subclass(view.class()) else {
@@ -109,6 +109,19 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> bo
         });
     });
     true
+}
+
+/// Whether `class` is the window's view class, or a subclass of it: the adapter for assistive
+/// tools puts one of its own between.
+fn is_winit_view(class: &AnyClass) -> bool {
+    let mut class = Some(class);
+    while let Some(c) = class {
+        if c.name() == WINIT_VIEW {
+            return true;
+        }
+        class = c.superclass();
+    }
+    false
 }
 
 fn subclass(superclass: &AnyClass) -> Option<&'static AnyClass> {
