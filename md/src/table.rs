@@ -7,9 +7,10 @@
 //! is re-measured when its text wraps differently. The box of the table sits in a row so that
 //! it is as wide as its columns and no wider.
 
-use weft::{CopySep, El, Track, col, row};
+use weft::{CopySep, El, Track, col, el, row};
 
 use crate::block::{Cell, Table};
+use crate::style::TableRules;
 use crate::view::{Ctx, align_of, runs_el};
 
 pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
@@ -23,6 +24,7 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         .max(tb.rows.iter().map(Vec::len).max().unwrap_or(0))
         .max(1);
     let size = t.text.sm;
+    let rules = cx.opts.style.table_rules;
     let cell = |cells: &[Cell], j: usize, head: bool, row: usize| -> El<S> {
         let runs: &[_] = cells.get(j).map_or(&[], |c| c.as_slice());
         let align = tb
@@ -36,16 +38,31 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         if head {
             text = text.weight(t.text.weight.semibold).color(c.text_strong);
         }
-        col()
-            .key(k)
+        let mut cell = col()
+            .key(k.clone())
             .copy_after(if j + 1 == columns {
                 CopySep::Line
             } else {
                 CopySep::Tab
             })
-            .pad_xy(p.cell_pad_x, p.cell_pad_y)
-            .fill(if head { c.sunken } else { c.raised })
-            .child(text)
+            .pad_xy(p.cell_pad_x, p.cell_pad_y);
+        match rules {
+            TableRules::Grid => cell = cell.fill(if head { c.sunken } else { c.raised }),
+            // One line under the header, along the foot of each of its cells.
+            TableRules::HeadLine if head => {
+                cell = cell.child(
+                    el().key(format!("{k}/rule"))
+                        .absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .bottom(0.0)
+                        .h(1.0)
+                        .fill(c.line_strong),
+                );
+            }
+            TableRules::HeadLine => {}
+        }
+        cell.child(text)
     };
     let mut cells = Vec::with_capacity(columns * (tb.rows.len() + 1));
     for j in 0..columns {
@@ -59,21 +76,23 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
     let grid = col()
         .key(format!("{key}/grid"))
         .grid(vec![Track::Auto; columns])
-        .gap(1.0)
-        .fill(c.line)
         .children(cells);
+    let grid = match rules {
+        // The gaps show the colour behind the cells: lines.
+        TableRules::Grid => grid.gap(1.0).fill(c.line),
+        TableRules::HeadLine => grid,
+    };
     // The table's box is as wide as its columns (a row gives it its width from its content and
     // lets it shrink to the room there is, never below its longest words); the column around it
     // is what scrolls.
-    let boxed = col()
-        .key(format!("{key}/box"))
-        .border(1.0, c.line)
-        .radius(t.radii.medium)
-        .clip()
-        .child(grid);
+    let boxed = col().key(format!("{key}/box"));
+    let boxed = match rules {
+        TableRules::Grid => boxed.border(1.0, c.line).radius(t.radii.medium).clip(),
+        TableRules::HeadLine => boxed,
+    };
     col()
         .key(key)
         .copy_after(CopySep::Blank)
         .scroll_x()
-        .child(row().child(boxed))
+        .child(row().child(boxed.child(grid)))
 }

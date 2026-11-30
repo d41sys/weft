@@ -9,6 +9,7 @@ use weft::{
 };
 
 use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, Item, Run, STRIKE};
+use crate::style::{MdStyle, Quote};
 use crate::{code, table};
 
 /// What a message's options say, shared by every block of it.
@@ -18,6 +19,7 @@ pub(crate) struct Opts<S> {
     pub on_link: Option<Rc<dyn Fn(&mut S, &mut Act, &str)>>,
     pub wrap_code: bool,
     pub code_max_height: Option<f32>,
+    pub style: MdStyle,
 }
 
 impl<S> Clone for Opts<S> {
@@ -27,6 +29,7 @@ impl<S> Clone for Opts<S> {
             on_link: self.on_link.clone(),
             wrap_code: self.wrap_code,
             code_max_height: self.code_max_height,
+            style: self.style,
         }
     }
 }
@@ -154,25 +157,42 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
                 .role(Role::Heading)
                 .weight(p.heading_weight)
         }
-        Block::Quote(blocks) => {
-            let inner = cx.nested(t.colors.text_muted);
-            row()
-                .key(key.clone())
-                .gap(p.quote_pad)
-                .child(
-                    el().key(format!("{key}/bar"))
-                        .w(p.quote_bar)
-                        .shrink(0.0)
-                        .radius(p.quote_bar / 2.0)
-                        .fill(t.colors.line_strong),
-                )
-                .child(
-                    stack(blocks, &key, &inner, p.gap, None)
-                        .key(format!("{key}/body"))
-                        .w(0.0)
-                        .grow(1.0),
-                )
-        }
+        Block::Quote(blocks) => match cx.opts.style.quote {
+            Quote::Bar => {
+                let inner = cx.nested(t.colors.text_muted);
+                row()
+                    .key(key.clone())
+                    .gap(p.quote_pad)
+                    .child(
+                        el().key(format!("{key}/bar"))
+                            .w(p.quote_bar)
+                            .shrink(0.0)
+                            .radius(p.quote_bar / 2.0)
+                            .fill(t.colors.line_strong),
+                    )
+                    .child(
+                        stack(blocks, &key, &inner, p.gap, None)
+                            .key(format!("{key}/body"))
+                            .w(0.0)
+                            .grow(1.0),
+                    )
+            }
+            Quote::Soft => {
+                // A panel with the text in its own colour: the tint is what sets it apart.
+                let inner = cx.nested(cx.ink);
+                row()
+                    .key(key.clone())
+                    .fill(t.colors.sunken)
+                    .radius(t.radii.medium)
+                    .pad(p.quote_pad)
+                    .child(
+                        stack(blocks, &key, &inner, p.gap, None)
+                            .key(format!("{key}/body"))
+                            .w(0.0)
+                            .grow(1.0),
+                    )
+            }
+        },
         Block::List {
             start,
             tight,

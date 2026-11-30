@@ -106,6 +106,11 @@ pub trait Scene {
     /// The person's wish for less motion changed (also called once at the start).
     fn set_reduced_motion(&mut self, reduced: bool);
 
+    /// The window is hidden (covered by others, minimised) or shown again, when the system
+    /// says so. A scene may stop what only moves for the eye while it is hidden; the window
+    /// asks no frames of it then.
+    fn set_hidden(&mut self, _hidden: bool) {}
+
     /// The pointer moved to `at`.
     fn pointer_move(&mut self, at: Point);
 
@@ -711,7 +716,8 @@ impl ApplicationHandler<HostEvent> for Host {
                 }
             }
             WindowEvent::RedrawRequested => self.redraw(),
-            WindowEvent::Occluded(false) => {
+            WindowEvent::Occluded(hidden) => {
+                self.scene.borrow_mut().set_hidden(hidden);
                 if let Some(live) = &self.live {
                     live.surf.window.request_redraw();
                 }

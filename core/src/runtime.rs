@@ -2,6 +2,7 @@
 //! of nodes between frames, lays the elements out with flex rules, shapes their text, takes
 //! pointer, focus and key input, and hands the result to the drawing crate.
 
+use std::rc::Rc;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -14,16 +15,17 @@ use weft_platform::ClipboardItem;
 use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
-use crate::cx::{Cx, READ_REDUCED, READ_SCALE, READ_SIZE};
+use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE};
 use crate::el::{
-    Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, Len, Mods,
-    Props, Role, WheelEvent,
+    Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, KeyHandler, Len,
+    Mods, Props, Role, WheelEvent,
 };
 use crate::field::Part;
 use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
+use crate::proxy::{Proxy, Shared};
 use crate::rich::{self, Spec};
 use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
@@ -146,6 +148,17 @@ pub struct Runtime<S> {
     spell: Option<crate::spell::Service>,
     /// What wakes the window when the checker's thread has an answer.
     spell_waker: Option<weft_platform::Waker>,
+    /// The light and the dark theme the app chose, which the scheme picks from; none means the
+    /// defaults.
+    themes: Option<Box<(Theme, Theme)>>,
+    /// What other threads sent through a `Proxy`, and how they wake the window.
+    proxy: Arc<Shared<S>>,
+    /// What a key that no element and no default dealt with goes to.
+    key_window: Option<KeyHandler<S>>,
+    /// The questions the last run of the view asked about the focus, and the answers it got.
+    focus_asks: Vec<Ask>,
+    /// The window is not shown (covered, minimised): a repeating motion is not played.
+    hidden: bool,
 }
 
 impl<S> Runtime<S> {
@@ -198,6 +211,11 @@ impl<S> Runtime<S> {
             a11y: Default::default(),
             spell: None,
             spell_waker: None,
+            themes: None,
+            proxy: Arc::new(Shared::new()),
+            key_window: None,
+            focus_asks: Vec::new(),
+            hidden: false,
         }
     }
 
@@ -236,7 +254,11 @@ impl<S> Runtime<S> {
 
     /// Whether the next `frame` has anything new to draw.
     pub fn is_dirty(&self) -> bool {
-        self.view_stale || self.layout_stale || self.settle_stale || self.list.is_none()
+        self.view_stale
+            || self.layout_stale
+            || self.settle_stale
+            || self.list.is_none()
+            || self.proxy.pending()
     }
 
     /// Whether anything moves with time: `advance`, then `frame` again. Input that changed
@@ -267,6 +289,7 @@ impl<S> Runtime<S> {
     /// beyond what changed input left to do: the view and layout do not run. The caret of a
     /// focused field blinks with this time, and the undo of typing is grouped by it.
     pub fn advance(&mut self, seconds: f32) {
+        self.run_proxied();
         if seconds > 0.0 {
             self.row_budget.begin(self.stats.texts_shaped);
         }
@@ -282,10 +305,11 @@ impl<S> Runtime<S> {
         let dt = seconds.min(MAX_STEP);
         let mut stepped = false;
         let mut any = false;
+        let hidden = self.hidden;
         for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
-            if a.running() {
+            if a.moving(hidden) {
                 stepped = true;
-                any |= a.step(dt);
+                any |= a.step(dt, hidden);
             }
         }
         if stepped {
@@ -306,10 +330,11 @@ impl<S> Runtime<S> {
         self.targets_stale = true;
         self.view_stale |= self.view_reads & READ_REDUCED != 0;
         if reduced {
+            let hidden = self.hidden;
             let mut any = false;
             for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
                 a.reduce();
-                any |= a.running();
+                any |= a.moving(hidden);
             }
             self.animating = any;
             for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
@@ -346,7 +371,7 @@ impl<S> Runtime<S> {
     pub fn set_dark(&mut self, dark: bool) {
         self.system_dark = dark;
         if self.choice == SchemeChoice::System && self.theme.scheme.is_dark() != dark {
-            self.set_theme(Theme::for_scheme(Scheme::from_dark(dark)));
+            self.set_theme(self.theme_for(Scheme::from_dark(dark)));
         }
     }
 
@@ -361,7 +386,7 @@ impl<S> Runtime<S> {
             SchemeChoice::Dark => Scheme::Dark,
         };
         if self.theme.scheme != scheme {
-            self.set_theme(Theme::for_scheme(scheme));
+            self.set_theme(self.theme_for(scheme));
         }
     }
 
@@ -372,8 +397,8 @@ impl<S> Runtime<S> {
 
     /// Replaces the tokens the view reads, an accent of one's own for instance; the scheme is
     /// the theme's. The view runs again when the theme is not the one it has. While the app
-    /// follows the system, the next `set_dark` that changes the appearance puts the default
-    /// theme of that scheme back.
+    /// follows the system, the next `set_dark` that changes the appearance puts the theme of
+    /// that scheme back (see `set_themes`).
     pub fn set_theme(&mut self, theme: Theme) {
         if self.theme != theme {
             self.theme = theme;
@@ -381,6 +406,83 @@ impl<S> Runtime<S> {
             self.targets_stale = true;
             self.list = None;
         }
+    }
+
+    /// The themes the scheme picks from: `light` when the scheme is light and `dark` when it
+    /// is dark, whether it comes from `set_dark` (the system's appearance), `set_scheme` or a
+    /// script's `dark` and `scheme`, instead of the default theme of that scheme. The theme
+    /// the view sees is the one of the current scheme at once. The themes' `scheme` is made
+    /// to say which they are.
+    pub fn set_themes(&mut self, mut light: Theme, mut dark: Theme) {
+        light.scheme = Scheme::Light;
+        dark.scheme = Scheme::Dark;
+        self.themes = Some(Box::new((light, dark)));
+        self.set_theme(self.theme_for(self.theme.scheme));
+    }
+
+    /// The theme the app has for `scheme`: the one `set_themes` gave, or the default.
+    fn theme_for(&self, scheme: Scheme) -> Theme {
+        match self.themes.as_deref() {
+            Some((light, dark)) => if scheme.is_dark() { dark } else { light }.clone(),
+            None => Theme::for_scheme(scheme),
+        }
+    }
+
+    /// A handle other threads send updates through (see [`Proxy`]). The closures it is sent
+    /// run on the thread that calls `frame`, `advance` or `tree` (a window does at the next
+    /// turn of its event loop, which the proxy wakes), in the order they were sent.
+    pub fn proxy(&self) -> Proxy<S> {
+        Proxy::new(Arc::clone(&self.proxy))
+    }
+
+    /// Runs what other threads sent through a `Proxy` since the last time, and returns how
+    /// many closures that was. `frame`, `advance`, `tree` and `rect_of` do it first.
+    pub fn run_proxied(&mut self) -> usize {
+        let jobs = self.proxy.take();
+        let count = jobs.len();
+        for job in jobs {
+            self.act(|s, a| job(s, a));
+        }
+        count
+    }
+
+    /// Runs `f` with the state and an `Act`, as a handler would: the view runs again and what
+    /// `f` asked of the window is done.
+    pub fn update<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
+        self.act(f)
+    }
+
+    /// What a key goes to that no focused element and no default (Tab, Enter, the scroll
+    /// keys, copy) dealt with, whether or not something has the focus: a command palette
+    /// or a shortcut of the window. Return true when it is dealt with. `on_key` on the root
+    /// element, by contrast, sees every key first, when nothing is focused too.
+    pub fn on_key_window(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, &KeyEvent) -> bool + 'static,
+    ) {
+        self.key_window = Some(Rc::new(handler));
+    }
+
+    /// The window is hidden (covered, minimised) or shown again, when the host knows. While it
+    /// is, a repeating motion is not played and does not keep the window drawing.
+    pub fn set_hidden(&mut self, hidden: bool) {
+        if self.hidden == hidden {
+            return;
+        }
+        self.hidden = hidden;
+        self.animating = self
+            .nodes
+            .iter()
+            .filter_map(|n| n.anim.as_ref())
+            .any(|a| a.moving(hidden));
+        self.list = None;
+    }
+
+    /// What wakes the event loop when another thread has something: the checker's thread, a
+    /// `Proxy`.
+    pub(crate) fn set_waker(&mut self, waker: weft_platform::Waker) {
+        self.proxy.set_waker(Arc::clone(&waker));
+        self.set_spell_waker(waker);
     }
 
     /// The plain text `Act::copy` last put on the clipboard of a runtime with no window; in a
@@ -432,6 +534,7 @@ impl<S> Runtime<S> {
 
     /// `frame` together with the fonts the list's text needs to be drawn.
     pub fn parts(&mut self) -> (&DisplayList, &mut FontSystem) {
+        self.run_proxied();
         self.ensure_layout();
         // The next frame has the whole budget again.
         self.row_budget.begin(self.stats.texts_shaped);
@@ -485,6 +588,7 @@ impl<S> Runtime<S> {
     /// transforms, so while it moves this is where it is now. An element that is leaving is
     /// found too.
     pub fn rect_of(&mut self, key: &str) -> Option<Rect> {
+        self.run_proxied();
         self.ensure_layout();
         let i = self.find_key(key).or_else(|| self.find_leaving(key))?;
         Some(self.on_screen(i))
@@ -493,6 +597,7 @@ impl<S> Runtime<S> {
     /// The elements as data: role, name or text, key, state and bounds, nested. The root also
     /// has the `selection` of text outside fields, as the two places it is between.
     pub fn tree(&mut self) -> Value {
+        self.run_proxied();
         self.ensure_layout();
         if self.nodes.is_empty() {
             return Value::Null;
@@ -729,7 +834,8 @@ impl<S> Runtime<S> {
         let focus = self.focus.and_then(|id| self.index_of(id));
         let mut handled = false;
         let mut ran = false;
-        let mut at = focus;
+        // With nothing focused a key goes to the root, as if it held the focus.
+        let mut at = focus.or((!self.nodes.is_empty()).then_some(0));
         let mut act = Act::new();
         while let Some(i) = at {
             if let Some(h) = self.nodes[i].props.on_key.clone() {
@@ -749,9 +855,18 @@ impl<S> Runtime<S> {
             self.state_changed();
             self.apply(act);
         }
-        if handled {
+        if handled || self.default_key(focus, ev) {
             return true;
         }
+        let Some(h) = self.key_window.clone() else {
+            return false;
+        };
+        self.act(|s, a| h(s, a, ev))
+    }
+
+    /// What a key does that no `on_key` took: copy, select all, Tab, Enter and Space on a
+    /// button, the scroll keys.
+    fn default_key(&mut self, focus: Option<usize>, ev: &KeyEvent) -> bool {
         if ev.mods.cmd && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.shift {
             match ev.key.to_ascii_lowercase().as_str() {
                 "c" => return self.copy_selected(false),
@@ -1020,12 +1135,14 @@ impl<S> Runtime<S> {
     fn set_hover(&mut self, path: &[usize]) {
         let mut left = Vec::new();
         let mut entered = Vec::new();
+        let mut changed = false;
         for (i, n) in self.nodes.iter_mut().enumerate() {
             let now = path.binary_search(&i).is_ok();
             if n.hovered == now {
                 continue;
             }
             n.hovered = now;
+            changed = true;
             if n.props.hover_fill.is_some() || n.props.link.is_some() {
                 self.list = None;
                 self.targets_stale = true;
@@ -1039,6 +1156,11 @@ impl<S> Runtime<S> {
             if let Some(h) = &n.props.on_hover {
                 if now { &mut entered } else { &mut left }.push(h.clone());
             }
+        }
+        // Something that shows on hover shows or goes.
+        if changed && self.nodes.iter().any(|n| n.props.reveal) {
+            self.list = None;
+            self.targets_stale = true;
         }
         for (h, on) in left
             .iter()
@@ -1109,8 +1231,57 @@ impl<S> Runtime<S> {
             self.a11y.stale = true;
             if old != id {
                 self.field_focus_changed(old, id);
+                self.focus_moved();
             }
         }
+    }
+
+    /// Where the focus is, as keys: what a view asks about it.
+    fn focus_path(&self) -> FocusPath {
+        let mut path = FocusPath::default();
+        let mut at = self.focus.and_then(|id| self.index_of(id));
+        if let Some(i) = at {
+            path.focused = self.nodes[i].props.key.clone();
+        }
+        while let Some(i) = at {
+            if let Some(k) = &self.nodes[i].props.key {
+                path.within.push(k.clone());
+            }
+            at = self.nodes[i].parent;
+        }
+        path
+    }
+
+    /// The focus moved: the view runs again if an answer it was given is not the same now, and
+    /// what shows while the focus is in it is looked at again.
+    fn focus_moved(&mut self) {
+        if !self.focus_asks.is_empty() {
+            let now = self.focus_path();
+            if self.focus_asks.iter().any(|a| now.answer(a) != a.answer) {
+                self.state_changed();
+            }
+        }
+        if self.nodes.iter().any(|n| n.props.reveal) {
+            self.targets_stale = true;
+            self.list = None;
+        }
+    }
+
+    /// Whether the node is drawn: it is, unless it shows on hover and the pointer is not over
+    /// what is around it and the focus is not in it.
+    fn shown(&self, i: usize) -> bool {
+        let n = &self.nodes[i];
+        if !n.props.reveal || n.parent.is_some_and(|p| self.nodes[p].hovered) {
+            return true;
+        }
+        let mut at = self.focus.and_then(|id| self.index_of(id));
+        while let Some(j) = at {
+            if j == i {
+                return true;
+            }
+            at = self.nodes[j].parent;
+        }
+        false
     }
 
     /// Nodes that can take the focus, in tree order.
@@ -1325,9 +1496,11 @@ impl<S> Runtime<S> {
         let mut relaid = false;
         if self.view_stale {
             self.stats.views_run += 1;
-            let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced);
+            let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
+                .with_focus(self.focus_path());
             let root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();
+            self.focus_asks = cx.take_asked();
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
@@ -1395,7 +1568,7 @@ impl<S> Runtime<S> {
             size: n.rect.size(),
             translate: p.translate,
             scale: p.scale,
-            opacity: p.opacity.clamp(0.0, 1.0),
+            opacity: p.opacity.clamp(0.0, 1.0) * if self.shown(i) { 1.0 } else { 0.0 },
             radius: p.radius,
             fill: paint::fill_target(n, disabled),
             border: p.border.filter(|(w, _)| *w > 0.0).map(|(_, c)| c),
@@ -1416,6 +1589,7 @@ impl<S> Runtime<S> {
                 || n.props.animate.is_some()
                 || n.props.enter.is_some()
                 || n.props.exit.is_some()
+                || n.props.reveal
         };
         if !self.nodes.iter().any(moves) {
             self.animating = false;
@@ -1455,11 +1629,12 @@ impl<S> Runtime<S> {
                 n.anim = None;
             }
         }
+        let hidden = self.hidden;
         self.animating = self
             .nodes
             .iter()
             .filter_map(|n| n.anim.as_ref())
-            .any(Anim::running);
+            .any(|a| a.moving(hidden));
         self.drop_finished();
     }
 
@@ -1509,6 +1684,7 @@ impl<S> Runtime<S> {
             if !ok {
                 self.focus = None;
                 self.focus_visible = false;
+                self.focus_moved();
             }
         }
         let alive = |rt: &Self, id: NodeId| rt.index_of(id).is_some_and(|i| !rt.is_leaving(i));
@@ -1672,6 +1848,14 @@ fn dim(len: Len) -> tf::Dimension {
     }
 }
 
+/// A least or most size: none is no limit.
+fn limit(v: Option<f32>) -> tf::LengthPercentageAuto {
+    v.map_or_else(
+        tf::LengthPercentageAuto::auto,
+        tf::LengthPercentageAuto::length,
+    )
+}
+
 fn inset(v: Option<f32>) -> tf::LengthPercentageAuto {
     v.map_or(tf::LengthPercentageAuto::auto(), |v| {
         tf::LengthPercentageAuto::length(v)
@@ -1708,6 +1892,15 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
         ..tf::Style::default()
     };
     crate::grid::style(p, &mut st);
+    st.min_size = TSize {
+        width: limit(p.min_w),
+        height: limit(p.min_h),
+    };
+    st.max_size = TSize {
+        width: limit(p.max_w),
+        height: limit(p.max_h),
+    };
+    st.aspect_ratio = p.aspect;
     if let Some((w, _)) = p.border {
         st.border = taffy::geometry::Rect {
             left: tf::LengthPercentage::length(w),

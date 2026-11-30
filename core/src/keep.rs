@@ -154,6 +154,11 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.top == b.top
         && a.right == b.right
         && a.bottom == b.bottom
+        && a.min_w == b.min_w
+        && a.max_w == b.max_w
+        && a.min_h == b.min_h
+        && a.max_h == b.max_h
+        && a.aspect == b.aspect
         && a.border.map(|(w, _)| w) == b.border.map(|(w, _)| w)
         && a.font_size == b.font_size
         && a.weight == b.weight

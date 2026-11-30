@@ -146,7 +146,7 @@ fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
     let n = &nodes[i];
     let (rect, _) = n.shape();
     let mut r = rect;
-    if let Some(s) = n.props.shadow {
+    for s in &n.props.shadows {
         let reach = s.blur + s.spread.max(0.0);
         let sh = Rect::new(
             rect.x + s.offset.x - reach,
@@ -205,7 +205,8 @@ fn node<S>(
             backdrop: Vec::new(),
         }));
     }
-    if let Some(s) = p.shadow {
+    // The first shadow is on top, so the last is drawn first.
+    for s in p.shadows.iter().rev() {
         cmds.push(Cmd::Shadow {
             rect,
             radii,

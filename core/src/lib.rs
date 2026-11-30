@@ -48,7 +48,10 @@
 //! selects from any selectable text to any other, across paragraphs and rows of a long list,
 //! and Cmd+C copies it as plain text that follows the structure, or as Markdown. A selection is
 //! kept as positions in the tree (keys and rows), not as elements.
-//! `run` shows the same runtime in a window.
+//! `run` shows the same runtime in a window; `run_with` also hands the runtime to a closure
+//! before the window opens, to give it a [`Proxy`] (other threads send closures through it, run
+//! on the main thread at the next turn, and the window is woken to take them), a light and a
+//! dark theme (`set_themes`) and a handler for keys nothing took (`on_key_window`).
 
 mod a11y;
 mod act;
@@ -63,6 +66,7 @@ mod keep;
 mod list;
 pub mod motion;
 mod paint;
+mod proxy;
 mod rich;
 mod runtime;
 pub mod script;
@@ -84,7 +88,8 @@ pub use field::{text_area, text_field};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use list::list;
-pub use motion::Transition;
+pub use motion::{Repeat, Transition};
+pub use proxy::Proxy;
 pub use rich::{Span, rich, span};
 pub use runtime::Runtime;
 pub use select::CopySep;
@@ -112,6 +117,10 @@ impl<S> Scene for Runtime<S> {
 
     fn set_reduced_motion(&mut self, reduced: bool) {
         Runtime::set_reduced_motion(self, reduced);
+    }
+
+    fn set_hidden(&mut self, hidden: bool) {
+        Runtime::set_hidden(self, hidden);
     }
 
     fn pointer_move(&mut self, at: Point) {
@@ -239,26 +248,64 @@ impl<S> Scene for Runtime<S> {
     }
 
     fn attach(&mut self, waker: weft_platform::Waker) {
-        Runtime::set_spell_waker(self, waker);
+        Runtime::set_waker(self, waker);
     }
 
     fn poll(&mut self) {
+        self.run_proxied();
         Runtime::finish_spelling(self);
     }
 }
 
 /// Opens a window of logical `size` and runs `view` over `state` until the window closes.
 /// A frame is drawn only after something changed: a press that ran a handler, a resize,
-/// a change of scale, of the system appearance or of reduced motion, or, while something
-/// moves, every frame. `Act::copy` writes to the system's pasteboard here.
+/// a change of scale, of the system appearance or of reduced motion, something sent through
+/// a [`Proxy`], or, while something moves, every frame. `Act::copy` writes to the system's
+/// pasteboard here.
 pub fn run<S: 'static>(
     title: &str,
     size: (f32, f32),
     state: S,
     view: fn(&S, &Cx) -> El<S>,
 ) -> Result<(), String> {
+    run_with(title, size, state, view, |_| {})
+}
+
+/// `run`, with the runtime handed to `setup` once it is made and before the window opens:
+/// to take its [`Proxy`] (a thread started there can send updates for as long as the window
+/// lives), to give it themes (`set_themes`), a handler for keys nothing took
+/// (`on_key_window`), a speller or an initial scheme.
+///
+/// ```no_run
+/// use weft::{Cx, El, Theme, col, text};
+///
+/// struct Clock(u32);
+///
+/// fn view(s: &Clock, _: &Cx) -> El<Clock> {
+///     col().child(text(format!("{} s", s.0)))
+/// }
+///
+/// fn main() -> Result<(), String> {
+///     weft::run_with("clock", (240.0, 120.0), Clock(0), view, |rt| {
+///         rt.set_themes(Theme::light(), Theme::dark());
+///         let proxy = rt.proxy();
+///         std::thread::spawn(move || loop {
+///             std::thread::sleep(std::time::Duration::from_secs(1));
+///             proxy.send(|s: &mut Clock, _| s.0 += 1);
+///         });
+///     })
+/// }
+/// ```
+pub fn run_with<S: 'static>(
+    title: &str,
+    size: (f32, f32),
+    state: S,
+    view: fn(&S, &Cx) -> El<S>,
+    setup: impl FnOnce(&mut Runtime<S>),
+) -> Result<(), String> {
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
     runtime.use_system_clipboard();
     runtime.use_system_speller();
+    setup(&mut runtime);
     weft_platform::run_scene(title, Size::new(size.0, size.1), runtime)
 }

@@ -216,11 +216,21 @@ pub(crate) struct Props<S> {
     pub top: Option<f32>,
     pub right: Option<f32>,
     pub bottom: Option<f32>,
+    /// The least and most width and height the element is laid out to, in px.
+    pub min_w: Option<f32>,
+    pub max_w: Option<f32>,
+    pub min_h: Option<f32>,
+    pub max_h: Option<f32>,
+    /// Width over height, for a box that has only one of them.
+    pub aspect: Option<f32>,
     pub fill: Option<Color>,
     pub border: Option<(f32, Color)>,
     pub radius: f32,
-    pub shadow: Option<Shadow>,
+    /// Drawn in this order, the first on top.
+    pub shadows: Vec<Shadow>,
     pub opacity: f32,
+    /// Drawn only while the pointer is over the element around it, or the focus is in it.
+    pub reveal: bool,
     pub clip: bool,
     pub font_size: f32,
     pub weight: u16,
@@ -306,11 +316,17 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             top: None,
             right: None,
             bottom: None,
+            min_w: None,
+            max_w: None,
+            min_h: None,
+            max_h: None,
+            aspect: None,
             fill: None,
             border: None,
             radius: 0.0,
-            shadow: None,
+            shadows: Vec::new(),
             opacity: 1.0,
+            reveal: false,
             clip: false,
             font_size: 14.0,
             weight: 400,
@@ -553,9 +569,64 @@ impl<S> El<S> {
         self
     }
 
+    /// One drop shadow under the box (replaces the ones it had).
     #[track_caller]
     pub fn shadow(mut self, shadow: Shadow) -> Self {
-        self.p().shadow = Some(shadow);
+        self.p().shadows = vec![shadow];
+        self
+    }
+
+    /// Several drop shadows under the box, the first on top: a tight one for the edge and a
+    /// wide one for the lift, say. Replaces the ones it had.
+    #[track_caller]
+    pub fn shadows(mut self, shadows: impl IntoIterator<Item = Shadow>) -> Self {
+        self.p().shadows = shadows.into_iter().collect();
+        self
+    }
+
+    /// The element is at least this wide, in px, whatever its content or its parent says.
+    #[track_caller]
+    pub fn min_w(mut self, w: f32) -> Self {
+        self.p().min_w = Some(w);
+        self
+    }
+
+    /// The element is at most this wide, in px: a column that fills its room up to a limit.
+    /// To have it in the middle of a wider room, the parent says `align(Align::Center)`.
+    #[track_caller]
+    pub fn max_w(mut self, w: f32) -> Self {
+        self.p().max_w = Some(w);
+        self
+    }
+
+    /// The element is at least this tall, in px.
+    #[track_caller]
+    pub fn min_h(mut self, h: f32) -> Self {
+        self.p().min_h = Some(h);
+        self
+    }
+
+    /// The element is at most this tall, in px.
+    #[track_caller]
+    pub fn max_h(mut self, h: f32) -> Self {
+        self.p().max_h = Some(h);
+        self
+    }
+
+    /// The box's width over its height: with one of them fixed, the other follows.
+    #[track_caller]
+    pub fn aspect(mut self, ratio: f32) -> Self {
+        self.p().aspect = Some(ratio);
+        self
+    }
+
+    /// The element, and what is in it, is drawn only while the pointer is over the element
+    /// around it (or something in it has the focus): a button that shows when its row is
+    /// reached. It keeps its place in the layout and can be found by the keyboard; with
+    /// `animate` it fades.
+    #[track_caller]
+    pub fn show_on_hover(mut self) -> Self {
+        self.p().reveal = true;
         self
     }
 
