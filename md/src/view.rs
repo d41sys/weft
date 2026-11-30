@@ -133,66 +133,19 @@ pub(crate) fn align_of(a: crate::block::Align) -> TextAlign {
 }
 
 /// The element a block is, named `key`.
+///
+/// Blocks hold blocks, to a depth the parser caps, and in a debug build every element a function
+/// makes has a place in its frame, kilobytes each: so what recurses (this, `stack`, and the
+/// functions that make a box of the blocks in it) only passes the work on, and each look is made
+/// by a function that has returned before the blocks in it are begun.
 pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
-    let t = cx.t;
-    let p = &t.prose;
     match b {
-        Block::Para(runs) => runs_el(runs, t.text.md.size, t.text.md.line, cx, key),
-        Block::Heading(level, runs) => {
-            let h = match level {
-                1 => p.h1,
-                2 => p.h2,
-                3 => p.h3,
-                4 => p.h4,
-                5 => p.h5,
-                _ => p.h6,
-            };
-            let ink = if *level >= 6 {
-                t.colors.text_muted
-            } else {
-                t.colors.text_strong
-            };
-            let c = Ctx { ink, ..*cx };
-            runs_el(runs, h.size, h.line, &c, key)
-                .role(Role::Heading)
-                .weight(p.heading_weight)
+        Block::Para(runs) => {
+            let t = cx.t;
+            runs_el(runs, t.text.md.size, t.text.md.line, cx, key)
         }
-        Block::Quote(blocks) => match cx.opts.style.quote {
-            Quote::Bar => {
-                let inner = cx.nested(t.colors.text_muted);
-                row()
-                    .key(key.clone())
-                    .gap(p.quote_pad)
-                    .child(
-                        el().key(format!("{key}/bar"))
-                            .w(p.quote_bar)
-                            .shrink(0.0)
-                            .radius(p.quote_bar / 2.0)
-                            .fill(t.colors.line_strong),
-                    )
-                    .child(
-                        stack(blocks, &key, &inner, p.gap, None)
-                            .key(format!("{key}/body"))
-                            .w(0.0)
-                            .grow(1.0),
-                    )
-            }
-            Quote::Soft => {
-                // A panel with the text in its own colour: the tint is what sets it apart.
-                let inner = cx.nested(cx.ink);
-                row()
-                    .key(key.clone())
-                    .fill(t.colors.sunken)
-                    .radius(t.radii.medium)
-                    .pad(p.quote_pad)
-                    .child(
-                        stack(blocks, &key, &inner, p.gap, None)
-                            .key(format!("{key}/body"))
-                            .w(0.0)
-                            .grow(1.0),
-                    )
-            }
-        },
+        Block::Heading(level, runs) => heading(*level, runs, key, cx),
+        Block::Quote(blocks) => quote(blocks, key, cx),
         Block::List {
             start,
             tight,
@@ -200,13 +153,72 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
         } => list(*start, *tight, items, key, cx),
         Block::Code(c) => code::code_block(c, key, cx),
         Block::Table(tb) => table::table(tb, key, cx),
-        Block::Rule => el().key(key).h(1.0).shrink(0.0).fill(t.colors.line),
-        Block::Html(h) => rich([span(h.as_str()).mono()])
-            .key(key)
-            .font_size(t.text.sm.size)
-            .line_height(t.text.sm.line)
-            .color(t.colors.text_muted),
+        Block::Rule => el().key(key).h(1.0).shrink(0.0).fill(cx.t.colors.line),
+        Block::Html(h) => {
+            let t = cx.t;
+            rich([span(h.as_str()).mono()])
+                .key(key)
+                .font_size(t.text.sm.size)
+                .line_height(t.text.sm.line)
+                .color(t.colors.text_muted)
+        }
     }
+}
+
+fn heading<S: 'static>(level: u8, runs: &[Run], key: String, cx: &Ctx<S>) -> El<S> {
+    let t = cx.t;
+    let p = &t.prose;
+    let h = match level {
+        1 => p.h1,
+        2 => p.h2,
+        3 => p.h3,
+        4 => p.h4,
+        5 => p.h5,
+        _ => p.h6,
+    };
+    let ink = if level >= 6 {
+        t.colors.text_muted
+    } else {
+        t.colors.text_strong
+    };
+    let c = Ctx { ink, ..*cx };
+    runs_el(runs, h.size, h.line, &c, key)
+        .role(Role::Heading)
+        .weight(p.heading_weight)
+}
+
+/// A quote: its blocks first, then the box with a bar or a panel round them.
+fn quote<S: 'static>(blocks: &[Block], key: String, cx: &Ctx<S>) -> El<S> {
+    let t = cx.t;
+    let soft = cx.opts.style.quote == Quote::Soft;
+    // The soft panel has the text in its own colour: the tint is what sets it apart.
+    let inner = cx.nested(if soft { cx.ink } else { t.colors.text_muted });
+    let body = as_body(stack(blocks, &key, &inner, t.prose.gap, None), &key);
+    quote_box(body, key, soft, cx)
+}
+
+fn quote_box<S: 'static>(body: El<S>, key: String, soft: bool, cx: &Ctx<S>) -> El<S> {
+    let t = cx.t;
+    let p = &t.prose;
+    if soft {
+        return row()
+            .key(key)
+            .fill(t.colors.sunken)
+            .radius(t.radii.medium)
+            .pad(p.quote_pad)
+            .child(body);
+    }
+    row()
+        .key(key.clone())
+        .gap(p.quote_pad)
+        .child(
+            el().key(format!("{key}/bar"))
+                .w(p.quote_bar)
+                .shrink(0.0)
+                .radius(p.quote_bar / 2.0)
+                .fill(t.colors.line_strong),
+        )
+        .child(body)
 }
 
 /// Blocks one under the other, named `<key>/<n>`. With `after`, a copy puts that between them.
@@ -217,17 +229,22 @@ fn stack<S: 'static>(
     gap: f32,
     after: Option<CopySep>,
 ) -> El<S> {
-    col()
-        .gap(gap)
-        .children(blocks.iter().enumerate().map(|(i, b)| {
+    let kids: Vec<El<S>> = blocks
+        .iter()
+        .enumerate()
+        .map(|(i, b)| {
             let e = block(b, format!("{key}/{i}"), cx);
             match after {
                 Some(sep) => e.copy_after(sep),
                 None => e,
             }
-        }))
+        })
+        .collect();
+    col().gap(gap).children(kids)
 }
 
+/// A list. The items are made before the box round them: they hold the recursion into what is
+/// in them, and a frame that holds only them is a small one (see `block`).
 fn list<S: 'static>(
     start: Option<u64>,
     tight: bool,
@@ -235,8 +252,7 @@ fn list<S: 'static>(
     key: String,
     cx: &Ctx<S>,
 ) -> El<S> {
-    let t = cx.t;
-    let p = &t.prose;
+    let p = &cx.t.prose;
     let gap = if tight { p.gap_tight } else { p.gap };
     let last = start.unwrap_or(1) + items.len().saturating_sub(1) as u64;
     let digits = last.to_string().len() as f32;
@@ -246,54 +262,80 @@ fn list<S: 'static>(
         p.marker_w
     };
     let inner = cx.nested(cx.ink);
-    let rows = items.iter().enumerate().map(|(i, item)| {
-        let ik = format!("{key}/i{i}");
-        let mark = match (item.task, start) {
-            (Some(done), _) => task_box(done, format!("{ik}/m"), cx),
-            (None, Some(n)) => text(format!("{}.", n + i as u64))
-                .key(format!("{ik}/m"))
-                .font_size(t.text.md.size)
-                .line_height(t.text.md.line)
-                .color(t.colors.text_muted)
-                .text_align(TextAlign::End)
-                .unselectable(),
-            (None, None) => text(["•", "◦", "▪"][cx.depth.min(2)])
-                .key(format!("{ik}/m"))
-                .font_size(t.text.md.size)
-                .line_height(t.text.md.line)
-                .color(t.colors.text_muted)
-                .text_align(TextAlign::Center)
-                .unselectable(),
-        };
-        // What a copy says for the mark: `- `, `1. `, `- [x] `, further in for a list in a list.
-        let said = match (item.task, start) {
-            (Some(done), _) => format!("- [{}] ", if done { 'x' } else { ' ' }),
-            (None, Some(n)) => format!("{}. ", n + i as u64),
-            (None, None) => "- ".to_string(),
-        };
-        let mut r = row()
-            .key(ik.clone())
-            .role(Role::ListItem)
-            .gap(t.spacing.s2)
-            .copy_prefix(format!("{}{said}", "  ".repeat(cx.depth)))
-            .copy_after(CopySep::Line)
-            .child(col().w(width).shrink(0.0).align(Align::Stretch).child(mark))
-            .child(
-                stack(&item.blocks, &ik, &inner, gap, Some(CopySep::Line))
-                    .key(format!("{ik}/body"))
-                    .w(0.0)
-                    .grow(1.0),
+    let rows: Vec<El<S>> = items
+        .iter()
+        .enumerate()
+        .map(|(i, item)| {
+            let ik = format!("{key}/i{i}");
+            let body = as_body(
+                stack(&item.blocks, &ik, &inner, gap, Some(CopySep::Line)),
+                &ik,
             );
-        if item.task == Some(true) {
-            r = r.label("done");
-        }
-        r
-    });
+            list_item(item, start, i, ik, width, body, cx)
+        })
+        .collect();
+    list_box(rows, key, gap, cx)
+}
+
+/// The room a block's blocks take in a box that has them as its body: all that is left.
+fn as_body<S: 'static>(e: El<S>, key: &str) -> El<S> {
+    e.key(format!("{key}/body")).w(0.0).grow(1.0)
+}
+
+/// One item: its mark and its blocks, `body`.
+fn list_item<S: 'static>(
+    item: &Item,
+    start: Option<u64>,
+    i: usize,
+    ik: String,
+    width: f32,
+    body: El<S>,
+    cx: &Ctx<S>,
+) -> El<S> {
+    let t = cx.t;
+    let mark = match (item.task, start) {
+        (Some(done), _) => task_box(done, format!("{ik}/m"), cx),
+        (None, Some(n)) => text(format!("{}.", n + i as u64))
+            .key(format!("{ik}/m"))
+            .font_size(t.text.md.size)
+            .line_height(t.text.md.line)
+            .color(t.colors.text_muted)
+            .text_align(TextAlign::End)
+            .unselectable(),
+        (None, None) => text(["•", "◦", "▪"][cx.depth.min(2)])
+            .key(format!("{ik}/m"))
+            .font_size(t.text.md.size)
+            .line_height(t.text.md.line)
+            .color(t.colors.text_muted)
+            .text_align(TextAlign::Center)
+            .unselectable(),
+    };
+    // What a copy says for the mark: `- `, `1. `, `- [x] `, further in for a list in a list.
+    let said = match (item.task, start) {
+        (Some(done), _) => format!("- [{}] ", if done { 'x' } else { ' ' }),
+        (None, Some(n)) => format!("{}. ", n + i as u64),
+        (None, None) => "- ".to_string(),
+    };
+    let mut r = row()
+        .key(ik)
+        .role(Role::ListItem)
+        .gap(t.spacing.s2)
+        .copy_prefix(format!("{}{said}", "  ".repeat(cx.depth)))
+        .copy_after(CopySep::Line)
+        .child(col().w(width).shrink(0.0).align(Align::Stretch).child(mark))
+        .child(body);
+    if item.task == Some(true) {
+        r = r.label("done");
+    }
+    r
+}
+
+fn list_box<S: 'static>(rows: Vec<El<S>>, key: String, gap: f32, cx: &Ctx<S>) -> El<S> {
     row()
         .key(key.clone())
         .role(Role::List)
         .copy_after(CopySep::Blank)
-        .child(el().w(p.indent).shrink(0.0))
+        .child(el().w(cx.t.prose.indent).shrink(0.0))
         .child(
             col()
                 .key(format!("{key}/items"))

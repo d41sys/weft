@@ -210,7 +210,7 @@ enum Class {
 }
 
 /// One number on its way to a target.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct Chan {
     pub value: f32,
     vel: f32,
@@ -218,7 +218,8 @@ pub(crate) struct Chan {
     run: Option<Run>,
     eps: f32,
     /// A repeating motion moves it: it stays while the motion is held at the middle.
-    lp: Option<Loop>,
+    /// Boxed: few chans repeat, and every kept node has a score of them.
+    lp: Option<Box<Loop>>,
 }
 
 /// A repeating motion on its way. The chan's `target` is where the view put the value; the
@@ -249,7 +250,7 @@ impl Chan {
 
     /// Where the play under way ends.
     fn dest(&self) -> f32 {
-        match self.lp {
+        match self.lp.as_deref() {
             Some(l) if l.back => l.home,
             _ => self.target,
         }
@@ -262,7 +263,7 @@ impl Chan {
 
     /// Reduced motion: no play; the value holds the middle of the way.
     fn hold(&mut self) {
-        if let Some(l) = self.lp {
+        if let Some(l) = self.lp.as_deref() {
             self.value = (l.home + self.target) * 0.5;
         }
         self.vel = 0.0;
@@ -272,7 +273,7 @@ impl Chan {
     /// The play under way ended: the next one begins, or the value is at its target. True
     /// while it moves.
     fn play_over(&mut self) -> bool {
-        let Some(mut l) = self.lp else {
+        let Some(mut l) = self.lp.as_deref().copied() else {
             self.snap(self.target);
             return false;
         };
@@ -297,7 +298,7 @@ impl Chan {
         match l.motion.start(self.value, false) {
             Some(run) => {
                 self.run = Some(run);
-                self.lp = Some(l);
+                self.lp = Some(Box::new(l));
                 true
             }
             None => {
@@ -328,7 +329,7 @@ impl Chan {
         if to == self.target {
             // Held at the middle while motion was reduced, and it no longer is: it plays again,
             // or, with no repeating motion any more, goes to its target.
-            if let (Some(mut l), None, false) = (self.lp, self.run, reduced) {
+            if let (Some(mut l), None, false) = (self.lp.as_deref().copied(), self.run, reduced) {
                 if repeating.is_none() {
                     self.snap(to);
                     return;
@@ -337,7 +338,7 @@ impl Chan {
                 match l.motion.start(self.value, false) {
                     Some(run) => {
                         self.run = Some(run);
-                        self.lp = Some(l);
+                        self.lp = Some(Box::new(l));
                     }
                     None => self.snap(to),
                 }
@@ -348,13 +349,13 @@ impl Chan {
             // Not played: the value goes to the middle of the way and stays.
             let (home, value) = (self.value, (self.value + to) * 0.5);
             self.target = to;
-            self.lp = Some(Loop {
+            self.lp = Some(Box::new(Loop {
                 motion: m,
                 home,
                 plays: None,
                 alternate: true,
                 back: false,
-            });
+            }));
             self.value = value;
             self.vel = 0.0;
             self.run = None;
@@ -372,7 +373,7 @@ impl Chan {
                 self.run = Some(run);
                 self.lp = repeating.and_then(|m| {
                     let (times, alternate) = m.repeat?;
-                    Some(Loop {
+                    Some(Box::new(Loop {
                         motion: m,
                         home,
                         plays: match times {
@@ -381,7 +382,7 @@ impl Chan {
                         },
                         alternate,
                         back: false,
-                    })
+                    }))
                 });
             }
         }
@@ -475,7 +476,7 @@ impl Chan {
 
 /// A colour that may be absent: four numbers and whether it is meant to be there. A colour
 /// that goes fades out, and one that comes fades in from nothing, in its own hue.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 struct ColorChan {
     c: [Chan; 4],
     on: bool,
@@ -516,7 +517,7 @@ impl ColorChan {
     }
 
     fn get(&self) -> Option<Color> {
-        let [r, g, b, a] = self.c.map(|c| c.value.clamp(0.0, 1.0));
+        let [r, g, b, a] = std::array::from_fn(|i| self.c[i].value.clamp(0.0, 1.0));
         (self.on || a > 0.0).then_some(Color::new(r, g, b, a))
     }
 }
