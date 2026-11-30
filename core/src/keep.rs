@@ -9,8 +9,10 @@ use weft_base::{Rect, Transform};
 use weft_text::TextLayout;
 
 use crate::el::{El, Key, Props};
+use crate::list::ListState;
 use crate::motion::{self, Anim};
 use crate::rich::{self, Mark};
+use crate::scroll::Scroll;
 use crate::shaping::{Stats, TextCache};
 
 /// A name for a node that is the same for as long as the node is kept.
@@ -47,6 +49,13 @@ pub(crate) struct Node<S> {
     pub marks: Vec<Mark>,
     /// The boxes a link is hit in, one for each line it is on; empty for any other node.
     pub frags: Vec<Rect>,
+    /// What a scroll view holds: the offset, and what is known of its content.
+    pub scroll: Option<Box<Scroll>>,
+    /// What a long list holds: the heights of its rows and which rows are built.
+    pub list: Option<Box<ListState>>,
+    /// Where what is in this node is drawn, from where layout put it: minus the offset of a
+    /// scroll view, plus the start of the first row built in a list. Window space, logical px.
+    pub shift: (f64, f64),
 }
 
 impl<S> Node<S> {
@@ -69,6 +78,28 @@ impl<S> Node<S> {
             leaving: false,
             marks: Vec::new(),
             frags: Vec::new(),
+            scroll: None,
+            list: None,
+            shift: (0.0, 0.0),
+        }
+    }
+
+    /// Makes the state the props call for: a scroll view or a list has its own, anything else none.
+    fn sync_state(&mut self) {
+        if self.props.scroll.any() {
+            let stick = self.props.scroll.stick;
+            self.scroll
+                .get_or_insert_with(|| Box::new(Scroll::new(stick)));
+        } else {
+            self.scroll = None;
+        }
+        if self.props.list.is_some() {
+            self.list.get_or_insert_with(Default::default);
+        } else {
+            self.list = None;
+        }
+        if self.scroll.is_none() && self.list.is_none() {
+            self.shift = (0.0, 0.0);
         }
     }
 
@@ -107,6 +138,8 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.font_size == b.font_size
         && a.weight == b.weight
         && a.para.layout_eq(&b.para)
+        && a.scroll == b.scroll
+        && a.list.is_some() == b.list.is_some()
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
@@ -154,6 +187,39 @@ pub(crate) fn reconcile<S>(
     (r.out, r.changed)
 }
 
+/// An element that stands for the kept node with this key, as it is, in `reconcile_rows`.
+pub(crate) fn kept<S>(key: Key) -> El<S> {
+    let mut e = crate::el::el();
+    e.props.key = Some(key);
+    e.props.reuse = true;
+    e
+}
+
+/// Gives the list nodes named in `rows` the elements there as their children, matched to the
+/// rows they had by key, and keeps every other node as it is. Returns the nodes for the new
+/// frame (root first, children after their parent), and whether anything that affects layout
+/// changed.
+pub(crate) fn reconcile_rows<S>(
+    old: Vec<Node<S>>,
+    mut rows: HashMap<NodeId, Vec<El<S>>>,
+    next_id: &mut NodeId,
+    stats: &mut Stats,
+) -> (Vec<Node<S>>, bool) {
+    // Rows built because they came into view do not play an `enter`.
+    let mut r = Recon {
+        first: true,
+        old: old.into_iter().map(Some).collect(),
+        out: Vec::new(),
+        next_id,
+        stats,
+        changed: false,
+    };
+    if !r.old.is_empty() {
+        r.rows(None, 0, &mut rows);
+    }
+    (r.out, r.changed)
+}
+
 impl<S> Recon<'_, S> {
     fn build(&mut self, parent: Option<usize>, old_i: Option<usize>, el: El<S>) -> usize {
         let El {
@@ -163,6 +229,11 @@ impl<S> Recon<'_, S> {
         } = el;
         let mut old_i = old_i;
         let mut version = None;
+        if props.reuse
+            && let Some(i) = old_i
+        {
+            return self.keep(parent, i);
+        }
         if let Some(m) = memo {
             let kept = old_i
                 .and_then(|i| self.old[i].as_ref())
@@ -210,14 +281,40 @@ impl<S> Recon<'_, S> {
         };
         node.parent = parent;
         node.memo_version = version;
+        node.sync_state();
         let is_text = node.props.text.is_some();
+        let is_list = node.props.list.is_some();
         let at = self.out.len();
         self.out.push(node);
         if is_text {
             // Children given to a text element are ignored; its links are its children.
             children = rich::link_els(&self.out[at].props);
         }
+        if is_list {
+            // The rows are made by the runtime, which knows the state and what is in view
+            // (see `reconcile_rows`); the ones built stay until it replaces them.
+            let kids = old_children
+                .into_iter()
+                .map(|c| self.keep(Some(at), c))
+                .collect();
+            self.out[at].children = kids;
+            return at;
+        }
 
+        self.reconcile_children(at, old_children, children, true);
+        at
+    }
+
+    /// Matches `children` to the kept children of the node at `at` (by key, else by position)
+    /// and makes them its children. A keyed child with an `exit` that is not in `children` any
+    /// more stays as leaving when `exits` (the rows of a list have no such thing).
+    fn reconcile_children(
+        &mut self,
+        at: usize,
+        old_children: Vec<usize>,
+        children: Vec<El<S>>,
+        exits: bool,
+    ) {
         let by_key: HashMap<Key, usize> = if children.iter().any(|c| c.props.key.is_some()) {
             let mut m = HashMap::new();
             for (j, &oi) in old_children.iter().enumerate() {
@@ -264,7 +361,8 @@ impl<S> Recon<'_, S> {
         self.changed |= kids.len() != plain.len();
         // A keyed node with an `exit` that the view dropped stays, where it was in the list.
         for (j, &oi) in old_children.iter().enumerate() {
-            let stays = !used[j]
+            let stays = exits
+                && !used[j]
                 && self.old[oi]
                     .as_ref()
                     .is_some_and(|n| n.props.key.is_some() && n.props.exit.is_some());
@@ -278,6 +376,31 @@ impl<S> Recon<'_, S> {
             }
         }
         self.out[at].children = kids;
+    }
+
+    /// Moves the kept subtree at `old_i` into the new frame as it is, except that a node in
+    /// `rows` takes the elements there as its children, matched to the ones it had by key.
+    fn rows(
+        &mut self,
+        parent: Option<usize>,
+        old_i: usize,
+        rows: &mut HashMap<NodeId, Vec<El<S>>>,
+    ) -> usize {
+        let mut node = self.old[old_i].take().expect("a kept node is taken once");
+        let old_children = std::mem::take(&mut node.children);
+        node.parent = parent;
+        let at = self.out.len();
+        let id = node.id;
+        self.out.push(node);
+        if let Some(els) = rows.remove(&id) {
+            self.reconcile_children(at, old_children, els, false);
+        } else {
+            let kids = old_children
+                .into_iter()
+                .map(|c| self.rows(Some(at), c, rows))
+                .collect();
+            self.out[at].children = kids;
+        }
         at
     }
 

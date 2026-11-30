@@ -204,6 +204,29 @@ pub struct Shadows {
     pub high: Shadow,
 }
 
+/// The overlay bars of a scroll view: they appear when the view scrolls or the pointer is over
+/// it, and fade out after `hold` and `fade` seconds of the motion clock.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Scrollbar {
+    /// Width of the thumb at rest, in px.
+    pub width: f32,
+    /// Width of the thumb and the track while the pointer is over the bar or holds the thumb.
+    pub width_active: f32,
+    /// Gap between the bar and the edge of the view.
+    pub inset: f32,
+    /// The shortest the thumb gets, however long the content is.
+    pub min_thumb: f32,
+    pub thumb: Color,
+    /// The thumb while the pointer is over it or holds it.
+    pub thumb_active: Color,
+    /// The track, drawn while the pointer is over the bar.
+    pub track: Color,
+    /// Seconds the bars stay after the last scroll or hover.
+    pub hold: f32,
+    /// Seconds they then take to fade out.
+    pub fade: f32,
+}
+
 /// Every token of a look.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Theme {
@@ -214,6 +237,7 @@ pub struct Theme {
     pub text: Type,
     pub motion: Motion,
     pub shadows: Shadows,
+    pub scrollbar: Scrollbar,
 }
 
 /// Values that can be blended: numbers and colours move, names and flags switch halfway.
@@ -291,7 +315,8 @@ blend_fields! {
     SpringSpec { stiffness, damping }
     Motion { fast, normal, slow, spring_gentle, spring_snappy, spring_bouncy }
     Shadows { low, mid, high }
-    Theme { scheme, colors, spacing, radii, text, motion, shadows }
+    Scrollbar { width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade }
+    Theme { scheme, colors, spacing, radii, text, motion, shadows, scrollbar }
 }
 
 fn shared_spacing() -> Spacing {
@@ -344,6 +369,20 @@ fn shared_motion() -> Motion {
         spring_gentle: spring(170.0, 26.0),
         spring_snappy: spring(320.0, 28.0),
         spring_bouncy: spring(260.0, 14.0),
+    }
+}
+
+fn shared_scrollbar(thumb: Color, thumb_active: Color, track: Color) -> Scrollbar {
+    Scrollbar {
+        width: 6.0,
+        width_active: 10.0,
+        inset: 2.0,
+        min_thumb: 28.0,
+        thumb,
+        thumb_active,
+        track,
+        hold: 0.9,
+        fade: 0.25,
     }
 }
 
@@ -407,6 +446,11 @@ impl Theme {
                 mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.12)),
                 high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.2)),
             },
+            scrollbar: shared_scrollbar(
+                Color::new(0.0, 0.0, 0.0, 0.34),
+                Color::new(0.0, 0.0, 0.0, 0.55),
+                Color::new(0.0, 0.0, 0.0, 0.06),
+            ),
         }
     }
 
@@ -445,6 +489,11 @@ impl Theme {
                 mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.45)),
                 high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.6)),
             },
+            scrollbar: shared_scrollbar(
+                Color::new(1.0, 1.0, 1.0, 0.32),
+                Color::new(1.0, 1.0, 1.0, 0.55),
+                Color::new(1.0, 1.0, 1.0, 0.07),
+            ),
         }
     }
 

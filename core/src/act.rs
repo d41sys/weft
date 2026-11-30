@@ -14,6 +14,8 @@ pub(crate) enum Request {
     Theme(Box<Theme>),
     ReducedMotion(bool),
     ScrollIntoView(Key),
+    ScrollToEnd(Key),
+    ScrollToRow(Key, usize),
     Copy(String),
     Frame,
 }
@@ -98,11 +100,27 @@ impl Act {
         self.requests.push(Request::ReducedMotion(reduced));
     }
 
-    /// Asks for the element with this key to be scrolled into view. Nothing scrolls yet:
-    /// the request is kept (the latest one) for the scroll views of phase 1 and can be read
-    /// with `Runtime::scroll_request`.
+    /// Scrolls the scroll views around the element with this key as little as it takes to
+    /// bring it into view, with a margin (the theme's `s2`) between it and the edge. It is done
+    /// once the view has run with the handler's change of state, so it can be an element that
+    /// change adds; if no element has the key then, the request is dropped. A row of a `list`
+    /// that is not built has no element: use `scroll_to_row`.
     pub fn scroll_into_view(&mut self, key: impl Into<Key>) {
         self.requests.push(Request::ScrollIntoView(key.into()));
+    }
+
+    /// Scrolls the scroll view with this key to its end, and, if it sticks to its end
+    /// (`stick_to_end`), makes it hold on to it again.
+    pub fn scroll_to_end(&mut self, key: impl Into<Key>) {
+        self.requests.push(Request::ScrollToEnd(key.into()));
+    }
+
+    /// Scrolls the `list` with this key so that its row `index` is in view, built or not. A row
+    /// that is built comes in by as little movement as it takes; one that is not comes in at the
+    /// top of the view (a margin below it), with the rows after it to read. The rows around it
+    /// are built and measured as it goes, and the row stays in view when they are.
+    pub fn scroll_to_row(&mut self, list: impl Into<Key>, index: usize) {
+        self.requests.push(Request::ScrollToRow(list.into(), index));
     }
 
     /// Puts `text` on the clipboard as plain text. In a window that is the system's

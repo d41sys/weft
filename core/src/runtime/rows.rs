@@ -1,0 +1,418 @@
+//! Long lists in the runtime: which rows of a list are built, building them, and measuring them
+//! once they are laid out. Nothing here visits every row: a frame looks at the rows built, and
+//! asks the sums in `list::Heights` for the rest.
+
+use std::collections::{HashMap, HashSet};
+
+use super::Runtime;
+use super::scrolling::ReqKind;
+use crate::cx::Cx;
+use crate::el::{El, Key, Len, Props};
+use crate::keep::{self, NodeId};
+use crate::list::{ListSpec, ListState, MAX_BUILT};
+use crate::scroll::into_view;
+
+/// Which rows of a list to build: `first` up to `last` (not including it) in a run, and one
+/// more outside it that has the focus.
+struct Plan {
+    id: NodeId,
+    first: usize,
+    last: usize,
+    pinned: Option<usize>,
+}
+
+impl Plan {
+    /// The rows to build, in order.
+    fn rows(&self) -> Vec<usize> {
+        let mut rows = Vec::with_capacity(self.last - self.first + 1);
+        if let Some(p) = self.pinned.filter(|&p| p < self.first) {
+            rows.push(p);
+        }
+        rows.extend(self.first..self.last);
+        if let Some(p) = self.pinned.filter(|&p| p >= self.last) {
+            rows.push(p);
+        }
+        rows
+    }
+}
+
+/// Whether a list gets the height of its whole length (it has none of its own, and is not a
+/// scroll view itself): then its box, and the content of what it is in, is as long as the list.
+pub(super) fn sized_by_rows<S>(p: &Props<S>) -> bool {
+    p.list.is_some() && p.height == Len::Auto && !p.scroll.y
+}
+
+fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool {
+    let half = f64::from(overscan) * 0.5;
+    let lo = st.heights.row_at(v0 - half);
+    let hi = st.heights.row_at(v1 + half);
+    (st.first <= lo || st.first == 0) && (st.last > hi || st.last >= count)
+}
+
+impl<S> Runtime<S> {
+    /// Where row 0 of the list `li` starts, in the content of the scroll view `si` it is in
+    /// (that is the list itself, or something around it).
+    pub(super) fn stack_origin(&self, li: usize, si: usize) -> f64 {
+        let n = &self.nodes[li];
+        let mut y = f64::from(n.rect.y + n.border[0] + n.padding[0]);
+        if si != li {
+            let mut at = n.parent;
+            while let Some(p) = at {
+                if p == si {
+                    break;
+                }
+                y += self.nodes[p].shift.1;
+                at = self.nodes[p].parent;
+            }
+        }
+        y - self.origin_of(si).1
+    }
+
+    /// The part of the list `li`, as a span of its length from the start of row 0, that shows.
+    /// Before the view around it has a size, it is as much as fits the window.
+    fn view_span(&self, li: usize) -> (f64, f64) {
+        let window = f64::from(self.size.1);
+        match self.scroller_at_or_above(li) {
+            Some(si) => {
+                let sc = self.nodes[si].scroll.as_deref().expect("a view");
+                if sc.view.1 > 0.0 {
+                    let v0 = sc.y - self.stack_origin(li, si);
+                    (v0, v0 + f64::from(sc.view.1))
+                } else {
+                    (sc.y, sc.y + window)
+                }
+            }
+            None => {
+                let n = &self.nodes[li];
+                let top = f64::from(n.rect.y + n.border[0] + n.padding[0]);
+                (-top, -top + window)
+            }
+        }
+    }
+
+    /// The row of the list `li` that something in focus is in.
+    fn focused_row(&self, li: usize) -> Option<usize> {
+        let mut at = self.index_of(self.focus?)?;
+        loop {
+            let p = self.nodes[at].parent?;
+            if p == li {
+                let k = self.nodes[li].children.iter().position(|&c| c == at)?;
+                return self.nodes[li].list.as_ref()?.idx.get(k).copied();
+            }
+            at = p;
+        }
+    }
+
+    /// The list `li` has rows built for somewhere else than where the view is.
+    pub(super) fn wants_rows(&self, li: usize) -> bool {
+        let (Some(spec), Some(st)) = (&self.nodes[li].props.list, self.nodes[li].list.as_deref())
+        else {
+            return false;
+        };
+        if spec.count == 0 {
+            return !st.idx.is_empty();
+        }
+        if st.last <= st.first {
+            return true;
+        }
+        if st.last - st.first >= MAX_BUILT {
+            return false;
+        }
+        let (v0, v1) = self.view_span(li);
+        !covers(st, spec.count, spec.overscan, v0, v1)
+    }
+
+    /// Brings what the list `li` remembers in line with its count: rows added before the first
+    /// one built (found by its key) push the heights along, rows added or taken at the end grow
+    /// or cut them. True when the rows built are not the rows they were.
+    fn sync_structure(&mut self, li: usize, spec: &ListSpec<S>) -> bool {
+        let gap = f64::from(self.nodes[li].props.gap);
+        let st = self.nodes[li].list.as_deref_mut().expect("a list");
+        st.heights.gap = gap;
+        let count = spec.count;
+        let before = st.heights.len();
+        let estimate = spec.estimate.as_deref();
+        let mut moved = false;
+        let mut change = None;
+        if let Some(first_key) = st.first_key.clone().filter(|_| !st.idx.is_empty()) {
+            let is_first = |i: usize| i < count && (spec.key)(i) == first_key;
+            let first = st.first;
+            // Where the first row built went: nowhere, or as far as rows were added or taken
+            // before it, or (when the list was shuffled) wherever its key is now.
+            let to = if is_first(first) {
+                Some(first)
+            } else if count > before && is_first(first + (count - before)) {
+                Some(first + (count - before))
+            } else if count < before
+                && first >= before - count
+                && is_first(first - (before - count))
+            {
+                Some(first - (before - count))
+            } else {
+                (0..count).find(|&i| is_first(i))
+            };
+            if let Some(to) = to.filter(|&to| to != first) {
+                if to > first {
+                    st.heights.prepend(to - first, estimate);
+                    change = Some((to - first, st.heights.offset(to - first)));
+                } else {
+                    let gone = st.heights.offset(first - to);
+                    st.heights.remove_front(first - to);
+                    change = Some((to.wrapping_sub(first), -gone));
+                }
+                st.first = to;
+                st.pinned = st.pinned.map(|p| (p + to).saturating_sub(first));
+                moved = true;
+            }
+        }
+        st.heights.resize(count, estimate);
+        st.count = count;
+        if let Some((by, amount)) = change {
+            self.readers_follow(li, by, amount);
+        }
+        moved
+    }
+
+    /// Rows came in front of the ones built (`by` of them, as a number that wraps for rows taken
+    /// away), `amount` px of content: what is being read in the list is `amount` further on.
+    fn readers_follow(&mut self, li: usize, by: usize, amount: f64) {
+        let id = self.nodes[li].id;
+        let Some(si) = self.scroller_at_or_above(li) else {
+            return;
+        };
+        let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
+        sc.y = (sc.y + amount).max(0.0);
+        if let Some(a) = sc.anchor.as_mut()
+            && let Some((lid, row)) = a.row
+            && lid == id
+        {
+            a.row = Some((lid, row.wrapping_add(by)));
+            a.y += amount;
+        }
+        self.list = None;
+    }
+
+    /// What to build for the list `li`, when it is not what is built.
+    fn plan_rows(&self, li: usize, spec: &ListSpec<S>, force: bool) -> Option<Plan> {
+        let n = &self.nodes[li];
+        let st = n.list.as_deref().expect("a list");
+        let id = n.id;
+        let count = spec.count;
+        if count == 0 {
+            return (force || !st.idx.is_empty()).then_some(Plan {
+                id,
+                first: 0,
+                last: 0,
+                pinned: None,
+            });
+        }
+        let (v0, v1) = self.view_span(li);
+        let built = st.last > st.first && st.first < count;
+        let capped = st.last - st.first.min(st.last) >= MAX_BUILT;
+        let covered = built && (capped || covers(st, count, spec.overscan, v0, v1));
+        let (first, last) = if covered {
+            (st.first, st.last.min(count))
+        } else {
+            let over = f64::from(spec.overscan);
+            let first = st.heights.row_at(v0 - over);
+            let last = (st.heights.row_at(v1 + over) + 1).min(count);
+            (first, last.min(first + MAX_BUILT))
+        };
+        let pinned = self
+            .focused_row(li)
+            .filter(|&r| r < count && (r < first || r >= last));
+        let same = built && (first, last) == (st.first, st.last) && pinned == st.pinned;
+        (force || !same).then_some(Plan {
+            id,
+            first,
+            last,
+            pinned,
+        })
+    }
+
+    /// Builds the rows the lists need: the ones in view and around it, with the state and the
+    /// theme as they are now, and puts them in as the children of the lists. A list whose rows
+    /// are the ones in view and were not asked for again (`rows_force`: the view ran) is left
+    /// alone. True when rows were built.
+    pub(super) fn sync_rows(&mut self) -> bool {
+        let force = std::mem::take(&mut self.rows_force);
+        self.rows_wanted = false;
+        let lists: Vec<usize> = (0..self.nodes.len())
+            .filter(|&i| self.nodes[i].list.is_some())
+            .collect();
+        let mut plans = Vec::new();
+        for li in lists {
+            let Some(spec) = self.nodes[li].props.list.clone() else {
+                continue;
+            };
+            let moved = self.sync_structure(li, &spec);
+            let all = force || moved;
+            if let Some(plan) = self.plan_rows(li, &spec, all) {
+                plans.push((spec, plan, all));
+            }
+        }
+        if plans.is_empty() {
+            return false;
+        }
+
+        let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced);
+        let mut jobs: HashMap<NodeId, Vec<El<S>>> = HashMap::new();
+        let mut keys: Vec<Vec<Key>> = Vec::new();
+        for (spec, plan, all) in &plans {
+            let rows = plan.rows();
+            // When what the rows say has not changed, the rows that are built stay as they are.
+            let had: HashSet<usize> = match self.nodes.iter().find(|n| n.id == plan.id) {
+                Some(n) if !all => n
+                    .list
+                    .as_deref()
+                    .map_or_else(HashSet::new, |l| l.idx.iter().copied().collect()),
+                _ => HashSet::new(),
+            };
+            let mut els = Vec::with_capacity(rows.len());
+            let mut row_keys = Vec::with_capacity(rows.len());
+            let mut built = 0;
+            for idx in rows {
+                let key = (spec.key)(idx);
+                let el = if had.contains(&idx) {
+                    keep::kept(key.clone())
+                } else {
+                    built += 1;
+                    let mut el = (spec.row)(&self.state, &cx, idx);
+                    el.props.key = Some(key.clone());
+                    el
+                };
+                els.push(el);
+                row_keys.push(key);
+            }
+            self.stats.rows_built += built;
+            jobs.insert(plan.id, els);
+            keys.push(row_keys);
+        }
+        self.view_reads |= cx.reads();
+
+        let old = std::mem::take(&mut self.nodes);
+        let (nodes, changed) = keep::reconcile_rows(old, jobs, &mut self.next_id, &mut self.stats);
+        self.nodes = nodes;
+        self.layout_stale |= changed;
+        self.settle_stale = true;
+        self.targets_stale = true;
+        self.list = None;
+        self.prune();
+
+        for ((_, plan, _), row_keys) in plans.iter().zip(keys) {
+            let Some(li) = self.nodes.iter().position(|n| n.id == plan.id) else {
+                continue;
+            };
+            let rows = plan.rows();
+            let pinned_id = plan
+                .pinned
+                .and_then(|p| rows.iter().position(|&r| r == p))
+                .and_then(|k| self.nodes[li].children.get(k))
+                .map(|&c| self.nodes[c].id);
+            let first_key = rows
+                .iter()
+                .position(|&r| r == plan.first)
+                .and_then(|k| row_keys.get(k).cloned());
+            let st = self.nodes[li].list.as_deref_mut().expect("a list");
+            st.first = plan.first;
+            st.last = plan.last;
+            st.pinned = plan.pinned;
+            st.pinned_id = pinned_id;
+            st.idx = rows;
+            st.first_key = first_key;
+        }
+        true
+    }
+
+    /// Takes the heights of the rows of the list `li` from the layout. True when the length of
+    /// the list is not what it was laid out with, so the layout is to be made again.
+    pub(super) fn measure_rows(&mut self, li: usize) -> bool {
+        let n = &self.nodes[li];
+        let Some(st) = n.list.as_deref() else {
+            return false;
+        };
+        let measured: Vec<(usize, f32)> = n
+            .children
+            .iter()
+            .zip(&st.idx)
+            .map(|(&c, &idx)| (idx, self.nodes[c].rect.h))
+            .collect();
+        let by_rows = sized_by_rows(&n.props);
+        let st = self.nodes[li].list.as_deref_mut().expect("a list");
+        for (idx, h) in measured {
+            st.heights.set(idx, h);
+        }
+        let shift = st.heights.offset(st.first);
+        let total = st.heights.total();
+        if shift != st.shift {
+            st.shift = shift;
+            self.list = None;
+        }
+        self.refresh_shift(li);
+        let relayout = by_rows
+            && (total - self.nodes[li].list.as_ref().expect("a list").laid_total).abs() > 0.01;
+        if relayout {
+            self.layout_stale = true;
+        }
+        relayout
+    }
+
+    /// Notes the length each list is about to be laid out with.
+    pub(super) fn stamp_lists(&mut self) {
+        for n in &mut self.nodes {
+            if let Some(st) = n.list.as_deref_mut() {
+                st.laid_total = st.heights.total();
+            }
+        }
+    }
+
+    /// One step toward showing row `row` of the list with this key: the view moves to where the
+    /// row is, built or not. True when it is not built yet, so the step is to be made again once
+    /// it is, with its true height.
+    pub(super) fn scroll_to_row_step(&mut self, key: &Key, row: usize) -> bool {
+        let Some(li) = self
+            .find_key(key.as_str())
+            .filter(|&i| self.nodes[i].list.is_some())
+        else {
+            return false;
+        };
+        let Some(si) = self.scroller_at_or_above(li) else {
+            return false;
+        };
+        let count = self.nodes[li].props.list.as_ref().map_or(0, |s| s.count);
+        if count == 0 {
+            return false;
+        }
+        let row = row.min(count - 1);
+        let st = self.nodes[li].list.as_deref().expect("a list");
+        let built = st.child_of(row).map(|k| self.nodes[li].children[k]);
+        let top = self.stack_origin(li, si) + st.heights.offset(row);
+        let h = built.map_or_else(
+            || st.heights.height(row),
+            |c| f64::from(self.nodes[c].rect.h),
+        );
+        let sc = self.nodes[si].scroll.as_deref().expect("a view");
+        let margin = f64::from(self.theme.spacing.s2);
+        // A row that is not built is far from the view: it comes in at the top, with the rows after
+        // it to read. One that is built comes in by the least movement, as any element does.
+        let y = if built.is_some() {
+            into_view(sc.y, f64::from(sc.view.1), top, h, margin)
+        } else {
+            top - margin
+        };
+        let x = sc.x;
+        self.set_offset(si, x, y);
+        match built {
+            Some(c) => {
+                self.bring_into_view(c);
+                false
+            }
+            None => true,
+        }
+    }
+
+    /// Asks for row `row` of the list with this key to be shown (`Act::scroll_to_row`).
+    pub(super) fn request_row(&mut self, key: Key, row: usize) {
+        self.request_scroll(ReqKind::Row(key, row, 0));
+    }
+}

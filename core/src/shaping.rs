@@ -26,6 +26,10 @@ pub struct Stats {
     pub lists_built: u64,
     /// Icon bitmaps made: a size an icon had not been drawn at, or one dropped from the cache.
     pub icons_rasterised: u64,
+    /// Rows of long lists made by their builders.
+    pub rows_built: u64,
+    /// Elements in the kept tree now (not cumulative: what is alive as of the last frame).
+    pub elements_alive: u64,
 }
 
 #[derive(Default)]

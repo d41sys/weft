@@ -1,0 +1,317 @@
+//! Scroll views: the builders that make an element scroll, the state a kept node holds for it
+//! (the offset, the size of its content, whether it is stuck to its end, where it was reading),
+//! and the geometry of its overlay bars. The runtime applies them (see `runtime/scrolling.rs`).
+//!
+//! An element that scrolls clips what is in it, and what is in it is laid out at its full size
+//! (it does not shrink to fit). The offset is kept on the node, so it survives a rebuild of the
+//! view; what is drawn and what a press lands on are carried by the offset (the node's `shift`),
+//! and layout never sees it.
+
+use weft_base::Rect;
+
+use crate::el::El;
+use crate::keep::NodeId;
+use crate::theme::Scrollbar;
+
+/// How far from the end a vertical scroller that sticks to its end is still counted as at it,
+/// in px.
+pub(crate) const STICK_SLOP: f64 = 4.0;
+
+/// What one step of an arrow key moves, and so one line of a wheel that counts in lines.
+pub(crate) const LINE: f64 = 40.0;
+
+/// The share of the view a page moves.
+pub(crate) const PAGE: f64 = 0.875;
+
+/// What an element asks of its kids: whether it scrolls, along which axes, and whether it stays
+/// at its end.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct ScrollProps {
+    pub x: bool,
+    pub y: bool,
+    pub stick: bool,
+}
+
+impl ScrollProps {
+    pub fn any(self) -> bool {
+        self.x || self.y
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Axis {
+    X,
+    Y,
+}
+
+/// The element the person was reading, and where it was in the content: when it has moved
+/// after a layout, the offset moves with it.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Anchor {
+    pub id: NodeId,
+    /// From the top of the content, whatever the offset.
+    pub y: f64,
+    /// When the element is a row of a long list: the list and the place of the row in it. The
+    /// row may be gone from the tree by the next layout, the list still knows where it is.
+    pub row: Option<(NodeId, usize)>,
+}
+
+/// What a kept node knows about its scrolling.
+#[derive(Clone, Debug)]
+pub(crate) struct Scroll {
+    pub x: f64,
+    pub y: f64,
+    /// How far the content goes past the view, as of the last layout.
+    pub max_x: f64,
+    pub max_y: f64,
+    /// The size of the view (the box inside its border) and of the content, as of the last layout.
+    pub view: (f32, f32),
+    pub content: (f32, f32),
+    /// A vertical scroller that sticks to its end is at it, and goes with it as it grows.
+    pub stuck: bool,
+    pub anchor: Option<Anchor>,
+    /// Seconds of the motion clock since the bars were last called up (by a scroll, by the
+    /// pointer being over the view). Infinite until then.
+    pub idle: f32,
+    /// The pointer is over the bar of this axis.
+    pub over: Option<Axis>,
+    /// The thumb of this axis is held.
+    pub grab: Option<Axis>,
+}
+
+impl Scroll {
+    pub fn new(stick: bool) -> Scroll {
+        Scroll {
+            x: 0.0,
+            y: 0.0,
+            max_x: 0.0,
+            max_y: 0.0,
+            view: (0.0, 0.0),
+            content: (0.0, 0.0),
+            stuck: stick,
+            anchor: None,
+            idle: f32::INFINITY,
+            over: None,
+            grab: None,
+        }
+    }
+
+    pub fn offset(&self, axis: Axis) -> f64 {
+        match axis {
+            Axis::X => self.x,
+            Axis::Y => self.y,
+        }
+    }
+
+    pub fn max(&self, axis: Axis) -> f64 {
+        match axis {
+            Axis::X => self.max_x,
+            Axis::Y => self.max_y,
+        }
+    }
+
+    /// The offset is at the end of the content (the same to within half a px).
+    pub fn at_end(&self) -> bool {
+        self.max_y - self.y < 0.5
+    }
+
+    /// The bars are called up: shown in full, and fading out after the theme's hold.
+    pub fn wake(&mut self) {
+        self.idle = 0.0;
+    }
+
+    /// 1 while the bars are held, then down to 0 over the theme's fade.
+    pub fn alpha(&self, tb: &Scrollbar) -> f32 {
+        if self.idle <= tb.hold {
+            1.0
+        } else {
+            (1.0 - (self.idle - tb.hold) / tb.fade.max(1e-3)).clamp(0.0, 1.0)
+        }
+    }
+
+    /// The bars are on their way out (shown, not held by the pointer), so time matters.
+    pub fn fading(&self, tb: &Scrollbar) -> bool {
+        self.idle < tb.hold + tb.fade
+    }
+}
+
+/// Where the bar of one axis is.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Bar {
+    pub axis: Axis,
+    /// The whole bar, as wide as the thumb is when active.
+    pub track: Rect,
+    pub thumb: Rect,
+    /// How far the thumb moves along the track from one end of the content to the other.
+    pub travel: f32,
+}
+
+/// The bars of a view drawn in `rect` (its box in the space it is drawn in): one per axis that
+/// scrolls and has content past the view. `active` is the axis whose bar is under the pointer
+/// or held.
+pub(crate) fn bars(
+    rect: Rect,
+    sc: &Scroll,
+    props: ScrollProps,
+    tb: &Scrollbar,
+    active: Option<Axis>,
+) -> [Option<Bar>; 2] {
+    let both = props.x && props.y && sc.max_x > 0.0 && sc.max_y > 0.0;
+    let corner = if both {
+        tb.width_active + tb.inset
+    } else {
+        0.0
+    };
+    let make = |axis: Axis| {
+        let (on, max) = match axis {
+            Axis::X => (props.x, sc.max_x),
+            Axis::Y => (props.y, sc.max_y),
+        };
+        if !on || !(max > 0.0) {
+            return None;
+        }
+        let w = if active == Some(axis) {
+            tb.width_active
+        } else {
+            tb.width
+        };
+        let (view, content) = match axis {
+            Axis::X => (sc.view.0, sc.content.0),
+            Axis::Y => (sc.view.1, sc.content.1),
+        };
+        let len = match axis {
+            Axis::X => rect.w,
+            Axis::Y => rect.h,
+        } - 2.0 * tb.inset
+            - corner;
+        if len <= 0.0 {
+            return None;
+        }
+        let thumb_len = (len * view / content.max(1.0))
+            .max(tb.min_thumb.min(len))
+            .min(len);
+        let travel = len - thumb_len;
+        let at = (sc.offset(axis) / max).clamp(0.0, 1.0) as f32 * travel;
+        let (track, thumb) = match axis {
+            Axis::Y => {
+                let x = rect.right() - tb.inset - w;
+                let y = rect.y + tb.inset;
+                (Rect::new(x, y, w, len), Rect::new(x, y + at, w, thumb_len))
+            }
+            Axis::X => {
+                let x = rect.x + tb.inset;
+                let y = rect.bottom() - tb.inset - w;
+                (Rect::new(x, y, len, w), Rect::new(x + at, y, thumb_len, w))
+            }
+        };
+        Some(Bar {
+            axis,
+            track,
+            thumb,
+            travel,
+        })
+    };
+    [make(Axis::X), make(Axis::Y)]
+}
+
+/// The offset that brings `[t, t + h]` into `[o, o + v]` with the least movement, leaving
+/// `margin` between it and the edge it came in by. Something too big to fit is brought in by
+/// its start, unless that is in view already.
+pub(crate) fn into_view(o: f64, v: f64, t: f64, h: f64, margin: f64) -> f64 {
+    let m = margin.min(((v - h) / 2.0).max(0.0));
+    if h + 2.0 * m > v {
+        return if t >= o && t < o + v { o } else { t - m };
+    }
+    if t - m < o {
+        t - m
+    } else if t + h + m > o + v {
+        t + h + m - v
+    } else {
+        o
+    }
+}
+
+impl<S> El<S> {
+    /// The content of this element scrolls up and down when it is taller than the element. It is
+    /// clipped to the element's box and laid out at its full height; the element needs a height of
+    /// its own (a size, `grow` or `h_full`) for there to be anything to scroll. The wheel, a
+    /// trackpad, the keys (when it or something in it has the focus) and the overlay bar scroll it,
+    /// and `Act::scroll_into_view` brings an element in it into view.
+    #[track_caller]
+    pub fn scroll_y(mut self) -> Self {
+        let p = self.p();
+        p.scroll.y = true;
+        p.clip = true;
+        self
+    }
+
+    /// The content scrolls left and right when it is wider than the element (see `scroll_y`).
+    #[track_caller]
+    pub fn scroll_x(mut self) -> Self {
+        let p = self.p();
+        p.scroll.x = true;
+        p.clip = true;
+        self
+    }
+
+    /// The content scrolls along both axes.
+    #[track_caller]
+    pub fn scroll(self) -> Self {
+        self.scroll_x().scroll_y()
+    }
+
+    /// A vertical scroller that is at its end stays at its end when its content grows. Scrolling
+    /// away from the end (more than a few px) lets go, and reaching the end again takes hold.
+    /// It starts at its end. `Act::scroll_to_end` takes hold from anywhere. Implies `scroll_y`.
+    #[track_caller]
+    pub fn stick_to_end(mut self) -> Self {
+        self.p().scroll.stick = true;
+        self.scroll_y()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_least_movement_brings_a_span_in() {
+        // Inside with room to spare: nothing moves.
+        assert_eq!(into_view(100.0, 200.0, 150.0, 20.0, 8.0), 100.0);
+        // Above: its top goes to the margin.
+        assert_eq!(into_view(100.0, 200.0, 50.0, 20.0, 8.0), 42.0);
+        // Below: its bottom goes to the margin.
+        assert_eq!(into_view(100.0, 200.0, 400.0, 20.0, 8.0), 228.0);
+        // Too big: in by its start unless that is showing.
+        assert_eq!(into_view(100.0, 200.0, 500.0, 900.0, 8.0), 500.0);
+        assert_eq!(into_view(100.0, 200.0, 150.0, 900.0, 8.0), 100.0);
+    }
+
+    #[test]
+    fn the_thumb_is_proportional_and_never_shorter_than_its_minimum() {
+        let tb = crate::Theme::light().scrollbar;
+        let mut sc = Scroll::new(false);
+        sc.view = (100.0, 200.0);
+        sc.content = (100.0, 800.0);
+        sc.max_y = 600.0;
+        let rect = Rect::new(0.0, 0.0, 100.0, 200.0);
+        let props = ScrollProps {
+            y: true,
+            ..ScrollProps::default()
+        };
+        let [_, bar] = bars(rect, &sc, props, &tb, None);
+        let bar = bar.expect("a bar");
+        let len = 200.0 - 2.0 * tb.inset;
+        assert!((bar.thumb.h - len / 4.0).abs() < 0.01);
+        assert_eq!(bar.thumb.y, tb.inset);
+        sc.y = 600.0;
+        let [_, bar] = bars(rect, &sc, props, &tb, None);
+        assert!((bar.unwrap().thumb.bottom() - (200.0 - tb.inset)).abs() < 0.01);
+        sc.content = (100.0, 200_000.0);
+        sc.max_y = 199_800.0;
+        let [_, bar] = bars(rect, &sc, props, &tb, None);
+        assert_eq!(bar.unwrap().thumb.h, tb.min_thumb);
+        sc.max_y = 0.0;
+        assert!(bars(rect, &sc, props, &tb, None)[1].is_none());
+    }
+}

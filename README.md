@@ -57,7 +57,7 @@ fn main() -> Result<(), String> {
 }
 ```
 
-A handler that needs the window takes a second argument, an `Act`, through the `_with` form of the handler (`on_press_with`, `on_hover_with`, `on_drag_with`, `on_wheel_with`, `on_key_with`). It can move the focus, choose the scheme or the theme, turn reduced motion on or off, copy text, ask for an element to be scrolled into view and ask for a frame:
+A handler that needs the window takes a second argument, an `Act`, through the `_with` form of the handler (`on_press_with`, `on_hover_with`, `on_drag_with`, `on_wheel_with`, `on_key_with`). It can move the focus, choose the scheme or the theme, turn reduced motion on or off, copy text, ask for an element, the end of a scroll view or a row of a long list to be scrolled into view, and ask for a frame:
 
 ```rust
 text("Dark")
@@ -73,11 +73,13 @@ The window follows the system's light or dark appearance and its reduced-motion 
 
 A paragraph of several runs is `rich([span("plain "), span("bold").weight(700), span("docs").link(url)])`: one text that wraps as a whole, shaped once. A run can have a weight, slant, colour, size, the theme's monospace family, an underline, a strike and a highlight behind it. A link is hit where its letters are (on each line it wraps to), takes Tab and Enter, shows a pointer and an underline under the pointer, and is a child of the paragraph in the tree. What it does is the paragraph's `on_link(|state, act, url| ..)`; with none, nothing happens. Every text element, `text()` too, takes `line_height`, `text_align`, `max_lines` (the last line ends in "…") and `wrap(false)`.
 
-`core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `gallery/` is a larger one.
+A box that scrolls says so: `.scroll_y()`, `.scroll_x()` or `.scroll()` on a box with a size of its own, and `.stick_to_end()` for a log that follows what is added. The offset belongs to the kept node, so it survives the view being built again; the wheel, a trackpad, the keys and the overlay bars (sized and coloured by `theme.scrollbar`) move it, and what is being read stays where it is when something above it changes height. A long list is `list(key, count, row_key, row)`: the view says how many rows there are and how to make row `i`, and only the rows in and around the view are built, measured and kept, so ten thousand rows cost a few hundred elements (`Runtime::stats()` counts `rows_built` and `elements_alive`). `Act::scroll_to_row` brings a row that is not built into view.
+
+`core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `core/examples/long.rs` is a log of thousands of wrapped rows, with a headless `--bench`; `gallery/` is a larger one.
 
 ## Status
 
-Early. A screen is elements built in code, styled by the tokens of a theme ([ROADMAP.md](ROADMAP.md), phase 0). The markup and stylesheet front it replaced is gone. What comes next is scrolling, long lists and text fields (phase 1).
+Early. A screen is elements built in code, styled by the tokens of a theme ([ROADMAP.md](ROADMAP.md), phase 0). The markup and stylesheet front it replaced is gone. Scrolling and long lists are in; what comes next is text fields (phase 1).
 
 ## Licence
 

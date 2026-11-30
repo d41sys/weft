@@ -1,0 +1,64 @@
+# The Long list page: ten thousand rows of which only the ones in view exist. The buttons jump
+# about the list and add rows at either end.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/long_list.weft
+press nav-long
+settle
+expect page-long w = 856
+expect row-count text = "10000 rows"
+expect log scroll_y = 0
+expect log max_y > 100000
+expect row-0 y = 208
+expect-missing row-500
+expect-missing row-9999
+
+# A row far away comes in at the top of the list, and the rows that were in view are gone.
+press jump-7000
+settle
+expect-missing row-0
+expect row-7000 y = 216
+expect log at_end = false
+# With the pointer on the bar it shows, as small as the thumb goes.
+move 1058 450
+settle
+snapshot long-list-light
+dark on
+settle
+snapshot long-list-dark
+dark off
+move 600 100
+settle
+
+# The end of the list: the last row is wholly in view and the list is at its end.
+press jump-end
+settle
+expect log at_end = true
+expect-missing row-7000
+expect row-9999 y > 400
+expect row-9999 y < 723
+
+# Back to the top.
+press jump-top
+settle
+expect log scroll_y = 0
+expect row-0 y = 208
+
+# The wheel scrolls it, a row at the top keeps its place while rows are measured, and rows added
+# above push nothing.
+wheel 600 400 0 -3000
+expect log scroll_y > 2900
+expect-missing row-0
+scroll log 5000
+expect log scroll_y > 7900
+press add-above
+expect row-count text = "10050 rows"
+expect log scroll_y > 8000
+expect-missing row--50
+press add-below
+expect row-count text = "10051 rows"
+
+# A jump to the very top shows the rows that were added above.
+press jump-top
+settle
+expect row--50 y = 208
+expect log scroll_y = 0

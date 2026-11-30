@@ -12,7 +12,10 @@
 //! move 10 10                # the pointer moves
 //! down 10 10                # the primary button goes down
 //! up 10 10                  # ... and up
-//! wheel 10 10 0 -40         # the wheel at a point: dx dy
+//! wheel 10 10 0 -40         # the wheel at a point: dx dy (a negative dy scrolls down)
+//! scroll chat 120           # the scroll view with this key goes 120 px further down (dy, then
+//!                           # optionally dx; negative goes back), as the keys and bars do
+//! scroll-to-end chat        # the scroll view with this key goes to its end
 //! key Tab                   # a key, with any of: shift cmd alt ctrl
 //! key a cmd shift
 //! type Hello there          # each character of the rest of the line is a key event
@@ -22,6 +25,8 @@
 //! expect switch checked = true
 //! expect title text contains weft
 //! expect card w > 300
+//! expect chat scroll_y = 120
+//! expect chat at_end = true
 //! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard
 //! expect-missing dialog     # no element has this key
 //! shot out.png              # the picture, written to a file
@@ -30,7 +35,8 @@
 //! ```
 //!
 //! `expect <key> <field> <op> <value>`: `field` is one of `text label checked focused hovered
-//! disabled x y w h`; `op` is `=`, `!=`, `<`, `>` (numbers only) or `contains` (text only).
+//! disabled x y w h`, or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
+//! far it can go) and `at_end` (a flag); `op` is `=`, `!=`, `<`, `>` (numbers only) or `contains` (text only).
 //! The value is the rest of the line; put it in double quotes to keep spaces at its ends. A
 //! missing text or label reads as the empty string, a missing flag as `false`. A number
 //! equals another when they differ by less than 0.005.
@@ -173,6 +179,11 @@ enum Field {
     Y,
     W,
     H,
+    ScrollX,
+    ScrollY,
+    MaxX,
+    MaxY,
+    AtEnd,
 }
 
 impl Field {
@@ -189,6 +200,11 @@ impl Field {
             "y" => Field::Y,
             "w" => Field::W,
             "h" => Field::H,
+            "scroll_x" => Field::ScrollX,
+            "scroll_y" => Field::ScrollY,
+            "max_x" => Field::MaxX,
+            "max_y" => Field::MaxY,
+            "at_end" => Field::AtEnd,
             _ => return None,
         })
     }
@@ -234,6 +250,8 @@ enum Cmd {
     Down(f32, f32),
     Up(f32, f32),
     Wheel(f32, f32, f32, f32),
+    Scroll(String, f32, f32),
+    ScrollToEnd(String),
     Key(KeyEvent),
     Type(String),
     Focus(String),
@@ -368,6 +386,22 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             w.end()?;
             c
         }
+        "scroll" => {
+            let key = w.word("a key")?.to_string();
+            let dy = w.num("dy")?;
+            let dx = if w.rest.trim().is_empty() {
+                0.0
+            } else {
+                w.num("dx")?
+            };
+            w.end()?;
+            Cmd::Scroll(key, dx, dy)
+        }
+        "scroll-to-end" => {
+            let key = w.word("a key")?.to_string();
+            w.end()?;
+            Cmd::ScrollToEnd(key)
+        }
         "key" => {
             let mut ev = KeyEvent::new(w.word("a key name")?);
             while let Some(m) = w.next() {
@@ -460,7 +494,7 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
     let field = Field::parse(field_name).ok_or_else(|| {
         format!(
             "`{field_name}` is not a field; the fields are text label url checked focused hovered \
-             disabled x y w h"
+             disabled x y w h scroll_x scroll_y max_x max_y at_end"
         )
     })?;
     let op = match w.word("an operator")? {
@@ -485,12 +519,21 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
     };
     let want = match field {
         Field::Text | Field::Label | Field::Url => Want::Text(value.to_string()),
-        Field::Checked | Field::Focused | Field::Hovered | Field::Disabled => match value {
-            "true" => Want::Bool(true),
-            "false" => Want::Bool(false),
-            _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
-        },
-        Field::X | Field::Y | Field::W | Field::H => Want::Num(
+        Field::Checked | Field::Focused | Field::Hovered | Field::Disabled | Field::AtEnd => {
+            match value {
+                "true" => Want::Bool(true),
+                "false" => Want::Bool(false),
+                _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
+            }
+        }
+        Field::X
+        | Field::Y
+        | Field::W
+        | Field::H
+        | Field::ScrollX
+        | Field::ScrollY
+        | Field::MaxX
+        | Field::MaxY => Want::Num(
             value
                 .parse::<f32>()
                 .ok()
@@ -556,6 +599,17 @@ fn execute<S>(
         }
         Cmd::Wheel(x, y, dx, dy) => {
             rt.wheel(*x, *y, *dx, *dy);
+        }
+        Cmd::Scroll(key, dx, dy) => {
+            if rt.scroll_offset(key).is_none() {
+                return Err(format!("no scroll view has the key `{key}`"));
+            }
+            rt.scroll_by(key, *dx, *dy);
+        }
+        Cmd::ScrollToEnd(key) => {
+            if !rt.scroll_to_end(key) {
+                return Err(format!("no scroll view has the key `{key}`"));
+            }
         }
         Cmd::Key(ev) => {
             rt.key_down(ev);
@@ -664,6 +718,7 @@ fn number(n: f32) -> String {
 fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<(), String> {
     let node = find(tree, key).ok_or_else(|| format!("no element has the key `{key}`"))?;
     let bound = |name: &str| node["bounds"][name].as_f64().unwrap_or(f64::NAN) as f32;
+    let scroll = |name: &str| node["scroll"][name].as_f64().unwrap_or(f64::NAN) as f32;
     let flag = |name: &str| node.get(name).and_then(Value::as_bool).unwrap_or(false);
     let string = |name: &str| node.get(name).and_then(Value::as_str).unwrap_or("");
     let (ok, actual) = match want {
@@ -681,22 +736,26 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
             (ok, format!("{a:?}"))
         }
         Want::Bool(w) => {
-            let name = match field {
-                Field::Checked => "checked",
-                Field::Focused => "focused",
-                Field::Hovered => "hovered",
-                _ => "disabled",
+            let a = match field {
+                Field::Checked => flag("checked"),
+                Field::Focused => flag("focused"),
+                Field::Hovered => flag("hovered"),
+                Field::AtEnd => node["scroll"]["at_end"].as_bool().unwrap_or(false),
+                _ => flag("disabled"),
             };
-            let a = flag(name);
             (if op == Op::Eq { a == *w } else { a != *w }, a.to_string())
         }
         Want::Num(w) => {
-            let a = bound(match field {
-                Field::X => "x",
-                Field::Y => "y",
-                Field::W => "w",
-                _ => "h",
-            });
+            let a = match field {
+                Field::X => bound("x"),
+                Field::Y => bound("y"),
+                Field::W => bound("w"),
+                Field::H => bound("h"),
+                Field::ScrollX => scroll("x"),
+                Field::ScrollY => scroll("y"),
+                Field::MaxX => scroll("max_x"),
+                _ => scroll("max_y"),
+            };
             let ok = match op {
                 Op::Eq => (a - w).abs() < 0.005,
                 Op::Ne => (a - w).abs() >= 0.005,

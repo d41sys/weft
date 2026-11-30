@@ -432,35 +432,7 @@ fn the_window_tells_the_runtime_the_system_s_appearance_and_reduced_motion() {
     assert_eq!(seen(&mut rt), "Light false");
 }
 
-// ---- Scrolling, frames ----
-
-#[test]
-fn scroll_into_view_is_recorded_for_the_scroll_views_to_come() {
-    fn view(_: &(), _: &Cx) -> El<()> {
-        col()
-            .child(
-                el().key("a")
-                    .size(20.0, 20.0)
-                    .on_press_with(|_, a| a.scroll_into_view("row 40")),
-            )
-            .child(el().key("b").size(20.0, 20.0).on_press_with(|_, a| {
-                a.scroll_into_view("row 1");
-                a.scroll_into_view("row 2");
-            }))
-    }
-    let mut rt = Runtime::new((), view, (100.0, 100.0), 1.0, false);
-    assert_eq!(rt.scroll_request(), None);
-    assert!(rt.press_key("a"));
-    assert_eq!(rt.scroll_request().map(|k| k.as_str()), Some("row 40"));
-    assert!(rt.press_key("b"));
-    assert_eq!(
-        rt.scroll_request().map(|k| k.as_str()),
-        Some("row 2"),
-        "the latest wins"
-    );
-    assert_eq!(rt.take_scroll_request().unwrap().as_str(), "row 2");
-    assert_eq!(rt.scroll_request(), None);
-}
+// ---- Frames ----
 
 #[test]
 fn a_requested_frame_is_a_dirty_one() {
