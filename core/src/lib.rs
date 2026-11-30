@@ -206,6 +206,10 @@ impl<S> Scene for Runtime<S> {
         Runtime::ime_cursor_rect(self)
     }
 
+    fn tree_json(&mut self) -> Option<String> {
+        serde_json::to_string_pretty(&Runtime::tree(self)).ok()
+    }
+
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {
         self.parts()
     }
