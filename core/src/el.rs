@@ -6,9 +6,37 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use weft_base::{Color, Point};
+pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 /// What a handler is: it runs with the app's state and may change it.
 pub(crate) type Handler<S> = Rc<dyn Fn(&mut S)>;
+
+/// Which part of a drag an event is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DragPhase {
+    /// The button went down on the element.
+    Start,
+    /// The pointer moved with the button down, wherever it is.
+    Move,
+    /// The button went up.
+    End,
+}
+
+/// A drag the element took hold of when the button went down on it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DragEvent {
+    pub phase: DragPhase,
+    /// Logical px moved since the button went down.
+    pub dx: f32,
+    pub dy: f32,
+}
+
+/// The wheel or trackpad scrolling over an element, in logical px as the system reports it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WheelEvent {
+    pub dx: f32,
+    pub dy: f32,
+}
 
 /// A name for an element that stays the same from one frame to the next.
 /// Scripts, tests and `Runtime::press_key` find elements by it.
@@ -179,12 +207,29 @@ pub(crate) struct Props<S> {
     pub weight: u16,
     pub color: Option<Color>,
     pub on_press: Option<Handler<S>>,
+    pub on_hover: Option<Rc<dyn Fn(&mut S, bool)>>,
+    pub on_drag: Option<Rc<dyn Fn(&mut S, DragEvent)>>,
+    pub on_wheel: Option<Rc<dyn Fn(&mut S, WheelEvent)>>,
+    pub on_key: Option<Rc<dyn Fn(&mut S, &KeyEvent) -> bool>>,
+    pub hover_fill: Option<Color>,
+    pub pressed_fill: Option<Color>,
+    pub cursor: Option<Cursor>,
+    pub focusable: bool,
+    pub disabled: bool,
+    pub focus_ring: Option<Color>,
+}
+
+/// A subtree that is built only when its version is not the one the kept tree has.
+pub(crate) struct Memo<S> {
+    pub version: u64,
+    pub build: Box<dyn FnOnce() -> El<S>>,
 }
 
 /// One node of a screen. `S` is the app's state; handlers receive `&mut S`.
 pub struct El<S = ()> {
     pub(crate) props: Props<S>,
     pub(crate) children: Vec<El<S>>,
+    pub(crate) memo: Option<Memo<S>>,
 }
 
 fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
@@ -220,8 +265,19 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             weight: 400,
             color: None,
             on_press: None,
+            on_hover: None,
+            on_drag: None,
+            on_wheel: None,
+            on_key: None,
+            hover_fill: None,
+            pressed_fill: None,
+            cursor: None,
+            focusable: false,
+            disabled: false,
+            focus_ring: None,
         },
         children: Vec::new(),
+        memo: None,
     }
 }
 
@@ -245,6 +301,29 @@ pub fn col<S>() -> El<S> {
 pub fn text<S>(s: impl Into<String>) -> El<S> {
     let mut e = make(Dir::Row, Some(s.into()));
     e.props.role = Some(Role::Text);
+    e
+}
+
+/// A keyed subtree that is built only when `version` differs from the one the kept tree
+/// holds for the key: when it is the same, `build` does not run and the old elements, their
+/// layout, shaped text and state stay as they were. Bump the version whenever what `build`
+/// would make is not the same as last time.
+///
+/// `build` has no borrow of the state (the view's `&S` is gone when it runs), so it owns what
+/// it needs: copies, or `Rc` and `Arc` of shared data. The element it returns takes the
+/// place of this one, and takes `key`; styling chained onto the return value of `memo` is
+/// not kept, so put it inside `build`.
+pub fn memo<S>(
+    key: impl Into<Key>,
+    version: u64,
+    build: impl FnOnce() -> El<S> + 'static,
+) -> El<S> {
+    let mut e = make(Dir::Col, None);
+    e.props.key = Some(key.into());
+    e.memo = Some(Memo {
+        version,
+        build: Box::new(build),
+    });
     e
 }
 
@@ -429,6 +508,72 @@ impl<S> El<S> {
     /// has no handler of its own.
     pub fn on_press(mut self, handler: impl Fn(&mut S) + 'static) -> Self {
         self.props.on_press = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when the pointer enters (`true`) or leaves (`false`) the element or anything in it.
+    pub fn on_hover(mut self, handler: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.props.on_hover = Some(Rc::new(handler));
+        self
+    }
+
+    /// Takes hold of a drag that starts on this element (or on something inside it that
+    /// has no drag handler) until the button goes up.
+    pub fn on_drag(mut self, handler: impl Fn(&mut S, DragEvent) + 'static) -> Self {
+        self.props.on_drag = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs for the wheel over this element, or over something inside it that has no handler.
+    pub fn on_wheel(mut self, handler: impl Fn(&mut S, WheelEvent) + 'static) -> Self {
+        self.props.on_wheel = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs for a key pressed while this element or something inside it has the focus, after
+    /// the handlers deeper in the tree. Return true when the key is dealt with; it then goes
+    /// no further out.
+    pub fn on_key(mut self, handler: impl Fn(&mut S, &KeyEvent) -> bool + 'static) -> Self {
+        self.props.on_key = Some(Rc::new(handler));
+        self
+    }
+
+    /// The fill while the pointer is over the element (or something in it).
+    pub fn hover_fill(mut self, color: Color) -> Self {
+        self.props.hover_fill = Some(color);
+        self
+    }
+
+    /// The fill while a press that started on this element (it needs `on_press`) is held and
+    /// the pointer is still over it.
+    pub fn pressed_fill(mut self, color: Color) -> Self {
+        self.props.pressed_fill = Some(color);
+        self
+    }
+
+    /// The pointer shape over the element, and over what is in it that names none.
+    pub fn cursor(mut self, cursor: Cursor) -> Self {
+        self.props.cursor = Some(cursor);
+        self
+    }
+
+    /// The element can take the focus: by Tab, and by a press on it.
+    pub fn focusable(mut self) -> Self {
+        self.props.focusable = true;
+        self
+    }
+
+    /// A disabled element, and everything in it, takes no focus, no press and no drag, and has
+    /// no hover or pressed fill.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.props.disabled = disabled;
+        self
+    }
+
+    /// The colour of the 2 px ring drawn 2 px outside the element while it has the focus
+    /// from the keyboard.
+    pub fn focus_ring(mut self, color: Color) -> Self {
+        self.props.focus_ring = Some(color);
         self
     }
 }

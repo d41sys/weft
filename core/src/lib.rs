@@ -18,19 +18,27 @@
 //! ```
 //!
 //! A `Runtime` holds the state, runs the view when the state changed, lays the
-//! elements out, shapes their text and builds a display list. It needs no window:
-//! tests press elements by key, read the tree as JSON and take pictures.
+//! elements out, shapes their text and builds a display list. It keeps the tree between
+//! frames, matching a new one to it by key, so what did not change is not shaped or placed
+//! again. It takes pointer, focus and key input. It needs no window: tests press elements,
+//! move the pointer, send keys, read the tree as JSON and take pictures.
 //! `run` shows the same runtime in a window.
 
 mod cli;
 mod el;
+mod keep;
 mod paint;
 mod runtime;
+mod shaping;
 mod theme;
 
 pub use cli::Args;
-pub use el::{Align, El, Justify, Key, Role, Shadow, col, el, row, text};
+pub use el::{
+    Align, Cursor, DragEvent, DragPhase, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
+    WheelEvent, col, el, memo, row, text,
+};
 pub use runtime::Runtime;
+pub use shaping::Stats;
 pub use theme::{
     ColorExt, Colors, Motion, Radii, Scheme, Shadows, Spacing, SpringSpec, TextSize, Theme, Type,
     Weights,
@@ -50,8 +58,36 @@ impl<S> Scene for Runtime<S> {
         Runtime::set_dark(self, dark);
     }
 
-    fn press(&mut self, at: Point) -> bool {
-        self.press_at(at.x, at.y)
+    fn pointer_move(&mut self, at: Point) {
+        Runtime::pointer_move(self, at.x, at.y);
+    }
+
+    fn pointer_leave(&mut self) {
+        Runtime::pointer_leave(self);
+    }
+
+    fn pointer_down(&mut self, at: Point) {
+        Runtime::pointer_down(self, at.x, at.y);
+    }
+
+    fn pointer_up(&mut self, at: Point) {
+        Runtime::pointer_up(self, at.x, at.y);
+    }
+
+    fn wheel(&mut self, at: Point, dx: f32, dy: f32) {
+        Runtime::wheel(self, at.x, at.y, dx, dy);
+    }
+
+    fn key_down(&mut self, key: &KeyEvent) {
+        Runtime::key_down(self, key);
+    }
+
+    fn cursor(&self) -> Cursor {
+        Runtime::cursor(self)
+    }
+
+    fn is_dirty(&self) -> bool {
+        Runtime::is_dirty(self)
     }
 
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {

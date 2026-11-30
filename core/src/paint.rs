@@ -5,7 +5,7 @@ use std::sync::Arc;
 use weft_base::{BlendMode, Color, Edges, Point, Radii, Rect, Size, Transform};
 use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint};
 
-use crate::runtime::Node;
+use crate::keep::Node;
 
 /// What text is drawn in when an element names no colour, and what the window is cleared to.
 fn ink(dark: bool) -> Color {
@@ -24,15 +24,25 @@ fn paper(dark: bool) -> Color {
     }
 }
 
+/// The ring around the focused element when the focus came from the keyboard.
+const RING_WIDTH: f32 = 2.0;
+const RING_OFFSET: f32 = 2.0;
+
+fn ring_color() -> Color {
+    Color::rgba8(10, 132, 255, 255)
+}
+
+/// `ring` is the node to draw the focus ring around, if any.
 pub(crate) fn display_list<S>(
     nodes: &[Node<S>],
     size: Size,
     scale: f32,
     dark: bool,
+    ring: Option<usize>,
 ) -> DisplayList {
     let mut cmds = Vec::new();
     if !nodes.is_empty() {
-        node(nodes, 0, dark, &mut cmds);
+        node(nodes, 0, dark, false, ring, &mut cmds);
     }
     DisplayList {
         cmds,
@@ -64,9 +74,17 @@ fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
     r
 }
 
-fn node<S>(nodes: &[Node<S>], i: usize, dark: bool, cmds: &mut Vec<Cmd>) {
+fn node<S>(
+    nodes: &[Node<S>],
+    i: usize,
+    dark: bool,
+    disabled: bool,
+    ring: Option<usize>,
+    cmds: &mut Vec<Cmd>,
+) {
     let n = &nodes[i];
     let p = &n.props;
+    let disabled = disabled || p.disabled;
     let rect = n.rect;
     let radii = Radii::all(p.radius).clamp_to(rect.size());
     let layer = p.opacity < 1.0;
@@ -93,7 +111,16 @@ fn node<S>(nodes: &[Node<S>], i: usize, dark: bool, cmds: &mut Vec<Cmd>) {
             inset: false,
         });
     }
-    if let Some(color) = p.fill {
+    let fill = if disabled {
+        p.fill
+    } else if n.pressed && p.pressed_fill.is_some() {
+        p.pressed_fill
+    } else if n.hovered && p.hover_fill.is_some() {
+        p.hover_fill
+    } else {
+        p.fill
+    };
+    if let Some(color) = fill {
         cmds.push(Cmd::Rect {
             rect,
             radii,
@@ -127,10 +154,26 @@ fn node<S>(nodes: &[Node<S>], i: usize, dark: bool, cmds: &mut Vec<Cmd>) {
         });
     }
     for &c in &n.children {
-        node(nodes, c, dark, cmds);
+        node(nodes, c, dark, disabled, ring, cmds);
     }
     if p.clip {
         cmds.push(Cmd::PopClip);
+    }
+    if ring == Some(i) {
+        let reach = RING_OFFSET + RING_WIDTH;
+        let outer = Rect::new(
+            rect.x - reach,
+            rect.y - reach,
+            rect.w + 2.0 * reach,
+            rect.h + 2.0 * reach,
+        );
+        cmds.push(Cmd::Border {
+            rect: outer,
+            radii: Radii::all(p.radius + reach).clamp_to(outer.size()),
+            widths: Edges::all(RING_WIDTH),
+            colors: Edges::all(p.focus_ring.unwrap_or_else(ring_color)),
+            kind: BorderKind::Solid,
+        });
     }
     if layer {
         cmds.push(Cmd::PopLayer);
