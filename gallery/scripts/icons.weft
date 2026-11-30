@@ -1,0 +1,54 @@
+# The Icons page: the built-in set, sizes, tints, an icon that keeps its own colours, and
+# icons in buttons. An icon is a box of the size asked for, an image to assistive tools, and
+# decoration unless it was given a name.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/icons.weft
+# The page is taller than the default window, so the window is made tall enough to show it whole.
+size 1100 1240
+press nav-icons
+settle
+expect page-icons w = 856
+
+# The set at 24, and the boxes of the other sizes.
+expect set-plus w = 24
+expect set-plus h = 24
+expect set-warning w = 24
+expect set-settings h = 24
+expect size-12-search w = 12
+expect size-16-send w = 16
+expect size-20-folder w = 20
+expect size-24-settings w = 24
+expect size-32-search h = 32
+
+# An icon has a name only when it was given one.
+expect meaning-ok label = Saved
+expect meaning-warn label = Careful
+expect meaning-fail label = Failed
+expect set-plus label = ""
+expect badge-own w = 32
+expect bars-tint w = 32
+
+# Buttons with icons press like any other.
+expect ib-send label = Send
+press ib-send
+press ib-copy
+press ib-edit
+press ib-more
+expect ib-mode label = Showing the sun
+expect ib-mode-text text = "Sun, day"
+snapshot icons-light
+dark on
+settle
+snapshot icons-dark
+
+# The round button swaps the glyph and eases its colour over.
+dark off
+settle
+press ib-mode
+settle
+expect ib-mode label = Showing the moon
+expect ib-mode-text text = "Moon, night"
+expect ib-mode-icon w = 20
+press ib-mode
+settle
+expect ib-mode label = Showing the sun

@@ -18,6 +18,7 @@ use crate::el::{
     Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, Len, Props,
     Role, WheelEvent,
 };
+use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
@@ -66,6 +67,7 @@ pub struct Runtime<S> {
     pub(crate) nodes: Vec<Node<S>>,
     next_id: NodeId,
     stats: Stats,
+    icons: IconCache,
     /// The state changed since the view last ran.
     view_stale: bool,
     /// The nodes need placing again (something that decides places changed, or the size did).
@@ -116,6 +118,7 @@ impl<S> Runtime<S> {
             nodes: Vec::new(),
             next_id: 1,
             stats: Stats::default(),
+            icons: IconCache::default(),
             view_stale: true,
             layout_stale: true,
             list: None,
@@ -162,7 +165,10 @@ impl<S> Runtime<S> {
 
     /// What the runtime has done so far: views run, texts shaped, layouts made.
     pub fn stats(&self) -> Stats {
-        self.stats
+        Stats {
+            icons_rasterised: self.icons.rasterised,
+            ..self.stats
+        }
     }
 
     /// Whether the next `frame` has anything new to draw.
@@ -335,6 +341,7 @@ impl<S> Runtime<S> {
                 self.scale,
                 self.theme.scheme.is_dark(),
                 ring,
+                &mut self.icons,
             );
             self.stats.lists_built += 1;
             self.list = Some(list);
@@ -929,6 +936,8 @@ impl<S> Runtime<S> {
         }
         if let Some(l) = &p.label {
             obj.insert("label".into(), json!(l));
+        } else if p.icon.is_some() {
+            obj.insert("decorative".into(), json!(true));
         }
         if let Some(t) = &p.text {
             obj.insert("text".into(), json!(t));

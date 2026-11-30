@@ -9,6 +9,7 @@ use weft_base::{Color, Point};
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 use crate::act::Act;
+use crate::icon::IconPaint;
 use crate::motion::{Motion, Transition};
 
 /// What a handler is: it runs with the app's state, which it may change, and the window,
@@ -189,6 +190,8 @@ pub(crate) struct Props<S> {
     pub key: Option<Key>,
     pub role: Option<Role>,
     pub label: Option<String>,
+    /// The element draws this icon in its content box, tinted with `color`.
+    pub icon: Option<IconPaint>,
     pub checked: Option<bool>,
     pub dir: Dir,
     pub width: Len,
@@ -253,6 +256,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             key: None,
             role: None,
             label: None,
+            icon: None,
             checked: None,
             dir,
             width: Len::Auto,

@@ -191,10 +191,34 @@
         },
         {
           "bounds": {
-            "h": 369.0,
+            "h": 36.0,
             "w": 190.0,
             "x": 21.0,
             "y": 337.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 34.5966796875,
+                "x": 33.0,
+                "y": 346.5
+              },
+              "role": "text",
+              "text": "Icons"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-icons",
+          "label": "Icons",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 329.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 377.0
           },
           "role": "generic"
         },

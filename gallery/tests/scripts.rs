@@ -35,7 +35,9 @@ macro_rules! scripts {
     };
 }
 
-scripts!(layout, text, surfaces, buttons, motion, tokens, sidebar);
+scripts!(
+    layout, text, surfaces, buttons, motion, tokens, sidebar, icons
+);
 
 #[test]
 fn every_script_in_the_folder_is_run_by_a_test() {

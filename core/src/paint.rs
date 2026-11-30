@@ -5,6 +5,7 @@ use std::sync::Arc;
 use weft_base::{BlendMode, Color, Edges, Point, Radii, Rect, Size, Transform};
 use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint};
 
+use crate::icon::{self, IconCache};
 use crate::keep::Node;
 
 /// What text is drawn in when an element names no colour, and what the window is cleared to.
@@ -95,10 +96,11 @@ pub(crate) fn display_list<S>(
     scale: f32,
     dark: bool,
     ring: Option<usize>,
+    icons: &mut IconCache,
 ) -> DisplayList {
     let mut cmds = Vec::new();
     if !nodes.is_empty() {
-        node(nodes, 0, dark, false, ring, &mut cmds);
+        node(nodes, 0, dark, false, ring, scale, icons, &mut cmds);
     }
     DisplayList {
         cmds,
@@ -140,6 +142,8 @@ fn node<S>(
     dark: bool,
     disabled: bool,
     ring: Option<usize>,
+    scale: f32,
+    icons: &mut IconCache,
     cmds: &mut Vec<Cmd>,
 ) {
     let n = &nodes[i];
@@ -193,6 +197,15 @@ fn node<S>(
     if p.clip {
         cmds.push(Cmd::PushClip { rect, radii });
     }
+    if let Some(paint) = &p.icon {
+        let inner = Rect::new(
+            rect.x + n.border[3] + n.padding[3],
+            rect.y + n.border[0] + n.padding[0],
+            rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
+            rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
+        );
+        icon::draw(paint, inner, look.text, scale, icons, cmds);
+    }
     if let Some(layout) = &n.text {
         let origin = Point::new(
             rect.x + n.border[3] + n.padding[3],
@@ -205,7 +218,7 @@ fn node<S>(
         });
     }
     for &c in &n.children {
-        node(nodes, c, dark, disabled, ring, cmds);
+        node(nodes, c, dark, disabled, ring, scale, icons, cmds);
     }
     if p.clip {
         cmds.push(Cmd::PopClip);
