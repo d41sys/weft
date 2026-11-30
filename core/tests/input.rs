@@ -496,7 +496,7 @@ fn a_pointer_focus_has_no_ring_and_a_keyboard_focus_has() {
 #[test]
 fn an_unhandled_key_goes_outward_and_a_handled_one_stops() {
     let mut rt = rt();
-    assert!(rt.focus("inner") == false, "not focusable");
+    assert!(!rt.focus("inner"), "not focusable");
     // Focus the switch: its only ancestor with a handler is `outer`.
     assert!(rt.focus("switch"));
     assert!(!rt.key_down(&KeyEvent::new("x")));
