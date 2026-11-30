@@ -4,49 +4,64 @@ A small engine that draws a native macOS app on the GPU. A screen is Rust code: 
 
 ```mermaid
 flowchart TB
-  APP["App (gallery)"] --> PF["weft-platform<br/>winit window · Metal surface · AppKit blur/titlebar/pasteboard · AccessKit"]
-  PF --> UI["weft-ui<br/>DOM · style resolve · Taffy layout + inline text · paint · events · forms · animations · a11y"]
-  PF --> HN["weft-harness<br/>scripted input, screenshots, queries"]
-  PF --> DT["weft-devtools<br/>inspector window"]
-  UI --> ST["weft-style<br/>CSS parse (cssparser) · selectors · cascade · @layer/@media/@keyframes/@font-face"]
-  UI --> TX["weft-text<br/>CoreText fonts, shaping, line breaking, glyph raster"]
-  UI --> GX["weft-gfx<br/>wgpu renderer: SDF shapes, shadows, gradients, glyph atlas, layers, filters, backdrop blur, damage"]
-  UI --> AN["weft-anim · weft-edit<br/>easing, springs · text editing model"]
-  ST & TX & GX & AN --> BS["weft-base<br/>geometry, colour, transform, filter, easing"]
+  APP["App (gallery)"] --> CO["weft<br/>elements, view, runtime: keys, flex layout, input, focus, tokens, motion, scripts"]
+  CO --> PF["weft-platform<br/>winit window · Metal surface · offscreen pictures"]
+  CO --> TX["weft-text<br/>CoreText fonts, shaping, line breaking, glyph raster"]
+  CO --> GX["weft-gfx<br/>wgpu renderer: SDF shapes, shadows, gradients, glyph atlas, layers, filters, backdrop blur, damage"]
+  CO --> AN["weft-anim<br/>easing, springs"]
+  PF --> GX
+  TX & GX & AN & ED["weft-edit<br/>text editing model"] --> BS["weft-base<br/>geometry, colour, transform, filter, easing"]
 ```
 
 | Crate | Role |
 |---|---|
 | `weft-base` | Shared value types |
-| `weft-style` | CSS sheets → `ComputedStyle` per element. Extensions: `spring(response damping)` easing, `app-region: drag \| no-drag` |
 | `weft-text` | Fonts and text through CoreText |
 | `weft-gfx` | `DisplayList` → pixels with wgpu (Metal); redraws only the changed region |
-| `weft-anim` | CSS timing functions and springs |
-| `weft-edit` | Caret, selection, undo and IME model for inputs |
-| `weft-ui` | The document: element tree, layout, paint, events |
-| `weft-harness` | Text commands that drive an app (`click`, `type`, `shot`, `expect`, …) |
-| `weft-devtools` | Inspector: Elements, Styles, Layers, Performance, Sheets, Accessibility |
-| `weft-platform` | Runs an `App` in a window, headless, or with a control socket |
-| `weft-gallery` | Demo of every feature |
+| `weft-anim` | Timing functions and springs |
+| `weft-edit` | Caret, selection, undo and IME model for text fields |
+| `weft-platform` | Runs a scene in a window, or draws a display list offscreen |
+| `weft` | Elements, the view, the runtime, the theme, motion and scripts |
+| `weft-gallery` | A page for each thing `weft` can do, with a script for each |
 
 ## Run
 
 ```sh
-cargo run -p weft-gallery                                   # window
-WEFT_DEVTOOLS=1 cargo run -p weft-gallery                   # with the inspector (also Cmd+Option+I)
-WEFT_HEADLESS=1 WEFT_SCRIPT=gallery/scripts/smoke.weft cargo run -p weft-gallery   # no window
-WEFT_CONTROL=/tmp/weft.sock cargo run -p weft-gallery       # then: echo tree | nc -U /tmp/weft.sock
+cargo run -p weft-gallery                                   # a window
+cargo run -p weft-gallery -- --snap out.png --size 1100x760 # a picture, no window; add --dark
+cargo run -p weft-gallery -- --tree                         # the elements as JSON
+cargo run -p weft-gallery -- --script gallery/scripts/layout.weft   # a script, no window
+cargo test --workspace                                      # runs every script against its snapshots
 ```
 
-Harness commands are listed by `help` and in `weft-harness/src/lib.rs` (`COMMANDS`).
+A script is a text file of steps (`press`, `key`, `type`, `tick`, `expect`, `snapshot`, …); the first line that is not true stops it with its file and line. The commands are listed in the `script` module of `weft`. `WEFT_UPDATE_SNAPSHOTS=1` writes the snapshots a script compares with; `WEFT_NO_GPU=1` compares trees alone.
 
 ## Writing an app
 
-Implement `weft_platform::App`: build the document in `init` (`Ui::append_html`, `Ui::add_sheet`), react to `UiEvent`s in `event`, and update nodes in place (`set_text`, `set_class`, `set_attr`, `set_var`). An element with `data-action="x"`, or inside one, emits `UiEvent::Action { action: "x" }` when clicked or activated with Enter/Space. Areas with `app-region: drag` move the window; controls inside them need `app-region: no-drag`.
+The state is a plain struct and the view is a function from it to elements. A handler gets `&mut State`; the runtime runs the view again when the state changed. The view's second argument carries the theme, the window's size, the display scale and reduced motion.
+
+```rust
+use weft::{Cx, El, col, text};
+
+struct Counter(u32);
+
+fn view(s: &Counter, _: &Cx) -> El<Counter> {
+    col()
+        .pad(16.0)
+        .child(text(format!("{} presses", s.0)))
+        .child(text("press me").key("press").on_press(|s: &mut Counter| s.0 += 1))
+}
+
+fn main() -> Result<(), String> {
+    weft::run("counter", (320.0, 200.0), Counter(0), view)
+}
+```
+
+`core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `gallery/` is a larger one.
 
 ## Status
 
-Early, and changing its front: weft began as an engine that read markup and stylesheets, which is what the crates and the gallery below still are. That front is being replaced by elements built in code ([ROADMAP.md](ROADMAP.md), phase 0); the drawing, text, editing, motion, window and script crates stay.
+Early. A screen is elements built in code, styled by the tokens of a theme ([ROADMAP.md](ROADMAP.md), phase 0). The markup and stylesheet front it replaced is gone. What comes next is scrolling, long lists and text fields (phase 1).
 
 ## Licence
 
