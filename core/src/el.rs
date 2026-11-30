@@ -8,10 +8,16 @@ use std::sync::Arc;
 use weft_base::{Color, Point};
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
+use crate::act::Act;
 use crate::motion::{Motion, Transition};
 
-/// What a handler is: it runs with the app's state and may change it.
-pub(crate) type Handler<S> = Rc<dyn Fn(&mut S)>;
+/// What a handler is: it runs with the app's state, which it may change, and the window,
+/// which it may ask things of.
+pub(crate) type Handler<S> = Rc<dyn Fn(&mut S, &mut Act)>;
+pub(crate) type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
+pub(crate) type DragHandler<S> = Rc<dyn Fn(&mut S, &mut Act, DragEvent)>;
+pub(crate) type WheelHandler<S> = Rc<dyn Fn(&mut S, &mut Act, WheelEvent)>;
+pub(crate) type KeyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &KeyEvent) -> bool>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -209,10 +215,10 @@ pub(crate) struct Props<S> {
     pub weight: u16,
     pub color: Option<Color>,
     pub on_press: Option<Handler<S>>,
-    pub on_hover: Option<Rc<dyn Fn(&mut S, bool)>>,
-    pub on_drag: Option<Rc<dyn Fn(&mut S, DragEvent)>>,
-    pub on_wheel: Option<Rc<dyn Fn(&mut S, WheelEvent)>>,
-    pub on_key: Option<Rc<dyn Fn(&mut S, &KeyEvent) -> bool>>,
+    pub on_hover: Option<HoverHandler<S>>,
+    pub on_drag: Option<DragHandler<S>>,
+    pub on_wheel: Option<WheelHandler<S>>,
+    pub on_key: Option<KeyHandler<S>>,
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
     pub cursor: Option<Cursor>,
@@ -232,7 +238,8 @@ pub(crate) struct Memo<S> {
     pub build: Box<dyn FnOnce() -> El<S>>,
 }
 
-/// One node of a screen. `S` is the app's state; handlers receive `&mut S`.
+/// One node of a screen. `S` is the app's state; handlers receive `&mut S` (and, in the
+/// `_with` forms, an `&mut Act`).
 pub struct El<S = ()> {
     pub(crate) props: Props<S>,
     pub(crate) children: Vec<El<S>>,
@@ -323,8 +330,9 @@ pub fn text<S>(s: impl Into<String>) -> El<S> {
 ///
 /// `build` has no borrow of the state (the view's `&S` is gone when it runs), so it owns what
 /// it needs: copies, or `Rc` and `Arc` of shared data. The element it returns takes the
-/// place of this one, and takes `key`; styling chained onto the return value of `memo` is
-/// not kept, so put it inside `build`.
+/// place of this one, and takes `key`. Nothing else can be chained onto the return value of
+/// `memo`: it would be dropped, so every builder but `key` panics when it is called on it
+/// (with the line that did); put the styling and the children inside `build`.
 pub fn memo<S>(
     key: impl Into<Key>,
     version: u64,
@@ -340,266 +348,367 @@ pub fn memo<S>(
 }
 
 impl<S> El<S> {
+    /// The props to change. An element made by `memo` has none of its own: the one its
+    /// `build` returns takes its place, so anything set on it would be lost.
+    #[track_caller]
+    fn p(&mut self) -> &mut Props<S> {
+        self.guard();
+        &mut self.props
+    }
+
+    #[track_caller]
+    fn guard(&self) {
+        assert!(
+            self.memo.is_none(),
+            "styling or children chained after `memo(..)` would be dropped: the element `build` \
+             returns takes the memo's place, so put them inside `build` (only `key` may follow)"
+        );
+    }
+
+    #[track_caller]
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.props.key = Some(key.into());
         self
     }
 
+    #[track_caller]
     pub fn w(mut self, w: f32) -> Self {
-        self.props.width = Len::Px(w);
+        self.p().width = Len::Px(w);
         self
     }
 
+    #[track_caller]
     pub fn h(mut self, h: f32) -> Self {
-        self.props.height = Len::Px(h);
+        self.p().height = Len::Px(h);
         self
     }
 
+    #[track_caller]
     pub fn size(self, w: f32, h: f32) -> Self {
         self.w(w).h(h)
     }
 
+    #[track_caller]
     pub fn w_full(mut self) -> Self {
-        self.props.width = Len::Full;
+        self.p().width = Len::Full;
         self
     }
 
+    #[track_caller]
     pub fn h_full(mut self) -> Self {
-        self.props.height = Len::Full;
+        self.p().height = Len::Full;
         self
     }
 
     /// Share of the free space on the main axis this element takes, relative to its siblings.
+    #[track_caller]
     pub fn grow(mut self, factor: f32) -> Self {
-        self.props.grow = factor;
+        self.p().grow = factor;
         self
     }
 
     /// Share of the overflow on the main axis this element gives up (1 by default).
+    #[track_caller]
     pub fn shrink(mut self, factor: f32) -> Self {
-        self.props.shrink = factor;
+        self.p().shrink = factor;
         self
     }
 
     /// Space between children.
+    #[track_caller]
     pub fn gap(mut self, gap: f32) -> Self {
-        self.props.gap = gap;
+        self.p().gap = gap;
         self
     }
 
+    #[track_caller]
     pub fn pad(self, pad: f32) -> Self {
         self.pad_xy(pad, pad)
     }
 
+    #[track_caller]
     pub fn pad_xy(mut self, x: f32, y: f32) -> Self {
-        self.props.pad_x = x;
-        self.props.pad_y = y;
+        self.p().pad_x = x;
+        self.p().pad_y = y;
         self
     }
 
+    #[track_caller]
     pub fn align(mut self, align: Align) -> Self {
-        self.props.align = Some(align);
+        self.p().align = Some(align);
         self
     }
 
+    #[track_caller]
     pub fn justify(mut self, justify: Justify) -> Self {
-        self.props.justify = Some(justify);
+        self.p().justify = Some(justify);
         self
     }
 
     /// Children centred on both axes.
+    #[track_caller]
     pub fn center(self) -> Self {
         self.align(Align::Center).justify(Justify::Center)
     }
 
     /// Takes the element out of the flow; place it with `left`, `top`, `right`, `bottom`
     /// from its parent's edges.
+    #[track_caller]
     pub fn absolute(mut self) -> Self {
-        self.props.absolute = true;
+        self.p().absolute = true;
         self
     }
 
+    #[track_caller]
     pub fn left(mut self, v: f32) -> Self {
-        self.props.left = Some(v);
+        self.p().left = Some(v);
         self
     }
 
+    #[track_caller]
     pub fn top(mut self, v: f32) -> Self {
-        self.props.top = Some(v);
+        self.p().top = Some(v);
         self
     }
 
+    #[track_caller]
     pub fn right(mut self, v: f32) -> Self {
-        self.props.right = Some(v);
+        self.p().right = Some(v);
         self
     }
 
+    #[track_caller]
     pub fn bottom(mut self, v: f32) -> Self {
-        self.props.bottom = Some(v);
+        self.p().bottom = Some(v);
         self
     }
 
+    #[track_caller]
     pub fn fill(mut self, color: Color) -> Self {
-        self.props.fill = Some(color);
+        self.p().fill = Some(color);
         self
     }
 
     /// An outline that also takes `width` from the inside of the box.
+    #[track_caller]
     pub fn border(mut self, width: f32, color: Color) -> Self {
-        self.props.border = Some((width, color));
+        self.p().border = Some((width, color));
         self
     }
 
+    #[track_caller]
     pub fn radius(mut self, radius: f32) -> Self {
-        self.props.radius = radius;
+        self.p().radius = radius;
         self
     }
 
+    #[track_caller]
     pub fn shadow(mut self, shadow: Shadow) -> Self {
-        self.props.shadow = Some(shadow);
+        self.p().shadow = Some(shadow);
         self
     }
 
     /// 0 (gone) to 1 (as drawn); applies to the element and everything in it.
+    #[track_caller]
     pub fn opacity(mut self, opacity: f32) -> Self {
-        self.props.opacity = opacity;
+        self.p().opacity = opacity;
         self
     }
 
     /// Cuts what is drawn inside this element to its rounded box.
+    #[track_caller]
     pub fn clip(mut self) -> Self {
-        self.props.clip = true;
+        self.p().clip = true;
         self
     }
 
+    #[track_caller]
     pub fn font_size(mut self, size: f32) -> Self {
-        self.props.font_size = size;
+        self.p().font_size = size;
         self
     }
 
     /// 100 to 900.
+    #[track_caller]
     pub fn weight(mut self, weight: u16) -> Self {
-        self.props.weight = weight;
+        self.p().weight = weight;
         self
     }
 
     /// The colour of the element's text.
+    #[track_caller]
     pub fn color(mut self, color: Color) -> Self {
-        self.props.color = Some(color);
+        self.p().color = Some(color);
         self
     }
 
+    #[track_caller]
     pub fn role(mut self, role: Role) -> Self {
-        self.props.role = Some(role);
+        self.p().role = Some(role);
         self
     }
 
     /// The name assistive tools and scripts know the element by.
+    #[track_caller]
     pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.props.label = Some(label.into());
+        self.p().label = Some(label.into());
         self
     }
 
     /// The on/off state of a switch or checkbox, as the tree reports it.
+    #[track_caller]
     pub fn checked(mut self, on: bool) -> Self {
-        self.props.checked = Some(on);
+        self.p().checked = Some(on);
         self
     }
 
+    #[track_caller]
     pub fn child(mut self, child: El<S>) -> Self {
+        self.guard();
         self.children.push(child);
         self
     }
 
+    #[track_caller]
     pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
+        self.guard();
         self.children.extend(children);
         self
     }
 
     /// Runs when a press lands on this element, or on something inside it that
     /// has no handler of its own.
-    pub fn on_press(mut self, handler: impl Fn(&mut S) + 'static) -> Self {
-        self.props.on_press = Some(Rc::new(handler));
+    #[track_caller]
+    pub fn on_press(self, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.on_press_with(move |s, _| handler(s))
+    }
+
+    /// `on_press`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_press_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.p().on_press = Some(Rc::new(handler));
         self
     }
 
     /// Runs when the pointer enters (`true`) or leaves (`false`) the element or anything in it.
-    pub fn on_hover(mut self, handler: impl Fn(&mut S, bool) + 'static) -> Self {
-        self.props.on_hover = Some(Rc::new(handler));
+    #[track_caller]
+    pub fn on_hover(self, handler: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.on_hover_with(move |s, _, on| handler(s, on))
+    }
+
+    /// `on_hover`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_hover_with(mut self, handler: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
+        self.p().on_hover = Some(Rc::new(handler));
         self
     }
 
     /// Takes hold of a drag that starts on this element (or on something inside it that
     /// has no drag handler) until the button goes up.
-    pub fn on_drag(mut self, handler: impl Fn(&mut S, DragEvent) + 'static) -> Self {
-        self.props.on_drag = Some(Rc::new(handler));
+    #[track_caller]
+    pub fn on_drag(self, handler: impl Fn(&mut S, DragEvent) + 'static) -> Self {
+        self.on_drag_with(move |s, _, e| handler(s, e))
+    }
+
+    /// `on_drag`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_drag_with(mut self, handler: impl Fn(&mut S, &mut Act, DragEvent) + 'static) -> Self {
+        self.p().on_drag = Some(Rc::new(handler));
         self
     }
 
     /// Runs for the wheel over this element, or over something inside it that has no handler.
-    pub fn on_wheel(mut self, handler: impl Fn(&mut S, WheelEvent) + 'static) -> Self {
-        self.props.on_wheel = Some(Rc::new(handler));
+    #[track_caller]
+    pub fn on_wheel(self, handler: impl Fn(&mut S, WheelEvent) + 'static) -> Self {
+        self.on_wheel_with(move |s, _, e| handler(s, e))
+    }
+
+    /// `on_wheel`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_wheel_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, WheelEvent) + 'static,
+    ) -> Self {
+        self.p().on_wheel = Some(Rc::new(handler));
         self
     }
 
     /// Runs for a key pressed while this element or something inside it has the focus, after
     /// the handlers deeper in the tree. Return true when the key is dealt with; it then goes
     /// no further out.
-    pub fn on_key(mut self, handler: impl Fn(&mut S, &KeyEvent) -> bool + 'static) -> Self {
-        self.props.on_key = Some(Rc::new(handler));
+    #[track_caller]
+    pub fn on_key(self, handler: impl Fn(&mut S, &KeyEvent) -> bool + 'static) -> Self {
+        self.on_key_with(move |s, _, ev| handler(s, ev))
+    }
+
+    /// `on_key`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_key_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &KeyEvent) -> bool + 'static,
+    ) -> Self {
+        self.p().on_key = Some(Rc::new(handler));
         self
     }
 
     /// The fill while the pointer is over the element (or something in it).
+    #[track_caller]
     pub fn hover_fill(mut self, color: Color) -> Self {
-        self.props.hover_fill = Some(color);
+        self.p().hover_fill = Some(color);
         self
     }
 
     /// The fill while a press that started on this element (it needs `on_press`) is held and
     /// the pointer is still over it.
+    #[track_caller]
     pub fn pressed_fill(mut self, color: Color) -> Self {
-        self.props.pressed_fill = Some(color);
+        self.p().pressed_fill = Some(color);
         self
     }
 
     /// The pointer shape over the element, and over what is in it that names none.
+    #[track_caller]
     pub fn cursor(mut self, cursor: Cursor) -> Self {
-        self.props.cursor = Some(cursor);
+        self.p().cursor = Some(cursor);
         self
     }
 
     /// The element can take the focus: by Tab, and by a press on it.
+    #[track_caller]
     pub fn focusable(mut self) -> Self {
-        self.props.focusable = true;
+        self.p().focusable = true;
         self
     }
 
     /// A disabled element, and everything in it, takes no focus, no press and no drag, and has
     /// no hover or pressed fill.
+    #[track_caller]
     pub fn disabled(mut self, disabled: bool) -> Self {
-        self.props.disabled = disabled;
+        self.p().disabled = disabled;
         self
     }
 
     /// The colour of the 2 px ring drawn 2 px outside the element while it has the focus
     /// from the keyboard.
+    #[track_caller]
     pub fn focus_ring(mut self, color: Color) -> Self {
-        self.props.focus_ring = Some(color);
+        self.p().focus_ring = Some(color);
         self
     }
 
     /// Moves the element and what is in it by `(x, y)` px when it is drawn. Layout does not
     /// see it, and a press lands where the element is drawn.
+    #[track_caller]
     pub fn translate(mut self, x: f32, y: f32) -> Self {
-        self.props.translate = Point::new(x, y);
+        self.p().translate = Point::new(x, y);
         self
     }
 
     /// Scales the element and what is in it about its centre when it is drawn. Layout does
     /// not see it, and a press lands where the element is drawn.
+    #[track_caller]
     pub fn scale(mut self, scale: f32) -> Self {
-        self.props.scale = scale;
+        self.p().scale = scale;
         self
     }
 
@@ -610,15 +719,17 @@ impl<S> El<S> {
     /// at the speed it has. Needs a `key`, or the same place in the tree, to be the same
     /// element from frame to frame. What is in the element moves with it; its size changes
     /// but what is in it is placed at once.
+    #[track_caller]
     pub fn animate(mut self, motion: impl Into<Motion>) -> Self {
-        self.props.animate = Some(motion.into());
+        self.p().animate = Some(motion.into());
         self
     }
 
     /// How the element comes in when it is new to the view (not in the first frame): it
     /// moves from the look `transition` names to its own.
+    #[track_caller]
     pub fn enter(mut self, transition: Transition) -> Self {
-        self.props.enter = Some(transition);
+        self.p().enter = Some(transition);
         self
     }
 
@@ -626,8 +737,9 @@ impl<S> El<S> {
     /// reach of the pointer, focus and keys (the tree dump marks it `leaving`), while it moves
     /// to the look `transition` names, and is dropped then. It is out of the layout at once.
     /// If the view has it again meanwhile it comes back.
+    #[track_caller]
     pub fn exit(mut self, transition: Transition) -> Self {
-        self.props.exit = Some(transition);
+        self.p().exit = Some(transition);
         self
     }
 }

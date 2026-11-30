@@ -6,14 +6,14 @@
 //! cargo run -p weft-gallery -- --script gallery/scripts/layout.weft
 //! ```
 //!
-//! The sidebar takes the keyboard like a list: Tab reaches it, the arrow keys, Home and End
-//! move through the pages, and a ring shows where the focus is.
+//! Each entry of the sidebar takes the focus like a list item: Tab walks them, the arrow keys,
+//! Home and End move the focus (and the page with it), and a ring shows where it is.
 
 mod kit;
 mod pages;
 
 use weft::motion::Motion;
-use weft::{Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, Theme, col, el, row, text};
+use weft::{Act, Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, Theme, col, el, row, text};
 
 use kit::View;
 
@@ -78,6 +78,21 @@ impl Page {
     fn index(self) -> usize {
         Page::ALL.iter().position(|p| *p == self).unwrap_or(0)
     }
+
+    /// The page a navigation key goes to from this one: the next or previous (stopping at the
+    /// ends), the first or the last. `None` for any other key.
+    fn step(self, key: &str) -> Option<Page> {
+        let last = Page::ALL.len() - 1;
+        let at = self.index();
+        let to = match key {
+            "ArrowDown" => (at + 1).min(last),
+            "ArrowUp" => at.saturating_sub(1),
+            "Home" => 0,
+            "End" => last,
+            _ => return None,
+        };
+        Some(Page::ALL[to])
+    }
 }
 
 /// What the pages change.
@@ -130,7 +145,21 @@ fn nav_item(t: &Theme, page: Page, selected: bool) -> View {
         .animate(Motion::ease(t.motion.fast))
         .cursor(Cursor::Pointer)
         .align(Align::Center)
+        .focusable()
+        .focus_ring(t.colors.focus_ring)
         .on_press(move |s: &mut Gallery| s.page = page)
+        .on_key_with(move |s: &mut Gallery, a: &mut Act, ev: &KeyEvent| {
+            if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                return false;
+            }
+            let Some(to) = page.step(&ev.key) else {
+                return false;
+            };
+            // The page follows the focus.
+            s.page = to;
+            a.focus(format!("nav-{}", to.id()));
+            true
+        })
         .child(
             text(page.name())
                 .font_size(t.text.sm.size + 1.0)
@@ -143,7 +172,7 @@ fn nav_item(t: &Theme, page: Page, selected: bool) -> View {
         )
 }
 
-/// The list of pages. The list as a whole takes the focus and the arrow keys.
+/// The list of pages: each entry takes the focus, and a ring shows it.
 fn sidebar(s: &Gallery, t: &Theme) -> View {
     let c = &t.colors;
     col()
@@ -158,24 +187,6 @@ fn sidebar(s: &Gallery, t: &Theme) -> View {
         .border(1.0, c.line)
         .radius(t.radii.large)
         .shadow(t.shadows.low)
-        .focusable()
-        .focus_ring(c.focus_ring)
-        .on_key(|s: &mut Gallery, ev: &KeyEvent| {
-            if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
-                return false;
-            }
-            let last = Page::ALL.len() - 1;
-            let at = s.page.index();
-            let to = match ev.key.as_str() {
-                "ArrowDown" => (at + 1).min(last),
-                "ArrowUp" => at.saturating_sub(1),
-                "Home" => 0,
-                "End" => last,
-                _ => return false,
-            };
-            s.page = Page::ALL[to];
-            true
-        })
         .child(
             col()
                 .pad_xy(t.spacing.s3, t.spacing.s3)

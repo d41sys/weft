@@ -1,59 +1,89 @@
-# The sidebar by pointer and by keyboard. A press on an entry opens its page. Tab reaches the
-# list and shows its ring; the arrow keys, Home and End move through the pages and stop at the
-# ends.
+# The sidebar by pointer and by keyboard. Each entry takes the focus. A press on an entry opens
+# its page. The arrow keys, Home and End move the focus (a handler asks the window for it) and
+# the page follows; they stop at the ends. Tab walks the entries and then leaves the list.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/sidebar.weft
 expect page-layout w = 856
-expect sidebar focused = false
+expect nav-layout focused = false
 expect nav-layout label = Layout
 
-# The pointer: the page changes, the list takes the focus, and no ring is drawn for a press.
+# The pointer: the page changes and the entry has the focus. No ring is drawn for a press.
 press-at 100 195
 settle
 expect page-surfaces w = 856
 expect-missing page-layout
-expect sidebar focused = true
+expect nav-surfaces focused = true
 
-# The keyboard: arrows move one page, Home and End the first and last.
+# The keyboard: an arrow moves the focus one entry, and the page with it.
 key ArrowUp
+expect nav-text focused = true
+expect nav-surfaces focused = false
+settle
+expect page-text w = 856
 key ArrowUp
+expect nav-layout focused = true
 settle
 expect page-layout w = 856
 key ArrowUp
+expect nav-layout focused = true
 settle
 expect page-layout w = 856
+
+# Down the whole list, each entry focused in turn.
 key ArrowDown
+expect nav-text focused = true
 key ArrowDown
+expect nav-surfaces focused = true
 key ArrowDown
+expect nav-buttons focused = true
+key ArrowDown
+expect nav-motion focused = true
+key ArrowDown
+expect nav-tokens focused = true
+key ArrowDown
+expect nav-tokens focused = true
 settle
-expect page-buttons w = 856
+expect page-tokens w = 856
+
+# Home and End.
+key Home
+expect nav-layout focused = true
+settle
+expect page-layout w = 856
+key End
+expect nav-tokens focused = true
+settle
+expect page-tokens w = 856
+
+# The script can give an entry the focus too, and Enter opens it.
+focus nav-text
+expect nav-text focused = true
+expect nav-tokens focused = false
+key Enter
+settle
+expect page-text w = 856
+
+# Tab walks the entries, and leaves the list for the page; Shift+Tab comes back.
 key End
 settle
 expect page-tokens w = 856
-key ArrowDown
-settle
-expect page-tokens w = 856
-key Home
-settle
-expect page-layout w = 856
-
-# Tab leaves the list for the first thing on the page that takes the focus, and Shift+Tab
-# comes back; the ring is drawn now, because a key moved the focus.
-key ArrowDown
-key ArrowDown
-key ArrowDown
-settle
-expect page-buttons w = 856
 key Tab
-expect sidebar focused = false
-expect primary focused = true
+expect nav-tokens focused = false
+expect scheme focused = true
 key Tab shift
-expect sidebar focused = true
+expect nav-tokens focused = true
 key ArrowUp
 key ArrowUp
+key ArrowUp
+settle
+expect nav-surfaces focused = true
+expect page-surfaces w = 856
+key ArrowUp
+expect nav-text focused = true
 settle
 expect page-text w = 856
-# The pointer is off the list, so only the keyboard shows.
+
+# The pointer is off the list, so only the keyboard's ring shows.
 move 700 740
 snapshot sidebar-light
 dark on

@@ -64,6 +64,7 @@
               "text": "Layout"
             }
           ],
+          "focusable": true,
           "key": "nav-layout",
           "label": "Layout",
           "role": "listitem"
@@ -87,6 +88,7 @@
               "text": "Text"
             }
           ],
+          "focusable": true,
           "key": "nav-text",
           "label": "Text",
           "role": "listitem"
@@ -110,6 +112,7 @@
               "text": "Surfaces"
             }
           ],
+          "focusable": true,
           "key": "nav-surfaces",
           "label": "Surfaces",
           "role": "listitem"
@@ -133,6 +136,7 @@
               "text": "Buttons and states"
             }
           ],
+          "focusable": true,
           "key": "nav-buttons",
           "label": "Buttons and states",
           "role": "listitem"
@@ -156,6 +160,7 @@
               "text": "Motion"
             }
           ],
+          "focusable": true,
           "key": "nav-motion",
           "label": "Motion",
           "role": "listitem"
@@ -179,6 +184,7 @@
               "text": "Tokens"
             }
           ],
+          "focusable": true,
           "key": "nav-tokens",
           "label": "Tokens",
           "role": "listitem"
@@ -203,7 +209,6 @@
           "text": "Tab, then the arrow keys"
         }
       ],
-      "focusable": true,
       "key": "sidebar",
       "label": "Pages",
       "role": "list"
@@ -431,7 +436,7 @@
                                           "bounds": {
                                             "h": 13.0,
                                             "w": 5.360010623931885,
-                                            "x": 425.32000732421875,
+                                            "x": 425.3200073242187,
                                             "y": 143.5
                                           },
                                           "role": "text",
@@ -452,7 +457,7 @@
                                           "bounds": {
                                             "h": 13.0,
                                             "w": 6.8626604080200195,
-                                            "x": 424.56866455078125,
+                                            "x": 424.5686645507813,
                                             "y": 171.5
                                           },
                                           "role": "text",
@@ -1728,7 +1733,7 @@
                                 {
                                   "bounds": {
                                     "h": 13.0,
-                                    "w": 9.987039566040039,
+                                    "w": 9.98703956604004,
                                     "x": 709.0064697265625,
                                     "y": 477.5
                                   },
@@ -1750,7 +1755,7 @@
                                 {
                                   "bounds": {
                                     "h": 13.0,
-                                    "w": 11.443506240844727,
+                                    "w": 11.443506240844728,
                                     "x": 1028.2781982421875,
                                     "y": 477.5
                                   },

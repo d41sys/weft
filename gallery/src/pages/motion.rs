@@ -1,7 +1,7 @@
 //! Easing against springs, a list item that comes and goes, and reduced motion.
 
 use weft::motion::Motion;
-use weft::{Align, Cx, Justify, Role, Theme, Transition, col, el, row, text};
+use weft::{Act, Align, Cx, Justify, Role, Theme, Transition, col, el, row, text};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch, tag};
@@ -80,7 +80,7 @@ fn curves(s: &Gallery, t: &Theme, reduced: bool) -> View {
                         if s.far { "Move back" } else { "Move" },
                         Kind::Primary,
                         false,
-                        |s: &mut Gallery| s.far = !s.far,
+                        |s: &mut Gallery, _: &mut Act| s.far = !s.far,
                     ))
                     .child(caption(
                         t,
@@ -106,7 +106,7 @@ fn reduced_motion(s: &Gallery, cx: &Cx, reduced: bool) -> View {
                         "reduce",
                         "Reduce motion",
                         s.reduce,
-                        |s: &mut Gallery| s.reduce = !s.reduce,
+                        |s: &mut Gallery, _: &mut Act| s.reduce = !s.reduce,
                     ))
                     .child(
                         text("Reduce motion")
@@ -174,7 +174,7 @@ fn item(t: &Theme, id: u32, reduced: bool) -> View {
                 "Remove",
                 Kind::Quiet,
                 false,
-                move |s: &mut Gallery| s.rows.retain(|r| *r != id),
+                move |s: &mut Gallery, _: &mut Act| s.rows.retain(|r| *r != id),
             )
             .h(32.0),
         );
@@ -211,7 +211,7 @@ fn list(s: &Gallery, t: &Theme, reduced: bool) -> View {
                         "Add an item",
                         Kind::Primary,
                         full,
-                        |s: &mut Gallery| {
+                        |s: &mut Gallery, _: &mut Act| {
                             s.rows.push(s.next_row);
                             s.next_row += 1;
                         },

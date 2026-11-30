@@ -33,6 +33,26 @@ impl Scheme {
     }
 }
 
+/// Which scheme the view gets: the system's, or the app's own wish that holds when the
+/// system's changes. `Scheme` converts into it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SchemeChoice {
+    /// Follow the system's light or dark appearance.
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+impl From<Scheme> for SchemeChoice {
+    fn from(scheme: Scheme) -> SchemeChoice {
+        match scheme {
+            Scheme::Light => SchemeChoice::Light,
+            Scheme::Dark => SchemeChoice::Dark,
+        }
+    }
+}
+
 /// Colour helpers the base `Color` lacks. `with_alpha` and `lerp` are already on `Color`.
 pub trait ColorExt: Sized {
     /// An opaque colour from `0xRRGGBB`.

@@ -548,3 +548,82 @@ fn a_changed_example_fails_against_its_golden() {
         "{stderr}"
     );
 }
+
+/// A window with a button that copies, and a line that says what the view sees of the window.
+fn window_scene() -> Runtime<()> {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        col()
+            .child(text(format!("{:?} reduced={}", cx.scheme(), cx.reduced_motion())).key("seen"))
+            .child(
+                el().key("copy")
+                    .size(40.0, 20.0)
+                    .on_press_with(|_, a| a.copy("Hello there")),
+            )
+    }
+    Runtime::new((), view, (200.0, 100.0), 1.0, false)
+}
+
+#[test]
+fn scheme_reduced_and_the_clipboard_are_in_the_language() {
+    let dir = TempDir::new();
+    let mut rt = window_scene();
+    let source = "\
+expect seen text = Light reduced=false
+dark on
+expect seen text = Dark reduced=false
+scheme light
+expect seen text = Light reduced=false
+dark off
+dark on
+expect seen text = Light reduced=false
+scheme system
+expect seen text = Dark reduced=false
+scheme dark
+dark off
+expect seen text = Dark reduced=false
+reduced on
+expect seen text = Dark reduced=true
+reduced off
+expect seen text = Dark reduced=false
+press copy
+expect-clipboard Hello there
+expect-clipboard \" Hello there \"
+";
+    // The last line wants spaces the clipboard does not have, so it is the one that fails.
+    let err = script::run(&mut rt, source, &options(&dir)).unwrap_err();
+    assert_eq!(err.line, 20);
+    assert_eq!(
+        err.message,
+        "expected the clipboard to hold \" Hello there \", but it holds \"Hello there\""
+    );
+
+    let ok = script::run(&mut window_scene(), "expect-clipboard\n", &options(&dir));
+    assert_eq!(ok.unwrap_err().message, "`expect-clipboard` needs the text");
+
+    let empty = script::run(&mut window_scene(), "expect-clipboard Hi\n", &options(&dir));
+    assert_eq!(
+        empty.unwrap_err().message,
+        "expected the clipboard to hold \"Hi\", but it is empty"
+    );
+}
+
+#[test]
+fn the_new_commands_check_their_words() {
+    let dir = TempDir::new();
+    for (line, message) in [
+        ("scheme", "`scheme` needs `light`, `dark` or `system`"),
+        (
+            "scheme sepia",
+            "`scheme` wants `light`, `dark` or `system`, got `sepia`",
+        ),
+        ("scheme dark now", "`scheme` has more than it takes: `now`"),
+        ("reduced", "`reduced` needs `on` or `off`"),
+        (
+            "reduced maybe",
+            "`reduced` wants `on` or `off`, got `maybe`",
+        ),
+    ] {
+        let err = script::run(&mut window_scene(), line, &options(&dir)).unwrap_err();
+        assert_eq!(err.message, message, "{line}");
+    }
+}

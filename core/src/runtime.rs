@@ -12,6 +12,7 @@ use weft_base::{Point, Rect, Size, Transform};
 use weft_gfx::{DisplayList, RgbaImage};
 use weft_text::FontSystem;
 
+use crate::act::{Act, Request};
 use crate::cx::{Cx, READ_REDUCED, READ_SCALE, READ_SIZE};
 use crate::el::{
     Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, Len, Props,
@@ -21,7 +22,7 @@ use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
 use crate::shaping::{Stats, TextCache};
-use crate::theme::{Scheme, Theme};
+use crate::theme::{Scheme, SchemeChoice, Theme};
 
 /// Text that wraps at `width` may not fit by the last float bit; this much slack keeps a line
 /// that was measured to fit from wrapping when it is laid out again at that width.
@@ -29,10 +30,22 @@ const WRAP_SLACK: f32 = 0.01;
 
 /// A press the primary button has begun and not yet ended.
 struct Press {
-    /// The element with `on_press` the button went down on; `None` once the pointer left it.
+    /// The element with `on_press` the button went down on. It stays while the pointer is
+    /// off it: coming back with the button still down arms the press again.
     target: Option<NodeId>,
     drag: Option<Drag>,
 }
+
+/// Where `Act::copy` puts text.
+enum Clipboard {
+    /// Kept here, for a runtime with no window.
+    Memory(Option<String>),
+    /// The system's pasteboard.
+    System,
+}
+
+/// How many times `ensure_layout` goes round when hover handlers keep changing the state.
+const SETTLE_PASSES: usize = 4;
 
 struct Drag {
     id: NodeId,
@@ -71,6 +84,15 @@ pub struct Runtime<S> {
     /// What the nodes ask for may differ from what the motions aim at (the view or layout
     /// ran, or the pointer changed a fill): `retarget` has to look.
     targets_stale: bool,
+    /// The system's appearance as last told by `set_dark`.
+    system_dark: bool,
+    choice: SchemeChoice,
+    /// Where the pointer last was in the window; `None` before it has moved in and after it left.
+    pointer: Option<Point>,
+    /// A focus request that could not be met yet: tried again when the view next runs.
+    pending_focus: Option<Key>,
+    scroll: Option<Key>,
+    clipboard: Clipboard,
 }
 
 impl<S> Runtime<S> {
@@ -104,6 +126,12 @@ impl<S> Runtime<S> {
             reduced: false,
             animating: false,
             targets_stale: true,
+            system_dark: dark,
+            choice: SchemeChoice::System,
+            pointer: None,
+            pending_focus: None,
+            scroll: None,
+            clipboard: Clipboard::Memory(None),
         }
     }
 
@@ -215,17 +243,42 @@ impl<S> Runtime<S> {
         self.list = None;
     }
 
-    /// The system appearance. When it differs from the theme's scheme the theme becomes the
-    /// default one of that scheme and the view runs again.
+    /// The system's appearance. While the app has not chosen a scheme of its own
+    /// (`SchemeChoice::System`, the default) and the appearance differs from the theme's
+    /// scheme, the theme becomes the default one of that scheme and the view runs again. An
+    /// app's own choice (`set_scheme`) holds, and the appearance is remembered for when it
+    /// goes back to following the system.
     pub fn set_dark(&mut self, dark: bool) {
-        if self.theme.scheme.is_dark() != dark {
+        self.system_dark = dark;
+        if self.choice == SchemeChoice::System && self.theme.scheme.is_dark() != dark {
             self.set_theme(Theme::for_scheme(Scheme::from_dark(dark)));
         }
     }
 
+    /// The app's choice of scheme: light or dark, which holds when the system's appearance
+    /// changes, or `SchemeChoice::System` to follow it again. When the scheme that results
+    /// differs from the theme's, the theme becomes the default one of that scheme.
+    pub fn set_scheme(&mut self, choice: impl Into<SchemeChoice>) {
+        self.choice = choice.into();
+        let scheme = match self.choice {
+            SchemeChoice::System => Scheme::from_dark(self.system_dark),
+            SchemeChoice::Light => Scheme::Light,
+            SchemeChoice::Dark => Scheme::Dark,
+        };
+        if self.theme.scheme != scheme {
+            self.set_theme(Theme::for_scheme(scheme));
+        }
+    }
+
+    /// What the app chose with `set_scheme`: `System` until it chose.
+    pub fn scheme_choice(&self) -> SchemeChoice {
+        self.choice
+    }
+
     /// Replaces the tokens the view reads, an accent of one's own for instance; the scheme is
-    /// the theme's. The view runs again when the theme is not the one it has. The next
-    /// `set_dark` that changes the appearance puts the default theme of that scheme back.
+    /// the theme's. The view runs again when the theme is not the one it has. While the app
+    /// follows the system, the next `set_dark` that changes the appearance puts the default
+    /// theme of that scheme back.
     pub fn set_theme(&mut self, theme: Theme) {
         if self.theme != theme {
             self.theme = theme;
@@ -233,6 +286,33 @@ impl<S> Runtime<S> {
             self.targets_stale = true;
             self.list = None;
         }
+    }
+
+    /// What `Act::copy` last put on the clipboard of a runtime with no window; in a window
+    /// (`use_system_clipboard`), what the system's pasteboard holds as plain text.
+    pub fn clipboard(&self) -> Option<String> {
+        match &self.clipboard {
+            Clipboard::Memory(slot) => slot.clone(),
+            Clipboard::System => weft_platform::clipboard_read(),
+        }
+    }
+
+    /// Makes `Act::copy` write to the system's pasteboard and `clipboard` read it. A runtime
+    /// starts with a clipboard of its own in memory, so tests and scripts never touch the
+    /// system's; `run` switches a window over.
+    pub fn use_system_clipboard(&mut self) {
+        self.clipboard = Clipboard::System;
+    }
+
+    /// The element the last `Act::scroll_into_view` named, if no scroll view has taken it.
+    /// Nothing scrolls yet.
+    pub fn scroll_request(&self) -> Option<&Key> {
+        self.scroll.as_ref()
+    }
+
+    /// `scroll_request`, taking it.
+    pub fn take_scroll_request(&mut self) -> Option<Key> {
+        self.scroll.take()
     }
 
     /// Runs the view if the state changed, places the elements, shapes the text and
@@ -278,7 +358,9 @@ impl<S> Runtime<S> {
             .find_key(key)
             .filter(|&i| !self.is_disabled(i))
             .and_then(|i| self.nodes[i].props.on_press.clone());
-        handler.is_some_and(|h| self.run(&h))
+        let ran = handler.is_some_and(|h| self.run(&h));
+        self.settle_focus();
+        ran
     }
 
     /// Where the element with this key is drawn, in window space: with its motion and its
@@ -307,30 +389,39 @@ impl<S> Runtime<S> {
 
     // ---- Pointer ----
 
-    /// The pointer moved to `(x, y)`. Hover follows it, a press that began on an element is
-    /// given up when the pointer leaves that element, and a drag in progress moves.
+    /// The pointer moved to `(x, y)`. Hover follows it, a press that began on an element shows
+    /// pressed while the pointer is over that element and not while it is off it, and a drag
+    /// in progress moves.
     pub fn pointer_move(&mut self, x: f32, y: f32) {
         self.ensure_layout();
         let p = Point::new(x, y);
+        self.pointer = Some(p);
         let path = self.path_at(p);
-        self.set_hover(&path);
-        self.release_press_off(&path);
+        self.follow(&path);
         self.drag(p, DragPhase::Move);
+        self.settle_focus();
     }
 
     /// The pointer left the window.
     pub fn pointer_leave(&mut self) {
         self.ensure_layout();
-        self.set_hover(&[]);
-        self.release_press_off(&[]);
+        self.pointer = None;
+        self.follow(&[]);
+        self.settle_focus();
     }
 
     /// The primary button went down at `(x, y)`. A focusable element under the point takes the
     /// focus (no ring is drawn for that); an element with `on_press` is held until the button
     /// goes up; an element with `on_drag` starts a drag. Nothing happens on a disabled element.
     pub fn pointer_down(&mut self, x: f32, y: f32) {
+        self.hold(x, y);
+        self.settle_focus();
+    }
+
+    fn hold(&mut self, x: f32, y: f32) {
         self.ensure_layout();
         let p = Point::new(x, y);
+        self.pointer = Some(p);
         let path = self.path_at(p);
         self.set_hover(&path);
         self.keyboard = false;
@@ -355,11 +446,7 @@ impl<S> Runtime<S> {
             .copied()
             .find(|&i| self.nodes[i].props.on_drag.is_some());
         if let Some(i) = target {
-            self.nodes[i].pressed = true;
-            if self.nodes[i].props.pressed_fill.is_some() {
-                self.list = None;
-                self.targets_stale = true;
-            }
+            self.set_pressed(i, true);
         }
         self.press = Some(Press {
             target: target.map(|i| self.nodes[i].id),
@@ -371,11 +458,19 @@ impl<S> Runtime<S> {
         self.drag(p, DragPhase::Start);
     }
 
-    /// The primary button went up at `(x, y)`. A press fires when the pointer is still over the
-    /// element the button went down on. True when its handler ran.
+    /// The primary button went up at `(x, y)`. A press fires when the pointer is over the
+    /// element the button went down on, even if it went off it and came back meanwhile. True
+    /// when its handler ran.
     pub fn pointer_up(&mut self, x: f32, y: f32) -> bool {
+        let pressed = self.release(x, y);
+        self.settle_focus();
+        pressed
+    }
+
+    fn release(&mut self, x: f32, y: f32) -> bool {
         self.ensure_layout();
         let p = Point::new(x, y);
+        self.pointer = Some(p);
         let path = self.path_at(p);
         self.set_hover(&path);
         self.drag(p, DragPhase::End);
@@ -404,8 +499,9 @@ impl<S> Runtime<S> {
         else {
             return false;
         };
-        handler(&mut self.state, WheelEvent { dx, dy });
-        self.state_changed();
+        self.pointer = Some(Point::new(x, y));
+        self.act(|s, a| handler(s, a, WheelEvent { dx, dy }));
+        self.settle_focus();
         true
     }
 
@@ -432,6 +528,17 @@ impl<S> Runtime<S> {
     /// take focus (not focusable, or disabled). The ring shows if the last input was a key.
     pub fn focus(&mut self, key: &str) -> bool {
         self.ensure_layout();
+        self.pending_focus = None;
+        self.try_focus(key)
+    }
+
+    /// Takes the focus from whatever has it.
+    pub fn blur(&mut self) {
+        self.pending_focus = None;
+        self.set_focus(None, false);
+    }
+
+    fn try_focus(&mut self, key: &str) -> bool {
         let Some(i) = self.find_key(key) else {
             return false;
         };
@@ -448,16 +555,23 @@ impl<S> Runtime<S> {
     /// through the focusable elements in tree order, wrapping at the ends; Space and Enter
     /// press the focused element when it has `on_press`. True when the key did something.
     pub fn key_down(&mut self, ev: &KeyEvent) -> bool {
+        let handled = self.dispatch_key(ev);
+        self.settle_focus();
+        handled
+    }
+
+    fn dispatch_key(&mut self, ev: &KeyEvent) -> bool {
         self.ensure_layout();
         self.keyboard = true;
         let focus = self.focus.and_then(|id| self.index_of(id));
         let mut handled = false;
         let mut ran = false;
         let mut at = focus;
+        let mut act = Act::new();
         while let Some(i) = at {
             if let Some(h) = self.nodes[i].props.on_key.clone() {
                 ran = true;
-                if h(&mut self.state, ev) {
+                if h(&mut self.state, &mut act, ev) {
                     handled = true;
                     break;
                 }
@@ -466,6 +580,7 @@ impl<S> Runtime<S> {
         }
         if ran {
             self.state_changed();
+            self.apply(act);
         }
         if handled {
             return true;
@@ -487,9 +602,67 @@ impl<S> Runtime<S> {
     // ---- Inside ----
 
     fn run(&mut self, handler: &Handler<S>) -> bool {
-        handler(&mut self.state);
-        self.state_changed();
+        self.act(|s, a| handler(s, a));
         true
+    }
+
+    /// Runs `f` with the state and an `Act` for it to write its requests in; marks the state
+    /// changed, then does what was asked.
+    fn act<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
+        let mut act = Act::new();
+        let r = f(&mut self.state, &mut act);
+        self.state_changed();
+        self.apply(act);
+        r
+    }
+
+    /// Does what a handler asked, in the order it asked. None of it moves or removes a node, so
+    /// it is safe in the middle of input that holds indices into the nodes.
+    fn apply(&mut self, act: Act) {
+        for request in act.into_requests() {
+            match request {
+                Request::Focus(key) => {
+                    if !self.try_focus(key.as_str()) {
+                        // The handler's own change of state may be what adds or enables it.
+                        self.pending_focus = Some(key);
+                    }
+                }
+                Request::Blur => {
+                    self.pending_focus = None;
+                    self.set_focus(None, false);
+                }
+                Request::FocusNext => {
+                    self.pending_focus = None;
+                    self.move_focus(true);
+                }
+                Request::FocusPrev => {
+                    self.pending_focus = None;
+                    self.move_focus(false);
+                }
+                Request::Scheme(choice) => self.set_scheme(choice),
+                Request::Theme(theme) => self.set_theme(*theme),
+                Request::ReducedMotion(on) => self.set_reduced_motion(on),
+                Request::ScrollIntoView(key) => self.scroll = Some(key),
+                Request::Copy(text) => self.copy(text),
+                Request::Frame => self.list = None,
+            }
+        }
+    }
+
+    /// At the end of an input: a focus request that waited for the view is met now, so that
+    /// `focused` is right when the call returns. (Not earlier, while the input still holds
+    /// indices into the nodes the view is about to replace.)
+    fn settle_focus(&mut self) {
+        if self.pending_focus.is_some() {
+            self.ensure_layout();
+        }
+    }
+
+    fn copy(&mut self, text: String) {
+        match &mut self.clipboard {
+            Clipboard::Memory(slot) => *slot = Some(text),
+            Clipboard::System => weft_platform::clipboard_write(&text),
+        }
     }
 
     fn state_changed(&mut self) {
@@ -639,8 +812,7 @@ impl<S> Runtime<S> {
             .map(|h| (h, false))
             .chain(entered.iter().map(|h| (h, true)))
         {
-            h(&mut self.state, on);
-            self.state_changed();
+            self.act(|s, a| h(s, a, on));
         }
     }
 
@@ -655,20 +827,22 @@ impl<S> Runtime<S> {
         }
     }
 
-    /// The press target is given up when the pointer is not over it.
-    fn release_press_off(&mut self, path: &[usize]) {
+    /// The press target shows pressed while the pointer is over it, and gives that up when
+    /// the pointer is not; the press itself is not given up, so the pointer can come back
+    /// with the button still down and a release over the target presses.
+    fn arm_press(&mut self, path: &[usize]) {
         let Some(id) = self.press.as_ref().and_then(|p| p.target) else {
             return;
         };
-        let over = self.index_of(id).filter(|i| path.contains(i));
-        if over.is_none() {
-            if let Some(i) = self.index_of(id) {
-                self.set_pressed(i, false);
-            }
-            if let Some(p) = &mut self.press {
-                p.target = None;
-            }
+        if let Some(i) = self.index_of(id) {
+            self.set_pressed(i, path.contains(&i));
         }
+    }
+
+    /// What the pointer is over is `path`: hover and a held press follow it.
+    fn follow(&mut self, path: &[usize]) {
+        self.set_hover(path);
+        self.arm_press(path);
     }
 
     fn drag(&mut self, p: Point, phase: DragPhase) {
@@ -689,8 +863,7 @@ impl<S> Runtime<S> {
             press.drag = None;
         }
         if let Some(h) = handler {
-            h(&mut self.state, ev);
-            self.state_changed();
+            self.act(|s, a| h(s, a, ev));
         }
     }
 
@@ -800,7 +973,28 @@ impl<S> Runtime<S> {
         Value::Object(obj)
     }
 
+    /// Brings the nodes up to date with the state, the size and the pointer: runs the view,
+    /// places the elements, points the motions at what the nodes ask for, and, when the
+    /// places changed, tests again what is under the pointer where it last was. That can run
+    /// a hover handler, which can change the state; so this goes round again, a few times at
+    /// most (a handler that moves its own element out from under the pointer and back must
+    /// not hold the runtime in a loop; what is left is done by the next call).
     fn ensure_layout(&mut self) {
+        for _ in 0..SETTLE_PASSES {
+            let relaid = self.refresh();
+            if relaid && let Some(p) = self.pointer {
+                let path = self.path_at(p);
+                self.follow(&path);
+            }
+            if !(self.view_stale || self.layout_stale || self.targets_stale) {
+                return;
+            }
+        }
+    }
+
+    /// One pass of `ensure_layout`. True when the nodes were placed again.
+    fn refresh(&mut self) -> bool {
+        let mut relaid = false;
         if self.view_stale {
             self.stats.views_run += 1;
             let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced);
@@ -814,16 +1008,21 @@ impl<S> Runtime<S> {
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
+            if let Some(key) = self.pending_focus.take() {
+                self.try_focus(key.as_str());
+            }
         }
         if self.layout_stale {
             self.layout();
             self.layout_stale = false;
             self.targets_stale = true;
             self.list = None;
+            relaid = true;
         }
         if self.targets_stale {
             self.retarget();
         }
+        relaid
     }
 
     /// What the view, the layout and the pointer say a node should look like.

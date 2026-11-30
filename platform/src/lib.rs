@@ -2,11 +2,15 @@
 //! wgpu (Metal) for the surface.
 //!
 //! `run_scene` hosts anything that implements `Scene` (what to draw, how to take pointer and key
-//! input) in a window; `render_image` draws a display list offscreen.
+//! input) in a window, telling it the system's appearance and reduced-motion setting;
+//! `render_image` draws a display list offscreen; `clipboard_read` and `clipboard_write` are the
+//! general pasteboard as plain text.
 //!
 //! Frames are drawn on demand only: after input, or while the scene reports motion in flight.
 
 mod gpu;
 mod scene;
+mod system;
 
 pub use scene::{Cursor, KeyEvent, Mods, Scene, render_image, run_scene};
+pub use system::{clipboard_read, clipboard_write, reduce_motion};

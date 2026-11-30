@@ -1,13 +1,13 @@
 //! Buttons and their states, a switch and a counter.
 
-use weft::{Align, Justify, Role, Theme, col, row, text};
+use weft::{Act, Align, Justify, Role, Theme, col, row, text};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch, tag};
 
 fn kinds(t: &Theme) -> View {
     let s = &t.spacing;
-    let press = |s: &mut Gallery| s.count += 1;
+    let press = |s: &mut Gallery, _: &mut Act| s.count += 1;
     section(
         t,
         "Buttons",
@@ -37,7 +37,7 @@ fn kinds(t: &Theme) -> View {
 
 fn disabled(t: &Theme) -> View {
     let s = &t.spacing;
-    let press = |s: &mut Gallery| s.count += 1;
+    let press = |s: &mut Gallery, _: &mut Act| s.count += 1;
     section(
         t,
         "Disabled",
@@ -96,7 +96,7 @@ fn switches(s: &Gallery, t: &Theme) -> View {
                 "notify",
                 if s.notify { on } else { off },
                 s.notify,
-                |s: &mut Gallery| s.notify = !s.notify,
+                |s: &mut Gallery, _: &mut Act| s.notify = !s.notify,
             ))
             .child(
                 text(if s.notify { on } else { off })
@@ -121,7 +121,7 @@ fn counter(s: &Gallery, t: &Theme) -> View {
                 "Less",
                 Kind::Secondary,
                 s.count <= 0,
-                |s: &mut Gallery| s.count -= 1,
+                |s: &mut Gallery, _: &mut Act| s.count -= 1,
             ))
             .child(
                 row()
@@ -143,7 +143,7 @@ fn counter(s: &Gallery, t: &Theme) -> View {
                 "More",
                 Kind::Primary,
                 false,
-                |s: &mut Gallery| s.count += 1,
+                |s: &mut Gallery, _: &mut Act| s.count += 1,
             ))
             .child(row().grow(1.0).justify(Justify::End).child(button(
                 t,
@@ -151,7 +151,7 @@ fn counter(s: &Gallery, t: &Theme) -> View {
                 "Reset",
                 Kind::Quiet,
                 s.count == 0,
-                |s: &mut Gallery| s.count = 0,
+                |s: &mut Gallery, _: &mut Act| s.count = 0,
             ))),
     )
 }

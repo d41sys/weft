@@ -191,7 +191,7 @@ fn rows(s: &Rows, _: &Cx) -> El<Rows> {
 }
 
 #[test]
-fn a_keyed_row_keeps_hover_when_its_siblings_are_reordered() {
+fn hover_follows_the_rows_when_their_siblings_are_reordered() {
     let mut rt = Runtime::new(
         Rows {
             order: vec![1, 2, 3],
@@ -210,21 +210,18 @@ fn a_keyed_row_keeps_hover_when_its_siblings_are_reordered() {
     assert_eq!(hot, ["2"]);
     assert_eq!(rt.state().log, ["2 true"]);
 
-    // [2, 3, 1]: row 2 is now first; the pointer has not moved.
+    // [2, 3, 1]: row 2 is now first and row 3 sits under the pointer, which has not moved.
+    // Hover is tested again where the pointer rests once the rows are placed.
     assert!(rt.press_key("rotate"));
     let tree = rt.tree();
     assert_eq!(rt.rect_of("2").unwrap().y, 0.0);
     let mut hot = Vec::new();
     hovered_keys(&tree, &mut hot);
-    assert_eq!(
-        hot,
-        ["2"],
-        "the row that was hovered still is, wherever it went"
-    );
-    assert_eq!(rt.state().log, ["2 true"], "and nothing was told it left");
+    assert_eq!(hot, ["3"], "what is under the pointer now is hovered");
+    assert_eq!(rt.state().log, ["2 true", "2 false", "3 true"]);
 
-    // The pointer moves: now it is over row 3, which sits under it.
-    rt.pointer_move(5.0, 30.0);
+    // The pointer moves within row 3: nothing changes.
+    rt.pointer_move(6.0, 31.0);
     let mut hot = Vec::new();
     hovered_keys(&rt.tree(), &mut hot);
     assert_eq!(hot, ["3"]);
