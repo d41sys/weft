@@ -1,0 +1,15 @@
+[package]
+name = "weft-gfx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft-base.workspace = true
+weft-text.workspace = true
+bytemuck.workspace = true
+png.workspace = true
+wgpu.workspace = true
+
+[lints]
+workspace = true

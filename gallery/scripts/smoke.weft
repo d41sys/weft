@@ -1,0 +1,86 @@
+# Headless smoke test of the gallery.
+#   WEFT_HEADLESS=1 WEFT_SCRIPT=gallery/scripts/smoke.weft cargo run -p weft-gallery
+# The first failing line stops the run with exit code 1; the PNGs land in /tmp.
+
+size 1100 760
+freeze-anims on
+ready
+
+# the frame is there
+expect #sidebar exists
+expect .nav-item count 7
+expect #nav-controls class active
+expect #status-text text Ready
+expect #page-list exists
+
+# buttons
+click #btn-count
+click #btn-count
+expect #count text 2
+expect #status-text text clicked 2 times
+
+# text input: type, then Enter submits
+click #name
+type Ada Lovelace
+expect #name value Ada Lovelace
+key enter
+expect #status-text text submitted name: Ada Lovelace
+
+# textarea submits on Enter
+click #notes
+type first note
+key enter
+expect #status-text text submitted notes: first note
+
+# choices
+click #notify
+expect #status-text text notify = off
+click #size-l
+expect #status-text text size = large
+
+# the app message path: a worker thread answers through Proxy
+click #btn-ping
+wait 400
+expect #status-text text message #1 arrived from the worker thread
+
+# navigation
+click #nav-layout
+expect #page-layout class active
+expect #page-controls count 1
+rect .grid-demo
+shot /tmp/weft-gallery-layout.png .grid-demo
+
+click #nav-list
+expect #page-list class active
+expect .list-row count 500
+wheel #list 0 900
+shot /tmp/weft-gallery-list.png #list
+
+click #nav-glass
+expect #glass-card exists
+shot /tmp/weft-gallery-glass.png #glass-card
+
+click #nav-motion
+click #btn-move
+wait 300
+expect .ball class moved
+motion-at 200
+shot /tmp/weft-gallery-motion.png .track
+motion-at off
+
+click #nav-type
+expect .ellipsis exists
+click #nav-icons
+expect img count 3
+
+# theme switch and the full-window screenshot
+click #nav-controls
+theme light
+shot /tmp/weft-gallery-light.png
+theme dark
+shot /tmp/weft-gallery.png
+
+# introspection
+css #btn-count
+a11y
+stats

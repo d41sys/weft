@@ -1,0 +1,630 @@
+//! Font resolution: CSS family lists to `CTFont`, stable `FontKey`s per face,
+//! per-size font caches and registered (in-memory) fonts.
+
+use std::collections::HashMap;
+use std::fmt::Write as _;
+use std::ptr;
+use std::sync::Arc;
+
+use objc2_core_foundation::*;
+use objc2_core_text::*;
+
+use crate::cf::{self, Dict};
+use crate::{FontKey, TextStyle};
+
+/// OpenType axis tags as the integers CoreText uses for variation identifiers.
+const AXIS_WGHT: i64 = 0x7767_6874;
+const AXIS_OPSZ: i64 = 0x6f70_737a;
+
+/// AppKit `NSFontWeight*` values for CSS weights 100..=900.
+const WEIGHT_ANCHORS: [f64; 9] = [-0.8, -0.6, -0.4, 0.0, 0.23, 0.3, 0.4, 0.56, 0.62];
+
+/// Horizontal skew of synthetic oblique (fonts without a real italic).
+const OBLIQUE_SKEW: f64 = 0.25;
+
+/// Largest cache of resolved styles before it is dropped wholesale.
+const RESOLVED_CAP: usize = 1024;
+
+/// CoreText's `kCTFontWeightTrait` (-1..1) for a CSS weight, interpolating between the AppKit anchors.
+pub(crate) fn ct_weight(css: u16) -> f64 {
+    let w = (f64::from(css.clamp(100, 900)) - 100.0) / 100.0;
+    let i = (w.floor() as usize).min(7);
+    let t = w - i as f64;
+    WEIGHT_ANCHORS[i] + (WEIGHT_ANCHORS[i + 1] - WEIGHT_ANCHORS[i]) * t
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Generic {
+    System,
+    Rounded,
+    Serif,
+    Mono,
+}
+
+impl Generic {
+    /// `kCTFontUIFontDesignTrait` value, `None` for the default design.
+    fn design(self) -> Option<&'static str> {
+        match self {
+            Generic::System => None,
+            Generic::Rounded => Some("NSCTFontUIFontDesignRounded"),
+            Generic::Serif => Some("NSCTFontUIFontDesignSerif"),
+            Generic::Mono => Some("NSCTFontUIFontDesignMonospaced"),
+        }
+    }
+
+    /// Family prefix CoreText reports when the design was honoured.
+    fn family_prefix(self) -> &'static str {
+        match self {
+            Generic::System => ".AppleSystemUIFont",
+            Generic::Rounded => ".AppleSystemUIFontRounded",
+            Generic::Serif => ".AppleSystemUIFontSerif",
+            Generic::Mono => ".AppleSystemUIFontMonospaced",
+        }
+    }
+}
+
+fn generic(lc: &str) -> Option<Generic> {
+    Some(match lc {
+        "system-ui" | "-apple-system" | "blinkmacsystemfont" | "ui-sans-serif" | "sans-serif"
+        | "sf pro" | "sf pro text" | "sf pro display" | "san francisco" | ".sf ns" => {
+            Generic::System
+        }
+        "ui-rounded" | "sf pro rounded" => Generic::Rounded,
+        "serif" | "ui-serif" | "new york" => Generic::Serif,
+        "monospace" | "ui-monospace" | "sf mono" => Generic::Mono,
+        _ => return None,
+    })
+}
+
+/// Installed families that stand in for the remaining CSS generic names.
+fn alias(lc: &str) -> Option<&'static str> {
+    Some(match lc {
+        "cursive" => "Apple Chancery",
+        "fantasy" => "Papyrus",
+        "emoji" => "Apple Color Emoji",
+        "math" => "STIX Two Math",
+        _ => return None,
+    })
+}
+
+fn normalize(name: &str) -> String {
+    name.trim()
+        .trim_matches(|c| c == '"' || c == '\'')
+        .trim()
+        .to_lowercase()
+}
+
+/// A resolved font face: the first CTFont seen for it plus what is needed to
+/// recreate it at other sizes with the same variation settings.
+struct Face {
+    base: CFRetained<CTFont>,
+    /// Variation (including optical size) to pin when resizing; `None` for static fonts.
+    pin: Option<CFRetained<CTFontDescriptor>>,
+    name: String,
+    family: String,
+    color: bool,
+    /// Fonts derived from `base`, by size in 1/64 px.
+    sizes: HashMap<u32, CFRetained<CTFont>>,
+}
+
+/// A font added by `register_font`.
+struct Registered {
+    family: String,
+    family_lc: String,
+    descriptor: CFRetained<CTFontDescriptor>,
+    weight: f64,
+    italic: bool,
+    wght: Option<(f64, f64)>,
+}
+
+#[derive(PartialEq, Eq, Hash)]
+struct ResolveKey {
+    families: Arc<Vec<String>>,
+    size: u32,
+    weight: u16,
+    italic: bool,
+    tabular: bool,
+}
+
+pub(crate) struct Fonts {
+    faces: Vec<Face>,
+    face_index: HashMap<String, u32>,
+    resolved: HashMap<ResolveKey, CFRetained<CTFont>>,
+    registered: Vec<Registered>,
+    /// Lower-cased family name to whether CoreText has it installed.
+    installed: HashMap<String, bool>,
+}
+
+impl Fonts {
+    pub(crate) fn new() -> Fonts {
+        Fonts {
+            faces: Vec::new(),
+            face_index: HashMap::new(),
+            resolved: HashMap::new(),
+            registered: Vec::new(),
+            installed: HashMap::new(),
+        }
+    }
+
+    /// The CTFont for a style: the first available family, with the rest of the
+    /// list as its cascade so per-character fallback follows CSS order.
+    pub(crate) fn resolve(&mut self, style: &TextStyle) -> CFRetained<CTFont> {
+        let key = ResolveKey {
+            families: style.families.clone(),
+            size: style.size.to_bits(),
+            weight: style.weight,
+            italic: style.italic,
+            tabular: style.tabular_nums,
+        };
+        if let Some(font) = self.resolved.get(&key) {
+            return font.clone();
+        }
+        let size = if style.size.is_finite() && style.size > 0.0 {
+            f64::from(style.size)
+        } else {
+            0.01
+        };
+        let mut found: Vec<CFRetained<CTFont>> = Vec::new();
+        for family in style.families.iter() {
+            if let Some(font) = self.family_font(family, style.weight, style.italic, size) {
+                found.push(font);
+            }
+        }
+        if found.is_empty() {
+            found.push(
+                system_font(Generic::System, style.weight, style.italic, size).unwrap_or_else(
+                    || unsafe {
+                        CTFont::with_name(&CFString::from_str("Helvetica"), size, ptr::null())
+                    },
+                ),
+            );
+        }
+        let mut font = found.remove(0);
+        let mut extra: Vec<(&CFString, CFRetained<CFType>)> = Vec::new();
+        if !found.is_empty() {
+            let descriptors: Vec<CFRetained<CTFontDescriptor>> = found
+                .iter()
+                .map(|f| unsafe { f.font_descriptor() })
+                .collect();
+            let cascade = CFArray::from_retained_objects(&descriptors);
+            extra.push((
+                unsafe { kCTFontCascadeListAttribute },
+                cf::retained_type(&*cascade),
+            ));
+        }
+        if style.tabular_nums {
+            extra.push((
+                unsafe { kCTFontFeatureSettingsAttribute },
+                cf::retained_type(&*tabular_features()),
+            ));
+        }
+        if !extra.is_empty() {
+            let entries: Vec<(&CFString, &CFType)> =
+                extra.iter().map(|(k, v)| (*k, &**v)).collect();
+            let attrs = cf::dict(&entries);
+            let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
+            font = unsafe { font.copy_with_attributes(size, ptr::null(), Some(&desc)) };
+        }
+        if self.resolved.len() >= RESOLVED_CAP {
+            self.resolved.clear();
+        }
+        self.resolved.insert(key, font.clone());
+        font
+    }
+
+    /// Resolves one CSS family name (generic or concrete) to a font, or `None`.
+    fn family_font(
+        &mut self,
+        family: &str,
+        weight: u16,
+        italic: bool,
+        size: f64,
+    ) -> Option<CFRetained<CTFont>> {
+        let lc = normalize(family);
+        if lc.is_empty() {
+            return None;
+        }
+        if let Some(g) = generic(&lc) {
+            if let Some(font) = system_font(g, weight, italic, size) {
+                return Some(font);
+            }
+            return match g {
+                Generic::Serif => self.named_font("Times", "times", weight, italic, size),
+                _ => None,
+            };
+        }
+        let (name, lc) = match alias(&lc) {
+            Some(real) => (real.to_string(), real.to_lowercase()),
+            None => (
+                family
+                    .trim()
+                    .trim_matches(|c| c == '"' || c == '\'')
+                    .trim()
+                    .to_string(),
+                lc,
+            ),
+        };
+        self.named_font(&name, &lc, weight, italic, size)
+    }
+
+    fn named_font(
+        &mut self,
+        name: &str,
+        lc: &str,
+        weight: u16,
+        italic: bool,
+        size: f64,
+    ) -> Option<CFRetained<CTFont>> {
+        if let Some(font) = self.registered_font(lc, weight, italic, size) {
+            return Some(font);
+        }
+        let family = CFString::from_str(name);
+        let installed = *self.installed.entry(lc.to_string()).or_insert_with(|| {
+            let attrs = cf::dict(&[(unsafe { kCTFontFamilyNameAttribute }, family.as_ref())]);
+            let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
+            unsafe { desc.matching_font_descriptor(None) }.is_some()
+        });
+        if !installed {
+            return None;
+        }
+        let weight_trait = CFNumber::new_f64(ct_weight(weight));
+        let italic_trait = CFNumber::new_i32(CTFontSymbolicTraits::TraitItalic.0 as i32);
+        let mut traits: Vec<(&CFString, &CFType)> =
+            vec![(unsafe { kCTFontWeightTrait }, weight_trait.as_ref())];
+        if italic {
+            traits.push((unsafe { kCTFontSymbolicTrait }, italic_trait.as_ref()));
+        }
+        let traits = cf::dict(&traits);
+        let attrs = cf::dict(&[
+            (unsafe { kCTFontFamilyNameAttribute }, family.as_ref()),
+            (unsafe { kCTFontTraitsAttribute }, traits.as_ref()),
+        ]);
+        let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
+        let mut font = unsafe { CTFont::with_font_descriptor(&desc, size, ptr::null()) };
+        font = with_wght(font, size, weight);
+        if italic && !has_italic(&font) {
+            font = oblique(&font, size);
+        }
+        Some(font)
+    }
+
+    /// The closest registered face of `lc`, set to `weight` when it is variable.
+    fn registered_font(
+        &self,
+        lc: &str,
+        weight: u16,
+        italic: bool,
+        size: f64,
+    ) -> Option<CFRetained<CTFont>> {
+        let want = ct_weight(weight);
+        let best = self
+            .registered
+            .iter()
+            .filter(|r| r.family_lc == lc)
+            .min_by(|a, b| {
+                let score = |r: &Registered| {
+                    let w = if r.wght.is_some() {
+                        0.0
+                    } else {
+                        (r.weight - want).abs()
+                    };
+                    w + if r.italic == italic { 0.0 } else { 2.0 }
+                };
+                score(a).total_cmp(&score(b))
+            })?;
+        let mut font = unsafe { CTFont::with_font_descriptor(&best.descriptor, size, ptr::null()) };
+        font = with_wght(font, size, weight);
+        if italic && !best.italic {
+            font = oblique(&font, size);
+        }
+        Some(font)
+    }
+
+    /// The stable key of the face `font` belongs to, registering it on first sight.
+    pub(crate) fn key_for(&mut self, font: &CTFont) -> FontKey {
+        let id = face_id(font);
+        if let Some(&i) = self.face_index.get(&id) {
+            return FontKey(i);
+        }
+        let variation = unsafe { font.variation() }
+            .map(cf::number_keyed)
+            .filter(|v| !v.is_empty());
+        let pin = variation.map(|var| {
+            let (keys, values) = var.to_vecs();
+            let opsz = keys.iter().zip(values.iter()).find_map(|(k, v)| {
+                (k.as_i64() == Some(AXIS_OPSZ))
+                    .then(|| v.as_f64())
+                    .flatten()
+            });
+            let optical = opsz.map(CFNumber::new_f64);
+            let mut entries: Vec<(&CFString, &CFType)> =
+                vec![(unsafe { kCTFontVariationAttribute }, var.as_ref())];
+            if let Some(o) = &optical {
+                entries.push((unsafe { kCTFontOpticalSizeAttribute }, o.as_ref()));
+            }
+            let attrs = cf::dict(&entries);
+            unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) }
+        });
+        let index = self.faces.len() as u32;
+        self.faces.push(Face {
+            base: font.retain(),
+            pin,
+            name: unsafe { font.post_script_name() }.to_string(),
+            family: unsafe { font.family_name() }.to_string(),
+            color: unsafe { font.symbolic_traits() }
+                .contains(CTFontSymbolicTraits::TraitColorGlyphs),
+            sizes: HashMap::new(),
+        });
+        self.face_index.insert(id, index);
+        FontKey(index)
+    }
+
+    /// The face at `size` px (variation and optical size as first laid out).
+    pub(crate) fn face_font(&mut self, key: FontKey, size: f64) -> Option<CFRetained<CTFont>> {
+        let face = self.faces.get_mut(key.0 as usize)?;
+        let q = (size * 64.0).round() as u32;
+        if (unsafe { face.base.size() } * 64.0).round() as u32 == q {
+            return Some(face.base.clone());
+        }
+        if let Some(font) = face.sizes.get(&q) {
+            return Some(font.clone());
+        }
+        let font = unsafe {
+            face.base
+                .copy_with_attributes(f64::from(q) / 64.0, ptr::null(), face.pin.as_deref())
+        };
+        face.sizes.insert(q, font.clone());
+        Some(font)
+    }
+
+    pub(crate) fn face_name(&self, key: FontKey) -> Option<&str> {
+        self.faces.get(key.0 as usize).map(|f| f.name.as_str())
+    }
+
+    pub(crate) fn face_family(&self, key: FontKey) -> Option<&str> {
+        self.faces.get(key.0 as usize).map(|f| f.family.as_str())
+    }
+
+    pub(crate) fn face_is_color(&self, key: FontKey) -> bool {
+        self.faces.get(key.0 as usize).is_some_and(|f| f.color)
+    }
+
+    /// Drops derived fonts; faces keep their keys.
+    pub(crate) fn trim(&mut self) {
+        self.resolved.clear();
+        for face in &mut self.faces {
+            face.sizes.clear();
+        }
+    }
+
+    /// Registers font data for this process; returns the new family names.
+    pub(crate) fn register(&mut self, data: &[u8]) -> Result<Vec<String>, String> {
+        if data.is_empty() {
+            return Err("empty font data".to_string());
+        }
+        let cf_data = CFData::from_bytes(data);
+        let descriptors = cf::typed_array::<CTFontDescriptor>(unsafe {
+            CTFontManagerCreateFontDescriptorsFromData(&cf_data)
+        });
+        if descriptors.is_empty() {
+            return Err(
+                "CoreText cannot read this font (not TTF, OTF, TTC, WOFF or WOFF2)".to_string(),
+            );
+        }
+        let mut families: Vec<String> = Vec::new();
+        let mut added: Vec<Registered> = Vec::new();
+        for descriptor in descriptors.iter() {
+            let font = unsafe { CTFont::with_font_descriptor(&descriptor, 16.0, ptr::null()) };
+            let wanted = unsafe { descriptor.attribute(kCTFontNameAttribute) }
+                .and_then(|v| v.downcast::<CFString>().ok())
+                .map(|s| s.to_string());
+            let got = unsafe { font.post_script_name() }.to_string();
+            if wanted.as_deref().is_some_and(|w| w != got) {
+                return Err(format!(
+                    "CoreText could not instantiate the font {}",
+                    wanted.unwrap_or_default()
+                ));
+            }
+            let family = unsafe { descriptor.attribute(kCTFontFamilyNameAttribute) }
+                .and_then(|v| v.downcast::<CFString>().ok())
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| unsafe { font.family_name() }.to_string());
+            let traits = cf::string_keyed(unsafe { font.traits() });
+            let weight = traits
+                .get(unsafe { kCTFontWeightTrait })
+                .and_then(cf::as_f64)
+                .unwrap_or(0.0);
+            let italic =
+                unsafe { font.symbolic_traits() }.contains(CTFontSymbolicTraits::TraitItalic);
+            if !families.contains(&family) {
+                families.push(family.clone());
+            }
+            added.push(Registered {
+                family: family.clone(),
+                family_lc: family.to_lowercase(),
+                descriptor: descriptor.clone(),
+                weight,
+                italic,
+                wght: wght_axis(&font),
+            });
+        }
+        let array = CFArray::<CTFontDescriptor>::from_retained_objects(
+            &added
+                .iter()
+                .map(|r| r.descriptor.clone())
+                .collect::<Vec<_>>(),
+        );
+        unsafe {
+            CTFontManagerRegisterFontDescriptors(
+                array.as_ref(),
+                CTFontManagerScope::Process,
+                true,
+                None,
+            )
+        };
+        for family in &families {
+            self.installed.remove(&family.to_lowercase());
+        }
+        self.registered.extend(added);
+        self.resolved.clear();
+        Ok(families)
+    }
+
+    pub(crate) fn registered_families(&self) -> impl Iterator<Item = &str> {
+        self.registered.iter().map(|r| r.family.as_str())
+    }
+}
+
+/// Identity of a face: PostScript name, variation settings and any synthetic skew.
+fn face_id(font: &CTFont) -> String {
+    let mut id = unsafe { font.post_script_name() }.to_string();
+    if let Some(var) = unsafe { font.variation() }.map(cf::number_keyed) {
+        let (keys, values) = var.to_vecs();
+        let mut axes: Vec<(i64, f64)> = keys
+            .iter()
+            .zip(values.iter())
+            .filter_map(|(k, v)| Some((k.as_i64()?, v.as_f64()?)))
+            .collect();
+        axes.sort_by_key(|a| a.0);
+        for (axis, value) in axes {
+            let _ = write!(id, "|{axis}={value:.2}");
+        }
+    }
+    let m = unsafe { font.matrix() };
+    if m.a != 1.0 || m.b != 0.0 || m.c != 0.0 || m.d != 1.0 {
+        let _ = write!(id, "|m{:.3},{:.3},{:.3},{:.3}", m.a, m.b, m.c, m.d);
+    }
+    id
+}
+
+/// The weight axis `(min, max)` of a variable font.
+fn wght_axis(font: &CTFont) -> Option<(f64, f64)> {
+    let axes = cf::typed_array::<Dict>(unsafe { font.variation_axes() }?);
+    axes.iter().find_map(|axis| {
+        let id = axis
+            .get(unsafe { kCTFontVariationAxisIdentifierKey })
+            .and_then(|v| v.downcast::<CFNumber>().ok())?;
+        if id.as_i64()? != AXIS_WGHT {
+            return None;
+        }
+        let min = axis
+            .get(unsafe { kCTFontVariationAxisMinimumValueKey })
+            .and_then(cf::as_f64)?;
+        let max = axis
+            .get(unsafe { kCTFontVariationAxisMaximumValueKey })
+            .and_then(cf::as_f64)?;
+        Some((min, max))
+    })
+}
+
+/// Pins the `wght` axis of a variable font to the CSS weight (clamped to the axis range).
+fn with_wght(font: CFRetained<CTFont>, size: f64, css_weight: u16) -> CFRetained<CTFont> {
+    let Some((min, max)) = wght_axis(&font) else {
+        return font;
+    };
+    let target = f64::from(css_weight).clamp(min, max);
+    let current = unsafe { font.variation() }
+        .map(cf::number_keyed)
+        .and_then(|var| {
+            let (keys, values) = var.to_vecs();
+            keys.iter().zip(values.iter()).find_map(|(k, v)| {
+                (k.as_i64() == Some(AXIS_WGHT))
+                    .then(|| v.as_f64())
+                    .flatten()
+            })
+        });
+    if current.is_some_and(|c| (c - target).abs() < 0.01) {
+        return font;
+    }
+    let var = cf::number_dict(&[(AXIS_WGHT, target)]);
+    let attrs = cf::dict(&[(unsafe { kCTFontVariationAttribute }, var.as_ref())]);
+    let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
+    unsafe { font.copy_with_attributes(size, ptr::null(), Some(&desc)) }
+}
+
+fn has_italic(font: &CTFont) -> bool {
+    unsafe { font.symbolic_traits() }.contains(CTFontSymbolicTraits::TraitItalic)
+}
+
+/// Synthetic oblique for fonts that have no italic face.
+fn oblique(font: &CTFont, size: f64) -> CFRetained<CTFont> {
+    let skew = CGAffineTransform {
+        a: 1.0,
+        b: 0.0,
+        c: OBLIQUE_SKEW,
+        d: 1.0,
+        tx: 0.0,
+        ty: 0.0,
+    };
+    unsafe { font.copy_with_attributes(size, &skew, None) }
+}
+
+/// The system UI font in a design, at a CSS weight and slant.
+fn system_font(g: Generic, weight: u16, italic: bool, size: f64) -> Option<CFRetained<CTFont>> {
+    let base = unsafe { CTFont::new_ui_font_for_language(CTFontUIFontType::System, size, None) }?;
+    let weight_trait = CFNumber::new_f64(ct_weight(weight));
+    let design = g.design().map(CFString::from_static_str);
+    let mut traits: Vec<(&CFString, &CFType)> =
+        vec![(unsafe { kCTFontWeightTrait }, weight_trait.as_ref())];
+    let design_key = CFString::from_static_str("NSCTFontUIFontDesignTrait");
+    if let Some(d) = &design {
+        traits.push((&design_key, d.as_ref()));
+    }
+    let traits = cf::dict(&traits);
+    let attrs = cf::dict(&[(unsafe { kCTFontTraitsAttribute }, traits.as_ref())]);
+    let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
+    let mut font = unsafe { base.copy_with_attributes(size, ptr::null(), Some(&desc)) };
+    if !unsafe { font.family_name() }
+        .to_string()
+        .starts_with(g.family_prefix())
+    {
+        if g != Generic::Mono {
+            return None;
+        }
+        let fixed = unsafe {
+            CTFont::new_ui_font_for_language(CTFontUIFontType::UserFixedPitch, size, None)
+        }?;
+        let weight_only = cf::dict(&[(unsafe { kCTFontWeightTrait }, weight_trait.as_ref())]);
+        let plain = cf::dict(&[(unsafe { kCTFontTraitsAttribute }, weight_only.as_ref())]);
+        let plain = unsafe { CTFontDescriptor::with_attributes(plain.as_ref()) };
+        font = unsafe { fixed.copy_with_attributes(size, ptr::null(), Some(&plain)) };
+    }
+    if italic {
+        let real = unsafe {
+            font.copy_with_symbolic_traits(
+                size,
+                ptr::null(),
+                CTFontSymbolicTraits::TraitItalic,
+                CTFontSymbolicTraits::TraitItalic,
+            )
+        };
+        font = match real {
+            Some(i) if has_italic(&i) => i,
+            _ => oblique(&font, size),
+        };
+    }
+    Some(font)
+}
+
+/// Monospaced digits as AAT (`Number Spacing`) and OpenType (`tnum`) feature settings.
+fn tabular_features() -> CFRetained<CFArray<Dict>> {
+    let aat_type = CFNumber::new_i32(6);
+    let aat_selector = CFNumber::new_i32(0);
+    let aat = cf::dict(&[
+        (
+            unsafe { kCTFontFeatureTypeIdentifierKey },
+            aat_type.as_ref(),
+        ),
+        (
+            unsafe { kCTFontFeatureSelectorIdentifierKey },
+            aat_selector.as_ref(),
+        ),
+    ]);
+    let tag = CFString::from_static_str("tnum");
+    let on = CFNumber::new_i32(1);
+    let ot = cf::dict(&[
+        (unsafe { kCTFontOpenTypeFeatureTag }, tag.as_ref()),
+        (unsafe { kCTFontOpenTypeFeatureValue }, on.as_ref()),
+    ]);
+    CFArray::from_retained_objects(&[aat, ot])
+}

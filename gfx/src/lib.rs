@@ -1,0 +1,739 @@
+//! weft-gfx: the GPU renderer. Turns a `DisplayList` into pixels with wgpu
+//! (Metal): rounded rects and borders by signed distance, analytic shadows,
+//! gradients, images, a glyph atlas fed by `weft-text`, clips, and
+//! compositing layers with opacity, transforms, blend modes, filters and
+//! backdrop filters (blur behind glass). Keeps the last frame and redraws only
+//! the damaged region.
+//!
+//! CONTRACT (fixed; other crates code against it): every `pub` item in this
+//! file; private modules hold the implementation.
+
+mod atlas;
+mod damage;
+mod filters;
+mod gpu;
+mod plan;
+
+use std::num::NonZeroU64;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
+
+use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
+use weft_text::{FontSystem, TextLayout};
+
+use crate::atlas::{Atlas, Images};
+use crate::gpu::{Gpu, GrowBuf, Pool};
+use crate::plan::{Bind, IRect, Planner, Scratch, Step};
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GradientStop {
+    /// 0..=1.
+    pub offset: f32,
+    pub color: Color,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Paint {
+    Solid(Color),
+    /// Stops along `start` → `end` (same space as the shape). `repeat` tiles the stops.
+    Linear {
+        start: Point,
+        end: Point,
+        stops: Arc<[GradientStop]>,
+        repeat: bool,
+    },
+    /// Elliptical: `radius` per axis.
+    Radial {
+        center: Point,
+        radius: Size,
+        stops: Arc<[GradientStop]>,
+        repeat: bool,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum BorderKind {
+    #[default]
+    Solid,
+    Dashed,
+    Dotted,
+}
+
+/// Decoded pixels. `id` is unique per `ImageData::new` call; the renderer
+/// caches the GPU texture by it and drops it when unused for a while.
+#[derive(Debug, PartialEq)]
+pub struct ImageData {
+    pub id: u64,
+    pub width: u32,
+    pub height: u32,
+    /// RGBA8, sRGB, premultiplied alpha, rows packed.
+    pub rgba: Vec<u8>,
+}
+
+impl ImageData {
+    pub fn new(width: u32, height: u32, rgba: Vec<u8>) -> Arc<ImageData> {
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        Arc::new(ImageData {
+            id: NEXT.fetch_add(1, Ordering::Relaxed),
+            width,
+            height,
+            rgba,
+        })
+    }
+}
+
+/// A compositing group. Its content draws into an offscreen texture that is
+/// then composited with `opacity`, `blend` and `filters`. `backdrop` filters
+/// apply to what is already drawn behind `bounds` (clipped by `radii`) before
+/// the content draws on top.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Layer {
+    /// Stable per node; damage tracking and inspectors use it.
+    pub id: u64,
+    /// The layer's extent in the parent space, before `transform`.
+    pub bounds: Rect,
+    pub radii: Radii,
+    pub opacity: f32,
+    /// Applied to the content (already includes the transform origin).
+    pub transform: Transform,
+    pub blend: BlendMode,
+    pub filters: Vec<Filter>,
+    pub backdrop: Vec<Filter>,
+}
+
+/// One drawing command. Coordinates are logical px in the space of the
+/// enclosing layers (window space when no transformed layer is open).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Cmd {
+    Rect {
+        rect: Rect,
+        radii: Radii,
+        paint: Paint,
+    },
+    Border {
+        rect: Rect,
+        radii: Radii,
+        widths: Edges<f32>,
+        colors: Edges<Color>,
+        kind: BorderKind,
+    },
+    /// `rect` is the box casting the shadow; `inset` draws inside it.
+    Shadow {
+        rect: Rect,
+        radii: Radii,
+        offset: Point,
+        blur: f32,
+        spread: f32,
+        color: Color,
+        inset: bool,
+    },
+    /// Glyphs of `layout` with their top-left at `origin`; each glyph takes `colors[glyph.run]`
+    /// (the last colour if the run index is out of range).
+    Text {
+        origin: Point,
+        layout: Arc<TextLayout>,
+        colors: Arc<[Color]>,
+    },
+    /// Scaled to fill `rect`.
+    Image {
+        rect: Rect,
+        radii: Radii,
+        image: Arc<ImageData>,
+        opacity: f32,
+    },
+    PushClip {
+        rect: Rect,
+        radii: Radii,
+    },
+    PopClip,
+    PushLayer(Layer),
+    PopLayer,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DisplayList {
+    pub cmds: Vec<Cmd>,
+    /// The window's background; transparent windows use `Color::TRANSPARENT`.
+    pub clear: Color,
+    /// Logical size.
+    pub size: Size,
+    /// Physical px per logical px.
+    pub scale: f32,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FrameStats {
+    pub cmds: u32,
+    pub draw_calls: u32,
+    pub layers: u32,
+    pub backdrops: u32,
+    pub glyphs: u32,
+    pub atlas_pages: u32,
+    /// Logical rect redrawn this frame; `None` = nothing changed.
+    pub damage: Option<Rect>,
+    /// CPU time spent in `render`, ms.
+    pub cpu_ms: f32,
+}
+
+/// Pixels read back from the GPU: RGBA8, sRGB, straight alpha, rows packed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RgbaImage {
+    pub width: u32,
+    pub height: u32,
+    pub data: Vec<u8>,
+}
+
+/// Encodes a PNG file.
+pub fn encode_png(img: &RgbaImage) -> Vec<u8> {
+    let mut out = Vec::new();
+    {
+        let mut enc = png::Encoder::new(&mut out, img.width, img.height);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
+        let mut writer = enc
+            .write_header()
+            .expect("png header for a valid RgbaImage");
+        writer
+            .write_image_data(&img.data)
+            .expect("png data matches width * height * 4");
+        writer.finish().expect("png trailer");
+    }
+    out
+}
+
+/// The GPU renderer. One per device; keeps the previous frame so it can redraw only what changed.
+///
+/// Colours blend in sRGB-encoded space (as browsers do) on a retained `Rgba8Unorm` texture holding
+/// premultiplied pixels; the final blit converts for *Srgb targets. Layer `radii` clip only the
+/// backdrop copy; clip layer content with a `PushClip` when it should be rounded too.
+pub struct Renderer {
+    gpu: Gpu,
+    atlas: Atlas,
+    images: Images,
+    pool: Pool,
+    scratch: Scratch,
+    inst_buf: GrowBuf,
+    clip_buf: GrowBuf,
+    stop_buf: GrowBuf,
+    pass_buf: GrowBuf,
+    pass_bytes: Vec<u8>,
+    bg0: Option<wgpu::BindGroup>,
+    /// Pool texture holding the last frame, with the size it was made for.
+    retained: Option<(usize, u32, u32)>,
+    prev: Option<DisplayList>,
+    stats: FrameStats,
+    layers: Vec<(u64, Rect, bool)>,
+    frame: u64,
+}
+
+impl Renderer {
+    /// `format` is the surface (or target) texture format the frames end in.
+    /// Every pipeline is created here, so shader validation errors surface at startup.
+    pub fn new(
+        device: &wgpu::Device,
+        _queue: &wgpu::Queue,
+        format: wgpu::TextureFormat,
+    ) -> Renderer {
+        Renderer {
+            gpu: Gpu::new(device, format),
+            atlas: Atlas::new(),
+            images: Images::new(),
+            pool: Pool::new(),
+            scratch: Scratch::new(),
+            inst_buf: GrowBuf::new(device, "weft instances", wgpu::BufferUsages::VERTEX),
+            clip_buf: GrowBuf::new(device, "weft clips", wgpu::BufferUsages::STORAGE),
+            stop_buf: GrowBuf::new(device, "weft stops", wgpu::BufferUsages::STORAGE),
+            pass_buf: GrowBuf::new(device, "weft passes", wgpu::BufferUsages::UNIFORM),
+            pass_bytes: Vec::new(),
+            bg0: None,
+            retained: None,
+            prev: None,
+            stats: FrameStats::default(),
+            layers: Vec::new(),
+            frame: 0,
+        }
+    }
+
+    /// Draws `list` into `target` (`width`×`height` physical px, the `format`
+    /// given to `new`). Compares with the previous list and redraws only the
+    /// changed area into a retained texture, then copies it to `target`.
+    pub fn render(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        fonts: &mut FontSystem,
+        list: &DisplayList,
+        target: &wgpu::TextureView,
+        width: u32,
+        height: u32,
+    ) -> FrameStats {
+        let t0 = Instant::now();
+        if width == 0 || height == 0 {
+            self.stats = FrameStats {
+                cmds: list.cmds.len() as u32,
+                ..FrameStats::default()
+            };
+            return self.stats;
+        }
+        self.frame += 1;
+        let recreated = self.ensure_retained(device, width, height);
+        let viewport = IRect {
+            x0: 0,
+            y0: 0,
+            x1: width as i32,
+            y1: height as i32,
+        };
+        let dmg = self.plan_damage(list, recreated, viewport);
+
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("weft frame"),
+        });
+        let mut draw_calls = 0;
+        let mut damage = None;
+        if let Some((d, full)) = dmg {
+            let (root, ..) = self.retained.expect("retained frame");
+            self.set_layers(list);
+            draw_calls += self.draw_frame(
+                device,
+                queue,
+                fonts,
+                list,
+                root,
+                width,
+                height,
+                d,
+                full,
+                &mut encoder,
+            );
+            let s = 1.0 / list.scale.max(f32::EPSILON);
+            damage = Some(Rect::new(
+                d.x0 as f32 * s,
+                d.y0 as f32 * s,
+                (d.x1 - d.x0) as f32 * s,
+                (d.y1 - d.y0) as f32 * s,
+            ));
+        }
+        let glyphs = if dmg.is_some() {
+            self.scratch.glyphs
+        } else {
+            0
+        };
+        self.blit(&mut encoder, target);
+        draw_calls += 1;
+        queue.submit(Some(encoder.finish()));
+        self.prev = Some(list.clone());
+        self.images.evict(self.frame);
+        self.atlas.trim(self.frame);
+        self.pool.trim(self.frame);
+        self.stats = FrameStats {
+            cmds: list.cmds.len() as u32,
+            draw_calls,
+            layers: self.layers.len() as u32,
+            backdrops: self.layers.iter().filter(|l| l.2).count() as u32,
+            glyphs,
+            atlas_pages: self.atlas.pages.len() as u32,
+            damage,
+            cpu_ms: t0.elapsed().as_secs_f32() * 1000.0,
+        };
+        self.stats
+    }
+
+    /// Draws `list` offscreen at `list.size × list.scale` and reads it back.
+    /// Works without a window (headless harness). Leaves the retained frame alone.
+    pub fn render_to_image(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        fonts: &mut FontSystem,
+        list: &DisplayList,
+    ) -> RgbaImage {
+        let t0 = Instant::now();
+        let w = (list.size.w * list.scale).round().max(1.0) as u32;
+        let h = (list.size.h * list.scale).round().max(1.0) as u32;
+        self.frame += 1;
+        self.set_layers(list);
+        let root = self.pool.alloc(device, &self.gpu, w, h, self.frame);
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("weft image"),
+        });
+        let full = IRect {
+            x0: 0,
+            y0: 0,
+            x1: w as i32,
+            y1: h as i32,
+        };
+        let draw_calls = self.draw_frame(
+            device,
+            queue,
+            fonts,
+            list,
+            root,
+            w,
+            h,
+            full,
+            true,
+            &mut encoder,
+        );
+
+        let row = (w * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("weft readback"),
+            size: u64::from(row) * u64::from(h),
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        encoder.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture: &self.pool.get(root).texture,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(row),
+                    rows_per_image: Some(h),
+                },
+            },
+            wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+        );
+        queue.submit(Some(encoder.finish()));
+        self.pool.free(root, self.frame);
+        self.images.evict(self.frame);
+        self.atlas.trim(self.frame);
+        self.pool.trim(self.frame);
+
+        let slice = buffer.slice(..);
+        slice.map_async(wgpu::MapMode::Read, |_| {});
+        device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("GPU poll while reading back a frame");
+        let mut data = Vec::with_capacity(w as usize * h as usize * 4);
+        {
+            let mapped = slice.get_mapped_range().expect("mapped readback buffer");
+            for y in 0..h as usize {
+                let start = y * row as usize;
+                for px in mapped[start..start + w as usize * 4].chunks_exact(4) {
+                    let a = px[3] as u32;
+                    // The frame is premultiplied; the image is straight alpha.
+                    let un = |c: u8| {
+                        if a == 0 || a == 255 {
+                            c
+                        } else {
+                            ((c as u32 * 255 + a / 2) / a).min(255) as u8
+                        }
+                    };
+                    if a == 0 {
+                        data.extend_from_slice(&[0, 0, 0, 0]);
+                    } else {
+                        data.extend_from_slice(&[un(px[0]), un(px[1]), un(px[2]), px[3]]);
+                    }
+                }
+            }
+        }
+        buffer.unmap();
+        self.stats = FrameStats {
+            cmds: list.cmds.len() as u32,
+            draw_calls,
+            layers: self.layers.len() as u32,
+            backdrops: self.layers.iter().filter(|l| l.2).count() as u32,
+            glyphs: self.scratch.glyphs,
+            atlas_pages: self.atlas.pages.len() as u32,
+            damage: Some(Rect::new(0.0, 0.0, list.size.w, list.size.h)),
+            cpu_ms: t0.elapsed().as_secs_f32() * 1000.0,
+        };
+        RgbaImage {
+            width: w,
+            height: h,
+            data,
+        }
+    }
+
+    /// Forgets the retained frame so the next `render` redraws everything
+    /// (after a resize, a lost surface, or a theme change).
+    pub fn invalidate(&mut self) {
+        self.prev = None;
+    }
+
+    pub fn last_stats(&self) -> FrameStats {
+        self.stats
+    }
+
+    /// Layers of the last frame, for inspectors: (id, bounds in window space, has backdrop).
+    pub fn last_layers(&self) -> Vec<(u64, Rect, bool)> {
+        self.layers.clone()
+    }
+
+    fn set_layers(&mut self, list: &DisplayList) {
+        self.layers = damage::layers(list);
+    }
+
+    /// (Re)creates the retained texture for a new size; true when it was recreated (full redraw needed).
+    fn ensure_retained(&mut self, device: &wgpu::Device, w: u32, h: u32) -> bool {
+        if let Some((id, rw, rh)) = self.retained {
+            if (rw, rh) == (w, h) {
+                return false;
+            }
+            self.pool.free(id, self.frame);
+        }
+        let id = self.pool.alloc(device, &self.gpu, w, h, self.frame);
+        self.retained = Some((id, w, h));
+        self.prev = None;
+        true
+    }
+
+    /// What to redraw: `None` = nothing changed; else the pixel region and whether it is the whole frame.
+    fn plan_damage(
+        &self,
+        list: &DisplayList,
+        recreated: bool,
+        viewport: IRect,
+    ) -> Option<(IRect, bool)> {
+        let prev = match &self.prev {
+            Some(p)
+                if !recreated
+                    && p.size == list.size
+                    && p.scale == list.scale
+                    && p.clear == list.clear =>
+            {
+                p
+            }
+            _ => return Some((viewport, true)),
+        };
+        if damage::lists_equal(prev, list) {
+            return None;
+        }
+        let d = damage::damage(prev, list);
+        if d.is_empty() {
+            return None;
+        }
+        let px = IRect::round_out(&d.scale(list.scale))
+            .outset(1)
+            .intersect(&viewport);
+        if px.is_empty() {
+            return None;
+        }
+        Some((px, px == viewport))
+    }
+
+    /// Plans `list` onto pool texture `root` and records the passes into `encoder`. Returns the draw call count.
+    #[allow(clippy::too_many_arguments)]
+    fn draw_frame(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        fonts: &mut FontSystem,
+        list: &DisplayList,
+        root: usize,
+        w: u32,
+        h: u32,
+        damage: IRect,
+        full: bool,
+        encoder: &mut wgpu::CommandEncoder,
+    ) -> u32 {
+        self.scratch.reset();
+        {
+            let mut planner = Planner::new(
+                device,
+                queue,
+                &self.gpu,
+                fonts,
+                &mut self.atlas,
+                &mut self.images,
+                &mut self.pool,
+                &mut self.scratch,
+                self.frame,
+                list,
+            );
+            planner.run(root, w, h, damage, full);
+        }
+        self.encode(device, queue, encoder)
+    }
+
+    /// Uploads the staged data and records every planned step.
+    fn encode(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+    ) -> u32 {
+        let stride = self.gpu.uniform_stride as usize;
+        self.pass_bytes.clear();
+        for step in &self.scratch.steps {
+            if let Step::Pass { target, .. } = step {
+                let t = self.pool.get(*target);
+                let start = self.pass_bytes.len();
+                self.pass_bytes.resize(start + stride, 0);
+                self.pass_bytes[start..start + 8]
+                    .copy_from_slice(bytemuck::cast_slice(&[t.w as f32, t.h as f32]));
+            }
+        }
+        self.inst_buf.upload(device, queue, &self.scratch.bytes);
+        let mut rebuilt = self.bg0.is_none();
+        rebuilt |= self
+            .clip_buf
+            .upload(device, queue, bytemuck::cast_slice(&self.scratch.clips));
+        rebuilt |= self
+            .stop_buf
+            .upload(device, queue, bytemuck::cast_slice(&self.scratch.stops));
+        rebuilt |= self.pass_buf.upload(device, queue, &self.pass_bytes);
+        if rebuilt {
+            self.bg0 = Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("weft pass"),
+                layout: &self.gpu.bgl0,
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                            buffer: &self.pass_buf.buf,
+                            offset: 0,
+                            size: NonZeroU64::new(16),
+                        }),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: self.clip_buf.buf.as_entire_binding(),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 2,
+                        resource: self.stop_buf.buf.as_entire_binding(),
+                    },
+                ],
+            }));
+        }
+        let bg0 = self.bg0.as_ref().expect("pass bind group");
+
+        let mut calls = 0;
+        let mut slot = 0u32;
+        for step in &self.scratch.steps {
+            match step {
+                Step::Copy {
+                    src,
+                    dst,
+                    x,
+                    y,
+                    w,
+                    h,
+                } => encoder.copy_texture_to_texture(
+                    wgpu::TexelCopyTextureInfo {
+                        texture: &self.pool.get(*src).texture,
+                        mip_level: 0,
+                        origin: wgpu::Origin3d { x: *x, y: *y, z: 0 },
+                        aspect: wgpu::TextureAspect::All,
+                    },
+                    wgpu::TexelCopyTextureInfo {
+                        texture: &self.pool.get(*dst).texture,
+                        mip_level: 0,
+                        origin: wgpu::Origin3d::ZERO,
+                        aspect: wgpu::TextureAspect::All,
+                    },
+                    wgpu::Extent3d {
+                        width: *w,
+                        height: *h,
+                        depth_or_array_layers: 1,
+                    },
+                ),
+                Step::Pass {
+                    target,
+                    clear,
+                    draws,
+                } => {
+                    let load = match clear {
+                        Some(c) => wgpu::LoadOp::Clear(wgpu::Color {
+                            r: c[0],
+                            g: c[1],
+                            b: c[2],
+                            a: c[3],
+                        }),
+                        None => wgpu::LoadOp::Load,
+                    };
+                    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                        label: Some("weft pass"),
+                        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                            view: &self.pool.get(*target).view,
+                            depth_slice: None,
+                            resolve_target: None,
+                            ops: wgpu::Operations {
+                                load,
+                                store: wgpu::StoreOp::Store,
+                            },
+                        })],
+                        depth_stencil_attachment: None,
+                        timestamp_writes: None,
+                        occlusion_query_set: None,
+                        multiview_mask: None,
+                    });
+                    pass.set_bind_group(0, bg0, &[slot * stride as u32]);
+                    slot += 1;
+                    let (mut cur_pipe, mut cur_sc, mut cur_bind) = (None, None, None);
+                    for d in draws {
+                        if cur_pipe != Some(d.pipe) {
+                            pass.set_pipeline(self.gpu.pipe(d.pipe));
+                            cur_pipe = Some(d.pipe);
+                            cur_bind = None;
+                        }
+                        if cur_sc != Some(d.scissor) {
+                            pass.set_scissor_rect(
+                                d.scissor.x0 as u32,
+                                d.scissor.y0 as u32,
+                                d.scissor.w(),
+                                d.scissor.h(),
+                            );
+                            cur_sc = Some(d.scissor);
+                        }
+                        if d.bind != Bind::None && cur_bind != Some(d.bind) {
+                            let bg = match d.bind {
+                                Bind::Page(i) => Some(&self.atlas.pages[i].bind),
+                                Bind::Image(id) => self.images.bind(id),
+                                Bind::Tex(t) => Some(&self.pool.get(t).bind),
+                                Bind::Adv(i) => Some(&self.scratch.adv[i]),
+                                Bind::None => None,
+                            };
+                            let Some(bg) = bg else { continue };
+                            pass.set_bind_group(1, bg, &[]);
+                            cur_bind = Some(d.bind);
+                        }
+                        let start = d.start as u64;
+                        let end = start + u64::from(d.count) * d.pipe.stride() as u64;
+                        pass.set_vertex_buffer(0, self.inst_buf.buf.slice(start..end));
+                        pass.draw(0..4, 0..d.count);
+                        calls += 1;
+                    }
+                }
+            }
+        }
+        calls
+    }
+
+    /// Copies the retained frame to the target view, converting for sRGB targets.
+    fn blit(&self, encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView) {
+        let (root, ..) = self.retained.expect("retained frame");
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("weft blit"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: target,
+                depth_slice: None,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                    store: wgpu::StoreOp::Store,
+                },
+            })],
+            depth_stencil_attachment: None,
+            timestamp_writes: None,
+            occlusion_query_set: None,
+            multiview_mask: None,
+        });
+        pass.set_pipeline(&self.gpu.blit);
+        pass.set_bind_group(0, &self.pool.get(root).bind, &[]);
+        pass.draw(0..3, 0..1);
+    }
+}

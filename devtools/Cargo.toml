@@ -1,0 +1,14 @@
+[package]
+name = "weft-devtools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft-base.workspace = true
+weft-gfx.workspace = true
+weft-style.workspace = true
+weft-ui.workspace = true
+
+[lints]
+workspace = true

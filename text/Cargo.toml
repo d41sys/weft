@@ -1,0 +1,15 @@
+[package]
+name = "weft-text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft-base.workspace = true
+objc2-core-foundation.workspace = true
+objc2-core-graphics.workspace = true
+objc2-core-text.workspace = true
+unicode-segmentation.workspace = true
+
+[lints]
+workspace = true

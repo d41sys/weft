@@ -1,0 +1,226 @@
+//! Caret, selection and hit-testing over a finished `TextLayout`, from glyph
+//! clusters and advances.
+
+use std::ops::Range;
+
+use weft_base::{Point, Rect};
+
+use crate::{GlyphPos, LineInfo, TextLayout};
+
+/// Ascent and descent of a run's content area as fractions of its font size
+/// (typical of system and text faces); used where only the glyph size is known.
+const CONTENT_ASCENT_EM: f32 = 0.95;
+const CONTENT_DESCENT_EM: f32 = 0.24;
+
+/// Width of a selected line break, as a fraction of the line height.
+const NEWLINE_SELECTION: f32 = 0.25;
+
+/// A caret position: the byte offset and its horizontal place on the line.
+#[derive(Clone, Copy)]
+struct Stop {
+    offset: usize,
+    x: f32,
+}
+
+/// Whether each glyph (in visual order) belongs to a right-to-left run: a glyph
+/// is RTL when cluster indices fall toward or away from it (an LTR run never
+/// decreases, so one falling neighbour pair marks both glyphs).
+fn glyph_rtl(glyphs: &[GlyphPos]) -> Vec<bool> {
+    (0..glyphs.len())
+        .map(|i| {
+            let c = glyphs[i].cluster;
+            let falling_in = glyphs[..i]
+                .iter()
+                .rev()
+                .find(|g| g.cluster != c)
+                .is_some_and(|g| g.cluster > c);
+            let falling_out = glyphs[i + 1..]
+                .iter()
+                .find(|g| g.cluster != c)
+                .is_some_and(|g| c > g.cluster);
+            falling_in || falling_out
+        })
+        .collect()
+}
+
+/// Caret stops of a line in logical order: one per glyph cluster, plus the line end.
+fn stops(layout: &TextLayout, line: &LineInfo) -> Vec<Stop> {
+    let glyphs = &layout.glyphs[line.glyphs.clone()];
+    if glyphs.is_empty() {
+        let mut s = vec![Stop {
+            offset: line.range.start,
+            x: line.x,
+        }];
+        if line.range.end > line.range.start {
+            s.push(Stop {
+                offset: line.range.end,
+                x: line.x,
+            });
+        }
+        return s;
+    }
+    let rtl = glyph_rtl(glyphs);
+    let mut order: Vec<usize> = (0..glyphs.len()).collect();
+    order.sort_by_key(|&i| glyphs[i].cluster);
+
+    let leading = |i: usize| {
+        if rtl[i] {
+            glyphs[i].x + glyphs[i].advance
+        } else {
+            glyphs[i].x
+        }
+    };
+    let trailing = |i: usize| {
+        if rtl[i] {
+            glyphs[i].x
+        } else {
+            glyphs[i].x + glyphs[i].advance
+        }
+    };
+
+    let mut out: Vec<Stop> = Vec::with_capacity(glyphs.len() + 1);
+    for &i in &order {
+        let offset = glyphs[i].cluster as usize;
+        let x = leading(i);
+        match out.last_mut() {
+            Some(last) if last.offset == offset => {
+                if (rtl[i] && x > last.x) || (!rtl[i] && x < last.x) {
+                    last.x = x;
+                }
+            }
+            _ => out.push(Stop { offset, x }),
+        }
+    }
+    let last_cluster = glyphs[*order.last().expect("non-empty")].cluster;
+    let tail: Vec<usize> = order
+        .iter()
+        .rev()
+        .take_while(|&&i| glyphs[i].cluster == last_cluster)
+        .copied()
+        .collect();
+    let end_x = if rtl[tail[0]] {
+        tail.iter()
+            .map(|&i| trailing(i))
+            .fold(f32::INFINITY, f32::min)
+    } else {
+        tail.iter()
+            .map(|&i| trailing(i))
+            .fold(f32::NEG_INFINITY, f32::max)
+    };
+    let end = line.range.end.max(last_cluster as usize);
+    match out.last_mut() {
+        Some(last) if last.offset == end => last.x = end_x,
+        _ => out.push(Stop {
+            offset: end,
+            x: end_x,
+        }),
+    }
+    out
+}
+
+fn x_at(stops: &[Stop], offset: usize) -> f32 {
+    stops
+        .iter()
+        .rev()
+        .find(|s| s.offset <= offset)
+        .or(stops.first())
+        .map_or(0.0, |s| s.x)
+}
+
+fn clamp_line(layout: &TextLayout, line: usize) -> usize {
+    line.min(layout.lines.len().saturating_sub(1))
+}
+
+pub(crate) fn line_of(layout: &TextLayout, offset: usize) -> usize {
+    layout
+        .lines
+        .partition_point(|l| l.range.start <= offset)
+        .saturating_sub(1)
+}
+
+pub(crate) fn offset_at(layout: &TextLayout, line: usize, x: f32) -> usize {
+    let Some(info) = layout.lines.get(clamp_line(layout, line)) else {
+        return 0;
+    };
+    let mut best: Option<(f32, usize)> = None;
+    for s in stops(layout, info) {
+        let d = (s.x - x).abs();
+        if best.is_none_or(|(bd, _)| d < bd) {
+            best = Some((d, s.offset));
+        }
+    }
+    best.map_or(info.range.start, |b| b.1)
+}
+
+pub(crate) fn hit_test(layout: &TextLayout, p: Point) -> usize {
+    if layout.lines.is_empty() {
+        return 0;
+    }
+    let line = layout
+        .lines
+        .iter()
+        .position(|l| p.y < l.y + l.height)
+        .unwrap_or(layout.lines.len() - 1);
+    offset_at(layout, line, p.x)
+}
+
+pub(crate) fn caret_rect(layout: &TextLayout, offset: usize) -> Rect {
+    let Some(line) = layout.lines.get(line_of(layout, offset)) else {
+        return Rect::new(0.0, 0.0, 1.0, 0.0);
+    };
+    Rect::new(x_at(&stops(layout, line), offset), line.y, 1.0, line.height)
+}
+
+pub(crate) fn selection_rects(layout: &TextLayout, range: Range<usize>) -> Vec<Rect> {
+    let mut rects = Vec::new();
+    if range.start >= range.end {
+        return rects;
+    }
+    for (i, line) in layout.lines.iter().enumerate() {
+        let lo = range.start.max(line.range.start);
+        let hi = range.end.min(line.range.end);
+        if lo > hi {
+            continue;
+        }
+        let hard_break = layout
+            .lines
+            .get(i + 1)
+            .is_some_and(|n| n.range.start > line.range.end);
+        let covers_break =
+            hard_break && range.end > line.range.end && range.start <= line.range.end;
+        if lo == hi && !covers_break {
+            continue;
+        }
+        let s = stops(layout, line);
+        let (a, b) = (x_at(&s, lo), x_at(&s, hi));
+        let mut w = (b - a).abs();
+        if covers_break {
+            w += line.height * NEWLINE_SELECTION;
+        }
+        rects.push(Rect::new(a.min(b), line.y, w, line.height));
+    }
+    rects
+}
+
+pub(crate) fn run_rects(layout: &TextLayout, run: u16) -> Vec<Rect> {
+    let mut rects = Vec::new();
+    for line in &layout.lines {
+        let mut span: Option<(f32, f32, f32)> = None;
+        for g in layout.glyphs[line.glyphs.clone()]
+            .iter()
+            .filter(|g| g.run == run)
+        {
+            let (l, r) = (g.x.min(g.x + g.advance), g.x.max(g.x + g.advance));
+            span = Some(match span {
+                None => (l, r, g.size),
+                Some((sl, sr, ss)) => (sl.min(l), sr.max(r), ss.max(g.size)),
+            });
+        }
+        if let Some((l, r, size)) = span {
+            let top = line.baseline - size * CONTENT_ASCENT_EM;
+            let bottom = line.baseline + size * CONTENT_DESCENT_EM;
+            rects.push(Rect::new(l, top, r - l, bottom - top));
+        }
+    }
+    rects
+}

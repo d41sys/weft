@@ -1,0 +1,133 @@
+/* weft user-agent sheet: defaults every document starts from. */
+
+head, script, style, template, title, meta, link, [hidden] {
+  display: none;
+}
+
+html, body, div, section, header, footer, nav, main, aside, article,
+p, ul, ol, li, dl, dt, dd, h1, h2, h3, h4, h5, h6, pre, form, fieldset,
+legend, figure, figcaption, blockquote, address, details, summary, hr,
+table, thead, tbody, tfoot, tr, td, th, caption, menu {
+  display: block;
+}
+
+html {
+  color: light-dark(#1a1a1a, #f2f2f2);
+  background-color: light-dark(#ffffff, #1e1e1e);
+  font-family: system-ui;
+  font-size: 13px;
+  line-height: normal;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui;
+  font-size: 13px;
+  color: light-dark(#1a1a1a, #f2f2f2);
+}
+
+h1 { font-size: 2em; font-weight: 700; margin: 0.67em 0; }
+h2 { font-size: 1.5em; font-weight: 700; margin: 0.83em 0; }
+h3 { font-size: 1.17em; font-weight: 700; margin: 1em 0; }
+h4 { font-size: 1em; font-weight: 700; margin: 1.33em 0; }
+h5 { font-size: 0.83em; font-weight: 700; margin: 1.67em 0; }
+h6 { font-size: 0.67em; font-weight: 700; margin: 2.33em 0; }
+
+p { margin: 1em 0; }
+ul, ol, menu { margin: 1em 0; padding-left: 40px; }
+li { display: block; }
+dd { margin-left: 40px; }
+blockquote { margin: 1em 40px; }
+figure { margin: 1em 40px; }
+fieldset { margin: 0 2px; padding: 0.35em 0.75em 0.625em; border: 2px solid light-dark(#c8c8c8, #4a4a4a); }
+legend { padding: 0 2px; }
+
+pre, code, kbd, samp {
+  font-family: ui-monospace, monospace;
+}
+pre {
+  white-space: pre;
+  margin: 1em 0;
+}
+code, kbd, samp { font-size: 0.92em; }
+
+b, strong { font-weight: 700; }
+i, em, cite, var, dfn { font-style: italic; }
+u, ins { text-decoration-line: underline; }
+s, strike, del { text-decoration-line: line-through; }
+small { font-size: 0.83em; }
+mark { background-color: light-dark(#fff3a3, #6b5d00); color: light-dark(#1a1a1a, #f2f2f2); }
+
+a {
+  color: light-dark(#0b57d0, #6cb2ff);
+  cursor: pointer;
+  text-decoration-line: underline;
+}
+
+hr {
+  margin: 0.5em 0;
+  border-top: 1px solid light-dark(#c8c8c8, #4a4a4a);
+  height: 0;
+}
+
+button, input, textarea, select {
+  display: inline-block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid light-dark(#c8c8c8, #4a4a4a);
+  border-radius: 6px;
+  font-family: system-ui;
+  font-size: 13px;
+  color: light-dark(#1a1a1a, #f2f2f2);
+  background-color: light-dark(#ffffff, #2a2a2a);
+}
+
+button {
+  cursor: pointer;
+  text-align: center;
+  background-color: light-dark(#f0f0f0, #3a3a3a);
+}
+
+button:disabled, input:disabled, textarea:disabled, select:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+input, textarea { cursor: text; }
+
+input[type="checkbox"], input[type="radio"], input[type="button"], input[type="submit"],
+input[type="reset"], input[type="range"], input[type="color"] {
+  cursor: pointer;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  padding: 0;
+  width: 14px;
+  height: 14px;
+}
+
+input[type="radio"] { border-radius: 50%; }
+
+textarea {
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+select { cursor: pointer; }
+
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid light-dark(#0b57d0, #6cb2ff);
+  outline-offset: 1px;
+}
+
+::placeholder { color: light-dark(#6b6b6b, #8a8a8a); }
+::selection { background-color: highlight; color: highlighttext; }
+
+img, svg, canvas, video, audio, iframe {
+  display: inline-block;
+}
+
+.weft-select-option:hover {
+  background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+}

@@ -1,0 +1,23 @@
+[package]
+name = "weft-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft-base.workspace = true
+weft-style.workspace = true
+weft-text.workspace = true
+weft-gfx.workspace = true
+weft-anim.workspace = true
+weft-edit.workspace = true
+accesskit.workspace = true
+png.workspace = true
+resvg.workspace = true
+slotmap.workspace = true
+smallvec.workspace = true
+taffy.workspace = true
+unicode-segmentation.workspace = true
+
+[lints]
+workspace = true

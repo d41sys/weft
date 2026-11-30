@@ -1,0 +1,12 @@
+[package]
+name = "weft-gallery"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft-platform.workspace = true
+weft-ui.workspace = true
+
+[lints]
+workspace = true

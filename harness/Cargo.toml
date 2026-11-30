@@ -1,0 +1,15 @@
+[package]
+name = "weft-harness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft-base.workspace = true
+weft-gfx.workspace = true
+weft-ui.workspace = true
+accesskit.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

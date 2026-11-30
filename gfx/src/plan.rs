@@ -1,0 +1,1426 @@
+//! Turns a display list into an ordered list of GPU steps (render passes and texture copies).
+//!
+//! Painter's order is the command order. Consecutive instances of the same pipeline, bindings and
+//! scissor merge into one instanced draw. Layers render into pooled offscreen textures; a layer's
+//! parent clips are applied when it is composited, so a layer's own content starts with no clips.
+
+use std::sync::Arc;
+
+use bytemuck::{Pod, Zeroable};
+use weft_base::{BlendMode, Color, Edges, Point, Radii, Rect, Size, Transform};
+use weft_text::{FontSystem, GlyphRasterKey, TextLayout};
+
+use crate::atlas::{Atlas, Images};
+use crate::filters::{self, ColorMatrix, Step as Fx};
+use crate::gpu::{
+    ClipSet, CompInst, FxInst, GlyphInst, Gpu, ImageInst, MAX_CLIPS, Pipe, Pool, PrimInst,
+};
+use crate::{BorderKind, Cmd, DisplayList, GradientStop, ImageData, Layer, Paint};
+
+/// Integer pixel rectangle, half-open.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) struct IRect {
+    pub x0: i32,
+    pub y0: i32,
+    pub x1: i32,
+    pub y1: i32,
+}
+
+impl IRect {
+    pub fn is_empty(&self) -> bool {
+        self.x1 <= self.x0 || self.y1 <= self.y0
+    }
+
+    pub fn w(&self) -> u32 {
+        (self.x1 - self.x0).max(0) as u32
+    }
+
+    pub fn h(&self) -> u32 {
+        (self.y1 - self.y0).max(0) as u32
+    }
+
+    pub fn intersect(&self, o: &IRect) -> IRect {
+        IRect {
+            x0: self.x0.max(o.x0),
+            y0: self.y0.max(o.y0),
+            x1: self.x1.min(o.x1),
+            y1: self.y1.min(o.y1),
+        }
+    }
+
+    pub fn outset(&self, d: i32) -> IRect {
+        IRect {
+            x0: self.x0 - d,
+            y0: self.y0 - d,
+            x1: self.x1 + d,
+            y1: self.y1 + d,
+        }
+    }
+
+    pub fn round_out(r: &Rect) -> IRect {
+        IRect {
+            x0: r.x.floor() as i32,
+            y0: r.y.floor() as i32,
+            x1: r.right().ceil() as i32,
+            y1: r.bottom().ceil() as i32,
+        }
+    }
+
+    pub fn round(r: &Rect) -> IRect {
+        IRect {
+            x0: r.x.round() as i32,
+            y0: r.y.round() as i32,
+            x1: r.right().round() as i32,
+            y1: r.bottom().round() as i32,
+        }
+    }
+
+    pub fn to_rect(&self) -> Rect {
+        Rect::new(
+            self.x0 as f32,
+            self.y0 as f32,
+            (self.x1 - self.x0) as f32,
+            (self.y1 - self.y0) as f32,
+        )
+    }
+}
+
+/// The group-1 bind group a draw needs.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Bind {
+    None,
+    Page(usize),
+    Image(u64),
+    Tex(usize),
+    Adv(usize),
+}
+
+pub(crate) struct Draw {
+    pub pipe: Pipe,
+    pub bind: Bind,
+    pub scissor: IRect,
+    /// Byte offset of the first instance in `Scratch::bytes`.
+    pub start: usize,
+    pub count: u32,
+}
+
+pub(crate) enum Step {
+    Pass {
+        target: usize,
+        clear: Option<[f64; 4]>,
+        draws: Vec<Draw>,
+    },
+    Copy {
+        src: usize,
+        dst: usize,
+        x: u32,
+        y: u32,
+        w: u32,
+        h: u32,
+    },
+}
+
+/// Per-frame CPU staging, reused across frames.
+pub(crate) struct Scratch {
+    pub bytes: Vec<u8>,
+    pub clips: Vec<ClipSet>,
+    pub stops: Vec<[f32; 4]>,
+    pub steps: Vec<Step>,
+    pub adv: Vec<wgpu::BindGroup>,
+    pub glyphs: u32,
+}
+
+impl Scratch {
+    pub fn new() -> Scratch {
+        Scratch {
+            bytes: Vec::new(),
+            clips: Vec::new(),
+            stops: Vec::new(),
+            steps: Vec::new(),
+            adv: Vec::new(),
+            glyphs: 0,
+        }
+    }
+
+    pub fn reset(&mut self) {
+        self.bytes.clear();
+        self.clips.clear();
+        self.clips.push(ClipSet::zeroed());
+        self.stops.clear();
+        self.stops.extend([[0.0; 4]; 2]);
+        self.steps.clear();
+        self.adv.clear();
+        self.glyphs = 0;
+    }
+}
+
+fn push_draw<T: Pod>(
+    bytes: &mut Vec<u8>,
+    draws: &mut Vec<Draw>,
+    pipe: Pipe,
+    bind: Bind,
+    scissor: IRect,
+    inst: &T,
+) {
+    let start = bytes.len();
+    let stride = size_of::<T>();
+    debug_assert_eq!(stride, pipe.stride());
+    match draws.last_mut() {
+        Some(last)
+            if last.pipe == pipe
+                && last.bind == bind
+                && last.scissor == scissor
+                && last.start + last.count as usize * stride == start =>
+        {
+            last.count += 1
+        }
+        _ => draws.push(Draw {
+            pipe,
+            bind,
+            scissor,
+            start,
+            count: 1,
+        }),
+    }
+    bytes.extend_from_slice(bytemuck::bytes_of(inst));
+}
+
+struct ClipEnt {
+    rect: Rect,
+    radii: [f32; 4],
+    round: bool,
+    /// Pixel bounds this clip contributes to the scissor.
+    sc: IRect,
+}
+
+/// A render target being recorded.
+struct Frame {
+    tex: usize,
+    /// Drawn region (the texture may be larger).
+    w: u32,
+    h: u32,
+    /// Logical point at pixel (0, 0), and pixels per logical unit.
+    origin: Point,
+    scale: f32,
+    base: IRect,
+    scissor: IRect,
+    clips: Vec<ClipEnt>,
+    clip_set: Option<u32>,
+    draws: Vec<Draw>,
+    /// Clear colour for the next pass on this target (taken by the first flush).
+    clear: Option<[f64; 4]>,
+    /// Textures the open draws sample; released when the draws are flushed.
+    hold: Vec<usize>,
+    /// The layer's transform (identity for the root).
+    xf: Transform,
+}
+
+impl Frame {
+    fn new(tex: usize, w: u32, h: u32, origin: Point, scale: f32, damage: IRect) -> Frame {
+        let base = IRect {
+            x0: 0,
+            y0: 0,
+            x1: w as i32,
+            y1: h as i32,
+        }
+        .intersect(&damage);
+        Frame {
+            tex,
+            w,
+            h,
+            origin,
+            scale,
+            base,
+            scissor: base,
+            clips: Vec::new(),
+            clip_set: None,
+            draws: Vec::new(),
+            clear: None,
+            hold: Vec::new(),
+            xf: Transform::IDENTITY,
+        }
+    }
+
+    fn px(&self, r: &Rect) -> Rect {
+        Rect::new(
+            (r.x - self.origin.x) * self.scale,
+            (r.y - self.origin.y) * self.scale,
+            r.w * self.scale,
+            r.h * self.scale,
+        )
+    }
+}
+
+enum LayerKind {
+    /// Opaque pass-through layer: content draws directly into the parent under a clip.
+    Inline,
+    /// Offscreen; the index of its `PushLayer`.
+    Offscreen(usize),
+}
+
+/// An offscreen image: texel (0, 0) sits at logical `origin`, `ts` texels per logical unit.
+#[derive(Clone, Copy)]
+struct LayerImage {
+    tex: usize,
+    origin: Point,
+    ts: f32,
+    w: u32,
+    h: u32,
+}
+
+fn rect4(r: &Rect) -> [f32; 4] {
+    [r.x, r.y, r.w, r.h]
+}
+
+fn col4(c: &Color) -> [f32; 4] {
+    [c.r, c.g, c.b, c.a]
+}
+
+/// Edges rounded to the pixel grid, as browsers snap boxes.
+fn snap(r: &Rect) -> Rect {
+    let x0 = r.x.round();
+    let y0 = r.y.round();
+    Rect::new(x0, y0, r.right().round() - x0, r.bottom().round() - y0)
+}
+
+fn radii_arr(r: &Radii) -> [f32; 4] {
+    [r.tl, r.tr, r.br, r.bl]
+}
+
+/// Pixel radii of a box: CSS-clamped in logical px, scaled, clamped again to the snapped box.
+fn radii_px(scale: f32, radii: &Radii, logical: &Rect, px: &Rect) -> Radii {
+    let r = radii.clamp_to(logical.size());
+    Radii {
+        tl: r.tl * scale,
+        tr: r.tr * scale,
+        br: r.br * scale,
+        bl: r.bl * scale,
+    }
+    .clamp_to(Size::new(px.w, px.h))
+}
+
+/// Radii grown (or shrunk) by `d`; square corners stay square.
+fn grow_radii(r: &Radii, d: f32) -> Radii {
+    let g = |v: f32| if v > 0.0 { (v + d).max(0.0) } else { 0.0 };
+    Radii {
+        tl: g(r.tl),
+        tr: g(r.tr),
+        br: g(r.br),
+        bl: g(r.bl),
+    }
+}
+
+fn build_set(out: &mut Vec<ClipSet>, clips: &[ClipEnt], extra: Option<&ClipEnt>) -> u32 {
+    let rounded: Vec<&ClipEnt> = clips.iter().chain(extra).filter(|c| c.round).collect();
+    if rounded.is_empty() {
+        return 0;
+    }
+    let skip = rounded.len().saturating_sub(MAX_CLIPS);
+    let mut set = ClipSet::zeroed();
+    for (k, c) in rounded.iter().skip(skip).enumerate() {
+        set.rect[k] = [c.rect.x, c.rect.y, c.rect.right(), c.rect.bottom()];
+        set.radii[k] = c.radii;
+    }
+    set.n[0] = (rounded.len() - skip) as u32;
+    out.push(set);
+    (out.len() - 1) as u32
+}
+
+pub(crate) struct Planner<'a> {
+    pub device: &'a wgpu::Device,
+    pub queue: &'a wgpu::Queue,
+    pub gpu: &'a Gpu,
+    pub fonts: &'a mut FontSystem,
+    pub atlas: &'a mut Atlas,
+    pub images: &'a mut Images,
+    pub pool: &'a mut Pool,
+    pub s: &'a mut Scratch,
+    pub frame: u64,
+    pub list: &'a DisplayList,
+    frames: Vec<Frame>,
+    kinds: Vec<LayerKind>,
+}
+
+impl<'a> Planner<'a> {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        device: &'a wgpu::Device,
+        queue: &'a wgpu::Queue,
+        gpu: &'a Gpu,
+        fonts: &'a mut FontSystem,
+        atlas: &'a mut Atlas,
+        images: &'a mut Images,
+        pool: &'a mut Pool,
+        s: &'a mut Scratch,
+        frame: u64,
+        list: &'a DisplayList,
+    ) -> Planner<'a> {
+        Planner {
+            device,
+            queue,
+            gpu,
+            fonts,
+            atlas,
+            images,
+            pool,
+            s,
+            frame,
+            list,
+            frames: Vec::new(),
+            kinds: Vec::new(),
+        }
+    }
+
+    /// Records the whole list onto texture `root` (`w`×`h` px). `full` clears the target first;
+    /// otherwise only `damage` is cleared to the list's background and redrawn.
+    pub fn run(&mut self, root: usize, w: u32, h: u32, damage: IRect, full: bool) {
+        let list = self.list;
+        let [r, g, b, a] = list.clear.premul();
+        let mut f = Frame::new(root, w, h, Point::ZERO, list.scale, damage);
+        if full {
+            f.clear = Some([r as f64, g as f64, b as f64, a as f64]);
+        } else {
+            let rect = f.base.to_rect();
+            let mut inst = PrimInst::zeroed();
+            inst.quad = rect4(&rect);
+            inst.rect = inst.quad;
+            inst.p[0] = col4(&list.clear);
+            push_draw(
+                &mut self.s.bytes,
+                &mut f.draws,
+                Pipe::Fill,
+                Bind::None,
+                f.base,
+                &inst,
+            );
+        }
+        self.frames.push(f);
+
+        let n = list.cmds.len();
+        let mut i = 0;
+        while i < n {
+            match &list.cmds[i] {
+                Cmd::Rect { rect, radii, paint } => self.rect(rect, radii, paint),
+                Cmd::Border {
+                    rect,
+                    radii,
+                    widths,
+                    colors,
+                    kind,
+                } => self.border(rect, radii, widths, colors, *kind),
+                Cmd::Shadow {
+                    rect,
+                    radii,
+                    offset,
+                    blur,
+                    spread,
+                    color,
+                    inset,
+                } => self.shadow(rect, radii, *offset, *blur, *spread, color, *inset),
+                Cmd::Text {
+                    origin,
+                    layout,
+                    colors,
+                } => self.text(origin, layout, colors),
+                Cmd::Image {
+                    rect,
+                    radii,
+                    image,
+                    opacity,
+                } => self.image(rect, radii, image, *opacity),
+                Cmd::PushClip { rect, radii } => self.push_clip(rect, radii),
+                Cmd::PopClip => self.pop_clip(),
+                Cmd::PushLayer(l) => {
+                    if !self.push_layer(i, l) {
+                        i = Self::matching_pop(&list.cmds, i);
+                    }
+                }
+                Cmd::PopLayer => self.pop_layer(),
+            }
+            i += 1;
+        }
+        while !self.kinds.is_empty() {
+            self.pop_layer();
+        }
+        self.flush_top();
+        self.frames.clear();
+    }
+
+    /// Index of the `PopLayer` closing the `PushLayer` at `i` (the list length if unbalanced).
+    fn matching_pop(cmds: &[Cmd], i: usize) -> usize {
+        let mut depth = 0usize;
+        for (j, c) in cmds.iter().enumerate().skip(i) {
+            match c {
+                Cmd::PushLayer(_) => depth += 1,
+                Cmd::PopLayer => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return j;
+                    }
+                }
+                _ => {}
+            }
+        }
+        cmds.len()
+    }
+
+    fn top(&mut self) -> &mut Frame {
+        self.frames.last_mut().expect("frame stack")
+    }
+
+    fn visible(&self, r: &Rect) -> bool {
+        let f = self.frames.last().expect("frame stack");
+        !IRect::round_out(r).intersect(&f.scissor).is_empty()
+    }
+
+    fn clip_set(&mut self) -> u32 {
+        let f = self.frames.last_mut().expect("frame stack");
+        if let Some(i) = f.clip_set {
+            return i;
+        }
+        let idx = build_set(&mut self.s.clips, &f.clips, None);
+        f.clip_set = Some(idx);
+        idx
+    }
+
+    fn emit<T: Pod>(&mut self, pipe: Pipe, bind: Bind, inst: &T) {
+        let f = self.frames.last_mut().expect("frame stack");
+        let sc = f.scissor;
+        push_draw(&mut self.s.bytes, &mut f.draws, pipe, bind, sc, inst);
+    }
+
+    fn emit_sc<T: Pod>(&mut self, pipe: Pipe, bind: Bind, scissor: IRect, inst: &T) {
+        if scissor.is_empty() {
+            return;
+        }
+        let f = self.frames.last_mut().expect("frame stack");
+        push_draw(&mut self.s.bytes, &mut f.draws, pipe, bind, scissor, inst);
+    }
+
+    fn flush(s: &mut Scratch, pool: &mut Pool, frame_no: u64, f: &mut Frame) {
+        if !f.draws.is_empty() || f.clear.is_some() {
+            s.steps.push(Step::Pass {
+                target: f.tex,
+                clear: f.clear.take(),
+                draws: std::mem::take(&mut f.draws),
+            });
+        }
+        for t in f.hold.drain(..) {
+            pool.free(t, frame_no);
+        }
+    }
+
+    /// Ends the open pass on the current target (needed before copying from it).
+    fn flush_top(&mut self) {
+        let f = self.frames.last_mut().expect("frame stack");
+        Self::flush(self.s, self.pool, self.frame, f);
+    }
+
+    fn hold(&mut self, tex: usize) {
+        self.top().hold.push(tex);
+    }
+
+    // ---- clips -------------------------------------------------------------------------------
+
+    fn push_clip(&mut self, rect: &Rect, radii: &Radii) {
+        let f = self.frames.last_mut().expect("frame stack");
+        let r = f.px(rect);
+        let rr = radii_px(f.scale, radii, rect, &r);
+        let round = !rr.is_zero();
+        let sc = if round {
+            IRect::round_out(&r)
+        } else {
+            IRect::round(&r)
+        };
+        f.clips.push(ClipEnt {
+            rect: r,
+            radii: radii_arr(&rr),
+            round,
+            sc,
+        });
+        f.scissor = f.scissor.intersect(&sc);
+        f.clip_set = None;
+    }
+
+    fn pop_clip(&mut self) {
+        let f = self.frames.last_mut().expect("frame stack");
+        if f.clips.pop().is_some() {
+            f.scissor = f.clips.iter().fold(f.base, |s, c| s.intersect(&c.sc));
+            f.clip_set = None;
+        }
+    }
+
+    // ---- primitives --------------------------------------------------------------------------
+
+    fn push_stops(&mut self, stops: &[GradientStop]) -> (u32, u32, f32, f32) {
+        let base = self.s.stops.len() as u32;
+        let mut prev = f32::MIN;
+        let mut first = 0.0;
+        for (i, st) in stops.iter().enumerate() {
+            let o = st.offset.max(prev);
+            if i == 0 {
+                first = o;
+            }
+            prev = o;
+            self.s.stops.push(st.color.premul());
+            self.s.stops.push([o, 0.0, 0.0, 0.0]);
+        }
+        (base, stops.len() as u32, first, prev)
+    }
+
+    fn rect(&mut self, rect: &Rect, radii: &Radii, paint: &Paint) {
+        let f = self.frames.last().expect("frame stack");
+        let (scale, fo) = (f.scale, f.origin);
+        let r = snap(&f.px(rect));
+        if r.is_empty() || !self.visible(&r) {
+            return;
+        }
+        let rr = radii_px(scale, radii, rect, &r);
+        let clip = self.clip_set();
+        let mut inst = PrimInst::zeroed();
+        inst.quad = rect4(&r);
+        inst.rect = inst.quad;
+        inst.radii = radii_arr(&rr);
+        let to_px = |p: Point| Point::new((p.x - fo.x) * scale, (p.y - fo.y) * scale);
+        match paint {
+            Paint::Solid(c) => {
+                if c.a <= 0.0 {
+                    return;
+                }
+                inst.p[0] = col4(c);
+                inst.meta = [0, clip, 0, 0];
+            }
+            Paint::Linear {
+                start,
+                end,
+                stops,
+                repeat,
+            } => {
+                let (s0, e0) = (to_px(*start), to_px(*end));
+                let (dx, dy) = (e0.x - s0.x, e0.y - s0.y);
+                let len2 = dx * dx + dy * dy;
+                match stops.len() {
+                    0 => return,
+                    1 => self.solid_stop(&mut inst, &stops[0], clip),
+                    _ if len2 < 1e-6 => {
+                        self.solid_stop(&mut inst, stops.last().expect("stops"), clip)
+                    }
+                    _ => {
+                        let (base, count, first, last) = self.push_stops(stops);
+                        inst.p[0] = [s0.x, s0.y, dx / len2, dy / len2];
+                        inst.p[1] = [if *repeat { 1.0 } else { 0.0 }, first, last, 0.0];
+                        inst.meta = [1, clip, base, count];
+                    }
+                }
+            }
+            Paint::Radial {
+                center,
+                radius,
+                stops,
+                repeat,
+            } => {
+                let c = to_px(*center);
+                let (rx, ry) = (radius.w * scale, radius.h * scale);
+                match stops.len() {
+                    0 => return,
+                    1 => self.solid_stop(&mut inst, &stops[0], clip),
+                    _ if rx <= 0.0 || ry <= 0.0 => {
+                        self.solid_stop(&mut inst, stops.last().expect("stops"), clip)
+                    }
+                    _ => {
+                        let (base, count, first, last) = self.push_stops(stops);
+                        inst.p[0] = [c.x, c.y, 1.0 / rx, 1.0 / ry];
+                        inst.p[1] = [if *repeat { 1.0 } else { 0.0 }, first, last, 0.0];
+                        inst.meta = [2, clip, base, count];
+                    }
+                }
+            }
+        }
+        if inst.meta[0] == 0 && inst.p[0][3] <= 0.0 {
+            return;
+        }
+        self.emit(Pipe::Prim, Bind::None, &inst);
+    }
+
+    fn solid_stop(&self, inst: &mut PrimInst, stop: &GradientStop, clip: u32) {
+        inst.p[0] = col4(&stop.color);
+        inst.meta = [0, clip, 0, 0];
+    }
+
+    fn border(
+        &mut self,
+        rect: &Rect,
+        radii: &Radii,
+        widths: &Edges<f32>,
+        colors: &Edges<Color>,
+        kind: BorderKind,
+    ) {
+        let f = self.frames.last().expect("frame stack");
+        let scale = f.scale;
+        let r = snap(&f.px(rect));
+        if r.is_empty() || !self.visible(&r) {
+            return;
+        }
+        let wp = |w: f32| {
+            if w > 0.0 {
+                (w * scale).round().max(1.0)
+            } else {
+                0.0
+            }
+        };
+        let (t, rt, b, l) = (
+            wp(widths.top),
+            wp(widths.right),
+            wp(widths.bottom),
+            wp(widths.left),
+        );
+        if t + rt + b + l <= 0.0
+            || [colors.top, colors.right, colors.bottom, colors.left]
+                .iter()
+                .all(|c| c.a <= 0.0)
+        {
+            return;
+        }
+        let rr = radii_px(scale, radii, rect, &r);
+        let inner = rr.shrink(Edges::new(t, rt, b, l));
+        let clip = self.clip_set();
+        let mut inst = PrimInst::zeroed();
+        inst.quad = rect4(&r);
+        inst.rect = inst.quad;
+        inst.radii = radii_arr(&rr);
+        inst.p[0] = [t, rt, b, l];
+        inst.p[1] = col4(&colors.top);
+        inst.p[2] = col4(&colors.right);
+        inst.p[3] = col4(&colors.bottom);
+        inst.p[4] = col4(&colors.left);
+        inst.p[5] = radii_arr(&inner);
+        let dash = match kind {
+            BorderKind::Solid => 0,
+            BorderKind::Dashed => 1,
+            BorderKind::Dotted => 2,
+        };
+        inst.meta = [3, clip, dash, 0];
+        self.emit(Pipe::Prim, Bind::None, &inst);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn shadow(
+        &mut self,
+        rect: &Rect,
+        radii: &Radii,
+        offset: Point,
+        blur: f32,
+        spread: f32,
+        color: &Color,
+        inset: bool,
+    ) {
+        if color.a <= 0.0 {
+            return;
+        }
+        let f = self.frames.last().expect("frame stack");
+        let scale = f.scale;
+        let sigma = (blur.max(0.0) * 0.5) * scale;
+        let el = snap(&f.px(rect));
+        if el.is_empty() {
+            return;
+        }
+        let el_radii = radii_px(scale, radii, rect, &el);
+        let mut inst = PrimInst::zeroed();
+        inst.p[0] = col4(color);
+        inst.p[2] = rect4(&el);
+        inst.p[3] = radii_arr(&el_radii);
+        inst.p[1] = [sigma, if inset { 1.0 } else { 0.0 }, 0.0, 0.0];
+        if inset {
+            // The hole the shadow is cast around: the box moved by the offset and shrunk by the spread.
+            let hole = rect.translate(offset).inset(Edges::all(spread));
+            let hp = f.px(&hole);
+            let hr = radii_px(
+                scale,
+                &grow_radii(&radii.clamp_to(rect.size()), -spread),
+                &hole,
+                &hp,
+            );
+            inst.quad = rect4(&el);
+            inst.rect = if hole.is_empty() {
+                [hp.x, hp.y, 0.0, 0.0]
+            } else {
+                rect4(&hp)
+            };
+            inst.radii = radii_arr(&hr);
+        } else {
+            let bx = rect.translate(offset).outset(spread);
+            if bx.is_empty() {
+                return;
+            }
+            let bp = f.px(&bx);
+            let br = radii_px(
+                scale,
+                &grow_radii(&radii.clamp_to(rect.size()), spread),
+                &bx,
+                &bp,
+            );
+            inst.quad = rect4(&bp.outset(3.0 * sigma + 1.0));
+            inst.rect = rect4(&bp);
+            inst.radii = radii_arr(&br);
+        }
+        let quad = Rect::new(inst.quad[0], inst.quad[1], inst.quad[2], inst.quad[3]);
+        if !self.visible(&quad.outset(1.0)) {
+            return;
+        }
+        inst.meta = [4, self.clip_set(), 0, 0];
+        self.emit(Pipe::Prim, Bind::None, &inst);
+    }
+
+    fn text(&mut self, origin: &Point, layout: &TextLayout, colors: &[Color]) {
+        if colors.is_empty() || layout.glyphs.is_empty() {
+            return;
+        }
+        let f = self.frames.last().expect("frame stack");
+        let (o, s, scissor) = (f.origin, f.scale, f.scissor);
+        let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
+        let area = f
+            .px(&Rect::new(origin.x, origin.y, layout.size.w, layout.size.h))
+            .outset((2.0 + 0.3 * em) * s);
+        if !self.visible(&area) {
+            return;
+        }
+        let clip = self.clip_set();
+        for g in &layout.glyphs {
+            let color = colors[(g.run as usize).min(colors.len() - 1)];
+            if color.a <= 0.0 {
+                continue;
+            }
+            // Quarter-pixel horizontal phase; the baseline snaps to whole pixels.
+            let q = (((origin.x + g.x - o.x) * s) * 4.0).round() as i32;
+            let (ix, sub) = (q.div_euclid(4), q.rem_euclid(4) as u8);
+            let iy = ((origin.y + g.y - o.y) * s).round() as i32;
+            let key = GlyphRasterKey {
+                font: g.font,
+                id: g.id,
+                size_64: (g.size * s * 64.0).round().max(1.0) as u32,
+                subpixel: sub,
+            };
+            let Some(e) = self.atlas.get(
+                self.device,
+                self.queue,
+                self.gpu,
+                &mut *self.fonts,
+                key,
+                self.frame,
+            ) else {
+                continue;
+            };
+            // `top` is the distance from the baseline up to the bitmap's first row.
+            let (x, y) = (ix + e.left, iy - e.top);
+            let gr = IRect {
+                x0: x,
+                y0: y,
+                x1: x + e.w as i32,
+                y1: y + e.h as i32,
+            };
+            if gr.intersect(&scissor).is_empty() {
+                continue;
+            }
+            let inst = GlyphInst {
+                pos: [x as f32, y as f32, e.w as f32, e.h as f32],
+                color: col4(&color),
+                meta: [e.x, e.y, clip, 0],
+            };
+            let pipe = if self.atlas.pages[e.page].color {
+                Pipe::GlyphColor
+            } else {
+                Pipe::GlyphMask
+            };
+            self.emit(pipe, Bind::Page(e.page), &inst);
+            self.s.glyphs += 1;
+        }
+    }
+
+    fn image(&mut self, rect: &Rect, radii: &Radii, image: &Arc<ImageData>, opacity: f32) {
+        if opacity <= 0.0 {
+            return;
+        }
+        let f = self.frames.last().expect("frame stack");
+        let scale = f.scale;
+        let r = snap(&f.px(rect));
+        if r.is_empty() || !self.visible(&r) {
+            return;
+        }
+        if !self
+            .images
+            .ensure(self.device, self.queue, self.gpu, image, self.frame)
+        {
+            return;
+        }
+        let rr = radii_px(scale, radii, rect, &r);
+        let inst = ImageInst {
+            rect: rect4(&r),
+            radii: radii_arr(&rr),
+            params: [opacity.min(1.0), 0.0, 0.0, 0.0],
+            meta: [self.clip_set(), 0, 0, 0],
+        };
+        self.emit(Pipe::Image, Bind::Image(image.id), &inst);
+    }
+
+    // ---- layers ------------------------------------------------------------------------------
+
+    /// Starts a layer; false when it draws nothing in the damaged area (its commands are skipped).
+    fn push_layer(&mut self, idx: usize, l: &Layer) -> bool {
+        let f = self.frames.last().expect("frame stack");
+        let (origin, s, scissor) = (f.origin, f.scale, f.scissor);
+        if l.opacity <= 0.0 || l.bounds.is_empty() || scissor.is_empty() {
+            return false;
+        }
+        let identity = l.transform.is_identity();
+        if l.opacity >= 1.0
+            && l.blend == BlendMode::Normal
+            && l.filters.is_empty()
+            && l.backdrop.is_empty()
+            && identity
+        {
+            self.push_clip(&l.bounds, &Radii::ZERO);
+            self.kinds.push(LayerKind::Inline);
+            return true;
+        }
+        // The part of the layer that can reach the damaged area, in its own (pre-transform) space.
+        let sc_l = Rect::new(
+            scissor.x0 as f32 / s + origin.x,
+            scissor.y0 as f32 / s + origin.y,
+            (scissor.x1 - scissor.x0) as f32 / s,
+            (scissor.y1 - scissor.y0) as f32 / s,
+        );
+        let pre = if identity {
+            sc_l
+        } else {
+            match l.transform.invert() {
+                Some(inv) => inv.map_rect(&sc_l),
+                None => return false,
+            }
+        };
+        let vis = l.bounds.intersect(&pre.outset(filters::outset(&l.filters)));
+        if vis.is_empty() {
+            return false;
+        }
+        if !l.backdrop.is_empty() {
+            self.backdrop(l);
+        }
+        let [a, b, c, d, ..] = l.transform.m;
+        let k = if identity {
+            1.0
+        } else {
+            (a * d - b * c).abs().sqrt().clamp(1.0, 2.0)
+        };
+        let rs = s * k;
+        let max = self.gpu.max_dim as f32;
+        let lo_x = ((vis.x - origin.x) * rs).floor();
+        let lo_y = ((vis.y - origin.y) * rs).floor();
+        let w = (((vis.right() - origin.x) * rs).ceil() - lo_x).clamp(1.0, max) as u32;
+        let h = (((vis.bottom() - origin.y) * rs).ceil() - lo_y).clamp(1.0, max) as u32;
+        let lorigin = Point::new(origin.x + lo_x / rs, origin.y + lo_y / rs);
+        let tex = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
+        let mut frame = Frame::new(
+            tex,
+            w,
+            h,
+            lorigin,
+            rs,
+            IRect {
+                x0: 0,
+                y0: 0,
+                x1: w as i32,
+                y1: h as i32,
+            },
+        );
+        frame.clear = Some([0.0; 4]);
+        frame.xf = l.transform;
+        self.frames.push(frame);
+        self.kinds.push(LayerKind::Offscreen(idx));
+        true
+    }
+
+    fn pop_layer(&mut self) {
+        match self.kinds.pop() {
+            None => {}
+            Some(LayerKind::Inline) => self.pop_clip(),
+            Some(LayerKind::Offscreen(idx)) => {
+                let list = self.list;
+                let Cmd::PushLayer(l) = &list.cmds[idx] else {
+                    return;
+                };
+                let mut f = self.frames.pop().expect("layer frame");
+                Self::flush(self.s, self.pool, self.frame, &mut f);
+                let img = LayerImage {
+                    tex: f.tex,
+                    origin: f.origin,
+                    ts: f.scale,
+                    w: f.w,
+                    h: f.h,
+                };
+                let plan = filters::plan(&l.filters);
+                let (img, tail) = self.apply_filters(img, &plan, false);
+                self.composite_layer(l, img, tail.as_ref());
+            }
+        }
+    }
+
+    /// Maps image texels to the pixels of a target at (`dest_origin`, `dest_scale`) through `t`
+    /// (logical space): returns `[A B C D E F]` with `px = (A qx + C qy + E, B qx + D qy + F)`.
+    fn img_matrix(
+        img: &LayerImage,
+        t: &Transform,
+        dest_origin: Point,
+        dest_scale: f32,
+    ) -> [f32; 6] {
+        let [a, b, c, d, e, f] = t.m;
+        let k = dest_scale / img.ts;
+        let (ox, oy) = (img.origin.x, img.origin.y);
+        [
+            a * k,
+            b * k,
+            c * k,
+            d * k,
+            (a * ox + c * oy + e - dest_origin.x) * dest_scale,
+            (b * ox + d * oy + f - dest_origin.y) * dest_scale,
+        ]
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn comp_inst(
+        &self,
+        img: &LayerImage,
+        m: [f32; 6],
+        opacity: f32,
+        clip: u32,
+        cm: Option<&ColorMatrix>,
+        edge_aa: bool,
+        blend_id: u32,
+        dest: (i32, i32),
+    ) -> CompInst {
+        let t = self.pool.get(img.tex);
+        CompInst {
+            m0: [m[0], m[1], m[2], m[3]],
+            m1: [m[4], m[5], img.w as f32, img.h as f32],
+            tex: [
+                t.w as f32,
+                t.h as f32,
+                opacity,
+                if edge_aa { 1.0 } else { 0.0 },
+            ],
+            cm: cm.map_or([[0.0; 4]; 4], |c| c.columns()),
+            off: cm.map_or([0.0; 4], |c| c.off),
+            meta: [
+                clip,
+                u32::from(cm.is_some()) | (blend_id << 8),
+                dest.0 as u32,
+                dest.1 as u32,
+            ],
+        }
+    }
+
+    /// Runs the filter steps; a trailing colour matrix is returned for the composite to apply.
+    fn apply_filters(
+        &mut self,
+        mut img: LayerImage,
+        plan: &[Fx],
+        clamp: bool,
+    ) -> (LayerImage, Option<ColorMatrix>) {
+        let n = plan.len();
+        for (i, st) in plan.iter().enumerate() {
+            match *st {
+                Fx::Matrix(m) => {
+                    if i + 1 == n {
+                        return (img, Some(m));
+                    }
+                    img = self.cm_pass(img, &m);
+                }
+                Fx::Blur(sigma) => {
+                    if let Some(b) = self.blur_image(&img, sigma, clamp) {
+                        self.pool.free(img.tex, self.frame);
+                        img = b;
+                    }
+                }
+                Fx::Shadow { x, y, sigma, color } => {
+                    img = self.shadow_image(img, x, y, sigma, color)
+                }
+            }
+        }
+        (img, None)
+    }
+
+    fn full_scissor(w: u32, h: u32) -> IRect {
+        IRect {
+            x0: 0,
+            y0: 0,
+            x1: w as i32,
+            y1: h as i32,
+        }
+    }
+
+    fn cm_pass(&mut self, img: LayerImage, m: &ColorMatrix) -> LayerImage {
+        let dst = self
+            .pool
+            .alloc(self.device, self.gpu, img.w, img.h, self.frame);
+        let inst = self.comp_inst(
+            &img,
+            [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+            1.0,
+            0,
+            Some(m),
+            false,
+            0,
+            (0, 0),
+        );
+        let mut draws = Vec::with_capacity(1);
+        push_draw(
+            &mut self.s.bytes,
+            &mut draws,
+            Pipe::Replace,
+            Bind::Tex(img.tex),
+            Self::full_scissor(img.w, img.h),
+            &inst,
+        );
+        self.s.steps.push(Step::Pass {
+            target: dst,
+            clear: Some([0.0; 4]),
+            draws,
+        });
+        self.pool.free(img.tex, self.frame);
+        LayerImage { tex: dst, ..img }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn fx_pass(
+        &mut self,
+        dst: usize,
+        dims: (u32, u32),
+        pipe: Pipe,
+        src: usize,
+        off: u32,
+        valid: (u32, u32),
+        sigma: f32,
+        dir: (f32, f32),
+        clamp: bool,
+    ) {
+        let inst = FxInst {
+            quad: [0.0, 0.0, dims.0 as f32, dims.1 as f32],
+            a: [off as f32, off as f32, valid.0 as f32, valid.1 as f32],
+            b: [sigma, dir.0, dir.1, if clamp { 1.0 } else { 0.0 }],
+        };
+        let mut draws = Vec::with_capacity(1);
+        push_draw(
+            &mut self.s.bytes,
+            &mut draws,
+            pipe,
+            Bind::Tex(src),
+            Self::full_scissor(dims.0, dims.1),
+            &inst,
+        );
+        self.s.steps.push(Step::Pass {
+            target: dst,
+            clear: Some([0.0; 4]),
+            draws,
+        });
+    }
+
+    /// Gaussian blur with downsampling for large sigma: halve until sigma is small, blur
+    /// horizontally then vertically at that size. `clamp` replicates edge texels (backdrops);
+    /// otherwise the image is padded by 3σ of transparent texels so the blur can spread.
+    /// Returns `None` when the blur is negligible. The source texture is left to the caller.
+    fn blur_image(&mut self, img: &LayerImage, sigma_l: f32, clamp: bool) -> Option<LayerImage> {
+        let sigma_src = sigma_l * img.ts;
+        if sigma_src < 0.05 {
+            return None;
+        }
+        let mut sigma = sigma_src;
+        let mut f = 1u32;
+        while sigma > 4.0 && f < 32 {
+            sigma *= 0.5;
+            f *= 2;
+        }
+        let pad = if clamp {
+            0
+        } else {
+            ((3.0 * sigma_src).ceil() as u32 + 1).div_ceil(f) * f
+        };
+        let mut dims = (
+            (img.w + 2 * pad).div_ceil(f) * f,
+            (img.h + 2 * pad).div_ceil(f) * f,
+        );
+        let (mut src, mut owned, mut valid, mut off, mut k) =
+            (img.tex, false, (img.w, img.h), pad, f);
+        while k > 1 {
+            dims = (dims.0 / 2, dims.1 / 2);
+            let dst = self
+                .pool
+                .alloc(self.device, self.gpu, dims.0, dims.1, self.frame);
+            self.fx_pass(
+                dst,
+                dims,
+                Pipe::Down,
+                src,
+                off,
+                valid,
+                0.0,
+                (0.0, 0.0),
+                clamp,
+            );
+            if owned {
+                self.pool.free(src, self.frame);
+            }
+            (src, owned, valid, off, k) = (dst, true, dims, 0, k / 2);
+        }
+        let t1 = self
+            .pool
+            .alloc(self.device, self.gpu, dims.0, dims.1, self.frame);
+        self.fx_pass(
+            t1,
+            dims,
+            Pipe::Blur,
+            src,
+            off,
+            valid,
+            sigma,
+            (1.0, 0.0),
+            clamp,
+        );
+        if owned {
+            self.pool.free(src, self.frame);
+        }
+        let t2 = self
+            .pool
+            .alloc(self.device, self.gpu, dims.0, dims.1, self.frame);
+        self.fx_pass(t2, dims, Pipe::Blur, t1, 0, dims, sigma, (0.0, 1.0), clamp);
+        self.pool.free(t1, self.frame);
+        Some(LayerImage {
+            tex: t2,
+            origin: Point::new(
+                img.origin.x - pad as f32 / img.ts,
+                img.origin.y - pad as f32 / img.ts,
+            ),
+            ts: img.ts / f as f32,
+            w: dims.0,
+            h: dims.1,
+        })
+    }
+
+    /// A blurred, tinted, offset copy of the alpha under the content.
+    fn shadow_image(
+        &mut self,
+        img: LayerImage,
+        x: f32,
+        y: f32,
+        sigma: f32,
+        color: Color,
+    ) -> LayerImage {
+        let blurred = self.blur_image(&img, sigma, false);
+        let sh = blurred.unwrap_or(img);
+        let extent = |i: &LayerImage| {
+            Rect::new(i.origin.x, i.origin.y, i.w as f32 / i.ts, i.h as f32 / i.ts)
+        };
+        let u = extent(&img).union(&extent(&sh).translate(Point::new(x, y)));
+        let ts = img.ts;
+        let max = self.gpu.max_dim as f32;
+        let lo_x = ((u.x - img.origin.x) * ts).floor();
+        let lo_y = ((u.y - img.origin.y) * ts).floor();
+        let w = (((u.right() - img.origin.x) * ts).ceil() - lo_x).clamp(1.0, max) as u32;
+        let h = (((u.bottom() - img.origin.y) * ts).ceil() - lo_y).clamp(1.0, max) as u32;
+        let origin = Point::new(img.origin.x + lo_x / ts, img.origin.y + lo_y / ts);
+        let out = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
+        let sc = Self::full_scissor(w, h);
+        let mut draws = Vec::with_capacity(2);
+        let tint = ColorMatrix::tint(color);
+        let m = Self::img_matrix(&sh, &Transform::translate(x, y), origin, ts);
+        let inst = self.comp_inst(&sh, m, 1.0, 0, Some(&tint), false, 0, (0, 0));
+        push_draw(
+            &mut self.s.bytes,
+            &mut draws,
+            Pipe::Normal,
+            Bind::Tex(sh.tex),
+            sc,
+            &inst,
+        );
+        let m = Self::img_matrix(&img, &Transform::IDENTITY, origin, ts);
+        let inst = self.comp_inst(&img, m, 1.0, 0, None, false, 0, (0, 0));
+        push_draw(
+            &mut self.s.bytes,
+            &mut draws,
+            Pipe::Normal,
+            Bind::Tex(img.tex),
+            sc,
+            &inst,
+        );
+        self.s.steps.push(Step::Pass {
+            target: out,
+            clear: Some([0.0; 4]),
+            draws,
+        });
+        if blurred.is_some() {
+            self.pool.free(sh.tex, self.frame);
+        }
+        self.pool.free(img.tex, self.frame);
+        LayerImage {
+            tex: out,
+            origin,
+            ts,
+            w,
+            h,
+        }
+    }
+
+    /// Draws a finished layer image into the current target.
+    fn composite_layer(&mut self, l: &Layer, img: LayerImage, tail: Option<&ColorMatrix>) {
+        let f = self.frames.last().expect("frame stack");
+        let (porigin, ps, scissor, ptex) = (f.origin, f.scale, f.scissor, f.tex);
+        let m = Self::img_matrix(&img, &l.transform, porigin, ps);
+        let (w, h) = (img.w as f32, img.h as f32);
+        let corner = |qx: f32, qy: f32| {
+            Point::new(m[0] * qx + m[2] * qy + m[4], m[1] * qx + m[3] * qy + m[5])
+        };
+        let pts = [
+            corner(0.0, 0.0),
+            corner(w, 0.0),
+            corner(0.0, h),
+            corner(w, h),
+        ];
+        let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+        for p in pts {
+            x0 = x0.min(p.x);
+            y0 = y0.min(p.y);
+            x1 = x1.max(p.x);
+            y1 = y1.max(p.y);
+        }
+        let bi = IRect::round_out(&Rect::new(x0 - 1.0, y0 - 1.0, x1 - x0 + 2.0, y1 - y0 + 2.0))
+            .intersect(&scissor);
+        if bi.is_empty() {
+            self.pool.free(img.tex, self.frame);
+            return;
+        }
+        let (pipe, blend_id) = match l.blend {
+            BlendMode::Normal => (Pipe::Normal, 0),
+            BlendMode::Plus => (Pipe::Plus, 0),
+            BlendMode::DestinationIn => (Pipe::DstIn, 0),
+            BlendMode::DestinationOut => (Pipe::DstOut, 0),
+            BlendMode::Multiply => (Pipe::Adv, 1),
+            BlendMode::Screen => (Pipe::Adv, 2),
+            BlendMode::Overlay => (Pipe::Adv, 3),
+            BlendMode::Darken => (Pipe::Adv, 4),
+            BlendMode::Lighten => (Pipe::Adv, 5),
+        };
+        let clip = self.clip_set();
+        let mut bind = Bind::Tex(img.tex);
+        let mut dest = (0, 0);
+        if pipe == Pipe::Adv {
+            // Separable blend modes read the destination: end the pass and snapshot the area.
+            self.flush_top();
+            let d = self
+                .pool
+                .alloc(self.device, self.gpu, bi.w(), bi.h(), self.frame);
+            self.s.steps.push(Step::Copy {
+                src: ptex,
+                dst: d,
+                x: bi.x0 as u32,
+                y: bi.y0 as u32,
+                w: bi.w(),
+                h: bi.h(),
+            });
+            let bg = self.gpu.adv_bind(
+                self.device,
+                &self.pool.get(img.tex).view,
+                &self.pool.get(d).view,
+            );
+            self.s.adv.push(bg);
+            bind = Bind::Adv(self.s.adv.len() - 1);
+            dest = (bi.x0, bi.y0);
+            self.hold(d);
+        }
+        let identity = l.transform.is_identity();
+        let inst = self.comp_inst(
+            &img,
+            m,
+            l.opacity.clamp(0.0, 1.0),
+            clip,
+            tail,
+            !identity,
+            blend_id,
+            dest,
+        );
+        self.emit(pipe, bind, &inst);
+        self.hold(img.tex);
+    }
+
+    /// Backdrop filters: copy what is behind the layer (plus the filter reach), filter it, and
+    /// draw it back inside the layer's rounded box, replacing what was there.
+    fn backdrop(&mut self, l: &Layer) {
+        let f = self.frames.last().expect("frame stack");
+        let (porigin, ps, scissor, pw, ph, ptex) = (f.origin, f.scale, f.scissor, f.w, f.h, f.tex);
+        let bpx = f.px(&l.transform.map_rect(&l.bounds));
+        let bi = IRect::round_out(&bpx).intersect(&scissor);
+        if bi.is_empty() {
+            return;
+        }
+        let reach = (filters::outset(&l.backdrop) * ps).ceil() as i32;
+        let r = bi.outset(reach).intersect(&Self::full_scissor(pw, ph));
+        self.flush_top();
+        let tex = self
+            .pool
+            .alloc(self.device, self.gpu, r.w(), r.h(), self.frame);
+        self.s.steps.push(Step::Copy {
+            src: ptex,
+            dst: tex,
+            x: r.x0 as u32,
+            y: r.y0 as u32,
+            w: r.w(),
+            h: r.h(),
+        });
+        let img = LayerImage {
+            tex,
+            origin: Point::new(porigin.x + r.x0 as f32 / ps, porigin.y + r.y0 as f32 / ps),
+            ts: ps,
+            w: r.w(),
+            h: r.h(),
+        };
+        let plan = filters::plan(&l.backdrop);
+        let (img, tail) = self.apply_filters(img, &plan, true);
+
+        let [a, b, ..] = l.transform.m;
+        let xs = (a * a + b * b).sqrt();
+        let shape = snap(&bpx);
+        let rr = radii_px(
+            ps,
+            &Radii {
+                tl: l.radii.tl * xs,
+                tr: l.radii.tr * xs,
+                br: l.radii.br * xs,
+                bl: l.radii.bl * xs,
+            },
+            &Rect::new(0.0, 0.0, bpx.w / ps, bpx.h / ps),
+            &shape,
+        );
+        let clip = self.clip_set();
+        let mut erase = PrimInst::zeroed();
+        erase.quad = rect4(&shape);
+        erase.rect = erase.quad;
+        erase.radii = radii_arr(&rr);
+        erase.p[0] = [1.0; 4];
+        erase.meta = [0, clip, 0, 0];
+        self.emit_sc(Pipe::Erase, Bind::None, bi, &erase);
+
+        let extra = ClipEnt {
+            rect: shape,
+            radii: radii_arr(&rr),
+            round: !rr.is_zero(),
+            sc: bi,
+        };
+        let set = if extra.round {
+            let f = self.frames.last().expect("frame stack");
+            build_set(&mut self.s.clips, &f.clips, Some(&extra))
+        } else {
+            clip
+        };
+        let m = Self::img_matrix(&img, &Transform::IDENTITY, porigin, ps);
+        let inst = self.comp_inst(&img, m, 1.0, set, tail.as_ref(), false, 0, (0, 0));
+        let sc = bi.intersect(&IRect::round(&shape));
+        self.emit_sc(Pipe::Plus, Bind::Tex(img.tex), sc, &inst);
+        self.hold(img.tex);
+    }
+}

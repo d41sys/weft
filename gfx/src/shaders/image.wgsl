@@ -1,0 +1,41 @@
+// Images scaled into a rounded rect. Instance: rect, radii, params (opacity), mt (clip set).
+
+@group(1) @binding(0) var img: texture_2d<f32>;
+@group(1) @binding(1) var samp: sampler;
+
+struct II {
+    @builtin(vertex_index) vi: u32,
+    @location(0) rect: vec4<f32>,
+    @location(1) radii: vec4<f32>,
+    @location(2) params: vec4<f32>,
+    @location(3) mt: vec4<u32>,
+};
+
+struct IO {
+    @builtin(position) pos: vec4<f32>,
+    @location(0) @interpolate(flat) rect: vec4<f32>,
+    @location(1) @interpolate(flat) radii: vec4<f32>,
+    @location(2) @interpolate(flat) params: vec4<f32>,
+    @location(3) @interpolate(flat) mt: vec4<u32>,
+};
+
+@vertex fn vs_image(in: II) -> IO {
+    let c = corner_of(in.vi);
+    let p = in.rect.xy - vec2<f32>(1.0) + c * (in.rect.zw + vec2<f32>(2.0));
+    var o: IO;
+    o.pos = to_ndc(p);
+    o.rect = in.rect;
+    o.radii = in.radii;
+    o.params = in.params;
+    o.mt = in.mt;
+    return o;
+}
+
+@fragment fn fs_image(in: IO) -> @location(0) vec4<f32> {
+    let p = in.pos.xy;
+    let hs = in.rect.zw * 0.5;
+    let cov = cov_of(sd_rrect(p - (in.rect.xy + hs), hs, in.radii));
+    let uv = clamp((p - in.rect.xy) / in.rect.zw, vec2<f32>(0.0), vec2<f32>(1.0));
+    let c = textureSampleLevel(img, samp, uv, 0.0);
+    return c * (cov * in.params.x * clip_cov(p, in.mt.x));
+}
