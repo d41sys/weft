@@ -2284,6 +2284,7 @@ version = "0.1.0"
 dependencies = [
  "serde_json",
  "taffy",
+ "weft-anim",
  "weft-base",
  "weft-gfx",
  "weft-platform",

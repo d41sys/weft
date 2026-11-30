@@ -1,5 +1,6 @@
 //! A centred card: a title, a paragraph that wraps, and a switch. The switch takes the pointer
 //! (hover and pressed fills, a hand cursor) and the keyboard (Tab to it, Space or Enter flips it).
+//! The knob slides to its side with a spring and the track fades to its colour.
 //!
 //! ```text
 //! cargo run -p weft --example hello                       # a window
@@ -7,7 +8,10 @@
 //! cargo run -p weft --example hello -- --tree
 //! ```
 
-use weft::{Align, Args, Color, Cursor, El, Justify, Role, Shadow, col, el, row, text};
+use weft::motion::Motion;
+use weft::{
+    Align, Args, Color, Cursor, El, Justify, Role, Scheme, Shadow, Theme, col, el, row, text,
+};
 
 struct Hello {
     on: bool,
@@ -60,7 +64,7 @@ fn palette(dark: bool) -> Palette {
     }
 }
 
-fn switch(on: bool, p: &Palette) -> El<Hello> {
+fn switch(on: bool, p: &Palette, m: &weft::Motion) -> El<Hello> {
     row()
         .key("switch")
         .role(Role::Switch)
@@ -84,6 +88,7 @@ fn switch(on: bool, p: &Palette) -> El<Hello> {
         } else {
             p.track_off_pressed
         })
+        .animate(Motion::ease(m.normal))
         .cursor(Cursor::Pointer)
         .focusable()
         .align(Align::Center)
@@ -94,12 +99,14 @@ fn switch(on: bool, p: &Palette) -> El<Hello> {
                 .size(24.0, 24.0)
                 .radius(12.0)
                 .fill(Color::WHITE)
+                .animate(m.spring_snappy)
                 .shadow(Shadow::new(0.0, 1.0, 3.0, 0.0, Color::rgba8(0, 0, 0, 70))),
         )
 }
 
 fn view(s: &Hello) -> El<Hello> {
     let p = palette(s.dark);
+    let m = Theme::for_scheme(Scheme::from_dark(s.dark)).motion;
     el().fill(p.page).center().child(
         col()
             .key("card")
@@ -131,7 +138,7 @@ fn view(s: &Hello) -> El<Hello> {
                     .align(Align::Center)
                     .justify(Justify::SpaceBetween)
                     .child(text("Notifications").font_size(15.0).color(p.title))
-                    .child(switch(s.on, &p)),
+                    .child(switch(s.on, &p, &m)),
             ),
     )
 }

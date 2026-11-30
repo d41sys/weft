@@ -16,6 +16,62 @@ fn ink(dark: bool) -> Color {
     }
 }
 
+/// The colour of a text node's text.
+pub(crate) fn text_color<S>(n: &Node<S>, dark: bool) -> Color {
+    n.props.color.unwrap_or_else(|| ink(dark))
+}
+
+/// The fill the node's state asks for: its own, or the hover or pressed one.
+pub(crate) fn fill_target<S>(n: &Node<S>, disabled: bool) -> Option<Color> {
+    let p = &n.props;
+    if disabled {
+        p.fill
+    } else if n.pressed && p.pressed_fill.is_some() {
+        p.pressed_fill
+    } else if n.hovered && p.hover_fill.is_some() {
+        p.hover_fill
+    } else {
+        p.fill
+    }
+}
+
+/// What a node looks like now: the values its state asks for, or, when they are moving, the
+/// values they have got to.
+struct Look {
+    rect: Rect,
+    xf: Transform,
+    opacity: f32,
+    radius: f32,
+    fill: Option<Color>,
+    border: Option<Color>,
+    text: Color,
+}
+
+fn look<S>(n: &Node<S>, dark: bool, disabled: bool) -> Look {
+    let (rect, xf) = n.shape();
+    let p = &n.props;
+    match &n.anim {
+        Some(a) => Look {
+            rect,
+            xf,
+            opacity: a.opacity(),
+            radius: a.radius(),
+            fill: a.fill(),
+            border: a.border(),
+            text: a.text().unwrap_or_else(|| text_color(n, dark)),
+        },
+        None => Look {
+            rect,
+            xf,
+            opacity: p.opacity,
+            radius: p.radius,
+            fill: fill_target(n, disabled),
+            border: p.border.map(|(_, c)| c),
+            text: text_color(n, dark),
+        },
+    }
+}
+
 fn paper(dark: bool) -> Color {
     if dark {
         Color::rgba8(28, 28, 30, 255)
@@ -52,23 +108,27 @@ pub(crate) fn display_list<S>(
     }
 }
 
-/// The area everything the node draws can touch: its box, its shadow and its descendants.
+/// The area everything the node draws can touch, in its own space: its box, its shadow and
+/// its descendants, each where its own transform puts it.
 fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
     let n = &nodes[i];
-    let mut r = n.rect;
+    let (rect, _) = n.shape();
+    let mut r = rect;
     if let Some(s) = n.props.shadow {
         let reach = s.blur + s.spread.max(0.0);
         let sh = Rect::new(
-            n.rect.x + s.offset.x - reach,
-            n.rect.y + s.offset.y - reach,
-            n.rect.w + 2.0 * reach,
-            n.rect.h + 2.0 * reach,
+            rect.x + s.offset.x - reach,
+            rect.y + s.offset.y - reach,
+            rect.w + 2.0 * reach,
+            rect.h + 2.0 * reach,
         );
         r = r.union(&sh);
     }
     if !n.props.clip {
         for &c in &n.children {
-            r = r.union(&visual_bounds(nodes, c));
+            let b = visual_bounds(nodes, c);
+            let (_, xf) = nodes[c].shape();
+            r = r.union(&if xf.is_identity() { b } else { xf.map_rect(&b) });
         }
     }
     r
@@ -85,16 +145,17 @@ fn node<S>(
     let n = &nodes[i];
     let p = &n.props;
     let disabled = disabled || p.disabled;
-    let rect = n.rect;
-    let radii = Radii::all(p.radius).clamp_to(rect.size());
-    let layer = p.opacity < 1.0;
+    let look = look(n, dark, disabled);
+    let rect = look.rect;
+    let radii = Radii::all(look.radius).clamp_to(rect.size());
+    let layer = look.opacity < 1.0 || !look.xf.is_identity();
     if layer {
         cmds.push(Cmd::PushLayer(Layer {
             id: i as u64 + 1,
             bounds: visual_bounds(nodes, i),
             radii: Radii::ZERO,
-            opacity: p.opacity.clamp(0.0, 1.0),
-            transform: Transform::IDENTITY,
+            opacity: look.opacity.clamp(0.0, 1.0),
+            transform: look.xf,
             blend: BlendMode::Normal,
             filters: Vec::new(),
             backdrop: Vec::new(),
@@ -111,23 +172,14 @@ fn node<S>(
             inset: false,
         });
     }
-    let fill = if disabled {
-        p.fill
-    } else if n.pressed && p.pressed_fill.is_some() {
-        p.pressed_fill
-    } else if n.hovered && p.hover_fill.is_some() {
-        p.hover_fill
-    } else {
-        p.fill
-    };
-    if let Some(color) = fill {
+    if let Some(color) = look.fill {
         cmds.push(Cmd::Rect {
             rect,
             radii,
             paint: Paint::Solid(color),
         });
     }
-    if let Some((width, color)) = p.border
+    if let (Some((width, _)), Some(color)) = (p.border, look.border)
         && width > 0.0
     {
         cmds.push(Cmd::Border {
@@ -146,11 +198,10 @@ fn node<S>(
             rect.x + n.border[3] + n.padding[3],
             rect.y + n.border[0] + n.padding[0],
         );
-        let color = p.color.unwrap_or_else(|| ink(dark));
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
-            colors: Arc::from([color]),
+            colors: Arc::from([look.text]),
         });
     }
     for &c in &n.children {
@@ -169,7 +220,7 @@ fn node<S>(
         );
         cmds.push(Cmd::Border {
             rect: outer,
-            radii: Radii::all(p.radius + reach).clamp_to(outer.size()),
+            radii: Radii::all(look.radius + reach).clamp_to(outer.size()),
             widths: Edges::all(RING_WIDTH),
             colors: Edges::all(p.focus_ring.unwrap_or_else(ring_color)),
             kind: BorderKind::Solid,
