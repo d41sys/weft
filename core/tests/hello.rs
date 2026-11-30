@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use serde_json::Value;
-use weft::{Align, Color, El, Justify, Role, Runtime, Shadow, col, el, row, text};
+use weft::{Align, Color, Cx, El, Justify, Role, Runtime, Shadow, col, el, row, text};
 
 const RED: Color = Color::new(0.9, 0.1, 0.1, 1.0);
 const BLUE: Color = Color::new(0.1, 0.2, 0.9, 1.0);
@@ -13,7 +13,7 @@ struct Toggle {
     presses: u32,
 }
 
-fn toggle_view(s: &Toggle) -> El<Toggle> {
+fn toggle_view(s: &Toggle, _: &Cx) -> El<Toggle> {
     col()
         .pad(20.0)
         .gap(10.0)
@@ -69,7 +69,7 @@ fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
 
 #[test]
 fn row_with_two_growing_children_splits_the_width() {
-    fn plain(_: &()) -> El<()> {
+    fn plain(_: &(), _: &Cx) -> El<()> {
         row()
             .child(el().key("a").grow(1.0))
             .child(el().key("b").grow(1.0))
@@ -81,7 +81,7 @@ fn row_with_two_growing_children_splits_the_width() {
     assert_eq!((b.x, b.w), (200.0, 200.0));
     assert_eq!(a.h, 300.0, "children stretch across the row");
 
-    fn spaced(_: &()) -> El<()> {
+    fn spaced(_: &(), _: &Cx) -> El<()> {
         row()
             .pad(20.0)
             .gap(10.0)
@@ -98,7 +98,7 @@ fn row_with_two_growing_children_splits_the_width() {
 
 #[test]
 fn grow_shares_the_free_space_by_factor() {
-    fn view(_: &()) -> El<()> {
+    fn view(_: &(), _: &Cx) -> El<()> {
         row()
             .child(el().key("a").grow(1.0))
             .child(el().key("b").grow(3.0))
@@ -112,7 +112,7 @@ fn grow_shares_the_free_space_by_factor() {
 
 #[test]
 fn absolute_children_sit_at_their_edges() {
-    fn view(_: &()) -> El<()> {
+    fn view(_: &(), _: &Cx) -> El<()> {
         el().child(
             el().key("corner")
                 .absolute()
@@ -183,7 +183,7 @@ fn press_at_runs_the_deepest_handler_and_nothing_else() {
 #[test]
 fn long_text_wraps_to_the_width_it_gets() {
     struct Words;
-    fn view(_: &Words) -> El<Words> {
+    fn view(_: &Words, _: &Cx) -> El<Words> {
         col().pad(10.0).gap(10.0).child(
             col().w(200.0).child(text("Short").key("one")).child(
                 text(
@@ -242,7 +242,7 @@ fn the_tree_has_role_text_key_and_bounds() {
 #[test]
 fn snapshot_has_the_requested_size_and_is_not_flat() {
     struct Card;
-    fn view(_: &Card) -> El<Card> {
+    fn view(_: &Card, _: &Cx) -> El<Card> {
         el().fill(Color::WHITE).center().child(
             col()
                 .size(120.0, 80.0)

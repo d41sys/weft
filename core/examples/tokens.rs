@@ -1,16 +1,12 @@
-//! A page of the theme's tokens: swatches, type, spacing, radii and shadows. Press the
-//! button to switch between light and dark.
+//! A page of the theme's tokens: swatches, type, spacing, radii and shadows. The tokens come
+//! from `cx.theme()`, so the page follows the system appearance (`--dark`, or `dark on` in a script).
 //!
 //! ```text
 //! cargo run -p weft --example tokens
 //! cargo run -p weft --example tokens -- --snap out.png --size 900x700 [--dark]
 //! ```
 
-use weft::{Align, Args, Color, El, Justify, Role, Scheme, Shadow, Theme, col, el, row, text};
-
-struct Page {
-    theme: Theme,
-}
+use weft::{Align, Args, Color, Cx, El, Justify, Role, Shadow, Theme, col, el, row, text};
 
 fn hex(c: Color) -> String {
     let [r, g, b, a] = c.to_rgba8();
@@ -21,7 +17,7 @@ fn hex(c: Color) -> String {
     }
 }
 
-fn heading(t: &Theme, label: &str) -> El<Page> {
+fn heading(t: &Theme, label: &str) -> El<()> {
     text(label)
         .role(Role::Heading)
         .font_size(t.text.sm.size)
@@ -29,7 +25,7 @@ fn heading(t: &Theme, label: &str) -> El<Page> {
         .color(t.colors.text_muted)
 }
 
-fn swatch(t: &Theme, name: &str, color: Color, w: f32) -> El<Page> {
+fn swatch(t: &Theme, name: &str, color: Color, w: f32) -> El<()> {
     col()
         .key(format!("swatch-{name}"))
         .w(w)
@@ -53,36 +49,17 @@ fn swatch(t: &Theme, name: &str, color: Color, w: f32) -> El<Page> {
         )
 }
 
-fn swatches(t: &Theme, items: &[(&str, Color)], w: f32) -> El<Page> {
+fn swatches(t: &Theme, items: &[(&str, Color)], w: f32) -> El<()> {
     row()
         .gap(t.spacing.s3)
         .children(items.iter().map(|(n, c)| swatch(t, n, *c, w)))
 }
 
-fn section(t: &Theme, label: &str, body: El<Page>) -> El<Page> {
+fn section(t: &Theme, label: &str, body: El<()>) -> El<()> {
     col().gap(t.spacing.s3).child(heading(t, label)).child(body)
 }
 
-fn button(t: &Theme, label: &str) -> El<Page> {
-    row()
-        .key("scheme")
-        .role(Role::Button)
-        .label(label)
-        .h(36.0)
-        .pad_xy(t.spacing.s4, 0.0)
-        .radius(t.radii.pill)
-        .fill(t.colors.accent)
-        .align(Align::Center)
-        .on_press(|s: &mut Page| s.theme = Theme::for_scheme(s.theme.scheme.other()))
-        .child(
-            text(label)
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
-                .color(t.colors.on_accent),
-        )
-}
-
-fn type_samples(t: &Theme) -> El<Page> {
+fn type_samples(t: &Theme) -> El<()> {
     let ty = &t.text;
     let sample = |name: &str, s: weft::TextSize, weight: u16| {
         row()
@@ -111,7 +88,7 @@ fn type_samples(t: &Theme) -> El<Page> {
         .child(sample("xl", ty.xl, ty.weight.bold))
 }
 
-fn spacing_ladder(t: &Theme) -> El<Page> {
+fn spacing_ladder(t: &Theme) -> El<()> {
     let s = &t.spacing;
     let step = |name: &str, v: f32| {
         col()
@@ -141,7 +118,7 @@ fn spacing_ladder(t: &Theme) -> El<Page> {
     ])
 }
 
-fn radii(t: &Theme) -> El<Page> {
+fn radii(t: &Theme) -> El<()> {
     let r = &t.radii;
     let tile = |name: &str, radius: f32| {
         col()
@@ -167,7 +144,7 @@ fn radii(t: &Theme) -> El<Page> {
     ])
 }
 
-fn shadows(t: &Theme) -> El<Page> {
+fn shadows(t: &Theme) -> El<()> {
     let tile = |name: &str, shadow: Shadow| {
         el().key(format!("shadow-{name}"))
             .size(96.0, 56.0)
@@ -188,10 +165,10 @@ fn shadows(t: &Theme) -> El<Page> {
     ])
 }
 
-fn view(s: &Page) -> El<Page> {
-    let t = &s.theme;
+fn view(_: &(), cx: &Cx) -> El<()> {
+    let t = cx.theme();
     let c = &t.colors;
-    let dark = t.scheme.is_dark();
+    let dark = cx.is_dark();
 
     let colours = col()
         .w(452.0)
@@ -304,16 +281,12 @@ fn view(s: &Page) -> El<Page> {
                             .font_size(t.text.md.size)
                             .color(c.text_muted),
                         ),
-                )
-                .child(button(t, if dark { "Use light" } else { "Use dark" })),
+                ),
         )
         .child(row().gap(t.spacing.s6).child(colours).child(samples))
 }
 
 fn main() -> Result<(), String> {
     let args = Args::from_env()?;
-    let page = Page {
-        theme: Theme::for_scheme(Scheme::from_dark(args.dark)),
-    };
-    args.launch("weft tokens", (900.0, 700.0), page, view)
+    args.launch("weft tokens", (900.0, 700.0), (), view)
 }

@@ -1,7 +1,7 @@
-# The hello example in the dark appearance. Run it with --dark: the example's view sees only
-# its own state, so it takes its colours from that flag and `dark on` alone does not change them.
+# The hello example in the dark appearance: `dark on` changes the theme, the view runs again
+# and the card is drawn with the dark tokens.
 #
-#   cargo run -p weft --example hello -- --dark --script core/scripts/hello-dark.weft
+#   cargo run -p weft --example hello -- --script core/scripts/hello-dark.weft
 dark on
 expect switch checked = false
 press-at 460 261
