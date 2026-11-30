@@ -22,6 +22,8 @@ pub struct Stats {
     pub texts_shaped: u64,
     /// Display lists built.
     pub lists_built: u64,
+    /// Icon bitmaps made: a size an icon had not been drawn at, or one dropped from the cache.
+    pub icons_rasterised: u64,
 }
 
 #[derive(Default)]

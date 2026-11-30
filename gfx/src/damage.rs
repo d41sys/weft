@@ -28,14 +28,25 @@ pub(crate) fn cmds_equal(a: &Cmd, b: &Cmd) -> bool {
                 radii: d1,
                 image: i1,
                 opacity: p1,
+                tint: t1,
+                exact: x1,
             },
             Cmd::Image {
                 rect: r2,
                 radii: d2,
                 image: i2,
                 opacity: p2,
+                tint: t2,
+                exact: x2,
             },
-        ) => r1 == r2 && d1 == d2 && p1 == p2 && (Arc::ptr_eq(i1, i2) || i1.id == i2.id),
+        ) => {
+            r1 == r2
+                && d1 == d2
+                && p1 == p2
+                && t1 == t2
+                && x1 == x2
+                && (Arc::ptr_eq(i1, i2) || i1.id == i2.id)
+        }
         (
             Cmd::Rect {
                 rect: r1,

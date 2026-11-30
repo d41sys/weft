@@ -26,16 +26,18 @@ pub enum Page {
     Buttons,
     Motion,
     Tokens,
+    Icons,
 }
 
 impl Page {
-    pub const ALL: [Page; 6] = [
+    pub const ALL: [Page; 7] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
         Page::Buttons,
         Page::Motion,
         Page::Tokens,
+        Page::Icons,
     ];
 
     pub fn name(self) -> &'static str {
@@ -46,6 +48,7 @@ impl Page {
             Page::Buttons => "Buttons and states",
             Page::Motion => "Motion",
             Page::Tokens => "Tokens",
+            Page::Icons => "Icons",
         }
     }
 
@@ -59,6 +62,7 @@ impl Page {
             Page::Buttons => "buttons",
             Page::Motion => "motion",
             Page::Tokens => "tokens",
+            Page::Icons => "icons",
         }
     }
 
@@ -72,6 +76,9 @@ impl Page {
                 "Easing against springs, a list item that comes and goes, reduced motion."
             }
             Page::Tokens => "The colours, type, spacing, radii and shadows of the theme.",
+            Page::Icons => {
+                "Vector icons drawn at the exact device size and tinted with the text colour."
+            }
         }
     }
 
@@ -107,6 +114,8 @@ pub struct Gallery {
     pub rows: Vec<u32>,
     pub next_row: u32,
     pub reduce: bool,
+    /// Icons: the round button shows the moon rather than the sun.
+    pub moon: bool,
 }
 
 impl Gallery {
@@ -119,6 +128,7 @@ impl Gallery {
             rows: vec![1, 2, 3],
             next_row: 4,
             reduce: false,
+            moon: false,
         }
     }
 }
@@ -223,6 +233,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Buttons => pages::buttons(s, t),
         Page::Motion => pages::motion(s, cx),
         Page::Tokens => pages::tokens(t),
+        Page::Icons => pages::icons(s, t),
     };
     col()
         .key(format!("page-{}", s.page.id()))

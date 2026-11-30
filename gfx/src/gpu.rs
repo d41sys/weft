@@ -35,6 +35,7 @@ pub(crate) struct ImageInst {
     pub rect: [f32; 4],
     pub radii: [f32; 4],
     pub params: [f32; 4],
+    pub tint: [f32; 4],
     pub meta: [u32; 4],
 }
 
@@ -108,8 +109,9 @@ const PRIM_ATTRS: [wgpu::VertexAttribute; 10] = wgpu::vertex_attr_array![
 ];
 const GLYPH_ATTRS: [wgpu::VertexAttribute; 3] =
     wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Uint32x4];
-const IMAGE_ATTRS: [wgpu::VertexAttribute; 4] =
-    wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Uint32x4];
+const IMAGE_ATTRS: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![
+    0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Uint32x4
+];
 const COMP_ATTRS: [wgpu::VertexAttribute; 9] = wgpu::vertex_attr_array![
     0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4,
     5 => Float32x4, 6 => Float32x4, 7 => Float32x4, 8 => Uint32x4
@@ -370,7 +372,7 @@ impl Gpu {
                     &image,
                     "vs_image",
                     "fs_image",
-                    instance_layout(64, &IMAGE_ATTRS),
+                    instance_layout(size_of::<ImageInst>(), &IMAGE_ATTRS),
                     over,
                 ),
                 Pipe::Normal => make(

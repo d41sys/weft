@@ -427,7 +427,9 @@ impl<'a> Planner<'a> {
                     radii,
                     image,
                     opacity,
-                } => self.image(rect, radii, image, *opacity),
+                    tint,
+                    exact,
+                } => self.image(rect, radii, image, *opacity, tint.as_ref(), *exact),
                 Cmd::PushClip { rect, radii } => self.push_clip(rect, radii),
                 Cmd::PopClip => self.pop_clip(),
                 Cmd::PushLayer(l) => {
@@ -836,7 +838,15 @@ impl<'a> Planner<'a> {
         }
     }
 
-    fn image(&mut self, rect: &Rect, radii: &Radii, image: &Arc<ImageData>, opacity: f32) {
+    fn image(
+        &mut self,
+        rect: &Rect,
+        radii: &Radii,
+        image: &Arc<ImageData>,
+        opacity: f32,
+        tint: Option<&Color>,
+        exact: bool,
+    ) {
         if opacity <= 0.0 {
             return;
         }
@@ -853,11 +863,15 @@ impl<'a> Planner<'a> {
             return;
         }
         let rr = radii_px(scale, radii, rect, &r);
+        // Texel for texel only when the snapped box is the image's own size.
+        let exact = exact && r.w == image.width as f32 && r.h == image.height as f32;
+        let mode = u32::from(tint.is_some()) | (u32::from(exact) << 1);
         let inst = ImageInst {
             rect: rect4(&r),
             radii: radii_arr(&rr),
             params: [opacity.min(1.0), 0.0, 0.0, 0.0],
-            meta: [self.clip_set(), 0, 0, 0],
+            tint: tint.map_or([0.0; 4], col4),
+            meta: [self.clip_set(), mode, 0, 0],
         };
         self.emit(Pipe::Image, Bind::Image(image.id), &inst);
     }

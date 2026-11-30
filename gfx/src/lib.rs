@@ -135,12 +135,18 @@ pub enum Cmd {
         layout: Arc<TextLayout>,
         colors: Arc<[Color]>,
     },
-    /// Scaled to fill `rect`.
+    /// Scaled to fill `rect`. With a `tint`, only the image's opacity is used and the pixels take
+    /// the tint's colour (straight sRGB, its alpha multiplies); this is how a coverage bitmap,
+    /// such as an icon, is recoloured with no new picture. With `exact`, and a `rect` that
+    /// covers as many device pixels as the image has, each device pixel takes the image pixel
+    /// under it with no filtering; otherwise the image is resampled.
     Image {
         rect: Rect,
         radii: Radii,
         image: Arc<ImageData>,
         opacity: f32,
+        tint: Option<Color>,
+        exact: bool,
     },
     PushClip {
         rect: Rect,

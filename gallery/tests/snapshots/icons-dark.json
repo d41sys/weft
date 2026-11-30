@@ -1,0 +1,2359 @@
+{
+  "bounds": {
+    "h": 1240.0,
+    "w": 1100.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "children": [
+    {
+      "bounds": {
+        "h": 1216.0,
+        "w": 208.0,
+        "x": 12.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 72.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 21.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 33.0
+              },
+              "role": "text",
+              "text": "weft"
+            },
+            {
+              "bounds": {
+                "h": 16.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 65.0
+              },
+              "role": "text",
+              "text": "gallery"
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 97.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 43.353515625,
+                "x": 33.0,
+                "y": 106.5
+              },
+              "role": "text",
+              "text": "Layout"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-layout",
+          "label": "Layout",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 137.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 27.056640625,
+                "x": 33.0,
+                "y": 146.5
+              },
+              "role": "text",
+              "text": "Text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-text",
+          "label": "Text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 177.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 57.3740234375,
+                "x": 33.0,
+                "y": 186.5
+              },
+              "role": "text",
+              "text": "Surfaces"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-surfaces",
+          "label": "Surfaces",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 217.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 121.2490234375,
+                "x": 33.0,
+                "y": 226.5
+              },
+              "role": "text",
+              "text": "Buttons and states"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-buttons",
+          "label": "Buttons and states",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 257.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 44.5908203125,
+                "x": 33.0,
+                "y": 266.5
+              },
+              "role": "text",
+              "text": "Motion"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-motion",
+          "label": "Motion",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 297.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 306.5
+              },
+              "role": "text",
+              "text": "Tokens"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-tokens",
+          "label": "Tokens",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 36.31753921508789,
+                "x": 33.0,
+                "y": 346.5
+              },
+              "role": "text",
+              "text": "Icons"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-icons",
+          "label": "Icons",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 809.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 377.0
+          },
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 29.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 1190.0
+          },
+          "role": "text",
+          "text": "Tab, then the arrow keys"
+        }
+      ],
+      "key": "sidebar",
+      "label": "Pages",
+      "role": "list"
+    },
+    {
+      "bounds": {
+        "h": 1216.0,
+        "w": 856.0,
+        "x": 232.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 48.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 20.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 20.0
+              },
+              "role": "heading",
+              "text": "Icons"
+            },
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 50.0
+              },
+              "role": "text",
+              "text": "Vector icons drawn at the exact device size and tinted with the text colour."
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 1078.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 84.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 267.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 101.0
+                  },
+                  "role": "heading",
+                  "text": "The set"
+                },
+                {
+                  "bounds": {
+                    "h": 203.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 131.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 45.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 257.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 287.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-plus",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 21.93017578125,
+                                "x": 288.034912109375,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "plus"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 341.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 371.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-close",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 27.80078125,
+                                "x": 369.099609375,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "close"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 425.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 455.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-check",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 31.36181640625,
+                                "x": 451.319091796875,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "check"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 509.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 539.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-chevron-up",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 60.67724609375,
+                                "x": 520.661376953125,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "chevron-up"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 593.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 623.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-chevron-down",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 75.65185546875,
+                                "x": 597.174072265625,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "chevron-down"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 677.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 707.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-chevron-left",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 64.71630859375,
+                                "x": 686.641845703125,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "chevron-left"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 761.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 791.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-chevron-right",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 71.81689453125,
+                                "x": 767.091552734375,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "chevron-right"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 845.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 875.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-arrow-up",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 47.92626953125,
+                                "x": 863.036865234375,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "arrow-up"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 929.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 959.0,
+                                "y": 131.0
+                              },
+                              "decorative": true,
+                              "key": "set-arrow-down",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 62.90087890625,
+                                "x": 939.549560546875,
+                                "y": 163.0
+                              },
+                              "role": "text",
+                              "text": "arrow-down"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 45.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 188.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 257.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 287.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-arrow-left",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 51.96533203125,
+                                "x": 273.017333984375,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "arrow-left"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 341.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 371.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-arrow-right",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 59.06591796875,
+                                "x": 353.467041015625,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "arrow-right"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 425.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 455.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-search",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 35.15380859375,
+                                "x": 449.423095703125,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "search"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 509.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 539.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-settings",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 42.14697265625,
+                                "x": 529.926513671875,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "settings"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 593.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 623.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-copy",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 25.3837890625,
+                                "x": 622.30810546875,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "copy"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 677.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 707.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-trash",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 26.80712890625,
+                                "x": 705.596435546875,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "trash"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 761.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 791.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-pencil",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 31.45849609375,
+                                "x": 787.270751953125,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "pencil"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 845.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 875.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-send",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 25.47509765625,
+                                "x": 874.262451171875,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "send"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 929.0,
+                            "y": 188.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 959.0,
+                                "y": 188.0
+                              },
+                              "decorative": true,
+                              "key": "set-stop",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 23.09033203125,
+                                "x": 959.454833984375,
+                                "y": 220.0
+                              },
+                              "role": "text",
+                              "text": "stop"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 45.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 245.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 257.0,
+                            "y": 245.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 287.0,
+                                "y": 245.0
+                              },
+                              "decorative": true,
+                              "key": "set-sidebar",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 38.9833984375,
+                                "x": 279.50830078125,
+                                "y": 277.0
+                              },
+                              "role": "text",
+                              "text": "sidebar"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 341.0,
+                            "y": 245.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 371.0,
+                                "y": 245.0
+                              },
+                              "decorative": true,
+                              "key": "set-sun",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 18.7880859375,
+                                "x": 373.60595703125,
+                                "y": 277.0
+                              },
+                              "role": "text",
+                              "text": "sun"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 425.0,
+                            "y": 245.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 455.0,
+                                "y": 245.0
+                              },
+                              "decorative": true,
+                              "key": "set-moon",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 29.24560546875,
+                                "x": 452.377197265625,
+                                "y": 277.0
+                              },
+                              "role": "text",
+                              "text": "moon"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 509.0,
+                            "y": 245.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 539.0,
+                                "y": 245.0
+                              },
+                              "decorative": true,
+                              "key": "set-folder",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 30.63671875,
+                                "x": 535.681640625,
+                                "y": 277.0
+                              },
+                              "role": "text",
+                              "text": "folder"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 593.0,
+                            "y": 245.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 623.0,
+                                "y": 245.0
+                              },
+                              "decorative": true,
+                              "key": "set-file",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 16.02197265625,
+                                "x": 626.989013671875,
+                                "y": 277.0
+                              },
+                              "role": "text",
+                              "text": "file"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 677.0,
+                            "y": 245.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 707.0,
+                                "y": 245.0
+                              },
+                              "decorative": true,
+                              "key": "set-dots",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 23.16015625,
+                                "x": 707.419921875,
+                                "y": 277.0
+                              },
+                              "role": "text",
+                              "text": "dots"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 84.0,
+                            "x": 761.0,
+                            "y": 245.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 24.0,
+                                "x": 791.0,
+                                "y": 245.0
+                              },
+                              "decorative": true,
+                              "key": "set-warning",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 41.4326171875,
+                                "x": 782.28369140625,
+                                "y": 277.0
+                              },
+                              "role": "text",
+                              "text": "warning"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 32.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 302.0
+                      },
+                      "role": "text",
+                      "text": "Drawn here as strokes 2 wide on a 24 grid, with round ends. A stroke that sits on the grid sits on the pixels, at any of the display scales."
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 143.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 367.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 384.0
+                  },
+                  "role": "heading",
+                  "text": "Sizes"
+                },
+                {
+                  "bounds": {
+                    "h": 79.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 414.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 53.0,
+                        "w": 780.0,
+                        "x": 270.0,
+                        "y": 427.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 33.0,
+                            "w": 84.0,
+                            "x": 270.0,
+                            "y": 447.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 12.0,
+                                "w": 84.0,
+                                "x": 270.0,
+                                "y": 447.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 12.0,
+                                    "w": 12.0,
+                                    "x": 270.0,
+                                    "y": 447.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-12-search",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 12.0,
+                                    "w": 12.0,
+                                    "x": 294.0,
+                                    "y": 447.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-12-send",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 12.0,
+                                    "w": 12.0,
+                                    "x": 318.0,
+                                    "y": 447.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-12-folder",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 12.0,
+                                    "w": 12.0,
+                                    "x": 342.0,
+                                    "y": 447.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-12-settings",
+                                  "role": "image"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 27.37109375,
+                                "x": 298.314453125,
+                                "y": 467.0
+                              },
+                              "role": "text",
+                              "text": "12 px"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 37.0,
+                            "w": 100.0,
+                            "x": 386.0,
+                            "y": 443.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 100.0,
+                                "x": 386.0,
+                                "y": 443.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 16.0,
+                                    "x": 386.0,
+                                    "y": 443.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-16-search",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 16.0,
+                                    "x": 414.0,
+                                    "y": 443.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-16-send",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 16.0,
+                                    "x": 442.0,
+                                    "y": 443.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-16-folder",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 16.0,
+                                    "x": 470.0,
+                                    "y": 443.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-16-settings",
+                                  "role": "image"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 27.736328125,
+                                "x": 422.1318359375,
+                                "y": 467.0
+                              },
+                              "role": "text",
+                              "text": "16 px"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 41.0,
+                            "w": 116.0,
+                            "x": 518.0,
+                            "y": 439.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 116.0,
+                                "x": 518.0,
+                                "y": 439.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 20.0,
+                                    "w": 20.0,
+                                    "x": 518.0,
+                                    "y": 439.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-20-search",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 20.0,
+                                    "w": 20.0,
+                                    "x": 550.0,
+                                    "y": 439.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-20-send",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 20.0,
+                                    "w": 20.0,
+                                    "x": 582.0,
+                                    "y": 439.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-20-folder",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 20.0,
+                                    "w": 20.0,
+                                    "x": 614.0,
+                                    "y": 439.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-20-settings",
+                                  "role": "image"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 29.197265625,
+                                "x": 561.4013671875,
+                                "y": 467.0
+                              },
+                              "role": "text",
+                              "text": "20 px"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 45.0,
+                            "w": 132.0,
+                            "x": 666.0,
+                            "y": 435.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 132.0,
+                                "x": 666.0,
+                                "y": 435.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 24.0,
+                                    "w": 24.0,
+                                    "x": 666.0,
+                                    "y": 435.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-24-search",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 24.0,
+                                    "w": 24.0,
+                                    "x": 702.0,
+                                    "y": 435.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-24-send",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 24.0,
+                                    "w": 24.0,
+                                    "x": 738.0,
+                                    "y": 435.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-24-folder",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 24.0,
+                                    "w": 24.0,
+                                    "x": 774.0,
+                                    "y": 435.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-24-settings",
+                                  "role": "image"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 29.1865234375,
+                                "x": 717.40673828125,
+                                "y": 467.0
+                              },
+                              "role": "text",
+                              "text": "24 px"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 53.0,
+                            "w": 164.0,
+                            "x": 830.0,
+                            "y": 427.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 164.0,
+                                "x": 830.0,
+                                "y": 427.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 32.0,
+                                    "x": 830.0,
+                                    "y": 427.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-32-search",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 32.0,
+                                    "x": 874.0,
+                                    "y": 427.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-32-send",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 32.0,
+                                    "x": 918.0,
+                                    "y": 427.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-32-folder",
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 32.0,
+                                    "x": 962.0,
+                                    "y": 427.0
+                                  },
+                                  "decorative": true,
+                                  "key": "size-32-settings",
+                                  "role": "image"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 29.1650390625,
+                                "x": 897.41748046875,
+                                "y": 467.0
+                              },
+                              "role": "text",
+                              "text": "32 px"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 234.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 526.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 543.0
+                  },
+                  "role": "heading",
+                  "text": "Colours"
+                },
+                {
+                  "bounds": {
+                    "h": 170.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 573.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 110.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 573.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 20.0,
+                            "w": 780.0,
+                            "x": 270.0,
+                            "y": 586.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 64.0,
+                                "x": 270.0,
+                                "y": 589.5
+                              },
+                              "role": "text",
+                              "text": "strong"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 346.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 378.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 410.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 442.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 474.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 506.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 538.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 570.0,
+                                "y": 586.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 20.0,
+                            "w": 780.0,
+                            "x": 270.0,
+                            "y": 618.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 64.0,
+                                "x": 270.0,
+                                "y": 621.5
+                              },
+                              "role": "text",
+                              "text": "accent"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 346.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 378.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 410.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 442.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 474.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 506.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 538.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 570.0,
+                                "y": 618.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 20.0,
+                            "w": 780.0,
+                            "x": 270.0,
+                            "y": 650.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 64.0,
+                                "x": 270.0,
+                                "y": 653.5
+                              },
+                              "role": "text",
+                              "text": "danger"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 346.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 378.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 410.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 442.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 474.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 506.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 538.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 570.0,
+                                "y": 650.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 695.0
+                      },
+                      "role": "text",
+                      "text": "One bitmap for each icon and size; the colour is put on when it is drawn, so these three rows cost one bitmap each, not three."
+                    },
+                    {
+                      "bounds": {
+                        "h": 20.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 723.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 20.0,
+                            "w": 20.0,
+                            "x": 257.0,
+                            "y": 723.0
+                          },
+                          "key": "meaning-ok",
+                          "label": "Saved",
+                          "role": "image"
+                        },
+                        {
+                          "bounds": {
+                            "h": 20.0,
+                            "w": 20.0,
+                            "x": 293.0,
+                            "y": 723.0
+                          },
+                          "key": "meaning-warn",
+                          "label": "Careful",
+                          "role": "image"
+                        },
+                        {
+                          "bounds": {
+                            "h": 20.0,
+                            "w": 20.0,
+                            "x": 329.0,
+                            "y": 723.0
+                          },
+                          "key": "meaning-fail",
+                          "label": "Failed",
+                          "role": "image"
+                        },
+                        {
+                          "bounds": {
+                            "h": 16.0,
+                            "w": 428.10498046875,
+                            "x": 365.0,
+                            "y": 725.0
+                          },
+                          "role": "text",
+                          "text": "These three carry a name for assistive tools; the others are decoration."
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 194.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 776.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 793.0
+                  },
+                  "role": "heading",
+                  "text": "Original colours"
+                },
+                {
+                  "bounds": {
+                    "h": 130.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 823.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 102.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 823.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 780.0,
+                            "x": 270.0,
+                            "y": 836.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 64.0,
+                                "x": 270.0,
+                                "y": 845.5
+                              },
+                              "role": "text",
+                              "text": "badge"
+                            },
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 32.0,
+                                "x": 346.0,
+                                "y": 836.0
+                              },
+                              "decorative": true,
+                              "key": "badge-tint",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 32.0,
+                                "x": 390.0,
+                                "y": 836.0
+                              },
+                              "decorative": true,
+                              "key": "badge-own",
+                              "role": "image"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 780.0,
+                            "x": 270.0,
+                            "y": 880.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 64.0,
+                                "x": 270.0,
+                                "y": 889.5
+                              },
+                              "role": "text",
+                              "text": "bars"
+                            },
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 32.0,
+                                "x": 346.0,
+                                "y": 880.0
+                              },
+                              "decorative": true,
+                              "key": "bars-tint",
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 32.0,
+                                "x": 390.0,
+                                "y": 880.0
+                              },
+                              "decorative": true,
+                              "key": "bars-own",
+                              "role": "image"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 937.0
+                      },
+                      "role": "text",
+                      "text": "Tinted, an icon is only its shape. With original colours the SVG keeps its own."
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 176.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 986.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 1003.0
+                  },
+                  "role": "heading",
+                  "text": "In buttons"
+                },
+                {
+                  "bounds": {
+                    "h": 112.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 1033.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 36.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1033.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 90.19662475585938,
+                            "x": 257.0,
+                            "y": 1033.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 18.0,
+                                "x": 273.0,
+                                "y": 1042.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 32.196624755859375,
+                                "x": 299.0,
+                                "y": 1043.0
+                              },
+                              "role": "text",
+                              "text": "Send"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "ib-send",
+                          "label": "Send",
+                          "role": "button"
+                        },
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 92.5947265625,
+                            "x": 359.1966247558594,
+                            "y": 1033.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 18.0,
+                                "x": 376.1966247558594,
+                                "y": 1042.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            },
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 32.5947265625,
+                                "x": 402.1966247558594,
+                                "y": 1043.0
+                              },
+                              "role": "text",
+                              "text": "Copy"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "ib-copy",
+                          "label": "Copy",
+                          "role": "button"
+                        },
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 40.0,
+                            "x": 463.7913513183594,
+                            "y": 1033.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 18.0,
+                                "x": 474.7913513183594,
+                                "y": 1042.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "ib-edit",
+                          "label": "Edit",
+                          "role": "button"
+                        },
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 40.0,
+                            "x": 515.7913818359375,
+                            "y": 1033.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 18.0,
+                                "x": 526.7913818359375,
+                                "y": 1042.0
+                              },
+                              "decorative": true,
+                              "role": "image"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "ib-more",
+                          "label": "More",
+                          "role": "button"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 36.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1081.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 36.0,
+                            "x": 257.0,
+                            "y": 1081.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 20.0,
+                                "x": 265.0,
+                                "y": 1089.0
+                              },
+                              "decorative": true,
+                              "key": "ib-mode-icon",
+                              "role": "image"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "ib-mode",
+                          "label": "Showing the sun",
+                          "role": "button"
+                        },
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 59.20166015625,
+                            "x": 305.0,
+                            "y": 1090.0
+                          },
+                          "key": "ib-mode-text",
+                          "role": "text",
+                          "text": "Sun, day"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1129.0
+                      },
+                      "role": "text",
+                      "text": "The icon is as big as its box and takes the text colour of the button. A press on the round one swaps the glyph and eases its colour."
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            }
+          ],
+          "role": "generic"
+        }
+      ],
+      "key": "page-icons",
+      "role": "generic"
+    }
+  ],
+  "role": "generic"
+}
