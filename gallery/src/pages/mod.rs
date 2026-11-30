@@ -20,7 +20,7 @@ pub use buttons::buttons;
 pub use icons::icons;
 pub use layout::layout;
 pub use long_list::long_list;
-pub use markdown::{SAMPLE, markdown};
+pub use markdown::{SAMPLE, SOFT, STYLED, markdown};
 pub use motion::motion;
 pub use rich::rich_text;
 pub use scrolling::scrolling;

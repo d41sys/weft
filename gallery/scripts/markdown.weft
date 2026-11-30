@@ -3,8 +3,9 @@
 # language with a strip and a copy button, tables fit their room, and links call the page.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/markdown.weft
-# The page is far taller than the default window, so the window is made tall enough for all.
-size 1100 2060
+# The page is far taller than the default window, so the window is made tall enough for all,
+# styles included.
+size 1100 2640
 press nav-markdown
 settle
 expect page-markdown w = 856
@@ -31,6 +32,17 @@ expect doc/b15/box w < 856
 expect doc/b15/r0c0/t text = Name
 expect doc/b15/r3c0/t text = gamma
 
+# The same short text in two styles. The default has a bar, a line round the code, its strip
+# above it and a grid; the other a soft panel, no line, a strip that is there only while the
+# pointer is over it, and one line under the header of the table.
+expect plain/b1/bar w < 6
+expect-missing soft/b1/bar
+expect plain/b2/strip h = 32
+expect plain/b2/label text = rust
+expect soft/b2/strip y > 0
+expect soft/b3/r0c0/rule h = 1
+expect-missing plain/b3/r0c0/rule
+
 settle
 snapshot markdown-light
 
@@ -39,9 +51,20 @@ expect md-link-log text = No link followed yet.
 press doc/b2/link-0
 expect md-link-log text = Followed https://example.org/docs
 
+# A link in the other copy calls the same hook.
+press soft/b4/link-0
+expect md-link-log text = Followed https://example.org/styled
+
 # Copy puts the whole code block on the clipboard.
 press doc/b11/copy
 expect-clipboard { "name": "weft", "version": "0.1.0", "private": true, "tags": ["gpu", "ui"] }
+
+# The pointer over the soft copy's code shows the strip that was not there.
+move 800 2165
+settle
+expect soft/b2 hovered = true
+snapshot markdown-hover-light
+move 5 5
 
 dark on
 settle

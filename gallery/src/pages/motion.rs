@@ -1,7 +1,8 @@
-//! Easing against springs, a list item that comes and goes, and reduced motion.
+//! Easing against springs, a motion that repeats, a list item that comes and goes, and reduced
+//! motion.
 
 use weft::motion::Motion;
-use weft::{Act, Align, Cx, Justify, Role, Theme, Transition, col, el, row, text};
+use weft::{Act, Align, Cx, Justify, Repeat, Role, Theme, Transition, col, el, row, text};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch, tag};
@@ -86,6 +87,55 @@ fn curves(s: &Gallery, t: &Theme, reduced: bool) -> View {
                         t,
                         "An ease takes a time and stops; a spring has no time, only a pull.",
                     )),
+            ),
+    )
+}
+
+/// A dot that breathes while it waits: it grows and dims, and goes back, until told to stop.
+/// With less motion wanted it holds the middle of the two, and is still.
+fn breathing(s: &Gallery, t: &Theme) -> View {
+    let c = &t.colors;
+    let (scale, opacity, motion) = match (s.busy, s.reduce) {
+        (false, _) => (1.0, 1.0, Motion::ease(t.motion.normal)),
+        (true, false) => (1.5, 0.35, Motion::ease(0.9).repeat(Repeat::Forever, true)),
+        (true, true) => (1.25, 0.675, Motion::ease(t.motion.fast)),
+    };
+    section(
+        t,
+        "A motion that repeats",
+        row()
+            .gap(t.spacing.s4)
+            .align(Align::Center)
+            .child(
+                el().size(48.0, 48.0)
+                    .shrink(0.0)
+                    .center()
+                    .fill(c.sunken)
+                    .border(1.0, c.line)
+                    .radius(t.radii.pill)
+                    .child(
+                        el().key("dot")
+                            .size(14.0, 14.0)
+                            .radius(7.0)
+                            .fill(c.accent)
+                            .scale(scale)
+                            .opacity(opacity)
+                            .animate(motion),
+                    ),
+            )
+            .child(button(
+                t,
+                "think",
+                if s.busy { "Stop" } else { "Think" },
+                Kind::Primary,
+                false,
+                |s: &mut Gallery, _: &mut Act| s.busy = !s.busy,
+            ))
+            .child(
+                col().w(0.0).grow(1.0).child(caption(
+                    t,
+                    "Out and back for as long as the page waits; the system's wish for less motion stops it where it is.",
+                )),
             ),
     )
 }
@@ -233,6 +283,7 @@ pub fn motion(s: &Gallery, cx: &Cx) -> View {
                 .grow(1.0)
                 .gap(t.spacing.s4)
                 .child(curves(s, t, reduced))
+                .child(breathing(s, t))
                 .child(reduced_motion(s, cx, reduced)),
         )
         .child(col().w(340.0).shrink(0.0).child(list(s, t, reduced)))

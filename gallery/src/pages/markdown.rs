@@ -1,10 +1,10 @@
 //! A long document with every kind of block and run: what a reply or a README is drawn as.
 
-use weft::Theme;
-use weft_md::Markdown;
+use weft::{Align, Theme, col, row};
+use weft_md::{CodeHeader, Markdown, MdStyle, Quote, TableRules};
 
 use crate::Gallery;
-use crate::kit::{View, caption, section};
+use crate::kit::{View, caption, section, tag};
 
 pub const SAMPLE: &str = r#"# Markdown as elements
 
@@ -96,6 +96,29 @@ A language that is not known stays plain.
 ###### The smallest heading
 "#;
 
+/// A short document with a quote, code, a table and a link: what the styles change.
+pub const STYLED: &str = r#"> A quote, set apart from the text.
+
+```rust
+let n = words("a b c");
+```
+
+| name | kind |
+|------|------|
+| alpha | text |
+| beta | image |
+
+A [link](https://example.org/styled) in a paragraph.
+"#;
+
+/// The looks the second copy of `STYLED` is set with.
+pub const SOFT: MdStyle = MdStyle {
+    quote: Quote::Soft,
+    code_border: false,
+    code_header: CodeHeader::Hover,
+    table_rules: TableRules::HeadLine,
+};
+
 fn doc(t: &Theme, md: &Markdown<Gallery>, cx: &weft::Cx) -> View {
     let _ = t;
     md.view(cx)
@@ -107,12 +130,42 @@ pub fn markdown(s: &Gallery, cx: &weft::Cx) -> View {
         Some(url) => format!("Followed {url}"),
         None => "No link followed yet.".to_string(),
     };
-    section(
-        t,
-        "A document",
-        weft::col()
-            .gap(t.spacing.s3)
-            .child(doc(t, &s.markdown, cx))
-            .child(caption(t, pressed).key("md-link-log")),
-    )
+    let variant = |name: &str, md: &Markdown<Gallery>| {
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(t.spacing.s1)
+            .child(md.view(cx))
+            .child(tag(t, name))
+    };
+    col()
+        .gap(t.spacing.s4)
+        .child(section(
+            t,
+            "A document",
+            col()
+                .gap(t.spacing.s3)
+                .child(doc(t, &s.markdown, cx))
+                .child(caption(t, pressed).key("md-link-log")),
+        ))
+        .child(section(
+            t,
+            "Styles",
+            col()
+                .gap(t.spacing.s3)
+                .child(
+                    row()
+                        .gap(t.spacing.s4)
+                        .align(Align::Start)
+                        .child(variant("default", &s.styled[0]))
+                        .child(variant(
+                            "soft quote, no code line, strip on hover, open table",
+                            &s.styled[1],
+                        )),
+                )
+                .child(caption(
+                    t,
+                    "Markdown::style picks between a few looks, all drawn from the theme.",
+                )),
+        ))
 }

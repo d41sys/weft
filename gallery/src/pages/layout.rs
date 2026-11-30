@@ -223,6 +223,42 @@ fn absolute(t: &Theme) -> View {
     )
 }
 
+/// A column that fills its room up to a most, and stays in the middle of the room.
+fn limits(t: &Theme) -> View {
+    let c = &t.colors;
+    let s = &t.spacing;
+    section(
+        t,
+        "Most and least",
+        col()
+            .gap(s.s2)
+            .child(
+                well(t)
+                    .key("limits-area")
+                    .align(Align::Center)
+                    .gap(s.s2)
+                    .child(
+                        tile(t, "full width, at most 240", c.accent)
+                            .key("limit-max")
+                            .w_full()
+                            .max_w(240.0)
+                            .h(32.0),
+                    )
+                    .child(
+                        tile(t, "4 : 1", c.success)
+                            .key("limit-aspect")
+                            .w_full()
+                            .max_w(160.0)
+                            .aspect(4.0),
+                    ),
+            )
+            .child(caption(
+                t,
+                "max_w, min_w, max_h, min_h and aspect; the parent puts what is narrower in the middle.",
+            )),
+    )
+}
+
 pub fn layout(t: &Theme) -> View {
     let s = &t.spacing;
     row()
@@ -235,7 +271,8 @@ pub fn layout(t: &Theme) -> View {
                 .gap(s.s4)
                 .child(rows_and_columns(t))
                 .child(grow(t))
-                .child(gaps(t)),
+                .child(gaps(t))
+                .child(limits(t)),
         )
         .child(
             col()

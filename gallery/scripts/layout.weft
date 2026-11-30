@@ -23,6 +23,16 @@ expect abs-bl y = 472
 expect abs-br x = 1014
 expect abs-br y = 472
 
+# A column that fills its room up to a most: 240 px wide, in the middle of its well (the well is
+# 378 wide, with a pixel of border and 12 of padding), and one with an aspect has the height
+# that its width gives.
+expect limits-area w = 378
+expect limit-max w = 240
+expect limit-max x = 326
+expect limit-aspect w = 160
+expect limit-aspect h = 40
+expect limit-aspect x = 366
+
 snapshot layout-light
 dark on
 settle

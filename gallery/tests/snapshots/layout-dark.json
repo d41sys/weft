@@ -470,7 +470,7 @@
         },
         {
           "bounds": {
-            "h": 484.0,
+            "h": 758.0,
             "w": 840.0,
             "x": 240.0,
             "y": 84.0
@@ -478,7 +478,7 @@
           "children": [
             {
               "bounds": {
-                "h": 484.0,
+                "h": 758.0,
                 "w": 412.0,
                 "x": 240.0,
                 "y": 84.0
@@ -1210,6 +1210,104 @@
                             }
                           ],
                           "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 258.0,
+                    "w": 412.0,
+                    "x": 240.0,
+                    "y": 584.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 601.0
+                      },
+                      "role": "heading",
+                      "text": "Most and least"
+                    },
+                    {
+                      "bounds": {
+                        "h": 194.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 631.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 154.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 631.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 240.0,
+                                "x": 326.0,
+                                "y": 644.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 121.06133270263672,
+                                    "x": 385.4693298339844,
+                                    "y": 653.5
+                                  },
+                                  "role": "text",
+                                  "text": "full width, at most 240"
+                                }
+                              ],
+                              "key": "limit-max",
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 40.0,
+                                "w": 160.0,
+                                "x": 366.0,
+                                "y": 684.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 22.34109878540039,
+                                    "x": 434.8294677734375,
+                                    "y": 697.5
+                                  },
+                                  "role": "text",
+                                  "text": "4 : 1"
+                                }
+                              ],
+                              "key": "limit-aspect",
+                              "role": "generic"
+                            }
+                          ],
+                          "key": "limits-area",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 793.0
+                          },
+                          "role": "text",
+                          "text": "max_w, min_w, max_h, min_h and aspect; the parent puts what is narrower in the middle."
                         }
                       ],
                       "role": "generic"
