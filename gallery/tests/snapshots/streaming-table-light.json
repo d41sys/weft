@@ -1,0 +1,971 @@
+{
+  "bounds": {
+    "h": 800.0,
+    "w": 1100.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "children": [
+    {
+      "bounds": {
+        "h": 776.0,
+        "w": 208.0,
+        "x": 12.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 72.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 21.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 33.0
+              },
+              "role": "text",
+              "text": "weft"
+            },
+            {
+              "bounds": {
+                "h": 16.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 65.0
+              },
+              "role": "text",
+              "text": "gallery"
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 97.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 43.353515625,
+                "x": 33.0,
+                "y": 106.5
+              },
+              "role": "text",
+              "text": "Layout"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-layout",
+          "label": "Layout",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 137.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 27.056640625,
+                "x": 33.0,
+                "y": 146.5
+              },
+              "role": "text",
+              "text": "Text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-text",
+          "label": "Text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 177.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 57.3740234375,
+                "x": 33.0,
+                "y": 186.5
+              },
+              "role": "text",
+              "text": "Surfaces"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-surfaces",
+          "label": "Surfaces",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 217.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 121.2490234375,
+                "x": 33.0,
+                "y": 226.5
+              },
+              "role": "text",
+              "text": "Buttons and states"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-buttons",
+          "label": "Buttons and states",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 257.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 44.5908203125,
+                "x": 33.0,
+                "y": 266.5
+              },
+              "role": "text",
+              "text": "Motion"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-motion",
+          "label": "Motion",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 297.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 306.5
+              },
+              "role": "text",
+              "text": "Tokens"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-tokens",
+          "label": "Tokens",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 34.5966796875,
+                "x": 33.0,
+                "y": 346.5
+              },
+              "role": "text",
+              "text": "Icons"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-icons",
+          "label": "Icons",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 377.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 56.396484375,
+                "x": 33.0,
+                "y": 386.5
+              },
+              "role": "text",
+              "text": "Rich text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-rich",
+          "label": "Rich text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 417.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 66.9580078125,
+                "x": 33.0,
+                "y": 426.5
+              },
+              "role": "text",
+              "text": "Markdown"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-markdown",
+          "label": "Markdown",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 457.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 69.32659149169922,
+                "x": 33.0,
+                "y": 466.5
+              },
+              "role": "text",
+              "text": "Streaming"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-streaming",
+          "label": "Streaming",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 249.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 497.0
+          },
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 29.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 750.0
+          },
+          "role": "text",
+          "text": "Tab, then the arrow keys"
+        }
+      ],
+      "key": "sidebar",
+      "label": "Pages",
+      "role": "list"
+    },
+    {
+      "bounds": {
+        "h": 776.0,
+        "w": 856.0,
+        "x": 232.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 48.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 20.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 20.0
+              },
+              "role": "heading",
+              "text": "Streaming"
+            },
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 50.0
+              },
+              "role": "text",
+              "text": "A reply that arrives in pieces: only its last block is parsed and shaped again."
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 542.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 84.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 806.0,
+                "x": 257.0,
+                "y": 101.0
+              },
+              "role": "heading",
+              "text": "A reply"
+            },
+            {
+              "bounds": {
+                "h": 478.0,
+                "w": 806.0,
+                "x": 257.0,
+                "y": 131.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 36.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 131.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 36.0,
+                        "w": 132.65597534179688,
+                        "x": 257.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 16.0,
+                            "w": 100.65597534179688,
+                            "x": 273.0,
+                            "y": 141.0
+                          },
+                          "role": "text",
+                          "text": "Send next piece"
+                        }
+                      ],
+                      "focusable": true,
+                      "key": "stream-send",
+                      "label": "Send next piece",
+                      "role": "button"
+                    },
+                    {
+                      "bounds": {
+                        "h": 36.0,
+                        "w": 101.17976379394533,
+                        "x": 397.6559753417969,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 16.0,
+                            "w": 69.17976379394531,
+                            "x": 413.6559753417969,
+                            "y": 141.0
+                          },
+                          "role": "text",
+                          "text": "Start again"
+                        }
+                      ],
+                      "focusable": true,
+                      "key": "stream-reset",
+                      "label": "Start again",
+                      "role": "button"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 293.99169921875,
+                        "x": 506.8357543945313,
+                        "y": 141.0
+                      },
+                      "key": "stream-stats",
+                      "role": "text",
+                      "text": "Pieces 11/13 · blocks parsed 16 · lines coloured 6"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 402.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 179.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 22.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 179.0
+                      },
+                      "key": "reply/b1",
+                      "role": "text",
+                      "text": "Here is a short answer with a list:"
+                    },
+                    {
+                      "bounds": {
+                        "h": 75.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 213.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 75.0,
+                            "w": 8.0,
+                            "x": 257.0,
+                            "y": 213.0
+                          },
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 75.0,
+                            "w": 798.0,
+                            "x": 265.0,
+                            "y": 213.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 22.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 213.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 213.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 213.0
+                                      },
+                                      "key": "reply/b2/i0/m",
+                                      "role": "text",
+                                      "text": "•"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 213.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 213.0
+                                      },
+                                      "key": "reply/b2/i0/0",
+                                      "role": "text",
+                                      "text": "first item"
+                                    }
+                                  ],
+                                  "key": "reply/b2/i0/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "reply/b2/i0",
+                              "role": "listitem"
+                            },
+                            {
+                              "bounds": {
+                                "h": 23.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 239.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 23.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 239.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 239.0
+                                      },
+                                      "key": "reply/b2/i1/m",
+                                      "role": "text",
+                                      "text": "•"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 23.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 239.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 23.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 239.0
+                                      },
+                                      "key": "reply/b2/i1/0",
+                                      "role": "text",
+                                      "text": "second item with code"
+                                    }
+                                  ],
+                                  "key": "reply/b2/i1/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "reply/b2/i1",
+                              "role": "listitem"
+                            },
+                            {
+                              "bounds": {
+                                "h": 22.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 266.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 266.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 266.0
+                                      },
+                                      "key": "reply/b2/i2/m",
+                                      "role": "text",
+                                      "text": "•"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 266.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 266.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 104.67041015625,
+                                            "x": 379.3896484375,
+                                            "y": 268.0
+                                          },
+                                          "focusable": true,
+                                          "fragments": [
+                                            {
+                                              "h": 18.0,
+                                              "w": 104.67041015625,
+                                              "x": 379.3896484375,
+                                              "y": 268.0
+                                            }
+                                          ],
+                                          "key": "reply/b2/i2/0/link-0",
+                                          "label": "link to the docs",
+                                          "role": "link",
+                                          "url": "https://example.org/docs"
+                                        }
+                                      ],
+                                      "key": "reply/b2/i2/0",
+                                      "role": "text",
+                                      "text": "third, with a link to the docs"
+                                    }
+                                  ],
+                                  "key": "reply/b2/i2/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "reply/b2/i2",
+                              "role": "listitem"
+                            }
+                          ],
+                          "key": "reply/b2/items",
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "reply/b2",
+                      "role": "list"
+                    },
+                    {
+                      "bounds": {
+                        "h": 22.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 300.0
+                      },
+                      "key": "reply/b3",
+                      "role": "text",
+                      "text": "A fence follows:"
+                    },
+                    {
+                      "bounds": {
+                        "h": 138.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 334.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 335.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 21.34291648864746,
+                                "x": 270.0,
+                                "y": 344.5
+                              },
+                              "key": "reply/b4/label",
+                              "role": "text",
+                              "text": "rust"
+                            },
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 60.67765426635742,
+                                "x": 989.3223266601562,
+                                "y": 339.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 13.0,
+                                    "x": 997.3223266601562,
+                                    "y": 344.5
+                                  },
+                                  "decorative": true,
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 27.677654266357425,
+                                    "x": 1014.3223266601562,
+                                    "y": 344.5
+                                  },
+                                  "role": "text",
+                                  "text": "Copy"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "reply/b4/copy",
+                              "label": "Copy code",
+                              "role": "button"
+                            }
+                          ],
+                          "key": "reply/b4/strip",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 104.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 367.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 80.0,
+                                "w": 780.0,
+                                "x": 270.0,
+                                "y": 379.0
+                              },
+                              "key": "reply/b4/code",
+                              "role": "text",
+                              "text": "fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");\n}"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "reply/b4",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 22.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 484.0
+                      },
+                      "key": "reply/b5",
+                      "role": "text",
+                      "text": "And a table:"
+                    },
+                    {
+                      "bounds": {
+                        "h": 63.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 518.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 63.0,
+                            "w": 806.0,
+                            "x": 257.0,
+                            "y": 518.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 63.0,
+                                "w": 106.44482421875,
+                                "x": 257.0,
+                                "y": 518.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 61.0,
+                                    "w": 104.44482421875,
+                                    "x": 258.0,
+                                    "y": 519.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 53.7822265625,
+                                        "x": 258.0,
+                                        "y": 519.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 33.7822265625,
+                                            "x": 268.0,
+                                            "y": 525.0
+                                          },
+                                          "key": "reply/b6/r0c0/t",
+                                          "role": "text",
+                                          "text": "Part"
+                                        }
+                                      ],
+                                      "key": "reply/b6/r0c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 49.66259765625,
+                                        "x": 312.7822265625,
+                                        "y": 519.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 29.66259765625,
+                                            "x": 322.7822265625,
+                                            "y": 525.0
+                                          },
+                                          "key": "reply/b6/r0c1/t",
+                                          "role": "text",
+                                          "text": "Cost"
+                                        }
+                                      ],
+                                      "key": "reply/b6/r0c1",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 53.7822265625,
+                                        "x": 258.0,
+                                        "y": 550.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 33.7822265625,
+                                            "x": 268.0,
+                                            "y": 556.0
+                                          },
+                                          "key": "reply/b6/r1c0/t",
+                                          "role": "text",
+                                          "text": "parse"
+                                        }
+                                      ],
+                                      "key": "reply/b6/r1c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 49.66259765625,
+                                        "x": 312.7822265625,
+                                        "y": 550.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 29.66259765625,
+                                            "x": 322.7822265625,
+                                            "y": 556.0
+                                          },
+                                          "key": "reply/b6/r1c1/t",
+                                          "role": "text",
+                                          "text": "once"
+                                        }
+                                      ],
+                                      "key": "reply/b6/r1c1",
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "reply/b6/grid",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "reply/b6/box",
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "reply/b6",
+                      "role": "generic"
+                    }
+                  ],
+                  "key": "reply",
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 16.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 593.0
+                  },
+                  "role": "text",
+                  "text": "Only the last block is parsed again for each piece, and only its text is shaped again."
+                }
+              ],
+              "role": "generic"
+            }
+          ],
+          "role": "generic"
+        }
+      ],
+      "key": "page-streaming",
+      "role": "generic"
+    }
+  ],
+  "role": "generic"
+}

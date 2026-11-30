@@ -1,0 +1,49 @@
+# The Markdown page: a long document with every kind of block, as elements. Headings step
+# down, lists nest and count, tasks are checkboxes, quotes have a bar, code is coloured by
+# language with a strip and a copy button, tables fit their room, and links call the page.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/markdown.weft
+# The page is far taller than the default window, so the window is made tall enough for all.
+size 1100 2060
+press nav-markdown
+settle
+expect page-markdown w = 856
+
+# Blocks of the document, by their place in it.
+expect doc/b1 text = Markdown as elements
+expect doc/b2 text contains hard break right here:
+expect doc/b2/link-0 url = https://example.org/docs
+expect doc/b3 text = Lists
+
+# A heading is bigger than the one under it, and than the body.
+expect doc/b1 h > 30
+expect doc/b3 h < 30
+
+# Code: a strip with the language, a button, and the text coloured.
+expect doc/b9/label text = rust
+expect doc/b10/label text = python
+expect doc/b11/label text = json
+expect doc/b12/label text = diff
+expect doc/b13/label text = text
+
+# A table: the box is as wide as its columns, and holds a header and rows.
+expect doc/b15/box w < 856
+expect doc/b15/r0c0/t text = Name
+expect doc/b15/r3c0/t text = gamma
+
+settle
+snapshot markdown-light
+
+# A link calls the page's hook.
+expect md-link-log text = No link followed yet.
+press doc/b2/link-0
+expect md-link-log text = Followed https://example.org/docs
+
+# Copy puts the whole code block on the clipboard.
+press doc/b11/copy
+expect-clipboard { "name": "weft", "version": "0.1.0", "private": true, "tags": ["gpu", "ui"] }
+
+dark on
+settle
+settle
+snapshot markdown-dark

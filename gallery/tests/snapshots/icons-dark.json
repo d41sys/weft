@@ -176,57 +176,9 @@
             {
               "bounds": {
                 "h": 17.0,
-                "w": 56.041015625,
-                "x": 33.0,
-                "y": 306.5
-              },
-              "role": "text",
-              "text": "Scrolling"
-            }
-          ],
-          "focusable": true,
-          "key": "nav-scrolling",
-          "label": "Scrolling",
-          "role": "listitem"
-        },
-        {
-          "bounds": {
-            "h": 36.0,
-            "w": 190.0,
-            "x": 21.0,
-            "y": 337.0
-          },
-          "children": [
-            {
-              "bounds": {
-                "h": 17.0,
-                "w": 54.509765625,
-                "x": 33.0,
-                "y": 346.5
-              },
-              "role": "text",
-              "text": "Long list"
-            }
-          ],
-          "focusable": true,
-          "key": "nav-long",
-          "label": "Long list",
-          "role": "listitem"
-        },
-        {
-          "bounds": {
-            "h": 36.0,
-            "w": 190.0,
-            "x": 21.0,
-            "y": 377.0
-          },
-          "children": [
-            {
-              "bounds": {
-                "h": 17.0,
                 "w": 45.6298828125,
                 "x": 33.0,
-                "y": 386.5
+                "y": 306.5
               },
               "role": "text",
               "text": "Tokens"
@@ -242,7 +194,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 417.0
+            "y": 337.0
           },
           "children": [
             {
@@ -250,7 +202,7 @@
                 "h": 17.0,
                 "w": 36.31753921508789,
                 "x": 33.0,
-                "y": 426.5
+                "y": 346.5
               },
               "role": "text",
               "text": "Icons"
@@ -266,7 +218,7 @@
             "h": 36.0,
             "w": 190.0,
             "x": 21.0,
-            "y": 457.0
+            "y": 377.0
           },
           "children": [
             {
@@ -274,7 +226,7 @@
                 "h": 17.0,
                 "w": 56.396484375,
                 "x": 33.0,
-                "y": 466.5
+                "y": 386.5
               },
               "role": "text",
               "text": "Rich text"
@@ -283,6 +235,54 @@
           "focusable": true,
           "key": "nav-rich",
           "label": "Rich text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 417.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 66.9580078125,
+                "x": 33.0,
+                "y": 426.5
+              },
+              "role": "text",
+              "text": "Markdown"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-markdown",
+          "label": "Markdown",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 457.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 65.84375,
+                "x": 33.0,
+                "y": 466.5
+              },
+              "role": "text",
+              "text": "Streaming"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-streaming",
+          "label": "Streaming",
           "role": "listitem"
         },
         {
@@ -2292,7 +2292,7 @@
                             {
                               "bounds": {
                                 "h": 16.0,
-                                "w": 32.5947265625,
+                                "w": 32.594730377197266,
                                 "x": 402.1966247558594,
                                 "y": 1043.0
                               },

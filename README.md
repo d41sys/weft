@@ -22,6 +22,7 @@ flowchart TB
 | `weft-edit` | Caret, selection, undo and IME model for text fields |
 | `weft-platform` | Runs a scene in a window, or draws a display list offscreen |
 | `weft` | Elements, the view, the runtime, the theme, motion and scripts |
+| `weft-md` | Markdown as elements: finished blocks kept, the open one repaired, tables, coloured code |
 | `weft-gallery` | A page for each thing `weft` can do, with a script for each |
 
 ## Run
@@ -74,6 +75,10 @@ The window follows the system's light or dark appearance and its reduced-motion 
 A paragraph of several runs is `rich([span("plain "), span("bold").weight(700), span("docs").link(url)])`: one text that wraps as a whole, shaped once. A run can have a weight, slant, colour, size, the theme's monospace family, an underline, a strike and a highlight behind it. A link is hit where its letters are (on each line it wraps to), takes Tab and Enter, shows a pointer and an underline under the pointer, and is a child of the paragraph in the tree. What it does is the paragraph's `on_link(|state, act, url| ..)`; with none, nothing happens. Every text element, `text()` too, takes `line_height`, `text_align`, `max_lines` (the last line ends in "…") and `wrap(false)`.
 
 A box that scrolls says so: `.scroll_y()`, `.scroll_x()` or `.scroll()` on a box with a size of its own, and `.stick_to_end()` for a log that follows what is added. The offset belongs to the kept node, so it survives the view being built again; the wheel, a trackpad, the keys and the overlay bars (sized and coloured by `theme.scrollbar`) move it, and what is being read stays where it is when something above it changes height. A long list is `list(key, count, row_key, row)`: the view says how many rows there are and how to make row `i`, and only the rows in and around the view are built, measured and kept, so ten thousand rows cost a few hundred elements (`Runtime::stats()` counts `rows_built` and `elements_alive`). `Act::scroll_to_row` brings a row that is not built into view.
+
+Rows of columns are `el().grid([Track::Auto, Track::Fr(1.0)])`: a column of text is as wide as its text, shrinks towards its longest word when the room is short, and a row is as tall as its tallest cell.
+
+`weft-md` draws Markdown. `Markdown::new()` keeps the text; `push_str` adds to it as a reply streams, and `view(cx)` returns the elements. A block that is finished is parsed once and built through `memo`, so adding text parses and shapes only the last block. What has not been closed is drawn as if it were: `**bold`, a half link, an open fence, a table row still being typed. Code is coloured by a tokeniser for each of eighteen languages, one line at a time, from the theme's `code` colours. A table is a grid; its box clips what does not fit. Everything is styled from theme tokens (`prose`, `code`), and `on_link` decides what a link does.
 
 `core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `core/examples/long.rs` is a log of thousands of wrapped rows, with a headless `--bench`; `gallery/` is a larger one.
 
