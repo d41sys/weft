@@ -3,7 +3,9 @@
 
 use std::sync::Arc;
 
-use weft_text::{FontSystem, LayoutOptions, TextLayout, TextRun, TextStyle};
+use weft_text::{FontSystem, TextLayout};
+
+use crate::rich::{ShapeKey, Spec};
 
 /// Layouts kept per node for wrap widths other than the natural one.
 const WIDTHS: usize = 4;
@@ -28,9 +30,7 @@ pub struct Stats {
 
 #[derive(Default)]
 pub(crate) struct TextCache {
-    text: String,
-    size: f32,
-    weight: u16,
+    key: ShapeKey,
     /// The text on lines that break only at newlines.
     natural: Option<Arc<TextLayout>>,
     /// Layouts broken at a width, most recent last.
@@ -38,31 +38,29 @@ pub(crate) struct TextCache {
 }
 
 impl TextCache {
-    /// The layout of `text` at `size` and `weight`, wrapped at `max_width` (`None`: not wrapped).
+    /// The layout of `spec`, wrapped at `max_width` (`None`: not wrapped).
     pub(crate) fn layout(
         &mut self,
         fonts: &mut FontSystem,
         stats: &mut Stats,
-        text: &str,
-        size: f32,
-        weight: u16,
+        spec: &Spec,
         max_width: Option<f32>,
     ) -> Arc<TextLayout> {
-        if self.text != text || self.size != size || self.weight != weight {
-            self.text.clear();
-            self.text.push_str(text);
-            self.size = size;
-            self.weight = weight;
+        if !self.key.matches(spec) {
+            self.key.set(spec);
             self.natural = None;
             self.wrapped.clear();
         }
-        if let Some(natural) = &self.natural
+        // Lines that sit at the middle or the end of the width are placed by the width.
+        let free = self.key.width_free();
+        if free
+            && let Some(natural) = &self.natural
             && max_width.is_none_or(|w| natural.size.w <= w)
         {
             return Arc::clone(natural);
         }
         let Some(width) = max_width else {
-            let l = self.shape(fonts, stats, None);
+            let l = Self::shape(fonts, stats, spec, None);
             self.natural = Some(Arc::clone(&l));
             return l;
         };
@@ -70,9 +68,10 @@ impl TextCache {
         if let Some(i) = self.wrapped.iter().position(|(b, _)| *b == bits) {
             return Arc::clone(&self.wrapped[i].1);
         }
-        let l = self.shape(fonts, stats, Some(width));
-        // One line that no newline cut is the text as it is, whatever wider width it gets.
-        if l.lines.len() <= 1 && !text.contains('\n') {
+        let l = Self::shape(fonts, stats, spec, Some(width));
+        // One line that no newline cut and nothing shortened is the text as it is, whatever
+        // wider width it gets.
+        if free && l.lines.len() <= 1 && !l.truncated && !spec.text.contains('\n') {
             self.natural = Some(Arc::clone(&l));
         } else {
             if self.wrapped.len() == WIDTHS {
@@ -84,24 +83,12 @@ impl TextCache {
     }
 
     fn shape(
-        &self,
         fonts: &mut FontSystem,
         stats: &mut Stats,
+        spec: &Spec,
         max_width: Option<f32>,
     ) -> Arc<TextLayout> {
         stats.texts_shaped += 1;
-        let runs = [TextRun {
-            range: 0..self.text.len(),
-            style: TextStyle {
-                size: self.size,
-                weight: self.weight,
-                ..TextStyle::default()
-            },
-        }];
-        let opts = LayoutOptions {
-            max_width,
-            ..LayoutOptions::default()
-        };
-        fonts.layout(&self.text, &runs, &opts)
+        fonts.layout(spec.text, &spec.runs(), &spec.options(max_width))
     }
 }

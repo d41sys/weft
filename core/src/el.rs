@@ -11,6 +11,7 @@ pub use weft_platform::{Cursor, KeyEvent, Mods};
 use crate::act::Act;
 use crate::icon::IconPaint;
 use crate::motion::{Motion, Transition};
+use crate::rich::{Link, LinkHandler, Para};
 
 /// What a handler is: it runs with the app's state, which it may change, and the window,
 /// which it may ask things of.
@@ -233,6 +234,11 @@ pub(crate) struct Props<S> {
     pub animate: Option<Motion>,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
+    /// The options of a text, and the runs of a rich one (see `rich`).
+    pub para: Para,
+    /// Set on the element a link of a rich paragraph is.
+    pub link: Option<Link>,
+    pub on_link: Option<LinkHandler<S>>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -298,6 +304,9 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             animate: None,
             enter: None,
             exit: None,
+            para: Para::default(),
+            link: None,
+            on_link: None,
         },
         children: Vec::new(),
         memo: None,
@@ -355,7 +364,7 @@ impl<S> El<S> {
     /// The props to change. An element made by `memo` has none of its own: the one its
     /// `build` returns takes its place, so anything set on it would be lost.
     #[track_caller]
-    fn p(&mut self) -> &mut Props<S> {
+    pub(crate) fn p(&mut self) -> &mut Props<S> {
         self.guard();
         &mut self.props
     }

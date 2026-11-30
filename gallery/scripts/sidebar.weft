@@ -43,9 +43,11 @@ expect nav-tokens focused = true
 key ArrowDown
 expect nav-icons focused = true
 key ArrowDown
-expect nav-icons focused = true
+expect nav-rich focused = true
+key ArrowDown
+expect nav-rich focused = true
 settle
-expect page-icons w = 856
+expect page-rich w = 856
 
 # Home and End.
 key Home
@@ -53,9 +55,9 @@ expect nav-layout focused = true
 settle
 expect page-layout w = 856
 key End
-expect nav-icons focused = true
+expect nav-rich focused = true
 settle
-expect page-icons w = 856
+expect page-rich w = 856
 
 # The script can give an entry the focus too, and Enter opens it.
 focus nav-text
@@ -68,12 +70,13 @@ expect page-text w = 856
 # Tab walks the entries, and leaves the list for the page; Shift+Tab comes back.
 key End
 settle
-expect page-icons w = 856
+expect page-rich w = 856
 key Tab
-expect nav-icons focused = false
-expect ib-send focused = true
+expect nav-rich focused = false
+expect links/link-0 focused = true
 key Tab shift
-expect nav-icons focused = true
+expect nav-rich focused = true
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp

@@ -1,0 +1,844 @@
+{
+  "bounds": {
+    "h": 760.0,
+    "w": 1100.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "children": [
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 208.0,
+        "x": 12.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 72.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 21.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 33.0
+              },
+              "role": "text",
+              "text": "weft"
+            },
+            {
+              "bounds": {
+                "h": 16.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 65.0
+              },
+              "role": "text",
+              "text": "gallery"
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 97.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 43.353515625,
+                "x": 33.0,
+                "y": 106.5
+              },
+              "role": "text",
+              "text": "Layout"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-layout",
+          "label": "Layout",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 137.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 27.056640625,
+                "x": 33.0,
+                "y": 146.5
+              },
+              "role": "text",
+              "text": "Text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-text",
+          "label": "Text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 177.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 57.3740234375,
+                "x": 33.0,
+                "y": 186.5
+              },
+              "role": "text",
+              "text": "Surfaces"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-surfaces",
+          "label": "Surfaces",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 217.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 121.2490234375,
+                "x": 33.0,
+                "y": 226.5
+              },
+              "role": "text",
+              "text": "Buttons and states"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-buttons",
+          "label": "Buttons and states",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 257.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 44.5908203125,
+                "x": 33.0,
+                "y": 266.5
+              },
+              "role": "text",
+              "text": "Motion"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-motion",
+          "label": "Motion",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 297.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 306.5
+              },
+              "role": "text",
+              "text": "Tokens"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-tokens",
+          "label": "Tokens",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 34.5966796875,
+                "x": 33.0,
+                "y": 346.5
+              },
+              "role": "text",
+              "text": "Icons"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-icons",
+          "label": "Icons",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 377.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 59.1866569519043,
+                "x": 33.0,
+                "y": 386.5
+              },
+              "role": "text",
+              "text": "Rich text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-rich",
+          "label": "Rich text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 289.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 417.0
+          },
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 29.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 710.0
+          },
+          "role": "text",
+          "text": "Tab, then the arrow keys"
+        }
+      ],
+      "key": "sidebar",
+      "label": "Pages",
+      "role": "list"
+    },
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 856.0,
+        "x": 232.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 48.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 20.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 20.0
+              },
+              "role": "heading",
+              "text": "Rich text"
+            },
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 50.0
+              },
+              "role": "text",
+              "text": "Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 496.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 84.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 478.0,
+                "w": 524.0,
+                "x": 240.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 153.0,
+                    "w": 524.0,
+                    "x": 240.0,
+                    "y": 84.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 101.0
+                      },
+                      "role": "heading",
+                      "text": "Runs"
+                    },
+                    {
+                      "bounds": {
+                        "h": 89.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 131.0
+                      },
+                      "key": "runs",
+                      "role": "text",
+                      "text": "One paragraph keeps its runs together: bold, italic, code, struck, underlined, highlighted, larger and coloured. They wrap as one text, so a highlight that reaches the end of a line continues on the next line as a second box."
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 154.0,
+                    "w": 524.0,
+                    "x": 240.0,
+                    "y": 253.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 270.0
+                      },
+                      "role": "heading",
+                      "text": "Links"
+                    },
+                    {
+                      "bounds": {
+                        "h": 90.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 300.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 66.0,
+                            "w": 490.0,
+                            "x": 257.0,
+                            "y": 300.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 40.0,
+                                "w": 483.7353515625,
+                                "x": 257.0,
+                                "y": 302.0
+                              },
+                              "focusable": true,
+                              "focused": true,
+                              "fragments": [
+                                {
+                                  "h": 18.0,
+                                  "w": 29.61181640625,
+                                  "x": 711.12353515625,
+                                  "y": 302.0
+                                },
+                                {
+                                  "h": 18.0,
+                                  "w": 219.36767578125,
+                                  "x": 257.0,
+                                  "y": 324.0
+                                }
+                              ],
+                              "hovered": true,
+                              "key": "links/link-0",
+                              "label": "long documentation page about links",
+                              "role": "link",
+                              "url": "https://example.org/docs"
+                            },
+                            {
+                              "bounds": {
+                                "h": 18.0,
+                                "w": 71.6455078125,
+                                "x": 524.568359375,
+                                "y": 324.0
+                              },
+                              "focusable": true,
+                              "fragments": [
+                                {
+                                  "h": 18.0,
+                                  "w": 71.6455078125,
+                                  "x": 524.568359375,
+                                  "y": 324.0
+                                }
+                              ],
+                              "key": "links/link-1",
+                              "label": "changelog",
+                              "role": "link",
+                              "url": "https://example.org/changelog"
+                            }
+                          ],
+                          "hovered": true,
+                          "key": "links",
+                          "role": "text",
+                          "text": "A link is hit where its letters are, even across a line break: read the long documentation page about links or the changelog. Tab reaches each in turn; Enter follows it."
+                        },
+                        {
+                          "bounds": {
+                            "h": 16.0,
+                            "w": 490.0,
+                            "x": 257.0,
+                            "y": 374.0
+                          },
+                          "key": "link-log",
+                          "role": "text",
+                          "text": "Last link pressed: https://example.org/docs"
+                        }
+                      ],
+                      "hovered": true,
+                      "role": "generic"
+                    }
+                  ],
+                  "hovered": true,
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 139.0,
+                    "w": 524.0,
+                    "x": 240.0,
+                    "y": 423.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 440.0
+                      },
+                      "role": "heading",
+                      "text": "Clamp and wrap"
+                    },
+                    {
+                      "bounds": {
+                        "h": 75.0,
+                        "w": 490.0,
+                        "x": 257.0,
+                        "y": 470.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 75.0,
+                            "w": 160.0,
+                            "x": 257.0,
+                            "y": 470.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 58.0,
+                                "w": 160.0,
+                                "x": 257.0,
+                                "y": 470.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 134.0,
+                                    "x": 270.0,
+                                    "y": 483.0
+                                  },
+                                  "key": "clamp-rich",
+                                  "role": "text",
+                                  "text": "Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 160.0,
+                                "x": 257.0,
+                                "y": 532.0
+                              },
+                              "role": "text",
+                              "text": "max_lines(2), rich"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 75.0,
+                            "w": 160.0,
+                            "x": 425.0,
+                            "y": 470.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 58.0,
+                                "w": 160.0,
+                                "x": 425.0,
+                                "y": 470.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 134.0,
+                                    "x": 438.0,
+                                    "y": 483.0
+                                  },
+                                  "key": "clamp-plain",
+                                  "role": "text",
+                                  "text": "Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 160.0,
+                                "x": 425.0,
+                                "y": 532.0
+                              },
+                              "role": "text",
+                              "text": "max_lines(2), plain"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 59.0,
+                            "w": 160.0,
+                            "x": 593.0,
+                            "y": 470.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 42.0,
+                                "w": 160.0,
+                                "x": 593.0,
+                                "y": 470.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 134.0,
+                                    "x": 606.0,
+                                    "y": 483.0
+                                  },
+                                  "key": "nowrap",
+                                  "role": "text",
+                                  "text": "Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 160.0,
+                                "x": 593.0,
+                                "y": 516.0
+                              },
+                              "role": "text",
+                              "text": "no wrap, 1 line"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "hovered": true,
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 496.0,
+                "w": 300.0,
+                "x": 780.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 290.0,
+                    "w": 300.0,
+                    "x": 780.0,
+                    "y": 84.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 266.0,
+                        "x": 797.0,
+                        "y": 101.0
+                      },
+                      "role": "heading",
+                      "text": "Alignment and line height"
+                    },
+                    {
+                      "bounds": {
+                        "h": 226.0,
+                        "w": 266.0,
+                        "x": 797.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 70.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 131.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 70.0,
+                                "w": 266.0,
+                                "x": 797.0,
+                                "y": 131.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 240.0,
+                                    "x": 810.0,
+                                    "y": 144.0
+                                  },
+                                  "key": "align-start",
+                                  "role": "text",
+                                  "text": "Lines sit at the start of the width they are given."
+                                }
+                              ],
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 70.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 209.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 70.0,
+                                "w": 266.0,
+                                "x": 797.0,
+                                "y": 209.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 240.0,
+                                    "x": 810.0,
+                                    "y": 222.0
+                                  },
+                                  "key": "align-center",
+                                  "role": "text",
+                                  "text": "Lines sit at the center of the width they are given."
+                                }
+                              ],
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 70.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 287.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 70.0,
+                                "w": 266.0,
+                                "x": 797.0,
+                                "y": 287.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 44.0,
+                                    "w": 240.0,
+                                    "x": 810.0,
+                                    "y": 300.0
+                                  },
+                                  "key": "align-end",
+                                  "role": "text",
+                                  "text": "Lines sit at the end of the width they are given."
+                                }
+                              ],
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 190.0,
+                    "w": 300.0,
+                    "x": 780.0,
+                    "y": 390.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 266.0,
+                        "x": 797.0,
+                        "y": 407.0
+                      },
+                      "role": "heading",
+                      "text": "Mixed scripts"
+                    },
+                    {
+                      "bounds": {
+                        "h": 126.0,
+                        "w": 266.0,
+                        "x": 797.0,
+                        "y": 437.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 44.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 437.0
+                          },
+                          "key": "mixed-latin",
+                          "role": "text",
+                          "text": "Latin, tiếng Việt and tiếng Việt (the same, with marks apart)"
+                        },
+                        {
+                          "bounds": {
+                            "h": 22.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 489.0
+                          },
+                          "key": "mixed-cjk",
+                          "role": "text",
+                          "text": "日本語の文章, 中文, 한국어, and العربية"
+                        },
+                        {
+                          "bounds": {
+                            "h": 44.0,
+                            "w": 266.0,
+                            "x": 797.0,
+                            "y": 519.0
+                          },
+                          "key": "mixed-emoji",
+                          "role": "text",
+                          "text": "Emoji stay in colour: 😀 🚀 👍🏽 🇻🇳 next to monospace 🦀"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            }
+          ],
+          "hovered": true,
+          "role": "generic"
+        }
+      ],
+      "hovered": true,
+      "key": "page-rich",
+      "role": "generic"
+    }
+  ],
+  "hovered": true,
+  "role": "generic"
+}

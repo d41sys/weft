@@ -216,10 +216,34 @@
         },
         {
           "bounds": {
-            "h": 329.0,
+            "h": 36.0,
             "w": 190.0,
             "x": 21.0,
             "y": 377.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 56.396484375,
+                "x": 33.0,
+                "y": 386.5
+              },
+              "role": "text",
+              "text": "Rich text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-rich",
+          "label": "Rich text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 289.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 417.0
           },
           "role": "generic"
         },

@@ -27,10 +27,11 @@ pub enum Page {
     Motion,
     Tokens,
     Icons,
+    RichText,
 }
 
 impl Page {
-    pub const ALL: [Page; 7] = [
+    pub const ALL: [Page; 8] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -38,6 +39,7 @@ impl Page {
         Page::Motion,
         Page::Tokens,
         Page::Icons,
+        Page::RichText,
     ];
 
     pub fn name(self) -> &'static str {
@@ -49,6 +51,7 @@ impl Page {
             Page::Motion => "Motion",
             Page::Tokens => "Tokens",
             Page::Icons => "Icons",
+            Page::RichText => "Rich text",
         }
     }
 
@@ -63,6 +66,7 @@ impl Page {
             Page::Motion => "motion",
             Page::Tokens => "tokens",
             Page::Icons => "icons",
+            Page::RichText => "rich",
         }
     }
 
@@ -78,6 +82,9 @@ impl Page {
             Page::Tokens => "The colours, type, spacing, radii and shadows of the theme.",
             Page::Icons => {
                 "Vector icons drawn at the exact device size and tinted with the text colour."
+            }
+            Page::RichText => {
+                "Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
             }
         }
     }
@@ -116,6 +123,8 @@ pub struct Gallery {
     pub reduce: bool,
     /// Icons: the round button shows the moon rather than the sun.
     pub moon: bool,
+    /// Rich text: the address of the link last pressed.
+    pub link: Option<String>,
 }
 
 impl Gallery {
@@ -129,6 +138,7 @@ impl Gallery {
             next_row: 4,
             reduce: false,
             moon: false,
+            link: None,
         }
     }
 }
@@ -234,6 +244,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Motion => pages::motion(s, cx),
         Page::Tokens => pages::tokens(t),
         Page::Icons => pages::icons(s, t),
+        Page::RichText => pages::rich_text(s, t),
     };
     col()
         .key(format!("page-{}", s.page.id()))

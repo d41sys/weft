@@ -1,0 +1,662 @@
+//! Rich text: one paragraph made of runs.
+//!
+//! `rich([span("plain "), span("bold").weight(700), span("docs").link(url)])` is one text
+//! element: its runs wrap together as one paragraph, are shaped once, and are drawn with a
+//! font and colour each. A run may carry an underline, a strike, a highlight behind it and a
+//! link. A link is a child of the paragraph for focus and for the tree: it is hit where its
+//! letters are (a link that wraps is hit on each line it covers and nowhere in the gap), it
+//! shows a pointer, is underlined while the pointer is over it, and takes Tab and Enter.
+//! What a link does is the paragraph's `on_link`; with none, nothing happens.
+//!
+//! The paragraph options (`line_height`, `text_align`, `max_lines`, `wrap`) belong to every
+//! text element, `text()` included, which keeps its single-run path.
+
+use std::ops::Range;
+use std::rc::Rc;
+use std::sync::Arc;
+
+use weft_base::{Color, Point, Radii, Rect, TextAlign, TextWrap};
+use weft_gfx::{Cmd, Paint};
+use weft_text::{FontMetrics, FontSystem, LayoutOptions, TextLayout, TextRun, TextStyle};
+
+use crate::act::Act;
+use crate::el::{Cursor, El, Props, Role, el};
+use crate::keep::Node;
+
+/// Extra room a highlight takes around the letters, so that they do not touch its edge.
+const BACKGROUND_PAD_X: f32 = 1.5;
+const BACKGROUND_PAD_Y: f32 = 1.0;
+const BACKGROUND_RADIUS: f32 = 4.0;
+
+/// What `on_link` runs: the state, the window and the link's address.
+pub(crate) type LinkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+
+/// One run of a rich paragraph: some text and how it looks.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Span {
+    text: String,
+    weight: Option<u16>,
+    italic: bool,
+    color: Option<Color>,
+    mono: bool,
+    size: Option<f32>,
+    underline: bool,
+    strike: bool,
+    background: Option<Color>,
+    link: Option<String>,
+}
+
+/// A run of `text` that looks as its paragraph does until a builder says otherwise.
+pub fn span(text: impl Into<String>) -> Span {
+    Span {
+        text: text.into(),
+        weight: None,
+        italic: false,
+        color: None,
+        mono: false,
+        size: None,
+        underline: false,
+        strike: false,
+        background: None,
+        link: None,
+    }
+}
+
+impl Span {
+    /// 100 to 900; the paragraph's weight when not set.
+    pub fn weight(mut self, weight: u16) -> Self {
+        self.weight = Some(weight);
+        self
+    }
+
+    pub fn italic(mut self) -> Self {
+        self.italic = true;
+        self
+    }
+
+    /// The colour of the run's letters, and of its underline and strike.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    /// The theme's monospace family.
+    pub fn mono(mut self) -> Self {
+        self.mono = true;
+        self
+    }
+
+    /// Size in px; the paragraph's when not set.
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = Some(size);
+        self
+    }
+
+    pub fn underline(mut self) -> Self {
+        self.underline = true;
+        self
+    }
+
+    pub fn strikethrough(mut self) -> Self {
+        self.strike = true;
+        self
+    }
+
+    /// A rounded highlight behind the run, one box for each line it covers.
+    pub fn background(mut self, color: Color) -> Self {
+        self.background = Some(color);
+        self
+    }
+
+    /// Makes the run a link to `url`: see the module's text. Runs next to each other with
+    /// the same address are one link.
+    pub fn link(mut self, url: impl Into<String>) -> Self {
+        self.link = Some(url.into());
+        self
+    }
+}
+
+/// One paragraph of several runs, wrapping as one text. Empty runs are dropped. Children of
+/// a text element are ignored; its links are made from the runs. Its size, weight and colour
+/// are the defaults of its runs.
+pub fn rich<S>(spans: impl IntoIterator<Item = Span>) -> El<S> {
+    let spans: Vec<Span> = spans.into_iter().filter(|s| !s.text.is_empty()).collect();
+    let text: String = spans.iter().map(|s| s.text.as_str()).collect();
+    let mut e = crate::el::text(text);
+    if !spans.is_empty() {
+        e.props.para.spans = Some(spans.into());
+    }
+    e
+}
+
+/// The paragraph options every text element has, and the runs of a rich one.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Para {
+    pub line_height: Option<f32>,
+    pub align: TextAlign,
+    pub max_lines: Option<u32>,
+    pub no_wrap: bool,
+    pub spans: Option<Arc<[Span]>>,
+}
+
+impl Para {
+    /// Whether the two place their text the same way: the same runs as far as fonts, sizes
+    /// and what is drawn around them go (not colours), and the same options.
+    pub(crate) fn layout_eq(&self, o: &Para) -> bool {
+        self.line_height == o.line_height
+            && self.align == o.align
+            && self.max_lines == o.max_lines
+            && self.no_wrap == o.no_wrap
+            && match (&self.spans, &o.spans) {
+                (None, None) => true,
+                (Some(a), Some(b)) => {
+                    a.len() == b.len()
+                        && a.iter().zip(b.iter()).all(|(a, b)| {
+                            a.text == b.text
+                                && a.weight == b.weight
+                                && a.italic == b.italic
+                                && a.mono == b.mono
+                                && a.size == b.size
+                                && a.underline == b.underline
+                                && a.strike == b.strike
+                                && a.background.is_some() == b.background.is_some()
+                                && a.link == b.link
+                        })
+                }
+                _ => false,
+            }
+    }
+}
+
+/// What makes a node a link: where it goes, and which runs of the paragraph it is.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Link {
+    pub url: String,
+    pub runs: Range<usize>,
+}
+
+/// What the shaper is asked to lay out, apart from its width.
+pub(crate) struct Spec<'a> {
+    pub text: &'a str,
+    pub size: f32,
+    pub weight: u16,
+    /// The theme's monospace family list.
+    pub mono: &'static str,
+    pub para: &'a Para,
+}
+
+impl<'a> Spec<'a> {
+    pub(crate) fn of<S>(p: &'a Props<S>, mono: &'static str) -> Spec<'a> {
+        Spec {
+            text: p.text.as_deref().unwrap_or(""),
+            size: p.font_size,
+            weight: p.weight,
+            mono,
+            para: &p.para,
+        }
+    }
+
+    /// The runs the text crate lays out: one for plain text, one for each span otherwise.
+    pub(crate) fn runs(&self) -> Vec<TextRun> {
+        let base = TextStyle {
+            size: self.size,
+            weight: self.weight,
+            line_height: self.para.line_height,
+            ..TextStyle::default()
+        };
+        let Some(spans) = &self.para.spans else {
+            return vec![TextRun {
+                range: 0..self.text.len(),
+                style: base,
+            }];
+        };
+        let mono = Arc::new(vec![self.mono.to_string()]);
+        let mut at = 0;
+        spans
+            .iter()
+            .map(|s| {
+                let range = at..at + s.text.len();
+                at = range.end;
+                let mut style = base.clone();
+                style.weight = s.weight.unwrap_or(self.weight);
+                style.size = s.size.unwrap_or(self.size);
+                style.italic = s.italic;
+                if s.mono {
+                    style.families = Arc::clone(&mono);
+                }
+                TextRun { range, style }
+            })
+            .collect()
+    }
+
+    pub(crate) fn options(&self, max_width: Option<f32>) -> LayoutOptions {
+        LayoutOptions {
+            max_width,
+            wrap: if self.para.no_wrap {
+                TextWrap::None
+            } else {
+                TextWrap::Word
+            },
+            align: self.para.align,
+            max_lines: self.para.max_lines,
+            ellipsis: self.para.max_lines.is_some(),
+        }
+    }
+}
+
+/// What a shaped layout was made from: while a `Spec` matches it, the layout stands.
+#[derive(Default)]
+pub(crate) struct ShapeKey {
+    text: String,
+    size: f32,
+    weight: u16,
+    mono: &'static str,
+    line_height: Option<f32>,
+    align: TextAlign,
+    max_lines: Option<u32>,
+    no_wrap: bool,
+    /// `Some` for a rich paragraph.
+    spans: Option<Vec<SpanShape>>,
+}
+
+/// What of a span decides where its letters go.
+#[derive(PartialEq)]
+struct SpanShape {
+    len: usize,
+    weight: Option<u16>,
+    italic: bool,
+    mono: bool,
+    size: Option<f32>,
+}
+
+impl SpanShape {
+    fn of(s: &Span) -> SpanShape {
+        SpanShape {
+            len: s.text.len(),
+            weight: s.weight,
+            italic: s.italic,
+            mono: s.mono,
+            size: s.size,
+        }
+    }
+}
+
+impl ShapeKey {
+    pub(crate) fn matches(&self, spec: &Spec) -> bool {
+        self.text == spec.text
+            && self.size == spec.size
+            && self.weight == spec.weight
+            && self.mono == spec.mono
+            && self.line_height == spec.para.line_height
+            && self.align == spec.para.align
+            && self.max_lines == spec.para.max_lines
+            && self.no_wrap == spec.para.no_wrap
+            && match (&self.spans, &spec.para.spans) {
+                (None, None) => true,
+                (Some(a), Some(b)) => {
+                    a.len() == b.len()
+                        && a.iter().zip(b.iter()).all(|(a, b)| *a == SpanShape::of(b))
+                }
+                _ => false,
+            }
+    }
+
+    pub(crate) fn set(&mut self, spec: &Spec) {
+        self.text.clear();
+        self.text.push_str(spec.text);
+        self.size = spec.size;
+        self.weight = spec.weight;
+        self.mono = spec.mono;
+        self.line_height = spec.para.line_height;
+        self.align = spec.para.align;
+        self.max_lines = spec.para.max_lines;
+        self.no_wrap = spec.para.no_wrap;
+        self.spans = spec
+            .para
+            .spans
+            .as_ref()
+            .map(|s| s.iter().map(SpanShape::of).collect());
+    }
+
+    /// Whether the lines sit where they do whatever the width: only left-aligned text does.
+    pub(crate) fn width_free(&self) -> bool {
+        matches!(self.align, TextAlign::Start | TextAlign::Left)
+    }
+}
+
+// ---- Links ----
+
+/// Runs next to each other with the same address: the range of runs, the address, the name.
+fn link_groups(spans: &[Span]) -> Vec<(Range<usize>, &str, String)> {
+    let mut out: Vec<(Range<usize>, &str, String)> = Vec::new();
+    let mut prev: Option<&str> = None;
+    for (i, s) in spans.iter().enumerate() {
+        let Some(url) = s.link.as_deref() else {
+            prev = None;
+            continue;
+        };
+        match out.last_mut() {
+            Some(last) if prev == Some(url) => {
+                last.0.end = i + 1;
+                last.2.push_str(&s.text);
+            }
+            _ => out.push((i..i + 1, url, s.text.clone())),
+        }
+        prev = Some(url);
+    }
+    out
+}
+
+/// The children of a rich paragraph: one element for each link, in the order they are read.
+/// Each is keyed after the paragraph (`<key>/link-<n>`) when the paragraph has a key.
+pub(crate) fn link_els<S>(p: &Props<S>) -> Vec<El<S>> {
+    let Some(spans) = &p.para.spans else {
+        return Vec::new();
+    };
+    link_groups(spans)
+        .into_iter()
+        .enumerate()
+        .map(|(n, (runs, url, label))| {
+            let mut e = el::<S>()
+                .role(Role::Link)
+                .label(label)
+                .cursor(Cursor::Pointer)
+                .focusable();
+            if let Some(color) = p.focus_ring {
+                e = e.focus_ring(color);
+            }
+            if let Some(k) = &p.key {
+                e = e.key(format!("{k}/link-{n}"));
+            }
+            // The runtime runs the handler when the link is pressed.
+            e.props.on_link = p.on_link.clone();
+            e.props.link = Some(Link {
+                url: url.to_string(),
+                runs,
+            });
+            e
+        })
+        .collect()
+}
+
+// ---- Geometry ----
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Background,
+    Underline,
+    Strike,
+}
+
+/// Something drawn for a run of a paragraph, where its letters are on one line.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Mark {
+    pub kind: Kind,
+    pub run: usize,
+    /// Window space.
+    pub rect: Rect,
+}
+
+/// Where the decorations and the links of a paragraph are.
+pub(crate) struct Geometry {
+    pub marks: Vec<Mark>,
+    pub links: Vec<LinkGeometry>,
+}
+
+pub(crate) struct LinkGeometry {
+    /// Where the link is hit: one box for each line it is on.
+    pub frags: Vec<Rect>,
+    /// The underline it shows while the pointer is over it.
+    pub marks: Vec<Mark>,
+}
+
+/// The letters of one run on one line.
+struct Piece {
+    line: usize,
+    run: usize,
+    l: f32,
+    r: f32,
+    baseline: f32,
+}
+
+struct RunBox {
+    ascent: f32,
+    descent: f32,
+    underline_offset: f32,
+    thickness: f32,
+    x_height: f32,
+}
+
+impl RunBox {
+    fn of(m: FontMetrics) -> RunBox {
+        RunBox {
+            ascent: m.ascent.round(),
+            descent: m.descent.round(),
+            underline_offset: m.underline_offset,
+            thickness: m.underline_thickness.max(1.0),
+            x_height: m.x_height,
+        }
+    }
+}
+
+/// Where the decorations and links of the paragraph `spec` are in `layout`, whose top left
+/// is at `origin`. `None` for a text with no runs.
+pub(crate) fn geometry(
+    fonts: &mut FontSystem,
+    spec: &Spec,
+    layout: &TextLayout,
+    origin: Point,
+) -> Option<Geometry> {
+    let spans = spec.para.spans.as_deref()?;
+    let drawn = |s: &Span| s.underline || s.strike || s.background.is_some() || s.link.is_some();
+    if !spans.iter().any(drawn) {
+        return Some(Geometry {
+            marks: Vec::new(),
+            links: Vec::new(),
+        });
+    }
+    let runs = spec.runs();
+    let boxes: Vec<Option<RunBox>> = runs
+        .iter()
+        .zip(spans)
+        .map(|(r, s)| drawn(s).then(|| RunBox::of(fonts.metrics(&r.style))))
+        .collect();
+    let run_box = |run: usize| boxes[run].as_ref().expect("a decorated run has metrics");
+
+    let mut pieces: Vec<Piece> = Vec::new();
+    for (line_no, line) in layout.lines.iter().enumerate() {
+        let first = pieces.len();
+        for g in &layout.glyphs[line.glyphs.clone()] {
+            let run = usize::from(g.run).min(spans.len() - 1);
+            let (l, r) = (g.x.min(g.x + g.advance), g.x.max(g.x + g.advance));
+            match pieces[first..].iter_mut().find(|p| p.run == run) {
+                Some(p) => {
+                    p.l = p.l.min(l);
+                    p.r = p.r.max(r);
+                }
+                None => pieces.push(Piece {
+                    line: line_no,
+                    run,
+                    l,
+                    r,
+                    baseline: line.baseline,
+                }),
+            }
+        }
+        // Spaces that end a line hang past its edge; they are not part of what is drawn.
+        let edge = line.x + line.width;
+        let kept: Vec<Piece> = pieces
+            .drain(first..)
+            .filter_map(|mut p| {
+                p.r = p.r.min(edge);
+                (p.r - p.l > 0.01 && boxes[p.run].is_some()).then_some(p)
+            })
+            .collect();
+        pieces.extend(kept);
+    }
+
+    let at = |x: f32, y: f32, w: f32, h: f32| Rect::new(origin.x + x, origin.y + y, w, h);
+    let underline = |p: &Piece| {
+        let b = run_box(p.run);
+        at(p.l, p.baseline + b.underline_offset, p.r - p.l, b.thickness)
+    };
+    let mut marks = Vec::new();
+    for p in &pieces {
+        let s = &spans[p.run];
+        let b = run_box(p.run);
+        if s.background.is_some() {
+            marks.push(Mark {
+                kind: Kind::Background,
+                run: p.run,
+                rect: at(
+                    p.l - BACKGROUND_PAD_X,
+                    p.baseline - b.ascent - BACKGROUND_PAD_Y,
+                    p.r - p.l + 2.0 * BACKGROUND_PAD_X,
+                    b.ascent + b.descent + 2.0 * BACKGROUND_PAD_Y,
+                ),
+            });
+        }
+        if s.underline {
+            marks.push(Mark {
+                kind: Kind::Underline,
+                run: p.run,
+                rect: underline(p),
+            });
+        }
+        if s.strike {
+            marks.push(Mark {
+                kind: Kind::Strike,
+                run: p.run,
+                rect: at(
+                    p.l,
+                    p.baseline - b.x_height / 2.0 - b.thickness / 2.0,
+                    p.r - p.l,
+                    b.thickness,
+                ),
+            });
+        }
+    }
+
+    let links = link_groups(spans)
+        .into_iter()
+        .map(|(runs, _, _)| {
+            let mut frags: Vec<Rect> = Vec::new();
+            let mut marks = Vec::new();
+            let mut open: Option<(usize, Rect)> = None;
+            for p in pieces.iter().filter(|p| runs.contains(&p.run)) {
+                let b = run_box(p.run);
+                let top = p.baseline - b.ascent;
+                let here = at(p.l, top, p.r - p.l, b.ascent + b.descent);
+                match &mut open {
+                    Some((line, r)) if *line == p.line => *r = r.union(&here),
+                    _ => {
+                        frags.extend(open.take().map(|(_, r)| r));
+                        open = Some((p.line, here));
+                    }
+                }
+                marks.push(Mark {
+                    kind: Kind::Underline,
+                    run: p.run,
+                    rect: underline(p),
+                });
+            }
+            frags.extend(open.map(|(_, r)| r));
+            LinkGeometry { frags, marks }
+        })
+        .collect();
+    Some(Geometry { marks, links })
+}
+
+// ---- Paint ----
+
+/// The colour of each run: its own, or `text`. Indexed by the glyphs' run.
+pub(crate) fn run_colors(spans: &[Span], text: Color) -> Arc<[Color]> {
+    if spans.is_empty() {
+        return Arc::from([text]);
+    }
+    spans.iter().map(|s| s.color.unwrap_or(text)).collect()
+}
+
+/// What is drawn behind the letters of a text node: the highlights of its runs.
+pub(crate) fn paint_under<S>(n: &Node<S>, cmds: &mut Vec<Cmd>) {
+    let Some(spans) = &n.props.para.spans else {
+        return;
+    };
+    for m in n.marks.iter().filter(|m| m.kind == Kind::Background) {
+        if let Some(color) = spans[m.run].background {
+            cmds.push(Cmd::Rect {
+                rect: m.rect,
+                radii: Radii::all(BACKGROUND_RADIUS).clamp_to(m.rect.size()),
+                paint: Paint::Solid(color),
+            });
+        }
+    }
+}
+
+/// What is drawn over the letters of a text node: underlines and strikes, and the underline
+/// of the link the pointer is over.
+pub(crate) fn paint_over<S>(nodes: &[Node<S>], i: usize, text: Color, cmds: &mut Vec<Cmd>) {
+    let n = &nodes[i];
+    let Some(spans) = &n.props.para.spans else {
+        return;
+    };
+    let line = |m: &Mark, cmds: &mut Vec<Cmd>| {
+        cmds.push(Cmd::Rect {
+            rect: m.rect,
+            radii: Radii::ZERO,
+            paint: Paint::Solid(spans[m.run].color.unwrap_or(text)),
+        });
+    };
+    for m in n.marks.iter().filter(|m| m.kind != Kind::Background) {
+        line(m, cmds);
+    }
+    for &c in &n.children {
+        if nodes[c].hovered {
+            for m in nodes[c].marks.iter().filter(|m| !spans[m.run].underline) {
+                line(m, cmds);
+            }
+        }
+    }
+}
+
+// ---- Builders ----
+
+impl<S> El<S> {
+    /// The height of each line of a text, in px; the font's own when not set.
+    #[track_caller]
+    pub fn line_height(mut self, height: f32) -> Self {
+        self.p().para.line_height = Some(height);
+        self
+    }
+
+    /// Where the lines of a text sit in its width: start (the default), center or end.
+    #[track_caller]
+    pub fn text_align(mut self, align: TextAlign) -> Self {
+        self.p().para.align = align;
+        self
+    }
+
+    /// A text with more lines than `lines` is cut there and its last line ends with "…". The
+    /// tree still has all of it.
+    #[track_caller]
+    pub fn max_lines(mut self, lines: u32) -> Self {
+        self.p().para.max_lines = Some(lines);
+        self
+    }
+
+    /// Whether a text breaks into lines to fit its width (the default). Off, it breaks at
+    /// newlines only; with `max_lines` as well, a line too wide for the box ends in "…".
+    #[track_caller]
+    pub fn wrap(mut self, on: bool) -> Self {
+        self.p().para.no_wrap = !on;
+        self
+    }
+
+    /// Runs when a link of this paragraph is pressed, or has the focus and gets Enter, with
+    /// its address. Without it a link does nothing: weft opens no address by itself.
+    #[track_caller]
+    pub fn on_link(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
+        self.p().on_link = Some(Rc::new(handler));
+        self
+    }
+}

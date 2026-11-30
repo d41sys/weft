@@ -10,6 +10,7 @@ use weft_text::TextLayout;
 
 use crate::el::{El, Key, Props};
 use crate::motion::{self, Anim};
+use crate::rich::{self, Mark};
 use crate::shaping::{Stats, TextCache};
 
 /// A name for a node that is the same for as long as the node is kept.
@@ -41,6 +42,11 @@ pub(crate) struct Node<S> {
     /// The view no longer has this node; it stays, drawn and out of reach, while its `exit`
     /// plays. It is out of the layout, and keeps the place it had.
     pub leaving: bool,
+    /// What a rich paragraph draws around its letters, and, for a link, the underline it
+    /// shows while hovered. Window space.
+    pub marks: Vec<Mark>,
+    /// The boxes a link is hit in, one for each line it is on; empty for any other node.
+    pub frags: Vec<Rect>,
 }
 
 impl<S> Node<S> {
@@ -61,6 +67,8 @@ impl<S> Node<S> {
             anim: None,
             entering,
             leaving: false,
+            marks: Vec::new(),
+            frags: Vec::new(),
         }
     }
 
@@ -98,6 +106,7 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.border.map(|(w, _)| w) == b.border.map(|(w, _)| w)
         && a.font_size == b.font_size
         && a.weight == b.weight
+        && a.para.layout_eq(&b.para)
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
@@ -205,9 +214,8 @@ impl<S> Recon<'_, S> {
         let at = self.out.len();
         self.out.push(node);
         if is_text {
-            // Children of a text element are ignored.
-            self.changed |= !old_children.is_empty();
-            return at;
+            // Children given to a text element are ignored; its links are its children.
+            children = rich::link_els(&self.out[at].props);
         }
 
         let by_key: HashMap<Key, usize> = if children.iter().any(|c| c.props.key.is_some()) {

@@ -32,6 +32,8 @@
 //! changes the scheme or the theme, copies text, and asks for a frame.
 //! An [`icon`] is SVG drawn at the exact device size and tinted with the text colour; the
 //! picture is kept per icon and size, so a change of colour makes no new one.
+//! A paragraph of several runs (`rich`, `span`) wraps and is shaped as one text; its links are
+//! children of it for focus, pointer and the tree.
 //! `run` shows the same runtime in a window.
 
 mod act;
@@ -42,6 +44,7 @@ mod icon;
 mod keep;
 pub mod motion;
 mod paint;
+mod rich;
 mod runtime;
 pub mod script;
 mod shaping;
@@ -56,13 +59,14 @@ pub use el::{
 };
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use motion::Transition;
+pub use rich::{Span, rich, span};
 pub use runtime::Runtime;
 pub use shaping::Stats;
 pub use theme::{
     ColorExt, Colors, Motion, Radii, Scheme, SchemeChoice, Shadows, Spacing, SpringSpec, TextSize,
     Theme, Type, Weights,
 };
-pub use weft_base::{Color, Point, Rect, Size};
+pub use weft_base::{Color, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, ImageData, RgbaImage};
 
 use weft_platform::Scene;
