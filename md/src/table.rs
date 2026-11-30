@@ -1,0 +1,71 @@
+//! Tables: a grid whose columns are as wide as their text, shrink towards their longest word
+//! when the table is narrow, and, when even that is too wide, run past the box of the table,
+//! which scrolls (see `hooks`).
+//!
+//! The core has a grid for this (`El::grid`, `Track::Auto`): the layout that already measures
+//! text finds the widths, so the crate needs no font of its own and no second pass, and a column
+//! is re-measured when its text wraps differently. The box of the table sits in a row so that
+//! it is as wide as its columns and no wider.
+
+use weft::{El, Track, col, row};
+
+use crate::block::{Cell, Table};
+use crate::hooks;
+use crate::view::{Ctx, align_of, runs_el};
+
+pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
+    let t = cx.t;
+    let p = &t.prose;
+    let c = &t.colors;
+    let columns = tb
+        .aligns
+        .len()
+        .max(tb.head.len())
+        .max(tb.rows.iter().map(Vec::len).max().unwrap_or(0))
+        .max(1);
+    let size = t.text.sm;
+    let cell = |cells: &[Cell], j: usize, head: bool, row: usize| -> El<S> {
+        let runs: &[_] = cells.get(j).map_or(&[], |c| c.as_slice());
+        let align = tb
+            .aligns
+            .get(j)
+            .copied()
+            .unwrap_or(crate::block::Align::Start);
+        let k = format!("{key}/r{row}c{j}");
+        let mut text =
+            runs_el(runs, size.size, size.line, cx, format!("{k}/t")).text_align(align_of(align));
+        if head {
+            text = text.weight(t.text.weight.semibold).color(c.text_strong);
+        }
+        col()
+            .key(k)
+            .pad_xy(p.cell_pad_x, p.cell_pad_y)
+            .fill(if head { c.sunken } else { c.raised })
+            .child(text)
+    };
+    let mut cells = Vec::with_capacity(columns * (tb.rows.len() + 1));
+    for j in 0..columns {
+        cells.push(cell(&tb.head, j, true, 0));
+    }
+    for (i, row) in tb.rows.iter().enumerate() {
+        for j in 0..columns {
+            cells.push(cell(row, j, false, i + 1));
+        }
+    }
+    let grid = col()
+        .key(format!("{key}/grid"))
+        .grid(vec![Track::Auto; columns])
+        .gap(1.0)
+        .fill(c.line)
+        .children(cells);
+    // The table's box is as wide as its columns (a row gives it its width from its content and
+    // lets it shrink to the room there is, never below its longest words); the column around it
+    // is what a scroller will move.
+    let boxed = col()
+        .key(format!("{key}/box"))
+        .border(1.0, c.line)
+        .radius(t.radii.medium)
+        .clip()
+        .child(grid);
+    hooks::scroll_x(col().key(key).child(row().child(boxed)))
+}

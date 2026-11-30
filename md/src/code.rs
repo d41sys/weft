@@ -1,0 +1,144 @@
+//! Blocks of code: a strip with the language and a copy button over the text, in the theme's
+//! monospace family, coloured by kind.
+
+use weft::motion::Motion;
+use weft::{
+    Act, Align, Builtin, Color, Cursor, El, Justify, Role, Span, col, icon, rich, row, span, text,
+};
+
+use crate::block::CodeBlock;
+use crate::highlight::Kind;
+use crate::hooks;
+use crate::view::Ctx;
+
+/// The spans of a block's text: each coloured run, and the plain text between.
+fn spans(c: &CodeBlock, t: &weft::Theme) -> Vec<Span> {
+    let k = &t.code;
+    let colour = |kind: Kind| -> Color {
+        match kind {
+            Kind::Plain => k.plain,
+            Kind::Keyword => k.keyword,
+            Kind::String => k.string,
+            Kind::Number => k.number,
+            Kind::Comment => k.comment,
+            Kind::Function => k.function,
+            Kind::Type => k.ty,
+            Kind::Punct => k.punctuation,
+            Kind::Added => k.added,
+            Kind::Removed => k.removed,
+        }
+    };
+    let make = |text: &str, kind: Kind| -> Span {
+        let mut s = span(text).mono().color(colour(kind));
+        match kind {
+            Kind::Added => s = s.background(k.added.with_alpha(0.14)),
+            Kind::Removed => s = s.background(k.removed.with_alpha(0.14)),
+            _ => {}
+        }
+        s
+    };
+    let mut out = Vec::with_capacity(c.runs.len() * 2 + 1);
+    let mut at = 0;
+    for (kind, r) in &c.runs {
+        if r.start > at {
+            out.push(make(&c.text[at..r.start], Kind::Plain));
+        }
+        if r.end > r.start && r.end <= c.text.len() {
+            out.push(make(&c.text[r.start..r.end], *kind));
+        }
+        at = at.max(r.end);
+    }
+    if at < c.text.len() {
+        out.push(make(&c.text[at..], Kind::Plain));
+    }
+    if out.is_empty() {
+        out.push(make(" ", Kind::Plain));
+    }
+    out
+}
+
+pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) -> El<S> {
+    let t = cx.t;
+    let k = &t.code;
+    let p = &t.prose;
+    let line = t.text.sm.line + 2.0;
+    let label = if c.label.is_empty() {
+        "code"
+    } else {
+        c.label.as_str()
+    };
+    let source = c.text.clone();
+    let copy = row()
+        .key(format!("{key}/copy"))
+        .role(Role::Button)
+        .label("Copy code")
+        .h(24.0)
+        .shrink(0.0)
+        .gap(t.spacing.s1)
+        .pad_xy(t.spacing.s2, 0.0)
+        .radius(t.radii.small)
+        .hover_fill(t.colors.line)
+        .pressed_fill(t.colors.line_strong)
+        .animate(Motion::ease(t.motion.fast))
+        .cursor(Cursor::Pointer)
+        .align(Align::Center)
+        .focusable()
+        .focus_ring(t.colors.focus_ring)
+        .on_press_with(move |_: &mut S, a: &mut Act| a.copy(source.clone()))
+        .child(
+            icon(Builtin::Copy)
+                .size(13.0)
+                .color(t.colors.text_muted)
+                .el::<S>(),
+        )
+        .child(
+            text("Copy")
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.medium)
+                .color(t.colors.text_muted),
+        );
+    let strip = row()
+        .key(format!("{key}/strip"))
+        .h(32.0)
+        .shrink(0.0)
+        .pad_xy(p.code_pad, 0.0)
+        .fill(k.strip)
+        .align(Align::Center)
+        .justify(Justify::SpaceBetween)
+        .child(
+            text(label)
+                .key(format!("{key}/label"))
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.medium)
+                .color(t.colors.text_muted),
+        )
+        .child(copy);
+    let mut body = rich(spans(c, t))
+        .key(format!("{key}/code"))
+        .font_size(t.text.sm.size)
+        .line_height(line)
+        .color(k.plain);
+    if !cx.opts.wrap_code {
+        body = body.wrap(false);
+    }
+    let mut body = col().pad(p.code_pad).child(body);
+    if let Some(max) = cx.opts.code_max_height {
+        let lines = c.text.split('\n').count().max(1) as f32;
+        if lines * line + 2.0 * p.code_pad > max {
+            body = hooks::scroll_y(body.h(max));
+        }
+    }
+    let body = if cx.opts.wrap_code {
+        body
+    } else {
+        hooks::scroll_x(body)
+    };
+    col()
+        .key(key)
+        .fill(k.surface)
+        .border(1.0, t.colors.line)
+        .radius(t.radii.medium)
+        .clip()
+        .child(strip)
+        .child(body)
+}

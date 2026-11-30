@@ -1,0 +1,548 @@
+//! What a block of Markdown is once parsed: the blocks a document is made of, with their text
+//! in runs of one look each. A block is plain data, parsed once and kept; the elements are
+//! made from it (see `view`).
+
+use std::collections::HashMap;
+use std::ops::Range;
+use std::rc::Rc;
+
+use pulldown_cmark::{
+    Alignment, BrokenLink, CodeBlockKind, CowStr, Event, HeadingLevel, LinkType, Options, Parser,
+    Tag, TagEnd,
+};
+
+use crate::highlight::{Lang, Run as Colour};
+
+/// How deep lists and quotes may nest before what is deeper is drawn flat, in the block that
+/// holds it.
+pub const MAX_DEPTH: usize = 32;
+
+pub const BOLD: u8 = 1;
+pub const ITALIC: u8 = 2;
+pub const STRIKE: u8 = 4;
+pub const CODE: u8 = 8;
+/// A picture, which is not fetched: its description stands for it.
+pub const IMAGE: u8 = 16;
+
+/// Some text that looks one way.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Run {
+    pub text: String,
+    pub flags: u8,
+    pub link: Option<Rc<str>>,
+}
+
+/// A line of the paragraph's width: where text in a table's column sits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Align {
+    Start,
+    Center,
+    End,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Item {
+    /// `Some` for an item of a task list: whether it is done.
+    pub task: Option<bool>,
+    pub blocks: Vec<Block>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct CodeBlock {
+    /// The language as the fence names it, for the label; empty for none.
+    pub label: String,
+    pub lang: Option<Lang>,
+    pub text: String,
+    /// The coloured runs of `text`; the gaps between are plain.
+    pub runs: Vec<Colour>,
+}
+
+pub type Cell = Vec<Run>;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Table {
+    pub aligns: Vec<Align>,
+    pub head: Vec<Cell>,
+    pub rows: Vec<Vec<Cell>>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Block {
+    Para(Vec<Run>),
+    Heading(u8, Vec<Run>),
+    Quote(Vec<Block>),
+    List {
+        start: Option<u64>,
+        tight: bool,
+        items: Vec<Item>,
+    },
+    Code(CodeBlock),
+    Rule,
+    Table(Table),
+    /// Shown as it is written; never interpreted.
+    Html(String),
+}
+
+/// The link definitions (`[name]: address`) the blocks before this one made, which a
+/// reference link in it may use.
+#[derive(Clone, Debug, Default)]
+pub struct Refs(pub HashMap<String, String>);
+
+impl Refs {
+    fn key(name: &str) -> String {
+        name.split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase()
+    }
+}
+
+/// What colours a block of code: the language and the text go in, the runs come out. It is
+/// asked for each block of code in the order they are read.
+pub type Colourer<'a> = dyn FnMut(Option<Lang>, &str) -> Vec<Colour> + 'a;
+
+/// Parses `src` into its top-level blocks and the byte range each has in it. `refs` is read for
+/// reference links and added to.
+pub fn parse(src: &str, refs: &mut Refs, colour: &mut Colourer<'_>) -> Vec<(Range<usize>, Block)> {
+    let options =
+        Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
+    let known = refs.0.clone();
+    let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
+    let mut b = Builder::new(colour);
+    let mut iter = parser.into_offset_iter();
+    for (event, range) in iter.by_ref() {
+        b.event(event, range);
+    }
+    for (label, def) in iter.reference_definitions().iter() {
+        refs.0
+            .entry(Refs::key(label))
+            .or_insert_with(|| def.dest.to_string());
+    }
+    b.finish()
+}
+
+/// Finds the address of a reference link whose definition an earlier block made.
+fn resolver<'a>(
+    known: HashMap<String, String>,
+) -> impl FnMut(BrokenLink<'a>) -> Option<(CowStr<'a>, CowStr<'a>)> {
+    move |l| {
+        known
+            .get(&Refs::key(&l.reference))
+            .map(|url| (CowStr::from(url.clone()), CowStr::from(String::new())))
+    }
+}
+
+/// The blocks being made: each container is a frame until it ends.
+enum Frame {
+    Quote(Vec<Block>),
+    List {
+        start: Option<u64>,
+        loose: bool,
+        items: Vec<Item>,
+    },
+    Item {
+        task: Option<bool>,
+        blocks: Vec<Block>,
+    },
+}
+
+struct Builder<'c, 'f> {
+    top: Vec<(Range<usize>, Block)>,
+    frames: Vec<Frame>,
+    /// Containers entered past `MAX_DEPTH`, which are not made.
+    flat: usize,
+    /// How deep the events are, to know where a top-level block starts and ends.
+    depth: usize,
+    /// The range of the top-level block being made.
+    cur: Range<usize>,
+    inline: Vec<Run>,
+    flags: [u32; 3],
+    links: Vec<Rc<str>>,
+    image: Option<(String, Rc<str>)>,
+    heading: Option<u8>,
+    code: Option<(String, Option<Lang>, String)>,
+    html: Option<String>,
+    table: Option<(Vec<Align>, Vec<Cell>, Vec<Vec<Cell>>)>,
+    row: Vec<Cell>,
+    in_head: bool,
+    colour: &'c mut Colourer<'f>,
+}
+
+impl<'c, 'f> Builder<'c, 'f> {
+    fn new(colour: &'c mut Colourer<'f>) -> Builder<'c, 'f> {
+        Builder {
+            top: Vec::new(),
+            frames: Vec::new(),
+            flat: 0,
+            depth: 0,
+            cur: 0..0,
+            inline: Vec::new(),
+            flags: [0; 3],
+            links: Vec::new(),
+            image: None,
+            heading: None,
+            code: None,
+            html: None,
+            table: None,
+            row: Vec::new(),
+            in_head: false,
+            colour,
+        }
+    }
+
+    fn finish(mut self) -> Vec<(Range<usize>, Block)> {
+        self.flush();
+        self.top
+    }
+
+    fn style(&self) -> u8 {
+        let mut f = 0;
+        if self.flags[0] > 0 {
+            f |= BOLD;
+        }
+        if self.flags[1] > 0 {
+            f |= ITALIC;
+        }
+        if self.flags[2] > 0 {
+            f |= STRIKE;
+        }
+        f
+    }
+
+    fn text(&mut self, s: &str, extra: u8) {
+        if s.is_empty() {
+            return;
+        }
+        let flags = self.style() | extra;
+        let link = self.links.last().cloned();
+        if let Some(last) = self.inline.last_mut()
+            && last.flags == flags
+            && last.link == link
+        {
+            last.text.push_str(s);
+            return;
+        }
+        self.inline.push(Run {
+            text: s.to_string(),
+            flags,
+            link,
+        });
+    }
+
+    /// Puts a finished block where it goes: into the container being made, or the document.
+    fn put(&mut self, block: Block) {
+        match self.frames.last_mut() {
+            Some(Frame::Quote(blocks)) | Some(Frame::Item { blocks, .. }) => blocks.push(block),
+            Some(Frame::List { .. }) => {
+                // A block straight in a list, which only a flattened item leaves; it is an
+                // item of its own.
+                if let Some(Frame::List { items, .. }) = self.frames.last_mut() {
+                    items.push(Item {
+                        task: None,
+                        blocks: vec![block],
+                    });
+                }
+            }
+            None => self.top.push((self.cur.clone(), block)),
+        }
+    }
+
+    /// Text that was not in a paragraph (an item of a tight list) becomes one.
+    fn flush(&mut self) {
+        if self.inline.is_empty() || self.heading.is_some() || self.table.is_some() {
+            return;
+        }
+        let runs = std::mem::take(&mut self.inline);
+        self.put(Block::Para(runs));
+    }
+
+    fn container(&mut self) -> bool {
+        if self.frames.len() >= MAX_DEPTH {
+            self.flat += 1;
+            return false;
+        }
+        true
+    }
+
+    fn event(&mut self, event: Event<'_>, range: Range<usize>) {
+        match event {
+            Event::Start(tag) => self.start(tag, range),
+            Event::End(tag) => self.end_tag(tag),
+            Event::Text(t) => {
+                if let Some((_, _, code)) = &mut self.code {
+                    code.push_str(&t);
+                } else if let Some(html) = &mut self.html {
+                    html.push_str(&t);
+                } else if let Some((alt, _)) = &mut self.image {
+                    alt.push_str(&t);
+                } else {
+                    self.text(&t, 0);
+                }
+            }
+            Event::Code(t) => {
+                if let Some((alt, _)) = &mut self.image {
+                    alt.push_str(&t);
+                } else {
+                    self.text(&t, CODE);
+                }
+            }
+            Event::Html(t) => {
+                if let Some(html) = &mut self.html {
+                    html.push_str(&t);
+                } else {
+                    self.text(&t, 0);
+                }
+            }
+            Event::InlineHtml(t) => self.text(&t, 0),
+            Event::SoftBreak => self.text(" ", 0),
+            Event::HardBreak => self.text("\n", 0),
+            Event::Rule => {
+                self.flush();
+                self.put(Block::Rule);
+            }
+            Event::TaskListMarker(done) => {
+                if let Some(Frame::Item { task, .. }) = self.frames.last_mut() {
+                    *task = Some(done);
+                }
+            }
+            Event::FootnoteReference(t) | Event::InlineMath(t) | Event::DisplayMath(t) => {
+                self.text(&t, 0)
+            }
+        }
+    }
+
+    fn start(&mut self, tag: Tag<'_>, range: Range<usize>) {
+        if self.depth == 0 {
+            self.cur = range.clone();
+        }
+        self.depth += 1;
+        match tag {
+            Tag::Paragraph => {
+                self.flush();
+            }
+            Tag::Heading { level, .. } => {
+                self.flush();
+                self.heading = Some(match level {
+                    HeadingLevel::H1 => 1,
+                    HeadingLevel::H2 => 2,
+                    HeadingLevel::H3 => 3,
+                    HeadingLevel::H4 => 4,
+                    HeadingLevel::H5 => 5,
+                    HeadingLevel::H6 => 6,
+                });
+            }
+            Tag::BlockQuote(_) => {
+                self.flush();
+                if self.container() {
+                    self.frames.push(Frame::Quote(Vec::new()));
+                }
+            }
+            Tag::CodeBlock(kind) => {
+                self.flush();
+                let label = match kind {
+                    CodeBlockKind::Fenced(info) => {
+                        info.split_whitespace().next().unwrap_or("").to_string()
+                    }
+                    CodeBlockKind::Indented => String::new(),
+                };
+                let lang = Lang::from_name(&label);
+                self.code = Some((label, lang, String::new()));
+            }
+            Tag::HtmlBlock => {
+                self.flush();
+                self.html = Some(String::new());
+            }
+            Tag::List(start) => {
+                self.flush();
+                if self.container() {
+                    self.frames.push(Frame::List {
+                        start,
+                        loose: false,
+                        items: Vec::new(),
+                    });
+                }
+            }
+            Tag::Item => {
+                self.flush();
+                if self.container() {
+                    self.frames.push(Frame::Item {
+                        task: None,
+                        blocks: Vec::new(),
+                    });
+                }
+            }
+            Tag::Table(aligns) => {
+                self.flush();
+                let aligns = aligns
+                    .iter()
+                    .map(|a| match a {
+                        Alignment::Center => Align::Center,
+                        Alignment::Right => Align::End,
+                        _ => Align::Start,
+                    })
+                    .collect();
+                self.table = Some((aligns, Vec::new(), Vec::new()));
+            }
+            Tag::TableHead => {
+                self.in_head = true;
+                self.row.clear();
+            }
+            Tag::TableRow => self.row.clear(),
+            Tag::TableCell => self.inline.clear(),
+            Tag::Emphasis => self.flags[1] += 1,
+            Tag::Strong => self.flags[0] += 1,
+            Tag::Strikethrough => self.flags[2] += 1,
+            Tag::Link {
+                dest_url,
+                link_type,
+                ..
+            } => {
+                let url = if matches!(link_type, LinkType::Email) {
+                    format!("mailto:{dest_url}")
+                } else {
+                    dest_url.to_string()
+                };
+                self.links.push(Rc::from(url));
+            }
+            Tag::Image { dest_url, .. } => {
+                self.image = Some((String::new(), Rc::from(dest_url.as_ref())));
+            }
+            Tag::FootnoteDefinition(_)
+            | Tag::DefinitionList
+            | Tag::DefinitionListTitle
+            | Tag::DefinitionListDefinition
+            | Tag::MetadataBlock(_)
+            | Tag::Superscript
+            | Tag::Subscript => {}
+        }
+    }
+
+    fn end_tag(&mut self, tag: TagEnd) {
+        self.depth = self.depth.saturating_sub(1);
+        match tag {
+            TagEnd::Paragraph => {
+                let runs = std::mem::take(&mut self.inline);
+                if let Some(Frame::Item { .. }) = self.frames.last()
+                    && let Some(Frame::List { loose, .. }) = self
+                        .frames
+                        .len()
+                        .checked_sub(2)
+                        .and_then(|i| self.frames.get_mut(i))
+                {
+                    *loose = true;
+                }
+                self.put(Block::Para(runs));
+            }
+            TagEnd::Heading(_) => {
+                let level = self.heading.take().unwrap_or(1);
+                let runs = std::mem::take(&mut self.inline);
+                self.put(Block::Heading(level, runs));
+            }
+            TagEnd::BlockQuote(_) => {
+                self.flush();
+                if self.flat > 0 {
+                    self.flat -= 1;
+                } else if let Some(Frame::Quote(blocks)) = self.frames.pop() {
+                    self.put(Block::Quote(blocks));
+                }
+            }
+            TagEnd::CodeBlock => {
+                if let Some((label, lang, mut text)) = self.code.take() {
+                    // The newline that ends the last line is not part of the code.
+                    if text.ends_with('\n') {
+                        text.pop();
+                    }
+                    let runs = (self.colour)(lang, &text);
+                    self.put(Block::Code(CodeBlock {
+                        label,
+                        lang,
+                        text,
+                        runs,
+                    }));
+                }
+            }
+            TagEnd::HtmlBlock => {
+                if let Some(html) = self.html.take() {
+                    self.put(Block::Html(html.trim_end().to_string()));
+                }
+            }
+            TagEnd::List(_) => {
+                if self.flat > 0 {
+                    self.flat -= 1;
+                } else if let Some(Frame::List {
+                    start,
+                    loose,
+                    items,
+                }) = self.frames.pop()
+                {
+                    self.put(Block::List {
+                        start,
+                        tight: !loose,
+                        items,
+                    });
+                }
+            }
+            TagEnd::Item => {
+                self.flush();
+                if self.flat > 0 {
+                    self.flat -= 1;
+                } else if let Some(Frame::Item { task, blocks }) = self.frames.pop()
+                    && let Some(Frame::List { items, .. }) = self.frames.last_mut()
+                {
+                    items.push(Item { task, blocks });
+                }
+            }
+            TagEnd::Table => {
+                if let Some((aligns, head, rows)) = self.table.take() {
+                    self.put(Block::Table(Table { aligns, head, rows }));
+                }
+            }
+            TagEnd::TableHead => {
+                self.in_head = false;
+                if let Some((_, head, _)) = &mut self.table {
+                    *head = std::mem::take(&mut self.row);
+                }
+            }
+            TagEnd::TableRow => {
+                let row = std::mem::take(&mut self.row);
+                if let Some((_, _, rows)) = &mut self.table {
+                    rows.push(row);
+                }
+            }
+            TagEnd::TableCell => {
+                let cell = std::mem::take(&mut self.inline);
+                self.row.push(cell);
+            }
+            TagEnd::Emphasis => self.flags[1] = self.flags[1].saturating_sub(1),
+            TagEnd::Strong => self.flags[0] = self.flags[0].saturating_sub(1),
+            TagEnd::Strikethrough => self.flags[2] = self.flags[2].saturating_sub(1),
+            TagEnd::Link => {
+                self.links.pop();
+            }
+            TagEnd::Image => {
+                if let Some((alt, url)) = self.image.take() {
+                    let label = if alt.trim().is_empty() {
+                        "Image".to_string()
+                    } else {
+                        format!("Image: {}", alt.trim())
+                    };
+                    let own = self.links.is_empty();
+                    if own {
+                        self.links.push(url);
+                    }
+                    self.text(&label, IMAGE);
+                    if own {
+                        self.links.pop();
+                    }
+                }
+            }
+            TagEnd::FootnoteDefinition
+            | TagEnd::DefinitionList
+            | TagEnd::DefinitionListTitle
+            | TagEnd::DefinitionListDefinition
+            | TagEnd::MetadataBlock(_)
+            | TagEnd::Superscript
+            | TagEnd::Subscript => {}
+        }
+    }
+}

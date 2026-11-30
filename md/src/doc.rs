@@ -1,0 +1,351 @@
+//! The document of one message: its source, the blocks that are finished and the one that is
+//! still open.
+//!
+//! The source is split into top-level blocks. A block that a later block has started after is
+//! finished: it was parsed once, and its elements are built through `memo` under a key that
+//! stays and a version that changes only with the look (theme, options), so they are not made,
+//! laid out or shaped again. The last block may still grow: when text is added, the source from
+//! the start of that block is parsed again, after `repair::visible` has decided what of it is
+//! shown, and nothing before it is touched.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use weft::{Act, Cx, El, Key, Theme, col, memo};
+
+use crate::block::{self, Block, Item, Refs};
+use crate::highlight::{Highlighter, Lang, Run};
+use crate::repair;
+use crate::view::{self, Ctx, Opts};
+
+/// A finished block: its name, and what it is.
+struct Done {
+    id: u64,
+    key: Key,
+    block: Rc<Block>,
+}
+
+/// The block that may still grow.
+struct Open {
+    id: u64,
+    key: Key,
+    block: Rc<Block>,
+    /// Changes each time the block is parsed again.
+    rev: u32,
+}
+
+/// Markdown that is read as it is written. `S` is the app's state (what a link's handler gets).
+///
+/// ```
+/// use weft_md::Markdown;
+///
+/// let mut md: Markdown<()> = Markdown::new();
+/// md.push_str("Some **bold");
+/// md.push_str(" text** and a list:\n\n- one\n- two\n");
+/// assert_eq!(md.blocks_parsed(), 3);
+/// ```
+pub struct Markdown<S> {
+    src: String,
+    refs: Refs,
+    done: Vec<Done>,
+    /// Where the open block starts in `src`.
+    tail_start: usize,
+    /// The name the block at `tail_start` has, or will have.
+    open_id: u64,
+    open: Option<Open>,
+    next_id: u64,
+    /// The colours of the code blocks of the open region, kept between parses so that a block of
+    /// code that grows is coloured from its new lines. In the order the blocks are read.
+    hls: Vec<Option<Highlighter>>,
+    blocks_parsed: u64,
+    lines_highlighted: u64,
+    rev: u32,
+    opts: Opts<S>,
+    /// The theme the blocks were last built for, and how many looks there have been: a block is
+    /// built again when it is not the look it was built in.
+    theme: RefCell<Option<Rc<Theme>>>,
+    looks: Cell<u64>,
+}
+
+impl<S> Default for Markdown<S> {
+    fn default() -> Self {
+        Markdown::new()
+    }
+}
+
+impl<S> Markdown<S> {
+    pub fn new() -> Markdown<S> {
+        Markdown {
+            src: String::new(),
+            refs: Refs::default(),
+            done: Vec::new(),
+            tail_start: 0,
+            open_id: 0,
+            open: None,
+            next_id: 1,
+            hls: Vec::new(),
+            blocks_parsed: 0,
+            lines_highlighted: 0,
+            rev: 0,
+            opts: Opts {
+                key: "md".to_string(),
+                on_link: None,
+                wrap_code: false,
+                code_max_height: None,
+            },
+            theme: RefCell::new(None),
+            looks: Cell::new(0),
+        }
+    }
+
+    /// Names the message: its elements are keyed `<key>`, `<key>/b<n>` for its blocks and so on,
+    /// so that two messages in one view do not share keys. `md` by default.
+    pub fn key(mut self, key: impl Into<String>) -> Self {
+        self.opts.key = key.into();
+        self.restyle();
+        self
+    }
+
+    /// What a link of the text does when it is pressed (or has the focus and gets Enter): the
+    /// app's state, the window, and the link's address. With none, a link does nothing.
+    pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
+        self.opts.on_link = Some(Rc::new(f));
+        self.restyle();
+        self
+    }
+
+    /// Whether a line of code wraps at the width of its block (on), or the block is as wide as
+    /// its longest line and scrolls (off, the default).
+    pub fn wrap_code(mut self, wrap: bool) -> Self {
+        self.opts.wrap_code = wrap;
+        self.restyle();
+        self
+    }
+
+    /// A block of code taller than this many px (a block with more lines than fit) is this
+    /// tall and scrolls.
+    pub fn code_max_height(mut self, max: f32) -> Self {
+        self.opts.code_max_height = Some(max);
+        self.restyle();
+        self
+    }
+
+    fn restyle(&mut self) {
+        self.looks.set(self.looks.get() + 1);
+        // The key of every block is named after the message's.
+        let keys: Vec<Key> = self.done.iter().map(|d| self.key_of(d.id)).collect();
+        for (d, k) in self.done.iter_mut().zip(keys) {
+            d.key = k;
+        }
+        if let Some(o) = &self.open {
+            let k = self.key_of(o.id);
+            if let Some(o) = &mut self.open {
+                o.key = k;
+            }
+        }
+    }
+
+    /// The text so far.
+    pub fn source(&self) -> &str {
+        &self.src
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.src.is_empty()
+    }
+
+    /// How many top-level blocks the parser has made, summed over every parse since this was
+    /// made: appending to the last block costs one.
+    pub fn blocks_parsed(&self) -> u64 {
+        self.blocks_parsed
+    }
+
+    /// How many lines of code have been coloured, summed: a block of code that grows by a line
+    /// costs that line (and the line being typed, again).
+    pub fn lines_highlighted(&self) -> u64 {
+        self.lines_highlighted
+    }
+
+    /// How many blocks are finished (kept as they are); the one being written is not counted.
+    pub fn finished_blocks(&self) -> usize {
+        self.done.len()
+    }
+
+    /// Whether the last block is shown and may still change.
+    pub fn has_open_block(&self) -> bool {
+        self.open.is_some()
+    }
+
+    /// Replaces the text. When the new text begins with the old, this is `push_str` of the rest.
+    pub fn set(&mut self, text: &str) {
+        if let Some(rest) = text.strip_prefix(self.src.as_str()) {
+            let rest = rest.to_string();
+            self.push_str(&rest);
+            return;
+        }
+        self.clear();
+        self.push_str(text);
+    }
+
+    /// Forgets the text.
+    pub fn clear(&mut self) {
+        self.src.clear();
+        self.refs = Refs::default();
+        self.done.clear();
+        self.tail_start = 0;
+        self.open = None;
+        self.hls.clear();
+        self.open_id = self.alloc();
+    }
+
+    /// Adds to the end of the text, as a reply does while it streams. Only the block that was
+    /// last is parsed again.
+    pub fn push_str(&mut self, more: &str) {
+        if more.is_empty() {
+            return;
+        }
+        if self.open_id == 0 {
+            self.open_id = self.alloc();
+        }
+        self.src.push_str(more);
+        self.parse_tail();
+    }
+
+    fn alloc(&mut self) -> u64 {
+        let id = self.next_id;
+        self.next_id += 1;
+        id
+    }
+
+    fn key_of(&self, id: u64) -> Key {
+        Key::from(format!("{}/b{id}", self.opts.key))
+    }
+
+    fn parse_tail(&mut self) {
+        let tail = &self.src[self.tail_start..];
+        let shown = repair::visible(tail);
+        let mut hls = std::mem::take(&mut self.hls);
+        let mut ordinal = 0;
+        let mut lines = 0u64;
+        let parsed = {
+            let mut colour = |lang: Option<Lang>, text: &str| -> Vec<Run> {
+                let k = ordinal;
+                ordinal += 1;
+                while hls.len() <= k {
+                    hls.push(None);
+                }
+                let Some(lang) = lang else {
+                    hls[k] = None;
+                    return Vec::new();
+                };
+                let h = match &mut hls[k] {
+                    Some(h) if h.lang() == lang => h,
+                    slot => slot.insert(Highlighter::new(lang)),
+                };
+                let before = h.lines_highlighted;
+                let runs = h.update(text);
+                lines += h.lines_highlighted - before;
+                runs
+            };
+            block::parse(&shown, &mut self.refs, &mut colour)
+        };
+        hls.truncate(ordinal);
+        self.hls = hls;
+        self.lines_highlighted += lines;
+        self.blocks_parsed += parsed.len() as u64;
+
+        let n = parsed.len();
+        // A last paragraph that begins with a pipe may be the start of a table whose second line
+        // has not come: it is not drawn until it is more.
+        let hidden = parsed.last().is_some_and(|(range, b)| {
+            matches!(b, Block::Para(_)) && shown[range.clone()].trim_start().starts_with('|')
+        });
+        let tail_shift = parsed
+            .last()
+            .map(|(range, _)| shown[..range.start].rfind('\n').map_or(0, |p| p + 1));
+        let mut finished_code = 0;
+        self.open = None;
+        for (k, (_, b)) in parsed.into_iter().enumerate() {
+            let id = if k == 0 { self.open_id } else { self.alloc() };
+            if k + 1 < n {
+                finished_code += count_code(&b);
+                self.done.push(Done {
+                    id,
+                    key: self.key_of(id),
+                    block: Rc::new(b),
+                });
+            } else {
+                self.open_id = id;
+                if !hidden {
+                    self.rev = self.rev.wrapping_add(1);
+                    self.open = Some(Open {
+                        id,
+                        key: self.key_of(id),
+                        block: Rc::new(b),
+                        rev: self.rev,
+                    });
+                }
+            }
+        }
+        if n > 1 {
+            self.tail_start += tail_shift.unwrap_or(0);
+            self.hls.drain(..finished_code.min(self.hls.len()));
+        }
+    }
+
+    /// The tokens of the look: the blocks are built again when the theme or an option changes.
+    fn look(&self, cx: &Cx) -> Rc<Theme> {
+        let mut cached = self.theme.borrow_mut();
+        match &*cached {
+            Some(t) if **t == *cx.theme() => Rc::clone(t),
+            _ => {
+                let t = Rc::new(cx.theme().clone());
+                *cached = Some(Rc::clone(&t));
+                self.looks.set(self.looks.get() + 1);
+                t
+            }
+        }
+    }
+}
+
+fn count_code(b: &Block) -> usize {
+    match b {
+        Block::Code(_) => 1,
+        Block::Quote(blocks) => blocks.iter().map(count_code).sum(),
+        Block::List { items, .. } => items
+            .iter()
+            .map(|i: &Item| i.blocks.iter().map(count_code).sum::<usize>())
+            .sum(),
+        _ => 0,
+    }
+}
+
+impl<S: 'static> Markdown<S> {
+    /// The message as elements: a column of its blocks. A finished block is a `memo`, so while
+    /// its look is the same it is neither built, laid out nor shaped again.
+    pub fn view(&self, cx: &Cx) -> El<S> {
+        let theme = self.look(cx);
+        let looks = self.looks.get();
+        let opts = Rc::new(self.opts.clone());
+        let gap = theme.prose.gap;
+        let make = |key: &Key, block: &Rc<Block>, version: u64| -> El<S> {
+            let (theme, opts, block, k) = (
+                Rc::clone(&theme),
+                Rc::clone(&opts),
+                Rc::clone(block),
+                key.to_string(),
+            );
+            memo(key.clone(), version, move || {
+                view::block(&block, k, &Ctx::new(&theme, &opts))
+            })
+        };
+        let mut root = col().key(self.opts.key.clone()).gap(gap);
+        for d in &self.done {
+            root = root.child(make(&d.key, &d.block, looks << 32));
+        }
+        if let Some(o) = &self.open {
+            root = root.child(make(&o.key, &o.block, looks << 32 | u64::from(o.rev)));
+        }
+        root
+    }
+}
