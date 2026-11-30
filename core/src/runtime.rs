@@ -22,6 +22,7 @@ use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
+use crate::rich::{self, Spec};
 use crate::shaping::{Stats, TextCache};
 use crate::theme::{Scheme, SchemeChoice, Theme};
 
@@ -361,11 +362,10 @@ impl<S> Runtime<S> {
     /// it is disabled, or it has no handler.
     pub fn press_key(&mut self, key: &str) -> bool {
         self.ensure_layout();
-        let handler = self
+        let ran = self
             .find_key(key)
             .filter(|&i| !self.is_disabled(i))
-            .and_then(|i| self.nodes[i].props.on_press.clone());
-        let ran = handler.is_some_and(|h| self.run(&h));
+            .is_some_and(|i| self.press(i));
         self.settle_focus();
         ran
     }
@@ -446,7 +446,7 @@ impl<S> Runtime<S> {
             .iter()
             .rev()
             .copied()
-            .find(|&i| self.nodes[i].props.on_press.is_some());
+            .find(|&i| Self::presses(&self.nodes[i]));
         let drag = path
             .iter()
             .rev()
@@ -488,10 +488,7 @@ impl<S> Runtime<S> {
             return false;
         };
         self.set_pressed(i, false);
-        let handler = (path.contains(&i) && !self.is_disabled(i))
-            .then(|| self.nodes[i].props.on_press.clone())
-            .flatten();
-        handler.is_some_and(|h| self.run(&h))
+        (path.contains(&i) && !self.is_disabled(i)) && self.press(i)
     }
 
     /// The wheel or trackpad scrolled by `(dx, dy)` logical px over `(x, y)`. The deepest
@@ -598,10 +595,7 @@ impl<S> Runtime<S> {
         }
         match ev.key.as_str() {
             "Tab" => self.move_focus(!m.shift),
-            "Enter" | "Space" | " " => {
-                let handler = focus.and_then(|i| self.nodes[i].props.on_press.clone());
-                handler.is_some_and(|h| self.run(&h))
-            }
+            "Enter" | "Space" | " " => focus.is_some_and(|i| self.press(i)),
             _ => false,
         }
     }
@@ -611,6 +605,27 @@ impl<S> Runtime<S> {
     fn run(&mut self, handler: &Handler<S>) -> bool {
         self.act(|s, a| handler(s, a));
         true
+    }
+
+    /// Whether pressing the node does something: it has `on_press`, or is a link of a
+    /// paragraph with `on_link`.
+    fn presses(n: &Node<S>) -> bool {
+        n.props.on_press.is_some() || (n.props.link.is_some() && n.props.on_link.is_some())
+    }
+
+    /// Presses the node: runs its `on_press`, or, for a link, the paragraph's `on_link` with
+    /// its address. False when it has neither.
+    fn press(&mut self, i: usize) -> bool {
+        let p = &self.nodes[i].props;
+        if let Some(h) = p.on_press.clone() {
+            return self.run(&h);
+        }
+        if let (Some(link), Some(h)) = (&p.link, p.on_link.clone()) {
+            let url = link.url.clone();
+            self.act(|s, a| h(s, a, &url));
+            return true;
+        }
+        false
     }
 
     /// Runs `f` with the state and an `Act` for it to write its requests in; marks the state
@@ -774,7 +789,12 @@ impl<S> Runtime<S> {
                 return true;
             }
         }
-        if rect.contains(p) {
+        let inside = if n.props.link.is_some() {
+            n.frags.iter().any(|f| f.contains(p))
+        } else {
+            rect.contains(p)
+        };
+        if inside {
             return true;
         }
         path.pop();
@@ -806,7 +826,7 @@ impl<S> Runtime<S> {
                 continue;
             }
             n.hovered = now;
-            if n.props.hover_fill.is_some() {
+            if n.props.hover_fill.is_some() || n.props.link.is_some() {
                 self.list = None;
                 self.targets_stale = true;
             }
@@ -886,7 +906,7 @@ impl<S> Runtime<S> {
     fn focus_order(&self) -> Vec<usize> {
         fn walk<S>(nodes: &[Node<S>], i: usize, out: &mut Vec<usize>) {
             let n = &nodes[i];
-            if n.props.disabled || n.leaving {
+            if n.props.disabled || n.leaving || (n.props.link.is_some() && n.frags.is_empty()) {
                 return;
             }
             if n.props.focusable {
@@ -942,6 +962,9 @@ impl<S> Runtime<S> {
         if let Some(t) = &p.text {
             obj.insert("text".into(), json!(t));
         }
+        if let Some(l) = &p.link {
+            obj.insert("url".into(), json!(l.url));
+        }
         if let Some(c) = p.checked {
             obj.insert("checked".into(), json!(c));
         }
@@ -956,7 +979,7 @@ impl<S> Runtime<S> {
             }
             if disabled {
                 obj.insert("disabled".into(), json!(true));
-            } else if p.focusable {
+            } else if p.focusable && !(p.link.is_some() && n.frags.is_empty()) {
                 obj.insert("focusable".into(), json!(true));
             }
         }
@@ -971,6 +994,21 @@ impl<S> Runtime<S> {
             "bounds".into(),
             json!({ "x": r.x, "y": r.y, "w": r.w, "h": r.h }),
         );
+        if p.link.is_some() && !n.frags.is_empty() {
+            let frags: Vec<Value> = n
+                .frags
+                .iter()
+                .map(|f| {
+                    let f = if to_window.is_identity() {
+                        *f
+                    } else {
+                        to_window.map_rect(f)
+                    };
+                    json!({ "x": f.x, "y": f.y, "w": f.w, "h": f.h })
+                })
+                .collect();
+            obj.insert("fragments".into(), Value::Array(frags));
+        }
         if !n.children.is_empty() {
             let kids: Vec<Value> = n
                 .children
@@ -1193,8 +1231,10 @@ impl<S> Runtime<S> {
             fonts,
             size,
             stats,
+            theme,
             ..
         } = self;
+        let mono = theme.text.family_mono;
         let mut caches: Vec<TextCache> = nodes
             .iter_mut()
             .map(|n| std::mem::take(&mut n.cache))
@@ -1230,7 +1270,8 @@ impl<S> Runtime<S> {
                                 AvailableSpace::MinContent => Some(0.0),
                                 AvailableSpace::MaxContent => None,
                             });
-                            let l = shape(fonts, stats, &mut caches[i], &nodes_ref[i].props, max);
+                            let l =
+                                shape(fonts, stats, &mut caches[i], &nodes_ref[i].props, mono, max);
                             t.width = known.width.unwrap_or(l.size.w);
                             t.height = known.height.unwrap_or(l.size.h);
                             t
@@ -1248,6 +1289,7 @@ impl<S> Runtime<S> {
             &mut caches,
             fonts,
             stats,
+            mono,
             0,
             Point::ZERO,
             &ids,
@@ -1263,10 +1305,10 @@ fn shape<S>(
     stats: &mut Stats,
     cache: &mut TextCache,
     p: &Props<S>,
+    mono: &'static str,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
-    let text = p.text.as_deref().unwrap_or("");
-    cache.layout(fonts, stats, text, p.font_size, p.weight, max_width)
+    cache.layout(fonts, stats, &Spec::of(p, mono), max_width)
 }
 
 fn dim(len: Len) -> tf::Dimension {
@@ -1389,6 +1431,7 @@ fn collect<S>(
     caches: &mut [TextCache],
     fonts: &mut FontSystem,
     stats: &mut Stats,
+    mono: &'static str,
     i: usize,
     origin: Point,
     ids: &[taffy::NodeId],
@@ -1414,8 +1457,16 @@ fn collect<S>(
             stats,
             &mut caches[i],
             &nodes[i].props,
+            mono,
             Some(inner.max(0.0) + WRAP_SLACK),
         )
+    });
+    let geometry = text.as_ref().and_then(|layout| {
+        let at = Point::new(
+            rect.x + border[3] + padding[3],
+            rect.y + border[0] + padding[0],
+        );
+        rich::geometry(fonts, &Spec::of(&nodes[i].props, mono), layout, at)
     });
     let kids: Vec<usize> = nodes[i]
         .children
@@ -1428,7 +1479,45 @@ fn collect<S>(
     n.border = border;
     n.padding = padding;
     n.text = text;
+    if n.props.text.is_some() {
+        // The children of a text node are its links, placed where their letters are; the
+        // flex layout knows nothing of them.
+        let geometry = geometry.unwrap_or(rich::Geometry {
+            marks: Vec::new(),
+            links: Vec::new(),
+        });
+        n.marks = geometry.marks;
+        let mut links = geometry.links.into_iter();
+        for c in kids {
+            let link = links.next().unwrap_or(rich::LinkGeometry {
+                frags: Vec::new(),
+                marks: Vec::new(),
+            });
+            let k = &mut nodes[c];
+            k.rect = link
+                .frags
+                .iter()
+                .copied()
+                .reduce(|a, b| a.union(&b))
+                .unwrap_or(Rect::ZERO);
+            k.border = [0.0; 4];
+            k.padding = [0.0; 4];
+            k.frags = link.frags;
+            k.marks = link.marks;
+        }
+        return;
+    }
     for c in kids {
-        collect(tree, nodes, caches, fonts, stats, c, rect.origin(), ids);
+        collect(
+            tree,
+            nodes,
+            caches,
+            fonts,
+            stats,
+            mono,
+            c,
+            rect.origin(),
+            ids,
+        );
     }
 }

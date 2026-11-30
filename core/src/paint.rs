@@ -7,6 +7,7 @@ use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint};
 
 use crate::icon::{self, IconCache};
 use crate::keep::Node;
+use crate::rich;
 
 /// What text is drawn in when an element names no colour, and what the window is cleared to.
 fn ink(dark: bool) -> Color {
@@ -84,6 +85,8 @@ fn paper(dark: bool) -> Color {
 /// The ring around the focused element when the focus came from the keyboard.
 const RING_WIDTH: f32 = 2.0;
 const RING_OFFSET: f32 = 2.0;
+/// Closer, around the pieces of a link, so that a ring does not cover the line next to it.
+const FRAGMENT_RING_OFFSET: f32 = 1.0;
 
 fn ring_color() -> Color {
     Color::rgba8(10, 132, 255, 255)
@@ -206,16 +209,22 @@ fn node<S>(
         );
         icon::draw(paint, inner, look.text, scale, icons, cmds);
     }
+    rich::paint_under(n, cmds);
     if let Some(layout) = &n.text {
         let origin = Point::new(
             rect.x + n.border[3] + n.padding[3],
             rect.y + n.border[0] + n.padding[0],
         );
+        let colors = match &p.para.spans {
+            Some(spans) => rich::run_colors(spans, look.text),
+            None => Arc::from([look.text]),
+        };
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
-            colors: Arc::from([look.text]),
+            colors,
         });
+        rich::paint_over(nodes, i, look.text, cmds);
     }
     for &c in &n.children {
         node(nodes, c, dark, disabled, ring, scale, icons, cmds);
@@ -224,20 +233,31 @@ fn node<S>(
         cmds.push(Cmd::PopClip);
     }
     if ring == Some(i) {
-        let reach = RING_OFFSET + RING_WIDTH;
-        let outer = Rect::new(
-            rect.x - reach,
-            rect.y - reach,
-            rect.w + 2.0 * reach,
-            rect.h + 2.0 * reach,
-        );
-        cmds.push(Cmd::Border {
-            rect: outer,
-            radii: Radii::all(look.radius + reach).clamp_to(outer.size()),
-            widths: Edges::all(RING_WIDTH),
-            colors: Edges::all(p.focus_ring.unwrap_or_else(ring_color)),
-            kind: BorderKind::Solid,
-        });
+        let color = p.focus_ring.unwrap_or_else(ring_color);
+        let mut draw = |around: Rect, offset: f32, radius: f32| {
+            let reach = offset + RING_WIDTH;
+            let outer = Rect::new(
+                around.x - reach,
+                around.y - reach,
+                around.w + 2.0 * reach,
+                around.h + 2.0 * reach,
+            );
+            cmds.push(Cmd::Border {
+                rect: outer,
+                radii: Radii::all(radius + reach).clamp_to(outer.size()),
+                widths: Edges::all(RING_WIDTH),
+                colors: Edges::all(color),
+                kind: BorderKind::Solid,
+            });
+        };
+        if n.frags.is_empty() {
+            draw(rect, RING_OFFSET, look.radius);
+        } else {
+            // A link that wraps has a ring around each of its pieces.
+            for f in &n.frags {
+                draw(*f, FRAGMENT_RING_OFFSET, 2.0);
+            }
+        }
     }
     if layer {
         cmds.push(Cmd::PopLayer);

@@ -71,6 +71,8 @@ text("Dark")
 
 The window follows the system's light or dark appearance and its reduced-motion setting until the app chooses for itself; `a.set_scheme(weft::SchemeChoice::System)` follows the system again. `Act::copy` writes to the system's pasteboard in a window, and to a clipboard in memory (`Runtime::clipboard`) in tests and scripts.
 
+A paragraph of several runs is `rich([span("plain "), span("bold").weight(700), span("docs").link(url)])`: one text that wraps as a whole, shaped once. A run can have a weight, slant, colour, size, the theme's monospace family, an underline, a strike and a highlight behind it. A link is hit where its letters are (on each line it wraps to), takes Tab and Enter, shows a pointer and an underline under the pointer, and is a child of the paragraph in the tree. What it does is the paragraph's `on_link(|state, act, url| ..)`; with none, nothing happens. Every text element, `text()` too, takes `line_height`, `text_align`, `max_lines` (the last line ends in "…") and `wrap(false)`.
+
 `core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `gallery/` is a larger one.
 
 ## Status

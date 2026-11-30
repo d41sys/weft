@@ -164,6 +164,7 @@ pub fn run<S>(rt: &mut Runtime<S>, source: &str, opts: &Options) -> Result<Repor
 enum Field {
     Text,
     Label,
+    Url,
     Checked,
     Focused,
     Hovered,
@@ -179,6 +180,7 @@ impl Field {
         Some(match s {
             "text" => Field::Text,
             "label" => Field::Label,
+            "url" => Field::Url,
             "checked" => Field::Checked,
             "focused" => Field::Focused,
             "hovered" => Field::Hovered,
@@ -457,7 +459,7 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
     let field_name = w.word("a field")?;
     let field = Field::parse(field_name).ok_or_else(|| {
         format!(
-            "`{field_name}` is not a field; the fields are text label checked focused hovered \
+            "`{field_name}` is not a field; the fields are text label url checked focused hovered \
              disabled x y w h"
         )
     })?;
@@ -482,7 +484,7 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         _ => raw,
     };
     let want = match field {
-        Field::Text | Field::Label => Want::Text(value.to_string()),
+        Field::Text | Field::Label | Field::Url => Want::Text(value.to_string()),
         Field::Checked | Field::Focused | Field::Hovered | Field::Disabled => match value {
             "true" => Want::Bool(true),
             "false" => Want::Bool(false),
@@ -666,10 +668,10 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
     let string = |name: &str| node.get(name).and_then(Value::as_str).unwrap_or("");
     let (ok, actual) = match want {
         Want::Text(w) => {
-            let a = string(if field == Field::Text {
-                "text"
-            } else {
-                "label"
+            let a = string(match field {
+                Field::Text => "text",
+                Field::Url => "url",
+                _ => "label",
             });
             let ok = match op {
                 Op::Eq => a == w,

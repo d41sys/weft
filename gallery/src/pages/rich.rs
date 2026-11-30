@@ -1,0 +1,232 @@
+//! Runs of weight, slant, colour, code and links in one paragraph; clamping, alignment and
+//! mixed scripts.
+
+use weft::{Align, ColorExt, TextAlign, Theme, col, rich, row, span, text};
+
+use crate::Gallery;
+use crate::kit::{View, caption, hover, section, tag, well};
+
+const DOCS: &str = "https://example.org/docs";
+const LOG: &str = "https://example.org/changelog";
+
+/// A paragraph at the body size in the body colour.
+fn body(t: &Theme, runs: impl IntoIterator<Item = weft::Span>) -> View {
+    rich(runs)
+        .font_size(t.text.md.size)
+        .line_height(t.text.md.line)
+        .color(t.colors.text_body)
+}
+
+fn runs(t: &Theme) -> View {
+    let c = &t.colors;
+    let code = hover(t);
+    let mark = c.warning.mix(c.raised, 0.65);
+    section(
+        t,
+        "Runs",
+        body(
+            t,
+            [
+                span("One paragraph keeps its runs together: "),
+                span("bold").weight(700).color(c.text_strong),
+                span(", "),
+                span("italic").italic(),
+                span(", "),
+                span("code")
+                    .mono()
+                    .size(t.text.md.size - 1.0)
+                    .background(code),
+                span(", "),
+                span("struck").strikethrough().color(c.text_muted),
+                span(", "),
+                span("underlined").underline(),
+                span(", "),
+                span("highlighted").background(mark).color(c.text_strong),
+                span(", "),
+                span("larger").size(t.text.lg.size).weight(600),
+                span(" and "),
+                span("coloured").color(c.danger),
+                span(". They wrap as one text, so a highlight that reaches the end of a line "),
+                span("continues on the next line as a second box")
+                    .background(code)
+                    .color(c.text_strong),
+                span("."),
+            ],
+        )
+        .key("runs"),
+    )
+}
+
+fn links(s: &Gallery, t: &Theme) -> View {
+    let c = &t.colors;
+    let link = |label: &str, url: &str| span(label).color(c.accent).link(url);
+    let pressed = match &s.link {
+        Some(url) => format!("Last link pressed: {url}"),
+        None => "No link pressed yet.".to_string(),
+    };
+    section(
+        t,
+        "Links",
+        col()
+            .gap(t.spacing.s2)
+            .child(
+                body(
+                    t,
+                    [
+                        span("A link is hit where its letters are, even across a line break: read the "),
+                        link("long documentation page about links", DOCS),
+                        span(" or the "),
+                        link("changelog", LOG),
+                        span(". Tab reaches each in turn; Enter follows it."),
+                    ],
+                )
+                .key("links")
+                .focus_ring(c.focus_ring)
+                .on_link(|s: &mut Gallery, _, url| s.link = Some(url.to_string())),
+            )
+            .child(caption(t, pressed).key("link-log")),
+    )
+}
+
+fn clamp(t: &Theme) -> View {
+    let c = &t.colors;
+    let head = "Text can be cut to ";
+    let tail = " and end in an ellipsis; the tree still holds all of it, so nothing is lost to a \
+                tool that reads it.";
+    let long = format!("{head}a number of lines{tail}");
+    let at = |name: &str, el: View| {
+        col()
+            .gap(t.spacing.s1)
+            .child(well(t).w(160.0).child(el))
+            .child(tag(t, name))
+    };
+    section(
+        t,
+        "Clamp and wrap",
+        row()
+            .gap(t.spacing.s2)
+            .align(Align::Start)
+            .child(at(
+                "max_lines(2), rich",
+                rich([
+                    span(head),
+                    span("a number of lines").weight(700),
+                    span(tail),
+                ])
+                .key("clamp-rich")
+                .font_size(t.text.sm.size)
+                .color(c.text_body)
+                .max_lines(2),
+            ))
+            .child(at(
+                "max_lines(2), plain",
+                text(long.clone())
+                    .key("clamp-plain")
+                    .font_size(t.text.sm.size)
+                    .color(c.text_body)
+                    .max_lines(2),
+            ))
+            .child(at(
+                "no wrap, 1 line",
+                text(long)
+                    .key("nowrap")
+                    .font_size(t.text.sm.size)
+                    .color(c.text_body)
+                    .wrap(false)
+                    .max_lines(1),
+            )),
+    )
+}
+
+fn alignment(t: &Theme) -> View {
+    let c = &t.colors;
+    let at = |name: &str, align: TextAlign| {
+        col().gap(t.spacing.s1).child(
+            well(t).child(
+                rich([
+                    span("Lines sit at the "),
+                    span(name).weight(700),
+                    span(" of the width they are given."),
+                ])
+                .key(format!("align-{name}"))
+                .font_size(t.text.sm.size)
+                .line_height(22.0)
+                .color(c.text_body)
+                .text_align(align),
+            ),
+        )
+    };
+    section(
+        t,
+        "Alignment and line height",
+        col()
+            .gap(t.spacing.s2)
+            .child(at("start", TextAlign::Start))
+            .child(at("center", TextAlign::Center))
+            .child(at("end", TextAlign::End)),
+    )
+}
+
+fn mixed(t: &Theme) -> View {
+    let c = &t.colors;
+    let line = |key: &str, runs: Vec<weft::Span>| body(t, runs).key(key.to_string());
+    section(
+        t,
+        "Mixed scripts",
+        col()
+            .gap(t.spacing.s2)
+            .child(line(
+                "mixed-latin",
+                vec![
+                    span("Latin, "),
+                    span("tiếng Việt").italic().color(c.accent),
+                    span(" and "),
+                    span("tie\u{302}\u{301}ng Vie\u{323}\u{302}t")
+                        .italic()
+                        .color(c.accent),
+                    span(" (the same, with marks apart)"),
+                ],
+            ))
+            .child(line(
+                "mixed-cjk",
+                vec![
+                    span("日本語の文章").weight(700),
+                    span(", 中文, "),
+                    span("한국어").color(c.success),
+                    span(", and العربية"),
+                ],
+            ))
+            .child(line(
+                "mixed-emoji",
+                vec![
+                    span("Emoji stay in colour: "),
+                    span("😀 🚀 👍🏽 🇻🇳"),
+                    span(" next to "),
+                    span("monospace 🦀").mono().background(hover(t)),
+                ],
+            )),
+    )
+}
+
+pub fn rich_text(s: &Gallery, t: &Theme) -> View {
+    row()
+        .gap(t.spacing.s4)
+        .align(Align::Start)
+        .child(
+            col()
+                .w(0.0)
+                .grow(1.0)
+                .gap(t.spacing.s4)
+                .child(runs(t))
+                .child(links(s, t))
+                .child(clamp(t)),
+        )
+        .child(
+            col()
+                .w(300.0)
+                .shrink(0.0)
+                .gap(t.spacing.s4)
+                .child(alignment(t))
+                .child(mixed(t)),
+        )
+}
