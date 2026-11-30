@@ -261,6 +261,11 @@ impl Chan {
         self.lp.is_some() && self.run.is_some()
     }
 
+    /// A repeating motion that plays until the target changes.
+    fn forever(&self) -> bool {
+        self.lp.as_deref().is_some_and(|l| l.plays.is_none())
+    }
+
     /// Reduced motion: no play; the value holds the middle of the way.
     fn hold(&mut self) {
         if let Some(l) = self.lp.as_deref() {
@@ -683,6 +688,12 @@ impl Anim {
     /// Whether anything moves that is not a repeating motion held by `paused`.
     pub fn moving(&self, paused: bool) -> bool {
         self.running_where(|c| !(paused && c.looping()))
+    }
+
+    /// Whether anything moves that comes to an end: `moving` without the motions that repeat
+    /// for ever, which never do.
+    pub fn settling(&self) -> bool {
+        self.running_where(|c| !c.forever())
     }
 
     /// Whether any value that is moving is one `f` says yes to.

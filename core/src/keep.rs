@@ -145,6 +145,8 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.grow == b.grow
         && a.shrink == b.shrink
         && a.gap == b.gap
+        && a.line_gap == b.line_gap
+        && a.wrap == b.wrap
         && a.pad == b.pad
         && a.align == b.align
         && a.justify == b.justify

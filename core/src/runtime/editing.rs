@@ -57,12 +57,7 @@ impl<S> Runtime<S> {
             return None;
         }
         let layout = n.text.clone()?;
-        let shown = self.nodes[fi]
-            .field
-            .as_deref()?
-            .buf
-            .display_text()
-            .into_owned();
+        let shown = self.nodes[fi].field.as_deref()?.shown_owned();
         if layout.text_len != shown.len() {
             return None;
         }
@@ -466,7 +461,7 @@ impl<S> Runtime<S> {
                 continue;
             };
             let st = self.nodes[fi].field.as_deref().expect("a field");
-            let shown = st.buf.display_text();
+            let shown = st.shown();
             let placeholder = self.nodes[t].props.part == Part::Placeholder;
             if !placeholder && layout.text_len != shown.len() {
                 continue;
@@ -474,11 +469,11 @@ impl<S> Runtime<S> {
             let offset = if placeholder {
                 0
             } else if let Some(c) = st.buf.preedit_cursor() {
-                c.end
+                shown.at(c.end)
             } else if let Some(r) = st.buf.preedit_range() {
-                r.end
+                shown.at(r.end)
             } else {
-                st.buf.head()
+                shown.at(st.buf.head())
             };
             drop(shown);
             let caret = layout.caret_rect(offset.min(layout.text_len));

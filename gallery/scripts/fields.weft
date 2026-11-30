@@ -66,6 +66,27 @@ key c cmd
 expect-clipboard tiếng Việt, 日本語 and 👍🏽
 expect read-only selection = 0,21
 
+# A masked field shows dots; what is typed reaches the app, and the tree holds its length only.
+# Copy and cut do nothing, so the clipboard keeps what the read-only field put there.
+focus password
+type hunter2 correct
+expect password masked = true
+expect password length = 15
+select-all
+key c cmd
+key x cmd
+expect-clipboard tiếng Việt, 日本語 and 👍🏽
+expect password length = 15
+settle
+snapshot fields-secret-light
+
+# The app's toggle shows the text, and hides it again.
+press show-password
+expect password value = hunter2 correct
+expect show-password label = Hide
+press show-password
+expect password masked = true
+
 # The area grows from two rows to five and then scrolls, with the caret kept in view.
 focus bio
 key ArrowDown cmd

@@ -470,7 +470,7 @@
         },
         {
           "bounds": {
-            "h": 401.0,
+            "h": 496.0,
             "w": 840.0,
             "x": 240.0,
             "y": 84.0
@@ -478,7 +478,7 @@
           "children": [
             {
               "bounds": {
-                "h": 340.0,
+                "h": 496.0,
                 "w": 412.0,
                 "x": 240.0,
                 "y": 84.0
@@ -719,6 +719,111 @@
                     }
                   ],
                   "hovered": true,
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 140.0,
+                    "w": 412.0,
+                    "x": 240.0,
+                    "y": 440.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 457.0
+                      },
+                      "role": "heading",
+                      "text": "A secret"
+                    },
+                    {
+                      "bounds": {
+                        "h": 76.0,
+                        "w": 378.0,
+                        "x": 257.0,
+                        "y": 487.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 487.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 36.0,
+                                "w": 301.3905334472656,
+                                "x": 257.0,
+                                "y": 487.0
+                              },
+                              "caret": 15,
+                              "focusable": true,
+                              "key": "password",
+                              "length": 15,
+                              "masked": true,
+                              "multiline": false,
+                              "placeholder": "Password",
+                              "read_only": false,
+                              "role": "password",
+                              "scroll": {
+                                "at_end": true,
+                                "max_x": 0.0,
+                                "max_y": 0.0,
+                                "x": 0.0,
+                                "y": 0.0
+                              },
+                              "selection": [
+                                0,
+                                15
+                              ]
+                            },
+                            {
+                              "bounds": {
+                                "h": 36.0,
+                                "w": 68.60946655273438,
+                                "x": 566.3905029296875,
+                                "y": 487.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 34.60946273803711,
+                                    "x": 583.3905029296875,
+                                    "y": 497.0
+                                  },
+                                  "role": "text",
+                                  "text": "Show"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "show-password",
+                              "label": "Show",
+                              "role": "button"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 531.0
+                          },
+                          "role": "text",
+                          "text": "masked: dots, no copy or cut, no input method. The app drives the toggle."
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
                   "role": "generic"
                 }
               ],

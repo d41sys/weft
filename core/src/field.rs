@@ -14,10 +14,12 @@
 //! the textbox. The editing itself (keys, pointer, clipboard, composition) is in
 //! `runtime/editing.rs`; the caret, the selection and the composition are drawn by `paint`.
 
+use std::borrow::Cow;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use unicode_segmentation::UnicodeSegmentation;
 use weft_base::Point;
 use weft_edit::{
     EditBuffer, LineNav, Motion, Unit, grapheme_after, grapheme_before, grapheme_start,
@@ -80,12 +82,14 @@ pub(crate) struct FieldProps<S> {
     pub spellcheck: Option<bool>,
     /// The language the text is checked in; empty lets the checker choose.
     pub spell_lang: String,
+    /// Whether the text is drawn as dots and kept from the clipboard and assistive tools.
+    pub masked: bool,
 }
 
 impl<S> FieldProps<S> {
     /// Whether the text is checked: it was asked for (or is an area), and it can be changed.
     pub(crate) fn checks_spelling(&self, disabled: bool) -> bool {
-        self.spellcheck.unwrap_or(self.multiline) && !self.read_only && !disabled
+        self.spellcheck.unwrap_or(self.multiline) && !self.masked && !self.read_only && !disabled
     }
 
     /// Whether two fields are placed alike.
@@ -119,6 +123,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         select_all_on_focus: false,
         spellcheck: None,
         spell_lang: String::new(),
+        masked: false,
     }));
     e
 }
@@ -263,6 +268,46 @@ impl<S> El<S> {
         self
     }
 
+    /// Draws a dot for each character of a field of one line, for a secret: a password or a
+    /// key. The text is never drawn, never copied (Cmd+C and Cmd+X do nothing, a double click
+    /// selects all of it, the word keys go to its ends), never checked for spelling, and it is
+    /// not the value assistive tools read: the field is a password field to them
+    /// (`Role::Password`, and the tree says `masked` and its `length`, not its text). The
+    /// system's input methods are off in it, as in the system's own secure fields. Typing and
+    /// pasting go in as they do into any field. Turn it off, with the text of the field the
+    /// app already holds, for a button that shows the secret:
+    ///
+    /// ```no_run
+    /// use weft::{El, text_field};
+    ///
+    /// struct Login {
+    ///     secret: String,
+    ///     shown: bool,
+    /// }
+    ///
+    /// fn secret_field(s: &Login) -> El<Login> {
+    ///     text_field("secret")
+    ///         .w(240.0)
+    ///         .pad_xy(8.0, 6.0)
+    ///         .value(&s.secret)
+    ///         .masked(!s.shown)
+    ///         .on_change(|s: &mut Login, _, text| s.secret = text.to_string())
+    /// }
+    /// ```
+    ///
+    /// For `text_field` only: a secret has one line.
+    #[track_caller]
+    pub fn masked(mut self, on: bool) -> Self {
+        let f = self.field_props("masked");
+        assert!(
+            !f.multiline,
+            "`masked` is for `text_field`: a secret has one line"
+        );
+        f.masked = on;
+        self.p().role = Some(if on { Role::Password } else { Role::Textbox });
+        self
+    }
+
     /// Everything in the field is selected when it gets the focus (by Tab, by `focus`, and by
     /// a press that was not on it before).
     #[track_caller]
@@ -305,6 +350,7 @@ impl FieldState {
     pub(crate) fn new<S>(f: &FieldProps<S>) -> FieldState {
         let mut buf = EditBuffer::new(f.value.as_deref().unwrap_or(""), f.multiline);
         buf.set_max_len(f.max_len);
+        buf.set_secure(f.masked);
         let spell = SpellState::new(buf.text(), buf.revision());
         FieldState {
             buf,
@@ -316,13 +362,19 @@ impl FieldState {
         }
     }
 
-    /// Takes what the view says: the limit, and a text that differs from the one held.
+    /// Takes what the view says: the limit, whether it is masked, and a text that differs from
+    /// the one held.
     pub(crate) fn sync<S>(&mut self, f: &FieldProps<S>) {
         if self.buf.is_multiline() != f.multiline {
             *self = FieldState::new(f);
             return;
         }
         self.buf.set_max_len(f.max_len);
+        if self.buf.is_secure() != f.masked {
+            // A composition is the text of an input method that a masked field turns away.
+            self.buf.clear_preedit();
+            self.buf.set_secure(f.masked);
+        }
         if let Some(v) = &f.value
             && self.buf.adopt(v)
         {
@@ -352,12 +404,12 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
         .as_ref()
         .map(|k| k.as_str().to_string())
         .unwrap_or_default();
-    let shown = st.buf.display_text();
-    let placeholder = shown.is_empty() && f.placeholder.as_deref().is_some_and(|s| !s.is_empty());
+    let placeholder =
+        st.buf.display_text().is_empty() && f.placeholder.as_deref().is_some_and(|s| !s.is_empty());
     let mut t = text::<S>(if placeholder {
         f.placeholder.clone().unwrap_or_default()
     } else {
-        shown.into_owned()
+        st.shown().text().into_owned()
     })
     .key(format!("{key}/text"));
     let tp = &mut t.props;
@@ -400,19 +452,106 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
     vec![v]
 }
 
+/// The dot a masked field draws for each grapheme of its text.
+pub(crate) const MASK: char = '\u{2022}';
+
+/// The text of a field as it is drawn, and the way from the offsets of the text it stands for
+/// to the offsets of what is drawn. A masked field draws one dot for each grapheme, so that
+/// none of its text reaches the layout, the display list, the tree or an assistive tool.
+pub(crate) struct Shown<'a> {
+    real: Cow<'a, str>,
+    masked: bool,
+}
+
+impl Shown<'_> {
+    /// The text as drawn.
+    pub(crate) fn text(&self) -> Cow<'_, str> {
+        if self.masked {
+            Cow::Owned(MASK.to_string().repeat(self.real.graphemes(true).count()))
+        } else {
+            Cow::Borrowed(&self.real)
+        }
+    }
+
+    /// The length of the text as drawn, in bytes.
+    pub(crate) fn len(&self) -> usize {
+        if self.masked {
+            self.real.graphemes(true).count() * MASK.len_utf8()
+        } else {
+            self.real.len()
+        }
+    }
+
+    /// Where the offset `offset` of the real text is in the text as drawn.
+    pub(crate) fn at(&self, offset: usize) -> usize {
+        if !self.masked {
+            return offset;
+        }
+        let before = &self.real[..grapheme_start(&self.real, offset)];
+        before.graphemes(true).count() * MASK.len_utf8()
+    }
+
+    /// The range of the text as drawn that `range` of the real text is.
+    pub(crate) fn range(&self, range: Range<usize>) -> Range<usize> {
+        self.at(range.start)..self.at(range.end)
+    }
+
+    /// The offset of the real text that the offset `shown` of the text as drawn is.
+    pub(crate) fn real_at(&self, shown: usize) -> usize {
+        if !self.masked {
+            return shown;
+        }
+        match self
+            .real
+            .grapheme_indices(true)
+            .nth(shown / MASK.len_utf8())
+        {
+            Some((i, _)) => i,
+            None => self.real.len(),
+        }
+    }
+}
+
+impl FieldState {
+    /// The text as it is drawn: the dots of a masked field, the text, with a composition in
+    /// it, of any other.
+    pub(crate) fn shown(&self) -> Shown<'_> {
+        Shown {
+            real: self.buf.display_text(),
+            masked: self.buf.is_secure(),
+        }
+    }
+
+    /// As `shown`, owning the text.
+    pub(crate) fn shown_owned(&self) -> Shown<'static> {
+        Shown {
+            real: Cow::Owned(self.buf.display_text().into_owned()),
+            masked: self.buf.is_secure(),
+        }
+    }
+}
+
 // ---- Lines ----
 
 /// The lines of a shaped text for the model to move by, and for a point to be turned into an
 /// offset. Offsets are bytes of the text the layout was made from.
 pub(crate) struct Lines {
     layout: Arc<TextLayout>,
+    /// The text as drawn, which `layout` was made from.
     text: String,
+    /// What it stands for: the offsets the model uses are in this text.
+    shown: Shown<'static>,
     page: usize,
 }
 
 impl Lines {
-    pub(crate) fn new(layout: Arc<TextLayout>, text: String, page: usize) -> Lines {
-        Lines { layout, text, page }
+    pub(crate) fn new(layout: Arc<TextLayout>, shown: Shown<'static>, page: usize) -> Lines {
+        Lines {
+            layout,
+            text: shown.text().into_owned(),
+            shown,
+            page,
+        }
     }
 
     fn is_wrapped(&self, line: usize) -> bool {
@@ -486,22 +625,26 @@ impl LineNav for Lines {
 
     fn line_of(&self, offset: usize) -> usize {
         self.layout
-            .line_of(offset)
+            .line_of(self.shown.at(offset))
             .min(self.layout.lines.len().saturating_sub(1))
     }
 
     fn line_range(&self, line: usize) -> (usize, usize) {
-        (self.layout.lines[line].range.start, self.visual_end(line))
+        (
+            self.shown.real_at(self.layout.lines[line].range.start),
+            self.shown.real_at(self.visual_end(line)),
+        )
     }
 
     fn x_of(&self, offset: usize) -> f32 {
-        self.layout.caret_rect(offset).x
+        self.layout.caret_rect(self.shown.at(offset)).x
     }
 
     fn offset_at(&self, line: usize, x: f32) -> usize {
         let line = line.min(self.layout.lines.len().saturating_sub(1));
         let o = self.layout.offset_at(line, x);
-        self.nearest_boundary(o, x).min(self.visual_end(line))
+        self.shown
+            .real_at(self.nearest_boundary(o, x).min(self.visual_end(line)))
     }
 
     fn page_lines(&self) -> usize {

@@ -207,6 +207,7 @@ impl<S> Walk<'_, S> {
             Role::ListItem => AkRole::ListItem,
             Role::Group => AkRole::Group,
             Role::Textbox => AkRole::TextInput,
+            Role::Password => AkRole::PasswordInput,
             Role::Text | Role::Generic => {
                 if pressable {
                     AkRole::Button
@@ -330,9 +331,15 @@ impl<S> Walk<'_, S> {
         let st = n.field.as_deref().expect("a field");
         let f = p.field.as_deref().expect("a field");
         let (_, _, inner) = laid(n, acc);
-        let (text, runs, runs_at) = rt.field_runs(i, &inner);
+        let (text, runs, runs_at) = if f.masked {
+            (String::new(), Vec::new(), Point::ZERO)
+        } else {
+            rt.field_runs(i, &inner)
+        };
         let id = node_id(n.id);
-        let mut node = Node::new(if f.multiline {
+        let mut node = Node::new(if f.masked {
+            AkRole::PasswordInput
+        } else if f.multiline {
             AkRole::MultilineTextInput
         } else {
             AkRole::TextInput
@@ -364,8 +371,11 @@ impl<S> Walk<'_, S> {
             self.built.nodes.push((rid, rn));
             run_ids.push(rid);
         }
-        node.set_value(text.clone());
-        if text.is_empty()
+        // What a masked field holds is not said to a tool: only that it is a password field.
+        if !f.masked {
+            node.set_value(text.clone());
+        }
+        if st.buf.display_text().is_empty()
             && let Some(ph) = f.placeholder.as_deref().filter(|p| !p.is_empty())
         {
             node.set_placeholder(ph.to_string());
@@ -406,7 +416,9 @@ impl<S> Walk<'_, S> {
                 node.add_action(Action::SetValue);
                 node.add_action(Action::ReplaceSelectedText);
             }
-            node.add_action(Action::SetTextSelection);
+            if !f.masked {
+                node.add_action(Action::SetTextSelection);
+            }
         }
         if let Some(k) = &p.key {
             self.built.keys.push((id, k.as_str().to_string()));
@@ -726,7 +738,7 @@ impl<S> Runtime<S> {
         let Some(st) = self.nodes[fi].field.as_deref() else {
             return false;
         };
-        if st.buf.is_composing() {
+        if st.buf.is_composing() || st.buf.is_secure() {
             return false;
         }
         let (kept, _) = a11y::split_id(sel.anchor.node);

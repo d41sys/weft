@@ -135,6 +135,7 @@ pub struct EditBuffer {
     /// Column in graphemes kept across consecutive Up/Down (without one).
     goal_col: Option<usize>,
     revision: u64,
+    secure: bool,
 }
 
 impl EditBuffer {
@@ -154,6 +155,7 @@ impl EditBuffer {
             goal_x: None,
             goal_col: None,
             revision: 0,
+            secure: false,
         };
         buf.set_text(text);
         buf
@@ -165,6 +167,16 @@ impl EditBuffer {
 
     pub fn is_multiline(&self) -> bool {
         self.multiline
+    }
+
+    /// A secure buffer (a password) has no word boundaries for the caret and the pointer, and
+    /// copies nothing: `copy` and `cut` return `None` and leave the text alone.
+    pub fn set_secure(&mut self, on: bool) {
+        self.secure = on;
+    }
+
+    pub fn is_secure(&self) -> bool {
+        self.secure
     }
 
     /// Replaces everything (not undoable); the caret goes to the end.
@@ -208,8 +220,12 @@ impl EditBuffer {
         self.place(0, self.text.len());
     }
 
-    /// The word (or run of spaces/punctuation) around `offset`; what a double-click selects.
+    /// The word (or run of spaces/punctuation) around `offset`; what a double-click selects. A
+    /// secure buffer has no words: it is all one.
     pub fn word_range_at(&self, offset: usize) -> Range<usize> {
+        if self.secure {
+            return 0..self.text.len();
+        }
         let offset = self.snap(offset);
         let mut found = 0..0;
         for (start, seg) in self.text.split_word_bound_indices() {
@@ -459,10 +475,10 @@ impl EditBuffer {
         }
     }
 
-    /// The selected text, if any.
+    /// The selected text, if any; never in a secure buffer, so `cut` takes nothing either.
     pub fn copy(&self) -> Option<String> {
         let sel = self.selection();
-        (!sel.is_empty()).then(|| self.text[sel].to_string())
+        (!self.secure && !sel.is_empty()).then(|| self.text[sel].to_string())
     }
 
     pub fn cut(&mut self) -> Option<String> {
@@ -798,6 +814,9 @@ impl EditBuffer {
 
     /// Start of the word before `from` (or of the word `from` is inside).
     fn word_left(&self, from: usize) -> usize {
+        if self.secure {
+            return 0;
+        }
         self.text[..from]
             .unicode_word_indices()
             .next_back()
@@ -806,6 +825,9 @@ impl EditBuffer {
 
     /// End of the word after `from` (or of the word `from` is inside).
     fn word_right(&self, from: usize) -> usize {
+        if self.secure {
+            return self.text.len();
+        }
         self.text[from..]
             .unicode_word_indices()
             .next()

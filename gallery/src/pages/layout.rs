@@ -1,6 +1,6 @@
 //! Rows, columns, grow, gap, alignment and absolute placement.
 
-use weft::{Align, Justify, Theme, col, el, row};
+use weft::{Align, Justify, Theme, col, el, row, text, wrap_row};
 
 use crate::kit::{View, caption, section, tag, tile, well};
 
@@ -259,6 +259,50 @@ fn limits(t: &Theme) -> View {
     )
 }
 
+/// Words that flow like text: each is as wide as its label, and a line ends where the next one
+/// would not fit.
+fn chips(t: &Theme, key: &str, width: Option<f32>) -> View {
+    const WORDS: [&str; 11] = [
+        "row", "column", "grow", "shrink", "gap", "wrap", "align", "justify", "absolute", "aspect",
+        "pad",
+    ];
+    let c = &t.colors;
+    let s = &t.spacing;
+    let flow = wrap_row()
+        .key(key)
+        .gap(s.s2)
+        .line_gap(s.s1)
+        .children(WORDS.iter().map(|w| {
+            row()
+                .key(format!("{key}-{w}"))
+                .pad_xy(s.s2, s.s1)
+                .radius(t.radii.small)
+                .fill(c.raised)
+                .border(1.0, c.line_strong)
+                .child(text(*w).font_size(t.text.xs.size).color(c.text_body))
+        }));
+    match width {
+        Some(w) => flow.w(w),
+        None => flow,
+    }
+}
+
+fn wrapping(t: &Theme) -> View {
+    let s = &t.spacing;
+    section(
+        t,
+        "Wrapping row",
+        col()
+            .gap(s.s2)
+            .child(well(t).key("wrap-area").child(chips(t, "wrap", None)))
+            .child(well(t).child(chips(t, "wrap-narrow", Some(150.0))))
+            .child(caption(
+                t,
+                "wrap_row: what does not fit goes to the next line; gap between items, line_gap between lines.",
+            )),
+    )
+}
+
 pub fn layout(t: &Theme) -> View {
     let s = &t.spacing;
     row()
@@ -280,6 +324,7 @@ pub fn layout(t: &Theme) -> View {
                 .grow(1.0)
                 .gap(s.s4)
                 .child(alignment(t))
-                .child(absolute(t)),
+                .child(absolute(t))
+                .child(wrapping(t)),
         )
 }

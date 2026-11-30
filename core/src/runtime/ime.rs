@@ -20,10 +20,13 @@ use crate::field::Part;
 use crate::ime::{command_key, range_from_utf16, range_to_utf16, to_utf16};
 
 impl<S> Runtime<S> {
-    /// The field the input method works in: the one that has the focus, when it can be changed.
+    /// The field the input method works in: the one that has the focus, when it can be changed
+    /// and holds no secret: the system's input methods are off in a masked field.
     fn ime_field(&mut self) -> Option<usize> {
         self.ensure_layout();
-        self.editable_field()
+        let fi = self.editable_field()?;
+        let masked = self.nodes[fi].props.field.as_deref()?.masked;
+        (!masked).then_some(fi)
     }
 
     // ---- What the input method asks ----
@@ -111,7 +114,7 @@ impl<S> Runtime<S> {
     /// changed: the input method is not wanted then.
     pub fn ime_cursor_rect(&mut self) -> Option<Rect> {
         self.ensure_layout();
-        let fi = self.editable_field()?;
+        let fi = self.ime_field()?;
         let (_, t) = self.field_parts(fi)?;
         let st = self.nodes[fi].field.as_deref()?;
         let layout = self.nodes[t].text.clone()?;

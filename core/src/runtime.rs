@@ -271,11 +271,29 @@ impl<S> Runtime<S> {
     }
 
     /// `is_animating` without the blink of a caret, which never ends while a field has the
-    /// focus: whether anything but that moves, or is to be placed again. A script that waits
-    /// for the screen to settle waits for this.
+    /// focus: whether anything but that moves, or is to be placed again.
     pub fn is_moving(&self) -> bool {
-        self.animating
-            || self.bars_fading
+        self.animating || self.is_placing()
+    }
+
+    /// `is_moving` without the motions that repeat for ever (`Repeat::Forever`), which are not
+    /// going to end: whether anything is still on its way to rest. A script that waits for the
+    /// screen to settle waits for this, and finds a breathing dot as it is at the moment the
+    /// rest has stopped.
+    pub fn is_settling(&self) -> bool {
+        self.is_placing()
+            || (self.animating
+                && self
+                    .nodes
+                    .iter()
+                    .filter_map(|n| n.anim.as_ref())
+                    .any(|a| a.settling()))
+    }
+
+    /// Whether anything but the motion of values is to be done: bars fading, views and
+    /// layouts to be made again, rows to be built.
+    fn is_placing(&self) -> bool {
+        self.bars_fading
             || self.view_stale
             || self.rows_pending
             || self.layout_stale
@@ -1360,7 +1378,16 @@ impl<S> Runtime<S> {
         }
         if let (Some(st), Some(f)) = (n.field.as_deref(), p.field.as_deref()) {
             // Positions are counted in graphemes, as a person counts letters.
-            obj.insert("value".into(), json!(st.buf.text()));
+            if f.masked {
+                // A secret is not in the tree: how many characters it has, as the dots say.
+                obj.insert("masked".into(), json!(true));
+                obj.insert(
+                    "length".into(),
+                    json!(st.buf.grapheme_index(st.buf.text().len())),
+                );
+            } else {
+                obj.insert("value".into(), json!(st.buf.text()));
+            }
             if let Some(ph) = &f.placeholder {
                 obj.insert("placeholder".into(), json!(ph));
             }
@@ -1891,6 +1918,12 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
         },
         ..tf::Style::default()
     };
+    if p.wrap && p.dir == Dir::Row {
+        // Lines pack at the top of a row that is taller than they are together.
+        st.flex_wrap = tf::FlexWrap::Wrap;
+        st.align_content = tf::AlignContent::FLEX_START;
+        st.gap.height = tf::LengthPercentage::length(p.line_gap.unwrap_or(p.gap));
+    }
     crate::grid::style(p, &mut st);
     st.min_size = TSize {
         width: limit(p.min_w),
