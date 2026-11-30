@@ -5,6 +5,8 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+accesskit.workspace = true
+accesskit_winit.workspace = true
 weft-base.workspace = true
 weft-gfx.workspace = true
 weft-text.workspace = true

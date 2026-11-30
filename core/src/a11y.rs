@@ -1,0 +1,703 @@
+//! What the engine tells assistive tools. The runtime builds the tree (`runtime/a11y.rs`)
+//! only while a tool is attached; this file holds what that code is made of and what needs no
+//! runtime: the props an element can add for these tools (`live`, `expanded`, `selected`), how
+//! the nodes are named, the text runs of a field read from its shaped layout, the tracking of
+//! live regions, and the tree as data for scripts.
+//!
+//! Every kept node that matters has a node here, and node ids are made from the kept node's id
+//! (`node_id`): they stay the same from frame to frame, which is what lets the runtime send only
+//! the nodes that changed. The text runs of a field are the nodes after its own id in the same
+//! id space (`run_id`).
+
+use std::collections::HashMap;
+
+use accesskit::{Action, Live as AkLive, Node, NodeId, Role, Toggled, TreeUpdate};
+use serde_json::{Map, Value, json};
+use weft_edit::grapheme_after;
+use weft_text::TextLayout;
+
+use crate::el::El;
+
+/// How urgently a change of a live region is told to the person.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Live {
+    /// Told when the person is not in the middle of something else.
+    #[default]
+    Polite,
+    /// Told at once.
+    Assertive,
+}
+
+impl Live {
+    pub(crate) fn to_ak(self) -> AkLive {
+        match self {
+            Live::Polite => AkLive::Polite,
+            Live::Assertive => AkLive::Assertive,
+        }
+    }
+}
+
+/// What an element says to assistive tools beyond its role, label and handlers.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct A11yProps {
+    pub live: Option<Live>,
+    pub expanded: Option<bool>,
+    pub selected: Option<bool>,
+}
+
+impl<S> El<S> {
+    /// Makes the element a live region: when what it says changes, the change is told to the
+    /// person, as `live` asks, without the focus moving. An element with children is read
+    /// block by block (each child is a block): a block is told when the next one begins, and the
+    /// last one when it has stopped changing for a moment (see `Runtime::a11y_delay`), so a reply
+    /// that grows letter by letter is told by its paragraphs, not by its letters. A text is one
+    /// block. What is there when the tools attach is not told.
+    #[track_caller]
+    pub fn live(mut self, live: Live) -> Self {
+        self.p().a11y.live = Some(live);
+        self
+    }
+
+    /// The element opens something and it is open (`true`) or closed (`false`): a disclosure,
+    /// a menu button. Pressing it is also what the tools' expand and collapse do.
+    #[track_caller]
+    pub fn expanded(mut self, on: bool) -> Self {
+        self.p().a11y.expanded = Some(on);
+        self
+    }
+
+    /// The element is one of several that can be chosen, and is (`true`) or is not (`false`).
+    #[track_caller]
+    pub fn selected(mut self, on: bool) -> Self {
+        self.p().a11y.selected = Some(on);
+        self
+    }
+}
+
+// ---- Ids ----
+
+/// The root of the tree: the window.
+pub(crate) const ROOT: NodeId = NodeId(0);
+
+const SLOT_BITS: u32 = 24;
+/// The most text runs a field has.
+const MAX_RUNS: usize = (1 << SLOT_BITS) - 2;
+
+/// Announcements are nodes with ids from here.
+const ANNOUNCE: u64 = 1 << 62;
+
+pub(crate) fn node_id(kept: u64) -> NodeId {
+    NodeId(kept << SLOT_BITS)
+}
+
+/// The node of text run `k` of the field with kept id `kept`.
+pub(crate) fn run_id(kept: u64, k: usize) -> NodeId {
+    NodeId(kept << SLOT_BITS | (k.min(MAX_RUNS) as u64 + 1))
+}
+
+/// The kept id a node id is made from, and which run of it it is (`None` for the node itself).
+pub(crate) fn split_id(id: NodeId) -> (u64, Option<usize>) {
+    let slot = id.0 & ((1 << SLOT_BITS) - 1);
+    (id.0 >> SLOT_BITS, slot.checked_sub(1).map(|s| s as usize))
+}
+
+pub(crate) fn announce_id(n: u64) -> NodeId {
+    NodeId(ANNOUNCE + n)
+}
+
+/// What was told, in order, in an update: the priority and the text.
+pub fn announced(update: &TreeUpdate) -> Vec<(Live, String)> {
+    let mut found: Vec<(u64, Live, String)> = update
+        .nodes
+        .iter()
+        .filter(|(id, _)| id.0 >= ANNOUNCE)
+        .map(|(id, n)| {
+            let live = if n.live() == Some(AkLive::Assertive) {
+                Live::Assertive
+            } else {
+                Live::Polite
+            };
+            (id.0, live, n.value().unwrap_or_default().to_string())
+        })
+        .collect();
+    found.sort_by_key(|f| f.0);
+    found.into_iter().map(|(_, l, t)| (l, t)).collect()
+}
+
+// ---- State ----
+
+/// What the runtime keeps for the tool that is attached.
+pub(crate) struct State {
+    pub active: bool,
+    /// The tool has had the whole tree: updates are the nodes that changed since.
+    pub initialized: bool,
+    /// Something that can change the tree happened since it was last built.
+    pub stale: bool,
+    /// What the tool has, by id.
+    pub sent: HashMap<NodeId, Node>,
+    pub keys: HashMap<NodeId, String>,
+    pub focus: NodeId,
+    /// Live regions, by kept id.
+    pub tracks: HashMap<u64, Track>,
+    /// Told, and not yet in an update.
+    pub queue: Vec<(Live, String)>,
+    /// Announcements made so far: the next one's number.
+    pub made: u64,
+    /// The announcement nodes the tool has, to be taken out by the next update.
+    pub showing: Vec<NodeId>,
+}
+
+impl Default for State {
+    fn default() -> State {
+        State {
+            active: false,
+            initialized: false,
+            stale: false,
+            sent: HashMap::new(),
+            keys: HashMap::new(),
+            focus: ROOT,
+            tracks: HashMap::new(),
+            queue: Vec::new(),
+            made: 0,
+            showing: Vec::new(),
+        }
+    }
+}
+
+impl State {
+    /// Forgets what the tool had: the next update is the whole tree.
+    pub(crate) fn reset(&mut self) {
+        self.initialized = false;
+        self.sent.clear();
+        self.keys.clear();
+        self.focus = ROOT;
+        self.showing.clear();
+        self.stale = true;
+    }
+}
+
+// ---- Text runs ----
+
+/// Where the letters of a run are, from the layout.
+pub(crate) struct Geom {
+    /// The line's box, from the layout's top left.
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    /// Where each character starts and how wide it is, from `x`.
+    pub starts: Vec<f32>,
+    pub widths: Vec<f32>,
+}
+
+/// One line of a field's text, as the tools read it: its bytes, and for each character (a
+/// grapheme, the unit a person selects) its length in bytes, where it is, and where words begin.
+pub(crate) struct Run {
+    pub start: usize,
+    pub end: usize,
+    pub lengths: Vec<u8>,
+    /// Where words begin, as the tools count them: in a byte, so only those in the first 256
+    /// characters of a line are told.
+    pub words: Vec<u8>,
+    pub geom: Option<Geom>,
+}
+
+impl Run {
+    /// The byte where character `n` of the run starts (`n` may be the number of characters).
+    fn offset(&self, n: usize) -> usize {
+        self.start
+            + self
+                .lengths
+                .iter()
+                .take(n)
+                .map(|&l| usize::from(l))
+                .sum::<usize>()
+    }
+}
+
+/// The runs of `text`, one for each line of `layout`: a line takes the bytes up to the next
+/// line's start, so a hard break ends the run it follows, as the tools expect. A text with no
+/// layout (or one made for other text) is one run with no places.
+pub(crate) fn runs(text: &str, layout: Option<&TextLayout>) -> Vec<Run> {
+    let layout = layout.filter(|l| l.text_len == text.len() && !l.lines.is_empty());
+    let spans: Vec<(usize, usize)> = match layout {
+        Some(l) => (0..l.lines.len().min(MAX_RUNS))
+            .map(|k| {
+                let start = if k == 0 {
+                    0
+                } else {
+                    l.lines[k].range.start.min(text.len())
+                };
+                let end = match l.lines.get(k + 1) {
+                    Some(next) if k + 1 < MAX_RUNS => next.range.start.min(text.len()),
+                    _ => text.len(),
+                };
+                (start, end.max(start))
+            })
+            .collect(),
+        None => vec![(0, text.len())],
+    };
+    // A word begins at the start of a paragraph, and at the first letter after a space.
+    let mut paragraph_start = true;
+    let mut after_space = true;
+    spans
+        .into_iter()
+        .enumerate()
+        .map(|(k, (start, end))| {
+            let stops = layout.map(|l| l.caret_stops(k)).unwrap_or_default();
+            let line = layout.map(|l| &l.lines[k]);
+            let x_at = |off: usize| {
+                let i = stops.partition_point(|s| s.0 <= off);
+                stops.get(i.saturating_sub(1)).map_or(0.0, |s| s.1)
+            };
+            let left = line.map_or(0.0, |l| l.x);
+            let line_end = line.map_or(end, |l| l.range.end);
+            let mut lengths = Vec::new();
+            let mut words = Vec::new();
+            let mut starts = Vec::new();
+            let mut widths = Vec::new();
+            let mut at = start;
+            while at < end {
+                let next = match grapheme_after(text, at).min(end) {
+                    n if n > at => n,
+                    _ => end,
+                };
+                let first = text[at..].chars().next();
+                let space = first.is_some_and(char::is_whitespace);
+                if (paragraph_start || (after_space && !space))
+                    && let Ok(w) = u8::try_from(lengths.len())
+                {
+                    words.push(w);
+                }
+                paragraph_start = first == Some('\n');
+                after_space = space;
+                let (x, w) = if at < line_end {
+                    let x = x_at(at);
+                    (x - left, (x_at(next.min(line_end)) - x).abs())
+                } else {
+                    (x_at(line_end) - left, 0.0)
+                };
+                // A length is a byte, so a cluster longer than that is split between letters.
+                let mut from = at;
+                while from < next {
+                    let mut to = from;
+                    for c in text[from..next].chars() {
+                        if to - from + c.len_utf8() > usize::from(u8::MAX) {
+                            break;
+                        }
+                        to += c.len_utf8();
+                    }
+                    lengths.push((to - from) as u8);
+                    let first_piece = from == at;
+                    starts.push(x);
+                    widths.push(if first_piece { w } else { 0.0 });
+                    from = to;
+                }
+                at = next;
+            }
+            let geom = line.map(|l| Geom {
+                x: l.x,
+                y: l.y,
+                w: l.width,
+                h: l.height,
+                starts,
+                widths,
+            });
+            Run {
+                start,
+                end,
+                lengths,
+                words,
+                geom,
+            }
+        })
+        .collect()
+}
+
+/// Where the byte `at` of the text is, as the run it is in and the number of characters before
+/// it in the run.
+pub(crate) fn locate(runs: &[Run], at: usize) -> (usize, usize) {
+    let k = runs.partition_point(|r| r.start <= at).saturating_sub(1);
+    let Some(run) = runs.get(k) else {
+        return (0, 0);
+    };
+    let mut pos = run.start;
+    let mut n = 0;
+    for &len in &run.lengths {
+        if pos >= at {
+            break;
+        }
+        pos += usize::from(len);
+        n += 1;
+    }
+    (k, n)
+}
+
+/// The byte of character `n` of run `k`: the inverse of `locate`.
+pub(crate) fn byte_of(runs: &[Run], k: usize, n: usize) -> Option<usize> {
+    let run = runs.get(k)?;
+    (n <= run.lengths.len()).then(|| run.offset(n))
+}
+
+// ---- Live regions ----
+
+/// How long, on the runtime's clock, the last block of a live region has to stay as it is
+/// before it is told.
+pub(crate) const QUIET: f64 = 0.6;
+
+/// What is known of a live region: which of its blocks were told, and how the last one is
+/// doing.
+pub(crate) struct Track {
+    /// The text of the blocks that were told, as it was then.
+    said: Vec<String>,
+    blocks: Vec<String>,
+    /// The last block as of the last look, and since when it has been so.
+    last: String,
+    quiet_since: f64,
+    pending: bool,
+    live: Live,
+}
+
+/// What the tools hear for a block that grew from what they heard: only the new part when it
+/// begins or follows a space, else the whole block.
+fn told(said: &str, now: &str) -> String {
+    let rest = now.strip_prefix(said).filter(|r| !r.is_empty());
+    match rest {
+        Some(r)
+            if !said.is_empty()
+                && (said.ends_with(char::is_whitespace) || r.starts_with(char::is_whitespace)) =>
+        {
+            r.trim().to_string()
+        }
+        _ => now.trim().to_string(),
+    }
+}
+
+impl Track {
+    /// A region seen for the first time: what it says now is not told.
+    pub(crate) fn new(blocks: Vec<String>, live: Live, clock: f64) -> Track {
+        Track {
+            said: blocks.clone(),
+            last: blocks.last().cloned().unwrap_or_default(),
+            blocks,
+            quiet_since: clock,
+            pending: false,
+            live,
+        }
+    }
+
+    /// The region says `blocks` now. Blocks that another follows are told at once; the last one
+    /// waits for `QUIET` (see `tick`).
+    pub(crate) fn observe(
+        &mut self,
+        blocks: Vec<String>,
+        live: Live,
+        clock: f64,
+        out: &mut Vec<(Live, String)>,
+    ) {
+        self.live = live;
+        self.said.truncate(blocks.len());
+        self.pending = false;
+        for (i, b) in blocks.iter().enumerate() {
+            let heard = self.said.get(i).cloned();
+            if heard.as_deref() == Some(b.as_str()) {
+                continue;
+            }
+            if i + 1 < blocks.len() {
+                let text = told(heard.as_deref().unwrap_or(""), b);
+                self.said.truncate(i);
+                self.said.push(b.clone());
+                if !text.is_empty() {
+                    out.push((live, text));
+                }
+            } else {
+                self.pending = true;
+            }
+        }
+        let last = blocks.last().cloned().unwrap_or_default();
+        if last != self.last {
+            self.last = last;
+            self.quiet_since = clock;
+        }
+        self.blocks = blocks;
+    }
+
+    /// The clock is `clock`: the last block is told when it has been still for `QUIET`.
+    pub(crate) fn tick(&mut self, clock: f64, out: &mut Vec<(Live, String)>) {
+        if !self.pending || clock - self.quiet_since < QUIET {
+            return;
+        }
+        self.pending = false;
+        let Some(b) = self.blocks.last() else { return };
+        let i = self.blocks.len() - 1;
+        let text = told(self.said.get(i).map_or("", String::as_str), b);
+        self.said.truncate(i);
+        self.said.push(b.clone());
+        if !text.is_empty() {
+            out.push((self.live, text));
+        }
+    }
+
+    /// Seconds on the clock until the last block is told, when it waits.
+    pub(crate) fn due(&self, clock: f64) -> Option<f32> {
+        self.pending
+            .then(|| (self.quiet_since + QUIET - clock).max(0.0) as f32)
+    }
+}
+
+// ---- The tree as data ----
+
+fn kebab(role: Role) -> String {
+    let name = format!("{role:?}");
+    let mut out = String::with_capacity(name.len() + 2);
+    for (i, c) in name.chars().enumerate() {
+        if c.is_uppercase() && i > 0 {
+            out.push('-');
+        }
+        out.extend(c.to_lowercase());
+    }
+    out
+}
+
+const ACTIONS: [(Action, &str); 12] = [
+    (Action::Click, "click"),
+    (Action::Focus, "focus"),
+    (Action::Expand, "expand"),
+    (Action::Collapse, "collapse"),
+    (Action::ScrollIntoView, "scroll-into-view"),
+    (Action::ScrollUp, "scroll-up"),
+    (Action::ScrollDown, "scroll-down"),
+    (Action::ScrollLeft, "scroll-left"),
+    (Action::ScrollRight, "scroll-right"),
+    (Action::SetValue, "set-value"),
+    (Action::ReplaceSelectedText, "replace-selected-text"),
+    (Action::SetTextSelection, "set-text-selection"),
+];
+
+/// The states of a node that a person would be told, in alphabetical order.
+fn states(node: &Node, focused: bool) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    match node.toggled() {
+        Some(Toggled::True) => out.push("checked"),
+        Some(Toggled::Mixed) => out.push("mixed"),
+        Some(Toggled::False) => out.push("unchecked"),
+        None => {}
+    }
+    match node.is_expanded() {
+        Some(true) => out.push("expanded"),
+        Some(false) => out.push("collapsed"),
+        None => {}
+    }
+    if node.is_disabled() {
+        out.push("disabled");
+    }
+    if focused {
+        out.push("focused");
+    }
+    if node.role() == Role::MultilineTextInput {
+        out.push("multiline");
+    }
+    if node.is_read_only() {
+        out.push("read-only");
+    }
+    if node.is_selected() == Some(true) {
+        out.push("selected");
+    }
+    out.sort_unstable();
+    out
+}
+
+fn round(v: f32) -> f64 {
+    (f64::from(v) * 100.0).round() / 100.0
+}
+
+/// The tree the tool has, from the root, as data. Bounds are in logical px.
+pub(crate) fn dump(
+    sent: &HashMap<NodeId, Node>,
+    keys: &HashMap<NodeId, String>,
+    focus: NodeId,
+    scale: f32,
+) -> Value {
+    fn go(
+        id: NodeId,
+        sent: &HashMap<NodeId, Node>,
+        keys: &HashMap<NodeId, String>,
+        focus: NodeId,
+        scale: f64,
+    ) -> Value {
+        let Some(node) = sent.get(&id) else {
+            return Value::Null;
+        };
+        let mut o = Map::new();
+        o.insert("id".into(), json!(id.0));
+        o.insert("role".into(), json!(kebab(node.role())));
+        if let Some(k) = keys.get(&id) {
+            o.insert("key".into(), json!(k));
+        }
+        if node.role() == Role::Label {
+            o.insert("name".into(), json!(node.value().unwrap_or_default()));
+        } else {
+            if let Some(l) = node.label() {
+                o.insert("name".into(), json!(l));
+            }
+            if let Some(v) = node.value() {
+                o.insert("value".into(), json!(v));
+            }
+        }
+        if let Some(p) = node.placeholder() {
+            o.insert("placeholder".into(), json!(p));
+        }
+        if let Some(u) = node.url() {
+            o.insert("url".into(), json!(u));
+        }
+        o.insert("states".into(), json!(states(node, id == focus)));
+        if let Some(n) = node.size_of_set() {
+            o.insert("set_size".into(), json!(n));
+        }
+        if let Some(p) = node.position_in_set() {
+            // Counted from 1, as it is spoken.
+            o.insert("position".into(), json!(p + 1));
+        }
+        if let Some(b) = node.bounds() {
+            o.insert(
+                "bounds".into(),
+                json!({
+                    "x": round((b.x0 / scale) as f32),
+                    "y": round((b.y0 / scale) as f32),
+                    "w": round(((b.x1 - b.x0) / scale) as f32),
+                    "h": round(((b.y1 - b.y0) / scale) as f32),
+                }),
+            );
+        }
+        let actions: Vec<&str> = ACTIONS
+            .iter()
+            .filter(|(a, _)| node.supports_action(*a))
+            .map(|(_, n)| *n)
+            .collect();
+        o.insert("actions".into(), json!(actions));
+        if node.role() == Role::TextRun {
+            o.insert("lengths".into(), json!(node.character_lengths()));
+            o.insert("words".into(), json!(node.word_starts()));
+            if let Some(p) = node.character_positions() {
+                let p: Vec<f64> = p.iter().map(|&v| round(v / scale as f32)).collect();
+                o.insert("positions".into(), json!(p));
+            }
+            if let Some(w) = node.character_widths() {
+                let w: Vec<f64> = w.iter().map(|&v| round(v / scale as f32)).collect();
+                o.insert("widths".into(), json!(w));
+            }
+        }
+        if let Some(s) = node.text_selection() {
+            let at = |p: &accesskit::TextPosition| {
+                json!([split_id(p.node).1.unwrap_or(0), p.character_index])
+            };
+            o.insert(
+                "selection".into(),
+                json!({ "anchor": at(&s.anchor), "focus": at(&s.focus) }),
+            );
+        }
+        let kids: Vec<Value> = node
+            .children()
+            .iter()
+            .map(|&c| go(c, sent, keys, focus, scale))
+            .collect();
+        if !kids.is_empty() {
+            o.insert("children".into(), Value::Array(kids));
+        }
+        Value::Object(o)
+    }
+    go(ROOT, sent, keys, focus, f64::from(scale))
+}
+
+/// The fields `expect-a11y` reads.
+pub(crate) const FIELDS: &str = "role name value states actions set_size position x y w h";
+
+fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
+    if node.get("key").and_then(Value::as_str) == Some(key) {
+        return Some(node);
+    }
+    node.get("children")?
+        .as_array()?
+        .iter()
+        .find_map(|c| find(c, key))
+}
+
+/// Checks one thing of the node with `key` in `tree` (see `dump`): `op` is `=`, `!=`, `<`, `>`
+/// or `contains` (for `states` and `actions`, whether the list has the item; for the others,
+/// whether the text does).
+pub(crate) fn check(
+    tree: &Value,
+    key: &str,
+    field: &str,
+    op: &str,
+    want: &str,
+) -> Result<(), String> {
+    let node = find(tree, key)
+        .ok_or_else(|| format!("no node of the accessibility tree has the key `{key}`"))?;
+    let text = |name: &str| {
+        node.get(name)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string()
+    };
+    let list = |name: &str| -> Vec<String> {
+        node.get(name)
+            .and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(Value::as_str)
+                    .map(String::from)
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let bound = |name: &str| node["bounds"][name].as_f64();
+    let number = match field {
+        "set_size" => Some(node.get("set_size").and_then(Value::as_f64)),
+        "position" => Some(node.get("position").and_then(Value::as_f64)),
+        "x" | "y" | "w" | "h" => Some(bound(field)),
+        _ => None,
+    };
+    let (ok, actual) = if let Some(actual) = number {
+        let w: f64 = want
+            .parse()
+            .map_err(|_| format!("`{field}` is a number, got `{want}`"))?;
+        let a = actual.unwrap_or(f64::NAN);
+        let ok = match op {
+            "=" => (a - w).abs() < 0.005,
+            "!=" => (a - w).abs() >= 0.005 || a.is_nan(),
+            "<" => a < w,
+            ">" => a > w,
+            _ => return Err(format!("`{op}` is not for the number `{field}`")),
+        };
+        (
+            ok,
+            if a.is_nan() {
+                "none".into()
+            } else {
+                format!("{a}")
+            },
+        )
+    } else {
+        let (joined, items) = match field {
+            "states" | "actions" => (list(field).join(","), Some(list(field))),
+            "role" | "name" | "value" => (text(field), None),
+            other => return Err(format!("`{other}` is not a field; the fields are {FIELDS}")),
+        };
+        let ok = match (op, &items) {
+            ("=", _) => joined == want,
+            ("!=", _) => joined != want,
+            ("contains", Some(items)) => items.iter().any(|i| i == want),
+            ("contains", None) => joined.contains(want),
+            _ => return Err(format!("`{op}` is for numbers; `{field}` is not one")),
+        };
+        (ok, format!("{joined:?}"))
+    };
+    if ok {
+        Ok(())
+    } else {
+        Err(format!(
+            "expected {key}.{field} {op} {want:?}, but it is {actual}"
+        ))
+    }
+}

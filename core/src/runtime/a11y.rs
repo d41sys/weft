@@ -1,0 +1,767 @@
+//! The runtime's side of accessibility: builds the tree the kept nodes make for assistive tools
+//! while one is attached, sends only the nodes that changed since it last looked, tells live
+//! regions, and carries out what the tools ask (press, focus, scroll into view, set a value, set
+//! the selection of a field) through the same code the pointer and the keys use.
+//!
+//! Nothing here runs while no tool is attached (`set_a11y_active`). When one is, the tree is
+//! built again only when something that can change it happened since: the view ran, nodes were
+//! placed or scrolled again, the focus moved, a field was edited (all of which pass through the
+//! settle step of a frame), or a live region's quiet time ran out. A frame in which none of
+//! these did builds nothing and sends nothing; one in which they did sends the nodes whose
+//! content is not what the tool has. A node's id is made from the kept node's id, so a node that
+//! is still there is the same node to the tool.
+
+use std::collections::HashSet;
+
+use accesskit::{
+    Action, ActionData, ActionRequest, Node, NodeId as AkId, Rect as AkRect, Role as AkRole,
+    TextPosition, TextSelection, Toggled, TreeId, TreeInfo, TreeUpdate,
+};
+use serde_json::Value;
+use weft_base::{Point, Rect, Transform};
+
+use super::Runtime;
+use super::scrolling::ReqKind;
+use crate::a11y::{self, Live, ROOT, Track, node_id, run_id};
+use crate::el::{Props, Role};
+use crate::field::Part;
+use crate::keep::{Node as Kept, NodeId};
+use crate::motion;
+use crate::scroll::{LINE, PAGE};
+
+/// What a walk of the kept nodes makes.
+struct Built {
+    nodes: Vec<(AkId, Node)>,
+    keys: Vec<(AkId, String)>,
+    /// The id the node of each kept node stands for it by, when it has one.
+    exposed: Vec<Option<AkId>>,
+    /// The live regions and what each says, block by block.
+    lives: Vec<(NodeId, Live, Vec<String>)>,
+}
+
+struct Walk<'a, S> {
+    rt: &'a Runtime<S>,
+    scale: f64,
+    built: Built,
+}
+
+/// The box and the transforms of a node as the layout leaves it: motion that is on its way
+/// does not move what the tools see, which would send the node on every frame of it.
+fn laid<S>(n: &Kept<S>, acc: &Transform) -> (Rect, Transform, Transform) {
+    let xf = motion::transform(n.rect, n.props.translate, n.props.scale);
+    let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
+    let r = if to_window.is_identity() {
+        n.rect
+    } else {
+        to_window.map_rect(&n.rect)
+    };
+    // What is in the node is carried by its shift on the way to the window.
+    let inner = if n.shift == (0.0, 0.0) {
+        to_window
+    } else {
+        Transform::translate(n.shift.0 as f32, n.shift.1 as f32).then(&to_window)
+    };
+    (r, to_window, inner)
+}
+
+impl<S> Walk<'_, S> {
+    fn bounds(&self, r: Rect) -> AkRect {
+        let s = self.scale;
+        AkRect {
+            x0: f64::from(r.x) * s,
+            y0: f64::from(r.y) * s,
+            x1: f64::from(r.x + r.w) * s,
+            y1: f64::from(r.y + r.h) * s,
+        }
+    }
+
+    /// The text in the node and what is in it, a space between the parts.
+    fn content(&self, i: usize, out: &mut String) {
+        let n = &self.rt.nodes[i];
+        if n.leaving {
+            return;
+        }
+        // A text is what it says (the links in a paragraph say the same again), a label is its
+        // own name; anything else is what is in it.
+        let own = n.props.text.as_deref().or(n.props.label.as_deref());
+        if let Some(t) = own {
+            let t = t.trim();
+            if !t.is_empty() {
+                if !out.is_empty() {
+                    out.push(' ');
+                }
+                out.push_str(t);
+            }
+            return;
+        }
+        if n.field.is_none() {
+            for &c in &n.children {
+                self.content(c, out);
+            }
+        }
+    }
+
+    /// The blocks of a live region: its text, or the text of each child.
+    fn blocks(&self, i: usize) -> Vec<String> {
+        let n = &self.rt.nodes[i];
+        if let Some(t) = &n.props.text {
+            return Some(t.trim().to_string())
+                .filter(|t| !t.is_empty())
+                .into_iter()
+                .collect();
+        }
+        n.children
+            .iter()
+            .map(|&c| {
+                let mut s = String::new();
+                self.content(c, &mut s);
+                s
+            })
+            .filter(|s| !s.is_empty())
+            .collect()
+    }
+
+    /// Whether anything in the node's subtree takes the focus, is pressed or is a link.
+    fn interactive_inside(&self, i: usize) -> bool {
+        self.rt.nodes[i].children.iter().any(|&c| {
+            let n = &self.rt.nodes[c];
+            !n.leaving
+                && (n.props.focusable
+                    || Runtime::presses(n)
+                    || n.props.link.is_some()
+                    || n.field.is_some()
+                    || self.interactive_inside(c))
+        })
+    }
+
+    /// The nodes the children of `i` make, in order. The rows of a list know their place.
+    fn children(&mut self, i: usize, inner: &Transform, disabled: bool) -> Vec<AkId> {
+        let rt = self.rt;
+        let n = &rt.nodes[i];
+        let rows = n.list.as_deref().map(|l| &l.idx);
+        let count = n.props.list.as_ref().map(|s| s.count);
+        let mut out = Vec::new();
+        for (k, &c) in n.children.iter().enumerate() {
+            let row = match (rows, count) {
+                (Some(r), Some(count)) => r.get(k).map(|&r| (r, count)),
+                _ => None,
+            };
+            out.extend(self.walk(c, inner, disabled, row));
+        }
+        out
+    }
+
+    /// The tree node, or the ones further down that stand for the nodes in it, for kept node
+    /// `i`. `acc` carries what is around it to the window; `row` is the place of a row of a list.
+    fn walk(
+        &mut self,
+        i: usize,
+        acc: &Transform,
+        disabled: bool,
+        row: Option<(usize, usize)>,
+    ) -> Vec<AkId> {
+        let rt = self.rt;
+        let n = &rt.nodes[i];
+        let p = &n.props;
+        if n.leaving {
+            return Vec::new();
+        }
+        let disabled = disabled || p.disabled;
+        let (r, _, inner) = laid(n, acc);
+        if let Some(live) = p.a11y.live {
+            self.built.lives.push((n.id, live, self.blocks(i)));
+        }
+        if n.field.is_some() {
+            let id = self.field(i, acc, r, disabled);
+            return vec![id];
+        }
+
+        let pressable = Runtime::presses(n);
+        let text = p.text.as_deref().map(str::trim).filter(|t| !t.is_empty());
+        let role = p.role.unwrap_or(Role::Generic);
+        let exposed = row.is_some()
+            || role != Role::Generic && (role != Role::Text || text.is_some() || pressable)
+            || p.key.is_some()
+            || p.label.is_some()
+            || p.focusable
+            || pressable
+            || n.scroll.is_some()
+            || n.list.is_some()
+            || p.a11y != Default::default()
+            || (text.is_some() && p.role.is_none());
+        if !exposed {
+            return self.children(i, &inner, disabled);
+        }
+        let ak_role = match role {
+            Role::Button => AkRole::Button,
+            Role::Switch => AkRole::Switch,
+            Role::Checkbox => AkRole::CheckBox,
+            Role::Link => AkRole::Link,
+            Role::Heading => AkRole::Heading,
+            Role::Image => AkRole::Image,
+            Role::List => AkRole::List,
+            Role::ListItem => AkRole::ListItem,
+            Role::Group => AkRole::Group,
+            Role::Textbox => AkRole::TextInput,
+            Role::Text | Role::Generic => {
+                if pressable {
+                    AkRole::Button
+                } else if text.is_some() {
+                    AkRole::Label
+                } else if row.is_some() {
+                    AkRole::ListItem
+                } else if n.scroll.is_some() {
+                    AkRole::ScrollView
+                } else {
+                    AkRole::GenericContainer
+                }
+            }
+        };
+        // What a person is told for it as a whole, with nothing more to read inside.
+        let whole = matches!(
+            ak_role,
+            AkRole::Button
+                | AkRole::Switch
+                | AkRole::CheckBox
+                | AkRole::Link
+                | AkRole::Heading
+                | AkRole::Image
+        );
+        let mut node = Node::new(ak_role);
+        node.set_bounds(self.bounds(r));
+        if disabled {
+            node.set_disabled();
+        }
+        if ak_role == AkRole::Label {
+            // A label is named by its value.
+            let said = p.label.as_deref().or(text).unwrap_or_default();
+            node.set_value(said.to_string());
+        } else if whole || p.label.is_some() {
+            let name = match &p.label {
+                Some(l) => Some(l.clone()),
+                None if whole && ak_role != AkRole::Image => {
+                    let mut s = String::new();
+                    self.content(i, &mut s);
+                    Some(s)
+                }
+                None => None,
+            };
+            if let Some(name) = name.filter(|n| !n.is_empty()) {
+                node.set_label(name);
+            }
+        }
+        if let Some(l) = &p.link {
+            node.set_url(l.url.clone());
+        }
+        if let Some(c) = p.checked {
+            node.set_toggled(Toggled::from(c));
+        }
+        if let Some(e) = p.a11y.expanded {
+            node.set_expanded(e);
+            if pressable && !disabled {
+                node.add_action(if e { Action::Collapse } else { Action::Expand });
+            }
+        }
+        if let Some(s) = p.a11y.selected {
+            node.set_selected(s);
+        }
+        node.add_action(Action::ScrollIntoView);
+        if !disabled {
+            if pressable {
+                node.add_action(Action::Click);
+            }
+            if p.focusable && !(p.link.is_some() && n.frags.is_empty()) {
+                node.add_action(Action::Focus);
+            }
+        }
+        if let Some(spec) = &p.list {
+            node.set_size_of_set(spec.count);
+        }
+        if let Some((at, count)) = row {
+            node.set_position_in_set(at);
+            node.set_size_of_set(count);
+        }
+        if let Some(sc) = n.scroll.as_deref() {
+            let s = self.scale;
+            node.set_clips_children();
+            node.set_scroll_x(sc.x * s);
+            node.set_scroll_x_min(0.0);
+            node.set_scroll_x_max(sc.max_x * s);
+            node.set_scroll_y(sc.y * s);
+            node.set_scroll_y_min(0.0);
+            node.set_scroll_y_max(sc.max_y * s);
+            if sc.max_y > 0.0 {
+                node.add_action(Action::ScrollUp);
+                node.add_action(Action::ScrollDown);
+            }
+            if sc.max_x > 0.0 {
+                node.add_action(Action::ScrollLeft);
+                node.add_action(Action::ScrollRight);
+            }
+        }
+        // A thing that is read whole has its subtree left out, unless something in it is
+        // for the person to reach.
+        let kids = if !whole || self.interactive_inside(i) {
+            self.children(i, &inner, disabled)
+        } else {
+            Vec::new()
+        };
+        if !kids.is_empty() {
+            node.set_children(kids);
+        }
+        let id = node_id(n.id);
+        if let Some(k) = &p.key {
+            self.built.keys.push((id, k.as_str().to_string()));
+        }
+        self.built.exposed[i] = Some(id);
+        self.built.nodes.push((id, node));
+        vec![id]
+    }
+
+    /// The node of a text field and its text runs.
+    fn field(&mut self, i: usize, acc: &Transform, r: Rect, disabled: bool) -> AkId {
+        let rt = self.rt;
+        let n = &rt.nodes[i];
+        let p: &Props<S> = &n.props;
+        let st = n.field.as_deref().expect("a field");
+        let f = p.field.as_deref().expect("a field");
+        let (_, _, inner) = laid(n, acc);
+        let (text, runs, runs_at) = rt.field_runs(i, &inner);
+        let id = node_id(n.id);
+        let mut node = Node::new(if f.multiline {
+            AkRole::MultilineTextInput
+        } else {
+            AkRole::TextInput
+        });
+        node.set_bounds(self.bounds(r));
+        let s = self.scale as f32;
+        let mut run_ids = Vec::with_capacity(runs.len());
+        for (k, run) in runs.iter().enumerate() {
+            let rid = run_id(n.id, k);
+            let mut rn = Node::new(AkRole::TextRun);
+            rn.set_value(text[run.start..run.end].to_string());
+            rn.set_character_lengths(run.lengths.clone());
+            if !run.words.is_empty() {
+                rn.set_word_starts(run.words.clone());
+            }
+            match &run.geom {
+                Some(g) => {
+                    rn.set_bounds(self.bounds(Rect::new(
+                        runs_at.x + g.x,
+                        runs_at.y + g.y,
+                        g.w,
+                        g.h,
+                    )));
+                    rn.set_character_positions(g.starts.iter().map(|v| v * s).collect::<Vec<_>>());
+                    rn.set_character_widths(g.widths.iter().map(|v| v * s).collect::<Vec<_>>());
+                }
+                None => rn.set_bounds(self.bounds(r)),
+            }
+            self.built.nodes.push((rid, rn));
+            run_ids.push(rid);
+        }
+        node.set_value(text.clone());
+        if text.is_empty()
+            && let Some(ph) = f.placeholder.as_deref().filter(|p| !p.is_empty())
+        {
+            node.set_placeholder(ph.to_string());
+        }
+        if let Some(l) = &p.label {
+            node.set_label(l.clone());
+        }
+        if f.read_only {
+            node.set_read_only();
+        }
+        if disabled {
+            node.set_disabled();
+        }
+        // The caret and the selection, as places in the runs. While an input method composes,
+        // the caret is where its text ends.
+        let (a, h) = match st.buf.preedit_range() {
+            Some(pr) => (pr.end, pr.end),
+            None => (st.buf.anchor(), st.buf.head()),
+        };
+        let at = |byte: usize| {
+            let (k, c) = a11y::locate(&runs, byte);
+            TextPosition {
+                node: run_id(n.id, k),
+                character_index: c,
+            }
+        };
+        if !runs.is_empty() {
+            node.set_text_selection(TextSelection {
+                anchor: at(a),
+                focus: at(h),
+            });
+        }
+        node.set_children(run_ids);
+        node.add_action(Action::ScrollIntoView);
+        if !disabled {
+            node.add_action(Action::Focus);
+            if !f.read_only {
+                node.add_action(Action::SetValue);
+                node.add_action(Action::ReplaceSelectedText);
+            }
+            node.add_action(Action::SetTextSelection);
+        }
+        if let Some(k) = &p.key {
+            self.built.keys.push((id, k.as_str().to_string()));
+        }
+        self.built.exposed[i] = Some(id);
+        self.built.nodes.push((id, node));
+        id
+    }
+}
+
+impl<S> Runtime<S> {
+    /// The text of field `fi` as shown, its runs, and where the layout's top left is in the
+    /// window. `inner` carries what is in the field to the window.
+    fn field_runs(&self, fi: usize, inner: &Transform) -> (String, Vec<a11y::Run>, Point) {
+        let st = self.nodes[fi].field.as_deref().expect("a field");
+        let text = st.buf.display_text().into_owned();
+        let mut layout = None;
+        let mut origin = Point::ZERO;
+        if let Some((view, t)) = self.field_parts(fi) {
+            let tn = &self.nodes[t];
+            if tn.props.part == Part::Text {
+                layout = tn.text.clone();
+            }
+            let (_, _, in_view) = laid(&self.nodes[view], inner);
+            let (rt, _, _) = laid(tn, &in_view);
+            origin = Point::new(
+                rt.x + tn.border[3] + tn.padding[3],
+                rt.y + tn.border[0] + tn.padding[0],
+            );
+        }
+        let runs = a11y::runs(&text, layout.as_deref());
+        (text, runs, origin)
+    }
+
+    fn a11y_build(&self) -> (Built, AkId) {
+        let mut w = Walk {
+            rt: self,
+            scale: f64::from(self.scale),
+            built: Built {
+                nodes: Vec::new(),
+                keys: Vec::new(),
+                exposed: vec![None; self.nodes.len()],
+                lives: Vec::new(),
+            },
+        };
+        let top = if self.nodes.is_empty() {
+            Vec::new()
+        } else {
+            w.walk(0, &Transform::IDENTITY, false, None)
+        };
+        let mut root = Node::new(AkRole::Window);
+        root.set_bounds(w.bounds(Rect::new(0.0, 0.0, self.size.0, self.size.1)));
+        root.set_children(top);
+        w.built.nodes.push((ROOT, root));
+        // The focus is on the node that stands for the focused one, or for what is around it.
+        let mut focus = ROOT;
+        let mut at = self.focus.and_then(|id| self.index_of(id));
+        while let Some(i) = at {
+            if let Some(id) = w.built.exposed[i] {
+                focus = id;
+                break;
+            }
+            at = self.nodes[i].parent;
+        }
+        (w.built, focus)
+    }
+
+    /// Makes the tool that is attached known (`true`) or gone (`false`). While none is attached
+    /// nothing of this is built.
+    pub fn set_a11y_active(&mut self, on: bool) {
+        if self.a11y.active == on {
+            return;
+        }
+        self.a11y.active = on;
+        self.a11y.tracks.clear();
+        self.a11y.queue.clear();
+        self.a11y.reset();
+    }
+
+    pub fn a11y_active(&self) -> bool {
+        self.a11y.active
+    }
+
+    /// What changed in the accessibility tree since the last call, for the tool that is attached:
+    /// the whole tree the first time, then only the nodes whose content differs from what the
+    /// tool has, and the focus. `None` when the tool has everything, and while none is attached.
+    pub fn a11y_update(&mut self) -> Option<TreeUpdate> {
+        if !self.a11y.active {
+            return None;
+        }
+        self.a11y_run(false)
+    }
+
+    /// The whole accessibility tree, for a tool that has just attached (or asks again).
+    pub fn a11y_tree_update(&mut self) -> TreeUpdate {
+        if !self.a11y.active {
+            self.set_a11y_active(true);
+        }
+        self.a11y_run(true).expect("a whole tree is always sent")
+    }
+
+    fn a11y_run(&mut self, whole: bool) -> Option<TreeUpdate> {
+        self.ensure_layout();
+        if !whole && self.a11y.initialized && !self.a11y.stale {
+            return None;
+        }
+        self.a11y.stale = false;
+        self.stats.a11y_walks += 1;
+        let (mut built, focus) = self.a11y_build();
+
+        // Live regions: what they say now, against what was told.
+        let clock = self.clock;
+        let mut said = Vec::new();
+        let mut seen = HashSet::new();
+        for (id, live, blocks) in std::mem::take(&mut built.lives) {
+            seen.insert(id);
+            match self.a11y.tracks.get_mut(&id) {
+                Some(t) => t.observe(blocks, live, clock, &mut said),
+                None => {
+                    self.a11y.tracks.insert(id, Track::new(blocks, live, clock));
+                }
+            }
+        }
+        self.a11y.tracks.retain(|id, _| seen.contains(id));
+        self.a11y.queue.extend(said);
+
+        // What is told rides in nodes that come and go: a new node with a live property is what
+        // the tools read out. They are taken out again by the next update.
+        let told = std::mem::take(&mut self.a11y.queue);
+        let mut announcing = Vec::with_capacity(told.len());
+        for (live, text) in told {
+            let id = a11y::announce_id(self.a11y.made);
+            self.a11y.made += 1;
+            let mut node = Node::new(AkRole::Label);
+            node.set_value(text.clone());
+            node.set_label(text);
+            node.set_live(live.to_ak());
+            built.nodes.push((id, node));
+            announcing.push(id);
+            self.stats.a11y_announced += 1;
+        }
+        if !announcing.is_empty() {
+            let root = built
+                .nodes
+                .iter_mut()
+                .find(|(id, _)| *id == ROOT)
+                .map(|(_, n)| n)
+                .expect("the root is built");
+            let mut kids = root.children().to_vec();
+            kids.extend(announcing.iter().copied());
+            root.set_children(kids);
+            self.a11y.stale = true;
+        }
+
+        let first = whole || !self.a11y.initialized;
+        let mut changed = Vec::new();
+        let mut next = std::collections::HashMap::with_capacity(built.nodes.len());
+        for (id, node) in built.nodes {
+            if first || self.a11y.sent.get(&id) != Some(&node) {
+                changed.push((id, node.clone()));
+            }
+            next.insert(id, node);
+        }
+        let focus_moved = self.a11y.focus != focus;
+        self.a11y.sent = next;
+        self.a11y.keys = built.keys.into_iter().collect();
+        self.a11y.focus = focus;
+        self.a11y.initialized = true;
+        if !first && changed.is_empty() && !focus_moved {
+            return None;
+        }
+        self.stats.a11y_nodes_sent += changed.len() as u64;
+        Some(TreeUpdate {
+            nodes: changed,
+            tree: first.then(|| TreeInfo {
+                root: ROOT,
+                toolkit_name: Some("weft".to_string()),
+                toolkit_version: None,
+            }),
+            tree_id: TreeId::ROOT,
+            focus,
+        })
+    }
+
+    /// Seconds on the clock until a live region's last block is told, while one waits: the
+    /// window wakes then and calls `advance`.
+    pub fn a11y_delay(&self) -> Option<f32> {
+        if !self.a11y.active {
+            return None;
+        }
+        self.a11y
+            .tracks
+            .values()
+            .filter_map(|t| t.due(self.clock))
+            .reduce(f32::min)
+    }
+
+    /// The clock moved: a live region whose last block has been still for long enough tells it.
+    pub(super) fn a11y_tick(&mut self) {
+        if !self.a11y.active {
+            return;
+        }
+        let clock = self.clock;
+        let mut said = Vec::new();
+        for t in self.a11y.tracks.values_mut() {
+            t.tick(clock, &mut said);
+        }
+        if !said.is_empty() {
+            self.a11y.queue.extend(said);
+            self.a11y.stale = true;
+        }
+    }
+
+    /// The tree the attached tool has, as data (see `script`): brings the tool up to date
+    /// first. `None` while none is attached.
+    pub fn a11y_json(&mut self) -> Option<Value> {
+        if !self.a11y.active {
+            return None;
+        }
+        self.a11y_update();
+        Some(a11y::dump(
+            &self.a11y.sent,
+            &self.a11y.keys,
+            self.a11y.focus,
+            self.scale,
+        ))
+    }
+
+    /// Does what an assistive tool asked. The requests go where a pointer or a key would: a click
+    /// is a press, a focus request moves the focus, an edit of a field is a change a person made,
+    /// and a scroll moves the view. True when the request was understood and carried out.
+    pub fn a11y_action(&mut self, request: ActionRequest) -> bool {
+        if !self.a11y.active {
+            return false;
+        }
+        self.ensure_layout();
+        let (kept, _) = a11y::split_id(request.target_node);
+        let Some(i) = self.index_of(kept) else {
+            return false;
+        };
+        if self.is_leaving(i) {
+            return false;
+        }
+        let id = self.nodes[i].id;
+        let disabled = self.is_disabled(i);
+        let ok = match request.action {
+            Action::ScrollIntoView => {
+                self.request_scroll(ReqKind::IntoNode(id));
+                true
+            }
+            _ if disabled => false,
+            Action::Click => Self::presses(&self.nodes[i]) && self.press(i),
+            Action::Expand | Action::Collapse => {
+                let open = self.nodes[i].props.a11y.expanded;
+                let want = request.action == Action::Expand;
+                open == Some(!want) && Self::presses(&self.nodes[i]) && self.press(i)
+            }
+            Action::Focus => {
+                let n = &self.nodes[i];
+                if n.props.focusable && !(n.props.link.is_some() && n.frags.is_empty()) {
+                    self.set_focus(Some(id), true);
+                    self.request_scroll(ReqKind::IntoNode(id));
+                    true
+                } else {
+                    false
+                }
+            }
+            Action::Blur => {
+                if self.focus == Some(id) {
+                    self.set_focus(None, false);
+                }
+                true
+            }
+            Action::SetValue => match request.data {
+                Some(ActionData::Value(v)) => self.a11y_replace(i, &v, true),
+                _ => false,
+            },
+            Action::ReplaceSelectedText => match request.data {
+                Some(ActionData::Value(v)) => self.a11y_replace(i, &v, false),
+                _ => false,
+            },
+            Action::SetTextSelection => match request.data {
+                Some(ActionData::SetTextSelection(sel)) => self.a11y_select(i, &sel),
+                _ => false,
+            },
+            Action::ScrollUp | Action::ScrollDown | Action::ScrollLeft | Action::ScrollRight => {
+                self.a11y_scroll(i, &request)
+            }
+            _ => false,
+        };
+        self.settle_focus();
+        ok
+    }
+
+    /// Puts `text` in field `fi` in place of its selection, or of all of it.
+    fn a11y_replace(&mut self, fi: usize, text: &str, all: bool) -> bool {
+        let editable = self.nodes[fi]
+            .props
+            .field
+            .as_deref()
+            .is_some_and(|f| !f.read_only);
+        if !editable || self.nodes[fi].field.is_none() {
+            return false;
+        }
+        self.cancel_composition(fi);
+        self.edit_field(fi, |b, _, now| {
+            if all {
+                b.select_all();
+            }
+            b.insert(text, now);
+        });
+        true
+    }
+
+    /// Selects in field `fi` between two places in its text runs.
+    fn a11y_select(&mut self, fi: usize, sel: &TextSelection) -> bool {
+        let Some(st) = self.nodes[fi].field.as_deref() else {
+            return false;
+        };
+        if st.buf.is_composing() {
+            return false;
+        }
+        let (kept, _) = a11y::split_id(sel.anchor.node);
+        if kept != self.nodes[fi].id || a11y::split_id(sel.focus.node).0 != kept {
+            return false;
+        }
+        let (_, runs, _) = self.field_runs(fi, &Transform::IDENTITY);
+        let at = |p: &TextPosition| {
+            a11y::split_id(p.node)
+                .1
+                .and_then(|k| a11y::byte_of(&runs, k, p.character_index))
+        };
+        let (Some(a), Some(h)) = (at(&sel.anchor), at(&sel.focus)) else {
+            return false;
+        };
+        self.edit_field(fi, |b, _, _| b.set_selection(a, h));
+        true
+    }
+
+    /// Moves the scroll view `i` by a page (or a line) in the direction asked.
+    fn a11y_scroll(&mut self, i: usize, request: &ActionRequest) -> bool {
+        let Some(sc) = self.nodes[i].scroll.as_deref() else {
+            return false;
+        };
+        let by = match request.data {
+            Some(ActionData::ScrollUnit(accesskit::ScrollUnit::Item)) => (LINE, LINE),
+            _ => (f64::from(sc.view.0) * PAGE, f64::from(sc.view.1) * PAGE),
+        };
+        let (x, y) = (sc.x, sc.y);
+        let (nx, ny) = match request.action {
+            Action::ScrollUp => (x, y - by.1),
+            Action::ScrollDown => (x, y + by.1),
+            Action::ScrollLeft => (x - by.0, y),
+            _ => (x + by.0, y),
+        };
+        let moved = self.set_offset(i, nx, ny);
+        if moved {
+            self.after_scroll();
+        }
+        moved
+    }
+}

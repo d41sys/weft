@@ -28,6 +28,7 @@ use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
 use crate::theme::{Scheme, SchemeChoice, Theme};
 
+mod a11y;
 mod editing;
 mod rows;
 mod scrolling;
@@ -131,6 +132,8 @@ pub struct Runtime<S> {
     selection: Option<Selection>,
     /// The places of the selection are to be found again in the tree.
     sel_stale: bool,
+    /// What is kept for an assistive tool that is attached.
+    a11y: crate::a11y::State,
 }
 
 impl<S> Runtime<S> {
@@ -178,6 +181,7 @@ impl<S> Runtime<S> {
             clock: 0.0,
             selection: None,
             sel_stale: false,
+            a11y: Default::default(),
         }
     }
 
@@ -251,6 +255,7 @@ impl<S> Runtime<S> {
             return;
         }
         self.clock += f64::from(seconds);
+        self.a11y_tick();
         self.step_blink(seconds);
         self.autoscroll(seconds);
         let dt = seconds.min(MAX_STEP);
@@ -1045,6 +1050,7 @@ impl<S> Runtime<S> {
             self.focus = id;
             self.focus_visible = visible;
             self.list = None;
+            self.a11y.stale = true;
             if old != id {
                 self.field_focus_changed(old, id);
             }
@@ -1297,6 +1303,9 @@ impl<S> Runtime<S> {
                 break;
             }
             self.settle_stale = false;
+            // Everything that can change what a tool reads (the view, places, scrolling, edits)
+            // passes through here.
+            self.a11y.stale = true;
             if self.settle() {
                 self.settle_stale = true;
             }

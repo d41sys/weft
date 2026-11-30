@@ -142,6 +142,12 @@ impl TextLayout {
         nav::caret_rect(self, offset)
     }
 
+    /// The places a caret can be on `line`, in logical order: the byte offset and the x of
+    /// each cluster's start, then of the line's end.
+    pub fn caret_stops(&self, line: usize) -> Vec<(usize, f32)> {
+        nav::caret_stops(self, line)
+    }
+
     /// One rect per line the byte range touches.
     pub fn selection_rects(&self, range: Range<usize>) -> Vec<Rect> {
         nav::selection_rects(self, range)

@@ -5,16 +5,18 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use accesskit::{ActionRequest, TreeUpdate};
 use weft_base::{Point, Rect, Size};
 use weft_gfx::{DisplayList, Renderer, RgbaImage};
 use weft_text::FontSystem;
 use winit::application::ApplicationHandler;
 use winit::dpi::{LogicalPosition, LogicalSize};
 use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
+use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId};
 
+use crate::a11y::{HostEvent, Tool};
 use crate::gpu::{Gpu, Surf};
 use crate::system;
 
@@ -156,6 +158,30 @@ pub trait Scene {
         None
     }
 
+    /// An assistive tool attached (`true`) or went away (`false`). The scene builds the tree
+    /// for it only while one is attached.
+    fn a11y_set_active(&mut self, _active: bool) {}
+
+    /// The whole tree, for a tool that attached.
+    fn a11y_tree(&mut self) -> Option<TreeUpdate> {
+        None
+    }
+
+    /// What changed in the tree since the last call; `None` when nothing did. Called after
+    /// every frame and every input while a tool is attached.
+    fn a11y_update(&mut self) -> Option<TreeUpdate> {
+        None
+    }
+
+    /// A tool asked for something to be done to a node.
+    fn a11y_action(&mut self, _request: ActionRequest) {}
+
+    /// The seconds until the tree changes with no input (a live region that waits for its
+    /// text to stop changing), for the window to wake at; `None` when nothing waits.
+    fn a11y_delay(&self) -> Option<f32> {
+        None
+    }
+
     /// What to draw now, with the fonts its text needs. Called for every redraw; a scene with
     /// nothing new returns the list it returned before.
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem);
@@ -195,6 +221,9 @@ struct Host<'a, S: Scene> {
     last_click: Option<(Instant, Point, u8)>,
     /// An input method is enabled, and where it was last told text goes.
     ime: Option<Rect>,
+    proxy: EventLoopProxy<HostEvent>,
+    /// The adapter for assistive tools, once the window exists.
+    tool: Option<Tool>,
 }
 
 /// Presses of the primary button in a row count as one click each when they are this close in
@@ -263,6 +292,8 @@ impl<S: Scene> Host<'_, S> {
         );
         let (gpu, surface) = Gpu::with_window(&window)?;
         let surf = Surf::new(&gpu, window.clone(), surface)?;
+        // The adapter is made while the window is not yet shown.
+        self.tool = Some(Tool::new(el, &window, self.proxy.clone()));
         let scale = window.scale_factor() as f32;
         self.scene.set_dark(window.theme().is_some_and(dark));
         self.reduced = system::reduce_motion();
@@ -322,6 +353,21 @@ impl<S: Scene> Host<'_, S> {
         } else {
             self.last_tick = None;
         }
+        self.sync_a11y();
+    }
+
+    /// Gives an attached assistive tool what changed in the tree, and arranges to wake up for
+    /// a change that comes with time. The time it waits is on the scene's clock, which moves
+    /// only as frames pass it real time, so a frame is asked for when it is due.
+    fn sync_a11y(&mut self) {
+        let Some(tool) = &mut self.tool else { return };
+        tool.push(self.scene);
+        if let Some(delay) = self.scene.a11y_delay() {
+            let now = Instant::now();
+            let at = now + Duration::from_secs_f32(delay.max(0.001));
+            self.wake_at = Some(self.wake_at.map_or(at, |w| w.min(at)));
+            self.last_tick.get_or_insert(now);
+        }
     }
 
     /// After input: the pointer shape follows the scene, and a frame is asked for only when
@@ -341,6 +387,7 @@ impl<S: Scene> Host<'_, S> {
             live.surf.window.request_redraw();
         }
         self.sync_ime();
+        self.sync_a11y();
     }
 
     /// The input method is on while a field that takes text has the focus, and told where the
@@ -387,7 +434,15 @@ impl<S: Scene> Host<'_, S> {
     }
 }
 
-impl<S: Scene> ApplicationHandler for Host<'_, S> {
+impl<S: Scene> ApplicationHandler<HostEvent> for Host<'_, S> {
+    fn user_event(&mut self, _el: &ActiveEventLoop, event: HostEvent) {
+        let HostEvent::Access(event) = event;
+        if let Some(tool) = &mut self.tool {
+            tool.handle(self.scene, event);
+        }
+        self.after_input();
+    }
+
     fn new_events(&mut self, _el: &ActiveEventLoop, cause: StartCause) {
         if matches!(cause, StartCause::ResumeTimeReached { .. })
             && let Some(live) = &self.live
@@ -414,6 +469,9 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
+        if let (Some(tool), Some(live)) = (&mut self.tool, &self.live) {
+            tool.process_event(&live.surf.window, &event);
+        }
         match event {
             WindowEvent::CloseRequested => el.exit(),
             WindowEvent::Resized(size) => {
@@ -527,7 +585,9 @@ pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), 
     if objc2_foundation::MainThreadMarker::new().is_none() {
         return Err("weft_platform::run_scene must be called on the main thread".to_string());
     }
-    let event_loop = EventLoop::new().map_err(|e| format!("cannot start the event loop: {e}"))?;
+    let event_loop = EventLoop::<HostEvent>::with_user_event()
+        .build()
+        .map_err(|e| format!("cannot start the event loop: {e}"))?;
     event_loop.set_control_flow(ControlFlow::Wait);
     let mut host = Host {
         title: title.to_string(),
@@ -543,6 +603,8 @@ pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), 
         wake_at: None,
         last_click: None,
         ime: None,
+        proxy: event_loop.create_proxy(),
+        tool: None,
     };
     event_loop
         .run_app(&mut host)

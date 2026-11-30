@@ -75,7 +75,7 @@ impl<S> Runtime<S> {
 
     /// Runs `op` on the buffer of field `fi`. A change of the text is told to the app; a change
     /// of the caret or the selection calls the caret up and has it shown.
-    fn edit_field<R>(
+    pub(super) fn edit_field<R>(
         &mut self,
         fi: usize,
         op: impl FnOnce(&mut EditBuffer, Option<&dyn LineNav>, f64) -> R,
@@ -241,7 +241,7 @@ impl<S> Runtime<S> {
     // ---- Input method ----
 
     /// Ends a composition in field `fi` without a change to the text.
-    fn cancel_composition(&mut self, fi: usize) -> bool {
+    pub(super) fn cancel_composition(&mut self, fi: usize) -> bool {
         let Some(st) = self.nodes[fi].field.as_deref_mut() else {
             return false;
         };
