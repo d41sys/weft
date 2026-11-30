@@ -1,0 +1,463 @@
+//! Tokens: the named values a look is made of.
+//!
+//! A [`Theme`] is plain data: colours, a spacing scale, radii, type, motion and shadows.
+//! A component reads tokens and has no colour of its own, so changing the theme
+//! changes every screen. [`Theme::mix`] blends two themes value by value, which is
+//! how a switch between light and dark can be animated.
+
+use weft_base::{Color, Point};
+
+use crate::Shadow;
+
+/// The two looks the system can ask for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Scheme {
+    Light,
+    Dark,
+}
+
+impl Scheme {
+    pub fn from_dark(dark: bool) -> Scheme {
+        if dark { Scheme::Dark } else { Scheme::Light }
+    }
+
+    pub fn is_dark(self) -> bool {
+        self == Scheme::Dark
+    }
+
+    pub fn other(self) -> Scheme {
+        match self {
+            Scheme::Light => Scheme::Dark,
+            Scheme::Dark => Scheme::Light,
+        }
+    }
+}
+
+/// Colour helpers the base `Color` lacks. `with_alpha` and `lerp` are already on `Color`.
+pub trait ColorExt: Sized {
+    /// An opaque colour from `0xRRGGBB`.
+    fn hex(rgb: u32) -> Self;
+
+    /// Relative luminance of the opaque colour, 0 (black) to 1 (white). Alpha is ignored.
+    fn luminance(&self) -> f32;
+
+    /// Contrast ratio against `other`, from 1 (equal) to 21 (black on white). Alpha is ignored.
+    fn contrast(&self, other: Color) -> f32;
+
+    /// This colour moved `t` of the way to `other` (0 gives this, 1 gives `other`).
+    fn mix(self, other: Color, t: f32) -> Self;
+}
+
+impl ColorExt for Color {
+    fn hex(rgb: u32) -> Color {
+        Color::rgba8((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255)
+    }
+
+    fn luminance(&self) -> f32 {
+        let [r, g, b, _] = self.linear();
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+
+    fn contrast(&self, other: Color) -> f32 {
+        let (a, b) = (self.luminance(), other.luminance());
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    fn mix(self, other: Color, t: f32) -> Color {
+        if t <= 0.0 {
+            self
+        } else if t >= 1.0 {
+            other
+        } else {
+            self.lerp(other, t)
+        }
+    }
+}
+
+/// Surfaces, text, lines and the colours that mean something.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Colors {
+    /// The window's background.
+    pub page: Color,
+    /// Cards and panels that sit on the page.
+    pub raised: Color,
+    /// Wells and fields that sit into the page.
+    pub sunken: Color,
+    /// Menus and sheets above everything.
+    pub overlay: Color,
+
+    pub text_strong: Color,
+    pub text_body: Color,
+    pub text_muted: Color,
+    pub text_faint: Color,
+    /// Text on an `accent` fill.
+    pub on_accent: Color,
+
+    pub line: Color,
+    pub line_strong: Color,
+
+    pub accent: Color,
+    pub accent_hover: Color,
+    pub danger: Color,
+    pub warning: Color,
+    pub success: Color,
+
+    pub focus_ring: Color,
+    pub selection: Color,
+}
+
+/// A 4-based scale of lengths in logical pixels.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Spacing {
+    pub s1: f32,
+    pub s2: f32,
+    pub s3: f32,
+    pub s4: f32,
+    pub s5: f32,
+    pub s6: f32,
+    pub s7: f32,
+    pub s8: f32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Radii {
+    pub small: f32,
+    pub medium: f32,
+    pub large: f32,
+    /// Large enough that any box ends in a half circle.
+    pub pill: f32,
+}
+
+/// A size of text and the height of one of its lines.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TextSize {
+    pub size: f32,
+    pub line: f32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Weights {
+    pub regular: u16,
+    pub medium: u16,
+    pub semibold: u16,
+    pub bold: u16,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Type {
+    /// Family list in the order the text crate reads it (generic names are fine).
+    pub family_text: &'static str,
+    pub family_mono: &'static str,
+    pub xs: TextSize,
+    pub sm: TextSize,
+    pub md: TextSize,
+    pub lg: TextSize,
+    pub xl: TextSize,
+    pub weight: Weights,
+}
+
+/// A spring by its physical constants.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpringSpec {
+    pub stiffness: f32,
+    pub damping: f32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Motion {
+    /// Durations in seconds.
+    pub fast: f32,
+    pub normal: f32,
+    pub slow: f32,
+    /// Settles quickly with no overshoot.
+    pub spring_gentle: SpringSpec,
+    /// Quick and a little lively, for presses and toggles.
+    pub spring_snappy: SpringSpec,
+    /// Overshoots and comes back.
+    pub spring_bouncy: SpringSpec,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Shadows {
+    pub low: Shadow,
+    pub mid: Shadow,
+    pub high: Shadow,
+}
+
+/// Every token of a look.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Theme {
+    pub scheme: Scheme,
+    pub colors: Colors,
+    pub spacing: Spacing,
+    pub radii: Radii,
+    pub text: Type,
+    pub motion: Motion,
+    pub shadows: Shadows,
+}
+
+/// Values that can be blended: numbers and colours move, names and flags switch halfway.
+trait Blend: Clone {
+    fn blend(&self, to: &Self, t: f32) -> Self;
+}
+
+impl Blend for f32 {
+    fn blend(&self, to: &f32, t: f32) -> f32 {
+        self * (1.0 - t) + to * t
+    }
+}
+
+impl Blend for u16 {
+    fn blend(&self, to: &u16, t: f32) -> u16 {
+        (*self as f32).blend(&(*to as f32), t).round() as u16
+    }
+}
+
+impl Blend for Color {
+    fn blend(&self, to: &Color, t: f32) -> Color {
+        self.lerp(*to, t)
+    }
+}
+
+impl Blend for &'static str {
+    fn blend(&self, to: &&'static str, t: f32) -> &'static str {
+        if t < 0.5 { self } else { to }
+    }
+}
+
+impl Blend for Scheme {
+    fn blend(&self, to: &Scheme, t: f32) -> Scheme {
+        if t < 0.5 { *self } else { *to }
+    }
+}
+
+impl Blend for Shadow {
+    fn blend(&self, to: &Shadow, t: f32) -> Shadow {
+        Shadow {
+            offset: Point::new(
+                self.offset.x.blend(&to.offset.x, t),
+                self.offset.y.blend(&to.offset.y, t),
+            ),
+            blur: self.blur.blend(&to.blur, t),
+            spread: self.spread.blend(&to.spread, t),
+            color: self.color.blend(&to.color, t),
+        }
+    }
+}
+
+macro_rules! blend_fields {
+    ($($ty:ident { $($f:ident),+ $(,)? })+) => {$(
+        impl Blend for $ty {
+            fn blend(&self, to: &$ty, t: f32) -> $ty {
+                $ty { $($f: self.$f.blend(&to.$f, t)),+ }
+            }
+        }
+    )+};
+}
+
+blend_fields! {
+    Colors {
+        page, raised, sunken, overlay,
+        text_strong, text_body, text_muted, text_faint, on_accent,
+        line, line_strong,
+        accent, accent_hover, danger, warning, success,
+        focus_ring, selection,
+    }
+    Spacing { s1, s2, s3, s4, s5, s6, s7, s8 }
+    Radii { small, medium, large, pill }
+    TextSize { size, line }
+    Weights { regular, medium, semibold, bold }
+    Type { family_text, family_mono, xs, sm, md, lg, xl, weight }
+    SpringSpec { stiffness, damping }
+    Motion { fast, normal, slow, spring_gentle, spring_snappy, spring_bouncy }
+    Shadows { low, mid, high }
+    Theme { scheme, colors, spacing, radii, text, motion, shadows }
+}
+
+fn shared_spacing() -> Spacing {
+    Spacing {
+        s1: 4.0,
+        s2: 8.0,
+        s3: 12.0,
+        s4: 16.0,
+        s5: 24.0,
+        s6: 32.0,
+        s7: 48.0,
+        s8: 64.0,
+    }
+}
+
+fn shared_radii() -> Radii {
+    Radii {
+        small: 6.0,
+        medium: 10.0,
+        large: 16.0,
+        pill: 999.0,
+    }
+}
+
+fn shared_type() -> Type {
+    let size = |size, line| TextSize { size, line };
+    Type {
+        family_text: "system-ui",
+        family_mono: "ui-monospace",
+        xs: size(11.0, 16.0),
+        sm: size(13.0, 18.0),
+        md: size(15.0, 22.0),
+        lg: size(18.0, 26.0),
+        xl: size(26.0, 34.0),
+        weight: Weights {
+            regular: 400,
+            medium: 500,
+            semibold: 600,
+            bold: 700,
+        },
+    }
+}
+
+fn shared_motion() -> Motion {
+    let spring = |stiffness, damping| SpringSpec { stiffness, damping };
+    Motion {
+        fast: 0.12,
+        normal: 0.2,
+        slow: 0.35,
+        spring_gentle: spring(170.0, 26.0),
+        spring_snappy: spring(320.0, 28.0),
+        spring_bouncy: spring(260.0, 14.0),
+    }
+}
+
+/// Near-black for text on light accents; dark enough that a mid colour always
+/// finds either this or white above 4.5.
+const INK: u32 = 0x0B0C0F;
+
+/// The text colour for a fill: white when it reads at 4.5 or better, else
+/// near-black, else black.
+fn on_fill(fill: Color) -> Color {
+    [Color::WHITE, Color::hex(INK)]
+        .into_iter()
+        .find(|c| c.contrast(fill) >= 4.5)
+        .unwrap_or(Color::BLACK)
+}
+
+/// The hover colour of an accent: nudged away from its text colour, so the text
+/// reads at least as well on it as on the accent itself.
+fn hover_of(accent: Color, on_accent: Color) -> Color {
+    let away = if on_accent.luminance() > 0.5 {
+        Color::BLACK
+    } else {
+        Color::WHITE
+    };
+    accent.mix(away, 0.12)
+}
+
+impl Theme {
+    pub fn light() -> Theme {
+        let hex = Color::hex;
+        let accent = hex(0x0A60D0);
+        let on_accent = on_fill(accent);
+        Theme {
+            scheme: Scheme::Light,
+            colors: Colors {
+                page: hex(0xF4F4F6),
+                raised: hex(0xFFFFFF),
+                sunken: hex(0xEAEAEE),
+                overlay: hex(0xFCFCFD),
+                text_strong: hex(0x16171A),
+                text_body: hex(0x3B3D43),
+                text_muted: hex(0x666971),
+                text_faint: hex(0x8D9099),
+                on_accent,
+                line: hex(0xDCDCE1),
+                line_strong: hex(0xC0C1C8),
+                accent,
+                accent_hover: hover_of(accent, on_accent),
+                danger: hex(0xC9302A),
+                warning: hex(0xA85A00),
+                success: hex(0x1B7F45),
+                focus_ring: accent.with_alpha(0.55),
+                selection: accent.with_alpha(0.22),
+            },
+            spacing: shared_spacing(),
+            radii: shared_radii(),
+            text: shared_type(),
+            motion: shared_motion(),
+            shadows: Shadows {
+                low: Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.08)),
+                mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.12)),
+                high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.2)),
+            },
+        }
+    }
+
+    pub fn dark() -> Theme {
+        let hex = Color::hex;
+        let accent = hex(0x4C9BFF);
+        let on_accent = on_fill(accent);
+        Theme {
+            scheme: Scheme::Dark,
+            colors: Colors {
+                page: hex(0x151517),
+                raised: hex(0x222226),
+                sunken: hex(0x0F0F11),
+                overlay: hex(0x2C2C31),
+                text_strong: hex(0xF5F5F7),
+                text_body: hex(0xD0D1D6),
+                text_muted: hex(0x9C9EA6),
+                text_faint: hex(0x6F7179),
+                on_accent,
+                line: hex(0x36363B),
+                line_strong: hex(0x4A4A51),
+                accent,
+                accent_hover: hover_of(accent, on_accent),
+                danger: hex(0xFF6B62),
+                warning: hex(0xF2A33A),
+                success: hex(0x45D38A),
+                focus_ring: accent.with_alpha(0.65),
+                selection: accent.with_alpha(0.34),
+            },
+            spacing: shared_spacing(),
+            radii: shared_radii(),
+            text: shared_type(),
+            motion: shared_motion(),
+            shadows: Shadows {
+                low: Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.35)),
+                mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.45)),
+                high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.6)),
+            },
+        }
+    }
+
+    pub fn for_scheme(scheme: Scheme) -> Theme {
+        match scheme {
+            Scheme::Light => Theme::light(),
+            Scheme::Dark => Theme::dark(),
+        }
+    }
+
+    /// The same theme with another accent. The text on it, its hover colour, the
+    /// focus ring and the selection follow; the ring and the selection keep their
+    /// transparency.
+    pub fn with_accent(mut self, accent: Color) -> Theme {
+        let accent = accent.with_alpha(1.0);
+        let c = &mut self.colors;
+        c.accent = accent;
+        c.on_accent = on_fill(accent);
+        c.accent_hover = hover_of(accent, c.on_accent);
+        c.focus_ring = accent.with_alpha(c.focus_ring.a);
+        c.selection = accent.with_alpha(c.selection.a);
+        self
+    }
+
+    /// `a` at 0, `b` at 1 and every colour and number in between moved by `t`.
+    /// Names and the scheme switch halfway. `t` outside 0 to 1 is held at the ends.
+    pub fn mix(a: &Theme, b: &Theme, t: f32) -> Theme {
+        if t <= 0.0 {
+            a.clone()
+        } else if t >= 1.0 {
+            b.clone()
+        } else {
+            a.blend(b, t)
+        }
+    }
+}
