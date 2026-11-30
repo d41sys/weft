@@ -176,6 +176,7 @@ impl<S> Runtime<S> {
     /// Rows came in front of the ones built (`by` of them, as a number that wraps for rows taken
     /// away), `amount` px of content: what is being read in the list is `amount` further on.
     fn readers_follow(&mut self, li: usize, by: usize, amount: f64) {
+        self.shift_selected_rows(li, by);
         let id = self.nodes[li].id;
         let Some(si) = self.scroller_at_or_above(li) else {
             return;
@@ -293,6 +294,7 @@ impl<S> Runtime<S> {
         let old = std::mem::take(&mut self.nodes);
         let (nodes, changed) = keep::reconcile_rows(old, jobs, &mut self.next_id, &mut self.stats);
         self.nodes = nodes;
+        self.sel_stale = true;
         self.layout_stale |= changed;
         self.settle_stale = true;
         self.targets_stale = true;

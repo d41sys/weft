@@ -9,6 +9,7 @@
 //! shown, and nothing before it is touched.
 
 use std::cell::{Cell, RefCell};
+use std::ops::Range;
 use std::rc::Rc;
 
 use weft::{Act, Cx, El, Key, Theme, col, memo};
@@ -23,6 +24,8 @@ struct Done {
     id: u64,
     key: Key,
     block: Rc<Block>,
+    /// Where the block is in the source: the span of a copy as Markdown.
+    range: Range<usize>,
 }
 
 /// The block that may still grow.
@@ -30,6 +33,7 @@ struct Open {
     id: u64,
     key: Key,
     block: Rc<Block>,
+    range: Range<usize>,
     /// Changes each time the block is parsed again.
     rev: u32,
 }
@@ -45,7 +49,9 @@ struct Open {
 /// assert_eq!(md.blocks_parsed(), 3);
 /// ```
 pub struct Markdown<S> {
-    src: String,
+    /// Shared with the elements of the blocks, which name their source in it for a copy as
+    /// Markdown: text that is added goes to a copy of it only when some element has it.
+    src: Rc<String>,
     refs: Refs,
     done: Vec<Done>,
     /// Where the open block starts in `src`.
@@ -76,7 +82,7 @@ impl<S> Default for Markdown<S> {
 impl<S> Markdown<S> {
     pub fn new() -> Markdown<S> {
         Markdown {
-            src: String::new(),
+            src: Rc::new(String::new()),
             refs: Refs::default(),
             done: Vec::new(),
             tail_start: 0,
@@ -189,7 +195,7 @@ impl<S> Markdown<S> {
 
     /// Forgets the text.
     pub fn clear(&mut self) {
-        self.src.clear();
+        self.src = Rc::new(String::new());
         self.refs = Refs::default();
         self.done.clear();
         self.tail_start = 0;
@@ -207,7 +213,7 @@ impl<S> Markdown<S> {
         if self.open_id == 0 {
             self.open_id = self.alloc();
         }
-        self.src.push_str(more);
+        Rc::make_mut(&mut self.src).push_str(more);
         self.parse_tail();
     }
 
@@ -255,6 +261,17 @@ impl<S> Markdown<S> {
         self.blocks_parsed += parsed.len() as u64;
 
         let n = parsed.len();
+        // Where each block is in the source, without the blank lines after it. Of what is shown
+        // the open block may reach past what there is (a mark that closes it was added).
+        let spans: Vec<Range<usize>> = parsed
+            .iter()
+            .map(|(range, _)| {
+                let len = self.src.len();
+                let at = (self.tail_start + range.start).min(len);
+                let end = (self.tail_start + range.end).min(len).max(at);
+                at..at + self.src.get(at..end).unwrap_or("").trim_end().len()
+            })
+            .collect();
         // A last paragraph that begins with a pipe may be the start of a table whose second line
         // has not come: it is not drawn until it is more.
         let hidden = parsed.last().is_some_and(|(range, b)| {
@@ -273,6 +290,7 @@ impl<S> Markdown<S> {
                     id,
                     key: self.key_of(id),
                     block: Rc::new(b),
+                    range: spans[k].clone(),
                 });
             } else {
                 self.open_id = id;
@@ -282,6 +300,7 @@ impl<S> Markdown<S> {
                         id,
                         key: self.key_of(id),
                         block: Rc::new(b),
+                        range: spans[k].clone(),
                         rev: self.rev,
                     });
                 }
@@ -328,23 +347,31 @@ impl<S: 'static> Markdown<S> {
         let looks = self.looks.get();
         let opts = Rc::new(self.opts.clone());
         let gap = theme.prose.gap;
-        let make = |key: &Key, block: &Rc<Block>, version: u64| -> El<S> {
+        let src = &self.src;
+        let make = |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
             let (theme, opts, block, k) = (
                 Rc::clone(&theme),
                 Rc::clone(&opts),
                 Rc::clone(block),
                 key.to_string(),
             );
+            let (src, range) = (Rc::clone(src), range.clone());
             memo(key.clone(), version, move || {
-                view::block(&block, k, &Ctx::new(&theme, &opts))
+                view::block(&block, k.clone(), &Ctx::new(&theme, &opts))
+                    .markdown_source(Rc::clone(&src), range.clone())
             })
         };
         let mut root = col().key(self.opts.key.clone()).gap(gap);
         for d in &self.done {
-            root = root.child(make(&d.key, &d.block, looks << 32));
+            root = root.child(make(&d.key, &d.block, &d.range, looks << 32));
         }
         if let Some(o) = &self.open {
-            root = root.child(make(&o.key, &o.block, looks << 32 | u64::from(o.rev)));
+            root = root.child(make(
+                &o.key,
+                &o.block,
+                &o.range,
+                looks << 32 | u64::from(o.rev),
+            ));
         }
         root
     }
