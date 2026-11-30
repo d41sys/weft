@@ -83,6 +83,8 @@
 //! (`Runtime::advance`) by themselves. What a press sets moving keeps moving, so a script
 //! `settle`s (or `tick`s) after a press before it expects a place or a colour or takes a
 //! snapshot; `settle` fails when motion has not ended after [`SETTLE_LIMIT_MS`] of that time.
+//! `settle` also builds the rows of long lists that wait their turn, so what a script looks at
+//! after it is whole.
 
 use std::fmt;
 use std::io::Cursor;
@@ -864,6 +866,8 @@ fn execute<S>(
         }
         Cmd::Settle => {
             let mut waited = 0;
+            // Rows that wait their turn are built now: a script looks at what is there.
+            rt.finish_rows();
             while rt.is_moving() {
                 if waited >= SETTLE_LIMIT_MS {
                     return Err(format!(
@@ -872,6 +876,7 @@ fn execute<S>(
                     ));
                 }
                 rt.advance(TICK_STEP_MS as f32 / 1000.0);
+                rt.finish_rows();
                 waited += TICK_STEP_MS;
             }
             rt.frame();

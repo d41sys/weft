@@ -4,12 +4,17 @@
 //! answers "where does row `i` start" and "which row is at `y`" in time that does not depend on
 //! the length of the list. The runtime builds the rows and measures them (`runtime/rows.rs`).
 //!
+//! A jump lands on rows never built, and building them all in one frame can stall it: a frame
+//! builds as many as its budget of shaped texts allows, the ones nearest the middle of the view
+//! first, and the rest are placeholders of their estimated height until the frames after it.
+//!
 //! The rows of a list sit in it one after the other from its top, as in any column, and the list
 //! carries them by a shift to where they belong in the full length: the shift is the start of
 //! the first row built. Nothing is laid out for the others, so what a frame costs does not
 //! grow with the count, and a number that is millions of px (a long list) never takes part in a
 //! layout, where `f32` would blur it.
 
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use crate::cx::Cx;
@@ -22,6 +27,57 @@ const FIRST_ESTIMATE: f64 = 40.0;
 /// The most rows built at once, whatever the heights say: rows that measure nothing must not
 /// make a frame build the whole list.
 pub(crate) const MAX_BUILT: usize = 1024;
+
+/// How many texts a frame may shape for rows that come into view, unless the runtime is told
+/// otherwise (`Runtime::set_row_budget`). Rows are built until the frame has shaped this many:
+/// the one that crosses the line is finished, so a frame goes at most a batch past it. At the
+/// cost of a text (about ten microseconds) this keeps what a jump adds to a frame to a few ms.
+pub(crate) const ROW_BUDGET: usize = 48;
+
+/// Rows built in the first batch of a frame, before the cost of a row is known.
+const FIRST_BATCH: usize = 2;
+
+/// What a frame has spent building rows that came into view, in texts shaped.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct RowBudget {
+    /// The most texts a frame shapes for new rows (`usize::MAX`: no limit).
+    pub texts: usize,
+    /// `Stats::texts_shaped` when the frame began.
+    pub mark: u64,
+    /// Rows built so far in the frame that were not built before.
+    pub built: usize,
+}
+
+impl RowBudget {
+    pub fn new(texts: usize) -> RowBudget {
+        RowBudget {
+            texts: texts.max(1),
+            mark: 0,
+            built: 0,
+        }
+    }
+
+    /// A frame begins, with `shaped` texts shaped so far.
+    pub fn begin(&mut self, shaped: u64) {
+        self.mark = shaped;
+        self.built = 0;
+    }
+
+    /// How many more rows to build now. The first batch of a frame is a few rows, whatever the
+    /// budget; after it the rows still affordable at what they cost so far (never more than
+    /// twice the rows built, so rows that were cheap by luck do not bring a frame a lot more).
+    pub fn allowance(&self, shaped: u64) -> usize {
+        if self.texts == usize::MAX {
+            return usize::MAX;
+        }
+        if self.built == 0 {
+            return FIRST_BATCH;
+        }
+        let spent = usize::try_from(shaped.saturating_sub(self.mark)).unwrap_or(usize::MAX);
+        let each = spent.div_ceil(self.built).max(1);
+        (self.texts.saturating_sub(spent) / each).min(self.built * 2)
+    }
+}
 
 /// How far past the view rows are built, in px, unless the list says otherwise.
 pub(crate) const OVERSCAN: f32 = 240.0;
@@ -67,6 +123,11 @@ impl<S> Clone for ListSpec<S> {
 ///
 /// A row that has the focus stays built while it has. `Act::scroll_to_row` brings a row that is
 /// not built into view.
+///
+/// When many rows come into view at once (a jump far down the list), a frame builds only as many
+/// as its budget of shaped texts allows (see `Runtime::set_row_budget`), the ones nearest the
+/// middle of the view first. The others show a quiet surface of the height the list guesses for
+/// them, and are built in the frames that follow, without moving what is already shown.
 ///
 /// ```
 /// use weft::{Cx, El, col, list, text};
@@ -327,6 +388,33 @@ impl Heights {
         true
     }
 
+    /// Row `i` is laid out as a placeholder `h` tall: that is what it is taken to be until it is
+    /// built, so that what the list says matches what is on screen when the average of the rows
+    /// measured moves. It does not count as measured. A row that is measured is left alone.
+    pub fn guess(&mut self, i: usize, h: f32) {
+        let Some(&old) = self.vals.get(i) else {
+            return;
+        };
+        let kind = self.kind[i];
+        if kind == MEASURED {
+            return;
+        }
+        let da = f64::from(h) - f64::from(old);
+        let db = if kind == UNSET { 1.0 } else { 0.0 };
+        if da == 0.0 && db == 0.0 {
+            return;
+        }
+        let n = self.vals.len();
+        let mut j = i + 1;
+        while j <= n {
+            self.a[j] += da;
+            self.b[j] += db;
+            j += j & j.wrapping_neg();
+        }
+        self.vals[i] = h;
+        self.kind[i] = GUESS;
+    }
+
     /// The height row `i` is taken to have.
     pub fn height(&self, i: usize) -> f64 {
         match self.kind.get(i) {
@@ -393,6 +481,9 @@ pub(crate) struct ListState {
     pub pinned_id: Option<NodeId>,
     /// The row of each child of the node, in order.
     pub idx: Vec<usize>,
+    /// The rows among `idx` that are placeholders: they take the height the list guesses for them
+    /// and have no content until they are built, a few at a time over the next frames.
+    pub placeholders: HashSet<usize>,
     /// The key of row `first`, to tell where it went when rows are added or taken away.
     pub first_key: Option<Key>,
     /// The length of the list at the last layout, which is the height the list was given.
@@ -402,9 +493,19 @@ pub(crate) struct ListState {
 }
 
 impl ListState {
-    /// Row `i`'s place among the children of the node, if it is built.
+    /// Row `i`'s place among the children of the node, if it is built (a placeholder is not).
     pub fn child_of(&self, i: usize) -> Option<usize> {
+        if self.placeholders.contains(&i) {
+            return None;
+        }
         self.idx.iter().position(|&j| j == i)
+    }
+
+    /// Whether the child at place `k` is a placeholder.
+    pub fn is_placeholder(&self, k: usize) -> bool {
+        self.idx
+            .get(k)
+            .is_some_and(|r| self.placeholders.contains(r))
     }
 }
 
@@ -523,5 +624,26 @@ mod tests {
         assert_eq!(h.total(), 10.0 + 20.0 + 30.0 + 50.0 + 3.0 * 2.0);
         assert_eq!(h.row_at(12.0), 1);
         assert_eq!(h.row_at(1e9), 3);
+    }
+
+    #[test]
+    fn a_placeholder_height_holds_still_when_the_average_moves_and_is_not_a_measure() {
+        let mut h = Heights::default();
+        h.resize(6, None);
+        h.set(0, 10.0);
+        // Row 2 is laid out as a placeholder at the average, 10.
+        assert_eq!(h.height(2), 10.0);
+        h.guess(2, 10.0);
+        // Rows are measured and the average moves; the placeholder does not.
+        h.set(1, 90.0);
+        assert_eq!(h.average(), 50.0);
+        assert_eq!(h.height(2), 10.0);
+        assert_eq!(h.offset(3), 10.0 + 90.0 + 10.0);
+        assert_eq!(h.offset(6), 110.0 + 3.0 * 50.0);
+        // Building it measures it; a measured row is not taken back to a guess.
+        h.set(2, 30.0);
+        assert_eq!(h.average(), (10.0 + 90.0 + 30.0) / 3.0);
+        h.guess(2, 99.0);
+        assert_eq!(h.height(2), 30.0);
     }
 }

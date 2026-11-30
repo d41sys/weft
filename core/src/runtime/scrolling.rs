@@ -369,7 +369,7 @@ impl<S> Runtime<S> {
             self.pick_anchor(si);
         }
         for &li in &lists {
-            if self.wants_rows(li) {
+            if self.wants_rows(li) || self.wants_more_rows(li) {
                 self.rows_wanted = true;
                 again = true;
             }
@@ -479,7 +479,10 @@ impl<S> Runtime<S> {
         bottom: f64,
         oy: f64,
     ) -> Option<(NodeId, f64, Option<(NodeId, usize)>)> {
-        let rows = self.nodes[parent].list.as_deref().map(|l| &l.idx);
+        let list = self.nodes[parent].list.as_deref();
+        // A row that is only a placeholder is not what is read: it is left to the first built row
+        // that shows, so that its being built does not move that row.
+        let mut stand_in = None;
         for (k, &c) in self.nodes[parent].children.iter().enumerate() {
             let n = &self.nodes[c];
             if n.leaving {
@@ -491,8 +494,15 @@ impl<S> Runtime<S> {
                 continue;
             }
             // A row that reaches into the view is what is read, whatever is in it.
-            if let Some(&row) = rows.and_then(|r| r.get(k)) {
-                return Some((n.id, y, Some((self.nodes[parent].id, row))));
+            if let Some(l) = list
+                && let Some(&row) = l.idx.get(k)
+            {
+                let found = Some((n.id, y, Some((self.nodes[parent].id, row))));
+                if !l.placeholders.contains(&row) {
+                    return found;
+                }
+                stand_in = stand_in.or(found);
+                continue;
             }
             if y >= top && n.list.is_none() {
                 return Some((n.id, y, None));
@@ -502,7 +512,7 @@ impl<S> Runtime<S> {
                 return Some(found);
             }
         }
-        None
+        stand_in
     }
 
     // ---- Bars ----

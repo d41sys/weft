@@ -7,10 +7,14 @@ use std::collections::{HashMap, HashSet};
 use super::Runtime;
 use super::scrolling::ReqKind;
 use crate::cx::Cx;
-use crate::el::{El, Key, Len, Props};
+use crate::el::{El, Key, Len, Props, el};
 use crate::keep::{self, NodeId};
 use crate::list::{ListSpec, ListState, MAX_BUILT};
 use crate::scroll::into_view;
+
+/// The most times `finish_rows` goes round: rows built and measured move the view, which asks
+/// for others, but it holds still within a few.
+const FINISH_ROUNDS: usize = 16;
 
 /// Which rows of a list to build: `first` up to `last` (not including it) in a run, and one
 /// more outside it that has the focus.
@@ -50,6 +54,15 @@ fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool
 }
 
 impl<S> Runtime<S> {
+    /// The list `li` has placeholders, and the frame can still afford to build rows for them.
+    pub(super) fn wants_more_rows(&self, li: usize) -> bool {
+        self.nodes[li]
+            .list
+            .as_deref()
+            .is_some_and(|l| !l.placeholders.is_empty())
+            && self.row_budget.allowance(self.stats.texts_shaped) > 0
+    }
+
     /// Where row 0 of the list `li` starts, in the content of the scroll view `si` it is in
     /// (that is the list itself, or something around it).
     pub(super) fn stack_origin(&self, li: usize, si: usize) -> f64 {
@@ -162,6 +175,10 @@ impl<S> Runtime<S> {
                 }
                 st.first = to;
                 st.pinned = st.pinned.map(|p| (p + to).saturating_sub(first));
+                // The rows built went along with their first: what they are keeps its place.
+                let along = |r: usize| (r + to).saturating_sub(first);
+                st.idx.iter_mut().for_each(|r| *r = along(*r));
+                st.placeholders = st.placeholders.iter().map(|&r| along(r)).collect();
                 moved = true;
             }
         }
@@ -193,8 +210,9 @@ impl<S> Runtime<S> {
         self.list = None;
     }
 
-    /// What to build for the list `li`, when it is not what is built.
-    fn plan_rows(&self, li: usize, spec: &ListSpec<S>, force: bool) -> Option<Plan> {
+    /// What to build for the list `li`, when it is not what is built. `more`: the frame can
+    /// still afford rows, so placeholders left from before are to be built.
+    fn plan_rows(&self, li: usize, spec: &ListSpec<S>, force: bool, more: bool) -> Option<Plan> {
         let n = &self.nodes[li];
         let st = n.list.as_deref().expect("a list");
         let id = n.id;
@@ -222,7 +240,8 @@ impl<S> Runtime<S> {
         let pinned = self
             .focused_row(li)
             .filter(|&r| r < count && (r < first || r >= last));
-        let same = built && (first, last) == (st.first, st.last) && pinned == st.pinned;
+        let waiting = more && !st.placeholders.is_empty();
+        let same = built && (first, last) == (st.first, st.last) && pinned == st.pinned && !waiting;
         (force || !same).then_some(Plan {
             id,
             first,
@@ -231,16 +250,81 @@ impl<S> Runtime<S> {
         })
     }
 
+    /// Which of the rows `fresh`, none of them built, to build now: the `allow` nearest the
+    /// middle of the view, those that show before those that are only near it.
+    fn pick_rows(&self, li: usize, fresh: &[usize], allow: usize) -> HashSet<usize> {
+        if fresh.len() <= allow {
+            return fresh.iter().copied().collect();
+        }
+        let st = self.nodes[li].list.as_deref().expect("a list");
+        let (v0, v1) = self.view_span(li);
+        let mid = (v0 + v1) * 0.5;
+        let mut ranked: Vec<(bool, f64, usize)> = fresh
+            .iter()
+            .map(|&r| {
+                let (top, h) = (st.heights.offset(r), st.heights.height(r));
+                let shows = top + h > v0 && top < v1;
+                (!shows, (top + h * 0.5 - mid).abs(), r)
+            })
+            .collect();
+        ranked.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)).then(a.2.cmp(&b.2)));
+        ranked.into_iter().take(allow).map(|(_, _, r)| r).collect()
+    }
+
+    /// What shows where row `row` of the list `li` is not built yet: a quiet surface of the
+    /// height the list guesses for it.
+    fn placeholder(&self, cx: &Cx, li: usize, row: usize, key: Key) -> El<S> {
+        let st = self.nodes[li].list.as_deref().expect("a list");
+        let t = cx.theme();
+        el().key(key)
+            .h(st.heights.height(row) as f32)
+            .fill(t.colors.sunken)
+            .radius(t.radii.small)
+    }
+
+    /// Some list has rows that are placeholders.
+    fn any_placeholders(&self) -> bool {
+        self.nodes.iter().any(|n| {
+            n.list
+                .as_deref()
+                .is_some_and(|l| !l.placeholders.is_empty())
+        })
+    }
+
+    /// Builds what the lists still show as placeholders, however many texts it takes: what a
+    /// script waits for before it looks, and what a copy of rows needs.
+    pub fn finish_rows(&mut self) {
+        let texts = std::mem::replace(&mut self.row_budget.texts, usize::MAX);
+        for _ in 0..FINISH_ROUNDS {
+            self.ensure_layout();
+            if !self.any_placeholders() {
+                break;
+            }
+        }
+        self.row_budget.texts = texts;
+    }
+
+    /// How many texts a frame may shape for rows that come into view (the runtime starts with a
+    /// budget made for a few ms a frame). Rows that do not fit are placeholders until a later
+    /// frame; a frame goes at most one batch of rows past the number. `usize::MAX` takes the
+    /// limit away; a test sets it to see rows arrive a little at a time.
+    pub fn set_row_budget(&mut self, texts: usize) {
+        self.row_budget.texts = texts.max(1);
+    }
+
     /// Builds the rows the lists need: the ones in view and around it, with the state and the
     /// theme as they are now, and puts them in as the children of the lists. A list whose rows
     /// are the ones in view and were not asked for again (`rows_force`: the view ran) is left
-    /// alone. True when rows were built.
+    /// alone. Rows that were not built before are built as the frame's budget allows, the ones
+    /// nearest the middle of the view first; the others are placeholders for now. True when rows
+    /// were built.
     pub(super) fn sync_rows(&mut self) -> bool {
         let force = std::mem::take(&mut self.rows_force);
         self.rows_wanted = false;
         let lists: Vec<usize> = (0..self.nodes.len())
             .filter(|&i| self.nodes[i].list.is_some())
             .collect();
+        let mut allow = self.row_budget.allowance(self.stats.texts_shaped);
         let mut plans = Vec::new();
         for li in lists {
             let Some(spec) = self.nodes[li].props.list.clone() else {
@@ -248,39 +332,63 @@ impl<S> Runtime<S> {
             };
             let moved = self.sync_structure(li, &spec);
             let all = force || moved;
-            if let Some(plan) = self.plan_rows(li, &spec, all) {
+            if let Some(plan) = self.plan_rows(li, &spec, all, allow > 0) {
                 plans.push((spec, plan, all));
             }
         }
         if plans.is_empty() {
+            self.rows_pending = self.any_placeholders();
             return false;
         }
 
         let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced);
         let mut jobs: HashMap<NodeId, Vec<El<S>>> = HashMap::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();
+        let mut holders: Vec<HashSet<usize>> = Vec::new();
         for (spec, plan, all) in &plans {
             let rows = plan.rows();
-            // When what the rows say has not changed, the rows that are built stay as they are.
-            let had: HashSet<usize> = match self.nodes.iter().find(|n| n.id == plan.id) {
-                Some(n) if !all => n
-                    .list
-                    .as_deref()
-                    .map_or_else(HashSet::new, |l| l.idx.iter().copied().collect()),
-                _ => HashSet::new(),
+            let li = self.nodes.iter().position(|n| n.id == plan.id);
+            // The rows that are built, not placeholders.
+            let real: HashSet<usize> = li
+                .and_then(|li| self.nodes[li].list.as_deref())
+                .map_or_else(HashSet::new, |l| {
+                    l.idx
+                        .iter()
+                        .copied()
+                        .filter(|r| !l.placeholders.contains(r))
+                        .collect()
+                });
+            // The rows to build that were not built: as many as the budget leaves. A row with the
+            // focus is built whatever it costs.
+            let fresh: Vec<usize> = rows
+                .iter()
+                .copied()
+                .filter(|r| !real.contains(r) && plan.pinned != Some(*r))
+                .collect();
+            let chosen = match li {
+                Some(li) => self.pick_rows(li, &fresh, allow),
+                None => HashSet::new(),
             };
+            allow = allow.saturating_sub(chosen.len());
+            self.row_budget.built += chosen.len();
+            let mut holder = HashSet::new();
             let mut els = Vec::with_capacity(rows.len());
             let mut row_keys = Vec::with_capacity(rows.len());
             let mut built = 0;
             for idx in rows {
                 let key = (spec.key)(idx);
-                let el = if had.contains(&idx) {
+                let is_real = real.contains(&idx);
+                let el = if is_real && !all {
+                    // What the rows say has not changed: the rows that are built stay as they are.
                     keep::kept(key.clone())
-                } else {
+                } else if is_real || chosen.contains(&idx) || plan.pinned == Some(idx) {
                     built += 1;
                     let mut el = (spec.row)(&self.state, &cx, idx);
                     el.props.key = Some(key.clone());
                     el
+                } else {
+                    holder.insert(idx);
+                    self.placeholder(&cx, li.expect("a list"), idx, key.clone())
                 };
                 els.push(el);
                 row_keys.push(key);
@@ -288,6 +396,7 @@ impl<S> Runtime<S> {
             self.stats.rows_built += built;
             jobs.insert(plan.id, els);
             keys.push(row_keys);
+            holders.push(holder);
         }
         self.view_reads |= cx.reads();
 
@@ -301,7 +410,7 @@ impl<S> Runtime<S> {
         self.list = None;
         self.prune();
 
-        for ((_, plan, _), row_keys) in plans.iter().zip(keys) {
+        for (((_, plan, _), row_keys), holder) in plans.iter().zip(keys).zip(holders) {
             let Some(li) = self.nodes.iter().position(|n| n.id == plan.id) else {
                 continue;
             };
@@ -321,8 +430,10 @@ impl<S> Runtime<S> {
             st.pinned = plan.pinned;
             st.pinned_id = pinned_id;
             st.idx = rows;
+            st.placeholders = holder;
             st.first_key = first_key;
         }
+        self.rows_pending = self.any_placeholders();
         true
     }
 
@@ -333,16 +444,20 @@ impl<S> Runtime<S> {
         let Some(st) = n.list.as_deref() else {
             return false;
         };
-        let measured: Vec<(usize, f32)> = n
+        let measured: Vec<(usize, f32, bool)> = n
             .children
             .iter()
             .zip(&st.idx)
-            .map(|(&c, &idx)| (idx, self.nodes[c].rect.h))
+            .map(|(&c, &idx)| (idx, self.nodes[c].rect.h, st.placeholders.contains(&idx)))
             .collect();
         let by_rows = sized_by_rows(&n.props);
         let st = self.nodes[li].list.as_deref_mut().expect("a list");
-        for (idx, h) in measured {
-            st.heights.set(idx, h);
+        for (idx, h, placeholder) in measured {
+            if placeholder {
+                st.heights.guess(idx, h);
+            } else {
+                st.heights.set(idx, h);
+            }
         }
         let shift = st.heights.offset(st.first);
         let total = st.heights.total();

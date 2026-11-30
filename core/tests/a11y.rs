@@ -326,6 +326,8 @@ fn rows_of_a_long_list_know_their_place_and_the_list_its_size() {
         at["y"].as_f64().unwrap() as f32 + 20.0,
     );
     assert!(rt.wheel(x, y, 0.0, -50_000.0));
+    // The rows that came into view are built over a few frames; the tool is given them whole.
+    rt.finish_rows();
     let tree = rt.tree();
     let first = find(&tree, "rows").unwrap()["list"]["first"]
         .as_u64()
@@ -338,6 +340,37 @@ fn rows_of_a_long_list_know_their_place_and_the_list_its_size() {
     // Only what is built has nodes: the tool is not given 10 000 of them.
     let sent = rt.stats().a11y_nodes_sent;
     assert!(sent < 400, "{sent} nodes sent");
+}
+
+#[test]
+fn rows_not_built_yet_are_not_given_to_the_tool() {
+    let (mut rt, _) = attached();
+    rt.set_row_budget(2);
+    let at = node(&mut rt, "box")["bounds"].clone();
+    let (x, y) = (
+        at["x"].as_f64().unwrap() as f32 + 20.0,
+        at["y"].as_f64().unwrap() as f32 + 20.0,
+    );
+    assert!(rt.wheel(x, y, 0.0, -50_000.0));
+    rt.frame();
+    let tree = rt.tree();
+    let rows = find(&tree, "rows").unwrap();
+    let kids = rows["children"].as_array().unwrap();
+    let waiting = kids.iter().filter(|r| r["placeholder"] == true).count();
+    let built = kids.len() - waiting;
+    assert!(waiting > 0 && built > 0, "{waiting} waiting, {built} built");
+    let given = node(&mut rt, "rows")["children"].as_array().unwrap().len();
+    assert_eq!(given, built, "a placeholder has no node");
+    rt.finish_rows();
+    let tree = rt.tree();
+    let all = find(&tree, "rows").unwrap()["children"]
+        .as_array()
+        .unwrap()
+        .len();
+    assert_eq!(
+        node(&mut rt, "rows")["children"].as_array().unwrap().len(),
+        all
+    );
 }
 
 // ---- Text runs ----
