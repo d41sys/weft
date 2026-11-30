@@ -383,10 +383,34 @@
         },
         {
           "bounds": {
-            "h": 49.0,
+            "h": 36.0,
             "w": 190.0,
             "x": 21.0,
             "y": 657.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 51.501953125,
+                "x": 33.0,
+                "y": 666.5
+              },
+              "role": "text",
+              "text": "Spelling"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-spelling",
+          "label": "Spelling",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 9.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 697.0
           },
           "role": "generic"
         },
