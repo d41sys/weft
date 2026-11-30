@@ -11,7 +11,8 @@
 //! pictures (a labelled stand-in; nothing is fetched) and HTML (shown as written) are blocks;
 //! emphasis, strong, strike, inline code, links and line breaks are runs of a paragraph, laid
 //! out by `weft::rich`. A link calls the `on_link` the app set. What it all looks like comes
-//! from the theme's tokens (`prose`, `code` and the colours).
+//! from the theme's tokens (`prose`, `code` and the colours); `Markdown::style` chooses between a
+//! few looks (a bar or a soft quote, code with or without a line and a strip, a ruled or an open table).
 //!
 //! The crate stays on top of the core: the core knows no parser.
 
@@ -21,8 +22,10 @@ mod doc;
 pub mod highlight;
 mod html;
 mod repair;
+mod style;
 mod table;
 mod view;
 
 pub use doc::Markdown;
 pub use html::to_html;
+pub use style::{CodeHeader, MdStyle, Quote, TableRules};

@@ -1,0 +1,113 @@
+//! A way in for other threads: a closure sent from any thread is run on the main thread, with
+//! the state, at the next turn of the runtime, and the window is woken to take it.
+
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use weft_platform::Waker;
+
+use crate::act::Act;
+
+/// What was sent: it runs with the state and the window, like a handler.
+pub(crate) type Job<S> = Box<dyn FnOnce(&mut S, &mut Act) + Send>;
+
+/// What the runtime and its proxies share.
+pub(crate) struct Shared<S> {
+    queue: Mutex<Vec<Job<S>>>,
+    /// Wakes the window's event loop; none until there is a window.
+    waker: Mutex<Option<Waker>>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    // A closure that panicked on another thread left nothing half done in a queue.
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl<S> Shared<S> {
+    pub(crate) fn new() -> Shared<S> {
+        Shared {
+            queue: Mutex::new(Vec::new()),
+            waker: Mutex::new(None),
+        }
+    }
+
+    /// Whether something waits to run.
+    pub(crate) fn pending(&self) -> bool {
+        !lock(&self.queue).is_empty()
+    }
+
+    /// Takes everything that waits, in the order it was sent.
+    pub(crate) fn take(&self) -> Vec<Job<S>> {
+        std::mem::take(&mut *lock(&self.queue))
+    }
+
+    /// Makes `waker` what is called when something is sent to an empty queue, and calls it
+    /// now if something is already there.
+    pub(crate) fn set_waker(&self, waker: Waker) {
+        *lock(&self.waker) = Some(Waker::clone(&waker));
+        if self.pending() {
+            waker();
+        }
+    }
+}
+
+/// A handle that any thread can hold and send updates through: `Send`, `Clone` and `Sync`
+/// whatever the state is. Get one from `Runtime::proxy`.
+///
+/// ```
+/// use weft::{Cx, El, Runtime, col, text};
+///
+/// struct Log(Vec<u32>);
+///
+/// fn view(s: &Log, _: &Cx) -> El<Log> {
+///     col().child(text(format!("{} lines", s.0.len())))
+/// }
+///
+/// let mut rt = Runtime::new(Log(Vec::new()), view, (200.0, 100.0), 1.0, false);
+/// let proxy = rt.proxy();
+/// std::thread::spawn(move || {
+///     for i in 0..3 {
+///         proxy.send(move |s: &mut Log, _| s.0.push(i));
+///     }
+/// })
+/// .join()
+/// .unwrap();
+/// rt.frame();
+/// assert_eq!(rt.state().0, [0, 1, 2]);
+/// ```
+pub struct Proxy<S> {
+    shared: Arc<Shared<S>>,
+}
+
+impl<S> Clone for Proxy<S> {
+    fn clone(&self) -> Self {
+        Proxy {
+            shared: Arc::clone(&self.shared),
+        }
+    }
+}
+
+impl<S> Proxy<S> {
+    pub(crate) fn new(shared: Arc<Shared<S>>) -> Proxy<S> {
+        Proxy { shared }
+    }
+
+    /// Queues `f` to run on the main thread with the state and an `Act`, as a handler does,
+    /// and wakes the window. Closures run in the order they were sent, all that came in
+    /// since the last turn before the view runs again; nothing is polled, and a runtime that
+    /// is sent nothing does no work.
+    pub fn send(&self, f: impl FnOnce(&mut S, &mut Act) + Send + 'static) {
+        let first = {
+            let mut queue = lock(&self.shared.queue);
+            let first = queue.is_empty();
+            queue.push(Box::new(f));
+            first
+        };
+        // One wake covers what is sent before the turn that takes it.
+        if first {
+            let waker = lock(&self.shared.waker).clone();
+            if let Some(wake) = waker {
+                wake();
+            }
+        }
+    }
+}

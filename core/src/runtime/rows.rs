@@ -341,7 +341,8 @@ impl<S> Runtime<S> {
             return false;
         }
 
-        let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced);
+        let cx =
+            Cx::new(&self.theme, self.size, self.scale, self.reduced).with_focus(self.focus_path());
         let mut jobs: HashMap<NodeId, Vec<El<S>>> = HashMap::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();
         let mut holders: Vec<HashSet<usize>> = Vec::new();
@@ -399,6 +400,11 @@ impl<S> Runtime<S> {
             holders.push(holder);
         }
         self.view_reads |= cx.reads();
+        for ask in cx.take_asked() {
+            if !self.focus_asks.contains(&ask) {
+                self.focus_asks.push(ask);
+            }
+        }
 
         let old = std::mem::take(&mut self.nodes);
         let (nodes, changed) = keep::reconcile_rows(old, jobs, &mut self.next_id, &mut self.stats);

@@ -1,26 +1,65 @@
 //! What a view can see of the window besides the app's state.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
+use crate::el::Key;
 use crate::theme::{Scheme, Theme};
 
 pub(crate) const READ_SIZE: u8 = 1;
 pub(crate) const READ_SCALE: u8 = 2;
 pub(crate) const READ_REDUCED: u8 = 4;
 
+/// Where the focus is, as keys: the focused element's own key, and the keys of the elements
+/// around it, innermost first.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct FocusPath {
+    pub focused: Option<Key>,
+    pub within: Vec<Key>,
+}
+
+impl FocusPath {
+    fn is(&self, key: &str) -> bool {
+        self.focused.as_ref().is_some_and(|k| k.as_str() == key)
+    }
+
+    fn within(&self, key: &str) -> bool {
+        self.within.iter().any(|k| k.as_str() == key)
+    }
+
+    pub fn answer(&self, ask: &Ask) -> bool {
+        if ask.within {
+            self.within(&ask.key)
+        } else {
+            self.is(&ask.key)
+        }
+    }
+}
+
+/// A question a view asked about the focus, and what it was told.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Ask {
+    pub key: String,
+    pub within: bool,
+    pub answer: bool,
+}
+
 /// The window as a view finds it: the theme that follows the system appearance, the size,
-/// the display scale and whether motion is reduced. A view takes it as its second argument,
-/// `fn(&State, &Cx) -> El<State>`.
+/// the display scale, whether motion is reduced and where the focus is. A view takes it as
+/// its second argument, `fn(&State, &Cx) -> El<State>`.
 ///
 /// The runtime runs the view again when the theme changes, and when the size, the scale or
 /// reduced motion changes and the last run read it; a view that never asks for the size is
-/// not run on every step of a resize.
+/// not run on every step of a resize. The same holds for the focus: it is run again when
+/// the answer to a question the last run asked (`is_focused`, `focus_within`) is no longer
+/// the same, and not when the focus moves somewhere that changes none of them.
 pub struct Cx<'a> {
     theme: &'a Theme,
     size: (f32, f32),
     scale: f32,
     reduced: bool,
     read: Cell<u8>,
+    focus: FocusPath,
+    asked: RefCell<Vec<Ask>>,
 }
 
 impl<'a> Cx<'a> {
@@ -31,7 +70,14 @@ impl<'a> Cx<'a> {
             scale,
             reduced,
             read: Cell::new(0),
+            focus: FocusPath::default(),
+            asked: RefCell::new(Vec::new()),
         }
+    }
+
+    pub(crate) fn with_focus(mut self, focus: FocusPath) -> Cx<'a> {
+        self.focus = focus;
+        self
     }
 
     /// Light or dark.
@@ -66,11 +112,43 @@ impl<'a> Cx<'a> {
         self.reduced
     }
 
+    /// Whether the element with this key has the focus. A view can use it to style a box
+    /// while its field is being typed in.
+    pub fn is_focused(&self, key: &str) -> bool {
+        self.ask(key, false)
+    }
+
+    /// Whether the element with this key has the focus or holds an element that has it.
+    pub fn focus_within(&self, key: &str) -> bool {
+        self.ask(key, true)
+    }
+
+    fn ask(&self, key: &str, within: bool) -> bool {
+        let mut asked = self.asked.borrow_mut();
+        if let Some(a) = asked.iter().find(|a| a.within == within && a.key == key) {
+            return a.answer;
+        }
+        let mut ask = Ask {
+            key: key.to_string(),
+            within,
+            answer: false,
+        };
+        ask.answer = self.focus.answer(&ask);
+        let answer = ask.answer;
+        asked.push(ask);
+        answer
+    }
+
     fn mark(&self, bit: u8) {
         self.read.set(self.read.get() | bit);
     }
 
     pub(crate) fn reads(&self) -> u8 {
         self.read.get()
+    }
+
+    /// What the view asked about the focus, and was told.
+    pub(crate) fn take_asked(&self) -> Vec<Ask> {
+        std::mem::take(&mut *self.asked.borrow_mut())
     }
 }

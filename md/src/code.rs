@@ -8,6 +8,7 @@ use weft::{
 
 use crate::block::CodeBlock;
 use crate::highlight::Kind;
+use crate::style::CodeHeader;
 use crate::view::Ctx;
 
 /// The spans of a block's text: each coloured run, and the plain text between.
@@ -96,23 +97,46 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
                 .weight(t.text.weight.medium)
                 .color(t.colors.text_muted),
         );
-    let strip = row()
-        .key(format!("{key}/strip"))
-        .unselectable()
-        .h(32.0)
-        .shrink(0.0)
-        .pad_xy(p.code_pad, 0.0)
-        .fill(k.strip)
-        .align(Align::Center)
-        .justify(Justify::SpaceBetween)
-        .child(
-            text(label)
-                .key(format!("{key}/label"))
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.medium)
-                .color(t.colors.text_muted),
-        )
-        .child(copy);
+    let label = text(label)
+        .key(format!("{key}/label"))
+        .font_size(t.text.xs.size)
+        .weight(t.text.weight.medium)
+        .color(t.colors.text_muted);
+    let strip = match cx.opts.style.code_header {
+        CodeHeader::Never => None,
+        CodeHeader::Always => Some(
+            row()
+                .key(format!("{key}/strip"))
+                .unselectable()
+                .h(32.0)
+                .shrink(0.0)
+                .pad_xy(p.code_pad, 0.0)
+                .fill(k.strip)
+                .align(Align::Center)
+                .justify(Justify::SpaceBetween)
+                .child(label)
+                .child(copy),
+        ),
+        // A small strip over the corner, there while the block is being looked at.
+        CodeHeader::Hover => Some(
+            row()
+                .key(format!("{key}/strip"))
+                .unselectable()
+                .absolute()
+                .top(t.spacing.s2)
+                .right(t.spacing.s2)
+                .h(28.0)
+                .gap(t.spacing.s3)
+                .pad_xy(t.spacing.s2, 0.0)
+                .fill(k.strip)
+                .radius(t.radii.small)
+                .align(Align::Center)
+                .show_on_hover()
+                .animate(Motion::ease(t.motion.fast))
+                .child(label)
+                .child(copy),
+        ),
+    };
     let mut body = rich(spans(c, t))
         .key(format!("{key}/code"))
         .font_size(t.text.sm.size)
@@ -133,12 +157,14 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
     if !cx.opts.wrap_code {
         body = body.scroll_x();
     }
-    col()
-        .key(key)
-        .fill(k.surface)
-        .border(1.0, t.colors.line)
-        .radius(t.radii.medium)
-        .clip()
-        .child(strip)
-        .child(body)
+    let mut block = col().key(key).fill(k.surface).radius(t.radii.medium).clip();
+    if cx.opts.style.code_border {
+        block = block.border(1.0, t.colors.line);
+    }
+    match (strip, cx.opts.style.code_header) {
+        (Some(strip), CodeHeader::Always) => block.child(strip).child(body),
+        // Over the corner: after the code, so that it is drawn on top.
+        (Some(strip), _) => block.child(body).child(strip),
+        (None, _) => block.child(body),
+    }
 }

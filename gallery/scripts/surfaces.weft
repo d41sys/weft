@@ -8,6 +8,10 @@ expect frame-open w = 96
 expect frame-clipped w = 96
 expect frame-open h = 64
 
+# Several shadows on one box do not change its size.
+expect shadows-pair w = 72
+expect shadows-ring h = 48
+
 snapshot surfaces-light
 dark on
 settle

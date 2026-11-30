@@ -463,14 +463,14 @@
                 "y": 50.0
               },
               "role": "text",
-              "text": "Easing against springs, a list item that comes and goes, reduced motion."
+              "text": "Easing against springs, a dot that breathes, a list item that comes and goes, reduced motion."
             }
           ],
           "role": "generic"
         },
         {
           "bounds": {
-            "h": 432.0,
+            "h": 560.0,
             "w": 840.0,
             "x": 240.0,
             "y": 84.0
@@ -478,7 +478,7 @@
           "children": [
             {
               "bounds": {
-                "h": 432.0,
+                "h": 560.0,
                 "w": 484.0,
                 "x": 240.0,
                 "y": 84.0
@@ -689,7 +689,7 @@
                 },
                 {
                   "bounds": {
-                    "h": 148.0,
+                    "h": 112.0,
                     "w": 484.0,
                     "x": 240.0,
                     "y": 368.0
@@ -703,11 +703,11 @@
                         "y": 385.0
                       },
                       "role": "heading",
-                      "text": "Reduced motion"
+                      "text": "A motion that repeats"
                     },
                     {
                       "bounds": {
-                        "h": 84.0,
+                        "h": 48.0,
                         "w": 450.0,
                         "x": 257.0,
                         "y": 415.0
@@ -715,10 +715,108 @@
                       "children": [
                         {
                           "bounds": {
+                            "h": 48.0,
+                            "w": 48.0,
+                            "x": 257.0,
+                            "y": 415.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 14.0,
+                                "w": 14.0,
+                                "x": 274.0,
+                                "y": 432.0
+                              },
+                              "key": "dot",
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 67.1099624633789,
+                            "x": 321.0,
+                            "y": 421.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 35.109962463378906,
+                                "x": 337.0,
+                                "y": 431.0
+                              },
+                              "role": "text",
+                              "text": "Think"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "think",
+                          "label": "Think",
+                          "role": "button"
+                        },
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 302.8900451660156,
+                            "x": 404.1099548339844,
+                            "y": 423.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 302.8900451660156,
+                                "x": 404.1099548339844,
+                                "y": 423.0
+                              },
+                              "role": "text",
+                              "text": "Out and back for as long as the page waits; the system's wish for less motion stops it where it is."
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 148.0,
+                    "w": 484.0,
+                    "x": 240.0,
+                    "y": 496.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 450.0,
+                        "x": 257.0,
+                        "y": 513.0
+                      },
+                      "role": "heading",
+                      "text": "Reduced motion"
+                    },
+                    {
+                      "bounds": {
+                        "h": 84.0,
+                        "w": 450.0,
+                        "x": 257.0,
+                        "y": 543.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
                             "h": 28.0,
                             "w": 450.0,
                             "x": 257.0,
-                            "y": 415.0
+                            "y": 543.0
                           },
                           "children": [
                             {
@@ -726,7 +824,7 @@
                                 "h": 28.0,
                                 "w": 46.0,
                                 "x": 257.0,
-                                "y": 415.0
+                                "y": 543.0
                               },
                               "checked": false,
                               "children": [
@@ -735,7 +833,7 @@
                                     "h": 22.0,
                                     "w": 22.0,
                                     "x": 260.0,
-                                    "y": 418.0
+                                    "y": 546.0
                                   },
                                   "key": "reduce-knob",
                                   "role": "generic"
@@ -751,7 +849,7 @@
                                 "h": 18.0,
                                 "w": 102.9345703125,
                                 "x": 315.0,
-                                "y": 420.0
+                                "y": 548.0
                               },
                               "role": "text",
                               "text": "Reduce motion"
@@ -764,7 +862,7 @@
                             "h": 16.0,
                             "w": 450.0,
                             "x": 257.0,
-                            "y": 455.0
+                            "y": 583.0
                           },
                           "key": "motion-state",
                           "role": "text",
@@ -775,7 +873,7 @@
                             "h": 16.0,
                             "w": 450.0,
                             "x": 257.0,
-                            "y": 483.0
+                            "y": 611.0
                           },
                           "role": "text",
                           "text": "The system has no wish for less motion."

@@ -59,6 +59,28 @@ snapshot motion-dark
 dark off
 settle
 
+# A dot that waits: it grows, goes back and grows again, for as long as it is told to. The
+# first way out takes 0.9 s; it is back to where it started after 1.8 s.
+expect dot w = 14
+press think
+tick 300
+expect dot w > 14
+expect dot w < 21
+tick 600
+expect dot w > 20.5
+tick 300
+expect dot w < 20.5
+expect dot w > 14
+snapshot motion-breathing-light
+tick 600
+tick 900
+tick 900
+expect dot w > 14
+# Told to stop, it goes back to rest and the page stops drawing.
+press think
+settle
+expect dot w = 14
+
 # Reduced motion: movement is applied at once, with nothing between.
 press reduce
 settle
@@ -71,3 +93,20 @@ press remove-3
 expect item-4 y = 183
 settle
 snapshot motion-reduced-light
+
+# With less motion wanted the dot holds the middle of its two sizes, and is still.
+press think
+settle
+expect dot w > 17.4
+expect dot w < 17.6
+snapshot motion-held-light
+
+# The system's wish does it too, wherever the page has not seen to it itself.
+press think
+settle
+press reduce
+reduced on
+press think
+settle
+expect dot w > 17.4
+expect dot w < 17.6

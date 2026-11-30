@@ -154,6 +154,11 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.top == b.top
         && a.right == b.right
         && a.bottom == b.bottom
+        && a.min_w == b.min_w
+        && a.max_w == b.max_w
+        && a.min_h == b.min_h
+        && a.max_h == b.max_h
+        && a.aspect == b.aspect
         && a.border.map(|(w, _)| w) == b.border.map(|(w, _)| w)
         && a.font_size == b.font_size
         && a.weight == b.weight
@@ -214,6 +219,17 @@ pub(crate) fn reconcile<S>(
     (r.out, r.changed)
 }
 
+/// What `Recon::settle` leaves for `build`: a node that is finished, or one whose children are
+/// still to be matched to the ones it had.
+enum Settled<S> {
+    Done(usize),
+    Open {
+        at: usize,
+        old_children: Vec<usize>,
+        children: Vec<El<S>>,
+    },
+}
+
 /// An element that stands for the kept node with this key, as it is, in `reconcile_rows`.
 pub(crate) fn kept<S>(key: Key) -> El<S> {
     let mut e = crate::el::el();
@@ -248,7 +264,26 @@ pub(crate) fn reconcile_rows<S>(
 }
 
 impl<S> Recon<'_, S> {
+    /// Makes the node of `el` and its children's elements ready, and recurses through
+    /// `reconcile_children`. The recursion is the only thing in this frame: an element is big
+    /// (hundreds of bytes, and the node made from it thousands), and a debug build keeps every
+    /// copy of them in the frame, so what holds them is `settle`, whose frame is gone before the
+    /// children are built. A deep tree then costs a small frame for each level.
     fn build(&mut self, parent: Option<usize>, old_i: Option<usize>, el: El<S>) -> usize {
+        match self.settle(parent, old_i, el) {
+            Settled::Done(at) => at,
+            Settled::Open {
+                at,
+                old_children,
+                children,
+            } => {
+                self.reconcile_children(at, old_children, children, true);
+                at
+            }
+        }
+    }
+
+    fn settle(&mut self, parent: Option<usize>, old_i: Option<usize>, el: El<S>) -> Settled<S> {
         let El {
             mut props,
             mut children,
@@ -259,14 +294,14 @@ impl<S> Recon<'_, S> {
         if props.reuse
             && let Some(i) = old_i
         {
-            return self.keep(parent, i);
+            return Settled::Done(self.keep(parent, i));
         }
         if let Some(m) = memo {
             let kept = old_i
                 .and_then(|i| self.old[i].as_ref())
                 .is_some_and(|n| n.memo_version == Some(m.version));
             if kept {
-                return self.keep(parent, old_i.expect("a kept node was found"));
+                return Settled::Done(self.keep(parent, old_i.expect("a kept node was found")));
             }
             version = Some(m.version);
             let key = props.key.take();
@@ -329,11 +364,14 @@ impl<S> Recon<'_, S> {
                 .map(|c| self.keep(Some(at), c))
                 .collect();
             self.out[at].children = kids;
-            return at;
+            return Settled::Done(at);
         }
 
-        self.reconcile_children(at, old_children, children, true);
-        at
+        Settled::Open {
+            at,
+            old_children,
+            children,
+        }
     }
 
     /// Matches `children` to the kept children of the node at `at` (by key, else by position)

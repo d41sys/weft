@@ -1,6 +1,6 @@
 //! Fills, borders, radii, shadows, opacity and clipping.
 
-use weft::{Align, Color, Theme, col, el, row, text};
+use weft::{Align, Color, ColorExt, Theme, col, el, row, text};
 
 use crate::kit::{View, caption, ink_on, section, tag};
 
@@ -100,17 +100,58 @@ fn shadows(t: &Theme) -> View {
                 .shadow(shadow),
         )
     };
-    section(
-        t,
-        "Shadows",
-        row()
-            .gap(t.spacing.s5)
+    // Several at once, the first drawn on top.
+    let stacked = |key: &str, name: &str, shadows: Vec<weft::Shadow>| {
+        labelled(
+            t,
+            name,
+            el().key(key)
+                .size(72.0, 48.0)
+                .radius(t.radii.medium)
+                .fill(c.raised)
+                .shadows(shadows),
+        )
+    };
+    let ring = weft::Shadow::new(0.0, 0.0, 0.0, 2.0, c.accent.mix(Color::TRANSPARENT, 0.45));
+    let tray = |row: View| {
+        row.gap(t.spacing.s5)
             .pad(t.spacing.s4)
             .fill(c.page)
             .radius(t.radii.medium)
-            .child(item("low", t.shadows.low))
-            .child(item("mid", t.shadows.mid))
-            .child(item("high", t.shadows.high)),
+    };
+    section(
+        t,
+        "Shadows",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                tray(row())
+                    .child(item("low", t.shadows.low))
+                    .child(item("mid", t.shadows.mid))
+                    .child(item("high", t.shadows.high)),
+            )
+            .child(
+                tray(row())
+                    .child(stacked(
+                        "shadows-pair",
+                        "low + high",
+                        vec![t.shadows.low, t.shadows.high],
+                    ))
+                    .child(stacked(
+                        "shadows-ring",
+                        "ring + mid",
+                        vec![ring, t.shadows.mid],
+                    ))
+                    .child(stacked(
+                        "shadows-three",
+                        "three",
+                        vec![ring, t.shadows.low, t.shadows.high],
+                    )),
+            )
+            .child(caption(
+                t,
+                "More than one shadow on an element: the first is on top.",
+            )),
     )
 }
 

@@ -16,9 +16,22 @@ pub(crate) const MAX_STEP: f32 = 60.0;
 const EPS_PX: f32 = 0.01;
 const EPS_UNIT: f32 = 0.001;
 
-/// How a value moves to a new target: over a fixed time along an easing curve, or by a spring.
+/// How a value moves to a new target: over a fixed time along an easing curve, or by a spring,
+/// once or over and over (see `repeat`).
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Motion(Kind);
+pub struct Motion {
+    kind: Kind,
+    repeat: Option<(Repeat, bool)>,
+}
+
+/// How many times a repeating motion plays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Repeat {
+    /// This many plays in all: `Times(1)` is no repeat, and `Times(0)` the same.
+    Times(u32),
+    /// Until the target changes.
+    Forever,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Kind {
@@ -29,7 +42,7 @@ enum Kind {
 impl Motion {
     /// Over `seconds`, fast at first and slowing into the target.
     pub fn ease(seconds: f32) -> Motion {
-        Motion(Kind::Ease {
+        Motion::of(Kind::Ease {
             seconds,
             easing: Easing::CubicBezier(0.2, 0.0, 0.0, 1.0),
         })
@@ -37,7 +50,7 @@ impl Motion {
 
     /// Over `seconds`, at a constant speed.
     pub fn linear(seconds: f32) -> Motion {
-        Motion(Kind::Ease {
+        Motion::of(Kind::Ease {
             seconds,
             easing: Easing::Linear,
         })
@@ -46,13 +59,41 @@ impl Motion {
     /// A spring of unit mass: the pull to the target is `stiffness` per px, the drag
     /// `damping` per px/s. The theme's `SpringSpec` values are these.
     pub fn spring(stiffness: f32, damping: f32) -> Motion {
-        Motion(Kind::Spring { stiffness, damping })
+        Motion::of(Kind::Spring { stiffness, damping })
+    }
+
+    fn of(kind: Kind) -> Motion {
+        Motion { kind, repeat: None }
+    }
+
+    /// Plays again after it ends, `times` plays in all. A value that is moved by it (an
+    /// opacity, a scale, a place) runs from where it was to where the view puts it; with
+    /// `alternate` it then runs back and forth between the two, so that a play that is not
+    /// the first goes the other way, and the last one ends at the view's value; without it,
+    /// every play starts again from where the first one started. A new target ends it.
+    ///
+    /// A dot that breathes is a value the view changes while something is going on, moved
+    /// by `Motion::ease(0.9).repeat(Repeat::Forever, true)`. With reduced motion it is not
+    /// played: the value holds the middle of the way, and the window is not kept drawing. It
+    /// is not played either while the window is hidden, if the window says so
+    /// (`Runtime::set_hidden`).
+    pub fn repeat(mut self, times: Repeat, alternate: bool) -> Motion {
+        self.repeat = match times {
+            Repeat::Times(n) if n <= 1 => None,
+            _ => Some((times, alternate)),
+        };
+        self
+    }
+
+    /// Whether it plays more than once.
+    fn loops(self) -> bool {
+        self.repeat.is_some()
     }
 
     /// The motion at its start, `None` when there is nothing to move over (no time, or a
     /// spring that cannot be made sense of).
     fn start(self, from: f32, fade_cap: bool) -> Option<Run> {
-        match self.0 {
+        match self.kind {
             Kind::Ease { seconds, easing } => {
                 let dur = if fade_cap {
                     seconds.min(REDUCED_FADE)
@@ -169,13 +210,30 @@ enum Class {
 }
 
 /// One number on its way to a target.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct Chan {
     pub value: f32,
     vel: f32,
     target: f32,
     run: Option<Run>,
     eps: f32,
+    /// A repeating motion moves it: it stays while the motion is held at the middle.
+    /// Boxed: few chans repeat, and every kept node has a score of them.
+    lp: Option<Box<Loop>>,
+}
+
+/// A repeating motion on its way. The chan's `target` is where the view put the value; the
+/// plays go between it and `home`.
+#[derive(Clone, Copy, Debug)]
+struct Loop {
+    motion: Motion,
+    /// Where the value was when the first play began.
+    home: f32,
+    /// The plays toward the target not yet over, counting the one under way; `None` for ever.
+    plays: Option<u32>,
+    alternate: bool,
+    /// The play under way goes back to `home`.
+    back: bool,
 }
 
 impl Chan {
@@ -186,6 +244,67 @@ impl Chan {
             target: value,
             run: None,
             eps,
+            lp: None,
+        }
+    }
+
+    /// Where the play under way ends.
+    fn dest(&self) -> f32 {
+        match self.lp.as_deref() {
+            Some(l) if l.back => l.home,
+            _ => self.target,
+        }
+    }
+
+    /// A repeating motion moves it.
+    fn looping(&self) -> bool {
+        self.lp.is_some() && self.run.is_some()
+    }
+
+    /// Reduced motion: no play; the value holds the middle of the way.
+    fn hold(&mut self) {
+        if let Some(l) = self.lp.as_deref() {
+            self.value = (l.home + self.target) * 0.5;
+        }
+        self.vel = 0.0;
+        self.run = None;
+    }
+
+    /// The play under way ended: the next one begins, or the value is at its target. True
+    /// while it moves.
+    fn play_over(&mut self) -> bool {
+        let Some(mut l) = self.lp.as_deref().copied() else {
+            self.snap(self.target);
+            return false;
+        };
+        self.value = self.dest();
+        if l.back {
+            l.back = false;
+        } else {
+            if let Some(n) = l.plays {
+                if n <= 1 {
+                    self.snap(self.target);
+                    return false;
+                }
+                l.plays = Some(n - 1);
+            }
+            if l.alternate {
+                l.back = true;
+            } else {
+                self.value = l.home;
+            }
+        }
+        self.vel = 0.0;
+        match l.motion.start(self.value, false) {
+            Some(run) => {
+                self.run = Some(run);
+                self.lp = Some(Box::new(l));
+                true
+            }
+            None => {
+                self.snap(self.target);
+                false
+            }
         }
     }
 
@@ -198,11 +317,48 @@ impl Chan {
         self.target = to;
         self.vel = 0.0;
         self.run = None;
+        self.lp = None;
     }
 
     /// Aims at `to`, from the value and speed it has now. `motion` `None` jumps.
     fn go(&mut self, to: f32, motion: Option<Motion>, class: Class, reduced: bool) {
-        if !to.is_finite() || to == self.target {
+        if !to.is_finite() {
+            return;
+        }
+        let repeating = motion.filter(|m| m.loops());
+        if to == self.target {
+            // Held at the middle while motion was reduced, and it no longer is: it plays again,
+            // or, with no repeating motion any more, goes to its target.
+            if let (Some(mut l), None, false) = (self.lp.as_deref().copied(), self.run, reduced) {
+                if repeating.is_none() {
+                    self.snap(to);
+                    return;
+                }
+                l.back = false;
+                match l.motion.start(self.value, false) {
+                    Some(run) => {
+                        self.run = Some(run);
+                        self.lp = Some(Box::new(l));
+                    }
+                    None => self.snap(to),
+                }
+            }
+            return;
+        }
+        if let (Some(m), true) = (repeating, reduced) {
+            // Not played: the value goes to the middle of the way and stays.
+            let (home, value) = (self.value, (self.value + to) * 0.5);
+            self.target = to;
+            self.lp = Some(Box::new(Loop {
+                motion: m,
+                home,
+                plays: None,
+                alternate: true,
+                back: false,
+            }));
+            self.value = value;
+            self.vel = 0.0;
+            self.run = None;
             return;
         }
         let run = match (motion, class, reduced) {
@@ -212,8 +368,22 @@ impl Chan {
         match run {
             None => self.snap(to),
             Some(run) => {
+                let home = self.value;
                 self.target = to;
                 self.run = Some(run);
+                self.lp = repeating.and_then(|m| {
+                    let (times, alternate) = m.repeat?;
+                    Some(Box::new(Loop {
+                        motion: m,
+                        home,
+                        plays: match times {
+                            Repeat::Forever => None,
+                            Repeat::Times(n) => Some(n),
+                        },
+                        alternate,
+                        back: false,
+                    }))
+                });
             }
         }
     }
@@ -221,13 +391,21 @@ impl Chan {
     /// Takes the movement of a running chan to its end, as reduced motion asks.
     fn finish(&mut self) {
         if self.run.is_some() {
-            self.snap(self.target);
+            if self.lp.is_some() {
+                self.hold();
+            } else {
+                self.snap(self.target);
+            }
         }
     }
 
     /// Makes a running move end within the reduced-motion fade time.
     fn shorten(&mut self) {
         if self.run.is_some() {
+            if self.lp.is_some() {
+                self.hold();
+                return;
+            }
             self.run = Some(Run::Ease {
                 from: self.value,
                 t: 0.0,
@@ -249,11 +427,10 @@ impl Chan {
             }) => {
                 t += dt;
                 if t >= dur {
-                    self.snap(self.target);
-                    return false;
+                    return self.play_over();
                 }
                 let before = self.value;
-                self.value = from + (self.target - from) * ease(&easing, t / dur);
+                self.value = from + (self.dest() - from) * ease(&easing, t / dur);
                 self.vel = (self.value - before) / dt;
                 self.run = Some(Run::Ease {
                     from,
@@ -271,7 +448,7 @@ impl Chan {
                 let mut s = Spring {
                     value: self.value,
                     velocity: self.vel,
-                    target: self.target,
+                    target: self.dest(),
                     response,
                     damping,
                 };
@@ -282,8 +459,7 @@ impl Chan {
                     || s.is_settled(self.eps)
                     || age >= SPRING_LIMIT
                 {
-                    self.snap(self.target);
-                    return false;
+                    return self.play_over();
                 }
                 self.value = s.value;
                 self.vel = s.velocity;
@@ -300,7 +476,7 @@ impl Chan {
 
 /// A colour that may be absent: four numbers and whether it is meant to be there. A colour
 /// that goes fades out, and one that comes fades in from nothing, in its own hue.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 struct ColorChan {
     c: [Chan; 4],
     on: bool,
@@ -341,12 +517,8 @@ impl ColorChan {
     }
 
     fn get(&self) -> Option<Color> {
-        let [r, g, b, a] = self.c.map(|c| c.value.clamp(0.0, 1.0));
+        let [r, g, b, a] = std::array::from_fn(|i| self.c[i].value.clamp(0.0, 1.0));
         (self.on || a > 0.0).then_some(Color::new(r, g, b, a))
-    }
-
-    fn running(&self) -> bool {
-        self.c.iter().any(Chan::running)
     }
 }
 
@@ -495,31 +667,47 @@ impl Anim {
         }
     }
 
-    /// Moves every value `dt` seconds on; true while any is still moving.
-    pub fn step(&mut self, dt: f32) -> bool {
+    /// Moves every value `dt` seconds on; true while any is still moving. A repeating motion
+    /// that is `paused` does not move, and does not count.
+    pub fn step(&mut self, dt: f32, paused: bool) -> bool {
         let mut any = false;
-        self.each_mut(|c, _| any |= c.step(dt));
+        self.each_mut(|c, _| {
+            if paused && c.looping() {
+                return;
+            }
+            any |= c.step(dt);
+        });
         any
     }
 
-    pub fn running(&self) -> bool {
-        self.fill.running()
-            || self.border.running()
-            || self.text.running()
-            || self.away_running()
-            || [
-                &self.x,
-                &self.y,
-                &self.w,
-                &self.h,
-                &self.tx,
-                &self.ty,
-                &self.scale,
-                &self.radius,
-                &self.opacity,
-            ]
-            .iter()
-            .any(|c| c.running())
+    /// Whether anything moves that is not a repeating motion held by `paused`.
+    pub fn moving(&self, paused: bool) -> bool {
+        self.running_where(|c| !(paused && c.looping()))
+    }
+
+    /// Whether any value that is moving is one `f` says yes to.
+    fn running_where(&self, f: impl Fn(&Chan) -> bool) -> bool {
+        let colours = [&self.fill, &self.border, &self.text]
+            .into_iter()
+            .flat_map(|c| c.c.iter());
+        [
+            &self.x,
+            &self.y,
+            &self.w,
+            &self.h,
+            &self.tx,
+            &self.ty,
+            &self.scale,
+            &self.radius,
+            &self.opacity,
+            &self.away_opacity,
+            &self.away_dx,
+            &self.away_dy,
+            &self.away_scale,
+        ]
+        .into_iter()
+        .chain(colours)
+        .any(|c| c.running() && f(c))
     }
 
     /// The look of being away from the screen is still on its way.

@@ -101,12 +101,14 @@ impl Page {
 
     pub fn blurb(self) -> &'static str {
         match self {
-            Page::Layout => "Rows, columns, grow, gap, alignment and absolute placement.",
+            Page::Layout => {
+                "Rows, columns, grow, gap, alignment, absolute placement and a most for a width."
+            }
             Page::Text => "Sizes, weights, wrapping and colours from the type tokens.",
-            Page::Surfaces => "Fills, borders, radii, shadows, opacity and clipping.",
+            Page::Surfaces => "Fills, borders, radii, one shadow or several, opacity and clipping.",
             Page::Buttons => "Hover, pressed, focus and disabled; a switch; a counter.",
             Page::Motion => {
-                "Easing against springs, a list item that comes and goes, reduced motion."
+                "Easing against springs, a dot that breathes, a list item that comes and goes, reduced motion."
             }
             Page::Scrolling => {
                 "Nested scrollers, a log that sticks to its end, a strip that goes sideways."
@@ -120,7 +122,7 @@ impl Page {
                 "Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
             }
             Page::Markdown => {
-                "Headings, lists, quotes, tables, coloured code, images and links, from text."
+                "Headings, lists, quotes, tables, coloured code, images and links, from text, in a few styles."
             }
             Page::Streaming => {
                 "A reply that arrives in pieces: only its last block is parsed and shaped again."
@@ -169,6 +171,8 @@ pub struct Gallery {
     pub rows: Vec<u32>,
     pub next_row: u32,
     pub reduce: bool,
+    /// Motion: the dot breathes while the page waits for something.
+    pub busy: bool,
     /// Icons: the round button shows the moon rather than the sun.
     pub moon: bool,
     /// Rich text: the address of the link last pressed.
@@ -180,6 +184,8 @@ pub struct Gallery {
     pub list_origin: i64,
     /// Markdown: the long document, and the link last followed (`link`).
     pub markdown: Markdown<Gallery>,
+    /// Markdown: the same short text in two styles.
+    pub styled: [Markdown<Gallery>; 2],
     /// Streaming: the reply so far, and how many of its pieces have come.
     pub stream: Markdown<Gallery>,
     pub sent: usize,
@@ -213,6 +219,7 @@ impl Gallery {
             rows: vec![1, 2, 3],
             next_row: 4,
             reduce: false,
+            busy: false,
             moon: false,
             link: None,
             lines: 18,
@@ -223,6 +230,21 @@ impl Gallery {
                 doc.set(pages::SAMPLE);
                 doc
             },
+            styled: [
+                {
+                    let mut md = Markdown::new().key("plain").on_link(follow);
+                    md.set(pages::STYLED);
+                    md
+                },
+                {
+                    let mut md = Markdown::new()
+                        .key("soft")
+                        .on_link(follow)
+                        .style(pages::SOFT);
+                    md.set(pages::STYLED);
+                    md
+                },
+            ],
             stream: Markdown::new().key("reply").on_link(follow),
             sent: 0,
             chat: {

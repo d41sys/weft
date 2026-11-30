@@ -17,6 +17,7 @@ use weft::{Act, Cx, El, Key, Theme, col, memo};
 use crate::block::{self, Block, Item, Refs};
 use crate::highlight::{Highlighter, Lang, Run};
 use crate::repair;
+use crate::style::MdStyle;
 use crate::view::{self, Ctx, Opts};
 
 /// A finished block: its name, and what it is.
@@ -98,6 +99,7 @@ impl<S> Markdown<S> {
                 on_link: None,
                 wrap_code: false,
                 code_max_height: None,
+                style: MdStyle::default(),
             },
             theme: RefCell::new(None),
             looks: Cell::new(0),
@@ -132,6 +134,14 @@ impl<S> Markdown<S> {
     /// tall and scrolls.
     pub fn code_max_height(mut self, max: f32) -> Self {
         self.opts.code_max_height = Some(max);
+        self.restyle();
+        self
+    }
+
+    /// Chooses the looks of quotes, code and tables (see [`MdStyle`]); each is drawn from the
+    /// theme's tokens.
+    pub fn style(mut self, style: MdStyle) -> Self {
+        self.opts.style = style;
         self.restyle();
         self
     }
