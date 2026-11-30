@@ -261,13 +261,22 @@ fn snapshot_has_the_requested_size_and_is_not_flat() {
         )
     }
     let mut rt = Runtime::new(Card, view, (320.0, 200.0), 2.0, false);
+    // A machine with no GPU must say so (`WEFT_NO_GPU=1`); the gate never sets it.
     let image = match rt.snapshot() {
         Ok(image) => image,
-        Err(e) => {
-            eprintln!("SKIPPED snapshot check: no GPU on this machine ({e})");
+        Err(e) if std::env::var_os("WEFT_NO_GPU").is_some() => {
+            eprintln!("SKIPPED snapshot check: WEFT_NO_GPU is set ({e})");
             return;
         }
+        Err(e) => panic!("no picture: {e}"),
     };
+    let px = |x: usize, y: usize| {
+        let i = (y * 640 + x) * 4;
+        [image.data[i], image.data[i + 1], image.data[i + 2]]
+    };
+    assert_eq!(px(4, 4), [255, 255, 255], "the page is white");
+    let [r, g, _] = px(400, 260);
+    assert!(r > 200 && g < 120, "the card is red: {r} {g}");
     assert_eq!((image.width, image.height), (640, 400));
     assert_eq!(image.data.len(), 640 * 400 * 4);
     let colours: HashSet<[u8; 4]> = image
