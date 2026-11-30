@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use weft_base::TextWrap;
 use weft_text::{FontSystem, TextLayout};
 
 use crate::rich::{ShapeKey, Spec};
@@ -39,6 +40,16 @@ pub(crate) struct TextCache {
     natural: Option<Arc<TextLayout>>,
     /// Layouts broken at a width, most recent last.
     wrapped: Vec<(u32, Arc<TextLayout>)>,
+    /// The text at its narrowest: every word on a line of its own, none broken.
+    narrowest: Option<Arc<TextLayout>>,
+}
+
+/// Whether a layout broken at `at` has the lines it would have at `width`: it is asked for a
+/// hair more than it was made for (the layout pass shapes at the width it measured, plus a
+/// slack), or for a width every one of its lines already fits in. Greedy breaking at a width no
+/// narrower than its widest line puts the same words on each line.
+fn same_lines(at: f32, layout: &TextLayout, width: f32) -> bool {
+    !layout.truncated && width >= layout.size.w && width <= at + crate::runtime::WRAP_SLACK
 }
 
 impl TextCache {
@@ -54,6 +65,7 @@ impl TextCache {
             self.key.set(spec);
             self.natural = None;
             self.wrapped.clear();
+            self.narrowest = None;
         }
         // Lines that sit at the middle or the end of the width are placed by the width.
         let free = self.key.width_free();
@@ -69,7 +81,11 @@ impl TextCache {
             return l;
         };
         let bits = width.to_bits();
-        if let Some(i) = self.wrapped.iter().position(|(b, _)| *b == bits) {
+        if let Some(i) = self
+            .wrapped
+            .iter()
+            .position(|(b, l)| *b == bits || (free && same_lines(f32::from_bits(*b), l, width)))
+        {
             return Arc::clone(&self.wrapped[i].1);
         }
         let l = Self::shape(fonts, stats, spec, Some(width));
@@ -83,6 +99,33 @@ impl TextCache {
             }
             self.wrapped.push((bits, Arc::clone(&l)));
         }
+        l
+    }
+
+    /// The layout of `spec` at its narrowest, for a box that sizes itself to the least room
+    /// the text can do with: the width of its longest word.
+    pub(crate) fn narrowest(
+        &mut self,
+        fonts: &mut FontSystem,
+        stats: &mut Stats,
+        spec: &Spec,
+    ) -> Arc<TextLayout> {
+        if !self.key.matches(spec) {
+            self.key.set(spec);
+            self.natural = None;
+            self.wrapped.clear();
+            self.narrowest = None;
+        }
+        if let Some(l) = &self.narrowest {
+            return Arc::clone(l);
+        }
+        stats.texts_shaped += 1;
+        let mut options = spec.options(Some(0.0));
+        if options.wrap == TextWrap::Word {
+            options.wrap = TextWrap::WordsOnly;
+        }
+        let l = fonts.layout(spec.text, &spec.runs(), &options);
+        self.narrowest = Some(Arc::clone(&l));
         l
     }
 

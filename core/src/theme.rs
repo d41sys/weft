@@ -227,6 +227,57 @@ pub struct Scrollbar {
     pub fade: f32,
 }
 
+/// The look of running text with structure: Markdown, and anything else that stacks headings,
+/// paragraphs, lists, quotes and tables. Sizes are logical px.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Prose {
+    /// Space between two blocks.
+    pub gap: f32,
+    /// Space between the items of a tight list.
+    pub gap_tight: f32,
+    /// How far a nested block is moved in by a list item.
+    pub indent: f32,
+    /// The width of the column a bullet or a number sits in.
+    pub marker_w: f32,
+    /// Heading sizes, level 1 to 6.
+    pub h1: TextSize,
+    pub h2: TextSize,
+    pub h3: TextSize,
+    pub h4: TextSize,
+    pub h5: TextSize,
+    pub h6: TextSize,
+    pub heading_weight: u16,
+    /// The bar at the side of a block quote, and the room between it and the text.
+    pub quote_bar: f32,
+    pub quote_pad: f32,
+    /// The room inside a code block and inside a table cell.
+    pub code_pad: f32,
+    pub cell_pad_x: f32,
+    pub cell_pad_y: f32,
+}
+
+/// The colours of code: the surface it sits on and the text drawn on it. Each reads at AA
+/// contrast (4.5) on `surface`, in light and in dark.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Code {
+    /// The block a piece of code is drawn on.
+    pub surface: Color,
+    /// The strip over a block of code that names its language.
+    pub strip: Color,
+    pub plain: Color,
+    pub keyword: Color,
+    pub string: Color,
+    pub number: Color,
+    pub comment: Color,
+    pub function: Color,
+    /// Names of types.
+    pub ty: Color,
+    pub punctuation: Color,
+    /// A line a diff adds, and one it removes.
+    pub added: Color,
+    pub removed: Color,
+}
+
 /// Every token of a look.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Theme {
@@ -238,6 +289,8 @@ pub struct Theme {
     pub motion: Motion,
     pub shadows: Shadows,
     pub scrollbar: Scrollbar,
+    pub prose: Prose,
+    pub code: Code,
 }
 
 /// Values that can be blended: numbers and colours move, names and flags switch halfway.
@@ -316,7 +369,15 @@ blend_fields! {
     Motion { fast, normal, slow, spring_gentle, spring_snappy, spring_bouncy }
     Shadows { low, mid, high }
     Scrollbar { width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade }
-    Theme { scheme, colors, spacing, radii, text, motion, shadows, scrollbar }
+    Prose {
+        gap, gap_tight, indent, marker_w, h1, h2, h3, h4, h5, h6, heading_weight,
+        quote_bar, quote_pad, code_pad, cell_pad_x, cell_pad_y,
+    }
+    Code {
+        surface, strip, plain, keyword, string, number, comment, function, ty, punctuation,
+        added, removed,
+    }
+    Theme { scheme, colors, spacing, radii, text, motion, shadows, scrollbar, prose, code }
 }
 
 fn shared_spacing() -> Spacing {
@@ -357,6 +418,28 @@ fn shared_type() -> Type {
             semibold: 600,
             bold: 700,
         },
+    }
+}
+
+fn shared_prose() -> Prose {
+    let size = |size, line| TextSize { size, line };
+    Prose {
+        gap: 12.0,
+        gap_tight: 4.0,
+        indent: 8.0,
+        marker_w: 22.0,
+        h1: size(26.0, 34.0),
+        h2: size(21.0, 28.0),
+        h3: size(18.0, 26.0),
+        h4: size(16.0, 24.0),
+        h5: size(15.0, 22.0),
+        h6: size(13.0, 20.0),
+        heading_weight: 700,
+        quote_bar: 3.0,
+        quote_pad: 12.0,
+        code_pad: 12.0,
+        cell_pad_x: 10.0,
+        cell_pad_y: 6.0,
     }
 }
 
@@ -451,6 +534,21 @@ impl Theme {
                 Color::new(0.0, 0.0, 0.0, 0.55),
                 Color::new(0.0, 0.0, 0.0, 0.06),
             ),
+            prose: shared_prose(),
+            code: Code {
+                surface: hex(0xF1F1F4),
+                strip: hex(0xEBEBF0),
+                plain: hex(0x26282D),
+                keyword: hex(0xA0239A),
+                string: hex(0x0B7A3E),
+                number: hex(0xB3480A),
+                comment: hex(0x5F6470),
+                function: hex(0x1F58C4),
+                ty: hex(0x0E7490),
+                punctuation: hex(0x4A4E57),
+                added: hex(0x14733A),
+                removed: hex(0xB42318),
+            },
         }
     }
 
@@ -494,6 +592,21 @@ impl Theme {
                 Color::new(1.0, 1.0, 1.0, 0.55),
                 Color::new(1.0, 1.0, 1.0, 0.07),
             ),
+            prose: shared_prose(),
+            code: Code {
+                surface: hex(0x17171B),
+                strip: hex(0x222227),
+                plain: hex(0xE2E3E8),
+                keyword: hex(0xE08AF0),
+                string: hex(0x7DDC9E),
+                number: hex(0xF5A56B),
+                comment: hex(0x8E93A0),
+                function: hex(0x7DB4FF),
+                ty: hex(0x5FD4E8),
+                punctuation: hex(0xA9ADB8),
+                added: hex(0x6FDB95),
+                removed: hex(0xFF8A80),
+            },
         }
     }
 

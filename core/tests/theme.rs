@@ -186,3 +186,56 @@ fn scales_only_grow() {
         assert!(sh.low.blur < sh.mid.blur && sh.mid.blur < sh.high.blur);
     }
 }
+
+#[test]
+fn code_colours_read_at_aa_on_the_code_surface() {
+    for (name, t) in both() {
+        let c = &t.code;
+        for (what, fg) in [
+            ("plain", c.plain),
+            ("keyword", c.keyword),
+            ("string", c.string),
+            ("number", c.number),
+            ("comment", c.comment),
+            ("function", c.function),
+            ("type", c.ty),
+            ("punctuation", c.punctuation),
+            ("added", c.added),
+            ("removed", c.removed),
+        ] {
+            let r = fg.contrast(c.surface);
+            assert!(r >= 4.5, "{name}: {what} on the code surface is {r:.2}");
+        }
+        let r = t.colors.text_muted.contrast(c.strip);
+        assert!(r >= 4.5, "{name}: a language label on the strip is {r:.2}");
+    }
+}
+
+#[test]
+fn code_colours_are_told_apart() {
+    for (name, t) in both() {
+        let c = &t.code;
+        let all = [
+            c.keyword, c.string, c.number, c.comment, c.function, c.ty, c.plain,
+        ];
+        for (i, a) in all.iter().enumerate() {
+            for b in &all[i + 1..] {
+                assert_ne!(a, b, "{name}: two code colours are the same");
+            }
+        }
+        assert_ne!(c.surface, t.colors.page, "{name}: code sits off the page");
+    }
+}
+
+#[test]
+fn prose_headings_step_down_and_blend_with_the_theme() {
+    let t = Theme::light();
+    let p = &t.prose;
+    let sizes = [p.h1, p.h2, p.h3, p.h4, p.h5, p.h6];
+    for w in sizes.windows(2) {
+        assert!(w[0].size > w[1].size && w[0].line >= w[1].line);
+    }
+    let mid = Theme::mix(&Theme::light(), &Theme::dark(), 0.5);
+    let (a, b) = (Theme::light().code.keyword, Theme::dark().code.keyword);
+    assert!((mid.code.keyword.r - (a.r + b.r) / 2.0).abs() < 1e-4);
+}

@@ -36,12 +36,15 @@
 //! picture is kept per icon and size, so a change of colour makes no new one.
 //! A paragraph of several runs (`rich`, `span`) wraps and is shaped as one text; its links are
 //! children of it for focus, pointer and the tree.
+//! A grid (`El::grid`, [`Track`]) lays children out in rows of columns that are sized from
+//! their content, the way a table does.
 //! `run` shows the same runtime in a window.
 
 mod act;
 mod cli;
 mod cx;
 mod el;
+mod grid;
 mod icon;
 mod keep;
 mod list;
@@ -61,6 +64,7 @@ pub use el::{
     Align, Cursor, DragEvent, DragPhase, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
     WheelEvent, col, el, memo, row, text,
 };
+pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use list::list;
 pub use motion::Transition;
@@ -68,8 +72,8 @@ pub use rich::{Span, rich, span};
 pub use runtime::Runtime;
 pub use shaping::Stats;
 pub use theme::{
-    ColorExt, Colors, Motion, Radii, Scheme, SchemeChoice, Scrollbar, Shadows, Spacing, SpringSpec,
-    TextSize, Theme, Type, Weights,
+    Code, ColorExt, Colors, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
+    Spacing, SpringSpec, TextSize, Theme, Type, Weights,
 };
 pub use weft_base::{Color, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, ImageData, RgbaImage};

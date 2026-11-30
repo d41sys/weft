@@ -334,6 +334,39 @@ impl Shaper<'_> {
         end
     }
 
+    /// Where the word that starts at `pos` ends, with the spaces after it. A run of CJK
+    /// characters is a word per character, as those scripts break between any two.
+    fn word_end(&self, pos: usize, he: usize) -> usize {
+        let t = &self.text16;
+        let wide = |u: u16| matches!(u, 0x2E80..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF | 0xFF00..=0xFFEF);
+        let space = |u: u16| matches!(u, 0x20 | 0x09 | 0xA0 | 0x2000..=0x200A | 0x3000);
+        let mut i = pos;
+        if i < he && wide(t[i]) {
+            i += 1;
+        } else {
+            while i < he && !space(t[i]) && !wide(t[i]) {
+                i += 1;
+            }
+        }
+        while i < he && space(t[i]) {
+            i += 1;
+        }
+        i.max((pos + 1).min(he))
+    }
+
+    /// The most whole words from `pos` that fit `width`, one at least, even when it does not.
+    fn words_to_fit(&self, pos: usize, he: usize, width: f64) -> usize {
+        let mut end = self.word_end(pos, he);
+        while end < he {
+            let next = self.word_end(end, he);
+            if visible_width(&self.make_line(pos, next)) > width + EPS {
+                break;
+            }
+            end = next;
+        }
+        end
+    }
+
     fn token_string(&self, start: usize, end: usize) -> CFRetained<CFAttributedString> {
         let at = if end > start { end - 1 } else { start };
         let font = &self.span_fonts[self.span_at(at).unwrap_or(0).min(self.span_fonts.len() - 1)];
@@ -378,9 +411,17 @@ impl Shaper<'_> {
                 if pos < he {
                     if wrapping {
                         let width = mw.unwrap_or(0.0);
-                        end = self.break_at(pos, he, width, by_cluster);
+                        end = if opts.wrap == TextWrap::WordsOnly {
+                            self.words_to_fit(pos, he, width)
+                        } else {
+                            self.break_at(pos, he, width, by_cluster)
+                        };
                         let mut l = self.make_line(pos, end);
-                        if !by_cluster && end - pos > 1 && visible_width(&l) > width + EPS {
+                        if !by_cluster
+                            && opts.wrap != TextWrap::WordsOnly
+                            && end - pos > 1
+                            && visible_width(&l) > width + EPS
+                        {
                             let narrower = self.break_at(pos, he, width, true);
                             if narrower > pos && narrower < end {
                                 end = narrower;

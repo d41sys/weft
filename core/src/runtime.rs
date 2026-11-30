@@ -33,7 +33,7 @@ use scrolling::{Grab, ReqKind, ScrollReq};
 
 /// Text that wraps at `width` may not fit by the last float bit; this much slack keeps a line
 /// that was measured to fit from wrapping when it is laid out again at that width.
-const WRAP_SLACK: f32 = 0.01;
+pub(crate) const WRAP_SLACK: f32 = 0.01;
 
 /// A press the primary button has begun and not yet ended.
 struct Press {
@@ -1397,13 +1397,19 @@ impl<S> Runtime<S> {
                                     height: h,
                                 };
                             }
+                            let narrowest = known.width.is_none()
+                                && matches!(avail.width, AvailableSpace::MinContent);
                             let max = known.width.or(match avail.width {
                                 AvailableSpace::Definite(w) => Some(w),
                                 AvailableSpace::MinContent => Some(0.0),
                                 AvailableSpace::MaxContent => None,
                             });
-                            let l =
-                                shape(fonts, stats, &mut caches[i], &nodes_ref[i].props, mono, max);
+                            let l = if narrowest {
+                                let spec = Spec::of(&nodes_ref[i].props, mono);
+                                caches[i].narrowest(fonts, stats, &spec)
+                            } else {
+                                shape(fonts, stats, &mut caches[i], &nodes_ref[i].props, mono, max)
+                            };
                             t.width = known.width.unwrap_or(l.size.w);
                             t.height = known.height.unwrap_or(l.size.h);
                             t
@@ -1486,6 +1492,7 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
         },
         ..tf::Style::default()
     };
+    crate::grid::style(p, &mut st);
     if let Some((w, _)) = p.border {
         st.border = taffy::geometry::Rect {
             left: tf::LengthPercentage::length(w),
