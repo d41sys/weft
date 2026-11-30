@@ -16,6 +16,7 @@
 //! type Hello there          # each character of the rest of the line is a key event
 //! focus switch              # give the focus to the element with this key
 //! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
+//! settle                    # the clock moves in steps of 16 ms until nothing is moving
 //! expect switch checked = true
 //! expect title text contains weft
 //! expect card w > 300
@@ -40,7 +41,10 @@
 //!
 //! The whole script is read before anything runs, so a typo on the last line stops it before
 //! the first. A failing line stops the run with an error that prints as `file:line: message`.
-//! Nothing in a script reads the wall clock: `tick` moves the runtime's clock by itself.
+//! Nothing in a script reads the wall clock: `tick` and `settle` move the runtime's clock
+//! (`Runtime::advance`) by themselves. What a press sets moving keeps moving, so a script
+//! `settle`s (or `tick`s) after a press before it expects a place or a colour or takes a
+//! snapshot; `settle` fails when motion has not ended after [`SETTLE_LIMIT_MS`] of that time.
 
 use std::fmt;
 use std::io::Cursor;
@@ -57,8 +61,11 @@ pub const PICTURE_TOLERANCE: f64 = 0.005;
 /// A pixel differs when any channel is further than this from the golden's.
 pub const CHANNEL_TOLERANCE: u8 = 8;
 
-/// Longest step of the clock `tick` takes, in milliseconds.
+/// Longest step of the clock `tick` and `settle` take, in milliseconds.
 const TICK_STEP_MS: u32 = 16;
+
+/// How much simulated time `settle` waits for motion to end, in milliseconds.
+pub const SETTLE_LIMIT_MS: u32 = 10_000;
 
 /// How a script runs.
 #[derive(Clone, Debug)]
@@ -224,6 +231,7 @@ enum Cmd {
     Type(String),
     Focus(String),
     Tick(u32),
+    Settle,
     Expect {
         key: String,
         field: Field,
@@ -365,6 +373,10 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 .map_err(|_| format!("`tick` wants whole milliseconds, got `{v}`"))?;
             w.end()?;
             Cmd::Tick(ms)
+        }
+        "settle" => {
+            w.end()?;
+            Cmd::Settle
         }
         "expect" => parse_expect(&mut w)?,
         "expect-missing" => {
@@ -529,6 +541,20 @@ fn execute<S>(
                 let step = left.min(TICK_STEP_MS);
                 rt.advance(step as f32 / 1000.0);
                 left -= step;
+            }
+            rt.frame();
+        }
+        Cmd::Settle => {
+            let mut waited = 0;
+            while rt.is_animating() {
+                if waited >= SETTLE_LIMIT_MS {
+                    return Err(format!(
+                        "still moving after {} s of simulated time",
+                        SETTLE_LIMIT_MS / 1000
+                    ));
+                }
+                rt.advance(TICK_STEP_MS as f32 / 1000.0);
+                waited += TICK_STEP_MS;
             }
             rt.frame();
         }
@@ -916,6 +942,8 @@ mod tests {
         assert!(parse("press-at 1 2 3").is_err());
         assert!(parse("size 0 10").is_err());
         assert!(parse("tick -5").is_err());
+        assert_eq!(parse("settle"), Ok(Some(Cmd::Settle)));
+        assert!(parse("settle now").is_err());
         assert!(parse("snapshot ../x").is_err());
         assert!(parse("frobnicate").is_err());
     }

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use weft::motion::Motion;
 use weft::script::{self, Options};
 use weft::{Align, Color, El, Justify, KeyEvent, Role, Runtime, col, el, row, text};
 
@@ -14,13 +15,20 @@ struct Scene {
     on: bool,
     /// Only the colour of the switch's track changes with it: the tree stays the same.
     accent: bool,
+    /// Seconds the knob takes to slide to its side; 0 for a jump.
+    glide: f32,
     keys: Vec<KeyEvent>,
 }
 
 fn scene(accent: bool) -> Runtime<Scene> {
+    glide_scene(accent, 0.0)
+}
+
+fn glide_scene(accent: bool, glide: f32) -> Runtime<Scene> {
     let state = Scene {
         on: false,
         accent,
+        glide,
         keys: Vec::new(),
     };
     Runtime::new(state, view, (240.0, 160.0), 1.0, false)
@@ -61,12 +69,18 @@ fn view(s: &Scene) -> El<Scene> {
                     .align(Align::Center)
                     .justify(if s.on { Justify::End } else { Justify::Start })
                     .on_press(|s: &mut Scene| s.on = !s.on)
-                    .child(
-                        el().key("knob")
+                    .child({
+                        let knob = el()
+                            .key("knob")
                             .size(24.0, 24.0)
                             .radius(12.0)
-                            .fill(Color::WHITE),
-                    ),
+                            .fill(Color::WHITE);
+                        if s.glide > 0.0 {
+                            knob.animate(Motion::ease(s.glide))
+                        } else {
+                            knob
+                        }
+                    }),
             ),
     )
 }
@@ -151,6 +165,30 @@ tick 100
     );
     let last = rt.state().keys.last().unwrap();
     assert!(last.mods.cmd && last.mods.shift && !last.mods.alt && !last.mods.ctrl);
+}
+
+#[test]
+fn tick_and_settle_move_the_clock_until_the_motion_ends() {
+    let dir = TempDir::new();
+    let mut rt = glide_scene(false, 0.2);
+    // The knob starts at the switch's left padding and ends 6 px of padding and its own
+    // 24 px short of the switch's right edge.
+    let start = rt.rect_of("knob").unwrap().x;
+    let end = start + 50.0 - 6.0 - 24.0;
+    let source = format!(
+        "expect knob x = {start}\npress switch\ntick 48\nexpect knob x > {start}\n\
+         expect knob x < {end}\nsettle\nexpect knob x = {end}\nsettle\n"
+    );
+    script::run(&mut rt, &source, &options(&dir)).unwrap();
+}
+
+#[test]
+fn settle_gives_up_on_motion_that_does_not_end() {
+    let dir = TempDir::new();
+    let mut rt = glide_scene(false, 60.0);
+    let err = script::run(&mut rt, "press switch\n\nsettle\n", &options(&dir)).unwrap_err();
+    assert_eq!(err.line, 3);
+    assert_eq!(err.message, "still moving after 10 s of simulated time");
 }
 
 #[test]

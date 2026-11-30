@@ -3,21 +3,33 @@
 #   cargo run -p weft --example hello -- --script core/scripts/hello.weft
 #
 # The goldens are core/tests/snapshots/hello-light.*; WEFT_UPDATE_SNAPSHOTS=1 writes them again.
+# The knob slides and the track fades, so the script lets the motion end (`settle`) before it
+# looks at a place or a picture.
 expect card w = 380
 expect switch checked = false
 expect switch label = Notifications off
+expect knob x = 438
 expect-missing dialog
 
 press switch
 expect switch checked = true
 expect switch label = Notifications on
 
+# Part of the way: the knob has left its place and has not reached the other end (458).
+tick 48
+expect knob x > 438
+expect knob x < 458
+settle
+expect knob x = 458
+
 # Tab reaches the switch, Space flips it back; the ring shows because a key moved the focus.
 key Tab
 expect switch focused = true
 key Space
+settle
 expect switch checked = false
 expect switch label = Notifications off
+expect knob x = 438
 snapshot hello-light
 
 # The pointer: over the switch it is hovered, away from it it is not.
@@ -26,4 +38,6 @@ expect switch hovered = true
 move 5 5
 expect switch hovered = false
 press-at 460 261
+settle
 expect switch checked = true
+expect knob x = 458

@@ -6,6 +6,7 @@ expect swatch-page w = 100
 snapshot tokens-light
 
 press scheme
+settle
 dark on
 expect scheme label = Use light
 snapshot tokens-dark
