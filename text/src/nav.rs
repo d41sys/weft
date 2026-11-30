@@ -164,6 +164,21 @@ pub(crate) fn hit_test(layout: &TextLayout, p: Point) -> usize {
     offset_at(layout, line, p.x)
 }
 
+/// The caret stops of a line in logical order: the byte offset and horizontal place of each
+/// cluster's start, then of the line's end.
+pub(crate) fn caret_stops(layout: &TextLayout, line: usize) -> Vec<(usize, f32)> {
+    layout
+        .lines
+        .get(line)
+        .map(|l| {
+            stops(layout, l)
+                .into_iter()
+                .map(|s| (s.offset, s.x))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 pub(crate) fn caret_rect(layout: &TextLayout, offset: usize) -> Rect {
     let Some(line) = layout.lines.get(line_of(layout, offset)) else {
         return Rect::new(0.0, 0.0, 1.0, 0.0);

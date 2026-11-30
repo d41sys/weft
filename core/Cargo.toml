@@ -9,6 +9,7 @@ description = "Elements built in code, a runtime that lays them out and paints t
 name = "weft"
 
 [dependencies]
+accesskit.workspace = true
 weft-base.workspace = true
 weft-anim.workspace = true
 weft-text.workspace = true

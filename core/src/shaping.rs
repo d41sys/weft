@@ -31,6 +31,12 @@ pub struct Stats {
     pub rows_built: u64,
     /// Elements in the kept tree now (not cumulative: what is alive as of the last frame).
     pub elements_alive: u64,
+    /// Nodes of the accessibility tree sent to the attached tool.
+    pub a11y_nodes_sent: u64,
+    /// Times the accessibility tree was built from the kept nodes.
+    pub a11y_walks: u64,
+    /// Live-region announcements made.
+    pub a11y_announced: u64,
 }
 
 #[derive(Default)]

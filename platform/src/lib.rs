@@ -6,8 +6,13 @@
 //! `render_image` draws a display list offscreen; `clipboard_read` and `clipboard_write` are the
 //! general pasteboard as plain text.
 //!
+//! A window can be read by assistive tools: the scene answers `Scene::a11y_*` (the tree is built
+//! only while a tool is attached), and the window hands a tool the updates and the scene its
+//! requests.
+//!
 //! Frames are drawn on demand only: after input, or while the scene reports motion in flight.
 
+mod a11y;
 mod gpu;
 mod scene;
 mod system;

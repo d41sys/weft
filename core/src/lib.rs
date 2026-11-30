@@ -47,6 +47,7 @@
 //! kept as positions in the tree (keys and rows), not as elements.
 //! `run` shows the same runtime in a window.
 
+mod a11y;
 mod act;
 mod cli;
 mod cx;
@@ -66,6 +67,7 @@ mod select;
 mod shaping;
 mod theme;
 
+pub use a11y::{Live, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
@@ -167,6 +169,26 @@ impl<S> Scene for Runtime<S> {
 
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {
         self.parts()
+    }
+
+    fn a11y_set_active(&mut self, active: bool) {
+        Runtime::set_a11y_active(self, active);
+    }
+
+    fn a11y_tree(&mut self) -> Option<accesskit::TreeUpdate> {
+        Some(Runtime::a11y_tree_update(self))
+    }
+
+    fn a11y_update(&mut self) -> Option<accesskit::TreeUpdate> {
+        Runtime::a11y_update(self)
+    }
+
+    fn a11y_action(&mut self, request: accesskit::ActionRequest) {
+        Runtime::a11y_action(self, request);
+    }
+
+    fn a11y_delay(&self) -> Option<f32> {
+        Runtime::a11y_delay(self)
     }
 }
 

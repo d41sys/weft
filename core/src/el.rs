@@ -264,6 +264,8 @@ pub(crate) struct Props<S> {
     pub copy_prefix: Option<String>,
     /// The Markdown this element was made from, for copying as Markdown.
     pub source: Option<Box<SourceRef>>,
+    /// What the element says to assistive tools beyond its role and label.
+    pub a11y: crate::a11y::A11yProps,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -342,6 +344,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             copy_after: None,
             copy_prefix: None,
             source: None,
+            a11y: Default::default(),
         },
         children: Vec::new(),
         memo: None,

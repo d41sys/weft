@@ -39,6 +39,11 @@
 //! expect card w > 300
 //! expect chat scroll_y = 120
 //! expect chat at_end = true
+//! a11y on                   # an assistive tool is attached: the tree for it is built from now
+//!                           # on (`a11y off` detaches it)
+//! expect-a11y save role = button
+//! expect-a11y save states contains disabled
+//! a11y out.json             # the tree the tool has, written to a file
 //! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard; `\n`, `\t` and
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
 //! expect-missing dialog     # no element has this key
@@ -56,6 +61,14 @@
 //! The value is the rest of the line; put it in double quotes to keep spaces at its ends. A
 //! missing text or label reads as the empty string, a missing flag as `false`. A number
 //! equals another when they differ by less than 0.005.
+//!
+//! `expect-a11y <key> <field> <op> <value>` reads the node the tool has for the element with
+//! this key (it needs `a11y on`): `field` is `role` (the tool's names, as `text-input`),
+//! `name`, `value`, `states` (any of `checked unchecked expanded collapsed disabled focused
+//! multiline read-only selected`; with `contains` it asks whether one is there, with `=` it is
+//! the whole list in alphabetical order, joined by commas), `actions` (a list the same way),
+//! or `set_size`, `position` (counted from 1), `x y w h` (numbers). Elements that are only
+//! structure have no node of their own, and so can be found only when they have a key.
 //!
 //! `snapshot <name>` writes `<name>.png` and `<name>.json` in `Options::snapshots` when
 //! `Options::update` is set (the command line sets it with `WEFT_UPDATE_SNAPSHOTS=1`);
@@ -91,6 +104,9 @@ const TICK_STEP_MS: u32 = 16;
 
 /// What a command for an input method says when no field can be changed.
 const NO_FIELD: &str = "no text field that can be changed has the focus";
+
+/// What a command that reads the accessibility tree says when none is built.
+const NO_TOOL: &str = "no assistive tool is attached: write `a11y on` first";
 
 /// How much simulated time `settle` waits for motion to end, in milliseconds.
 pub const SETTLE_LIMIT_MS: u32 = 10_000;
@@ -306,6 +322,14 @@ enum Cmd {
         field: Field,
         op: Op,
         want: Want,
+    },
+    A11y(bool),
+    A11yDump(PathBuf),
+    ExpectA11y {
+        key: String,
+        field: String,
+        op: String,
+        want: String,
     },
     ExpectClipboard(String),
     ExpectMissing(String),
@@ -531,6 +555,12 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             Cmd::Settle
         }
         "expect" => parse_expect(&mut w)?,
+        "expect-a11y" => parse_expect_a11y(&mut w)?,
+        "a11y" => match w.word("`on`, `off` or a file")? {
+            "on" => Cmd::A11y(true),
+            "off" => Cmd::A11y(false),
+            file => Cmd::A11yDump(PathBuf::from(file)),
+        },
         "expect-clipboard" => {
             let raw = w.rest.trim();
             if raw.is_empty() {
@@ -658,6 +688,37 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         field,
         op,
         want,
+    })
+}
+
+fn parse_expect_a11y(w: &mut Words) -> Result<Cmd, String> {
+    let key = w.word("a key")?.to_string();
+    let field = w.word("a field")?.to_string();
+    if !crate::a11y::FIELDS.split(' ').any(|f| f == field) {
+        return Err(format!(
+            "`{field}` is not a field; the fields are {}",
+            crate::a11y::FIELDS
+        ));
+    }
+    let op = w.word("an operator")?.to_string();
+    if !["=", "!=", "<", ">", "contains"].contains(&op.as_str()) {
+        return Err(format!(
+            "`{op}` is not an operator; the operators are = != < > contains"
+        ));
+    }
+    let raw = w.rest.trim();
+    if raw.is_empty() {
+        return Err("`expect-a11y` needs a value".into());
+    }
+    let want = match raw.strip_prefix('"').and_then(|r| r.strip_suffix('"')) {
+        Some(inner) if raw.len() >= 2 => inner,
+        _ => raw,
+    };
+    Ok(Cmd::ExpectA11y {
+        key,
+        field,
+        op,
+        want: want.to_string(),
     })
 }
 
@@ -821,6 +882,20 @@ fn execute<S>(
             op,
             want,
         } => expect(&rt.tree(), key, *field, *op, want)?,
+        Cmd::A11y(on) => rt.set_a11y_active(*on),
+        Cmd::A11yDump(path) => {
+            let tree = rt.a11y_json().ok_or(NO_TOOL)?;
+            write(path, tree_text(&tree).as_bytes())?;
+        }
+        Cmd::ExpectA11y {
+            key,
+            field,
+            op,
+            want,
+        } => {
+            let tree = rt.a11y_json().ok_or(NO_TOOL)?;
+            crate::a11y::check(&tree, key, field, op, want)?;
+        }
         Cmd::ExpectClipboard(want) => {
             let have = rt.clipboard();
             if have.as_deref() != Some(want.as_str()) {

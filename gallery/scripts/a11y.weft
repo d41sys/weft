@@ -1,0 +1,32 @@
+# What an assistive tool is given by the gallery: names, roles and states of the sidebar and the
+# buttons, the text of a field, and the place of a row of the long list.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/a11y.weft
+a11y on
+expect-a11y nav-buttons role = list-item
+expect-a11y nav-buttons name = Buttons and states
+press nav-buttons
+settle
+expect-a11y notify role = switch
+expect-a11y notify states contains checked
+expect-a11y primary-off states contains disabled
+expect-a11y plus actions contains click
+press notify
+settle
+expect-a11y notify states contains unchecked
+
+press nav-fields
+settle
+focus name
+type Việt Nam
+expect-a11y name role = text-input
+expect-a11y name value = Việt Nam
+expect-a11y name states contains focused
+
+press nav-long
+settle
+expect-a11y log role = scroll-view
+expect-a11y row-0 role = list-item
+expect-a11y row-0 position = 1
+expect-a11y row-0 set_size = 10000
+expect-a11y rows set_size = 10000

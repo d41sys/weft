@@ -36,6 +36,8 @@ weft-platform = { path = "platform" }
 weft = { path = "core" }
 weft-md = { path = "md" }
 
+accesskit = "0.25"
+accesskit_winit = { version = "0.34", default-features = false, features = ["rwh_06"] }
 bytemuck = { version = "1.25.2", features = ["derive"] }
 objc2 = "0.5"
 objc2-app-kit = { version = "0.2", default-features = false }
