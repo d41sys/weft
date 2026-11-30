@@ -137,6 +137,7 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.border.map(|(w, _)| w) == b.border.map(|(w, _)| w)
         && a.font_size == b.font_size
         && a.weight == b.weight
+        && a.grid == b.grid
         && a.para.layout_eq(&b.para)
         && a.scroll == b.scroll
         && a.list.is_some() == b.list.is_some()

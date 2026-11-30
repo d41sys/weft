@@ -14,6 +14,7 @@ mod pages;
 
 use weft::motion::Motion;
 use weft::{Act, Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, Theme, col, el, row, text};
+use weft_md::Markdown;
 
 use kit::View;
 
@@ -30,10 +31,12 @@ pub enum Page {
     Tokens,
     Icons,
     RichText,
+    Markdown,
+    Streaming,
 }
 
 impl Page {
-    pub const ALL: [Page; 10] = [
+    pub const ALL: [Page; 12] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -44,6 +47,8 @@ impl Page {
         Page::Tokens,
         Page::Icons,
         Page::RichText,
+        Page::Markdown,
+        Page::Streaming,
     ];
 
     pub fn name(self) -> &'static str {
@@ -58,6 +63,8 @@ impl Page {
             Page::Tokens => "Tokens",
             Page::Icons => "Icons",
             Page::RichText => "Rich text",
+            Page::Markdown => "Markdown",
+            Page::Streaming => "Streaming",
         }
     }
 
@@ -75,6 +82,8 @@ impl Page {
             Page::Tokens => "tokens",
             Page::Icons => "icons",
             Page::RichText => "rich",
+            Page::Markdown => "markdown",
+            Page::Streaming => "streaming",
         }
     }
 
@@ -97,6 +106,12 @@ impl Page {
             }
             Page::RichText => {
                 "Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
+            }
+            Page::Markdown => {
+                "Headings, lists, quotes, tables, coloured code, images and links, from text."
+            }
+            Page::Streaming => {
+                "A reply that arrives in pieces: only its last block is parsed and shaped again."
             }
         }
     }
@@ -142,6 +157,16 @@ pub struct Gallery {
     /// Long list: how many rows, and the id of row 0 (it goes down as rows are added above).
     pub list_count: usize,
     pub list_origin: i64,
+    /// Markdown: the long document, and the link last followed (`link`).
+    pub markdown: Markdown<Gallery>,
+    /// Streaming: the reply so far, and how many of its pieces have come.
+    pub stream: Markdown<Gallery>,
+    pub sent: usize,
+}
+
+/// What a link in a document does: the page says which it was.
+fn follow(s: &mut Gallery, _: &mut Act, url: &str) {
+    s.link = Some(url.to_string());
 }
 
 impl Gallery {
@@ -159,6 +184,13 @@ impl Gallery {
             lines: 18,
             list_count: 10_000,
             list_origin: 0,
+            markdown: {
+                let mut doc = Markdown::new().key("doc").on_link(follow);
+                doc.set(pages::SAMPLE);
+                doc
+            },
+            stream: Markdown::new().key("reply").on_link(follow),
+            sent: 0,
         }
     }
 }
@@ -267,6 +299,8 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Tokens => pages::tokens(t),
         Page::Icons => pages::icons(s, t),
         Page::RichText => pages::rich_text(s, t),
+        Page::Markdown => pages::markdown(s, cx),
+        Page::Streaming => pages::streaming(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))

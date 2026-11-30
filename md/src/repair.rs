@@ -1,0 +1,572 @@
+//! What of a block that is still being written is shown.
+//!
+//! The text at the end of a streaming reply is not finished: a `**` has not been closed, a
+//! code fence is open, a table row is half written, a line of `-` could be a rule, a list or the
+//! underline of a heading. Drawn as it stands, each of those flashes stray marks and
+//! restyles the text when the next character comes. `visible` returns the text to parse instead:
+//!
+//! - a last line that is nothing yet (a bullet with no text, a lone `#`, `---`, `|`, one or two
+//!   backticks, a fence that has no newline) is left out until it is more;
+//! - an unclosed `**`, `*`, `_`, `~~`, `` ` `` or link `[text](par` is closed at the end, so
+//!   it parses as the closed form would; one that has no text after it yet is left out;
+//! - an open code fence ends without its closing line, and a closing line half typed is left out.
+//!
+//! Only the open block is changed, and only at its end: what comes before is the text as written.
+//! The work is linear in the length of the open block.
+
+use std::borrow::Cow;
+use std::collections::HashMap;
+
+/// The text of `tail`, the source from the start of the open block, as it is drawn.
+pub fn visible(tail: &str) -> Cow<'_, str> {
+    let last_start = tail.rfind('\n').map_or(0, |p| p + 1);
+    let fences = scan(&tail[..last_start]);
+    let partial = &tail[last_start..];
+    let mut end = tail.len();
+    if !partial.is_empty() {
+        let hide = match fences.open {
+            Some((ch, len)) => {
+                let t = partial.trim();
+                !t.is_empty() && t.len() < len && t.bytes().all(|b| b == ch)
+            }
+            None => could_become_more(partial),
+        };
+        if hide {
+            end = last_start;
+        }
+    }
+    let shown = &tail[..end];
+    if fences.open.is_some() {
+        return Cow::Borrowed(shown);
+    }
+    let seg = fences.segment.min(shown.len());
+    let segment = &shown[seg..];
+    if segment.is_empty() || segment.trim_start().starts_with('<') {
+        return Cow::Borrowed(shown);
+    }
+    match close_inline(segment) {
+        None => Cow::Borrowed(shown),
+        Some((keep, suffix)) => {
+            let mut s = String::with_capacity(seg + keep + suffix.len());
+            s.push_str(&shown[..seg + keep]);
+            s.push_str(&suffix);
+            Cow::Owned(s)
+        }
+    }
+}
+
+/// Whether the last, unfinished line of a block could still turn into something else once it
+/// has more characters, so that drawing it now would be drawn again.
+fn could_become_more(line: &str) -> bool {
+    let t = line.trim_end();
+    let s = t.trim_start();
+    if s.is_empty() || t.len() - s.len() >= 4 {
+        return false;
+    }
+    let mut s = s;
+    let mut quoted = false;
+    while let Some(rest) = s.strip_prefix('>') {
+        s = rest.trim_start();
+        quoted = true;
+    }
+    if quoted && s.is_empty() {
+        return true;
+    }
+    if matches!(s, "-" | "*" | "+") {
+        return true;
+    }
+    // A task mark being typed: `- [`, `- [ `, `- [x]`.
+    if let Some(rest) = s
+        .strip_prefix("- ")
+        .or_else(|| s.strip_prefix("* "))
+        .or_else(|| s.strip_prefix("+ "))
+        && rest.starts_with('[')
+        && rest.len() <= 3
+        && rest
+            .bytes()
+            .all(|b| matches!(b, b'[' | b']' | b' ' | b'x' | b'X'))
+    {
+        return true;
+    }
+    let digits = s.bytes().take_while(u8::is_ascii_digit).count();
+    if (1..=9).contains(&digits) && matches!(&s[digits..], "." | ")") {
+        return true;
+    }
+    if s.len() <= 6 && s.bytes().all(|b| b == b'#') {
+        return true;
+    }
+    // A rule, the underline of a heading, or a bold or italic mark with nothing after it.
+    if s.bytes()
+        .all(|b| matches!(b, b'-' | b'=' | b'*' | b'_' | b'+'))
+    {
+        return true;
+    }
+    if s.len() < 3 && (s.bytes().all(|b| b == b'`') || s.bytes().all(|b| b == b'~')) {
+        return true;
+    }
+    s.starts_with("```") || s.starts_with("~~~") || s.starts_with('|')
+}
+
+/// What the complete lines of a block say about fences.
+struct Fences {
+    /// A fence that is open at the end: its character and how many it is made of.
+    open: Option<(u8, usize)>,
+    /// Where the text that may still hold an open mark starts: after the last blank line, or the
+    /// last fence.
+    segment: usize,
+}
+
+/// A line without what comes before its text: the room, quote marks, a list mark.
+fn bare(line: &str) -> &str {
+    let mut s = line.trim_start();
+    while let Some(rest) = s.strip_prefix('>') {
+        s = rest.trim_start();
+    }
+    for mark in ["- ", "* ", "+ "] {
+        if let Some(rest) = s.strip_prefix(mark) {
+            return rest.trim_start();
+        }
+    }
+    let digits = s.bytes().take_while(u8::is_ascii_digit).count();
+    if (1..=9).contains(&digits) && (s[digits..].starts_with(". ") || s[digits..].starts_with(") "))
+    {
+        return s[digits + 2..].trim_start();
+    }
+    s
+}
+
+/// A run of at least three backticks or tildes at the start of `line` (backticks have no
+/// backtick after them on the line): its character and length.
+fn fence_of(line: &str) -> Option<(u8, usize)> {
+    let b = line.as_bytes();
+    let ch = *b.first()?;
+    if ch != b'`' && ch != b'~' {
+        return None;
+    }
+    let n = b.iter().take_while(|&&c| c == ch).count();
+    if n < 3 || (ch == b'`' && line[n..].contains('`')) {
+        return None;
+    }
+    Some((ch, n))
+}
+
+fn scan(complete: &str) -> Fences {
+    let mut open: Option<(u8, usize)> = None;
+    let mut segment = 0;
+    let mut off = 0;
+    for line in complete.split_inclusive('\n') {
+        let next = off + line.len();
+        let text = line.trim_end_matches(['\n', '\r']);
+        let s = bare(text);
+        match open {
+            Some((ch, len)) => {
+                let t = s.trim_end();
+                if t.len() >= len && t.bytes().all(|b| b == ch) {
+                    open = None;
+                    segment = next;
+                }
+            }
+            None => {
+                if let Some(f) = fence_of(s) {
+                    open = Some(f);
+                } else if text.trim().is_empty() {
+                    segment = next;
+                }
+            }
+        }
+        off = next;
+    }
+    Fences { open, segment }
+}
+
+// ---- Marks that are not closed ----
+
+#[derive(Debug)]
+enum Kind {
+    /// A run of `*`, `_` or (as two) `~`, with this many of it still open.
+    Mark { ch: u8, left: usize },
+    /// A code span opened by this many backticks.
+    Code(usize),
+    /// The `(` of a link's address, with the quote of its title open (0: none).
+    Dest(u8),
+    /// A `[` that no `]` has met.
+    Bracket,
+}
+
+#[derive(Debug)]
+struct Open {
+    kind: Kind,
+    pos: usize,
+    end: usize,
+}
+
+fn is_punct(c: char) -> bool {
+    c.is_ascii_punctuation() || (!c.is_alphanumeric() && !c.is_whitespace())
+}
+
+/// The end of the text to keep, and what to add after it, so that every mark open at the end of
+/// `seg` is closed. `None` when there is nothing to do.
+fn close_inline(seg: &str) -> Option<(usize, String)> {
+    let b = seg.as_bytes();
+    let runs = backtick_runs(b);
+    let mut st: Vec<Open> = Vec::new();
+    let mut i = 0;
+    let mut line_start = true;
+    // A run of marks at the very end that opens and closes nothing.
+    let mut stray: Option<usize> = None;
+    while i < b.len() {
+        if line_start {
+            line_start = false;
+            let (skip, new_block) = block_mark(&seg[i..]);
+            if new_block {
+                st.clear();
+            }
+            i += skip;
+            continue;
+        }
+        let c = b[i];
+        match c {
+            b'\n' => {
+                line_start = true;
+                i += 1;
+            }
+            b'\\' => i += 2,
+            b'`' => {
+                // A backtick that an escape cut a run short of starts no code span.
+                let Ok(at) = runs.binary_search_by_key(&i, |r| r.pos) else {
+                    i += 1;
+                    continue;
+                };
+                let run = &runs[at];
+                match run.next_same {
+                    Some(n) => i = runs[n].pos + runs[n].len,
+                    None => {
+                        st.push(Open {
+                            kind: Kind::Code(run.len),
+                            pos: i,
+                            end: i + run.len,
+                        });
+                        break;
+                    }
+                }
+            }
+            b'*' | b'_' | b'~' => {
+                let n = b[i..].iter().take_while(|&&x| x == c).count();
+                if c == b'~' && n != 2 {
+                    // A single tilde, or three, is not a mark; at the very end it may be the
+                    // start of one.
+                    if seg[i + n..].trim().is_empty() {
+                        stray = Some(i);
+                    }
+                    i += n;
+                    continue;
+                }
+                let prev = seg[..i].chars().next_back().unwrap_or(' ');
+                let next = seg[i + n..].chars().next().unwrap_or(' ');
+                let left = !next.is_whitespace()
+                    && (!is_punct(next) || prev.is_whitespace() || is_punct(prev));
+                let right = !prev.is_whitespace()
+                    && (!is_punct(prev) || next.is_whitespace() || is_punct(next));
+                let (can_open, can_close) = if c == b'_' {
+                    (
+                        left && (!right || is_punct(prev)),
+                        right && (!left || is_punct(next)),
+                    )
+                } else {
+                    (left, right)
+                };
+                let mut rest = n;
+                while can_close && rest > 0 {
+                    // The nearest open mark of this character, not past a link's text.
+                    let found = st.iter().rposition(
+                        |o| matches!(o.kind, Kind::Mark { ch, left } if ch == c && left > 0),
+                    );
+                    let Some(k) = found else { break };
+                    if st[k + 1..]
+                        .iter()
+                        .any(|o| matches!(o.kind, Kind::Bracket | Kind::Dest(_)))
+                    {
+                        break;
+                    }
+                    st.truncate(k + 1);
+                    if let Kind::Mark { left, .. } = &mut st[k].kind {
+                        let used = rest.min(*left);
+                        *left -= used;
+                        rest -= used;
+                        if *left == 0 {
+                            st.pop();
+                        }
+                    }
+                }
+                if rest > 0 && can_open {
+                    st.push(Open {
+                        kind: Kind::Mark { ch: c, left: rest },
+                        pos: i,
+                        end: i + n,
+                    });
+                } else if rest == n && seg[i + n..].trim().is_empty() {
+                    stray = Some(i);
+                }
+                i += n;
+            }
+            b'[' => {
+                st.push(Open {
+                    kind: Kind::Bracket,
+                    pos: i,
+                    end: i + 1,
+                });
+                i += 1;
+            }
+            b']' => {
+                i += 1;
+                if let Some(k) = st.iter().rposition(|o| matches!(o.kind, Kind::Bracket)) {
+                    st.truncate(k);
+                    if b.get(i) == Some(&b'(') {
+                        match dest_end(b, i) {
+                            Ok(end) => i = end,
+                            Err(quote) => {
+                                st.push(Open {
+                                    kind: Kind::Dest(quote),
+                                    pos: i,
+                                    end: b.len(),
+                                });
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    // A mark with nothing after it yet is not drawn; the others are closed after the text.
+    let mut keep = stray.unwrap_or(seg.len());
+    loop {
+        let t = seg[..keep].trim_end().len();
+        match st.last() {
+            Some(o) if matches!(o.kind, Kind::Mark { .. } | Kind::Code(_)) && o.end >= t => {
+                keep = o.pos;
+                st.pop();
+            }
+            Some(o) if matches!(o.kind, Kind::Bracket) && o.end >= t => {
+                // A bracket that has nothing in it yet stays: it may be text.
+                st.pop();
+            }
+            _ => break,
+        }
+    }
+    let mut suffix = String::new();
+    for o in st.iter().rev() {
+        match o.kind {
+            Kind::Mark { ch, left } => suffix.extend(std::iter::repeat_n(ch as char, left)),
+            Kind::Code(n) => suffix.extend(std::iter::repeat_n('`', n)),
+            Kind::Dest(q) => {
+                if q != 0 {
+                    suffix.push(q as char);
+                }
+                suffix.push(')');
+            }
+            Kind::Bracket => {}
+        }
+    }
+    if suffix.is_empty() {
+        return (keep < seg.len()).then_some((keep, suffix));
+    }
+    // Marks close against the last letter, not a space that came before them.
+    let keep = seg[..keep].trim_end().len();
+    Some((keep, suffix))
+}
+
+/// What a line starts with that is not its text: how many bytes, and whether it begins a block
+/// (a list item, a heading, a quote) so that what was open before does not reach into it.
+fn block_mark(line: &str) -> (usize, bool) {
+    let b = line.as_bytes();
+    let mut i = 0;
+    while i < b.len() && b[i] == b' ' {
+        i += 1;
+    }
+    let mut new_block = false;
+    while i < b.len() && b[i] == b'>' {
+        new_block = true;
+        i += 1;
+        while i < b.len() && b[i] == b' ' {
+            i += 1;
+        }
+    }
+    let rest = &line[i..];
+    let rb = rest.as_bytes();
+    let list =
+        matches!(rb.first(), Some(b'-' | b'*' | b'+')) && matches!(rb.get(1), Some(b' ' | b'\t'));
+    if list {
+        return (i + 2, true);
+    }
+    let digits = rb.iter().take_while(|c| c.is_ascii_digit()).count();
+    if (1..=9).contains(&digits)
+        && matches!(rb.get(digits), Some(b'.' | b')'))
+        && matches!(rb.get(digits + 1), Some(b' ' | b'\t'))
+    {
+        return (i + digits + 2, true);
+    }
+    let hashes = rb.iter().take_while(|&&c| c == b'#').count();
+    if (1..=6).contains(&hashes) && matches!(rb.get(hashes), Some(b' ' | b'\t')) {
+        return (i + hashes + 1, true);
+    }
+    (i, new_block)
+}
+
+/// A run of backticks, and where the next run of the same length is.
+struct Run {
+    pos: usize,
+    len: usize,
+    next_same: Option<usize>,
+}
+
+fn backtick_runs(b: &[u8]) -> Vec<Run> {
+    let mut runs = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'`' {
+            let len = b[i..].iter().take_while(|&&c| c == b'`').count();
+            runs.push(Run {
+                pos: i,
+                len,
+                next_same: None,
+            });
+            i += len;
+        } else {
+            i += 1;
+        }
+    }
+    let mut last: HashMap<usize, usize> = HashMap::new();
+    for k in (0..runs.len()).rev() {
+        runs[k].next_same = last.insert(runs[k].len, k);
+    }
+    runs
+}
+
+/// Where the address that opens with `(` at `open` ends (after its `)`), or, when the text ends
+/// first, the quote of a title that is open at the end (0: none).
+fn dest_end(b: &[u8], open: usize) -> Result<usize, u8> {
+    let mut depth = 0usize;
+    let mut quote = 0u8;
+    let mut i = open;
+    while i < b.len() {
+        let c = b[i];
+        if c == b'\\' {
+            i += 2;
+            continue;
+        }
+        if quote != 0 {
+            if c == quote {
+                quote = 0;
+            }
+        } else if (c == b'"' || c == b'\'') && i > open && b[i - 1] == b' ' {
+            quote = c;
+        } else if c == b'(' {
+            depth += 1;
+        } else if c == b')' {
+            depth -= 1;
+            if depth == 0 {
+                return Ok(i + 1);
+            }
+        }
+        i += 1;
+    }
+    Err(quote)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shown(s: &str) -> String {
+        visible(s).into_owned()
+    }
+
+    #[test]
+    fn open_marks_are_closed() {
+        assert_eq!(shown("a **bold"), "a **bold**");
+        assert_eq!(shown("a *it"), "a *it*");
+        assert_eq!(shown("a _it"), "a _it_");
+        assert_eq!(shown("a ~~gone"), "a ~~gone~~");
+        assert_eq!(shown("a `code"), "a `code`");
+        assert_eq!(shown("a ``co`de"), "a ``co`de``");
+        assert_eq!(shown("***both"), "***both***");
+        assert_eq!(shown("*a **b"), "*a **b***");
+        assert_eq!(shown("**a `b"), "**a `b`**");
+        assert_eq!(shown("a [t](http://x.y/p"), "a [t](http://x.y/p)");
+        assert_eq!(shown("a [t](u \"ti"), "a [t](u \"ti\")");
+        assert_eq!(shown("**[t](u"), "**[t](u)**");
+    }
+
+    #[test]
+    fn closed_and_literal_marks_are_left() {
+        for s in [
+            "a **bold** b",
+            "2 * 3 * 4",
+            "snake_case_name",
+            "a `x` b",
+            "a [t](u) b",
+            "a \\*b",
+            "a [b",
+            "a ~one~ b",
+            "a ~ b",
+        ] {
+            assert_eq!(shown(s), s);
+        }
+    }
+
+    #[test]
+    fn a_mark_with_nothing_after_it_is_left_out() {
+        assert_eq!(shown("a **"), "a ");
+        assert_eq!(shown("a **b **"), "a **b**");
+        assert_eq!(shown("a `"), "a ");
+        assert_eq!(shown("a [t]("), "a [t]()");
+    }
+
+    #[test]
+    fn a_last_line_that_is_not_yet_anything_is_left_out() {
+        assert_eq!(shown("a\n-"), "a\n");
+        assert_eq!(shown("a\n---"), "a\n");
+        assert_eq!(shown("a\n=="), "a\n");
+        assert_eq!(shown("a\n1."), "a\n");
+        assert_eq!(shown("a\n##"), "a\n");
+        assert_eq!(shown("a\n>"), "a\n");
+        assert_eq!(shown("a\n|"), "a\n");
+        assert_eq!(
+            shown("| a | b |\n|---|---|\n| 1 | 2"),
+            "| a | b |\n|---|---|\n"
+        );
+        assert_eq!(shown("a\n``"), "a\n");
+        assert_eq!(shown("a\n```ru"), "a\n");
+        // A line that is more is shown.
+        assert_eq!(shown("a\n- b"), "a\n- b");
+        assert_eq!(shown("a\n--x"), "a\n--x");
+    }
+
+    #[test]
+    fn an_open_fence_is_not_repaired_inside_and_loses_a_half_closer() {
+        assert_eq!(shown("```rs\nlet a = **b;\n"), "```rs\nlet a = **b;\n");
+        assert_eq!(shown("```rs\nlet a;\n``"), "```rs\nlet a;\n");
+        assert_eq!(shown("```rs\nlet a;\n````"), "```rs\nlet a;\n````");
+        assert_eq!(shown("```rs\nx\n```\na **b"), "```rs\nx\n```\na **b**");
+    }
+
+    #[test]
+    fn marks_do_not_reach_across_list_items_or_blank_lines() {
+        assert_eq!(shown("- a *b\n- c"), "- a *b\n- c");
+        assert_eq!(shown("a *b\n\nc"), "a *b\n\nc");
+        assert_eq!(shown("- a\n- c **d"), "- a\n- c **d**");
+    }
+
+    #[test]
+    fn long_texts_finish() {
+        let mut s = String::new();
+        for k in 0..20_000 {
+            s.push_str(&format!("a`{}`` x ", "`".repeat(1 + k % 7)));
+        }
+        // A matcher that looks back over every earlier run would not finish.
+        let out = shown(&s);
+        assert!(out.len() >= s.len());
+    }
+}

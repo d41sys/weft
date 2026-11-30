@@ -287,10 +287,58 @@
         },
         {
           "bounds": {
-            "h": 209.0,
+            "h": 36.0,
             "w": 190.0,
             "x": 21.0,
             "y": 497.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 66.9580078125,
+                "x": 33.0,
+                "y": 506.5
+              },
+              "role": "text",
+              "text": "Markdown"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-markdown",
+          "label": "Markdown",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 537.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 65.84375,
+                "x": 33.0,
+                "y": 546.5
+              },
+              "role": "text",
+              "text": "Streaming"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-streaming",
+          "label": "Streaming",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 129.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 577.0
           },
           "role": "generic"
         },

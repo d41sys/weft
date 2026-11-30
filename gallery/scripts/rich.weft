@@ -36,7 +36,7 @@ expect links/link-0 hovered = false
 expect links hovered = true
 
 # Tab walks from the sidebar to the links in order; Enter follows the focused one.
-focus nav-rich
+focus nav-streaming
 key Tab
 expect links/link-0 focused = true
 snapshot rich-focus-light

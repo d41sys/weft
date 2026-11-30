@@ -7,6 +7,7 @@ description = "Pages that show what weft can draw today, built on the core alone
 
 [dependencies]
 weft.workspace = true
+weft-md.workspace = true
 
 [lints]
 workspace = true

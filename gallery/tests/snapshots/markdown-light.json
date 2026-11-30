@@ -1,0 +1,2671 @@
+{
+  "bounds": {
+    "h": 2060.0,
+    "w": 1100.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "children": [
+    {
+      "bounds": {
+        "h": 2036.0,
+        "w": 208.0,
+        "x": 12.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 72.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 21.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 33.0
+              },
+              "role": "text",
+              "text": "weft"
+            },
+            {
+              "bounds": {
+                "h": 16.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 65.0
+              },
+              "role": "text",
+              "text": "gallery"
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 97.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 43.353515625,
+                "x": 33.0,
+                "y": 106.5
+              },
+              "role": "text",
+              "text": "Layout"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-layout",
+          "label": "Layout",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 137.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 27.056640625,
+                "x": 33.0,
+                "y": 146.5
+              },
+              "role": "text",
+              "text": "Text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-text",
+          "label": "Text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 177.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 57.3740234375,
+                "x": 33.0,
+                "y": 186.5
+              },
+              "role": "text",
+              "text": "Surfaces"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-surfaces",
+          "label": "Surfaces",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 217.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 121.2490234375,
+                "x": 33.0,
+                "y": 226.5
+              },
+              "role": "text",
+              "text": "Buttons and states"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-buttons",
+          "label": "Buttons and states",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 257.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 44.5908203125,
+                "x": 33.0,
+                "y": 266.5
+              },
+              "role": "text",
+              "text": "Motion"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-motion",
+          "label": "Motion",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 297.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 56.041015625,
+                "x": 33.0,
+                "y": 306.5
+              },
+              "role": "text",
+              "text": "Scrolling"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-scrolling",
+          "label": "Scrolling",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 337.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 54.509765625,
+                "x": 33.0,
+                "y": 346.5
+              },
+              "role": "text",
+              "text": "Long list"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-long",
+          "label": "Long list",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 377.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 386.5
+              },
+              "role": "text",
+              "text": "Tokens"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-tokens",
+          "label": "Tokens",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 417.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 34.5966796875,
+                "x": 33.0,
+                "y": 426.5
+              },
+              "role": "text",
+              "text": "Icons"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-icons",
+          "label": "Icons",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 457.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 56.396484375,
+                "x": 33.0,
+                "y": 466.5
+              },
+              "role": "text",
+              "text": "Rich text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-rich",
+          "label": "Rich text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 497.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 70.10966491699219,
+                "x": 33.0,
+                "y": 506.5
+              },
+              "role": "text",
+              "text": "Markdown"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-markdown",
+          "label": "Markdown",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 36.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 537.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 65.84375,
+                "x": 33.0,
+                "y": 546.5
+              },
+              "role": "text",
+              "text": "Streaming"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-streaming",
+          "label": "Streaming",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 1429.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 577.0
+          },
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 29.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 2010.0
+          },
+          "role": "text",
+          "text": "Tab, then the arrow keys"
+        }
+      ],
+      "key": "sidebar",
+      "label": "Pages",
+      "role": "list"
+    },
+    {
+      "bounds": {
+        "h": 2036.0,
+        "w": 856.0,
+        "x": 232.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 48.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 20.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 20.0
+              },
+              "role": "heading",
+              "text": "Markdown"
+            },
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 50.0
+              },
+              "role": "text",
+              "text": "Headings, lists, quotes, tables, coloured code, images and links, from text."
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 1938.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 84.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 806.0,
+                "x": 257.0,
+                "y": 101.0
+              },
+              "role": "heading",
+              "text": "A document"
+            },
+            {
+              "bounds": {
+                "h": 1874.0,
+                "w": 806.0,
+                "x": 257.0,
+                "y": 131.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 1846.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 131.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 34.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 131.0
+                      },
+                      "key": "doc/b1",
+                      "role": "heading",
+                      "text": "Markdown as elements"
+                    },
+                    {
+                      "bounds": {
+                        "h": 67.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 177.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 104.67041015625,
+                            "x": 784.505615234375,
+                            "y": 179.0
+                          },
+                          "focusable": true,
+                          "fragments": [
+                            {
+                              "h": 18.0,
+                              "w": 104.67041015625,
+                              "x": 784.505615234375,
+                              "y": 179.0
+                            }
+                          ],
+                          "key": "doc/b2/link-0",
+                          "label": "link to the docs",
+                          "role": "link",
+                          "url": "https://example.org/docs"
+                        }
+                      ],
+                      "key": "doc/b2",
+                      "role": "text",
+                      "text": "A paragraph holds strong, emphasis, both, struck and inline code runs, a link to the docs, and a hard break right here:\nthe next line follows. Long lines wrap with the page, and a paragraph is one text."
+                    },
+                    {
+                      "bounds": {
+                        "h": 28.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 256.0
+                      },
+                      "key": "doc/b3",
+                      "role": "heading",
+                      "text": "Lists"
+                    },
+                    {
+                      "bounds": {
+                        "h": 152.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 296.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 152.0,
+                            "w": 8.0,
+                            "x": 257.0,
+                            "y": 296.0
+                          },
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 152.0,
+                            "w": 798.0,
+                            "x": 265.0,
+                            "y": 296.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 22.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 296.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 296.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 296.0
+                                      },
+                                      "key": "doc/b4/i0/m",
+                                      "role": "text",
+                                      "text": "•"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 296.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 296.0
+                                      },
+                                      "key": "doc/b4/i0/0",
+                                      "role": "text",
+                                      "text": "A bullet list"
+                                    }
+                                  ],
+                                  "key": "doc/b4/i0/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b4/i0",
+                              "role": "listitem"
+                            },
+                            {
+                              "bounds": {
+                                "h": 74.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 322.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 74.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 322.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 322.0
+                                      },
+                                      "key": "doc/b4/i1/m",
+                                      "role": "text",
+                                      "text": "•"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 74.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 322.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 322.0
+                                      },
+                                      "key": "doc/b4/i1/0",
+                                      "role": "text",
+                                      "text": "With a nested one"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 48.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 348.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 48.0,
+                                            "w": 8.0,
+                                            "x": 295.0,
+                                            "y": 348.0
+                                          },
+                                          "role": "generic"
+                                        },
+                                        {
+                                          "bounds": {
+                                            "h": 48.0,
+                                            "w": 760.0,
+                                            "x": 303.0,
+                                            "y": 348.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 48.0,
+                                                "w": 760.0,
+                                                "x": 303.0,
+                                                "y": 348.0
+                                              },
+                                              "children": [
+                                                {
+                                                  "bounds": {
+                                                    "h": 48.0,
+                                                    "w": 22.0,
+                                                    "x": 303.0,
+                                                    "y": 348.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 22.0,
+                                                        "x": 303.0,
+                                                        "y": 348.0
+                                                      },
+                                                      "key": "doc/b4/i1/1/i0/m",
+                                                      "role": "text",
+                                                      "text": "◦"
+                                                    }
+                                                  ],
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 48.0,
+                                                    "w": 730.0,
+                                                    "x": 333.0,
+                                                    "y": 348.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 730.0,
+                                                        "x": 333.0,
+                                                        "y": 348.0
+                                                      },
+                                                      "key": "doc/b4/i1/1/i0/0",
+                                                      "role": "text",
+                                                      "text": "Second level"
+                                                    },
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 730.0,
+                                                        "x": 333.0,
+                                                        "y": 374.0
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "bounds": {
+                                                            "h": 22.0,
+                                                            "w": 8.0,
+                                                            "x": 333.0,
+                                                            "y": 374.0
+                                                          },
+                                                          "role": "generic"
+                                                        },
+                                                        {
+                                                          "bounds": {
+                                                            "h": 22.0,
+                                                            "w": 722.0,
+                                                            "x": 341.0,
+                                                            "y": 374.0
+                                                          },
+                                                          "children": [
+                                                            {
+                                                              "bounds": {
+                                                                "h": 22.0,
+                                                                "w": 722.0,
+                                                                "x": 341.0,
+                                                                "y": 374.0
+                                                              },
+                                                              "children": [
+                                                                {
+                                                                  "bounds": {
+                                                                    "h": 22.0,
+                                                                    "w": 22.0,
+                                                                    "x": 341.0,
+                                                                    "y": 374.0
+                                                                  },
+                                                                  "children": [
+                                                                    {
+                                                                      "bounds": {
+                                                                        "h": 22.0,
+                                                                        "w": 22.0,
+                                                                        "x": 341.0,
+                                                                        "y": 374.0
+                                                                      },
+                                                                      "key": "doc/b4/i1/1/i0/1/i0/m",
+                                                                      "role": "text",
+                                                                      "text": "▪"
+                                                                    }
+                                                                  ],
+                                                                  "role": "generic"
+                                                                },
+                                                                {
+                                                                  "bounds": {
+                                                                    "h": 22.0,
+                                                                    "w": 692.0,
+                                                                    "x": 371.0,
+                                                                    "y": 374.0
+                                                                  },
+                                                                  "children": [
+                                                                    {
+                                                                      "bounds": {
+                                                                        "h": 22.0,
+                                                                        "w": 692.0,
+                                                                        "x": 371.0,
+                                                                        "y": 374.0
+                                                                      },
+                                                                      "key": "doc/b4/i1/1/i0/1/i0/0",
+                                                                      "role": "text",
+                                                                      "text": "Third level"
+                                                                    }
+                                                                  ],
+                                                                  "key": "doc/b4/i1/1/i0/1/i0/body",
+                                                                  "role": "generic"
+                                                                }
+                                                              ],
+                                                              "key": "doc/b4/i1/1/i0/1/i0",
+                                                              "role": "listitem"
+                                                            }
+                                                          ],
+                                                          "key": "doc/b4/i1/1/i0/1/items",
+                                                          "role": "generic"
+                                                        }
+                                                      ],
+                                                      "key": "doc/b4/i1/1/i0/1",
+                                                      "role": "list"
+                                                    }
+                                                  ],
+                                                  "key": "doc/b4/i1/1/i0/body",
+                                                  "role": "generic"
+                                                }
+                                              ],
+                                              "key": "doc/b4/i1/1/i0",
+                                              "role": "listitem"
+                                            }
+                                          ],
+                                          "key": "doc/b4/i1/1/items",
+                                          "role": "generic"
+                                        }
+                                      ],
+                                      "key": "doc/b4/i1/1",
+                                      "role": "list"
+                                    }
+                                  ],
+                                  "key": "doc/b4/i1/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b4/i1",
+                              "role": "listitem"
+                            },
+                            {
+                              "bounds": {
+                                "h": 22.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 400.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 400.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 400.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 16.0,
+                                            "x": 268.0,
+                                            "y": 403.0
+                                          },
+                                          "checked": true,
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 12.0,
+                                                "w": 12.0,
+                                                "x": 270.0,
+                                                "y": 405.0
+                                              },
+                                              "decorative": true,
+                                              "role": "image"
+                                            }
+                                          ],
+                                          "key": "doc/b4/i2/m",
+                                          "label": "done",
+                                          "role": "checkbox"
+                                        }
+                                      ],
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 400.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 400.0
+                                      },
+                                      "key": "doc/b4/i2/0",
+                                      "role": "text",
+                                      "text": "A task that is done"
+                                    }
+                                  ],
+                                  "key": "doc/b4/i2/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b4/i2",
+                              "label": "done",
+                              "role": "listitem"
+                            },
+                            {
+                              "bounds": {
+                                "h": 22.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 426.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 426.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 426.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 16.0,
+                                            "x": 268.0,
+                                            "y": 429.0
+                                          },
+                                          "checked": false,
+                                          "key": "doc/b4/i3/m",
+                                          "label": "to do",
+                                          "role": "checkbox"
+                                        }
+                                      ],
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 426.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 426.0
+                                      },
+                                      "key": "doc/b4/i3/0",
+                                      "role": "text",
+                                      "text": "A task still to do"
+                                    }
+                                  ],
+                                  "key": "doc/b4/i3/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b4/i3",
+                              "role": "listitem"
+                            }
+                          ],
+                          "key": "doc/b4/items",
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "doc/b4",
+                      "role": "list"
+                    },
+                    {
+                      "bounds": {
+                        "h": 108.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 460.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 108.0,
+                            "w": 8.0,
+                            "x": 257.0,
+                            "y": 460.0
+                          },
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 108.0,
+                            "w": 798.0,
+                            "x": 265.0,
+                            "y": 460.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 22.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 460.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 460.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 460.0
+                                      },
+                                      "key": "doc/b5/i0/m",
+                                      "role": "text",
+                                      "text": "1."
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 22.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 460.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 460.0
+                                      },
+                                      "key": "doc/b5/i0/0",
+                                      "role": "text",
+                                      "text": "Numbered items count"
+                                    }
+                                  ],
+                                  "key": "doc/b5/i0/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b5/i0",
+                              "role": "listitem"
+                            },
+                            {
+                              "bounds": {
+                                "h": 82.0,
+                                "w": 798.0,
+                                "x": 265.0,
+                                "y": 486.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 82.0,
+                                    "w": 22.0,
+                                    "x": 265.0,
+                                    "y": 486.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 22.0,
+                                        "x": 265.0,
+                                        "y": 486.0
+                                      },
+                                      "key": "doc/b5/i1/m",
+                                      "role": "text",
+                                      "text": "2."
+                                    }
+                                  ],
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 82.0,
+                                    "w": 768.0,
+                                    "x": 295.0,
+                                    "y": 486.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 486.0
+                                      },
+                                      "key": "doc/b5/i1/0",
+                                      "role": "text",
+                                      "text": "From where they start"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 56.0,
+                                        "w": 768.0,
+                                        "x": 295.0,
+                                        "y": 512.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 56.0,
+                                            "w": 8.0,
+                                            "x": 295.0,
+                                            "y": 512.0
+                                          },
+                                          "role": "generic"
+                                        },
+                                        {
+                                          "bounds": {
+                                            "h": 56.0,
+                                            "w": 760.0,
+                                            "x": 303.0,
+                                            "y": 512.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 22.0,
+                                                "w": 760.0,
+                                                "x": 303.0,
+                                                "y": 512.0
+                                              },
+                                              "children": [
+                                                {
+                                                  "bounds": {
+                                                    "h": 22.0,
+                                                    "w": 22.0,
+                                                    "x": 303.0,
+                                                    "y": 512.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 22.0,
+                                                        "x": 303.0,
+                                                        "y": 512.0
+                                                      },
+                                                      "key": "doc/b5/i1/1/i0/m",
+                                                      "role": "text",
+                                                      "text": "1."
+                                                    }
+                                                  ],
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 22.0,
+                                                    "w": 730.0,
+                                                    "x": 333.0,
+                                                    "y": 512.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 730.0,
+                                                        "x": 333.0,
+                                                        "y": 512.0
+                                                      },
+                                                      "key": "doc/b5/i1/1/i0/0",
+                                                      "role": "text",
+                                                      "text": "And nest"
+                                                    }
+                                                  ],
+                                                  "key": "doc/b5/i1/1/i0/body",
+                                                  "role": "generic"
+                                                }
+                                              ],
+                                              "key": "doc/b5/i1/1/i0",
+                                              "role": "listitem"
+                                            },
+                                            {
+                                              "bounds": {
+                                                "h": 22.0,
+                                                "w": 760.0,
+                                                "x": 303.0,
+                                                "y": 546.0
+                                              },
+                                              "children": [
+                                                {
+                                                  "bounds": {
+                                                    "h": 22.0,
+                                                    "w": 22.0,
+                                                    "x": 303.0,
+                                                    "y": 546.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 22.0,
+                                                        "x": 303.0,
+                                                        "y": 546.0
+                                                      },
+                                                      "key": "doc/b5/i1/1/i1/m",
+                                                      "role": "text",
+                                                      "text": "2."
+                                                    }
+                                                  ],
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 22.0,
+                                                    "w": 730.0,
+                                                    "x": 333.0,
+                                                    "y": 546.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 730.0,
+                                                        "x": 333.0,
+                                                        "y": 546.0
+                                                      },
+                                                      "key": "doc/b5/i1/1/i1/0",
+                                                      "role": "text",
+                                                      "text": "Loosely"
+                                                    }
+                                                  ],
+                                                  "key": "doc/b5/i1/1/i1/body",
+                                                  "role": "generic"
+                                                }
+                                              ],
+                                              "key": "doc/b5/i1/1/i1",
+                                              "role": "listitem"
+                                            }
+                                          ],
+                                          "key": "doc/b5/i1/1/items",
+                                          "role": "generic"
+                                        }
+                                      ],
+                                      "key": "doc/b5/i1/1",
+                                      "role": "list"
+                                    }
+                                  ],
+                                  "key": "doc/b5/i1/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b5/i1",
+                              "role": "listitem"
+                            }
+                          ],
+                          "key": "doc/b5/items",
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "doc/b5",
+                      "role": "list"
+                    },
+                    {
+                      "bounds": {
+                        "h": 28.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 580.0
+                      },
+                      "key": "doc/b6",
+                      "role": "heading",
+                      "text": "Quotes"
+                    },
+                    {
+                      "bounds": {
+                        "h": 90.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 620.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 90.0,
+                            "w": 3.0,
+                            "x": 257.0,
+                            "y": 620.0
+                          },
+                          "key": "doc/b7/bar",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 90.0,
+                            "w": 791.0,
+                            "x": 272.0,
+                            "y": 620.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 22.0,
+                                "w": 791.0,
+                                "x": 272.0,
+                                "y": 620.0
+                              },
+                              "key": "doc/b7/0",
+                              "role": "text",
+                              "text": "A quote has a bar and keeps its blocks."
+                            },
+                            {
+                              "bounds": {
+                                "h": 56.0,
+                                "w": 791.0,
+                                "x": 272.0,
+                                "y": 654.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 56.0,
+                                    "w": 3.0,
+                                    "x": 272.0,
+                                    "y": 654.0
+                                  },
+                                  "key": "doc/b7/1/bar",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 56.0,
+                                    "w": 776.0,
+                                    "x": 287.0,
+                                    "y": 654.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 776.0,
+                                        "x": 287.0,
+                                        "y": 654.0
+                                      },
+                                      "key": "doc/b7/1/0",
+                                      "role": "text",
+                                      "text": "Quotes nest, and hold marks and lists:"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 22.0,
+                                        "w": 776.0,
+                                        "x": 287.0,
+                                        "y": 688.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 22.0,
+                                            "w": 8.0,
+                                            "x": 287.0,
+                                            "y": 688.0
+                                          },
+                                          "role": "generic"
+                                        },
+                                        {
+                                          "bounds": {
+                                            "h": 22.0,
+                                            "w": 768.0,
+                                            "x": 295.0,
+                                            "y": 688.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 22.0,
+                                                "w": 768.0,
+                                                "x": 295.0,
+                                                "y": 688.0
+                                              },
+                                              "children": [
+                                                {
+                                                  "bounds": {
+                                                    "h": 22.0,
+                                                    "w": 22.0,
+                                                    "x": 295.0,
+                                                    "y": 688.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 22.0,
+                                                        "x": 295.0,
+                                                        "y": 688.0
+                                                      },
+                                                      "key": "doc/b7/1/1/i0/m",
+                                                      "role": "text",
+                                                      "text": "▪"
+                                                    }
+                                                  ],
+                                                  "role": "generic"
+                                                },
+                                                {
+                                                  "bounds": {
+                                                    "h": 22.0,
+                                                    "w": 738.0,
+                                                    "x": 325.0,
+                                                    "y": 688.0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "bounds": {
+                                                        "h": 22.0,
+                                                        "w": 738.0,
+                                                        "x": 325.0,
+                                                        "y": 688.0
+                                                      },
+                                                      "key": "doc/b7/1/1/i0/0",
+                                                      "role": "text",
+                                                      "text": "like this one"
+                                                    }
+                                                  ],
+                                                  "key": "doc/b7/1/1/i0/body",
+                                                  "role": "generic"
+                                                }
+                                              ],
+                                              "key": "doc/b7/1/1/i0",
+                                              "role": "listitem"
+                                            }
+                                          ],
+                                          "key": "doc/b7/1/1/items",
+                                          "role": "generic"
+                                        }
+                                      ],
+                                      "key": "doc/b7/1/1",
+                                      "role": "list"
+                                    }
+                                  ],
+                                  "key": "doc/b7/1/body",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b7/1",
+                              "role": "generic"
+                            }
+                          ],
+                          "key": "doc/b7/body",
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "doc/b7",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 26.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 722.0
+                      },
+                      "key": "doc/b8",
+                      "role": "heading",
+                      "text": "Code"
+                    },
+                    {
+                      "bounds": {
+                        "h": 218.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 760.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 761.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 21.34291648864746,
+                                "x": 270.0,
+                                "y": 770.5
+                              },
+                              "key": "doc/b9/label",
+                              "role": "text",
+                              "text": "rust"
+                            },
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 60.67765426635742,
+                                "x": 989.3223266601562,
+                                "y": 765.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 13.0,
+                                    "x": 997.3223266601562,
+                                    "y": 770.5
+                                  },
+                                  "decorative": true,
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 27.677654266357425,
+                                    "x": 1014.3223266601562,
+                                    "y": 770.5
+                                  },
+                                  "role": "text",
+                                  "text": "Copy"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "doc/b9/copy",
+                              "label": "Copy code",
+                              "role": "button"
+                            }
+                          ],
+                          "key": "doc/b9/strip",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 184.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 793.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 160.0,
+                                "w": 780.0,
+                                "x": 270.0,
+                                "y": 805.0
+                              },
+                              "key": "doc/b9/code",
+                              "role": "text",
+                              "text": "/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
+                            }
+                          ],
+                          "key": "doc/b9/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
+                        }
+                      ],
+                      "key": "doc/b9",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 118.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 990.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 991.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 37.26831817626953,
+                                "x": 270.0,
+                                "y": 1000.5
+                              },
+                              "key": "doc/b10/label",
+                              "role": "text",
+                              "text": "python"
+                            },
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 60.67765426635742,
+                                "x": 989.3223266601562,
+                                "y": 995.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 13.0,
+                                    "x": 997.3223266601562,
+                                    "y": 1000.5
+                                  },
+                                  "decorative": true,
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 27.677654266357425,
+                                    "x": 1014.3223266601562,
+                                    "y": 1000.5
+                                  },
+                                  "role": "text",
+                                  "text": "Copy"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "doc/b10/copy",
+                              "label": "Copy code",
+                              "role": "button"
+                            }
+                          ],
+                          "key": "doc/b10/strip",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 84.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1023.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 60.0,
+                                "w": 780.0,
+                                "x": 270.0,
+                                "y": 1035.0
+                              },
+                              "key": "doc/b10/code",
+                              "role": "text",
+                              "text": "def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
+                            }
+                          ],
+                          "key": "doc/b10/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
+                        }
+                      ],
+                      "key": "doc/b10",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 78.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1120.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1121.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 22.273801803588867,
+                                "x": 270.0,
+                                "y": 1130.5
+                              },
+                              "key": "doc/b11/label",
+                              "role": "text",
+                              "text": "json"
+                            },
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 60.67765426635742,
+                                "x": 989.3223266601562,
+                                "y": 1125.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 13.0,
+                                    "x": 997.3223266601562,
+                                    "y": 1130.5
+                                  },
+                                  "decorative": true,
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 27.677654266357425,
+                                    "x": 1014.3223266601562,
+                                    "y": 1130.5
+                                  },
+                                  "role": "text",
+                                  "text": "Copy"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "doc/b11/copy",
+                              "label": "Copy code",
+                              "role": "button"
+                            }
+                          ],
+                          "key": "doc/b11/strip",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 44.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1153.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 780.0,
+                                "x": 270.0,
+                                "y": 1165.0
+                              },
+                              "key": "doc/b11/code",
+                              "role": "text",
+                              "text": "{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
+                            }
+                          ],
+                          "key": "doc/b11/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
+                        }
+                      ],
+                      "key": "doc/b11",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 178.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1210.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1211.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 18.39552116394043,
+                                "x": 270.0,
+                                "y": 1220.5
+                              },
+                              "key": "doc/b12/label",
+                              "role": "text",
+                              "text": "diff"
+                            },
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 60.67765426635742,
+                                "x": 989.3223266601562,
+                                "y": 1215.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 13.0,
+                                    "x": 997.3223266601562,
+                                    "y": 1220.5
+                                  },
+                                  "decorative": true,
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 27.677654266357425,
+                                    "x": 1014.3223266601562,
+                                    "y": 1220.5
+                                  },
+                                  "role": "text",
+                                  "text": "Copy"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "doc/b12/copy",
+                              "label": "Copy code",
+                              "role": "button"
+                            }
+                          ],
+                          "key": "doc/b12/strip",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 144.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1243.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 120.0,
+                                "w": 780.0,
+                                "x": 270.0,
+                                "y": 1255.0
+                              },
+                              "key": "doc/b12/code",
+                              "role": "text",
+                              "text": "--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
+                            }
+                          ],
+                          "key": "doc/b12/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
+                        }
+                      ],
+                      "key": "doc/b12",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 78.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1400.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1401.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 20.75576400756836,
+                                "x": 270.0,
+                                "y": 1410.5
+                              },
+                              "key": "doc/b13/label",
+                              "role": "text",
+                              "text": "text"
+                            },
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 60.67765426635742,
+                                "x": 989.3223266601562,
+                                "y": 1405.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 13.0,
+                                    "x": 997.3223266601562,
+                                    "y": 1410.5
+                                  },
+                                  "decorative": true,
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 27.677654266357425,
+                                    "x": 1014.3223266601562,
+                                    "y": 1410.5
+                                  },
+                                  "role": "text",
+                                  "text": "Copy"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "doc/b13/copy",
+                              "label": "Copy code",
+                              "role": "button"
+                            }
+                          ],
+                          "key": "doc/b13/strip",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 44.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1433.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 780.0,
+                                "x": 270.0,
+                                "y": 1445.0
+                              },
+                              "key": "doc/b13/code",
+                              "role": "text",
+                              "text": "A language that is not known stays plain."
+                            }
+                          ],
+                          "key": "doc/b13/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
+                        }
+                      ],
+                      "key": "doc/b13",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 24.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1490.0
+                      },
+                      "key": "doc/b14",
+                      "role": "heading",
+                      "text": "Tables"
+                    },
+                    {
+                      "bounds": {
+                        "h": 125.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1526.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 125.0,
+                            "w": 806.0,
+                            "x": 257.0,
+                            "y": 1526.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 125.0,
+                                "w": 375.41650390625,
+                                "x": 257.0,
+                                "y": 1526.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 123.0,
+                                    "w": 373.41650390625,
+                                    "x": 258.0,
+                                    "y": 1527.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 57.08984375,
+                                        "x": 258.0,
+                                        "y": 1527.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 37.08984375,
+                                            "x": 268.0,
+                                            "y": 1533.0
+                                          },
+                                          "key": "doc/b15/r0c0/t",
+                                          "role": "text",
+                                          "text": "Name"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r0c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 56.73388671875,
+                                        "x": 316.08984375,
+                                        "y": 1527.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 36.73388671875,
+                                            "x": 326.08984375,
+                                            "y": 1533.0
+                                          },
+                                          "key": "doc/b15/r0c1/t",
+                                          "role": "text",
+                                          "text": "Kind"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r0c1",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 257.5927734375,
+                                        "x": 373.82373046875,
+                                        "y": 1527.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 237.5927734375,
+                                            "x": 383.82373046875,
+                                            "y": 1533.0
+                                          },
+                                          "key": "doc/b15/r0c2/t",
+                                          "role": "text",
+                                          "text": "Notes"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r0c2",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 57.08984375,
+                                        "x": 258.0,
+                                        "y": 1558.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 37.08984375,
+                                            "x": 268.0,
+                                            "y": 1564.0
+                                          },
+                                          "key": "doc/b15/r1c0/t",
+                                          "role": "text",
+                                          "text": "alpha"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r1c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 56.73388671875,
+                                        "x": 316.08984375,
+                                        "y": 1558.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 36.73388671875,
+                                            "x": 326.08984375,
+                                            "y": 1564.0
+                                          },
+                                          "key": "doc/b15/r1c1/t",
+                                          "role": "text",
+                                          "text": "text"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r1c1",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 257.5927734375,
+                                        "x": 373.82373046875,
+                                        "y": 1558.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 237.5927734375,
+                                            "x": 383.82373046875,
+                                            "y": 1564.0
+                                          },
+                                          "key": "doc/b15/r1c2/t",
+                                          "role": "text",
+                                          "text": "Left, centred and right aligned columns"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r1c2",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 57.08984375,
+                                        "x": 258.0,
+                                        "y": 1589.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 37.08984375,
+                                            "x": 268.0,
+                                            "y": 1595.0
+                                          },
+                                          "key": "doc/b15/r2c0/t",
+                                          "role": "text",
+                                          "text": "beta"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r2c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 56.73388671875,
+                                        "x": 316.08984375,
+                                        "y": 1589.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 36.73388671875,
+                                            "x": 326.08984375,
+                                            "y": 1595.0
+                                          },
+                                          "key": "doc/b15/r2c1/t",
+                                          "role": "text",
+                                          "text": "image"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r2c1",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 257.5927734375,
+                                        "x": 373.82373046875,
+                                        "y": 1589.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 237.5927734375,
+                                            "x": 383.82373046875,
+                                            "y": 1595.0
+                                          },
+                                          "key": "doc/b15/r2c2/t",
+                                          "role": "text",
+                                          "text": "1.5"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r2c2",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 57.08984375,
+                                        "x": 258.0,
+                                        "y": 1620.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 37.08984375,
+                                            "x": 268.0,
+                                            "y": 1626.0
+                                          },
+                                          "key": "doc/b15/r3c0/t",
+                                          "role": "text",
+                                          "text": "gamma"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r3c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 56.73388671875,
+                                        "x": 316.08984375,
+                                        "y": 1620.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 36.73388671875,
+                                            "x": 326.08984375,
+                                            "y": 1626.0
+                                          },
+                                          "children": [
+                                            {
+                                              "bounds": {
+                                                "h": 16.0,
+                                                "w": 20.83935546875,
+                                                "x": 334.0421142578125,
+                                                "y": 1627.0
+                                              },
+                                              "focusable": true,
+                                              "fragments": [
+                                                {
+                                                  "h": 16.0,
+                                                  "w": 20.83935546875,
+                                                  "x": 334.0421142578125,
+                                                  "y": 1627.0
+                                                }
+                                              ],
+                                              "key": "doc/b15/r3c1/t/link-0",
+                                              "label": "link",
+                                              "role": "link",
+                                              "url": "https://example.org/gamma"
+                                            }
+                                          ],
+                                          "key": "doc/b15/r3c1/t",
+                                          "role": "text",
+                                          "text": "link"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r3c1",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 257.5927734375,
+                                        "x": 373.82373046875,
+                                        "y": 1620.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 237.5927734375,
+                                            "x": 383.82373046875,
+                                            "y": 1626.0
+                                          },
+                                          "key": "doc/b15/r3c2/t",
+                                          "role": "text",
+                                          "text": "20"
+                                        }
+                                      ],
+                                      "key": "doc/b15/r3c2",
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "doc/b15/grid",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b15/box",
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "doc/b15",
+                      "role": "generic",
+                      "scroll": {
+                        "at_end": true,
+                        "max_x": 0.0,
+                        "max_y": 0.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      }
+                    },
+                    {
+                      "bounds": {
+                        "h": 81.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1663.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 81.0,
+                            "w": 806.0,
+                            "x": 257.0,
+                            "y": 1663.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 81.0,
+                                "w": 806.0,
+                                "x": 257.0,
+                                "y": 1663.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 79.0,
+                                    "w": 804.0,
+                                    "x": 258.0,
+                                    "y": 1664.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 392.82958984375,
+                                        "x": 258.0,
+                                        "y": 1664.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 372.82958984375,
+                                            "x": 268.0,
+                                            "y": 1670.0
+                                          },
+                                          "key": "doc/b16/r0c0/t",
+                                          "role": "text",
+                                          "text": "Long cells"
+                                        }
+                                      ],
+                                      "key": "doc/b16/r0c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 30.0,
+                                        "w": 410.17041015625,
+                                        "x": 651.82958984375,
+                                        "y": 1664.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 390.17041015625,
+                                            "x": 661.82958984375,
+                                            "y": 1670.0
+                                          },
+                                          "key": "doc/b16/r0c1/t",
+                                          "role": "text",
+                                          "text": "What happens"
+                                        }
+                                      ],
+                                      "key": "doc/b16/r0c1",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 48.0,
+                                        "w": 392.82958984375,
+                                        "x": 258.0,
+                                        "y": 1695.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 18.0,
+                                            "w": 372.82958984375,
+                                            "x": 268.0,
+                                            "y": 1701.0
+                                          },
+                                          "key": "doc/b16/r1c0/t",
+                                          "role": "text",
+                                          "text": "A table is as wide as its columns want, up to the room there is"
+                                        }
+                                      ],
+                                      "key": "doc/b16/r1c0",
+                                      "role": "generic"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 48.0,
+                                        "w": 410.17041015625,
+                                        "x": 651.82958984375,
+                                        "y": 1695.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 36.0,
+                                            "w": 390.17041015625,
+                                            "x": 661.82958984375,
+                                            "y": 1701.0
+                                          },
+                                          "key": "doc/b16/r1c1/t",
+                                          "role": "text",
+                                          "text": "The words of a cell wrap in a narrower table, and a word that does not fit keeps its width"
+                                        }
+                                      ],
+                                      "key": "doc/b16/r1c1",
+                                      "role": "generic"
+                                    }
+                                  ],
+                                  "key": "doc/b16/grid",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "doc/b16/box",
+                              "role": "generic"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "key": "doc/b16",
+                      "role": "generic",
+                      "scroll": {
+                        "at_end": true,
+                        "max_x": 0.0,
+                        "max_y": 0.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      }
+                    },
+                    {
+                      "bounds": {
+                        "h": 22.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1756.0
+                      },
+                      "key": "doc/b17",
+                      "role": "heading",
+                      "text": "Other blocks"
+                    },
+                    {
+                      "bounds": {
+                        "h": 1.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1790.0
+                      },
+                      "key": "doc/b18",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 22.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1803.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 167.197265625,
+                            "x": 257.0,
+                            "y": 1805.0
+                          },
+                          "focusable": true,
+                          "fragments": [
+                            {
+                              "h": 18.0,
+                              "w": 167.197265625,
+                              "x": 257.0,
+                              "y": 1805.0
+                            }
+                          ],
+                          "key": "doc/b19/link-0",
+                          "label": "Image: A picture of a cat",
+                          "role": "link",
+                          "url": "https://example.org/cat.png"
+                        }
+                      ],
+                      "key": "doc/b19",
+                      "role": "text",
+                      "text": "Image: A picture of a cat"
+                    },
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1837.0
+                      },
+                      "key": "doc/b20",
+                      "role": "text",
+                      "text": "<div class=\"raw\">HTML is shown as written, never run.</div>"
+                    },
+                    {
+                      "bounds": {
+                        "h": 78.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1867.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1868.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 13.0,
+                                "w": 26.450443267822266,
+                                "x": 270.0,
+                                "y": 1877.5
+                              },
+                              "key": "doc/b21/label",
+                              "role": "text",
+                              "text": "code"
+                            },
+                            {
+                              "bounds": {
+                                "h": 24.0,
+                                "w": 60.67765426635742,
+                                "x": 989.3223266601562,
+                                "y": 1872.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 13.0,
+                                    "x": 997.3223266601562,
+                                    "y": 1877.5
+                                  },
+                                  "decorative": true,
+                                  "role": "image"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 13.0,
+                                    "w": 27.677654266357425,
+                                    "x": 1014.3223266601562,
+                                    "y": 1877.5
+                                  },
+                                  "role": "text",
+                                  "text": "Copy"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "doc/b21/copy",
+                              "label": "Copy code",
+                              "role": "button"
+                            }
+                          ],
+                          "key": "doc/b21/strip",
+                          "role": "generic"
+                        },
+                        {
+                          "bounds": {
+                            "h": 44.0,
+                            "w": 804.0,
+                            "x": 258.0,
+                            "y": 1900.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 20.0,
+                                "w": 780.0,
+                                "x": 270.0,
+                                "y": 1912.0
+                              },
+                              "key": "doc/b21/code",
+                              "role": "text",
+                              "text": "Indented text is code too."
+                            }
+                          ],
+                          "key": "doc/b21/body",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": true,
+                            "max_x": 0.0,
+                            "max_y": 0.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
+                        }
+                      ],
+                      "key": "doc/b21",
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 20.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 1957.0
+                      },
+                      "key": "doc/b22",
+                      "role": "heading",
+                      "text": "The smallest heading"
+                    }
+                  ],
+                  "key": "doc",
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 16.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 1989.0
+                  },
+                  "key": "md-link-log",
+                  "role": "text",
+                  "text": "No link followed yet."
+                }
+              ],
+              "role": "generic"
+            }
+          ],
+          "role": "generic"
+        }
+      ],
+      "key": "page-markdown",
+      "role": "generic"
+    }
+  ],
+  "role": "generic"
+}

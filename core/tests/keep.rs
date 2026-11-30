@@ -342,3 +342,44 @@ fn a_kept_memo_is_drawn_where_the_new_layout_puts_it() {
     assert_eq!(rt.rect_of("kept").unwrap().y, 30.0);
     assert_eq!(built.get(), 1, "it moved without being built again");
 }
+
+struct Growing {
+    words: usize,
+}
+
+fn growing(s: &Growing, _: &Cx) -> El<Growing> {
+    col()
+        .pad(8.0)
+        .child(
+            el().key("more")
+                .absolute()
+                .size(4.0, 4.0)
+                .on_press(|s: &mut Growing| s.words += 1),
+        )
+        .child(
+            text(vec!["word"; s.words].join(" "))
+                .key("para")
+                .font_size(14.0),
+        )
+}
+
+#[test]
+fn a_paragraph_that_wraps_is_shaped_once_when_its_text_changes() {
+    let mut rt = Runtime::new(Growing { words: 3 }, growing, (200.0, 400.0), 1.0, false);
+    rt.tree();
+    let one_line = rt.rect_of("para").unwrap().h;
+    let mut wrapped = false;
+    for _ in 0..40 {
+        let before = rt.stats().texts_shaped;
+        assert!(rt.press_key("more"));
+        let h = rt.rect_of("para").unwrap().h;
+        wrapped |= h > one_line;
+        assert_eq!(
+            rt.stats().texts_shaped - before,
+            1,
+            "one shape for the new text, at {} words",
+            rt.state().words
+        );
+    }
+    assert!(wrapped, "the text reached a second line");
+}

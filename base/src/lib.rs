@@ -489,6 +489,9 @@ pub enum TextWrap {
     None,
     /// Break between any two grapheme clusters.
     Anywhere,
+    /// Break at word boundaries only: a word wider than the line stays whole and overflows it.
+    /// With a width of 0 this is the narrowest the text goes.
+    WordsOnly,
 }
 
 /// One CSS filter function. Amounts are CSS numbers (1.0 = 100 %), angles in radians.

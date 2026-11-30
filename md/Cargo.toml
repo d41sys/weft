@@ -1,0 +1,20 @@
+[package]
+name = "weft-md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Markdown as elements: finished blocks are kept, only the open one is parsed again."
+
+[lib]
+name = "weft_md"
+
+[dependencies]
+weft.workspace = true
+pulldown-cmark = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+serde_json.workspace = true
+weft-gfx.workspace = true
+
+[lints]
+workspace = true

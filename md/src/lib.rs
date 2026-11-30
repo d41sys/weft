@@ -1,0 +1,26 @@
+//! Markdown as elements.
+//!
+//! A [`Markdown`] is the document of one message. The app keeps it in its state and adds to it
+//! as a reply streams (`push_str`); its `view` returns a column of blocks. A block that is
+//! finished was parsed once and is kept: its elements are built through `weft::memo`, so they
+//! are not built, laid out or shaped again. Only the last block, the one still open, is parsed
+//! again when text arrives, after the marks it has not closed yet are drawn closed (`repair`).
+//!
+//! Headings, paragraphs, lists (nested, numbered, tasks), quotes, code (coloured by language,
+//! with a strip that names it and copies it), rules, tables (columns sized from their text),
+//! pictures (a labelled stand-in; nothing is fetched) and HTML (shown as written) are blocks;
+//! emphasis, strong, strike, inline code, links and line breaks are runs of a paragraph, laid
+//! out by `weft::rich`. A link calls the `on_link` the app set. What it all looks like comes
+//! from the theme's tokens (`prose`, `code` and the colours).
+//!
+//! The crate stays on top of the core: the core knows no parser.
+
+mod block;
+mod code;
+mod doc;
+pub mod highlight;
+mod repair;
+mod table;
+mod view;
+
+pub use doc::Markdown;

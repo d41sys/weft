@@ -1,0 +1,59 @@
+# The Streaming page: a reply that arrives a piece at a time. What is not finished is drawn as
+# if it were, only the last block is parsed again, and a button counts the work.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/streaming.weft
+size 1100 800
+press nav-streaming
+settle
+expect page-streaming w = 856
+expect stream-stats text = Pieces 0/13 · blocks parsed 0 · lines coloured 0
+expect stream-reset disabled = true
+
+# The first piece ends inside a strong run: it is drawn closed.
+press stream-send
+expect stream-stats text = Pieces 1/13 · blocks parsed 1 · lines coloured 0
+press stream-send
+expect reply/b1 text = Here is a short answer with a list
+press stream-send
+press stream-send
+settle
+snapshot streaming-list-light
+
+# The link is half typed: it is a link already, and no address shows.
+press stream-send
+press stream-send
+expect reply/b2/i2/0/link-0 url = https://example.org/do
+press stream-send
+
+# A fence is open: its code is coloured as far as it goes.
+press stream-send
+press stream-send
+settle
+snapshot streaming-fence-light
+
+# The table's header and its rule are here but its first row is not: the table waits for its
+# rows, and a row that has not ended is not drawn.
+press stream-send
+press stream-send
+settle
+snapshot streaming-table-light
+
+press stream-send
+press stream-send
+expect stream-send disabled = true
+settle
+snapshot streaming-done-light
+
+dark on
+settle
+settle
+snapshot streaming-done-dark
+
+# Start again empties the reply, and sending works as the first time.
+dark off
+press stream-reset
+expect stream-stats text contains Pieces 0/13
+expect stream-reset disabled = true
+expect stream-send disabled = false
+press stream-send
+expect stream-stats text contains Pieces 1/13

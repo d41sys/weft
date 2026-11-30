@@ -9,6 +9,7 @@ use weft_base::{Color, Point};
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 use crate::act::Act;
+use crate::grid::Track;
 use crate::icon::IconPaint;
 use crate::list::ListSpec;
 use crate::motion::{Motion, Transition};
@@ -236,6 +237,8 @@ pub(crate) struct Props<S> {
     pub animate: Option<Motion>,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
+    /// The columns of a grid (see `El::grid`); `None` for a flex box.
+    pub grid: Option<Vec<Track>>,
     /// The options of a text, and the runs of a rich one (see `rich`).
     pub para: Para,
     /// Set on the element a link of a rich paragraph is.
@@ -311,6 +314,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             animate: None,
             enter: None,
             exit: None,
+            grid: None,
             para: Para::default(),
             link: None,
             on_link: None,
