@@ -1,0 +1,347 @@
+//! The kept tree with no window: what a frame redoes and what it leaves alone.
+
+use std::cell::Cell;
+use std::rc::Rc;
+
+use serde_json::Value;
+use weft::{Color, El, Runtime, col, el, memo, row, text};
+
+const RED: Color = Color::new(0.9, 0.1, 0.1, 1.0);
+const BLUE: Color = Color::new(0.1, 0.2, 0.9, 1.0);
+
+fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
+    if node["key"] == key {
+        return Some(node);
+    }
+    node["children"]
+        .as_array()?
+        .iter()
+        .find_map(|c| find(c, key))
+}
+
+fn hovered_keys(node: &Value, out: &mut Vec<String>) {
+    if node["hovered"] == true
+        && let Some(k) = node["key"].as_str()
+    {
+        out.push(k.to_string());
+    }
+    for c in node["children"].as_array().into_iter().flatten() {
+        hovered_keys(c, out);
+    }
+}
+
+struct Lines {
+    n: u32,
+    tint: bool,
+}
+
+/// One line that counts, and 199 that never change.
+fn lines(s: &Lines) -> El<Lines> {
+    col()
+        .child(
+            el().key("bump")
+                .absolute()
+                .size(10.0, 10.0)
+                .on_press(|s: &mut Lines| s.n += 1),
+        )
+        .child(
+            el().key("tint")
+                .absolute()
+                .left(20.0)
+                .size(10.0, 10.0)
+                .on_press(|s: &mut Lines| s.tint = !s.tint),
+        )
+        .child(
+            text(format!("count {}", s.n))
+                .key("count")
+                .color(if s.tint { RED } else { BLUE }),
+        )
+        .children((0..199).map(|i| text(format!("line {i}")).key(i as usize)))
+}
+
+fn lines_runtime() -> Runtime<Lines> {
+    Runtime::new(
+        Lines { n: 0, tint: false },
+        lines,
+        (400.0, 300.0),
+        1.0,
+        false,
+    )
+}
+
+#[test]
+fn changing_one_text_of_200_shapes_one_text() {
+    let mut rt = lines_runtime();
+    rt.frame();
+    let first = rt.stats();
+    assert!(
+        first.texts_shaped >= 200,
+        "the first frame shapes every text: {}",
+        first.texts_shaped
+    );
+    assert_eq!((first.views_run, first.layouts_run), (1, 1));
+
+    assert!(rt.press_key("bump"));
+    let tree = rt.tree();
+    assert_eq!(find(&tree, "count").unwrap()["text"], "count 1");
+    let after = rt.stats();
+    assert_eq!(after.views_run, 2);
+    assert_eq!(
+        after.layouts_run, 2,
+        "the text changed, so the boxes are placed again"
+    );
+    assert_eq!(
+        after.texts_shaped - first.texts_shaped,
+        1,
+        "only the text that changed is shaped"
+    );
+}
+
+#[test]
+fn a_frame_with_no_change_runs_no_view_and_no_layout() {
+    let mut rt = lines_runtime();
+    rt.frame();
+    let before = rt.stats();
+    assert!(!rt.is_dirty());
+
+    rt.frame();
+    rt.tree();
+    rt.rect_of("count");
+    // The pointer over things with no hover look, and a key nobody takes.
+    rt.pointer_move(100.0, 100.0);
+    rt.pointer_move(120.0, 140.0);
+    rt.key_down(&weft::KeyEvent::new("x"));
+    rt.frame();
+
+    assert_eq!(rt.stats(), before);
+    assert!(!rt.is_dirty(), "nothing asks for a frame");
+}
+
+#[test]
+fn a_change_that_only_recolours_runs_the_view_but_not_layout_or_shaping() {
+    let mut rt = lines_runtime();
+    rt.frame();
+    let before = rt.stats();
+
+    assert!(rt.press_key("tint"));
+    assert!(rt.is_dirty());
+    rt.frame();
+    let after = rt.stats();
+    assert_eq!(after.views_run, before.views_run + 1);
+    assert_eq!(after.layouts_run, before.layouts_run);
+    assert_eq!(after.texts_shaped, before.texts_shaped);
+    assert_eq!(
+        after.lists_built,
+        before.lists_built + 1,
+        "but it is drawn again"
+    );
+}
+
+#[test]
+fn a_resize_places_again_and_a_wrapped_text_is_shaped_for_the_new_width_only() {
+    struct Para;
+    fn view(_: &Para) -> El<Para> {
+        col().child(
+            text("A long paragraph of words that wraps differently at different widths of the window.")
+                .key("p"),
+        )
+    }
+    let mut rt = Runtime::new(Para, view, (400.0, 300.0), 1.0, false);
+    let wide = rt.rect_of("p").unwrap().h;
+    let s0 = rt.stats();
+    rt.resize((120.0, 300.0), 1.0);
+    let narrow = rt.rect_of("p").unwrap().h;
+    let s1 = rt.stats();
+    assert!(narrow > wide, "narrower is taller: {narrow} vs {wide}");
+    assert_eq!(s1.layouts_run, s0.layouts_run + 1);
+    assert_eq!(s1.views_run, s0.views_run, "a resize does not run the view");
+
+    rt.resize((400.0, 300.0), 1.0);
+    assert_eq!(rt.rect_of("p").unwrap().h, wide);
+    assert_eq!(
+        rt.stats().texts_shaped,
+        s1.texts_shaped,
+        "the layout for the first width was kept"
+    );
+}
+
+struct Rows {
+    order: Vec<u32>,
+    log: Vec<String>,
+}
+
+fn rows(s: &Rows) -> El<Rows> {
+    col()
+        .child(
+            el().key("rotate")
+                .absolute()
+                .right(0.0)
+                .top(0.0)
+                .size(10.0, 10.0)
+                .on_press(|s: &mut Rows| s.order.rotate_left(1)),
+        )
+        .children(s.order.iter().map(|&id| {
+            row()
+                .key(id)
+                .h(20.0)
+                .hover_fill(RED)
+                .on_hover(move |s: &mut Rows, on| s.log.push(format!("{id} {on}")))
+                .child(text(format!("row {id}")))
+        }))
+}
+
+#[test]
+fn a_keyed_row_keeps_hover_when_its_siblings_are_reordered() {
+    let mut rt = Runtime::new(
+        Rows {
+            order: vec![1, 2, 3],
+            log: Vec::new(),
+        },
+        rows,
+        (200.0, 100.0),
+        1.0,
+        false,
+    );
+    let r2 = rt.rect_of("2").unwrap();
+    assert_eq!(r2.y, 20.0);
+    rt.pointer_move(5.0, 30.0);
+    let mut hot = Vec::new();
+    hovered_keys(&rt.tree(), &mut hot);
+    assert_eq!(hot, ["2"]);
+    assert_eq!(rt.state().log, ["2 true"]);
+
+    // [2, 3, 1]: row 2 is now first; the pointer has not moved.
+    assert!(rt.press_key("rotate"));
+    let tree = rt.tree();
+    assert_eq!(rt.rect_of("2").unwrap().y, 0.0);
+    let mut hot = Vec::new();
+    hovered_keys(&tree, &mut hot);
+    assert_eq!(
+        hot,
+        ["2"],
+        "the row that was hovered still is, wherever it went"
+    );
+    assert_eq!(rt.state().log, ["2 true"], "and nothing was told it left");
+
+    // The pointer moves: now it is over row 3, which sits under it.
+    rt.pointer_move(5.0, 30.0);
+    let mut hot = Vec::new();
+    hovered_keys(&rt.tree(), &mut hot);
+    assert_eq!(hot, ["3"]);
+    assert_eq!(rt.state().log, ["2 true", "2 false", "3 true"]);
+}
+
+struct Memos {
+    items: Vec<(u32, String)>,
+    built: Rc<Cell<u32>>,
+}
+
+fn memos(s: &Memos) -> El<Memos> {
+    col()
+        .child(
+            el().key("edit")
+                .absolute()
+                .right(0.0)
+                .top(0.0)
+                .size(10.0, 10.0)
+                .on_press(|s: &mut Memos| {
+                    s.items[5].0 += 1;
+                    s.items[5].1 = "edited".to_string();
+                }),
+        )
+        .children(s.items.iter().enumerate().map(|(i, (version, t))| {
+            let t = t.clone();
+            let built = Rc::clone(&s.built);
+            memo(format!("item {i}"), u64::from(*version), move || {
+                built.set(built.get() + 1);
+                col().h(20.0).shrink(0.0).hover_fill(RED).child(text(t))
+            })
+        }))
+}
+
+#[test]
+fn a_memo_whose_version_is_the_same_is_not_built_again() {
+    let built = Rc::new(Cell::new(0));
+    let mut rt = Runtime::new(
+        Memos {
+            items: (0..100).map(|i| (0, format!("item{i}"))).collect(),
+            built: Rc::clone(&built),
+        },
+        memos,
+        (300.0, 600.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    assert_eq!(built.get(), 100);
+    let first = rt.stats();
+    assert_eq!(first.memos_run, 100);
+
+    // Hover item 7 (rows are 20 px; the first one starts at 0).
+    rt.pointer_move(5.0, 7.0 * 20.0 + 5.0);
+
+    assert!(rt.press_key("edit"));
+    let tree = rt.tree();
+    let after = rt.stats();
+    assert_eq!(
+        built.get(),
+        101,
+        "only the item whose version changed was built"
+    );
+    assert_eq!(after.memos_run, first.memos_run + 1);
+    assert_eq!(after.views_run, first.views_run + 1);
+    assert_eq!(after.texts_shaped, first.texts_shaped + 1);
+    assert_eq!(after.layouts_run, first.layouts_run + 1);
+    assert_eq!(
+        find(&tree, "item 5").unwrap()["children"][0]["text"],
+        "edited"
+    );
+    assert_eq!(
+        find(&tree, "item 3").unwrap()["children"][0]["text"],
+        "item3"
+    );
+
+    let mut hot = Vec::new();
+    hovered_keys(&tree, &mut hot);
+    assert_eq!(hot, ["item 7"], "a kept subtree keeps what it knew");
+}
+
+#[test]
+fn a_kept_memo_is_drawn_where_the_new_layout_puts_it() {
+    // Something above a kept item grows: the item moves although it is not rebuilt.
+    struct Pad {
+        gap: f32,
+        built: Rc<Cell<u32>>,
+    }
+    fn view(s: &Pad) -> El<Pad> {
+        let built = Rc::clone(&s.built);
+        col()
+            .child(
+                el().key("grow")
+                    .absolute()
+                    .right(0.0)
+                    .size(1.0, 1.0)
+                    .on_press(|s: &mut Pad| s.gap += 20.0),
+            )
+            .child(el().key("spacer").h(s.gap))
+            .child(memo("kept", 1, move || {
+                built.set(built.get() + 1);
+                el().h(10.0)
+            }))
+    }
+    let built = Rc::new(Cell::new(0));
+    let mut rt = Runtime::new(
+        Pad {
+            gap: 10.0,
+            built: Rc::clone(&built),
+        },
+        view,
+        (100.0, 100.0),
+        1.0,
+        false,
+    );
+    assert_eq!(rt.rect_of("kept").unwrap().y, 10.0);
+    assert!(rt.press_key("grow"));
+    assert_eq!(rt.rect_of("kept").unwrap().y, 30.0);
+    assert_eq!(built.get(), 1, "it moved without being built again");
+}

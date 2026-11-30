@@ -1,5 +1,5 @@
-//! Hosts anything that can say what to draw and take a press, in a window or offscreen,
-//! with no `weft_ui` document: the host of the code-built element tree.
+//! Hosts anything that can say what to draw and take pointer and key input, in a window or
+//! offscreen, with no `weft_ui` document: the host of the code-built element tree.
 
 use std::sync::Arc;
 
@@ -8,13 +8,81 @@ use weft_gfx::{DisplayList, Renderer, RgbaImage};
 use weft_text::FontSystem;
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::{ElementState, MouseButton, WindowEvent};
+use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::window::{Theme, Window, WindowId};
+use winit::keyboard::{Key, ModifiersState, NamedKey};
+use winit::window::{CursorIcon, Theme, Window, WindowId};
 
 use crate::gpu::{Gpu, Surf};
 
-/// What a window shows and how it reacts. All methods run on the main thread.
+/// The pointer shape an element asks for while the pointer is over it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Cursor {
+    #[default]
+    Default,
+    Pointer,
+    Text,
+    Grab,
+    Grabbing,
+    Crosshair,
+    NotAllowed,
+    /// Resizes along the x axis (a vertical divider).
+    ResizeX,
+    /// Resizes along the y axis (a horizontal divider).
+    ResizeY,
+}
+
+/// Which modifier keys are held.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Mods {
+    pub shift: bool,
+    pub ctrl: bool,
+    pub alt: bool,
+    /// Command on macOS.
+    pub cmd: bool,
+}
+
+/// A key going down. `key` is the name of the key: the character it types (`"a"`, `"A"`,
+/// `"/"`) or, for the others, `"Enter"`, `"Escape"`, `"Tab"`, `"Space"`, `"Backspace"`,
+/// `"Delete"`, `"ArrowUp"`, `"ArrowDown"`, `"ArrowLeft"`, `"ArrowRight"`, `"Home"`, `"End"`,
+/// `"PageUp"`, `"PageDown"`, `"F1"`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct KeyEvent {
+    pub key: String,
+    pub mods: Mods,
+}
+
+impl KeyEvent {
+    pub fn new(key: impl Into<String>) -> KeyEvent {
+        KeyEvent {
+            key: key.into(),
+            mods: Mods::default(),
+        }
+    }
+
+    pub fn shift(mut self) -> KeyEvent {
+        self.mods.shift = true;
+        self
+    }
+
+    pub fn ctrl(mut self) -> KeyEvent {
+        self.mods.ctrl = true;
+        self
+    }
+
+    pub fn alt(mut self) -> KeyEvent {
+        self.mods.alt = true;
+        self
+    }
+
+    pub fn cmd(mut self) -> KeyEvent {
+        self.mods.cmd = true;
+        self
+    }
+}
+
+/// What a window shows and how it reacts. All methods run on the main thread. Positions are
+/// logical px from the window's top left.
 pub trait Scene {
     /// The window's logical size and display scale changed (also called once at the start).
     fn resize(&mut self, size: Size, scale: f32);
@@ -22,8 +90,29 @@ pub trait Scene {
     /// The system appearance is dark (also called once at the start).
     fn set_dark(&mut self, dark: bool);
 
-    /// A primary button press at `at`, logical px. True when something changed and a frame is due.
-    fn press(&mut self, at: Point) -> bool;
+    /// The pointer moved to `at`.
+    fn pointer_move(&mut self, at: Point);
+
+    /// The pointer left the window.
+    fn pointer_leave(&mut self);
+
+    /// The primary button went down at `at`.
+    fn pointer_down(&mut self, at: Point);
+
+    /// The primary button went up at `at`.
+    fn pointer_up(&mut self, at: Point);
+
+    /// The wheel or trackpad scrolled by `(dx, dy)` logical px at `at`, as the system reports it.
+    fn wheel(&mut self, at: Point, dx: f32, dy: f32);
+
+    /// A key went down (also for each repeat while it is held).
+    fn key_down(&mut self, key: &KeyEvent);
+
+    /// The pointer shape for where the pointer is now.
+    fn cursor(&self) -> Cursor;
+
+    /// Whether `frame` would return something new. Input that leaves this false draws nothing.
+    fn is_dirty(&self) -> bool;
 
     /// What to draw now, with the fonts its text needs. Called for every redraw; a scene with
     /// nothing new returns the list it returned before.
@@ -48,8 +137,47 @@ struct Host<'a, S: Scene> {
     size: Size,
     scene: &'a mut S,
     live: Option<Live>,
-    cursor: Point,
+    pointer: Point,
+    mods: Mods,
+    /// The shape the window shows now.
+    cursor: Cursor,
     error: Option<String>,
+}
+
+/// How many logical px one notch of a wheel that counts in lines moves.
+const LINE_PX: f32 = 40.0;
+
+fn icon(c: Cursor) -> CursorIcon {
+    match c {
+        Cursor::Default => CursorIcon::Default,
+        Cursor::Pointer => CursorIcon::Pointer,
+        Cursor::Text => CursorIcon::Text,
+        Cursor::Grab => CursorIcon::Grab,
+        Cursor::Grabbing => CursorIcon::Grabbing,
+        Cursor::Crosshair => CursorIcon::Crosshair,
+        Cursor::NotAllowed => CursorIcon::NotAllowed,
+        Cursor::ResizeX => CursorIcon::ColResize,
+        Cursor::ResizeY => CursorIcon::RowResize,
+    }
+}
+
+fn mods(state: ModifiersState) -> Mods {
+    Mods {
+        shift: state.shift_key(),
+        ctrl: state.control_key(),
+        alt: state.alt_key(),
+        cmd: state.super_key(),
+    }
+}
+
+/// The name a key goes by in a `KeyEvent`; `None` for keys with no name (dead keys, unknown).
+fn key_name(key: &Key) -> Option<String> {
+    match key {
+        Key::Character(s) => Some(s.to_string()),
+        Key::Named(NamedKey::Space) => Some("Space".to_string()),
+        Key::Named(n) => Some(format!("{n:?}")),
+        Key::Dead(_) | Key::Unidentified(_) => None,
+    }
 }
 
 fn dark(theme: Theme) -> bool {
@@ -94,6 +222,20 @@ impl<S: Scene> Host<'_, S> {
         let (list, fonts) = self.scene.frame();
         live.surf.draw(fonts, list);
     }
+
+    /// After input: the pointer shape follows the scene, and a frame is asked for only when
+    /// the scene has something new to draw.
+    fn after_input(&mut self) {
+        let Some(live) = &self.live else { return };
+        let cursor = self.scene.cursor();
+        if cursor != self.cursor {
+            self.cursor = cursor;
+            live.surf.window.set_cursor(icon(cursor));
+        }
+        if self.scene.is_dirty() {
+            live.surf.window.request_redraw();
+        }
+    }
 }
 
 impl<S: Scene> ApplicationHandler for Host<'_, S> {
@@ -136,21 +278,51 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
             }
             WindowEvent::CursorMoved { position, .. } => {
                 if let Some(live) = &self.live {
-                    self.cursor = Point::new(
+                    self.pointer = Point::new(
                         position.x as f32 / live.scale,
                         position.y as f32 / live.scale,
                     );
+                    self.scene.pointer_move(self.pointer);
+                    self.after_input();
                 }
             }
+            WindowEvent::CursorLeft { .. } => {
+                self.scene.pointer_leave();
+                self.after_input();
+            }
             WindowEvent::MouseInput {
-                state: ElementState::Pressed,
+                state,
                 button: MouseButton::Left,
                 ..
             } => {
-                if self.scene.press(self.cursor)
-                    && let Some(live) = &self.live
+                match state {
+                    ElementState::Pressed => self.scene.pointer_down(self.pointer),
+                    ElementState::Released => self.scene.pointer_up(self.pointer),
+                }
+                self.after_input();
+            }
+            WindowEvent::MouseWheel { delta, .. } => {
+                if let Some(live) = &self.live {
+                    let (dx, dy) = match delta {
+                        MouseScrollDelta::LineDelta(x, y) => (x * LINE_PX, y * LINE_PX),
+                        MouseScrollDelta::PixelDelta(p) => {
+                            (p.x as f32 / live.scale, p.y as f32 / live.scale)
+                        }
+                    };
+                    self.scene.wheel(self.pointer, dx, dy);
+                    self.after_input();
+                }
+            }
+            WindowEvent::ModifiersChanged(m) => self.mods = mods(m.state()),
+            WindowEvent::KeyboardInput { event, .. } => {
+                if event.state == ElementState::Pressed
+                    && let Some(key) = key_name(&event.logical_key)
                 {
-                    live.surf.window.request_redraw();
+                    self.scene.key_down(&KeyEvent {
+                        key,
+                        mods: self.mods,
+                    });
+                    self.after_input();
                 }
             }
             WindowEvent::RedrawRequested => self.redraw(),
@@ -165,7 +337,7 @@ impl<S: Scene> ApplicationHandler for Host<'_, S> {
 }
 
 /// Opens a window of logical `size` and runs `scene` in it until the window closes.
-/// Frames are drawn on demand: after a press that changed something, a resize, a change of
+/// Frames are drawn on demand: after input that made the scene dirty, a resize, a change of
 /// scale or of the system appearance.
 pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), String> {
     if objc2_foundation::MainThreadMarker::new().is_none() {
@@ -178,7 +350,9 @@ pub fn run_scene<S: Scene>(title: &str, size: Size, mut scene: S) -> Result<(), 
         size,
         scene: &mut scene,
         live: None,
-        cursor: Point::ZERO,
+        pointer: Point::ZERO,
+        mods: Mods::default(),
+        cursor: Cursor::Default,
         error: None,
     };
     event_loop

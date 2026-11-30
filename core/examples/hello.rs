@@ -1,4 +1,5 @@
-//! A centred card: a title, a paragraph that wraps, and a switch.
+//! A centred card: a title, a paragraph that wraps, and a switch. The switch takes the pointer
+//! (hover and pressed fills, a hand cursor) and the keyboard (Tab to it, Space or Enter flips it).
 //!
 //! ```text
 //! cargo run -p weft --example hello                       # a window
@@ -6,7 +7,7 @@
 //! cargo run -p weft --example hello -- --tree
 //! ```
 
-use weft::{Align, Args, Color, El, Justify, Role, Shadow, col, el, row, text};
+use weft::{Align, Args, Color, Cursor, El, Justify, Role, Shadow, col, el, row, text};
 
 struct Hello {
     on: bool,
@@ -21,6 +22,10 @@ struct Palette {
     body: Color,
     track_off: Color,
     track_on: Color,
+    track_off_hover: Color,
+    track_on_hover: Color,
+    track_off_pressed: Color,
+    track_on_pressed: Color,
 }
 
 fn palette(dark: bool) -> Palette {
@@ -33,6 +38,10 @@ fn palette(dark: bool) -> Palette {
             body: Color::rgba8(174, 174, 178, 255),
             track_off: Color::rgba8(99, 99, 102, 255),
             track_on: Color::rgba8(48, 209, 88, 255),
+            track_off_hover: Color::rgba8(119, 119, 122, 255),
+            track_on_hover: Color::rgba8(80, 221, 112, 255),
+            track_off_pressed: Color::rgba8(139, 139, 142, 255),
+            track_on_pressed: Color::rgba8(110, 230, 138, 255),
         }
     } else {
         Palette {
@@ -43,6 +52,10 @@ fn palette(dark: bool) -> Palette {
             body: Color::rgba8(99, 99, 102, 255),
             track_off: Color::rgba8(199, 199, 204, 255),
             track_on: Color::rgba8(52, 199, 89, 255),
+            track_off_hover: Color::rgba8(179, 179, 184, 255),
+            track_on_hover: Color::rgba8(40, 180, 76, 255),
+            track_off_pressed: Color::rgba8(159, 159, 164, 255),
+            track_on_pressed: Color::rgba8(30, 160, 64, 255),
         }
     }
 }
@@ -61,6 +74,18 @@ fn switch(on: bool, p: &Palette) -> El<Hello> {
         .pad(3.0)
         .radius(15.0)
         .fill(if on { p.track_on } else { p.track_off })
+        .hover_fill(if on {
+            p.track_on_hover
+        } else {
+            p.track_off_hover
+        })
+        .pressed_fill(if on {
+            p.track_on_pressed
+        } else {
+            p.track_off_pressed
+        })
+        .cursor(Cursor::Pointer)
+        .focusable()
         .align(Align::Center)
         .justify(if on { Justify::End } else { Justify::Start })
         .on_press(|s: &mut Hello| s.on = !s.on)
