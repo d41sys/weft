@@ -477,23 +477,10 @@ impl<S> Recon<'_, S> {
         let at = self.out.len();
         self.out.push(node);
         if is_text {
-            // Children given to a text element are ignored, but the one at its end (`trailing`):
-            // its links are its children, then its inline pictures, then that one.
-            let trailing = if self.out[at].props.trailing {
-                children.pop()
-            } else {
-                None
-            };
-            children = rich::link_els(&self.out[at].props);
-            children.extend(rich::picture_els(&self.out[at].props));
-            children.extend(trailing);
+            children = self.text_children(at, children);
         }
-        if let Some(state) = self.out[at].field.as_deref() {
-            // A field is made of the parts the runtime makes for the text it holds, and what
-            // the view put at its end (`trailing`).
-            let mut parts = field::part_els(&self.out[at].props, state);
-            parts.append(&mut children);
-            children = parts;
+        if self.out[at].field.is_some() {
+            children = self.field_children(at, children);
         }
         if is_list {
             // The rows are made by the runtime, which knows the state and what is in view
@@ -625,5 +612,30 @@ impl<S> Recon<'_, S> {
             .collect();
         self.out[at].children = kids;
         at
+    }
+}
+
+impl<S> Recon<'_, S> {
+    /// Children given to a text element are ignored, but the one at its end (`trailing`): its
+    /// links are its children, then its inline pictures, then that one. Kept out of `keep`, which
+    /// recurses, so that each level of a deep tree costs a small frame.
+    #[inline(never)]
+    fn text_children(&self, at: usize, mut children: Vec<El<S>>) -> Vec<El<S>> {
+        let props = &self.out[at].props;
+        let trailing = if props.trailing { children.pop() } else { None };
+        let mut kids = rich::link_els(props);
+        kids.extend(rich::picture_els(props));
+        kids.extend(trailing);
+        kids
+    }
+
+    /// A field is made of the parts the runtime makes for the text it holds, and what the view
+    /// put at its end (`trailing`).
+    #[inline(never)]
+    fn field_children(&self, at: usize, mut children: Vec<El<S>>) -> Vec<El<S>> {
+        let state = self.out[at].field.as_deref().expect("a field");
+        let mut parts = field::part_els(&self.out[at].props, state);
+        parts.append(&mut children);
+        parts
     }
 }

@@ -1886,18 +1886,75 @@ impl<S: 'static> Runtime<S> {
         true
     }
 
-    fn node_json(
+    /// Where the search is found in this text, in graphemes, and which one is current. Apart from
+    /// `node_json`, which recurses, so that each level of a deep tree costs a small frame.
+    #[inline(never)]
+    fn found_json(n: &Node<S>) -> Option<Value> {
+        if n.found.is_empty() {
+            return None;
+        }
+        let text = n.props.text.as_deref().unwrap_or("");
+        let at = |b: usize| crate::select::graphemes_before(text, b);
+        let found: Vec<Value> = n
+            .found
+            .iter()
+            .map(|(r, current)| {
+                if *current {
+                    json!([at(r.start), at(r.end), "current"])
+                } else {
+                    json!([at(r.start), at(r.end)])
+                }
+            })
+            .collect();
+        Some(Value::Array(found))
+    }
+
+    /// The marks of a field, in graphemes.
+    #[inline(never)]
+    fn marks_json(st: &crate::field::FieldState, masked: bool) -> Option<Value> {
+        if st.buf.marks().is_empty() || masked {
+            return None;
+        }
+        let at = |b: usize| st.buf.grapheme_index(b);
+        let marks: Vec<Value> = st
+            .buf
+            .marks()
+            .iter()
+            .map(|m| {
+                let mut o = json!({
+                    "from": at(m.range.start),
+                    "to": at(m.range.end),
+                    "kind": m.kind,
+                    "payload": m.payload,
+                });
+                if let Some(s) = &m.shown {
+                    o["shown"] = json!(s);
+                }
+                if let Some(name) = &m.name {
+                    o["name"] = json!(name);
+                }
+                o
+            })
+            .collect();
+        Some(Value::Array(marks))
+    }
+
+    /// One node of the tree for a script, without its children. A function of its own so that
+    /// `node_json`, which recurses, holds no more than it must: each level of a deep tree costs
+    /// the frame of this one only while it runs.
+    #[inline(never)]
+    fn node_obj(
         &self,
         i: usize,
         row: Option<usize>,
         disabled: bool,
         leaving: bool,
-        acc: &Transform,
-    ) -> Value {
+        to_window: &Transform,
+        rect: Rect,
+    ) -> serde_json::Map<String, Value> {
         let n = &self.nodes[i];
         let p = &n.props;
-        let disabled = disabled || p.disabled;
-        let leaving = leaving || n.leaving;
+        let to_window = *to_window;
         let role = p.role.unwrap_or(Role::Generic);
         let mut obj = serde_json::Map::new();
         obj.insert("role".into(), json!(role.as_str()));
@@ -1915,22 +1972,8 @@ impl<S: 'static> Runtime<S> {
         if let Some(l) = &p.link {
             obj.insert("url".into(), json!(l.url));
         }
-        if !n.found.is_empty() {
-            // Where the search is found in this text, in graphemes, and which one is current.
-            let text = p.text.as_deref().unwrap_or("");
-            let at = |b: usize| crate::select::graphemes_before(text, b);
-            let found: Vec<Value> = n
-                .found
-                .iter()
-                .map(|(r, current)| {
-                    if *current {
-                        json!([at(r.start), at(r.end), "current"])
-                    } else {
-                        json!([at(r.start), at(r.end)])
-                    }
-                })
-                .collect();
-            obj.insert("found".into(), Value::Array(found));
+        if let Some(found) = Self::found_json(n) {
+            obj.insert("found".into(), found);
         }
         if let Some(c) = p.checked {
             obj.insert("checked".into(), json!(c));
@@ -1958,29 +2001,8 @@ impl<S: 'static> Runtime<S> {
             if let Some(pre) = st.buf.preedit_text() {
                 obj.insert("preedit".into(), json!(pre));
             }
-            if !st.buf.marks().is_empty() && !f.masked {
-                let at = |b: usize| st.buf.grapheme_index(b);
-                let marks: Vec<Value> = st
-                    .buf
-                    .marks()
-                    .iter()
-                    .map(|m| {
-                        let mut o = json!({
-                            "from": at(m.range.start),
-                            "to": at(m.range.end),
-                            "kind": m.kind,
-                            "payload": m.payload,
-                        });
-                        if let Some(s) = &m.shown {
-                            o["shown"] = json!(s);
-                        }
-                        if let Some(name) = &m.name {
-                            o["name"] = json!(name);
-                        }
-                        o
-                    })
-                    .collect();
-                obj.insert("marks".into(), Value::Array(marks));
+            if let Some(marks) = Self::marks_json(st, f.masked) {
+                obj.insert("marks".into(), marks);
             }
         }
         if let Some(r) = row {
@@ -2045,8 +2067,6 @@ impl<S: 'static> Runtime<S> {
         {
             obj.insert("drop_over".into(), json!(true));
         }
-        let (rect, xf) = n.shape();
-        let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
         let r = if to_window.is_identity() {
             rect
         } else {
@@ -2071,6 +2091,23 @@ impl<S: 'static> Runtime<S> {
                 .collect();
             obj.insert("fragments".into(), Value::Array(frags));
         }
+        obj
+    }
+
+    fn node_json(
+        &self,
+        i: usize,
+        row: Option<usize>,
+        disabled: bool,
+        leaving: bool,
+        acc: &Transform,
+    ) -> Value {
+        let n = &self.nodes[i];
+        let disabled = disabled || n.props.disabled;
+        let leaving = leaving || n.leaving;
+        let (rect, xf) = n.shape();
+        let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
+        let mut obj = self.node_obj(i, row, disabled, leaving, &to_window, rect);
         // A field is one node to what reads the tree; the parts it is made of are not shown.
         if !n.children.is_empty() && n.field.is_none() {
             // What is in the node is carried by its shift on the way to the window.
