@@ -132,6 +132,7 @@ mod shortcuts;
 mod spell;
 mod sticky;
 mod theme;
+mod trace;
 mod tree_text;
 mod window;
 

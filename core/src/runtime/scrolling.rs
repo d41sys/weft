@@ -456,9 +456,22 @@ impl<S: 'static> Runtime<S> {
                 .0
                 .max(f64::from(cn.rect.right() + cn.props.margin.right) - ox);
             if by_rows.is_none() {
+                // A list is as long as its rows are together, which is not the length it was laid
+                // out with when a row was measured since: what is read goes by the length it has.
+                let bottom = match cn
+                    .list
+                    .as_deref()
+                    .filter(|_| super::rows::sized_by_rows(&cn.props))
+                {
+                    Some(l) => {
+                        let edge = cn.props.pad.y() + 2.0 * cn.props.border.map_or(0.0, |(w, _)| w);
+                        f64::from(cn.rect.y) + l.heights.total() + f64::from(edge)
+                    }
+                    None => f64::from(cn.rect.bottom()),
+                };
                 content.1 = content
                     .1
-                    .max(f64::from(cn.rect.bottom() + cn.props.margin.bottom) - oy);
+                    .max(bottom + f64::from(cn.props.margin.bottom) - oy);
             }
         }
         content.0 += f64::from(p[1]);

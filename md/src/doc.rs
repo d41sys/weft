@@ -74,6 +74,9 @@ pub struct Markdown<S> {
     looks: Cell<u64>,
     /// The prose tokens this message is drawn with in place of the theme's own.
     prose: Option<Prose>,
+    /// The message takes a new height over the theme's gentle spring (on, the default), or at
+    /// once.
+    ease: bool,
 }
 
 impl<S> Default for Markdown<S> {
@@ -108,6 +111,7 @@ impl<S> Markdown<S> {
             theme: RefCell::new(None),
             looks: Cell::new(0),
             prose: None,
+            ease: true,
         }
     }
 
@@ -180,6 +184,15 @@ impl<S> Markdown<S> {
     pub fn prose(mut self, prose: Prose) -> Self {
         self.prose = Some(prose);
         self.restyle();
+        self
+    }
+
+    /// Whether the message eases to the height its text asks for as a reply grows, with the
+    /// theme's gentle spring, instead of taking it at once (on by default). What is below it
+    /// moves with it, and a log that sticks to its end stays on it. The first height a message
+    /// has, and a new width, are taken at once.
+    pub fn ease(mut self, on: bool) -> Self {
+        self.ease = on;
         self
     }
 
@@ -416,6 +429,9 @@ impl<S: 'static> Markdown<S> {
             })
         };
         let mut root = col().key(self.opts.key.clone()).gap(gap);
+        if self.ease {
+            root = root.ease_height(theme.motion.spring_gentle);
+        }
         for d in &self.done {
             root = root.child(make(&d.key, &d.block, &d.range, looks << 32));
         }

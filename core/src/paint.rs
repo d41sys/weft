@@ -298,7 +298,7 @@ fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
         );
         r = r.union(&sh);
     }
-    if !n.props.clip {
+    if !n.clips() {
         for &c in n
             .children
             .iter()
@@ -430,7 +430,7 @@ fn node<S>(
             kind: BorderKind::Solid,
         });
     }
-    if p.clip {
+    if n.clips() {
         cmds.push(Cmd::PushClip { rect, radii });
     }
     if let Some(paint) = &p.icon {
@@ -537,7 +537,7 @@ fn node<S>(
     if let Some(sc) = &n.scroll {
         bars(rect, sc, p.scroll, &ctx.theme.scrollbar, cmds);
     }
-    if p.clip {
+    if n.clips() {
         cmds.push(Cmd::PopClip);
     }
     if ctx.ring == Some(i) {

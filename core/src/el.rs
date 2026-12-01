@@ -460,6 +460,8 @@ pub(crate) struct Props<S> {
     /// Among its siblings, the higher is drawn later (over) and found first by the pointer.
     pub z_index: i32,
     pub animate: Option<Motion>,
+    /// The height of the element in the layout eases to the height its content asks for.
+    pub ease_height: Option<Motion>,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
     /// The columns of a grid (see `El::grid`); `None` for a flex box.
@@ -593,6 +595,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             rotate: 0.0,
             z_index: 0,
             animate: None,
+            ease_height: None,
             enter: None,
             exit: None,
             grid: None,
@@ -1294,6 +1297,23 @@ impl<S> El<S> {
     #[track_caller]
     pub fn animate(mut self, motion: impl Into<Motion>) -> Self {
         self.p().animate = Some(motion.into());
+        self
+    }
+
+    /// When the height this element's content asks for changes (a reply that streams in grows
+    /// by a line), the element takes the new height over `motion` instead of at once, and what
+    /// is below it in the layout moves with it: the content is shown as it is uncovered. A list
+    /// that sticks to its end stays on it while this grows, and a view that was scrolled up is
+    /// not moved. The width changing (a resize) is not eased: the height that follows is taken at
+    /// once, and so is the first height the element has. The element must lay its children out
+    /// from its top and give none of them the room that is left (`grow` along the height), for
+    /// what they ask for to be known while the height is held back; they do not shrink. What is
+    /// below the held height is clipped until it is uncovered. Reduced motion takes the new
+    /// height at once. Needs a `key`, or the same place in the tree, to be the same element from
+    /// frame to frame.
+    #[track_caller]
+    pub fn ease_height(mut self, motion: impl Into<Motion>) -> Self {
+        self.p().ease_height = Some(motion.into());
         self
     }
 
