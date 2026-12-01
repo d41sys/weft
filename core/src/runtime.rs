@@ -499,6 +499,9 @@ impl<S: 'static> Runtime<S> {
     /// A new logical size and display scale. The view runs again only if it read the one that
     /// changed.
     pub fn resize(&mut self, size: (f32, f32), scale: f32) {
+        if self.size == size && self.scale == scale {
+            return;
+        }
         if self.size != size {
             self.size = size;
             self.layout_stale = true;

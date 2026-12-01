@@ -1,12 +1,12 @@
 # weft
 
-A small engine that draws a native macOS app on the GPU. A screen is Rust code: a function from the app's state to a tree of elements, styled by the tokens of a theme.
+A small engine that draws a native app on the GPU, on macOS, Windows and Linux (X11 and Wayland). A screen is Rust code: a function from the app's state to a tree of elements, styled by the tokens of a theme.
 
 ```mermaid
 flowchart TB
   APP["App (gallery)"] --> CO["weft<br/>elements, view, runtime: keys, flex layout, input, focus, tokens, motion, scripts"]
-  CO --> PF["weft-platform<br/>winit window · Metal surface · offscreen pictures"]
-  CO --> TX["weft-text<br/>CoreText fonts, shaping, line breaking, glyph raster"]
+  CO --> PF["weft-platform<br/>winit window · wgpu surface · offscreen pictures"]
+  CO --> TX["weft-text<br/>fonts, shaping, line breaking, glyph raster: CoreText on macOS, a portable engine elsewhere"]
   CO --> GX["weft-gfx<br/>wgpu renderer: SDF shapes, shadows, gradients, glyph atlas, layers, filters, backdrop blur, damage"]
   CO --> AN["weft-anim<br/>easing, springs"]
   PF --> GX
@@ -16,8 +16,8 @@ flowchart TB
 | Crate | Role |
 |---|---|
 | `weft-base` | Shared value types |
-| `weft-text` | Fonts and text through CoreText |
-| `weft-gfx` | `DisplayList` → pixels with wgpu (Metal); redraws only the changed region |
+| `weft-text` | Fonts and text: CoreText on macOS; elsewhere (and on macOS with the `portable` feature) system font files, HarfBuzz shaping, bidi and line breaking in Rust, and a bundled font |
+| `weft-gfx` | `DisplayList` → pixels with wgpu (Metal, DX12 or Vulkan); redraws only the changed region |
 | `weft-anim` | Timing functions and springs |
 | `weft-edit` | Caret, selection, undo and IME model for text fields |
 | `weft-platform` | Runs a scene in a window, or draws a display list offscreen |
@@ -35,7 +35,7 @@ cargo run -p weft-gallery -- --script gallery/scripts/layout.weft   # a script, 
 cargo test --workspace                                      # runs every script against its snapshots
 ```
 
-A script is a text file of steps (`press`, `key`, `type`, `tick`, `expect`, `snapshot`, …); the first line that is not true stops it with its file and line. The commands are listed in the `script` module of `weft`. `WEFT_UPDATE_SNAPSHOTS=1` writes the snapshots a script compares with; `WEFT_NO_GPU=1` compares trees alone.
+A script is a text file of steps (`press`, `key`, `type`, `tick`, `expect`, `snapshot`, …); the first line that is not true stops it with its file and line. The commands are listed in the `script` module of `weft`. `WEFT_UPDATE_SNAPSHOTS=1` writes the snapshots a script compares with; `WEFT_NO_GPU=1` compares trees alone. `WEFT_FONTS=bundled` sets all text with the font that ships with `weft-text` and none of the system's, which is what makes text the same on every machine: the trees of the portable engine in `tests/snapshots/portable` are made that way, and CI runs Linux and Windows with it. A script line may begin with `coretext:` or `portable:` to run on that text engine only, for the places that depend on how text is set.
 
 ## Writing an app
 
@@ -110,6 +110,36 @@ An element with `.draggable(payload)` is carried by the pointer after a 4 px mov
 `core/examples/hello.rs` and `tokens.rs` are small apps with scripts; `core/examples/long.rs` is a log of thousands of wrapped rows and `md/examples/conversation.rs` a conversation of Markdown messages in a long list, each with a headless `--bench`; `gallery/` is a larger one.
 
 A window that has drawn nothing for two seconds gives back the layer textures a busy one keeps for its next frame (the event loop is told when to wake for it, and does not poll) and makes them again when a layer next draws. `Renderer::usage()` says what is held.
+
+## Systems
+
+macOS is the reference. Windows and Linux use the same engine, runtime and renderer; what the window library gives (windows, resize, display scale, drag and drop, input methods, accessibility) works on all of them, and what only macOS has is marked. "No" answers with nothing (`None`, `false`, an empty list) or an `Err` that says why. Hazards and what a new host must answer: [PORTING.md](PORTING.md).
+
+| | macOS | Windows | Linux (X11 / Wayland) |
+|---|---|---|---|
+| GPU | Metal | DX12 (Vulkan) | Vulkan (GLES) |
+| Text engine | CoreText | portable | portable |
+| Window, frame, resize, display scale | yes | yes | yes (Wayland: fractional scale as the compositor gives it) |
+| Input methods | full (marked text, replacement ranges) | preedit and commit from `Ime` events; no replacement ranges | as Windows |
+| Shortcut key | Command | Control | Control |
+| Accessibility | yes | yes (UI Automation) | yes (AT-SPI) |
+| Clipboard text, HTML | yes | yes | yes (Wayland: needs the data-control protocol, else XWayland) |
+| Clipboard picture, files | yes | yes (one form, with its text) | yes (as Windows) |
+| Clipboard RTF | read | no | no |
+| File dialogs | sheet | common dialogs, not tied to the window | desktop portal, not tied to the window |
+| Files dropped on the window | yes | yes | X11 yes; Wayland no (not in the window library) |
+| Pointer during an outside drag | yes | yes | no (the last known place) |
+| Open a link | yes | yes | yes (`xdg-open`) |
+| Reduce motion | yes | yes | GNOME setting (`gsettings`) |
+| Menu bar | native | native window menu; chords handled by the host | none; chords handled by the host |
+| Window level, borderless, placement | yes | always-on-top, borderless, placement | X11 yes; Wayland: the compositor places and stacks |
+| Window that does not take the keys | yes (panel) | no: only not activated when opened | no: as Windows |
+| Status item, Dock badge | yes | no | no |
+| System-wide hot keys | yes | no (`Err`) | no (`Err`) |
+| Spell checking | yes | no | no |
+| Self-drive (`WEFT_SELF_DRIVE`) | yes | refused | refused |
+
+Not run on real Windows or Linux sessions yet: the window-library and system paths in this table beyond what builds and the headless tests cover; see PORTING.md.
 
 ## Status
 

@@ -3,7 +3,9 @@
 //! spaces) is `#` is a comment, and so is a blank one.
 //!
 //! ```text
-//! size 640 420              # the logical size of the window
+//! size 640 420              # the logical size of the window (again: the window is resized)
+//! scale 2                   # the display scale (the window moved to another screen, or the
+//!                           # system's scale changed); the logical size stays
 //! dark on                   # the system appearance: on | off
 //! scheme dark               # the app's own choice: light | dark | system (follow the system)
 //! reduced on                # the system's reduced motion: on | off
@@ -69,6 +71,8 @@
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
 //! expect-clipboard-html <ul>  # the HTML that a copy put on the clipboard has this in it
 //! expect-missing dialog     # no element has this key
+//! expect-idle               # nothing asks for a frame: nothing changed and nothing moves, so a
+//!                           # window draws none and sets no timer; `expect-busy` is the reverse
 //! drop-hover 40 60 a.png b.txt   # files are dragged over the window, the pointer at 40 60 (call
 //!                           # again to move it; `drop-leave` cancels the drag)
 //! drop 40 60 a.png          # the files are let go there; fails when no `on_drop` element is there
@@ -418,6 +422,8 @@ fn menu_path(path: &str) -> Vec<String> {
 #[derive(Clone, Debug, PartialEq)]
 enum Cmd {
     Size(f32, f32),
+    Scale(f32),
+    Idle(bool),
     Dark(bool),
     Scheme(SchemeChoice),
     Reduced(bool),
@@ -636,6 +642,18 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 return Err("`size` wants a width and a height of at least 1".into());
             }
             Cmd::Size(width, height)
+        }
+        "scale" => {
+            let scale = w.num("a scale")?;
+            w.end()?;
+            if scale <= 0.0 {
+                return Err("`scale` wants a number above 0".into());
+            }
+            Cmd::Scale(scale)
+        }
+        "expect-idle" | "expect-busy" => {
+            w.end()?;
+            Cmd::Idle(name == "expect-idle")
         }
         "dark" => {
             let v = on_off(&mut w, "dark")?;
@@ -1153,6 +1171,28 @@ fn execute<S: 'static>(
         Cmd::Size(w, h) => {
             let scale = rt.scale();
             rt.resize((*w, *h), scale);
+        }
+        Cmd::Scale(scale) => {
+            let size = rt.size();
+            rt.resize(size, *scale);
+        }
+        Cmd::Idle(want) => {
+            let (dirty, moving) = (rt.is_dirty(), rt.is_animating());
+            let idle = !dirty && !moving;
+            if idle != *want {
+                return Err(if *want {
+                    format!(
+                        "a frame is still asked for ({})",
+                        if dirty {
+                            "something changed"
+                        } else {
+                            "something moves"
+                        }
+                    )
+                } else {
+                    "nothing asks for a frame".to_string()
+                });
+            }
         }
         Cmd::Dark(on) => rt.set_dark(*on),
         Cmd::Scheme(choice) => rt.set_scheme(*choice),

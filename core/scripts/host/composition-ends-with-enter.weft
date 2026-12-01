@@ -1,0 +1,28 @@
+# Enter that confirms a composition belongs to the input method: the field is not submitted by
+# it, and what the input method commits is in the field. The next Enter is the field's.
+#
+# A host whose input method sends the commit after the Enter (`ime-commit` after `key Enter`)
+# and one that sends it before (`ime-commit`, then no Enter at all) both end with the text in
+# the field and nothing submitted.
+size 400 300
+focus line
+
+# The commit comes after the key.
+ime-preedit にほん
+expect line preedit = にほん
+key Enter
+expect submits text = 0
+ime-commit 日本
+expect line value = 日本
+expect line preedit = ""
+expect submits text = 0
+
+# The commit comes first, and the input method keeps the Enter.
+ime-preedit 語
+ime-commit 語
+expect line value = 日本語
+expect submits text = 0
+
+# Now it is the field's Enter.
+key Enter
+expect submits text = 1

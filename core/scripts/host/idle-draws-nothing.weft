@@ -1,0 +1,36 @@
+# A window that has nothing to show and nothing to move asks for no frame, and so draws none:
+# not after it is shown, not after what it did has ended, not for input that changed nothing.
+# What does change something asks for one frame and then none.
+size 400 300
+settle
+expect-idle
+
+# The pointer over nothing, a key nothing takes: no frame.
+move 5 5
+key F5
+expect-idle
+
+# A press that starts a motion: frames while it moves, none when it ends.
+press go
+expect-busy
+tick 100
+expect-busy
+settle
+expect-idle
+
+# A change of appearance, of reduced motion, of size: one frame each.
+dark on
+expect-busy
+tick 16
+expect-idle
+reduced on
+tick 16
+expect-idle
+size 420 300
+expect-busy
+tick 16
+expect-idle
+
+# A field with the focus blinks its caret: it asks for frames for as long as it has it.
+focus line
+expect-busy
