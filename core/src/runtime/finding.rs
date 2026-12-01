@@ -420,14 +420,17 @@ impl<S: 'static> Runtime<S> {
     /// Asks for the current match to be shown, in the middle of the view that scrolls it.
     fn reveal_match(&mut self) {
         if self.find.as_ref().is_some_and(|f| f.cur.is_some()) {
+            self.scroll_reqs
+                .retain(|r| !matches!(r.kind, ReqKind::Match(_)));
             self.request_scroll(ReqKind::Match(0));
         }
     }
 
-    /// One step toward showing the current match in the middle of the views around it. True
-    /// when another is needed: a row had to be built, or the views moved, which moves the rows
-    /// built and measured under it.
-    pub(super) fn reveal_match_step(&mut self) -> bool {
+    /// One step toward showing the current match in the middle of the views around it. `None`
+    /// when its row is not built yet (rows come a few to a frame: the step is made again when
+    /// they have), `Some(true)` when a view moved, which moves the rows built and measured under
+    /// it, so another step is needed.
+    pub(super) fn reveal_match_step(&mut self) -> Option<bool> {
         self.rescan_if_dirty();
         let Some(hit) = self
             .find
@@ -435,7 +438,7 @@ impl<S: 'static> Runtime<S> {
             .and_then(|f| f.cur.and_then(|c| f.hits.get(c)))
             .cloned()
         else {
-            return false;
+            return Some(false);
         };
         let at = match hit.ordinal {
             None => self.resolve(&hit.pos),
@@ -447,28 +450,23 @@ impl<S: 'static> Runtime<S> {
         };
         match at {
             Resolved::Row(li, row, _) => {
-                let Some(key) = self.nodes[li].props.key.clone() else {
-                    return false;
-                };
-                // Built, it is found again in the text of its own.
+                let key = self.nodes[li].props.key.clone()?;
                 self.scroll_to_row_step(&key, row, Align::Center);
-                true
+                None
             }
             Resolved::Unit(i) => {
                 let text = self.nodes[i].props.text.as_deref().unwrap_or("");
                 let r = byte_of_grapheme(text, hit.pos.offset)
                     ..byte_of_grapheme(text, hit.pos.offset + hit.len);
-                self.centre_range(i, r)
+                Some(self.centre_range(i, r))
             }
             Resolved::Node(c) => {
                 // A row that is built, by the text of its row: the k-th match inside it.
                 let k = hit.ordinal.unwrap_or(0);
-                let Some((i, r)) = self.nth_found_in(c, k) else {
-                    return false;
-                };
-                self.centre_range(i, r)
+                let (i, r) = self.nth_found_in(c, k)?;
+                Some(self.centre_range(i, r))
             }
-            Resolved::Gone => false,
+            Resolved::Gone => Some(false),
         }
     }
 

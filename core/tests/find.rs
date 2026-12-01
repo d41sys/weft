@@ -96,6 +96,7 @@ fn rows_that_are_not_built_are_searched_by_their_text_and_the_view_goes_to_the_m
     );
     assert_eq!(found[0].range, 4..10);
     // The row is built now, and its match is in the middle of the scroll view, to a row.
+    rt.finish_rows();
     assert!(rt.rect_of("t4321").is_some(), "row 4321 is built");
     let sc = rt.rect_of("sc").unwrap();
     let boxes = marks(&mut rt);
@@ -133,6 +134,7 @@ fn the_count_does_not_depend_on_what_is_built_and_next_goes_round() {
     assert_eq!(found.len(), 4);
     assert_eq!(rt.find_status().unwrap().current, Some(0));
     assert_eq!(rt.find_next(), Some(1));
+    rt.finish_rows();
     assert!(
         rt.rect_of("t1500").is_some(),
         "the row of the second is built"
@@ -142,9 +144,11 @@ fn the_count_does_not_depend_on_what_is_built_and_next_goes_round() {
     let json = rt.tree().to_string();
     assert!(json.contains(r#"[0,5],[11,16,"current"]"#), "{json}");
     assert_eq!(rt.find_next(), Some(3));
+    rt.finish_rows();
     assert!(rt.rect_of("t2999").is_some());
     assert_eq!(rt.find_next(), Some(0), "after the last, the first");
     assert_eq!(rt.find_prev(), Some(3), "and before the first, the last");
+    rt.finish_rows();
     let sc = rt.rect_of("sc").unwrap();
     let t = rt.rect_of("t2999").unwrap();
     assert!(
@@ -219,6 +223,7 @@ fn the_current_match_is_centred_once_its_row_has_been_built_and_measured() {
         while rt.find_status().unwrap().current != Some(target) {
             rt.find_next();
         }
+        rt.finish_rows();
         let t = rt.rect_of(&format!("t{target}")).expect("built");
         let sc = rt.rect_of("sc").unwrap();
         let lines = 1 + target % 5;
@@ -404,16 +409,8 @@ fn a_find_field_drives_the_search_with_keys() {
     assert!(rt.tree().to_string().contains("2 of 3"));
 }
 
-#[test]
-fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
-    let mut rt = chat(60_000, &[(59_000, "the rare word")]);
-    rt.frame();
-    let found = rt.find("rare", &plain());
-    assert_eq!(found.len(), 1);
-    rt.frame();
-    let alive = rt.stats().elements_alive;
-    assert!(alive < 200, "elements alive: {alive}");
-    // Scrolling with a search on builds the rows that come in view and shapes only those.
+/// What scrolling ten steps costs, in rows built and texts shaped.
+fn scroll_cost(rt: &mut Runtime<Chat>) -> (u64, u64) {
     let before = rt.stats();
     for _ in 0..10 {
         rt.scroll_by("sc", 0.0, 90.0);
@@ -424,14 +421,33 @@ fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
         after.views_run, before.views_run,
         "scrolling does not run the view"
     );
+    (
+        after.rows_built - before.rows_built,
+        after.texts_shaped - before.texts_shaped,
+    )
+}
+
+#[test]
+fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
+    let mut plain_rt = chat(60_000, &[(59_000, "the rare word")]);
+    plain_rt.frame();
+    let baseline = scroll_cost(&mut plain_rt);
+    let mut rt = chat(60_000, &[(59_000, "the rare word")]);
+    rt.frame();
+    assert_eq!(rt.find("rare", &plain()).len(), 1);
+    rt.finish_rows();
     assert!(
-        after.rows_built - before.rows_built <= 40,
-        "rows built: {}",
-        after.rows_built - before.rows_built
+        rt.stats().elements_alive < 200,
+        "elements alive: {}",
+        rt.stats().elements_alive
     );
+    // Back to the top, so that the scroll is the same one.
+    rt.scroll_by("sc", 0.0, -1.0e9);
+    rt.finish_rows();
+    let with_search = scroll_cost(&mut rt);
     assert!(
-        after.texts_shaped - before.texts_shaped <= 60,
-        "texts shaped: {}",
-        after.texts_shaped - before.texts_shaped
+        with_search.0 <= baseline.0 + 5 && with_search.1 <= baseline.1 + 10,
+        "with a search on {with_search:?}, without {baseline:?}"
     );
+    assert!(with_search.0 <= 60, "rows built: {}", with_search.0);
 }

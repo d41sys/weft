@@ -386,10 +386,15 @@ impl<S: 'static> Runtime<S> {
                     }
                 }
                 ReqKind::Match(tries) => {
-                    if self.reveal_match_step() && tries < ROW_TRIES {
-                        waiting.push(ScrollReq {
+                    match self.reveal_match_step() {
+                        // Its row comes with a later frame: asked again then.
+                        None => waiting.push(ScrollReq {
+                            kind: ReqKind::Match(tries),
+                        }),
+                        Some(true) if tries < ROW_TRIES => waiting.push(ScrollReq {
                             kind: ReqKind::Match(tries + 1),
-                        });
+                        }),
+                        Some(_) => {}
                     }
                 }
                 ReqKind::Row(key, row, align, tries) => {
