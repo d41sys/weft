@@ -245,14 +245,83 @@ fn giving_back_everything_a_hidden_window_holds_leaves_nothing_and_the_frame_aft
     rig.draw(&layered(10.0));
     assert!(rig.renderer.usage().pool_textures >= 2);
     rig.renderer.release();
+    let held = rig.renderer.usage();
     assert_eq!(
-        rig.renderer.usage(),
+        weft_gfx::GpuUse {
+            buffer_bytes: 0,
+            ..held
+        },
         weft_gfx::GpuUse::default(),
-        "no texture is held"
+        "no texture is held: {held:?}"
     );
     // The window is shown again: the first frame is the whole picture, as a first frame is.
     let want = rig.picture(&layered(40.0));
     let stats = rig.draw(&layered(40.0));
     assert_eq!(stats.damage_rects, 1);
     assert_eq!(rig.shown(), want);
+}
+
+/// Text, a picture and a layer, each in the list of a frame.
+fn everything(fonts: &mut FontSystem) -> DisplayList {
+    use std::sync::Arc;
+    use weft_text::{LayoutOptions, TextRun, TextStyle};
+    let text = "Glyphs for the atlas";
+    let layout = fonts.layout(
+        text,
+        &[TextRun {
+            range: 0..text.len(),
+            style: TextStyle::default(),
+        }],
+        &LayoutOptions::default(),
+    );
+    let mut l = layered(10.0);
+    l.cmds.push(Cmd::Text {
+        origin: weft_base::Point::new(10.0, 120.0),
+        layout,
+        colors: Arc::from(vec![Color::BLACK]),
+    });
+    l.cmds.push(Cmd::Image {
+        rect: Rect::new(150.0, 120.0, 32.0, 16.0),
+        radii: Radii::ZERO,
+        image: weft_gfx::ImageData::new(32, 16, vec![255; 32 * 16 * 4]),
+        opacity: 1.0,
+        tint: None,
+        exact: false,
+    });
+    l
+}
+
+#[test]
+fn the_usage_counts_the_atlas_the_pictures_the_layers_and_the_buffers_each_by_its_bytes() {
+    let Some(mut rig) = rig() else { return };
+    let empty = rig.renderer.usage();
+    assert_eq!(
+        (empty.atlas_bytes, empty.image_bytes, empty.pool_bytes),
+        (0, 0, 0)
+    );
+    let l = everything(&mut rig.fonts);
+    rig.draw(&l);
+    let used = rig.renderer.usage();
+    assert!(used.atlas_pages >= 1, "{used:?}");
+    // A page of glyphs is 1024 x 1024, one byte a pixel for coverage, four for colour.
+    assert!(
+        used.atlas_bytes >= u64::from(used.atlas_pages) * (1 << 20)
+            && used.atlas_bytes <= u64::from(used.atlas_pages) * (4 << 20),
+        "{used:?}"
+    );
+    assert_eq!((used.image_textures, used.image_bytes), (1, 32 * 16 * 4));
+    assert!(
+        used.pool_bytes >= u64::from(SIZE.0) * u64::from(SIZE.1) * 4,
+        "{used:?}"
+    );
+    assert!(used.buffer_bytes > 0, "{used:?}");
+
+    // Giving everything back leaves the buffers, which are kept for the next frame.
+    rig.renderer.release();
+    let after = rig.renderer.usage();
+    assert_eq!(
+        (after.atlas_bytes, after.image_bytes, after.pool_bytes),
+        (0, 0, 0)
+    );
+    assert_eq!(after.buffer_bytes, used.buffer_bytes);
 }

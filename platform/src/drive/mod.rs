@@ -32,7 +32,7 @@ mod none {
 
     impl Drive {
         pub(crate) fn from_env() -> Result<Option<Drive>, String> {
-            match std::env::var_os("WEFT_SELF_DRIVE") {
+            match weft_base::dev::var_os("WEFT_SELF_DRIVE") {
                 Some(_) => Err("WEFT_SELF_DRIVE plays NSEvents, which only macOS has".to_string()),
                 None => Ok(None),
             }

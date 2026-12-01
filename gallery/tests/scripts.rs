@@ -58,7 +58,8 @@ scripts!(
     system,
     menus,
     a11y,
-    rtl
+    rtl,
+    settings
 );
 
 #[test]

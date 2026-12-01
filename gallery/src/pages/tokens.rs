@@ -5,7 +5,7 @@ use weft::{Act, Align, Color, Role, Scheme, SchemeChoice, Theme, col, el, row, t
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, tag};
 
-fn hex(c: Color) -> String {
+pub(super) fn hex(c: Color) -> String {
     let [r, g, b, a] = c.to_rgba8();
     if a == 255 {
         format!("#{r:02X}{g:02X}{b:02X}")

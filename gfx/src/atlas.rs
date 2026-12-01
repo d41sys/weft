@@ -90,6 +90,16 @@ impl Atlas {
         }
     }
 
+    /// How many pages are held, and their bytes.
+    pub fn usage(&self) -> (usize, u64) {
+        let bytes = self
+            .pages
+            .iter()
+            .map(|p| u64::from(PAGE) * u64::from(PAGE) * if p.color { 4 } else { 1 })
+            .sum();
+        (self.pages.len(), bytes)
+    }
+
     fn new_page(&mut self, device: &wgpu::Device, gpu: &Gpu, color: bool, frame: u64) -> usize {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some(if color {
@@ -261,6 +271,8 @@ impl Atlas {
 struct ImgTex {
     bind: wgpu::BindGroup,
     last_used: u64,
+    /// Bytes of the texture.
+    bytes: u64,
 }
 
 /// Image textures by `ImageData::id`.
@@ -276,6 +288,11 @@ impl Images {
         Images {
             map: HashMap::new(),
         }
+    }
+
+    /// How many textures are held, and their bytes.
+    pub fn usage(&self) -> (usize, u64) {
+        (self.map.len(), self.map.values().map(|t| t.bytes).sum())
     }
 
     /// Uploads `img` if it is not cached; false when the image has no usable pixels.
@@ -340,6 +357,7 @@ impl Images {
             ImgTex {
                 bind,
                 last_used: frame,
+                bytes: u64::from(w) * u64::from(h) * 4,
             },
         );
         true

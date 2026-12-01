@@ -33,7 +33,7 @@ use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
 use crate::shortcuts::Shortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
-use crate::trace::{Phase, Trace};
+use crate::trace::{Awake, OverBudget, Phase, Trace, Why};
 use crate::trailing;
 
 mod a11y;
@@ -46,6 +46,7 @@ mod filing;
 mod finding;
 mod gliding;
 mod ime;
+mod memory;
 mod navigating;
 mod overlays;
 mod paste;
@@ -59,6 +60,7 @@ mod shell;
 mod spelling;
 mod sticking;
 mod system;
+mod theming;
 mod timing;
 mod tips;
 mod windowing;
@@ -67,6 +69,7 @@ mod zooming;
 use app::App;
 pub use app::AppRequest;
 pub use finding::{FindStatus, FoundMatch};
+pub use memory::Memory;
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
 pub use windowing::HotKeyId;
@@ -304,6 +307,12 @@ pub struct Runtime<S> {
     sys: system::System,
     /// How frames are paced (`set_pacing`).
     pacing: weft_platform::Pacing,
+    /// What the renderer held on the GPU after the last frame a window drew.
+    gpu_use: Option<weft_gfx::GpuUse>,
+    /// What the thread that watches the theme file hands over.
+    live: Arc<theming::Live>,
+    /// The theme file that is watched.
+    watched: Option<std::path::PathBuf>,
 }
 
 impl<S: 'static> Runtime<S> {
@@ -412,6 +421,9 @@ impl<S: 'static> Runtime<S> {
             centres: Vec::new(),
             sys: system::System::new(Theme::for_scheme(Scheme::from_dark(dark))),
             pacing: weft_platform::Pacing::default(),
+            gpu_use: None,
+            live: Arc::default(),
+            watched: None,
         }
     }
 
@@ -448,8 +460,114 @@ impl<S: 'static> Runtime<S> {
     /// ended. The time that input and `advance` took since the last frame counts in this one.
     /// A runtime made while the environment variable `WEFT_FRAME_TRACE` is set (`1` for stderr,
     /// otherwise a file path to append to) starts with it on.
+    ///
+    /// Each line also has `why` (what happened since the last frame: `start`, `state`, `input`,
+    /// `motion`, `resize`, `settings`, `tokens`, `pictures`, `events`), `awake` (what still asks
+    /// for a frame when it ends: `motion`, `placing`, `blink`, `autoscroll`, `glide`, `pictures`,
+    /// `pending`) and `draw_ms` (what the window took to draw and present it; `null` where no
+    /// window did). A frame of a window is written when the window has drawn it, or with the
+    /// next frame.
     pub fn trace_frames(&mut self, sink: Option<Box<dyn std::io::Write>>) {
-        self.trace = sink.map(|s| Trace::new(s, self.stats()));
+        let stats = self.stats();
+        self.put_trace(sink.map(|s| Trace::new(s, stats)));
+    }
+
+    /// The trace as one JSON document in `sink`: `{"frames":[the lines of `trace_frames`],
+    /// "frames_total":N,"memory":{...}}`, the memory being what `Runtime::memory` says when the
+    /// record is ended with `finish_trace` (a window does it as it closes). Replaces what the
+    /// trace was written to.
+    pub fn trace_document(&mut self, sink: Box<dyn std::io::Write>) {
+        let stats = self.stats();
+        self.put_trace(Some(Trace::document(sink, stats)));
+    }
+
+    /// Ends the record: the line that waits is written, and a document gets its memory and its
+    /// end. Frames after it are not written. A trace of lines only has its sink flushed.
+    pub fn finish_trace(&mut self) {
+        let memory = self.memory().to_json();
+        if let Some(t) = self.trace.as_mut() {
+            t.finish(Some(memory));
+        }
+    }
+
+    /// A frame that takes longer than `ms` milliseconds, from the first thing that the frame did
+    /// (input and `advance` included) to the display list, is kept (see `take_over_budget`),
+    /// until `None` takes the budget away. It turns the timing on with nothing written. The time
+    /// is the machine's: the same frame takes more on a slow one.
+    pub fn set_frame_budget(&mut self, ms: Option<f64>) {
+        match (ms, self.trace.as_mut()) {
+            (Some(ms), Some(t)) => t.set_budget(Some(ms)),
+            (Some(ms), None) => {
+                let mut t = Trace::watching(self.stats());
+                t.set_budget(Some(ms));
+                self.trace = Some(t);
+            }
+            (None, Some(t)) => {
+                t.set_budget(None);
+                if !t.writes() {
+                    self.trace = None;
+                }
+            }
+            (None, None) => {}
+        }
+    }
+
+    /// The first frame over the budget since it was set or this last asked, if there was one.
+    pub fn take_over_budget(&mut self) -> Option<OverBudget> {
+        self.trace.as_mut()?.take_over()
+    }
+
+    /// Puts `next` where the trace is, keeping the budget and what it saw.
+    fn put_trace(&mut self, next: Option<Trace>) {
+        let old = self.trace.take();
+        self.trace = match (old, next) {
+            (Some(mut old), Some(next)) => {
+                old.finish(None);
+                Some(old.rebase(next))
+            }
+            (Some(mut old), None) => {
+                old.finish(None);
+                let stats = self.stats();
+                old.has_budget().then(|| {
+                    let mut t = Trace::watching(stats);
+                    t.set_budget(None);
+                    old.rebase(t)
+                })
+            }
+            (None, next) => next,
+        };
+    }
+
+    /// What still asks for a frame now (the `awake` of a trace line).
+    fn awake_bits(&self) -> u16 {
+        let mut bits = 0;
+        let mut set = |on: bool, a: Awake| {
+            if on {
+                bits |= a as u16;
+            }
+        };
+        set(self.animating || self.growing, Awake::Motion);
+        set(self.is_placing(), Awake::Placing);
+        set(self.is_blinking(), Awake::Blink);
+        set(self.is_autoscrolling(), Awake::Autoscroll);
+        set(self.is_gliding(), Awake::Glide);
+        set(self.pictures_playing(), Awake::Pictures);
+        set(
+            self.proxy.pending()
+                || self.pictures.pending()
+                || self.choices.pending()
+                || self.shell.events.pending(),
+            Awake::Pending,
+        );
+        bits
+    }
+
+    /// A window drew the last frame: what it took and what the renderer holds now.
+    pub(crate) fn frame_drawn(&mut self, report: weft_platform::DrawReport) {
+        self.gpu_use = Some(report.gpu);
+        if let Some(t) = self.trace.as_mut() {
+            t.drawn(report.ms);
+        }
     }
 
     /// What the runtime has done so far: views run, texts shaped, layouts made, rows built.
@@ -470,6 +588,7 @@ impl<S: 'static> Runtime<S> {
             || self.pictures.pending()
             || self.choices.pending()
             || self.shell.events.pending()
+            || self.live.pending()
             || self.overlays_stale
     }
 
@@ -534,6 +653,9 @@ impl<S: 'static> Runtime<S> {
         if !(seconds > 0.0) {
             return;
         }
+        if self.trace.is_some() && self.is_animating() {
+            self.note(Why::Motion);
+        }
         let lapped = self.lap_start();
         let before = self.clock;
         self.clock += f64::from(seconds);
@@ -571,6 +693,7 @@ impl<S: 'static> Runtime<S> {
         if self.reduced == reduced {
             return;
         }
+        self.note(Why::Settings);
         self.reduced = reduced;
         if reduced {
             self.rewind_pictures();
@@ -650,6 +773,7 @@ impl<S: 'static> Runtime<S> {
         if self.size == size && self.scale == scale {
             return;
         }
+        self.note(Why::Resize);
         if self.size != size {
             self.size = size;
             self.layout_stale = true;
@@ -670,6 +794,7 @@ impl<S: 'static> Runtime<S> {
     /// app's own choice (`set_scheme`) holds, and the appearance is remembered for when it
     /// goes back to following the system.
     pub fn set_dark(&mut self, dark: bool) {
+        self.note(Why::Settings);
         self.system_dark = dark;
         if self.choice == SchemeChoice::System && self.theme.scheme.is_dark() != dark {
             self.put_theme(self.theme_for(Scheme::from_dark(dark)));
@@ -680,6 +805,7 @@ impl<S: 'static> Runtime<S> {
     /// changes, or `SchemeChoice::System` to follow it again. When the scheme that results
     /// differs from the theme's, the theme becomes the default one of that scheme.
     pub fn set_scheme(&mut self, choice: impl Into<SchemeChoice>) {
+        self.note(Why::Settings);
         self.choice = choice.into();
         let scheme = match self.choice {
             SchemeChoice::System => Scheme::from_dark(self.system_dark),
@@ -702,6 +828,7 @@ impl<S: 'static> Runtime<S> {
     /// that scheme back (see `set_themes`).
     pub fn set_theme(&mut self, theme: Theme) {
         // Colours the app chose are its own: the system's accent does not replace them.
+        self.note(Why::Tokens);
         self.sys.own_accent = true;
         self.put_theme(theme);
     }
@@ -714,6 +841,7 @@ impl<S: 'static> Runtime<S> {
     pub fn set_themes(&mut self, mut light: Theme, mut dark: Theme) {
         light.scheme = Scheme::Light;
         dark.scheme = Scheme::Dark;
+        self.note(Why::Tokens);
         self.themes = Some(Box::new((light, dark)));
         self.sys.own_accent = true;
         self.put_theme(self.theme_for(self.sys.base.scheme));
@@ -756,11 +884,20 @@ impl<S: 'static> Runtime<S> {
             self.act(|s, a| job(s, a));
         }
         for choice in self.choices.take() {
+            self.note(Why::Events);
             self.deliver_choice(choice);
             count += 1;
         }
-        count += self.deliver_events();
+        if self.take_live() {
+            count += 1;
+        }
+        let events = self.deliver_events();
+        if events > 0 {
+            self.note(Why::Events);
+        }
+        count += events;
         if self.take_pictures() {
+            self.note(Why::Pictures);
             count += 1;
         }
         count
@@ -805,6 +942,7 @@ impl<S: 'static> Runtime<S> {
         self.choices.set_waker(Arc::clone(&waker));
         self.shell.events.set_waker(Arc::clone(&waker));
         self.pictures.set_waker(Arc::clone(&waker));
+        self.live.set_waker(Arc::clone(&waker));
         self.set_spell_waker(waker);
     }
 
@@ -857,6 +995,16 @@ impl<S: 'static> Runtime<S> {
 
     /// `frame` together with the fonts the list's text needs to be drawn.
     pub fn parts(&mut self) -> (&DisplayList, &mut FontSystem) {
+        self.frame_parts(false)
+    }
+
+    /// `parts` for a window, which tells what drawing took after it (`frame_drawn`): the
+    /// trace line of the frame waits for that.
+    pub(crate) fn parts_for_window(&mut self) -> (&DisplayList, &mut FontSystem) {
+        self.frame_parts(true)
+    }
+
+    fn frame_parts(&mut self, windowed: bool) -> (&DisplayList, &mut FontSystem) {
         self.run_proxied();
         self.ensure_layout();
         // The next frame has the whole budget again.
@@ -889,9 +1037,9 @@ impl<S: 'static> Runtime<S> {
             self.lap(Phase::Paint, lapped);
         }
         if self.trace.is_some() {
-            let (stats, moving) = (self.stats(), self.is_moving());
+            let (stats, moving, awake) = (self.stats(), self.is_moving(), self.awake_bits());
             if let Some(t) = self.trace.as_mut() {
-                t.end_frame(stats, moving);
+                t.end_frame(stats, moving, awake, windowed);
             }
         }
         let Runtime { list, fonts, .. } = self;
@@ -914,6 +1062,7 @@ impl<S: 'static> Runtime<S> {
     /// Runs the handler of the element with this key. False when no element has the key,
     /// it is disabled, or it has no handler.
     pub fn press_key(&mut self, key: &str) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let ran = self
             .find_key(key)
@@ -960,6 +1109,7 @@ impl<S: 'static> Runtime<S> {
     /// pressed while the pointer is over that element and not while it is off it, and a drag
     /// in progress moves.
     pub fn pointer_move(&mut self, x: f32, y: f32) {
+        self.note(Why::Input);
         self.ensure_layout();
         let p = Point::new(x, y);
         self.pointer = Some(p);
@@ -979,6 +1129,7 @@ impl<S: 'static> Runtime<S> {
 
     /// The pointer left the window.
     pub fn pointer_leave(&mut self) {
+        self.note(Why::Input);
         self.ensure_layout();
         self.pointer = None;
         self.follow(&[]);
@@ -998,6 +1149,7 @@ impl<S: 'static> Runtime<S> {
     /// click puts the caret (Shift: grows the selection to it), two select a word, three a
     /// paragraph, and dragging with the button down grows the selection by the same unit.
     pub fn pointer_down_with(&mut self, x: f32, y: f32, clicks: u8, mods: Mods) {
+        self.note(Why::Input);
         self.hold(x, y, clicks, mods);
         self.settle_focus();
     }
@@ -1112,6 +1264,7 @@ impl<S: 'static> Runtime<S> {
     /// element the button went down on, even if it went off it and came back meanwhile. True
     /// when its handler ran.
     pub fn pointer_up(&mut self, x: f32, y: f32) -> bool {
+        self.note(Why::Input);
         let pressed = self.release(x, y);
         self.settle_focus();
         pressed
@@ -1199,6 +1352,7 @@ impl<S: 'static> Runtime<S> {
     /// Gives the focus to the element with this key. False when there is none, or it cannot
     /// take focus (not focusable, or disabled). The ring shows if the last input was a key.
     pub fn focus(&mut self, key: &str) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         self.pending_focus = None;
         self.try_focus(key)
@@ -1206,6 +1360,7 @@ impl<S: 'static> Runtime<S> {
 
     /// Takes the focus from whatever has it.
     pub fn blur(&mut self) {
+        self.note(Why::Input);
         self.pending_focus = None;
         self.set_focus(None, false);
     }
@@ -1232,6 +1387,7 @@ impl<S: 'static> Runtime<S> {
     /// view that can move that way, the arrow keys, Page Up and Down, Home and End, and Space
     /// (Shift+Space goes back) scroll it. True when the key did something.
     pub fn key_down(&mut self, ev: &KeyEvent) -> bool {
+        self.note(Why::Input);
         let handled = self.dispatch_key(ev);
         self.settle_focus();
         handled
@@ -1370,6 +1526,7 @@ impl<S: 'static> Runtime<S> {
     /// Runs `f` with the state and an `Act` for it to write its requests in; marks the state
     /// changed, then does what was asked.
     fn act<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
+        self.note(Why::State);
         let mut act = Act::clicked(self.click_count);
         let r = f(&mut self.state, &mut act);
         self.state_changed();
@@ -2261,6 +2418,7 @@ impl<S: 'static> Runtime<S> {
                 .with_locale(&self.strings, &self.formats, self.direction)
                 .with_window(self.window_info(), self.titlebar_inset())
                 .with_system(self.sys.settings)
+                .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();

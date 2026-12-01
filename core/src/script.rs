@@ -9,6 +9,16 @@
 //! dark on                   # the system appearance: on | off
 //! scheme dark               # the app's own choice: light | dark | system (follow the system)
 //! reduced on                # the system's reduced motion: on | off
+//! accent #7c3aed            # the accent colour the person chose in the system (`off`: none)
+//! contrast on               # the system's increased contrast: on | off
+//! transparency on           # the system's reduced transparency: on | off
+//! text-scale 1.5            # the system's text size, 1 for the usual (0.5 to 3)
+//! theme-file look.theme     # the tokens and values of a theme file are applied (`Runtime::
+//!                           # set_theme_source`); a file with an error fails the line
+//! budget 16                 # from here on, a frame that takes more than 16 ms fails the line
+//!                           # of the step after which it was found (`budget off` ends it): a
+//!                           # frame is the work between two frames drawn, input and the clock
+//!                           # included; it is the one command that reads the wall clock
 //! press switch              # run the on_press of the element with this key
 //! press-at 320 200          # the primary button goes down and up at a point
 //! secondary-press-at 320 200 # a secondary click at a point (the right button): the context menu
@@ -182,7 +192,8 @@
 //! otherwise it compares with them. The tree is stored one element to a line, with numbers
 //! rounded to hundredths of a pixel and what says nothing left out (see `tree_text`), and
 //! must be equal. A golden tree written as `<name>.json` (the whole tree as JSON) is still read
-//! when there is no `<name>.tree`, and an update replaces it. The picture must have the same
+//! when there is no `<name>.tree`, and an update replaces it; an update leaves a golden picture
+//! alone when the new one has exactly its pixels. The picture must have the same
 //! size and at most [`PICTURE_TOLERANCE`] of its pixels may differ by more than
 //! [`CHANNEL_TOLERANCE`] in any channel. A picture that does not match is written next to its
 //! golden as `<name>.actual.png`, and a tree as `<name>.actual.tree`.
@@ -217,6 +228,7 @@ use crate::{
     FileAction, GestureEvent, GesturePhase, KeyEvent, Mods, Runtime, SchemeChoice, tree_text,
 };
 
+mod film;
 mod shell_steps;
 
 /// The share of a picture's pixels that may differ from the golden.
@@ -252,6 +264,10 @@ pub struct Options {
     /// The goldens were made with the bundled font alone (see `from_env`): `snapshot` is an error
     /// when other fonts are in use, since the text would not match whatever the code does.
     pub goldens_need_bundled_font: bool,
+    /// Where the film of the script goes (see the module `film`): a picture of the window after
+    /// each step, as a folder of PNG files, or, when the name ends in `.png` or `.apng`, as one
+    /// animated picture. Needs `pictures`.
+    pub film: Option<PathBuf>,
 }
 
 impl Options {
@@ -263,6 +279,7 @@ impl Options {
             update: false,
             pictures: true,
             goldens_need_bundled_font: false,
+            film: None,
         }
     }
 
@@ -276,8 +293,8 @@ impl Options {
     /// driver as much as on the text.
     pub fn from_env(name: impl Into<String>, snapshots: impl Into<PathBuf>) -> Options {
         let mut o = Options::new(name, snapshots);
-        o.update = std::env::var("WEFT_UPDATE_SNAPSHOTS").is_ok_and(|v| v == "1");
-        o.pictures = std::env::var_os("WEFT_NO_GPU").is_none();
+        o.update = weft_base::dev::var("WEFT_UPDATE_SNAPSHOTS").is_some_and(|v| v == "1");
+        o.pictures = weft_base::dev::var_os("WEFT_NO_GPU").is_none();
         if weft_text::ENGINE != "coretext" {
             o.snapshots.push("portable");
             o.pictures = false;
@@ -332,15 +349,32 @@ pub fn run<S: 'static>(
     for (i, text) in source.lines().enumerate() {
         let (mine, text) = for_engine(text);
         match parse_line(text) {
-            Ok(Some(c)) if mine => commands.push((i + 1, c)),
+            Ok(Some(c)) if mine => commands.push((i + 1, c, text.trim())),
             Ok(_) => {}
             Err(m) => return Err(fail(i + 1, m)),
         }
     }
+    let last = commands.last().map_or(1, |c| c.0);
+    let mut film = match &opts.film {
+        Some(target) => Some(
+            film::Film::open(target, commands.len(), opts.pictures)
+                .map_err(|m| fail(commands.first().map_or(1, |c| c.0), m))?,
+        ),
+        None => None,
+    };
     let mut report = Report::default();
-    for (line, cmd) in commands {
+    for (n, (line, cmd, text)) in commands.into_iter().enumerate() {
         execute(rt, &cmd, opts, &mut report).map_err(|m| fail(line, m))?;
         report.commands += 1;
+        if let Some(over) = rt.take_over_budget() {
+            return Err(fail(line, over.to_string()));
+        }
+        if let Some(film) = film.as_mut() {
+            film.shoot(rt, n, text).map_err(|m| fail(line, m))?;
+        }
+    }
+    if let Some(film) = film {
+        film.finish().map_err(|m| fail(last, m))?;
     }
     Ok(report)
 }
@@ -503,6 +537,12 @@ enum Cmd {
     Dark(bool),
     Scheme(SchemeChoice),
     Reduced(bool),
+    Accent(Option<[u8; 3]>),
+    Contrast(bool),
+    Transparency(bool),
+    TextScale(f32),
+    ThemeFile(PathBuf),
+    Budget(Option<f64>),
     Press(String),
     PressAt(f32, f32),
     SecondaryPressAt(f32, f32),
@@ -754,6 +794,61 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let v = on_off(&mut w, "reduced")?;
             w.end()?;
             Cmd::Reduced(v)
+        }
+        "accent" => {
+            let v = w.word("a colour or `off`")?;
+            let accent = if v == "off" {
+                None
+            } else {
+                let c = crate::themefile::color(v)?;
+                let byte = |x: f32| (x * 255.0).round() as u8;
+                Some([byte(c.r), byte(c.g), byte(c.b)])
+            };
+            w.end()?;
+            Cmd::Accent(accent)
+        }
+        "contrast" => {
+            let v = on_off(&mut w, "contrast")?;
+            w.end()?;
+            Cmd::Contrast(v)
+        }
+        "transparency" => {
+            let v = on_off(&mut w, "transparency")?;
+            w.end()?;
+            Cmd::Transparency(v)
+        }
+        "text-scale" => {
+            let v = w.num("a scale")?;
+            w.end()?;
+            let (lo, hi) = weft_platform::TEXT_SCALE_RANGE;
+            if !(lo..=hi).contains(&v) {
+                return Err(format!(
+                    "`text-scale` wants a number from {lo} to {hi}, got {v}"
+                ));
+            }
+            Cmd::TextScale(v)
+        }
+        "theme-file" => {
+            let file = w.word("a file name")?;
+            w.end()?;
+            Cmd::ThemeFile(PathBuf::from(file))
+        }
+        "budget" => {
+            let v = w.word("milliseconds or `off`")?;
+            let ms = if v == "off" {
+                None
+            } else {
+                Some(
+                    v.parse::<f64>()
+                        .ok()
+                        .filter(|ms| *ms > 0.0 && ms.is_finite())
+                        .ok_or_else(|| {
+                            format!("`budget` wants milliseconds above 0, or `off`, got `{v}`")
+                        })?,
+                )
+            };
+            w.end()?;
+            Cmd::Budget(ms)
         }
         "scheme" => {
             let v = match w.word("`light`, `dark` or `system`")? {
@@ -1418,6 +1513,24 @@ fn execute<S: 'static>(
         Cmd::Dark(on) => rt.set_dark(*on),
         Cmd::Scheme(choice) => rt.set_scheme(*choice),
         Cmd::Reduced(on) => rt.set_reduced_motion(*on),
+        Cmd::Accent(accent) => rt.set_system(weft_platform::SystemSettings {
+            accent: *accent,
+            ..rt.system()
+        }),
+        Cmd::Contrast(on) => rt.set_system(weft_platform::SystemSettings {
+            more_contrast: *on,
+            ..rt.system()
+        }),
+        Cmd::Transparency(on) => rt.set_system(weft_platform::SystemSettings {
+            reduce_transparency: *on,
+            ..rt.system()
+        }),
+        Cmd::TextScale(scale) => rt.set_system(weft_platform::SystemSettings {
+            text_scale: *scale,
+            ..rt.system()
+        }),
+        Cmd::ThemeFile(path) => rt.load_theme_file(path).map_err(|e| e.to_string())?,
+        Cmd::Budget(ms) => rt.set_frame_budget(*ms),
         Cmd::Press(key) => {
             if rt.rect_of(key).is_none() {
                 return Err(format!("no element has the key `{key}`"));
@@ -2164,7 +2277,16 @@ fn snapshot<S: 'static>(
         write(&tree_path, tree_text::encode(&tree).as_bytes())?;
         let _ = std::fs::remove_file(&old_tree_path);
         if let Some(image) = &picture {
-            write(&png_path, &encode_png(image))?;
+            // A golden that has the same pixels is left as it is, so a change of the tree does
+            // not touch the pictures that did not change.
+            let same = std::fs::read(&png_path)
+                .ok()
+                .and_then(|b| decode_png(&b).ok())
+                .and_then(|golden| compare_pictures(&golden, image))
+                .is_some_and(|d| d.worst == 0);
+            if !same {
+                write(&png_path, &encode_png(image))?;
+            }
         }
         let _ = std::fs::remove_file(&actual_png);
         let _ = std::fs::remove_file(&actual_tree);

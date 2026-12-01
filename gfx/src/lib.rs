@@ -190,6 +190,15 @@ pub struct GpuUse {
     /// Layer textures held (the retained frame's too), and their bytes.
     pub pool_textures: u32,
     pub pool_bytes: u64,
+    /// Pages of the glyph atlas, and their bytes.
+    pub atlas_pages: u32,
+    pub atlas_bytes: u64,
+    /// Textures of the pictures drawn, and their bytes.
+    pub image_textures: u32,
+    pub image_bytes: u64,
+    /// The buffers and tables the draw commands are uploaded in: instances, clips, gradient
+    /// stops and passes. They are kept for the next frame, not given back by `release`.
+    pub buffer_bytes: u64,
 }
 
 /// Pixels read back from the GPU: RGBA8, sRGB, straight alpha, rows packed.
@@ -528,9 +537,19 @@ impl Renderer {
     /// What the renderer holds on the GPU now.
     pub fn usage(&self) -> GpuUse {
         let (pool_textures, pool_bytes) = self.pool.usage();
+        let (atlas_pages, atlas_bytes) = self.atlas.usage();
+        let (image_textures, image_bytes) = self.images.usage();
         GpuUse {
             pool_textures: pool_textures as u32,
             pool_bytes,
+            atlas_pages: atlas_pages as u32,
+            atlas_bytes,
+            image_textures: image_textures as u32,
+            image_bytes,
+            buffer_bytes: self.inst_buf.bytes()
+                + self.pass_buf.bytes()
+                + self.clip_tex.bytes()
+                + self.stop_tex.bytes(),
         }
     }
 

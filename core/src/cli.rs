@@ -12,6 +12,15 @@
 //!   next to the folder the script is in (`core/scripts/a.weft` uses `core/tests/snapshots`).
 //!   `WEFT_UPDATE_SNAPSHOTS=1` writes them instead of comparing.
 //!
+//! - `--trace out.json` records the frames the run draws, with the work each did, why it was
+//!   drawn and what kept the loop awake, and the memory by owner at the end, in one JSON document
+//!   (see `Runtime::trace_document`). In a window the document is closed when the window is.
+//! - `--film path` with `--script` makes a picture of the window after each step: a folder of
+//!   PNG files, or, for a name that ends in `.png` or `.apng`, one animated picture (see
+//!   `script::Options::film`). It needs a GPU.
+//! - `--theme file` reads the tokens and values of a theme file (see `Runtime::watch_theme_file`);
+//!   in a debug build a window applies each change saved to it, with no rebuild.
+//!
 //! With none of `--snap`, `--tree` and `--script` the example opens a window.
 
 use std::path::{Path, PathBuf};
@@ -28,6 +37,9 @@ pub struct Args {
     pub dark: bool,
     pub script: Option<PathBuf>,
     pub snapshots: Option<PathBuf>,
+    pub trace: Option<PathBuf>,
+    pub film: Option<PathBuf>,
+    pub theme: Option<PathBuf>,
 }
 
 impl Default for Args {
@@ -40,6 +52,9 @@ impl Default for Args {
             dark: false,
             script: None,
             snapshots: None,
+            trace: None,
+            film: None,
+            theme: None,
         }
     }
 }
@@ -91,8 +106,14 @@ impl Args {
                 "--dark" => out.dark = true,
                 "--script" => out.script = Some(PathBuf::from(value("--script")?)),
                 "--snapshots" => out.snapshots = Some(PathBuf::from(value("--snapshots")?)),
+                "--trace" => out.trace = Some(PathBuf::from(value("--trace")?)),
+                "--film" => out.film = Some(PathBuf::from(value("--film")?)),
+                "--theme" => out.theme = Some(PathBuf::from(value("--theme")?)),
                 other => return Err(format!("unknown argument `{other}`")),
             }
+        }
+        if out.film.is_some() && out.script.is_none() {
+            return Err("--film is the film of a script: it needs --script".to_string());
         }
         Ok(out)
     }
@@ -127,7 +148,33 @@ impl Args {
         setup: impl FnOnce(&mut Runtime<S>),
     ) -> Result<(), String> {
         let size = self.size.unwrap_or(size);
-        if !self.headless() {
+        let trace = match &self.trace {
+            Some(path) => {
+                let file = std::fs::File::create(path)
+                    .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+                Some(std::io::BufWriter::new(file))
+            }
+            None => None,
+        };
+        let theme = self.theme.clone();
+        let windowed = !self.headless();
+        let setup = move |rt: &mut Runtime<S>| {
+            if let Some(file) = trace {
+                rt.trace_document(Box::new(file));
+            }
+            setup(rt);
+            if let Some(path) = &theme {
+                // A window keeps watching a file that has an error and takes it when it is
+                // mended; a run with no window has no use for one it cannot read.
+                if let Err(e) = rt.watch_theme_file(path) {
+                    eprintln!("weft: {}: {e}", path.display());
+                    if !windowed {
+                        std::process::exit(2);
+                    }
+                }
+            }
+        };
+        if windowed {
             return run_with(title, size, state, view, setup);
         }
         let mut rt = Runtime::new(state, view, size, self.scale, self.dark);
@@ -139,8 +186,10 @@ impl Args {
                 .snapshots
                 .clone()
                 .unwrap_or_else(|| default_snapshots(path));
-            let opts = Options::from_env(path.display().to_string(), snapshots);
+            let mut opts = Options::from_env(path.display().to_string(), snapshots);
+            opts.film = self.film.clone();
             if let Err(e) = script::run(&mut rt, &source, &opts) {
+                rt.finish_trace();
                 eprintln!("{e}");
                 std::process::exit(1);
             }
@@ -155,6 +204,7 @@ impl Args {
             std::fs::write(path, weft_gfx::encode_png(&image))
                 .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
         }
+        rt.finish_trace();
         Ok(())
     }
 }
@@ -182,8 +232,17 @@ mod tests {
             "a/b.weft",
             "--snapshots",
             "goldens",
+            "--trace",
+            "frames.json",
+            "--film",
+            "film.png",
+            "--theme",
+            "look.theme",
         ])
         .unwrap();
+        assert_eq!(a.trace, Some(PathBuf::from("frames.json")));
+        assert_eq!(a.film, Some(PathBuf::from("film.png")));
+        assert_eq!(a.theme, Some(PathBuf::from("look.theme")));
         assert_eq!(a.script, Some(PathBuf::from("a/b.weft")));
         assert_eq!(a.snapshots, Some(PathBuf::from("goldens")));
         assert_eq!(a.snap, Some(PathBuf::from("out.png")));
@@ -210,5 +269,10 @@ mod tests {
         assert!(parse(&["--bogus"]).is_err());
         assert!(parse(&["--scale", "0"]).is_err());
         assert!(parse(&["--script"]).is_err());
+        assert!(parse(&["--trace"]).is_err());
+        assert!(
+            parse(&["--film", "out"]).is_err(),
+            "a film is the film of a script"
+        );
     }
 }

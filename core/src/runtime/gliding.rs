@@ -9,6 +9,7 @@ use super::Runtime;
 use crate::el::{Key, Mods, WheelEvent};
 use crate::motion::MAX_STEP;
 use crate::scroll::{GLIDE_NEAR, Glide, LINE, NOTCH, WheelSettings, spring_step};
+use crate::trace::Why;
 
 /// Something a request asked to have in the middle of its view, until it is there.
 #[derive(Clone, Debug, PartialEq)]
@@ -64,6 +65,7 @@ impl<S: 'static> Runtime<S> {
     /// going out the same way, the first one with `on_wheel` that has no claim gets it, and the
     /// first scroll view that can move that way scrolls. True when one did.
     pub fn wheel_with(&mut self, at: Point, delta: WheelDelta, mods: Mods) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let (dx, dy) = delta.px(self.notch_px());
         let smooth =

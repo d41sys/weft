@@ -143,6 +143,17 @@ pub enum EditCommand {
     SelectAll,
 }
 
+/// What drawing a frame cost and left on the GPU: told to the scene after each frame it drew.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct DrawReport {
+    /// Milliseconds the window took to draw and present the frame: encoding, submitting and
+    /// the wait of the present, which is where a slow GPU shows. It is the time on the thread of
+    /// the window, not a timestamp taken by the GPU.
+    pub ms: f32,
+    /// What the renderer holds on the GPU after it.
+    pub gpu: weft_gfx::GpuUse,
+}
+
 /// Wakes the window's event loop from any thread: what a scene calls when something it waits
 /// for (a spelling check on a thread of its own) has come in, so that the window calls `poll`.
 pub type Waker = Arc<dyn Fn() + Send + Sync>;
@@ -163,6 +174,14 @@ pub trait Scene {
     /// says so. A scene may stop what only moves for the eye while it is hidden; the window
     /// asks no frames of it then.
     fn set_hidden(&mut self, _hidden: bool) {}
+
+    /// A frame was drawn and presented (not one the system could not take): what it cost.
+    fn drawn(&mut self, _report: DrawReport) {}
+
+    /// The window's loop has ended and the application is about to (the windows were closed,
+    /// or the system quits it): the last call the main scene gets. Not called in a page, which
+    /// has no end.
+    fn finished(&mut self) {}
 
     /// The pointer moved to `at`.
     fn pointer_move(&mut self, at: Point);
@@ -1006,7 +1025,14 @@ impl Win {
         let (animating, delay) = {
             let mut scene = self.scene.borrow_mut();
             let (list, fonts) = scene.frame();
-            self.surf.draw(fonts, list);
+            let started = Instant::now();
+            if self.surf.draw(fonts, list).is_some() {
+                let report = DrawReport {
+                    ms: started.elapsed().as_secs_f32() * 1e3,
+                    gpu: self.surf.renderer.usage(),
+                };
+                scene.drawn(report);
+            }
             (scene.is_animating(), scene.frame_delay())
         };
         self.trim.drawn(Instant::now());
@@ -1949,6 +1975,9 @@ impl ApplicationHandler<HostEvent> for Host {
         let open: Vec<WinitId> = self.wins.keys().copied().collect();
         for winit_id in open {
             self.close(winit_id);
+        }
+        if let Ok(mut scene) = self.main.scene.try_borrow_mut() {
+            scene.finished();
         }
     }
 

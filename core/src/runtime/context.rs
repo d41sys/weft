@@ -14,6 +14,7 @@ use crate::field::Intent;
 use crate::keep::NodeId;
 use crate::popup::{MenuItem, Opens, menu_at};
 use crate::strings::key;
+use crate::trace::Why;
 
 /// The key of the overlay of the menu of a field: there is one at a time.
 const KEY: &str = "weft-field-menu";
@@ -42,6 +43,7 @@ impl<S: 'static> Runtime<S> {
     /// it opens its menu of Cut, Copy, Paste and Select All, after the caret has gone to the
     /// point when the point is outside the selection. True when a handler ran or a menu opened.
     pub fn context_click(&mut self, x: f32, y: f32) -> bool {
+        self.note(Why::Input);
         let done = self.secondary(x, y);
         self.settle_focus();
         done

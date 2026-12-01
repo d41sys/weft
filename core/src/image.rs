@@ -359,6 +359,14 @@ impl Pictures {
         self.evict();
     }
 
+    /// How many pictures are decoded and kept.
+    pub(crate) fn decoded(&self) -> usize {
+        self.slots
+            .values()
+            .filter(|e| matches!(e.slot, Slot::Ready(_)))
+            .count()
+    }
+
     /// The bytes of the pixels that are kept.
     pub(crate) fn bytes(&self) -> usize {
         self.slots

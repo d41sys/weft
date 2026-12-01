@@ -102,6 +102,7 @@ fn session(name: &str, source: &str) -> Runtime<Form> {
         update: false,
         pictures: false,
         goldens_need_bundled_font: false,
+        film: None,
     };
     if let Err(e) = script::run(&mut rt, source, &opts) {
         panic!("{e}");

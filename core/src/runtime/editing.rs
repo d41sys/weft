@@ -16,6 +16,7 @@ use crate::field::{
 };
 use crate::keep::NodeId;
 use crate::scroll::into_view;
+use crate::trace::Why;
 
 impl<S: 'static> Runtime<S> {
     /// The text field that has the focus.
@@ -238,6 +239,7 @@ impl<S: 'static> Runtime<S> {
     /// selects it. True when it did something. Nothing is done while an input method composes in
     /// the field: the keys belong to it.
     pub fn edit(&mut self, command: EditCommand) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let done = match self.focused_field() {
             Some(fi) => {
@@ -311,6 +313,7 @@ impl<S: 'static> Runtime<S> {
     /// undo like the keys it stands for, and one `on_change` for all of it. False when no field
     /// has the focus.
     pub fn type_text(&mut self, text: &str) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let Some(fi) = self.focused_field() else {
             return false;
@@ -326,6 +329,7 @@ impl<S: 'static> Runtime<S> {
     /// Pastes `text` into the field that has the focus, as one change (newlines become spaces
     /// in a field of one line). False when no field has the focus.
     pub fn paste_text(&mut self, text: &str) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let Some(fi) = self.focused_field() else {
             return false;
@@ -341,6 +345,7 @@ impl<S: 'static> Runtime<S> {
 
     /// Selects all the text of the field that has the focus. False when no field has it.
     pub fn select_all(&mut self) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let Some(fi) = self.focused_field() else {
             return false;

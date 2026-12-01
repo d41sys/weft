@@ -1,0 +1,112 @@
+generic @0,0,1100,760
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  generic #pages @21,95,190,613 sc=0,31,0,31 end
+   listitem #nav-layout @21,64,190,32 lb="Layout" tab
+    text @33,71.5,43.35,17 t="Layout"
+   listitem #nav-text @21,98,190,32 lb="Text" tab
+    text @33,105.5,27.06,17 t="Text"
+   listitem #nav-surfaces @21,132,190,32 lb="Surfaces" tab
+    text @33,139.5,57.37,17 t="Surfaces"
+   listitem #nav-buttons @21,166,190,32 lb="Buttons and states" tab
+    text @33,173.5,121.25,17 t="Buttons and states"
+   listitem #nav-motion @21,200,190,32 lb="Motion" tab
+    text @33,207.5,44.59,17 t="Motion"
+   listitem #nav-scrolling @21,234,190,32 lb="Scrolling" tab
+    text @33,241.5,56.04,17 t="Scrolling"
+   listitem #nav-long @21,268,190,32 lb="Long list" tab
+    text @33,275.5,54.51,17 t="Long list"
+   listitem #nav-tokens @21,302,190,32 lb="Tokens" tab
+    text @33,309.5,45.63,17 t="Tokens"
+   listitem #nav-icons @21,336,190,32 lb="Icons" tab
+    text @33,343.5,34.6,17 t="Icons"
+   listitem #nav-rich @21,370,190,32 lb="Rich text" tab
+    text @33,377.5,56.4,17 t="Rich text"
+   listitem #nav-markdown @21,404,190,32 lb="Markdown" tab
+    text @33,411.5,66.96,17 t="Markdown"
+   listitem #nav-streaming @21,438,190,32 lb="Streaming" tab
+    text @33,445.5,65.84,17 t="Streaming"
+   listitem #nav-selection @21,472,190,32 lb="Selection" tab
+    text @33,479.5,60.06,17 t="Selection"
+   listitem #nav-fields @21,506,190,32 lb="Text fields" tab
+    text @33,513.5,65.93,17 t="Text fields"
+   listitem #nav-spelling @21,540,190,32 lb="Spelling" tab
+    text @33,547.5,51.5,17 t="Spelling"
+   listitem #nav-overlays @21,574,190,32 lb="Overlays" tab
+    text @33,581.5,55.96,17 t="Overlays"
+   listitem #nav-files @21,608,190,32 lb="Files" tab
+    text @33,615.5,29.59,17 t="Files"
+   listitem #nav-rtl @21,642,190,32 lb="Right to left" tab
+    text @33,649.5,75.33,17 t="Right to left"
+   listitem #nav-settings @21,676,190,32 lb="System settings" tab
+    text @33,683.5,108.7,17 t="System settings"
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-settings @232,12,856,736
+  generic @240,20,840,48
+   heading @240,20,840,30 t="System settings"
+   text @240,50,840,18 t="What the person set in the system: the accent, more contrast, less transparency, larger text."
+  group @240,84,840,463
+   generic @240,84,412,423
+    generic @240,84,412,188
+     heading @257,101,378,18 t="Accent"
+     generic @257,131,378,124
+      generic @257,131,378,36
+       generic #accent-swatch @257,133,56,32
+       button #accent-button @325,131,81.29,36 lb="Primary" tab
+        text @341,141,49.29,16 t="Primary"
+       button #accent-quiet @418.29,131,66.06,36 lb="Quiet" tab
+        text @434.29,141,34.06,16 t="Quiet"
+      text #accent-state @257,179,378,16 t="Accent #0A60D0"
+      text @257,207,378,48 t="The colour chosen in the system. The theme's accent follows it, with the text on it, the hover colour and the ring, until the app sets colours of its own."
+    generic @240,288,412,219
+     heading @257,305,378,18 t="Contrast"
+     generic @257,335,378,155
+      generic @257,335,378,18
+       text #contrast-body @257,335,260,18 t="Body, a line of text"
+       text @529,337.5,36.51,13 t="10.9 : 1"
+      generic @257,361,378,18
+       text #contrast-muted @257,361,260,18 t="Muted, a line of text"
+       text @529,363.5,31.68,13 t="8.4 : 1"
+      generic @257,387,378,18
+       text #contrast-faint @257,387,260,18 t="Faint, a line of text"
+       text @529,389.5,31.68,13 t="8.4 : 1"
+      generic @257,413,378,13
+       generic #contrast-line @257,418.5,260,2
+       text @529,413,31.45,13 t="5.4 : 1"
+      text #contrast-state @257,434,378,16 t="Increased contrast is on"
+      text @257,458,378,32 t="On, text is raised to 7 : 1 against its surface, and lines to 4.5. A colour that is above that is left alone."
+   generic @668,84,412,463
+    generic @668,84,412,248
+     heading @685,101,378,18 t="Transparency"
+     generic @685,131,378,184
+      generic #backdrop @685,131,300,96
+       generic @685,131,300,96
+        generic @685,131,36,96
+        generic @721,131,36,96
+        generic @757,131,36,96
+        generic @793,131,36,96
+        generic @829,131,36,96
+        generic @865,131,36,96
+        generic @901,131,36,96
+        generic @937,131,36,96
+       generic #glass @725,153,220,52
+        text @786.95,170,96.09,18 t="Frosted glass"
+      text #transparency-state @685,239,378,16 t="Reduced transparency is off"
+      text @685,267,378,48 t="Reduced, a box with a material or a blur behind it takes an opaque fill. A view with a translucent fill of its own reads `Cx::reduce_transparency`."
+    generic @668,348,412,199
+     heading @685,365,378,18 t="Text size"
+     generic @685,395,378,135
+      generic @685,395,378,63
+       generic @685,395,378,16
+        text @685,396.5,120,13 t="sm  13.0/18.0"
+        text @817,395,97.75,16 t="Quick brown fox"
+       generic @685,415,378,18
+        text @685,417.5,120,13 t="md  15.0/22.0"
+        text @817,415,110.6,18 t="Quick brown fox"
+       generic @685,437,378,21
+        text @685,441,120,13 t="lg  18.0/26.0"
+        text @817,437,129.59,21 t="Quick brown fox"
+      text #scale-state @685,470,378,16 t="Text is 100% of the usual size"
+      text @685,498,378,32 t="Sizes of text and the height of its lines are the theme's times the scale; other lengths keep theirs."

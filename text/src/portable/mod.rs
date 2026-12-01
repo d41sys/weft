@@ -24,7 +24,7 @@ mod shape;
 /// font files to read (the web: fonts come from `FontSystem::register_font`).
 pub(crate) fn bundled_only() -> bool {
     cfg!(target_family = "wasm")
-        || std::env::var("WEFT_FONTS").is_ok_and(|v| v.eq_ignore_ascii_case("bundled"))
+        || weft_base::dev::var("WEFT_FONTS").is_some_and(|v| v.eq_ignore_ascii_case("bundled"))
 }
 
 pub(crate) struct Engine {
