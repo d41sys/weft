@@ -238,6 +238,10 @@ pub struct Gallery {
     pub styled: [Markdown<Gallery>; 2],
     /// Markdown: the same short text with the theme's prose tokens and with others.
     pub prose: [Markdown<Gallery>; 2],
+    /// Markdown: more languages, maths, diagrams and a long reply; and the link the pointer is
+    /// over.
+    pub tail: [Markdown<Gallery>; 5],
+    pub hovered: Option<String>,
     /// Streaming: the reply so far, and how many of its pieces have come.
     pub stream: Markdown<Gallery>,
     pub sent: usize,
@@ -379,6 +383,42 @@ impl Gallery {
                     md
                 },
             ],
+            tail: [
+                {
+                    let mut md = Markdown::new().key("langs").on_link(follow);
+                    md.set(pages::LANGUAGES[0]);
+                    md
+                },
+                {
+                    let mut md = Markdown::new().key("maths").on_link(follow);
+                    md.set(pages::MATHS);
+                    md
+                },
+                {
+                    let mut md = Markdown::new().key("diagrams").on_link(follow);
+                    md.set(pages::DIAGRAMS);
+                    md
+                },
+                {
+                    let mut md = Markdown::new()
+                        .key("long")
+                        .on_link(follow)
+                        .readable_width(520.0)
+                        .soft_breaks(true)
+                        .on_link_hover(|s: &mut Gallery, _, over| {
+                            s.hovered = over.map(|l| l.url.to_string());
+                        })
+                        .on_task(|s: &mut Gallery, _, task| s.tail[3].toggle_task(&task));
+                    md.set(pages::LONG);
+                    md
+                },
+                {
+                    let mut md = Markdown::new().key("langs2").on_link(follow);
+                    md.set(pages::LANGUAGES[1]);
+                    md
+                },
+            ],
+            hovered: None,
             stream: Markdown::new().key("reply").on_link(follow),
             sent: 0,
             chat: {

@@ -31,7 +31,12 @@ const WIDE: &str = "A paragraph of words that would run along a whole wide windo
 fn prose_keeps_to_the_readable_width_and_code_and_tables_do_not() {
     let mut rt = runtime(doc(WIDE, |m| m.readable_width(300.0)), 900.0);
     let tree = rt.tree();
-    for (key, what) in [("md/b1", "paragraph"), ("md/b2", "heading"), ("md/b3", "quote"), ("md/b4", "list")] {
+    for (key, what) in [
+        ("md/b1", "paragraph"),
+        ("md/b2", "heading"),
+        ("md/b3", "quote"),
+        ("md/b4", "list"),
+    ] {
         let w = bounds(find(&tree, key).unwrap_or_else(|| panic!("{what}"))).2;
         assert!(w <= 300.5, "{what} is {w} wide");
         assert!(w > 100.0, "{what} is drawn: {w}");
@@ -81,7 +86,10 @@ fn soft_breaks_set_after_the_text_is_there_read_it_again() {
     let md = md.soft_breaks(true);
     let mut rt = runtime(Doc::new(md), 600.0);
     let t = texts(&rt.tree());
-    assert!(t.contains(&"a\nb".to_string()) && t.contains(&"c\nd".to_string()), "{t:?}");
+    assert!(
+        t.contains(&"a\nb".to_string()) && t.contains(&"c\nd".to_string()),
+        "{t:?}"
+    );
 }
 
 #[test]
@@ -107,9 +115,18 @@ fn a_word_longer_than_the_line_is_broken_or_kept_whole() {
     assert!(h > line * 1.5, "broken over lines: {h} against {line}");
     assert!(width_of(&mut broken, "md/b1") <= 200.0);
     let mut whole = runtime(doc(&word, |m| m.break_words(false)), 200.0);
-    assert!((height_of(&mut whole, "md/b1") - line).abs() < 0.5, "one line");
+    assert!(
+        (height_of(&mut whole, "md/b1") - line).abs() < 0.5,
+        "one line"
+    );
     // The words round it are still wrapped at spaces.
-    let mut mixed = runtime(doc(&format!("a b c d e f g h i j k l m n o p q r s t u v w {word}"), |m| m.break_words(false)), 200.0);
+    let mut mixed = runtime(
+        doc(
+            &format!("a b c d e f g h i j k l m n o p q r s t u v w {word}"),
+            |m| m.break_words(false),
+        ),
+        200.0,
+    );
     assert!(height_of(&mut mixed, "md/b1") > line * 1.5);
 }
 
@@ -142,24 +159,38 @@ fn pressing_a_task_box_hands_over_where_its_mark_is_and_what_it_becomes() {
     let src = "intro\n\n- [ ] write the test\n- [x] write the code\n";
     let mut rt = with_tasks(src);
     assert_eq!(checkbox_states(&mut rt), [false, true]);
+    let parsed = rt.state().md.blocks_parsed();
     assert!(rt.press_key("md/b2/i0/m"));
     let t = rt.state().tasks[0].clone();
     assert_eq!(&src[t.range.clone()], "[ ]");
     assert!(t.done);
     // The handler changed the text: the box is ticked, and the other is as it was.
-    assert_eq!(rt.state().md.source(), "intro\n\n- [x] write the test\n- [x] write the code\n");
+    assert_eq!(
+        rt.state().md.source(),
+        "intro\n\n- [x] write the test\n- [x] write the code\n"
+    );
     assert_eq!(checkbox_states(&mut rt), [true, true]);
+    // Only the block that holds the mark was read again, and it kept its name, so the box that
+    // was pressed is the same element (and keeps the focus).
+    assert_eq!(rt.state().md.blocks_parsed(), parsed + 1);
+    assert!(find(&rt.tree(), "md/b2/i0/m").is_some());
     // Pressed again, it is undone.
     assert!(press_first(&mut rt));
     assert_eq!(rt.state().tasks.len(), 2);
     assert!(!rt.state().tasks[1].done);
-    assert_eq!(rt.state().md.source(), "intro\n\n- [ ] write the test\n- [x] write the code\n");
+    assert_eq!(
+        rt.state().md.source(),
+        "intro\n\n- [ ] write the test\n- [x] write the code\n"
+    );
 }
 
 /// Presses the first checkbox, whatever the message calls it now.
 fn press_first(rt: &mut Runtime) -> bool {
     let tree = rt.tree();
-    let key = by_role(&tree, "checkbox")[0]["key"].as_str().unwrap().to_string();
+    let key = by_role(&tree, "checkbox")[0]["key"]
+        .as_str()
+        .unwrap()
+        .to_string();
     rt.press_key(&key)
 }
 
@@ -171,7 +202,10 @@ fn a_task_in_a_quote_and_a_nested_list_names_its_own_mark() {
     for i in 0..count {
         let mut rt = with_tasks(src);
         let tree = rt.tree();
-        let key = by_role(&tree, "checkbox")[i]["key"].as_str().unwrap().to_string();
+        let key = by_role(&tree, "checkbox")[i]["key"]
+            .as_str()
+            .unwrap()
+            .to_string();
         assert!(rt.press_key(&key), "{key}");
         let t = rt.state().tasks.last().unwrap().clone();
         let mark = ["[ ]", "[ ]", "[x]"][i];
@@ -202,7 +236,10 @@ fn a_task_of_the_block_still_being_written_is_pressed_by_its_place_in_the_text()
 fn toggling_a_task_that_the_text_no_longer_has_does_nothing() {
     let mut md: Markdown<()> = Markdown::new();
     md.set("- [ ] a\n");
-    let stale = TaskToggle { range: 2..5, done: true };
+    let stale = TaskToggle {
+        range: 2..5,
+        done: true,
+    };
     md.set("plain text now\n");
     md.toggle_task(&stale);
     assert_eq!(md.source(), "plain text now\n");
@@ -233,8 +270,14 @@ fn the_pointer_over_a_link_reports_it_and_where_it_is_drawn_and_leaving_reports_
     assert_eq!(rt.state().hovers.len(), 1);
     let (url, rect) = rt.state().hovers[0].clone().unwrap();
     assert_eq!(url, "https://example.org/a");
-    assert!((rect.x - a.0).abs() < 1.0 && (rect.y - a.1).abs() < 1.0, "{rect:?} against {a:?}");
-    assert!((rect.w - a.2).abs() < 1.0 && (rect.h - a.3).abs() < 1.0, "{rect:?} against {a:?}");
+    assert!(
+        (rect.x - a.0).abs() < 1.0 && (rect.y - a.1).abs() < 1.0,
+        "{rect:?} against {a:?}"
+    );
+    assert!(
+        (rect.w - a.2).abs() < 1.0 && (rect.h - a.3).abs() < 1.0,
+        "{rect:?} against {a:?}"
+    );
     // The next link: leaving the first, then the second.
     rt.pointer_move(b.0 + b.2 / 2.0, b.1 + b.3 / 2.0);
     let hovers = rt.state().hovers.clone();

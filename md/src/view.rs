@@ -235,10 +235,9 @@ pub(crate) fn align_of(a: crate::block::Align) -> TextAlign {
 pub(crate) fn top<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
     let e = block(b, key, cx);
     match (cx.opts.readable_width, b) {
-        (
-            Some(w),
-            Block::Para(_) | Block::Heading(..) | Block::Quote(_) | Block::List { .. },
-        ) => e.max_w(w),
+        (Some(w), Block::Para(_) | Block::Heading(..) | Block::Quote(_) | Block::List { .. }) => {
+            e.max_w(w)
+        }
         _ => e,
     }
 }
@@ -545,12 +544,7 @@ fn list_box<S: 'static>(rows: Vec<El<S>>, key: String, gap: f32, cx: &Ctx<S>) ->
 ///
 /// With the app's `on_task` it is a control: pressed, it says where its mark is and that it is
 /// to be the other.
-fn task_box<S: 'static>(
-    done: bool,
-    at: Option<&Range<usize>>,
-    key: String,
-    cx: &Ctx<S>,
-) -> El<S> {
+fn task_box<S: 'static>(done: bool, at: Option<&Range<usize>>, key: String, cx: &Ctx<S>) -> El<S> {
     let t = cx.t;
     let c = &t.colors;
     let side = 16.0;

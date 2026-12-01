@@ -25,7 +25,9 @@ pub use files::files;
 pub use icons::icons;
 pub use layout::layout;
 pub use long_list::long_list;
-pub use markdown::{PROSE, SAMPLE, SOFT, STYLED, markdown, spaced_prose};
+pub use markdown::{
+    DIAGRAMS, LANGUAGES, LONG, MATHS, PROSE, SAMPLE, SOFT, STYLED, markdown, spaced_prose,
+};
 pub use motion::motion;
 pub use overlays::overlays;
 pub use rich::rich_text;

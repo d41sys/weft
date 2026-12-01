@@ -376,7 +376,13 @@ impl FlowReader {
                         quoted = !quoted;
                     }
                     if !quoted && closes.iter().any(|cl| r[i..].starts_with(cl)) {
-                        end = Some((i, closes.iter().find(|cl| r[i..].starts_with(**cl)).map_or(1, |cl| cl.len())));
+                        end = Some((
+                            i,
+                            closes
+                                .iter()
+                                .find(|cl| r[i..].starts_with(**cl))
+                                .map_or(1, |cl| cl.len()),
+                        ));
                         break;
                     }
                 }
@@ -491,7 +497,11 @@ fn link(c: &mut Cur<'_>) -> Option<(Spec, String)> {
     } else if matches!(rb.first(), Some(b'o' | b'x'))
         && (after(1).starts_with("--") || after(1).starts_with("==") || after(1).starts_with("-."))
     {
-        start = if rb[0] == b'o' { Head::Circle } else { Head::Cross };
+        start = if rb[0] == b'o' {
+            Head::Circle
+        } else {
+            Head::Cross
+        };
         skip = 1;
     }
     let body = after(skip);
@@ -547,7 +557,11 @@ fn link(c: &mut Cur<'_>) -> Option<(Spec, String)> {
                 if e.0 == Head::None && n == 0 {
                     // `-- text -->`: the text, then the closing run.
                     let t = after(p);
-                    let (mark, minimum) = if line == Line::Thick { ("==", 1) } else { ("--", 1) };
+                    let (mark, minimum) = if line == Line::Thick {
+                        ("==", 1)
+                    } else {
+                        ("--", 1)
+                    };
                     let at = t.find(mark)?;
                     label = clean(&t[..at]);
                     let q = p + at + 2;
@@ -740,9 +754,15 @@ fn sequence(lines: &[&str]) -> Option<Sequence> {
                     .filter_map(|a| lhs.find(a.0).map(|p| (p, a)))
                     .min_by_key(|(p, a)| (*p, std::cmp::Reverse(a.0.len())))?;
                 let from = lhs[..at].trim();
-                let to = lhs[at + arrow.0.len()..].trim().trim_start_matches(['+', '-']);
+                let to = lhs[at + arrow.0.len()..]
+                    .trim()
+                    .trim_start_matches(['+', '-']);
                 let from = from.trim_end_matches(['+', '-']);
-                if from.is_empty() || to.is_empty() || from.contains(char::is_whitespace) || to.contains(char::is_whitespace) {
+                if from.is_empty()
+                    || to.is_empty()
+                    || from.contains(char::is_whitespace)
+                    || to.contains(char::is_whitespace)
+                {
                     return None;
                 }
                 let (a, b) = (find(&mut seq, from), find(&mut seq, to));
@@ -862,7 +882,14 @@ impl Prim {
             Prim::Box { x, y, w, h, .. }
             | Prim::Text { x, y, w, h, .. }
             | Prim::Poly { x, y, w, h, .. } => (*x, *y, x + w, y + h),
-            Prim::Seg { x1, y1, x2, y2, thick, .. } => (
+            Prim::Seg {
+                x1,
+                y1,
+                x2,
+                y2,
+                thick,
+                ..
+            } => (
                 x1.min(*x2) - thick / 2.0,
                 y1.min(*y2) - thick / 2.0,
                 x1.max(*x2) + thick / 2.0,
@@ -946,7 +973,10 @@ fn wrap(label: &str, m: Metrics, limit: f32) -> Vec<String> {
 }
 
 fn widest(lines: &[String], m: Metrics, bold: bool) -> f32 {
-    lines.iter().map(|l| width_of(l, m.size, bold)).fold(0.0, f32::max)
+    lines
+        .iter()
+        .map(|l| width_of(l, m.size, bold))
+        .fold(0.0, f32::max)
 }
 
 // ---- Flowchart layout ----
@@ -984,7 +1014,11 @@ fn node_size(n: &Node, m: Metrics) -> (f32, f32, Vec<String>) {
             (tw + 2.0 * PAD_X + h * 0.5, h)
         }
     };
-    (w.max(40.0).ceil(), h.max(m.line + 2.0 * PAD_Y).ceil(), lines)
+    (
+        w.max(40.0).ceil(),
+        h.max(m.line + 2.0 * PAD_Y).ceil(),
+        lines,
+    )
 }
 
 /// Where a vertex of the layered graph is.
@@ -1014,7 +1048,13 @@ fn layering(n: usize, edges: &[(usize, usize)]) -> Layering {
     }
     let mut state = vec![0u8; n];
     let mut back = vec![false; edges.len()];
-    fn visit(v: usize, out: &[Vec<usize>], edges: &[(usize, usize)], state: &mut [u8], back: &mut [bool]) {
+    fn visit(
+        v: usize,
+        out: &[Vec<usize>],
+        edges: &[(usize, usize)],
+        state: &mut [u8],
+        back: &mut [bool],
+    ) {
         state[v] = 1;
         for &k in &out[v] {
             let t = edges[k].1;
@@ -1090,12 +1130,10 @@ fn grouped(items: &[(usize, f32)], paths: &[Vec<usize>], depth: usize) -> Vec<us
     for &(v, key) in items {
         match paths[v].get(depth) {
             None => units.push((key, Unit::One(v))),
-            Some(&g) => match units
-                .iter_mut()
-                .find_map(|(_, u)| match u {
-                    Unit::Group(h, m) if *h == g => Some(m),
-                    _ => None,
-                }) {
+            Some(&g) => match units.iter_mut().find_map(|(_, u)| match u {
+                Unit::Group(h, m) if *h == g => Some(m),
+                _ => None,
+            }) {
                 Some(members) => members.push((v, key)),
                 None => units.push((key, Unit::Group(g, vec![(v, key)]))),
             },
@@ -1142,7 +1180,11 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
     let lay = layering(n, &links);
     let mut layer = lay.layer.clone();
     // Vertices: the nodes, then the places a long link passes through.
-    let mut paths: Vec<Vec<usize>> = f.nodes.iter().map(|x| path_of(&f.groups, x.group)).collect();
+    let mut paths: Vec<Vec<usize>> = f
+        .nodes
+        .iter()
+        .map(|x| path_of(&f.groups, x.group))
+        .collect();
     let mut chains: Vec<Vec<usize>> = Vec::with_capacity(lay.forward.len());
     for &(a, b, _) in &lay.forward {
         let mut chain = vec![a];
@@ -1269,16 +1311,16 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             let mut placed = vec![0.0f32; vs.len()];
             let mut edge = f32::MIN;
             for (i, &v) in vs.iter().enumerate() {
-                let min = if i == 0 { f32::MIN } else { edge + gap_between(vs[i - 1], v) };
+                let min = if i == 0 {
+                    f32::MIN
+                } else {
+                    edge + gap_between(vs[i - 1], v)
+                };
                 placed[i] = want[i].max(min);
                 edge = placed[i] + c_of(v);
             }
             // Where the pushing left them, the whole row moves back toward what they wanted.
-            let err = want
-                .iter()
-                .zip(&placed)
-                .map(|(w, p)| w - p)
-                .sum::<f32>()
+            let err = want.iter().zip(&placed).map(|(w, p)| w - p).sum::<f32>()
                 / placed.len().max(1) as f32;
             for (i, &v) in vs.iter().enumerate() {
                 across[v] = placed[i] + err;
@@ -1296,10 +1338,20 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
     }
     // Along: layers one after another, with room for the boxes of groups that begin or end.
     let first: Vec<Option<usize>> = (0..f.groups.len())
-        .map(|g| (0..n).filter(|&v| paths[v].contains(&g)).map(|v| layer[v]).min())
+        .map(|g| {
+            (0..n)
+                .filter(|&v| paths[v].contains(&g))
+                .map(|v| layer[v])
+                .min()
+        })
         .collect();
     let last: Vec<Option<usize>> = (0..f.groups.len())
-        .map(|g| (0..n).filter(|&v| paths[v].contains(&g)).map(|v| layer[v]).max())
+        .map(|g| {
+            (0..n)
+                .filter(|&v| paths[v].contains(&g))
+                .map(|v| layer[v])
+                .max()
+        })
         .collect();
     let mut top = vec![0.0f32; depth];
     let mut bottom = vec![0.0f32; depth];
@@ -1313,9 +1365,18 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
     let labels: Vec<Vec<String>> = f
         .edges
         .iter()
-        .map(|e| if e.label.is_empty() { Vec::new() } else { wrap(&e.label, m, 160.0) })
+        .map(|e| {
+            if e.label.is_empty() {
+                Vec::new()
+            } else {
+                wrap(&e.label, m, 160.0)
+            }
+        })
         .collect();
-    let widest_label = labels.iter().map(|l| widest(l, m, false)).fold(0.0, f32::max);
+    let widest_label = labels
+        .iter()
+        .map(|l| widest(l, m, false))
+        .fold(0.0, f32::max);
     let any_label = labels.iter().any(|l| !l.is_empty());
     let rank_gap = if horizontal {
         (widest_label + 30.0).max(46.0)
@@ -1363,7 +1424,11 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             Dir::BottomUp | Dir::RightLeft => total_rank - rank,
             _ => rank,
         };
-        if horizontal { (rank, across) } else { (across, rank) }
+        if horizontal {
+            (rank, across)
+        } else {
+            (across, rank)
+        }
     };
     let toward_rank = |sign: f32| -> Toward {
         // The way along the layers, `sign` 1 for forward and -1 for back, on the page.
@@ -1403,18 +1468,29 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             }
         }
         boxes[g] = b.map(|(x0, y0, x1, y1)| {
-            let title = if matches!(f.dir, Dir::BottomUp) { 0.0 } else { TITLE_H };
+            let title = if matches!(f.dir, Dir::BottomUp) {
+                0.0
+            } else {
+                TITLE_H
+            };
             (
                 x0 - GROUP_PAD,
                 y0 - GROUP_PAD - title,
                 x1 + GROUP_PAD,
-                y1 + GROUP_PAD + if matches!(f.dir, Dir::BottomUp) { TITLE_H } else { 0.0 },
+                y1 + GROUP_PAD
+                    + if matches!(f.dir, Dir::BottomUp) {
+                        TITLE_H
+                    } else {
+                        0.0
+                    },
             )
         });
     }
     // Outermost first, so that what is inside is drawn over it.
     for g in 0..f.groups.len() {
-        let Some((x0, y0, x1, y1)) = boxes[g] else { continue };
+        let Some((x0, y0, x1, y1)) = boxes[g] else {
+            continue;
+        };
         let key = Some(format!("g{g}"));
         scene.prims.push(Prim::Box {
             key,
@@ -1427,7 +1503,11 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             radius: 6.0,
         });
         let title = wrap(&f.groups[g].title, m, (x1 - x0 - 16.0).max(40.0));
-        let ty = if matches!(f.dir, Dir::BottomUp) { y1 - TITLE_H } else { y0 };
+        let ty = if matches!(f.dir, Dir::BottomUp) {
+            y1 - TITLE_H
+        } else {
+            y0
+        };
         scene.prims.push(Prim::Text {
             key: Some(format!("g{g}/t")),
             x: x0 + 8.0,
@@ -1475,8 +1555,13 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
                 let pointed = matches!(shape, Some(Shape::Diamond | Shape::Circle));
                 // Not to the very corner of a rounded box, and not past the middle half of a
                 // shape that narrows.
-                let inner = if pointed { sp.c * 0.5 } else { (sp.c - 12.0).max(sp.c * 0.5) };
-                let at = sp.across + (sp.c - inner) / 2.0 + inner * (i as f32 + 1.0) / (count + 1.0);
+                let inner = if pointed {
+                    sp.c * 0.5
+                } else {
+                    (sp.c - 12.0).max(sp.c * 0.5)
+                };
+                let at =
+                    sp.across + (sp.c - inner) / 2.0 + inner * (i as f32 + 1.0) / (count + 1.0);
                 let d = ((at - middle(v)) / (sp.c / 2.0)).abs().min(1.0);
                 let off = match shape {
                     Some(Shape::Diamond) => d * sp.r / 2.0,
@@ -1491,7 +1576,11 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
     for (j, chain) in chains.iter().enumerate() {
         let e = &f.edges[link_of[j]];
         let reversed = lay.forward[j].2;
-        let (head_front, head_back) = if reversed { (e.start, e.end) } else { (e.end, e.start) };
+        let (head_front, head_back) = if reversed {
+            (e.start, e.end)
+        } else {
+            (e.end, e.start)
+        };
         let mut pts: Vec<(f32, f32)> = Vec::new();
         let mut mids: Vec<(f32, f32, f32)> = Vec::new();
         for (wi, w) in chain.windows(2).enumerate() {
@@ -1499,8 +1588,16 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             let (lp, lq) = (layer[w[0]], layer[w[1]]);
             let mid = (start[lp] + len[lp] + bottom[lp] + start[lq] - top[lq]) / 2.0;
             let ((cp, off_p), (cq, off_q)) = (out_port[&(j, wi)], in_port[&(j, wi)]);
-            let out_r = if w[0] < n { p.rank + p.r - off_p } else { start[lp] + len[lp] / 2.0 };
-            let in_r = if w[1] < n { q.rank + off_q } else { start[lq] + len[lq] / 2.0 };
+            let out_r = if w[0] < n {
+                p.rank + p.r - off_p
+            } else {
+                start[lp] + len[lp] / 2.0
+            };
+            let in_r = if w[1] < n {
+                q.rank + off_q
+            } else {
+                start[lq] + len[lq] / 2.0
+            };
             pts.push(point(out_r, cp));
             pts.push(point(mid, cp));
             pts.push(point(mid, cq));
@@ -1530,12 +1627,26 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
         if let (Some(&last), true) = (full.last(), head_front != Head::None) {
             let (x, y) = last;
             let toward = toward_rank(1.0);
-            scene.prims.push(tip(Some(format!("{key}/head")), x, y, toward, head_front, paint));
+            scene.prims.push(tip(
+                Some(format!("{key}/head")),
+                x,
+                y,
+                toward,
+                head_front,
+                paint,
+            ));
         }
         if let (Some(&first), true) = (full.first(), head_back != Head::None) {
             let (x, y) = first;
             let toward = toward_rank(-1.0);
-            scene.prims.push(tip(Some(format!("{key}/tail")), x, y, toward, head_back, paint));
+            scene.prims.push(tip(
+                Some(format!("{key}/tail")),
+                x,
+                y,
+                toward,
+                head_back,
+                paint,
+            ));
         }
         if !labels[link_of[j]].is_empty() {
             let lines = &labels[link_of[j]];
@@ -1574,7 +1685,12 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
         let (x, y, w, h) = rect_of(&spots[e.from]);
         let (x0, y0) = (x + w, y + h / 2.0 - 7.0);
         let key = format!("e{k}");
-        let pts = [(x0, y0), (x0 + 18.0, y0), (x0 + 18.0, y0 + 14.0), (x0 + HEAD_L, y0 + 14.0)];
+        let pts = [
+            (x0, y0),
+            (x0 + 18.0, y0),
+            (x0 + 18.0, y0 + 14.0),
+            (x0 + HEAD_L, y0 + 14.0),
+        ];
         for (s, wv) in pts.windows(2).enumerate() {
             scene.prims.push(Prim::Seg {
                 key: Some(format!("{key}/s{s}")),
@@ -1587,7 +1703,14 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
                 paint: Paint::Muted,
             });
         }
-        scene.prims.push(tip(Some(format!("{key}/head")), x0, y0 + 14.0, Toward::Left, Head::Arrow, Paint::Muted));
+        scene.prims.push(tip(
+            Some(format!("{key}/head")),
+            x0,
+            y0 + 14.0,
+            Toward::Left,
+            Head::Arrow,
+            Paint::Muted,
+        ));
     }
     // Nodes.
     for (v, node) in f.nodes.iter().enumerate() {
@@ -1669,7 +1792,10 @@ fn tip(key: Option<String>, x: f32, y: f32, toward: Toward, head: Head, paint: P
 fn simplify(pts: &[(f32, f32)]) -> Vec<(f32, f32)> {
     let mut out: Vec<(f32, f32)> = Vec::with_capacity(pts.len());
     for &p in pts {
-        if out.last().is_some_and(|l| (l.0 - p.0).abs() < 0.01 && (l.1 - p.1).abs() < 0.01) {
+        if out
+            .last()
+            .is_some_and(|l| (l.0 - p.0).abs() < 0.01 && (l.1 - p.1).abs() < 0.01)
+        {
             continue;
         }
         while out.len() >= 2 {
@@ -1717,7 +1843,10 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
         .iter()
         .map(|p| {
             let lines = wrap(&p.label, m, 180.0);
-            ((widest(&lines, m, true) + 2.0 * PAD_X).max(64.0).ceil(), lines)
+            (
+                (widest(&lines, m, true) + 2.0 * PAD_X).max(64.0).ceil(),
+                lines,
+            )
         })
         .collect();
     let head_h = heads.iter().map(|h| h.1.len()).max().unwrap_or(1) as f32 * m.line + 2.0 * PAD_Y;
@@ -1739,12 +1868,18 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
     };
     let mut number = 0;
     let numbered = |label: &str, k: usize| -> String {
-        if label.is_empty() { format!("{k}") } else { format!("{k}. {label}") }
+        if label.is_empty() {
+            format!("{k}")
+        } else {
+            format!("{k}. {label}")
+        }
     };
     let mut labels: Vec<String> = Vec::new();
     for st in &s.steps {
         match st {
-            Step::Message { from, to, label, .. } => {
+            Step::Message {
+                from, to, label, ..
+            } => {
                 let label = if s.numbered {
                     number += 1;
                     numbered(label, number)
@@ -1755,7 +1890,12 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
                 let lw = widest(&w, m, false);
                 if from == to {
                     if *from + 1 < people {
-                        spread(&mut gaps, *from, *from + 1, lw + 48.0 + heads[*from + 1].0 / 2.0);
+                        spread(
+                            &mut gaps,
+                            *from,
+                            *from + 1,
+                            lw + 48.0 + heads[*from + 1].0 / 2.0,
+                        );
                     }
                 } else {
                     let (a, b) = (*from.min(to), *from.max(to));
@@ -1796,7 +1936,10 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
         branches: Vec<(f32, String)>,
     }
     let mut open: Vec<Open> = Vec::new();
-    let (mut lo, mut hi) = (xs.first().copied().unwrap_or(0.0) - heads[0].0 / 2.0, xs.last().copied().unwrap_or(0.0) + heads[people - 1].0 / 2.0);
+    let (mut lo, mut hi) = (
+        xs.first().copied().unwrap_or(0.0) - heads[0].0 / 2.0,
+        xs.last().copied().unwrap_or(0.0) + heads[people - 1].0 / 2.0,
+    );
     let widen = |open: &mut Vec<Open>, a: f32, b: f32| {
         for o in open.iter_mut() {
             o.x0 = o.x0.min(a);
@@ -1807,7 +1950,13 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
     let mut block_no = 0;
     for (k, st) in s.steps.iter().enumerate() {
         match st {
-            Step::Message { from, to, dashed, tip: kind, .. } => {
+            Step::Message {
+                from,
+                to,
+                dashed,
+                tip: kind,
+                ..
+            } => {
                 let label = wrap(&labels[k], m, 240.0);
                 let lh = label.len() as f32 * m.line;
                 let paint = Paint::Body;
@@ -1830,7 +1979,12 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
                         paint: Paint::Body,
                         centre: false,
                     });
-                    let pts = [(x1, ly), (right - 12.0, ly), (right - 12.0, ly + 18.0), (x1 + HEAD_L, ly + 18.0)];
+                    let pts = [
+                        (x1, ly),
+                        (right - 12.0, ly),
+                        (right - 12.0, ly + 18.0),
+                        (x1 + HEAD_L, ly + 18.0),
+                    ];
                     for (j, w) in pts.windows(2).enumerate() {
                         body.push(Prim::Seg {
                             key: Some(format!("{key}/s{j}")),
@@ -1843,7 +1997,14 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
                             paint,
                         });
                     }
-                    body.push(tip(Some(format!("{key}/head")), x1, ly + 18.0, Toward::Left, Head::Arrow, paint));
+                    body.push(tip(
+                        Some(format!("{key}/head")),
+                        x1,
+                        ly + 18.0,
+                        Toward::Left,
+                        Head::Arrow,
+                        paint,
+                    ));
                     y += lh + 4.0 + 18.0 + 14.0;
                 } else {
                     let ly = y + lh + 6.0;
@@ -1862,8 +2023,16 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
                         paint: Paint::Body,
                         centre: true,
                     });
-                    let stop = if matches!(kind, Tip::Open) { 0.0 } else { HEAD_L };
-                    let (sx, ex) = if right { (x1, x2 - stop) } else { (x1, x2 + stop) };
+                    let stop = if matches!(kind, Tip::Open) {
+                        0.0
+                    } else {
+                        HEAD_L
+                    };
+                    let (sx, ex) = if right {
+                        (x1, x2 - stop)
+                    } else {
+                        (x1, x2 + stop)
+                    };
                     body.push(Prim::Seg {
                         key: Some(format!("{key}/line")),
                         x1: sx,
@@ -1876,12 +2045,24 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
                     });
                     if !matches!(kind, Tip::Open) {
                         let toward = if right { Toward::Right } else { Toward::Left };
-                        body.push(tip(Some(format!("{key}/head")), x2, ly, toward, Head::Arrow, paint));
+                        body.push(tip(
+                            Some(format!("{key}/head")),
+                            x2,
+                            ly,
+                            toward,
+                            Head::Arrow,
+                            paint,
+                        ));
                     }
                     y += lh + 6.0 + 16.0;
                 }
             }
-            Step::Note { from, to, side, text } => {
+            Step::Note {
+                from,
+                to,
+                side,
+                text,
+            } => {
                 let lines = wrap(text, m, 240.0);
                 let nw = (widest(&lines, m, false) + 20.0).max(48.0);
                 let nh = lines.len() as f32 * m.line + 10.0;
@@ -2090,12 +2271,30 @@ impl Icons {
 
 fn head_svg(toward: Toward) -> String {
     let (w, h, pts) = match toward {
-        Toward::Down => (HEAD_W, HEAD_L, format!("0,0 {HEAD_W},0 {},{HEAD_L}", HEAD_W / 2.0)),
-        Toward::Up => (HEAD_W, HEAD_L, format!("0,{HEAD_L} {HEAD_W},{HEAD_L} {},0", HEAD_W / 2.0)),
-        Toward::Right => (HEAD_L, HEAD_W, format!("0,0 0,{HEAD_W} {HEAD_L},{}", HEAD_W / 2.0)),
-        Toward::Left => (HEAD_L, HEAD_W, format!("{HEAD_L},0 {HEAD_L},{HEAD_W} 0,{}", HEAD_W / 2.0)),
+        Toward::Down => (
+            HEAD_W,
+            HEAD_L,
+            format!("0,0 {HEAD_W},0 {},{HEAD_L}", HEAD_W / 2.0),
+        ),
+        Toward::Up => (
+            HEAD_W,
+            HEAD_L,
+            format!("0,{HEAD_L} {HEAD_W},{HEAD_L} {},0", HEAD_W / 2.0),
+        ),
+        Toward::Right => (
+            HEAD_L,
+            HEAD_W,
+            format!("0,0 0,{HEAD_W} {HEAD_L},{}", HEAD_W / 2.0),
+        ),
+        Toward::Left => (
+            HEAD_L,
+            HEAD_W,
+            format!("{HEAD_L},0 {HEAD_L},{HEAD_W} 0,{}", HEAD_W / 2.0),
+        ),
     };
-    format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><polygon points=\"{pts}\"/></svg>")
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><polygon points=\"{pts}\"/></svg>"
+    )
 }
 
 fn poly_svg(shape: Shape, w: f32, h: f32, stroke: bool) -> String {
@@ -2103,19 +2302,36 @@ fn poly_svg(shape: Shape, w: f32, h: f32, stroke: bool) -> String {
         Shape::Diamond => vec![(w / 2.0, 0.0), (w, h / 2.0), (w / 2.0, h), (0.0, h / 2.0)],
         Shape::Hexagon => {
             let i = h * 0.3;
-            vec![(i, 0.0), (w - i, 0.0), (w, h / 2.0), (w - i, h), (i, h), (0.0, h / 2.0)]
+            vec![
+                (i, 0.0),
+                (w - i, 0.0),
+                (w, h / 2.0),
+                (w - i, h),
+                (i, h),
+                (0.0, h / 2.0),
+            ]
         }
         _ => {
             let k = h * 0.25;
             vec![(k, 0.0), (w, 0.0), (w - k, h), (0.0, h)]
         }
     };
-    let list = pts.iter().map(|(x, y)| format!("{x},{y}")).collect::<Vec<_>>().join(" ");
+    let list = pts
+        .iter()
+        .map(|(x, y)| format!("{x},{y}"))
+        .collect::<Vec<_>>()
+        .join(" ");
     if stroke {
         // Inset by half a line, so that the line is inside the box.
-        format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><polygon points=\"{list}\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\" stroke-linejoin=\"round\" transform=\"translate(0.6 0.6) scale({} {})\"/></svg>", (w - 1.2) / w, (h - 1.2) / h)
+        format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><polygon points=\"{list}\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\" stroke-linejoin=\"round\" transform=\"translate(0.6 0.6) scale({} {})\"/></svg>",
+            (w - 1.2) / w,
+            (h - 1.2) / h
+        )
     } else {
-        format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><polygon points=\"{list}\"/></svg>")
+        format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><polygon points=\"{list}\"/></svg>"
+        )
     }
 }
 
@@ -2135,7 +2351,9 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
     }
     let (ox, oy) = (PAD - x0, PAD - y0);
     let (w, h) = ((x1 - x0 + 2.0 * PAD).ceil(), (y1 - y0 + 2.0 * PAD).ceil());
-    let mut icons = Icons { cache: HashMap::new() };
+    let mut icons = Icons {
+        cache: HashMap::new(),
+    };
     let mut kids: Vec<El<S>> = Vec::with_capacity(scene.prims.len());
     let place = |e: El<S>, k: &Option<String>, x: f32, y: f32| -> El<S> {
         let e = e.absolute().left(x + ox).top(y + oy);
@@ -2146,7 +2364,16 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
     };
     for p in &scene.prims {
         match p {
-            Prim::Box { key: k, x, y, w, h, fill, line, radius } => {
+            Prim::Box {
+                key: k,
+                x,
+                y,
+                w,
+                h,
+                fill,
+                line,
+                radius,
+            } => {
                 let mut e = el().size(*w, *h).radius(*radius);
                 if let Some(f) = fill {
                     e = e.fill(color(*f, t));
@@ -2156,15 +2383,28 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                 }
                 kids.push(place(e, k, *x, *y));
             }
-            Prim::Seg { key: k, x1, y1, x2, y2, thick, dash, paint } => {
+            Prim::Seg {
+                key: k,
+                x1,
+                y1,
+                x2,
+                y2,
+                thick,
+                dash,
+                paint,
+            } => {
                 let c = color(*paint, t);
                 let (ax, ay) = (x1.min(*x2), y1.min(*y2));
                 let (len_x, len_y) = ((x2 - x1).abs(), (y2 - y1).abs());
                 let horizontal = len_x >= len_y;
                 let len = if horizontal { len_x } else { len_y };
                 if !dash {
-                    let (w, h) = if horizontal { (len + thick, *thick) } else { (*thick, len + thick) };
-                    let (px, py) = if horizontal { (ax - thick / 2.0, ay - thick / 2.0) } else { (ax - thick / 2.0, ay - thick / 2.0) };
+                    let (w, h) = if horizontal {
+                        (len + thick, *thick)
+                    } else {
+                        (*thick, len + thick)
+                    };
+                    let (px, py) = (ax - thick / 2.0, ay - thick / 2.0);
                     kids.push(place(el().size(w, h).fill(c), k, px, py));
                 } else {
                     let (on, off) = (4.0f32, 3.0f32);
@@ -2173,7 +2413,11 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                     while at < len {
                         let d = on.min(len - at);
                         let (w, h) = if horizontal { (d, *thick) } else { (*thick, d) };
-                        let (px, py) = if horizontal { (ax + at, ay - thick / 2.0) } else { (ax - thick / 2.0, ay + at) };
+                        let (px, py) = if horizontal {
+                            (ax + at, ay - thick / 2.0)
+                        } else {
+                            (ax - thick / 2.0, ay + at)
+                        };
                         let kk = if j == 0 { k.clone() } else { None };
                         kids.push(place(el().size(w, h).fill(c), &kk, px, py));
                         at += on + off;
@@ -2181,13 +2425,23 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                     }
                 }
             }
-            Prim::Text { key: k, x, y, w, h, lines, bold, paint, centre } => {
+            Prim::Text {
+                key: k,
+                x,
+                y,
+                w,
+                h,
+                lines,
+                bold,
+                paint,
+                centre,
+            } => {
                 let c = color(*paint, t);
                 let mut e = col()
                     .size(*w, *h)
                     .justify(Justify::Center)
                     .align(if *centre { Align::Center } else { Align::Start });
-                for l in lines {
+                for (i, l) in lines.iter().enumerate() {
                     let mut line = text::<S>(l.as_str())
                         .font_size(m.size)
                         .line_height(m.line)
@@ -2197,11 +2451,20 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                     if *bold {
                         line = line.weight(t.text.weight.semibold);
                     }
+                    if let Some(k) = k {
+                        line = line.key(format!("{key}/{k}/l{i}"));
+                    }
                     e = e.child(line);
                 }
                 kids.push(place(e, k, *x, *y));
             }
-            Prim::Head { key: k, x, y, toward, paint } => {
+            Prim::Head {
+                key: k,
+                x,
+                y,
+                toward,
+                paint,
+            } => {
                 let (w, h) = match toward {
                     Toward::Up | Toward::Down => (HEAD_W, HEAD_L),
                     _ => (HEAD_L, HEAD_W),
@@ -2218,10 +2481,20 @@ fn emit<S: 'static>(scene: &Scene, t: &Theme, m: Metrics, key: &str) -> (El<S>, 
                     kids.push(place(e, k, px, py));
                 }
             }
-            Prim::Poly { key: k, x, y, w, h, shape, fill, line } => {
+            Prim::Poly {
+                key: k,
+                x,
+                y,
+                w,
+                h,
+                shape,
+                fill,
+                line,
+            } => {
                 let (sh, wv, hv) = (*shape, *w, *h);
                 let name = format!("shape {sh:?} {wv:.1}x{hv:.1}");
-                if let Some(i) = icons.get(&format!("{name} fill"), || poly_svg(sh, wv, hv, false)) {
+                if let Some(i) = icons.get(&format!("{name} fill"), || poly_svg(sh, wv, hv, false))
+                {
                     let e = icon(i).color(color(*fill, t)).el::<S>().size(wv, hv);
                     kids.push(place(e, k, *x, *y));
                 }

@@ -142,11 +142,10 @@ pub fn parse(
     colour: &mut Colourer<'_>,
     soft_breaks: bool,
 ) -> Vec<(Range<usize>, Block)> {
-    let options =
-        Options::ENABLE_TABLES
-            | Options::ENABLE_STRIKETHROUGH
-            | Options::ENABLE_TASKLISTS
-            | Options::ENABLE_MATH;
+    let options = Options::ENABLE_TABLES
+        | Options::ENABLE_STRIKETHROUGH
+        | Options::ENABLE_TASKLISTS
+        | Options::ENABLE_MATH;
     let known = refs.0.clone();
     let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
     let mut b = Builder::new(colour, soft_breaks, src);

@@ -27,6 +27,8 @@ struct Done {
     block: Rc<Block>,
     /// Where the block is in the source: the span of a copy as Markdown.
     range: Range<usize>,
+    /// Changes when the block is read again after its text changed in place (a task ticked).
+    rev: u32,
 }
 
 /// The block that may still grow.
@@ -207,7 +209,33 @@ impl<S> Markdown<S> {
         }
         let mut text = self.src.to_string();
         text.replace_range(task.range.clone(), if task.done { "[x]" } else { "[ ]" });
-        self.reparse_with(&text);
+        // The mark is as long as what it becomes, so no place in the text moves: only the block
+        // that holds it is read again, and it keeps its name, so the box keeps the focus.
+        self.src = Rc::new(text);
+        let at = task.range.start;
+        if at >= self.tail_start {
+            self.parse_tail();
+            return;
+        }
+        let Some(k) = self.done.iter().position(|d| d.range.contains(&at)) else {
+            let text = self.src.to_string();
+            return self.reparse_with(&text);
+        };
+        let range = self.done[k].range.clone();
+        let mut refs = self.refs.clone();
+        let mut colour = |lang: Option<Lang>, text: &str| -> Vec<Run> {
+            lang.map_or_else(Vec::new, |lang| Highlighter::new(lang).update(text))
+        };
+        let mut parsed = block::parse(&self.src[range], &mut refs, &mut colour, self.soft_breaks);
+        if parsed.len() == 1 {
+            let d = &mut self.done[k];
+            d.block = Rc::new(parsed.remove(0).1);
+            d.rev += 1;
+            self.blocks_parsed += 1;
+        } else {
+            let text = self.src.to_string();
+            self.reparse_with(&text);
+        }
     }
 
     /// Shows a picture that stands alone in a paragraph (`![alt](address)`) as a picture. The
@@ -442,6 +470,7 @@ impl<S> Markdown<S> {
                     key: self.key_of(id),
                     block: Rc::new(b),
                     range: spans[k].clone(),
+                    rev: 0,
                 });
             } else {
                 self.open_id = id;
@@ -535,30 +564,37 @@ impl<S: 'static> Markdown<S> {
             }
             (said, bits % 251)
         };
-        let make =
-            |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
-                let (said, bits) = pictures(block);
-                let version = version | bits << 32;
-                let (theme, words, opts, block, k) = (
-                    Rc::clone(&theme),
-                    Rc::clone(&words),
-                    Rc::clone(&opts),
-                    Rc::clone(block),
-                    key.to_string(),
-                );
-                let (src, range) = (Rc::clone(src), range.clone());
-                memo(key.clone(), version, move || {
-                    let cx = Ctx::new(&theme, &words, &opts, range.start, &said);
-                    view::top(&block, k.clone(), &cx)
-                        .markdown_source(Rc::clone(&src), range.clone(), crate::html::to_html)
-                })
-            };
+        let make = |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
+            let (said, bits) = pictures(block);
+            let version = version | bits << 32;
+            let (theme, words, opts, block, k) = (
+                Rc::clone(&theme),
+                Rc::clone(&words),
+                Rc::clone(&opts),
+                Rc::clone(block),
+                key.to_string(),
+            );
+            let (src, range) = (Rc::clone(src), range.clone());
+            memo(key.clone(), version, move || {
+                let cx = Ctx::new(&theme, &words, &opts, range.start, &said);
+                view::top(&block, k.clone(), &cx).markdown_source(
+                    Rc::clone(&src),
+                    range.clone(),
+                    crate::html::to_html,
+                )
+            })
+        };
         let mut root = col().key(self.opts.key.clone()).gap(gap);
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);
         }
         for d in &self.done {
-            root = root.child(make(&d.key, &d.block, &d.range, looks << 40));
+            root = root.child(make(
+                &d.key,
+                &d.block,
+                &d.range,
+                looks << 40 | u64::from(d.rev),
+            ));
         }
         if let Some(o) = &self.open {
             root = root.child(make(

@@ -353,8 +353,8 @@ impl<'a> Lexer<'a> {
         let start = self.i;
         while self.i < self.b.len() {
             let c = self.b[self.i];
-            let inside = spec.inner.contains(&c)
-                && self.b.get(self.i + 1).is_some_and(|&n| is_ident(n));
+            let inside =
+                spec.inner.contains(&c) && self.b.get(self.i + 1).is_some_and(|&n| is_ident(n));
             if is_ident(c) || inside {
                 self.i += 1;
             } else {
@@ -1524,7 +1524,11 @@ fn jsx_tag(lx: &mut Lexer) -> bool {
     if lx.b.get(j) == Some(&b'/') {
         j += 1;
     }
-    if !lx.b.get(j).is_some_and(|&b| b.is_ascii_alphabetic() || b == b'>') {
+    if !lx
+        .b
+        .get(j)
+        .is_some_and(|&b| b.is_ascii_alphabetic() || b == b'>')
+    {
         return false;
     }
     lx.push(at, j, Kind::Punct);
@@ -1878,7 +1882,11 @@ fn html(lx: &mut Lexer, mut state: State) -> State {
 /// the line's end, in the colours of the language it is. A comment or a rule that goes on over
 /// the line's end is kept (kinds 2 and 3, and the rule's depth); a string is not.
 fn html_embed(lx: &mut Lexer, kind: u8, depth: u8) -> State {
-    let close: &[u8] = if kind % 2 == 0 { b"</script" } else { b"</style" };
+    let close: &[u8] = if kind.is_multiple_of(2) {
+        b"</script"
+    } else {
+        b"</style"
+    };
     let from = lx.i;
     let end = (from..lx.b.len())
         .find(|&i| {
@@ -1892,7 +1900,14 @@ fn html_embed(lx: &mut Lexer, kind: u8, depth: u8) -> State {
     let left = match kind {
         0 => code(&JS, &mut inner, State::Normal),
         2 => code(&JS, &mut inner, State::Block(depth)),
-        1 => css(&mut inner, if depth > 0 { State::Rule(depth) } else { State::Normal }),
+        1 => css(
+            &mut inner,
+            if depth > 0 {
+                State::Rule(depth)
+            } else {
+                State::Normal
+            },
+        ),
         _ => css(&mut inner, State::Block(depth)),
     };
     lx.out.append(&mut inner.out);
@@ -1900,7 +1915,7 @@ fn html_embed(lx: &mut Lexer, kind: u8, depth: u8) -> State {
     if end < lx.b.len() {
         return State::Normal;
     }
-    match (kind % 2 == 0, left) {
+    match (kind.is_multiple_of(2), left) {
         (true, State::Block(d)) => State::Embed(2, d),
         (false, State::Block(d)) => State::Embed(3, d),
         (false, State::Rule(d)) => State::Embed(1, d),

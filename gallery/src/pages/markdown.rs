@@ -96,6 +96,136 @@ A language that is not known stays plain.
 ###### The smallest heading
 "#;
 
+/// Code in languages that came after the first eighteen: one short sample each.
+pub const LANGUAGES: [&str; 2] = [
+    r#"```kotlin
+data class User(val name: String, val age: Int?)
+fun greet(u: User) = println("Hello, ${u.name}") // say hi
+```
+
+```php
+<?php
+function total(array $xs): int { return array_sum($xs); }
+```
+
+```ruby
+class Greeter
+  def hello(name) = puts "Hello, #{name}"
+end
+```
+
+```elixir
+defmodule Math do
+  def sum(a, b), do: a + b
+end
+```
+
+```haskell
+fact :: Integer -> Integer
+fact n = product [1..n] -- a product
+```
+"#,
+    r#"```powershell
+Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB }
+```
+
+```sql
+SELECT name, count(*) FROM users WHERE age > 21 GROUP BY name;
+```
+
+```dockerfile
+FROM rust:1.92 AS build
+RUN cargo build --release
+```
+
+```nix
+{ pkgs ? import <nixpkgs> {} }: pkgs.mkShell { buildInputs = [ pkgs.rustc ]; }
+```
+
+```tsx
+const Hello = ({ name }: { name: string }) => <h1 className="big">Hi {name}</h1>;
+```
+"#,
+];
+
+/// Formulas: in a line, and of their own.
+pub const MATHS: &str = r#"A formula in a line flows with the words: $e^{i\pi} + 1 = 0$, or $\frac{1}{2}$ and $x_i^2$, with $\alpha \to \infty$ and a $\sqrt{x+1}$ that no line has room to draw as a root.
+
+$$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
+
+$$\int_0^1 \frac{x^2}{\sqrt{1-x}}\,dx = \sum_{k=1}^{n} \frac{k^2}{k+1}$$
+
+$$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \qquad f(x) = \begin{cases} x^2 & x > 0 \\ -x & x \le 0 \end{cases}$$
+
+$$\lim_{n\to\infty}\left(1+\frac1n\right)^n = e \qquad \vec{v}\cdot\hat{n} \le \left\lVert v \right\rVert$$
+
+Prices are not formulas: it costs $5 and then $6 more.
+"#;
+
+/// Diagrams: a flowchart with a branch, a loop and a subgraph, and a sequence diagram.
+pub const DIAGRAMS: &str = r#"```mermaid
+flowchart TD
+    A[Start] --> B{Is it working?}
+    B -->|Yes| C[Ship it]
+    B -->|No| D[Debug]
+    D --> E([Fix the bug])
+    E --> B
+    C --> F((Done))
+```
+
+```mermaid
+flowchart LR
+    subgraph Client
+        U[Browser] --> S[Service worker]
+    end
+    subgraph Server
+        API[API] --> DB[(Store)]
+        API --> Q[[Queue]]
+    end
+    S -- fetch --> API
+```
+
+```mermaid
+sequenceDiagram
+    participant A as Alice
+    actor B as Bob
+    A->>B: Hello Bob, how are you?
+    B-->>A: Fine
+    Note over A,B: A short note
+    loop Every minute
+        A->>A: think
+    end
+    alt answered
+        B->>A: yes
+    else silent
+        B--xA: no
+    end
+```
+
+```mermaid
+pie title Not read, so it stays code
+    "Dogs" : 4
+```
+"#;
+
+/// A long reply as a chat shows it: prose at a readable width, line breaks as typed, a word that
+/// will not break, a table wider than the prose and tasks that can be ticked.
+pub const LONG: &str = r#"A reply that runs on for a good many words keeps to a line that is easy to read, however wide the window it sits in is, and the table and the code under it still have all of it.
+Lines typed one under another stay
+one under another.
+
+Averyveryveryverylongwordthatwouldnotfitonalineatallwithoutbeingbrokenupsomewhereinthemiddle
+
+- [x] Prose is capped
+- [ ] Tick this box: it is a control
+
+| Column | What it holds | A longer description that wants room | Another | And one more column |
+|--------|---------------|--------------------------------------|---------|---------------------|
+| one | the first | a cell with a good deal to say for itself | x | y |
+
+Hover a [link](https://example.org/hover) to see where it is.
+"#;
+
 /// A short document with a quote, code, a table and a link: what the styles change.
 pub const STYLED: &str = r#"> A quote, set apart from the text.
 
@@ -236,6 +366,36 @@ pub fn markdown(s: &Gallery, cx: &weft::Cx) -> View {
                 .child(caption(
                     t,
                     "Markdown::prose sets the spacing, quote colour and table type of one message.",
+                )),
+        ))
+        .child(section(t, "More languages", col().gap(t.spacing.s3).child(row().gap(t.spacing.s4).align(Align::Start).child(col().w(0.0).grow(1.0).child(s.tail[0].view(cx))).child(col().w(0.0).grow(1.0).child(s.tail[4].view(cx)))).child(
+            caption(t, "One table of languages: a fence names one, and an unknown name stays plain."),
+        )))
+        .child(section(t, "Maths", col().gap(t.spacing.s3).child(s.tail[1].view(cx)).child(
+            caption(t, "$$ ... $$ is typeset from boxes and small pictures; $ ... $ is text of the line."),
+        )))
+        .child(section(t, "Diagrams", col().gap(t.spacing.s3).child(s.tail[2].view(cx)).child(
+            caption(t, "A closed mermaid fence is drawn as elements when it is a flowchart or a sequence diagram."),
+        )))
+        .child(section(
+            t,
+            "Long replies",
+            col()
+                .gap(t.spacing.s3)
+                .child(s.tail[3].view(cx))
+                .child(
+                    caption(
+                        t,
+                        match &s.hovered {
+                            Some(url) => format!("Over {url}"),
+                            None => "The pointer is over no link.".to_string(),
+                        },
+                    )
+                    .key("md-hover-log"),
+                )
+                .child(caption(
+                    t,
+                    "readable_width, soft_breaks, break_words, on_task and on_link_hover.",
                 )),
         ))
 }

@@ -378,7 +378,10 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
     loop {
         let t = seg[..keep].trim_end().len();
         match st.last() {
-            Some(o) if matches!(o.kind, Kind::Mark { .. } | Kind::Code(_) | Kind::Math(_)) && o.end >= t => {
+            Some(o)
+                if matches!(o.kind, Kind::Mark { .. } | Kind::Code(_) | Kind::Math(_))
+                    && o.end >= t =>
+            {
                 keep = o.pos;
                 st.pop();
             }

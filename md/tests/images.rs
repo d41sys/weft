@@ -87,7 +87,10 @@ fn an_address_the_hook_refuses_stays_a_description_and_is_not_fetched() {
     assert!(texts(&tree).contains(&"Image: a cat".to_string()));
     assert!(!asked.borrow().is_empty());
     assert!(
-        asked.borrow().iter().all(|a| a == "https://example.org/cat.png"),
+        asked
+            .borrow()
+            .iter()
+            .all(|a| a == "https://example.org/cat.png"),
         "the hook saw it as written: {:?}",
         asked.borrow()
     );
@@ -156,7 +159,8 @@ fn a_picture_in_a_list_or_a_quote_is_drawn_too() {
 }
 
 #[test]
-fn while_a_picture_is_read_a_box_of_a_few_lines_stands_where_it_will_be_and_then_it_is_its_own_size() {
+fn while_a_picture_is_read_a_box_of_a_few_lines_stands_where_it_will_be_and_then_it_is_its_own_size()
+ {
     let (doc, _, _) = allowing("before\n\n![a cat](img/cat.png)\n\nafter");
     let mut rt = runtime(doc, 300.0);
     // The first view: nothing has been decoded yet.
@@ -165,7 +169,10 @@ fn while_a_picture_is_read_a_box_of_a_few_lines_stands_where_it_will_be_and_then
     assert_eq!(imgs.len(), 1, "{tree}");
     let (_, _, w, h) = bounds(imgs[0]);
     let line = rt.theme().text.md.line;
-    assert!(w > 200.0 && (h - line * 6.0).abs() < 0.5, "a stand-in as wide as the message and some lines tall: {w} x {h}");
+    assert!(
+        w > 200.0 && (h - line * 6.0).abs() < 0.5,
+        "a stand-in as wide as the message and some lines tall: {w} x {h}"
+    );
     assert_eq!(imgs[0]["label"], "a cat");
     assert!(rt.wait_for_pictures(Duration::from_secs(10)));
     let tree = rt.tree();
@@ -183,5 +190,9 @@ fn a_picture_that_cannot_be_read_is_its_description_as_text() {
     assert!(rt.wait_for_pictures(Duration::from_secs(10)));
     let tree = rt.tree();
     assert!(by_role(&tree, "image").is_empty(), "{tree}");
-    assert!(texts(&tree).contains(&"Image: a cat".to_string()), "{:?}", texts(&tree));
+    assert!(
+        texts(&tree).contains(&"Image: a cat".to_string()),
+        "{:?}",
+        texts(&tree)
+    );
 }

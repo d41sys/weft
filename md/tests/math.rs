@@ -19,7 +19,7 @@ fn set_of(tree: &Value) -> Vec<&Value> {
 }
 
 /// The text elements of the formula with this text.
-fn glyph<'a>(tree: &'a Value, text: &str) -> B {
+fn glyph(tree: &Value, text: &str) -> B {
     let t = set_of(tree)
         .into_iter()
         .find(|n| n["text"] == text)
@@ -54,17 +54,31 @@ fn a_fraction_has_its_numerator_over_a_rule_over_its_denominator() {
     let rule = rules(&tree);
     assert_eq!(rule.len(), 1, "one rule: {rule:?}");
     let rule = rule[0];
-    assert!(bottom(num) <= rule.1, "numerator {num:?} above the rule {rule:?}");
-    assert!(den.1 >= rule.1 + rule.3, "denominator {den:?} below the rule {rule:?}");
+    assert!(
+        bottom(num) <= rule.1,
+        "numerator {num:?} above the rule {rule:?}"
+    );
+    assert!(
+        den.1 >= rule.1 + rule.3,
+        "denominator {den:?} below the rule {rule:?}"
+    );
     // The rule is as wide as the widest of the two, and both are centred on it.
-    assert!(rule.2 >= num.2, "rule {} against numerator {}", rule.2, num.2);
+    assert!(
+        rule.2 >= num.2,
+        "rule {} against numerator {}",
+        rule.2,
+        num.2
+    );
     assert!((mid_x(num) - mid_x(rule)).abs() < 1.0);
     assert!((mid_x(den) - mid_x(rule)).abs() < 1.0);
     // The formula is centred in the message.
     let whole = bounds(find(&tree, "md/b1").unwrap());
     let set = bounds(find(&tree, "md/b1/set").unwrap());
     assert!(set.2 > 0.0);
-    assert!((mid_x(rule) - mid_x(whole)).abs() < 8.0, "{rule:?} in {whole:?}");
+    assert!(
+        (mid_x(rule) - mid_x(whole)).abs() < 8.0,
+        "{rule:?} in {whole:?}"
+    );
 }
 
 #[test]
@@ -78,23 +92,44 @@ fn the_rule_of_a_fraction_is_on_the_axis_of_the_text_beside_it() {
     let size = x.3 / 1.2;
     let baseline = x.1 + 0.95 * size;
     let axis = baseline - (rule.1 + rule.3 / 2.0);
-    assert!((axis - 0.26 * size).abs() < 0.08 * size, "axis {axis} of size {size}");
+    assert!(
+        (axis - 0.26 * size).abs() < 0.08 * size,
+        "axis {axis} of size {size}"
+    );
     let eq_mid = eq.1 + eq.3 / 2.0;
-    assert!((eq_mid - (rule.1 + rule.3 / 2.0)).abs() < 0.2 * size, "= at {eq_mid}, rule {rule:?}");
+    assert!(
+        (eq_mid - (rule.1 + rule.3 / 2.0)).abs() < 0.2 * size,
+        "= at {eq_mid}, rule {rule:?}"
+    );
 }
 
 #[test]
 fn scripts_are_smaller_and_raised_or_lowered() {
     let tree = tree_of("$$x^{2}_{i}$$");
     let (x, up, down) = (glyph(&tree, "x"), glyph(&tree, "2"), glyph(&tree, "i"));
-    assert!(up.3 < x.3 * 0.85 && down.3 < x.3 * 0.85, "smaller: {x:?} {up:?} {down:?}");
-    assert!(up.1 < x.1 + 0.1 * x.3, "the raised one starts high: {up:?} against {x:?}");
-    assert!(bottom(down) > bottom(x) - 0.2 * x.3, "the lowered one ends low: {down:?}");
-    assert!(up.1 + up.3 / 2.0 < down.1 + down.3 / 2.0, "up is above down");
+    assert!(
+        up.3 < x.3 * 0.85 && down.3 < x.3 * 0.85,
+        "smaller: {x:?} {up:?} {down:?}"
+    );
+    assert!(
+        up.1 < x.1 + 0.1 * x.3,
+        "the raised one starts high: {up:?} against {x:?}"
+    );
+    assert!(
+        bottom(down) > bottom(x) - 0.2 * x.3,
+        "the lowered one ends low: {down:?}"
+    );
+    assert!(
+        up.1 + up.3 / 2.0 < down.1 + down.3 / 2.0,
+        "up is above down"
+    );
     // Both are at the right of the base, one over the other without touching.
     assert!(up.0 >= right(x) - 0.5 && down.0 >= right(x) - 0.5);
     assert!((up.0 - down.0).abs() < 0.5);
-    assert!(bottom(up) - 0.1 * x.3 <= down.1 + 0.5 * down.3, "{up:?} over {down:?}");
+    assert!(
+        bottom(up) - 0.1 * x.3 <= down.1 + 0.5 * down.3,
+        "{up:?} over {down:?}"
+    );
 }
 
 #[test]
@@ -115,14 +150,21 @@ fn a_matrix_is_a_grid_with_delimiters_as_tall_as_it() {
         glyph(&tree, "d"),
     );
     // Rows: a and b share a line, c and d the next one.
-    assert!((a.1 - b.1).abs() < 1.0 && (c.1 - d.1).abs() < 1.0, "rows: {a:?} {b:?} {c:?} {d:?}");
+    assert!(
+        (a.1 - b.1).abs() < 1.0 && (c.1 - d.1).abs() < 1.0,
+        "rows: {a:?} {b:?} {c:?} {d:?}"
+    );
     assert!(c.1 >= bottom(a) - 1.0, "second row is under the first");
     // Columns are centred: a over cc, bbbb over d.
     assert!((mid_x(a) - mid_x(c)).abs() < 1.0, "{a:?} {c:?}");
     assert!((mid_x(b) - mid_x(d)).abs() < 1.0, "{b:?} {d:?}");
     assert!(b.0 > right(a), "columns are apart");
     // Two pictures, the parentheses, at the sides and taller than the two rows.
-    let pics: Vec<B> = set_of(&tree).into_iter().filter(|n| n["role"] == "image").map(bounds).collect();
+    let pics: Vec<B> = set_of(&tree)
+        .into_iter()
+        .filter(|n| n["role"] == "image")
+        .map(bounds)
+        .collect();
     assert_eq!(pics.len(), 2, "{pics:?}");
     let rows = bottom(c) - a.1;
     assert!(pics.iter().all(|p| p.3 >= rows), "{pics:?} against {rows}");
@@ -135,21 +177,43 @@ fn cases_align_to_the_left_behind_a_brace() {
     let ones = glyph(&tree, "1");
     let zeros = glyph(&tree, "0");
     assert!(zeros.1 > ones.1, "second line is lower");
-    assert!((zeros.0 - ones.0).abs() < 0.5, "left aligned: {ones:?} {zeros:?}");
-    let pics = set_of(&tree).into_iter().filter(|n| n["role"] == "image").count();
+    assert!(
+        (zeros.0 - ones.0).abs() < 0.5,
+        "left aligned: {ones:?} {zeros:?}"
+    );
+    let pics = set_of(&tree)
+        .into_iter()
+        .filter(|n| n["role"] == "image")
+        .count();
     assert_eq!(pics, 1, "a brace on the left only");
 }
 
 #[test]
 fn a_root_has_a_sign_and_a_rule_over_its_body() {
     let tree = tree_of("$$\\sqrt{x+1}$$");
-    let sign = set_of(&tree).into_iter().find(|n| n["role"] == "image").map(bounds).expect("a sign");
+    let sign = set_of(&tree)
+        .into_iter()
+        .find(|n| n["role"] == "image")
+        .map(bounds)
+        .expect("a sign");
     let rule = rules(&tree)[0];
     let x = glyph(&tree, "x");
-    assert!(right(sign) <= x.0 + 0.5, "sign {sign:?} before the body {x:?}");
-    assert!(rule.1 < x.1 + 0.2 * x.3, "the rule is above the letters: {rule:?} {x:?}");
-    assert!(rule.0 + 1.0 >= right(sign) - 1.0 && rule.2 >= x.2, "{rule:?}");
-    assert!(sign.3 >= bottom(x) - rule.1 - 0.3 * x.3, "the sign is as tall as the root: {sign:?}");
+    assert!(
+        right(sign) <= x.0 + 0.5,
+        "sign {sign:?} before the body {x:?}"
+    );
+    assert!(
+        rule.1 < x.1 + 0.2 * x.3,
+        "the rule is above the letters: {rule:?} {x:?}"
+    );
+    assert!(
+        rule.0 + 1.0 >= right(sign) - 1.0 && rule.2 >= x.2,
+        "{rule:?}"
+    );
+    assert!(
+        sign.3 >= bottom(x) - rule.1 - 0.3 * x.3,
+        "the sign is as tall as the root: {sign:?}"
+    );
 }
 
 #[test]
@@ -158,17 +222,32 @@ fn a_sum_has_its_limits_over_and_under_it_in_a_display_and_beside_it_in_a_line()
     let sum = glyph(&tree, "∑");
     let n = glyph(&tree, "n");
     let lo = glyph(&tree, "1");
-    assert!(lo.1 >= bottom(sum) - 0.3 * sum.3, "1 under the sum: {lo:?} {sum:?}");
-    assert!((mid_x(lo) - mid_x(sum)).abs() < 12.0, "the lower limit is centred on the sum");
-    assert!(bottom(n) <= sum.1 + 0.3 * sum.3, "n over the sum: {n:?} {sum:?}");
-    assert!((mid_x(n) - mid_x(sum)).abs() < 1.5, "n is centred on the sum");
+    assert!(
+        lo.1 >= bottom(sum) - 0.3 * sum.3,
+        "1 under the sum: {lo:?} {sum:?}"
+    );
+    assert!(
+        (mid_x(lo) - mid_x(sum)).abs() < 12.0,
+        "the lower limit is centred on the sum"
+    );
+    assert!(
+        bottom(n) <= sum.1 + 0.3 * sum.3,
+        "n over the sum: {n:?} {sum:?}"
+    );
+    assert!(
+        (mid_x(n) - mid_x(sum)).abs() < 1.5,
+        "n is centred on the sum"
+    );
     assert!(sum.3 > n.3 * 1.5, "the sign is the larger");
 }
 
 #[test]
 fn greek_and_signs_are_drawn_as_letters_and_signs() {
     let tree = tree_of("$$\\alpha \\leq \\beta \\cdot \\infty$$");
-    let shown: Vec<String> = set_of(&tree).iter().filter_map(|n| n["text"].as_str().map(str::to_string)).collect();
+    let shown: Vec<String> = set_of(&tree)
+        .iter()
+        .filter_map(|n| n["text"].as_str().map(str::to_string))
+        .collect();
     assert_eq!(shown, ["α", "≤", "β", "⋅", "∞"]);
     // A relation has room round it, as a binary operator has a little less.
     let (a, le, bt) = (glyph(&tree, "α"), glyph(&tree, "≤"), glyph(&tree, "β"));
@@ -195,7 +274,7 @@ fn what_cannot_be_read_is_drawn_anyway() {
     }
     // A command that is not known is shown as it was written.
     let tree = tree_of("$$\\foo{x}$$");
-    assert_eq!(glyph(&tree, "\\foo").2 > 0.0, true);
+    assert!(glyph(&tree, "\\foo").2 > 0.0);
     // A formula too long to be one is text.
     let long = "x+".repeat(4000);
     let tree = tree_of(&format!("$${long}$$"));
@@ -220,7 +299,12 @@ fn a_wide_formula_scrolls_instead_of_squeezing() {
     let whole = bounds(find(&tree, "md/b1").unwrap());
     assert!(whole.2 <= 300.0, "{whole:?}");
     let parts = set_of(&tree);
-    let (lo, hi) = parts.iter().map(|n| bounds(n)).fold((f32::MAX, f32::MIN), |(l, h), b| (l.min(b.0), h.max(right(b))));
+    let (lo, hi) = parts
+        .iter()
+        .map(|n| bounds(n))
+        .fold((f32::MAX, f32::MIN), |(l, h), b| {
+            (l.min(b.0), h.max(right(b)))
+        });
     assert!(hi - lo > 600.0, "the formula keeps its width: {}", hi - lo);
 }
 
@@ -243,8 +327,14 @@ fn line(text: &str) -> String {
 fn a_formula_in_a_line_is_text_of_that_line() {
     assert_eq!(line("so $x_i^2$ here"), "so xᵢ² here");
     assert_eq!(line("$\\alpha + \\beta = \\gamma$"), "α + β = γ");
-    assert_eq!(line("$\\frac{1}{2}$ and $\\frac{a+b}{c}$"), "½ and (a + b)⁄c");
-    assert_eq!(line("$\\sqrt{x}$ $\\sqrt[3]{8}$ $\\sqrt{a+b}$"), "√x ∛8 √(a + b)");
+    assert_eq!(
+        line("$\\frac{1}{2}$ and $\\frac{a+b}{c}$"),
+        "½ and (a + b)⁄c"
+    );
+    assert_eq!(
+        line("$\\sqrt{x}$ $\\sqrt[3]{8}$ $\\sqrt{a+b}$"),
+        "√x ∛8 √(a + b)"
+    );
     assert_eq!(line("$x^{n+1}$ $e^{i\\pi}$"), "xⁿ⁺¹ e^(iπ)");
     assert_eq!(line("$\\sum_{i=1}^n i$"), "∑ᵢ₌₁ⁿ\u{2009}i");
     assert_eq!(line("$\\hat{x}$"), "x\u{302}");
@@ -264,7 +354,10 @@ fn a_formula_in_a_line_wraps_with_the_words_and_is_set_in_the_serif() {
 
 #[test]
 fn money_is_not_a_formula() {
-    assert_eq!(line("it costs $5 and then $6 more"), "it costs $5 and then $6 more");
+    assert_eq!(
+        line("it costs $5 and then $6 more"),
+        "it costs $5 and then $6 more"
+    );
     assert_eq!(line("only $5"), "only $5");
 }
 
@@ -290,7 +383,11 @@ fn a_formula_of_its_own_inside_a_paragraph_splits_it() {
 // ---- Streaming ----
 
 fn same(open: &str, closed: &str) {
-    assert_eq!(tree_of(open), tree_of(closed), "{open:?} against {closed:?}");
+    assert_eq!(
+        tree_of(open),
+        tree_of(closed),
+        "{open:?} against {closed:?}"
+    );
 }
 
 #[test]
@@ -341,15 +438,55 @@ fn a_formula_growing_a_character_at_a_time_never_shows_its_source() {
 #[test]
 fn formulas_of_any_shape_are_drawn_and_never_fail() {
     let alphabet = [
-        "x", "y", "1", "2", " ", "{", "}", "^", "_", "\\frac", "\\sqrt", "\\left", "\\right", "(", ")", "[", "]", "|", "\\\\", "&",
-        "\\begin{pmatrix}", "\\end{pmatrix}", "\\begin{cases}", "\\end{cases}", "\\sum", "\\int", "\\alpha", "\\text{", "\\mathbb{R}",
-        "\\hat", "\\overline", "\\foo", "\\", "é", "日", "$", "'", "+", "=", "\\,", "\\binom",
+        "x",
+        "y",
+        "1",
+        "2",
+        " ",
+        "{",
+        "}",
+        "^",
+        "_",
+        "\\frac",
+        "\\sqrt",
+        "\\left",
+        "\\right",
+        "(",
+        ")",
+        "[",
+        "]",
+        "|",
+        "\\\\",
+        "&",
+        "\\begin{pmatrix}",
+        "\\end{pmatrix}",
+        "\\begin{cases}",
+        "\\end{cases}",
+        "\\sum",
+        "\\int",
+        "\\alpha",
+        "\\text{",
+        "\\mathbb{R}",
+        "\\hat",
+        "\\overline",
+        "\\foo",
+        "\\",
+        "é",
+        "日",
+        "$",
+        "'",
+        "+",
+        "=",
+        "\\,",
+        "\\binom",
     ];
     let mut x = 7u64;
     for _ in 0..200 {
         let mut src = String::new();
         for _ in 0..30 {
-            x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            x = x
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             src.push_str(alphabet[(x >> 33) as usize % alphabet.len()]);
         }
         // As a block and in a line; what the reader makes of `$` inside is its own business.

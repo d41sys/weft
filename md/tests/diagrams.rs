@@ -64,11 +64,17 @@ fn a_chain_of_nodes_runs_down_through_arrows_that_touch_them() {
     let (a, b, c) = (el(&t, "md/b1/n0"), el(&t, "md/b1/n1"), el(&t, "md/b1/n2"));
     assert!(a.1 < b.1 && b.1 < c.1, "down: {a:?} {b:?} {c:?}");
     assert!(bottom(a) < b.1 && bottom(b) < c.1, "with room between");
-    assert!((cx(a) - cx(b)).abs() < 1.0 && (cx(b) - cx(c)).abs() < 1.0, "in a line");
+    assert!(
+        (cx(a) - cx(b)).abs() < 1.0 && (cx(b) - cx(c)).abs() < 1.0,
+        "in a line"
+    );
     // The head of each link ends at the top of its target.
     for (k, target) in [(0, b), (1, c)] {
         let head = el(&t, &format!("md/b1/e{k}/head"));
-        assert!((bottom(head) - target.1).abs() < 1.0, "head {head:?} at {target:?}");
+        assert!(
+            (bottom(head) - target.1).abs() < 1.0,
+            "head {head:?} at {target:?}"
+        );
         assert!((cx(head) - cx(target)).abs() < 1.0);
     }
     assert_eq!(said(&t, "md/b1/n0/t"), "Start");
@@ -87,7 +93,10 @@ fn a_branch_puts_its_two_targets_side_by_side_under_it_with_their_labels() {
     assert_eq!(said(&t, "md/b1/e0/label"), "yes");
     let l0 = el(&t, "md/b1/e0/label");
     let l1 = el(&t, "md/b1/e1/label");
-    assert!(l0.1 > bottom(a) - 1.0 && bottom(l0) < b.1 + 1.0, "label between the layers: {l0:?}");
+    assert!(
+        l0.1 > bottom(a) - 1.0 && bottom(l0) < b.1 + 1.0,
+        "label between the layers: {l0:?}"
+    );
     assert!(cx(l0) < cx(l1));
     let texts = texts(&t);
     assert!(texts.contains(&"yes".to_string()) && texts.contains(&"no".to_string()));
@@ -104,7 +113,10 @@ fn left_to_right_runs_across() {
     assert!(right(a) < b.0 && right(b) < c.0, "{a:?} {b:?} {c:?}");
     assert!((cy(a) - cy(b)).abs() < 1.0 && (cy(b) - cy(c)).abs() < 1.0);
     let head = el(&t, "md/b1/e0/head");
-    assert!((right(head) - b.0).abs() < 1.0, "the head ends at the left of its target");
+    assert!(
+        (right(head) - b.0).abs() < 1.0,
+        "the head ends at the left of its target"
+    );
     // And right to left, and bottom up, run the other way.
     let t = tree_of("graph RL\n  A --> B");
     assert!(el(&t, "md/b1/n0").0 > el(&t, "md/b1/n1").0);
@@ -119,7 +131,7 @@ fn a_link_that_skips_a_layer_goes_round_the_node_between() {
     assert!(a.1 < b.1 && b.1 < c.1);
     // Every piece of the link A to C (the third) is clear of B.
     let mut k = 0;
-    while let Some(_) = find(&t, &format!("md/b1/e2/s{k}")) {
+    while find(&t, &format!("md/b1/e2/s{k}")).is_some() {
         let seg = el(&t, &format!("md/b1/e2/s{k}"));
         assert!(!meets(seg, b), "segment {k} {seg:?} runs through B {b:?}");
         k += 1;
@@ -135,7 +147,10 @@ fn a_link_that_closes_a_cycle_has_its_head_where_it_was_written() {
     let (a, b) = (el(&t, "md/b1/n0"), el(&t, "md/b1/n1"));
     assert!(a.1 < b.1);
     let forward = el(&t, "md/b1/e0/head");
-    assert!((bottom(forward) - b.1).abs() < 1.0, "A to B ends at the top of B");
+    assert!(
+        (bottom(forward) - b.1).abs() < 1.0,
+        "A to B ends at the top of B"
+    );
     // B to A: its head is at A, at the bottom of A, pointing up.
     let back = el(&t, "md/b1/e1/tail");
     assert!((back.1 - bottom(a)).abs() < 1.0, "{back:?} at {a:?}");
@@ -162,7 +177,10 @@ fn nodes_take_their_shapes_and_labels() {
     // The diamond is as tall as it is wide, or wider, and bigger than its text.
     let d = el(&t, "md/b1/n3");
     let rect = el(&t, "md/b1/n0");
-    assert!(d.3 > rect.3 * 1.5 && d.2 > d.3, "taller than a rectangle and wider than tall: {d:?} {rect:?}");
+    assert!(
+        d.3 > rect.3 * 1.5 && d.2 > d.3,
+        "taller than a rectangle and wider than tall: {d:?} {rect:?}"
+    );
     // The circle is round.
     let c = el(&t, "md/b1/n4");
     assert!((c.2 - c.3).abs() < 1.0);
@@ -189,7 +207,10 @@ fn link_kinds_and_chains() {
     // A thick link is thicker than a plain one; a dotted one is in pieces.
     let thin = el(&t, "md/b1/e1/s0");
     let thick = el(&t, "md/b1/e2/s0");
-    assert!(thick.2.min(thick.3) > thin.2.min(thin.3), "{thick:?} {thin:?}");
+    assert!(
+        thick.2.min(thick.3) > thin.2.min(thin.3),
+        "{thick:?} {thin:?}"
+    );
 }
 
 #[test]
@@ -202,13 +223,18 @@ fn a_subgraph_is_a_box_round_its_nodes_and_not_the_others() {
     // Node order of first mention: A B C D X.
     assert!(inside(g0, n(0)) && inside(g0, n(1)), "{g0:?}");
     assert!(inside(g1, n(2)) && inside(g1, n(3)), "{g1:?}");
-    assert!(!meets(g0, n(2)) && !meets(g0, n(3)) && !meets(g0, n(4)), "A's box holds only A and B");
+    assert!(
+        !meets(g0, n(2)) && !meets(g0, n(3)) && !meets(g0, n(4)),
+        "A's box holds only A and B"
+    );
     assert!(!meets(g1, n(0)) && !meets(g1, n(1)) && !meets(g1, n(4)));
     assert!(!meets(g0, g1), "the boxes are apart: {g0:?} {g1:?}");
     assert!(texts(&t).contains(&"Front".to_string()));
     assert!(texts(&t).contains(&"two".to_string()));
     // A box in a box.
-    let t = tree_of("flowchart TD\n  subgraph outer\n    subgraph inner\n      A --> B\n    end\n    C\n  end");
+    let t = tree_of(
+        "flowchart TD\n  subgraph outer\n    subgraph inner\n      A --> B\n    end\n    C\n  end",
+    );
     let (o, i) = (el(&t, "md/b1/g0"), el(&t, "md/b1/g1"));
     assert!(inside(o, i) && o.2 > i.2, "{o:?} {i:?}");
 }
@@ -223,7 +249,10 @@ fn the_diagram_is_named_by_its_source_and_scrolls_where_it_is_wider_than_the_mes
     assert_eq!(find(&t, "md/b1").unwrap()["label"], src);
     assert!(whole.2 <= 300.0, "{whole:?}");
     let last = el(&t, "md/b1/n3");
-    assert!(right(last) > whole.0 + whole.2, "the last node is past the edge: {last:?}");
+    assert!(
+        right(last) > whole.0 + whole.2,
+        "the last node is past the edge: {last:?}"
+    );
 }
 
 // ---- Sequence diagrams ----
@@ -244,7 +273,10 @@ fn participants_are_in_a_row_with_lifelines_and_the_messages_between_them_in_ord
     // Hello goes from Alice's line to Bob's, with its head at Bob's.
     let m0 = el(&t, "md/b1/m0/line");
     let h0 = el(&t, "md/b1/m0/head");
-    assert!((m0.0 - cx(a)).abs() < 2.0 && right(h0) >= cx(b) - 1.0 && right(h0) <= cx(b) + 1.0, "{m0:?} {h0:?}");
+    assert!(
+        (m0.0 - cx(a)).abs() < 2.0 && right(h0) >= cx(b) - 1.0 && right(h0) <= cx(b) + 1.0,
+        "{m0:?} {h0:?}"
+    );
     // The reply goes back and is lower, drawn in dashes.
     let h1 = el(&t, "md/b1/m1/head");
     assert!(h1.1 > h0.1 && cx(h1) < cx(a) + 10.0);
@@ -260,14 +292,23 @@ fn notes_and_blocks_hold_what_is_in_them() {
     let t = tree_of(SEQ);
     let note = el(&t, "md/b1/note2");
     let (a, b) = (el(&t, "md/b1/p0"), el(&t, "md/b1/p1"));
-    assert!(note.0 <= cx(a) + 1.0 && right(note) >= cx(b) - 1.0, "a note over both: {note:?}");
+    assert!(
+        note.0 <= cx(a) + 1.0 && right(note) >= cx(b) - 1.0,
+        "a note over both: {note:?}"
+    );
     assert!(note.1 > el(&t, "md/b1/m1/line").1);
     // The loop's frame holds the self message and is under the note.
     let frame = el(&t, "md/b1/block0");
     let me = el(&t, "md/b1/m2/s0");
-    assert!(inside(frame, me) || (me.0 >= frame.0 && me.1 >= frame.1), "{frame:?} {me:?}");
+    assert!(
+        inside(frame, me) || (me.0 >= frame.0 && me.1 >= frame.1),
+        "{frame:?} {me:?}"
+    );
     assert!(frame.1 > bottom(note));
-    assert!(texts(&t).contains(&"loop".to_string()) && texts(&t).contains(&"[Every minute]".to_string()));
+    assert!(
+        texts(&t).contains(&"loop".to_string())
+            && texts(&t).contains(&"[Every minute]".to_string())
+    );
     // The alt block has two parts and the else text.
     assert!(texts(&t).contains(&"[bad]".to_string()));
     let alt = el(&t, "md/b1/block1");
@@ -293,7 +334,9 @@ fn participants_are_made_by_what_is_said_and_autonumber_numbers_it() {
     let t = tree_of("sequenceDiagram\n  autonumber\n  X->>Y: first\n  Y->>Z: second");
     assert!(has(&t, "md/b1/p2"));
     assert_eq!(said(&t, "md/b1/p0/t"), "X");
-    assert!(texts(&t).contains(&"1. first".to_string()) && texts(&t).contains(&"2. second".to_string()));
+    assert!(
+        texts(&t).contains(&"1. first".to_string()) && texts(&t).contains(&"2. second".to_string())
+    );
 }
 
 // ---- What is not a diagram ----
@@ -321,15 +364,23 @@ fn text_that_is_not_read_stays_the_code_block() {
 
 #[test]
 fn too_big_a_diagram_is_code() {
-    let big: String = (0..160).map(|i| format!("  N{i} --> N{}\n", i + 1)).collect();
+    let big: String = (0..160)
+        .map(|i| format!("  N{i} --> N{}\n", i + 1))
+        .collect();
     assert!(!drawn(&format!("flowchart TD\n{big}")));
-    let small: String = (0..30).map(|i| format!("  N{i} --> N{}\n", i + 1)).collect();
+    let small: String = (0..30)
+        .map(|i| format!("  N{i} --> N{}\n", i + 1))
+        .collect();
     assert!(drawn(&format!("flowchart TD\n{small}")));
 }
 
 #[test]
 fn a_fence_of_another_language_is_not_touched_and_neither_is_text_after_a_diagram() {
-    let t = from_text("```rust\nfn main() {}\n```\n\n```mermaid\nflowchart TD\n  A --> B\n```\n\nafter\n", 700.0).tree();
+    let t = from_text(
+        "```rust\nfn main() {}\n```\n\n```mermaid\nflowchart TD\n  A --> B\n```\n\nafter\n",
+        700.0,
+    )
+    .tree();
     assert!(has(&t, "md/b1/code") && has(&t, "md/b2/n0") && !has(&t, "md/b2/code"));
     assert_eq!(find(&t, "md/b3").unwrap()["text"], "after");
 }
@@ -369,7 +420,11 @@ fn a_fence_that_is_open_is_code_until_it_closes() {
 #[test]
 fn a_diagram_that_is_closed_keeps_its_place_while_what_follows_streams() {
     let mut rt = runtime(
-        Doc::new(markdown()).with_chunks(["```mermaid\nflowchart TD\n  A --> B\n```\n\n".to_string(), "after ".to_string(), "more words".to_string()]),
+        Doc::new(markdown()).with_chunks([
+            "```mermaid\nflowchart TD\n  A --> B\n```\n\n".to_string(),
+            "after ".to_string(),
+            "more words".to_string(),
+        ]),
         700.0,
     );
     rt.press_key("append");
@@ -385,10 +440,14 @@ fn a_diagram_that_is_closed_keeps_its_place_while_what_follows_streams() {
 
 /// A small deterministic generator of pieces of diagram text.
 fn pieces(seed: u64, n: usize, alphabet: &[&str]) -> String {
-    let mut x = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    let mut x = seed
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add(1442695040888963407);
     let mut out = String::new();
     for _ in 0..n {
-        x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        x = x
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         out.push_str(alphabet[(x >> 33) as usize % alphabet.len()]);
     }
     out
@@ -397,17 +456,82 @@ fn pieces(seed: u64, n: usize, alphabet: &[&str]) -> String {
 #[test]
 fn text_of_any_shape_is_drawn_or_is_code_and_never_fails() {
     let flow = [
-        "A", "B", "C", " ", " ", "-->", "---", "-.->", "==>", "<-->", "--o", "-- t -->", "|x|", "[", "]", "(", ")", "{", "}", "((",
-        "))", "[[", "]]", "&", ";", "\n", "\n  ", "subgraph ", "end", "\"", "é", "日本", "<br/>", ":::c", "%%", "style ", "@{",
+        "A",
+        "B",
+        "C",
+        " ",
+        " ",
+        "-->",
+        "---",
+        "-.->",
+        "==>",
+        "<-->",
+        "--o",
+        "-- t -->",
+        "|x|",
+        "[",
+        "]",
+        "(",
+        ")",
+        "{",
+        "}",
+        "((",
+        "))",
+        "[[",
+        "]]",
+        "&",
+        ";",
+        "\n",
+        "\n  ",
+        "subgraph ",
+        "end",
+        "\"",
+        "é",
+        "日本",
+        "<br/>",
+        ":::c",
+        "%%",
+        "style ",
+        "@{",
     ];
     for seed in 0..120 {
-        let body = format!("flowchart {}\n{}", ["TD", "LR", "BT", "RL"][seed as usize % 4], pieces(seed, 40, &flow));
+        let body = format!(
+            "flowchart {}\n{}",
+            ["TD", "LR", "BT", "RL"][seed as usize % 4],
+            pieces(seed, 40, &flow)
+        );
         let t = tree_of(&body);
         assert!(has(&t, "md/b1"), "{body:?}");
     }
     let seq = [
-        "A", "B", "Alice", " ", "->>", "-->>", "->", "-x", "-)", "+", "-", ": ", "hi", "\n", "\n  ", "participant ", "actor ", " as ",
-        "Note over ", "Note left of ", ",", "loop ", "alt ", "else ", "end", "opt ", "autonumber", "é",
+        "A",
+        "B",
+        "Alice",
+        " ",
+        "->>",
+        "-->>",
+        "->",
+        "-x",
+        "-)",
+        "+",
+        "-",
+        ": ",
+        "hi",
+        "\n",
+        "\n  ",
+        "participant ",
+        "actor ",
+        " as ",
+        "Note over ",
+        "Note left of ",
+        ",",
+        "loop ",
+        "alt ",
+        "else ",
+        "end",
+        "opt ",
+        "autonumber",
+        "é",
     ];
     for seed in 0..120 {
         let body = format!("sequenceDiagram\n{}", pieces(seed, 40, &seq));
@@ -418,7 +542,9 @@ fn text_of_any_shape_is_drawn_or_is_code_and_never_fails() {
 
 #[test]
 fn a_chain_of_a_hundred_nodes_and_a_wide_fan_are_laid_out() {
-    let chain: String = (0..100).map(|i| format!("  N{i} --> N{}\n", i + 1)).collect();
+    let chain: String = (0..100)
+        .map(|i| format!("  N{i} --> N{}\n", i + 1))
+        .collect();
     let t = tree_of(&format!("flowchart TD\n{chain}"));
     assert!(el(&t, "md/b1/n100").1 > el(&t, "md/b1/n0").1 + 1000.0);
     let fan: String = (0..60).map(|i| format!("  R --> L{i}\n")).collect();

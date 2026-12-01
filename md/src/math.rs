@@ -319,12 +319,10 @@ fn big(name: &str) -> Option<(&'static str, bool)> {
 /// A function name: set upright, with its limits under it where it has them.
 fn function(name: &str) -> Option<bool> {
     Some(match name {
-        "sin" | "cos" | "tan" | "cot" | "sec" | "csc" | "arcsin" | "arccos" | "arctan"
-        | "sinh" | "cosh" | "tanh" | "coth" | "log" | "ln" | "lg" | "exp" | "deg" | "arg"
-        | "dim" | "ker" | "hom" => false,
-        "lim" | "limsup" | "liminf" | "max" | "min" | "sup" | "inf" | "det" | "gcd" | "Pr" => {
-            true
-        }
+        "sin" | "cos" | "tan" | "cot" | "sec" | "csc" | "arcsin" | "arccos" | "arctan" | "sinh"
+        | "cosh" | "tanh" | "coth" | "log" | "ln" | "lg" | "exp" | "deg" | "arg" | "dim"
+        | "ker" | "hom" => false,
+        "lim" | "limsup" | "liminf" | "max" | "min" | "sup" | "inf" | "det" | "gcd" | "Pr" => true,
         _ => return None,
     })
 }
@@ -636,10 +634,8 @@ impl Reader {
                 }
                 _ => {}
             }
-            if depth > 0 && !(c == '}' && depth == 0) {
-                if !(c == '{' || c == '}') {
-                    s.push(c);
-                }
+            if depth > 0 && c != '{' && c != '}' {
+                s.push(c);
             }
         }
         s
@@ -691,10 +687,10 @@ impl Reader {
             }
             c if c.is_ascii_digit() => {
                 let start = self.i;
-                while self
-                    .peek()
-                    .is_some_and(|c| c.is_ascii_digit() || (c == '.' && self.peek_at(1).is_some_and(|d| d.is_ascii_digit())))
-                {
+                while self.peek().is_some_and(|c| {
+                    c.is_ascii_digit()
+                        || (c == '.' && self.peek_at(1).is_some_and(|d| d.is_ascii_digit()))
+                }) {
                     self.i += 1;
                 }
                 Some(Node::Num(self.c[start..self.i].iter().collect()))
@@ -981,7 +977,11 @@ pub(crate) fn parse(src: &str) -> Option<Vec<Node>> {
 /// command: shown, it would be the backslash and letters of the half of a name.
 pub fn partial_command(tex: &str) -> Option<usize> {
     let b = tex.as_bytes();
-    let letters = b.iter().rev().take_while(|c| c.is_ascii_alphabetic()).count();
+    let letters = b
+        .iter()
+        .rev()
+        .take_while(|c| c.is_ascii_alphabetic())
+        .count();
     let at = b.len().checked_sub(letters + 1)?;
     if b[at] != b'\\' || (at > 0 && b[at - 1] == b'\\') {
         return None;
@@ -1050,7 +1050,9 @@ impl Line {
             self.node(n);
             if spaced || class == Class::Punct {
                 self.push(" ", false);
-            } else if class == Class::Op && !matches!(next, None | Some(Class::Close | Class::Punct)) {
+            } else if class == Class::Op
+                && !matches!(next, None | Some(Class::Close | Class::Punct))
+            {
                 self.push("\u{2009}", false);
             }
             prev = Some(if class == Class::Bin && !bin {
@@ -1078,7 +1080,11 @@ impl Line {
             Node::Num(s) => self.push(s, false),
             Node::Sym(s, _) => self.push(s, false),
             Node::Text(s, face, _, _) => {
-                let s = if *face == Face::Double { double(s) } else { s.clone() };
+                let s = if *face == Face::Double {
+                    double(s)
+                } else {
+                    s.clone()
+                };
                 self.push(&s, false);
                 // A function name has a little room before what it is applied to.
             }
@@ -1148,7 +1154,9 @@ impl Line {
                     self.push(")", false);
                 }
             }
-            Node::Matrix { rows, left, right, .. } => {
+            Node::Matrix {
+                rows, left, right, ..
+            } => {
                 let (l, r) = line_delims(*left, *right);
                 self.push(l, false);
                 for (i, row) in rows.iter().enumerate() {
@@ -1381,7 +1389,31 @@ fn ink_of(text: &str, s: f32) -> (f32, f32) {
         c.is_uppercase()
             || c.is_ascii_digit()
             || "bdfhklt".contains(c)
-            || matches!(c, '(' | ')' | '[' | ']' | '{' | '}' | '|' | '∫' | '∑' | '∏' | 'ℝ' | 'ℕ' | 'ℤ' | 'ℚ' | 'ℂ' | 'ℓ' | '∂' | 'θ' | 'δ' | 'λ' | 'ξ' | 'ζ' | 'β')
+            || matches!(
+                c,
+                '(' | ')'
+                    | '['
+                    | ']'
+                    | '{'
+                    | '}'
+                    | '|'
+                    | '∫'
+                    | '∑'
+                    | '∏'
+                    | 'ℝ'
+                    | 'ℕ'
+                    | 'ℤ'
+                    | 'ℚ'
+                    | 'ℂ'
+                    | 'ℓ'
+                    | '∂'
+                    | 'θ'
+                    | 'δ'
+                    | 'λ'
+                    | 'ξ'
+                    | 'ζ'
+                    | 'β'
+            )
             || (!c.is_alphanumeric() && !c.is_whitespace() && c as u32 > 0x2000)
     });
     let down = text
@@ -1401,7 +1433,11 @@ impl Laying {
     /// A piece of text in a box of its own.
     fn leaf<S: 'static>(&self, text: &str, face: Face, st: Style) -> Set<S> {
         let s = self.px(st);
-        let shown = if face == Face::Double { double(text) } else { text.to_string() };
+        let shown = if face == Face::Double {
+            double(text)
+        } else {
+            text.to_string()
+        };
         let mut sp = span(shown).serif();
         match face {
             Face::Italic => sp = sp.italic(),
@@ -1443,7 +1479,14 @@ impl Laying {
                 i.el
             }
         });
-        Set::new(row().align(Align::Start).children(kids), asc, desc, iasc, idesc).class(class)
+        Set::new(
+            row().align(Align::Start).children(kids),
+            asc,
+            desc,
+            iasc,
+            idesc,
+        )
+        .class(class)
     }
 
     /// The pieces of a sequence, set on a line with the room between them that their kinds ask.
@@ -1459,8 +1502,10 @@ impl Laying {
             }
             let before = k.checked_sub(1).map(|p| sets[p].class);
             let after = sets.get(k + 1).map(|n| n.class);
-            if matches!(before, None | Some(Class::Bin | Class::Rel | Class::Open | Class::Punct | Class::Op))
-                || matches!(after, None | Some(Class::Rel | Class::Close | Class::Punct))
+            if matches!(
+                before,
+                None | Some(Class::Bin | Class::Rel | Class::Open | Class::Punct | Class::Op)
+            ) || matches!(after, None | Some(Class::Rel | Class::Close | Class::Punct))
             {
                 sets[k].class = Class::Ord;
             }
@@ -1488,9 +1533,35 @@ impl Laying {
 
     fn node<S: 'static>(&self, n: &Node, st: Style, face: Face) -> Set<S> {
         match n {
-            Node::Var(s) => self.leaf(s, if face == Face::Italic { Face::Italic } else { face }, st),
-            Node::Num(s) => self.leaf(s, if face == Face::Bold { Face::Bold } else { Face::Upright }, st),
-            Node::Sym(s, class) => self.leaf(s, if face == Face::Bold { Face::Bold } else { Face::Upright }, st).class(*class),
+            Node::Var(s) => self.leaf(
+                s,
+                if face == Face::Italic {
+                    Face::Italic
+                } else {
+                    face
+                },
+                st,
+            ),
+            Node::Num(s) => self.leaf(
+                s,
+                if face == Face::Bold {
+                    Face::Bold
+                } else {
+                    Face::Upright
+                },
+                st,
+            ),
+            Node::Sym(s, class) => self
+                .leaf(
+                    s,
+                    if face == Face::Bold {
+                        Face::Bold
+                    } else {
+                        Face::Upright
+                    },
+                    st,
+                )
+                .class(*class),
             Node::Text(s, f, class, _) => self.leaf(s, *f, st).class(*class),
             Node::Raw(s) => self.leaf(s, Face::Upright, st),
             Node::Space(em) => self.space(em * self.px(st)),
@@ -1498,9 +1569,16 @@ impl Laying {
             Node::Group(g) => self.seq(g, st, face),
             Node::Styled(f, g) => self.seq(g, st, *f),
             Node::Frac(a, b, bar) => self.frac(a, b, *bar, st, face),
-            Node::Script { base, sup, sub } => self.script(base, sup.as_deref(), sub.as_deref(), st, face),
+            Node::Script { base, sup, sub } => {
+                self.script(base, sup.as_deref(), sub.as_deref(), st, face)
+            }
             Node::Sqrt { index, body } => self.sqrt(index.as_deref(), body, st, face),
-            Node::Matrix { rows, left, right, align } => self.matrix(rows, *left, *right, align, st),
+            Node::Matrix {
+                rows,
+                left,
+                right,
+                align,
+            } => self.matrix(rows, *left, *right, align, st),
             Node::LeftRight { left, right, body } => self.fenced(*left, *right, body, st, face),
             Node::Accent(kind, body) => self.accent(*kind, body, st, face),
         }
@@ -1518,7 +1596,14 @@ impl Laying {
             .unselectable();
         let axis = AXIS * self.px(st);
         let half = LINE * s / 2.0;
-        Set::new(e, half + axis, half - axis, half + axis - 0.1 * s, half - axis - 0.1 * s).class(Class::Op)
+        Set::new(
+            e,
+            half + axis,
+            half - axis,
+            half + axis - 0.1 * s,
+            half - axis - 0.1 * s,
+        )
+        .class(Class::Op)
     }
 
     fn frac<S: 'static>(&self, a: &[Node], b: &[Node], bar: bool, st: Style, face: Face) -> Set<S> {
@@ -1527,7 +1612,11 @@ impl Laying {
         let num = self.seq::<S>(a, inner, face);
         let den = self.seq::<S>(b, inner, face);
         let t = if bar { rule_thickness(s) } else { 0.0 };
-        let pad = if st == Style::Display { 0.12 * s } else { 0.08 * s };
+        let pad = if st == Style::Display {
+            0.12 * s
+        } else {
+            0.08 * s
+        };
         let total = num.h() + pad + t + pad + den.h();
         let centre = num.h() + pad + t / 2.0;
         let asc = centre + AXIS * s;
@@ -1537,7 +1626,11 @@ impl Laying {
         };
         let ink_top = asc - (num.asc - num.iasc);
         let ink_bottom = total - asc - (den.desc - den.idesc);
-        let mut c = col().align(Align::Stretch).gap(pad).h(total).child(kid(num));
+        let mut c = col()
+            .align(Align::Stretch)
+            .gap(pad)
+            .h(total)
+            .child(kid(num));
         if bar {
             c = c.child(el().h(t).fill(self.ink));
         } else {
@@ -1576,10 +1669,14 @@ impl Laying {
         let mut raise = 0.0f32;
         let mut lower = 0.0f32;
         if let Some(u) = &up {
-            raise = (0.41 * s).max(b.iasc - 0.386 * sup_px).max(u.idesc + 0.25 * XH * s * 2.0);
+            raise = (0.41 * s)
+                .max(b.iasc - 0.386 * sup_px)
+                .max(u.idesc + 0.25 * XH * s * 2.0);
         }
         if let Some(d) = &down {
-            lower = (0.17 * s).max(b.idesc + 0.05 * s).max(d.iasc - 0.8 * XH * s);
+            lower = (0.17 * s)
+                .max(b.idesc + 0.05 * s)
+                .max(d.iasc - 0.8 * XH * s);
         }
         if let (Some(u), Some(d)) = (&up, &down) {
             let gap = (raise - u.idesc) - (d.iasc - lower);
@@ -1624,7 +1721,13 @@ impl Laying {
     }
 
     /// A big operator with its limits above and below it.
-    fn limits<S: 'static>(&self, b: Set<S>, up: Option<Set<S>>, down: Option<Set<S>>, s: f32) -> Set<S> {
+    fn limits<S: 'static>(
+        &self,
+        b: Set<S>,
+        up: Option<Set<S>>,
+        down: Option<Set<S>>,
+        s: f32,
+    ) -> Set<S> {
         let gap = 0.12 * s;
         let mut kids: Vec<El<S>> = Vec::new();
         let mut asc = b.asc;
@@ -1649,11 +1752,21 @@ impl Laying {
         Set::new(c, asc, desc, bi + (asc - bi), bd + (desc - bd)).class(class)
     }
 
-    fn sqrt<S: 'static>(&self, index: Option<&[Node]>, body: &[Node], st: Style, face: Face) -> Set<S> {
+    fn sqrt<S: 'static>(
+        &self,
+        index: Option<&[Node]>,
+        body: &[Node],
+        st: Style,
+        face: Face,
+    ) -> Set<S> {
         let s = self.px(st);
         let b = self.seq::<S>(body, st, face);
         let t = rule_thickness(s);
-        let gap = if st == Style::Display { 0.18 * s } else { 0.12 * s };
+        let gap = if st == Style::Display {
+            0.18 * s
+        } else {
+            0.12 * s
+        };
         let height = t + gap + b.h().max(0.6 * s);
         let width = (0.55 * s).max(0.2 * height);
         let asc = t + gap + b.asc;
@@ -1719,7 +1832,14 @@ impl Laying {
         }
     }
 
-    fn fenced<S: 'static>(&self, left: Delim, right: Delim, body: &[Node], st: Style, face: Face) -> Set<S> {
+    fn fenced<S: 'static>(
+        &self,
+        left: Delim,
+        right: Delim,
+        body: &[Node],
+        st: Style,
+        face: Face,
+    ) -> Set<S> {
         let b = self.seq::<S>(body, st, face);
         self.around(left, right, b, st)
     }
@@ -1766,9 +1886,28 @@ impl Laying {
                 wi * 0.85,
                 hi - 0.5
             ),
-            Delim::Bracket => format!("M{} {} H{} V{} H{}", wi - sw / 2.0, sw / 2.0, sw / 2.0 + 0.5, hi - sw / 2.0, wi - sw / 2.0),
-            Delim::Floor => format!("M{} {} H{} V{}", wi - sw / 2.0, hi - sw / 2.0, sw / 2.0 + 0.5, 0.0),
-            Delim::Ceil => format!("M{} {} H{} V{}", wi - sw / 2.0, sw / 2.0, sw / 2.0 + 0.5, hi),
+            Delim::Bracket => format!(
+                "M{} {} H{} V{} H{}",
+                wi - sw / 2.0,
+                sw / 2.0,
+                sw / 2.0 + 0.5,
+                hi - sw / 2.0,
+                wi - sw / 2.0
+            ),
+            Delim::Floor => format!(
+                "M{} {} H{} V{}",
+                wi - sw / 2.0,
+                hi - sw / 2.0,
+                sw / 2.0 + 0.5,
+                0.0
+            ),
+            Delim::Ceil => format!(
+                "M{} {} H{} V{}",
+                wi - sw / 2.0,
+                sw / 2.0,
+                sw / 2.0 + 0.5,
+                hi
+            ),
             Delim::Brace => format!(
                 "M{x1} 0.5 Q{x0} 0.5 {x0} {y1} L{x0} {y2} Q{x0} {ym} 0.5 {ym} Q{x0} {ym} {x0} {y3} L{x0} {y4} Q{x0} {hb} {x1} {hb}",
                 x0 = wi * 0.5,
@@ -1782,16 +1921,33 @@ impl Laying {
             ),
             Delim::Bar => format!("M{} 0 V{}", wi / 2.0, hi),
             Delim::DoubleBar => format!("M{} 0 V{} M{} 0 V{}", wi * 0.3, hi, wi * 0.7, hi),
-            Delim::Angle => format!("M{} 0.5 L{} {} L{} {}", wi - 0.5, 0.5, hi / 2.0, wi - 0.5, hi - 0.5),
+            Delim::Angle => format!(
+                "M{} 0.5 L{} {} L{} {}",
+                wi - 0.5,
+                0.5,
+                hi / 2.0,
+                wi - 0.5,
+                hi - 0.5
+            ),
             Delim::None => String::new(),
         };
-        let flip = if closing { format!(" transform=\"matrix(-1 0 0 1 {wi} 0)\"") } else { String::new() };
+        let flip = if closing {
+            format!(" transform=\"matrix(-1 0 0 1 {wi} 0)\"")
+        } else {
+            String::new()
+        };
         let svg = format!(
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{wi}\" height=\"{hi}\" viewBox=\"0 0 {wi} {hi}\"><path d=\"{path}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{sw}\"{flip}/></svg>"
         );
         let e = self.picture::<S>(&format!("delimiter {d:?} {closing}"), &svg, wi, hi);
         let axis = AXIS * s;
-        Set::new(e, hi / 2.0 + axis, hi / 2.0 - axis, hi / 2.0 + axis, hi / 2.0 - axis)
+        Set::new(
+            e,
+            hi / 2.0 + axis,
+            hi / 2.0 - axis,
+            hi / 2.0 + axis,
+            hi / 2.0 - axis,
+        )
     }
 
     fn matrix<S: 'static>(
@@ -1803,7 +1959,11 @@ impl Laying {
         st: Style,
     ) -> Set<S> {
         let s = self.px(st);
-        let inner = if st == Style::Display { Style::Text } else { st };
+        let inner = if st == Style::Display {
+            Style::Text
+        } else {
+            st
+        };
         let columns = rows.iter().map(Vec::len).max().unwrap_or(0).max(1);
         // Every cell is set; a row is as tall as its tallest cell, on their baselines.
         let mut cells: Vec<Vec<Set<S>>> = rows
@@ -1817,14 +1977,28 @@ impl Laying {
                     .collect()
             })
             .collect();
-        let row_asc: Vec<f32> = cells.iter().map(|r| r.iter().map(|c| c.asc).fold(0.0, f32::max)).collect();
-        let row_desc: Vec<f32> = cells.iter().map(|r| r.iter().map(|c| c.desc).fold(0.0, f32::max)).collect();
+        let row_asc: Vec<f32> = cells
+            .iter()
+            .map(|r| r.iter().map(|c| c.asc).fold(0.0, f32::max))
+            .collect();
+        let row_desc: Vec<f32> = cells
+            .iter()
+            .map(|r| r.iter().map(|c| c.desc).fold(0.0, f32::max))
+            .collect();
         let row_gap = 0.3 * s;
-        let height: f32 = row_asc.iter().zip(&row_desc).map(|(a, d)| a + d).sum::<f32>() + row_gap * (rows.len().saturating_sub(1)) as f32;
+        let height: f32 = row_asc
+            .iter()
+            .zip(&row_desc)
+            .map(|(a, d)| a + d)
+            .sum::<f32>()
+            + row_gap * (rows.len().saturating_sub(1)) as f32;
         let mut cols: Vec<El<S>> = Vec::with_capacity(columns);
         let letters: Vec<char> = align.chars().collect();
         for j in (0..columns).rev() {
-            let how = letters.get(j % letters.len().max(1)).copied().unwrap_or('c');
+            let how = letters
+                .get(j % letters.len().max(1))
+                .copied()
+                .unwrap_or('c');
             let a = match how {
                 'l' => Align::Start,
                 'r' => Align::End,
@@ -1908,13 +2082,60 @@ impl Laying {
 
 fn accent_svg(kind: Accent, w: f32, h: f32, t: f32) -> String {
     let body = match kind {
-        Accent::Hat => format!("<path d=\"M{} {} L{} {} L{} {}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{t}\" stroke-linejoin=\"miter\"/>", 0.5, h - 0.5, w / 2.0, 0.5, w - 0.5, h - 0.5),
-        Accent::Tilde => format!("<path d=\"M{} {} C{} {} {} {} {} {} S{} {} {} {}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{t}\"/>", 0.5, h * 0.75, w * 0.2, 0.0, w * 0.35, 0.0, w * 0.5, h * 0.5, w * 0.8, h, w - 0.5, h * 0.25),
-        Accent::Vec => format!("<path d=\"M{} {} H{} M{} {} L{} {} L{} {}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{t}\" stroke-linejoin=\"miter\"/>", 0.5, h / 2.0, w - 0.5, w - h * 0.5, 0.5, w - 0.5, h / 2.0, w - h * 0.5, h - 0.5),
-        Accent::Dot => format!("<circle cx=\"{}\" cy=\"{}\" r=\"{}\"/>", w / 2.0, h / 2.0, (h * 0.22).max(t)),
-        _ => format!("<circle cx=\"{}\" cy=\"{}\" r=\"{r}\"/><circle cx=\"{}\" cy=\"{}\" r=\"{r}\"/>", w * 0.35, h / 2.0, w * 0.65, h / 2.0, r = (h * 0.22).max(t)),
+        Accent::Hat => format!(
+            "<path d=\"M{} {} L{} {} L{} {}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{t}\" stroke-linejoin=\"miter\"/>",
+            0.5,
+            h - 0.5,
+            w / 2.0,
+            0.5,
+            w - 0.5,
+            h - 0.5
+        ),
+        Accent::Tilde => format!(
+            "<path d=\"M{} {} C{} {} {} {} {} {} S{} {} {} {}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{t}\"/>",
+            0.5,
+            h * 0.75,
+            w * 0.2,
+            0.0,
+            w * 0.35,
+            0.0,
+            w * 0.5,
+            h * 0.5,
+            w * 0.8,
+            h,
+            w - 0.5,
+            h * 0.25
+        ),
+        Accent::Vec => format!(
+            "<path d=\"M{} {} H{} M{} {} L{} {} L{} {}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{t}\" stroke-linejoin=\"miter\"/>",
+            0.5,
+            h / 2.0,
+            w - 0.5,
+            w - h * 0.5,
+            0.5,
+            w - 0.5,
+            h / 2.0,
+            w - h * 0.5,
+            h - 0.5
+        ),
+        Accent::Dot => format!(
+            "<circle cx=\"{}\" cy=\"{}\" r=\"{}\"/>",
+            w / 2.0,
+            h / 2.0,
+            (h * 0.22).max(t)
+        ),
+        _ => format!(
+            "<circle cx=\"{}\" cy=\"{}\" r=\"{r}\"/><circle cx=\"{}\" cy=\"{}\" r=\"{r}\"/>",
+            w * 0.35,
+            h / 2.0,
+            w * 0.65,
+            h / 2.0,
+            r = (h * 0.22).max(t)
+        ),
     };
-    format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\">{body}</svg>")
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\">{body}</svg>"
+    )
 }
 
 fn spacer<S: 'static>(h: f32) -> El<S> {
@@ -1947,7 +2168,9 @@ fn room(left: Class, right: Class) -> f32 {
     if left == Punct {
         return THIN;
     }
-    if (left == Op && !matches!(right, Punct | Close)) || (right == Op && !matches!(left, Open | Punct)) {
+    if (left == Op && !matches!(right, Punct | Close))
+        || (right == Op && !matches!(left, Open | Punct))
+    {
         return THIN;
     }
     0.0
