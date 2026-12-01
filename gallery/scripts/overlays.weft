@@ -125,6 +125,18 @@ tick 300
 expect weft-tooltip role = tooltip
 reduced off
 
+# A menu from a row of a list is drawn over the list, not cut by it.
+focus row-more-1
+key Enter
+settle
+expect row-menu role = menu
+expect row-menu:0 focused = true
+snapshot overlays-rowmenu-light
+key Escape
+settle
+expect-missing row-menu
+expect row-more-1 focused = true
+
 dark on
 settle
 snapshot overlays-tooltip-dark

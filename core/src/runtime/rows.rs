@@ -107,7 +107,7 @@ impl<S> Runtime<S> {
     fn focused_row(&self, li: usize) -> Option<usize> {
         let mut at = self.index_of(self.focus?)?;
         loop {
-            let p = self.nodes[at].parent?;
+            let p = self.frame_parent(at)?;
             if p == li {
                 let k = self.nodes[li].children.iter().position(|&c| c == at)?;
                 return self.nodes[li].list.as_ref()?.idx.get(k).copied();

@@ -228,6 +228,8 @@ pub struct Gallery {
     pub menu_open: bool,
     pub fruit_open: bool,
     pub fruit: Option<usize>,
+    /// The row of the list whose menu is open.
+    pub row_menu: Option<usize>,
     pub grid: bool,
     pub last: String,
     /// Files: files are over the drop zone, the names of those dropped, and what a panel
@@ -315,6 +317,7 @@ impl Gallery {
             menu_open: false,
             fruit_open: false,
             fruit: None,
+            row_menu: None,
             grid: false,
             last: String::new(),
             dropping: false,

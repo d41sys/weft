@@ -699,7 +699,6 @@
                             }
                           ],
                           "focusable": true,
-                          "focused": true,
                           "key": "fruit",
                           "label": "Cherry",
                           "role": "combobox"
@@ -736,7 +735,7 @@
             },
             {
               "bounds": {
-                "h": 128.0,
+                "h": 204.0,
                 "w": 840.0,
                 "x": 240.0,
                 "y": 388.0
@@ -744,26 +743,26 @@
               "children": [
                 {
                   "bounds": {
-                    "h": 18.0,
-                    "w": 806.0,
-                    "x": 257.0,
-                    "y": 405.0
-                  },
-                  "role": "heading",
-                  "text": "Tooltips"
-                },
-                {
-                  "bounds": {
-                    "h": 64.0,
-                    "w": 806.0,
-                    "x": 257.0,
-                    "y": 435.0
+                    "h": 204.0,
+                    "w": 505.498291015625,
+                    "x": 240.0,
+                    "y": 388.0
                   },
                   "children": [
                     {
                       "bounds": {
-                        "h": 36.0,
-                        "w": 806.0,
+                        "h": 18.0,
+                        "w": 471.498291015625,
+                        "x": 257.0,
+                        "y": 405.0
+                      },
+                      "role": "heading",
+                      "text": "Tooltips"
+                    },
+                    {
+                      "bounds": {
+                        "h": 80.0,
+                        "w": 471.498291015625,
                         "x": 257.0,
                         "y": 435.0
                       },
@@ -771,71 +770,738 @@
                         {
                           "bounds": {
                             "h": 36.0,
-                            "w": 62.278472900390625,
+                            "w": 471.498291015625,
                             "x": 257.0,
                             "y": 435.0
                           },
                           "children": [
                             {
                               "bounds": {
-                                "h": 16.0,
-                                "w": 30.278472900390625,
-                                "x": 273.0,
-                                "y": 445.0
+                                "h": 36.0,
+                                "w": 62.278472900390625,
+                                "x": 257.0,
+                                "y": 435.0
                               },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 30.278472900390625,
+                                    "x": 273.0,
+                                    "y": 445.0
+                                  },
+                                  "hovered": true,
+                                  "role": "text",
+                                  "text": "Save"
+                                }
+                              ],
+                              "focusable": true,
                               "hovered": true,
-                              "role": "text",
-                              "text": "Save"
+                              "key": "tip-save",
+                              "label": "Save",
+                              "role": "button",
+                              "tooltip": "Saves the document"
+                            },
+                            {
+                              "bounds": {
+                                "h": 36.0,
+                                "w": 68.60452270507812,
+                                "x": 331.2784729003906,
+                                "y": 435.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 36.60451889038086,
+                                    "x": 347.2784729003906,
+                                    "y": 445.0
+                                  },
+                                  "role": "text",
+                                  "text": "Share"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "tip-share",
+                              "label": "Share",
+                              "role": "button",
+                              "tooltip": "Sends a link to the document"
                             }
                           ],
-                          "focusable": true,
                           "hovered": true,
-                          "key": "tip-save",
-                          "label": "Save",
-                          "role": "button",
-                          "tooltip": "Saves the document"
+                          "role": "generic"
                         },
                         {
                           "bounds": {
-                            "h": 36.0,
-                            "w": 68.60452270507812,
-                            "x": 331.2784729003906,
+                            "h": 32.0,
+                            "w": 471.498291015625,
+                            "x": 257.0,
+                            "y": 483.0
+                          },
+                          "role": "text",
+                          "text": "Rest the pointer on a button for half a second. A press or a key hides the tip; under reduced motion it does not fade."
+                        }
+                      ],
+                      "hovered": true,
+                      "role": "generic"
+                    }
+                  ],
+                  "hovered": true,
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 204.0,
+                    "w": 318.501708984375,
+                    "x": 761.498291015625,
+                    "y": 388.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 18.0,
+                        "w": 284.501708984375,
+                        "x": 778.498291015625,
+                        "y": 405.0
+                      },
+                      "role": "heading",
+                      "text": "In a list"
+                    },
+                    {
+                      "bounds": {
+                        "h": 140.0,
+                        "w": 284.501708984375,
+                        "x": 778.498291015625,
+                        "y": 435.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 96.0,
+                            "w": 284.501708984375,
+                            "x": 778.498291015625,
                             "y": 435.0
                           },
                           "children": [
                             {
                               "bounds": {
-                                "h": 16.0,
-                                "w": 36.60451889038086,
-                                "x": 347.2784729003906,
-                                "y": 445.0
+                                "h": 384.0,
+                                "w": 268.501708984375,
+                                "x": 786.498291015625,
+                                "y": 435.0
                               },
-                              "role": "text",
-                              "text": "Share"
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 435.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 443.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 0"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 433.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 443.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-0",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 0,
+                                  "key": "0",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 467.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 475.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 1"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 465.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 475.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "focused": true,
+                                      "key": "row-more-1",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 1,
+                                  "key": "1",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 499.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 507.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 2"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 497.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 507.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-2",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 2,
+                                  "key": "2",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 531.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 539.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 3"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 529.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 539.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-3",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 3,
+                                  "key": "3",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 563.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 571.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 4"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 561.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 571.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-4",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 4,
+                                  "key": "4",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 595.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 603.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 5"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 593.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 603.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-5",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 5,
+                                  "key": "5",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 627.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 635.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 6"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 625.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 635.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-6",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 6,
+                                  "key": "6",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 659.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 667.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 7"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 657.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 667.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-7",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 7,
+                                  "key": "7",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 691.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 699.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 8"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 689.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 699.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-8",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 8,
+                                  "key": "8",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 723.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 731.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 9"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 721.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 731.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-9",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 9,
+                                  "key": "9",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 755.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 763.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 10"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 753.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 763.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-10",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 10,
+                                  "key": "10",
+                                  "role": "generic"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 32.0,
+                                    "w": 268.501708984375,
+                                    "x": 786.498291015625,
+                                    "y": 787.0
+                                  },
+                                  "children": [
+                                    {
+                                      "bounds": {
+                                        "h": 16.0,
+                                        "w": 223.8978576660156,
+                                        "x": 786.498291015625,
+                                        "y": 795.0
+                                      },
+                                      "role": "text",
+                                      "text": "Conversation 11"
+                                    },
+                                    {
+                                      "bounds": {
+                                        "h": 36.0,
+                                        "w": 44.60384368896485,
+                                        "x": 1010.3961181640624,
+                                        "y": 785.0
+                                      },
+                                      "children": [
+                                        {
+                                          "bounds": {
+                                            "h": 16.0,
+                                            "w": 12.603841781616213,
+                                            "x": 1026.3961181640625,
+                                            "y": 795.0
+                                          },
+                                          "role": "text",
+                                          "text": "..."
+                                        }
+                                      ],
+                                      "focusable": true,
+                                      "key": "row-more-11",
+                                      "label": "...",
+                                      "role": "button",
+                                      "tooltip": "More"
+                                    }
+                                  ],
+                                  "index": 11,
+                                  "key": "11",
+                                  "role": "generic"
+                                }
+                              ],
+                              "key": "conversations-rows",
+                              "list": {
+                                "count": 12,
+                                "first": 0,
+                                "last": 11
+                              },
+                              "role": "list"
                             }
                           ],
-                          "focusable": true,
-                          "key": "tip-share",
-                          "label": "Share",
-                          "role": "button",
-                          "tooltip": "Sends a link to the document"
+                          "key": "conversations",
+                          "role": "generic",
+                          "scroll": {
+                            "at_end": false,
+                            "max_x": 0.0,
+                            "max_y": 288.0,
+                            "x": 0.0,
+                            "y": 0.0
+                          }
+                        },
+                        {
+                          "bounds": {
+                            "h": 32.0,
+                            "w": 284.501708984375,
+                            "x": 778.498291015625,
+                            "y": 543.0
+                          },
+                          "role": "text",
+                          "text": "A menu opened from a row of a list is drawn over the list, not cut by it."
                         }
                       ],
-                      "hovered": true,
                       "role": "generic"
-                    },
-                    {
-                      "bounds": {
-                        "h": 16.0,
-                        "w": 806.0,
-                        "x": 257.0,
-                        "y": 483.0
-                      },
-                      "role": "text",
-                      "text": "Rest the pointer on a button for half a second. A press or a key hides the tip; under reduced motion it does not fade."
                     }
                   ],
-                  "hovered": true,
                   "role": "generic"
                 }
               ],
@@ -844,10 +1510,10 @@
             },
             {
               "bounds": {
-                "h": 156.0,
+                "h": 80.0,
                 "w": 840.0,
                 "x": 240.0,
-                "y": 532.0
+                "y": 608.0
               },
               "role": "generic"
             },
@@ -904,31 +1570,6 @@
       "hovered": true,
       "key": "page-overlays",
       "role": "generic"
-    },
-    {
-      "bounds": {
-        "h": 32.0,
-        "w": 147.5380859375,
-        "x": 214.3701934814453,
-        "y": 477.0
-      },
-      "children": [
-        {
-          "bounds": {
-            "h": 16.0,
-            "w": 123.5380859375,
-            "x": 226.3701934814453,
-            "y": 485.0
-          },
-          "role": "text",
-          "text": "Saves the document"
-        }
-      ],
-      "key": "weft-tooltip",
-      "label": "Saves the document",
-      "overlay": true,
-      "role": "tooltip",
-      "side": "bottom"
     }
   ],
   "hovered": true,

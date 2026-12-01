@@ -1,11 +1,14 @@
 //! Overlays: a box placed against another element, above everything else.
 //!
 //! An [`overlay`] is written where it belongs in the view, usually next to the element it opens
-//! from, and the runtime lifts it out to the end of the window's root, so it is drawn over every
-//! other element, found first by the pointer, and not cut by a scroll view or a clip it was
-//! written in. (An overlay inside a `memo` or a row of a `list` is not lifted: write it beside
-//! them.) It is there while the view says so, so a popover is open while a flag of the app's
-//! state is.
+//! from, and the runtime draws it over every other element, finds it first for the pointer, and
+//! does not cut it by a scroll view or a clip it was written in. That holds wherever it is
+//! written, in a row of a `list` or in a part kept by `memo` too: the box is placed in the
+//! window, and what is around it does not shift, clip or scroll it. It is there while the view
+//! says so, so a popover is open while a flag of the app's state is. It lives and goes with what
+//! it was written in: an overlay in a row of a `list` is gone when the row is not built any
+//! more (a long scroll), and then its `on_dismiss` runs so the app's state says it closed; one
+//! in a `memo` part stays while the part is kept.
 //!
 //! - It is placed against the element named by `anchor` on the side `placement` asks for, and
 //!   flips to the other side when the room is short there; it is kept inside the window and

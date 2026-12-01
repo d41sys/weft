@@ -2,7 +2,8 @@
 //! shortcuts in the right column, a select, and tooltips that wait for the pointer.
 
 use weft::{
-    Cross, Cx, MenuItem, Placement, Role, Side, Theme, col, el, menu, overlay, row, select, text,
+    Cross, Cx, MenuItem, Placement, Role, Side, Theme, col, el, list, menu, overlay, row, select,
+    text,
 };
 
 use crate::Gallery;
@@ -174,6 +175,66 @@ fn tooltips(t: &Theme) -> View {
     )
 }
 
+/// A short list whose rows have a menu: it opens from a row, over the card and the page, and
+/// is not cut by the view that scrolls the rows.
+fn in_a_list(cx: &Cx) -> View {
+    let t = cx.theme();
+    section(
+        t,
+        "In a list",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                col()
+                    .key("conversations")
+                    .h(96.0)
+                    .pad_xy(8.0, 0.0)
+                    .scroll_y()
+                    .child(list(
+                        "conversations-rows",
+                        12,
+                        |i| i,
+                        |s: &Gallery, cx: &Cx, i| {
+                            let t = cx.theme();
+                            let key = format!("row-more-{i}");
+                            let mut more =
+                                button(t, &key, "...", Kind::Quiet, false, move |s, _| {
+                                    s.row_menu = Some(i);
+                                })
+                                .tooltip("More");
+                            if s.row_menu == Some(i) {
+                                more = more.child(menu(
+                                    cx,
+                                    "row-menu",
+                                    key.clone(),
+                                    vec![
+                                        MenuItem::new("Rename"),
+                                        MenuItem::new("Duplicate"),
+                                        MenuItem::new("Delete"),
+                                    ],
+                                    |s: &mut Gallery| s.row_menu = None,
+                                ));
+                            }
+                            row()
+                                .h(32.0)
+                                .align(weft::Align::Center)
+                                .child(
+                                    text(format!("Conversation {i}"))
+                                        .font_size(t.text.sm.size)
+                                        .color(t.colors.text_body)
+                                        .grow(1.0),
+                                )
+                                .child(more)
+                        },
+                    )),
+            )
+            .child(caption(
+                t,
+                "A menu opened from a row of a list is drawn over the list, not cut by it.",
+            )),
+    )
+}
+
 pub fn overlays(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
     let mut bottom = button(t, "pop-bottom", "Above", Kind::Primary, false, |s, _| {
@@ -187,7 +248,12 @@ pub fn overlays(s: &Gallery, cx: &Cx) -> View {
         .gap(t.spacing.s4)
         .child(popovers(s, t))
         .child(menus(s, cx))
-        .child(tooltips(t))
+        .child(
+            row()
+                .gap(t.spacing.s4)
+                .child(tooltips(t).grow(1.0))
+                .child(in_a_list(cx).grow(1.0)),
+        )
         .child(el().grow(1.0))
         .child(
             row()

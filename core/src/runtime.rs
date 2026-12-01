@@ -166,7 +166,7 @@ pub struct Runtime<S> {
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
-    layers: Vec<overlays::Layer>,
+    layers: Vec<overlays::Layer<S>>,
     /// The overlay on top that takes the pointer and the keys.
     top_layer: Option<NodeId>,
     /// The overlays are to be placed again.
@@ -936,7 +936,7 @@ impl<S> Runtime<S> {
                 handled = true;
                 break;
             }
-            at = self.nodes[i].parent;
+            at = self.key_parent(i);
         }
         if ran {
             self.state_changed();
@@ -1149,7 +1149,7 @@ impl<S> Runtime<S> {
             if !xf.is_identity() {
                 r = xf.map_rect(&r);
             }
-            at = self.nodes[j].parent;
+            at = self.frame_parent(j);
             // What is in the parent is carried by its shift (a scroll offset, a list's rows).
             if let Some(p) = at {
                 let (dx, dy) = self.nodes[p].shift;
@@ -1159,6 +1159,26 @@ impl<S> Runtime<S> {
             }
         }
         r
+    }
+
+    /// The node an overlay's frame is not in: an overlay is placed in the window, whatever it
+    /// was written inside of (a row of a list, a part kept by `memo`), so what is around it
+    /// neither shifts, clips, scrolls nor carries it. Its keys go to the window's root after it.
+    pub(super) fn frame_parent(&self, i: usize) -> Option<usize> {
+        if i != 0 && self.nodes[i].props.overlay.is_some() {
+            None
+        } else {
+            self.nodes[i].parent
+        }
+    }
+
+    /// The node that hears a key after node `i` did: its parent, or the root for an overlay.
+    fn key_parent(&self, i: usize) -> Option<usize> {
+        if i != 0 && self.nodes[i].props.overlay.is_some() {
+            Some(0)
+        } else {
+            self.nodes[i].parent
+        }
     }
 
     /// The node or something around it is disabled.
@@ -1179,7 +1199,23 @@ impl<S> Runtime<S> {
     fn path_at(&self, p: Point) -> Vec<usize> {
         let mut path = Vec::new();
         if !self.nodes.is_empty() {
-            self.descend(0, p, &mut path);
+            // The overlays are above what they were written in, the last in the tree on top;
+            // each is in the window's space.
+            let over = (1..self.nodes.len())
+                .rev()
+                .filter(|&i| self.nodes[i].props.overlay.is_some() && !self.is_leaving(i));
+            let mut hit = false;
+            for i in over {
+                let mut up = vec![0];
+                if self.descend(i, p, &mut up) {
+                    path = up;
+                    hit = true;
+                    break;
+                }
+            }
+            if !hit {
+                self.descend(0, p, &mut path);
+            }
         }
         // What is under an open overlay does not answer: only the window is where the pointer is.
         if let Some(o) = self.top_overlay()
@@ -1217,7 +1253,8 @@ impl<S> Runtime<S> {
         // What is in the node is where its shift puts it: the point is that much the other way.
         let inner = Point::new(p.x - n.shift.0 as f32, p.y - n.shift.1 as f32);
         for &c in n.children.iter().rev() {
-            if self.descend(c, inner, path) {
+            // An overlay is not where it was written: it is found first, from the window.
+            if self.nodes[c].props.overlay.is_none() && self.descend(c, inner, path) {
                 return true;
             }
         }
@@ -1235,17 +1272,9 @@ impl<S> Runtime<S> {
 
     /// The nodes the pointer is over, root first.
     fn hover_path(&self) -> Vec<usize> {
-        let mut path = Vec::new();
-        let mut at = (!self.nodes.is_empty() && self.nodes[0].hovered).then_some(0);
-        while let Some(i) = at {
-            path.push(i);
-            at = self.nodes[i]
-                .children
-                .iter()
-                .copied()
-                .find(|&c| self.nodes[c].hovered);
-        }
-        path
+        (0..self.nodes.len())
+            .filter(|&i| self.nodes[i].hovered)
+            .collect()
     }
 
     /// Makes `path` (root first) the hovered nodes and tells the ones that changed.
@@ -1666,7 +1695,7 @@ impl<S> Runtime<S> {
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
-            self.sync_layers();
+            self.sync_layers(false);
             self.sel_stale = true;
             // The rows of the lists are made again with this state.
             self.rows_force = true;
@@ -1677,7 +1706,11 @@ impl<S> Runtime<S> {
         // rows: so it goes round until it holds still. What it does not finish is left for the
         // next call.
         for _ in 0..LAYOUT_PASSES {
-            self.sync_rows();
+            let built = self.sync_rows();
+            if built || !self.layers.is_empty() {
+                // An overlay in a row shows when the row is built, and is gone with it.
+                self.sync_layers(true);
+            }
             if let Some(key) = self.pending_focus.take() {
                 self.try_focus(key.as_str());
             }
@@ -1730,8 +1763,8 @@ impl<S> Runtime<S> {
     fn targets(&self, i: usize, disabled: bool) -> Targets {
         let n = &self.nodes[i];
         let p = &n.props;
-        let origin = n
-            .parent
+        let origin = self
+            .frame_parent(i)
             .map_or(Point::ZERO, |pi| self.nodes[pi].rect.origin());
         Targets {
             pos: Point::new(n.rect.x - origin.x, n.rect.y - origin.y),

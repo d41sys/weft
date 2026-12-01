@@ -7,16 +7,21 @@ use taffy::style::{self as tf, AvailableSpace};
 use weft_base::{Rect, Size};
 
 use super::{RowLimit, Runtime, build, collect, row_limits, solve};
-use crate::el::{El, Key};
+use crate::el::{El, Handler, Key};
 use crate::keep::{Node, NodeId};
 use crate::overlay::{self, Anchor, OverlayAt};
 use crate::place::{self, Placement};
 use crate::shaping::TextCache;
 
 /// An overlay that holds the focus: where the focus was before it opened, to give it back.
-pub(super) struct Layer {
+pub(super) struct Layer<S> {
     pub(super) id: NodeId,
     pub(super) back: Option<NodeId>,
+    /// The row of a list the overlay was written in, if it was: the overlay goes when the row
+    /// is not built any more.
+    row: Option<NodeId>,
+    /// What closes it, as of the last view.
+    dismiss: Option<Handler<S>>,
 }
 
 impl<S> Runtime<S> {
@@ -70,21 +75,37 @@ impl<S> Runtime<S> {
 
     /// Brings the layers of focus up to date with the overlays the view has: the focus moves
     /// into one that opened, and goes back to where it was when one is gone, if nothing
-    /// else has taken it by then.
-    pub(super) fn sync_layers(&mut self) {
+    /// else has taken it by then. `after_rows` is for the call that follows the building of
+    /// rows: an overlay written in a row of a list that is not built any more is gone with it,
+    /// and gets its `on_dismiss` so the app learns that it closed.
+    pub(super) fn sync_layers(&mut self, after_rows: bool) {
         let live: Vec<usize> = (0..self.nodes.len())
             .filter(|&i| self.nodes[i].props.takes_input() && !self.is_leaving(i))
             .collect();
         let ids: Vec<NodeId> = live.iter().map(|&i| self.nodes[i].id).collect();
         let mut gone: Option<Option<NodeId>> = None;
+        let mut closed = Vec::new();
         let mut kept = Vec::new();
-        for l in std::mem::take(&mut self.layers) {
-            if ids.contains(&l.id) {
+        for mut l in std::mem::take(&mut self.layers) {
+            if let Some(k) = ids.iter().position(|&id| id == l.id) {
+                l.dismiss = self.nodes[live[k]]
+                    .props
+                    .overlay
+                    .as_deref()
+                    .and_then(|o| o.on_dismiss.clone());
                 kept.push(l);
-            } else if gone.is_none() {
-                // The first to close is the outermost: what had the focus before it is the
-                // place to go back to.
-                gone = Some(l.back);
+            } else {
+                if after_rows
+                    && l.row.is_some_and(|r| self.row_unbuilt(r))
+                    && let Some(h) = l.dismiss.clone()
+                {
+                    closed.push(h);
+                }
+                if gone.is_none() {
+                    // The first to close is the outermost: what had the focus before it is the
+                    // place to go back to.
+                    gone = Some(l.back);
+                }
             }
         }
         self.layers = kept;
@@ -102,13 +123,54 @@ impl<S> Runtime<S> {
         for &i in &live {
             let id = self.nodes[i].id;
             if self.layers.iter().all(|l| l.id != id) {
-                self.layers.push(Layer {
+                let layer = Layer {
                     id,
                     back: self.focus,
-                });
+                    row: self.list_row_of(i),
+                    dismiss: self.nodes[i]
+                        .props
+                        .overlay
+                        .as_deref()
+                        .and_then(|o| o.on_dismiss.clone()),
+                };
+                self.layers.push(layer);
                 self.focus_into(i);
             }
         }
+        for h in closed {
+            self.act(|s, a| h(s, a));
+        }
+    }
+
+    /// The row of a list that node `i` is in, the nearest one.
+    fn list_row_of(&self, i: usize) -> Option<NodeId> {
+        let mut at = i;
+        while let Some(p) = self.nodes[at].parent {
+            if self.nodes[p].list.is_some() {
+                return Some(self.nodes[at].id);
+            }
+            at = p;
+        }
+        None
+    }
+
+    /// The row is not in its list any more, or is a placeholder there.
+    fn row_unbuilt(&self, row: NodeId) -> bool {
+        let Some(i) = self.index_of(row) else {
+            return true;
+        };
+        let Some(li) = self.nodes[i].parent else {
+            return true;
+        };
+        let Some(l) = self.nodes[li].list.as_deref() else {
+            return true;
+        };
+        self.nodes[li]
+            .children
+            .iter()
+            .position(|&c| c == i)
+            .and_then(|k| l.idx.get(k))
+            .is_none_or(|r| l.placeholders.contains(r))
     }
 
     /// Gives the focus to what an overlay that opened asks for, or the first thing in it that
