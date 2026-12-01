@@ -168,7 +168,7 @@ pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{MenuItem, SelectOption, context_menu, menu, select};
 pub use proxy::Proxy;
-pub use rich::{Family, Span, inline_box, inline_image, rich, span};
+pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
 pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Runtime};
 pub use scroll::{ScrollState, WheelSettings};
 pub use select::CopySep;

@@ -11,12 +11,14 @@
 //! Why not a crate: the one measured (a grammar-file engine with its default pack, built in
 //! release against an empty program) adds 2.8 MB to the binary, takes 19 ms to colour its first
 //! line, and has no grammar for TypeScript, TOML or Swift. These tokenisers start at once (the
-//! first line takes tens of microseconds) and cover all eighteen languages; this whole crate,
+//! first line takes tens of microseconds) and cover every language of the table (a data-driven list: names, words and comments of each); this whole crate,
 //! with its parser, adds about 0.4 MB to the release gallery. They do not parse: they colour
 //! comments, strings, numbers, keywords, names of types and functions, and punctuation, which
 //! is what a reader of a chat reply looks for.
 
 use std::ops::Range;
+
+mod langs;
 
 /// What a piece of code is, for the colour it gets.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -50,30 +52,127 @@ impl Token {
     }
 }
 
-/// The languages that are coloured.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Lang {
-    Rust,
-    Python,
-    JavaScript,
-    TypeScript,
+/// How a language is read: by the tokeniser for the languages that read as code, which a
+/// [`Spec`] tells apart, or by one written for a language of its own.
+#[derive(Clone, Copy)]
+enum Engine {
+    Code(&'static Spec),
     Json,
-    Bash,
     Toml,
     Yaml,
     Html,
     Css,
-    Sql,
-    Go,
-    C,
-    Cpp,
-    Java,
-    Swift,
     Markdown,
     Diff,
+    Ini,
+    Dockerfile,
+    Makefile,
+}
+
+/// One row of the table of languages.
+struct Grammar {
+    lang: Lang,
+    /// What the language is called.
+    label: &'static str,
+    /// What a code fence may call it, lower case.
+    names: &'static [&'static str],
+    engine: Engine,
+}
+
+/// The one list of languages: each row makes a variant of [`Lang`], and is the language's name,
+/// the names a fence calls it and the way it is read.
+macro_rules! languages {
+    ($($variant:ident: $label:literal, [$($name:literal),+], $engine:expr;)+) => {
+        /// The languages that are coloured.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        pub enum Lang {
+            $($variant),+
+        }
+
+        impl Lang {
+            /// Every language, in the order of the table.
+            pub const ALL: &'static [Lang] = &[$(Lang::$variant),+];
+        }
+
+        /// In the order of `Lang`, which `grammar` relies on.
+        static GRAMMARS: &[Grammar] = &[
+            $(Grammar {
+                lang: Lang::$variant,
+                label: $label,
+                names: &[$($name),+],
+                engine: $engine,
+            }),+
+        ];
+    };
+}
+
+languages! {
+    Rust: "Rust", ["rust", "rs"], Engine::Code(&RUST);
+    Python: "Python", ["python", "py", "python3", "py3", "pyi"], Engine::Code(&PYTHON);
+    JavaScript: "JavaScript", ["javascript", "js", "jsx", "mjs", "cjs", "node"], Engine::Code(&JS);
+    TypeScript: "TypeScript", ["typescript", "ts", "tsx", "mts", "cts"], Engine::Code(&TS);
+    Json: "JSON", ["json", "jsonc", "json5", "jsonl"], Engine::Json;
+    Bash: "Shell", ["bash", "sh", "shell", "zsh", "console", "shell-session", "fish"], Engine::Code(&BASH);
+    Toml: "TOML", ["toml"], Engine::Toml;
+    Yaml: "YAML", ["yaml", "yml"], Engine::Yaml;
+    Html: "HTML", ["html", "htm", "xml", "svg", "xhtml"], Engine::Html;
+    Css: "CSS", ["css", "scss", "less", "sass"], Engine::Css;
+    Sql: "SQL", ["sql", "sqlite"], Engine::Code(&SQL);
+    Go: "Go", ["go", "golang"], Engine::Code(&GO);
+    C: "C", ["c", "h"], Engine::Code(&C);
+    Cpp: "C++", ["cpp", "c++", "cc", "cxx", "hpp", "hh", "hxx"], Engine::Code(&CPP);
+    Java: "Java", ["java"], Engine::Code(&JAVA);
+    Swift: "Swift", ["swift"], Engine::Code(&SWIFT);
+    Markdown: "Markdown", ["markdown", "md"], Engine::Markdown;
+    Diff: "Diff", ["diff", "patch"], Engine::Diff;
+    Kotlin: "Kotlin", ["kotlin", "kt", "kts"], Engine::Code(&langs::KOTLIN);
+    CSharp: "C#", ["csharp", "cs", "c#"], Engine::Code(&langs::CSHARP);
+    Php: "PHP", ["php"], Engine::Code(&langs::PHP);
+    Ruby: "Ruby", ["ruby", "rb"], Engine::Code(&langs::RUBY);
+    Lua: "Lua", ["lua"], Engine::Code(&langs::LUA);
+    Dart: "Dart", ["dart"], Engine::Code(&langs::DART);
+    Scala: "Scala", ["scala", "sc"], Engine::Code(&langs::SCALA);
+    Elixir: "Elixir", ["elixir", "ex", "exs"], Engine::Code(&langs::ELIXIR);
+    Haskell: "Haskell", ["haskell", "hs"], Engine::Code(&langs::HASKELL);
+    Zig: "Zig", ["zig"], Engine::Code(&langs::ZIG);
+    Dockerfile: "Dockerfile", ["dockerfile", "docker", "containerfile"], Engine::Dockerfile;
+    Makefile: "Makefile", ["makefile", "make", "mk"], Engine::Makefile;
+    Ini: "INI", ["ini", "cfg", "conf", "properties", "dotenv", "env"], Engine::Ini;
+    PowerShell: "PowerShell", ["powershell", "pwsh", "ps1"], Engine::Code(&langs::POWERSHELL);
+    GraphQl: "GraphQL", ["graphql", "gql"], Engine::Code(&langs::GRAPHQL);
+    Protobuf: "Protobuf", ["protobuf", "proto", "proto3"], Engine::Code(&langs::PROTOBUF);
+    Nix: "Nix", ["nix"], Engine::Code(&langs::NIX);
+    R: "R", ["r", "rscript"], Engine::Code(&langs::R);
+    Julia: "Julia", ["julia", "jl"], Engine::Code(&langs::JULIA);
+    Perl: "Perl", ["perl", "pl", "pm"], Engine::Code(&langs::PERL);
+    Clojure: "Clojure", ["clojure", "clj", "cljs", "cljc", "edn"], Engine::Code(&langs::CLOJURE);
+    OCaml: "OCaml", ["ocaml", "ml", "mli"], Engine::Code(&langs::OCAML);
+    FSharp: "F#", ["fsharp", "fs", "f#", "fsx"], Engine::Code(&langs::FSHARP);
+    ObjC: "Objective-C", ["objc", "objective-c", "objectivec", "mm"], Engine::Code(&langs::OBJC);
+    Hcl: "HCL", ["hcl", "terraform", "tf", "tfvars"], Engine::Code(&langs::HCL);
+    Vue: "Vue", ["vue"], Engine::Html;
+    Svelte: "Svelte", ["svelte"], Engine::Html;
+    Postgres: "PostgreSQL", ["postgres", "postgresql", "pgsql", "plpgsql", "psql"], Engine::Code(&langs::POSTGRES);
+    MySql: "MySQL", ["mysql", "mariadb"], Engine::Code(&langs::MYSQL);
+    TSql: "T-SQL", ["tsql", "t-sql", "mssql", "sqlserver"], Engine::Code(&langs::TSQL);
+    PlSql: "PL/SQL", ["plsql", "oracle", "oraclesql"], Engine::Code(&langs::PLSQL);
 }
 
 impl Lang {
+    fn grammar(self) -> &'static Grammar {
+        &GRAMMARS[self as usize]
+    }
+
+    /// What the language is called, for a label: `Rust`, `C#`, `T-SQL`.
+    pub fn label(self) -> &'static str {
+        self.grammar().label
+    }
+
+    /// The names a code fence may give the language, lower case.
+    pub fn names(self) -> &'static [&'static str] {
+        self.grammar().names
+    }
+
     /// The language a code fence's info string names (`rust`, `rs`, `py`, `shell`, ...),
     /// case apart. `None` for any other, which is drawn plain.
     pub fn from_name(name: &str) -> Option<Lang> {
@@ -86,49 +185,11 @@ impl Lang {
             *d = s.to_ascii_lowercase();
         }
         let key = std::str::from_utf8(&lower[..name.len()]).ok()?;
-        Some(match key {
-            "rust" | "rs" => Lang::Rust,
-            "python" | "py" | "python3" | "py3" => Lang::Python,
-            "javascript" | "js" | "jsx" | "mjs" | "cjs" | "node" => Lang::JavaScript,
-            "typescript" | "ts" | "tsx" | "mts" => Lang::TypeScript,
-            "json" | "jsonc" | "json5" | "jsonl" => Lang::Json,
-            "bash" | "sh" | "shell" | "zsh" | "console" | "shell-session" | "fish" => Lang::Bash,
-            "toml" => Lang::Toml,
-            "yaml" | "yml" => Lang::Yaml,
-            "html" | "htm" | "xml" | "svg" | "xhtml" => Lang::Html,
-            "css" | "scss" | "less" => Lang::Css,
-            "sql" | "mysql" | "postgres" | "postgresql" | "sqlite" | "plsql" => Lang::Sql,
-            "go" | "golang" => Lang::Go,
-            "c" | "h" => Lang::C,
-            "cpp" | "c++" | "cc" | "cxx" | "hpp" | "hh" | "hxx" => Lang::Cpp,
-            "java" => Lang::Java,
-            "swift" => Lang::Swift,
-            "markdown" | "md" => Lang::Markdown,
-            "diff" | "patch" => Lang::Diff,
-            _ => return None,
-        })
+        GRAMMARS
+            .iter()
+            .find(|g| g.names.contains(&key))
+            .map(|g| g.lang)
     }
-
-    pub const ALL: [Lang; 18] = [
-        Lang::Rust,
-        Lang::Python,
-        Lang::JavaScript,
-        Lang::TypeScript,
-        Lang::Json,
-        Lang::Bash,
-        Lang::Toml,
-        Lang::Yaml,
-        Lang::Html,
-        Lang::Css,
-        Lang::Sql,
-        Lang::Go,
-        Lang::C,
-        Lang::Cpp,
-        Lang::Java,
-        Lang::Swift,
-        Lang::Markdown,
-        Lang::Diff,
-    ];
 }
 
 /// What a line leaves behind for the next one.
@@ -146,6 +207,14 @@ pub enum State {
     Rule(u8),
     /// In a fenced block of Markdown.
     Fence,
+    /// In a long string (the one of `Spec::longs` at this place) that goes on over the
+    /// line's end.
+    Long(u8),
+    /// The line goes on on the next, which is not the start of a command.
+    Cont,
+    /// In the text of a `<script>` (0, or 2 in a block comment this deep) or `<style>` (1, or
+    /// 3 in a comment) of HTML, with the depth of its rule.
+    Embed(u8, u8),
 }
 
 /// How a multi-line string ends.
@@ -162,25 +231,18 @@ pub enum Close {
 /// The tokens of one line, and the state it ends in.
 pub fn tokenize(lang: Lang, line: &str, state: State) -> (Vec<Token>, State) {
     let mut lx = Lexer::new(line);
-    let end = match lang {
-        Lang::Rust => code(&RUST, &mut lx, state),
-        Lang::Python => code(&PYTHON, &mut lx, state),
-        Lang::JavaScript => code(&JS, &mut lx, state),
-        Lang::TypeScript => code(&TS, &mut lx, state),
-        Lang::Go => code(&GO, &mut lx, state),
-        Lang::C => code(&C, &mut lx, state),
-        Lang::Cpp => code(&CPP, &mut lx, state),
-        Lang::Java => code(&JAVA, &mut lx, state),
-        Lang::Swift => code(&SWIFT, &mut lx, state),
-        Lang::Bash => code(&BASH, &mut lx, state),
-        Lang::Sql => code(&SQL, &mut lx, state),
-        Lang::Json => json(&mut lx, state),
-        Lang::Toml => toml(&mut lx, state),
-        Lang::Yaml => yaml(&mut lx, state),
-        Lang::Html => html(&mut lx, state),
-        Lang::Css => css(&mut lx, state),
-        Lang::Markdown => markdown(&mut lx, state),
-        Lang::Diff => diff(&mut lx, state),
+    let end = match lang.grammar().engine {
+        Engine::Code(spec) => code(spec, &mut lx, state),
+        Engine::Json => json(&mut lx, state),
+        Engine::Toml => toml(&mut lx, state),
+        Engine::Yaml => yaml(&mut lx, state),
+        Engine::Html => html(&mut lx, state),
+        Engine::Css => css(&mut lx, state),
+        Engine::Markdown => markdown(&mut lx, state),
+        Engine::Diff => diff(&mut lx, state),
+        Engine::Ini => langs::ini(&mut lx, state),
+        Engine::Dockerfile => langs::dockerfile(&mut lx, state),
+        Engine::Makefile => langs::makefile(&mut lx, state),
     };
     (lx.out, end)
 }
@@ -280,6 +342,26 @@ impl<'a> Lexer<'a> {
     fn word(&mut self) -> Range<usize> {
         let start = self.i;
         while self.i < self.b.len() && is_ident(self.b[self.i]) {
+            self.i += 1;
+        }
+        start..self.i
+    }
+
+    /// The name from here, as the language writes one: with the bytes it allows inside, and
+    /// the `?` or `!` it may end in.
+    fn word_of(&mut self, spec: &Spec) -> Range<usize> {
+        let start = self.i;
+        while self.i < self.b.len() {
+            let c = self.b[self.i];
+            let inside =
+                spec.inner.contains(&c) && self.b.get(self.i + 1).is_some_and(|&n| is_ident(n));
+            if is_ident(c) || inside {
+                self.i += 1;
+            } else {
+                break;
+            }
+        }
+        if spec.suffix && matches!(self.at(0), b'?' | b'!') && self.at(1) != b'=' {
             self.i += 1;
         }
         start..self.i
@@ -403,6 +485,24 @@ struct Spec {
     /// of a type.
     fn_words: &'static [&'static str],
     type_words: &'static [&'static str],
+    /// Strings that go from the first text to the second, over lines (Lua's `[[`, Nix's `''`).
+    longs: &'static [(&'static str, &'static str)],
+    /// What a dialect adds to `keywords`.
+    more: &'static [&'static str],
+    /// A name may hold these bytes inside it, before a letter or digit (`-` of a cmdlet, `.` of R).
+    inner: &'static [u8],
+    /// A name may end in `?` or `!` (Ruby, Elixir, Clojure, Julia).
+    suffix: bool,
+    /// `:name` is a symbol or an atom.
+    symbols: bool,
+    /// A name just after `(` is a call (a Lisp).
+    lisp: bool,
+    /// A name with a `-` in it that starts with a capital is a command (`Get-Item`).
+    cmdlets: bool,
+    /// A name at the start of a line with `::` after it is a function (a type signature).
+    sigs: bool,
+    /// `<Tag` and `</Tag` of JSX.
+    jsx: bool,
 }
 
 const NONE: &[&str] = &[];
@@ -433,6 +533,15 @@ const BASE: Spec = Spec {
         "impl",
         "union",
     ],
+    longs: &[],
+    more: NONE,
+    inner: b"",
+    suffix: false,
+    symbols: false,
+    lisp: false,
+    cmdlets: false,
+    sigs: false,
+    jsx: false,
 };
 
 static RUST: Spec = Spec {
@@ -566,6 +675,7 @@ static JS: Spec = Spec {
     ],
     quotes: b"\"'`",
     multi: b"`",
+    jsx: true,
     fn_words: &["function"],
     type_words: &["class", "extends"],
     ..BASE
@@ -643,6 +753,7 @@ static TS: Spec = Spec {
     ],
     quotes: b"\"'`",
     multi: b"`",
+    jsx: true,
     fn_words: &["function"],
     type_words: &[
         "class",
@@ -1019,7 +1130,7 @@ static BASH: Spec = Spec {
     ..BASE
 };
 
-static SQL: Spec = Spec {
+const SQL: Spec = Spec {
     keywords: &[
         "select",
         "from",
@@ -1156,6 +1267,10 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
             let start = 0;
             state = lx.string_body(start, quote, close);
         }
+        State::Long(i) => {
+            let close = spec.longs.get(usize::from(i)).map_or("", |l| l.1);
+            state = long_string(lx, 0, close, i);
+        }
         _ => {}
     }
     let mut prev_word = "";
@@ -1171,17 +1286,23 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
             continue;
         }
         let at = lx.i;
-        // Comments.
-        if spec.line_comments.iter().any(|lc| lx.starts_with(lc)) {
-            lx.push(at, lx.b.len(), Kind::Comment);
-            lx.i = lx.b.len();
-            return State::Normal;
-        }
+        // Comments: a block first, which a line comment may begin with (Lua's `--[[`).
         if let Some((open, close)) = spec.block
             && lx.starts_with(open)
         {
             lx.i += open.len();
             state = block_comment(spec, lx, at, 1, close);
+            continue;
+        }
+        if spec.line_comments.iter().any(|lc| lx.starts_with(lc)) {
+            lx.push(at, lx.b.len(), Kind::Comment);
+            lx.i = lx.b.len();
+            return State::Normal;
+        }
+        if let Some(i) = spec.longs.iter().position(|l| lx.starts_with(l.0)) {
+            lx.i += spec.longs[i].0.len();
+            state = long_string(lx, at, spec.longs[i].1, i as u8);
+            prev_word = "";
             continue;
         }
         // Rust attributes.
@@ -1257,7 +1378,7 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
             continue;
         }
         if is_ident_start(c) {
-            let r = lx.word();
+            let r = lx.word_of(spec);
             let w = &lx.line[r.clone()];
             // A prefix of a string: `r"..."`, `b'x'`, `f"..."`, `r#"..."#`.
             if matches!(w, "r" | "b" | "br" | "rb" | "f" | "u" | "rf" | "fr" | "ur")
@@ -1289,7 +1410,10 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
                 }
             }
             let after = lx.at(0);
-            let kind = if listed(spec.keywords, w, spec.case_blind) {
+            let call = spec.lisp && at > 0 && lx.b[at - 1] == b'(';
+            let kind = if listed(spec.keywords, w, spec.case_blind)
+                || listed(spec.more, w, spec.case_blind)
+            {
                 if spec.commands {
                     command = matches!(
                         w,
@@ -1306,6 +1430,11 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
                 Kind::Function
             } else if spec.rust && after == b'!' && matches!(lx.at(1), b'(' | b'[' | b'{') {
                 lx.i += 1;
+                Kind::Function
+            } else if call
+                || (spec.cmdlets && w.contains('-') && w.as_bytes()[0].is_ascii_uppercase())
+                || (spec.sigs && at == 0 && lx.line[lx.i..].trim_start().starts_with("::"))
+            {
                 Kind::Function
             } else if after == b'(' && !spec.commands {
                 if listed(spec.types, w, spec.case_blind) {
@@ -1330,6 +1459,23 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
             };
             continue;
         }
+        // A symbol or an atom: `:name`, not the second colon of `::`.
+        if spec.symbols
+            && c == b':'
+            && is_ident_start(lx.at(1))
+            && !(at > 0 && (is_ident(lx.b[at - 1]) || lx.b[at - 1] == b':'))
+        {
+            lx.i += 1;
+            lx.word_of(spec);
+            lx.push(at, lx.i, Kind::Type);
+            prev_word = "";
+            continue;
+        }
+        // The name of a tag in JSX: `<Button`, `</div`, not a comparison.
+        if spec.jsx && c == b'<' && jsx_tag(lx) {
+            prev_word = "";
+            continue;
+        }
         if spec.at_names && c == b'@' && is_ident_start(lx.at(1)) {
             lx.i += 1;
             lx.word();
@@ -1350,6 +1496,54 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
         prev_word = "";
     }
     state
+}
+
+/// Reads a long string from `lx.i` to `close` or the line's end; it began at `start`.
+fn long_string(lx: &mut Lexer, start: usize, close: &str, id: u8) -> State {
+    while !lx.done() {
+        if lx.starts_with(close) {
+            lx.i += close.len();
+            lx.push(start, lx.i, Kind::String);
+            return State::Normal;
+        }
+        lx.i += 1;
+    }
+    lx.push(start, lx.b.len(), Kind::String);
+    State::Long(id)
+}
+
+/// A JSX tag's start at `<`: the name coloured, and `lx.i` after it; `false` (nothing moved)
+/// where `<` is a comparison, which a name or number before it tells.
+fn jsx_tag(lx: &mut Lexer) -> bool {
+    let at = lx.i;
+    let before = lx.line[..at].trim_end().bytes().next_back();
+    if before.is_some_and(|b| is_ident(b) || matches!(b, b')' | b']')) {
+        return false;
+    }
+    let mut j = at + 1;
+    if lx.b.get(j) == Some(&b'/') {
+        j += 1;
+    }
+    if !lx
+        .b
+        .get(j)
+        .is_some_and(|&b| b.is_ascii_alphabetic() || b == b'>')
+    {
+        return false;
+    }
+    lx.push(at, j, Kind::Punct);
+    let start = j;
+    while j < lx.b.len() && (is_ident(lx.b[j]) || matches!(lx.b[j], b'.' | b'-' | b':')) {
+        j += 1;
+    }
+    let kind = if lx.b[start..j].first().is_some_and(u8::is_ascii_uppercase) {
+        Kind::Type
+    } else {
+        Kind::Keyword
+    };
+    lx.push(start, j, kind);
+    lx.i = j;
+    true
 }
 
 /// Reads a block comment from `lx.i`, at `depth` levels, that started at `start` (or at the
@@ -1622,6 +1816,10 @@ fn html(lx: &mut Lexer, mut state: State) -> State {
         state = html_tag(lx, q);
     }
     while !lx.done() {
+        if let State::Embed(kind, depth) = state {
+            state = html_embed(lx, kind, depth);
+            continue;
+        }
         if state != State::Normal {
             return state;
         }
@@ -1643,7 +1841,26 @@ fn html(lx: &mut Lexer, mut state: State) -> State {
                     lx.i += 1;
                 }
                 lx.push(w, lx.i, Kind::Keyword);
+                let name = &lx.line[w..lx.i];
+                let opens = lx.b[at + 1] != b'/';
+                let embedded = if !opens {
+                    None
+                } else if name.eq_ignore_ascii_case("script") {
+                    Some(0)
+                } else if name.eq_ignore_ascii_case("style") {
+                    Some(1)
+                } else {
+                    None
+                };
                 state = html_tag(lx, 0);
+                // The text of a script or a style is read as the language it is.
+                if let Some(kind) = embedded
+                    && state == State::Normal
+                    && lx.b[lx.i - 1] == b'>'
+                    && lx.b.get(lx.i.wrapping_sub(2)) != Some(&b'/')
+                {
+                    state = State::Embed(kind, 0);
+                }
             }
             b'&' => {
                 lx.i += 1;
@@ -1659,6 +1876,52 @@ fn html(lx: &mut Lexer, mut state: State) -> State {
         }
     }
     state
+}
+
+/// The text of a `<script>` (kind 0, 2) or `<style>` (1, 3) from here to its closing tag or
+/// the line's end, in the colours of the language it is. A comment or a rule that goes on over
+/// the line's end is kept (kinds 2 and 3, and the rule's depth); a string is not.
+fn html_embed(lx: &mut Lexer, kind: u8, depth: u8) -> State {
+    let close: &[u8] = if kind.is_multiple_of(2) {
+        b"</script"
+    } else {
+        b"</style"
+    };
+    let from = lx.i;
+    let end = (from..lx.b.len())
+        .find(|&i| {
+            lx.b[i..]
+                .get(..close.len())
+                .is_some_and(|w| w.eq_ignore_ascii_case(close))
+        })
+        .unwrap_or(lx.b.len());
+    let mut inner = Lexer::new(&lx.line[..end]);
+    inner.i = from;
+    let left = match kind {
+        0 => code(&JS, &mut inner, State::Normal),
+        2 => code(&JS, &mut inner, State::Block(depth)),
+        1 => css(
+            &mut inner,
+            if depth > 0 {
+                State::Rule(depth)
+            } else {
+                State::Normal
+            },
+        ),
+        _ => css(&mut inner, State::Block(depth)),
+    };
+    lx.out.append(&mut inner.out);
+    lx.i = end;
+    if end < lx.b.len() {
+        return State::Normal;
+    }
+    match (kind.is_multiple_of(2), left) {
+        (true, State::Block(d)) => State::Embed(2, d),
+        (false, State::Block(d)) => State::Embed(3, d),
+        (false, State::Rule(d)) => State::Embed(1, d),
+        (true, _) => State::Embed(0, 0),
+        (false, _) => State::Embed(1, 0),
+    }
 }
 
 fn html_comment(lx: &mut Lexer, start: usize) -> State {
@@ -2131,7 +2394,7 @@ mod tests {
         assert_eq!(Lang::from_name("c++"), Some(Lang::Cpp));
         assert_eq!(Lang::from_name("klingon"), None);
         assert_eq!(Lang::from_name(""), None);
-        for l in Lang::ALL {
+        for &l in Lang::ALL {
             let _ = tokenize(l, "", State::Normal);
         }
     }

@@ -28,7 +28,7 @@ use crate::keep::{self, Node, NodeId, Trail};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
 use crate::proxy::{Choices, Proxy, Shared};
-use crate::rich::{self, Spec};
+use crate::rich::{self, LinkHover, Spec};
 use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
 use crate::shortcuts::Shortcuts;
@@ -1677,6 +1677,9 @@ impl<S: 'static> Runtime<S> {
         self.tip_follow(path);
         let mut left = Vec::new();
         let mut entered = Vec::new();
+        // The links the pointer left and came over: what to tell, and where each is.
+        let mut links_left = Vec::new();
+        let mut links_entered = Vec::new();
         let mut changed = false;
         for (i, n) in self.nodes.iter_mut().enumerate() {
             let now = path.binary_search(&i).is_ok();
@@ -1698,6 +1701,14 @@ impl<S: 'static> Runtime<S> {
             if let Some(h) = &n.props.on_hover {
                 if now { &mut entered } else { &mut left }.push(h.clone());
             }
+            if let (Some(h), Some(l)) = (&n.props.on_link_hover, &n.props.link) {
+                let hover = (l.url.clone(), n.props.label.clone().unwrap_or_default());
+                if now {
+                    links_entered.push((h.clone(), hover, i));
+                } else {
+                    links_left.push(h.clone());
+                }
+            }
         }
         // Something that shows on hover shows or goes.
         if changed && self.nodes.iter().any(|n| n.props.reveal) {
@@ -1710,6 +1721,14 @@ impl<S: 'static> Runtime<S> {
             .chain(entered.iter().map(|h| (h, true)))
         {
             self.act(|s, a| h(s, a, on));
+        }
+        for h in &links_left {
+            self.act(|s, a| h(s, a, None));
+        }
+        for (h, (url, label), i) in links_entered {
+            let rect = self.on_screen(i);
+            let hover = LinkHover { url, label, rect };
+            self.act(|s, a| h(s, a, Some(&hover)));
         }
     }
 

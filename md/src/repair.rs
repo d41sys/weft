@@ -9,6 +9,8 @@
 //!   backticks, a fence that has no newline) is left out until it is more;
 //! - an unclosed `**`, `*`, `_`, `~~`, `` ` `` or link `[text](par` is closed at the end, so
 //!   it parses as the closed form would; one that has no text after it yet is left out;
+//! - a formula that is not closed (`$x^2`, `$$` and the lines after it) is closed at the end, and a
+//!   command in it that is half typed (`\\fra`) is left out until it is a command;
 //! - an open code fence ends without its closing line, and a closing line half typed is left out.
 //!
 //! Only the open block is changed, and only at its end: what comes before is the text as written.
@@ -104,7 +106,7 @@ fn could_become_more(line: &str) -> bool {
     if s.len() < 3 && (s.bytes().all(|b| b == b'`') || s.bytes().all(|b| b == b'~')) {
         return true;
     }
-    s.starts_with("```") || s.starts_with("~~~") || s.starts_with('|')
+    s == "$" || s == "$$" || s.starts_with("```") || s.starts_with("~~~") || s.starts_with('|')
 }
 
 /// What the complete lines of a block say about fences.
@@ -191,6 +193,8 @@ enum Kind {
     Dest(u8),
     /// A `[` that no `]` has met.
     Bracket,
+    /// A formula opened by this many `$` (1 in line, 2 of its own), not closed.
+    Math(usize),
 }
 
 #[derive(Debug)]
@@ -309,6 +313,32 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
                 }
                 i += n;
             }
+            b'$' => {
+                let n = b[i..].iter().take_while(|&&x| x == b'$').count();
+                if n > 2 {
+                    i += n;
+                    continue;
+                }
+                let next = seg[i + n..].chars().next();
+                // A `$` with a space after it opens nothing. One that nothing closes yet is a
+                // formula only when what follows reads as TeX (`$x^2`, `$\\alpha`, `$a_i`): `$5`
+                // and `$HOME` are words, and are not drawn as a formula while they arrive.
+                let opens = n == 2 || next.is_none_or(|c| !c.is_whitespace());
+                let tex_like = n == 2 || seg[i + n..].contains(['\\', '^', '_', '{']);
+                match math_end(b, i + n, n) {
+                    _ if !opens => i += n,
+                    Some(end) => i = end,
+                    None if !tex_like && next.is_some() => i += n,
+                    None => {
+                        st.push(Open {
+                            kind: Kind::Math(n),
+                            pos: i,
+                            end: i + n,
+                        });
+                        break;
+                    }
+                }
+            }
             b'[' => {
                 st.push(Open {
                     kind: Kind::Bracket,
@@ -341,10 +371,20 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
     }
     // A mark with nothing after it yet is not drawn; the others are closed after the text.
     let mut keep = stray.unwrap_or(seg.len());
+    // A command that is half typed in a formula is not drawn until it is a command.
+    if let Some(o) = st.last()
+        && matches!(o.kind, Kind::Math(_))
+        && let Some(at) = crate::math::partial_command(&seg[o.end..keep])
+    {
+        keep = o.end + at;
+    }
     loop {
         let t = seg[..keep].trim_end().len();
         match st.last() {
-            Some(o) if matches!(o.kind, Kind::Mark { .. } | Kind::Code(_)) && o.end >= t => {
+            Some(o)
+                if matches!(o.kind, Kind::Mark { .. } | Kind::Code(_) | Kind::Math(_))
+                    && o.end >= t =>
+            {
                 keep = o.pos;
                 st.pop();
             }
@@ -360,6 +400,11 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
         match o.kind {
             Kind::Mark { ch, left } => suffix.extend(std::iter::repeat_n(ch as char, left)),
             Kind::Code(n) => suffix.extend(std::iter::repeat_n('`', n)),
+            Kind::Math(n) => {
+                // A formula's braces are in pairs, or it does not end where its signs are.
+                suffix.extend(std::iter::repeat_n('}', open_braces(&seg[o.end..keep])));
+                suffix.extend(std::iter::repeat_n('$', n));
+            }
             Kind::Dest(q) => {
                 if q != 0 {
                     suffix.push(q as char);
@@ -375,6 +420,49 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
     // Marks close against the last letter, not a space that came before them.
     let keep = seg[..keep].trim_end().len();
     Some((keep, suffix))
+}
+
+/// Where the formula that `n` dollar signs opened at `from` ends, after its closing signs: the
+/// next run of just `n` of them, not one that is escaped.
+fn math_end(b: &[u8], from: usize, n: usize) -> Option<usize> {
+    let mut j = from;
+    while j < b.len() {
+        match b[j] {
+            b'\\' => j += 2,
+            b'$' => {
+                let m = b[j..].iter().take_while(|&&x| x == b'$').count();
+                // A single `$` closes a formula when no space is before it and no digit after it:
+                // `$5 and $10` is two prices.
+                let closes = n == 2
+                    || (j > from
+                        && !b[j - 1].is_ascii_whitespace()
+                        && !b.get(j + 1).is_some_and(u8::is_ascii_digit));
+                if m == n && closes {
+                    return Some(j + m);
+                }
+                j += m;
+            }
+            _ => j += 1,
+        }
+    }
+    None
+}
+
+/// How many `{` of `tex` have no `}` after them.
+fn open_braces(tex: &str) -> usize {
+    let mut open = 0usize;
+    let mut chars = tex.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => {
+                chars.next();
+            }
+            '{' => open += 1,
+            '}' => open = open.saturating_sub(1),
+            _ => {}
+        }
+    }
+    open
 }
 
 /// What a line starts with that is not its text: how many bytes, and whether it begins a block

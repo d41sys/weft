@@ -16,13 +16,25 @@
 //! few looks (a bar or a soft quote, code with or without a line and a strip, a ruled or an open table),
 //! and `Markdown::prose` draws one message with prose tokens of its own.
 //!
+//! Code is coloured by one of forty-nine languages, from a single table (`highlight::Lang::ALL`);
+//! a name that is not in it stays plain. `$...$` and `$$...$$` are maths: a small subset of TeX,
+//! a formula of its own drawn from boxes, rules and small pictures, one in a line written as the
+//! text of the line. A closed `mermaid` fence that holds a flowchart or a sequence diagram is
+//! drawn as elements (and, while it is open or when it is not understood, it is the code block
+//! it was). For long replies, `readable_width` caps prose (code and tables keep the whole
+//! width), `soft_breaks` draws a line break as one, `break_words` decides what a word longer
+//! than a line does, `on_task` with `toggle_task` ticks a box in the text, and `on_link_hover`
+//! reports the link under the pointer and where it is drawn.
+//!
 //! The crate stays on top of the core: the core knows no parser.
 
 mod block;
 mod code;
+mod diagram;
 mod doc;
 pub mod highlight;
 mod html;
+mod math;
 mod repair;
 mod style;
 mod table;
@@ -31,3 +43,4 @@ mod view;
 pub use doc::Markdown;
 pub use html::to_html;
 pub use style::{CodeHeader, MdStyle, Quote, TableRules};
+pub use view::TaskToggle;

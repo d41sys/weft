@@ -1,0 +1,59 @@
+# The Markdown page below its document: more languages, formulas, diagrams and a long reply.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/markdown_tail.weft
+size 1100 6000
+press nav-markdown
+settle
+
+# Languages: each fence is coloured by its own, and the labels say which.
+expect langs/b1/label text = kotlin
+expect langs/b5/label text = haskell
+expect langs2/b1/label text = powershell
+expect langs2/b5/label text = tsx
+# A line that is longer than the narrow column is reached by scrolling it, not cut.
+expect langs2/b1/body max_x > 0
+scroll langs2/b1/body 0 60
+expect langs2/b1/body scroll_x = 60
+scroll langs2/b1/body 0 -60
+
+# Maths: a formula of its own is an image named by its source; one in a line is text.
+expect maths/b1 text contains ½
+expect maths/b2 role = image
+expect maths/b2/set h > 40
+expect maths/b6 text = Prices are not formulas: it costs $5 and then $6 more.
+
+# Diagrams: a flowchart, one with subgraphs, a sequence diagram; and text that is not read stays
+# the code it is.
+expect diagrams/b1/n0/t/l0 text = Start
+expect diagrams/b1/n1 w > 100
+expect diagrams/b2/g0 w > 100
+expect diagrams/b3/p0 w > 40
+expect diagrams/b3/m0/label/l0 text contains Hello
+expect diagrams/b4/label text = mermaid
+expect-missing diagrams/b4/n0
+
+# A long reply: prose is held to 520 px, the table is wider, a long word breaks, and the line
+# breaks are the ones that were typed.
+expect long/b1 w = 520
+expect long/b1 h = 110
+expect long/b4/box w > 600
+expect long/b2 h = 44
+
+# A task box is a control: pressing it asks the page, which changes the text.
+expect long/b3/i1/m checked = false
+press long/b3/i1/m
+expect long/b3/i1/m checked = true
+press long/b3/i1/m
+expect long/b3/i1/m checked = false
+
+# The pointer over a link reports it, and leaving takes it back.
+expect md-hover-log text = The pointer is over no link.
+move 320 5775
+settle
+expect md-hover-log text = Over https://example.org/hover
+move 700 5700
+settle
+expect md-hover-log text = The pointer is over no link.
+
+settle
+snapshot markdown-tail-light

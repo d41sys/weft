@@ -83,7 +83,7 @@ generic @0,0,1100,800
         image @997.32,344.5,13,13 deco
         text @1014.32,344.5,27.68,13 t="Copy"
       generic #reply/b4/body @258,367,804,104 sc=0,0,0,0 end
-       text #reply/b4/code @270,379,780,80 t="fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");\n}"
+       text #reply/b4/code @270,379,241.08,80 t="fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");\n}"
      text #reply/b5 @257,484,806,22 t="And a table:"
      generic #reply/b6 @257,518,806,63 sc=0,0,0,0 end
       generic @257,518,806,63

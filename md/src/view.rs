@@ -1,14 +1,16 @@
 //! Blocks to elements. Every look comes from the theme: the spacing between blocks, the size of
 //! a heading, the bar of a quote, the marks of a list, the surface of code.
 
+use std::collections::HashMap;
+use std::ops::Range;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, CopySep, Edges, El, ImageFit, Margin, Picture, Role, Span, TextAlign,
-    Theme, col, el, icon, image, rich, row, span, text,
+    Act, Align, Builtin, CopySep, Cursor, Edges, El, ImageFit, LinkHover, Margin, Picture,
+    PictureState, Role, Span, TextAlign, Theme, col, el, icon, image, rich, row, span, text,
 };
 
-use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, ImageBlock, Item, Run, STRIKE};
+use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, ImageBlock, Item, MATH, Run, STRIKE};
 use crate::style::{MdStyle, Quote};
 use crate::{code, table};
 
@@ -17,12 +19,29 @@ pub(crate) struct Opts<S> {
     /// The key the message's elements are named after.
     pub key: String,
     pub on_link: Option<Rc<dyn Fn(&mut S, &mut Act, &str)>>,
+    pub on_link_hover: Option<Rc<dyn Fn(&mut S, &mut Act, Option<&LinkHover>)>>,
+    pub on_task: Option<Rc<dyn Fn(&mut S, &mut Act, TaskToggle)>>,
     /// Turns the address of a picture into the picture to show, or says no.
     pub on_image: Option<Rc<dyn Fn(&str) -> Option<Picture>>>,
     pub image_max_height: Option<f32>,
     pub wrap_code: bool,
     pub code_max_height: Option<f32>,
+    /// Prose at the top of the message is no wider than this.
+    pub readable_width: Option<f32>,
+    /// A word too long for its line is broken to fit.
+    pub break_words: bool,
     pub style: MdStyle,
+}
+
+/// What pressing the box of a task list item asks for: where its mark is in the message's text,
+/// and what the mark becomes. Give it to [`Markdown::toggle_task`](crate::Markdown::toggle_task)
+/// to change the text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TaskToggle {
+    /// The bytes of the `[ ]` or `[x]` in the text of the message (`Markdown::source`).
+    pub range: Range<usize>,
+    /// What the item is after the press: done, or not.
+    pub done: bool,
 }
 
 impl<S> Clone for Opts<S> {
@@ -30,10 +49,14 @@ impl<S> Clone for Opts<S> {
         Opts {
             key: self.key.clone(),
             on_link: self.on_link.clone(),
+            on_link_hover: self.on_link_hover.clone(),
+            on_task: self.on_task.clone(),
             on_image: self.on_image.clone(),
             image_max_height: self.image_max_height,
             wrap_code: self.wrap_code,
             code_max_height: self.code_max_height,
+            readable_width: self.readable_width,
+            break_words: self.break_words,
             style: self.style,
         }
     }
@@ -76,6 +99,10 @@ impl Words {
     }
 }
 
+/// The pictures the app shows among the ones in a block (by the address as written), and how
+/// far each has got, as the window said when the block was asked for.
+pub(crate) type Pictures = HashMap<Rc<str>, (Picture, PictureState)>;
+
 /// What is needed to make elements from a block.
 pub(crate) struct Ctx<'a, S> {
     pub t: &'a Theme,
@@ -85,16 +112,27 @@ pub(crate) struct Ctx<'a, S> {
     pub ink: weft::Color,
     /// Containers around this block.
     pub depth: usize,
+    /// Where the block starts in the message's text.
+    pub base: usize,
+    pub pics: &'a Pictures,
 }
 
 impl<'a, S> Ctx<'a, S> {
-    pub fn new(t: &'a Theme, w: &'a Words, opts: &'a Opts<S>) -> Ctx<'a, S> {
+    pub fn new(
+        t: &'a Theme,
+        w: &'a Words,
+        opts: &'a Opts<S>,
+        base: usize,
+        pics: &'a Pictures,
+    ) -> Ctx<'a, S> {
         Ctx {
             t,
             w,
             opts,
             ink: t.colors.text_body,
             depth: 0,
+            base,
+            pics,
         }
     }
 
@@ -105,6 +143,8 @@ impl<'a, S> Ctx<'a, S> {
             opts: self.opts,
             ink,
             depth: self.depth + 1,
+            base: self.base,
+            pics: self.pics,
         }
     }
 }
@@ -123,6 +163,9 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
             }
             if r.flags & STRIKE != 0 {
                 s = s.strikethrough();
+            }
+            if r.flags & MATH != 0 {
+                s = s.serif();
             }
             if r.flags & CODE != 0 {
                 s = s
@@ -162,11 +205,18 @@ pub(crate) fn runs_el<S: 'static>(
         .font_size(size)
         .line_height(line)
         .color(cx.ink);
-    if has_link(runs)
-        && let Some(h) = &cx.opts.on_link
-    {
-        let h = Rc::clone(h);
-        e = e.on_link(move |s: &mut S, a: &mut Act, url: &str| h(s, a, url));
+    if !cx.opts.break_words {
+        e = e.break_words(false);
+    }
+    if has_link(runs) {
+        if let Some(h) = &cx.opts.on_link {
+            let h = Rc::clone(h);
+            e = e.on_link(move |s: &mut S, a: &mut Act, url: &str| h(s, a, url));
+        }
+        if let Some(h) = &cx.opts.on_link_hover {
+            let h = Rc::clone(h);
+            e = e.on_link_hover(move |s: &mut S, a: &mut Act, l: Option<&LinkHover>| h(s, a, l));
+        }
     }
     e
 }
@@ -177,6 +227,18 @@ pub(crate) fn align_of(a: crate::block::Align) -> TextAlign {
         crate::block::Align::Start => TextAlign::Start,
         crate::block::Align::Center => TextAlign::Center,
         crate::block::Align::End => TextAlign::End,
+    }
+}
+
+/// The element a block at the top of the message is: the block, with prose held to the
+/// readable width when the message has one.
+pub(crate) fn top<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
+    let e = block(b, key, cx);
+    match (cx.opts.readable_width, b) {
+        (Some(w), Block::Para(_) | Block::Heading(..) | Block::Quote(_) | Block::List { .. }) => {
+            e.max_w(w)
+        }
+        _ => e,
     }
 }
 
@@ -203,6 +265,8 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
         Block::Table(tb) => table::table(tb, key, cx),
         Block::Rule => rule(key, cx),
         Block::Image(i) => picture_block(i, key, cx),
+        Block::Math(tex) => crate::math::display(tex, key, cx),
+        Block::Diagram(d) => crate::diagram::view(&d.diagram, &d.source, key, cx),
         Block::Html(h) => {
             let t = cx.t;
             rich([span(h.as_str()).mono()])
@@ -214,24 +278,39 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
     }
 }
 
+/// How many lines of text tall the stand-in of a picture that is being read is.
+const STAND_IN_LINES: f32 = 6.0;
+
 /// A picture of a paragraph of its own: the one the app's `on_image` makes of its address,
 /// described to assistive tools by what the text says it shows. Where the app has none, or no
 /// hook, the paragraph of the stand-in.
 fn picture_block<S: 'static>(i: &ImageBlock, key: String, cx: &Ctx<S>) -> El<S> {
     let t = cx.t;
-    let Some(picture) = cx.opts.on_image.as_ref().and_then(|f| f(&i.src)) else {
+    // A picture the app does not show, or that could not be read, is the paragraph of its
+    // description.
+    let Some((picture, state)) = cx.pics.get(&i.src) else {
         return runs_el(&i.fallback, t.text.md.size, t.text.md.line, cx, key);
     };
+    if matches!(state, PictureState::Failed(_)) {
+        return runs_el(&i.fallback, t.text.md.size, t.text.md.line, cx, key);
+    }
     let label = if i.alt.is_empty() {
         cx.w.image.as_str()
     } else {
         i.alt.as_str()
     };
-    let mut pic = image::<S>(&picture)
+    let mut pic = image::<S>(picture)
         .key(key.clone())
         .fit(ImageFit::Contain)
         .radius(t.radii.medium)
         .label(label);
+    // While it is read the picture has a height of a few lines, as wide as the message: the
+    // quiet fill an image shows until it has its pixels is drawn there, so the text under it
+    // does not jump up and down when it arrives. When its size is known the box is its own.
+    if matches!(state, PictureState::Loading) {
+        let h = (t.text.md.line * STAND_IN_LINES).min(cx.opts.image_max_height.unwrap_or(f32::MAX));
+        pic = pic.h(h);
+    }
     if let Some(max) = cx.opts.image_max_height {
         pic = pic.max_h(max);
     }
@@ -406,7 +485,7 @@ fn list_item<S: 'static>(
 ) -> El<S> {
     let t = cx.t;
     let mark = match (item.task, start) {
-        (Some(done), _) => task_box(done, format!("{ik}/m"), cx),
+        (Some(done), _) => task_box(done, item.task_at.as_ref(), format!("{ik}/m"), cx),
         (None, Some(n)) => text(format!(
             "{}.",
             cx.w.formats.number((n + i as u64) as f64, 0)
@@ -462,7 +541,10 @@ fn list_box<S: 'static>(rows: Vec<El<S>>, key: String, gap: f32, cx: &Ctx<S>) ->
 }
 
 /// The box of a task list item, ticked or not.
-fn task_box<S: 'static>(done: bool, key: String, cx: &Ctx<S>) -> El<S> {
+///
+/// With the app's `on_task` it is a control: pressed, it says where its mark is and that it is
+/// to be the other.
+fn task_box<S: 'static>(done: bool, at: Option<&Range<usize>>, key: String, cx: &Ctx<S>) -> El<S> {
     let t = cx.t;
     let c = &t.colors;
     let side = 16.0;
@@ -475,6 +557,26 @@ fn task_box<S: 'static>(done: bool, key: String, cx: &Ctx<S>) -> El<S> {
         .shrink(0.0)
         .radius(4.0)
         .center();
+    let b = match (&cx.opts.on_task, at) {
+        (Some(h), Some(at)) => {
+            let h = Rc::clone(h);
+            let range = cx.base + at.start..cx.base + at.end;
+            b.cursor(Cursor::Pointer)
+                .focusable()
+                .focus_ring(c.focus_ring)
+                .on_press_with(move |s: &mut S, a: &mut Act| {
+                    h(
+                        s,
+                        a,
+                        TaskToggle {
+                            range: range.clone(),
+                            done: !done,
+                        },
+                    )
+                })
+        }
+        _ => b,
+    };
     // Level with the first line of text.
     let pad = ((t.text.md.line - side) / 2.0).max(0.0);
     let b = if done {

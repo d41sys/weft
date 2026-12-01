@@ -224,3 +224,23 @@ fn long_lines_scroll_or_wrap_as_asked() {
     );
     assert!(many.2 <= 400.0, "{}", many.2);
 }
+
+#[test]
+fn a_long_line_in_a_narrow_block_is_reached_by_scrolling() {
+    let line = "Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB } | Sort-Object Length";
+    let mut rt = from_text(&format!("```powershell\n{line}\n```"), 300.0);
+    let t = rt.tree();
+    let code = bounds(find(&t, "md/b1/code").unwrap());
+    let body = bounds(find(&t, "md/b1/body").unwrap());
+    // The line is as wide as it is and the block does not show all of it: it scrolls.
+    assert!(
+        code.2 > body.2,
+        "the line is {} wide in a body of {}",
+        code.2,
+        body.2
+    );
+    let max = find(&t, "md/b1/body").unwrap()["scroll"]["max_x"]
+        .as_f64()
+        .unwrap();
+    assert!(max > 0.0, "the block cannot be scrolled: {max}");
+}

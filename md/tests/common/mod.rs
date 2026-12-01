@@ -14,6 +14,11 @@ pub struct Doc {
     pub next: usize,
     /// The addresses of the links that were followed.
     pub followed: Vec<String>,
+    /// What the pointer over links reported: the link and where it is drawn, or `None` for
+    /// leaving.
+    pub hovers: Vec<Option<(String, weft::Rect)>>,
+    /// The task boxes that were pressed.
+    pub tasks: Vec<weft_md::TaskToggle>,
     /// Another message in the view, to see that two do not share keys.
     pub other: Option<Markdown<Doc>>,
 }
@@ -25,6 +30,8 @@ impl Doc {
             chunks: Vec::new(),
             next: 0,
             followed: Vec::new(),
+            hovers: Vec::new(),
+            tasks: Vec::new(),
             other: None,
         }
     }

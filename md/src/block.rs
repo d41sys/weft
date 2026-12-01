@@ -23,6 +23,8 @@ pub const STRIKE: u8 = 4;
 pub const CODE: u8 = 8;
 /// A picture: its description stands for it unless the app shows the picture.
 pub const IMAGE: u8 = 16;
+/// A formula written in line (`$x^2$`): set in the serif, with the signs Unicode has.
+pub const MATH: u8 = 32;
 
 /// Some text that looks one way.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -44,6 +46,8 @@ pub enum Align {
 pub struct Item {
     /// `Some` for an item of a task list: whether it is done.
     pub task: Option<bool>,
+    /// Where the `[ ]` or `[x]` of a task is, in bytes from the start of the top-level block.
+    pub task_at: Option<Range<usize>>,
     pub blocks: Vec<Block>,
 }
 
@@ -83,6 +87,16 @@ pub enum Block {
     Html(String),
     /// A paragraph of one picture and nothing else.
     Image(ImageBlock),
+    /// A formula of its own (`$$ ... $$`), as it is written in TeX.
+    Math(String),
+    /// A fenced `mermaid` block that is a diagram this reads, with the text it was made from.
+    Diagram(DiagramBlock),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct DiagramBlock {
+    pub diagram: crate::diagram::Diagram,
+    pub source: String,
 }
 
 /// A picture that is a paragraph of its own: the app may show it (`Markdown::on_image`), and
@@ -119,12 +133,22 @@ pub type Colourer<'a> = dyn FnMut(Option<Lang>, &str) -> Vec<Colour> + 'a;
 
 /// Parses `src` into its top-level blocks and the byte range each has in it. `refs` is read for
 /// reference links and added to.
-pub fn parse(src: &str, refs: &mut Refs, colour: &mut Colourer<'_>) -> Vec<(Range<usize>, Block)> {
-    let options =
-        Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
+///
+/// With `soft_breaks`, a line break inside a paragraph is a line break of the text; without, a
+/// space, as CommonMark has it.
+pub fn parse(
+    src: &str,
+    refs: &mut Refs,
+    colour: &mut Colourer<'_>,
+    soft_breaks: bool,
+) -> Vec<(Range<usize>, Block)> {
+    let options = Options::ENABLE_TABLES
+        | Options::ENABLE_STRIKETHROUGH
+        | Options::ENABLE_TASKLISTS
+        | Options::ENABLE_MATH;
     let known = refs.0.clone();
     let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
-    let mut b = Builder::new(colour);
+    let mut b = Builder::new(colour, soft_breaks, src);
     let mut iter = parser.into_offset_iter();
     for (event, range) in iter.by_ref() {
         b.event(event, range);
@@ -135,6 +159,26 @@ pub fn parse(src: &str, refs: &mut Refs, colour: &mut Colourer<'_>) -> Vec<(Rang
             .or_insert_with(|| def.dest.to_string());
     }
     b.finish()
+}
+
+/// Whether the source of a fenced block ends with the line that closes the fence: the same mark,
+/// at least as long as the one that opened it.
+fn fence_closed(block: &str) -> bool {
+    let block = block.trim_end();
+    let Some(first) = block.lines().next() else {
+        return false;
+    };
+    let Some(at) = first.find(['`', '~']) else {
+        return false;
+    };
+    let mark = first.as_bytes()[at];
+    let open = first[at..].bytes().take_while(|&b| b == mark).count();
+    if open < 3 || block.lines().count() < 2 {
+        return false;
+    }
+    let last = block.lines().last().unwrap_or("");
+    let last = last.trim_start_matches([' ', '>', '\t']);
+    last.len() >= open && last.bytes().all(|b| b == mark)
 }
 
 /// Finds the address of a reference link whose definition an earlier block made.
@@ -148,6 +192,37 @@ fn resolver<'a>(
     }
 }
 
+/// The addresses of the pictures that stand alone in a block or in the blocks inside it, in the
+/// order they are read.
+pub fn pictures(block: &Block, out: &mut Vec<Rc<str>>) {
+    match block {
+        Block::Image(i) => out.push(Rc::clone(&i.src)),
+        Block::Quote(blocks) => blocks.iter().for_each(|b| pictures(b, out)),
+        Block::List { items, .. } => items
+            .iter()
+            .flat_map(|i| &i.blocks)
+            .for_each(|b| pictures(b, out)),
+        _ => {}
+    }
+}
+
+/// Moves the places that blocks inside this one name from the start of the text to the start of
+/// the block.
+fn rebase(block: &mut Block, start: usize) {
+    match block {
+        Block::Quote(blocks) => blocks.iter_mut().for_each(|b| rebase(b, start)),
+        Block::List { items, .. } => {
+            for item in items {
+                if let Some(at) = &mut item.task_at {
+                    *at = at.start.saturating_sub(start)..at.end.saturating_sub(start);
+                }
+                item.blocks.iter_mut().for_each(|b| rebase(b, start));
+            }
+        }
+        _ => {}
+    }
+}
+
 /// The blocks being made: each container is a frame until it ends.
 enum Frame {
     Quote(Vec<Block>),
@@ -158,6 +233,7 @@ enum Frame {
     },
     Item {
         task: Option<bool>,
+        task_at: Option<Range<usize>>,
         blocks: Vec<Block>,
     },
 }
@@ -184,17 +260,26 @@ struct Builder<'c, 'f> {
     table: Option<(Vec<Align>, Vec<Cell>, Vec<Vec<Cell>>)>,
     row: Vec<Cell>,
     in_head: bool,
+    soft_breaks: bool,
+    src: &'c str,
+    /// The fenced block being read has its closing line.
+    code_closed: bool,
+    /// The paragraph being made has had a formula of its own taken out of it.
+    split: bool,
     colour: &'c mut Colourer<'f>,
 }
 
 impl<'c, 'f> Builder<'c, 'f> {
-    fn new(colour: &'c mut Colourer<'f>) -> Builder<'c, 'f> {
+    fn new(colour: &'c mut Colourer<'f>, soft_breaks: bool, src: &'c str) -> Builder<'c, 'f> {
         Builder {
             top: Vec::new(),
             frames: Vec::new(),
             flat: 0,
             depth: 0,
             cur: 0..0,
+            split: false,
+            src,
+            code_closed: false,
             inline: Vec::new(),
             flags: [0; 3],
             links: Vec::new(),
@@ -206,12 +291,18 @@ impl<'c, 'f> Builder<'c, 'f> {
             table: None,
             row: Vec::new(),
             in_head: false,
+            soft_breaks,
             colour,
         }
     }
 
     fn finish(mut self) -> Vec<(Range<usize>, Block)> {
         self.flush();
+        // What a task says of its place is from the start of its block, which is where the
+        // block is kept from (the block is not moved: the text before it is not touched).
+        for (range, block) in &mut self.top {
+            rebase(block, range.start);
+        }
         self.top
     }
 
@@ -259,6 +350,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                 if let Some(Frame::List { items, .. }) = self.frames.last_mut() {
                     items.push(Item {
                         task: None,
+                        task_at: None,
                         blocks: vec![block],
                     });
                 }
@@ -315,20 +407,65 @@ impl<'c, 'f> Builder<'c, 'f> {
                 }
             }
             Event::InlineHtml(t) => self.text(&t, 0),
-            Event::SoftBreak => self.text(" ", 0),
+            Event::SoftBreak => self.text(if self.soft_breaks { "\n" } else { " " }, 0),
             Event::HardBreak => self.text("\n", 0),
             Event::Rule => {
                 self.flush();
                 self.put(Block::Rule);
             }
             Event::TaskListMarker(done) => {
-                if let Some(Frame::Item { task, .. }) = self.frames.last_mut() {
+                if let Some(Frame::Item { task, task_at, .. }) = self.frames.last_mut() {
                     *task = Some(done);
+                    *task_at = Some(range);
                 }
             }
-            Event::FootnoteReference(t) | Event::InlineMath(t) | Event::DisplayMath(t) => {
-                self.text(&t, 0)
+            // A closing `$` that a digit follows does not close: `$5-$10` is two prices.
+            Event::InlineMath(_)
+                if self
+                    .src
+                    .get(range.end..)
+                    .is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))
+                    && self.src.get(range.clone()).is_some() =>
+            {
+                let source = self.src[range.clone()].to_string();
+                self.text(&source, 0);
             }
+            Event::InlineMath(t) => match crate::math::inline(&t) {
+                Some(pieces) => {
+                    for (text, italic) in pieces {
+                        self.text(&text, MATH | if italic { ITALIC } else { 0 });
+                    }
+                }
+                None => self.text(&t, 0),
+            },
+            Event::DisplayMath(t) => {
+                if self.code.is_some()
+                    || self.html.is_some()
+                    || self.image.is_some()
+                    || self.heading.is_some()
+                    || self.table.is_some()
+                {
+                    // Where a block cannot be, the formula is a line of text.
+                    match crate::math::inline(&t) {
+                        Some(pieces) => {
+                            for (text, italic) in pieces {
+                                self.text(&text, MATH | if italic { ITALIC } else { 0 });
+                            }
+                        }
+                        None => self.text(&t, 0),
+                    }
+                } else {
+                    // The line break before the formula is not text.
+                    if let Some(last) = self.inline.last_mut() {
+                        last.text.truncate(last.text.trim_end().len());
+                    }
+                    self.inline.retain(|r| !r.text.is_empty());
+                    self.flush();
+                    self.split = true;
+                    self.put(Block::Math(t.trim().to_string()));
+                }
+            }
+            Event::FootnoteReference(t) => self.text(&t, 0),
         }
     }
 
@@ -341,6 +478,7 @@ impl<'c, 'f> Builder<'c, 'f> {
             Tag::Paragraph => {
                 self.flush();
                 self.images.clear();
+                self.split = false;
             }
             Tag::Heading { level, .. } => {
                 self.flush();
@@ -368,6 +506,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                     CodeBlockKind::Indented => String::new(),
                 };
                 let lang = Lang::from_name(&label);
+                self.code_closed = self.src.get(range.clone()).is_some_and(fence_closed);
                 self.code = Some((label, lang, String::new()));
             }
             Tag::HtmlBlock => {
@@ -389,6 +528,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                 if self.container() {
                     self.frames.push(Frame::Item {
                         task: None,
+                        task_at: None,
                         blocks: Vec::new(),
                     });
                 }
@@ -443,7 +583,17 @@ impl<'c, 'f> Builder<'c, 'f> {
         self.depth = self.depth.saturating_sub(1);
         match tag {
             TagEnd::Paragraph => {
-                let runs = std::mem::take(&mut self.inline);
+                let mut runs = std::mem::take(&mut self.inline);
+                if std::mem::take(&mut self.split) {
+                    // What follows a formula of its own starts a line of its own.
+                    if let Some(first) = runs.first_mut() {
+                        first.text = first.text.trim_start().to_string();
+                    }
+                    runs.retain(|r| !r.text.is_empty());
+                    if runs.is_empty() {
+                        return;
+                    }
+                }
                 if let Some(Frame::Item { .. }) = self.frames.last()
                     && let Some(Frame::List { loose, .. }) = self
                         .frames
@@ -486,6 +636,17 @@ impl<'c, 'f> Builder<'c, 'f> {
                         text.pop();
                     }
                     let runs = (self.colour)(lang, &text);
+                    // A fence that has its closing line and holds a diagram that is read.
+                    if self.code_closed
+                        && label.eq_ignore_ascii_case("mermaid")
+                        && let Some(diagram) = crate::diagram::parse(&text)
+                    {
+                        self.put(Block::Diagram(DiagramBlock {
+                            diagram,
+                            source: text,
+                        }));
+                        return;
+                    }
                     self.put(Block::Code(CodeBlock {
                         label,
                         lang,
@@ -519,10 +680,18 @@ impl<'c, 'f> Builder<'c, 'f> {
                 self.flush();
                 if self.flat > 0 {
                     self.flat -= 1;
-                } else if let Some(Frame::Item { task, blocks }) = self.frames.pop()
+                } else if let Some(Frame::Item {
+                    task,
+                    task_at,
+                    blocks,
+                }) = self.frames.pop()
                     && let Some(Frame::List { items, .. }) = self.frames.last_mut()
                 {
-                    items.push(Item { task, blocks });
+                    items.push(Item {
+                        task,
+                        task_at,
+                        blocks,
+                    });
                 }
             }
             TagEnd::Table => {

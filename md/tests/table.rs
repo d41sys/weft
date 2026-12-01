@@ -174,3 +174,41 @@ fn the_header_and_body_have_their_own_looks() {
     assert_eq!(fill_at(&mut rt, head), Some(t.colors.sunken));
     assert_eq!(fill_at(&mut rt, body), Some(t.colors.raised));
 }
+
+fn two_texts() -> String {
+    "| id | description | notes |\n|----|-------------|-------|\n\
+| 1 | the first column holds a long description with many words in it, enough to run over a very wide window by itself | a short note of a few words |\n"
+        .to_string()
+}
+
+#[test]
+fn a_table_that_must_narrow_takes_the_room_from_its_widest_column_first() {
+    let widths = |width: f32| {
+        let mut rt = from_text(&two_texts(), width);
+        (
+            cell(&mut rt, 1, 0).2,
+            cell(&mut rt, 1, 1).2,
+            cell(&mut rt, 1, 2).2,
+        )
+    };
+    let wide = widths(2400.0);
+    assert!(
+        wide.1 > wide.2 * 2.0,
+        "one column is much the wider: {wide:?}"
+    );
+    // Room for all but a part of the wide column: it gives way, and the others are as they were.
+    let some = widths(wide.0 + wide.1 + wide.2 + 60.0 - 250.0);
+    assert!(
+        some.1 < wide.1 - 100.0,
+        "the wide one gave way: {some:?} from {wide:?}"
+    );
+    assert!(
+        (some.0 - wide.0).abs() < 1.0 && (some.2 - wide.2).abs() < 1.0,
+        "the others did not: {some:?} from {wide:?}"
+    );
+    // Less room: the wide one goes on giving, and the narrower one starts to wrap too only
+    // when they would be as wide as each other.
+    let less = widths(300.0);
+    assert!(less.1 < some.1 && less.1 <= less.2 + 40.0, "{less:?}");
+    assert!(less.2 < wide.2, "{less:?}");
+}

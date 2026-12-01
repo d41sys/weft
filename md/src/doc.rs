@@ -12,13 +12,13 @@ use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use std::rc::Rc;
 
-use weft::{Act, Cx, El, Key, Picture, Prose, Theme, col, memo};
+use weft::{Act, Cx, El, Key, LinkHover, Picture, PictureState, Prose, Theme, col, memo};
 
 use crate::block::{self, Block, Item, Refs};
 use crate::highlight::{Highlighter, Lang, Run};
 use crate::repair;
 use crate::style::MdStyle;
-use crate::view::{self, Ctx, Opts};
+use crate::view::{self, Ctx, Opts, TaskToggle};
 
 /// A finished block: its name, and what it is.
 struct Done {
@@ -27,6 +27,8 @@ struct Done {
     block: Rc<Block>,
     /// Where the block is in the source: the span of a copy as Markdown.
     range: Range<usize>,
+    /// Changes when the block is read again after its text changed in place (a task ticked).
+    rev: u32,
 }
 
 /// The block that may still grow.
@@ -67,6 +69,8 @@ pub struct Markdown<S> {
     blocks_parsed: u64,
     lines_highlighted: u64,
     rev: u32,
+    /// A line break in a paragraph is a line break of the text, not a space.
+    soft_breaks: bool,
     opts: Opts<S>,
     /// The theme the blocks were last built for, and how many looks there have been: a block is
     /// built again when it is not the look it was built in.
@@ -101,13 +105,18 @@ impl<S> Markdown<S> {
             blocks_parsed: 0,
             lines_highlighted: 0,
             rev: 0,
+            soft_breaks: false,
             opts: Opts {
                 key: "md".to_string(),
                 on_link: None,
+                on_link_hover: None,
+                on_task: None,
                 on_image: None,
                 image_max_height: None,
                 wrap_code: false,
                 code_max_height: None,
+                readable_width: None,
+                break_words: true,
                 style: MdStyle::default(),
             },
             theme: RefCell::new(None),
@@ -134,16 +143,112 @@ impl<S> Markdown<S> {
         self
     }
 
+    /// What the pointer coming over a link of the text does, and leaving it: the app's state, the
+    /// window, and the link it is over with where it is drawn (window px), or `None` when it
+    /// left. A link that wraps over lines reports the box round all its lines. This is for what
+    /// a bar at the foot of a window shows, or a card that opens beside the link; it does not
+    /// open the link (that is `on_link`).
+    pub fn on_link_hover(
+        mut self,
+        f: impl Fn(&mut S, &mut Act, Option<&LinkHover>) + 'static,
+    ) -> Self {
+        self.opts.on_link_hover = Some(Rc::new(f));
+        self.restyle();
+        self
+    }
+
+    /// Makes the box of a task list item (`- [ ] write the test`) a control: pressing it (or
+    /// Space or Enter with the focus on it) calls `f` with a [`TaskToggle`] that says where the
+    /// mark is in the text and what it becomes. The text is the app's to change: it calls
+    /// [`Markdown::toggle_task`] with it, or writes the change elsewhere (to a file, a server)
+    /// and sets the text again. With none, the box only shows what the text says.
+    pub fn on_task(mut self, f: impl Fn(&mut S, &mut Act, TaskToggle) + 'static) -> Self {
+        self.opts.on_task = Some(Rc::new(f));
+        self.restyle();
+        self
+    }
+
+    /// Caps the width of prose (paragraphs, headings, quotes and lists at the top of the
+    /// message) at `px`, as a line of text is easier to read when it is not too long; code,
+    /// tables, pictures and rules take the width the message has. A message narrower than
+    /// this is unchanged.
+    pub fn readable_width(mut self, px: f32) -> Self {
+        self.opts.readable_width = Some(px);
+        self.restyle();
+        self
+    }
+
+    /// Whether a line break inside a paragraph (a single newline) is drawn as a line break
+    /// (on), as chat messages are written, or as a space (off, the default), as CommonMark
+    /// has it. Two spaces or a backslash before the newline are a line break either way.
+    pub fn soft_breaks(mut self, on: bool) -> Self {
+        if self.soft_breaks != on {
+            self.soft_breaks = on;
+            self.reparse();
+        }
+        self
+    }
+
+    /// Whether a word too long for its line is broken to fit the width (on, the default), or
+    /// kept whole and let run past the box (off).
+    pub fn break_words(mut self, on: bool) -> Self {
+        self.opts.break_words = on;
+        self.restyle();
+        self
+    }
+
+    /// Makes the change a [`TaskToggle`] asks of the text: the `[ ]` becomes `[x]` or the other
+    /// way, and the message is read again. Does nothing when what is at the place is no longer
+    /// a mark (the text changed since the box was drawn).
+    pub fn toggle_task(&mut self, task: &TaskToggle) {
+        let Some(mark) = self.src.get(task.range.clone()) else {
+            return;
+        };
+        if !matches!(mark, "[ ]" | "[x]" | "[X]") {
+            return;
+        }
+        let mut text = self.src.to_string();
+        text.replace_range(task.range.clone(), if task.done { "[x]" } else { "[ ]" });
+        // The mark is as long as what it becomes, so no place in the text moves: only the block
+        // that holds it is read again, and it keeps its name, so the box keeps the focus.
+        self.src = Rc::new(text);
+        let at = task.range.start;
+        if at >= self.tail_start {
+            self.parse_tail();
+            return;
+        }
+        let Some(k) = self.done.iter().position(|d| d.range.contains(&at)) else {
+            let text = self.src.to_string();
+            return self.reparse_with(&text);
+        };
+        let range = self.done[k].range.clone();
+        let mut refs = self.refs.clone();
+        let mut colour = |lang: Option<Lang>, text: &str| -> Vec<Run> {
+            lang.map_or_else(Vec::new, |lang| Highlighter::new(lang).update(text))
+        };
+        let mut parsed = block::parse(&self.src[range], &mut refs, &mut colour, self.soft_breaks);
+        if parsed.len() == 1 {
+            let d = &mut self.done[k];
+            d.block = Rc::new(parsed.remove(0).1);
+            d.rev += 1;
+            self.blocks_parsed += 1;
+        } else {
+            let text = self.src.to_string();
+            self.reparse_with(&text);
+        }
+    }
+
     /// Shows a picture that stands alone in a paragraph (`![alt](address)`) as a picture. The
     /// app decides: `f` gets the address as it is written and returns the [`Picture`] to show,
     /// or `None` for an address it does not allow, and then the description is shown as text,
     /// as it is when no hook is set. Nothing is fetched by the message itself, so the hook is
     /// where an address is resolved against a folder or checked against a list of hosts, and
     /// where a picture from the network is the app's to get: `f` is run each time the
-    /// block is built, so it must give the same `Picture` for the same address (a `Picture`
+    /// message is viewed, for each picture in it, so it must give the same `Picture` for the same address (a `Picture`
     /// made from bytes, made again, is another picture), and be quick. The picture is as large as
     /// it has pixels and no wider than the message; its description is its name for a screen
-    /// reader.
+    /// reader. While the picture is read it is a quiet panel of a few lines' height; one that
+    /// cannot be read is its description as text.
     pub fn on_image(mut self, f: impl Fn(&str) -> Option<Picture> + 'static) -> Self {
         self.opts.on_image = Some(Rc::new(f));
         self.restyle();
@@ -256,6 +361,17 @@ impl<S> Markdown<S> {
         self.push_str(text);
     }
 
+    /// Reads the whole text again: blocks that were made with another reading are not kept.
+    fn reparse(&mut self) {
+        let text = self.src.to_string();
+        self.reparse_with(&text);
+    }
+
+    fn reparse_with(&mut self, text: &str) {
+        self.clear();
+        self.push_str(text);
+    }
+
     /// Forgets the text.
     pub fn clear(&mut self) {
         self.src = Rc::new(String::new());
@@ -316,7 +432,7 @@ impl<S> Markdown<S> {
                 lines += h.lines_highlighted - before;
                 runs
             };
-            block::parse(&shown, &mut self.refs, &mut colour)
+            block::parse(&shown, &mut self.refs, &mut colour, self.soft_breaks)
         };
         hls.truncate(ordinal);
         self.hls = hls;
@@ -354,6 +470,7 @@ impl<S> Markdown<S> {
                     key: self.key_of(id),
                     block: Rc::new(b),
                     range: spans[k].clone(),
+                    rev: 0,
                 });
             } else {
                 self.open_id = id;
@@ -407,7 +524,7 @@ impl<S> Markdown<S> {
 
 fn count_code(b: &Block) -> usize {
     match b {
-        Block::Code(_) => 1,
+        Block::Code(_) | Block::Diagram(_) => 1,
         Block::Quote(blocks) => blocks.iter().map(count_code).sum(),
         Block::List { items, .. } => items
             .iter()
@@ -426,34 +543,65 @@ impl<S: 'static> Markdown<S> {
         let opts = Rc::new(self.opts.clone());
         let gap = theme.prose.gap;
         let src = &self.src;
-        let make =
-            |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
-                let (theme, words, opts, block, k) = (
-                    Rc::clone(&theme),
-                    Rc::clone(&words),
-                    Rc::clone(&opts),
-                    Rc::clone(block),
-                    key.to_string(),
-                );
-                let (src, range) = (Rc::clone(src), range.clone());
-                memo(key.clone(), version, move || {
-                    view::block(&block, k.clone(), &Ctx::new(&theme, &words, &opts))
-                        .markdown_source(Rc::clone(&src), range.clone(), crate::html::to_html)
-                })
-            };
+        // How far the pictures of a block have got: it is built again when that changes.
+        let pictures = |block: &Block| -> (view::Pictures, u64) {
+            let mut srcs = Vec::new();
+            block::pictures(block, &mut srcs);
+            let mut said = view::Pictures::new();
+            let mut bits = 0u64;
+            for src in srcs {
+                let Some(pic) = opts.on_image.as_ref().and_then(|f| f(&src)) else {
+                    continue;
+                };
+                let state = cx.picture(&pic);
+                bits = bits * 3
+                    + match state {
+                        PictureState::Loading => 0,
+                        PictureState::Ready { .. } => 1,
+                        PictureState::Failed(_) => 2,
+                    };
+                said.insert(src, (pic, state));
+            }
+            (said, bits % 251)
+        };
+        let make = |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
+            let (said, bits) = pictures(block);
+            let version = version | bits << 32;
+            let (theme, words, opts, block, k) = (
+                Rc::clone(&theme),
+                Rc::clone(&words),
+                Rc::clone(&opts),
+                Rc::clone(block),
+                key.to_string(),
+            );
+            let (src, range) = (Rc::clone(src), range.clone());
+            memo(key.clone(), version, move || {
+                let cx = Ctx::new(&theme, &words, &opts, range.start, &said);
+                view::top(&block, k.clone(), &cx).markdown_source(
+                    Rc::clone(&src),
+                    range.clone(),
+                    crate::html::to_html,
+                )
+            })
+        };
         let mut root = col().key(self.opts.key.clone()).gap(gap);
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);
         }
         for d in &self.done {
-            root = root.child(make(&d.key, &d.block, &d.range, looks << 32));
+            root = root.child(make(
+                &d.key,
+                &d.block,
+                &d.range,
+                looks << 40 | u64::from(d.rev),
+            ));
         }
         if let Some(o) = &self.open {
             root = root.child(make(
                 &o.key,
                 &o.block,
                 &o.range,
-                looks << 32 | u64::from(o.rev),
+                looks << 40 | u64::from(o.rev),
             ));
         }
         root

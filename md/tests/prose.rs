@@ -340,20 +340,17 @@ fn a_block_of_code_has_its_room_by_axis() {
     let b = base.tree();
     let room = |t: &Value| {
         let (body, code) = (at(t, "md/b1/body"), at(t, "md/b1/code"));
-        (
-            code.0 - body.0,
-            code.1 - body.1,
-            body.2 - code.2,
-            body.3 - code.3,
-        )
+        // The code is as wide as its lines, so only the room at its left, above and below is
+        // the padding's; the block scrolls along x.
+        (code.0 - body.0, code.1 - body.1, body.3 - code.3)
     };
-    assert_eq!(room(&b), (12.0, 12.0, 24.0, 24.0));
+    assert_eq!(room(&b), (12.0, 12.0, 24.0));
     let mut set = drawn(CODE, MdStyle::default(), |p| {
         p.code_pad_x = 20.0;
         p.code_pad_y = 4.0;
     });
     let s = set.tree();
-    assert_eq!(room(&s), (20.0, 4.0, 40.0, 8.0));
+    assert_eq!(room(&s), (20.0, 4.0, 8.0));
     assert_eq!(at(&s, "md/b1").3, at(&b, "md/b1").3 - 16.0);
     // The strip's text lines up with the code's: the same room at the left.
     let (strip, label) = (at(&s, "md/b1/strip"), at(&s, "md/b1/label"));

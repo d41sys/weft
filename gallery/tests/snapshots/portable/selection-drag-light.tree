@@ -109,7 +109,7 @@ generic @0,0,1100,800 sel={"anchor":{"offset":18,"path":"page-selection > #1 > #
          image @997.37,544.5,13,13 deco
          text @1014.37,544,27.63,14 t="Copy"
        generic #chat/b5/body @258,567,804,44 sc=0,0,0,0 end
-        text #chat/b5/code @270,579,780,20 t="let words = rt.selected_text();"
+        text #chat/b5/code @270,579,179.96,20 t="let words = rt.selected_text();"
       text #chat/b6 @257,624,806,22 t="More in the docs."
        link #chat/b6/link-0 @314.62,625,61.41,19 ~314.62,625,61.41,19 lb="the docs" url="https://example.org/selection" tab
      generic @257,662,806,33
