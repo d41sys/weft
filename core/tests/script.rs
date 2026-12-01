@@ -302,7 +302,7 @@ fn snapshots_are_written_then_compared() {
     let source = "press switch\nsnapshot on\n";
     let report = script::run(&mut scene(false), source, &update).unwrap();
     assert_eq!((report.written, report.compared), (1, 0));
-    assert!(dir.path().join("on.png").exists() && dir.path().join("on.json").exists());
+    assert!(dir.path().join("on.png").exists() && dir.path().join("on.tree").exists());
 
     let report = script::run(&mut scene(false), source, &options(&dir)).unwrap();
     assert_eq!((report.written, report.compared), (0, 1));
@@ -330,7 +330,7 @@ fn a_changed_picture_fails_the_comparison() {
     assert!(m.contains("at most 0.5%"), "{m}");
     assert!(!m.contains("the tree differs"), "the tree is the same: {m}");
     assert!(dir.path().join("on.actual.png").exists());
-    assert!(!dir.path().join("on.actual.json").exists());
+    assert!(!dir.path().join("on.actual.tree").exists());
 
     // The same picture again passes and clears what the failure left.
     script::run(&mut scene(false), source, &options(&dir)).unwrap();
@@ -353,7 +353,7 @@ fn a_changed_tree_fails_the_comparison_and_names_where() {
     assert_eq!(err.line, 2);
     assert!(err.message.contains("the tree differs"), "{}", err.message);
     assert!(err.message.contains("/children/"), "{}", err.message);
-    assert!(dir.path().join("start.actual.json").exists());
+    assert!(dir.path().join("start.actual.tree").exists());
 }
 
 #[test]
@@ -398,7 +398,7 @@ fn without_pictures_snapshots_compare_the_tree_alone() {
     update.pictures = false;
     let report = script::run(&mut scene(false), "shot x.png\nsnapshot t\n", &update).unwrap();
     assert_eq!((report.written, report.pictures_skipped), (1, 2));
-    assert!(dir.path().join("t.json").exists() && !dir.path().join("t.png").exists());
+    assert!(dir.path().join("t.tree").exists() && !dir.path().join("t.png").exists());
 
     let mut compare = options(&dir);
     compare.pictures = false;
@@ -428,6 +428,89 @@ fn a_tree_with_fractions_matches_the_golden_it_wrote() {
     let mut compare = options(&dir);
     compare.pictures = false;
     script::run(&mut rt, "snapshot t\n", &compare).unwrap();
+}
+
+fn fractions(view: fn(&Scene, &Cx) -> El<Scene>) -> Runtime<Scene> {
+    let state = Scene {
+        on: false,
+        accent: false,
+        glide: 0.0,
+        keys: Vec::new(),
+    };
+    Runtime::new(state, view, (500.0, 300.0), 1.0, false)
+}
+
+#[test]
+fn a_difference_under_a_hundredth_of_a_pixel_is_not_one() {
+    fn a(_: &Scene, _: &Cx) -> El<Scene> {
+        col().child(el().key("odd").size(425.321, 99.0))
+    }
+    fn b(_: &Scene, _: &Cx) -> El<Scene> {
+        col().child(el().key("odd").size(425.324, 99.0))
+    }
+    fn c(_: &Scene, _: &Cx) -> El<Scene> {
+        col().child(el().key("odd").size(425.4, 99.0))
+    }
+    let dir = TempDir::new();
+    let mut update = options(&dir);
+    update.update = true;
+    update.pictures = false;
+    script::run(&mut fractions(a), "snapshot t\n", &update).unwrap();
+    let mut compare = options(&dir);
+    compare.pictures = false;
+    script::run(&mut fractions(b), "snapshot t\n", &compare).unwrap();
+    let err = script::run(&mut fractions(c), "snapshot t\n", &compare).unwrap_err();
+    assert!(
+        err.message
+            .contains("at /children/0/bounds/w: golden 425.32, now 425.4"),
+        "{}",
+        err.message
+    );
+}
+
+#[test]
+fn a_golden_tree_is_a_line_per_element() {
+    fn nodes(tree: &serde_json::Value) -> usize {
+        1 + tree["children"]
+            .as_array()
+            .map_or(0, |kids| kids.iter().map(nodes).sum())
+    }
+    let dir = TempDir::new();
+    let mut update = options(&dir);
+    update.update = true;
+    update.pictures = false;
+    let mut rt = scene(false);
+    script::run(&mut rt, "press switch\nsnapshot t\n", &update).unwrap();
+    let text = std::fs::read_to_string(dir.path().join("t.tree")).unwrap();
+    assert_eq!(text.lines().count(), nodes(&rt.tree()), "{text}");
+    assert!(text.starts_with("generic @0,0,"), "{text}");
+    assert!(text.contains("\n  "), "children are indented: {text}");
+    assert!(!text.contains("false"), "defaults are left out: {text}");
+}
+
+#[test]
+fn an_old_json_golden_is_still_compared_and_an_update_replaces_it() {
+    let dir = TempDir::new();
+    let old = dir.path().join("t.json");
+    let mut compare = options(&dir);
+    compare.pictures = false;
+    // The whole tree as JSON, as the golden used to be written.
+    let source = format!("tree {}\n", old.display());
+    script::run(&mut scene(false), &source, &compare).unwrap();
+    script::run(&mut scene(false), "snapshot t\n", &compare).unwrap();
+    let err = script::run(&mut scene(false), "press switch\nsnapshot t\n", &compare).unwrap_err();
+    assert!(
+        err.message.contains("t.json at /children/"),
+        "{}",
+        err.message
+    );
+
+    let mut update = options(&dir);
+    update.update = true;
+    update.pictures = false;
+    script::run(&mut scene(false), "snapshot t\n", &update).unwrap();
+    assert!(dir.path().join("t.tree").exists() && !old.exists());
+    script::run(&mut scene(false), "snapshot t\n", &compare).unwrap();
 }
 
 #[test]
@@ -530,7 +613,7 @@ fn a_changed_example_fails_against_its_golden() {
     std::fs::write(&file, "snapshot hello-dark\n").unwrap();
     let goldens = dir.path().join("goldens");
     std::fs::create_dir_all(&goldens).unwrap();
-    for ext in ["png", "json"] {
+    for ext in ["png", "tree"] {
         let name = format!("hello-dark.{ext}");
         std::fs::copy(
             Path::new("tests/snapshots").join(&name),

@@ -1,0 +1,151 @@
+generic @0,0,1100,760 hov
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,58.79,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,35
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-overlays @232,12,856,736
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Overlays"
+   text @240,50,840,18 t="A popover that flips to fit the window, a menu, a select and tooltips, above everything."
+  generic @240,84,840,656
+   generic @240,84,840,128
+    heading @257,101,806,18 t="Popover"
+    generic @257,131,806,64
+     generic @257,131,806,36
+      button #pop-top @257,131,70.07,36 lb="Below" tab
+       text @273,141,38.07,16 t="Below"
+      text @339.07,141,427.11,16 t="Escape or a press outside closes it; the focus goes in and comes back."
+     text @257,179,806,16 t="The button at the bottom of the page has no room below it: its popover goes above."
+   generic @240,228,840,144
+    heading @257,245,806,18 t="Menu and select"
+    generic @257,275,806,80
+     generic @257,275,806,36
+      button #menu-open @257,275,81.61,36 lb="Actions" tab
+       text @274,285,47.61,16 t="Actions"
+      combobox #fruit @350.61,276,200,34 lb="Cherry" tab
+       text @363.61,285,152,16 t="Cherry"
+       image @523.61,286,14,14 deco
+      text #last @562.61,285,59.99,16 t="Last: New"
+     text @257,323,806,32 t="Arrow keys, Home and End move through the items, a letter finds one by its first letters, Enter presses it. The chords are those of the app's shortcuts."
+   generic @240,388,840,204
+    generic @240,388,505.5,204
+     heading @257,405,471.5,18 t="Tooltips"
+     generic @257,435,471.5,80
+      generic @257,435,471.5,36
+       button #tip-save @257,435,62.28,36 lb="Save" tab tip="Saves the document"
+        text @273,445,30.28,16 t="Save"
+       button #tip-share @331.28,435,68.6,36 lb="Share" tab tip="Sends a link to the document"
+        text @347.28,445,36.6,16 t="Share"
+      text @257,483,471.5,32 t="Rest the pointer on a button for half a second. A press or a key hides the tip; under reduced motion it does not fade."
+    generic @761.5,388,318.5,204
+     heading @778.5,405,284.5,18 t="In a list"
+     generic @778.5,435,284.5,140
+      generic #conversations @778.5,435,284.5,96 sc=0,0,0,288
+       list #conversations-rows @786.5,435,268.5,384 ls=12,0,11
+        generic #0 @786.5,435,268.5,32 i=0
+         text @786.5,443,223.9,16 t="Conversation 0"
+         button #row-more-0 @1010.4,433,44.6,36 lb="..." tab tip="More"
+          text @1026.4,443,12.6,16 t="..."
+        generic #1 @786.5,467,268.5,32 i=1
+         text @786.5,475,223.9,16 t="Conversation 1"
+         button #row-more-1 @1010.4,465,44.6,36 lb="..." tab tip="More"
+          text @1026.4,475,12.6,16 t="..."
+        generic #2 @786.5,499,268.5,32 i=2
+         text @786.5,507,223.9,16 t="Conversation 2"
+         button #row-more-2 @1010.4,497,44.6,36 lb="..." tab tip="More"
+          text @1026.4,507,12.6,16 t="..."
+        generic #3 @786.5,531,268.5,32 i=3
+         text @786.5,539,223.9,16 t="Conversation 3"
+         button #row-more-3 @1010.4,529,44.6,36 lb="..." tab tip="More"
+          text @1026.4,539,12.6,16 t="..."
+        generic #4 @786.5,563,268.5,32 i=4
+         text @786.5,571,223.9,16 t="Conversation 4"
+         button #row-more-4 @1010.4,561,44.6,36 lb="..." tab tip="More"
+          text @1026.4,571,12.6,16 t="..."
+        generic #5 @786.5,595,268.5,32 i=5
+         text @786.5,603,223.9,16 t="Conversation 5"
+         button #row-more-5 @1010.4,593,44.6,36 lb="..." tab tip="More"
+          text @1026.4,603,12.6,16 t="..."
+        generic #6 @786.5,627,268.5,32 i=6
+         text @786.5,635,223.9,16 t="Conversation 6"
+         button #row-more-6 @1010.4,625,44.6,36 lb="..." tab tip="More"
+          text @1026.4,635,12.6,16 t="..."
+        generic #7 @786.5,659,268.5,32 i=7
+         text @786.5,667,223.9,16 t="Conversation 7"
+         button #row-more-7 @1010.4,657,44.6,36 lb="..." tab tip="More"
+          text @1026.4,667,12.6,16 t="..."
+        generic #8 @786.5,691,268.5,32 i=8
+         text @786.5,699,223.9,16 t="Conversation 8"
+         button #row-more-8 @1010.4,689,44.6,36 lb="..." tab tip="More"
+          text @1026.4,699,12.6,16 t="..."
+        generic #9 @786.5,723,268.5,32 i=9
+         text @786.5,731,223.9,16 t="Conversation 9"
+         button #row-more-9 @1010.4,721,44.6,36 lb="..." tab tip="More"
+          text @1026.4,731,12.6,16 t="..."
+        generic #10 @786.5,755,268.5,32 i=10
+         text @786.5,763,223.9,16 t="Conversation 10"
+         button #row-more-10 @1010.4,753,44.6,36 lb="..." tab tip="More"
+          text @1026.4,763,12.6,16 t="..."
+        generic #11 @786.5,787,268.5,32 i=11
+         text @786.5,795,223.9,16 t="Conversation 11"
+         button #row-more-11 @1010.4,785,44.6,36 lb="..." tab tip="More"
+          text @1026.4,795,12.6,16 t="..."
+      text @778.5,543,284.5,32 t="A menu opened from a row of a list is drawn over the list, not cut by it."
+   generic @240,608,840,80
+   generic @240,704,840,36
+    button #pop-bottom @240,704,71.57,36 lb="Above" tab
+     text @256,714,39.57,16 t="Above"
+    text @323.57,704,147.71,36 t="at the bottom of the window"
+ listbox #fruit:list @350.61,314,200,170 ovl side="bottom"
+  generic @350.61,314,200,170
+   option #fruit:list:0 @355.61,319,190,32 lb="Apple" tab
+    generic @367.61,327,16,16
+    text @391.61,327,142,16 t="Apple"
+   option #fruit:list:1 @355.61,351,190,32 lb="Banana" tab
+    generic @367.61,359,16,16
+    text @391.61,359,142,16 t="Banana"
+   option #fruit:list:2 @355.61,383,190,32 lb="Cherry" foc tab
+    image @367.61,391,16,16 deco
+    text @391.61,391,142,16 t="Cherry"
+   option #fruit:list:3 @355.61,415,190,32 lb="Damson" tab
+    generic @367.61,423,16,16
+    text @391.61,423,142,16 t="Damson"
+   option #fruit:list:4 @355.61,447,190,32 lb="Elderberry" tab
+    generic @367.61,455,16,16
+    text @391.61,455,142,16 t="Elderberry"

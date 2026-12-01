@@ -1,0 +1,239 @@
+generic @0,0,1100,1240
+ list #sidebar @12,12,208,1216 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,36.32,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,55.96,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,515
+  text @21,1190,190,29 t="Tab, then the arrow keys"
+ generic #page-icons @232,12,856,1216
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Icons"
+   text @240,50,840,18 t="Vector icons drawn at the exact device size and tinted with the text colour."
+  generic @240,84,840,1078
+   generic @240,84,840,267
+    heading @257,101,806,18 t="The set"
+    generic @257,131,806,203
+     generic @257,131,806,45
+      generic @257,131,84,45
+       image #set-plus @287,131,24,24 deco
+       text @288.03,163,21.93,13 t="plus"
+      generic @341,131,84,45
+       image #set-close @371,131,24,24 deco
+       text @369.1,163,27.8,13 t="close"
+      generic @425,131,84,45
+       image #set-check @455,131,24,24 deco
+       text @451.32,163,31.36,13 t="check"
+      generic @509,131,84,45
+       image #set-chevron-up @539,131,24,24 deco
+       text @520.66,163,60.68,13 t="chevron-up"
+      generic @593,131,84,45
+       image #set-chevron-down @623,131,24,24 deco
+       text @597.17,163,75.65,13 t="chevron-down"
+      generic @677,131,84,45
+       image #set-chevron-left @707,131,24,24 deco
+       text @686.64,163,64.72,13 t="chevron-left"
+      generic @761,131,84,45
+       image #set-chevron-right @791,131,24,24 deco
+       text @767.09,163,71.82,13 t="chevron-right"
+      generic @845,131,84,45
+       image #set-arrow-up @875,131,24,24 deco
+       text @863.04,163,47.93,13 t="arrow-up"
+      generic @929,131,84,45
+       image #set-arrow-down @959,131,24,24 deco
+       text @939.55,163,62.9,13 t="arrow-down"
+     generic @257,188,806,45
+      generic @257,188,84,45
+       image #set-arrow-left @287,188,24,24 deco
+       text @273.02,220,51.97,13 t="arrow-left"
+      generic @341,188,84,45
+       image #set-arrow-right @371,188,24,24 deco
+       text @353.47,220,59.07,13 t="arrow-right"
+      generic @425,188,84,45
+       image #set-search @455,188,24,24 deco
+       text @449.42,220,35.15,13 t="search"
+      generic @509,188,84,45
+       image #set-settings @539,188,24,24 deco
+       text @529.93,220,42.15,13 t="settings"
+      generic @593,188,84,45
+       image #set-copy @623,188,24,24 deco
+       text @622.31,220,25.38,13 t="copy"
+      generic @677,188,84,45
+       image #set-trash @707,188,24,24 deco
+       text @705.6,220,26.81,13 t="trash"
+      generic @761,188,84,45
+       image #set-pencil @791,188,24,24 deco
+       text @787.27,220,31.46,13 t="pencil"
+      generic @845,188,84,45
+       image #set-send @875,188,24,24 deco
+       text @874.26,220,25.48,13 t="send"
+      generic @929,188,84,45
+       image #set-stop @959,188,24,24 deco
+       text @959.45,220,23.09,13 t="stop"
+     generic @257,245,806,45
+      generic @257,245,84,45
+       image #set-sidebar @287,245,24,24 deco
+       text @279.51,277,38.98,13 t="sidebar"
+      generic @341,245,84,45
+       image #set-sun @371,245,24,24 deco
+       text @373.61,277,18.79,13 t="sun"
+      generic @425,245,84,45
+       image #set-moon @455,245,24,24 deco
+       text @452.38,277,29.25,13 t="moon"
+      generic @509,245,84,45
+       image #set-folder @539,245,24,24 deco
+       text @535.68,277,30.64,13 t="folder"
+      generic @593,245,84,45
+       image #set-file @623,245,24,24 deco
+       text @626.99,277,16.02,13 t="file"
+      generic @677,245,84,45
+       image #set-dots @707,245,24,24 deco
+       text @707.42,277,23.16,13 t="dots"
+      generic @761,245,84,45
+       image #set-warning @791,245,24,24 deco
+       text @782.28,277,41.43,13 t="warning"
+     text @257,302,806,32 t="Drawn here as strokes 2 wide on a 24 grid, with round ends. A stroke that sits on the grid sits on the pixels, at any of the display scales."
+   generic @240,367,840,143
+    heading @257,384,806,18 t="Sizes"
+    generic @257,414,806,79
+     generic @270,427,780,53
+      generic @270,447,84,33
+       generic @270,447,84,12
+        image #size-12-search @270,447,12,12 deco
+        image #size-12-send @294,447,12,12 deco
+        image #size-12-folder @318,447,12,12 deco
+        image #size-12-settings @342,447,12,12 deco
+       text @298.31,467,27.37,13 t="12 px"
+      generic @386,443,100,37
+       generic @386,443,100,16
+        image #size-16-search @386,443,16,16 deco
+        image #size-16-send @414,443,16,16 deco
+        image #size-16-folder @442,443,16,16 deco
+        image #size-16-settings @470,443,16,16 deco
+       text @422.13,467,27.74,13 t="16 px"
+      generic @518,439,116,41
+       generic @518,439,116,20
+        image #size-20-search @518,439,20,20 deco
+        image #size-20-send @550,439,20,20 deco
+        image #size-20-folder @582,439,20,20 deco
+        image #size-20-settings @614,439,20,20 deco
+       text @561.4,467,29.2,13 t="20 px"
+      generic @666,435,132,45
+       generic @666,435,132,24
+        image #size-24-search @666,435,24,24 deco
+        image #size-24-send @702,435,24,24 deco
+        image #size-24-folder @738,435,24,24 deco
+        image #size-24-settings @774,435,24,24 deco
+       text @717.41,467,29.19,13 t="24 px"
+      generic @830,427,164,53
+       generic @830,427,164,32
+        image #size-32-search @830,427,32,32 deco
+        image #size-32-send @874,427,32,32 deco
+        image #size-32-folder @918,427,32,32 deco
+        image #size-32-settings @962,427,32,32 deco
+       text @897.42,467,29.17,13 t="32 px"
+   generic @240,526,840,234
+    heading @257,543,806,18 t="Colours"
+    generic @257,573,806,170
+     generic @257,573,806,110
+      generic @270,586,780,20
+       text @270,589.5,64,13 t="strong"
+       image @346,586,20,20 deco
+       image @378,586,20,20 deco
+       image @410,586,20,20 deco
+       image @442,586,20,20 deco
+       image @474,586,20,20 deco
+       image @506,586,20,20 deco
+       image @538,586,20,20 deco
+       image @570,586,20,20 deco
+      generic @270,618,780,20
+       text @270,621.5,64,13 t="accent"
+       image @346,618,20,20 deco
+       image @378,618,20,20 deco
+       image @410,618,20,20 deco
+       image @442,618,20,20 deco
+       image @474,618,20,20 deco
+       image @506,618,20,20 deco
+       image @538,618,20,20 deco
+       image @570,618,20,20 deco
+      generic @270,650,780,20
+       text @270,653.5,64,13 t="danger"
+       image @346,650,20,20 deco
+       image @378,650,20,20 deco
+       image @410,650,20,20 deco
+       image @442,650,20,20 deco
+       image @474,650,20,20 deco
+       image @506,650,20,20 deco
+       image @538,650,20,20 deco
+       image @570,650,20,20 deco
+     text @257,695,806,16 t="One bitmap for each icon and size; the colour is put on when it is drawn, so these three rows cost one bitmap each, not three."
+     generic @257,723,806,20
+      image #meaning-ok @257,723,20,20 lb="Saved"
+      image #meaning-warn @293,723,20,20 lb="Careful"
+      image #meaning-fail @329,723,20,20 lb="Failed"
+      text @365,725,428.1,16 t="These three carry a name for assistive tools; the others are decoration."
+   generic @240,776,840,194
+    heading @257,793,806,18 t="Original colours"
+    generic @257,823,806,130
+     generic @257,823,806,102
+      generic @270,836,780,32
+       text @270,845.5,64,13 t="badge"
+       image #badge-tint @346,836,32,32 deco
+       image #badge-own @390,836,32,32 deco
+      generic @270,880,780,32
+       text @270,889.5,64,13 t="bars"
+       image #bars-tint @346,880,32,32 deco
+       image #bars-own @390,880,32,32 deco
+     text @257,937,806,16 t="Tinted, an icon is only its shape. With original colours the SVG keeps its own."
+   generic @240,986,840,176
+    heading @257,1003,806,18 t="In buttons"
+    generic @257,1033,806,112
+     generic @257,1033,806,36
+      button #ib-send @257,1033,90.2,36 lb="Send" tab
+       image @273,1042,18,18 deco
+       text @299,1043,32.2,16 t="Send"
+      button #ib-copy @359.2,1033,92.59,36 lb="Copy" tab
+       image @376.2,1042,18,18 deco
+       text @402.2,1043,32.59,16 t="Copy"
+      button #ib-edit @463.79,1033,40,36 lb="Edit" tab
+       image @474.79,1042,18,18 deco
+      button #ib-more @515.79,1033,40,36 lb="More" tab
+       image @526.79,1042,18,18 deco
+     generic @257,1081,806,36
+      button #ib-mode @257,1081,36,36 lb="Showing the sun" tab
+       image #ib-mode-icon @265,1089,20,20 deco
+      text #ib-mode-text @305,1090,59.2,18 t="Sun, day"
+     text @257,1129,806,16 t="The icon is as big as its box and takes the text colour of the button. A press on the round one swaps the glyph and eases its colour."
