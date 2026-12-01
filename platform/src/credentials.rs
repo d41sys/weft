@@ -750,9 +750,9 @@ mod tests {
 
     #[test]
     fn a_secret_prints_without_its_text_and_is_wiped_by_hand() {
-        let mut secret = Secret::new("sk-live-123");
+        let mut secret = Secret::new("correct horse");
         assert_eq!(format!("{secret:?}"), "Secret(..)");
-        assert_eq!(secret.expose(), "sk-live-123");
+        assert_eq!(secret.expose(), "correct horse");
         secret.wipe();
         assert!(secret.is_empty());
     }

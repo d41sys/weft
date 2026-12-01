@@ -110,12 +110,12 @@ expect dock-note text = "Dock menu: New Note chosen"
 
 # The title bar of the window the app draws moves the window, and a double click zooms it. The
 # buttons in the sidebar are not the title bar's: a press on them goes to the window as a press.
-expect-titlebar 500 1797 yes
-expect-titlebar 270 1797 no
+expect-titlebar 500 1805 yes
+expect-titlebar 270 1805 no
 expect-titlebar 500 1882 no
-titlebar-drag 500 1797
+titlebar-drag 500 1805
 expect-mode zoomed off
-titlebar-double-click 500 1797
+titlebar-double-click 500 1805
 settle
 expect-mode zoomed on
 expect window-state text = "Window: zoomed"
