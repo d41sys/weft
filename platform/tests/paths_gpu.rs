@@ -480,8 +480,8 @@ fn a_path_that_changes_between_frames_is_redrawn_and_the_old_one_is_gone() {
     let mut stats = Vec::new();
     for end in [1.0, 0.5, 0.25] {
         stats.push(rig.renderer.render(
-            &rig.device,
-            &rig.queue,
+            rig.device,
+            rig.queue,
             &mut rig.fonts,
             &list(end),
             &view,
