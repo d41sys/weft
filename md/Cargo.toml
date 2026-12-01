@@ -13,6 +13,7 @@ weft.workspace = true
 pulldown-cmark = { version = "0.13", default-features = false }
 
 [dev-dependencies]
+accesskit.workspace = true
 serde_json.workspace = true
 weft-gfx.workspace = true
 

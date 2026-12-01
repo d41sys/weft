@@ -1,0 +1,155 @@
+//! A picture of a paragraph of its own: drawn through the app's hook, or as its description.
+
+mod common;
+
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::Duration;
+
+use common::*;
+use weft::{Picture, RgbaImage};
+use weft_gfx::encode_png;
+use weft_md::Markdown;
+
+fn png() -> Vec<u8> {
+    encode_png(&RgbaImage {
+        width: 40,
+        height: 20,
+        data: [30, 120, 200, 255].repeat(40 * 20),
+    })
+}
+
+/// A message whose hook allows the addresses that do not name a host, and keeps what it was asked.
+fn allowing(text: &str) -> (Doc, Rc<RefCell<Vec<String>>>, Picture) {
+    let asked = Rc::new(RefCell::new(Vec::new()));
+    let picture = Picture::from_bytes(png());
+    let (log, pic) = (Rc::clone(&asked), picture.clone());
+    let mut md: Markdown<Doc> = markdown().on_image(move |src| {
+        log.borrow_mut().push(src.to_string());
+        (!src.contains("://")).then(|| pic.clone())
+    });
+    md.set(text);
+    (Doc::new(md), asked, picture)
+}
+
+#[test]
+fn a_picture_alone_in_its_paragraph_is_drawn_through_the_hook_with_its_alt_text() {
+    let (doc, asked, _) = allowing("before\n\n![a cat on a sofa](img/cat.png)\n\nafter");
+    let mut rt = runtime(doc, 300.0);
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    let tree = rt.tree();
+    let imgs = by_role(&tree, "image");
+    assert_eq!(imgs.len(), 1, "{tree}");
+    assert_eq!(imgs[0]["label"], "a cat on a sofa");
+    assert_eq!(imgs[0]["key"], "md/b2");
+    assert!(
+        asked.borrow().iter().all(|a| a == "img/cat.png"),
+        "{:?}",
+        asked.borrow()
+    );
+    // It is as large as it has pixels, and the stand-in is not drawn as well.
+    assert_eq!(bounds(imgs[0]).2, 40.0);
+    assert_eq!(bounds(imgs[0]).3, 20.0);
+    let t = texts(&tree);
+    assert!(!t.iter().any(|s| s.contains("Image")), "{t:?}");
+    assert!(t.contains(&"before".to_string()) && t.contains(&"after".to_string()));
+}
+
+#[test]
+fn assistive_tools_are_told_the_alt_text_as_the_name_of_an_image() {
+    let (doc, _, _) = allowing("![a cat on a sofa](img/cat.png)");
+    let mut rt = runtime(doc, 300.0);
+    rt.set_a11y_active(true);
+    let update = rt.a11y_update().expect("the whole tree");
+    let named: Vec<_> = update
+        .nodes
+        .iter()
+        .filter(|(_, n)| n.role() == accesskit::Role::Image)
+        .map(|(_, n)| n.label().map(str::to_string))
+        .collect();
+    assert_eq!(named, [Some("a cat on a sofa".to_string())]);
+}
+
+#[test]
+fn a_picture_without_alt_text_is_named_image() {
+    let (doc, _, _) = allowing("![](img/a.png)");
+    let mut rt = runtime(doc, 300.0);
+    let tree = rt.tree();
+    assert_eq!(by_role(&tree, "image")[0]["label"], "Image");
+}
+
+#[test]
+fn an_address_the_hook_refuses_stays_a_description_and_is_not_fetched() {
+    let (doc, asked, _) = allowing("![a cat](https://example.org/cat.png)");
+    let mut rt = runtime(doc, 300.0);
+    let tree = rt.tree();
+    assert!(by_role(&tree, "image").is_empty());
+    assert!(texts(&tree).contains(&"Image: a cat".to_string()));
+    assert_eq!(
+        *asked.borrow(),
+        ["https://example.org/cat.png"],
+        "the hook saw it as written"
+    );
+    // Without a hook no picture is shown whatever the address.
+    let mut rt = from_text("![a cat](img/cat.png)", 300.0);
+    let tree = rt.tree();
+    assert!(by_role(&tree, "image").is_empty());
+    assert!(texts(&tree).contains(&"Image: a cat".to_string()));
+}
+
+#[test]
+fn a_picture_inside_a_line_of_text_is_left_as_text() {
+    let (doc, asked, _) =
+        allowing("see ![a cat](img/cat.png) here\n\n![a](img/a.png) ![b](img/b.png)");
+    let mut rt = runtime(doc, 300.0);
+    let tree = rt.tree();
+    assert!(by_role(&tree, "image").is_empty());
+    assert!(
+        asked.borrow().is_empty(),
+        "the hook is asked only for pictures it could show"
+    );
+    assert!(texts(&tree).iter().any(|t| t == "see Image: a cat here"));
+}
+
+#[test]
+fn a_picture_wider_than_the_message_is_made_to_fit_and_a_taller_one_is_capped() {
+    let (doc, _, _) = allowing("![a](img/a.png)");
+    let mut rt = runtime(doc, 24.0 + 16.0);
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    let tree = rt.tree();
+    let (_, _, w, h) = bounds(by_role(&tree, "image")[0]);
+    assert!(w <= 24.0 && (h - w / 2.0).abs() < 0.6, "{w} x {h}");
+
+    let pic = Picture::from_bytes(png());
+    let mut md: Markdown<Doc> = markdown()
+        .on_image(move |_| Some(pic.clone()))
+        .image_max_height(10.0);
+    md.set("![a](img/a.png)");
+    let mut rt = runtime(Doc::new(md), 300.0);
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    let tree = rt.tree();
+    let (_, _, w, h) = bounds(by_role(&tree, "image")[0]);
+    assert!(h <= 10.0 && w <= 300.0, "{w} x {h}");
+}
+
+#[test]
+fn a_picture_that_is_a_link_follows_it_when_pressed() {
+    let (doc, _, _) = allowing("[![a cat](img/cat.png)](https://example.org/page)");
+    let mut rt = runtime(doc, 300.0);
+    let tree = rt.tree();
+    assert_eq!(by_role(&tree, "image").len(), 1);
+    assert!(rt.press_key("md/b1"));
+    assert_eq!(rt.state().followed, ["https://example.org/page"]);
+}
+
+#[test]
+fn a_picture_in_a_list_or_a_quote_is_drawn_too() {
+    let (doc, _, _) = allowing("- one\n\n  ![x](img/x.png)\n\n> ![y](img/y.png)");
+    let mut rt = runtime(doc, 300.0);
+    let tree = rt.tree();
+    let names: Vec<_> = by_role(&tree, "image")
+        .iter()
+        .map(|n| n["label"].clone())
+        .collect();
+    assert_eq!(names, ["x", "y"]);
+}

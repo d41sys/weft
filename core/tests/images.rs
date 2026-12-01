@@ -248,7 +248,7 @@ fn contain_cover_and_fill_place_the_picture_in_a_square_box() {
 }
 
 #[test]
-fn a_picture_the_view_stops_showing_is_dropped_and_decoded_again_when_shown() {
+fn a_picture_the_view_stops_showing_is_kept_until_the_cache_is_full_and_decoded_again_after() {
     #[derive(Default)]
     struct Toggle {
         shown: bool,
@@ -271,10 +271,15 @@ fn a_picture_the_view_stops_showing_is_dropped_and_decoded_again_when_shown() {
     assert!(matches!(rt.picture_state(&pic), PictureState::Ready { .. }));
     rt.update(|s, _| s.shown = false);
     rt.frame();
+    assert!(
+        matches!(rt.picture_state(&pic), PictureState::Ready { .. }),
+        "kept while the cache has room"
+    );
+    rt.set_picture_cache_limit(0);
     assert_eq!(
         rt.picture_state(&pic),
         PictureState::Loading,
-        "not kept for nothing"
+        "dropped when it has not"
     );
     rt.update(|s, _| s.shown = true);
     assert!(rt.wait_for_pictures(WAIT));

@@ -225,7 +225,7 @@ fn picture<S>(
     let Some(spec) = n.props.image.as_deref() else {
         return;
     };
-    let Some(data) = &n.picture else {
+    let Some(shown) = &n.picture else {
         if !filled {
             cmds.push(Cmd::Rect {
                 rect: inner,
@@ -235,7 +235,10 @@ fn picture<S>(
         }
         return;
     };
-    let (at, overflows) = crate::image::placed(spec.fit, inner, data.width, data.height);
+    let (at, overflows) =
+        crate::image::placed(spec.fit, inner, shown.decoded.width, shown.decoded.height);
+    // The copy of the picture nearest the size it is drawn at, not smaller.
+    let data = shown.level_for(at.w, at.h, ctx.scale);
     let rounded = radii != Radii::ZERO;
     let clip = overflows || rounded;
     if clip {

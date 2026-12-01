@@ -22,14 +22,65 @@ impl<S: 'static> Runtime<S> {
             .filter_map(|n| n.props.image.as_deref().map(|i| &i.picture))
             .collect();
         self.pictures.show(shown.into_iter());
+        self.refresh_pictures();
+    }
+
+    /// Gives each node the pixels and the frame its picture is at.
+    fn refresh_pictures(&mut self) {
         for n in &mut self.nodes {
             n.picture = n
                 .props
                 .image
                 .as_deref()
-                .and_then(|i| self.pictures.data(i.picture.key()))
-                .cloned();
+                .and_then(|i| self.pictures.data(i.picture.key()));
         }
+    }
+
+    /// Whether a picture that moves is being played: not while the window is hidden, and never
+    /// under reduced motion, which holds the first frame.
+    pub(super) fn pictures_playing(&self) -> bool {
+        !self.reduced && !self.hidden && self.pictures.playing()
+    }
+
+    /// Plays the animated pictures `seconds` on.
+    pub(super) fn advance_pictures(&mut self, seconds: f32) {
+        if self.reduced || self.hidden || seconds <= 0.0 {
+            return;
+        }
+        if self.pictures.advance(f64::from(seconds)) {
+            self.refresh_pictures();
+            self.list = None;
+        }
+    }
+
+    /// Takes the animations back to their first frame (reduced motion holds them there).
+    pub(super) fn rewind_pictures(&mut self) {
+        if self.pictures.rewind() {
+            self.refresh_pictures();
+            self.list = None;
+        }
+    }
+
+    /// The seconds until a picture that moves has another frame, when nothing else is moving.
+    pub(super) fn picture_delay(&self) -> Option<f32> {
+        if self.pictures_playing() {
+            self.pictures.next_frame_in()
+        } else {
+            None
+        }
+    }
+
+    /// What the pixels of the pictures no view shows may come to, in bytes, before the ones
+    /// shown longest ago are dropped (256 MiB at first). A picture a view shows is kept, whatever
+    /// this is.
+    pub fn set_picture_cache_limit(&mut self, bytes: usize) {
+        self.pictures.set_limit(bytes);
+        self.refresh_pictures();
+    }
+
+    /// The bytes of the decoded pictures the runtime holds, mip levels and frames included.
+    pub fn picture_cache_bytes(&self) -> usize {
+        self.pictures.bytes()
     }
 
     /// Takes what the workers decoded. The layout is made again with the sizes, and a view

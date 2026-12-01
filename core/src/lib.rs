@@ -51,8 +51,9 @@
 //! one with `on_item_drop` (see [`ItemDrop`]); [`Reorder`] builds a list that is reordered that
 //! way, with an insertion line and Alt and the arrows for the same by key. [`Cx::drag`] tells a
 //! view what is held and what it is over. `on_double_click` runs after the second press, and
-//! `Act::clicks` counts the presses. An [`image`] shows a [`Picture`] from PNG or JPEG bytes or
-//! a file, decoded on worker threads and kept, placed by [`ImageFit`]. A [`disclosure`] shows or
+//! `Act::clicks` counts the presses. An [`image`] shows a [`Picture`] from PNG, JPEG, GIF, WebP
+//! or HEIC bytes or a file, decoded on worker threads and kept, placed by [`ImageFit`]; a GIF or
+//! WebP that moves plays, and holds its first frame under reduced motion. A [`disclosure`] shows or
 //! hides a body under a summary, and [`disclosure_with`] does it under a summary row of the
 //! app's own. An element with `sticky_top` stays at the top of the scroll
 //! view that holds it, up to the end of its parent, and `sticky_rows` does the same for the
@@ -242,7 +243,7 @@ impl<S: 'static> Scene for Runtime<S> {
     }
 
     fn frame_delay(&self) -> Option<f32> {
-        Runtime::blink_delay(self)
+        Runtime::frame_delay(self)
     }
 
     fn ime_selected_range(&mut self) -> Option<std::ops::Range<usize>> {
