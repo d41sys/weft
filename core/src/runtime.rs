@@ -38,6 +38,7 @@ use crate::trailing;
 
 mod a11y;
 mod app;
+mod browsing;
 mod context;
 mod dragging;
 mod easing;
@@ -212,6 +213,12 @@ pub struct Runtime<S> {
     selection: Option<Selection>,
     /// The places of the selection are to be found again in the tree.
     sel_stale: bool,
+    /// Caret browsing is on: all text can be selected and a caret moves through it by the keys.
+    browse: bool,
+    /// F7 turns it on and off.
+    browse_key: bool,
+    /// The column, in window px, the caret keeps to going up and down.
+    browse_goal: Option<f32>,
     /// What is kept for an assistive tool that is attached.
     a11y: crate::a11y::State,
     /// The spelling checker, when there is one (see `spell`).
@@ -374,6 +381,9 @@ impl<S: 'static> Runtime<S> {
             clock: 0.0,
             selection: None,
             sel_stale: false,
+            browse: false,
+            browse_key: true,
+            browse_goal: None,
             a11y: Default::default(),
             spell: None,
             spell_waker: None,
@@ -1094,6 +1104,11 @@ impl<S: 'static> Runtime<S> {
         if let (Some(sel), Some(obj)) = (self.selection_json(), root.as_object_mut()) {
             obj.insert("selection".into(), sel);
         }
+        if self.browse
+            && let Some(obj) = root.as_object_mut()
+        {
+            obj.insert("caret_browsing".into(), true.into());
+        }
         root
     }
 
@@ -1464,6 +1479,12 @@ impl<S: 'static> Runtime<S> {
         {
             return true;
         }
+        if self.browse_toggle_key(ev) {
+            return true;
+        }
+        if self.browse && self.focused_field().is_none() && self.browse_key(ev) {
+            return true;
+        }
         if ev.mods.cmd && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.shift {
             match ev.key.to_ascii_lowercase().as_str() {
                 "c" => return self.copy_selected(false),
@@ -1627,6 +1648,7 @@ impl<S: 'static> Runtime<S> {
                 Request::ShowMain => self.ask_app(AppRequest::ShowMain),
                 Request::BringForward(id) => self.ask_app(AppRequest::BringForward(id)),
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
+                Request::CaretBrowsing(on) => self.set_caret_browsing(on),
                 Request::Announce(text, live) => self.announce(text, live),
                 Request::Notify(n) => self.notify_asked(*n),
                 Request::NotificationPermission { request } => self.permission_asked(request),

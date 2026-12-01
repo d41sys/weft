@@ -601,13 +601,23 @@ fn node<S>(
         if let Some(range) = &n.selected
             && layout.text_len == p.text.as_deref().map_or(0, str::len)
         {
-            highlight(
-                layout,
-                range.clone(),
-                origin,
-                ctx.theme.colors.selection,
-                cmds,
-            );
+            if range.is_empty() {
+                // Caret browsing: a caret that does not blink.
+                let c = layout.caret_rect(range.start);
+                cmds.push(Cmd::Rect {
+                    rect: Rect::new(origin.x + c.x, origin.y + c.y, CARET_WIDTH, c.h),
+                    radii: Radii::ZERO,
+                    paint: Paint::Solid(ink),
+                });
+            } else {
+                highlight(
+                    layout,
+                    range.clone(),
+                    origin,
+                    ctx.theme.colors.selection,
+                    cmds,
+                );
+            }
         }
         if !n.found.is_empty() && layout.text_len == p.text.as_deref().map_or(0, str::len) {
             found(&n.found, layout, origin, &ctx.theme.colors, cmds);

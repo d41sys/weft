@@ -88,6 +88,7 @@ impl<T: 'static> Window<T> {
         let id = WindowId(NEXT.fetch_add(1, Ordering::Relaxed));
         let open = Rc::new(Cell::new(false));
         let mut runtime = Runtime::new(state, view, size, 1.0, false);
+        runtime.set_caret_browsing_key(!cfg!(target_os = "macos"));
         runtime.belong_to(id, Rc::clone(&open));
         Window {
             id,
