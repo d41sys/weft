@@ -223,13 +223,96 @@ fn contains(a: &Rect, b: &Rect) -> bool {
     b.x >= a.x && b.y >= a.y && b.right() <= a.right() && b.bottom() <= a.bottom()
 }
 
-/// The window-space (logical) region that differs between `old` and `new`, which must have the
-/// same size and scale. Empty when the differences cannot be seen. Falls back to the whole
-/// window when the command streams differ structurally.
-pub(crate) fn damage(old: &DisplayList, new: &DisplayList) -> Rect {
+/// The most rectangles a frame is redrawn in: more than this are merged, the nearest first.
+pub(crate) const MAX_RECTS: usize = 8;
+
+/// Two damaged rectangles are one when their union is not much larger than the two together.
+const MERGE_WASTE: f32 = 1.3;
+
+fn area(r: &Rect) -> f32 {
+    r.w.max(0.0) * r.h.max(0.0)
+}
+
+/// Rectangles that together hold what changed: each added rectangle is merged with the ones it
+/// overlaps or that it would cost little to redraw with, and the count is kept to `MAX_RECTS`.
+#[derive(Default)]
+pub(crate) struct Rects {
+    rects: Vec<Rect>,
+}
+
+impl Rects {
+    pub(crate) fn add(&mut self, r: Rect) {
+        if r.is_empty() {
+            return;
+        }
+        let mut r = r;
+        // What `r` merges with may in turn merge with what is left: until nothing does.
+        while let Some(k) = self
+            .rects
+            .iter()
+            .position(|o| o.intersects(&r) || contains(o, &r) || cheap(o, &r))
+        {
+            r = r.union(&self.rects.swap_remove(k));
+        }
+        self.rects.push(r);
+        while self.rects.len() > MAX_RECTS {
+            self.merge_nearest();
+        }
+    }
+
+    /// Merges the two rectangles whose union wastes the least.
+    fn merge_nearest(&mut self) {
+        let mut best = (f32::INFINITY, 0, 1);
+        for i in 0..self.rects.len() {
+            for j in i + 1..self.rects.len() {
+                let waste = area(&self.rects[i].union(&self.rects[j]))
+                    - area(&self.rects[i])
+                    - area(&self.rects[j]);
+                if waste < best.0 {
+                    best = (waste, i, j);
+                }
+            }
+        }
+        let (_, i, j) = best;
+        let o = self.rects.swap_remove(j);
+        self.rects[i] = self.rects[i].union(&o);
+        // The union may now overlap others.
+        let r = self.rects.swap_remove(i);
+        self.add(r);
+    }
+
+    fn touches(&self, r: &Rect) -> bool {
+        self.rects.iter().any(|d| d.intersects(r))
+    }
+
+    fn holds(&self, r: &Rect) -> bool {
+        self.rects.iter().any(|d| contains(d, r))
+    }
+
+    fn clipped(self, to: &Rect) -> Vec<Rect> {
+        let mut out = Rects::default();
+        for r in self.rects {
+            out.add(r.intersect(to));
+        }
+        let mut rects = out.rects;
+        // A stable order, top to bottom: the frame is drawn the same way each time.
+        rects.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+        rects
+    }
+}
+
+fn cheap(a: &Rect, b: &Rect) -> bool {
+    area(&a.union(b)) <= (area(a) + area(b)) * MERGE_WASTE
+}
+
+/// The window-space (logical) regions that differ between `old` and `new`, which must have the
+/// same size and scale: several rectangles, apart from each other, where the changes are apart.
+/// Empty when the differences cannot be seen. Falls back to the whole window when the command
+/// streams differ structurally.
+pub(crate) fn damage_rects(old: &DisplayList, new: &DisplayList) -> Vec<Rect> {
     let full = Rect::new(0.0, 0.0, new.size.w, new.size.h);
     let (n, m) = (old.cmds.len(), new.cmds.len());
-    let mut d = Rect::ZERO;
+    let mut d = Rects::default();
     if n == m {
         let (mut to, mut tn) = (Tracker::default(), Tracker::default());
         for i in 0..n {
@@ -238,9 +321,10 @@ pub(crate) fn damage(old: &DisplayList, new: &DisplayList) -> Rect {
                 if (is_structural(a) || is_structural(b))
                     && std::mem::discriminant(a) != std::mem::discriminant(b)
                 {
-                    return full;
+                    return vec![full];
                 }
-                d = d.union(&to.bounds(a)).union(&tn.bounds(b));
+                d.add(to.bounds(a));
+                d.add(tn.bounds(b));
             }
             to.apply(a);
             tn.apply(b);
@@ -262,7 +346,7 @@ pub(crate) fn damage(old: &DisplayList, new: &DisplayList) -> Rect {
                 sig_old = Some(to.stack.clone());
             }
             if i >= p && i < n - s {
-                d = d.union(&to.bounds(c));
+                d.add(to.bounds(c));
             }
             to.apply(c);
         }
@@ -271,14 +355,14 @@ pub(crate) fn damage(old: &DisplayList, new: &DisplayList) -> Rect {
                 sig_new = Some(tn.stack.clone());
             }
             if i >= p && i < m - s {
-                d = d.union(&tn.bounds(c));
+                d.add(tn.bounds(c));
             }
             tn.apply(c);
         }
         let sig_old = sig_old.unwrap_or_else(|| to.stack.clone());
         let sig_new = sig_new.unwrap_or_else(|| tn.stack.clone());
         if sig_old != sig_new {
-            return full;
+            return vec![full];
         }
     }
     // A backdrop layer reads pixels around it; when the damage touches that area the whole area is
@@ -287,8 +371,8 @@ pub(crate) fn damage(old: &DisplayList, new: &DisplayList) -> Rect {
     loop {
         let mut changed = false;
         for r in &reads {
-            if !d.is_empty() && r.intersects(&d) && !contains(&d, r) {
-                d = d.union(r);
+            if d.touches(r) && !d.holds(r) {
+                d.add(*r);
                 changed = true;
             }
         }
@@ -296,7 +380,7 @@ pub(crate) fn damage(old: &DisplayList, new: &DisplayList) -> Rect {
             break;
         }
     }
-    d.intersect(&full)
+    d.clipped(&full)
 }
 
 /// Layers of `list` (id, window-space bounds, has backdrop), counts included.
@@ -316,4 +400,134 @@ pub(crate) fn layers(list: &DisplayList) -> Vec<(u64, Rect, bool)> {
         t.apply(c);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use weft_base::{Color, Radii, Size, Transform};
+
+    use super::*;
+
+    fn rect(x: f32, y: f32, color: Color) -> Cmd {
+        Cmd::Rect {
+            rect: Rect::new(x, y, 20.0, 20.0),
+            radii: Radii::ZERO,
+            paint: Paint::Solid(color),
+        }
+    }
+
+    fn list(cmds: Vec<Cmd>) -> DisplayList {
+        DisplayList {
+            cmds,
+            clear: Color::WHITE,
+            size: Size::new(400.0, 400.0),
+            scale: 1.0,
+        }
+    }
+
+    const A: Color = Color::new(0.1, 0.2, 0.9, 1.0);
+    const B: Color = Color::new(0.9, 0.2, 0.1, 1.0);
+
+    /// Squares in a grid, `cols` to a row, 50 px apart.
+    fn squares(n: usize, changed: &[usize]) -> DisplayList {
+        list(
+            (0..n)
+                .map(|i| {
+                    rect(
+                        (i % 8) as f32 * 50.0,
+                        (i / 8) as f32 * 50.0,
+                        if changed.contains(&i) { B } else { A },
+                    )
+                })
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn changes_far_apart_are_damage_apart() {
+        let rects = damage_rects(&squares(64, &[]), &squares(64, &[0, 63]));
+        assert_eq!(rects.len(), 2, "{rects:?}");
+        // Each holds its square and no more than a few px around it.
+        assert!(rects.iter().all(|r| r.w < 30.0 && r.h < 30.0), "{rects:?}");
+    }
+
+    #[test]
+    fn changes_that_overlap_or_are_close_are_one_rectangle() {
+        let two = |color: Color| {
+            list(vec![
+                rect(100.0, 100.0, color),
+                rect(115.0, 105.0, color),
+                // Next to them: the two together are hardly larger than the three.
+                rect(136.0, 100.0, color),
+            ])
+        };
+        let rects = damage_rects(&two(A), &two(B));
+        assert_eq!(rects.len(), 1, "{rects:?}");
+        assert!(contains(&rects[0], &Rect::new(100.0, 100.0, 56.0, 25.0)));
+    }
+
+    #[test]
+    fn scattered_changes_are_held_to_the_most_rectangles_and_all_of_them_are_inside() {
+        let many: Vec<usize> = (0..64).filter(|i| i % 2 == 0 && (i / 8) % 2 == 0).collect();
+        let (old, new) = (squares(64, &[]), squares(64, &many));
+        let rects = damage_rects(&old, &new);
+        assert!(!rects.is_empty() && rects.len() <= MAX_RECTS, "{}", rects.len());
+        for i in &many {
+            let sq = Rect::new((i % 8) as f32 * 50.0, (i / 8) as f32 * 50.0, 20.0, 20.0);
+            assert!(rects.iter().any(|r| contains(r, &sq)), "square {i} is in no rectangle");
+        }
+    }
+
+    #[test]
+    fn nothing_changed_is_nothing_and_a_different_structure_is_the_whole_window() {
+        assert!(damage_rects(&squares(8, &[]), &squares(8, &[])).is_empty());
+        let mut with_clip = squares(8, &[]);
+        with_clip.cmds.insert(
+            0,
+            Cmd::PushClip {
+                rect: Rect::new(0.0, 0.0, 100.0, 100.0),
+                radii: Radii::ZERO,
+            },
+        );
+        with_clip.cmds.push(Cmd::PopClip);
+        let rects = damage_rects(&squares(10, &[]), &with_clip);
+        assert_eq!(rects, [Rect::new(0.0, 0.0, 400.0, 400.0)]);
+    }
+
+    fn glass(x: f32, y: f32) -> Vec<Cmd> {
+        vec![
+            Cmd::PushLayer(Layer {
+                id: 7,
+                bounds: Rect::new(x, y, 100.0, 100.0),
+                radii: Radii::ZERO,
+                opacity: 1.0,
+                transform: Transform::IDENTITY,
+                blend: weft_base::BlendMode::Normal,
+                filters: Vec::new(),
+                backdrop: vec![crate::Filter::Blur(8.0)],
+            }),
+            Cmd::PopLayer,
+        ]
+    }
+
+    #[test]
+    fn a_change_under_a_backdrop_redraws_all_it_reads_and_a_change_away_from_it_stays_apart() {
+        let with = |first: Color, far: Color| {
+            let mut cmds = vec![rect(150.0, 150.0, first)];
+            cmds.extend(glass(100.0, 100.0));
+            cmds.push(rect(350.0, 350.0, far));
+            list(cmds)
+        };
+        let rects = damage_rects(&with(A, A), &with(B, B));
+        assert_eq!(rects.len(), 2, "{rects:?}");
+        // The blur reads 3 sigma around the box: that is redrawn whole.
+        let read = rects
+            .iter()
+            .find(|r| r.intersects(&Rect::new(100.0, 100.0, 100.0, 100.0)))
+            .unwrap();
+        assert!(
+            contains(read, &Rect::new(76.0, 76.0, 148.0, 148.0)),
+            "{read:?}"
+        );
+    }
 }
