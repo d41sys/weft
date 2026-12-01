@@ -1,0 +1,26 @@
+# A window is resized while something in it moves. A host sends a new size for every step of a
+# live resize (on Windows the window runs its own loop while the edge is held), and the layout
+# has to follow each one without the motion jumping to its end or starting over.
+#
+size 400 300
+expect fill w = 360
+press go
+tick 100
+expect-busy
+expect bar w > 40
+expect bar w < 200
+
+# Narrower, with the bar half way.
+size 360 300
+expect fill w = 320
+tick 100
+size 480 300
+expect fill w = 440
+expect bar w > 40
+expect bar w < 200
+
+# The motion ends where it was going, whatever the size became on the way.
+settle
+expect bar w = 200
+expect fill w = 440
+expect-idle

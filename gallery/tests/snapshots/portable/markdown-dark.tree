@@ -1,0 +1,385 @@
+generic @0,0,1100,3300 hov
+ list #sidebar @12,12,208,3276 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  listitem #nav-layout @21,96,190,32 lb="Layout" tab
+   text @33,103.5,44.42,17 t="Layout"
+  listitem #nav-text @21,130,190,32 lb="Text" tab
+   text @33,137.5,28.29,17 t="Text"
+  listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+   text @33,171.5,59.12,17 t="Surfaces"
+  listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+   text @33,205.5,122.99,17 t="Buttons and states"
+  listitem #nav-motion @21,232,190,32 lb="Motion" tab
+   text @33,239.5,45.68,17 t="Motion"
+  listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+   text @33,273.5,57.44,17 t="Scrolling"
+  listitem #nav-long @21,300,190,32 lb="Long list" tab
+   text @33,307.5,55.86,17 t="Long list"
+  listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+   text @33,341.5,47.53,17 t="Tokens"
+  listitem #nav-icons @21,368,190,32 lb="Icons" tab
+   text @33,375.5,35.81,17 t="Icons"
+  listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+   text @33,409.5,57.4,17 t="Rich text"
+  listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+   text @33,443.5,71.75,17 t="Markdown"
+  listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+   text @33,477.5,67.27,17 t="Streaming"
+  listitem #nav-selection @21,504,190,32 lb="Selection" tab
+   text @33,511.5,61.33,17 t="Selection"
+  listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+   text @33,545.5,68.31,17 t="Text fields"
+  listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+   text @33,579.5,52.75,17 t="Spelling"
+  listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+   text @33,613.5,58.26,17 t="Overlays"
+  listitem #nav-files @21,640,190,32 lb="Files" tab
+   text @33,647.5,30.6,17 t="Files"
+  generic @21,674,190,2573
+  text @21,3249,190,30 t="Tab, then the arrow keys"
+ generic #page-markdown @232,12,856,3276
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Markdown"
+   text @240,51,840,19 t="Headings, lists, quotes, tables, coloured code, images and links, from text, in a few styles."
+  generic @240,86,840,2829
+   generic @240,86,840,1938
+    heading @257,103,806,19 t="A document"
+    generic @257,134,806,1873
+     generic #doc @257,134,806,1845
+      heading #doc/b1 @257,134,806,34 t="Markdown as elements"
+      text #doc/b2 @257,180,806,66 t="A paragraph holds strong, emphasis, both, struck and inline code runs, a link to the docs, and a hard break right here:\nthe next line follows. Long lines wrap with the page, and a paragraph is one text."
+       link #doc/b2/link-0 @774.06,181,107.96,19 ~774.06,181,107.96,19 lb="link to the docs" url="https://example.org/docs" tab
+      heading #doc/b3 @257,258,806,28 t="Lists"
+      list #doc/b4 @257,298,806,152
+       generic @257,298,8,152
+       generic #doc/b4/items @265,298,798,152
+        listitem #doc/b4/i0 @265,298,798,22
+         generic @265,298,22,22
+          text #doc/b4/i0/m @265,298,22,22 t="•"
+         generic #doc/b4/i0/body @295,298,768,22
+          text #doc/b4/i0/0 @295,298,768,22 t="A bullet list"
+        listitem #doc/b4/i1 @265,324,798,74
+         generic @265,324,22,74
+          text #doc/b4/i1/m @265,324,22,22 t="•"
+         generic #doc/b4/i1/body @295,324,768,74
+          text #doc/b4/i1/0 @295,324,768,22 t="With a nested one"
+          list #doc/b4/i1/1 @295,350,768,48
+           generic @295,350,8,48
+           generic #doc/b4/i1/1/items @303,350,760,48
+            listitem #doc/b4/i1/1/i0 @303,350,760,48
+             generic @303,350,22,48
+              text #doc/b4/i1/1/i0/m @303,350,22,22 t="◦"
+             generic #doc/b4/i1/1/i0/body @333,350,730,48
+              text #doc/b4/i1/1/i0/0 @333,350,730,22 t="Second level"
+              list #doc/b4/i1/1/i0/1 @333,376,730,22
+               generic @333,376,8,22
+               generic #doc/b4/i1/1/i0/1/items @341,376,722,22
+                listitem #doc/b4/i1/1/i0/1/i0 @341,376,722,22
+                 generic @341,376,22,22
+                  text #doc/b4/i1/1/i0/1/i0/m @341,376,22,22 t="▪"
+                 generic #doc/b4/i1/1/i0/1/i0/body @371,376,692,22
+                  text #doc/b4/i1/1/i0/1/i0/0 @371,376,692,22 t="Third level"
+        listitem #doc/b4/i2 @265,402,798,22 lb="done"
+         generic @265,402,22,22
+          generic @265,402,22,22
+           checkbox #doc/b4/i2/m @268,405,16,16 lb="done" ck
+            image @270,407,12,12 deco
+         generic #doc/b4/i2/body @295,402,768,22
+          text #doc/b4/i2/0 @295,402,768,22 t="A task that is done"
+        listitem #doc/b4/i3 @265,428,798,22
+         generic @265,428,22,22
+          generic @265,428,22,22
+           checkbox #doc/b4/i3/m @268,431,16,16 lb="to do" ck=false
+         generic #doc/b4/i3/body @295,428,768,22
+          text #doc/b4/i3/0 @295,428,768,22 t="A task still to do"
+      list #doc/b5 @257,462,806,108
+       generic @257,462,8,108
+       generic #doc/b5/items @265,462,798,108
+        listitem #doc/b5/i0 @265,462,798,22
+         generic @265,462,22,22
+          text #doc/b5/i0/m @265,462,22,22 t="1."
+         generic #doc/b5/i0/body @295,462,768,22
+          text #doc/b5/i0/0 @295,462,768,22 t="Numbered items count"
+        listitem #doc/b5/i1 @265,488,798,82
+         generic @265,488,22,82
+          text #doc/b5/i1/m @265,488,22,22 t="2."
+         generic #doc/b5/i1/body @295,488,768,82
+          text #doc/b5/i1/0 @295,488,768,22 t="From where they start"
+          list #doc/b5/i1/1 @295,514,768,56
+           generic @295,514,8,56
+           generic #doc/b5/i1/1/items @303,514,760,56
+            listitem #doc/b5/i1/1/i0 @303,514,760,22
+             generic @303,514,22,22
+              text #doc/b5/i1/1/i0/m @303,514,22,22 t="1."
+             generic #doc/b5/i1/1/i0/body @333,514,730,22
+              text #doc/b5/i1/1/i0/0 @333,514,730,22 t="And nest"
+            listitem #doc/b5/i1/1/i1 @303,548,760,22
+             generic @303,548,22,22
+              text #doc/b5/i1/1/i1/m @303,548,22,22 t="2."
+             generic #doc/b5/i1/1/i1/body @333,548,730,22
+              text #doc/b5/i1/1/i1/0 @333,548,730,22 t="Loosely"
+      heading #doc/b6 @257,582,806,28 t="Quotes"
+      generic #doc/b7 @257,622,806,90
+       generic #doc/b7/bar @257,622,3,90
+       generic #doc/b7/body @272,622,791,90
+        text #doc/b7/0 @272,622,791,22 t="A quote has a bar and keeps its blocks."
+        generic #doc/b7/1 @272,656,791,56
+         generic #doc/b7/1/bar @272,656,3,56
+         generic #doc/b7/1/body @287,656,776,56
+          text #doc/b7/1/0 @287,656,776,22 t="Quotes nest, and hold marks and lists:"
+          list #doc/b7/1/1 @287,690,776,22
+           generic @287,690,8,22
+           generic #doc/b7/1/1/items @295,690,768,22
+            listitem #doc/b7/1/1/i0 @295,690,768,22
+             generic @295,690,22,22
+              text #doc/b7/1/1/i0/m @295,690,22,22 t="▪"
+             generic #doc/b7/1/1/i0/body @325,690,738,22
+              text #doc/b7/1/1/i0/0 @325,690,738,22 t="like this one"
+      heading #doc/b8 @257,724,806,26 t="Code"
+      generic #doc/b9 @257,762,806,218
+       generic #doc/b9/strip @258,763,804,32
+        text #doc/b9/label @270,772,20.54,14 t="rust"
+        button #doc/b9/copy @989.37,767,60.63,24 lb="Copy code" tab
+         image @997.37,772.5,13,13 deco
+         text @1014.37,772,27.63,14 t="Copy"
+       generic #doc/b9/body @258,795,804,184 sc=0,0,0,0 end
+        text #doc/b9/code @270,807,780,160 t="/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
+      generic #doc/b10 @257,992,806,118
+       generic #doc/b10/strip @258,993,804,32
+        text #doc/b10/label @270,1002,36.72,14 t="python"
+        button #doc/b10/copy @989.37,997,60.63,24 lb="Copy code" tab
+         image @997.37,1002.5,13,13 deco
+         text @1014.37,1002,27.63,14 t="Copy"
+       generic #doc/b10/body @258,1025,804,84 sc=0,0,0,0 end
+        text #doc/b10/code @270,1037,780,60 t="def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
+      generic #doc/b11 @257,1122,806,78
+       generic #doc/b11/strip @258,1123,804,32
+        text #doc/b11/label @270,1132,21.96,14 t="json"
+        button #doc/b11/copy @989.37,1127,60.63,24 lb="Copy code" tab
+         image @997.37,1132.5,13,13 deco
+         text @1014.37,1132,27.63,14 t="Copy"
+       generic #doc/b11/body @258,1155,804,44 sc=0,0,0,0 end
+        text #doc/b11/code @270,1167,780,20 t="{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
+      generic #doc/b12 @257,1212,806,178
+       generic #doc/b12/strip @258,1213,804,32
+        text #doc/b12/label @270,1222,17.48,14 t="diff"
+        button #doc/b12/copy @989.37,1217,60.63,24 lb="Copy code" tab
+         image @997.37,1222.5,13,13 deco
+         text @1014.37,1222,27.63,14 t="Copy"
+       generic #doc/b12/body @258,1245,804,144 sc=0,0,0,0 end
+        text #doc/b12/code @270,1257,780,120 t="--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
+      generic #doc/b13 @257,1402,806,78
+       generic #doc/b13/strip @258,1403,804,32
+        text #doc/b13/label @270,1412,19.93,14 t="text"
+        button #doc/b13/copy @989.37,1407,60.63,24 lb="Copy code" tab
+         image @997.37,1412.5,13,13 deco
+         text @1014.37,1412,27.63,14 t="Copy"
+       generic #doc/b13/body @258,1435,804,44 sc=0,0,0,0 end
+        text #doc/b13/code @270,1447,780,20 t="A language that is not known stays plain."
+      heading #doc/b14 @257,1492,806,24 t="Tables"
+      generic #doc/b15 @257,1528,806,125 sc=0,0,0,0 end
+       generic @257,1528,806,125
+        generic #doc/b15/box @257,1528,383.78,125
+         generic #doc/b15/grid @258,1529,381.78,123
+          generic #doc/b15/r0c0 @258,1529,61.86,30
+           text #doc/b15/r0c0/t @268,1535,41.86,18 t="Name"
+          generic #doc/b15/r0c1 @320.86,1529,57.39,30
+           text #doc/b15/r0c1/t @330.86,1535,37.39,18 t="Kind"
+          generic #doc/b15/r0c2 @379.25,1529,260.53,30
+           text #doc/b15/r0c2/t @389.25,1535,240.53,18 t="Notes"
+          generic #doc/b15/r1c0 @258,1560,61.86,30
+           text #doc/b15/r1c0/t @268,1566,41.86,18 t="alpha"
+          generic #doc/b15/r1c1 @320.86,1560,57.39,30
+           text #doc/b15/r1c1/t @330.86,1566,37.39,18 t="text"
+          generic #doc/b15/r1c2 @379.25,1560,260.53,30
+           text #doc/b15/r1c2/t @389.25,1566,240.53,18 t="Left, centred and right aligned columns"
+          generic #doc/b15/r2c0 @258,1591,61.86,30
+           text #doc/b15/r2c0/t @268,1597,41.86,18 t="beta"
+          generic #doc/b15/r2c1 @320.86,1591,57.39,30
+           text #doc/b15/r2c1/t @330.86,1597,37.39,18 t="image"
+          generic #doc/b15/r2c2 @379.25,1591,260.53,30
+           text #doc/b15/r2c2/t @389.25,1597,240.53,18 t="1.5"
+          generic #doc/b15/r3c0 @258,1622,61.86,30
+           text #doc/b15/r3c0/t @268,1628,41.86,18 t="gamma"
+          generic #doc/b15/r3c1 @320.86,1622,57.39,30
+           text #doc/b15/r3c1/t @330.86,1628,37.39,18 t="link"
+            link #doc/b15/r3c1/t/link-0 @339,1629,21.11,16 ~339,1629,21.11,16 lb="link" url="https://example.org/gamma" tab
+          generic #doc/b15/r3c2 @379.25,1622,260.53,30
+           text #doc/b15/r3c2/t @389.25,1628,240.53,18 t="20"
+      generic #doc/b16 @257,1665,806,81 sc=0,0,0,0 end
+       generic @257,1665,806,81
+        generic #doc/b16/box @257,1665,806,81
+         generic #doc/b16/grid @258,1666,804,79
+          generic #doc/b16/r0c0 @258,1666,398.39,30
+           text #doc/b16/r0c0/t @268,1672,378.39,18 t="Long cells"
+          generic #doc/b16/r0c1 @657.39,1666,404.61,30
+           text #doc/b16/r0c1/t @667.39,1672,384.61,18 t="What happens"
+          generic #doc/b16/r1c0 @258,1697,398.39,48
+           text #doc/b16/r1c0/t @268,1703,378.39,18 t="A table is as wide as its columns want, up to the room there is"
+          generic #doc/b16/r1c1 @657.39,1697,404.61,48
+           text #doc/b16/r1c1/t @667.39,1703,384.61,36 t="The words of a cell wrap in a narrower table, and a word that does not fit keeps its width"
+      heading #doc/b17 @257,1758,806,22 t="Other blocks"
+      generic #doc/b18 @257,1792,806,1
+      text #doc/b19 @257,1805,806,22 t="Image: A picture of a cat"
+       link #doc/b19/link-0 @257,1806,173.62,19 ~257,1806,173.62,19 lb="Image: A picture of a cat" url="https://example.org/cat.png" tab
+      text #doc/b20 @257,1839,806,18 t="<div class=\"raw\">HTML is shown as written, never run.</div>"
+      generic #doc/b21 @257,1869,806,78
+       generic #doc/b21/strip @258,1870,804,32
+        text #doc/b21/label @270,1879,26.25,14 t="code"
+        button #doc/b21/copy @989.37,1874,60.63,24 lb="Copy code" tab
+         image @997.37,1879.5,13,13 deco
+         text @1014.37,1879,27.63,14 t="Copy"
+       generic #doc/b21/body @258,1902,804,44 sc=0,0,0,0 end
+        text #doc/b21/code @270,1914,780,20 t="Indented text is code too."
+      heading #doc/b22 @257,1959,806,20 t="The smallest heading"
+     text #md-link-log @257,1991,806,16 t="Followed https://example.org/styled"
+   generic @240,2040,840,363
+    heading @257,2057,806,19 t="Styles"
+    generic @257,2088,806,298
+     generic @257,2088,806,270
+      generic @257,2088,395,270
+       generic #plain @257,2088,395,252
+        generic #plain/b1 @257,2088,395,22
+         generic #plain/b1/bar @257,2088,3,22
+         generic #plain/b1/body @272,2088,380,22
+          text #plain/b1/0 @272,2088,380,22 t="A quote, set apart from the text."
+        generic #plain/b2 @257,2122,395,78
+         generic #plain/b2/strip @258,2123,393,32
+          text #plain/b2/label @270,2132,20.54,14 t="rust"
+          button #plain/b2/copy @578.37,2127,60.63,24 lb="Copy code" tab
+           image @586.37,2132.5,13,13 deco
+           text @603.37,2132,27.63,14 t="Copy"
+         generic #plain/b2/body @258,2155,393,44 sc=0,0,0,0 end
+          text #plain/b2/code @270,2167,369,20 t="let n = words(\"a b c\");"
+        generic #plain/b3 @257,2212,395,94 sc=0,0,0,0 end
+         generic @257,2212,395,94
+          generic #plain/b3/box @257,2212,115.2,94
+           generic #plain/b3/grid @258,2213,113.2,92
+            generic #plain/b3/r0c0 @258,2213,54.81,30
+             text #plain/b3/r0c0/t @268,2219,34.81,18 t="name"
+            generic #plain/b3/r0c1 @313.81,2213,57.39,30
+             text #plain/b3/r0c1/t @323.81,2219,37.39,18 t="kind"
+            generic #plain/b3/r1c0 @258,2244,54.81,30
+             text #plain/b3/r1c0/t @268,2250,34.81,18 t="alpha"
+            generic #plain/b3/r1c1 @313.81,2244,57.39,30
+             text #plain/b3/r1c1/t @323.81,2250,37.39,18 t="text"
+            generic #plain/b3/r2c0 @258,2275,54.81,30
+             text #plain/b3/r2c0/t @268,2281,34.81,18 t="beta"
+            generic #plain/b3/r2c1 @313.81,2275,57.39,30
+             text #plain/b3/r2c1/t @323.81,2281,37.39,18 t="image"
+        text #plain/b4 @257,2318,395,22 t="A link in a paragraph."
+         link #plain/b4/link-0 @271.57,2319,24.36,19 ~271.57,2319,24.36,19 lb="link" url="https://example.org/styled" tab
+       text @257,2344,395,14 t="default"
+      generic @668,2088,395,256
+       generic #soft @668,2088,395,238
+        generic #soft/b1 @668,2088,395,46
+         generic #soft/b1/body @680,2100,371,22
+          text #soft/b1/0 @680,2100,371,22 t="A quote, set apart from the text."
+        generic #soft/b2 @668,2146,395,44
+         generic #soft/b2/body @668,2146,395,44 sc=0,0,0,0 end
+          text #soft/b2/code @680,2158,371,20 t="let n = words(\"a b c\");"
+         generic #soft/b2/strip @945.83,2154,109.17,28
+          text #soft/b2/label @953.83,2161,20.54,14 t="rust"
+          button #soft/b2/copy @986.37,2156,60.63,24 lb="Copy code" tab
+           image @994.37,2161.5,13,13 deco
+           text @1011.37,2161,27.63,14 t="Copy"
+        generic #soft/b3 @668,2202,395,90 sc=0,0,0,0 end
+         generic @668,2202,395,90
+          generic #soft/b3/box @668,2202,112.2,90
+           generic #soft/b3/grid @668,2202,112.2,90
+            generic #soft/b3/r0c0 @668,2202,54.81,30
+             generic #soft/b3/r0c0/rule @668,2231,54.81,1
+             text #soft/b3/r0c0/t @678,2208,34.81,18 t="name"
+            generic #soft/b3/r0c1 @722.81,2202,57.39,30
+             generic #soft/b3/r0c1/rule @722.81,2231,57.39,1
+             text #soft/b3/r0c1/t @732.81,2208,37.39,18 t="kind"
+            generic #soft/b3/r1c0 @668,2232,54.81,30
+             text #soft/b3/r1c0/t @678,2238,34.81,18 t="alpha"
+            generic #soft/b3/r1c1 @722.81,2232,57.39,30
+             text #soft/b3/r1c1/t @732.81,2238,37.39,18 t="text"
+            generic #soft/b3/r2c0 @668,2262,54.81,30
+             text #soft/b3/r2c0/t @678,2268,34.81,18 t="beta"
+            generic #soft/b3/r2c1 @722.81,2262,57.39,30
+             text #soft/b3/r2c1/t @732.81,2268,37.39,18 t="image"
+        text #soft/b4 @668,2304,395,22 t="A link in a paragraph."
+         link #soft/b4/link-0 @682.57,2305,24.36,19 ~682.57,2305,24.36,19 lb="link" url="https://example.org/styled" tab
+       text @668,2330,395,14 t="soft quote, no code line, strip on hover, open table"
+     text @257,2370,806,16 t="Markdown::style picks between a few looks, all drawn from the theme."
+   generic @240,2419,840,496
+    heading @257,2436,806,19 t="Prose tokens"
+    generic @257,2467,806,431
+     generic @257,2467,806,403
+      generic @257,2467,395,369
+       generic #prose-default @257,2467,395,351
+        heading #prose-default/b1 @257,2467,395,34 t="A heading"
+        text #prose-default/b2 @257,2513,395,22 t="Some text under it, then a smaller heading."
+        heading #prose-default/b3 @257,2547,395,28 t="The next one"
+        generic #prose-default/b4 @257,2587,395,22
+         generic #prose-default/b4/bar @257,2587,3,22
+         generic #prose-default/b4/body @272,2587,380,22
+          text #prose-default/b4/0 @272,2587,380,22 t="A quote, with room of its own and a colour."
+        generic #prose-default/b5 @257,2621,395,1
+        generic #prose-default/b6 @257,2634,395,78
+         generic #prose-default/b6/strip @258,2635,393,32
+          text #prose-default/b6/label @270,2644,20.54,14 t="rust"
+          button #prose-default/b6/copy @578.37,2639,60.63,24 lb="Copy code" tab
+           image @586.37,2644.5,13,13 deco
+           text @603.37,2644,27.63,14 t="Copy"
+         generic #prose-default/b6/body @258,2667,393,44 sc=0,0,0,0 end
+          text #prose-default/b6/code @270,2679,369,20 t="let n = words(\"a b c\");"
+        generic #prose-default/b7 @257,2724,395,94 sc=0,0,0,0 end
+         generic @257,2724,395,94
+          generic #prose-default/b7/box @257,2724,115.2,94
+           generic #prose-default/b7/grid @258,2725,113.2,92
+            generic #prose-default/b7/r0c0 @258,2725,54.81,30
+             text #prose-default/b7/r0c0/t @268,2731,34.81,18 t="name"
+            generic #prose-default/b7/r0c1 @313.81,2725,57.39,30
+             text #prose-default/b7/r0c1/t @323.81,2731,37.39,18 t="kind"
+            generic #prose-default/b7/r1c0 @258,2756,54.81,30
+             text #prose-default/b7/r1c0/t @268,2762,34.81,18 t="alpha"
+            generic #prose-default/b7/r1c1 @313.81,2756,57.39,30
+             text #prose-default/b7/r1c1/t @323.81,2762,37.39,18 t="text"
+            generic #prose-default/b7/r2c0 @258,2787,54.81,30
+             text #prose-default/b7/r2c0/t @268,2793,34.81,18 t="beta"
+            generic #prose-default/b7/r2c1 @313.81,2787,57.39,30
+             text #prose-default/b7/r2c1/t @323.81,2793,37.39,18 t="image"
+       text @257,2822,395,14 t="the theme's prose"
+      generic @668,2467,395,403
+       generic #prose-set @668,2467,395,385
+        heading #prose-set/b1 @668,2467,395,42 t="A heading"
+        text #prose-set/b2 @668,2521,395,22 t="Some text under it, then a smaller heading."
+        heading #prose-set/b3 @668,2555,395,44 t="The next one"
+        generic #prose-set/b4 @668,2611,395,34
+         generic #prose-set/b4/bar @668,2611,3,34
+         generic #prose-set/b4/body @691,2611,372,34
+          text #prose-set/b4/0 @691,2617,372,22 t="A quote, with room of its own and a colour."
+        generic #prose-set/b5 @668,2657,395,17
+         generic #prose-set/b5/line @668,2665,395,1
+        generic #prose-set/b6 @668,2686,395,66
+         generic #prose-set/b6/strip @669,2687,393,32
+          text #prose-set/b6/label @689,2696,20.54,14 t="rust"
+          button #prose-set/b6/copy @981.37,2691,60.63,24 lb="Copy code" tab
+           image @989.37,2696.5,13,13 deco
+           text @1006.37,2696,27.63,14 t="Copy"
+         generic #prose-set/b6/body @669,2719,393,32 sc=0,0,0,0 end
+          text #prose-set/b6/code @689,2725,353,20 t="let n = words(\"a b c\");"
+        generic #prose-set/b7 @668,2764,395,88 sc=0,0,0,0 end
+         generic @668,2764,395,88
+          generic #prose-set/b7/box @668,2764,133.64,88
+           generic #prose-set/b7/grid @669,2765,131.64,86
+            generic #prose-set/b7/r0c0 @669,2765,64.13,28
+             text #prose-set/b7/r0c0/t @685,2769,32.13,16 t="name"
+            generic #prose-set/b7/r0c1 @734.13,2765,66.51,28
+             text #prose-set/b7/r0c1/t @750.13,2769,34.51,16 t="kind"
+            generic #prose-set/b7/r1c0 @669,2794,64.13,28
+             text #prose-set/b7/r1c0/t @685,2798,32.13,16 t="alpha"
+            generic #prose-set/b7/r1c1 @734.13,2794,66.51,28
+             text #prose-set/b7/r1c1/t @750.13,2798,34.51,16 t="text"
+            generic #prose-set/b7/r2c0 @669,2823,64.13,28
+             text #prose-set/b7/r2c0/t @685,2827,32.13,16 t="beta"
+            generic #prose-set/b7/r2c1 @734.13,2823,66.51,28
+             text #prose-set/b7/r2c1/t @750.13,2827,34.51,16 t="image"
+       text @668,2856,395,14 t="margins, room in quote, code and cells, a quote colour, cell type"
+     text @257,2882,806,16 t="Markdown::prose sets the spacing, quote colour and table type of one message."

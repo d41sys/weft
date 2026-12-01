@@ -771,6 +771,7 @@ fn script_opts() -> Options {
         snapshots: std::path::PathBuf::from("tests/snapshots"),
         update: false,
         pictures: false,
+        goldens_need_bundled_font: false,
     }
 }
 

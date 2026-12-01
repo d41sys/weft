@@ -13,3 +13,48 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo run -p weft --example hello --locked -- --script core/scripts/hello.weft
+
+  # The other two systems have no GPU to draw pictures with (`WEFT_NO_GPU` leaves the pictures
+  # out; the trees are still compared) and set text with the font that ships with the text crate
+  # (`WEFT_FONTS=bundled`), the one the goldens of the portable text engine were made with.
+  linux:
+    runs-on: ubuntu-latest
+    env:
+      WEFT_NO_GPU: "1"
+      WEFT_FONTS: bundled
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages for the window library, the GPU library and the fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxcb1-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev \
+            mesa-vulkan-drivers fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      # The tests that need scripts the bundled font has no letters for use the system's fonts.
+      - name: Tests that need the fonts of the system
+        run: |
+          cargo test -p weft --locked --test rich mixed_scripts_all_have_glyphs
+          cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
+        env:
+          WEFT_FONTS: ""
+
+  windows:
+    runs-on: windows-latest
+    env:
+      WEFT_NO_GPU: "1"
+      WEFT_FONTS: bundled
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Tests that need the fonts of the system
+        run: |
+          cargo test -p weft --locked --test rich mixed_scripts_all_have_glyphs
+          cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
+        env:
+          WEFT_FONTS: ""

@@ -249,7 +249,7 @@ pub(crate) fn discard_marked(view: View) {
 }
 
 /// The input method of `view` is told that where its candidates go changed.
-pub(crate) fn invalidate_coordinates(view: View) {
+pub(crate) fn invalidate_coordinates(view: View, _area: Option<weft_base::Rect>) {
     with_context(view, |ctx| {
         // SAFETY: as above.
         let _: () = unsafe { msg_send![ctx, invalidateCharacterCoordinates] };

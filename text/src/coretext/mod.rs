@@ -1,0 +1,90 @@
+//! The macOS text engine: CoreText finds and loads fonts, shapes and breaks lines
+//! (`CTTypesetter`/`CTLine`), and CoreGraphics rasterizes glyphs.
+
+use objc2_core_foundation::CFString;
+use objc2_core_text::CTFontManagerCopyAvailableFontFamilyNames;
+
+use crate::backend::Backend;
+use crate::{
+    FontKey, FontMetrics, GlyphBitmap, GlyphRasterKey, LayoutOptions, TextLayout, TextRun,
+    TextStyle,
+};
+
+mod cf;
+mod fonts;
+mod raster;
+mod shape;
+
+pub(crate) struct Engine {
+    fonts: fonts::Fonts,
+}
+
+// SAFETY: the CoreText font objects inside are owned by this value alone and are
+// only used through `&mut self`/`&self`; CTFont and CTFontDescriptor are immutable
+// and documented as safe to use from any thread.
+unsafe impl Send for Engine {}
+
+impl Engine {
+    pub(crate) fn new() -> Engine {
+        Engine {
+            fonts: fonts::Fonts::new(),
+        }
+    }
+}
+
+impl Backend for Engine {
+    fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
+        self.fonts.register(&data)
+    }
+
+    fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout {
+        shape::layout(&mut self.fonts, text, runs, opts)
+    }
+
+    fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
+        let font = self.fonts.resolve(style);
+        // SAFETY: plain getters on a live CTFont.
+        unsafe {
+            FontMetrics {
+                ascent: font.ascent() as f32,
+                descent: font.descent() as f32,
+                leading: font.leading() as f32,
+                x_height: font.x_height() as f32,
+                cap_height: font.cap_height() as f32,
+                underline_offset: -font.underline_position() as f32,
+                underline_thickness: font.underline_thickness() as f32,
+            }
+        }
+    }
+
+    fn rasterize(&mut self, key: GlyphRasterKey) -> Option<GlyphBitmap> {
+        raster::rasterize(&mut self.fonts, key)
+    }
+
+    fn families(&self) -> Vec<String> {
+        // SAFETY: CTFontManagerCopyAvailableFontFamilyNames returns an array of CFStrings.
+        let installed =
+            cf::typed_array::<CFString>(unsafe { CTFontManagerCopyAvailableFontFamilyNames() });
+        let mut names: Vec<String> = installed
+            .iter()
+            .map(|n| n.to_string())
+            .chain(self.fonts.registered_families().map(str::to_string))
+            .filter(|n| !n.starts_with('.'))
+            .collect();
+        names.sort_by_key(|n| n.to_lowercase());
+        names.dedup();
+        names
+    }
+
+    fn trim(&mut self) {
+        self.fonts.trim();
+    }
+
+    fn font_name(&self, key: FontKey) -> Option<&str> {
+        self.fonts.face_name(key)
+    }
+
+    fn font_family(&self, key: FontKey) -> Option<&str> {
+        self.fonts.face_family(key)
+    }
+}

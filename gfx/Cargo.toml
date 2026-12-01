@@ -11,5 +11,14 @@ bytemuck.workspace = true
 png.workspace = true
 wgpu.workspace = true
 
+[target.'cfg(target_os = "macos")'.dependencies]
+wgpu = { workspace = true, features = ["metal"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+wgpu = { workspace = true, features = ["dx12", "vulkan"] }
+
+[target.'cfg(not(any(target_os = "macos", target_os = "windows")))'.dependencies]
+wgpu = { workspace = true, features = ["vulkan", "gles"] }
+
 [lints]
 workspace = true

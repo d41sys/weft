@@ -7,8 +7,8 @@ use objc2_core_foundation::*;
 use objc2_core_text::*;
 use weft_base::{Size, TextAlign, TextWrap};
 
-use crate::cf;
-use crate::fonts::Fonts;
+use super::cf;
+use super::fonts::Fonts;
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
 /// Slack (px) before a line counts as wider than its container.
@@ -67,10 +67,6 @@ fn line_box(font: &CTFont, line_height: Option<f32>) -> LineBox {
         above: above as f32,
         below: (height - above) as f32,
     }
-}
-
-fn is_rtl_char(c: char) -> bool {
-    matches!(c as u32, 0x0590..=0x08FF | 0xFB1D..=0xFDFF | 0xFE70..=0xFEFF | 0x10800..=0x10FFF | 0x1E800..=0x1EFFF)
 }
 
 struct Shaper<'a> {
@@ -224,34 +220,7 @@ impl Shaper<'_> {
         }
 
         let widest = lines.iter().map(|l| l.width).fold(0.0f32, f32::max);
-        let container = mw.map_or(widest, |m| m as f32);
-        let rtl = text
-            .chars()
-            .find(|c| c.is_alphabetic())
-            .is_some_and(is_rtl_char);
-        let align = match (opts.align, rtl) {
-            (TextAlign::Start, false) | (TextAlign::End, true) | (TextAlign::Justify, false) => {
-                TextAlign::Left
-            }
-            (TextAlign::Start, true) | (TextAlign::End, false) | (TextAlign::Justify, true) => {
-                TextAlign::Right
-            }
-            (a, _) => a,
-        };
-        for line in &mut lines {
-            let free = (container - line.width).max(0.0);
-            let x = match align {
-                TextAlign::Right => free,
-                TextAlign::Center => free * 0.5,
-                _ => 0.0,
-            };
-            line.x = x;
-            if x != 0.0 {
-                for g in &mut glyphs[line.glyphs.clone()] {
-                    g.x += x;
-                }
-            }
-        }
+        crate::align::align_lines(&mut lines, &mut glyphs, widest, mw, opts, text);
 
         TextLayout {
             size: Size::new(widest, y),

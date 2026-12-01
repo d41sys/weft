@@ -1,0 +1,85 @@
+generic @0,0,1100,800
+ list #sidebar @12,12,208,776 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  listitem #nav-layout @21,96,190,32 lb="Layout" tab
+   text @33,103.5,44.42,17 t="Layout"
+  listitem #nav-text @21,130,190,32 lb="Text" tab
+   text @33,137.5,28.29,17 t="Text"
+  listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+   text @33,171.5,59.12,17 t="Surfaces"
+  listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+   text @33,205.5,122.99,17 t="Buttons and states"
+  listitem #nav-motion @21,232,190,32 lb="Motion" tab
+   text @33,239.5,45.68,17 t="Motion"
+  listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+   text @33,273.5,57.44,17 t="Scrolling"
+  listitem #nav-long @21,300,190,32 lb="Long list" tab
+   text @33,307.5,55.86,17 t="Long list"
+  listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+   text @33,341.5,47.53,17 t="Tokens"
+  listitem #nav-icons @21,368,190,32 lb="Icons" tab
+   text @33,375.5,35.81,17 t="Icons"
+  listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+   text @33,409.5,57.4,17 t="Rich text"
+  listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+   text @33,443.5,69.81,17 t="Markdown"
+  listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+   text @33,477.5,69.34,17 t="Streaming"
+  listitem #nav-selection @21,504,190,32 lb="Selection" tab
+   text @33,511.5,61.33,17 t="Selection"
+  listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+   text @33,545.5,68.31,17 t="Text fields"
+  listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+   text @33,579.5,52.75,17 t="Spelling"
+  listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+   text @33,613.5,58.26,17 t="Overlays"
+  listitem #nav-files @21,640,190,32 lb="Files" tab
+   text @33,647.5,30.6,17 t="Files"
+  generic @21,674,190,73
+  text @21,749,190,30 t="Tab, then the arrow keys"
+ generic #page-streaming @232,12,856,776
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Streaming"
+   text @240,51,840,19 t="A reply that arrives in pieces: only its last block is parsed and shaped again."
+  generic @240,86,840,413
+   heading @257,103,806,19 t="A reply"
+   generic @257,134,806,348
+    generic @257,134,806,36
+     button #stream-send @257,134,132.78,36 lb="Send next piece" tab
+      text @273,144,100.78,16 t="Send next piece"
+     button #stream-reset @397.78,134,100.25,36 lb="Start again" tab
+      text @413.78,144,68.25,16 t="Start again"
+     text #stream-stats @506.03,144,294.47,16 t="Pieces 9/13 · blocks parsed 12 · lines coloured 4"
+    generic #reply @257,182,806,272
+     text #reply/b1 @257,182,806,22 t="Here is a short answer with a list:"
+     list #reply/b2 @257,216,806,74
+      generic @257,216,8,74
+      generic #reply/b2/items @265,216,798,74
+       listitem #reply/b2/i0 @265,216,798,22
+        generic @265,216,22,22
+         text #reply/b2/i0/m @265,216,22,22 t="•"
+        generic #reply/b2/i0/body @295,216,768,22
+         text #reply/b2/i0/0 @295,216,768,22 t="first item"
+       listitem #reply/b2/i1 @265,242,798,22
+        generic @265,242,22,22
+         text #reply/b2/i1/m @265,242,22,22 t="•"
+        generic #reply/b2/i1/body @295,242,768,22
+         text #reply/b2/i1/0 @295,242,768,22 t="second item with code"
+       listitem #reply/b2/i2 @265,268,798,22
+        generic @265,268,22,22
+         text #reply/b2/i2/m @265,268,22,22 t="•"
+        generic #reply/b2/i2/body @295,268,768,22
+         text #reply/b2/i2/0 @295,268,768,22 t="third, with a link to the docs"
+          link #reply/b2/i2/0/link-0 @382.08,269,107.96,19 ~382.08,269,107.96,19 lb="link to the docs" url="https://example.org/docs" tab
+     text #reply/b3 @257,302,806,22 t="A fence follows:"
+     generic #reply/b4 @257,336,806,118
+      generic #reply/b4/strip @258,337,804,32
+       text #reply/b4/label @270,346,20.54,14 t="rust"
+       button #reply/b4/copy @989.37,341,60.63,24 lb="Copy code" tab
+        image @997.37,346.5,13,13 deco
+        text @1014.37,346,27.63,14 t="Copy"
+      generic #reply/b4/body @258,369,804,84 sc=0,0,0,0 end
+       text #reply/b4/code @270,381,780,60 t="fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");"
+    text @257,466,806,16 t="Only the last block is parsed again for each piece, and only its text is shaped again."

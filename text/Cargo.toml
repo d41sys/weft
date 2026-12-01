@@ -4,12 +4,34 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+# The portable text engine on macOS too (it is the only one elsewhere): for tests.
+portable = ["dep:fontdb", "dep:rustybuzz", "dep:swash", "dep:unicode-bidi", "dep:unicode-linebreak", "dep:unicode-script", "dep:memmap2"]
+
 [dependencies]
 weft-base.workspace = true
+unicode-segmentation.workspace = true
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+fontdb.workspace = true
+rustybuzz.workspace = true
+swash.workspace = true
+unicode-bidi.workspace = true
+unicode-linebreak.workspace = true
+unicode-script.workspace = true
+memmap2.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+fontdb = { workspace = true, optional = true }
+rustybuzz = { workspace = true, optional = true }
+swash = { workspace = true, optional = true }
+unicode-bidi = { workspace = true, optional = true }
+unicode-linebreak = { workspace = true, optional = true }
+unicode-script = { workspace = true, optional = true }
+memmap2 = { workspace = true, optional = true }
 objc2-core-foundation.workspace = true
 objc2-core-graphics.workspace = true
 objc2-core-text.workspace = true
-unicode-segmentation.workspace = true
 
 [lints]
 workspace = true

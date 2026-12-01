@@ -11,7 +11,7 @@
 //! (`Scene::can_edit`) to enable or disable the item.
 //!
 //! A key chord is shown by the menu and handled by it: the key never reaches the window when the
-//! chord is an item's. Only a chord with Command is given to the menu, because a chord with no
+//! chord is an item's. (Off macOS the host does the handling; the menu only shows the chord.) Only a chord with Command is given to the menu, because a chord with no
 //! Command would be taken from the text the person is typing.
 
 use crate::scene::{EditCommand, KeyEvent};
@@ -216,13 +216,18 @@ pub struct Tray {
 // ---- Key equivalents ----
 
 /// The bits of the modifier mask a menu item takes.
+#[cfg(any(target_os = "macos", test))]
 pub(crate) const MASK_SHIFT: usize = 1 << 17;
+#[cfg(any(target_os = "macos", test))]
 pub(crate) const MASK_CONTROL: usize = 1 << 18;
+#[cfg(any(target_os = "macos", test))]
 pub(crate) const MASK_OPTION: usize = 1 << 19;
+#[cfg(any(target_os = "macos", test))]
 pub(crate) const MASK_COMMAND: usize = 1 << 20;
 
 /// The key equivalent a menu item has for `chord`: the character the system names the key by
 /// and the modifier mask. `None` when the menu is not to have the chord: it has no Command.
+#[cfg(any(target_os = "macos", test))]
 pub(crate) fn key_equivalent(chord: &KeyEvent) -> Option<(String, usize)> {
     if !chord.mods.cmd {
         return None;
@@ -319,6 +324,8 @@ pub(crate) fn chord_of(id: u32) -> Option<KeyEvent> {
 /// Puts `bar` in the system's menu bar in the place of what was there.
 pub(crate) fn install(bar: &MenuBar) {
     CHORDS.with(|c| *c.borrow_mut() = chords_of(bar));
+    #[cfg(not(target_os = "macos"))]
+    ACCELERATORS.with(|t| *t.borrow_mut() = accelerators_of(bar));
     imp::install(bar);
 }
 
@@ -508,13 +515,169 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+use crate::desktop::win_menu as imp;
+
+/// The system has no menu bar a program fills, or this program does not: the chords of the
+/// items are all there is of them.
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 mod imp {
     use super::{Chosen, MenuBar};
 
     pub(super) fn on_chosen(_: Chosen) {}
 
     pub(super) fn install(_: &MenuBar) {}
+}
+
+/// Gives `window` the menu bar, on the systems whose menu bar is a part of the window.
+pub(crate) fn attach(window: &winit::window::Window) {
+    #[cfg(target_os = "windows")]
+    imp::attach(window);
+    #[cfg(not(target_os = "windows"))]
+    let _ = window;
+}
+
+/// Takes the menu bar from `window`, which is closing.
+pub(crate) fn detach(window: &winit::window::Window) {
+    #[cfg(target_os = "windows")]
+    imp::detach(window);
+    #[cfg(not(target_os = "windows"))]
+    let _ = window;
+}
+
+// ---- Shortcuts the host handles ----
+//
+// Off macOS the menu does not take the chords of its items (a Windows menu would need the
+// accelerator tables of a message loop the window library owns), so the host matches the key
+// presses itself. The items the system has a meaning for are the host's too: it answers them
+// with numbers of its own, above the ones a scene makes.
+
+/// The number of the first standard item; the others follow in the order of `STANDARDS`.
+#[cfg(not(target_os = "macos"))]
+const STANDARD_BASE: u32 = 0xFFFF_FF00;
+
+#[cfg(not(target_os = "macos"))]
+const STANDARDS: [Standard; 17] = [
+    Standard::About,
+    Standard::Services,
+    Standard::Hide,
+    Standard::HideOthers,
+    Standard::ShowAll,
+    Standard::Quit,
+    Standard::Undo,
+    Standard::Redo,
+    Standard::Cut,
+    Standard::Copy,
+    Standard::Paste,
+    Standard::SelectAll,
+    Standard::EnterFullScreen,
+    Standard::Minimise,
+    Standard::Zoom,
+    Standard::CloseWindow,
+    Standard::BringAllToFront,
+];
+
+/// The number the host gives a standard item.
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn standard_id(item: Standard) -> u32 {
+    let at = STANDARDS.iter().position(|s| *s == item).unwrap_or(0);
+    STANDARD_BASE + at as u32
+}
+
+/// The standard item a number from `standard_id` stands for.
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn standard_of(id: u32) -> Option<Standard> {
+    let at = id.checked_sub(STANDARD_BASE)?;
+    STANDARDS.get(at as usize).copied()
+}
+
+/// Whether the host does the standard item: the ones about the application as macOS keeps it
+/// (Hide, Services, the whole-application About) mean nothing elsewhere.
+#[cfg(target_os = "windows")]
+pub(crate) fn host_does(item: Standard) -> bool {
+    !matches!(
+        item,
+        Standard::About
+            | Standard::Services
+            | Standard::Hide
+            | Standard::HideOthers
+            | Standard::ShowAll
+            | Standard::BringAllToFront
+    )
+}
+
+/// The chord as a person reads it on a menu: `Ctrl+Shift+K`.
+#[cfg(any(target_os = "windows", all(test, not(target_os = "macos"))))]
+pub(crate) fn chord_text(chord: &KeyEvent) -> String {
+    let mut out = String::new();
+    if chord.mods.cmd || chord.mods.ctrl {
+        out.push_str("Ctrl+");
+    }
+    if chord.mods.alt {
+        out.push_str("Alt+");
+    }
+    if chord.mods.shift {
+        out.push_str("Shift+");
+    }
+    if chord.key.chars().count() == 1 {
+        out.push_str(&chord.key.to_uppercase());
+    } else {
+        out.push_str(&chord.key);
+    }
+    out
+}
+
+/// What a menu shows for an item: its title and, after a tab (a menu of Windows sets what
+/// follows the tab at the right), its chord.
+#[cfg(target_os = "windows")]
+pub(crate) fn label(title: &str, chord: Option<&KeyEvent>) -> String {
+    let title = title.replace('&', "&&");
+    match chord {
+        Some(c) => format!("{title}\t{}", chord_text(c)),
+        None => title,
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+thread_local! {
+    /// The chords the host answers, with the number of the item each is for.
+    static ACCELERATORS: std::cell::RefCell<Vec<(KeyEvent, u32)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The chords of `bar` the host answers: those of its items and of the standard items the host
+/// does with a chord of their own (Quit, Close Window). Only a chord with the shortcut key is
+/// taken, so that none is taken from the text the person types.
+#[cfg(not(target_os = "macos"))]
+fn accelerators_of(bar: &MenuBar) -> Vec<(KeyEvent, u32)> {
+    fn walk(menu: &Menu, out: &mut Vec<(KeyEvent, u32)>) {
+        for entry in &menu.entries {
+            match entry {
+                Entry::Item(Item {
+                    id, key: Some(key), ..
+                }) if key.mods.cmd => out.push((key.clone(), *id)),
+                Entry::Standard(s @ (Standard::Quit | Standard::CloseWindow)) => {
+                    if let Some(key) = s.key() {
+                        out.push((key, standard_id(*s)));
+                    }
+                }
+                Entry::Submenu(sub) => walk(sub, out),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for menu in &bar.menus {
+        walk(menu, &mut out);
+    }
+    out
+}
+
+/// The number of the item of the installed menu bar that `key` is the chord of, if any.
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn accelerator(key: &KeyEvent) -> Option<u32> {
+    let same = |a: &KeyEvent| a.mods == key.mods && a.key.eq_ignore_ascii_case(&key.key);
+    ACCELERATORS.with(|t| t.borrow().iter().find(|(k, _)| same(k)).map(|(_, id)| *id))
 }
 
 #[cfg(test)]
@@ -695,5 +858,76 @@ mod tests {
         assert_eq!(bar.find(&["File", "Open Recent"]), None);
         assert_eq!(bar.find(&["File"]), None);
         assert_eq!(bar.find(&[]), None);
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    mod host_shortcuts {
+        use super::*;
+
+        fn bar() -> MenuBar {
+            MenuBar {
+                app: "Chat".into(),
+                menus: vec![Menu {
+                    title: "File".into(),
+                    entries: vec![
+                        Entry::Item(Item {
+                            id: 7,
+                            title: "New".into(),
+                            key: Some(KeyEvent::new("n").cmd()),
+                            enabled: true,
+                            checked: false,
+                        }),
+                        // No shortcut key: this chord would be taken from the text.
+                        Entry::Item(Item {
+                            id: 8,
+                            title: "Bare".into(),
+                            key: Some(KeyEvent::new("b").alt()),
+                            enabled: true,
+                            checked: false,
+                        }),
+                        Entry::Standard(Standard::Quit),
+                        Entry::Standard(Standard::Copy),
+                    ],
+                }],
+            }
+        }
+
+        #[test]
+        fn chords_are_matched_by_key_and_modifiers() {
+            let table = accelerators_of(&bar());
+            let find = |k: &KeyEvent| {
+                let same = |a: &KeyEvent| a.mods == k.mods && a.key.eq_ignore_ascii_case(&k.key);
+                table.iter().find(|(c, _)| same(c)).map(|(_, id)| *id)
+            };
+            assert_eq!(find(&KeyEvent::new("n").cmd()), Some(7));
+            // Shift held makes the key a capital: still the chord, but another one with Shift.
+            assert_eq!(find(&KeyEvent::new("N").cmd()), Some(7));
+            assert_eq!(find(&KeyEvent::new("N").cmd().shift()), None);
+            assert_eq!(find(&KeyEvent::new("b").alt()), None);
+            assert_eq!(
+                find(&KeyEvent::new("q").cmd()).and_then(standard_of),
+                Some(Standard::Quit)
+            );
+            // The edits are the field's: its own handling of Ctrl+C must not run twice.
+            assert_eq!(find(&KeyEvent::new("c").cmd()), None);
+        }
+
+        #[test]
+        fn standard_numbers_stay_clear_of_a_scenes() {
+            for s in STANDARDS {
+                assert_eq!(standard_of(standard_id(s)), Some(s));
+            }
+            assert_eq!(standard_of(7), None);
+            assert_eq!(standard_of(u32::MAX), None);
+        }
+
+        #[test]
+        fn a_chord_reads_as_on_a_menu() {
+            assert_eq!(
+                chord_text(&KeyEvent::new("k").cmd().shift()),
+                "Ctrl+Shift+K"
+            );
+            assert_eq!(chord_text(&KeyEvent::new("F5").alt()), "Alt+F5");
+        }
     }
 }

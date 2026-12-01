@@ -1,6 +1,8 @@
-//! weft-text: fonts and text through CoreText. Finds and loads fonts,
-//! shapes and breaks lines (`CTTypesetter`/`CTLine`), and rasterizes glyphs
-//! with CoreGraphics for the GPU atlas in `weft-gfx`.
+//! weft-text: fonts and text. Finds and loads fonts, shapes and breaks lines, and rasterizes
+//! glyphs for the GPU atlas in `weft-gfx`. On macOS this is CoreText and CoreGraphics; elsewhere
+//! (and on macOS with the `portable` feature) the portable engine reads the system's font
+//! files, shapes with HarfBuzz rules, breaks lines by UAX #14, orders bidirectional text by
+//! UAX #9 and draws the outlines itself. Both answer through the types below.
 //!
 //! CONTRACT (fixed; other crates code against it): every `pub` item in this
 //! file.
@@ -8,18 +10,21 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use objc2_core_foundation::CFString;
-use objc2_core_text::CTFontManagerCopyAvailableFontFamilyNames;
 use weft_base::{Point, Rect, Size, TextAlign, TextWrap};
 
+mod align;
+mod backend;
 mod cache;
-mod cf;
-mod fonts;
+#[cfg(all(target_os = "macos", not(feature = "portable")))]
+mod coretext;
 mod nav;
-mod raster;
-mod shape;
+#[cfg(any(not(target_os = "macos"), feature = "portable"))]
+mod portable;
 
-/// A font face (one CTFont descriptor) the `FontSystem` has resolved.
+use backend::{Backend, Engine};
+
+pub use backend::{ENGINE, system_fonts};
+/// A font face the `FontSystem` has resolved (a file's face at one weight and slant).
 /// Size-independent; the size travels with each glyph.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FontKey(pub u32);
@@ -214,14 +219,9 @@ pub struct GlyphBitmap {
 
 /// Fonts, layout cache and rasterizer. One per process is enough.
 pub struct FontSystem {
-    fonts: fonts::Fonts,
+    engine: Engine,
     cache: cache::LayoutCache,
 }
-
-// SAFETY: the CoreText font objects inside are owned by this value alone and are
-// only used through `&mut self`/`&self`; CTFont and CTFontDescriptor are immutable
-// and documented as safe to use from any thread.
-unsafe impl Send for FontSystem {}
 
 impl Default for FontSystem {
     fn default() -> Self {
@@ -232,15 +232,15 @@ impl Default for FontSystem {
 impl FontSystem {
     pub fn new() -> FontSystem {
         FontSystem {
-            fonts: fonts::Fonts::new(),
+            engine: Engine::new(),
             cache: cache::LayoutCache::default(),
         }
     }
 
-    /// Registers a font file (TTF, OTF, WOFF2 if CoreText can read it) for this
-    /// process; returns the family names it adds.
+    /// Registers a font file (TTF, OTF or a collection of them; WOFF and WOFF2 too where the
+    /// system's engine can read them) for this process; returns the family names it adds.
     pub fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
-        let families = self.fonts.register(&data)?;
+        let families = self.engine.register_font(data)?;
         // Layouts made before the font existed may have fallen back to another face.
         self.cache.clear();
         Ok(families)
@@ -256,7 +256,7 @@ impl FontSystem {
         if let Some(hit) = self.cache.get(text, runs, opts) {
             return hit;
         }
-        let layout = Arc::new(shape::layout(&mut self.fonts, text, runs, opts));
+        let layout = Arc::new(self.engine.layout(text, runs, opts));
         self.cache.insert(text, runs, opts, layout.clone());
         layout
     }
@@ -267,55 +267,32 @@ impl FontSystem {
     }
 
     pub fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
-        let font = self.fonts.resolve(style);
-        // SAFETY: plain getters on a live CTFont.
-        unsafe {
-            FontMetrics {
-                ascent: font.ascent() as f32,
-                descent: font.descent() as f32,
-                leading: font.leading() as f32,
-                x_height: font.x_height() as f32,
-                cap_height: font.cap_height() as f32,
-                underline_offset: -font.underline_position() as f32,
-                underline_thickness: font.underline_thickness() as f32,
-            }
-        }
+        self.engine.metrics(style)
     }
 
     /// The glyph's coverage (or colour) bitmap; `None` for empty glyphs (space).
     pub fn rasterize(&mut self, key: GlyphRasterKey) -> Option<GlyphBitmap> {
-        raster::rasterize(&mut self.fonts, key)
+        self.engine.rasterize(key)
     }
 
     /// Every family name installed or registered, sorted.
     pub fn families(&self) -> Vec<String> {
-        // SAFETY: CTFontManagerCopyAvailableFontFamilyNames returns an array of CFStrings.
-        let installed =
-            cf::typed_array::<CFString>(unsafe { CTFontManagerCopyAvailableFontFamilyNames() });
-        let mut names: Vec<String> = installed
-            .iter()
-            .map(|n| n.to_string())
-            .chain(self.fonts.registered_families().map(str::to_string))
-            .filter(|n| !n.starts_with('.'))
-            .collect();
-        names.sort_by_key(|n| n.to_lowercase());
-        names.dedup();
-        names
+        self.engine.families()
     }
 
     /// Drops cached layouts (call when memory matters; layouts in use stay alive).
     pub fn trim_cache(&mut self) {
         self.cache.clear();
-        self.fonts.trim();
+        self.engine.trim();
     }
 
     /// PostScript name of a face, for devtools and diagnostics.
     pub fn font_name(&self, key: FontKey) -> Option<&str> {
-        self.fonts.face_name(key)
+        self.engine.font_name(key)
     }
 
-    /// Family name CoreText reports for a face.
+    /// Family name the system's engine reports for a face.
     pub fn font_family(&self, key: FontKey) -> Option<&str> {
-        self.fonts.face_family(key)
+        self.engine.font_family(key)
     }
 }

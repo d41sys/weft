@@ -34,18 +34,22 @@ press add-line
 press add-line
 expect line-count text = "20 lines"
 expect feed at_end = true
-expect feed scroll_y = 191
+coretext: expect feed scroll_y = 191
+portable: expect feed scroll_y = 196
 # The view reads where the log is: the button that takes it to the end is off while it is there.
 expect to-end disabled = true
 
 # Scrolled back by 100 px it lets go: a new line does not move what is read.
 scroll feed -100
 expect feed at_end = false
-expect feed scroll_y = 91
+coretext: expect feed scroll_y = 91
+portable: expect feed scroll_y = 96
 press add-line
 expect feed at_end = false
-expect feed scroll_y = 91
-expect feed max_y = 217
+coretext: expect feed scroll_y = 91
+portable: expect feed scroll_y = 96
+coretext: expect feed max_y = 217
+portable: expect feed max_y = 222
 expect to-end disabled = false
 
 # The button takes it back to the end, and it holds on again.
@@ -53,7 +57,8 @@ press to-end
 expect feed at_end = true
 press add-line
 expect feed at_end = true
-expect feed scroll_y = 243
+coretext: expect feed scroll_y = 243
+portable: expect feed scroll_y = 248
 
 # The keyboard: with the focus in the log, an arrow moves it by a line of 40 px, Page Up and
 # Down most of a page, Home goes to the start and End to the end.

@@ -92,6 +92,7 @@ fn session(name: &str, source: &str) -> Runtime<Form> {
         snapshots: std::path::PathBuf::from("tests/snapshots"),
         update: false,
         pictures: false,
+        goldens_need_bundled_font: false,
     };
     if let Err(e) = script::run(&mut rt, source, &opts) {
         panic!("{e}");

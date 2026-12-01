@@ -217,12 +217,15 @@ expect side:row:drafts label = Ideas
 focus side:row:inbox
 key ArrowDown alt
 settle
-expect side:row:drafts y < 760
-expect side:row:inbox y > 790
+coretext: expect side:row:drafts y < 760
+portable: expect side:row:drafts y < 768
+coretext: expect side:row:inbox y > 790
+portable: expect side:row:inbox y > 798
 expect side:row:inbox focused = true
 key ArrowUp alt
 settle
-expect side:row:inbox y < 760
+coretext: expect side:row:inbox y < 760
+portable: expect side:row:inbox y < 768
 
 # The rail: the pane collapses to pictures, with the names kept for tools, and opens again.
 expect side w = 232

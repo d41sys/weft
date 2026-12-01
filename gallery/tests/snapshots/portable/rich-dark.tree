@@ -1,0 +1,91 @@
+generic @0,0,1100,760 hov
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  listitem #nav-layout @21,96,190,32 lb="Layout" tab
+   text @33,103.5,44.42,17 t="Layout"
+  listitem #nav-text @21,130,190,32 lb="Text" tab
+   text @33,137.5,28.29,17 t="Text"
+  listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+   text @33,171.5,59.12,17 t="Surfaces"
+  listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+   text @33,205.5,122.99,17 t="Buttons and states"
+  listitem #nav-motion @21,232,190,32 lb="Motion" tab
+   text @33,239.5,45.68,17 t="Motion"
+  listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+   text @33,273.5,57.44,17 t="Scrolling"
+  listitem #nav-long @21,300,190,32 lb="Long list" tab
+   text @33,307.5,55.86,17 t="Long list"
+  listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+   text @33,341.5,47.53,17 t="Tokens"
+  listitem #nav-icons @21,368,190,32 lb="Icons" tab
+   text @33,375.5,35.81,17 t="Icons"
+  listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+   text @33,409.5,58.97,17 t="Rich text"
+  listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+   text @33,443.5,69.81,17 t="Markdown"
+  listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+   text @33,477.5,67.27,17 t="Streaming"
+  listitem #nav-selection @21,504,190,32 lb="Selection" tab
+   text @33,511.5,61.33,17 t="Selection"
+  listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+   text @33,545.5,68.31,17 t="Text fields"
+  listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+   text @33,579.5,52.75,17 t="Spelling"
+  listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+   text @33,613.5,58.26,17 t="Overlays"
+  listitem #nav-files @21,640,190,32 lb="Files" tab
+   text @33,647.5,30.6,17 t="Files"
+  generic @21,674,190,33
+  text @21,709,190,30 t="Tab, then the arrow keys"
+ generic #page-rich @232,12,856,736 hov
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Rich text"
+   text @240,51,840,19 t="Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
+  generic @240,86,840,498 hov
+   generic @240,86,524,482 hov
+    generic @240,86,524,154
+     heading @257,103,490,19 t="Runs"
+     text #runs @257,134,490,89 t="One paragraph keeps its runs together: bold, italic, code, struck, underlined, highlighted, larger and coloured. They wrap as one text, so a highlight that reaches the end of a line continues on the next line as a second box."
+    generic @240,256,524,155 hov
+     heading @257,273,490,19 t="Links"
+     generic @257,304,490,90 hov
+      text #links @257,304,490,66 t="A link is hit where its letters are, even across a line break: read the long documentation page about links or the changelog. Tab reaches each in turn; Enter follows it." hov
+       link #links/link-0 @257,327,262.08,19 ~257,327,262.08,19 lb="long documentation page about links" url="https://example.org/docs" foc hov tab
+       link #links/link-1 @568.9,327,74.49,19 ~568.9,327,74.49,19 lb="changelog" url="https://example.org/changelog" tab
+      text #link-log @257,378,490,16 t="Last link pressed: https://example.org/docs"
+    generic @240,427,524,141
+     heading @257,444,490,19 t="Clamp and wrap"
+     generic @257,475,490,76
+      generic @257,475,160,76
+       generic @257,475,160,58
+        text #clamp-rich @270,488,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+       text @257,537,160,14 t="max_lines(2), rich"
+      generic @425,475,160,76
+       generic @425,475,160,58
+        text #clamp-plain @438,488,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+       text @425,537,160,14 t="max_lines(2), plain"
+      generic @593,475,160,60
+       generic @593,475,160,42
+        text #nowrap @606,488,134,16 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+       text @593,521,160,14 t="no wrap, 1 line"
+   generic @780,86,300,498
+    generic @780,86,300,291
+     heading @797,103,266,19 t="Alignment and line height"
+     generic @797,134,266,226
+      generic @797,134,266,70
+       generic @797,134,266,70
+        text #align-start @810,147,240,44 t="Lines sit at the start of the width they are given."
+      generic @797,212,266,70
+       generic @797,212,266,70
+        text #align-center @810,225,240,44 t="Lines sit at the center of the width they are given."
+      generic @797,290,266,70
+       generic @797,290,266,70
+        text #align-end @810,303,240,44 t="Lines sit at the end of the width they are given."
+    generic @780,393,300,191
+     heading @797,410,266,19 t="Mixed scripts"
+     generic @797,441,266,126
+      text #mixed-latin @797,441,266,44 t="Latin, tiếng Việt and tiếng Việt (the same, with marks apart)"
+      text #mixed-cjk @797,493,266,22 t="日本語の文章, 中文, 한국어, and العربية"
+      text #mixed-emoji @797,523,266,44 t="Emoji stay in colour: 😀 🚀 👍🏽 🇻🇳 next to monospace 🦀"

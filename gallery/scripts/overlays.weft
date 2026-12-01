@@ -174,7 +174,8 @@ expect ctx-message focused = true
 focus ctx-message
 key F10 shift
 settle
-expect ctx-menu y = 347
+coretext: expect ctx-menu y = 347
+portable: expect ctx-menu y = 353
 expect ctx-menu x > 813
 expect ctx-menu x < 814
 press ctx-menu:1

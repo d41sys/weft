@@ -1,0 +1,121 @@
+generic @0,0,1100,760 hov
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  listitem #nav-layout @21,96,190,32 lb="Layout" tab
+   text @33,103.5,44.42,17 t="Layout"
+  listitem #nav-text @21,130,190,32 lb="Text" tab
+   text @33,137.5,28.29,17 t="Text"
+  listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+   text @33,171.5,59.12,17 t="Surfaces"
+  listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+   text @33,205.5,126.14,17 t="Buttons and states"
+  listitem #nav-motion @21,232,190,32 lb="Motion" tab
+   text @33,239.5,45.68,17 t="Motion"
+  listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+   text @33,273.5,57.44,17 t="Scrolling"
+  listitem #nav-long @21,300,190,32 lb="Long list" tab
+   text @33,307.5,55.86,17 t="Long list"
+  listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+   text @33,341.5,47.53,17 t="Tokens"
+  listitem #nav-icons @21,368,190,32 lb="Icons" tab
+   text @33,375.5,35.81,17 t="Icons"
+  listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+   text @33,409.5,57.4,17 t="Rich text"
+  listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+   text @33,443.5,69.81,17 t="Markdown"
+  listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+   text @33,477.5,67.27,17 t="Streaming"
+  listitem #nav-selection @21,504,190,32 lb="Selection" tab
+   text @33,511.5,61.33,17 t="Selection"
+  listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+   text @33,545.5,68.31,17 t="Text fields"
+  listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+   text @33,579.5,52.75,17 t="Spelling"
+  listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+   text @33,613.5,58.26,17 t="Overlays"
+  listitem #nav-files @21,640,190,32 lb="Files" tab
+   text @33,647.5,30.6,17 t="Files"
+  generic @21,674,190,33
+  text @21,709,190,30 t="Tab, then the arrow keys"
+ generic #page-buttons @232,12,856,736 hov
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Buttons and states"
+   text @240,51,840,19 t="Hover, pressed, focus and disabled; a switch; a counter."
+  generic @240,86,840,967 hov
+   generic @240,86,464,967
+    generic @240,86,464,145
+     heading @257,103,430,19 t="Buttons"
+     generic @257,134,430,80
+      generic @257,134,430,36
+       button #primary @257,134,81.21,36 lb="Primary" tab
+        text @273,144,49.21,16 t="Primary"
+       button #secondary @350.21,134,102.17,36 lb="Secondary" tab
+        text @367.21,144,68.17,16 t="Secondary"
+       button #quiet @464.39,134,65.69,36 lb="Quiet" tab
+        text @480.39,144,33.69,16 t="Quiet"
+      text @257,182,430,32 t="Move the pointer over one for its hover fill and hold the button down for its pressed fill. Each press counts below."
+    generic @240,247,464,145
+     heading @257,264,430,19 t="Disabled"
+     generic @257,295,430,80
+      generic @257,295,430,36
+       button #primary-off @257,295,81.21,36 lb="Primary" dis
+        text @273,305,49.21,16 t="Primary" dis
+       button #secondary-off @350.21,295,102.17,36 lb="Secondary" dis
+        text @367.21,305,68.17,16 t="Secondary" dis
+       button #quiet-off @464.39,295,65.69,36 lb="Quiet" dis
+        text @480.39,305,33.69,16 t="Quiet" dis
+      text @257,343,430,32 t="Dimmed. They take no pointer, no focus and no key, and have no hover fill."
+    generic @240,408,464,113
+     heading @257,425,430,19 t="Focus"
+     text @257,456,430,48 t="Tab moves the focus through what can take it, Shift+Tab back. The ring shows when a key moved the focus, not when the pointer did. Space and Enter press."
+    generic @240,537,464,259
+     heading @257,554,430,19 t="Clicks and disclosure"
+     generic @257,585,430,194
+      button #tap-area @257,585,430,48 lb="Click area" tab
+       text @386.96,600.5,170.08,17 t="Click or double-click here"
+      text #taps @257,645,430,17 t="Nothing clicked yet."
+      disclosure #details @257,674,430,33
+       summary #details/summary @257,674,430,33 tab
+        image @265,683.5,14,14 deco
+        text @287,682,154.4,17 t="What is a double-click?"
+      disclosure #more @257,719,430,60
+       summary #more/summary @257,719,430,60 tab
+        generic @270,732,376,34
+         text @270,732,376,17 t="Notifications"
+         text @270,749,376,17 t="Their own row, chevron and spacing"
+        image @658,741,16,16 deco
+    generic @240,812,464,241
+     heading @257,829,430,19 t="Reorder"
+     generic @257,860,430,176
+      listitem #Draft @257,860,430,32 tab
+       text @270,867.5,32.52,17 t="Draft"
+      listitem #Review @257,900,430,32 tab
+       text @270,907.5,47.32,17 t="Review"
+      listitem #Ship @257,940,430,32 tab
+       text @270,947.5,29.22,17 t="Ship"
+      listitem #Retire @257,980,430,32 tab
+       text @270,987.5,38.14,17 t="Retire"
+      text @257,1020,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
+   generic @720,86,360,240 hov
+    generic @720,86,360,93
+     heading @737,103,326,19 t="Switch"
+     generic @737,134,326,28
+      switch #notify @737,134,46,28 lb="Notifications are on" ck tab
+       generic #notify-knob @758,137,22,22
+      text #notify-state @795,138.5,138.33,19 t="Notifications are on"
+    generic @720,195,360,101 hov
+     heading @737,212,326,19 t="Counter"
+     generic @737,243,326,36 hov
+      button #minus @737,243,63.32,36 lb="Less" tab
+       text @754,253,29.32,16 t="Less"
+      generic @808.32,245.5,56,31
+       text #count @830.82,245.5,10.99,31 t="1"
+      button #plus @872.32,243,64.47,36 lb="More" foc hov tab
+       text @888.32,253,32.47,16 t="More" hov
+      generic @944.79,243,118.21,36
+       button #reset @995.58,243,67.42,36 lb="Reset" tab
+        text @1011.58,253,35.42,16 t="Reset"
+    generic @720,312,360,14
+     text @720,312,360,14 t="Presses on the buttons at the left add to the counter."

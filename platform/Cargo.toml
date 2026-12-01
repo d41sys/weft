@@ -10,16 +10,32 @@ accesskit_winit.workspace = true
 weft-base.workspace = true
 weft-gfx.workspace = true
 weft-text.workspace = true
-objc2.workspace = true
-objc2-foundation.workspace = true
 pollster.workspace = true
 wgpu.workspace = true
 winit.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
+wgpu = { workspace = true, features = ["metal"] }
 block2.workspace = true
+objc2.workspace = true
 objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSApplication", "NSButton", "NSCell", "NSControl", "NSDockTile", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSScreen", "NSSpellChecker", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace"] }
 objc2-foundation = { workspace = true, features = ["NSString", "NSRange", "NSGeometry", "NSArray", "NSData"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+arboard.workspace = true
+open.workspace = true
+png.workspace = true
+rfd.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+wgpu = { workspace = true, features = ["dx12", "vulkan"] }
+muda.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(not(any(target_os = "macos", target_os = "windows")))'.dependencies]
+wgpu = { workspace = true, features = ["vulkan", "gles"] }
+arboard = { workspace = true, features = ["wayland-data-control"] }
+accesskit_winit = { workspace = true, features = ["accesskit_unix", "async-io"] }
 
 [lints]
 workspace = true

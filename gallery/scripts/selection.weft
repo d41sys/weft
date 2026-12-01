@@ -10,7 +10,8 @@ settle
 
 # From the middle of the question, across the first paragraph, into the first list item. The
 # copy has a blank line between messages and between paragraphs.
-drag 800 195 500 290
+coretext: drag 800 195 500 290
+portable: drag 800 195 511 290
 settle
 snapshot selection-drag-light
 copy

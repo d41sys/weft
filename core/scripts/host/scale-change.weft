@@ -1,0 +1,32 @@
+# The display scale changes: a window dragged to a screen of another density, or the system's
+# scale set to a fraction (125 %, 150 %). The size in logical px stays; what is drawn is for the
+# new scale, so the view that reads the scale runs again and the frame is made again, once.
+size 400 300
+expect scale-readout text = scale 1
+expect fill w = 360
+settle
+
+scale 2
+expect scale-readout text = scale 2
+expect fill w = 360
+expect-busy
+tick 16
+expect-idle
+
+# A fraction, as Windows and Wayland have them.
+scale 1.25
+expect scale-readout text = scale 1.25
+expect fill w = 360
+tick 16
+expect-idle
+
+# The same scale again is no change.
+scale 1.25
+expect-idle
+
+# A change of scale while a field has the text: it keeps it.
+focus line
+type abc
+scale 1
+expect line value = abc
+expect line caret = 3

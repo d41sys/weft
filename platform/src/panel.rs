@@ -362,11 +362,19 @@ mod imp {
 
 #[cfg(not(target_os = "macos"))]
 mod imp {
-    use winit::window::Window;
+    use winit::window::{Window, WindowLevel as Level};
 
-    use super::WindowOptions;
+    use super::{WindowLevel, WindowOptions};
+    use crate::desktop::screens;
 
-    pub(super) fn prepare(_: &Window, _: &WindowOptions) {}
+    /// A raised window is one the window manager keeps above the others. The levels above
+    /// Normal are not told apart: windows have two, the usual and the raised.
+    pub(super) fn prepare(window: &Window, options: &WindowOptions) {
+        if options.level != WindowLevel::Normal {
+            window.set_window_level(Level::AlwaysOnTop);
+        }
+        screens::place(window, options.place);
+    }
 }
 
 #[cfg(test)]

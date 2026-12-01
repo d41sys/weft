@@ -1,10 +1,20 @@
 //! What the system around the window says and holds: the person's wish for less motion, and
 //! the general pasteboard.
 
-use crate::clipboard::{
-    CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, file_url_of_path,
-    path_of_file_url,
-};
+use crate::clipboard::ClipboardItem;
+
+/// Whether the caller is on the thread the system's windows belong to. Only macOS has one that
+/// can be told from the others; elsewhere the window library takes the thread it is given.
+pub fn on_main_thread() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        objc2_foundation::MainThreadMarker::new().is_some()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        true
+    }
+}
 
 /// Whether the person turned on "Reduce motion" in the system's accessibility settings.
 /// Read now; ask again to see a change.
@@ -47,7 +57,7 @@ mod imp {
     };
     use objc2_foundation::{NSArray, NSData, NSString};
 
-    use super::{
+    use crate::clipboard::{
         CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat,
         file_url_of_path, path_of_file_url,
     };
@@ -166,18 +176,21 @@ mod imp {
 #[cfg(not(target_os = "macos"))]
 mod imp {
     use super::ClipboardItem;
+    use crate::desktop::{clipboard, motion};
 
     pub fn reduce_motion() -> bool {
-        false
+        motion::reduce_motion()
     }
 
     pub fn clipboard_read_text() -> Option<String> {
-        None
+        clipboard::read_text()
     }
 
-    pub fn clipboard_read(_picture: bool) -> ClipboardItem {
-        ClipboardItem::default()
+    pub fn clipboard_read(picture: bool) -> ClipboardItem {
+        clipboard::read(picture)
     }
 
-    pub fn clipboard_write(_item: &ClipboardItem) {}
+    pub fn clipboard_write(item: &ClipboardItem) {
+        clipboard::write(item);
+    }
 }

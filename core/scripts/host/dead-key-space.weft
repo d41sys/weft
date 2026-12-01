@@ -1,0 +1,28 @@
+# A dead key followed by a space types the accent by itself; followed by a letter it types the
+# accented letter. Nothing else is typed: no space, no second accent.
+#
+# Two hosts, two shapes. macOS marks the accent while the dead key is down and replaces it with
+# what comes next (`ime-marked`, `ime-insert`). Windows and Linux give no event for the dead
+# key; the key after it arrives as the character it made (`key ´`, `key é`).
+size 400 300
+focus line
+
+# Marked, then the space: the accent alone.
+ime-marked ´ 1 0
+expect line preedit = ´
+expect line value = ""
+ime-insert ´
+expect line value = ´
+expect line preedit = ""
+
+# Marked, then a letter: the accented letter in the place of the mark.
+ime-marked ´ 1 0
+ime-insert é
+expect line value = ´é
+expect line preedit = ""
+
+# Without the mark: the keys as the characters they made, put after what is there.
+key ´
+expect line value = ´é´
+key é
+expect line value = ´é´é

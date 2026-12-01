@@ -262,6 +262,10 @@ fn spacing_makes_text_wrap_earlier() {
 
 #[test]
 fn the_theme_has_a_serif_family_and_a_text_can_use_it() {
+    if !weft_text::system_fonts() {
+        eprintln!("skipped: the bundled font has no serif face (run without WEFT_FONTS=bundled)");
+        return;
+    }
     let t = Theme::light();
     assert_eq!(t.text.family_serif, "ui-serif");
     let sample = "Serif sample: Wxyz";
