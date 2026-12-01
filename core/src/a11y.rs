@@ -37,12 +37,39 @@ impl Live {
     }
 }
 
+/// What an assistive tool can ask of a control that holds a number: a step up, a step down, or
+/// a value (a slider's, a stepper's). See `El::on_adjust`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Adjust {
+    Increment,
+    Decrement,
+    /// The value the tool asks for, as it gave it; the control rounds and limits it.
+    Set(f64),
+}
+
 /// What an element says to assistive tools beyond its role, label and handlers.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct A11yProps {
     pub live: Option<Live>,
     pub expanded: Option<bool>,
     pub selected: Option<bool>,
+    /// What the value is, in words ("40%", "Tuesday").
+    pub value: Option<String>,
+    /// The value, its least and most, and the step of a key: `(now, min, max, step)`.
+    pub range: Option<(f64, f64, f64, f64)>,
+    /// A checkbox that is neither on nor off.
+    pub mixed: bool,
+    pub invalid: bool,
+    pub required: bool,
+    /// Things around it are out of reach while it is there.
+    pub modal: bool,
+    /// The one of its kind that is where the person is: the last crumb of a trail.
+    pub current: bool,
+    pub busy: bool,
+    /// The way it runs: `Some(true)` up and down, `Some(false)` left and right.
+    pub vertical: Option<bool>,
+    /// What more there is to say about it: the help line of a field.
+    pub description: Option<String>,
 }
 
 impl<S> El<S> {
@@ -70,6 +97,98 @@ impl<S> El<S> {
     #[track_caller]
     pub fn selected(mut self, on: bool) -> Self {
         self.p().a11y.selected = Some(on);
+        self
+    }
+
+    /// What the value of the element is in words ("40%", "Low"), which a tool says after its
+    /// name. For a number the tool can also step, give `range`.
+    #[track_caller]
+    pub fn value_text(mut self, words: impl Into<String>) -> Self {
+        self.p().a11y.value = Some(words.into());
+        self
+    }
+
+    /// The number the element holds, its least and most, and how far a key moves it, for a
+    /// slider, a progress bar or a splitter. A tool reads it as a number as well as in
+    /// `value_text`.
+    #[track_caller]
+    pub fn range(mut self, now: f64, min: f64, max: f64, step: f64) -> Self {
+        self.p().a11y.range = Some((now, min, max, step));
+        self
+    }
+
+    /// A checkbox that is neither on nor off (some of what it stands for is on).
+    #[track_caller]
+    pub fn mixed(mut self) -> Self {
+        self.p().a11y.mixed = true;
+        self
+    }
+
+    /// What was entered is not accepted.
+    #[track_caller]
+    pub fn invalid(mut self, on: bool) -> Self {
+        self.p().a11y.invalid = on;
+        self
+    }
+
+    /// The person has to give an answer.
+    #[track_caller]
+    pub fn required(mut self, on: bool) -> Self {
+        self.p().a11y.required = on;
+        self
+    }
+
+    /// The element holds the person until it is answered: a dialog.
+    #[track_caller]
+    pub fn modal(mut self) -> Self {
+        self.p().a11y.modal = true;
+        self
+    }
+
+    /// The one of its set that is where the person is.
+    #[track_caller]
+    pub fn current(mut self) -> Self {
+        self.p().a11y.current = true;
+        self
+    }
+
+    /// It is working and what it holds is not final.
+    #[track_caller]
+    pub fn busy(mut self, on: bool) -> Self {
+        self.p().a11y.busy = on;
+        self
+    }
+
+    /// Which way a slider, a splitter or a list runs: `true` up and down.
+    #[track_caller]
+    pub fn vertical(mut self, on: bool) -> Self {
+        self.p().a11y.vertical = Some(on);
+        self
+    }
+
+    /// What more there is to know about the element, told after its name and role: a field's
+    /// help line or its error.
+    #[track_caller]
+    pub fn describe(mut self, words: impl Into<String>) -> Self {
+        self.p().a11y.description = Some(words.into());
+        self
+    }
+
+    /// What an assistive tool's increment, decrement and set-value do to the element, which
+    /// holds a number (it names a `range`). The handler is to change the app's state the way
+    /// the arrow keys do.
+    #[track_caller]
+    pub fn on_adjust(self, handler: impl Fn(&mut S, Adjust) + 'static) -> Self {
+        self.on_adjust_with(move |s, _, adjust| handler(s, adjust))
+    }
+
+    /// `on_adjust`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_adjust_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut crate::Act, Adjust) + 'static,
+    ) -> Self {
+        self.p().on_adjust = Some(std::rc::Rc::new(handler));
         self
     }
 }
@@ -491,7 +610,7 @@ fn kebab(role: Role) -> String {
     out
 }
 
-const ACTIONS: [(Action, &str); 12] = [
+const ACTIONS: [(Action, &str); 14] = [
     (Action::Click, "click"),
     (Action::Focus, "focus"),
     (Action::Expand, "expand"),
@@ -502,6 +621,8 @@ const ACTIONS: [(Action, &str); 12] = [
     (Action::ScrollLeft, "scroll-left"),
     (Action::ScrollRight, "scroll-right"),
     (Action::SetValue, "set-value"),
+    (Action::Increment, "increment"),
+    (Action::Decrement, "decrement"),
     (Action::ReplaceSelectedText, "replace-selected-text"),
     (Action::SetTextSelection, "set-text-selection"),
 ];
@@ -520,8 +641,26 @@ fn states(node: &Node, focused: bool) -> Vec<&'static str> {
         Some(false) => out.push("collapsed"),
         None => {}
     }
+    if node.is_busy() {
+        out.push("busy");
+    }
+    if node.aria_current().is_some() {
+        out.push("current");
+    }
     if node.is_disabled() {
         out.push("disabled");
+    }
+    if node.invalid().is_some() {
+        out.push("invalid");
+    }
+    if node.is_modal() {
+        out.push("modal");
+    }
+    if node.is_required() {
+        out.push("required");
+    }
+    if node.orientation() == Some(accesskit::Orientation::Vertical) {
+        out.push("vertical");
     }
     if focused {
         out.push("focused");
@@ -581,6 +720,19 @@ pub(crate) fn dump(
         }
         if let Some(u) = node.url() {
             o.insert("url".into(), json!(u));
+        }
+        if let Some(d) = node.description() {
+            o.insert("description".into(), json!(d));
+        }
+        for (name, v) in [
+            ("now", node.numeric_value()),
+            ("min", node.min_numeric_value()),
+            ("max", node.max_numeric_value()),
+            ("step", node.numeric_value_step()),
+        ] {
+            if let Some(v) = v {
+                o.insert(name.into(), json!(v));
+            }
         }
         o.insert("states".into(), json!(states(node, id == focus)));
         if let Some(n) = node.size_of_set() {
@@ -642,7 +794,8 @@ pub(crate) fn dump(
 }
 
 /// The fields `expect-a11y` reads.
-pub(crate) const FIELDS: &str = "role name value states actions set_size position x y w h";
+pub(crate) const FIELDS: &str =
+    "role name value description states actions set_size position now min max step x y w h";
 
 fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
     if node.get("key").and_then(Value::as_str) == Some(key) {
@@ -687,6 +840,7 @@ pub(crate) fn check(
     let number = match field {
         "set_size" => Some(node.get("set_size").and_then(Value::as_f64)),
         "position" => Some(node.get("position").and_then(Value::as_f64)),
+        "now" | "min" | "max" | "step" => Some(node.get(field).and_then(Value::as_f64)),
         "x" | "y" | "w" | "h" => Some(bound(field)),
         _ => None,
     };
@@ -713,7 +867,7 @@ pub(crate) fn check(
     } else {
         let (joined, items) = match field {
             "states" | "actions" => (list(field).join(","), Some(list(field))),
-            "role" | "name" | "value" => (text(field), None),
+            "role" | "name" | "value" | "description" => (text(field), None),
             other => return Err(format!("`{other}` is not a field; the fields are {FIELDS}")),
         };
         let ok = match (op, &items) {

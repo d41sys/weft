@@ -70,6 +70,7 @@ pub(crate) enum Request {
 pub struct Act {
     requests: Vec<Request>,
     clicks: u8,
+    elapsed: f32,
 }
 
 impl Default for Act {
@@ -83,7 +84,24 @@ impl Act {
         Act {
             requests: Vec::new(),
             clicks: 1,
+            elapsed: 0.0,
         }
+    }
+
+    /// An `Act` for a timer (`El::on_interval`) that ran after `elapsed` seconds.
+    pub(crate) fn timed(elapsed: f32) -> Act {
+        Act {
+            elapsed,
+            ..Act::new()
+        }
+    }
+
+    /// In an `on_interval` handler: the seconds of the runtime's clock that this run covers, the
+    /// period or a whole number of periods when the window was not awake (a timer runs once for
+    /// the periods it fell behind); 0 anywhere else. A timer that counts down takes this away,
+    /// not the period.
+    pub fn elapsed(&self) -> f32 {
+        self.elapsed
     }
 
     /// An `Act` for a handler a click ran: `clicks` presses in a row.

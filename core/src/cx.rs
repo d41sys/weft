@@ -96,6 +96,8 @@ pub struct Cx<'a> {
     selection_asked: RefCell<Vec<SelectionAsk>>,
     pictures: &'a [(PictureKey, PictureState)],
     picture_asked: RefCell<Vec<PictureAsk>>,
+    clock: f64,
+    phased: RefCell<Vec<(f32, u64)>>,
 }
 
 impl<'a> Cx<'a> {
@@ -116,6 +118,8 @@ impl<'a> Cx<'a> {
             selection_asked: RefCell::new(Vec::new()),
             pictures: &[],
             picture_asked: RefCell::new(Vec::new()),
+            clock: 0.0,
+            phased: RefCell::new(Vec::new()),
         }
     }
 
@@ -123,6 +127,32 @@ impl<'a> Cx<'a> {
     pub(crate) fn with_shortcuts(mut self, shortcuts: &'a [(String, String)]) -> Cx<'a> {
         self.shortcuts = shortcuts;
         self
+    }
+
+    /// The runtime's clock, for `phase`.
+    pub(crate) fn with_clock(mut self, clock: f64) -> Cx<'a> {
+        self.clock = clock;
+        self
+    }
+
+    /// Which step of a clock that steps every `period` seconds the window is in: 0 for the
+    /// first `period` seconds the runtime has run, 1 for the next, and so on. The view runs
+    /// again when the step changes, and the window wakes at that moment and at no other, so
+    /// what is drawn from it moves `1 / period` times a second and not at the display's rate
+    /// (a spinner of eight spokes that is lit in turn). Under a script, `tick` moves it.
+    pub fn phase(&self, period: f32) -> u64 {
+        let period = period.max(0.001);
+        let step = (self.clock / f64::from(period)).floor().max(0.0) as u64;
+        let mut asked = self.phased.borrow_mut();
+        if !asked.iter().any(|(p, _)| *p == period) {
+            asked.push((period, step));
+        }
+        step
+    }
+
+    /// What the view asked of `phase`: the periods and the steps it was told.
+    pub(crate) fn take_phased(&self) -> Vec<(f32, u64)> {
+        std::mem::take(&mut *self.phased.borrow_mut())
     }
 
     /// The drag in progress, for the view to be drawn from.

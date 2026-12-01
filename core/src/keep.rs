@@ -74,6 +74,8 @@ pub(crate) struct Node<S> {
     /// The node is new, or what places it or shapes its text changed since the nodes were last
     /// placed: its flex layout is to be measured again.
     pub relayout: bool,
+    /// The clock when the node's `on_interval` last ran, or began to wait.
+    pub timer: std::cell::Cell<Option<f64>>,
 }
 
 impl<S> Node<S> {
@@ -106,6 +108,7 @@ impl<S> Node<S> {
             selected: None,
             placed: None,
             relayout: true,
+            timer: std::cell::Cell::new(None),
         }
     }
 

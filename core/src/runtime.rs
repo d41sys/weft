@@ -52,6 +52,7 @@ mod scrolling;
 mod selecting;
 mod spelling;
 mod sticking;
+mod timing;
 mod tips;
 mod windowing;
 
@@ -197,6 +198,8 @@ pub struct Runtime<S> {
     focus_asks: Vec<Ask>,
     /// The questions the last run of the view asked about scroll views, and the answers it got.
     scroll_asks: Vec<ScrollAsk>,
+    /// The periods the last run of the view asked `Cx::phase` about, and the steps it was told.
+    phase_asks: Vec<(f32, u64)>,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
@@ -307,6 +310,7 @@ impl<S: 'static> Runtime<S> {
             key_window: None,
             focus_asks: Vec::new(),
             scroll_asks: Vec::new(),
+            phase_asks: Vec::new(),
             hidden: false,
             layers: Vec::new(),
             top_layer: None,
@@ -434,7 +438,9 @@ impl<S: 'static> Runtime<S> {
         if !(seconds > 0.0) {
             return;
         }
+        let before = self.clock;
         self.clock += f64::from(seconds);
+        self.timers_tick(before);
         self.tip_tick();
         self.a11y_tick();
         self.spell_tick();
@@ -1528,10 +1534,13 @@ impl<S: 'static> Runtime<S> {
         let handler = self
             .index_of(d.id)
             .and_then(|i| self.nodes[i].props.on_drag.clone());
+        let at = self.index_of(d.id).map(|i| self.on_screen(i));
         let ev = DragEvent {
             phase,
             dx: p.x - d.start.x,
             dy: p.y - d.start.y,
+            at: at.map_or(p, |r| Point::new(p.x - r.x, p.y - r.y)),
+            size: at.map_or(Size::new(0.0, 0.0), |r| Size::new(r.w, r.h)),
         };
         if phase == DragPhase::End
             && let Some(press) = &mut self.press
@@ -1553,6 +1562,7 @@ impl<S: 'static> Runtime<S> {
             if old != id {
                 self.field_focus_changed(old, id);
                 self.focus_moved();
+                self.focus_handlers(old, id);
             }
         }
     }
@@ -1873,11 +1883,13 @@ impl<S: 'static> Runtime<S> {
                 .with_selections(&selections)
                 .with_pictures(&pictures)
                 .with_drag(drag.clone())
+                .with_clock(self.clock)
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();
             self.focus_asks = cx.take_asked();
             self.scroll_asks = cx.take_scroll_asked();
+            self.phase_asks = cx.take_phased();
             self.selection_asks = cx.take_selection_asked();
             self.picture_asks = cx.take_picture_asked();
             self.drag_seen = drag;
