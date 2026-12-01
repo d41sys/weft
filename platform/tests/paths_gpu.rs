@@ -12,21 +12,20 @@ use weft_gfx::{
 use weft_text::FontSystem;
 
 struct Rig {
-    device: wgpu::Device,
-    queue: wgpu::Queue,
+    device: &'static wgpu::Device,
+    queue: &'static wgpu::Queue,
     fonts: FontSystem,
     renderer: Renderer,
 }
 
 fn rig() -> Option<Rig> {
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-    let Ok(adapter) = pollster::block_on(instance.request_adapter(&Default::default())) else {
+    // One device for the whole test process: the system's Vulkan library is not safe to start
+    // from several test threads at once.
+    let Ok((device, queue)) = weft_platform::shared_headless_device() else {
         eprintln!("no GPU adapter: skipped");
         return None;
     };
-    let (device, queue) =
-        pollster::block_on(adapter.request_device(&Default::default())).expect("a device");
-    let renderer = Renderer::new(&device, &queue, wgpu::TextureFormat::Rgba8Unorm);
+    let renderer = Renderer::new(device, queue, wgpu::TextureFormat::Rgba8Unorm);
     Some(Rig {
         device,
         queue,
@@ -44,7 +43,7 @@ impl Rig {
             scale,
         };
         self.renderer
-            .render_to_image(&self.device, &self.queue, &mut self.fonts, &list)
+            .render_to_image(self.device, self.queue, &mut self.fonts, &list)
     }
 }
 
