@@ -1,0 +1,105 @@
+generic @0,0,1100,760
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  listitem #nav-layout @21,96,190,32 lb="Layout" tab
+   text @33,103.5,44.42,17 t="Layout"
+  listitem #nav-text @21,130,190,32 lb="Text" tab
+   text @33,137.5,28.29,17 t="Text"
+  listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+   text @33,171.5,59.12,17 t="Surfaces"
+  listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+   text @33,205.5,122.99,17 t="Buttons and states"
+  listitem #nav-motion @21,232,190,32 lb="Motion" tab
+   text @33,239.5,47.13,17 t="Motion"
+  listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+   text @33,273.5,57.44,17 t="Scrolling"
+  listitem #nav-long @21,300,190,32 lb="Long list" tab
+   text @33,307.5,55.86,17 t="Long list"
+  listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+   text @33,341.5,47.53,17 t="Tokens"
+  listitem #nav-icons @21,368,190,32 lb="Icons" tab
+   text @33,375.5,35.81,17 t="Icons"
+  listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+   text @33,409.5,57.4,17 t="Rich text"
+  listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+   text @33,443.5,69.81,17 t="Markdown"
+  listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+   text @33,477.5,67.27,17 t="Streaming"
+  listitem #nav-selection @21,504,190,32 lb="Selection" tab
+   text @33,511.5,61.33,17 t="Selection"
+  listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+   text @33,545.5,68.31,17 t="Text fields"
+  listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+   text @33,579.5,52.75,17 t="Spelling"
+  listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+   text @33,613.5,58.26,17 t="Overlays"
+  listitem #nav-files @21,640,190,32 lb="Files" tab
+   text @33,647.5,30.6,17 t="Files"
+  generic @21,674,190,33
+  text @21,709,190,30 t="Tab, then the arrow keys"
+ generic #page-motion @232,12,856,736
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Motion"
+   text @240,51,840,19 t="Easing against springs, a dot that breathes, a list item that comes and goes, reduced motion."
+  generic @240,86,840,563
+   generic @240,86,484,563
+    generic @240,86,484,269
+     heading @257,103,450,19 t="Easing and springs"
+     generic @257,134,450,204
+      generic @257,134,450,44
+       text @257,149,104,14 t="ease 0.35 s"
+       generic @373,134,334,44
+        generic #ball-ease @380,140,32,32
+      generic @257,190,450,44
+       text @257,205,104,14 t="spring gentle"
+       generic @373,190,334,44
+        generic #ball-gentle @380,196,32,32
+      generic @257,246,450,44
+       text @257,261,104,14 t="spring bouncy"
+       generic @373,246,334,44
+        generic #ball-bouncy @380,252,32,32
+      generic @257,302,450,36
+       button #move @257,302,66.74,36 lb="Move" tab
+        text @273,312,34.74,16 t="Move"
+       text @335.74,304,371.26,32 t="An ease takes a time and stops; a spring has no time, only a pull."
+    generic @240,371,484,113
+     heading @257,388,450,19 t="A motion that repeats"
+     generic @257,419,450,48
+      generic @257,419,48,48
+       generic #dot @272.25,434.25,17.5,17.5
+      button #think @321,425,60.95,36 lb="Stop" tab
+       text @337,435,28.95,16 t="Stop"
+      generic @397.95,427,309.05,32
+       text @397.95,427,309.05,32 t="Out and back for as long as the page waits; the system's wish for less motion stops it where it is."
+    generic @240,500,484,149
+     heading @257,517,450,19 t="Reduced motion"
+     generic @257,548,450,84
+      generic @257,548,450,28
+       switch #reduce @257,548,46,28 lb="Reduce motion" ck tab
+        generic #reduce-knob @278,551,22,22
+       text @315,552.5,106.3,19 t="Reduce motion"
+      text #motion-state @257,588,450,16 t="Reduced: things move at once and only fade, briefly."
+      text @257,616,450,16 t="The system has no wish for less motion."
+   generic @740,86,340,365
+    generic @740,86,340,365
+     heading @757,103,306,19 t="A list item that comes and goes"
+     generic @757,134,306,300
+      list #list @757,134,306,252 lb="Items"
+       listitem #item-1 @757,134,306,44 lb="Item 1"
+        text @770,146.5,41.21,19 t="Item 1"
+        button #remove-1 @967.54,140,82.46,32 lb="Remove" tab
+         text @983.54,148,50.46,16 t="Remove"
+       listitem #item-4 @757,186,306,44 lb="Item 4"
+        text @770,198.5,44.8,19 t="Item 4"
+        button #remove-4 @967.54,192,82.46,32 lb="Remove" tab
+         text @983.54,200,50.46,16 t="Remove"
+       listitem #item-5 @757,238,306,44 lb="Item 5"
+        text @770,250.5,44.01,19 t="Item 5"
+        button #remove-5 @967.54,244,82.46,32 lb="Remove" tab
+         text @983.54,252,50.46,16 t="Remove"
+      generic @757,398,306,36
+       button #add @757,398,106.71,36 lb="Add an item" tab
+        text @773,408,74.71,16 t="Add an item"
+       text @875.71,409,30.17,14 t="3 of 5"

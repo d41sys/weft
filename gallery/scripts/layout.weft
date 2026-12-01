@@ -19,11 +19,14 @@ expect along-between w = 84
 
 # The corners sit 8 px in from the edges of the well (1 px of which is its border).
 expect abs-tl x = 694
-expect abs-tl y = 402
+coretext: expect abs-tl y = 402
+portable: expect abs-tl y = 408
 expect abs-tr x = 1014
-expect abs-bl y = 472
+coretext: expect abs-bl y = 472
+portable: expect abs-bl y = 478
 expect abs-br x = 1014
-expect abs-br y = 472
+coretext: expect abs-br y = 472
+portable: expect abs-br y = 478
 
 # A column that fills its room up to a most: 240 px wide, in the middle of its well (the well is
 # 378 wide, with a pixel of border and 12 of padding), and one with an aspect has the height
@@ -38,16 +41,25 @@ expect limit-aspect x = 366
 # A wrapping row: chips of 23 px with 4 px between lines. The wide well holds six of them on
 # the first line and the rest on a second; the narrow one, 150 px, breaks after two, three,
 # two, two and two, and every line starts at the left edge.
-expect wrap h = 50
-expect wrap-row y = 622
-expect wrap-align y = 649
-expect wrap-narrow h = 131
-expect wrap-narrow-column y = 706
-expect wrap-narrow-grow y = 733
+coretext: expect wrap h = 50
+portable: expect wrap h = 52
+coretext: expect wrap-row y = 622
+portable: expect wrap-row y = 629
+coretext: expect wrap-align y = 649
+portable: expect wrap-align y = 657
+coretext: expect wrap-narrow h = 131
+portable: expect wrap-narrow h = 136
+coretext: expect wrap-narrow-column y = 706
+portable: expect wrap-narrow-column y = 715
+coretext: expect wrap-narrow-grow y = 733
+portable: expect wrap-narrow-grow y = 743
 expect wrap-narrow-grow x = 698
-expect wrap-narrow-wrap y = 760
-expect wrap-narrow-justify y = 787
-expect wrap-narrow-aspect y = 814
+coretext: expect wrap-narrow-wrap y = 760
+portable: expect wrap-narrow-wrap y = 771
+coretext: expect wrap-narrow-justify y = 787
+portable: expect wrap-narrow-justify y = 799
+coretext: expect wrap-narrow-aspect y = 814
+portable: expect wrap-narrow-aspect y = 827
 expect wrap-narrow-aspect x = 698
 
 snapshot layout-light

@@ -47,6 +47,8 @@
 
 mod a11y;
 mod clipboard;
+#[cfg(not(target_os = "macos"))]
+mod desktop;
 mod dock;
 mod drive;
 mod files;

@@ -167,13 +167,16 @@ expect caret-readout text = Selected bytes 0 to 20
 # The handle at the corner of the area: dragged down it stops at the largest height, dragged
 # up at the smallest.
 expect resizable h = 70
-drag 1056 696 1056 900
+coretext: drag 1056 696 1056 900
+portable: drag 1056 703 1056 907
 settle
 expect resizable h = 160
-drag 1056 786 1056 700
+coretext: drag 1056 786 1056 700
+portable: drag 1056 793 1056 707
 settle
 expect resizable h = 74
 snapshot fields-caret-light
-drag 1056 700 1056 300
+coretext: drag 1056 700 1056 300
+portable: drag 1056 707 1056 307
 settle
 expect resizable h = 70

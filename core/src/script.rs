@@ -121,6 +121,10 @@
 //! [`CHANNEL_TOLERANCE`] in any channel. A picture that does not match is written next to its
 //! golden as `<name>.actual.png`, and a tree as `<name>.actual.tree`.
 //!
+//! Text is not set the same by the two text engines (CoreText, and the portable one on the font
+//! it bundles), so a line that says where something is may need two values: begin it with
+//! `coretext:` or `portable:` and it runs on that engine only.
+//!
 //! The whole script is read before anything runs, so a typo on the last line stops it before
 //! the first. A failing line stops the run with an error that prints as `file:line: message`.
 //! Nothing in a script reads the wall clock: `tick` and `settle` move the runtime's clock
@@ -173,6 +177,9 @@ pub struct Options {
     /// Pictures are drawn and compared. Off on a machine with no GPU: `shot` is skipped and
     /// `snapshot` compares the tree alone. `Report::pictures_skipped` counts what was skipped.
     pub pictures: bool,
+    /// The goldens were made with the bundled font alone (see `from_env`): `snapshot` is an error
+    /// when other fonts are in use, since the text would not match whatever the code does.
+    pub goldens_need_bundled_font: bool,
 }
 
 impl Options {
@@ -183,15 +190,27 @@ impl Options {
             snapshots: snapshots.into(),
             update: false,
             pictures: true,
+            goldens_need_bundled_font: false,
         }
     }
 
     /// As `new`, then `WEFT_UPDATE_SNAPSHOTS=1` turns on `update` and a set `WEFT_NO_GPU` turns
     /// off `pictures`.
+    ///
+    /// The goldens in `snapshots` were made with CoreText. The portable text engine does not set
+    /// text the same, and the fonts of a system differ from one to the next, so its trees are kept
+    /// in `portable` below `snapshots`, made with the bundled font alone (`WEFT_FONTS=bundled`;
+    /// without it `snapshot` is an error). It keeps no pictures: pixels depend on the GPU and its
+    /// driver as much as on the text.
     pub fn from_env(name: impl Into<String>, snapshots: impl Into<PathBuf>) -> Options {
         let mut o = Options::new(name, snapshots);
         o.update = std::env::var("WEFT_UPDATE_SNAPSHOTS").is_ok_and(|v| v == "1");
         o.pictures = std::env::var_os("WEFT_NO_GPU").is_none();
+        if weft_text::ENGINE != "coretext" {
+            o.snapshots.push("portable");
+            o.pictures = false;
+            o.goldens_need_bundled_font = true;
+        }
         o
     }
 }
@@ -239,9 +258,10 @@ pub fn run<S: 'static>(
     };
     let mut commands = Vec::new();
     for (i, text) in source.lines().enumerate() {
+        let (mine, text) = for_engine(text);
         match parse_line(text) {
-            Ok(Some(c)) => commands.push((i + 1, c)),
-            Ok(None) => {}
+            Ok(Some(c)) if mine => commands.push((i + 1, c)),
+            Ok(_) => {}
             Err(m) => return Err(fail(i + 1, m)),
         }
     }
@@ -254,6 +274,19 @@ pub fn run<S: 'static>(
 }
 
 // ---- Parsing ----
+
+/// Whether a line is for the text engine in use, and the line without what says so: a line may
+/// begin with `coretext:` or `portable:` to run on that engine only. Both are read, so that a
+/// typo on a line for the other engine is found all the same.
+fn for_engine(line: &str) -> (bool, &str) {
+    let trimmed = line.trim_start();
+    for (tag, engine) in [("coretext:", "coretext"), ("portable:", "portable")] {
+        if let Some(rest) = trimmed.strip_prefix(tag) {
+            return (weft_text::ENGINE == engine, rest);
+        }
+    }
+    (true, line)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Field {
@@ -1729,6 +1762,13 @@ fn snapshot<S: 'static>(
     opts: &Options,
     report: &mut Report,
 ) -> Result<(), String> {
+    if opts.goldens_need_bundled_font && weft_text::system_fonts() {
+        return Err(
+            "snapshots of the portable text engine are made with the bundled font alone: \
+             run with WEFT_FONTS=bundled"
+                .to_string(),
+        );
+    }
     let dir = &opts.snapshots;
     let png_path = dir.join(format!("{name}.png"));
     let tree_path = dir.join(format!("{name}.tree"));

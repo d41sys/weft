@@ -72,6 +72,7 @@ pub fn register_hotkey(
 }
 
 /// The chord registered under `id` was pressed.
+#[cfg(any(target_os = "macos", test))]
 pub(crate) fn fire(id: u32) {
     // The callback runs with the table free: it may register or drop hot keys itself.
     let callback = table().get(&id).cloned();
@@ -423,6 +424,7 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     fn named_keys_agree_with_the_names_the_window_gives_them() {
         // `input::named_key` goes from the system's code to the name; the codes here are the

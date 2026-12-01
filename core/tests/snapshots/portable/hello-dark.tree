@@ -1,0 +1,8 @@
+generic @0,0,640,420 hov
+ group #card @130,119.5,380,181
+  heading @155,144.5,330,29 t="Hello, weft"
+  text @155,185.5,330,48 t="A screen is a function from the app's state to a tree of elements. Change the state and the tree is built again, laid out, and drawn."
+  generic @155,245.5,330,30
+   text @155,251,89.47,19 t="Notifications"
+   switch #switch @435,245.5,50,30 lb="Notifications on" ck foc tab
+    generic #knob @458,248.5,24,24

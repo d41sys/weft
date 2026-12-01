@@ -103,13 +103,14 @@ impl SaveOptions {
 }
 
 /// Shows the system's open panel; `done` gets what was chosen, or nothing when it was
-/// cancelled. Must be called on the main thread (anywhere else `done` gets nothing at once).
+/// cancelled. On macOS it must be called on the main thread (anywhere else `done` gets nothing at once);
+/// elsewhere the dialog runs on a thread of its own and `done` is called from it.
 pub fn open_panel(options: &OpenOptions, done: impl FnOnce(Vec<PathBuf>) + Send + 'static) {
     imp::open_panel(options, Box::new(done));
 }
 
 /// Shows the system's save panel; `done` gets the place chosen, or `None` when it was
-/// cancelled. Must be called on the main thread.
+/// cancelled. Threads as for `open_panel`.
 pub fn save_panel(options: &SaveOptions, done: impl FnOnce(Option<PathBuf>) + Send + 'static) {
     imp::save_panel(options, Box::new(done));
 }
@@ -336,27 +337,15 @@ mod imp {
 
 #[cfg(not(target_os = "macos"))]
 mod imp {
-    use std::path::PathBuf;
-
     use weft_base::Point;
     use winit::window::Window;
 
-    use super::{OpenOptions, SaveOptions};
+    use crate::desktop::{files, screens};
 
-    pub fn open_panel(_: &OpenOptions, done: Box<dyn FnOnce(Vec<PathBuf>) + Send>) {
-        done(Vec::new());
-    }
+    pub(super) use files::{open_panel, open_url, save_panel};
 
-    pub fn save_panel(_: &SaveOptions, done: Box<dyn FnOnce(Option<PathBuf>) + Send>) {
-        done(None);
-    }
-
-    pub fn open_url(_: &str) -> bool {
-        false
-    }
-
-    pub fn pointer_in(_: &Window) -> Option<Point> {
-        None
+    pub fn pointer_in(window: &Window) -> Option<Point> {
+        screens::pointer_in(window)
     }
 }
 

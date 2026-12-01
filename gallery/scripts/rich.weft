@@ -25,14 +25,21 @@ expect nowrap h = 16
 snapshot rich-light
 
 # The pointer: on each piece of the link that wraps, and not in the gap between them.
-move 725 311
-expect links/link-0 hovered = true
-move 300 333
-expect links/link-0 hovered = true
-move 700 311
-expect links/link-0 hovered = false
-move 490 333
-expect links/link-0 hovered = false
+coretext: move 725 311
+coretext: expect links/link-0 hovered = true
+coretext: move 300 333
+coretext: expect links/link-0 hovered = true
+coretext: move 700 311
+coretext: expect links/link-0 hovered = false
+coretext: move 490 333
+coretext: expect links/link-0 hovered = false
+# The bundled font sets the link on one line, with the text between the two links on its right.
+portable: move 300 337
+portable: expect links/link-0 hovered = true
+portable: move 540 337
+portable: expect links/link-0 hovered = false
+portable: move 300 312
+portable: expect links/link-0 hovered = false
 expect links hovered = true
 
 # Tab walks from the sidebar to the links in order; Enter follows the focused one.

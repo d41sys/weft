@@ -56,7 +56,8 @@ pub struct Mods {
     pub shift: bool,
     pub ctrl: bool,
     pub alt: bool,
-    /// Command on macOS.
+    /// The key of shortcuts: Command on macOS, Control on the other systems (where `ctrl` is
+    /// then never set).
     pub cmd: bool,
 }
 
@@ -509,13 +510,39 @@ fn icon(c: Cursor) -> CursorIcon {
     }
 }
 
+/// The modifiers held. The key of shortcuts is Command on macOS and Control elsewhere, so that a
+/// shortcut is written once: it is `cmd` in a `Mods`, and `ctrl` is then only ever set on macOS.
 fn mods(state: ModifiersState) -> Mods {
     Mods {
         shift: state.shift_key(),
-        ctrl: state.control_key(),
+        ctrl: cfg!(target_os = "macos") && state.control_key(),
         alt: state.alt_key(),
-        cmd: state.super_key(),
+        cmd: if cfg!(target_os = "macos") {
+            state.super_key()
+        } else {
+            state.control_key()
+        },
     }
+}
+
+/// The key a press is for the scene, `None` when it has no name or is the input method's. On
+/// systems whose Control is the key of shortcuts, a letter typed with AltGr (which they report
+/// as Control and Alt held together) is text and not a shortcut.
+fn key_event(event: &winit::event::KeyEvent, held: Mods) -> Option<KeyEvent> {
+    let key = key_name(&event.logical_key)?;
+    let mut mods = held;
+    if !cfg!(target_os = "macos")
+        && mods.cmd
+        && mods.alt
+        && event
+            .text
+            .as_deref()
+            .is_some_and(|t| !t.is_empty() && !t.chars().any(char::is_control))
+    {
+        mods.cmd = false;
+        mods.alt = false;
+    }
+    Some(KeyEvent { key, mods })
 }
 
 /// The name a key goes by in a `KeyEvent`; `None` for keys with no name (dead keys, unknown).
@@ -523,6 +550,8 @@ fn key_name(key: &Key) -> Option<String> {
     match key {
         Key::Character(s) => Some(s.to_string()),
         Key::Named(NamedKey::Space) => Some("Space".to_string()),
+        // What an input method took: its text comes as `Ime` events.
+        Key::Named(NamedKey::Process) => None,
         Key::Named(n) => Some(format!("{n:?}")),
         Key::Dead(_) | Key::Unidentified(_) => None,
     }
@@ -677,7 +706,7 @@ impl Win {
         if area != self.ime {
             self.ime = area;
             if let Some(view) = self.view {
-                input::invalidate_coordinates(view);
+                input::invalidate_coordinates(view, area);
             }
         }
     }
@@ -792,6 +821,9 @@ impl Host {
             scene.poll();
         }
         let view = input::install(&window, Rc::clone(scene));
+        if !options.borderless {
+            menu::attach(&window);
+        }
         if view.is_none() {
             eprintln!("weft: the window's view is not the one expected: no input methods");
         }
@@ -852,6 +884,7 @@ impl Host {
             input::uninstall(view);
         }
         drop(tool);
+        menu::detach(&surf.window);
         surf.window.set_visible(false);
         drop(surf);
         scene.borrow_mut().closed();
@@ -935,6 +968,51 @@ impl Host {
                 item.update(&tray, &self.app);
             } else {
                 self.status = StatusItem::new(&tray, &self.app);
+            }
+        }
+    }
+
+    /// An item of the menu was chosen, by its number or by its chord. The standard items that
+    /// macOS answers itself are answered here elsewhere.
+    fn menu_item(&mut self, id: u32) {
+        #[cfg(not(target_os = "macos"))]
+        if let Some(item) = menu::standard_of(id) {
+            self.standard(item);
+            return;
+        }
+        self.menu_chosen(id);
+    }
+
+    /// Does what a standard item says to the window that has the keys.
+    #[cfg(not(target_os = "macos"))]
+    fn standard(&mut self, item: menu::Standard) {
+        use menu::Standard;
+        match item {
+            Standard::Quit => self.life.quit(),
+            Standard::CloseWindow => {
+                if let Some(key) = self.key {
+                    self.close(key);
+                }
+            }
+            _ => {
+                let Some(win) = self.key.and_then(|k| self.wins.get_mut(&k)) else {
+                    return;
+                };
+                let window = Arc::clone(&win.surf.window);
+                match item {
+                    Standard::Minimise => window.set_minimized(true),
+                    Standard::Zoom => window.set_maximized(!window.is_maximized()),
+                    Standard::EnterFullScreen => window.set_fullscreen(match window.fullscreen() {
+                        Some(_) => None,
+                        None => Some(winit::window::Fullscreen::Borderless(None)),
+                    }),
+                    _ => {
+                        if let Some(command) = item.edit() {
+                            win.scene.borrow_mut().edit(command);
+                            win.after_input();
+                        }
+                    }
+                }
             }
         }
     }
@@ -1058,7 +1136,7 @@ impl ApplicationHandler<HostEvent> for Host {
                     }
                 }
             }
-            HostEvent::Menu(id) => self.menu_chosen(id),
+            HostEvent::Menu(id) => self.menu_item(id),
             HostEvent::Reopen => self.reopen_main(el),
         }
         self.apply_windows(el);
@@ -1138,6 +1216,20 @@ impl ApplicationHandler<HostEvent> for Host {
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, id: WinitId, event: WindowEvent) {
+        // The menu does not take the chords of its items off macOS: the host does.
+        #[cfg(not(target_os = "macos"))]
+        if let WindowEvent::KeyboardInput { event: press, .. } = &event
+            && press.state == ElementState::Pressed
+            && let Some(win) = self.wins.get(&id)
+            && let Some(chord) = key_event(press, win.mods)
+            && let Some(item) = menu::accelerator(&chord)
+        {
+            if !press.repeat {
+                self.menu_item(item);
+                self.apply_windows(el);
+            }
+            return;
+        }
         let Some(win) = self.wins.get_mut(&id) else {
             return;
         };
@@ -1230,12 +1322,16 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::ModifiersChanged(m) => win.mods = mods(m.state()),
             WindowEvent::KeyboardInput { event, .. } => {
                 if event.state == ElementState::Pressed
-                    && let Some(key) = key_name(&event.logical_key)
+                    && let Some(key) = key_event(&event, win.mods)
                 {
-                    win.scene.borrow_mut().key_down(&KeyEvent {
-                        key,
-                        mods: win.mods,
-                    });
+                    win.scene.borrow_mut().key_down(&key);
+                    win.after_input();
+                }
+            }
+            WindowEvent::Ime(ime) => {
+                if let Some(view) = win.view
+                    && input::event(view, &ime)
+                {
                     win.after_input();
                 }
             }
@@ -1274,7 +1370,7 @@ impl ApplicationHandler<HostEvent> for Host {
 /// scale, of the system appearance or of reduced motion, and, while the scene says it is animating, one after
 /// another with the real time between them passed to `Scene::advance`.
 pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Result<(), String> {
-    if objc2_foundation::MainThreadMarker::new().is_none() {
+    if !system::on_main_thread() {
         return Err("weft_platform::run_scene must be called on the main thread".to_string());
     }
     let event_loop = EventLoop::<HostEvent>::with_user_event()

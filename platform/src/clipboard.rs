@@ -7,7 +7,9 @@
 //! single pass over the bytes that keeps no tree, fetches nothing, runs nothing and holds no
 //! more than the text it makes (which is never longer than what it reads).
 
-use std::path::{Path, PathBuf};
+#[cfg(any(target_os = "macos", test))]
+use std::path::Path;
+use std::path::PathBuf;
 
 /// The most bytes of any one form a paste reads, and of all of them together that a paste takes:
 /// 20 MB.
@@ -616,6 +618,7 @@ fn rtf_char(out: &mut String, skip: bool, pass: &mut usize, c: char) {
 
 /// The path a `file://` address names; `None` for another address, or one that names a file by
 /// number (which only the system can resolve).
+#[cfg(any(target_os = "macos", test))]
 pub fn path_of_file_url(url: &str) -> Option<PathBuf> {
     let rest = url.strip_prefix("file://")?;
     let path = match rest.strip_prefix("localhost") {
@@ -652,6 +655,7 @@ pub fn path_of_file_url(url: &str) -> Option<PathBuf> {
 }
 
 /// The `file://` address of `path`.
+#[cfg(any(target_os = "macos", test))]
 pub fn file_url_of_path(path: &Path) -> String {
     #[cfg(unix)]
     let bytes = {

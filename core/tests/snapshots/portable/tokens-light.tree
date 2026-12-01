@@ -1,0 +1,152 @@
+generic @0,0,900,700
+ generic @24,24,852,50
+  generic @24,24,110.38,50
+   heading @24,24,110.38,31 t="Tokens"
+   text @24,55,110.38,19 t="The light theme"
+ generic @24,90,852,522
+  generic @24,90,452,522
+   generic @24,90,452,104
+    heading @24,90,452,16 t="SURFACES"
+    generic @24,118,452,76
+     generic #swatch-page @24,118,100,76
+      generic @24,118,100,40
+      text @24,162,100,14 t="page"
+      text @24,180,100,14 t="#F4F4F6"
+     generic #swatch-raised @136,118,100,76
+      generic @136,118,100,40
+      text @136,162,100,14 t="raised"
+      text @136,180,100,14 t="#FFFFFF"
+     generic #swatch-sunken @248,118,100,76
+      generic @248,118,100,40
+      text @248,162,100,14 t="sunken"
+      text @248,180,100,14 t="#EAEAEE"
+     generic #swatch-overlay @360,118,100,76
+      generic @360,118,100,40
+      text @360,162,100,14 t="overlay"
+      text @360,180,100,14 t="#FCFCFD"
+   generic @24,210,452,104
+    heading @24,210,452,16 t="TEXT AND LINES"
+    generic @24,238,452,76
+     generic #swatch-strong @24,238,64,76
+      generic @24,238,64,40
+      text @24,282,64,14 t="strong"
+      text @24,300,64,14 t="#16171A"
+     generic #swatch-body @100,238,64,76
+      generic @100,238,64,40
+      text @100,282,64,14 t="body"
+      text @100,300,64,14 t="#3B3D43"
+     generic #swatch-muted @176,238,64,76
+      generic @176,238,64,40
+      text @176,282,64,14 t="muted"
+      text @176,300,64,14 t="#666971"
+     generic #swatch-faint @252,238,64,76
+      generic @252,238,64,40
+      text @252,282,64,14 t="faint"
+      text @252,300,64,14 t="#8D9099"
+     generic #swatch-line @328,238,64,76
+      generic @328,238,64,40
+      text @328,282,64,14 t="line"
+      text @328,300,64,14 t="#DCDCE1"
+     generic #swatch-line-strong @404,238,64,76
+      generic @404,238,64,40
+      text @404,282,64,14 t="line-strong"
+      text @404,300,64,14 t="#C0C1C8"
+   generic @24,330,452,104
+    heading @24,330,452,16 t="ACCENT AND MEANING"
+    generic @24,358,452,76
+     generic #swatch-accent @24,358,80,76
+      generic @24,358,80,40
+      text @24,402,80,14 t="accent"
+      text @24,420,80,14 t="#0A60D0"
+     generic #swatch-hover @116,358,80,76
+      generic @116,358,80,40
+      text @116,402,80,14 t="hover"
+      text @116,420,80,14 t="#0954B7"
+     generic #swatch-danger @208,358,80,76
+      generic @208,358,80,40
+      text @208,402,80,14 t="danger"
+      text @208,420,80,14 t="#C9302A"
+     generic #swatch-warning @300,358,80,76
+      generic @300,358,80,40
+      text @300,402,80,14 t="warning"
+      text @300,420,80,14 t="#A85A00"
+     generic #swatch-success @392,358,80,76
+      generic @392,358,80,40
+      text @392,402,80,14 t="success"
+      text @392,420,80,14 t="#1B7F45"
+   generic @24,450,452,64
+    heading @24,450,452,16 t="RING AND SELECTION"
+    generic @24,478,452,36
+     generic @24,478,80,36
+     text @116,482.5,117.72,27 t="Selected words"
+   generic @24,530,452,82
+    heading @24,530,452,16 t="RADII"
+    generic @24,558,452,54
+     generic @24,558,64,54
+      generic @24,558,64,36
+      text @24,598,26.95,14 t="small"
+     generic @100,558,64,54
+      generic @100,558,64,36
+      text @100,598,41.59,14 t="medium"
+     generic @176,558,64,54
+      generic @176,558,64,36
+      text @176,598,25.96,14 t="large"
+     generic @252,558,64,54
+      generic @252,558,64,36
+      text @252,598,14.73,14 t="pill"
+  generic @508,90,368,522
+   generic @508,90,368,321
+    generic @525,107,334,161
+     heading @525,107,334,16 t="TYPE"
+     generic @525,135,334,133
+      generic @525,135,334,14
+       text @525,135,76,14 t="xs 11/16"
+       text @613,135,84.78,14 t="Quick brown fox"
+      generic @525,157,334,16
+       text @525,158,76,14 t="sm 13/18"
+       text @613,157,100.2,16 t="Quick brown fox"
+      generic @525,181,334,19
+       text @525,183.5,76,14 t="md 15/22"
+       text @613,181,116.81,19 t="Quick brown fox"
+      generic @525,208,334,21
+       text @525,211.5,76,14 t="lg 18/26"
+       text @613,208,141.63,21 t="Quick brown fox"
+      generic @525,237,334,31
+       text @525,245.5,76,14 t="xl 26/34"
+       text @613,237,206.64,31 t="Quick brown fox"
+    generic @525,284,334,110
+     heading @525,284,334,16 t="SPACING"
+     generic @525,312,334,82
+      generic @525,372,10.28,22
+       generic @525,372,4,4
+       text @525,380,10.28,14 t="s1"
+      generic @543.28,368,12.51,26
+       generic @543.28,368,8,8
+       text @543.28,380,12.51,14 t="s2"
+      generic @563.79,364,12.6,30
+       generic @563.79,364,12,12
+       text @563.79,380,12.6,14 t="s3"
+      generic @584.4,360,16,34
+       generic @584.4,360,16,16
+       text @584.4,380,12.91,14 t="s4"
+      generic @608.4,352,24,42
+       generic @608.4,352,24,24
+       text @608.4,380,12.33,14 t="s5"
+      generic @640.4,344,32,50
+       generic @640.4,344,32,32
+       text @640.4,380,12.63,14 t="s6"
+      generic @680.4,328,48,66
+       generic @680.4,328,48,48
+       text @680.4,380,12.03,14 t="s7"
+      generic @736.4,312,64,82
+       generic @736.4,312,64,64
+       text @736.4,380,12.61,14 t="s8"
+   generic @508,427,368,100
+    heading @508,427,368,16 t="SHADOWS"
+    generic @508,455,368,72
+     generic #shadow-low @516,463,96,56
+      text @554.97,484,18.06,14 t="low"
+     generic #shadow-mid @636,463,96,56
+      text @674.48,484,19.04,14 t="mid"
+     generic #shadow-high @756,463,96,56
+      text @792.79,484,22.42,14 t="high"

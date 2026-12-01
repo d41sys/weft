@@ -1,0 +1,61 @@
+generic @0,0,1100,760
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  listitem #nav-layout @21,96,190,32 lb="Layout" tab
+   text @33,103.5,44.42,17 t="Layout"
+  listitem #nav-text @21,130,190,32 lb="Text" tab
+   text @33,137.5,28.29,17 t="Text"
+  listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+   text @33,171.5,59.12,17 t="Surfaces"
+  listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+   text @33,205.5,122.99,17 t="Buttons and states"
+  listitem #nav-motion @21,232,190,32 lb="Motion" tab
+   text @33,239.5,45.68,17 t="Motion"
+  listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+   text @33,273.5,57.44,17 t="Scrolling"
+  listitem #nav-long @21,300,190,32 lb="Long list" tab
+   text @33,307.5,55.86,17 t="Long list"
+  listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+   text @33,341.5,47.53,17 t="Tokens"
+  listitem #nav-icons @21,368,190,32 lb="Icons" tab
+   text @33,375.5,35.81,17 t="Icons"
+  listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+   text @33,409.5,57.4,17 t="Rich text"
+  listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+   text @33,443.5,69.81,17 t="Markdown"
+  listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+   text @33,477.5,67.27,17 t="Streaming"
+  listitem #nav-selection @21,504,190,32 lb="Selection" tab
+   text @33,511.5,61.33,17 t="Selection"
+  listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+   text @33,545.5,68.31,17 t="Text fields"
+  listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+   text @33,579.5,54.43,17 t="Spelling"
+  listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+   text @33,613.5,58.26,17 t="Overlays"
+  listitem #nav-files @21,640,190,32 lb="Files" tab
+   text @33,647.5,30.6,17 t="Files"
+  generic @21,674,190,33
+  text @21,709,190,30 t="Tab, then the arrow keys"
+ generic #page-spelling @232,12,856,736
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Spelling"
+   text @240,51,840,19 t="Wavy dotted lines under misspelled words, checked off the main thread once typing pauses."
+  generic @240,86,840,406
+   heading @257,103,806,19 t="Checked as you type"
+   generic @257,134,806,341
+    generic @257,134,806,93
+     textbox #note @257,134,806,75 v="Teh quick brown fox jumpd over the lazy dog." sel=[44,44] caret=44 multi tab sc=0,0,0,0 end
+     text @257,213,806,14 t="text_area: checked by default, in English"
+    text @257,239,806,16 t="A word is marked 0.4 s after typing stops, and not while the caret is in it."
+    generic @257,267,806,55
+     textbox #spell-line @257,267,806,37 v="Plese check this" sel=[16,16] caret=16 tab sc=0,0,0,0 end
+     text @257,308,806,14 t="text_field with spellcheck(true)"
+    generic @257,334,806,55
+     textbox #spell-off @257,334,806,37 v="Teh same typo, left alone" sel=[25,25] caret=25 tab sc=0,0,0,0 end
+     text @257,375,806,14 t="text_field: not checked unless it asks"
+    generic @257,401,806,74
+     textbox #spell-vi @257,401,806,56 v="Xin chào, tiêng Việt" sel=[20,20] caret=20 multi tab sc=0,0,0,0 end
+     text @257,461,806,14 t="text_area with spell_lang(\"vi\"): tiếng Việt is right, tiêng is not"

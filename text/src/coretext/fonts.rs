@@ -9,7 +9,7 @@ use std::sync::Arc;
 use objc2_core_foundation::*;
 use objc2_core_text::*;
 
-use crate::cf::{self, Dict};
+use super::cf::{self, Dict};
 use crate::{FontKey, TextStyle};
 
 /// OpenType axis tags as the integers CoreText uses for variation identifiers.

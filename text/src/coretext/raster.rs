@@ -7,7 +7,7 @@ use objc2_core_foundation::*;
 use objc2_core_graphics::*;
 use objc2_core_text::*;
 
-use crate::fonts::Fonts;
+use super::fonts::Fonts;
 use crate::{GlyphBitmap, GlyphRasterKey};
 
 /// Pixels added around the glyph's bounds so antialiasing is never clipped.

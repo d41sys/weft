@@ -836,7 +836,7 @@ fn an_area_grows_from_its_least_rows_to_its_most_then_scrolls() {
 fn an_area_wraps_to_its_width_and_keeps_the_caret_on_screen() {
     let mut rt = rt_with(|f| f.max_rows = Some(3));
     focus(&mut rt, "area");
-    typed(&mut rt, &"word ".repeat(40));
+    typed(&mut rt, &"alpha ".repeat(30));
     let a = rt.rect_of("area").unwrap();
     let c = caret_rect(&mut rt);
     assert!(c.y >= a.y && c.bottom() <= a.bottom());

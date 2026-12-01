@@ -555,6 +555,10 @@ fn vietnamese_has_the_same_width_precomposed_and_decomposed() {
 
 #[test]
 fn mixed_scripts_all_have_glyphs_and_emoji_stay_in_colour() {
+    if !weft_text::system_fonts() {
+        eprintln!("skipped: the bundled font has only Latin (run without WEFT_FONTS=bundled)");
+        return;
+    }
     let mut rt = runtime(Scene::Mixed, 600.0);
     let l = layouts(&mut rt).remove(0);
     assert_eq!(l.lines.len(), 1);

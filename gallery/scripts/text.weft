@@ -14,10 +14,14 @@ expect wrap-150 h > 150
 
 # Letter spacing adds its room after each of the 13 letters of the label: 1 px more for each,
 # 13 px wider than none, and 26 for 2.
-expect track-0 w = 87.917
-expect track-1 w = 100.917
-expect track-2 w = 113.917
-expect track-0 h = 13
+coretext: expect track-0 w = 87.917
+portable: expect track-0 w = 86.158
+coretext: expect track-1 w = 100.917
+portable: expect track-1 w = 99.158
+coretext: expect track-2 w = 113.917
+portable: expect track-2 w = 112.158
+coretext: expect track-0 h = 13
+portable: expect track-0 h = 14
 expect serif-sample h > 30
 
 snapshot text-light

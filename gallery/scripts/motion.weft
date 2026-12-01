@@ -7,7 +7,8 @@ settle
 expect page-motion w = 856
 expect ball-ease x = 380
 expect move label = Move
-expect item-3 y = 235
+coretext: expect item-3 y = 235
+portable: expect item-3 y = 238
 
 # The balls: all three leave together and get there at different speeds. The ease is past the
 # half way at 100 ms, the gentle spring not yet, and the bouncy one goes past the end.
@@ -30,7 +31,8 @@ press add
 tick 40
 expect item-4 y < 287
 settle
-expect item-4 y = 287
+coretext: expect item-4 y = 287
+portable: expect item-4 y = 290
 expect add disabled = false
 
 # An item that is removed stays, drawn, while it leaves to the right; the ones under it close
@@ -40,8 +42,10 @@ tick 50
 expect item-2 x > 757
 expect item-3 y > 183
 settle
-expect item-3 y = 183
-expect item-4 y = 235
+coretext: expect item-3 y = 183
+portable: expect item-3 y = 186
+coretext: expect item-4 y = 235
+portable: expect item-4 y = 238
 expect-missing item-2
 
 # Five is the most; the add button says so.
@@ -90,7 +94,8 @@ press move
 expect ball-ease x = 380
 expect ball-bouncy x = 380
 press remove-3
-expect item-4 y = 183
+coretext: expect item-4 y = 183
+portable: expect item-4 y = 186
 settle
 snapshot motion-reduced-light
 
