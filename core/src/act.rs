@@ -7,6 +7,7 @@ use crate::el::{Align, Key};
 use crate::files::{OpenOptions, SaveOptions};
 use crate::formats::Formats;
 use crate::keep::NodeId;
+use crate::shell::{CredentialCall, CredentialKind, Notification, WindowRequest};
 use crate::strings::Strings;
 use crate::theme::{SchemeChoice, Theme};
 use crate::window::{Opening, Window};
@@ -44,6 +45,14 @@ pub(crate) enum Request {
     BringForward(WindowId),
     Badge(Option<String>),
     Announce(String, Live),
+    Notify(Box<Notification>),
+    NotificationPermission { request: bool },
+    Credential(Box<CredentialCall>),
+    LaunchAtLogin(bool),
+    Window(WindowRequest),
+    MinSize(Option<(f32, f32)>),
+    MaxSize(Option<(f32, f32)>),
+    Aspect(Option<f32>),
     CloseFieldMenu,
     FieldEdit(NodeId, EditCommand),
     Frame,
@@ -371,6 +380,147 @@ impl Act {
     /// says nothing. Told only to a tool that is attached; nothing waits for one that is not.
     pub fn announce(&mut self, text: impl Into<String>, live: Live) {
         self.requests.push(Request::Announce(text.into(), live));
+    }
+
+    /// Shows a notification of the system: `id` is the app's name for it (one posted with the id
+    /// of a notification that is still shown replaces it) and what `Runtime::on_notification` is
+    /// told when the person clicks it. The system shows it only when the person has allowed
+    /// notifications (`request_notification_permission`); the badge on the Dock icon
+    /// (`set_badge`) works whatever they said.
+    pub fn notify(
+        &mut self,
+        id: impl Into<String>,
+        title: impl Into<String>,
+        body: impl Into<String>,
+    ) {
+        self.notify_with(Notification::new(id, title, body));
+    }
+
+    /// `notify` for a notification with a subtitle, a payload, buttons or a field to answer in
+    /// (`Notification`); the responses come to `Runtime::on_notification_event`.
+    pub fn notify_with(&mut self, notification: Notification) {
+        self.requests.push(Request::Notify(Box::new(notification)));
+    }
+
+    /// Reads whether the person has allowed notifications, which the system keeps. The answer
+    /// comes later, to the function given to `Runtime::on_notification_permission`; nothing is
+    /// shown.
+    pub fn notification_permission(&mut self) {
+        self.requests
+            .push(Request::NotificationPermission { request: false });
+    }
+
+    /// Asks the person to allow notifications, if they were not asked (the system asks once), and
+    /// tells the answer as `notification_permission` does. Nothing is posted: an app can ask
+    /// when it makes sense to, and not on its first launch.
+    pub fn request_notification_permission(&mut self) {
+        self.requests
+            .push(Request::NotificationPermission { request: true });
+    }
+
+    /// Keeps `secret` in the system's credential store under `service` and `account` (the
+    /// keychain, the Credential Manager, the Secret Service), replacing what was there. The call
+    /// is made off the main thread, and the answer comes to `Runtime::on_credential` tagged with
+    /// `tag`; the store may ask the person first, and the answer says if it is locked or they
+    /// refused. The secret is wiped from memory when the call is done.
+    pub fn credential_set(
+        &mut self,
+        tag: impl Into<String>,
+        service: impl Into<String>,
+        account: impl Into<String>,
+        secret: impl Into<weft_platform::credentials::Secret>,
+    ) {
+        self.credential(
+            CredentialKind::Set,
+            tag,
+            service,
+            account,
+            Some(secret.into()),
+        );
+    }
+
+    /// Reads the secret kept under `service` and `account`; the answer carries it (wiped when
+    /// the handler returns) or says why there is none.
+    pub fn credential_get(
+        &mut self,
+        tag: impl Into<String>,
+        service: impl Into<String>,
+        account: impl Into<String>,
+    ) {
+        self.credential(CredentialKind::Get, tag, service, account, None);
+    }
+
+    /// Removes the secret kept under `service` and `account`.
+    pub fn credential_delete(
+        &mut self,
+        tag: impl Into<String>,
+        service: impl Into<String>,
+        account: impl Into<String>,
+    ) {
+        self.credential(CredentialKind::Delete, tag, service, account, None);
+    }
+
+    fn credential(
+        &mut self,
+        kind: CredentialKind,
+        tag: impl Into<String>,
+        service: impl Into<String>,
+        account: impl Into<String>,
+        secret: Option<weft_platform::credentials::Secret>,
+    ) {
+        self.requests
+            .push(Request::Credential(Box::new(CredentialCall {
+                tag: tag.into(),
+                service: service.into(),
+                account: account.into(),
+                kind,
+                secret,
+                options: Default::default(),
+            })));
+    }
+
+    /// Turns on or off starting the application when the person signs in (needs
+    /// `Runtime::set_app_id`).
+    pub fn set_launch_at_login(&mut self, on: bool) {
+        self.requests.push(Request::LaunchAtLogin(on));
+    }
+
+    /// Puts the window in the Dock (the taskbar).
+    pub fn minimise(&mut self) {
+        self.requests.push(Request::Window(WindowRequest::Minimise));
+    }
+
+    /// Zooms the window to the size the system gives it, or takes it back.
+    pub fn toggle_zoom(&mut self) {
+        self.requests
+            .push(Request::Window(WindowRequest::ToggleZoom));
+    }
+
+    /// Makes the window full screen, or not.
+    pub fn set_full_screen(&mut self, on: bool) {
+        self.requests
+            .push(Request::Window(WindowRequest::FullScreen(on)));
+    }
+
+    /// Puts the window in the middle of the main screen.
+    pub fn center(&mut self) {
+        self.requests.push(Request::Window(WindowRequest::Center));
+    }
+
+    /// The least size the window's content may be dragged to, in logical px; `None` for none. It
+    /// may change while the window runs.
+    pub fn set_min_size(&mut self, size: Option<(f32, f32)>) {
+        self.requests.push(Request::MinSize(size));
+    }
+
+    /// The most size the window's content may be dragged to; `None` for none.
+    pub fn set_max_size(&mut self, size: Option<(f32, f32)>) {
+        self.requests.push(Request::MaxSize(size));
+    }
+
+    /// The shape (width over height) the window keeps while it is resized; `None` for none.
+    pub fn set_aspect(&mut self, aspect: Option<f32>) {
+        self.requests.push(Request::Aspect(aspect));
     }
 
     /// Closes the menu of a text field the runtime opened (the menu's own items use it).

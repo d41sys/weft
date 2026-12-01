@@ -1,0 +1,140 @@
+# The system around the window, on the Files page: notifications that answer, a secret in the
+# credential store, how the app starts and ends, the Dock menu and the window's chrome. The
+# runtime has no window here, so the script plays the system: it clicks the notification, says what
+# the person allowed, hands the app a link, closes and quits it, and presses in the title bar.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/system.weft
+size 1100 2300
+press nav-files
+settle
+snapshot system-light
+
+# A notification comes with an id and a payload; clicking it brings both back, and it is gone.
+expect inbox text = "No notification answered yet"
+press notify
+expect-notification gallery-mail "New mail"
+click-notification gallery-mail
+settle
+expect inbox text = "Clicked: gallery-mail (thread=7)"
+expect-no-notification gallery-mail
+
+# A button of the notification and an answer typed into it come back the same way, and leave it
+# shown.
+press notify
+notification-button gallery-mail snooze
+settle
+expect inbox text = "Button snooze: gallery-mail (thread=7)"
+notification-reply gallery-mail "yes, noon"
+settle
+expect inbox text = "Answered gallery-mail with 9 characters"
+expect-notification gallery-mail
+
+# Asking to be allowed does not post anything. A person who refused sees no notification, and the
+# badge still shows.
+notification-dismiss gallery-mail
+notification-permission undetermined
+press ask-permission
+settle
+expect permission text = "Allowed: granted"
+notification-permission denied
+press notify
+expect-no-notification gallery-mail
+press badge
+expect-badge 3
+
+# A secret typed in a masked field goes to the store, and the field is empty and wiped at once.
+focus secret
+type hunter2
+expect secret-keep disabled = false
+press secret-keep
+settle
+expect-credential weft-gallery demo hunter2
+expect secret-note text = "Kept"
+expect secret value = ""
+expect secret-keep disabled = true
+press secret-read
+settle
+expect secret-note text = "Read back 7 characters"
+
+# A store that is locked says so, and keeps what it had.
+credential-lock on
+press secret-read
+settle
+expect secret-note text = "the credential store is locked"
+credential-lock off
+press secret-forget
+settle
+expect secret-note text = "Forgotten"
+expect-credential weft-gallery demo missing
+press secret-read
+settle
+expect secret-note text = "no secret is kept under that name"
+
+# A link or a file handed to the app arrive as they are, also one after another.
+launch-url gallery:files
+launch-file /tmp/todo.txt
+settle
+expect opened text = "Opened with the app: gallery:files, todo.txt"
+
+# With unsaved work the window and the quit of a person are refused, the logout is not.
+press unsaved
+expect unsaved checked = true
+close-window
+expect-window open
+expect lifecycle-note text = "The window was kept open: there is unsaved work"
+quit user
+expect-quit no
+expect lifecycle-note text = "Quit refused: there is unsaved work"
+quit shutdown
+expect-quit yes
+expect lifecycle-note text = "Quitting: Shutdown"
+
+# Sleep and wake reach the app; the switch for starting at login is the system's entry.
+power sleep
+settle
+expect power-note text = "The machine went to sleep"
+power wake
+settle
+expect power-note text = "The machine woke"
+press login
+expect-launch-at-login on
+press login
+expect-launch-at-login off
+
+# The Dock menu is the app's; its items run.
+expect-dock "New Note" present
+expect-dock "Nothing" missing
+dock "New Note"
+settle
+expect dock-note text = "Dock menu: New Note chosen"
+
+# The title bar of the window the app draws moves the window, and a double click zooms it. The
+# buttons in the sidebar are not the title bar's: a press on them goes to the window as a press.
+expect-titlebar 500 1797 yes
+expect-titlebar 270 1797 no
+expect-titlebar 500 1882 no
+titlebar-drag 500 1797
+expect-mode zoomed off
+titlebar-double-click 500 1797
+settle
+expect-mode zoomed on
+expect window-state text = "Window: zoomed"
+window-full-screen on
+settle
+expect window-state text = "Window: full screen"
+window-full-screen off
+window-zoom
+settle
+expect window-state text = "Window: normal"
+settle
+snapshot system-chrome-light
+
+dark on
+settle
+snapshot system-dark
+
+# The person closes the window with no unsaved work: it closes.
+dark off
+press unsaved
+close-window
+expect-window closed

@@ -130,6 +130,7 @@ pub mod script;
 mod scroll;
 mod select;
 mod shaping;
+mod shell;
 mod shortcuts;
 mod spell;
 mod sticky;
@@ -169,6 +170,12 @@ pub use runtime::{AppRequest, HotKeyId, Runtime};
 pub use scroll::ScrollState;
 pub use select::CopySep;
 pub use shaping::Stats;
+pub use shell::{
+    CredentialAnswer, CredentialKind, DEFAULT_INSET, Inset, Limits, Material, Notification,
+    NotificationButton, NotificationEvent, NotificationPermission, NotificationReply,
+    NotificationResponse, OpenTarget, Power, QuitReason, TitleBar, WindowInfo, WindowRequest,
+    app_id, credentials,
+};
 pub use shortcuts::{Chord, Shortcuts};
 pub use spell::{PAUSE as SPELL_PAUSE, Speller, SystemSpeller, WordList};
 pub use strings::{Plural, Strings};
@@ -419,6 +426,38 @@ impl<S: 'static> Scene for Runtime<S> {
     fn add_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
         Runtime::register_font(self, data)
     }
+
+    fn close_requested(&mut self) -> bool {
+        Runtime::request_close(self)
+    }
+
+    fn quit_requested(&mut self, reason: weft_platform::QuitReason) -> bool {
+        Runtime::request_quit(self, reason)
+    }
+
+    fn drag_region_at(&mut self, at: Point) -> bool {
+        Runtime::titlebar_at(self, at)
+    }
+
+    fn limits(&self) -> weft_platform::Limits {
+        Runtime::window_options(self).limits
+    }
+
+    fn materials(&mut self) -> Vec<weft_platform::MaterialRegion> {
+        Runtime::material_regions(self)
+    }
+
+    fn set_materials(&mut self, available: bool, reduced: bool) {
+        Runtime::set_materials(self, available, reduced);
+    }
+
+    fn window_info(&mut self, info: weft_platform::WindowInfo) {
+        Runtime::set_window_info(self, info);
+    }
+
+    fn dock_menu(&mut self) -> Option<weft_platform::Menu> {
+        Runtime::take_dock_menu(self)
+    }
 }
 
 /// Opens a window of logical `size` and runs `view` over `state` until the window closes.
@@ -471,6 +510,12 @@ pub fn run_with<S: 'static>(
     runtime.use_system_clipboard();
     runtime.use_system_speller();
     runtime.use_system_files();
+    runtime.use_system_shell();
     setup(&mut runtime);
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !runtime.start_shell(&args) {
+        // A copy of the application is running: it has this launch's arguments, and comes forward.
+        return Ok(());
+    }
     weft_platform::run_scene(title, Size::new(size.0, size.1), runtime)
 }

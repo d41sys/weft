@@ -111,6 +111,28 @@ struct Ctx<'a> {
     focus: Option<usize>,
     /// Physical px per logical px.
     scale: f32,
+    /// The system draws the materials under the boxes that are one.
+    system_materials: bool,
+}
+
+/// What is behind the window: the system's materials, and the one under all of it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Backdrop {
+    /// The system draws a material under each box that is one, which is left transparent here.
+    /// Otherwise the box is a colour of the theme.
+    pub system: bool,
+    /// A material under the whole window.
+    pub window: Option<weft_platform::Material>,
+}
+
+/// The colour a material is when the system draws none.
+fn material_fill(theme: &Theme, material: weft_platform::Material) -> Color {
+    use weft_platform::Material;
+    match material {
+        Material::Sidebar => theme.colors.sunken,
+        Material::Content => theme.colors.page,
+        Material::Popover => theme.colors.overlay,
+    }
 }
 
 pub(crate) fn display_list<S>(
@@ -120,6 +142,7 @@ pub(crate) fn display_list<S>(
     theme: &Theme,
     ring: Option<usize>,
     focus: Option<usize>,
+    backdrop: Backdrop,
     icons: &mut IconCache,
 ) -> DisplayList {
     let dark = theme.scheme.is_dark();
@@ -129,8 +152,18 @@ pub(crate) fn display_list<S>(
         ring,
         focus,
         scale,
+        system_materials: backdrop.system,
     };
     let mut cmds = Vec::new();
+    let mut clear = paper(dark);
+    if let Some(material) = backdrop.window {
+        if backdrop.system {
+            // The window is the material: nothing of the page's own is under it.
+            clear = Color::TRANSPARENT;
+        } else {
+            clear = material_fill(theme, material);
+        }
+    }
     if !nodes.is_empty() {
         node(nodes, 0, &ctx, false, (0.0, 0.0), icons, &mut cmds);
         // The overlays are drawn over all of it, where they are in the window and not where they
@@ -150,7 +183,7 @@ pub(crate) fn display_list<S>(
     }
     DisplayList {
         cmds,
-        clear: paper(dark),
+        clear,
         size,
         scale,
     }
@@ -159,6 +192,9 @@ pub(crate) fn display_list<S>(
 /// The ids of the layers that blur what is behind a box are these ORed with the node's index,
 /// apart from the ids of the layers of the nodes (which are the index and one).
 const BACKDROP_LAYER: u64 = 1 << 40;
+
+/// The ids of the layers that take a material's place out of the picture.
+const MATERIAL_LAYER: u64 = 1 << 41;
 
 /// The paint of a gradient over `rect`.
 fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
@@ -343,6 +379,34 @@ fn node<S>(
         look.xf
             .then(&Transform::translate(off.0 as f32, off.1 as f32))
     };
+    if let Some(material) = p.material {
+        if ctx.system_materials {
+            // The system draws the material behind the window: what is under the box is taken
+            // out of the picture so that it shows through.
+            cmds.push(Cmd::PushLayer(Layer {
+                id: MATERIAL_LAYER | i as u64,
+                bounds: rect,
+                radii,
+                opacity: 1.0,
+                transform: if layer { xf } else { Transform::IDENTITY },
+                blend: BlendMode::DestinationOut,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }));
+            cmds.push(Cmd::Rect {
+                rect,
+                radii,
+                paint: Paint::Solid(Color::WHITE),
+            });
+            cmds.push(Cmd::PopLayer);
+        } else {
+            cmds.push(Cmd::Rect {
+                rect,
+                radii,
+                paint: Paint::Solid(material_fill(ctx.theme, material)),
+            });
+        }
+    }
     if p.backdrop_blur > 0.0 && look.opacity > 0.0 {
         // The blurred copy of what is behind the box goes in before the box, shadow and all:
         // a layer of the box's own size that holds no commands.

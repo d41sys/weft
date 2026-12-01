@@ -3349,6 +3349,7 @@ dependencies = [
  "objc2 0.5.3",
  "objc2-app-kit 0.2.2",
  "objc2-foundation 0.2.2",
+ "objc2-user-notifications",
  "open",
  "png",
  "pollster",
@@ -3361,8 +3362,10 @@ dependencies = [
  "weft-gfx",
  "weft-text",
  "wgpu",
+ "windows",
  "windows-sys 0.61.2",
  "winit",
+ "zbus",
 ]
 
 [[package]]

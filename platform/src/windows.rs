@@ -37,8 +37,14 @@ pub(crate) enum WindowCommand {
     Front(WindowId),
     /// The badge on the Dock icon.
     Badge(Option<String>),
-    /// Ends the run.
+    /// Ends the run, when the first scene lets it.
     Quit,
+    Minimise(WindowId),
+    /// Zooms the window, or takes it back to the size it had.
+    Zoom(WindowId),
+    FullScreen(WindowId, bool),
+    /// Puts the window in the middle of the main screen.
+    Center(WindowId),
 }
 
 /// What a scene asks of the host about windows. Main thread only; cheap to clone; all clones
@@ -90,6 +96,28 @@ impl Windows {
     /// Puts `label` on the application's Dock icon; `None` takes it off.
     pub fn set_badge(&self, label: Option<String>) {
         self.queue.borrow_mut().push(WindowCommand::Badge(label));
+    }
+
+    /// Asks for the window to go into the Dock (the taskbar).
+    pub fn minimise(&self, id: WindowId) {
+        self.queue.borrow_mut().push(WindowCommand::Minimise(id));
+    }
+
+    /// Asks for the window to be zoomed to the size the system gives it, or back.
+    pub fn toggle_zoom(&self, id: WindowId) {
+        self.queue.borrow_mut().push(WindowCommand::Zoom(id));
+    }
+
+    /// Asks for the window to be full screen, or not.
+    pub fn set_full_screen(&self, id: WindowId, on: bool) {
+        self.queue
+            .borrow_mut()
+            .push(WindowCommand::FullScreen(id, on));
+    }
+
+    /// Asks for the window to be put in the middle of the main screen.
+    pub fn center(&self, id: WindowId) {
+        self.queue.borrow_mut().push(WindowCommand::Center(id));
     }
 
     /// Asks the application to quit: every window is closed and the run ends, whatever the

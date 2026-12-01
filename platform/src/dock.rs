@@ -5,7 +5,13 @@
 //! kept until set again. A status item is made once and changed in place, so that it keeps its
 //! place in the bar.
 
-use crate::menu::Tray;
+use crate::menu::{Menu, Tray};
+
+/// Gives the Dock icon the entries of `menu` above the ones the system adds (a list of the
+/// windows, Quit); `None` takes them away. Only macOS has a Dock menu the program fills.
+pub(crate) fn set_menu(menu: Option<&Menu>, app: &str) {
+    imp::set_menu(menu, app);
+}
 
 /// Puts `label` on the application's Dock icon; `None` takes it off.
 pub(crate) fn set_badge(label: Option<&str>) {
@@ -35,12 +41,51 @@ impl StatusItem {
 
 #[cfg(target_os = "macos")]
 mod imp {
+    use std::cell::RefCell;
+
     use objc2::ClassType;
     use objc2::rc::Retained;
-    use objc2_app_kit::{NSApplication, NSImage, NSStatusBar, NSStatusItem};
+    use objc2::runtime::{AnyObject, Sel};
+    use objc2::sel;
+    use objc2_app_kit::{NSApplication, NSImage, NSMenu, NSStatusBar, NSStatusItem};
     use objc2_foundation::{MainThreadMarker, NSData, NSSize, NSString};
 
-    use crate::menu::{Tray, menu_for};
+    use crate::delegate::{self, Method};
+    use crate::menu::{Menu, Tray, menu_for};
+
+    thread_local! {
+        /// The Dock menu as the app last described it, and the app's name for its standard items.
+        static DOCK: RefCell<Option<(String, Menu)>> = const { RefCell::new(None) };
+    }
+
+    /// `applicationDockMenu:`: the system asks for the menu each time the Dock icon is opened.
+    extern "C" fn dock_menu(_: *mut AnyObject, _: Sel, _: *mut AnyObject) -> *mut NSMenu {
+        let Some(mtm) = MainThreadMarker::new() else {
+            return std::ptr::null_mut();
+        };
+        let Some((app, menu)) = DOCK.with(|d| d.borrow().clone()) else {
+            return std::ptr::null_mut();
+        };
+        Retained::autorelease_return(menu_for(mtm, &app, &menu))
+    }
+
+    pub(super) fn set_menu(menu: Option<&Menu>, app: &str) {
+        DOCK.with(|d| *d.borrow_mut() = menu.map(|m| (app.to_string(), m.clone())));
+        if menu.is_none() {
+            return;
+        }
+        // SAFETY: the function has the arguments and result of the selector.
+        let imp: unsafe extern "C" fn() = unsafe {
+            std::mem::transmute(
+                dock_menu as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject) -> *mut NSMenu,
+            )
+        };
+        delegate::add(&[Method {
+            sel: sel!(applicationDockMenu:),
+            types: "@@:@",
+            imp,
+        }]);
+    }
 
     /// How high the icon is drawn in the bar, in points.
     const ICON_HEIGHT: f64 = 18.0;
@@ -119,7 +164,9 @@ mod imp {
 
 #[cfg(not(target_os = "macos"))]
 mod imp {
-    use crate::menu::Tray;
+    use crate::menu::{Menu, Tray};
+
+    pub(super) fn set_menu(_: Option<&Menu>, _: &str) {}
 
     pub(super) fn set_badge(_: Option<&str>) {}
 

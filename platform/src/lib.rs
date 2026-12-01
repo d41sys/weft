@@ -52,10 +52,16 @@
 //! Frames are drawn on demand only: after input, or while the scene reports motion in flight.
 
 mod a11y;
+mod appid;
 // Read by the web target; built, and tested, everywhere.
 #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod browser;
+mod chrome;
+mod chrome_sys;
 mod clipboard;
+pub mod credentials;
+#[cfg(target_os = "macos")]
+mod delegate;
 #[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod desktop;
 mod dock;
@@ -66,12 +72,19 @@ mod gpu;
 mod hotkey;
 mod idle;
 mod input;
+pub mod instance;
+pub mod launch;
 mod lifetime;
+pub mod login;
 mod menu;
 // Read by the web target; built, and tested, everywhere.
 #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod mirror;
+pub mod notify;
 mod panel;
+pub mod power;
+#[cfg(target_os = "windows")]
+mod registry;
 mod scene;
 mod spell;
 mod system;
@@ -79,6 +92,11 @@ mod system;
 mod web;
 mod windows;
 
+pub use appid::{app_id, set_app_id};
+pub use chrome::{
+    DEFAULT_INSET, Display, Inset, Limits, Material, MaterialRegion, Placement, Saved, TitleBar,
+    WindowInfo, place_saved,
+};
 pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
     rtf_to_text,
@@ -88,7 +106,7 @@ pub use files::{
 };
 pub use front::{Step, WindowState, steps};
 pub use hotkey::{HotKey, register_hotkey};
-pub use lifetime::Lifetime;
+pub use lifetime::{Lifetime, QuitReason};
 pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};
 pub use panel::{
     Anchor, Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_anchored, place_in,

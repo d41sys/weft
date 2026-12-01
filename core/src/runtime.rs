@@ -52,6 +52,7 @@ mod reading;
 mod rows;
 mod scrolling;
 mod selecting;
+mod shell;
 mod spelling;
 mod sticking;
 mod timing;
@@ -235,6 +236,9 @@ pub struct Runtime<S> {
     /// The application's menus, lifetime and window options, as the first window's runtime
     /// speaks for them.
     app: App<S>,
+    /// What the application and its window are to the system: its notifications, secrets,
+    /// launches, and what the window is.
+    shell: shell::Shell<S>,
     /// The element the pointer holds, being dragged across the window (`draggable`).
     carry: Option<dragging::Carry>,
     /// The drag the view was last told of (`Cx::drag`).
@@ -339,6 +343,7 @@ impl<S: 'static> Runtime<S> {
             shortcuts: None,
             shortcut_labels: Vec::new(),
             app: App::default(),
+            shell: shell::Shell::new(),
             carry: None,
             drag_seen: None,
             click_count: 1,
@@ -409,6 +414,7 @@ impl<S: 'static> Runtime<S> {
             || self.proxy.pending()
             || self.pictures.pending()
             || self.choices.pending()
+            || self.shell.events.pending()
             || self.overlays_stale
     }
 
@@ -692,6 +698,7 @@ impl<S: 'static> Runtime<S> {
             self.deliver_choice(choice);
             count += 1;
         }
+        count += self.deliver_events();
         if self.take_pictures() {
             count += 1;
         }
@@ -735,6 +742,7 @@ impl<S: 'static> Runtime<S> {
     pub(crate) fn set_waker(&mut self, waker: weft_platform::Waker) {
         self.proxy.set_waker(Arc::clone(&waker));
         self.choices.set_waker(Arc::clone(&waker));
+        self.shell.events.set_waker(Arc::clone(&waker));
         self.pictures.set_waker(Arc::clone(&waker));
         self.set_spell_waker(waker);
     }
@@ -812,6 +820,7 @@ impl<S: 'static> Runtime<S> {
                 &self.theme,
                 ring,
                 shown,
+                self.backdrop(),
                 &mut self.icons,
             );
             self.stats.lists_built += 1;
@@ -1365,6 +1374,18 @@ impl<S: 'static> Runtime<S> {
                 Request::BringForward(id) => self.ask_app(AppRequest::BringForward(id)),
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
                 Request::Announce(text, live) => self.announce(text, live),
+                Request::Notify(n) => self.notify_asked(*n),
+                Request::NotificationPermission { request } => self.permission_asked(request),
+                Request::Credential(call) => self.credential_asked(*call),
+                Request::LaunchAtLogin(on) => self.login_asked(on),
+                Request::Window(request) => self.window_asked(request),
+                Request::MinSize(size) => {
+                    self.app.options.limits.min = size.map(|(w, h)| Size::new(w, h));
+                }
+                Request::MaxSize(size) => {
+                    self.app.options.limits.max = size.map(|(w, h)| Size::new(w, h));
+                }
+                Request::Aspect(aspect) => self.app.options.limits.aspect = aspect,
                 Request::CloseFieldMenu => self.close_field_menu(),
                 Request::FieldEdit(id, command) => self.pending_edits.push((id, command)),
             }
@@ -2024,6 +2045,7 @@ impl<S: 'static> Runtime<S> {
                 .with_drag(drag.clone())
                 .with_clock(self.clock)
                 .with_locale(&self.strings, &self.formats, self.direction)
+                .with_window(self.window_info(), self.titlebar_inset())
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();

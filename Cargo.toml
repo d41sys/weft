@@ -54,6 +54,7 @@ objc2 = "0.5"
 objc2-app-kit = { version = "0.2", default-features = false }
 objc2-foundation = { version = "0.2", default-features = false }
 objc2-core-foundation = "0.3"
+objc2-user-notifications = { version = "0.2", default-features = false }
 objc2-core-graphics = "0.3"
 objc2-image-io = { version = "0.3", default-features = false }
 objc2-core-text = "0.3"
@@ -74,6 +75,8 @@ wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", default-features = false }
 web-time = "1"
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl"] }
+windows = { version = "0.62", default-features = false }
 windows-sys = "0.61"
 winit = "0.30"
+zbus = "5"
 zune-jpeg = "0.5"

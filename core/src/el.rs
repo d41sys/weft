@@ -475,6 +475,11 @@ pub(crate) struct Props<S> {
     /// What is behind the box is blurred by this much (a standard deviation, in px) before the
     /// box is drawn over it.
     pub backdrop_blur: f32,
+    /// The box is where the system draws a translucent material behind the window.
+    pub material: Option<weft_platform::Material>,
+    /// A press on the element (where nothing in it takes the press) drags the window, and a
+    /// double click zooms it.
+    pub titlebar: bool,
     /// Drawn only while the pointer is over the element around it, or the focus is in it.
     pub reveal: bool,
     pub clip: bool,
@@ -622,6 +627,8 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             opacity: 1.0,
             blend: BlendMode::Normal,
             backdrop_blur: 0.0,
+            material: None,
+            titlebar: false,
             reveal: false,
             clip: false,
             font_size: 14.0,
@@ -1123,6 +1130,27 @@ impl<S> El<S> {
     #[track_caller]
     pub fn blend(mut self, mode: BlendMode) -> Self {
         self.p().blend = mode;
+        self
+    }
+
+    /// Makes the box a window of the system's translucent material (`Material::Sidebar`,
+    /// `Content`, `Popover`): the window shows the system's material under it, which takes the
+    /// wallpaper and the windows behind in, follows whether the window is the active one and gives
+    /// way to a plain colour when the person asked for less transparency. The element is not
+    /// given a fill of its own, nor is what it is in: they would cover it. Where the system has no
+    /// material (and under a script) the box is a plain colour of the theme.
+    #[track_caller]
+    pub fn material(mut self, material: weft_platform::Material) -> Self {
+        self.p().material = Some(material);
+        self
+    }
+
+    /// Makes the element a title bar the app draws: a press on it where nothing inside takes the
+    /// press moves the window, and a double click zooms it (or takes it back), as on the system's
+    /// own title bar.
+    #[track_caller]
+    pub fn titlebar(mut self) -> Self {
+        self.p().titlebar = true;
         self
     }
 

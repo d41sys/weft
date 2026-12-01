@@ -1,0 +1,740 @@
+//! The application and the system around its windows, in the runtime: notifications and their
+//! answers, links and files handed to the application, secrets, power, how it starts and ends, and
+//! what the window is as the system says.
+//!
+//! Without a host (a test, a script) none of it reaches the system. Notifications are kept to be
+//! looked at and clicked (`posted_notifications`, `click_notification`), secrets are kept in
+//! memory, and what a handler asked of the window is kept to be read: the same handlers run, with
+//! the same answers coming through the same queue.
+
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::Arc;
+
+use super::Runtime;
+use super::app::AppRequest;
+use crate::act::Act;
+use crate::shell::{
+    CredentialAnswer, CredentialCall, CredentialKind, Event, Events, Inset, Notification,
+    NotificationEvent, NotificationPermission, NotificationResponse, OpenTarget, Power, QuitReason,
+    WindowInfo, WindowRequest,
+};
+use weft_platform::credentials::{self, CredentialError, Secret};
+
+type OpenHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &OpenTarget)>;
+type CloseHandler<S> = Rc<dyn Fn(&mut S, &mut Act) -> bool>;
+type QuitHandler<S> = Rc<dyn Fn(&mut S, &mut Act, QuitReason) -> bool>;
+type PowerHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Power)>;
+type ClickHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+type EventHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &NotificationEvent)>;
+type PermissionHandler<S> = Rc<dyn Fn(&mut S, &mut Act, NotificationPermission)>;
+type CredentialHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &CredentialAnswer)>;
+type WindowHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &WindowInfo)>;
+
+/// What the runtime keeps of the application's dealings with the system.
+pub(crate) struct Shell<S> {
+    /// Where the system's answers wait.
+    pub events: Arc<Events>,
+    /// Notifications, secrets, links and the login item go to the system.
+    pub system: bool,
+    on_open: Option<OpenHandler<S>>,
+    on_close_request: Option<CloseHandler<S>>,
+    on_quit: Option<QuitHandler<S>>,
+    pub on_power: Option<PowerHandler<S>>,
+    on_notification: Option<ClickHandler<S>>,
+    on_notification_event: Option<EventHandler<S>>,
+    on_permission: Option<PermissionHandler<S>>,
+    on_credential: Option<CredentialHandler<S>>,
+    on_window: Option<WindowHandler<S>>,
+    /// The name the system knows the application by, and whether a second launch is handed to the
+    /// first.
+    pub app_id: Option<String>,
+    pub single: bool,
+    /// The schemes the application claimed: a link of one in the arguments is a link to open.
+    pub schemes: Vec<String>,
+    /// Without a system: the notifications shown and not yet answered, oldest first, and what the
+    /// person has allowed.
+    posted: Vec<Notification>,
+    permission: NotificationPermission,
+    /// Without a system: the secrets, and whether the store is locked.
+    store: HashMap<(String, String), Secret>,
+    locked: bool,
+    /// Without a system: whether the application starts at login.
+    login: bool,
+    /// What the system said the window is; what the options say until it does.
+    info: Option<WindowInfo>,
+    requests: Vec<WindowRequest>,
+    /// The window was closed.
+    closed: bool,
+    /// The system draws materials under the boxes that are one, and whether the person asked for
+    /// less transparency.
+    pub materials: bool,
+    pub transparency_reduced: bool,
+}
+
+impl<S> Shell<S> {
+    pub(crate) fn new() -> Shell<S> {
+        Shell {
+            events: Arc::new(Events::new()),
+            system: false,
+            on_open: None,
+            on_close_request: None,
+            on_quit: None,
+            on_power: None,
+            on_notification: None,
+            on_notification_event: None,
+            on_permission: None,
+            on_credential: None,
+            on_window: None,
+            app_id: None,
+            single: false,
+            schemes: Vec::new(),
+            posted: Vec::new(),
+            permission: NotificationPermission::Granted,
+            store: HashMap::new(),
+            locked: false,
+            login: false,
+            info: None,
+            requests: Vec::new(),
+            closed: false,
+            materials: false,
+            transparency_reduced: false,
+        }
+    }
+}
+
+impl<S: 'static> Runtime<S> {
+    // ---- What the app hears ----
+
+    /// Sets what is done with each link and file the system hands the application: a link of a
+    /// scheme it claimed (`claim_scheme`) or a file it was asked to open ("Open With", a double
+    /// click, the arguments of a launch). It runs also for the launch that started the
+    /// application, once its window is open, and for a second launch that was handed to this
+    /// copy (`single_instance`).
+    pub fn on_open(&mut self, handler: impl Fn(&mut S, &mut Act, &OpenTarget) + 'static) {
+        self.shell.on_open = Some(Rc::new(handler));
+    }
+
+    /// Sets what decides whether this window may be closed when the person asks (the close
+    /// button, Close Window): the handler returns `true` to let it close and `false` to keep it
+    /// open, after asking the person if it likes. A window the app closes itself (`Act::close`)
+    /// is not asked.
+    pub fn on_close_request(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
+        self.shell.on_close_request = Some(Rc::new(handler));
+    }
+
+    /// Sets what decides whether the application may quit, and is told why: the person quit
+    /// (`QuitReason::User`), or the system is logging out or shutting down. The handler returns
+    /// `true` to let it end and `false` to keep it running. Only the first window's runtime is
+    /// asked. A system that is shutting down may end the application whatever the answer is.
+    pub fn on_quit(&mut self, handler: impl Fn(&mut S, &mut Act, QuitReason) -> bool + 'static) {
+        self.shell.on_quit = Some(Rc::new(handler));
+    }
+
+    /// Sets what is done when the machine goes to sleep and when it wakes. A page has neither.
+    pub fn on_power(&mut self, handler: impl Fn(&mut S, &mut Act, Power) + 'static) {
+        self.shell.on_power = Some(Rc::new(handler));
+    }
+
+    /// Sets what is done when the person clicks a notification of the app: the handler is told
+    /// the id the app gave it. It runs on the thread that runs the view, as a `Proxy`'s closure
+    /// does, also when the click is what started the application.
+    pub fn on_notification(&mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) {
+        self.shell.on_notification = Some(Rc::new(handler));
+    }
+
+    /// Like `on_notification`, for every response: a click, a button, the text sent from the
+    /// notification's field, a dismissal, with the notification's payload.
+    pub fn on_notification_event(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, &NotificationEvent) + 'static,
+    ) {
+        self.shell.on_notification_event = Some(Rc::new(handler));
+    }
+
+    /// Sets where the answer of `Act::notification_permission` and
+    /// `Act::request_notification_permission` goes.
+    pub fn on_notification_permission(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, NotificationPermission) + 'static,
+    ) {
+        self.shell.on_permission = Some(Rc::new(handler));
+    }
+
+    /// Sets where the answers of the credential store go (`Act::credential_set`, `credential_get`,
+    /// `credential_delete`). The secret in an answer is wiped when the handler returns.
+    pub fn on_credential(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, &CredentialAnswer) + 'static,
+    ) {
+        self.shell.on_credential = Some(Rc::new(handler));
+    }
+
+    /// Sets what is done when the window is full screen, zoomed, minimised, moved or resized, with
+    /// what it is now.
+    pub fn on_window_state(&mut self, handler: impl Fn(&mut S, &mut Act, &WindowInfo) + 'static) {
+        self.shell.on_window = Some(Rc::new(handler));
+    }
+
+    // ---- How the application starts and stays ----
+
+    /// The name the system knows the application by, such as `com.example.notes`: letters,
+    /// digits, `.`, `-` and `_`. The single instance, the entry that starts it at login, the
+    /// toasts of Windows and the notifications of the desktops of Linux are under it.
+    pub fn set_app_id(&mut self, id: impl Into<String>) {
+        let id = id.into();
+        weft_platform::set_app_id(id.clone());
+        self.shell.app_id = Some(id);
+    }
+
+    /// A second launch of the application hands its arguments to the first, which comes forward
+    /// (`on_open` hears the arguments that are links and files), and ends. Needs `set_app_id`.
+    /// Takes effect when the window opens (`run`, `run_with`). Where the system has no way (a
+    /// page), the application runs as it is.
+    pub fn single_instance(&mut self) {
+        self.shell.single = true;
+    }
+
+    /// Makes the application the one the system opens links of `scheme` with (`notes:` for
+    /// `notes:new`): Windows writes the registry, other desktops a desktop entry, and macOS
+    /// needs the scheme in the application's `Info.plist`, which a program cannot add to itself
+    /// (`Err` says so). A link of the scheme in the arguments of a launch is a link for
+    /// `on_open`.
+    pub fn claim_scheme(&mut self, scheme: &str) -> Result<(), String> {
+        let scheme = scheme.trim_end_matches(':').to_ascii_lowercase();
+        if !self.shell.schemes.contains(&scheme) {
+            self.shell.schemes.push(scheme.clone());
+        }
+        if !self.shell.system {
+            return Ok(());
+        }
+        let id = self.shell.app_id.clone().ok_or("set_app_id comes first")?;
+        let exe = std::env::current_exe().map_err(|e| format!("cannot find the program: {e}"))?;
+        weft_platform::launch::claim_scheme(&id, &scheme, &exe)
+    }
+
+    /// Whether the application starts when the person signs in. Without a system it is what
+    /// `Act::set_launch_at_login` last said.
+    pub fn launch_at_login(&self) -> bool {
+        match (&self.shell.app_id, self.shell.system) {
+            (Some(id), true) => weft_platform::login::launch_at_login(id),
+            _ => self.shell.login,
+        }
+    }
+
+    /// Whether the application's own dealings with the system go to it: notifications, secrets,
+    /// links and files handed to it, the login item. `run` and `run_with` do it; a test or a script
+    /// does not, and keeps them in memory (`posted_notifications`, `click_notification`,
+    /// `Runtime::open_targets`).
+    pub fn use_system_shell(&mut self) {
+        self.shell.system = true;
+        let events = Arc::clone(&self.shell.events);
+        weft_platform::launch::on_open(move |targets| events.send(Event::Open(targets)));
+        let events = Arc::clone(&self.shell.events);
+        weft_platform::notify::on_response(move |e| events.send(Event::Notification(e)));
+    }
+
+    /// Does what a launch does before the window opens: listens for sleep and wake when a handler
+    /// wants them, hands this launch to a running copy when it is a second one (then `false`:
+    /// the application is to end), and makes what the arguments say a link or a file to open.
+    pub(crate) fn start_shell(&mut self, args: &[String]) -> bool {
+        if self.shell.on_power.is_some() {
+            let events = Arc::clone(&self.shell.events);
+            weft_platform::power::on_power(move |p| events.send(Event::Power(p)));
+        }
+        if self.shell.single {
+            match self.shell.app_id.clone() {
+                None => eprintln!("weft: single_instance needs set_app_id; running as it is"),
+                Some(id) => match weft_platform::instance::acquire(&id, args) {
+                    Ok(weft_platform::instance::Instance::Handed) => return false,
+                    Ok(weft_platform::instance::Instance::First(primary)) => {
+                        let events = Arc::clone(&self.shell.events);
+                        let schemes = self.shell.schemes.clone();
+                        primary.listen(move |args| {
+                            let targets = weft_platform::launch::targets_from_args(&args, &schemes);
+                            if !targets.is_empty() {
+                                events.send(Event::Open(targets));
+                            }
+                            events.send(Event::Raise);
+                        });
+                    }
+                    Err(e) => eprintln!("weft: no single instance: {e}"),
+                },
+            }
+        }
+        let targets = weft_platform::launch::targets_from_args(args, &self.shell.schemes);
+        if !targets.is_empty() {
+            self.shell.events.send(Event::Open(targets));
+        }
+        true
+    }
+
+    /// Hands the application links and files, as the system does: for a test or a script, which
+    /// cannot open a file with it.
+    pub fn open_targets(&mut self, targets: Vec<OpenTarget>) {
+        self.shell.events.send(Event::Open(targets));
+    }
+
+    /// Does what the system does when the machine goes to sleep or wakes: for a test or a script.
+    pub fn send_power(&mut self, power: Power) {
+        self.shell.events.send(Event::Power(power));
+    }
+
+    // ---- Closing and quitting ----
+
+    /// Whether the window was closed (by the person, or a handler's `Act::close`) in a runtime
+    /// with no host.
+    pub fn window_closed(&self) -> bool {
+        self.shell.closed
+    }
+
+    /// The room the window's own buttons take over a content that runs under the title bar, as a
+    /// view sees it (`Cx::titlebar_inset`).
+    pub fn inset(&self) -> Inset {
+        self.titlebar_inset()
+    }
+
+    /// The person asks to close this window, as the close button does: the handler of
+    /// `on_close_request` may keep it open. True when it is closed (or, with no host, when it
+    /// would be).
+    pub fn close_by_person(&mut self) -> bool {
+        if !self.request_close() {
+            return false;
+        }
+        self.close_asked(None);
+        true
+    }
+
+    pub(crate) fn shell_closed(&mut self) {
+        self.shell.closed = true;
+    }
+
+    /// What the host asks before it closes the window for the person.
+    pub(crate) fn request_close(&mut self) -> bool {
+        match self.shell.on_close_request.clone() {
+            Some(handler) => self.act(|s, a| handler(s, a)),
+            None => true,
+        }
+    }
+
+    /// What the host asks before it quits for `reason`: true when the application may end.
+    pub(crate) fn request_quit(&mut self, reason: QuitReason) -> bool {
+        match self.shell.on_quit.clone() {
+            Some(handler) => self.act(|s, a| handler(s, a, reason)),
+            None => true,
+        }
+    }
+
+    /// The system asks the application to quit for `reason` (the person logging out, say): it is
+    /// asked as the host would, and ends when `on_quit` lets it, which is kept for a runtime with
+    /// no host (`take_app_requests`). For a test or a script.
+    pub fn quit_for(&mut self, reason: QuitReason) -> bool {
+        let allowed = self.request_quit(reason);
+        if allowed {
+            self.app.asked.push(AppRequest::Quit);
+        }
+        allowed
+    }
+
+    // ---- Notifications ----
+
+    /// The notifications this runtime posted that are still shown, oldest first, when it does
+    /// not use the system's (`use_system_shell`).
+    pub fn posted_notifications(&self) -> &[Notification] {
+        &self.shell.posted
+    }
+
+    /// What the person has allowed, as a runtime with no system answers it. It starts as
+    /// `Granted`.
+    pub fn set_notification_permission(&mut self, permission: NotificationPermission) {
+        self.shell.permission = permission;
+    }
+
+    /// Clicks the notification the app called `id`, as the person does: it goes from the screen
+    /// and `on_notification` hears it. False when none is shown under that id.
+    pub fn click_notification(&mut self, id: &str) -> bool {
+        self.respond_notification(id, NotificationResponse::Click)
+    }
+
+    /// Answers the notification `id` as the person does (a button, a reply, a dismissal). A
+    /// dismissal and a click take it from the screen. False when none is shown under that id.
+    pub fn respond_notification(&mut self, id: &str, response: NotificationResponse) -> bool {
+        let Some(at) = self.shell.posted.iter().position(|n| n.id == id) else {
+            return false;
+        };
+        let keep = matches!(
+            response,
+            NotificationResponse::Button(_) | NotificationResponse::Reply(_)
+        );
+        let n = if keep {
+            self.shell.posted[at].clone()
+        } else {
+            self.shell.posted.remove(at)
+        };
+        self.shell
+            .events
+            .send(Event::Notification(NotificationEvent {
+                id: n.id,
+                payload: n.payload,
+                response,
+            }));
+        true
+    }
+
+    fn post_notification(&mut self, n: Notification) {
+        if self.shell.system {
+            // The system drops it when the person refused; the Dock badge is another thing.
+            weft_platform::notify::post(n, |result| {
+                if let Err(e) = result {
+                    eprintln!("weft: notification not shown: {e}");
+                }
+            });
+            return;
+        }
+        if self.shell.permission != NotificationPermission::Granted {
+            return;
+        }
+        self.shell.posted.retain(|p| p.id != n.id);
+        self.shell.posted.push(n);
+    }
+
+    fn ask_permission(&mut self, request: bool) {
+        let events = Arc::clone(&self.shell.events);
+        if self.shell.system {
+            let done = move |p| events.send(Event::Permission(p));
+            if request {
+                weft_platform::notify::request_permission(done);
+            } else {
+                weft_platform::notify::permission(done);
+            }
+            return;
+        }
+        if request && self.shell.permission == NotificationPermission::Undetermined {
+            self.shell.permission = NotificationPermission::Granted;
+        }
+        events.send(Event::Permission(self.shell.permission));
+    }
+
+    pub(crate) fn notify_asked(&mut self, n: Notification) {
+        self.post_notification(n);
+    }
+
+    pub(crate) fn permission_asked(&mut self, request: bool) {
+        self.ask_permission(request);
+    }
+
+    // ---- Secrets ----
+
+    /// Whether the store of a runtime with no system is locked: every call ends with
+    /// `CredentialError::Locked`, as a locked keychain does when it may not ask.
+    pub fn lock_credentials(&mut self, locked: bool) {
+        self.shell.locked = locked;
+    }
+
+    /// The secret a runtime with no system holds under `service` and `account`.
+    pub fn stored_credential(&self, service: &str, account: &str) -> Option<&str> {
+        self.shell
+            .store
+            .get(&(service.to_string(), account.to_string()))
+            .map(Secret::expose)
+    }
+
+    pub(crate) fn credential_asked(&mut self, call: CredentialCall) {
+        let events = Arc::clone(&self.shell.events);
+        if self.shell.system {
+            let spawned = std::thread::Builder::new()
+                .name("weft-credentials".into())
+                .spawn({
+                    let events = Arc::clone(&events);
+                    let call = call.clone();
+                    move || events.send(Event::Credential(perform(call)))
+                });
+            if spawned.is_err() {
+                events.send(Event::Credential(answer(
+                    &call,
+                    Err(CredentialError::Failed("no thread for the call".into())),
+                )));
+            }
+            return;
+        }
+        let result = self.in_memory(&call);
+        events.send(Event::Credential(answer(&call, result)));
+    }
+
+    fn in_memory(&mut self, call: &CredentialCall) -> Result<Option<Secret>, CredentialError> {
+        if self.shell.locked {
+            return Err(CredentialError::Locked);
+        }
+        let key = (call.service.clone(), call.account.clone());
+        match call.kind {
+            CredentialKind::Set => {
+                let secret = call.secret.clone().unwrap_or_default();
+                // The old secret is wiped as it is dropped.
+                self.shell.store.insert(key, secret);
+                Ok(None)
+            }
+            CredentialKind::Get => self
+                .shell
+                .store
+                .get(&key)
+                .cloned()
+                .map(Some)
+                .ok_or(CredentialError::NotFound),
+            CredentialKind::Delete => self
+                .shell
+                .store
+                .remove(&key)
+                .map(|_| None)
+                .ok_or(CredentialError::NotFound),
+        }
+    }
+
+    // ---- Login ----
+
+    pub(crate) fn login_asked(&mut self, enabled: bool) {
+        match (&self.shell.app_id, self.shell.system) {
+            (Some(id), true) => {
+                if let Err(e) = weft_platform::login::set_launch_at_login(id, enabled) {
+                    eprintln!("weft: launch at login: {e}");
+                }
+            }
+            (None, true) => eprintln!("weft: launch at login needs set_app_id"),
+            _ => self.shell.login = enabled,
+        }
+    }
+
+    // ---- The window ----
+
+    /// What a handler asked of the window in a runtime with no host to do it, oldest first.
+    pub fn take_window_requests(&mut self) -> Vec<WindowRequest> {
+        std::mem::take(&mut self.shell.requests)
+    }
+
+    pub(crate) fn window_asked(&mut self, request: WindowRequest) {
+        let id = self.window_id;
+        let Some(host) = &self.children.host else {
+            // What the window would become, so that a view that reads it follows.
+            let mut info = WindowInfo {
+                inset: self.titlebar_inset(),
+                ..self.window_info().clone()
+            };
+            match request {
+                WindowRequest::ToggleZoom => info.zoomed = !info.zoomed,
+                WindowRequest::FullScreen(on) => info.fullscreen = on,
+                WindowRequest::Minimise => info.minimised = true,
+                WindowRequest::Center => {}
+            }
+            self.shell.requests.push(request);
+            self.set_window_info(info);
+            return;
+        };
+        match request {
+            WindowRequest::Minimise => host.minimise(id),
+            WindowRequest::ToggleZoom => host.toggle_zoom(id),
+            WindowRequest::FullScreen(on) => host.set_full_screen(id, on),
+            WindowRequest::Center => host.center(id),
+        }
+    }
+
+    /// What the window is: as the system last said, or, before it has, what the options say.
+    pub fn window_info(&self) -> &WindowInfo {
+        static NONE: std::sync::LazyLock<WindowInfo> =
+            std::sync::LazyLock::new(WindowInfo::default);
+        self.shell.info.as_ref().unwrap_or(&NONE)
+    }
+
+    /// The room the window's own buttons take over a content that runs under the title bar
+    /// (`WindowOptions::full_size_content`): the system's, once it has said, and the usual of a
+    /// title bar of macOS until then. None for a window that does not run under it.
+    pub(crate) fn titlebar_inset(&self) -> Inset {
+        match &self.shell.info {
+            Some(info) => info.inset,
+            None if self.app.options.title_bar.is_full_size() => {
+                let mut inset = crate::shell::DEFAULT_INSET;
+                if let Some((x, y)) = self.app.options.traffic_lights {
+                    inset.leading += x - 7.0;
+                    inset.height += y - 6.0;
+                }
+                inset
+            }
+            None => Inset::default(),
+        }
+    }
+
+    /// The host says what the window is.
+    pub(crate) fn set_window_info(&mut self, info: WindowInfo) {
+        if self.shell.info.as_ref() == Some(&info) {
+            return;
+        }
+        self.shell.info = Some(info.clone());
+        self.view_stale |= self.view_reads & crate::cx::READ_WINDOW != 0;
+        self.list = None;
+        if let Some(handler) = self.shell.on_window.clone() {
+            self.act(|s, a| handler(s, a, &info));
+        }
+    }
+
+    /// The host says whether the system draws materials, and whether the person asked for less
+    /// transparency.
+    pub(crate) fn set_materials(&mut self, available: bool, reduced: bool) {
+        let changed =
+            (self.shell.materials, self.shell.transparency_reduced) != (available, reduced);
+        self.shell.materials = available;
+        self.shell.transparency_reduced = reduced;
+        if changed {
+            self.list = None;
+        }
+    }
+
+    /// The parts of the window that are a system material, in logical px: what the host puts a
+    /// material under. Empty when the system has none to draw or less transparency was asked for.
+    pub(crate) fn material_regions(&mut self) -> Vec<weft_platform::MaterialRegion> {
+        if !self.shell.materials {
+            return Vec::new();
+        }
+        self.ensure_layout();
+        let mut regions = Vec::new();
+        if let Some(material) = self.app.options.material {
+            regions.push(weft_platform::MaterialRegion {
+                rect: weft_base::Rect::new(0.0, 0.0, self.size.0, self.size.1),
+                material,
+            });
+        }
+        for i in 0..self.nodes.len() {
+            if let Some(material) = self.nodes[i].props.material {
+                regions.push(weft_platform::MaterialRegion {
+                    rect: self.on_screen(i),
+                    material,
+                });
+            }
+        }
+        regions
+    }
+
+    /// What the paint does about materials.
+    pub(crate) fn backdrop(&self) -> crate::paint::Backdrop {
+        crate::paint::Backdrop {
+            system: self.shell.materials && !self.shell.transparency_reduced,
+            window: self.app.options.material,
+        }
+    }
+
+    /// Whether a press at `at` is on a title bar the app drew (`El::titlebar`): the innermost
+    /// element there that is one, with nothing under the pointer between it and the pointer that
+    /// takes the press itself.
+    pub(crate) fn titlebar_at(&mut self, at: weft_base::Point) -> bool {
+        self.ensure_layout();
+        let path = self.path_at(at);
+        for &i in path.iter().rev() {
+            let p = &self.nodes[i].props;
+            if p.titlebar {
+                return true;
+            }
+            let takes = p.on_press.is_some()
+                || p.focusable
+                || p.field.is_some()
+                || p.on_drag.is_some()
+                || p.draggable.is_some()
+                || p.on_double_click.is_some()
+                || p.on_context_menu.is_some()
+                || p.scroll.any()
+                || p.on_link.is_some();
+            if takes {
+                return false;
+            }
+        }
+        false
+    }
+
+    // ---- What came in ----
+
+    /// Runs what the system said since the last turn, in the order it came.
+    pub(crate) fn deliver_events(&mut self) -> usize {
+        let events = self.shell.events.take();
+        let count = events.len();
+        for event in events {
+            match event {
+                Event::Open(targets) => {
+                    if let Some(handler) = self.shell.on_open.clone() {
+                        self.act(|s, a| {
+                            for target in &targets {
+                                handler(s, a, target);
+                            }
+                        });
+                    }
+                }
+                Event::Notification(event) => {
+                    let click = matches!(event.response, NotificationResponse::Click);
+                    let (all, one) = (
+                        self.shell.on_notification_event.clone(),
+                        self.shell.on_notification.clone(),
+                    );
+                    if all.is_none() && one.is_none() {
+                        continue;
+                    }
+                    self.act(|s, a| {
+                        if let Some(all) = all {
+                            all(s, a, &event);
+                        }
+                        if click && let Some(one) = one {
+                            one(s, a, &event.id);
+                        }
+                    });
+                }
+                Event::Permission(permission) => {
+                    if let Some(handler) = self.shell.on_permission.clone() {
+                        self.act(|s, a| handler(s, a, permission));
+                    }
+                }
+                Event::Power(power) => {
+                    if let Some(handler) = self.shell.on_power.clone() {
+                        self.act(|s, a| handler(s, a, power));
+                    }
+                }
+                Event::Credential(answer) => {
+                    // The secret is wiped when `answer` is dropped, after the handler.
+                    if let Some(handler) = self.shell.on_credential.clone() {
+                        self.act(|s, a| handler(s, a, &answer));
+                    }
+                }
+                Event::Raise => self.ask_app(AppRequest::ShowMain),
+            }
+        }
+        count
+    }
+}
+
+/// An answer to `call`.
+fn answer(
+    call: &CredentialCall,
+    result: Result<Option<Secret>, CredentialError>,
+) -> CredentialAnswer {
+    CredentialAnswer {
+        tag: call.tag.clone(),
+        service: call.service.clone(),
+        account: call.account.clone(),
+        kind: call.kind,
+        result,
+    }
+}
+
+/// Makes the call to the system's store, on the thread it is on: the call's secret is wiped when
+/// it is dropped at the end.
+fn perform(call: CredentialCall) -> CredentialAnswer {
+    let result = match call.kind {
+        CredentialKind::Set => credentials::set(
+            &call.service,
+            &call.account,
+            call.secret.as_ref().unwrap_or(&Secret::default()),
+            &call.options,
+        )
+        .map(|()| None),
+        CredentialKind::Get => {
+            credentials::get(&call.service, &call.account, &call.options).map(Some)
+        }
+        CredentialKind::Delete => {
+            credentials::delete(&call.service, &call.account, &call.options).map(|()| None)
+        }
+    };
+    answer(&call, result)
+}

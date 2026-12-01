@@ -9,6 +9,7 @@
 //! Each entry of the sidebar takes the focus like a list item: Tab walks them, the arrow keys,
 //! Home and End move the focus (and the page with it), and a ring shows where it is.
 
+mod chrome;
 mod kit;
 mod notes;
 mod pages;
@@ -162,7 +163,7 @@ impl Page {
                 "A popover that flips to fit the window, a menu, a select and tooltips, above everything."
             }
             Page::Files => {
-                "Dropped files, file panels, a link, shortcuts, a second window and a key for any program."
+                "Dropped files, panels, links, shortcuts, windows, notifications, secrets, quitting and chrome."
             }
             Page::Rtl => {
                 "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, words and digits a window can swap."
@@ -282,6 +283,22 @@ pub struct Gallery {
     pub arabic_field: String,
     pub arabic: bool,
     pub files: i32,
+    /// Files: what the last notification response said, and what the person allowed.
+    pub inbox: String,
+    pub permission: String,
+    /// Files: the secret being typed, and what the store last answered.
+    pub secret_field: String,
+    pub secret_note: String,
+    /// Files: unsaved work, what refused a close or a quit last, what the app was opened with,
+    /// the last sleep or wake, whether it starts at login, and what the Dock menu did.
+    pub unsaved: bool,
+    pub lifecycle_note: String,
+    pub opened: Vec<String>,
+    pub power_note: String,
+    pub login: bool,
+    pub dock_note: String,
+    /// Files: the chrome window.
+    pub chrome: weft::Window<chrome::Chrome>,
 }
 
 /// What a link in a document does: the page says which it was.
@@ -388,6 +405,17 @@ impl Gallery {
             arabic_field: "مرحبا بالعالم, hello world 123".into(),
             arabic: false,
             files: 1,
+            inbox: "No notification answered yet".into(),
+            permission: "not asked".into(),
+            secret_field: String::new(),
+            secret_note: "Nothing kept yet".into(),
+            unsaved: false,
+            lifecycle_note: "Nothing refused yet".into(),
+            opened: Vec::new(),
+            power_note: "No sleep or wake yet".into(),
+            login: false,
+            dock_note: "Dock menu: New Note".into(),
+            chrome: chrome::window(),
         }
     }
 
@@ -610,6 +638,8 @@ fn setup(rt: &mut weft::Runtime<Gallery>) {
             }),
     );
     rt.set_menu_bar(menu_bar);
+    rt.set_dock_menu(dock_menu);
+    system(rt);
     rt.set_strings(pages::english_words());
     rt.on_file_choice(|s: &mut Gallery, _, choice| {
         s.chosen = match choice.paths.first() {
@@ -619,6 +649,82 @@ fn setup(rt: &mut weft::Runtime<Gallery>) {
                 path.file_name().unwrap_or_default().to_string_lossy()
             ),
             None => format!("{}: cancelled", choice.tag),
+        };
+    });
+}
+
+/// The items of the Dock menu, above the list of the app's windows.
+fn dock_menu(_: &Gallery) -> Menu<Gallery> {
+    Menu::new("Dock")
+        .command(
+            Command::new("New Note").action(|s: &mut Gallery, a: &mut Act| {
+                s.dock_note = "Dock menu: New Note chosen".into();
+                a.open_window(&s.notes);
+            }),
+        )
+        .separator()
+        .windows()
+}
+
+/// What the system tells the app about itself: notifications, secrets, links and files, a close
+/// or a quit, sleep and wake, and the window's own state.
+fn system(rt: &mut weft::Runtime<Gallery>) {
+    use weft::{CredentialKind, NotificationResponse, OpenTarget, Power, QuitReason};
+    rt.set_app_id("dev.weft.gallery");
+    rt.on_notification_event(|s: &mut Gallery, _, e| {
+        s.inbox = match &e.response {
+            NotificationResponse::Click => format!("Clicked: {} ({})", e.id, e.payload),
+            NotificationResponse::Button(b) => format!("Button {b}: {} ({})", e.id, e.payload),
+            NotificationResponse::Reply(text) => {
+                format!("Answered {} with {} characters", e.id, text.chars().count())
+            }
+            NotificationResponse::Dismiss => format!("Dismissed: {}", e.id),
+        };
+    });
+    rt.on_notification_permission(|s: &mut Gallery, _, p| {
+        s.permission = format!("{p:?}").to_lowercase();
+    });
+    rt.on_credential(|s: &mut Gallery, _, answer| {
+        // The note says what happened, never the secret itself.
+        s.secret_note = match (&answer.result, answer.kind) {
+            (Ok(Some(secret)), _) => {
+                format!("Read back {} characters", secret.expose().chars().count())
+            }
+            (Ok(None), CredentialKind::Delete) => "Forgotten".into(),
+            (Ok(None), _) => "Kept".into(),
+            (Err(e), _) => e.to_string(),
+        };
+    });
+    rt.on_open(|s: &mut Gallery, _, target| {
+        s.opened.push(match target {
+            OpenTarget::Url(url) => url.clone(),
+            OpenTarget::File(path) => path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned(),
+        });
+    });
+    rt.on_close_request(|s: &mut Gallery, _| {
+        if s.unsaved {
+            s.lifecycle_note = "The window was kept open: there is unsaved work".into();
+        }
+        !s.unsaved
+    });
+    rt.on_quit(|s: &mut Gallery, _, why| {
+        // A person who quits is asked; a logout or a shutdown is not to be held up.
+        let keep = s.unsaved && why == QuitReason::User;
+        s.lifecycle_note = if keep {
+            "Quit refused: there is unsaved work".into()
+        } else {
+            format!("Quitting: {why:?}")
+        };
+        !keep
+    });
+    rt.on_power(|s: &mut Gallery, _, p| {
+        s.power_note = match p {
+            Power::Sleep => "The machine went to sleep".into(),
+            Power::Wake => "The machine woke".into(),
         };
     });
 }

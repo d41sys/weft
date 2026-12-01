@@ -160,7 +160,48 @@ pub struct EditBuffer {
     secure: bool,
 }
 
+impl Drop for EditBuffer {
+    fn drop(&mut self) {
+        if self.secure {
+            self.wipe();
+        }
+    }
+}
+
+/// Overwrites all the room `text` has with zeros, in a way the compiler may not drop, and empties it.
+fn wipe(text: &mut String) {
+    // SAFETY: zeros are valid UTF-8, and the string is emptied before the borrow ends.
+    let bytes = unsafe { text.as_mut_vec() };
+    let ptr = bytes.as_mut_ptr();
+    for i in 0..bytes.capacity() {
+        // SAFETY: the vector owns that many bytes from `ptr`.
+        unsafe { std::ptr::write_volatile(ptr.add(i), 0) };
+    }
+    std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+    bytes.clear();
+}
+
 impl EditBuffer {
+    /// Overwrites the text, what undo and redo hold of it and a composition with zeros. A secure
+    /// buffer does it when it is dropped, so a password does not outlive its field in memory it
+    /// owns; anyone else may call it.
+    pub fn wipe(&mut self) {
+        wipe(&mut self.text);
+        for edit in self.undo.iter_mut().chain(self.redo.iter_mut()) {
+            wipe(&mut edit.removed);
+            wipe(&mut edit.inserted);
+        }
+        self.undo.clear();
+        self.redo.clear();
+        if let Some(preedit) = &mut self.preedit {
+            wipe(&mut preedit.text);
+        }
+        self.preedit = None;
+        self.anchor = 0;
+        self.head = 0;
+        self.revision += 1;
+    }
+
     /// `multiline: false` turns inserted newlines into spaces.
     pub fn new(text: &str, multiline: bool) -> EditBuffer {
         let mut buf = EditBuffer {

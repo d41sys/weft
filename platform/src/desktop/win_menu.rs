@@ -53,6 +53,7 @@ fn fill(into: &Submenu, menu: &Menu, app: &str) -> muda::Result<()> {
                 into.append(&MenuItem::with_id(menu::standard_id(*s), label, true, None))?;
             }
             Entry::Standard(_) => {}
+            Entry::Windows => {}
             Entry::Separator => into.append(&PredefinedMenuItem::separator())?,
             Entry::Submenu(sub) => {
                 let child = Submenu::new(sub.title.replace('&', "&&"), true);

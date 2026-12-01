@@ -87,6 +87,37 @@
 //!                           # or it is disabled
 //! expect-menu "View/Grid" checked   # `enabled`, `disabled`, `checked`, `unchecked` or `missing`
 //! expect-menu-chord "File/New Note" ⌘N   # the chord the item shows
+//! expect-notification mail-1 "New mail"   # `Act::notify` posted this id, still shown (the title
+//!                           # is optional); `expect-no-notification mail-1` is the reverse
+//! click-notification mail-1 # the person clicks it: `on_notification` hears it, and it goes;
+//!                           # `notification-button id button`, `notification-reply id text` and
+//!                           # `notification-dismiss id` are the other answers
+//! notification-permission denied   # what the person allowed: `granted`, `denied`,
+//!                           # `undetermined` or `unsupported`; a refused app posts nothing
+//! expect-badge 3            # the last badge asked for (`none` for none): it works whatever the
+//!                           # permission for notifications is
+//! credential-set svc acct "p w"   # `Act::credential_set` into the in-memory store of a script;
+//!                           # `credential-get` and `credential-delete` the same, answers to
+//!                           # `on_credential`; `credential-lock on` makes every call end locked
+//! expect-credential svc acct "p w"   # the store holds this (`missing`: nothing)
+//! launch-url notes:new      # the system hands the application a link, `launch-file a.txt` a
+//!                           # file: `on_open` hears it
+//! close-window              # the person closes the window: `on_close_request` may keep it open;
+//!                           # `expect-window open` (or `closed`) says which it is
+//! quit logout               # the system asks the application to quit, for `user`, `logout`,
+//!                           # `shutdown` or `restart`: `on_quit` may refuse; `expect-quit yes`
+//! power sleep               # the machine sleeps (`wake`): `on_power` hears it
+//! window-zoom               # `Act::toggle_zoom`; also `window-minimise`, `window-center`,
+//!                           # `window-full-screen on`; `expect-mode zoomed on` (or
+//!                           # `full-screen`, `minimised`) reads what the window is
+//! titlebar-drag 40 12       # a press there moves the window (an `El::titlebar` with nothing
+//!                           # that takes the press inside); `titlebar-double-click` zooms it;
+//!                           # `expect-titlebar 40 12 yes` (or `no`) only asks
+//! expect-inset 78 28        # `Cx::titlebar_inset`: the leading room the window's buttons take,
+//!                           # and the title bar's height
+//! dock "New Window"         # chooses an item of the Dock menu; `expect-dock "New Window" present`
+//!                           # (or `missing`)
+//! launch-at-login on        # `Act::set_launch_at_login`; `expect-launch-at-login on`
 //! shot out.png              # the picture, written to a file
 //! tree out.json             # the elements, written to a file
 //! snapshot hello-light      # compared with the golden picture and tree
@@ -155,6 +186,8 @@ use serde_json::Value;
 use weft_gfx::{RgbaImage, encode_png};
 
 use crate::{KeyEvent, Mods, Runtime, SchemeChoice, tree_text};
+
+mod shell_steps;
 
 /// The share of a picture's pixels that may differ from the golden.
 pub const PICTURE_TOLERANCE: f64 = 0.005;
@@ -494,6 +527,8 @@ enum Cmd {
     Menu(Vec<String>),
     ExpectMenu(Vec<String>, MenuState),
     ExpectMenuChord(Vec<String>, String),
+    /// A step for the system around the window.
+    Shell(shell_steps::Step),
     Speller(Option<Vec<(String, Vec<String>)>>),
     ExpectMisspelled {
         key: String,
@@ -989,7 +1024,10 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             }
             Cmd::Snapshot(n.to_string())
         }
-        other => return Err(format!("unknown command `{other}`")),
+        other => match shell_steps::parse(other, &mut w) {
+            Some(step) => Cmd::Shell(step?),
+            None => return Err(format!("unknown command `{other}`")),
+        },
     };
     Ok(Some(cmd))
 }
@@ -1552,6 +1590,7 @@ fn execute<S: 'static>(
                 ));
             }
         }
+        Cmd::Shell(step) => shell_steps::run(rt, step)?,
         Cmd::Shot(path) => {
             if opts.pictures {
                 let image = rt.snapshot()?;

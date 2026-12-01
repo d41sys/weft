@@ -61,6 +61,7 @@ use crate::act::Act;
 use crate::cx::Cx;
 use crate::el::El;
 use crate::runtime::Runtime;
+use crate::shell::Material;
 use crate::theme::SchemeChoice;
 
 /// The ids windows are given: 0 is the main window.
@@ -137,6 +138,67 @@ impl<T: 'static> Window<T> {
     /// Whether the person can resize it (they can by default).
     pub fn resizable(self, resizable: bool) -> Window<T> {
         self.options(|o| o.resizable = resizable)
+    }
+
+    /// A material of the system under the whole window (`Material::Sidebar`, `Content`,
+    /// `Popover`), which follows whether the window is the active one and gives way to a plain
+    /// colour when the person asked for less transparency. What the window's view fills would
+    /// cover it, so the root takes no fill of its own.
+    pub fn material(self, material: Material) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).material(material))
+    }
+
+    /// The content runs under the title bar and the window's buttons float over it:
+    /// `Cx::titlebar_inset` says how much room they take.
+    pub fn full_size_content(self) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).full_size_content())
+    }
+
+    /// A title bar of the colour of the content, with no title.
+    pub fn transparent_title_bar(self) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).transparent_title_bar())
+    }
+
+    /// Where the window's three buttons are, as the first one's top left from the window's top
+    /// left, in logical px.
+    pub fn traffic_lights(self, x: f32, y: f32) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).traffic_lights(x, y))
+    }
+
+    /// The window opens in the middle of the main screen.
+    pub fn centered(self) -> Window<T> {
+        self.options(|o| o.place = WindowPlace::Center)
+    }
+
+    /// The least size of the window's content, in logical px.
+    pub fn min_size(self, w: f32, h: f32) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).min_size(w, h))
+    }
+
+    /// The most size of the window's content, in logical px.
+    pub fn max_size(self, w: f32, h: f32) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).max_size(w, h))
+    }
+
+    /// The window keeps this shape (width over height) while it is resized.
+    pub fn aspect(self, aspect: f32) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).aspect(aspect))
+    }
+
+    /// The window's place, on which display, and its size are saved under `name` when it
+    /// closes, and it opens there again if that display is still there.
+    pub fn remember(self, name: impl Into<String>) -> Window<T> {
+        self.options(|o| *o = std::mem::take(o).remember(name))
+    }
+
+    /// What decides whether the person may close the window (the close button, Close Window): the
+    /// handler returns `true` to let it close and `false` to keep it open.
+    pub fn on_close_request(
+        self,
+        handler: impl Fn(&mut T, &mut Act) -> bool + 'static,
+    ) -> Window<T> {
+        self.runtime.borrow_mut().on_close_request(handler);
+        self
     }
 
     /// What runs, with the window's state and an `Act`, when it loses the keys.
