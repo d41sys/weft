@@ -45,6 +45,7 @@ mod navigating;
 mod overlays;
 mod paste;
 mod picturing;
+mod placing;
 mod reading;
 mod rows;
 mod scrolling;
@@ -240,6 +241,8 @@ pub struct Runtime<S> {
     pictures: crate::image::Pictures,
     /// The menu of a text field that is open (see `context`).
     field_menu: Option<context::FieldMenu>,
+    /// The flex layout, kept from frame to frame.
+    placing: placing::Placing,
     /// What the menu of a field chose, to be done once the view has run.
     pending_edits: Vec<(NodeId, EditCommand)>,
 }
@@ -326,6 +329,7 @@ impl<S: 'static> Runtime<S> {
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
             field_menu: None,
+            placing: placing::Placing::new(),
             pending_edits: Vec::new(),
         }
     }
@@ -2115,7 +2119,9 @@ impl<S: 'static> Runtime<S> {
         self.dnd_prune();
     }
 
-    /// Places every node with flex layout and shapes the text to the width it got.
+    /// Places every node with flex layout and shapes the text to the width it got. The flex
+    /// tree is kept: only what changed since the last time is updated, and only what is in or
+    /// under a node that changed is placed and shaped again.
     fn layout(&mut self) {
         self.stats.layouts_run += 1;
         if self.nodes.is_empty() {
@@ -2127,6 +2133,7 @@ impl<S: 'static> Runtime<S> {
             size,
             stats,
             theme,
+            placing,
             ..
         } = self;
         let mono = rich::Families::of(&theme.text);
@@ -2135,16 +2142,14 @@ impl<S: 'static> Runtime<S> {
             .iter_mut()
             .map(|n| std::mem::take(&mut n.cache))
             .collect();
-        let mut tree: TaffyTree<usize> = TaffyTree::new();
-        tree.disable_rounding();
-        let mut ids = vec![taffy::NodeId::from(0u64); nodes.len()];
-        let root = build(&mut tree, nodes, 0, *size, &mut ids, &limits);
+        let root = placing.sync(nodes, *size, &limits, mono, stats);
         let avail = TSize {
             width: AvailableSpace::Definite(size.0),
             height: AvailableSpace::Definite(size.1),
         };
+        let (tree, via) = placing.solving();
         solve(
-            &mut tree,
+            tree,
             root,
             avail,
             nodes,
@@ -2152,9 +2157,10 @@ impl<S: 'static> Runtime<S> {
             fonts,
             stats,
             mono,
+            Some(&via),
         );
         collect(
-            &tree,
+            placing.tree(),
             nodes,
             &mut caches,
             fonts,
@@ -2162,10 +2168,12 @@ impl<S: 'static> Runtime<S> {
             mono,
             0,
             Point::ZERO,
-            &ids,
+            placing.ids(),
+            Some(placing.touched()),
         );
         for (n, c) in nodes.iter_mut().zip(caches) {
             n.cache = c;
+            n.relayout = false;
         }
     }
 }
@@ -2180,42 +2188,46 @@ fn solve<S>(
     fonts: &mut FontSystem,
     stats: &mut Stats,
     mono: rich::Families,
+    via: Option<&[usize]>,
 ) {
     let _ = tree.compute_layout_with_measure(
         root,
         avail,
         |inputs: LayoutInput, _id, ctx, style| -> LayoutOutput {
             match ctx {
-                Some(&mut i) => taffy::compute_leaf_layout(
-                    inputs,
-                    style,
-                    |_, _| 0.0,
-                    |known, avail| {
-                        let mut t = TSize::ZERO;
-                        if let (Some(w), Some(h)) = (known.width, known.height) {
-                            return TSize {
-                                width: w,
-                                height: h,
+                Some(&mut c) => {
+                    let i = via.map_or(c, |v| v[c]);
+                    taffy::compute_leaf_layout(
+                        inputs,
+                        style,
+                        |_, _| 0.0,
+                        |known, avail| {
+                            let mut t = TSize::ZERO;
+                            if let (Some(w), Some(h)) = (known.width, known.height) {
+                                return TSize {
+                                    width: w,
+                                    height: h,
+                                };
+                            }
+                            let narrowest = known.width.is_none()
+                                && matches!(avail.width, AvailableSpace::MinContent);
+                            let max = known.width.or(match avail.width {
+                                AvailableSpace::Definite(w) => Some(w),
+                                AvailableSpace::MinContent => Some(0.0),
+                                AvailableSpace::MaxContent => None,
+                            });
+                            let l = if narrowest {
+                                let spec = Spec::of(&nodes[i].props, mono);
+                                caches[i].narrowest(fonts, stats, &spec)
+                            } else {
+                                shape(fonts, stats, &mut caches[i], &nodes[i].props, mono, max)
                             };
-                        }
-                        let narrowest = known.width.is_none()
-                            && matches!(avail.width, AvailableSpace::MinContent);
-                        let max = known.width.or(match avail.width {
-                            AvailableSpace::Definite(w) => Some(w),
-                            AvailableSpace::MinContent => Some(0.0),
-                            AvailableSpace::MaxContent => None,
-                        });
-                        let l = if narrowest {
-                            let spec = Spec::of(&nodes[i].props, mono);
-                            caches[i].narrowest(fonts, stats, &spec)
-                        } else {
-                            shape(fonts, stats, &mut caches[i], &nodes[i].props, mono, max)
-                        };
-                        t.width = known.width.unwrap_or(l.size.w);
-                        t.height = known.height.unwrap_or(l.size.h);
-                        t
-                    },
-                ),
+                            t.width = known.width.unwrap_or(l.size.w);
+                            t.height = known.height.unwrap_or(l.size.h);
+                            t
+                        },
+                    )
+                }
                 None => taffy::compute_leaf_layout(inputs, style, |_, _| 0.0, |_, _| TSize::ZERO),
             }
         },
@@ -2514,6 +2526,7 @@ fn collect<S>(
     i: usize,
     origin: Point,
     ids: &[taffy::NodeId],
+    touched: Option<&[bool]>,
 ) {
     let l = tree.layout(ids[i]).expect("every node was placed");
     let rect = Rect::new(
@@ -2529,6 +2542,15 @@ fn collect<S>(
         l.padding.bottom,
         l.padding.left,
     ];
+    if let Some(t) = touched
+        && !t[i]
+        && nodes[i].rect == rect
+        && nodes[i].border == border
+        && nodes[i].padding == padding
+    {
+        // Nothing in this subtree changed and it is where it was: what it holds is as it was.
+        return;
+    }
     let text = nodes[i].props.text.is_some().then(|| {
         let inner = rect.w - border[1] - border[3] - padding[1] - padding[3];
         shape(
@@ -2597,6 +2619,7 @@ fn collect<S>(
             c,
             rect.origin(),
             ids,
+            touched,
         );
     }
 }

@@ -71,6 +71,9 @@ pub(crate) struct Node<S> {
     pub selected: Option<std::ops::Range<usize>>,
     /// Where an overlay went, and what it was placed against.
     pub placed: Option<OverlayAt>,
+    /// The node is new, or what places it or shapes its text changed since the nodes were last
+    /// placed: its flex layout is to be measured again.
+    pub relayout: bool,
 }
 
 impl<S> Node<S> {
@@ -102,6 +105,7 @@ impl<S> Node<S> {
             picture: None,
             selected: None,
             placed: None,
+            relayout: true,
         }
     }
 
@@ -392,6 +396,7 @@ impl<S> Recon<'_, S> {
             Some(mut n) => {
                 if !layout_eq(&n.props, &props) || n.leaving {
                     self.changed = true;
+                    n.relayout = true;
                 }
                 n.leaving = false;
                 n.props = props;
