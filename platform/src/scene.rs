@@ -23,6 +23,7 @@ use winit::window::{CursorIcon, Theme, Window, WindowId as WinitId};
 use crate::a11y::{HostEvent, Tool};
 use crate::dock::{self, StatusItem};
 use crate::drive::{Drive, Turn};
+use crate::front::{self, WindowState};
 use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
 use crate::input;
@@ -30,7 +31,7 @@ use crate::lifetime::{self, Life, Lifetime};
 use crate::menu::{self, MenuBar, Tray};
 use crate::panel::{self, WindowOptions};
 use crate::system;
-use crate::windows::{SharedScene, WindowCommand, WindowId, Windows};
+use crate::windows::{MenuTarget, SharedScene, WindowCommand, WindowId, Windows, route_menu};
 
 /// The pointer shape an element asks for while the pointer is over it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -254,6 +255,14 @@ pub trait Scene {
     /// number it was given in `Item::id`.
     fn menu_chosen(&mut self, _id: u32) {}
 
+    /// An item of the menu bar that shows `chord` was chosen (or its chord pressed) while this
+    /// window, which is not the first, has the keys: the window runs its own shortcut for the
+    /// chord and says `true`, or says `false` and the item goes to the first window's
+    /// `menu_chosen`. The first window's scene is never asked this.
+    fn shortcut_chosen(&mut self, _chord: &KeyEvent) -> bool {
+        false
+    }
+
     /// The text that has the keys is to do what `command` says (a menu item or its chord).
     /// True when it did something. Called on the scene of the window that has the keys.
     fn edit(&mut self, _command: EditCommand) -> bool {
@@ -429,6 +438,8 @@ struct Host {
     gpu: Option<Gpu>,
     /// The open windows, by the name the system gives them.
     wins: HashMap<WinitId, Win>,
+    /// The window that has the keys, when one of the application's has them.
+    key: Option<WinitId>,
     /// The system's name of each open window, by the app's.
     ids: HashMap<WindowId, WinitId>,
     /// What scenes ask of the host about windows, emptied at the end of each turn of the loop.
@@ -817,6 +828,9 @@ impl Host {
             self.main.size = Size::new(pw as f32 / win.scale, ph as f32 / win.scale);
         }
         self.ids.remove(&win.id);
+        if self.key == Some(winit_id) {
+            self.key = None;
+        }
         let Win {
             scene,
             surf,
@@ -863,7 +877,7 @@ impl Host {
                             self.close(winit_id);
                         }
                     }
-                    WindowCommand::ShowMain => self.reopen_main(el),
+                    WindowCommand::Front(id) => self.bring_forward(el, id),
                     WindowCommand::Badge(label) => dock::set_badge(label.as_deref()),
                     WindowCommand::Quit => self.life.quit(),
                 }
@@ -915,19 +929,49 @@ impl Host {
         }
     }
 
-    /// An item of the menu bar or the status item's menu was chosen: the first scene does what it
-    /// stands for.
+    /// An item of the menu bar or the status item's menu was chosen: the window that has the keys
+    /// is offered the chord of the item, and the first scene does what it stands for when that
+    /// window has no shortcut for it (see `route_menu`). A status item's menu is the
+    /// application's: it goes to the first scene whatever has the keys.
     fn menu_chosen(&mut self, id: u32) {
-        if let Ok(mut scene) = self.main.scene.try_borrow_mut() {
-            scene.menu_chosen(id);
-        }
-        if let Some(win) = self
-            .ids
-            .get(&WindowId::MAIN)
-            .and_then(|w| self.wins.get_mut(w))
-        {
+        let key = self
+            .key
+            .and_then(|k| self.wins.get(&k))
+            .map(|w| Rc::clone(&w.scene));
+        let chord = menu::chord_of(id);
+        let target = route_menu(key.as_ref(), &self.main.scene, id, chord.as_ref());
+        let told = match target {
+            MenuTarget::KeyWindow => self.key,
+            MenuTarget::Main => self.ids.get(&WindowId::MAIN).copied(),
+        };
+        if let Some(win) = told.and_then(|w| self.wins.get_mut(&w)) {
             win.after_input();
         }
+    }
+
+    /// Brings the window `id` forward (`front::steps`): the main window is opened again when it
+    /// is closed and the application runs on. A window the host has none for is ignored.
+    fn bring_forward(&mut self, el: &ActiveEventLoop, id: WindowId) {
+        let Some(winit_id) = self.ids.get(&id).copied() else {
+            if id == WindowId::MAIN {
+                self.reopen_main(el);
+            }
+            return;
+        };
+        let Some(win) = self.wins.get(&winit_id) else {
+            return;
+        };
+        let state = WindowState {
+            open: true,
+            minimised: win.surf.window.is_minimized().unwrap_or(false),
+            app_active: front::app_active(),
+            key: self.key == Some(winit_id),
+            activating: win
+                .scene
+                .try_borrow()
+                .is_ok_and(|scene| scene.window_options().activating),
+        };
+        front::apply(&win.surf.window, &front::steps(state));
     }
 
     /// Draws the window and lets the self-drive know when it is the main window.
@@ -1108,6 +1152,9 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::Focused(focused) => {
                 if focused {
                     win.sync_reduced_motion();
+                    self.key = Some(id);
+                } else if self.key == Some(id) {
+                    self.key = None;
                 }
                 win.scene.borrow_mut().focus_changed(focused);
                 win.after_input();
@@ -1239,6 +1286,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         wins: HashMap::new(),
         ids: HashMap::new(),
         windows: Windows::new(),
+        key: None,
         error: None,
         drive: Drive::from_env()?,
         proxy,

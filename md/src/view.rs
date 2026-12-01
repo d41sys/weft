@@ -200,9 +200,11 @@ fn heading<S: 'static>(level: u8, runs: &[Run], key: String, cx: &Ctx<S>) -> El<
         t.colors.text_strong
     };
     let c = Ctx { ink, ..*cx };
-    let m = p.heading_margin[usize::from(level.clamp(1, 6) - 1)];
+    let at = usize::from(level.clamp(1, 6) - 1);
+    let m = p.heading_margin[at];
     runs_el(runs, h.size, h.line, &c, key)
         .role(Role::Heading)
+        .letter_spacing(p.heading_tracking[at])
         .weight(p.heading_weight)
         .pad_edges(Edges {
             top: m.above,

@@ -81,17 +81,29 @@ settle
 expect-missing details-body
 
 # Alt and an arrow moves the focused item one place: Draft goes below Review.
-expect Draft y = 781
+expect Draft y = 853
 focus Draft
 key ArrowDown alt
 settle
-expect Review y = 781
-expect Draft y = 821
+expect Review y = 853
+expect Draft y = 893
 # Dragging an item onto the upper half of another puts it before that one.
-drag 400 837 400 785
+drag 400 909 400 857
 settle
-expect Draft y = 781
-expect Review y = 821
+expect Draft y = 853
+expect Review y = 893
+# A disclosure with a summary of its own opens by the press and by the keys as the plain one does.
+expect-missing more-body
+press more/summary
+settle
+expect more-body w > 0
+focus more/summary
+key Enter
+settle
+expect-missing more-body
+key Space
+settle
+expect more-body w > 0
 press details/summary
 settle
 snapshot buttons-clicks-light

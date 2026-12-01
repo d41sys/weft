@@ -1218,6 +1218,7 @@ impl<S> Runtime<S> {
                 Request::CloseWindow(id) => self.close_asked(id),
                 Request::Quit => self.ask_app(AppRequest::Quit),
                 Request::ShowMain => self.ask_app(AppRequest::ShowMain),
+                Request::BringForward(id) => self.ask_app(AppRequest::BringForward(id)),
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
             }
         }

@@ -263,6 +263,9 @@ pub struct Prose {
     /// Room added above and below a heading, by level (1 to 6, so `heading_margin[0]` is the
     /// `h1`'s). It comes on top of `gap`, which is between every two blocks; none by default.
     pub heading_margin: [Margin; 6],
+    /// Room added after each letter of a heading, in px, by level (1 to 6, so `heading_tracking[0]`
+    /// is the `h1`'s): negative tightens a large heading. None by default.
+    pub heading_tracking: [f32; 6],
     /// Room added above and below a thematic break (`---`), on top of `gap`.
     pub rule_margin: Margin,
     /// The width of the bar at the side of a block quote.
@@ -304,6 +307,12 @@ impl Prose {
     /// The same margins above and below the headings of every level.
     pub fn heading_margins(mut self, margin: Margin) -> Prose {
         self.heading_margin = [margin; 6];
+        self
+    }
+
+    /// The same letter spacing, in px, for the headings of every level.
+    pub fn heading_trackings(mut self, px: f32) -> Prose {
+        self.heading_tracking = [px; 6];
         self
     }
 }
@@ -440,7 +449,7 @@ blend_fields! {
     Scrollbar { width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade }
     Prose {
         gap, gap_tight, indent, marker_w, h1, h2, h3, h4, h5, h6, heading_weight,
-        heading_margin, rule_margin, quote_bar, quote_pad_x, quote_pad_y, quote_bar_pad_y,
+        heading_margin, heading_tracking, rule_margin, quote_bar, quote_pad_x, quote_pad_y, quote_bar_pad_y,
         quote_text, code_pad_x, code_pad_y, cell_text, cell_pad,
     }
     Margin { above, below }
@@ -512,6 +521,7 @@ fn shared_prose() -> Prose {
         h6: size(13.0, 20.0),
         heading_weight: 700,
         heading_margin: [Margin::new(0.0, 0.0); 6],
+        heading_tracking: [0.0; 6],
         rule_margin: Margin::new(0.0, 0.0),
         quote_bar: 3.0,
         quote_pad_x: 12.0,

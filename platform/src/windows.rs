@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use weft_base::Size;
 
-use crate::scene::Scene;
+use crate::scene::{KeyEvent, Scene};
 
 /// A window of the host, named by the app. `WindowId::MAIN` is the window `run_scene` opens.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -32,8 +32,9 @@ pub(crate) enum WindowCommand {
         scene: SharedScene,
     },
     Close(WindowId),
-    /// Opens the main window again if it is closed.
-    ShowMain,
+    /// Brings the window forward: opens the main window again if it is closed, and for a window
+    /// that is open takes it out of the Dock and puts it in front (`front::steps`).
+    Front(WindowId),
     /// The badge on the Dock icon.
     Badge(Option<String>),
     /// Ends the run.
@@ -70,10 +71,20 @@ impl Windows {
         self.queue.borrow_mut().push(WindowCommand::Close(id));
     }
 
-    /// Asks for the main window (`WindowId::MAIN`, the one `run_scene` opened) to be opened again
-    /// when it was closed while the application kept running. Ignored while it is open.
+    /// Asks for the window to be brought forward: out of the Dock if it was minimised, above
+    /// the other windows with the keys, and, when it is a window that activates the application
+    /// and the application is behind other programs, the application made the active one. A
+    /// window that is in front already is left as it is. Only the main window can be opened by
+    /// this, when it was closed while the application kept running; an id the host has no
+    /// window for is ignored.
+    pub fn bring_forward(&self, id: WindowId) {
+        self.queue.borrow_mut().push(WindowCommand::Front(id));
+    }
+
+    /// `bring_forward` for the main window (`WindowId::MAIN`, the one `run_scene` opened), which
+    /// is opened again when it was closed while the application kept running.
     pub fn show_main(&self) {
-        self.queue.borrow_mut().push(WindowCommand::ShowMain);
+        self.bring_forward(WindowId::MAIN);
     }
 
     /// Puts `label` on the application's Dock icon; `None` takes it off.
@@ -91,6 +102,43 @@ impl Windows {
     pub(crate) fn take(&self) -> Vec<WindowCommand> {
         std::mem::take(&mut *self.queue.borrow_mut())
     }
+}
+
+/// Who an item of the menu bar went to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MenuTarget {
+    /// The window that has the keys, which had a shortcut for the item's chord.
+    KeyWindow,
+    /// The first window, which owns the menu bar.
+    Main,
+}
+
+/// Tells the scenes that an item of the menu bar was chosen: the window that has the keys
+/// (`key`) first, then the main window (`main`), which owns the bar.
+///
+/// An item numbered by the main scene can be run by it alone; but an item that shows a chord
+/// stands for that chord, and a window other than the main one that has the keys may have its
+/// own shortcut for it (`Scene::shortcut_chosen`). That window answers first. When it has none,
+/// or no window has the keys, or the main window has them, the item goes to the main scene as
+/// `Scene::menu_chosen(id)`. A scene that is borrowed at the moment (it is running) is passed
+/// over.
+pub fn route_menu(
+    key: Option<&SharedScene>,
+    main: &SharedScene,
+    id: u32,
+    chord: Option<&KeyEvent>,
+) -> MenuTarget {
+    if let (Some(key), Some(chord)) = (key, chord)
+        && !std::ptr::addr_eq(Rc::as_ptr(key), Rc::as_ptr(main))
+        && let Ok(mut scene) = key.try_borrow_mut()
+        && scene.shortcut_chosen(chord)
+    {
+        return MenuTarget::KeyWindow;
+    }
+    if let Ok(mut scene) = main.try_borrow_mut() {
+        scene.menu_chosen(id);
+    }
+    MenuTarget::Main
 }
 
 #[cfg(test)]
@@ -199,7 +247,7 @@ mod tests {
         let taken = windows.take();
         assert_eq!(taken.len(), 4);
         assert!(matches!(&taken[0], WindowCommand::Badge(Some(b)) if b == "3"));
-        assert!(matches!(taken[1], WindowCommand::ShowMain));
+        assert!(matches!(taken[1], WindowCommand::Front(WindowId::MAIN)));
         assert!(matches!(taken[2], WindowCommand::Badge(None)));
         assert!(matches!(taken[3], WindowCommand::Quit));
     }
@@ -239,5 +287,133 @@ mod tests {
             panic!("an open");
         };
         assert!(Rc::ptr_eq(queued, &scene));
+    }
+
+    /// A scene that writes down what it is told about the menu, and whether it takes chords.
+    struct Rec {
+        name: &'static str,
+        takes: bool,
+        log: Rc<RefCell<Vec<String>>>,
+        list: DisplayList,
+        fonts: FontSystem,
+    }
+
+    impl Rec {
+        fn shared(name: &'static str, takes: bool, log: &Rc<RefCell<Vec<String>>>) -> SharedScene {
+            Rc::new(RefCell::new(Rec {
+                name,
+                takes,
+                log: Rc::clone(log),
+                list: DisplayList::default(),
+                fonts: FontSystem::default(),
+            }))
+        }
+    }
+
+    impl Scene for Rec {
+        fn resize(&mut self, _: Size, _: f32) {}
+        fn set_dark(&mut self, _: bool) {}
+        fn set_reduced_motion(&mut self, _: bool) {}
+        fn pointer_move(&mut self, _: Point) {}
+        fn pointer_leave(&mut self) {}
+        fn pointer_down(&mut self, _: Point, _: u8, _: Mods) {}
+        fn pointer_up(&mut self, _: Point) {}
+        fn wheel(&mut self, _: Point, _: f32, _: f32) {}
+        fn key_down(&mut self, _: &KeyEvent) {}
+        fn cursor(&self) -> Cursor {
+            Cursor::Default
+        }
+        fn is_dirty(&self) -> bool {
+            false
+        }
+        fn menu_chosen(&mut self, id: u32) {
+            self.log
+                .borrow_mut()
+                .push(format!("{} menu {id}", self.name));
+        }
+        fn shortcut_chosen(&mut self, chord: &KeyEvent) -> bool {
+            self.log
+                .borrow_mut()
+                .push(format!("{} chord {}", self.name, chord.key));
+            self.takes
+        }
+        fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {
+            (&self.list, &mut self.fonts)
+        }
+    }
+
+    #[test]
+    fn a_menu_item_is_offered_to_the_key_window_and_then_goes_to_the_main_one() {
+        let log = Rc::new(RefCell::new(Vec::new()));
+        let (main, key) = (
+            Rec::shared("main", true, &log),
+            Rec::shared("key", true, &log),
+        );
+        let chord = KeyEvent::new("n").cmd();
+        // The key window has a shortcut for it: the main window hears nothing.
+        assert_eq!(
+            route_menu(Some(&key), &main, 3, Some(&chord)),
+            MenuTarget::KeyWindow
+        );
+        assert_eq!(*log.borrow(), ["key chord n"]);
+        log.borrow_mut().clear();
+
+        // It has none: the item goes to the main window, after the key window was asked.
+        let key = Rec::shared("key", false, &log);
+        assert_eq!(
+            route_menu(Some(&key), &main, 3, Some(&chord)),
+            MenuTarget::Main
+        );
+        assert_eq!(*log.borrow(), ["key chord n", "main menu 3"]);
+        log.borrow_mut().clear();
+
+        // An item with no chord cannot be a window's shortcut: straight to the main window.
+        assert_eq!(route_menu(Some(&key), &main, 4, None), MenuTarget::Main);
+        assert_eq!(*log.borrow(), ["main menu 4"]);
+        log.borrow_mut().clear();
+
+        // No window has the keys: the main window.
+        assert_eq!(route_menu(None, &main, 5, Some(&chord)), MenuTarget::Main);
+        assert_eq!(*log.borrow(), ["main menu 5"]);
+    }
+
+    #[test]
+    fn the_main_window_is_not_asked_for_a_chord_when_it_has_the_keys() {
+        let log = Rc::new(RefCell::new(Vec::new()));
+        let main = Rec::shared("main", true, &log);
+        let chord = KeyEvent::new("n").cmd();
+        assert_eq!(
+            route_menu(Some(&main), &main, 1, Some(&chord)),
+            MenuTarget::Main
+        );
+        assert_eq!(*log.borrow(), ["main menu 1"]);
+    }
+
+    #[test]
+    fn a_window_that_is_running_is_passed_over() {
+        let log = Rc::new(RefCell::new(Vec::new()));
+        let (main, key) = (
+            Rec::shared("main", true, &log),
+            Rec::shared("key", true, &log),
+        );
+        let chord = KeyEvent::new("n").cmd();
+        let busy = key.borrow_mut();
+        assert_eq!(
+            route_menu(Some(&key), &main, 2, Some(&chord)),
+            MenuTarget::Main
+        );
+        drop(busy);
+        assert_eq!(*log.borrow(), ["main menu 2"]);
+    }
+
+    #[test]
+    fn a_window_is_brought_forward_by_the_ask_of_any_scene() {
+        let windows = Windows::new();
+        windows.bring_forward(WindowId(4));
+        windows.show_main();
+        let taken = windows.take();
+        assert_eq!(taken.len(), 2);
+        assert!(matches!(taken[0], WindowCommand::Front(WindowId(4))));
+        assert!(matches!(taken[1], WindowCommand::Front(WindowId::MAIN)));
     }
 }

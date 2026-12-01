@@ -251,6 +251,34 @@ fn a_panel_says_how_it_wants_to_appear_before_it_is_opened() {
 }
 
 #[test]
+fn a_panel_can_be_placed_by_an_anchor_point_and_a_fraction_of_the_screen() {
+    use weft::{Anchor, WindowPlace};
+    use weft_platform::{Area, place_anchored};
+
+    // A launcher: its top edge a sixth of the way down the visible frame, centred across it.
+    let place = WindowPlace::PointerScreenAnchored {
+        anchor: Anchor::TOP,
+        x: 0.5,
+        y: 1.0 / 6.0,
+    };
+    let panel = palette().place(place);
+    let options = weft_platform::Scene::window_options(&*panel.runtime());
+    assert_eq!(options.place, place);
+    assert_ne!(
+        options.place,
+        WindowPlace::PointerScreen {
+            x: 0.5,
+            y: 1.0 / 6.0
+        }
+    );
+    // What the host does with it, on a screen whose visible frame is below the menu bar.
+    let visible = Area::new(0.0, 0.0, 1440.0, 875.0);
+    let (x, y) = place_anchored(visible, (520.0, 64.0), Anchor::TOP, 0.5, 1.0 / 6.0);
+    assert_eq!(x, 460.0);
+    assert!((875.0 - (y + 64.0) - 875.0 / 6.0).abs() < 1e-9, "{y}");
+}
+
+#[test]
 fn a_panel_closes_when_it_loses_the_keys_and_opens_again_as_it_was() {
     use weft_platform::Scene;
 

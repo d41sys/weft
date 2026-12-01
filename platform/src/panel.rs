@@ -50,6 +50,36 @@ pub enum WindowPlace {
     /// middle, `(0.5, 0.3)` is above it, where a launcher sits. The window is kept inside the
     /// area.
     PointerScreen { x: f32, y: f32 },
+    /// On the screen the pointer is on, with the `anchor` point of the window (its top edge
+    /// and middle, say) at `x` and `y` of the screen's usable area, each from 0 to 1 from the
+    /// left and from the top. A launcher whose top edge is a sixth of the way down, in the
+    /// middle of the width, is `anchor: Anchor::TOP, x: 0.5, y: 1.0 / 6.0`. The window is kept
+    /// inside the area.
+    PointerScreenAnchored { anchor: Anchor, x: f32, y: f32 },
+}
+
+/// A point of a window, as fractions of its size from the left and from the top: `(0, 0)` is its
+/// top left corner, `(0.5, 0)` the middle of its top edge, `(0.5, 0.5)` its middle.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Anchor {
+    pub x: f32,
+    pub y: f32,
+}
+
+impl Anchor {
+    pub const CENTER: Anchor = Anchor { x: 0.5, y: 0.5 };
+    pub const TOP: Anchor = Anchor { x: 0.5, y: 0.0 };
+    pub const BOTTOM: Anchor = Anchor { x: 0.5, y: 1.0 };
+    pub const LEFT: Anchor = Anchor { x: 0.0, y: 0.5 };
+    pub const RIGHT: Anchor = Anchor { x: 1.0, y: 0.5 };
+    pub const TOP_LEFT: Anchor = Anchor { x: 0.0, y: 0.0 };
+    pub const TOP_RIGHT: Anchor = Anchor { x: 1.0, y: 0.0 };
+    pub const BOTTOM_LEFT: Anchor = Anchor { x: 0.0, y: 1.0 };
+    pub const BOTTOM_RIGHT: Anchor = Anchor { x: 1.0, y: 1.0 };
+
+    pub const fn new(x: f32, y: f32) -> Anchor {
+        Anchor { x, y }
+    }
 }
 
 /// The options of one window.
@@ -131,12 +161,37 @@ pub fn screen_under(screens: &[Screen], pointer: (f64, f64)) -> Option<&Screen> 
 /// from 0 to 1 from the left and from the top, moved the least that keeps it inside `area`. A
 /// window too big for the area is put at its left and its top.
 pub fn place_in(area: Area, size: (f64, f64), fx: f64, fy: f64) -> (f64, f64) {
+    place_anchored(area, size, Anchor::CENTER, fx, fy)
+}
+
+/// The bottom left corner of a window of `size` whose `anchor` point is at `(fx, fy)` of `area`,
+/// each from 0 to 1 from the left and from the top (a fraction beyond is held to the edge), moved
+/// the least that keeps the window inside `area`. A window too big for the area is put at its
+/// left and its top.
+pub fn place_anchored(
+    area: Area,
+    size: (f64, f64),
+    anchor: Anchor,
+    fx: f64,
+    fy: f64,
+) -> (f64, f64) {
     let (fx, fy) = (fx.clamp(0.0, 1.0), fy.clamp(0.0, 1.0));
-    let x = area.x + fx * area.w - size.0 / 2.0;
-    let y = area.y + (1.0 - fy) * area.h - size.1 / 2.0;
+    let (ax, ay) = (
+        f64::from(anchor.x).clamp(0.0, 1.0),
+        f64::from(anchor.y).clamp(0.0, 1.0),
+    );
+    // The y of the system goes up: the window's bottom is its height under the anchor's row.
+    let x = area.x + fx * area.w - ax * size.0;
+    let y = area.y + (1.0 - fy) * area.h - (1.0 - ay) * size.1;
     let x = x.min(area.x + area.w - size.0).max(area.x);
     let y = y.max(area.y).min(area.y + area.h - size.1);
     (x, y)
+}
+
+/// The system's window of `window`.
+#[cfg(target_os = "macos")]
+pub(crate) fn ns_window(window: &Window) -> Option<objc2::rc::Retained<objc2::runtime::AnyObject>> {
+    imp::ns_window(window)
 }
 
 /// Sets what the options say about `window`, which is not shown yet.
@@ -156,7 +211,7 @@ mod imp {
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use winit::window::Window;
 
-    use super::{Area, Screen, WindowOptions, WindowPlace, place_in, screen_under};
+    use super::{Area, Screen, WindowOptions, WindowPlace, place_anchored, screen_under};
 
     /// The style bit that makes a panel not activate the application.
     const NONACTIVATING_PANEL: usize = 1 << 7;
@@ -191,7 +246,7 @@ mod imp {
         Some(b.register())
     });
 
-    fn ns_window(window: &Window) -> Option<Retained<AnyObject>> {
+    pub(super) fn ns_window(window: &Window) -> Option<Retained<AnyObject>> {
         let handle = window.window_handle().ok()?;
         let RawWindowHandle::AppKit(h) = handle.as_raw() else {
             return None;
@@ -240,6 +295,30 @@ mod imp {
         (p.x, p.y)
     }
 
+    /// Moves `win` so that its `anchor` is at `(x, y)` of the usable area of the screen the
+    /// pointer is on.
+    ///
+    /// # Safety
+    /// `win` is a window, and this runs on the main thread.
+    unsafe fn place_on_pointer_screen(win: &AnyObject, anchor: super::Anchor, x: f32, y: f32) {
+        let screens = screens();
+        let Some(screen) = screen_under(&screens, pointer()) else {
+            return;
+        };
+        // SAFETY: plain getter and setter of the window (see the caller).
+        unsafe {
+            let frame: NSRect = msg_send![win, frame];
+            let (ox, oy) = place_anchored(
+                screen.visible,
+                (frame.size.width, frame.size.height),
+                anchor,
+                f64::from(x),
+                f64::from(y),
+            );
+            let _: () = msg_send![win, setFrameOrigin: NSPoint::new(ox, oy)];
+        }
+    }
+
     pub(super) fn prepare(window: &Window, options: &WindowOptions) {
         let Some(win) = ns_window(window) else {
             return;
@@ -271,17 +350,10 @@ mod imp {
                     let _: () = msg_send![&*win, center];
                 }
                 WindowPlace::PointerScreen { x, y } => {
-                    let screens = screens();
-                    if let Some(screen) = screen_under(&screens, pointer()) {
-                        let frame: NSRect = msg_send![&*win, frame];
-                        let (ox, oy) = place_in(
-                            screen.visible,
-                            (frame.size.width, frame.size.height),
-                            f64::from(x),
-                            f64::from(y),
-                        );
-                        let _: () = msg_send![&*win, setFrameOrigin: NSPoint::new(ox, oy)];
-                    }
+                    place_on_pointer_screen(&win, super::Anchor::CENTER, x, y);
+                }
+                WindowPlace::PointerScreenAnchored { anchor, x, y } => {
+                    place_on_pointer_screen(&win, anchor, x, y);
                 }
             }
         }
@@ -382,5 +454,69 @@ mod tests {
         assert_eq!(place_in(area, (400.0, 200.0), -3.0, 7.0), (0.0, 0.0));
         // Too big: its left and its top are the area's.
         assert_eq!(place_in(area, (1200.0, 900.0), 0.5, 0.5), (0.0, -100.0));
+    }
+
+    #[test]
+    fn a_window_is_put_by_an_anchor_point_and_a_fraction_of_the_visible_frame() {
+        // The visible frame of a screen with a menu bar: 25 px less at the top.
+        let sc = screen(0.0, 0.0, 1440.0, 900.0, 25.0);
+        let size = (600.0, 80.0);
+        // The top edge a sixth of the way down the visible frame, in the middle of its width.
+        let (x, y) = place_anchored(sc.visible, size, Anchor::TOP, 0.5, 1.0 / 6.0);
+        assert_eq!(x, 420.0);
+        // 875 high; the top edge is 875 / 6 below its top, the bottom a window's height under.
+        let top = sc.visible.y + sc.visible.h - 875.0 / 6.0;
+        assert!((y + size.1 - top).abs() < 1e-9, "{y}");
+        // The anchor is what stays at the fraction, whatever the size.
+        for size in [(300.0, 40.0), (900.0, 200.0)] {
+            let (x, y) = place_anchored(sc.visible, size, Anchor::TOP, 0.5, 0.25);
+            assert!((x + size.0 / 2.0 - 720.0).abs() < 1e-9);
+            assert!((y + size.1 - (sc.visible.h - 875.0 / 4.0)).abs() < 1e-9);
+        }
+        // The centre anchor is `place_in`.
+        for (fx, fy) in [(0.5, 0.5), (0.3, 0.7), (0.0, 1.0)] {
+            assert_eq!(
+                place_anchored(sc.visible, size, Anchor::CENTER, fx, fy),
+                place_in(sc.visible, size, fx, fy)
+            );
+        }
+        // A corner anchor puts that corner on the point.
+        let area = Area::new(0.0, 0.0, 1000.0, 800.0);
+        let (x, y) = place_anchored(area, (200.0, 100.0), Anchor::TOP_RIGHT, 0.75, 0.5);
+        assert_eq!((x + 200.0, y + 100.0), (750.0, 400.0));
+        let (x, y) = place_anchored(area, (200.0, 100.0), Anchor::BOTTOM_LEFT, 0.25, 0.5);
+        assert_eq!((x, y), (250.0, 400.0));
+        let (x, y) = place_anchored(area, (200.0, 100.0), Anchor::new(0.25, 0.75), 0.5, 0.5);
+        assert_eq!((x + 50.0, y + 25.0), (500.0, 400.0));
+    }
+
+    #[test]
+    fn an_anchored_window_is_on_the_screen_the_pointer_is_on_and_kept_inside() {
+        // Two screens: the second is to the right and lower, and has a Dock at its bottom.
+        let screens = [
+            screen(0.0, 0.0, 1440.0, 900.0, 25.0),
+            Screen {
+                frame: Area::new(1440.0, -180.0, 1920.0, 1080.0),
+                visible: Area::new(1440.0, -100.0, 1920.0, 955.0),
+            },
+        ];
+        let size = (800.0, 100.0);
+        let on = |pointer| {
+            let s = screen_under(&screens, pointer).expect("a screen");
+            place_anchored(s.visible, size, Anchor::TOP, 0.5, 1.0 / 6.0)
+        };
+        let (x0, y0) = on((200.0, 400.0));
+        assert_eq!(x0, 320.0);
+        assert!((y0 + 100.0 - (875.0 - 875.0 / 6.0)).abs() < 1e-9, "{y0}");
+        let (x1, y1) = on((2000.0, 0.0));
+        assert_eq!(x1, 1440.0 + 560.0);
+        assert!((y1 + 100.0 - (855.0 - 955.0 / 6.0)).abs() < 1e-9, "{y1}");
+        // A fraction beyond the edges is held to them, and a window that does not fit is put at
+        // the left and the top.
+        let area = screens[0].visible;
+        let (x, y) = place_anchored(area, size, Anchor::TOP_LEFT, -2.0, -2.0);
+        assert_eq!((x, y), (0.0, 875.0 - 100.0));
+        let (x, y) = place_anchored(area, (2000.0, 1000.0), Anchor::TOP, 0.5, 0.2);
+        assert_eq!((x, y), (0.0, 875.0 - 1000.0));
     }
 }
