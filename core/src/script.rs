@@ -101,12 +101,15 @@
 //! or `set_size`, `position` (counted from 1), `x y w h` (numbers). Elements that are only
 //! structure have no node of their own, and so can be found only when they have a key.
 //!
-//! `snapshot <name>` writes `<name>.png` and `<name>.json` in `Options::snapshots` when
+//! `snapshot <name>` writes `<name>.png` and `<name>.tree` in `Options::snapshots` when
 //! `Options::update` is set (the command line sets it with `WEFT_UPDATE_SNAPSHOTS=1`);
-//! otherwise it compares with them. The tree must be equal. The picture must have the same size
-//! and at most [`PICTURE_TOLERANCE`] of its pixels may differ by more than [`CHANNEL_TOLERANCE`]
-//! in any channel. A picture that does not match is written next to its golden as
-//! `<name>.actual.png`, and a tree as `<name>.actual.json`.
+//! otherwise it compares with them. The tree is stored one element to a line, with numbers
+//! rounded to hundredths of a pixel and what says nothing left out (see `tree_text`), and
+//! must be equal. A golden tree written as `<name>.json` (the whole tree as JSON) is still read
+//! when there is no `<name>.tree`, and an update replaces it. The picture must have the same
+//! size and at most [`PICTURE_TOLERANCE`] of its pixels may differ by more than
+//! [`CHANNEL_TOLERANCE`] in any channel. A picture that does not match is written next to its
+//! golden as `<name>.actual.png`, and a tree as `<name>.actual.tree`.
 //!
 //! The whole script is read before anything runs, so a typo on the last line stops it before
 //! the first. A failing line stops the run with an error that prints as `file:line: message`.
@@ -128,7 +131,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use weft_gfx::{RgbaImage, encode_png};
 
-use crate::{KeyEvent, Mods, Runtime, SchemeChoice};
+use crate::{KeyEvent, Mods, Runtime, SchemeChoice, tree_text};
 
 /// The share of a picture's pixels that may differ from the golden.
 pub const PICTURE_TOLERANCE: f64 = 0.005;
@@ -1212,7 +1215,7 @@ fn execute<S>(
         Cmd::A11y(on) => rt.set_a11y_active(*on),
         Cmd::A11yDump(path) => {
             let tree = rt.a11y_json().ok_or(NO_TOOL)?;
-            write(path, tree_text(&tree).as_bytes())?;
+            write(path, pretty_tree(&tree).as_bytes())?;
         }
         Cmd::ExpectA11y {
             key,
@@ -1347,7 +1350,7 @@ fn execute<S>(
                 report.pictures_skipped += 1;
             }
         }
-        Cmd::Tree(path) => write(path, tree_text(&rt.tree()).as_bytes())?,
+        Cmd::Tree(path) => write(path, pretty_tree(&rt.tree()).as_bytes())?,
         Cmd::Snapshot(name) => snapshot(rt, name, opts, report)?,
     }
     Ok(())
@@ -1468,7 +1471,7 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
 
 // ---- Snapshots ----
 
-fn tree_text(tree: &Value) -> String {
+fn pretty_tree(tree: &Value) -> String {
     let mut text = serde_json::to_string_pretty(tree).expect("a tree is JSON");
     text.push('\n');
     text
@@ -1596,13 +1599,11 @@ fn snapshot<S>(
 ) -> Result<(), String> {
     let dir = &opts.snapshots;
     let png_path = dir.join(format!("{name}.png"));
-    let json_path = dir.join(format!("{name}.json"));
+    let tree_path = dir.join(format!("{name}.tree"));
+    let old_tree_path = dir.join(format!("{name}.json"));
     let actual_png = dir.join(format!("{name}.actual.png"));
-    let actual_json = dir.join(format!("{name}.actual.json"));
-    // The golden is read back from text, so the tree is compared as text too: a number that
-    // does not survive being written and read (an f32 as f64) would differ from itself.
-    let tree = serde_json::from_str::<Value>(&tree_text(&rt.tree()))
-        .map_err(|e| format!("cannot read the tree back: {e}"))?;
+    let actual_tree = dir.join(format!("{name}.actual.tree"));
+    let tree = tree_text::normalize(&rt.tree());
     let picture = if opts.pictures {
         Some(rt.snapshot()?)
     } else {
@@ -1611,31 +1612,47 @@ fn snapshot<S>(
     };
 
     if opts.update {
-        write(&json_path, tree_text(&tree).as_bytes())?;
+        write(&tree_path, tree_text::encode(&tree).as_bytes())?;
+        let _ = std::fs::remove_file(&old_tree_path);
         if let Some(image) = &picture {
             write(&png_path, &encode_png(image))?;
         }
         let _ = std::fs::remove_file(&actual_png);
-        let _ = std::fs::remove_file(&actual_json);
+        let _ = std::fs::remove_file(&actual_tree);
         report.written += 1;
         return Ok(());
     }
 
     let mut problems = Vec::new();
-    let golden_tree = read(&json_path, "tree", name).and_then(|b| {
-        serde_json::from_slice::<Value>(&b)
-            .map_err(|e| format!("the golden tree {} is not JSON: {e}", json_path.display()))
-    })?;
-    match first_difference(&golden_tree, &tree, "") {
+    let (golden_tree, golden_path) = if old_tree_path.exists() && !tree_path.exists() {
+        let tree = read(&old_tree_path, "tree", name).and_then(|b| {
+            serde_json::from_slice::<Value>(&b).map_err(|e| {
+                format!(
+                    "the golden tree {} is not JSON: {e}",
+                    old_tree_path.display()
+                )
+            })
+        })?;
+        (tree, &old_tree_path)
+    } else {
+        let tree = read(&tree_path, "tree", name).and_then(|b| {
+            std::str::from_utf8(&b)
+                .map_err(|e| e.to_string())
+                .and_then(tree_text::decode)
+                .map_err(|e| format!("cannot read the golden tree {}: {e}", tree_path.display()))
+        })?;
+        (tree, &tree_path)
+    };
+    match first_difference(&tree_text::normalize(&golden_tree), &tree, "") {
         None => {
-            let _ = std::fs::remove_file(&actual_json);
+            let _ = std::fs::remove_file(&actual_tree);
         }
         Some(d) => {
-            write(&actual_json, tree_text(&tree).as_bytes())?;
+            write(&actual_tree, tree_text::encode(&tree).as_bytes())?;
             problems.push(format!(
                 "the tree differs from {} at {d} (the tree now is in {})",
-                json_path.display(),
-                actual_json.display()
+                golden_path.display(),
+                actual_tree.display()
             ));
         }
     }

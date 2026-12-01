@@ -93,6 +93,7 @@ mod shaping;
 mod shortcuts;
 mod spell;
 mod theme;
+mod tree_text;
 
 pub use a11y::{Live, announced};
 pub use act::Act;
