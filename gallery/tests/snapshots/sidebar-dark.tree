@@ -47,8 +47,8 @@ generic @0,0,1100,760 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Text"
    text @240,50,840,18 t="Sizes, weights, wrapping, letter spacing, the serif family and colours from the type tokens."
-  generic @240,84,840,717 hov
-   generic @240,84,524,586
+  generic @240,84,840,927 hov
+   generic @240,84,524,854 hov
     generic @240,84,524,194
      heading @257,101,490,18 t="Sizes"
      generic @257,131,490,130
@@ -93,7 +93,34 @@ generic @0,0,1100,760 hov
        generic #wrap-150 @489,466,150,170
         text @502,479,124,144 t="Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
        text @489,640,150,13 t="150 px wide"
-   generic @780,84,300,717
+    generic @240,686,524,252 hov
+     heading @257,703,490,18 t="Font features"
+     generic @257,733,490,188 hov
+      generic @257,733,490,79 hov
+       generic @257,733,64.01,79
+        generic #feat-prop @257,733,61.68,62
+         text @271.52,733,47.17,18 t="1,111.11"
+         text @257,755,61.68,18 t="9,090.90"
+         text @272.06,777,46.63,18 t="100.00"
+        text @257,799,64.01,13 t="proportional"
+       generic @353.01,733,71.26,79
+        generic #feat-tab @353.01,733,63.72,62
+         text @353.01,733,63.72,18 t="1,111.11"
+         text @353.01,755,63.72,18 t="9,090.90"
+         text @366.44,777,50.29,18 t="100.00"
+        text @353.01,799,71.26,13 t="tabular_nums"
+      generic @257,824,490,37
+       generic @257,824,122.86,37
+        text #feat-small @257,824,122.86,20 t="Small Capitals"
+        text @257,848,58.4,13 t="small_caps"
+       generic @411.86,824,76.47,37
+        text #feat-set @411.86,824,66.84,20 t="6 9 4 0 1"
+        text @411.86,848,76.47,13 t="stylistic_set(1)"
+       generic @520.33,824,154.5,37
+        text #feat-run @520.33,824,154.5,19 t="Total 1,111.11 of fifty"
+        text @520.33,847,121.37,13 t="in one run of a rich text"
+      text @257,873,490,48 t="tabular_nums, small_caps, no_ligatures, discretionary_ligatures and stylistic_set(n) on a text, or on one run: both text engines ask the font for them, and a face without the feature draws what it always did."
+   generic @780,84,300,927
     generic @780,84,300,304
      heading @797,101,266,18 t="Colours"
      generic @797,131,266,240
@@ -142,3 +169,14 @@ generic @0,0,1100,760 hov
       text #serif-sample @797,664,266,40 t="Aa Gg Rr"
       text @797,712,266,32 t="A run in the serif family inside a line of the text family."
       text @797,752,266,32 t="Family::Serif is the theme's family_serif: the system's."
+    generic @780,817,300,194
+     heading @797,834,266,18 t="Lines under and through"
+     generic @797,864,266,130
+      generic @797,864,266,18
+       text #line-solid @797,864,32.26,18 t="solid"
+       text #line-double @845.26,864,47,18 t="double"
+       text #line-dotted @908.26,864,45.24,18 t="dotted"
+       text #line-dashed @969.5,864,50.54,18 t="dashed"
+       text #line-wavy @1036.04,864,34.72,18 t="wavy"
+      text #line-mixed @797,890,266,32 t="A wavy red mistake, a thick dotted one, a dashed strike and a double one."
+      text @797,930,266,64 t="underline_with(Line) and strikethrough_with(Line): a style (solid, double, dotted, dashed, wavy), a colour and a thickness. A wavy line is a stroked path."
