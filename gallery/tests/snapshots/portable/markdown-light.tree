@@ -45,7 +45,7 @@ generic @0,0,1100,3300
   generic @240,20,840,50
    heading @240,20,840,31 t="Markdown"
    text @240,51,840,19 t="Headings, lists, quotes, tables, coloured code, images and links, from text, in a few styles."
-  generic @240,86,840,2829
+  generic @240,86,840,5782.34
    generic @240,86,840,1938
     heading @257,103,806,19 t="A document"
     generic @257,134,806,1873
@@ -147,7 +147,7 @@ generic @0,0,1100,3300
          image @997.37,772.5,13,13 deco
          text @1014.37,772,27.63,14 t="Copy"
        generic #doc/b9/body @258,795,804,184 sc=0,0,0,0 end
-        text #doc/b9/code @270,807,780,160 t="/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
+        text #doc/b9/code @270,807,209.9,160 t="/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
       generic #doc/b10 @257,992,806,118
        generic #doc/b10/strip @258,993,804,32
         text #doc/b10/label @270,1002,36.72,14 t="python"
@@ -155,7 +155,7 @@ generic @0,0,1100,3300
          image @997.37,1002.5,13,13 deco
          text @1014.37,1002,27.63,14 t="Copy"
        generic #doc/b10/body @258,1025,804,84 sc=0,0,0,0 end
-        text #doc/b10/code @270,1037,780,60 t="def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
+        text #doc/b10/code @270,1037,264.09,60 t="def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
       generic #doc/b11 @257,1122,806,78
        generic #doc/b11/strip @258,1123,804,32
         text #doc/b11/label @270,1132,21.96,14 t="json"
@@ -163,7 +163,7 @@ generic @0,0,1100,3300
          image @997.37,1132.5,13,13 deco
          text @1014.37,1132,27.63,14 t="Copy"
        generic #doc/b11/body @258,1155,804,44 sc=0,0,0,0 end
-        text #doc/b11/code @270,1167,780,20 t="{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
+        text #doc/b11/code @270,1167,444.06,20 t="{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
       generic #doc/b12 @257,1212,806,178
        generic #doc/b12/strip @258,1213,804,32
         text #doc/b12/label @270,1222,17.48,14 t="diff"
@@ -171,7 +171,7 @@ generic @0,0,1100,3300
          image @997.37,1222.5,13,13 deco
          text @1014.37,1222,27.63,14 t="Copy"
        generic #doc/b12/body @258,1245,804,144 sc=0,0,0,0 end
-        text #doc/b12/code @270,1257,780,120 t="--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
+        text #doc/b12/code @270,1257,112.57,120 t="--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
       generic #doc/b13 @257,1402,806,78
        generic #doc/b13/strip @258,1403,804,32
         text #doc/b13/label @270,1412,19.93,14 t="text"
@@ -179,7 +179,7 @@ generic @0,0,1100,3300
          image @997.37,1412.5,13,13 deco
          text @1014.37,1412,27.63,14 t="Copy"
        generic #doc/b13/body @258,1435,804,44 sc=0,0,0,0 end
-        text #doc/b13/code @270,1447,780,20 t="A language that is not known stays plain."
+        text #doc/b13/code @270,1447,250.57,20 t="A language that is not known stays plain."
       heading #doc/b14 @257,1492,806,24 t="Tables"
       generic #doc/b15 @257,1528,806,125 sc=0,0,0,0 end
        generic @257,1528,806,125
@@ -234,7 +234,7 @@ generic @0,0,1100,3300
          image @997.37,1879.5,13,13 deco
          text @1014.37,1879,27.63,14 t="Copy"
        generic #doc/b21/body @258,1902,804,44 sc=0,0,0,0 end
-        text #doc/b21/code @270,1914,780,20 t="Indented text is code too."
+        text #doc/b21/code @270,1914,155.93,20 t="Indented text is code too."
       heading #doc/b22 @257,1959,806,20 t="The smallest heading"
      text #md-link-log @257,1991,806,16 t="No link followed yet."
    generic @240,2040,840,363
@@ -254,7 +254,7 @@ generic @0,0,1100,3300
            image @586.37,2132.5,13,13 deco
            text @603.37,2132,27.63,14 t="Copy"
          generic #plain/b2/body @258,2155,393,44 sc=0,0,0,0 end
-          text #plain/b2/code @270,2167,369,20 t="let n = words(\"a b c\");"
+          text #plain/b2/code @270,2167,135.26,20 t="let n = words(\"a b c\");"
         generic #plain/b3 @257,2212,395,94 sc=0,0,0,0 end
          generic @257,2212,395,94
           generic #plain/b3/box @257,2212,115.2,94
@@ -281,7 +281,7 @@ generic @0,0,1100,3300
           text #soft/b1/0 @680,2100,371,22 t="A quote, set apart from the text."
         generic #soft/b2 @668,2146,395,44
          generic #soft/b2/body @668,2146,395,44 sc=0,0,0,0 end
-          text #soft/b2/code @680,2158,371,20 t="let n = words(\"a b c\");"
+          text #soft/b2/code @680,2158,135.26,20 t="let n = words(\"a b c\");"
          generic #soft/b2/strip @945.83,2154,109.17,28
           text #soft/b2/label @953.83,2161,20.54,14 t="rust"
           button #soft/b2/copy @986.37,2156,60.63,24 lb="Copy code" tab
@@ -330,7 +330,7 @@ generic @0,0,1100,3300
            image @586.37,2644.5,13,13 deco
            text @603.37,2644,27.63,14 t="Copy"
          generic #prose-default/b6/body @258,2667,393,44 sc=0,0,0,0 end
-          text #prose-default/b6/code @270,2679,369,20 t="let n = words(\"a b c\");"
+          text #prose-default/b6/code @270,2679,135.26,20 t="let n = words(\"a b c\");"
         generic #prose-default/b7 @257,2724,395,94 sc=0,0,0,0 end
          generic @257,2724,395,94
           generic #prose-default/b7/box @257,2724,115.2,94
@@ -366,7 +366,7 @@ generic @0,0,1100,3300
            image @989.37,2696.5,13,13 deco
            text @1006.37,2696,27.63,14 t="Copy"
          generic #prose-set/b6/body @669,2719,393,32 sc=0,0,0,0 end
-          text #prose-set/b6/code @689,2725,353,20 t="let n = words(\"a b c\");"
+          text #prose-set/b6/code @689,2725,135.26,20 t="let n = words(\"a b c\");"
         generic #prose-set/b7 @668,2764,395,88 sc=0,0,0,0 end
          generic @668,2764,395,88
           generic #prose-set/b7/box @668,2764,133.64,88
@@ -385,3 +385,736 @@ generic @0,0,1100,3300
              text #prose-set/b7/r2c1/t @750.13,2827,34.51,16 t="image"
        text @668,2856,395,14 t="margins, room in quote, code and cells, a quote colour, cell type"
      text @257,2882,806,16 t="Markdown::prose sets the spacing, quote colour and table type of one message."
+   generic @240,2931,840,671
+    heading @257,2948,806,19 t="More languages"
+    generic @257,2979,806,606
+     generic @257,2979,806,578
+      generic @257,2979,395,578
+       generic #langs @257,2979,395,578
+        generic #langs/b1 @257,2979,395,98
+         generic #langs/b1/strip @258,2980,393,32
+          text #langs/b1/label @270,2989,28.46,14 t="kotlin"
+          button #langs/b1/copy @578.37,2984,60.63,24 lb="Copy code" tab
+           image @586.37,2989.5,13,13 deco
+           text @603.37,2989,27.63,14 t="Copy"
+         generic #langs/b1/body @258,3012,393,64 sc=0,0,0,0 end
+          text #langs/b1/code @270,3024,341.72,40 t="data class User(val name: String, val age: Int?)\nfun greet(u: User) = println(\"Hello, ${u.name}\") // say hi"
+        generic #langs/b2 @257,3089,395,98
+         generic #langs/b2/strip @258,3090,393,32
+          text #langs/b2/label @270,3099,20.22,14 t="php"
+          button #langs/b2/copy @578.37,3094,60.63,24 lb="Copy code" tab
+           image @586.37,3099.5,13,13 deco
+           text @603.37,3099,27.63,14 t="Copy"
+         generic #langs/b2/body @258,3122,393,64 sc=0,0,0,0 end
+          text #langs/b2/code @270,3134,331.39,40 t="<?php\nfunction total(array $xs): int { return array_sum($xs); }"
+        generic #langs/b3 @257,3199,395,118
+         generic #langs/b3/strip @258,3200,393,32
+          text #langs/b3/label @270,3209,23.79,14 t="ruby"
+          button #langs/b3/copy @578.37,3204,60.63,24 lb="Copy code" tab
+           image @586.37,3209.5,13,13 deco
+           text @603.37,3209,27.63,14 t="Copy"
+         generic #langs/b3/body @258,3232,393,84 sc=0,0,0,0 end
+          text #langs/b3/code @270,3244,254.27,60 t="class Greeter\n  def hello(name) = puts \"Hello, #{name}\"\nend"
+        generic #langs/b4 @257,3329,395,118
+         generic #langs/b4/strip @258,3330,393,32
+          text #langs/b4/label @270,3339,25.16,14 t="elixir"
+          button #langs/b4/copy @578.37,3334,60.63,24 lb="Copy code" tab
+           image @586.37,3339.5,13,13 deco
+           text @603.37,3339,27.63,14 t="Copy"
+         generic #langs/b4/body @258,3362,393,84 sc=0,0,0,0 end
+          text #langs/b4/code @270,3374,151.13,60 t="defmodule Math do\n  def sum(a, b), do: a + b\nend"
+        generic #langs/b5 @257,3459,395,98
+         generic #langs/b5/strip @258,3460,393,32
+          text #langs/b5/label @270,3469,36.7,14 t="haskell"
+          button #langs/b5/copy @578.37,3464,60.63,24 lb="Copy code" tab
+           image @586.37,3469.5,13,13 deco
+           text @603.37,3469,27.63,14 t="Copy"
+         generic #langs/b5/body @258,3492,393,64 sc=0,0,0,0 end
+          text #langs/b5/code @270,3504,210.18,40 t="fact :: Integer -> Integer\nfact n = product [1..n] -- a product"
+      generic @668,2979,395,458
+       generic #langs2 @668,2979,395,458
+        generic #langs2/b1 @668,2979,395,78
+         generic #langs2/b1/strip @669,2980,393,32
+          text #langs2/b1/label @681,2989,57.46,14 t="powershell"
+          button #langs2/b1/copy @989.37,2984,60.63,24 lb="Copy code" tab
+           image @997.37,2989.5,13,13 deco
+           text @1014.37,2989,27.63,14 t="Copy"
+         generic #langs2/b1/body @669,3012,393,44 sc=0,0,202.18,0 end
+          text #langs2/b1/code @681,3024,571.18,20 t="Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB } | Sort-Object Length -Descending"
+        generic #langs2/b2 @668,3069,395,78
+         generic #langs2/b2/strip @669,3070,393,32
+          text #langs2/b2/label @681,3079,15.5,14 t="sql"
+          button #langs2/b2/copy @989.37,3074,60.63,24 lb="Copy code" tab
+           image @997.37,3079.5,13,13 deco
+           text @1014.37,3079,27.63,14 t="Copy"
+         generic #langs2/b2/body @669,3102,393,44 sc=0,0,72.88,0 end
+          text #langs2/b2/code @681,3114,441.88,20 t="SELECT name, count(*) FROM users WHERE age > 21 GROUP BY name;"
+        generic #langs2/b3 @668,3159,395,98
+         generic #langs2/b3/strip @669,3160,393,32
+          text #langs2/b3/label @681,3169,52.81,14 t="dockerfile"
+          button #langs2/b3/copy @989.37,3164,60.63,24 lb="Copy code" tab
+           image @997.37,3169.5,13,13 deco
+           text @1014.37,3169,27.63,14 t="Copy"
+         generic #langs2/b3/body @669,3192,393,64 sc=0,0,0,0 end
+          text #langs2/b3/code @681,3204,160.82,40 t="FROM rust:1.92 AS build\nRUN cargo build --release"
+        generic #langs2/b4 @668,3269,395,78
+         generic #langs2/b4/strip @669,3270,393,32
+          text #langs2/b4/label @681,3279,15.52,14 t="nix"
+          button #langs2/b4/copy @989.37,3274,60.63,24 lb="Copy code" tab
+           image @997.37,3279.5,13,13 deco
+           text @1014.37,3279,27.63,14 t="Copy"
+         generic #langs2/b4/body @669,3302,393,44 sc=0,0,95.78,0 end
+          text #langs2/b4/code @681,3314,464.78,20 t="{ pkgs ? import <nixpkgs> {} }: pkgs.mkShell { buildInputs = [ pkgs.rustc ]; }"
+        generic #langs2/b5 @668,3359,395,78
+         generic #langs2/b5/strip @669,3360,393,32
+          text #langs2/b5/label @681,3369,15.7,14 t="tsx"
+          button #langs2/b5/copy @989.37,3364,60.63,24 lb="Copy code" tab
+           image @997.37,3369.5,13,13 deco
+           text @1014.37,3369,27.63,14 t="Copy"
+         generic #langs2/b5/body @669,3392,393,44 sc=0,0,140.08,0 end
+          text #langs2/b5/code @681,3404,509.08,20 t="const Hello = ({ name }: { name: string }) => <h1 className=\"big\">Hi {name}</h1>;"
+     text @257,3569,806,16 t="One table of languages: a fence names one, and an unknown name stays plain."
+   generic @240,3618,840,489.34
+    heading @257,3635,806,19 t="Maths"
+    generic @257,3666,806,424.34
+     generic #maths @257,3666,806,396.34
+      text #maths/b1 @257,3666,806,44 t="A formula in a line flows with the words: e^(iπ) + 1 = 0, or ½ and xᵢ², with α → ∞ and a √(x + 1) that no line has room to draw as a root."
+      image #maths/b2 @257,3722,806,64.45 lb="x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}" sc=0,0,0,0 end
+       generic #maths/b2/set @257,3728,806,52.45
+        generic @257,3728,326.96,52.45
+        generic @583.96,3728,152.09,52.45
+         text @583.96,3745.28,9.42,20.7 t="x"
+         generic @593.37,3761.67,4.8,0
+         text @598.17,3745.28,11.41,20.7 t="="
+         generic @609.58,3761.67,4.8,0
+         generic @614.38,3728,121.67,52.45
+          generic @616.1,3728,118.22,52.45
+           generic @616.1,3728,118.22,26.61
+            generic @616.1,3728,118.22,26.61
+             text @616.1,3733.91,11.41,20.7 t="−"
+             text @627.51,3733.91,10.56,20.7 t="b"
+             generic @638.08,3750.3,3.83,0
+             text @641.91,3733.91,11.41,20.7 t="±"
+             generic @653.32,3750.3,3.83,0
+             generic @657.15,3728,77.17,26.61
+              image @657.15,3728,9.49,26.61 deco
+              generic @666.64,3728,67.68,26.61
+               generic @666.64,3728,67.68,1
+               generic @666.64,3731.07,67.68,23.54
+                generic @666.64,3731.07,17.93,23.54
+                 text @666.64,3733.91,10.56,20.7 t="b"
+                 generic @677.2,3731.07,7.36,14.49
+                  generic @677.2,3731.07,7.36,14.49
+                   text @677.2,3731.07,7.36,14.49 t="2"
+                generic @684.56,3750.3,3.83,0
+                text @688.39,3733.91,11.41,20.7 t="−"
+                generic @699.81,3750.3,3.83,0
+                text @703.63,3733.91,11.14,20.7 t="4"
+                text @714.78,3733.91,19.54,20.7 t="ac"
+           generic @616.1,3756.68,118.22,1
+           generic @616.1,3759.75,118.22,20.7
+            generic @665.11,3759.75,20.21,20.7
+             text @665.11,3759.75,10.52,20.7 t="2"
+             text @675.63,3759.75,9.69,20.7 t="a"
+        generic @736.04,3728,326.96,52.45
+      image #maths/b3 @257,3798.45,806,75.13 lb="\\int_0^1 \\frac{x^2}{\\sqrt{1-x}}\\,dx = \\sum_{k=1}^{n} \\frac{k^2}{k+1}" sc=0,0,0,0 end
+       generic #maths/b3/set @257,3804.45,806,63.13
+        generic @257,3804.45,312.66,63.13
+        generic @569.66,3804.45,180.68,63.13
+         generic @569.66,3816.7,24.03,35.7
+          text @569.66,3821.01,16.41,30.02 t="∫"
+          generic @586.07,3816.7,7.62,35.7
+           generic @586.07,3816.7,4.91,14.49
+            text @586.07,3816.7,4.91,14.49 t="1"
+           generic @586.07,3831.19,0,6.72
+           generic @586.07,3837.92,7.62,14.49
+            text @586.07,3837.92,7.62,14.49 t="0"
+         generic @593.69,3840.51,2.88,0
+         generic @596.57,3810.59,48.44,51.77
+          generic @598.3,3810.59,44.99,51.77
+           generic @598.3,3810.59,44.99,22.86
+            generic @612.4,3810.59,16.78,22.86
+             generic @612.4,3810.59,16.78,22.86
+              text @612.4,3812.75,9.42,20.7 t="x"
+              generic @621.82,3810.59,7.36,14.49
+               generic @621.82,3810.59,7.36,14.49
+                text @621.82,3810.59,7.36,14.49 t="2"
+           generic @598.3,3835.52,44.99,1
+           generic @598.3,3838.59,44.99,23.77
+            generic @598.3,3838.59,44.99,23.77
+             generic @598.3,3838.59,44.99,23.77
+              image @598.3,3838.59,9.49,23.77 deco
+              generic @607.78,3838.59,35.5,23.77
+               generic @607.78,3838.59,35.5,1
+               generic @607.78,3841.66,35.5,20.7
+                text @607.78,3841.66,7.02,20.7 t="1"
+                generic @614.8,3858.05,3.83,0
+                text @618.63,3841.66,11.41,20.7 t="−"
+                generic @630.04,3858.05,3.83,0
+                text @633.87,3841.66,9.42,20.7 t="x"
+         generic @645.01,3840.51,2.93,0
+         text @647.95,3824.12,19.98,20.7 t="dx"
+         generic @667.92,3840.51,4.8,0
+         text @672.72,3824.12,11.41,20.7 t="="
+         generic @684.13,3840.51,4.8,0
+         generic @688.93,3804.45,19.53,63.13
+          generic @688.93,3804.45,19.53,63.13
+           generic @688.93,3804.45,19.53,14.49
+            generic @695.13,3804.45,7.13,14.49
+             text @695.13,3804.45,7.13,14.49 t="n"
+           generic @688.93,3821.01,19.53,30.02
+            text @690.48,3821.01,16.41,30.02 t="∑"
+           generic @688.93,3853.1,19.53,14.49
+            generic @688.93,3853.1,19.53,14.49
+             text @688.93,3853.1,6.63,14.49 t="k"
+             text @695.56,3853.1,7.99,14.49 t="="
+             text @703.54,3853.1,4.91,14.49 t="1"
+         generic @708.46,3840.51,2.88,0
+         generic @711.34,3809.91,39.01,49.38
+          generic @713.06,3809.91,35.56,49.38
+           generic @713.06,3809.91,35.56,23.54
+            generic @722.42,3809.91,16.83,23.54
+             generic @722.42,3809.91,16.83,23.54
+              text @722.42,3812.75,9.47,20.7 t="k"
+              generic @731.89,3809.91,7.36,14.49
+               generic @731.89,3809.91,7.36,14.49
+                text @731.89,3809.91,7.36,14.49 t="2"
+           generic @713.06,3835.52,35.56,1
+           generic @713.06,3838.59,35.56,20.7
+            generic @713.06,3838.59,35.56,20.7
+             text @713.06,3838.59,9.47,20.7 t="k"
+             generic @722.53,3854.98,3.83,0
+             text @726.36,3838.59,11.41,20.7 t="+"
+             generic @737.77,3854.98,3.83,0
+             text @741.6,3838.59,7.02,20.7 t="1"
+        generic @750.34,3804.45,312.66,63.13
+      image #maths/b4 @257,3885.59,806,62.46 lb="A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\qquad f(x) = \\begin{cases} x^2 & x > 0 \\\\ -x & x \\le 0 \\end{cases}" sc=0,0,0,0 end
+       generic #maths/b4/set @257,3891.59,806,50.46
+        generic @257,3891.59,274.69,50.46
+        generic @531.69,3891.59,256.61,50.46
+         text @531.69,3904.91,11.9,20.7 t="A"
+         generic @543.59,3921.3,4.8,0
+         text @548.39,3904.91,11.41,20.7 t="="
+         generic @559.8,3921.3,4.8,0
+         generic @564.6,3892.67,51.47,48.3
+          image @564.6,3892.67,5.18,48.3 deco
+          generic @569.77,3921.3,1.73,0
+          generic @571.5,3893.53,37.67,46.58
+           generic @571.5,3893.53,9.85,46.58
+            generic @571.58,3893.53,9.69,20.7
+             text @571.58,3893.53,9.69,20.7 t="a"
+            generic @571.5,3919.4,9.85,20.7
+             text @571.5,3919.4,9.85,20.7 t="c"
+           generic @598.6,3893.53,10.56,46.58
+            generic @598.6,3893.53,10.56,20.7
+             text @598.6,3893.53,10.56,20.7 t="b"
+            generic @598.6,3919.4,10.56,20.7
+             text @598.6,3919.4,10.56,20.7 t="d"
+          generic @609.17,3921.3,1.73,0
+          image @610.89,3892.67,5.18,48.3 deco
+         generic @616.07,3921.3,34.5,0
+         text @650.57,3904.91,6.38,20.7 t="f"
+         text @656.95,3904.91,6.29,20.7 t="("
+         text @663.24,3904.91,9.42,20.7 t="x"
+         text @672.66,3904.91,6.29,20.7 t=")"
+         generic @678.95,3921.3,4.8,0
+         text @683.75,3904.91,11.41,20.7 t="="
+         generic @695.16,3921.3,4.8,0
+         generic @699.95,3891.59,88.35,50.46
+          image @699.95,3891.59,7.24,50.46 deco
+          generic @707.2,3921.3,1.73,0
+          generic @708.92,3892.45,79.38,48.73
+           generic @708.92,3892.45,20.83,48.73
+            generic @708.92,3892.45,16.78,22.86
+             generic @708.92,3892.45,16.78,22.86
+              text @708.92,3894.61,9.42,20.7 t="x"
+              generic @718.34,3892.45,7.36,14.49
+               generic @718.34,3892.45,7.36,14.49
+                text @718.34,3892.45,7.36,14.49 t="2"
+            generic @708.92,3920.48,20.83,20.7
+             text @708.92,3920.48,11.41,20.7 t="−"
+             text @720.34,3920.48,9.42,20.7 t="x"
+           generic @747,3892.45,41.3,48.73
+            generic @747,3894.61,41.3,20.7
+             text @747,3894.61,9.42,20.7 t="x"
+             generic @756.42,3910.99,4.8,0
+             text @761.22,3894.61,11.41,20.7 t=">"
+             generic @772.63,3910.99,4.8,0
+             text @777.42,3894.61,10.88,20.7 t="0"
+            generic @747,3920.48,41.21,20.7
+             text @747,3920.48,9.42,20.7 t="x"
+             generic @756.42,3936.87,4.8,0
+             text @761.22,3920.48,11.32,20.7 t="≤"
+             generic @772.54,3936.87,4.8,0
+             text @777.33,3920.48,10.88,20.7 t="0"
+        generic @788.31,3891.59,274.69,50.46
+      image #maths/b5 @257,3960.04,806,68.3 lb="\\lim_{n\\to\\infty}\\left(1+\\frac1n\\right)^n = e \\qquad \\vec{v}\\cdot\\hat{n} \\le \\left\\lVert v \\right\\rVert" sc=0,0,0,0 end
+       generic #maths/b5/set @257,3966.04,806,56.3
+        generic @257,3966.04,283.87,56.3
+        generic @540.87,3966.04,238.27,56.3
+         generic @540.87,3985.08,26.58,37.26
+          generic @540.87,3985.08,26.58,37.26
+           generic @540.87,3985.08,26.58,20.7
+            text @542.42,3985.08,23.47,20.7 t="lim"
+           generic @540.87,4007.85,26.58,14.49
+            generic @540.87,4007.85,26.58,14.49
+             text @540.87,4007.85,7.13,14.49 t="n"
+             text @548,4007.85,11.52,14.49 t="→"
+             text @559.52,4007.85,7.92,14.49 t="∞"
+         generic @567.45,4001.47,2.88,0
+         generic @570.33,3966.04,60.66,55.08
+          generic @570.33,3972.85,53.53,48.26
+           image @570.33,3972.85,5.18,48.26 deco
+           generic @575.5,4001.47,1.73,0
+           generic @577.23,3973.72,39.73,46.54
+            text @577.23,3985.08,7.02,20.7 t="1"
+            generic @584.24,4001.47,3.83,0
+            text @588.07,3985.08,11.41,20.7 t="+"
+            generic @599.49,4001.47,3.83,0
+            generic @603.31,3973.72,13.64,46.54
+             generic @605.04,3973.72,10.19,46.54
+              generic @605.04,3973.72,10.19,20.7
+               generic @606.63,3973.72,7.02,20.7
+                text @606.63,3973.72,7.02,20.7 t="1"
+              generic @605.04,3996.49,10.19,1
+              generic @605.04,3999.56,10.19,20.7
+               generic @605.04,3999.56,10.19,20.7
+                text @605.04,3999.56,10.19,20.7 t="n"
+           generic @616.96,4001.47,1.73,0
+           image @618.68,3972.85,5.18,48.26 deco
+          generic @623.86,3966.04,7.13,14.49
+           generic @623.86,3966.04,7.13,14.49
+            text @623.86,3966.04,7.13,14.49 t="n"
+         generic @630.99,4001.47,4.8,0
+         text @635.79,3985.08,11.41,20.7 t="="
+         generic @647.2,4001.47,4.8,0
+         text @651.99,3985.08,10.06,20.7 t="e"
+         generic @662.05,4001.47,34.5,0
+         generic @696.55,3986.64,9.69,19.15
+          generic @696.55,3986.64,9.69,19.15
+           image @697.09,3986.64,8.63,4.83 deco
+           generic @701.4,3991.47,0,0.34
+           generic @696.55,3985.08,9.69,20.7
+            text @696.55,3985.08,9.69,20.7 t="v"
+         generic @706.25,4001.47,3.83,0
+         text @710.08,3985.08,11.32,20.7 t="⋅"
+         generic @721.4,4001.47,3.83,0
+         generic @725.23,3986.64,10.19,19.15
+          generic @725.23,3986.64,10.19,19.15
+           image @726.01,3986.64,8.63,4.83 deco
+           generic @730.32,3991.47,0,0.34
+           generic @725.23,3985.08,10.19,20.7
+            text @725.23,3985.08,10.19,20.7 t="n"
+         generic @735.42,4001.47,4.8,0
+         text @740.21,3985.08,11.32,20.7 t="≤"
+         generic @751.53,4001.47,4.8,0
+         generic @756.33,3984.22,22.8,25.53
+          image @756.33,3984.22,4.83,25.53 deco
+          generic @761.16,4001.47,1.73,0
+          generic @762.88,3985.08,9.69,20.7
+           text @762.88,3985.08,9.69,20.7 t="v"
+          generic @772.58,4001.47,1.73,0
+          image @774.3,3984.22,4.83,25.53 deco
+        generic @779.13,3966.04,283.87,56.3
+      text #maths/b6 @257,4040.34,806,22 t="Prices are not formulas: it costs $5 and then $6 more."
+     text @257,4074.34,806,16 t="$$ ... $$ is typeset from boxes and small pictures; $ ... $ is text of the line."
+   generic @240,4123.34,840,1273
+    heading @257,4140.34,806,19 t="Diagrams"
+    generic @257,4171.34,806,1208
+     generic #diagrams @257,4171.34,806,1180
+      image #diagrams/b1 @257,4171.34,806,372 lb="flowchart TD\n    A[Start] --> B{Is it working?}\n    B -->|Yes| C[Ship it]\n    B -->|No| D[Debug]\n    D --> E([Fix the bug])\n    E --> B\n    C --> F((Done))" sc=0,0,0,0 end
+       generic @270,4184.34,780,346
+        generic @270,4184.34,269,346
+        generic @539,4184.34,242,346
+         generic #diagrams/b1/e0/s0 @676.92,4227.59,1.5,41.5
+         image #diagrams/b1/e0/head @673.17,4268.34,9,8 deco
+         generic #diagrams/b1/e1/s0 @656.42,4330.72,1.5,33.38
+         generic #diagrams/b1/e1/s1 @582.25,4362.59,75.67,1.5
+         generic #diagrams/b1/e1/s2 @582.25,4362.59,1.5,17.5
+         image #diagrams/b1/e1/head @578.5,4379.34,9,8 deco
+         generic @602.99,4352.34,34.18,22
+         generic #diagrams/b1/e1/label @602.99,4352.34,34.18,22
+          text #diagrams/b1/e1/label/l0 @608.95,4354.34,22.27,18 t="Yes"
+         generic #diagrams/b1/e2/s0 @676.92,4338.59,1.5,25.5
+         generic #diagrams/b1/e2/s1 @676.92,4362.59,24.83,1.5
+         generic #diagrams/b1/e2/s2 @700.25,4362.59,1.5,17.5
+         image #diagrams/b1/e2/head @696.5,4379.34,9,8 deco
+         generic @676.01,4352.34,26.64,22
+         generic #diagrams/b1/e2/label @676.01,4352.34,26.64,22
+          text #diagrams/b1/e2/label/l0 @680.54,4354.34,17.59,18 t="No"
+         generic #diagrams/b1/e3/s0 @700.25,4420.59,1.5,50
+         image #diagrams/b1/e3/head @696.5,4469.84,9,8 deco
+         generic #diagrams/b1/e4/s0 @697.42,4338.72,1.5,25.38
+         generic #diagrams/b1/e4/s1 @697.42,4362.59,52.33,1.5
+         generic #diagrams/b1/e4/s2 @748.25,4362.59,1.5,83.5
+         generic #diagrams/b1/e4/s3 @732.25,4444.59,17.5,1.5
+         generic #diagrams/b1/e4/s4 @732.25,4444.59,1.5,34
+         image #diagrams/b1/e4/tail @693.67,4331.47,9,8 deco
+         generic #diagrams/b1/e5/s0 @582.25,4420.59,1.5,25.5
+         generic #diagrams/b1/e5/s1 @582.25,4444.59,17.5,1.5
+         generic #diagrams/b1/e5/s2 @598.25,4444.59,1.5,17.5
+         image #diagrams/b1/e5/head @594.5,4461.34,9,8 deco
+         generic #diagrams/b1/n0 @648.17,4194.34,59,34
+         generic #diagrams/b1/n0/t @648.17,4194.34,59,34
+          text #diagrams/b1/n0/t/l0 @663.01,4202.34,29.31,18 t="Start"
+         image #diagrams/b1/n1 @595.67,4276.34,164,63 deco
+         image @595.67,4276.34,164,63 deco
+         generic #diagrams/b1/n1/t @595.67,4276.34,164,63
+          text #diagrams/b1/n1/t/l0 @637.19,4298.84,80.95,18 t="Is it working?"
+         generic #diagrams/b1/n2 @549,4387.34,68,34
+         generic #diagrams/b1/n2/t @549,4387.34,68,34
+          text #diagrams/b1/n2/t/l0 @563.9,4395.34,38.19,18 t="Ship it"
+         generic #diagrams/b1/n3 @667,4387.34,68,34
+         generic #diagrams/b1/n3/t @667,4387.34,68,34
+          text #diagrams/b1/n3/t/l0 @680.71,4395.34,40.58,18 t="Debug"
+         generic #diagrams/b1/n4 @663,4477.84,108,34
+         generic #diagrams/b1/n4/t @663,4477.84,108,34
+          text #diagrams/b1/n4/t/l0 @682.81,4485.84,68.37,18 t="Fix the bug"
+         generic #diagrams/b1/n5 @573.5,4469.34,51,51
+         generic #diagrams/b1/n5/t @573.5,4469.34,51,51
+          text #diagrams/b1/n5/t/l0 @582.78,4485.84,32.44,18 t="Done"
+        generic @781,4184.34,269,346
+      image #diagrams/b2 @257,4555.34,806,186 lb="flowchart LR\n    subgraph Client\n        U[Browser] --> S[Service worker]\n    end\n    subgraph Server\n        API[API] --> DB[(Store)]\n        API --> Q[[Queue]]\n    end\n    S -- fetch --> API" sc=0,0,0,0 end
+       generic @270,4568.34,780,160
+        generic @270,4568.34,91,160
+        generic @361,4568.34,598,160
+         generic #diagrams/b2/g0 @371,4608.34,289.98,80
+         generic #diagrams/b2/g0/t @379,4610.34,273.98,20
+          text #diagrams/b2/g0/t/l0 @379,4611.34,36.61,18 t="Client"
+         generic #diagrams/b2/g1 @744.96,4578.34,203.98,140
+         generic #diagrams/b2/g1/t @752.96,4580.34,187.98,20
+          text #diagrams/b2/g1/t/l0 @752.96,4581.34,41.74,18 t="Server"
+         generic #diagrams/b2/e0/s0 @463.25,4658.59,55.48,1.5
+         image #diagrams/b2/e0/head @517.98,4654.84,8,9 deco
+         generic #diagrams/b2/e1/s0 @806.21,4654.93,32.49,1.5
+         generic #diagrams/b2/e1/s1 @837.2,4628.59,1.5,27.83
+         generic #diagrams/b2/e1/s2 @837.2,4628.59,27.49,1.5
+         image #diagrams/b2/e1/head @863.94,4624.84,8,9 deco
+         generic #diagrams/b2/e2/s0 @806.21,4662.26,32.49,1.5
+         generic #diagrams/b2/e2/s1 @837.2,4662.26,1.5,27.83
+         generic #diagrams/b2/e2/s2 @837.2,4688.59,24.49,1.5
+         image #diagrams/b2/e2/head @860.94,4684.84,8,9 deco
+         generic #diagrams/b2/e3/s0 @648.23,4658.59,101.48,1.5
+         image #diagrams/b2/e3/head @748.96,4654.84,8,9 deco
+         generic @670.98,4648.34,41.98,22
+         generic #diagrams/b2/e3/label @670.98,4648.34,41.98,22
+          text #diagrams/b2/e3/label/l0 @676.35,4650.34,31.25,18 t="fetch"
+         generic #diagrams/b2/n0 @383,4642.34,81,34
+         generic #diagrams/b2/n0/t @383,4642.34,81,34
+          text #diagrams/b2/n0/t/l0 @398.14,4650.34,50.72,18 t="Browser"
+         generic #diagrams/b2/n1 @525.98,4642.34,123,34
+         generic #diagrams/b2/n1/t @525.98,4642.34,123,34
+          text #diagrams/b2/n1/t/l0 @541.11,4650.34,92.75,18 t="Service worker"
+         generic #diagrams/b2/n2 @756.96,4642.34,50,34
+         generic #diagrams/b2/n2/t @756.96,4642.34,50,34
+          text #diagrams/b2/n2/t/l0 @771.58,4650.34,20.76,18 t="API"
+         generic #diagrams/b2/n3 @871.94,4612.34,62,34
+         generic #diagrams/b2/n3/t @871.94,4612.34,62,34
+          text #diagrams/b2/n3/t/l0 @886.68,4620.34,32.52,18 t="Store"
+         generic #diagrams/b2/n4 @868.94,4672.34,68,34
+         generic @875.44,4672.84,1,33
+         generic @929.44,4672.84,1,33
+         generic #diagrams/b2/n4/t @868.94,4672.34,68,34
+          text #diagrams/b2/n4/t/l0 @882.7,4680.34,40.47,18 t="Queue"
+        generic @959,4568.34,91,160
+      image #diagrams/b3 @257,4753.34,806,488 lb="sequenceDiagram\n    participant A as Alice\n    actor B as Bob\n    A->>B: Hello Bob, how are you?\n    B-->>A: Fine\n    Note over A,B: A short note\n    loop Every minute\n        A->>A: think\n    end\n    alt answered\n        B->>A: yes\n    else silent\n        B--xA: no\n    end" sc=0,0,0,0 end
+       generic @270,4766.34,780,462
+        generic @270,4766.34,257,462
+        generic @527,4766.34,266,462
+         generic #diagrams/b3/block0 @555,4944.34,88.94,82
+         generic #diagrams/b3/block0/tag @555,4944.34,42.1,20
+         generic @555,4945.34,42.1,18
+          text @562.38,4945.34,27.35,18 t="loop"
+         generic #diagrams/b3/block0/text @605.1,4945.34,95.91,18
+          text #diagrams/b3/block0/text/l0 @605.1,4945.34,89.45,18 t="[Every minute]"
+         generic #diagrams/b3/block1 @555,5034.34,209.58,136
+         generic #diagrams/b3/block1/tag @555,5034.34,30.97,20
+         generic @555,5035.34,30.97,18
+          text @562.66,5035.34,15.65,18 t="alt"
+         generic #diagrams/b3/block1/text @593.97,5035.34,74.72,18
+          text #diagrams/b3/block1/text/l0 @593.97,5035.34,69.53,18 t="[answered]"
+         generic @555,5103.84,4,1
+         generic @562,5103.84,4,1
+         generic @569,5103.84,4,1
+         generic @576,5103.84,4,1
+         generic @583,5103.84,4,1
+         generic @590,5103.84,4,1
+         generic @597,5103.84,4,1
+         generic @604,5103.84,4,1
+         generic @611,5103.84,4,1
+         generic @618,5103.84,4,1
+         generic @625,5103.84,4,1
+         generic @632,5103.84,4,1
+         generic @639,5103.84,4,1
+         generic @646,5103.84,4,1
+         generic @653,5103.84,4,1
+         generic @660,5103.84,4,1
+         generic @667,5103.84,4,1
+         generic @674,5103.84,4,1
+         generic @681,5103.84,4,1
+         generic @688,5103.84,4,1
+         generic @695,5103.84,4,1
+         generic @702,5103.84,4,1
+         generic @709,5103.84,4,1
+         generic @716,5103.84,4,1
+         generic @723,5103.84,4,1
+         generic @730,5103.84,4,1
+         generic @737,5103.84,4,1
+         generic @744,5103.84,4,1
+         generic @751,5103.84,4,1
+         generic @758,5103.84,4,1
+         generic @563,5105.34,47.94,18
+          text @563,5105.34,42.15,18 t="[silent]"
+         generic #diagrams/b3/life0 @568.5,4810.34,1,4
+         generic @568.5,4817.34,1,4
+         generic @568.5,4824.34,1,4
+         generic @568.5,4831.34,1,4
+         generic @568.5,4838.34,1,4
+         generic @568.5,4845.34,1,4
+         generic @568.5,4852.34,1,4
+         generic @568.5,4859.34,1,4
+         generic @568.5,4866.34,1,4
+         generic @568.5,4873.34,1,4
+         generic @568.5,4880.34,1,4
+         generic @568.5,4887.34,1,4
+         generic @568.5,4894.34,1,4
+         generic @568.5,4901.34,1,4
+         generic @568.5,4908.34,1,4
+         generic @568.5,4915.34,1,4
+         generic @568.5,4922.34,1,4
+         generic @568.5,4929.34,1,4
+         generic @568.5,4936.34,1,4
+         generic @568.5,4943.34,1,4
+         generic @568.5,4950.34,1,4
+         generic @568.5,4957.34,1,4
+         generic @568.5,4964.34,1,4
+         generic @568.5,4971.34,1,4
+         generic @568.5,4978.34,1,4
+         generic @568.5,4985.34,1,4
+         generic @568.5,4992.34,1,4
+         generic @568.5,4999.34,1,4
+         generic @568.5,5006.34,1,4
+         generic @568.5,5013.34,1,4
+         generic @568.5,5020.34,1,4
+         generic @568.5,5027.34,1,4
+         generic @568.5,5034.34,1,4
+         generic @568.5,5041.34,1,4
+         generic @568.5,5048.34,1,4
+         generic @568.5,5055.34,1,4
+         generic @568.5,5062.34,1,4
+         generic @568.5,5069.34,1,4
+         generic @568.5,5076.34,1,4
+         generic @568.5,5083.34,1,4
+         generic @568.5,5090.34,1,4
+         generic @568.5,5097.34,1,4
+         generic @568.5,5104.34,1,4
+         generic @568.5,5111.34,1,4
+         generic @568.5,5118.34,1,4
+         generic @568.5,5125.34,1,4
+         generic @568.5,5132.34,1,4
+         generic @568.5,5139.34,1,4
+         generic @568.5,5146.34,1,4
+         generic @568.5,5153.34,1,4
+         generic @568.5,5160.34,1,4
+         generic @568.5,5167.34,1,4
+         generic @568.5,5174.34,1,4
+         generic @568.5,5181.34,1,3
+         generic #diagrams/b3/life1 @750.08,4810.34,1,4
+         generic @750.08,4817.34,1,4
+         generic @750.08,4824.34,1,4
+         generic @750.08,4831.34,1,4
+         generic @750.08,4838.34,1,4
+         generic @750.08,4845.34,1,4
+         generic @750.08,4852.34,1,4
+         generic @750.08,4859.34,1,4
+         generic @750.08,4866.34,1,4
+         generic @750.08,4873.34,1,4
+         generic @750.08,4880.34,1,4
+         generic @750.08,4887.34,1,4
+         generic @750.08,4894.34,1,4
+         generic @750.08,4901.34,1,4
+         generic @750.08,4908.34,1,4
+         generic @750.08,4915.34,1,4
+         generic @750.08,4922.34,1,4
+         generic @750.08,4929.34,1,4
+         generic @750.08,4936.34,1,4
+         generic @750.08,4943.34,1,4
+         generic @750.08,4950.34,1,4
+         generic @750.08,4957.34,1,4
+         generic @750.08,4964.34,1,4
+         generic @750.08,4971.34,1,4
+         generic @750.08,4978.34,1,4
+         generic @750.08,4985.34,1,4
+         generic @750.08,4992.34,1,4
+         generic @750.08,4999.34,1,4
+         generic @750.08,5006.34,1,4
+         generic @750.08,5013.34,1,4
+         generic @750.08,5020.34,1,4
+         generic @750.08,5027.34,1,4
+         generic @750.08,5034.34,1,4
+         generic @750.08,5041.34,1,4
+         generic @750.08,5048.34,1,4
+         generic @750.08,5055.34,1,4
+         generic @750.08,5062.34,1,4
+         generic @750.08,5069.34,1,4
+         generic @750.08,5076.34,1,4
+         generic @750.08,5083.34,1,4
+         generic @750.08,5090.34,1,4
+         generic @750.08,5097.34,1,4
+         generic @750.08,5104.34,1,4
+         generic @750.08,5111.34,1,4
+         generic @750.08,5118.34,1,4
+         generic @750.08,5125.34,1,4
+         generic @750.08,5132.34,1,4
+         generic @750.08,5139.34,1,4
+         generic @750.08,5146.34,1,4
+         generic @750.08,5153.34,1,4
+         generic @750.08,5160.34,1,4
+         generic @750.08,5167.34,1,4
+         generic @750.08,5174.34,1,4
+         generic @750.08,5181.34,1,3
+         generic #diagrams/b3/m0/label @581,4824.34,157.58,18
+          text #diagrams/b3/m0/label/l0 @585.5,4824.34,148.59,18 t="Hello Bob, how are you?"
+         generic #diagrams/b3/m0/line @568.4,4847.74,174.78,1.2
+         image #diagrams/b3/m0/head @742.58,4843.84,8,9 deco
+         generic #diagrams/b3/m1/label @642.88,4864.34,33.82,18
+          text #diagrams/b3/m1/label/l0 @646.75,4864.34,26.08,18 t="Fine"
+         generic #diagrams/b3/m1/line @577,4887.74,4,1.2
+         generic @584,4887.74,4,1.2
+         generic @591,4887.74,4,1.2
+         generic @598,4887.74,4,1.2
+         generic @605,4887.74,4,1.2
+         generic @612,4887.74,4,1.2
+         generic @619,4887.74,4,1.2
+         generic @626,4887.74,4,1.2
+         generic @633,4887.74,4,1.2
+         generic @640,4887.74,4,1.2
+         generic @647,4887.74,4,1.2
+         generic @654,4887.74,4,1.2
+         generic @661,4887.74,4,1.2
+         generic @668,4887.74,4,1.2
+         generic @675,4887.74,4,1.2
+         generic @682,4887.74,4,1.2
+         generic @689,4887.74,4,1.2
+         generic @696,4887.74,4,1.2
+         generic @703,4887.74,4,1.2
+         generic @710,4887.74,4,1.2
+         generic @717,4887.74,4,1.2
+         generic @724,4887.74,4,1.2
+         generic @731,4887.74,4,1.2
+         generic @738,4887.74,4,1.2
+         generic @745,4887.74,4,1.2
+         image #diagrams/b3/m1/head @569,4883.84,8,9 deco
+         generic #diagrams/b3/note2 @559,4904.34,201.58,28
+         generic #diagrams/b3/note2/t @559,4904.34,201.58,28
+          text #diagrams/b3/note2/t/l0 @622.21,4909.34,75.16,18 t="A short note"
+         generic #diagrams/b3/m2/label @577,4972.34,34.94,18
+          text #diagrams/b3/m2/label/l0 @577,4972.34,29.9,18 t="think"
+         generic #diagrams/b3/m2/s0 @568.4,4993.74,23.2,1.2
+         generic #diagrams/b3/m2/s1 @590.4,4993.74,1.2,19.2
+         generic #diagrams/b3/m2/s2 @576.4,5011.74,15.2,1.2
+         image #diagrams/b3/m2/head @569,5007.84,8,9 deco
+         generic #diagrams/b3/m3/label @645.48,5062.34,28.62,18
+          text #diagrams/b3/m3/label/l0 @649.04,5062.34,21.49,18 t="yes"
+         generic #diagrams/b3/m3/line @576.4,5085.74,174.78,1.2
+         image #diagrams/b3/m3/head @569,5081.84,8,9 deco
+         generic #diagrams/b3/m4/label @649.25,5130.34,21.08,18
+          text #diagrams/b3/m4/label/l0 @652.05,5130.34,15.48,18 t="no"
+         generic #diagrams/b3/m4/line @577,5153.74,4,1.2
+         generic @584,5153.74,4,1.2
+         generic @591,5153.74,4,1.2
+         generic @598,5153.74,4,1.2
+         generic @605,5153.74,4,1.2
+         generic @612,5153.74,4,1.2
+         generic @619,5153.74,4,1.2
+         generic @626,5153.74,4,1.2
+         generic @633,5153.74,4,1.2
+         generic @640,5153.74,4,1.2
+         generic @647,5153.74,4,1.2
+         generic @654,5153.74,4,1.2
+         generic @661,5153.74,4,1.2
+         generic @668,5153.74,4,1.2
+         generic @675,5153.74,4,1.2
+         generic @682,5153.74,4,1.2
+         generic @689,5153.74,4,1.2
+         generic @696,5153.74,4,1.2
+         generic @703,5153.74,4,1.2
+         generic @710,5153.74,4,1.2
+         generic @717,5153.74,4,1.2
+         generic @724,5153.74,4,1.2
+         generic @731,5153.74,4,1.2
+         generic @738,5153.74,4,1.2
+         generic @745,5153.74,4,1.2
+         image #diagrams/b3/m4/head @569,5149.84,8,9 deco
+         generic #diagrams/b3/p0 @537,4776.34,64,34
+         generic #diagrams/b3/p0/t @537,4776.34,64,34
+          text #diagrams/b3/p0/t/l0 @553.24,4784.34,31.52,18 t="Alice"
+         generic #diagrams/b3/q0 @537,5184.34,64,34
+         generic #diagrams/b3/q0/t @537,5184.34,64,34
+          text #diagrams/b3/q0/t/l0 @553.24,5192.34,31.52,18 t="Alice"
+         generic #diagrams/b3/p1 @718.58,4776.34,64,34
+         generic #diagrams/b3/p1/t @718.58,4776.34,64,34
+          text #diagrams/b3/p1/t/l0 @738.28,4784.34,24.6,18 t="Bob"
+         generic #diagrams/b3/q1 @718.58,5184.34,64,34
+         generic #diagrams/b3/q1/t @718.58,5184.34,64,34
+          text #diagrams/b3/q1/t/l0 @738.28,5192.34,24.6,18 t="Bob"
+        generic @793,4766.34,257,462
+      generic #diagrams/b4 @257,5253.34,806,98
+       generic #diagrams/b4/strip @258,5254.34,804,32
+        text #diagrams/b4/label @270,5263.34,46.21,14 t="mermaid"
+        button #diagrams/b4/copy @989.37,5258.34,60.63,24 lb="Copy code" tab
+         image @997.37,5263.84,13,13 deco
+         text @1014.37,5263.34,27.63,14 t="Copy"
+       generic #diagrams/b4/body @258,5286.34,804,64 sc=0,0,0,0 end
+        text #diagrams/b4/code @270,5298.34,205.17,40 t="pie title Not read, so it stays code\n    \"Dogs\" : 4"
+     text @257,5363.34,806,16 t="A closed mermaid fence is drawn as elements when it is a flowchart or a sequence diagram."
+   generic @240,5412.34,840,456
+    heading @257,5429.34,806,19 t="Long replies"
+    generic @257,5460.34,806,391
+     generic #long @257,5460.34,806,335
+      text #long/b1 @257,5460.34,520,110 t="A reply that runs on for a good many words keeps to a line that is easy to read, however wide the window it sits in is, and the table and the code under it still have all of it.\nLines typed one under another stay\none under another."
+      text #long/b2 @257,5582.34,520,44 t="Averyveryveryverylongwordthatwouldnotfitonalineatallwithoutbeingbrokenupsomewhereinthemiddle"
+      list #long/b3 @257,5638.34,520,48
+       generic @257,5638.34,8,48
+       generic #long/b3/items @265,5638.34,512,48
+        listitem #long/b3/i0 @265,5638.34,512,22 lb="done"
+         generic @265,5638.34,22,22
+          generic @265,5638.34,22,22
+           checkbox #long/b3/i0/m @268,5641.34,16,16 lb="done" ck tab
+            image @270,5643.34,12,12 deco
+         generic #long/b3/i0/body @295,5638.34,482,22
+          text #long/b3/i0/0 @295,5638.34,482,22 t="Prose is capped"
+        listitem #long/b3/i1 @265,5664.34,512,22
+         generic @265,5664.34,22,22
+          generic @265,5664.34,22,22
+           checkbox #long/b3/i1/m @268,5667.34,16,16 lb="to do" ck=false tab
+         generic #long/b3/i1/body @295,5664.34,482,22
+          text #long/b3/i1/0 @295,5664.34,482,22 t="Tick this box: it is a control"
+      generic #long/b4 @257,5698.34,806,63 sc=0,0,0,0 end
+       generic @257,5698.34,806,63
+        generic #long/b4/box @257,5698.34,657.4,63
+         generic #long/b4/grid @258,5699.34,655.4,61
+          generic #long/b4/r0c0 @258,5699.34,68.52,30
+           text #long/b4/r0c0/t @268,5705.34,48.52,18 t="Column"
+          generic #long/b4/r0c1 @327.52,5699.34,102.35,30
+           text #long/b4/r0c1/t @337.52,5705.34,82.35,18 t="What it holds"
+          generic #long/b4/r0c2 @430.86,5699.34,252.18,30
+           text #long/b4/r0c2/t @440.86,5705.34,232.18,18 t="A longer description that wants room"
+          generic #long/b4/r0c3 @684.05,5699.34,70.75,30
+           text #long/b4/r0c3/t @694.05,5705.34,50.75,18 t="Another"
+          generic #long/b4/r0c4 @755.8,5699.34,157.6,30
+           text #long/b4/r0c4/t @765.8,5705.34,137.6,18 t="And one more column"
+          generic #long/b4/r1c0 @258,5730.34,68.52,30
+           text #long/b4/r1c0/t @268,5736.34,48.52,18 t="one"
+          generic #long/b4/r1c1 @327.52,5730.34,102.35,30
+           text #long/b4/r1c1/t @337.52,5736.34,82.35,18 t="the first"
+          generic #long/b4/r1c2 @430.86,5730.34,252.18,30
+           text #long/b4/r1c2/t @440.86,5736.34,232.18,18 t="a cell with a good deal to say for itself"
+          generic #long/b4/r1c3 @684.05,5730.34,70.75,30
+           text #long/b4/r1c3/t @694.05,5736.34,50.75,18 t="x"
+          generic #long/b4/r1c4 @755.8,5730.34,157.6,30
+           text #long/b4/r1c4/t @765.8,5736.34,137.6,18 t="y"
+      text #long/b5 @257,5773.34,520,22 t="Hover a link to see where it is."
+       link #long/b5/link-0 @316.24,5774.34,24.36,19 ~316.24,5774.34,24.36,19 lb="link" url="https://example.org/hover" tab
+     text #md-hover-log @257,5807.34,806,16 t="The pointer is over no link."
+     text @257,5835.34,806,16 t="readable_width, soft_breaks, break_words, on_task and on_link_hover."

@@ -439,8 +439,8 @@ generic @0,0,1100,6000 hov
           button #langs2/b1/copy @989.32,2977,60.68,24 lb="Copy code" tab
            image @997.32,2982.5,13,13 deco
            text @1014.32,2982.5,27.68,13 t="Copy"
-         generic #langs2/b1/body @669,3005,393,44 sc=0,0,97.1,0 end
-          text #langs2/b1/code @681,3017,466.1,20 t="Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB }"
+         generic #langs2/b1/body @669,3005,393,44 sc=0,0,362.29,0 end
+          text #langs2/b1/code @681,3017,731.29,20 t="Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB } | Sort-Object Length -Descending"
         generic #langs2/b2 @668,3062,395,78
          generic #langs2/b2/strip @669,3063,393,32
           text #langs2/b2/label @681,3072.5,15.93,13 t="sql"

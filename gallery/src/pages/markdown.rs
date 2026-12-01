@@ -126,7 +126,7 @@ fact n = product [1..n] -- a product
 ```
 "#,
     r#"```powershell
-Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB }
+Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB } | Sort-Object Length -Descending
 ```
 
 ```sql

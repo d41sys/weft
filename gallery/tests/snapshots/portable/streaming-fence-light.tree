@@ -83,5 +83,5 @@ generic @0,0,1100,800
         image @997.37,346.5,13,13 deco
         text @1014.37,346,27.63,14 t="Copy"
       generic #reply/b4/body @258,369,804,84 sc=0,0,0,0 end
-       text #reply/b4/code @270,381,780,60 t="fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");"
+       text #reply/b4/code @270,381,164.42,60 t="fn main() {\n    let name = \"weft\";\n    println!(\"hello, {name}\");"
     text @257,466,806,16 t="Only the last block is parsed again for each piece, and only its text is shaped again."
