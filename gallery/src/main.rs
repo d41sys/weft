@@ -13,7 +13,9 @@ mod kit;
 mod pages;
 
 use weft::motion::Motion;
-use weft::{Act, Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, Theme, col, el, row, text};
+use weft::{
+    Act, Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, Shortcuts, Theme, col, el, row, text,
+};
 use weft_md::Markdown;
 
 use kit::View;
@@ -36,10 +38,12 @@ pub enum Page {
     Selection,
     TextFields,
     Spelling,
+    Overlays,
+    Files,
 }
 
 impl Page {
-    pub const ALL: [Page; 15] = [
+    pub const ALL: [Page; 17] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -55,6 +59,8 @@ impl Page {
         Page::Selection,
         Page::TextFields,
         Page::Spelling,
+        Page::Overlays,
+        Page::Files,
     ];
 
     pub fn name(self) -> &'static str {
@@ -74,6 +80,8 @@ impl Page {
             Page::Selection => "Selection",
             Page::TextFields => "Text fields",
             Page::Spelling => "Spelling",
+            Page::Overlays => "Overlays",
+            Page::Files => "Files",
         }
     }
 
@@ -96,6 +104,8 @@ impl Page {
             Page::Selection => "selection",
             Page::TextFields => "fields",
             Page::Spelling => "spelling",
+            Page::Overlays => "overlays",
+            Page::Files => "files",
         }
     }
 
@@ -135,6 +145,12 @@ impl Page {
             }
             Page::Spelling => {
                 "Wavy dotted lines under misspelled words, checked off the main thread once typing pauses."
+            }
+            Page::Overlays => {
+                "A popover that flips to fit the window, a menu, a select and tooltips, above everything."
+            }
+            Page::Files => {
+                "Files dropped on the window, the system's open and save panels, a link, shortcuts."
             }
         }
     }
@@ -206,6 +222,19 @@ pub struct Gallery {
     pub note: String,
     pub spell_line: String,
     pub spell_vi: String,
+    /// Overlays: the button the popover is open against, whether the menu and the select are
+    /// open, the option chosen, the grid item of the menu, and the action last taken.
+    pub popover: Option<&'static str>,
+    pub menu_open: bool,
+    pub fruit_open: bool,
+    pub fruit: Option<usize>,
+    pub grid: bool,
+    pub last: String,
+    /// Files: files are over the drop zone, the names of those dropped, and what a panel
+    /// answered last.
+    pub dropping: bool,
+    pub dropped: Vec<String>,
+    pub chosen: String,
 }
 
 /// What a link in a document does: the page says which it was.
@@ -282,6 +311,15 @@ impl Gallery {
             note: "Teh quick brown fox jumpd over the lazy dog.".to_string(),
             spell_line: "Plese check this".to_string(),
             spell_vi: "Xin chào, tiêng Việt".to_string(),
+            popover: None,
+            menu_open: false,
+            fruit_open: false,
+            fruit: None,
+            grid: false,
+            last: String::new(),
+            dropping: false,
+            dropped: Vec::new(),
+            chosen: String::new(),
         }
     }
 
@@ -310,7 +348,7 @@ fn nav_item(t: &Theme, page: Page, selected: bool) -> View {
         .key(format!("nav-{}", page.id()))
         .role(Role::ListItem)
         .label(page.name())
-        .h(36.0)
+        .h(32.0)
         .pad_xy(t.spacing.s3, 0.0)
         .radius(t.radii.medium)
         .fill(fill)
@@ -355,7 +393,7 @@ fn sidebar(s: &Gallery, t: &Theme) -> View {
         .w(SIDEBAR_W)
         .shrink(0.0)
         .pad(t.spacing.s2)
-        .gap(t.spacing.s1)
+        .gap(2.0)
         .fill(c.raised)
         .border(1.0, c.line)
         .radius(t.radii.large)
@@ -405,6 +443,8 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Selection => pages::selection(s, cx),
         Page::TextFields => pages::text_fields(s, t),
         Page::Spelling => pages::spelling(s, t),
+        Page::Overlays => pages::overlays(s, cx),
+        Page::Files => pages::files(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
@@ -444,5 +484,29 @@ fn view(s: &Gallery, cx: &Cx) -> El<Gallery> {
 
 fn main() -> Result<(), String> {
     let args = Args::from_env()?;
-    args.launch("weft gallery", (1100.0, 760.0), Gallery::new(), view)
+    args.launch_with("weft gallery", (1100.0, 760.0), Gallery::new(), view, setup)
+}
+
+/// The app's shortcuts, which a menu shows, and where the answer of a file panel goes.
+fn setup(rt: &mut weft::Runtime<Gallery>) {
+    let say = |what: &'static str| move |s: &mut Gallery, _: &mut Act| s.last = what.to_string();
+    rt.set_shortcuts(
+        Shortcuts::new()
+            .bind("mod+n", "new", say("New"))
+            .bind("mod+o", "open", say("Open"))
+            .bind("mod+g", "grid", |s: &mut Gallery, _: &mut Act| {
+                s.grid = !s.grid;
+                s.last = "Grid".to_string();
+            }),
+    );
+    rt.on_file_choice(|s: &mut Gallery, _, choice| {
+        s.chosen = match choice.paths.first() {
+            Some(path) => format!(
+                "{}: {}",
+                choice.tag,
+                path.file_name().unwrap_or_default().to_string_lossy()
+            ),
+            None => format!("{}: cancelled", choice.tag),
+        };
+    });
 }

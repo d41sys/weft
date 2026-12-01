@@ -1,0 +1,62 @@
+//! Files and links: the system's open and save panels, and what comes back from them.
+//!
+//! A handler asks for a panel with `Act::open_panel` or `Act::save_panel` and a tag of its own
+//! that says what the answer is for. The panel is shown and the handler returns; when the
+//! person has chosen or cancelled, the answer comes to the function the app gave
+//! `Runtime::on_file_choice`, on the main thread, through the same queue other threads send
+//! closures through (`Proxy`), so the window is woken for it and nothing is polled. A runtime
+//! with no window shows no panel: it keeps the requests (`Runtime::pending_panels`) and a test
+//! or a script answers them (`Runtime::answer_panel`).
+
+use std::path::PathBuf;
+
+pub use weft_platform::{OpenOptions, SaveOptions};
+
+/// Which panel.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PanelKind {
+    Open,
+    Save,
+}
+
+/// What a panel was asked for.
+#[derive(Clone, Debug, PartialEq)]
+pub enum PanelOptions {
+    Open(OpenOptions),
+    Save(SaveOptions),
+}
+
+impl PanelOptions {
+    pub fn kind(&self) -> PanelKind {
+        match self {
+            PanelOptions::Open(_) => PanelKind::Open,
+            PanelOptions::Save(_) => PanelKind::Save,
+        }
+    }
+}
+
+/// A panel that was asked for and has not been answered.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PanelRequest {
+    /// What the handler that asked called it.
+    pub tag: String,
+    pub options: PanelOptions,
+}
+
+/// The answer of a panel.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FileChoice {
+    /// The tag the panel was asked for with.
+    pub tag: String,
+    pub kind: PanelKind,
+    /// What was chosen: one or more files or folders for an open panel, the one place for a
+    /// save panel. Empty when the person cancelled.
+    pub paths: Vec<PathBuf>,
+}
+
+impl FileChoice {
+    /// The person cancelled the panel.
+    pub fn cancelled(&self) -> bool {
+        self.paths.is_empty()
+    }
+}

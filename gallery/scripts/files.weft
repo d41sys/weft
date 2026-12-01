@@ -1,0 +1,60 @@
+# The Files page: files dragged over the window light up the drop zone and are named when they
+# are let go; the open and save panels answer later with what was chosen or that it was cancelled;
+# a link is handed to the default handler; shortcuts run from anywhere. The runtime has no window
+# here, so the script plays the system: it drags files, answers the panels, and checks the link
+# that would have been opened.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/files.weft
+size 1100 760
+press nav-files
+settle
+expect drop-zone role = group
+expect dropped text = "Nothing dropped yet"
+
+# Files come over the window: the zone shows it, and nothing is dropped yet.
+drop-hover 600 190 photos/cat.png notes/todo.txt
+settle
+expect drop-zone drop_over = true
+expect drop-zone label = "Drop files here"
+snapshot files-hover-light
+
+# They go away again.
+drop-leave
+settle
+expect drop-zone drop_over = false
+
+# Let go on the zone, they are named.
+drop 600 190 photos/cat.png notes/todo.txt
+settle
+expect drop-zone drop_over = false
+expect dropped text = "Dropped: cat.png, todo.txt"
+
+# The open panel is shown and answered later.
+press open-panel
+expect-panel open image
+panel-pick photos/me.png
+settle
+expect chosen text = "image: me.png"
+
+# The save panel, cancelled.
+press save-panel
+expect-panel save export
+panel-cancel
+settle
+expect chosen text = "export: cancelled"
+
+# A link goes to the default handler.
+press open-link
+expect-opened https://example.com
+
+# Shortcuts run with the focus anywhere.
+key o cmd
+expect shortcut-last text = "Last: Open"
+key g cmd
+expect shortcut-last text = "Last: Grid"
+settle
+snapshot files-light
+
+dark on
+settle
+snapshot files-dark

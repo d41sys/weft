@@ -24,7 +24,7 @@ weft began as an engine that read markup and stylesheets. That front is replaced
 | Editing model (`edit`): caret, selection, words, undo, composition | Done; no field uses it yet (1.4) |
 | Motion (`anim`): easing and springs | Done |
 | Window (`platform`): a window, a Metal surface, offscreen pictures | Done |
-| Window materials, title bar, pasteboard, opening links | Removed with the old front; written again when the new tree needs them (phases 2 and 3) |
+| Window materials, title bar | Removed with the old front; written again when the new tree needs them (phases 2 and 3). The pasteboard (`Act::copy`) and opening links (`Act::open_url`) are back |
 | Elements as code, state, keys, input, focus, tokens, motion on elements (`core`) | Done: 0.1 to 0.6 |
 | Scripts and snapshots (`core`: `script`): press, type, keys, picture, expect | Done |
 | The gallery (`gallery`): six pages and a script for each | Done: 0.7 |

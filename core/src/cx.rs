@@ -60,6 +60,7 @@ pub struct Cx<'a> {
     read: Cell<u8>,
     focus: FocusPath,
     asked: RefCell<Vec<Ask>>,
+    shortcuts: &'a [(String, String)],
 }
 
 impl<'a> Cx<'a> {
@@ -72,7 +73,24 @@ impl<'a> Cx<'a> {
             read: Cell::new(0),
             focus: FocusPath::default(),
             asked: RefCell::new(Vec::new()),
+            shortcuts: &[],
         }
+    }
+
+    /// The chords of the app's shortcuts, by the name of each action.
+    pub(crate) fn with_shortcuts(mut self, shortcuts: &'a [(String, String)]) -> Cx<'a> {
+        self.shortcuts = shortcuts;
+        self
+    }
+
+    /// The chord of the shortcut named `id` in the app's `Shortcuts` (`Runtime::set_shortcuts`),
+    /// written as a menu shows it (`⌘K`); `None` when the table has no such name. A menu item
+    /// shows it in its right column.
+    pub fn shortcut(&self, id: &str) -> Option<&str> {
+        self.shortcuts
+            .iter()
+            .find(|(name, _)| name == id)
+            .map(|(_, chord)| chord.as_str())
     }
 
     pub(crate) fn with_focus(mut self, focus: FocusPath) -> Cx<'a> {

@@ -66,13 +66,24 @@
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
 //! expect-clipboard-html <ul>  # the HTML that a copy put on the clipboard has this in it
 //! expect-missing dialog     # no element has this key
+//! drop-hover 40 60 a.png b.txt   # files are dragged over the window, the pointer at 40 60 (call
+//!                           # again to move it; `drop-leave` cancels the drag)
+//! drop 40 60 a.png          # the files are let go there; fails when no `on_drop` element is there
+//! expect-panel open avatar  # a file panel (`open` or `save`) was asked for with this tag and
+//!                           # waits; the tag is optional
+//! panel-pick /tmp/a.png     # the person chooses these files in the oldest panel that waits
+//!                           # (a save panel takes the first); `panel-cancel` cancels it
+//! expect-opened https://example.com   # `Act::open_url` was asked to open this link; the system
+//!                           # does not open it in a script
 //! shot out.png              # the picture, written to a file
 //! tree out.json             # the elements, written to a file
 //! snapshot hello-light      # compared with the golden picture and tree
 //! ```
 //!
-//! `expect <key> <field> <op> <value>`: `field` is one of `text label checked focused hovered
-//! disabled x y w h`, or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
+//! `expect <key> <field> <op> <value>`: `field` is one of `text label role checked focused hovered
+//! disabled x y w h`, for an overlay `overlay` (a flag) and `side` (the side of its anchor it is
+//! on: `bottom top right left`; text), for an element with `on_drop` `drop_over` (a flag: files
+//! are dragged over it), `tooltip` (the text the element shows after a wait), or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
 //! far it can go) and `at_end` (a flag), or, for a text field, `value placeholder preedit`
 //! (text), `selection` (the two positions it is between, as `2,5`), `caret` (a number: where it
 //! is) and `read_only multiline masked` (flags); positions count graphemes. A masked field has
@@ -254,6 +265,11 @@ enum Field {
     Multiline,
     Masked,
     Length,
+    Role,
+    Side,
+    Tooltip,
+    Overlay,
+    DropOver,
 }
 
 impl Field {
@@ -284,6 +300,11 @@ impl Field {
             "multiline" => Field::Multiline,
             "masked" => Field::Masked,
             "length" => Field::Length,
+            "role" => Field::Role,
+            "side" => Field::Side,
+            "tooltip" => Field::Tooltip,
+            "overlay" => Field::Overlay,
+            "drop_over" => Field::DropOver,
             _ => return None,
         })
     }
@@ -375,6 +396,12 @@ enum Cmd {
     ExpectClipboard(String),
     ExpectClipboardHtml(String),
     ExpectMissing(String),
+    DropHover(f32, f32, Vec<PathBuf>),
+    DropLeave,
+    Drop(f32, f32, Vec<PathBuf>),
+    ExpectPanel(String, Option<String>),
+    PanelPick(Vec<PathBuf>),
+    ExpectOpened(String),
     Speller(Option<Vec<(String, Vec<String>)>>),
     ExpectMisspelled {
         key: String,
@@ -717,6 +744,54 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             w.end()?;
             Cmd::ExpectMissing(key)
         }
+        "drop-hover" | "drop" => {
+            let x = w.num("x")?;
+            let y = w.num("y")?;
+            let mut paths = Vec::new();
+            while let Some(p) = w.next() {
+                paths.push(PathBuf::from(p));
+            }
+            if paths.is_empty() {
+                return Err(format!("`{name}` needs the files"));
+            }
+            if name == "drop" {
+                Cmd::Drop(x, y, paths)
+            } else {
+                Cmd::DropHover(x, y, paths)
+            }
+        }
+        "drop-leave" => {
+            w.end()?;
+            Cmd::DropLeave
+        }
+        "expect-panel" => {
+            let kind = w.word("`open` or `save`")?.to_string();
+            if kind != "open" && kind != "save" {
+                return Err("`expect-panel` is for `open` or `save`".into());
+            }
+            let tag = w.next().map(str::to_string);
+            w.end()?;
+            Cmd::ExpectPanel(kind, tag)
+        }
+        "panel-pick" => {
+            let mut paths = Vec::new();
+            while let Some(p) = w.next() {
+                paths.push(PathBuf::from(p));
+            }
+            if paths.is_empty() {
+                return Err("`panel-pick` needs the files".into());
+            }
+            Cmd::PanelPick(paths)
+        }
+        "panel-cancel" => {
+            w.end()?;
+            Cmd::PanelPick(Vec::new())
+        }
+        "expect-opened" => {
+            let url = w.word("a link")?.to_string();
+            w.end()?;
+            Cmd::ExpectOpened(url)
+        }
         "speller" => parse_speller(rest)?,
         "expect-misspelled" => {
             let key = w.word("a key")?.to_string();
@@ -840,6 +915,9 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::Value
         | Field::Placeholder
         | Field::Preedit
+        | Field::Role
+        | Field::Side
+        | Field::Tooltip
         | Field::Selection => Want::Text(value.to_string()),
         Field::Checked
         | Field::Focused
@@ -848,7 +926,9 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::AtEnd
         | Field::ReadOnly
         | Field::Multiline
-        | Field::Masked => match value {
+        | Field::Masked
+        | Field::Overlay
+        | Field::DropOver => match value {
             "true" => Want::Bool(true),
             "false" => Want::Bool(false),
             _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
@@ -1228,6 +1308,37 @@ fn execute<S>(
                 return Err(format!("`{key}` is there, and was expected to be missing"));
             }
         }
+        Cmd::DropHover(x, y, paths) => rt.drop_over(paths, *x, *y),
+        Cmd::DropLeave => rt.drop_leave(),
+        Cmd::Drop(x, y, paths) => {
+            if !rt.drop_files(paths.clone(), *x, *y) {
+                return Err(format!("nothing at {x} {y} takes dropped files"));
+            }
+        }
+        Cmd::ExpectPanel(kind, tag) => {
+            let want = if kind == "open" {
+                crate::PanelKind::Open
+            } else {
+                crate::PanelKind::Save
+            };
+            let found = rt
+                .pending_panels()
+                .iter()
+                .any(|p| p.options.kind() == want && tag.as_ref().is_none_or(|t| *t == p.tag));
+            if !found {
+                return Err(format!("no {kind} panel waits"));
+            }
+        }
+        Cmd::PanelPick(paths) => {
+            if !rt.answer_panel(paths.clone()) {
+                return Err("no file panel waits".into());
+            }
+        }
+        Cmd::ExpectOpened(url) => {
+            if !rt.opened_urls().iter().any(|u| u == url) {
+                return Err(format!("`{url}` was not opened"));
+            }
+        }
         Cmd::Shot(path) => {
             if opts.pictures {
                 let image = rt.snapshot()?;
@@ -1291,6 +1402,9 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::Value => string("value"),
                 Field::Placeholder => string("placeholder"),
                 Field::Preedit => string("preedit"),
+                Field::Role => string("role"),
+                Field::Side => string("side"),
+                Field::Tooltip => string("tooltip"),
                 _ => string("label"),
             };
             let ok = match op {
@@ -1309,6 +1423,8 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::ReadOnly => flag("read_only"),
                 Field::Multiline => flag("multiline"),
                 Field::Masked => flag("masked"),
+                Field::Overlay => flag("overlay"),
+                Field::DropOver => flag("drop_over"),
                 _ => flag("disabled"),
             };
             (if op == Op::Eq { a == *w } else { a != *w }, a.to_string())

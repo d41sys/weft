@@ -6,6 +6,10 @@
 //! `render_image` draws a display list offscreen; `clipboard_read` and `clipboard_write` are the
 //! general pasteboard, with the forms a copy can have at once (`ClipboardItem`).
 //!
+//! `open_panel` and `save_panel` show the system's file panels and answer later; `open_url` hands
+//! a link to the person's default handler; files dragged onto the window reach the scene as
+//! `Scene::files_over`, `files_left` and `files_dropped`.
+//!
 //! `spell_check` and `spell_suggest` are the system's spelling checker, for a thread of its own.
 //!
 //! A window can be read by assistive tools: the scene answers `Scene::a11y_*` (the tree is built
@@ -20,6 +24,7 @@
 mod a11y;
 mod clipboard;
 mod drive;
+mod files;
 mod gpu;
 mod idle;
 mod input;
@@ -31,6 +36,7 @@ pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
     rtf_to_text,
 };
+pub use files::{OpenOptions, SaveOptions, open_panel, open_url, save_panel, url_is_openable};
 pub use scene::{Cursor, KeyEvent, Mods, Scene, Waker, render_image, run_scene};
 pub use spell::{spell_check, spell_suggest};
 pub use system::{

@@ -6,9 +6,51 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use weft_platform::Waker;
 
 use crate::act::Act;
+use crate::files::FileChoice;
 
 /// What was sent: it runs with the state and the window, like a handler.
 pub(crate) type Job<S> = Box<dyn FnOnce(&mut S, &mut Act) + Send>;
+
+/// The answers of file panels, which come from the system's callback on any thread. Apart from
+/// `Shared` so that a panel's callback holds no state type.
+pub(crate) struct Choices {
+    queue: Mutex<Vec<FileChoice>>,
+    waker: Mutex<Option<Waker>>,
+}
+
+impl Choices {
+    pub(crate) fn new() -> Choices {
+        Choices {
+            queue: Mutex::new(Vec::new()),
+            waker: Mutex::new(None),
+        }
+    }
+
+    pub(crate) fn pending(&self) -> bool {
+        !lock(&self.queue).is_empty()
+    }
+
+    /// Takes the answers that wait, in the order they came.
+    pub(crate) fn take(&self) -> Vec<FileChoice> {
+        std::mem::take(&mut *lock(&self.queue))
+    }
+
+    /// Queues an answer and wakes the window.
+    pub(crate) fn send(&self, choice: FileChoice) {
+        lock(&self.queue).push(choice);
+        let waker = lock(&self.waker).clone();
+        if let Some(wake) = waker {
+            wake();
+        }
+    }
+
+    pub(crate) fn set_waker(&self, waker: Waker) {
+        *lock(&self.waker) = Some(Waker::clone(&waker));
+        if self.pending() {
+            waker();
+        }
+    }
+}
 
 /// What the runtime and its proxies share.
 pub(crate) struct Shared<S> {

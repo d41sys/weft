@@ -1,0 +1,254 @@
+//! Overlays: a box placed against another element, above everything else.
+//!
+//! An [`overlay`] is written where it belongs in the view, usually next to the element it opens
+//! from, and the runtime lifts it out to the end of the window's root, so it is drawn over every
+//! other element, found first by the pointer, and not cut by a scroll view or a clip it was
+//! written in. (An overlay inside a `memo` or a row of a `list` is not lifted: write it beside
+//! them.) It is there while the view says so, so a popover is open while a flag of the app's
+//! state is.
+//!
+//! - It is placed against the element named by `anchor` on the side `placement` asks for, and
+//!   flips to the other side when the room is short there; it is kept inside the window and
+//!   made no bigger than the room there is (see [`place`](crate::place)). With no anchor, or
+//!   when no element has the key, it is in the middle of the window.
+//! - A press outside it, and Escape, call its `on_dismiss`, and the press goes no further: what
+//!   is under an overlay does not answer while it is open, and the pointer, the wheel and Tab do
+//!   not reach it either. What `on_dismiss` does is the app's: it closes the overlay by changing
+//!   the state the view reads.
+//! - The focus moves in when the overlay opens, to the element named by `initial_focus` or the
+//!   first that can take it, and is given back to what had it when the overlay is gone.
+//! - Overlays stack in the order they are written: the last one is on top and is the one that
+//!   takes the press and the key. One inside another (a select in a dialog) closes first.
+//!
+//! An overlay with `exit` stays, drawn, while its exit plays; the focus has been given back
+//! by then.
+
+use std::rc::Rc;
+
+use weft_base::Rect;
+
+use crate::act::Act;
+use crate::el::{El, Handler, Key, Props};
+use crate::place::{Cross, Placement, Side};
+
+/// What an overlay is placed against.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Anchor {
+    /// The middle of the window.
+    Window,
+    /// The element with this key.
+    Key(Key),
+    /// A box in window space: a point where a menu was asked for, or what the runtime knew of
+    /// an element when it made the overlay.
+    Rect(Rect),
+}
+
+/// What makes an element an overlay.
+pub(crate) struct OverlaySpec<S> {
+    pub anchor: Anchor,
+    pub placement: Placement,
+    /// The pointer goes through it and it takes no focus, press or key: a tooltip.
+    pub passive: bool,
+    pub focus: Option<Key>,
+    pub on_dismiss: Option<Handler<S>>,
+    /// At least as wide as the anchor.
+    pub match_width: bool,
+}
+
+/// Where an overlay was put: the side of its anchor it is on, and where the anchor was.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct OverlayAt {
+    pub side: Option<Side>,
+    pub anchor: Option<Rect>,
+}
+
+impl<S> OverlaySpec<S> {
+    /// Whether two specs place their overlay the same way.
+    pub(crate) fn layout_eq(&self, other: &OverlaySpec<S>) -> bool {
+        self.anchor == other.anchor
+            && self.placement == other.placement
+            && self.match_width == other.match_width
+    }
+}
+
+/// A box above everything, placed against an element (`anchor`) and closed by a press outside
+/// it or Escape (`on_dismiss`); see the module's description. Its content is the element's own
+/// children, and its look (fill, border, radius, shadow, padding) is the caller's, from tokens.
+///
+/// ```
+/// use weft::{Cx, El, Side, col, el, overlay, text};
+///
+/// struct App { open: bool }
+///
+/// fn view(s: &App, _: &Cx) -> El<App> {
+///     let mut root = col().child(
+///         text("Options")
+///             .key("trigger")
+///             .focusable()
+///             .on_press(|s: &mut App| s.open = !s.open),
+///     );
+///     if s.open {
+///         root = root.child(
+///             overlay()
+///                 .key("popover")
+///                 .anchor("trigger")
+///                 .side(Side::Bottom)
+///                 .on_dismiss(|s: &mut App| s.open = false)
+///                 .child(el().key("first").size(120.0, 40.0).focusable()),
+///         );
+///     }
+///     root
+/// }
+///
+/// let mut rt = weft::Runtime::new(App { open: false }, view, (300.0, 200.0), 1.0, false);
+/// rt.press_key("trigger");
+/// assert!(rt.rect_of("popover").is_some());
+/// assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("first"));
+/// ```
+pub fn overlay<S>() -> El<S> {
+    let mut e = crate::el::el::<S>();
+    e.props.overlay = Some(Box::new(OverlaySpec {
+        anchor: Anchor::Window,
+        placement: Placement::default(),
+        passive: false,
+        focus: None,
+        on_dismiss: None,
+        match_width: false,
+    }));
+    e
+}
+
+impl<S> El<S> {
+    #[track_caller]
+    fn spec(&mut self) -> &mut OverlaySpec<S> {
+        self.p()
+            .overlay
+            .as_deref_mut()
+            .expect("this builder is for an `overlay()`")
+    }
+
+    /// The overlay is placed against the element with this key (laid out in the same window,
+    /// and found again whenever it moves). When no element has the key the overlay is in the
+    /// middle of the window.
+    #[track_caller]
+    pub fn anchor(mut self, key: impl Into<Key>) -> Self {
+        self.spec().anchor = Anchor::Key(key.into());
+        self
+    }
+
+    /// The overlay is placed against a box in window space, a point for a context menu
+    /// (`Rect::new(x, y, 0.0, 0.0)`).
+    #[track_caller]
+    pub fn anchor_rect(mut self, rect: Rect) -> Self {
+        self.spec().anchor = Anchor::Rect(rect);
+        self
+    }
+
+    /// Where the overlay goes against its anchor: side, alignment, gap and margin.
+    #[track_caller]
+    pub fn placement(mut self, placement: Placement) -> Self {
+        self.spec().placement = placement;
+        self
+    }
+
+    /// The side of the anchor the overlay prefers (it flips when there is no room).
+    #[track_caller]
+    pub fn side(mut self, side: Side) -> Self {
+        self.spec().placement.side = side;
+        self
+    }
+
+    /// How the overlay lines up with its anchor's edge.
+    #[track_caller]
+    pub fn cross(mut self, cross: Cross) -> Self {
+        self.spec().placement.cross = cross;
+        self
+    }
+
+    /// Runs when a press lands outside the overlay and when Escape is pressed and nothing
+    /// in the focus took it: close the overlay by changing the state the view reads.
+    #[track_caller]
+    pub fn on_dismiss(self, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.on_dismiss_with(move |s, _| handler(s))
+    }
+
+    /// `on_dismiss`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_dismiss_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.spec().on_dismiss = Some(Rc::new(handler));
+        self
+    }
+
+    /// The element (by key) the focus moves to when the overlay opens; the first element in
+    /// it that can take the focus when there is none, or this one is not there.
+    #[track_caller]
+    pub fn initial_focus(mut self, key: impl Into<Key>) -> Self {
+        self.spec().focus = Some(key.into());
+        self
+    }
+
+    /// The overlay is at least as wide as its anchor: the list of a select under its button.
+    #[track_caller]
+    pub fn match_anchor_width(mut self) -> Self {
+        self.spec().match_width = true;
+        self
+    }
+
+    /// The overlay lets the pointer through and takes no focus, press or key: a tooltip, a hint.
+    #[track_caller]
+    pub fn passive(mut self) -> Self {
+        self.spec().passive = true;
+        self
+    }
+
+    /// A hint shown by the element's side when the pointer has rested on it for the theme's
+    /// `motion.tooltip_delay`. A press, a key or the wheel hides it until the pointer has left
+    /// and come back. It is an overlay the runtime makes: passive, above everything, flipped to
+    /// fit the window. Under reduced motion it does not fade; the delay is the same.
+    #[track_caller]
+    pub fn tooltip(mut self, words: impl Into<String>) -> Self {
+        self.p().tooltip = Some(words.into());
+        self
+    }
+}
+
+impl<S> Props<S> {
+    /// An overlay that takes the pointer, the focus and the keys (not a tooltip).
+    pub(crate) fn takes_input(&self) -> bool {
+        self.overlay.as_deref().is_some_and(|o| !o.passive)
+    }
+}
+
+/// Takes the overlays out of where they were written, in the order they are met (one inside
+/// another comes after the ones that are not, so it is above them), and returns them. An
+/// overlay that is the root itself stays where it is.
+pub(crate) fn lift<S>(root: &mut El<S>) -> Vec<El<S>> {
+    let mut done = Vec::new();
+    let mut queue = std::collections::VecDeque::new();
+    queue.extend(extract(root));
+    while let Some(mut el) = queue.pop_front() {
+        queue.extend(extract(&mut el));
+        done.push(el);
+    }
+    done
+}
+
+/// The overlays in the subtree under `top`, taken out of it, in tree order.
+fn extract<S>(top: &mut El<S>) -> Vec<El<S>> {
+    let mut found = Vec::new();
+    let mut stack: Vec<&mut El<S>> = vec![top];
+    while let Some(el) = stack.pop() {
+        if el.children.iter().any(|c| c.props.overlay.is_some()) {
+            let kids = std::mem::take(&mut el.children);
+            for c in kids {
+                if c.props.overlay.is_some() {
+                    found.push(c);
+                } else {
+                    el.children.push(c);
+                }
+            }
+        }
+        stack.extend(el.children.iter_mut().rev());
+    }
+    found
+}

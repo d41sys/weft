@@ -17,7 +17,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::script::{self, Options};
-use crate::{Cx, El, Runtime, run};
+use crate::{Cx, El, Runtime, run_with};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Args {
@@ -112,11 +112,26 @@ impl Args {
         state: S,
         view: fn(&S, &Cx) -> El<S>,
     ) -> Result<(), String> {
+        self.launch_with(title, size, state, view, |_| {})
+    }
+
+    /// `launch`, with the runtime handed to `setup` once it is made, in a window and in a
+    /// headless run alike (see `run_with`): the app's shortcuts (`set_shortcuts`), its themes,
+    /// the handler of file panels (`on_file_choice`).
+    pub fn launch_with<S: 'static>(
+        &self,
+        title: &str,
+        size: (f32, f32),
+        state: S,
+        view: fn(&S, &Cx) -> El<S>,
+        setup: impl FnOnce(&mut Runtime<S>),
+    ) -> Result<(), String> {
         let size = self.size.unwrap_or(size);
         if !self.headless() {
-            return run(title, size, state, view);
+            return run_with(title, size, state, view, setup);
         }
         let mut rt = Runtime::new(state, view, size, self.scale, self.dark);
+        setup(&mut rt);
         if let Some(path) = &self.script {
             let source = std::fs::read_to_string(path)
                 .map_err(|e| format!("cannot read {}: {e}", path.display()))?;

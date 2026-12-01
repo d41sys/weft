@@ -3,6 +3,7 @@
 use std::ops::Range;
 
 use crate::el::Key;
+use crate::files::{OpenOptions, SaveOptions};
 use crate::theme::{SchemeChoice, Theme};
 use weft_platform::ClipboardItem;
 
@@ -23,6 +24,9 @@ pub(crate) enum Request {
     CopyRich(Box<ClipboardItem>),
     CopySelection { markdown: bool },
     ReplaceWord(Key, Range<usize>, String),
+    OpenPanel(String, OpenOptions),
+    SavePanel(String, SaveOptions),
+    OpenUrl(String),
     Frame,
 }
 
@@ -169,6 +173,26 @@ impl Act {
     ) {
         self.requests
             .push(Request::ReplaceWord(key.into(), range, text.into()));
+    }
+
+    /// Shows the system's open panel. The answer, which is what was chosen or that the person
+    /// cancelled, comes later, tagged with `tag`, to the function given to
+    /// `Runtime::on_file_choice`: nothing waits for it here.
+    pub fn open_panel(&mut self, tag: impl Into<String>, options: OpenOptions) {
+        self.requests.push(Request::OpenPanel(tag.into(), options));
+    }
+
+    /// Shows the system's save panel; the answer comes as for `open_panel`, with the one place
+    /// chosen. Nothing is written: the app writes the file.
+    pub fn save_panel(&mut self, tag: impl Into<String>, options: SaveOptions) {
+        self.requests.push(Request::SavePanel(tag.into(), options));
+    }
+
+    /// Opens `url` in the person's default handler for it: the browser for `https:`, the mail
+    /// program for `mailto:`. An address with no scheme, with a space in it, or a `file:`
+    /// address is dropped, as is one the system finds nothing to open with; nothing says so.
+    pub fn open_url(&mut self, url: impl Into<String>) {
+        self.requests.push(Request::OpenUrl(url.into()));
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a

@@ -21,24 +21,30 @@ use crate::el::{
     Mods, Props, Role, WheelEvent,
 };
 use crate::field::Part;
+use crate::files::{FileChoice, PanelOptions, PanelRequest};
 use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
-use crate::proxy::{Proxy, Shared};
+use crate::proxy::{Choices, Proxy, Shared};
 use crate::rich::{self, Spec};
 use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
+use crate::shortcuts::Shortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
 
 mod a11y;
 mod editing;
+mod filing;
 mod ime;
+mod navigating;
+mod overlays;
 mod paste;
 mod rows;
 mod scrolling;
 mod selecting;
 mod spelling;
+mod tips;
 
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
@@ -159,6 +165,31 @@ pub struct Runtime<S> {
     focus_asks: Vec<Ask>,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
+    /// The overlays that hold the focus, in the order they opened.
+    layers: Vec<overlays::Layer>,
+    /// The overlay on top that takes the pointer and the keys.
+    top_layer: Option<NodeId>,
+    /// The overlays are to be placed again.
+    overlays_stale: bool,
+    /// The tooltip the pointer is waiting for or has.
+    tip: Option<tips::Tip>,
+    /// The letters typed to find an item in a group, and when the last was.
+    typed: (String, f64),
+    /// Files being dragged over the window.
+    file_drag: Option<filing::FileDrag>,
+    /// Where the answer of a file panel goes.
+    file_handler: Option<Rc<dyn Fn(&mut S, &mut Act, &FileChoice)>>,
+    /// The answers of file panels on their way in.
+    choices: Arc<Choices>,
+    /// File panels asked for that no window showed, for a test or a script to answer.
+    panels: Vec<PanelRequest>,
+    /// File panels and links go to the system.
+    system_files: bool,
+    /// The links a runtime with no window was asked to open.
+    opened: Vec<String>,
+    /// The app's shortcuts, and their chords as a view reads them.
+    shortcuts: Option<Shortcuts<S>>,
+    shortcut_labels: Vec<(String, String)>,
 }
 
 impl<S> Runtime<S> {
@@ -216,6 +247,19 @@ impl<S> Runtime<S> {
             key_window: None,
             focus_asks: Vec::new(),
             hidden: false,
+            layers: Vec::new(),
+            top_layer: None,
+            overlays_stale: false,
+            tip: None,
+            typed: (String::new(), 0.0),
+            file_drag: None,
+            file_handler: None,
+            choices: Arc::new(Choices::new()),
+            panels: Vec::new(),
+            system_files: false,
+            opened: Vec::new(),
+            shortcuts: None,
+            shortcut_labels: Vec::new(),
         }
     }
 
@@ -259,6 +303,8 @@ impl<S> Runtime<S> {
             || self.settle_stale
             || self.list.is_none()
             || self.proxy.pending()
+            || self.choices.pending()
+            || self.overlays_stale
     }
 
     /// Whether anything moves with time: `advance`, then `frame` again. Input that changed
@@ -299,6 +345,7 @@ impl<S> Runtime<S> {
             || self.layout_stale
             || self.settle_stale
             || self.targets_stale
+            || self.overlays_stale
     }
 
     /// Moves every motion `seconds` on: values that are moving get nearer their targets, and
@@ -316,6 +363,7 @@ impl<S> Runtime<S> {
             return;
         }
         self.clock += f64::from(seconds);
+        self.tip_tick();
         self.a11y_tick();
         self.spell_tick();
         self.step_blink(seconds);
@@ -457,9 +505,13 @@ impl<S> Runtime<S> {
     /// many closures that was. `frame`, `advance`, `tree` and `rect_of` do it first.
     pub fn run_proxied(&mut self) -> usize {
         let jobs = self.proxy.take();
-        let count = jobs.len();
+        let mut count = jobs.len();
         for job in jobs {
             self.act(|s, a| job(s, a));
+        }
+        for choice in self.choices.take() {
+            self.deliver_choice(choice);
+            count += 1;
         }
         count
     }
@@ -500,6 +552,7 @@ impl<S> Runtime<S> {
     /// `Proxy`.
     pub(crate) fn set_waker(&mut self, waker: weft_platform::Waker) {
         self.proxy.set_waker(Arc::clone(&waker));
+        self.choices.set_waker(Arc::clone(&waker));
         self.set_spell_waker(waker);
     }
 
@@ -683,6 +736,16 @@ impl<S> Runtime<S> {
         self.pointer = Some(p);
         let path = self.path_at(p);
         self.set_hover(&path);
+        self.tip_hide();
+        if let Some(o) = self.top_overlay()
+            && !path.contains(&o)
+        {
+            // A press outside an open overlay closes it and goes no further.
+            self.keyboard = false;
+            self.press = None;
+            self.dismiss_top();
+            return;
+        }
         self.keyboard = false;
         self.press = None;
         if path.iter().any(|&i| self.nodes[i].props.disabled) {
@@ -769,6 +832,7 @@ impl<S> Runtime<S> {
         self.ensure_layout();
         let at = Point::new(x, y);
         let path = self.path_at(at);
+        self.tip_hide();
         for &i in path.iter().rev() {
             if let Some(handler) = self.nodes[i].props.on_wheel.clone() {
                 self.pointer = Some(at);
@@ -848,6 +912,7 @@ impl<S> Runtime<S> {
 
     fn dispatch_key(&mut self, ev: &KeyEvent) -> bool {
         self.ensure_layout();
+        self.tip_hide();
         self.keyboard = true;
         let focus = self.focus.and_then(|id| self.index_of(id));
         let mut handled = false;
@@ -867,11 +932,19 @@ impl<S> Runtime<S> {
                 handled = true;
                 break;
             }
+            if self.nodes[i].props.nav.is_some() && self.nav_key(i, focus, ev) {
+                handled = true;
+                break;
+            }
             at = self.nodes[i].parent;
         }
         if ran {
             self.state_changed();
             self.apply(act);
+        }
+        if !handled && let Some(h) = self.shortcut_action(ev) {
+            self.act(|s, a| h(s, a));
+            return true;
         }
         if handled || self.default_key(focus, ev) {
             return true;
@@ -895,6 +968,9 @@ impl<S> Runtime<S> {
         let m = ev.mods;
         if m.ctrl || m.alt || m.cmd {
             return false;
+        }
+        if ev.key == "Escape" && !m.shift {
+            return self.dismiss_top();
         }
         match ev.key.as_str() {
             "Tab" => self.move_focus(!m.shift),
@@ -987,6 +1063,19 @@ impl<S> Runtime<S> {
                     self.replace_word(key.as_str(), range, &text);
                 }
                 Request::Frame => self.list = None,
+                Request::OpenPanel(tag, options) => {
+                    self.show_panel(PanelRequest {
+                        tag,
+                        options: PanelOptions::Open(options),
+                    });
+                }
+                Request::SavePanel(tag, options) => {
+                    self.show_panel(PanelRequest {
+                        tag,
+                        options: PanelOptions::Save(options),
+                    });
+                }
+                Request::OpenUrl(url) => self.open_link(url),
             }
         }
     }
@@ -1092,6 +1181,12 @@ impl<S> Runtime<S> {
         if !self.nodes.is_empty() {
             self.descend(0, p, &mut path);
         }
+        // What is under an open overlay does not answer: only the window is where the pointer is.
+        if let Some(o) = self.top_overlay()
+            && !path.contains(&o)
+        {
+            path.truncate(1);
+        }
         path
     }
 
@@ -1100,6 +1195,10 @@ impl<S> Runtime<S> {
     fn descend(&self, i: usize, p: Point, path: &mut Vec<usize>) -> bool {
         let n = &self.nodes[i];
         if n.leaving {
+            return false;
+        }
+        if n.props.overlay.as_deref().is_some_and(|o| o.passive) {
+            // A tooltip is not there for the pointer.
             return false;
         }
         let (rect, xf) = n.shape();
@@ -1151,6 +1250,7 @@ impl<S> Runtime<S> {
 
     /// Makes `path` (root first) the hovered nodes and tells the ones that changed.
     fn set_hover(&mut self, path: &[usize]) {
+        self.tip_follow(path);
         let mut left = Vec::new();
         let mut entered = Vec::new();
         let mut changed = false;
@@ -1302,8 +1402,15 @@ impl<S> Runtime<S> {
         false
     }
 
-    /// Nodes that can take the focus, in tree order.
+    /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the
+    /// focus does not leave it by Tab.
     fn focus_order(&self) -> Vec<usize> {
+        let from = self.top_overlay().unwrap_or(0);
+        self.focus_order_from(from)
+    }
+
+    /// Nodes in the subtree of `from` that can take the focus, in tree order.
+    fn focus_order_from(&self, from: usize) -> Vec<usize> {
         fn walk<S>(nodes: &[Node<S>], i: usize, out: &mut Vec<usize>) {
             let n = &nodes[i];
             if n.props.disabled || n.leaving || (n.props.link.is_some() && n.frags.is_empty()) {
@@ -1318,7 +1425,7 @@ impl<S> Runtime<S> {
         }
         let mut out = Vec::new();
         if !self.nodes.is_empty() {
-            walk(&self.nodes, 0, &mut out);
+            walk(&self.nodes, from, &mut out);
         }
         out
     }
@@ -1446,6 +1553,22 @@ impl<S> Runtime<S> {
                 obj.insert("focusable".into(), json!(true));
             }
         }
+        if p.overlay.is_some() {
+            obj.insert("overlay".into(), json!(true));
+            if let Some(side) = n.placed.and_then(|at| at.side) {
+                obj.insert("side".into(), json!(side.as_str()));
+            }
+        }
+        if let Some(t) = &p.tooltip {
+            obj.insert("tooltip".into(), json!(t));
+        }
+        if self
+            .file_drag
+            .as_ref()
+            .is_some_and(|d| d.over.contains(&n.id))
+        {
+            obj.insert("drop_over".into(), json!(true));
+        }
         let (rect, xf) = n.shape();
         let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
         let r = if to_window.is_identity() {
@@ -1512,7 +1635,12 @@ impl<S> Runtime<S> {
                 let path = self.path_at(p);
                 self.follow(&path);
             }
-            if !(self.view_stale || self.layout_stale || self.targets_stale || self.settle_stale) {
+            if !(self.view_stale
+                || self.layout_stale
+                || self.targets_stale
+                || self.settle_stale
+                || self.overlays_stale)
+            {
                 return;
             }
         }
@@ -1524,10 +1652,12 @@ impl<S> Runtime<S> {
         if self.view_stale {
             self.stats.views_run += 1;
             let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
-                .with_focus(self.focus_path());
-            let root = (self.view)(&self.state, &cx);
+                .with_focus(self.focus_path())
+                .with_shortcuts(&self.shortcut_labels);
+            let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();
             self.focus_asks = cx.take_asked();
+            self.add_overlays(&mut root);
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
@@ -1536,6 +1666,7 @@ impl<S> Runtime<S> {
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
+            self.sync_layers();
             self.sel_stale = true;
             // The rows of the lists are made again with this state.
             self.rows_force = true;
@@ -1556,6 +1687,14 @@ impl<S> Runtime<S> {
                 self.layout_stale = false;
                 self.targets_stale = true;
                 self.list = None;
+                self.overlays_stale = true;
+                self.settle_stale = true;
+                relaid = true;
+            }
+            if self.overlays_stale {
+                self.layout_overlays();
+                self.list = None;
+                self.targets_stale = true;
                 self.settle_stale = true;
                 relaid = true;
             }
@@ -1569,7 +1708,11 @@ impl<S> Runtime<S> {
             if self.settle() {
                 self.settle_stale = true;
             }
-            if !(self.settle_stale || self.layout_stale || self.rows_wanted) {
+            if self.overlays_moved() {
+                self.overlays_stale = true;
+            }
+            if !(self.settle_stale || self.layout_stale || self.overlays_stale || self.rows_wanted)
+            {
                 break;
             }
         }
@@ -1763,47 +1906,15 @@ impl<S> Runtime<S> {
             width: AvailableSpace::Definite(size.0),
             height: AvailableSpace::Definite(size.1),
         };
-        let nodes_ref = &*nodes;
-        let _ = tree.compute_layout_with_measure(
+        solve(
+            &mut tree,
             root,
             avail,
-            |inputs: LayoutInput, _id, ctx, style| -> LayoutOutput {
-                match ctx {
-                    Some(&mut i) => taffy::compute_leaf_layout(
-                        inputs,
-                        style,
-                        |_, _| 0.0,
-                        |known, avail| {
-                            let mut t = TSize::ZERO;
-                            if let (Some(w), Some(h)) = (known.width, known.height) {
-                                return TSize {
-                                    width: w,
-                                    height: h,
-                                };
-                            }
-                            let narrowest = known.width.is_none()
-                                && matches!(avail.width, AvailableSpace::MinContent);
-                            let max = known.width.or(match avail.width {
-                                AvailableSpace::Definite(w) => Some(w),
-                                AvailableSpace::MinContent => Some(0.0),
-                                AvailableSpace::MaxContent => None,
-                            });
-                            let l = if narrowest {
-                                let spec = Spec::of(&nodes_ref[i].props, mono);
-                                caches[i].narrowest(fonts, stats, &spec)
-                            } else {
-                                shape(fonts, stats, &mut caches[i], &nodes_ref[i].props, mono, max)
-                            };
-                            t.width = known.width.unwrap_or(l.size.w);
-                            t.height = known.height.unwrap_or(l.size.h);
-                            t
-                        },
-                    ),
-                    None => {
-                        taffy::compute_leaf_layout(inputs, style, |_, _| 0.0, |_, _| TSize::ZERO)
-                    }
-                }
-            },
+            nodes,
+            &mut caches,
+            fonts,
+            stats,
+            mono,
         );
         collect(
             &tree,
@@ -1820,6 +1931,58 @@ impl<S> Runtime<S> {
             n.cache = c;
         }
     }
+}
+
+/// Lays out the taffy tree under `root` in `avail`, shaping the text it holds as it is measured.
+fn solve<S>(
+    tree: &mut TaffyTree<usize>,
+    root: taffy::NodeId,
+    avail: TSize<AvailableSpace>,
+    nodes: &[Node<S>],
+    caches: &mut [TextCache],
+    fonts: &mut FontSystem,
+    stats: &mut Stats,
+    mono: &'static str,
+) {
+    let _ = tree.compute_layout_with_measure(
+        root,
+        avail,
+        |inputs: LayoutInput, _id, ctx, style| -> LayoutOutput {
+            match ctx {
+                Some(&mut i) => taffy::compute_leaf_layout(
+                    inputs,
+                    style,
+                    |_, _| 0.0,
+                    |known, avail| {
+                        let mut t = TSize::ZERO;
+                        if let (Some(w), Some(h)) = (known.width, known.height) {
+                            return TSize {
+                                width: w,
+                                height: h,
+                            };
+                        }
+                        let narrowest = known.width.is_none()
+                            && matches!(avail.width, AvailableSpace::MinContent);
+                        let max = known.width.or(match avail.width {
+                            AvailableSpace::Definite(w) => Some(w),
+                            AvailableSpace::MinContent => Some(0.0),
+                            AvailableSpace::MaxContent => None,
+                        });
+                        let l = if narrowest {
+                            let spec = Spec::of(&nodes[i].props, mono);
+                            caches[i].narrowest(fonts, stats, &spec)
+                        } else {
+                            shape(fonts, stats, &mut caches[i], &nodes[i].props, mono, max)
+                        };
+                        t.width = known.width.unwrap_or(l.size.w);
+                        t.height = known.height.unwrap_or(l.size.h);
+                        t
+                    },
+                ),
+                None => taffy::compute_leaf_layout(inputs, style, |_, _| 0.0, |_, _| TSize::ZERO),
+            }
+        },
+    );
 }
 
 /// The least and most height of the viewport of each area with no height of its own: that many
@@ -2054,7 +2217,7 @@ fn build<S>(
         let kids: Vec<taffy::NodeId> = nodes[i]
             .children
             .iter()
-            .filter(|&&c| !nodes[c].leaving)
+            .filter(|&&c| !nodes[c].leaving && nodes[c].props.overlay.is_none())
             .map(|&c| build(tree, nodes, c, viewport, ids, limits))
             .collect();
         tree.new_with_children(style, &kids)
@@ -2112,7 +2275,7 @@ fn collect<S>(
         .children
         .iter()
         .copied()
-        .filter(|&c| !nodes[c].leaving)
+        .filter(|&c| !nodes[c].leaving && nodes[c].props.overlay.is_none())
         .collect();
     let n = &mut nodes[i];
     n.rect = rect;
