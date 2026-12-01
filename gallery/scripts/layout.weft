@@ -75,18 +75,24 @@ size 1100 1400
 settle
 expect margin-well h = 74
 expect margin-a x = 698
-expect margin-a y = 983
+coretext: expect margin-a y = 983
+portable: expect margin-a y = 998
 expect margin-b x = 754
-expect margin-b y = 995
+coretext: expect margin-b y = 995
+portable: expect margin-b y = 1010
 expect margin-c x = 802
-expect margin-c y = 991
+coretext: expect margin-c y = 991
+portable: expect margin-c y = 1006
 expect margin-a w = 40
 
 # Each box of a row chooses its place on the cross axis, whatever the row says (start): the
 # row is 84 tall, the boxes 24, and the last stretches.
-expect self-start y = 1086
-expect self-center y = 1116
-expect self-end y = 1146
+coretext: expect self-start y = 1086
+portable: expect self-start y = 1102
+coretext: expect self-center y = 1116
+portable: expect self-center y = 1132
+coretext: expect self-end y = 1146
+portable: expect self-end y = 1162
 expect self-stretch h = 84
 
 # Overlapping boxes (b and c are pulled 24 px left over the one before): the later is over where

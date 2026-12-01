@@ -43,7 +43,7 @@ generic @0,0,1100,980
   generic @240,20,840,50
    heading @240,20,840,31 t="Layout"
    text @240,51,840,19 t="Rows, columns, grow, gap, alignment, absolute placement and a most for a width."
-  generic @240,86,840,835
+  generic @240,86,840,1292
    generic @240,86,412,700
     generic @240,86,412,181
      heading @257,103,378,19 t="Rows and columns"
@@ -124,7 +124,7 @@ generic @0,0,1100,980
        generic #limit-aspect @366,692,160,40
         text @435.51,705,20.98,14 t="4 : 1"
       text @257,753,378,16 t="The parent puts what is narrower than its room in the middle."
-   generic @668,86,412,835
+   generic @668,86,412,1292
     generic @668,86,412,249
      heading @685,103,378,19 t="Alignment"
      generic @685,134,378,184
@@ -252,3 +252,48 @@ generic @0,0,1100,980
         generic #wrap-narrow-pad @759.01,827,37.75,24
          text @768.01,832,19.75,14 t="pad"
       text @685,872,378,32 t="wrap_row: what does not fit goes to the next line; gap between items, line_gap between lines."
+    generic @668,937,412,441
+     heading @685,954,378,19 t="Margin, self-alignment and stacking"
+     generic @685,985,378,376
+      generic #margin-well @685,985,378,74
+       generic @698,998,352,48
+        generic #margin-a @698,998,40,32
+         text @714.88,1007,6.25,14 t="a"
+        generic #margin-b @754,1010,40,32
+         text @770.6,1019,6.8,14 t="b"
+        generic #margin-c @802,1006,40,32
+         text @818.83,1015,6.35,14 t="c"
+      text @685,1067,378,14 t="margin: none, 12 above and 16 left, 8 all round"
+      generic @685,1089,378,110
+       generic #self-row @698,1102,352,84
+        generic #self-start @698,1102,44,24
+         text @707.92,1107,24.15,14 t="start"
+        generic #self-center @750,1132,44,24
+         text @762.33,1137,19.34,14 t="mid"
+        generic #self-end @802,1162,44,24
+         text @814.06,1167,19.88,14 t="end"
+        generic #self-stretch @854,1102,44,84
+         text @869.74,1137,12.52,14 t="fill"
+      text @685,1207,378,14 t="align_self: start, center, end, stretch"
+      generic @685,1229,378,92
+       generic @685,1229,170,92
+        generic @685,1229,170,74
+         generic #stack-row @698,1242,144,48
+          generic #stack-a @698,1242,64,48
+           text @726.88,1259,6.25,14 t="a"
+          generic #stack-b @738,1242,64,48
+           text @766.6,1259,6.8,14 t="b"
+          generic #stack-c @778,1242,64,48
+           text @806.83,1259,6.35,14 t="c"
+        text @685,1307,170,14 t="later is over"
+       generic @867,1229,170,92
+        generic @867,1229,170,74
+         generic #lifted-row @880,1242,144,48
+          generic #lifted-a @880,1242,64,48
+           text @908.88,1259,6.25,14 t="a"
+          generic #lifted-b @920,1242,64,48
+           text @948.6,1259,6.8,14 t="b"
+          generic #lifted-c @960,1242,64,48
+           text @988.83,1259,6.35,14 t="c"
+        text @867,1307,170,14 t="z_index(1) on a"
+      text @685,1329,378,32 t="A margin is room outside the box that its parent keeps; z_index orders siblings for drawing and for the pointer."
