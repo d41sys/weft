@@ -1,0 +1,292 @@
+//! The kit's gallery: a page for each group of parts, built from theme tokens, with its own
+//! sidebar.
+//!
+//! ```text
+//! cargo run -p weft-kit --bin kit-gallery                                     # a window
+//! cargo run -p weft-kit --bin kit-gallery -- --snap out.png --size 1100x900 [--dark]
+//! cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/controls.weft
+//! ```
+
+mod pages;
+
+use weft::motion::Motion;
+use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
+use weft_kit::{
+    Check, ComboModel, Edge, HoverModel, NumberModel, SidebarModel, SliderModel, SplitModel, Toast,
+    Toasts,
+};
+
+/// One page of the gallery.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    Controls,
+    Feedback,
+    Shell,
+}
+
+impl Page {
+    pub const ALL: [Page; 3] = [Page::Controls, Page::Feedback, Page::Shell];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Page::Controls => "Form controls",
+            Page::Feedback => "Feedback",
+            Page::Shell => "Containers and shell",
+        }
+    }
+
+    /// What scripts call the page: `nav-<id>` is its entry in the sidebar and `page-<id>` its
+    /// content.
+    pub fn id(self) -> &'static str {
+        match self {
+            Page::Controls => "controls",
+            Page::Feedback => "feedback",
+            Page::Shell => "shell",
+        }
+    }
+
+    pub fn blurb(self) -> &'static str {
+        match self {
+            Page::Controls => {
+                "Checkbox, radio, switch, segmented control, slider, stepper, a labelled field and a combobox."
+            }
+            Page::Feedback => {
+                "Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."
+            }
+            Page::Shell => {
+                "Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
+            }
+        }
+    }
+}
+
+/// What the pages keep.
+pub struct Kit {
+    pub page: Page,
+    // Controls
+    pub all: [bool; 3],
+    pub plan: Option<usize>,
+    pub view: Option<usize>,
+    pub notify: bool,
+    pub volume: SliderModel,
+    pub quantity: NumberModel,
+    pub name: String,
+    pub fruit: ComboModel,
+    // Feedback
+    pub progress: f64,
+    pub toasts: Toasts,
+    pub banner: bool,
+    pub undone: u32,
+    pub scrolled: u32,
+    // Shell
+    pub tab: usize,
+    pub tabs: Vec<String>,
+    pub dialog: bool,
+    pub sheet: Option<Edge>,
+    pub split: SplitModel,
+    pub rail: SidebarModel,
+    pub open_row: Option<String>,
+    pub rows: Vec<(String, String)>,
+    pub hover: HoverModel,
+    pub path: Vec<String>,
+    pub bold: bool,
+    pub card_presses: u32,
+    pub last: String,
+}
+
+impl Kit {
+    fn new() -> Kit {
+        let mut toasts = Toasts::new(3);
+        // The gallery starts with none: scripts push the ones they want.
+        toasts.clear();
+        Kit {
+            page: Page::Controls,
+            all: [true, false, false],
+            plan: Some(1),
+            view: Some(0),
+            notify: true,
+            volume: SliderModel::new(40.0),
+            quantity: NumberModel::new(2.0),
+            name: String::new(),
+            fruit: ComboModel::new(""),
+            progress: 0.62,
+            toasts,
+            banner: true,
+            undone: 0,
+            scrolled: 0,
+            tab: 0,
+            tabs: ["Overview", "Activity", "Settings"]
+                .map(String::from)
+                .to_vec(),
+            dialog: false,
+            sheet: None,
+            split: SplitModel::new(180.0).range(80.0, 360.0),
+            rail: SidebarModel::new(),
+            open_row: Some("inbox".into()),
+            rows: [
+                ("inbox", "Inbox"),
+                ("drafts", "Drafts"),
+                ("sent", "Sent"),
+                ("archive", "Archive"),
+            ]
+            .map(|(a, b)| (a.to_string(), b.to_string()))
+            .to_vec(),
+            hover: HoverModel::new(),
+            path: ["Home", "Projects", "Weft"].map(String::from).to_vec(),
+            bold: false,
+            card_presses: 0,
+            last: String::new(),
+        }
+    }
+
+    /// The notice the buttons of the feedback page push.
+    pub fn notify_saved(&mut self) {
+        self.toasts.push(
+            Toast::new(weft_kit::Tone::Success, "Changes saved.")
+                .title("Saved")
+                .action("Undo"),
+        );
+    }
+
+    pub fn all_state(&self) -> Check {
+        match self.all.iter().filter(|&&b| b).count() {
+            0 => Check::Off,
+            3 => Check::On,
+            _ => Check::Mixed,
+        }
+    }
+}
+
+const SIDEBAR_W: f32 = 200.0;
+
+fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
+    let t = cx.theme();
+    let c = &t.colors;
+    row()
+        .key(format!("nav-{}", page.id()))
+        .role(Role::ListItem)
+        .label(page.name())
+        .selected(selected)
+        .h(32.0)
+        .pad_xy(t.spacing.s3, 0.0)
+        .radius(t.radii.medium)
+        .fill(if selected {
+            c.selection
+        } else {
+            weft::Color::TRANSPARENT
+        })
+        .hover_fill(if selected {
+            c.selection
+        } else {
+            pages::hover(t)
+        })
+        .animate(Motion::ease(t.motion.fast))
+        .cursor(Cursor::Pointer)
+        .align(Align::Center)
+        .focusable()
+        .focus_ring(c.focus_ring)
+        .on_press(move |s: &mut Kit| s.page = page)
+        .on_key_with(move |s: &mut Kit, a: &mut Act, ev: &KeyEvent| {
+            if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                return false;
+            }
+            let all = Page::ALL;
+            let at = all.iter().position(|p| *p == page).unwrap_or(0);
+            let to = match ev.key.as_str() {
+                "ArrowDown" => all[(at + 1) % all.len()],
+                "ArrowUp" => all[(at + all.len() - 1) % all.len()],
+                _ => return false,
+            };
+            s.page = to;
+            a.focus(Key::from(format!("nav-{}", to.id())));
+            true
+        })
+        .child(
+            text(page.name())
+                .font_size(t.text.md.size)
+                .weight(if selected {
+                    t.text.weight.semibold
+                } else {
+                    t.text.weight.regular
+                })
+                .color(if selected { c.text_strong } else { c.text_body }),
+        )
+}
+
+fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
+    let t = cx.theme();
+    let c = &t.colors;
+    col()
+        .key("sidebar")
+        .role(Role::List)
+        .label("Pages")
+        .w(SIDEBAR_W)
+        .shrink(0.0)
+        .pad(t.spacing.s2)
+        .gap(2.0)
+        .fill(c.raised)
+        .border(1.0, c.line)
+        .radius(t.radii.large)
+        .shadow(t.shadows.low)
+        .child(
+            col().pad_xy(t.spacing.s3, t.spacing.s3).gap(2.0).child(
+                text("weft kit")
+                    .font_size(t.text.xl.size)
+                    .weight(t.text.weight.bold)
+                    .color(c.text_strong),
+            ),
+        )
+        .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page)))
+}
+
+fn content(s: &Kit, cx: &Cx) -> El<Kit> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let body = match s.page {
+        Page::Controls => pages::controls(s, cx),
+        Page::Feedback => pages::feedback(s, cx),
+        Page::Shell => pages::shell(s, cx),
+    };
+    col()
+        .key(format!("page-{}", s.page.id()))
+        .w(0.0)
+        .grow(1.0)
+        .pad(t.spacing.s2)
+        .gap(t.spacing.s4)
+        .child(
+            col()
+                .child(
+                    text(s.page.name())
+                        .role(Role::Heading)
+                        .font_size(t.text.xl.size)
+                        .weight(t.text.weight.bold)
+                        .color(c.text_strong),
+                )
+                .child(
+                    text(s.page.blurb())
+                        .font_size(t.text.md.size)
+                        .color(c.text_muted),
+                ),
+        )
+        .child(body)
+}
+
+fn view(s: &Kit, cx: &Cx) -> El<Kit> {
+    let t = cx.theme();
+    let mut root = row()
+        .fill(t.colors.page)
+        .pad(12.0)
+        .gap(12.0)
+        .child(sidebar(s, cx))
+        .child(content(s, cx));
+    if s.page == Page::Shell {
+        root = pages::shell_overlays(root, s, cx);
+    }
+    root = root.child(pages::toasts(s, cx));
+    root
+}
+
+fn main() -> Result<(), String> {
+    let args = Args::from_env()?;
+    args.launch_with("weft kit", (1100.0, 900.0), Kit::new(), view, |_| {})
+}

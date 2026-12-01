@@ -8,6 +8,10 @@ description = "Form controls, feedback and shell parts over weft's primitives: b
 [lib]
 name = "weft_kit"
 
+[[bin]]
+name = "kit-gallery"
+path = "gallery/main.rs"
+
 [dependencies]
 weft.workspace = true
 

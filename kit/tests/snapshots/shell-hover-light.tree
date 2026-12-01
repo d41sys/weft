@@ -1,0 +1,151 @@
+generic @0,0,1100,1200 hov
+ list #sidebar @12,12,200,1176 lb="Pages"
+  generic @21,21,182,54
+   text @33,33,158,30 t="weft kit"
+  listitem #nav-controls @21,77,182,32 lb="Form controls" tab
+   text @33,84,94.99,18 t="Form controls"
+  listitem #nav-feedback @21,111,182,32 lb="Feedback" tab
+   text @33,118,67.09,18 t="Feedback"
+  listitem #nav-shell @21,145,182,32 lb="Containers and shell" tab
+   text @33,152,145.67,18 t="Containers and shell"
+ generic #page-shell @224,12,864,1176 hov
+  generic @232,20,848,48
+   heading @232,20,848,30 t="Containers and shell"
+   text @232,50,848,18 t="Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
+  generic @232,84,848,937 hov
+   toolbar #toolbar @232,84,848,38 lb="Formatting"
+    button #tb-bold @237,89,66.79,28 lb="Bold" ck=false tab
+     image @245,95,16,16 deco
+     text @265,94,30.79,18 t="Bold"
+    button #tb-copy @307.79,89,71.67,28 lb="Copy" tab
+     image @315.79,95,16,16 deco
+     text @335.79,94,35.67,18 t="Copy"
+    separator @383.46,94,1,18
+    button #tb-search @388.46,90,32,26 lb="Search" tab
+     image @396.46,95,16,16 deco
+    button #tb-gone @424.46,89,94.68,28 lb="Unavailable" dis
+     text @432.46,94,78.68,18 t="Unavailable" dis
+    generic @523.14,103,515.86,0
+    button #tb-delete @1043,90,32,26 lb="Delete" tab
+     image @1051,95,16,16 deco
+   navigation #crumbs @232,138,848,22 lb="You are here"
+    text #crumbs:0 @232,138,50.21,22 lb="Home"
+     text @236,140,42.21,18 t="Home"
+   text #shell-readout @232,176,848,16 t="Last:  · plain · inbox"
+   generic @232,208,848,813 hov
+    generic @232,208,556,131
+     heading @249,225,522,18 t="Tabs"
+     generic @249,255,522,67
+      generic @249,255,522,37
+       tablist #tabs @249,255,522,36 lb="Sections"
+        tab #tabs:overview @249,255,90.91,36 lb="Overview" tab
+         text @249,255,90.91,34 t="Overview"
+         generic @249,289,90.91,2
+        tab #tabs:activity @343.91,255,76.87,36 lb="Activity" tab
+         text @343.91,255,76.87,34 t="Activity"
+         generic @343.91,289,76.87,2
+        tab #tabs:settings @424.78,255,82.44,36 lb="Settings" foc tab
+         text @424.78,255,82.44,34 t="Settings"
+         generic @424.78,289,82.44,2
+       generic @249,291,522,1
+      tabpanel #tabs:panel @249,304,522,18 lb="Overview"
+       text #tab-body @249,304,522,18 t="The Overview tab is open."
+    generic @804,208,270,131
+     heading @821,225,236,18 t="Keyboard hints"
+     generic @821,255,236,52
+      generic @821,255,236,20
+       text @821,256,170.21,18 t="Command palette"
+       group @1003.21,255,53.79,20 lb="Control K"
+        generic @1003.21,255,31.79,20
+         text @1009.21,258.5,19.79,13 t="Ctrl"
+        generic @1037,255,20,20
+         text @1043.24,258.5,7.51,13 t="K"
+      generic @821,287,236,20
+       text @821,288,170.21,18 t="Save"
+       group @1003.21,287,53.79,20 lb="Ctrl S"
+        generic @1003.21,287,31.79,20
+         text @1009.21,290.5,19.79,13 t="Ctrl"
+        generic @1037,287,20,20
+         text @1043.39,290.5,7.23,13 t="S"
+    generic @232,355,556,140
+     heading @249,372,522,18 t="Card"
+     generic @249,402,522,76
+      generic #card-plain @249,402,163.35,76
+       text @266,419,129.35,18 t="A card"
+       text @266,445,129.35,16 t="Raised, with an edge."
+      button #card-link @424.35,402,153.8,76 lb="Open the project" tab
+       text @441.35,419,119.8,18 t="A pressable card"
+       text #card-count @441.35,445,119.8,16 t="Pressed 2 times."
+    generic @804,355,270,140 hov
+     heading @821,372,236,18 t="Hover card"
+     generic #person @821,402,236,22 hov
+      text #person-link @821,402,236,22 t="@ada" hov tab
+    generic @232,511,556,100
+     heading @249,528,522,18 t="Dialog and sheet"
+     generic @249,558,522,36
+      button #open-dialog @249,558,70.4,36 lb="Dialog" tab
+       text @262,567,44.4,18 t="Dialog"
+      button #open-sheet @327.4,558,66.84,36 lb="Sheet" tab
+       text @340.4,567,40.84,18 t="Sheet"
+      button #open-bottom @402.25,558,120.49,36 lb="Bottom sheet" tab
+       text @415.25,567,94.49,18 t="Bottom sheet"
+    generic @232,627,556,394
+     heading @249,644,522,18 t="Split view"
+     generic @249,674,522,160
+      generic #split @249,674,522,160
+       generic #pane-a @249,674,180,160
+        text @261,686,156,18 t="Pane A"
+       splitter #split:divider @429,674,8,160 lb="Resize the panes" tab
+        generic @432.5,674,1,160
+       generic #pane-b @437,674,334,160
+        text @449,686,310,18 t="Pane B"
+    generic @804,627,270,394
+     heading @821,644,236,18 t="Sidebar"
+     generic @821,674,236,330
+      navigation #side @821,674,232,330 lb="Mailboxes"
+       generic @821,674,232,40
+        button #side:toggle @829,682,24,24 lb="Toggle the sidebar" tab
+         image @834,687,14,14 deco
+       generic @821,714,232,290 sc=0,0,0,5
+        button #side:section:mail @829,722,216,21 lb="Mail" tab
+         image @837,726.5,12,12 deco
+         text @853,726,22.5,13 t="Mail"
+        list @829,747,216,155 lb="Mail"
+         listitem #side:row:inbox @829,747,216,34 lb="Inbox" tab
+          image @837,756,16,16 deco
+          generic @861,755,144.75,18
+           text @861,755,144.75,18 t="Inbox"
+          generic @1013.75,756.5,23.25,15
+           text @1021.75,757.5,7.25,13 t="3"
+         listitem #side:row:drafts @829,783,216,47 lb="Drafts" tab
+          image @837,798.5,16,16 deco
+          generic @861,791,176,31
+           text @861,791,176,18 t="Drafts"
+           text @861,809,176,13 t="2 unsent"
+         listitem #side:row:sent @829,832,216,34 lb="Sent" tab
+          image @837,841,16,16 deco
+          generic @861,840,160,18
+           text @861,840,160,18 t="Sent"
+          image @1029,845,8,8 lb="Delivered"
+         listitem #side:row:archive @829,868,216,34 lb="Archive" tab
+          image @837,877,16,16 deco
+          generic @861,876,176,18
+           text @861,876,176,18 t="Archive"
+        button #side:section:labels @829,906,216,21 lb="Labels" tab
+         image @837,910.5,12,12 deco
+         text @853,910,35.79,13 t="Labels"
+        list @829,931,216,70 lb="Labels"
+         listitem #side:row:work @829,931,216,34 lb="Work" tab
+          image @837,940,16,16 deco
+          generic @861,939,176,18
+           text @861,939,176,18 t="Work"
+         listitem #side:row:home @829,967,216,34 lb="Home" tab
+          image @837,976,16,16 deco
+          generic @861,975,160,18
+           text @861,975,160,18 t="Home"
+          image @1029,980,8,8 lb="Needs attention"
+ group #toasts @1084,1184,0,0 lb="Notifications"
+ group #person:card @821,430,254,72 lb="About Ada" ovl side="bottom"
+  generic @838,447,220,38
+   text @838,447,220,18 t="Ada Lovelace"
+   text @838,469,220,16 t="Wrote the first program."
