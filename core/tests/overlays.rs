@@ -1,0 +1,667 @@
+//! Overlays, the menu and the select, tooltips, dropped files, file panels, links and shortcuts,
+//! through the runtime as a person reaches them.
+
+use std::path::PathBuf;
+
+use serde_json::Value;
+use weft::{
+    Cx, DropPhase, El, KeyEvent, MenuItem, OpenOptions, PanelKind, Role, Runtime, SaveOptions,
+    Shortcuts, col, el, menu, overlay, row, select,
+};
+
+fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
+    if node["key"] == key {
+        return Some(node);
+    }
+    node["children"]
+        .as_array()?
+        .iter()
+        .find_map(|c| find(c, key))
+}
+
+fn texts(node: &Value, out: &mut Vec<String>) {
+    if let Some(t) = node["text"].as_str() {
+        out.push(t.to_string());
+    }
+    for c in node["children"].as_array().into_iter().flatten() {
+        texts(c, out);
+    }
+}
+
+#[derive(Default)]
+struct App {
+    pop: bool,
+    menu: bool,
+    sel_open: bool,
+    choice: Option<usize>,
+    y: f32,
+    x: f32,
+    log: Vec<String>,
+}
+
+fn view(s: &App, cx: &Cx) -> El<App> {
+    let mut trigger = el()
+        .key("trigger")
+        .size(80.0, 24.0)
+        .focusable()
+        .on_press(|s: &mut App| s.pop = true);
+    if s.pop {
+        trigger = trigger.child(
+            overlay()
+                .key("pop")
+                .role(Role::Dialog)
+                .anchor("trigger")
+                .on_dismiss(|s: &mut App| s.pop = false)
+                .size(120.0, 60.0)
+                .gap(4.0)
+                .child(el().key("inner1").size(100.0, 20.0).focusable())
+                .child(el().key("inner2").size(100.0, 20.0).focusable()),
+        );
+    }
+    let mut menu_btn = el()
+        .key("menu-btn")
+        .size(80.0, 24.0)
+        .focusable()
+        .on_press(|s: &mut App| s.menu = true);
+    if s.menu {
+        let item = |name: &'static str| {
+            MenuItem::new(name).on_press(move |s: &mut App| s.log.push(name.to_string()))
+        };
+        menu_btn = menu_btn.child(menu(
+            cx,
+            "menu",
+            "menu-btn",
+            vec![
+                item("New"),
+                item("Open").disabled(true),
+                item("Save").shortcut(cx, "save"),
+                MenuItem::separator(),
+                item("Quit"),
+            ],
+            |s: &mut App| s.menu = false,
+        ));
+    }
+    col()
+        .key("root")
+        .pad(10.0)
+        .gap(8.0)
+        .child(el().h(s.y).min_h(s.y))
+        .child(
+            row()
+                .gap(60.0)
+                .child(el().w(s.x).min_w(s.x).h(1.0))
+                .child(trigger)
+                .child(
+                    el().key("far")
+                        .size(40.0, 24.0)
+                        .focusable()
+                        .on_press(|s: &mut App| s.log.push("far".into())),
+                ),
+        )
+        .child(
+            el().key("under")
+                .size(80.0, 24.0)
+                .focusable()
+                .on_press(|s: &mut App| s.log.push("under".into())),
+        )
+        .child(menu_btn)
+        .child(
+            select(
+                cx,
+                "sel",
+                "Pick one",
+                &["Apple", "Banana", "Cherry"],
+                s.choice,
+                s.sel_open,
+                |s: &mut App, open| s.sel_open = open,
+                |s: &mut App, i| s.choice = Some(i),
+            )
+            .w(220.0),
+        )
+        .child(
+            el().key("tipped")
+                .size(80.0, 24.0)
+                .tooltip("Saves the file"),
+        )
+}
+
+fn app() -> Runtime<App> {
+    let mut rt = Runtime::new(App::default(), view, (400.0, 300.0), 1.0, false);
+    rt.set_shortcuts(Shortcuts::new().bind("mod+s", "save", |s: &mut App, _| {
+        s.log.push("shortcut save".into())
+    }));
+    rt
+}
+
+fn key(rt: &mut Runtime<App>, name: &str) {
+    rt.key_down(&KeyEvent::new(name));
+}
+
+fn focused(rt: &mut Runtime<App>) -> Option<String> {
+    // What the view and the layout have made of the last input first.
+    rt.tree();
+    rt.focused().map(|k| k.as_str().to_string())
+}
+
+fn present(rt: &mut Runtime<App>, key: &str) -> bool {
+    find(&rt.tree(), key).is_some()
+}
+
+#[test]
+fn an_overlay_goes_under_its_anchor_and_flips_over_it_when_there_is_no_room() {
+    let mut rt = app();
+    rt.update(|s, _| {
+        s.y = 10.0;
+        s.pop = true;
+    });
+    let anchor = rt.rect_of("trigger").unwrap();
+    let pop = rt.rect_of("pop").unwrap();
+    assert_eq!((pop.x, pop.y), (anchor.x, anchor.y + anchor.h + 4.0));
+    assert_eq!((pop.w, pop.h), (120.0, 60.0));
+    assert_eq!(find(&rt.tree(), "pop").unwrap()["side"], "bottom");
+    assert_eq!(find(&rt.tree(), "pop").unwrap()["role"], "dialog");
+
+    // Near the bottom of the window it goes over the anchor instead.
+    rt.update(|s, _| s.y = 200.0);
+    let anchor = rt.rect_of("trigger").unwrap();
+    let pop = rt.rect_of("pop").unwrap();
+    assert_eq!(pop.y, anchor.y - 4.0 - 60.0);
+    assert_eq!(find(&rt.tree(), "pop").unwrap()["side"], "top");
+}
+
+#[test]
+fn an_overlay_is_kept_inside_the_window() {
+    let mut rt = app();
+    rt.update(|s, _| {
+        s.x = 210.0;
+        s.pop = true;
+    });
+    let anchor = rt.rect_of("trigger").unwrap();
+    assert!(
+        anchor.x + 120.0 > 400.0 - 8.0,
+        "the anchor is near the edge"
+    );
+    let pop = rt.rect_of("pop").unwrap();
+    assert_eq!(pop.x, 400.0 - 8.0 - 120.0);
+}
+
+#[test]
+fn an_overlay_is_above_the_rest_and_is_found_first_by_the_pointer() {
+    let mut rt = app();
+    rt.update(|s, _| s.pop = true);
+    // The overlay covers the button under the trigger: a press there reaches the overlay.
+    let under = rt.rect_of("under").unwrap();
+    let pop = rt.rect_of("pop").unwrap();
+    assert!(
+        pop.y < under.y + under.h && pop.y + pop.h > under.y,
+        "they overlap"
+    );
+    let inner = rt.rect_of("inner1").unwrap();
+    rt.press_at(inner.x + 2.0, inner.y + 2.0);
+    assert_eq!(focused(&mut rt).as_deref(), Some("inner1"));
+    assert!(rt.update(|s, _| s.log.clone()).is_empty());
+}
+
+#[test]
+fn a_press_outside_closes_the_overlay_and_goes_no_further() {
+    let mut rt = app();
+    rt.update(|s, _| s.pop = true);
+    // Where nothing of the overlay is, and a button is.
+    let far = rt.rect_of("far").unwrap();
+    rt.press_at(far.x + 2.0, far.y + 2.0);
+    assert!(!present(&mut rt, "pop"), "closed");
+    assert!(
+        rt.update(|s, _| s.log.is_empty()),
+        "the button under the press did not take it"
+    );
+    rt.press_at(far.x + 2.0, far.y + 2.0);
+    assert_eq!(
+        rt.update(|s, _| s.log.clone()),
+        ["far"],
+        "with it closed the button takes it"
+    );
+    rt.update(|s, _| s.log.clear());
+    // A press inside does not close it.
+    rt.update(|s, _| s.pop = true);
+    let inner = rt.rect_of("inner2").unwrap();
+    rt.press_at(inner.x + 2.0, inner.y + 2.0);
+    assert!(present(&mut rt, "pop"));
+}
+
+#[test]
+fn escape_closes_the_overlay_and_the_focus_goes_back() {
+    let mut rt = app();
+    rt.focus("trigger");
+    key(&mut rt, "Enter");
+    assert!(present(&mut rt, "pop"), "Enter pressed the trigger");
+    assert_eq!(
+        focused(&mut rt).as_deref(),
+        Some("inner1"),
+        "the focus moved in"
+    );
+    key(&mut rt, "Escape");
+    assert!(!present(&mut rt, "pop"));
+    assert_eq!(focused(&mut rt).as_deref(), Some("trigger"), "and back out");
+}
+
+#[test]
+fn the_focus_stays_in_the_overlay_while_it_is_open() {
+    let mut rt = app();
+    rt.focus("trigger");
+    key(&mut rt, "Enter");
+    for _ in 0..5 {
+        key(&mut rt, "Tab");
+        let at = focused(&mut rt).unwrap();
+        assert!(at == "inner1" || at == "inner2", "Tab went to {at}");
+    }
+    rt.update(|s, _| s.pop = false);
+    assert_eq!(focused(&mut rt).as_deref(), Some("trigger"));
+}
+
+#[test]
+fn the_pointer_does_not_reach_what_is_under_an_open_overlay() {
+    let mut rt = app();
+    rt.update(|s, _| s.pop = true);
+    let btn = rt.rect_of("far").unwrap();
+    let pop = rt.rect_of("pop").unwrap();
+    assert!(btn.x > pop.x + pop.w, "the button is clear of the overlay");
+    rt.pointer_move(btn.x + 2.0, btn.y + 2.0);
+    assert_ne!(find(&rt.tree(), "far").unwrap()["hovered"], true);
+    rt.update(|s, _| s.pop = false);
+    rt.pointer_move(btn.x + 3.0, btn.y + 3.0);
+    assert_eq!(
+        find(&rt.tree(), "far").unwrap()["hovered"],
+        true,
+        "with it closed it is"
+    );
+}
+
+#[test]
+fn a_menu_is_moved_through_with_the_arrows_home_end_and_letters() {
+    let mut rt = app();
+    rt.focus("menu-btn");
+    key(&mut rt, "Enter");
+    assert_eq!(find(&rt.tree(), "menu").unwrap()["role"], "menu");
+    assert_eq!(find(&rt.tree(), "menu:0").unwrap()["role"], "menuitem");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:0"));
+    // The disabled item is passed over.
+    key(&mut rt, "ArrowDown");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:2"));
+    key(&mut rt, "ArrowDown");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:4"));
+    key(&mut rt, "ArrowDown");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:0"), "it goes round");
+    key(&mut rt, "ArrowUp");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:4"));
+    key(&mut rt, "Home");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:0"));
+    key(&mut rt, "End");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:4"));
+    // Typing finds an item by its first letters.
+    key(&mut rt, "s");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:2"));
+    rt.advance(1.5);
+    key(&mut rt, "n");
+    assert_eq!(
+        focused(&mut rt).as_deref(),
+        Some("menu:0"),
+        "after a pause the word starts again"
+    );
+}
+
+#[test]
+fn typing_letters_in_a_row_make_a_word_and_a_pause_ends_it() {
+    let mut rt = app();
+    rt.focus("menu-btn");
+    key(&mut rt, "Enter");
+    key(&mut rt, "q");
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:4"));
+    key(&mut rt, "n");
+    // "qn" is no item's start: the focus stays.
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu:4"));
+    rt.advance(1.5);
+    key(&mut rt, "n");
+    assert_eq!(
+        focused(&mut rt).as_deref(),
+        Some("menu:0"),
+        "a second later it is a new word"
+    );
+}
+
+#[test]
+fn enter_presses_the_item_closes_the_menu_and_gives_the_focus_back() {
+    let mut rt = app();
+    rt.focus("menu-btn");
+    key(&mut rt, "Enter");
+    key(&mut rt, "End");
+    key(&mut rt, "Enter");
+    assert_eq!(rt.update(|s, _| s.log.clone()), ["Quit"]);
+    assert!(!present(&mut rt, "menu"));
+    assert_eq!(focused(&mut rt).as_deref(), Some("menu-btn"));
+}
+
+#[test]
+fn a_menu_item_shows_the_chord_of_its_shortcut_in_the_right_column() {
+    let mut rt = app();
+    rt.update(|s, _| s.menu = true);
+    let tree = rt.tree();
+    let mut said = Vec::new();
+    texts(find(&tree, "menu:2").unwrap(), &mut said);
+    assert_eq!(said, ["Save", "⌘S"]);
+    let mut plain = Vec::new();
+    texts(find(&tree, "menu:0").unwrap(), &mut plain);
+    assert_eq!(plain, ["New"]);
+    // The chord is at the right edge of the item.
+    let item = rt.rect_of("menu:2").unwrap();
+    let menu = rt.rect_of("menu").unwrap();
+    assert!(menu.x + menu.w >= item.x + item.w);
+}
+
+#[test]
+fn a_shortcut_runs_its_action_when_no_element_took_the_key() {
+    let mut rt = app();
+    let mut ev = KeyEvent::new("s");
+    ev.mods.cmd = true;
+    assert!(rt.key_down(&ev));
+    assert_eq!(rt.update(|s, _| s.log.clone()), ["shortcut save"]);
+    // Without the modifier it is a plain letter.
+    key(&mut rt, "s");
+    assert_eq!(rt.update(|s, _| s.log.len()), 1);
+}
+
+#[test]
+fn a_select_opens_chooses_and_closes() {
+    let mut rt = app();
+    assert_eq!(find(&rt.tree(), "sel").unwrap()["role"], "combobox");
+    rt.focus("sel");
+    key(&mut rt, "ArrowDown");
+    assert!(rt.update(|s, _| s.sel_open));
+    assert_eq!(find(&rt.tree(), "sel:list").unwrap()["role"], "listbox");
+    let (button, list) = (rt.rect_of("sel").unwrap(), rt.rect_of("sel:list").unwrap());
+    assert_eq!(
+        (list.x, list.w),
+        (button.x, button.w),
+        "as wide as its button"
+    );
+    assert_eq!(focused(&mut rt).as_deref(), Some("sel:list:0"));
+    key(&mut rt, "ArrowDown");
+    key(&mut rt, "ArrowDown");
+    assert_eq!(focused(&mut rt).as_deref(), Some("sel:list:2"));
+    key(&mut rt, "b");
+    assert_eq!(focused(&mut rt).as_deref(), Some("sel:list:1"));
+    key(&mut rt, "Enter");
+    assert_eq!(rt.update(|s, _| s.choice), Some(1));
+    assert!(!present(&mut rt, "sel:list"));
+    assert_eq!(focused(&mut rt).as_deref(), Some("sel"));
+    assert_eq!(find(&rt.tree(), "sel").unwrap()["label"], "Banana");
+    // Opened again, it starts on the chosen option; Escape closes it and keeps the choice.
+    key(&mut rt, "ArrowDown");
+    assert_eq!(focused(&mut rt).as_deref(), Some("sel:list:1"));
+    key(&mut rt, "Escape");
+    assert!(!rt.update(|s, _| s.sel_open));
+    assert_eq!(rt.update(|s, _| s.choice), Some(1));
+}
+
+fn centre(rt: &mut Runtime<App>, key: &str) -> (f32, f32) {
+    let r = rt.rect_of(key).unwrap();
+    (r.x + r.w / 2.0, r.y + r.h / 2.0)
+}
+
+#[test]
+fn a_tooltip_shows_after_the_delay_and_not_before() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "tipped");
+    rt.pointer_move(x, y);
+    rt.advance(0.3);
+    assert!(!present(&mut rt, "weft-tooltip"), "too soon");
+    rt.advance(0.3);
+    let tree = rt.tree();
+    let tip = find(&tree, "weft-tooltip").expect("after the delay");
+    assert_eq!(tip["role"], "tooltip");
+    let mut said = Vec::new();
+    texts(tip, &mut said);
+    assert_eq!(said, ["Saves the file"]);
+    // It is by the element, not on it.
+    let tipped = rt.rect_of("tipped").unwrap();
+    let at = rt.rect_of("weft-tooltip").unwrap();
+    assert_eq!(at.y, tipped.y + tipped.h + 6.0);
+    // The pointer going away ends it.
+    rt.pointer_move(390.0, 290.0);
+    rt.advance(1.0);
+    assert!(!present(&mut rt, "weft-tooltip"));
+}
+
+#[test]
+fn a_tooltip_waits_as_long_under_reduced_motion_and_only_loses_its_fade() {
+    let delay = weft::Theme::light().motion.tooltip_delay;
+    for reduced in [false, true] {
+        let mut rt = Runtime::new(App::default(), view, (400.0, 300.0), 1.0, false);
+        rt.set_reduced_motion(reduced);
+        let (x, y) = centre(&mut rt, "tipped");
+        rt.pointer_move(x, y);
+        rt.advance(delay - 0.1);
+        assert!(
+            !present(&mut rt, "weft-tooltip"),
+            "reduced {reduced}: too soon"
+        );
+        rt.advance(0.2);
+        assert!(present(&mut rt, "weft-tooltip"), "reduced {reduced}: shown");
+        rt.pointer_move(390.0, 290.0);
+        let left = find(&rt.tree(), "weft-tooltip").map(|t| t["leaving"] == true);
+        // With motion it fades out and is still there, leaving; without, it is gone at once.
+        assert_eq!(
+            left,
+            if reduced { None } else { Some(true) },
+            "reduced {reduced}"
+        );
+    }
+}
+
+#[test]
+fn a_press_or_a_key_hides_a_tooltip_until_the_pointer_comes_back() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "tipped");
+    rt.pointer_move(x, y);
+    rt.advance(0.6);
+    assert!(present(&mut rt, "weft-tooltip"));
+    key(&mut rt, "a");
+    rt.advance(1.0);
+    assert!(!present(&mut rt, "weft-tooltip"), "a key hid it");
+    rt.advance(2.0);
+    assert!(!present(&mut rt, "weft-tooltip"), "and it stays hidden");
+    rt.pointer_move(390.0, 290.0);
+    rt.pointer_move(x, y);
+    rt.advance(0.6);
+    assert!(
+        present(&mut rt, "weft-tooltip"),
+        "back on it, it waits again"
+    );
+}
+
+#[derive(Default)]
+struct Files {
+    log: Vec<String>,
+    picked: Vec<(String, PanelKind, Vec<PathBuf>)>,
+}
+
+fn files_view(_: &Files, _: &Cx) -> El<Files> {
+    col()
+        .pad(10.0)
+        .gap(8.0)
+        .child(
+            col()
+                .key("zone")
+                .size(200.0, 80.0)
+                .on_drop(|s: &mut Files, ev| {
+                    let names: Vec<_> = ev
+                        .paths
+                        .iter()
+                        .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+                        .collect();
+                    s.log.push(format!("{:?} {}", ev.phase, names.join(",")));
+                })
+                .child(el().key("inside").size(50.0, 20.0)),
+        )
+        .child(el().key("open").size(60.0, 20.0).on_press_with(|_, a| {
+            a.open_panel("avatar", OpenOptions::new().extensions(["png"]));
+        }))
+        .child(el().key("save").size(60.0, 20.0).on_press_with(|_, a| {
+            a.save_panel("export", SaveOptions::new().name("notes.txt"));
+        }))
+        .child(el().key("link").size(60.0, 20.0).on_press_with(|_, a| {
+            a.open_url("https://example.com/docs");
+            a.open_url("file:///etc/passwd");
+            a.open_url("not a link");
+        }))
+}
+
+fn files() -> Runtime<Files> {
+    let mut rt = Runtime::new(Files::default(), files_view, (300.0, 300.0), 1.0, false);
+    rt.on_file_choice(|s: &mut Files, _, c| {
+        s.picked.push((c.tag.clone(), c.kind, c.paths.clone()));
+    });
+    rt
+}
+
+#[test]
+fn files_dragged_over_an_element_enter_and_leave_and_a_drop_is_told_where_it_fell() {
+    let mut rt = files();
+    let a = PathBuf::from("/tmp/a.png");
+    let b = PathBuf::from("/tmp/b.png");
+    let zone = rt.rect_of("zone").unwrap();
+    let (x, y) = (zone.x + 5.0, zone.y + 5.0);
+
+    rt.drop_over(&[a.clone(), b.clone()], x, y);
+    assert_eq!(find(&rt.tree(), "zone").unwrap()["drop_over"], true);
+    // Moving inside tells nothing more.
+    rt.drop_over(&[a.clone(), b.clone()], x + 2.0, y);
+    assert_eq!(rt.update(|s, _| s.log.clone()), ["Enter a.png,b.png"]);
+    // Going off it, and the drag ending.
+    rt.drop_over(&[a.clone(), b.clone()], 290.0, 290.0);
+    assert_eq!(find(&rt.tree(), "zone").unwrap()["drop_over"], Value::Null);
+    rt.drop_over(std::slice::from_ref(&a), x, y);
+    rt.drop_leave();
+    assert_eq!(
+        rt.update(|s, _| s.log.split_off(0)),
+        [
+            "Enter a.png,b.png",
+            "Leave a.png,b.png",
+            "Enter a.png",
+            "Leave a.png"
+        ]
+    );
+
+    // A drop on an element inside the zone is the zone's: it is the deepest with a handler.
+    let inside = rt.rect_of("inside").unwrap();
+    assert!(rt.drop_files(vec![b.clone()], inside.x + 3.0, inside.y + 3.0));
+    assert_eq!(
+        rt.update(|s, _| s.log.split_off(0)),
+        ["Enter b.png", "Drop b.png", "Leave b.png"]
+    );
+    // Where nothing listens it is not taken.
+    assert!(!rt.drop_files(vec![b], 290.0, 290.0));
+    assert!(rt.update(|s, _| s.log.is_empty()));
+    assert_eq!(DropPhase::Drop, DropPhase::Drop);
+}
+
+#[test]
+fn a_file_panel_is_answered_later_with_what_was_chosen_or_that_it_was_cancelled() {
+    let mut rt = files();
+    assert!(rt.pending_panels().is_empty());
+    rt.press_key("open");
+    rt.press_key("save");
+    let asked = rt.pending_panels().to_vec();
+    assert_eq!(asked.len(), 2);
+    assert_eq!(
+        (asked[0].tag.as_str(), asked[0].options.kind()),
+        ("avatar", PanelKind::Open)
+    );
+    assert_eq!(
+        (asked[1].tag.as_str(), asked[1].options.kind()),
+        ("export", PanelKind::Save)
+    );
+    assert!(
+        rt.update(|s, _| s.picked.is_empty()),
+        "nothing waits for the person"
+    );
+
+    assert!(rt.answer_panel(vec!["/tmp/me.png".into()]));
+    assert!(rt.answer_panel(Vec::new()));
+    assert!(!rt.answer_panel(Vec::new()), "none waits now");
+    let picked = rt.update(|s, _| std::mem::take(&mut s.picked));
+    assert_eq!(
+        picked,
+        [
+            (
+                "avatar".to_string(),
+                PanelKind::Open,
+                vec![PathBuf::from("/tmp/me.png")]
+            ),
+            ("export".to_string(), PanelKind::Save, Vec::new()),
+        ]
+    );
+}
+
+#[test]
+fn a_link_is_opened_in_the_default_handler_but_a_file_or_a_bare_address_is_not() {
+    let mut rt = files();
+    rt.press_key("link");
+    assert_eq!(rt.opened_urls(), ["https://example.com/docs"]);
+}
+
+#[test]
+fn the_tools_are_told_menus_items_options_tooltips_and_the_combo_box() {
+    let mut rt = app();
+    rt.update(|s, _| {
+        s.menu = true;
+    });
+    rt.set_a11y_active(true);
+    let tree = rt.a11y_json().expect("a tool is attached");
+    assert_eq!(find(&tree, "menu").unwrap()["role"], "menu");
+    assert_eq!(find(&tree, "menu:0").unwrap()["role"], "menu-item");
+    assert_eq!(find(&tree, "sel").unwrap()["role"], "combo-box");
+    rt.update(|s, _| {
+        s.menu = false;
+        s.sel_open = true;
+    });
+    let tree = rt.a11y_json().unwrap();
+    assert_eq!(find(&tree, "sel:list").unwrap()["role"], "list-box");
+    assert_eq!(
+        find(&tree, "sel:list:0").unwrap()["role"],
+        "list-box-option"
+    );
+    let (x, y) = centre(&mut rt, "tipped");
+    rt.press_at(1.0, 1.0);
+    rt.pointer_move(x, y);
+    rt.advance(0.6);
+    let tree = rt.a11y_json().unwrap();
+    assert_eq!(find(&tree, "weft-tooltip").unwrap()["role"], "tooltip");
+}
+
+fn scrolled_view(_: &(), _: &Cx) -> El<()> {
+    col().pad(10.0).child(
+        col()
+            .key("scroller")
+            .h(120.0)
+            .scroll_y()
+            .child(el().h(60.0))
+            .child(
+                el().key("anchor")
+                    .size(60.0, 20.0)
+                    .child(overlay().key("tip").anchor("anchor").size(50.0, 20.0)),
+            )
+            .child(el().h(400.0)),
+    )
+}
+
+#[test]
+fn an_overlay_follows_its_anchor_when_the_view_it_is_in_scrolls() {
+    let mut rt = Runtime::new((), scrolled_view, (300.0, 300.0), 1.0, false);
+    let before = rt.rect_of("tip").unwrap();
+    let anchor = rt.rect_of("anchor").unwrap();
+    assert_eq!(before.y, anchor.y + anchor.h + 4.0);
+    rt.scroll_by("scroller", 0.0, 30.0);
+    let after = rt.rect_of("tip").unwrap();
+    assert_eq!(after.y, before.y - 30.0, "it moved with the anchor");
+    assert_eq!(after.y, rt.rect_of("anchor").unwrap().y + 20.0 + 4.0);
+}

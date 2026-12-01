@@ -12,6 +12,7 @@ use crate::el::{El, Key, Props};
 use crate::field::{self, FieldState};
 use crate::list::ListState;
 use crate::motion::{self, Anim};
+use crate::overlay::OverlayAt;
 use crate::rich::{self, Mark};
 use crate::scroll::Scroll;
 use crate::shaping::{Stats, TextCache};
@@ -61,6 +62,8 @@ pub(crate) struct Node<S> {
     pub shift: (f64, f64),
     /// The bytes of this text that the selection covers, when it is selectable text.
     pub selected: Option<std::ops::Range<usize>>,
+    /// Where an overlay went, and what it was placed against.
+    pub placed: Option<OverlayAt>,
 }
 
 impl<S> Node<S> {
@@ -88,6 +91,7 @@ impl<S> Node<S> {
             field: None,
             shift: (0.0, 0.0),
             selected: None,
+            placed: None,
         }
     }
 
@@ -173,6 +177,11 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
             _ => false,
         }
         && a.part == b.part
+        && match (&a.overlay, &b.overlay) {
+            (None, None) => true,
+            (Some(a), Some(b)) => a.layout_eq(b),
+            _ => false,
+        }
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as

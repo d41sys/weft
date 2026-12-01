@@ -52,20 +52,37 @@
 //! before the window opens, to give it a [`Proxy`] (other threads send closures through it, run
 //! on the main thread at the next turn, and the window is woken to take them), a light and a
 //! dark theme (`set_themes`) and a handler for keys nothing took (`on_key_window`).
+//!
+//! An [`overlay`] is a box placed against another element (`anchor`, `side`), flipped to fit the
+//! window and drawn above everything: a press outside it or Escape calls its `on_dismiss`, the
+//! focus moves in when it opens and back when it closes, and its place is `place`. [`menu`] and
+//! [`select`] are built on it, with `arrow_nav` (arrows, Home, End and typing a letter move the
+//! focus inside a group), and `El::tooltip` shows a hint after the pointer has rested on an
+//! element for `Motion::tooltip_delay`. `Act::open_panel` and `Act::save_panel` show the system's
+//! file panels and the answer comes to `Runtime::on_file_choice`; `El::on_drop` hears files
+//! dragged onto the window (a script or test sends them with `Runtime::drop_files`);
+//! `Act::open_url` opens a link in the person's default handler; `Shortcuts` is a table of chords
+//! and actions, set with `Runtime::set_shortcuts`, whose chords a menu shows.
 
 mod a11y;
 mod act;
 mod cli;
 mod cx;
+mod drops;
 mod el;
 mod field;
+mod files;
 mod grid;
 mod icon;
 mod ime;
 mod keep;
 mod list;
 pub mod motion;
+mod nav;
+mod overlay;
 mod paint;
+mod place;
+mod popup;
 mod proxy;
 mod rich;
 mod runtime;
@@ -73,6 +90,7 @@ pub mod script;
 mod scroll;
 mod select;
 mod shaping;
+mod shortcuts;
 mod spell;
 mod theme;
 
@@ -80,20 +98,27 @@ pub use a11y::{Live, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
+pub use drops::{DropEvent, DropPhase};
 pub use el::{
     Align, Cursor, DragEvent, DragPhase, Edges, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
     WheelEvent, col, el, memo, row, text, wrap_row,
 };
 pub use field::{text_area, text_field};
+pub use files::{FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use list::list;
 pub use motion::{Repeat, Transition};
+pub use nav::Nav;
+pub use overlay::overlay;
+pub use place::{Cross, Placed, Placement, Side, centered, place};
+pub use popup::{MenuItem, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Span, rich, span};
 pub use runtime::Runtime;
 pub use select::CopySep;
 pub use shaping::Stats;
+pub use shortcuts::{Chord, Shortcuts};
 pub use spell::{PAUSE as SPELL_PAUSE, Speller, SystemSpeller, WordList};
 pub use theme::{
     Code, ColorExt, Colors, Margin, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
@@ -244,7 +269,22 @@ impl<S> Scene for Runtime<S> {
     }
 
     fn wake_delay(&self) -> Option<f32> {
-        Runtime::spell_delay(self)
+        [Runtime::spell_delay(self), Runtime::tip_delay(self)]
+            .into_iter()
+            .flatten()
+            .reduce(f32::min)
+    }
+
+    fn files_over(&mut self, paths: &[std::path::PathBuf], at: Point) {
+        Runtime::drop_over(self, paths, at.x, at.y);
+    }
+
+    fn files_left(&mut self) {
+        Runtime::drop_leave(self);
+    }
+
+    fn files_dropped(&mut self, paths: Vec<std::path::PathBuf>, at: Point) -> bool {
+        Runtime::drop_files(self, paths, at.x, at.y)
     }
 
     fn attach(&mut self, waker: weft_platform::Waker) {
@@ -306,6 +346,7 @@ pub fn run_with<S: 'static>(
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
     runtime.use_system_clipboard();
     runtime.use_system_speller();
+    runtime.use_system_files();
     setup(&mut runtime);
     weft_platform::run_scene(title, Size::new(size.0, size.1), runtime)
 }

@@ -3,6 +3,7 @@
 
 use std::cell::RefCell;
 use std::ops::Range;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -128,6 +129,19 @@ pub trait Scene {
 
     /// The wheel or trackpad scrolled by `(dx, dy)` logical px at `at`, as the system reports it.
     fn wheel(&mut self, at: Point, dx: f32, dy: f32);
+
+    /// Files from another program are being dragged over the window, named by `paths`, and
+    /// the pointer is at `at`. Called when they come in and again whenever the pointer has
+    /// moved, until `files_left` or `files_dropped`.
+    fn files_over(&mut self, _paths: &[PathBuf], _at: Point) {}
+
+    /// The drag of files ended without a drop over the window: it left, or was cancelled.
+    fn files_left(&mut self) {}
+
+    /// Files were let go on the window at `at`. True when something took them.
+    fn files_dropped(&mut self, _paths: Vec<PathBuf>, _at: Point) -> bool {
+        false
+    }
 
     /// A key went down (also for each repeat while it is held).
     fn key_down(&mut self, key: &KeyEvent);
@@ -313,7 +327,27 @@ struct Host {
     proxy: EventLoopProxy<HostEvent>,
     /// The adapter for assistive tools, once the window exists.
     tool: Option<Tool>,
+    /// Files being dragged over the window: what they are, and whether the scene was told.
+    hovering: Hovering,
+    /// Files dropped in the turn of the loop that is going on (the system sends one event
+    /// for each).
+    dropped: Vec<PathBuf>,
 }
+
+/// A drag of files from another program that is over the window.
+#[derive(Default)]
+struct Hovering {
+    paths: Vec<PathBuf>,
+    /// The pointer position the scene was last told.
+    at: Option<Point>,
+    active: bool,
+    /// The system sends one event for each file; they are told to the scene together.
+    fresh: bool,
+}
+
+/// How often the pointer is looked at while files are dragged over the window: the window
+/// gets no pointer events from a drag that began in another program.
+const DRAG_POLL: Duration = Duration::from_millis(33);
 
 /// Presses of the primary button in a row count as one click each when they are this close in
 /// time and in place.
@@ -568,6 +602,31 @@ impl Host {
         }
     }
 
+    /// Tells the scene what happened to the files dragged over the window in this turn of the
+    /// loop: that they came in or the pointer moved, that they were dropped, or that the drag
+    /// ended. True while a drag is going on and the pointer is to be looked at again soon.
+    fn sync_files(&mut self) -> bool {
+        let Some(live) = &self.live else { return false };
+        let at = crate::files::pointer_in(&live.surf.window).unwrap_or(self.pointer);
+        if !self.dropped.is_empty() {
+            let paths = std::mem::take(&mut self.dropped);
+            self.hovering = Hovering::default();
+            self.scene.borrow_mut().files_dropped(paths, at);
+            self.after_input();
+            return false;
+        }
+        if !self.hovering.active {
+            return false;
+        }
+        if self.hovering.fresh || self.hovering.at != Some(at) {
+            self.hovering.fresh = false;
+            self.hovering.at = Some(at);
+            self.scene.borrow_mut().files_over(&self.hovering.paths, at);
+            self.after_input();
+        }
+        true
+    }
+
     /// How many presses in a row this one is.
     fn count_click(&mut self) -> u8 {
         let now = Instant::now();
@@ -615,6 +674,7 @@ impl ApplicationHandler<HostEvent> for Host {
     /// window has been idle long enough to give back its spare GPU memory.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
         self.drive_turn(el);
+        let polling = self.sync_files();
         if self.trim.due(Instant::now())
             && let Some(live) = &mut self.live
         {
@@ -625,10 +685,17 @@ impl ApplicationHandler<HostEvent> for Host {
             el.set_control_flow(ControlFlow::Poll);
             return;
         }
-        el.set_control_flow(match (self.wake_at, self.trim.deadline()) {
-            (Some(a), Some(b)) => ControlFlow::WaitUntil(a.min(b)),
-            (Some(at), None) | (None, Some(at)) => ControlFlow::WaitUntil(at),
-            (None, None) => ControlFlow::Wait,
+        let mut deadline = match (self.wake_at, self.trim.deadline()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        if polling {
+            let at = Instant::now() + DRAG_POLL;
+            deadline = Some(deadline.map_or(at, |d| d.min(at)));
+        }
+        el.set_control_flow(match deadline {
+            Some(at) => ControlFlow::WaitUntil(at),
+            None => ControlFlow::Wait,
         });
     }
 
@@ -730,6 +797,25 @@ impl ApplicationHandler<HostEvent> for Host {
                     self.after_input();
                 }
             }
+            WindowEvent::HoveredFile(path) => {
+                if !self.hovering.active {
+                    self.hovering = Hovering {
+                        active: true,
+                        ..Hovering::default()
+                    };
+                }
+                self.hovering.paths.push(path);
+                self.hovering.fresh = true;
+            }
+            WindowEvent::HoveredFileCancelled => {
+                // A drop that ends the drag is told before the cancel: what was dropped stays.
+                if self.hovering.active {
+                    self.hovering = Hovering::default();
+                    self.scene.borrow_mut().files_left();
+                    self.after_input();
+                }
+            }
+            WindowEvent::DroppedFile(path) => self.dropped.push(path),
             WindowEvent::RedrawRequested => self.redraw(),
             WindowEvent::Occluded(hidden) => {
                 self.scene.borrow_mut().set_hidden(hidden);
@@ -773,6 +859,8 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         marked: false,
         proxy: event_loop.create_proxy(),
         tool: None,
+        hovering: Hovering::default(),
+        dropped: Vec::new(),
     };
     event_loop
         .run_app(&mut host)

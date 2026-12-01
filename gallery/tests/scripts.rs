@@ -37,7 +37,7 @@ macro_rules! scripts {
 
 scripts!(
     layout, text, surfaces, buttons, motion, scrolling, long_list, tokens, sidebar, icons, rich,
-    markdown, streaming, selection, fields, spelling, a11y
+    markdown, streaming, selection, fields, spelling, overlays, files, a11y
 );
 
 #[test]

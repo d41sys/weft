@@ -127,6 +127,13 @@ pub(crate) fn display_list<S>(
     let mut cmds = Vec::new();
     if !nodes.is_empty() {
         node(nodes, 0, &ctx, false, (0.0, 0.0), icons, &mut cmds);
+        // The overlays are drawn over all of it, where they are in the window and not where they
+        // were written, the one later in the tree over the one before it.
+        for i in 1..nodes.len() {
+            if nodes[i].props.overlay.is_some() {
+                node(nodes, i, &ctx, false, (0.0, 0.0), icons, &mut cmds);
+            }
+        }
     }
     DisplayList {
         cmds,
@@ -157,7 +164,11 @@ fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
         r = r.union(&sh);
     }
     if !n.props.clip {
-        for &c in &n.children {
+        for &c in n
+            .children
+            .iter()
+            .filter(|&&c| nodes[c].props.overlay.is_none())
+        {
             let b = visual_bounds(nodes, c);
             let (_, xf) = nodes[c].shape();
             let b = if xf.is_identity() { b } else { xf.map_rect(&b) };
@@ -319,7 +330,11 @@ fn node<S>(
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
     let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
-    for &c in &n.children {
+    for &c in n
+        .children
+        .iter()
+        .filter(|&&c| nodes[c].props.overlay.is_none())
+    {
         node(nodes, c, ctx, disabled, inner, icons, cmds);
     }
     if let Some(sc) = &n.scroll {

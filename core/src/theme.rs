@@ -192,6 +192,8 @@ pub struct Motion {
     pub fast: f32,
     pub normal: f32,
     pub slow: f32,
+    /// How long the pointer rests on an element before its tooltip shows.
+    pub tooltip_delay: f32,
     /// Settles quickly with no overshoot.
     pub spring_gentle: SpringSpec,
     /// Quick and a little lively, for presses and toggles.
@@ -424,7 +426,7 @@ blend_fields! {
     Weights { regular, medium, semibold, bold }
     Type { family_text, family_mono, xs, sm, md, lg, xl, weight }
     SpringSpec { stiffness, damping }
-    Motion { fast, normal, slow, spring_gentle, spring_snappy, spring_bouncy }
+    Motion { fast, normal, slow, tooltip_delay, spring_gentle, spring_snappy, spring_bouncy }
     Shadows { low, mid, high }
     Scrollbar { width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade }
     Prose {
@@ -516,6 +518,7 @@ fn shared_motion() -> Motion {
         fast: 0.12,
         normal: 0.2,
         slow: 0.35,
+        tooltip_delay: 0.5,
         spring_gentle: spring(170.0, 26.0),
         spring_snappy: spring(320.0, 28.0),
         spring_bouncy: spring(260.0, 14.0),

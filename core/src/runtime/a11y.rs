@@ -208,6 +208,14 @@ impl<S> Walk<'_, S> {
             Role::Group => AkRole::Group,
             Role::Textbox => AkRole::TextInput,
             Role::Password => AkRole::PasswordInput,
+            Role::Dialog => AkRole::Dialog,
+            Role::Menu => AkRole::Menu,
+            Role::MenuItem if p.checked.is_some() => AkRole::MenuItemCheckBox,
+            Role::MenuItem => AkRole::MenuItem,
+            Role::Tooltip => AkRole::Tooltip,
+            Role::ListBox => AkRole::ListBox,
+            Role::Option => AkRole::ListBoxOption,
+            Role::ComboBox => AkRole::ComboBox,
             Role::Text | Role::Generic => {
                 if pressable {
                     AkRole::Button
@@ -231,6 +239,10 @@ impl<S> Walk<'_, S> {
                 | AkRole::Link
                 | AkRole::Heading
                 | AkRole::Image
+                | AkRole::MenuItem
+                | AkRole::MenuItemCheckBox
+                | AkRole::ListBoxOption
+                | AkRole::ComboBox
         );
         let mut node = Node::new(ak_role);
         node.set_bounds(self.bounds(r));

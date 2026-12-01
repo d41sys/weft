@@ -1,0 +1,960 @@
+{
+  "bounds": {
+    "h": 760.0,
+    "w": 1100.0,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "children": [
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 208.0,
+        "x": 12.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 72.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 21.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 33.0
+              },
+              "role": "text",
+              "text": "weft"
+            },
+            {
+              "bounds": {
+                "h": 16.0,
+                "w": 166.0,
+                "x": 33.0,
+                "y": 65.0
+              },
+              "role": "text",
+              "text": "gallery"
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 95.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 43.353515625,
+                "x": 33.0,
+                "y": 102.5
+              },
+              "role": "text",
+              "text": "Layout"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-layout",
+          "label": "Layout",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 129.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 27.056640625,
+                "x": 33.0,
+                "y": 136.5
+              },
+              "role": "text",
+              "text": "Text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-text",
+          "label": "Text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 163.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 57.3740234375,
+                "x": 33.0,
+                "y": 170.5
+              },
+              "role": "text",
+              "text": "Surfaces"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-surfaces",
+          "label": "Surfaces",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 197.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 121.2490234375,
+                "x": 33.0,
+                "y": 204.5
+              },
+              "role": "text",
+              "text": "Buttons and states"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-buttons",
+          "label": "Buttons and states",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 231.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 44.5908203125,
+                "x": 33.0,
+                "y": 238.5
+              },
+              "role": "text",
+              "text": "Motion"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-motion",
+          "label": "Motion",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 265.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 56.041015625,
+                "x": 33.0,
+                "y": 272.5
+              },
+              "role": "text",
+              "text": "Scrolling"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-scrolling",
+          "label": "Scrolling",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 299.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 54.509765625,
+                "x": 33.0,
+                "y": 306.5
+              },
+              "role": "text",
+              "text": "Long list"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-long",
+          "label": "Long list",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 333.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 45.6298828125,
+                "x": 33.0,
+                "y": 340.5
+              },
+              "role": "text",
+              "text": "Tokens"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-tokens",
+          "label": "Tokens",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 367.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 34.5966796875,
+                "x": 33.0,
+                "y": 374.5
+              },
+              "role": "text",
+              "text": "Icons"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-icons",
+          "label": "Icons",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 401.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 56.396484375,
+                "x": 33.0,
+                "y": 408.5
+              },
+              "role": "text",
+              "text": "Rich text"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-rich",
+          "label": "Rich text",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 435.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 66.9580078125,
+                "x": 33.0,
+                "y": 442.5
+              },
+              "role": "text",
+              "text": "Markdown"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-markdown",
+          "label": "Markdown",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 469.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 65.84375,
+                "x": 33.0,
+                "y": 476.5
+              },
+              "role": "text",
+              "text": "Streaming"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-streaming",
+          "label": "Streaming",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 503.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 60.060546875,
+                "x": 33.0,
+                "y": 510.5
+              },
+              "role": "text",
+              "text": "Selection"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-selection",
+          "label": "Selection",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 537.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 65.9326171875,
+                "x": 33.0,
+                "y": 544.5
+              },
+              "role": "text",
+              "text": "Text fields"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-fields",
+          "label": "Text fields",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 571.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 51.501953125,
+                "x": 33.0,
+                "y": 578.5
+              },
+              "role": "text",
+              "text": "Spelling"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-spelling",
+          "label": "Spelling",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 605.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 55.958984375,
+                "x": 33.0,
+                "y": 612.5
+              },
+              "role": "text",
+              "text": "Overlays"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-overlays",
+          "label": "Overlays",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 32.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 639.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 17.0,
+                "w": 31.17908477783203,
+                "x": 33.0,
+                "y": 646.5
+              },
+              "role": "text",
+              "text": "Files"
+            }
+          ],
+          "focusable": true,
+          "key": "nav-files",
+          "label": "Files",
+          "role": "listitem"
+        },
+        {
+          "bounds": {
+            "h": 35.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 673.0
+          },
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 29.0,
+            "w": 190.0,
+            "x": 21.0,
+            "y": 710.0
+          },
+          "role": "text",
+          "text": "Tab, then the arrow keys"
+        }
+      ],
+      "key": "sidebar",
+      "label": "Pages",
+      "role": "list"
+    },
+    {
+      "bounds": {
+        "h": 736.0,
+        "w": 856.0,
+        "x": 232.0,
+        "y": 12.0
+      },
+      "children": [
+        {
+          "bounds": {
+            "h": 48.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 20.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 30.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 20.0
+              },
+              "role": "heading",
+              "text": "Files"
+            },
+            {
+              "bounds": {
+                "h": 18.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 50.0
+              },
+              "role": "text",
+              "text": "Files dropped on the window, the system's open and save panels, a link, shortcuts."
+            }
+          ],
+          "role": "generic"
+        },
+        {
+          "bounds": {
+            "h": 552.0,
+            "w": 840.0,
+            "x": 240.0,
+            "y": 84.0
+          },
+          "children": [
+            {
+              "bounds": {
+                "h": 212.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 84.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 101.0
+                  },
+                  "role": "heading",
+                  "text": "Dropped files"
+                },
+                {
+                  "bounds": {
+                    "h": 148.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 131.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 120.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 131.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 98.3506317138672,
+                            "x": 610.82470703125,
+                            "y": 173.5
+                          },
+                          "role": "text",
+                          "text": "Let go to drop"
+                        },
+                        {
+                          "bounds": {
+                            "h": 13.0,
+                            "w": 152.7861328125,
+                            "x": 583.60693359375,
+                            "y": 195.5
+                          },
+                          "role": "text",
+                          "text": "from Finder, onto the window"
+                        }
+                      ],
+                      "drop_over": true,
+                      "key": "drop-zone",
+                      "label": "Drop files here",
+                      "role": "group"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 263.0
+                      },
+                      "key": "dropped",
+                      "role": "text",
+                      "text": "Nothing dropped yet"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 156.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 312.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 18.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 329.0
+                  },
+                  "role": "heading",
+                  "text": "Open and save panels"
+                },
+                {
+                  "bounds": {
+                    "h": 92.0,
+                    "w": 806.0,
+                    "x": 257.0,
+                    "y": 359.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 36.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 359.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 151.7513427734375,
+                            "x": 257.0,
+                            "y": 359.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 119.7513427734375,
+                                "x": 273.0,
+                                "y": 369.0
+                              },
+                              "role": "text",
+                              "text": "Choose an image…"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "open-panel",
+                          "label": "Choose an image…",
+                          "role": "button"
+                        },
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 93.77096557617188,
+                            "x": 420.7513427734375,
+                            "y": 359.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 59.770965576171875,
+                                "x": 437.7513427734375,
+                                "y": 369.0
+                              },
+                              "role": "text",
+                              "text": "Save as…"
+                            }
+                          ],
+                          "focusable": true,
+                          "key": "save-panel",
+                          "label": "Save as…",
+                          "role": "button"
+                        }
+                      ],
+                      "role": "generic"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 407.0
+                      },
+                      "key": "chosen",
+                      "role": "text",
+                      "text": "No choice yet"
+                    },
+                    {
+                      "bounds": {
+                        "h": 16.0,
+                        "w": 806.0,
+                        "x": 257.0,
+                        "y": 435.0
+                      },
+                      "role": "text",
+                      "text": "The panel is the system's and the call returns at once; the answer comes back to the app later, or says the person cancelled."
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            },
+            {
+              "bounds": {
+                "h": 152.0,
+                "w": 840.0,
+                "x": 240.0,
+                "y": 484.0
+              },
+              "children": [
+                {
+                  "bounds": {
+                    "h": 152.0,
+                    "w": 412.0,
+                    "x": 240.0,
+                    "y": 484.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 100.0,
+                        "w": 412.0,
+                        "x": 240.0,
+                        "y": 484.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 501.0
+                          },
+                          "role": "heading",
+                          "text": "Links"
+                        },
+                        {
+                          "bounds": {
+                            "h": 36.0,
+                            "w": 378.0,
+                            "x": 257.0,
+                            "y": 531.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 36.0,
+                                "w": 144.30511474609375,
+                                "x": 257.0,
+                                "y": 531.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 110.30511474609376,
+                                    "x": 274.0,
+                                    "y": 541.0
+                                  },
+                                  "role": "text",
+                                  "text": "Open the website"
+                                }
+                              ],
+                              "focusable": true,
+                              "key": "open-link",
+                              "label": "Open the website",
+                              "role": "button"
+                            },
+                            {
+                              "bounds": {
+                                "h": 32.0,
+                                "w": 221.69488525390625,
+                                "x": 413.30511474609375,
+                                "y": 533.0
+                              },
+                              "role": "text",
+                              "text": "Handed to the default handler for the address."
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                },
+                {
+                  "bounds": {
+                    "h": 152.0,
+                    "w": 412.0,
+                    "x": 668.0,
+                    "y": 484.0
+                  },
+                  "children": [
+                    {
+                      "bounds": {
+                        "h": 152.0,
+                        "w": 412.0,
+                        "x": 668.0,
+                        "y": 484.0
+                      },
+                      "children": [
+                        {
+                          "bounds": {
+                            "h": 18.0,
+                            "w": 378.0,
+                            "x": 685.0,
+                            "y": 501.0
+                          },
+                          "role": "heading",
+                          "text": "Shortcuts"
+                        },
+                        {
+                          "bounds": {
+                            "h": 88.0,
+                            "w": 378.0,
+                            "x": 685.0,
+                            "y": 531.0
+                          },
+                          "children": [
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 378.0,
+                                "x": 685.0,
+                                "y": 531.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 48.0,
+                                    "x": 685.0,
+                                    "y": 531.0
+                                  },
+                                  "role": "text",
+                                  "text": "⌘N"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 26.9140625,
+                                    "x": 745.0,
+                                    "y": 531.0
+                                  },
+                                  "role": "text",
+                                  "text": "New"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 378.0,
+                                "x": 685.0,
+                                "y": 555.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 48.0,
+                                    "x": 685.0,
+                                    "y": 555.0
+                                  },
+                                  "role": "text",
+                                  "text": "⌘O"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 32.67138671875,
+                                    "x": 745.0,
+                                    "y": 555.0
+                                  },
+                                  "role": "text",
+                                  "text": "Open"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 378.0,
+                                "x": 685.0,
+                                "y": 579.0
+                              },
+                              "children": [
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 48.0,
+                                    "x": 685.0,
+                                    "y": 579.0
+                                  },
+                                  "role": "text",
+                                  "text": "⌘G"
+                                },
+                                {
+                                  "bounds": {
+                                    "h": 16.0,
+                                    "w": 91.24755859375,
+                                    "x": 745.0,
+                                    "y": 579.0
+                                  },
+                                  "role": "text",
+                                  "text": "Toggle the grid"
+                                }
+                              ],
+                              "role": "generic"
+                            },
+                            {
+                              "bounds": {
+                                "h": 16.0,
+                                "w": 378.0,
+                                "x": 685.0,
+                                "y": 603.0
+                              },
+                              "key": "shortcut-last",
+                              "role": "text",
+                              "text": "Last: nothing"
+                            }
+                          ],
+                          "role": "generic"
+                        }
+                      ],
+                      "role": "generic"
+                    }
+                  ],
+                  "role": "generic"
+                }
+              ],
+              "role": "generic"
+            }
+          ],
+          "role": "generic"
+        }
+      ],
+      "key": "page-files",
+      "role": "generic"
+    }
+  ],
+  "role": "generic"
+}

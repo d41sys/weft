@@ -9,11 +9,14 @@ use weft_base::{Color, Point};
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 use crate::act::Act;
+use crate::drops::DropEvent;
 use crate::field::{FieldProps, Part};
 use crate::grid::Track;
 use crate::icon::IconPaint;
 use crate::list::ListSpec;
 use crate::motion::{Motion, Transition};
+use crate::nav::Nav;
+use crate::overlay::OverlaySpec;
 use crate::rich::{Link, LinkHandler, Para};
 use crate::scroll::ScrollProps;
 use crate::select::{CopySep, SourceRef};
@@ -25,6 +28,7 @@ pub(crate) type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
 pub(crate) type DragHandler<S> = Rc<dyn Fn(&mut S, &mut Act, DragEvent)>;
 pub(crate) type WheelHandler<S> = Rc<dyn Fn(&mut S, &mut Act, WheelEvent)>;
 pub(crate) type KeyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &KeyEvent) -> bool>;
+pub(crate) type DropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &DropEvent)>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -117,6 +121,20 @@ pub enum Role {
     Textbox,
     /// A text field that holds a secret (`El::masked`).
     Password,
+    /// A box that asks for an answer before the person goes on, an overlay usually.
+    Dialog,
+    /// A list of commands that opens from something and closes after one is chosen.
+    Menu,
+    /// One command of a menu; with `checked` it is one that is on or off.
+    MenuItem,
+    /// A short note that names what the pointer rests on.
+    Tooltip,
+    /// A list of choices, one of which is taken.
+    ListBox,
+    /// One choice of a list box.
+    Option,
+    /// The part of a select that shows the choice and opens the list.
+    ComboBox,
 }
 
 impl Role {
@@ -135,6 +153,13 @@ impl Role {
             Role::ListItem => "listitem",
             Role::Textbox => "textbox",
             Role::Password => "password",
+            Role::Dialog => "dialog",
+            Role::Menu => "menu",
+            Role::MenuItem => "menuitem",
+            Role::Tooltip => "tooltip",
+            Role::ListBox => "listbox",
+            Role::Option => "option",
+            Role::ComboBox => "combobox",
         }
     }
 }
@@ -318,6 +343,13 @@ pub(crate) struct Props<S> {
     pub source: Option<Box<SourceRef>>,
     /// What the element says to assistive tools beyond its role and label.
     pub a11y: crate::a11y::A11yProps,
+    /// `Some` for an element made by `overlay`: placed against another element, above all.
+    pub overlay: Option<Box<OverlaySpec<S>>>,
+    /// Arrow keys, Home, End and typing move the focus between the focusable elements in it.
+    pub nav: Option<Nav>,
+    /// What the runtime shows over the element after the pointer has rested on it.
+    pub tooltip: Option<String>,
+    pub on_drop: Option<DropHandler<S>>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -404,6 +436,10 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             copy_prefix: None,
             source: None,
             a11y: Default::default(),
+            overlay: None,
+            nav: None,
+            tooltip: None,
+            on_drop: None,
         },
         children: Vec::new(),
         memo: None,

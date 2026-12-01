@@ -8,7 +8,7 @@ expect nav-layout focused = false
 expect nav-layout label = Layout
 
 # The pointer: the page changes and the entry has the focus. No ring is drawn for a press.
-press-at 100 195
+press-at 100 179
 settle
 expect page-surfaces w = 856
 expect-missing page-layout
@@ -59,9 +59,13 @@ expect nav-fields focused = true
 key ArrowDown
 expect nav-spelling focused = true
 key ArrowDown
-expect nav-spelling focused = true
+expect nav-overlays focused = true
+key ArrowDown
+expect nav-files focused = true
+key ArrowDown
+expect nav-files focused = true
 settle
-expect page-spelling w = 856
+expect page-files w = 856
 
 # Home and End.
 key Home
@@ -69,9 +73,9 @@ expect nav-layout focused = true
 settle
 expect page-layout w = 856
 key End
-expect nav-spelling focused = true
+expect nav-files focused = true
 settle
-expect page-spelling w = 856
+expect page-files w = 856
 
 # The script can give an entry the focus too, and Enter opens it.
 focus nav-text
@@ -84,12 +88,14 @@ expect page-text w = 856
 # Tab walks the entries, and leaves the list for the page; Shift+Tab comes back.
 key End
 settle
-expect page-spelling w = 856
+expect page-files w = 856
 key Tab
-expect nav-spelling focused = false
-expect note focused = true
+expect nav-files focused = false
+expect open-panel focused = true
 key Tab shift
-expect nav-spelling focused = true
+expect nav-files focused = true
+key ArrowUp
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp

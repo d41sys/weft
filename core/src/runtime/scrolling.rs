@@ -51,7 +51,7 @@ impl<S> Runtime<S> {
             if self.nodes[i].scroll.is_some() {
                 return Some(i);
             }
-            i = self.nodes[i].parent?;
+            i = self.frame_parent(i)?;
         }
     }
 
@@ -161,7 +161,7 @@ impl<S> Runtime<S> {
         };
         let mut at = Some(from);
         while let Some(i) = at {
-            at = self.nodes[i].parent;
+            at = self.frame_parent(i);
             let props = self.nodes[i].props.scroll;
             let Some(sc) = self.nodes[i].scroll.as_deref() else {
                 continue;
@@ -264,9 +264,9 @@ impl<S> Runtime<S> {
             f64::from(self.nodes[i].rect.w),
             f64::from(self.nodes[i].rect.h),
         );
-        let mut at = self.nodes[i].parent;
+        let mut at = self.frame_parent(i);
         while let Some(si) = at {
-            at = self.nodes[si].parent;
+            at = self.frame_parent(si);
             let props = self.nodes[si].props.scroll;
             let Some(sc) = self.nodes[si].scroll.as_deref() else {
                 continue;
@@ -388,7 +388,7 @@ impl<S> Runtime<S> {
         let mut content = (0.0_f64, by_rows.map_or(0.0, |l| l.heights.total()));
         for &c in &n.children {
             let cn = &self.nodes[c];
-            if cn.leaving {
+            if cn.leaving || cn.props.overlay.is_some() {
                 continue;
             }
             content.0 = content.0.max(f64::from(cn.rect.right()) - ox);

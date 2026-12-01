@@ -1,0 +1,142 @@
+# The Overlays page: a popover that goes under its button and flips over it when the window has
+# no room below, a menu moved through by keys with the chords of the app's shortcuts in its right
+# column, a select, and tooltips that appear after the pointer has rested. Escape and a press
+# outside close an overlay and the focus goes back to where it was.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/overlays.weft
+size 1100 760
+press nav-overlays
+settle
+
+# The popover opens under its button, and the focus moves in.
+focus pop-top
+key Enter
+settle
+expect popover overlay = true
+expect popover role = dialog
+expect popover side = bottom
+expect popover-close focused = true
+snapshot overlays-popover-light
+
+# Tab does not leave it, and Escape closes it and gives the focus back.
+key Tab
+expect popover-close focused = true
+key Escape
+settle
+expect-missing popover
+expect pop-top focused = true
+
+# The button at the bottom has no room under it: the popover goes over it.
+focus pop-bottom
+key Enter
+settle
+expect popover side = top
+snapshot overlays-flip-light
+# A press outside closes it and goes no further: the press on the button of the menu is not one.
+press-at 1000 40
+settle
+expect-missing popover
+expect-missing menu
+
+# The menu: the focus goes to the first item; the arrows skip what is disabled and go round.
+focus menu-open
+key Enter
+settle
+expect menu role = menu
+expect menu:0 role = menuitem
+expect menu:0 focused = true
+key ArrowDown
+expect menu:1 focused = true
+key ArrowDown
+expect menu:2 focused = true
+key ArrowDown
+expect menu:5 focused = true
+key ArrowDown
+expect menu:0 focused = true
+snapshot overlays-menu-light
+
+# A letter finds an item, Enter presses it and closes the menu.
+key q
+expect menu:5 focused = true
+key Enter
+settle
+expect-missing menu
+expect last text = "Last: Quit"
+expect menu-open focused = true
+
+# The same action by its shortcut, with the menu closed.
+key n cmd
+expect last text = "Last: New"
+
+# The select: an arrow opens it on the chosen option, a letter finds one, Enter chooses.
+focus fruit
+key ArrowDown
+settle
+expect fruit:list role = listbox
+expect fruit:list:0 focused = true
+# (A second after the last letter typed in the menu, so this starts a new word.)
+tick 1200
+key c
+expect fruit:list:2 focused = true
+key Enter
+settle
+expect-missing fruit:list
+expect fruit label = Cherry
+expect fruit focused = true
+key ArrowDown
+settle
+expect fruit:list:2 focused = true
+snapshot overlays-select-light
+key Escape
+settle
+expect fruit label = Cherry
+
+# A tooltip appears after the pointer has rested on the button, not before.
+move 288 453
+tick 300
+expect-missing weft-tooltip
+tick 300
+expect weft-tooltip role = tooltip
+expect weft-tooltip side = bottom
+expect tip-save tooltip = "Saves the document"
+settle
+snapshot overlays-tooltip-light
+
+# A key hides it, and it stays hidden until the pointer has left and come back.
+key a
+settle
+expect-missing weft-tooltip
+tick 1000
+expect-missing weft-tooltip
+move 700 600
+move 288 453
+tick 600
+expect weft-tooltip role = tooltip
+
+# Reduced motion only takes the fade away: the delay is the same.
+reduced on
+move 700 600
+settle
+expect-missing weft-tooltip
+move 288 453
+tick 300
+expect-missing weft-tooltip
+tick 300
+expect weft-tooltip role = tooltip
+reduced off
+
+# A menu from a row of a list is drawn over the list, not cut by it.
+focus row-more-1
+key Enter
+settle
+expect row-menu role = menu
+expect row-menu:0 focused = true
+snapshot overlays-rowmenu-light
+key Escape
+settle
+expect-missing row-menu
+expect row-more-1 focused = true
+
+dark on
+settle
+snapshot overlays-tooltip-dark
