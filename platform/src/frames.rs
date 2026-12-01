@@ -1,0 +1,273 @@
+//! When frames are drawn: the display's refresh, the choice of vsync, and the cap on motion
+//! nobody is steering.
+//!
+//! A window that is animating draws frame after frame. What paces them is the display: a
+//! surface that presents in step with it (`Vsync::On`) makes the present wait for the next
+//! refresh, so the loop asks for the next frame at once; one that does not (`Vsync::Off`)
+//! would draw as fast as it can, so the loop waits for the next refresh itself. Motion that
+//! nobody is steering (a spinner, a looping animation: no input for a moment) needs no more than
+//! `Pacing::unsteered_fps` frames a second, whatever the display can show, and spends the rest
+//! of the time asleep. Input (the pointer, the keys, the wheel) lifts the cap at once, so
+//! dragging and scrolling follow the display.
+
+use web_time::{Duration, Instant};
+
+/// Whether a frame waits for the display's refresh.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Vsync {
+    /// A frame is shown at a refresh: no tearing; the present waits for it.
+    #[default]
+    On,
+    /// A frame is shown as soon as it is ready, and may tear. The loop still paces itself by
+    /// the display's refresh, so it does not spin.
+    Off,
+    /// As `On`, but a frame that is late for a refresh is shown at once (and may tear) instead
+    /// of waiting for the next. Where the system cannot, it is `On`.
+    Adaptive,
+}
+
+/// How a window paces its frames (`Scene::pacing`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pacing {
+    pub vsync: Vsync,
+    /// The most frames a second drawn for motion that nobody is steering; `None` lets it run at
+    /// the display's rate. 60 by default: on a display that refreshes faster the spinner of a
+    /// 120 Hz screen costs half of what it would.
+    pub unsteered_fps: Option<u16>,
+}
+
+impl Default for Pacing {
+    fn default() -> Pacing {
+        Pacing {
+            vsync: Vsync::On,
+            unsteered_fps: Some(60),
+        }
+    }
+}
+
+impl Pacing {
+    /// This pacing, changed by the environment: `WEFT_VSYNC` (`on`, `off`, `adaptive`) and
+    /// `WEFT_FRAME_CAP` (`off` or a number of frames a second), which are for measuring.
+    pub fn with_env(self) -> Pacing {
+        self.with_overrides(
+            std::env::var("WEFT_VSYNC").ok().as_deref(),
+            std::env::var("WEFT_FRAME_CAP").ok().as_deref(),
+        )
+    }
+
+    fn with_overrides(mut self, vsync: Option<&str>, cap: Option<&str>) -> Pacing {
+        match vsync.map(str::trim) {
+            Some("on") => self.vsync = Vsync::On,
+            Some("off") => self.vsync = Vsync::Off,
+            Some("adaptive") => self.vsync = Vsync::Adaptive,
+            _ => {}
+        }
+        match cap.map(str::trim) {
+            Some("off") => self.unsteered_fps = None,
+            Some(n) => {
+                if let Ok(n) = n.parse::<u16>()
+                    && n > 0
+                {
+                    self.unsteered_fps = Some(n);
+                }
+            }
+            None => {}
+        }
+        self
+    }
+}
+
+/// How long after the last input motion is taken to be steered by it.
+pub(crate) const STEER_WINDOW: Duration = Duration::from_millis(250);
+
+/// The refresh rate assumed when the system does not say.
+const DEFAULT_MILLIHERTZ: u32 = 60_000;
+
+/// The pace of one window's frames: what the display refreshes at, the cap, and when the last
+/// input was.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct FrameClock {
+    /// Seconds between refreshes of the display the window is on.
+    refresh: Duration,
+    cap: Option<u16>,
+    steered_at: Option<Instant>,
+}
+
+impl Default for FrameClock {
+    fn default() -> FrameClock {
+        let mut clock = FrameClock {
+            refresh: Duration::ZERO,
+            cap: None,
+            steered_at: None,
+        };
+        clock.set_refresh(None);
+        clock
+    }
+}
+
+impl FrameClock {
+    /// The display's refresh in millihertz, as the window library reports it for the window's
+    /// monitor; `None` (or nonsense) is 60 Hz.
+    pub(crate) fn set_refresh(&mut self, millihertz: Option<u32>) {
+        let mhz = millihertz
+            .filter(|m| (10_000..=1_000_000).contains(m))
+            .unwrap_or(DEFAULT_MILLIHERTZ);
+        self.refresh = Duration::from_secs_f64(1000.0 / f64::from(mhz));
+    }
+
+    pub(crate) fn set_cap(&mut self, fps: Option<u16>) {
+        self.cap = fps.filter(|f| *f > 0);
+    }
+
+    /// Something steered the window (input) at `now`.
+    pub(crate) fn steer(&mut self, now: Instant) {
+        self.steered_at = Some(now);
+    }
+
+    pub(crate) fn steered(&self, now: Instant) -> bool {
+        self.steered_at
+            .is_some_and(|at| now.saturating_duration_since(at) < STEER_WINDOW)
+    }
+
+    /// Seconds between the frames of motion now: the display's refresh while steered, the cap's
+    /// (when slower) while not.
+    pub(crate) fn interval(&self, now: Instant) -> Duration {
+        match self.cap {
+            Some(fps) if !self.steered(now) => self
+                .refresh
+                .max(Duration::from_secs_f64(1.0 / f64::from(fps))),
+            _ => self.refresh,
+        }
+    }
+
+    /// When the frame that follows one started at `started` is due, for motion that goes on. A
+    /// frame that presents in step with the display waits at the present, so it is due at once
+    /// unless the cap holds it back; one that does not wait is due a refresh after the last.
+    pub(crate) fn next_frame(
+        &self,
+        started: Instant,
+        now: Instant,
+        waits_at_present: bool,
+    ) -> Instant {
+        let interval = self.interval(now);
+        if waits_at_present && interval <= self.refresh {
+            return now;
+        }
+        // The start of the last frame is the reference, so the rate does not sag with what a
+        // frame costs; a frame that took longer than the interval is followed at once.
+        (started + interval).max(now)
+    }
+}
+
+/// The present mode a choice of vsync comes to among the modes the surface offers.
+pub(crate) fn present_mode(vsync: Vsync, offered: &[wgpu::PresentMode]) -> wgpu::PresentMode {
+    use wgpu::PresentMode::{FifoRelaxed, Immediate, Mailbox};
+    let first = |wanted: &[wgpu::PresentMode]| wanted.iter().copied().find(|m| offered.contains(m));
+    match vsync {
+        // Fifo is the mode every surface has.
+        Vsync::On => wgpu::PresentMode::Fifo,
+        Vsync::Off => first(&[Immediate, Mailbox]).unwrap_or(wgpu::PresentMode::Fifo),
+        Vsync::Adaptive => first(&[FifoRelaxed]).unwrap_or(wgpu::PresentMode::Fifo),
+    }
+}
+
+/// Whether a surface in `mode` makes a present wait for the display's refresh.
+pub(crate) fn waits_at_present(mode: wgpu::PresentMode) -> bool {
+    matches!(
+        mode,
+        wgpu::PresentMode::Fifo | wgpu::PresentMode::FifoRelaxed | wgpu::PresentMode::AutoVsync
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ms(n: u64) -> Duration {
+        Duration::from_millis(n)
+    }
+
+    #[test]
+    fn the_refresh_comes_from_the_display() {
+        let mut clock = FrameClock::default();
+        assert_eq!(clock.refresh.as_micros(), 16_666);
+        clock.set_refresh(Some(120_000));
+        assert_eq!(clock.refresh.as_micros(), 8_333);
+        // 0 and nonsense are what a window system says when it does not know.
+        clock.set_refresh(Some(0));
+        assert_eq!(clock.refresh.as_micros(), 16_666);
+        clock.set_refresh(Some(u32::MAX));
+        assert_eq!(clock.refresh.as_micros(), 16_666);
+    }
+
+    #[test]
+    fn motion_nobody_steers_is_held_to_the_cap() {
+        let mut clock = FrameClock::default();
+        clock.set_refresh(Some(120_000));
+        clock.set_cap(Some(60));
+        let t0 = Instant::now();
+        // No input yet: 60 a second on a 120 Hz display.
+        assert_eq!(clock.interval(t0).as_micros(), 16_666);
+        clock.steer(t0);
+        // Input lifts the cap: the display's rate.
+        assert_eq!(clock.interval(t0 + ms(10)).as_micros(), 8_333);
+        // And it comes back when the input stopped.
+        assert_eq!(
+            clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(),
+            16_666
+        );
+        // No cap: the display's rate throughout.
+        clock.set_cap(None);
+        assert_eq!(clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(), 8_333);
+        // A cap faster than the display changes nothing.
+        clock.set_cap(Some(240));
+        assert_eq!(clock.interval(t0 + STEER_WINDOW + ms(1)).as_micros(), 8_333);
+    }
+
+    #[test]
+    fn a_present_that_waits_for_the_display_is_not_waited_for_twice() {
+        let mut clock = FrameClock::default();
+        let t0 = Instant::now();
+        clock.steer(t0);
+        // Steered, vsync on: the next frame is asked for at once; the present waits.
+        assert_eq!(clock.next_frame(t0, t0 + ms(2), true), t0 + ms(2));
+        // Vsync off: a refresh after the start of the last frame.
+        let due = clock.next_frame(t0, t0 + ms(2), false);
+        assert_eq!(due.duration_since(t0).as_micros(), 16_666);
+        // Not steered and capped on a 120 Hz display, vsync on: held back to the cap.
+        let mut fast = FrameClock::default();
+        fast.set_refresh(Some(120_000));
+        fast.set_cap(Some(60));
+        let due = fast.next_frame(t0, t0 + ms(2), true);
+        assert_eq!(due.duration_since(t0).as_micros(), 16_666);
+        // A frame that took longer than the interval is followed at once.
+        assert_eq!(fast.next_frame(t0, t0 + ms(40), true), t0 + ms(40));
+    }
+
+    #[test]
+    fn vsync_choice_names_a_mode_the_surface_has() {
+        use wgpu::PresentMode::*;
+        let all = [Fifo, FifoRelaxed, Mailbox, Immediate];
+        assert_eq!(present_mode(Vsync::On, &all), Fifo);
+        assert_eq!(present_mode(Vsync::Off, &all), Immediate);
+        assert_eq!(present_mode(Vsync::Off, &[Fifo, Mailbox]), Mailbox);
+        assert_eq!(present_mode(Vsync::Off, &[Fifo]), Fifo);
+        assert_eq!(present_mode(Vsync::Adaptive, &all), FifoRelaxed);
+        assert_eq!(present_mode(Vsync::Adaptive, &[Fifo]), Fifo);
+        assert!(waits_at_present(Fifo) && waits_at_present(FifoRelaxed));
+        assert!(!waits_at_present(Immediate) && !waits_at_present(Mailbox));
+    }
+
+    #[test]
+    fn the_environment_changes_the_pacing_for_measuring() {
+        let base = Pacing::default();
+        assert_eq!(base.with_overrides(None, None), base);
+        let p = base.with_overrides(Some("off"), Some("30"));
+        assert_eq!((p.vsync, p.unsteered_fps), (Vsync::Off, Some(30)));
+        let p = base.with_overrides(Some("adaptive"), Some("off"));
+        assert_eq!((p.vsync, p.unsteered_fps), (Vsync::Adaptive, None));
+        // Nonsense changes nothing.
+        assert_eq!(base.with_overrides(Some("maybe"), Some("0")), base);
+        assert_eq!(base.with_overrides(None, Some("fast")), base);
+    }
+}

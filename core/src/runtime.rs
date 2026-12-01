@@ -19,7 +19,7 @@ use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollA
 use crate::dnd::DragView;
 use crate::el::{
     Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, KeyHandler, Len,
-    Mods, Props, Role, WheelEvent,
+    Mods, Props, Role,
 };
 use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
@@ -44,6 +44,7 @@ mod easing;
 mod editing;
 mod filing;
 mod finding;
+mod gliding;
 mod ime;
 mod navigating;
 mod overlays;
@@ -56,6 +57,7 @@ mod scrolling;
 mod selecting;
 mod shell;
 mod spelling;
+mod system;
 mod sticking;
 mod timing;
 mod tips;
@@ -279,6 +281,18 @@ pub struct Runtime<S> {
     /// The words the toolkit says, and how it writes numbers and dates.
     strings: crate::strings::Strings,
     formats: crate::formats::Formats,
+    /// How the wheel scrolls (`set_wheel`).
+    wheel_settings: crate::scroll::WheelSettings,
+    /// Some view is gliding.
+    glides: bool,
+    /// A glide is being stepped, so the offset it sets is not a move that takes it over.
+    gliding: bool,
+    /// What is to be brought to the middle of its view.
+    centres: Vec<gliding::Centre>,
+    /// What the system says, and what the theme is made of it (`set_system`).
+    sys: system::System,
+    /// How frames are paced (`set_pacing`).
+    pacing: weft_platform::Pacing,
 }
 
 impl<S: 'static> Runtime<S> {
@@ -378,6 +392,12 @@ impl<S: 'static> Runtime<S> {
             direction: None,
             strings: Default::default(),
             formats: Default::default(),
+            wheel_settings: Default::default(),
+            glides: false,
+            gliding: false,
+            centres: Vec::new(),
+            sys: system::System::new(Theme::for_scheme(Scheme::from_dark(dark))),
+            pacing: weft_platform::Pacing::default(),
         }
     }
 
@@ -445,7 +465,11 @@ impl<S: 'static> Runtime<S> {
     /// after a press runs the movement it caused to its end. When it is false, nothing
     /// changes with time.
     pub fn is_animating(&self) -> bool {
-        self.is_moving() || self.is_blinking() || self.is_autoscrolling() || self.pictures_playing()
+        self.is_moving()
+            || self.is_blinking()
+            || self.is_autoscrolling()
+            || self.is_gliding()
+            || self.pictures_playing()
     }
 
     /// `is_animating` without the blink of a caret, which never ends while a field has the
@@ -461,6 +485,7 @@ impl<S: 'static> Runtime<S> {
     pub fn is_settling(&self) -> bool {
         self.is_placing()
             || self.growing
+            || self.is_gliding()
             || (self.animating
                 && self
                     .nodes
@@ -504,6 +529,7 @@ impl<S: 'static> Runtime<S> {
         self.spell_tick();
         self.step_blink(seconds);
         self.autoscroll(seconds);
+        self.step_glides(seconds);
         self.advance_pictures(seconds);
         self.step_eases(seconds);
         let dt = seconds.min(MAX_STEP);
@@ -630,7 +656,7 @@ impl<S: 'static> Runtime<S> {
     pub fn set_dark(&mut self, dark: bool) {
         self.system_dark = dark;
         if self.choice == SchemeChoice::System && self.theme.scheme.is_dark() != dark {
-            self.set_theme(self.theme_for(Scheme::from_dark(dark)));
+            self.put_theme(self.theme_for(Scheme::from_dark(dark)));
         }
     }
 
@@ -645,7 +671,7 @@ impl<S: 'static> Runtime<S> {
             SchemeChoice::Dark => Scheme::Dark,
         };
         if self.theme.scheme != scheme {
-            self.set_theme(self.theme_for(scheme));
+            self.put_theme(self.theme_for(scheme));
         }
     }
 
@@ -659,12 +685,9 @@ impl<S: 'static> Runtime<S> {
     /// follows the system, the next `set_dark` that changes the appearance puts the theme of
     /// that scheme back (see `set_themes`).
     pub fn set_theme(&mut self, theme: Theme) {
-        if self.theme != theme {
-            self.theme = theme;
-            self.view_stale = true;
-            self.targets_stale = true;
-            self.list = None;
-        }
+        // Colours the app chose are its own: the system's accent does not replace them.
+        self.sys.own_accent = true;
+        self.put_theme(theme);
     }
 
     /// The themes the scheme picks from: `light` when the scheme is light and `dark` when it
@@ -676,7 +699,8 @@ impl<S: 'static> Runtime<S> {
         light.scheme = Scheme::Light;
         dark.scheme = Scheme::Dark;
         self.themes = Some(Box::new((light, dark)));
-        self.set_theme(self.theme_for(self.theme.scheme));
+        self.sys.own_accent = true;
+        self.put_theme(self.theme_for(self.sys.base.scheme));
     }
 
     /// Adds a font file (TTF, OTF or a collection) to the fonts this runtime's text is set in,
@@ -1122,32 +1146,6 @@ impl<S: 'static> Runtime<S> {
         ran
     }
 
-    /// The wheel or trackpad scrolled by `(dx, dy)` logical px over `(x, y)`, as the system
-    /// reports it: positive `dy` moves the content down. Going out from the deepest element
-    /// under the point, the first one with `on_wheel` gets it, and the first scroll view that
-    /// can move that way scrolls. True when one did.
-    pub fn wheel(&mut self, x: f32, y: f32, dx: f32, dy: f32) -> bool {
-        self.ensure_layout();
-        let at = Point::new(x, y);
-        let path = self.path_at(at);
-        self.tip_hide();
-        for &i in path.iter().rev() {
-            if let Some(handler) = self.nodes[i].props.on_wheel.clone() {
-                self.pointer = Some(at);
-                self.act(|s, a| handler(s, a, WheelEvent { dx, dy }));
-                self.settle_focus();
-                return true;
-            }
-            if self.nodes[i].scroll.is_some() && self.wheel_scroll(i, dx, dy) {
-                self.pointer = Some(at);
-                self.after_scroll();
-                self.settle_focus();
-                return true;
-            }
-        }
-        false
-    }
-
     /// The pointer shape for where the pointer is: the one the deepest hovered element that
     /// names one asks for.
     pub fn cursor(&self) -> Cursor {
@@ -1393,6 +1391,14 @@ impl<S: 'static> Runtime<S> {
                     self.find_reqs.push(finding::FindReq::Clear);
                     self.settle_stale = true;
                 }
+                Request::ScrollCentre(key) => self.request_centre(gliding::Centre::Element(key)),
+                Request::ScrollCentreRow(key, row) => {
+                    self.request_centre(gliding::Centre::Row(key, row));
+                }
+                Request::StopScroll(key) => self.stop_glide(&key),
+                Request::Wheel(settings) => self.set_wheel(settings),
+                Request::DoubleClick(secs) => self.set_double_click_interval(secs),
+                Request::Pacing(p) => self.set_pacing(p),
                 Request::Copy(text) => self.copy(text),
                 Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopySelection { markdown } => {
@@ -2034,6 +2040,9 @@ impl<S: 'static> Runtime<S> {
             if let Some(pin) = st.pinned {
                 list["pinned"] = json!(pin);
             }
+            if let Some(h) = st.header {
+                list["header"] = json!(h);
+            }
             obj.insert("list".into(), list);
         }
         if leaving {
@@ -2184,6 +2193,7 @@ impl<S: 'static> Runtime<S> {
                 .with_clock(self.clock)
                 .with_locale(&self.strings, &self.formats, self.direction)
                 .with_window(self.window_info(), self.titlebar_inset())
+                .with_system(self.sys.settings)
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();
@@ -2975,7 +2985,10 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
             st.flex_grow = 1.0;
         }
         if let Some(l) = parent.list.as_deref()
-            && let Some(row) = l.pinned.filter(|_| l.pinned_id == Some(n.id))
+            && let Some(row) = l
+                .pinned
+                .filter(|_| l.pinned_id == Some(n.id))
+                .or(l.header.filter(|_| l.header_id == Some(n.id)))
         {
             let y =
                 (l.heights.offset(row) - l.heights.offset(l.first)) as f32 + parent.props.pad.top;

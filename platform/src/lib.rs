@@ -67,6 +67,7 @@ mod desktop;
 mod dock;
 mod drive;
 mod files;
+mod frames;
 mod front;
 mod gpu;
 mod hotkey;
@@ -86,6 +87,7 @@ pub mod power;
 #[cfg(target_os = "windows")]
 mod registry;
 mod scene;
+pub mod settings;
 mod spell;
 mod system;
 #[cfg(target_family = "wasm")]
@@ -104,6 +106,7 @@ pub use clipboard::{
 pub use files::{
     OpenOptions, SaveOptions, open_panel, open_url, read_file, save_panel, url_is_openable,
 };
+pub use frames::{Pacing, Vsync};
 pub use front::{Step, WindowState, steps};
 pub use hotkey::{HotKey, register_hotkey};
 pub use lifetime::{Lifetime, QuitReason};
@@ -112,7 +115,10 @@ pub use panel::{
     Anchor, Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_anchored, place_in,
     screen_under,
 };
-pub use scene::{Cursor, EditCommand, KeyEvent, Mods, Scene, Waker, render_image, run_scene};
+pub use scene::{
+    Cursor, EditCommand, KeyEvent, Mods, Scene, Waker, WheelDelta, render_image, run_scene,
+};
+pub use settings::SystemSettings;
 pub use spell::{spell_check, spell_suggest};
 pub use system::{
     clipboard_read, clipboard_read_text, clipboard_read_without_picture, clipboard_write,

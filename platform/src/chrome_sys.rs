@@ -33,11 +33,6 @@ pub(crate) fn materials_supported() -> bool {
     imp::materials_supported()
 }
 
-/// Whether the person turned on "Reduce transparency" in the system's accessibility settings.
-pub(crate) fn reduce_transparency() -> bool {
-    imp::reduce_transparency()
-}
-
 /// The translucent surfaces of one window.
 #[derive(Default)]
 pub(crate) struct Materials {
@@ -63,7 +58,6 @@ mod imp {
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, Bool};
     use objc2::{msg_send, msg_send_id};
-    use objc2_app_kit::NSWorkspace;
     use objc2_foundation::{NSPoint, NSRect, NSSize};
     use winit::window::Window;
 
@@ -171,11 +165,6 @@ mod imp {
 
     pub(super) fn materials_supported() -> bool {
         AnyClass::get("NSVisualEffectView").is_some()
-    }
-
-    pub(super) fn reduce_transparency() -> bool {
-        // SAFETY: a plain property read of the shared workspace.
-        unsafe { NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceTransparency() }
     }
 
     fn material_code(material: Material) -> isize {
@@ -289,10 +278,6 @@ mod imp {
     }
 
     pub(super) fn materials_supported() -> bool {
-        false
-    }
-
-    pub(super) fn reduce_transparency() -> bool {
         false
     }
 

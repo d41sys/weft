@@ -75,9 +75,52 @@ pub struct ScrollState {
     pub at_end: bool,
 }
 
+/// A scroll on its way to a place: the view eases to `to` on a spring that keeps the speed it
+/// has (`vel`, px a second) when the place changes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Glide {
+    pub to: (f64, f64),
+    pub vel: (f64, f64),
+}
+
+/// A glide is over when it is this near its place (px) and this slow (px a second).
+pub(crate) const GLIDE_NEAR: f64 = 0.05;
+const GLIDE_SLOW: f64 = 2.0;
+
+/// One step of a critically damped spring of angular speed `omega` taking `x` to `to` in `dt`
+/// seconds from the speed `v`: the new place and speed. Exact for any `dt`.
+pub(crate) fn spring_step(x: f64, v: f64, to: f64, omega: f64, dt: f64) -> (f64, f64) {
+    let d = x - to;
+    let c = v + omega * d;
+    let e = (-omega * dt).exp();
+    let (d, v) = ((d + c * dt) * e, (v - omega * c * dt) * e);
+    if d.abs() < GLIDE_NEAR && v.abs() < GLIDE_SLOW {
+        (to, 0.0)
+    } else {
+        (to + d, v)
+    }
+}
+
+/// How the wheel scrolls, for the whole window (`Runtime::set_wheel`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct WheelSettings {
+    /// How far a notch of a wheel that has them moves the content, in logical px. `None` follows
+    /// the system where it says (Windows: its lines to a notch), else 120 px.
+    pub notch: Option<f32>,
+    /// A notch of the wheel does not jump: the view glides to where it lands, and the notches
+    /// that follow add to where it is going. A trackpad, which is already smooth, is not
+    /// glided.
+    pub glide: bool,
+}
+
+/// How far a notch moves the content when nothing says, in px.
+pub(crate) const NOTCH: f32 = 120.0;
+
 /// What a kept node knows about its scrolling.
 #[derive(Clone, Debug)]
 pub(crate) struct Scroll {
+    /// Where the view is going, when it glides.
+    pub glide: Option<Glide>,
     pub x: f64,
     pub y: f64,
     /// How far the content goes past the view, as of the last layout.
@@ -103,6 +146,7 @@ pub(crate) struct Scroll {
 impl Scroll {
     pub fn new(stick: bool) -> Scroll {
         Scroll {
+            glide: None,
             x: 0.0,
             y: 0.0,
             max_x: 0.0,

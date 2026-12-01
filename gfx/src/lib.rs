@@ -486,6 +486,21 @@ impl Renderer {
         self.scratch.release();
     }
 
+    /// Gives back everything the renderer holds on the GPU that it can make again: the glyph
+    /// pages, the uploaded pictures, every layer texture and the retained frame (so the next
+    /// frame is drawn whole). A window that is hidden or minimised calls this, since nothing
+    /// is shown for it; the first frame after it costs what a first frame costs.
+    pub fn release(&mut self) {
+        self.atlas = Atlas::new();
+        self.images = Images::new();
+        self.pool = Pool::new();
+        self.scratch.release();
+        self.bg0 = None;
+        self.retained = None;
+        self.prev = None;
+        self.layers.clear();
+    }
+
     /// What the renderer holds on the GPU now.
     pub fn usage(&self) -> GpuUse {
         let (pool_textures, pool_bytes) = self.pool.usage();

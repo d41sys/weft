@@ -26,6 +26,8 @@ pub(crate) enum HostEvent {
     Menu(u32),
     /// The system asks the application to reopen (a click on its Dock icon).
     Reopen,
+    /// The person changed a setting of the system that the windows follow (`settings::watch`).
+    Settings,
     /// The page says something the window library does not (the web).
     #[cfg(target_family = "wasm")]
     Page(crate::web::PageEvent),

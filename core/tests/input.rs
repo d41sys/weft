@@ -364,7 +364,14 @@ fn the_wheel_goes_to_the_deepest_handler_under_the_pointer() {
     let mut rt = rt();
     let inner = rt.rect_of("inner").unwrap().center();
     assert!(rt.wheel(inner.x, inner.y, 1.5, -12.0));
-    assert_eq!(rt.state().wheels, [WheelEvent { dx: 1.5, dy: -12.0 }]);
+    assert_eq!(
+        rt.state().wheels,
+        [WheelEvent {
+            dx: 1.5,
+            dy: -12.0,
+            mods: Default::default()
+        }]
+    );
     assert!(
         !rt.wheel(290.0, 290.0, 0.0, 5.0),
         "over nothing that listens"

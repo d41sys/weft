@@ -19,7 +19,7 @@ winit.workspace = true
 wgpu = { workspace = true, features = ["metal"] }
 block2.workspace = true
 objc2.workspace = true
-objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSApplication", "NSButton", "NSCell", "NSControl", "NSDockTile", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSScreen", "NSSpellChecker", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace", "NSColor"] }
+objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSApplication", "NSButton", "NSCell", "NSControl", "NSDockTile", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSScreen", "NSSpellChecker", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace", "NSColor", "NSColorSpace", "NSGraphics"] }
 objc2-foundation = { workspace = true, features = ["NSString", "NSRange", "NSGeometry", "NSArray", "NSData", "NSBundle", "NSDictionary", "NSError", "NSSet", "NSURL", "NSNotification", "NSObject", "NSEnumerator", "NSValue", "NSDate", "NSOperation", "NSThread"] }
 objc2-user-notifications = { workspace = true, features = ["std", "block2", "UNUserNotificationCenter", "UNNotificationContent", "UNNotificationRequest", "UNNotificationAction", "UNNotificationCategory", "UNNotificationResponse", "UNNotificationSettings", "UNNotificationSound", "UNNotification", "UNNotificationTrigger", "UNError"] }
 
@@ -32,8 +32,8 @@ rfd.workspace = true
 [target.'cfg(target_os = "windows")'.dependencies]
 wgpu = { workspace = true, features = ["dx12", "vulkan"] }
 muda.workspace = true
-windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader"] }
-windows = { workspace = true, features = ["std", "UI_Notifications", "Data_Xml_Dom", "Foundation", "Foundation_Collections"] }
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader"] }
+windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections"] }
 
 [target.'cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))'.dependencies]
 wgpu = { workspace = true, features = ["vulkan", "gles"] }

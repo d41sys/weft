@@ -28,6 +28,8 @@ pub(crate) enum ReqKind {
     /// Bring the current match of the search to the middle of the views around it; `.0` is how
     /// many layouts it has had to get there.
     Match(u8),
+    /// Glide to bring this to the middle of its view.
+    Centre(super::gliding::Centre),
 }
 
 /// A thumb held by the pointer.
@@ -120,6 +122,11 @@ impl<S: 'static> Runtime<S> {
         }
         sc.x = nx;
         sc.y = ny;
+        // Whatever moved the view other than the glide itself takes it over.
+        if !self.gliding {
+            sc.glide = None;
+            self.centres.clear();
+        }
         sc.wake();
         if stick {
             sc.stuck = sc.max_y - sc.y <= STICK_SLOP;
@@ -133,15 +140,28 @@ impl<S: 'static> Runtime<S> {
 
     /// The wheel scrolled by `(dx, dy)` over the view `i`: along the axes it scrolls, as far as
     /// it can. False when it could not move at all, so the wheel goes to the view around it.
-    pub(super) fn wheel_scroll(&mut self, i: usize, dx: f32, dy: f32) -> bool {
+    pub(super) fn wheel_scroll(&mut self, i: usize, dx: f32, dy: f32, smooth: bool) -> bool {
         let props = self.nodes[i].props.scroll;
         let Some(sc) = self.nodes[i].scroll.as_deref() else {
             return false;
         };
+        // A view that glides goes on from where it is going, so that notches add up.
+        let (bx, by) = match sc.glide.filter(|_| smooth) {
+            Some(g) => g.to,
+            None => (sc.x, sc.y),
+        };
         // The wheel counts in how far the content moves; the offset goes the other way.
-        let x = if props.x { sc.x - f64::from(dx) } else { sc.x };
-        let y = if props.y { sc.y - f64::from(dy) } else { sc.y };
-        self.set_offset(i, x, y)
+        let x = if props.x { bx - f64::from(dx) } else { bx };
+        let y = if props.y { by - f64::from(dy) } else { by };
+        if !smooth {
+            return self.set_offset(i, x, y);
+        }
+        let (x, y) = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+        if (x - bx).abs() < 1e-9 && (y - by).abs() < 1e-9 {
+            return false;
+        }
+        self.glide_to(i, x, y);
+        true
     }
 
     /// Brings the layout up to date after something moved a view, and tests again what the
@@ -279,6 +299,7 @@ impl<S: 'static> Runtime<S> {
         for (h, now) in told {
             self.act(|s, a| h(s, a, now));
         }
+        changed |= self.report_rows();
         if !self.scroll_asks.is_empty() {
             let now = self.scroll_snapshot();
             let moved = self.scroll_asks.iter().any(|a| {
@@ -292,6 +313,39 @@ impl<S: 'static> Runtime<S> {
                 self.view_asked();
                 changed = true;
             }
+        }
+        changed
+    }
+
+    /// Tells `on_visible_rows` which rows its list has built, where that is not what it was last
+    /// told. A list whose rows are not built yet is not told. True when a handler ran.
+    fn report_rows(&mut self) -> bool {
+        let mut told = Vec::new();
+        for n in &mut self.nodes {
+            if n.leaving {
+                continue;
+            }
+            let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref_mut()) else {
+                continue;
+            };
+            let Some(h) = spec.on_rows.clone() else {
+                continue;
+            };
+            let now = if spec.count == 0 {
+                (0, 0)
+            } else if st.idx.is_empty() {
+                continue;
+            } else {
+                (st.first, st.last.min(spec.count))
+            };
+            if st.told != Some(now) {
+                st.told = Some(now);
+                told.push((h, now));
+            }
+        }
+        let changed = !told.is_empty();
+        for (h, (first, last)) in told {
+            self.act(|s, a| h(s, a, first..last));
         }
         changed
     }
@@ -397,6 +451,7 @@ impl<S: 'static> Runtime<S> {
                         Some(_) => {}
                     }
                 }
+                ReqKind::Centre(what) => self.start_centre(what),
                 ReqKind::Row(key, row, align, tries) => {
                     if self.scroll_to_row_step(&key, row, align) && tries < ROW_TRIES {
                         waiting.push(ScrollReq {

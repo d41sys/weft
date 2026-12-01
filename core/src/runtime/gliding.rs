@@ -1,0 +1,250 @@
+//! Scrolling that glides: a view that eases to where it is going on a spring that keeps its
+//! speed when the place changes, what the wheel does when it is set to glide, and the requests
+//! to bring an element or a row to the middle of its view (`Act::scroll_center`).
+
+use weft_base::Point;
+use weft_platform::WheelDelta;
+
+use super::Runtime;
+use crate::el::{Key, Mods, WheelEvent};
+use crate::motion::MAX_STEP;
+use crate::scroll::{GLIDE_NEAR, Glide, LINE, NOTCH, WheelSettings, spring_step};
+
+/// Something a request asked to have in the middle of its view, until it is there.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Centre {
+    /// The element with this key.
+    Element(Key),
+    /// Row `.1` of the list with this key: it is asked for again while it is not built, as
+    /// its place moves when the rows before it are measured.
+    Row(Key, usize),
+}
+
+impl<S: 'static> Runtime<S> {
+    // ---- What the wheel does ----
+
+    /// How the wheel scrolls: how far a notch goes and whether it glides (`WheelSettings`).
+    pub fn set_wheel(&mut self, settings: WheelSettings) {
+        self.wheel_settings = settings;
+    }
+
+    /// How the wheel scrolls now.
+    pub fn wheel_settings(&self) -> WheelSettings {
+        self.wheel_settings
+    }
+
+    /// How far a notch of the wheel moves the content, in logical px: what the app set, else
+    /// what the system says (its lines to a notch), else 120.
+    pub fn notch_px(&self) -> f32 {
+        self.wheel_settings
+            .notch
+            .or_else(|| {
+                self.sys
+                    .settings
+                    .wheel_lines
+                    .map(|lines| lines * LINE as f32)
+            })
+            .unwrap_or(NOTCH)
+    }
+
+    /// The wheel or trackpad scrolled at `(x, y)` by `(dx, dy)` logical px, as the system
+    /// reports it: positive `dy` moves the content down. See `wheel_with`.
+    pub fn wheel(&mut self, x: f32, y: f32, dx: f32, dy: f32) -> bool {
+        self.wheel_with(Point::new(x, y), WheelDelta::Pixels(dx, dy), Mods::default())
+    }
+
+    /// The wheel scrolled at `at` with `mods` held, by `delta`: notches are as far as
+    /// `notch_px` says, and glide when `WheelSettings::glide` is on (a trackpad is not glided,
+    /// it is smooth already). First, going out from the deepest element under the point, the
+    /// first one that claims the wheel for these modifiers (`El::claims_wheel`) gets it. Else,
+    /// going out the same way, the first one with `on_wheel` that has no claim gets it, and the
+    /// first scroll view that can move that way scrolls. True when one did.
+    pub fn wheel_with(&mut self, at: Point, delta: WheelDelta, mods: Mods) -> bool {
+        self.ensure_layout();
+        let (dx, dy) = delta.px(self.notch_px());
+        let smooth =
+            self.wheel_settings.glide && !self.reduced && matches!(delta, WheelDelta::Notches(..));
+        let path = self.path_at(at);
+        self.tip_hide();
+        let claimed = path.iter().rev().copied().find(|&i| {
+            let p = &self.nodes[i].props;
+            p.on_wheel.is_some() && p.wheel_claim.as_ref().is_some_and(|claim| claim(mods))
+        });
+        for &i in claimed.iter().chain(path.iter().rev().filter(|_| claimed.is_none())) {
+            let p = &self.nodes[i].props;
+            let handler = p
+                .on_wheel
+                .clone()
+                .filter(|_| claimed.is_some() || p.wheel_claim.is_none());
+            if let Some(handler) = handler {
+                self.pointer = Some(at);
+                self.act(|s, a| handler(s, a, WheelEvent { dx, dy, mods }));
+                self.settle_focus();
+                return true;
+            }
+            if self.nodes[i].scroll.is_some() && self.wheel_scroll(i, dx, dy, smooth) {
+                self.pointer = Some(at);
+                self.after_scroll();
+                self.settle_focus();
+                return true;
+            }
+        }
+        false
+    }
+
+    // ---- Gliding ----
+
+    /// Sends the view `si` gliding to `(x, y)`, held to its content. A view that is gliding
+    /// keeps the speed it has. Under reduced motion the view goes there at once.
+    pub(super) fn glide_to(&mut self, si: usize, x: f64, y: f64) {
+        if self.reduced {
+            self.set_offset(si, x, y);
+            return;
+        }
+        let Some(sc) = self.nodes[si].scroll.as_deref_mut() else {
+            return;
+        };
+        let to = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+        let vel = sc.glide.map_or((0.0, 0.0), |g| g.vel);
+        let near = (to.0 - sc.x).abs() < GLIDE_NEAR && (to.1 - sc.y).abs() < GLIDE_NEAR;
+        sc.glide = if near && vel == (0.0, 0.0) {
+            None
+        } else {
+            Some(Glide { to, vel })
+        };
+        self.glides |= sc.glide.is_some();
+    }
+
+    /// Moves every gliding view `seconds` along its spring.
+    pub(super) fn step_glides(&mut self, seconds: f32) {
+        if !self.glides && self.centres.is_empty() {
+            return;
+        }
+        self.update_centres();
+        let omega = f64::from(self.theme.motion.spring_gentle.stiffness).sqrt();
+        let dt = f64::from(seconds.min(MAX_STEP));
+        let mut moved = false;
+        let mut any = false;
+        for si in 0..self.nodes.len() {
+            let Some(sc) = self.nodes[si].scroll.as_deref_mut() else {
+                continue;
+            };
+            let Some(g) = sc.glide else {
+                continue;
+            };
+            // The content may have become shorter than the place it was going to.
+            let to = (g.to.0.min(sc.max_x), g.to.1.min(sc.max_y));
+            let (x, vx) = spring_step(sc.x, g.vel.0, to.0, omega, dt);
+            let (y, vy) = spring_step(sc.y, g.vel.1, to.1, omega, dt);
+            let done = (x, y) == to;
+            sc.glide = (!done).then_some(Glide { to, vel: (vx, vy) });
+            any |= !done;
+            self.gliding = true;
+            moved |= self.set_offset(si, x, y);
+            self.gliding = false;
+        }
+        self.glides = any || !self.centres.is_empty();
+        if moved {
+            self.after_scroll();
+        }
+    }
+
+    /// Whether any view is gliding, or something is waiting to be centred.
+    pub(super) fn is_gliding(&self) -> bool {
+        self.glides || !self.centres.is_empty()
+    }
+
+    /// Stops the glide of the view at or around the element with this key, where it is, and
+    /// forgets what was to be centred.
+    pub(super) fn stop_glide(&mut self, key: &Key) {
+        self.centres.clear();
+        if let Some(si) = self
+            .find_key(key.as_str())
+            .and_then(|i| self.scroller_at_or_above(i))
+            && let Some(sc) = self.nodes[si].scroll.as_deref_mut()
+        {
+            sc.glide = None;
+        }
+        self.glides = self
+            .nodes
+            .iter()
+            .any(|n| n.scroll.as_deref().is_some_and(|s| s.glide.is_some()));
+    }
+
+    // ---- Centring ----
+
+    /// Asks for `what` to be glided to the middle of its view.
+    pub(super) fn request_centre(&mut self, what: Centre) {
+        self.request_scroll(super::scrolling::ReqKind::Centre(what));
+    }
+
+    /// Starts to bring `what` to the middle of its view, once there is a layout with it.
+    pub(super) fn start_centre(&mut self, what: Centre) {
+        self.centres.retain(|c| *c != what);
+        self.centres.push(what);
+        self.update_centres();
+        self.glides |= !self.centres.is_empty();
+    }
+
+    /// Aims the glides at where what is to be centred is now, and drops what has got a place that
+    /// will not move.
+    fn update_centres(&mut self) {
+        for c in std::mem::take(&mut self.centres) {
+            let Some((si, x, y, exact)) = self.centre_target(&c) else {
+                continue;
+            };
+            self.glide_to(si, x, y);
+            if !exact {
+                self.centres.push(c);
+            }
+        }
+    }
+
+    /// The view that shows `what`, the offset that puts it in the middle, and whether that place
+    /// is where it is for good (it is not for a row that is not built: its place is guessed
+    /// from the heights the list has).
+    fn centre_target(&self, what: &Centre) -> Option<(usize, f64, f64, bool)> {
+        match what {
+            Centre::Element(key) => {
+                let i = self.find_key(key.as_str())?;
+                let si = self.scroller_at_or_above(self.frame_parent(i)?)?;
+                let props = self.nodes[si].props.scroll;
+                let sc = self.nodes[si].scroll.as_deref()?;
+                let (cx, cy) = self.content_pos(i, si);
+                let r = self.nodes[i].rect;
+                let x = if props.x {
+                    cx + f64::from(r.w) / 2.0 - f64::from(sc.view.0) / 2.0
+                } else {
+                    sc.x
+                };
+                let y = if props.y {
+                    cy + f64::from(r.h) / 2.0 - f64::from(sc.view.1) / 2.0
+                } else {
+                    sc.y
+                };
+                Some((si, x, y, true))
+            }
+            Centre::Row(key, row) => {
+                let li = self
+                    .find_key(key.as_str())
+                    .filter(|&i| self.nodes[i].list.is_some())?;
+                let si = self.scroller_at_or_above(li)?;
+                let count = self.nodes[li].props.list.as_ref().map_or(0, |s| s.count);
+                if count == 0 {
+                    return None;
+                }
+                let row = (*row).min(count - 1);
+                let st = self.nodes[li].list.as_deref()?;
+                let built = st.child_of(row).map(|k| self.nodes[li].children[k]);
+                let top = self.stack_origin(li, si) + st.heights.offset(row);
+                let h = built.map_or_else(
+                    || st.heights.height(row),
+                    |c| f64::from(self.nodes[c].rect.h),
+                );
+                let sc = self.nodes[si].scroll.as_deref()?;
+                let y = top + h / 2.0 - f64::from(sc.view.1) / 2.0;
+                Some((si, sc.x, y, built.is_some()))
+            }
+        }
+    }
+}

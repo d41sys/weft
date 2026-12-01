@@ -16,19 +16,24 @@ use crate::scroll::into_view;
 /// for others, but it holds still within a few.
 const FINISH_ROUNDS: usize = 16;
 
-/// Which rows of a list to build: `first` up to `last` (not including it) in a run, and one
-/// more outside it that has the focus.
+/// Which rows of a list to build: `first` up to `last` (not including it) in a run, one
+/// more outside it that has the focus, and the section header kept above the run.
 struct Plan {
     id: NodeId,
     first: usize,
     last: usize,
     pinned: Option<usize>,
+    /// The section header above the run that stays at the top of the view.
+    header: Option<usize>,
 }
 
 impl Plan {
     /// The rows to build, in order.
     fn rows(&self) -> Vec<usize> {
-        let mut rows = Vec::with_capacity(self.last - self.first + 1);
+        let mut rows = Vec::with_capacity(self.last - self.first + 2);
+        if let Some(h) = self.header {
+            rows.push(h);
+        }
         if let Some(p) = self.pinned.filter(|&p| p < self.first) {
             rows.push(p);
         }
@@ -44,6 +49,14 @@ impl Plan {
 /// scroll view itself): then its box, and the content of what it is in, is as long as the list.
 pub(super) fn sized_by_rows<S>(p: &Props<S>) -> bool {
     p.list.is_some() && p.height == Len::Auto && !p.scroll.y
+}
+
+/// The section header that is to stay at the top of the view, when its row is not in the run
+/// that starts at `first`: the one that governs the row at the top of the view (`v0`).
+fn header_above<S>(spec: &ListSpec<S>, st: &ListState, first: usize, v0: f64) -> Option<usize> {
+    let headers = spec.headers.as_deref()?;
+    let row = headers.row_of(headers.governing(st.heights.row_at(v0))?);
+    (row < first && row < spec.count).then_some(row)
 }
 
 fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool {
@@ -83,7 +96,7 @@ impl<S: 'static> Runtime<S> {
 
     /// The part of the list `li`, as a span of its length from the start of row 0, that shows.
     /// Before the view around it has a size, it is as much as fits the window.
-    fn view_span(&self, li: usize) -> (f64, f64) {
+    pub(super) fn view_span(&self, li: usize) -> (f64, f64) {
         let window = f64::from(self.size.1);
         match self.scroller_at_or_above(li) {
             Some(si) => {
@@ -133,6 +146,7 @@ impl<S: 'static> Runtime<S> {
         }
         let (v0, v1) = self.view_span(li);
         !covers(st, spec.count, spec.overscan, v0, v1)
+            || header_above(spec, st, st.first, v0) != st.header
     }
 
     /// Brings what the list `li` remembers in line with its count: rows added before the first
@@ -223,6 +237,7 @@ impl<S: 'static> Runtime<S> {
                 first: 0,
                 last: 0,
                 pinned: None,
+                header: None,
             });
         }
         let (v0, v1) = self.view_span(li);
@@ -237,16 +252,22 @@ impl<S: 'static> Runtime<S> {
             let last = (st.heights.row_at(v1 + over) + 1).min(count);
             (first, last.min(first + MAX_BUILT))
         };
+        let header = header_above(spec, st, first, v0);
         let pinned = self
             .focused_row(li)
-            .filter(|&r| r < count && (r < first || r >= last));
+            .filter(|&r| r < count && (r < first || r >= last) && Some(r) != header);
         let waiting = more && !st.placeholders.is_empty();
-        let same = built && (first, last) == (st.first, st.last) && pinned == st.pinned && !waiting;
+        let same = built
+            && (first, last) == (st.first, st.last)
+            && pinned == st.pinned
+            && header == st.header
+            && !waiting;
         (force || !same).then_some(Plan {
             id,
             first,
             last,
             pinned,
+            header,
         })
     }
 
@@ -344,6 +365,7 @@ impl<S: 'static> Runtime<S> {
         let scrolls = self.scroll_snapshot();
         let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
             .with_window(self.window_info(), self.titlebar_inset())
+            .with_system(self.sys.settings)
             .with_locale(&self.strings, &self.formats, self.direction)
             .with_focus(self.focus_path())
             .with_scrolls(&scrolls);
@@ -368,7 +390,7 @@ impl<S: 'static> Runtime<S> {
             let fresh: Vec<usize> = rows
                 .iter()
                 .copied()
-                .filter(|r| !real.contains(r) && plan.pinned != Some(*r))
+                .filter(|r| !real.contains(r) && plan.pinned != Some(*r) && plan.header != Some(*r))
                 .collect();
             let chosen = match li {
                 Some(li) => self.pick_rows(li, &fresh, allow),
@@ -386,7 +408,11 @@ impl<S: 'static> Runtime<S> {
                 let el = if is_real && !all {
                     // What the rows say has not changed: the rows that are built stay as they are.
                     keep::kept(key.clone())
-                } else if is_real || chosen.contains(&idx) || plan.pinned == Some(idx) {
+                } else if is_real
+                    || chosen.contains(&idx)
+                    || plan.pinned == Some(idx)
+                    || plan.header == Some(idx)
+                {
                     built += 1;
                     let mut el = (spec.row)(&self.state, &cx, idx);
                     el.props.key = Some(key.clone());
@@ -435,6 +461,11 @@ impl<S: 'static> Runtime<S> {
                 .and_then(|p| rows.iter().position(|&r| r == p))
                 .and_then(|k| self.nodes[li].children.get(k))
                 .map(|&c| self.nodes[c].id);
+            let header_id = plan
+                .header
+                .and_then(|h| rows.iter().position(|&r| r == h))
+                .and_then(|k| self.nodes[li].children.get(k))
+                .map(|&c| self.nodes[c].id);
             let first_key = rows
                 .iter()
                 .position(|&r| r == plan.first)
@@ -444,6 +475,8 @@ impl<S: 'static> Runtime<S> {
             st.last = plan.last;
             st.pinned = plan.pinned;
             st.pinned_id = pinned_id;
+            st.header = plan.header;
+            st.header_id = header_id;
             st.idx = rows;
             st.placeholders = holder;
             st.first_key = first_key;

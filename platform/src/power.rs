@@ -58,6 +58,24 @@ mod imp {
         }
     }
 
+    /// `observe` for a notification posted to the centre of the process, not the workspace's.
+    pub(crate) fn observe_default(name: &str, call: impl Fn() + 'static) {
+        let block = RcBlock::new(move |_: NonNull<NSNotification>| call());
+        // SAFETY: the process's notification centre, and an observer whose block the centre
+        // copies; the token it returns is kept.
+        unsafe {
+            let center = objc2_foundation::NSNotificationCenter::defaultCenter();
+            let token: Retained<AnyObject> = msg_send_id![
+                &*center,
+                addObserverForName: &*NSString::from_str(name),
+                object: std::ptr::null::<AnyObject>(),
+                queue: std::ptr::null::<AnyObject>(),
+                usingBlock: &*block
+            ];
+            TOKENS.with(|t| t.borrow_mut().push(token));
+        }
+    }
+
     pub(super) fn on_power(call: Call) -> bool {
         if objc2_foundation::MainThreadMarker::new().is_none() {
             return false;
@@ -209,4 +227,4 @@ mod imp {
 }
 
 #[cfg(target_os = "macos")]
-pub(crate) use imp::observe;
+pub(crate) use imp::{observe, observe_default};

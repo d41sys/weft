@@ -170,7 +170,7 @@ pub use popup::{MenuItem, SelectOption, context_menu, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, Span, inline_box, inline_image, rich, span};
 pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Runtime};
-pub use scroll::ScrollState;
+pub use scroll::{ScrollState, WheelSettings};
 pub use select::CopySep;
 pub use shaping::Stats;
 pub use shell::{
@@ -190,8 +190,8 @@ pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
 pub use weft_edit::Mark;
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::{
-    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, WindowId,
-    WindowLevel, WindowOptions, WindowPlace,
+    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, Pacing,
+    SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions, WindowPlace,
 };
 pub use window::Window;
 
@@ -237,6 +237,22 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn wheel(&mut self, at: Point, dx: f32, dy: f32) {
         Runtime::wheel(self, at.x, at.y, dx, dy);
+    }
+
+    fn wheel_input(&mut self, at: Point, delta: weft_platform::WheelDelta, mods: Mods) {
+        Runtime::wheel_with(self, at, delta, mods);
+    }
+
+    fn set_system(&mut self, settings: weft_platform::SystemSettings) {
+        Runtime::set_system(self, settings);
+    }
+
+    fn double_click_seconds(&self) -> Option<f32> {
+        Runtime::app_double_click(self)
+    }
+
+    fn pacing(&self) -> weft_platform::Pacing {
+        Runtime::pacing(self)
     }
 
     fn key_down(&mut self, key: &KeyEvent) {
