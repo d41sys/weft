@@ -282,7 +282,7 @@ fn heading<S: 'static>(level: u8, runs: &[Run], key: String, cx: &Ctx<S>) -> El<
     let at = usize::from(level.clamp(1, 6) - 1);
     let m = p.heading_margin[at];
     runs_el(runs, h.size, h.line, &c, key)
-        .role(Role::Heading)
+        .heading_level(level)
         .letter_spacing(p.heading_tracking[at])
         .weight(p.heading_weight)
         .pad_edges(Edges {

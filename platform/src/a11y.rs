@@ -3,6 +3,10 @@
 //! system: it is made before the window is shown, hears when a tool attaches or detaches and
 //! what it asks for, and hands it the scene's updates. Each window of the host has an adapter of
 //! its own; the events name the window they are for.
+//!
+//! A page has no adapter in the window library, so on the web the tool is the mirror of the tree
+//! in the page's elements (`web/a11y.rs`): it is attached when a screen reader presses the button
+//! that asks for it (or the canvas says `data-a11y="on"`), and is given the same updates.
 
 use accesskit_winit::{Adapter, Event, WindowEvent as Access};
 use winit::event::WindowEvent;
@@ -37,6 +41,9 @@ pub(crate) struct Tool {
     adapter: Adapter,
     /// A tool is attached, so the scene builds its tree.
     attached: bool,
+    /// The tree as the page's elements; none when the page says it is not wanted.
+    #[cfg(target_family = "wasm")]
+    mirror: Option<crate::web::Mirror>,
 }
 
 impl Tool {
@@ -46,9 +53,22 @@ impl Tool {
         window: &Window,
         proxy: EventLoopProxy<HostEvent>,
     ) -> Tool {
+        #[cfg(target_family = "wasm")]
+        let mirror = match winit::platform::web::WindowExtWebSys::canvas(window)
+            .ok_or_else(|| "the window has no canvas".to_string())
+            .and_then(|canvas| crate::web::Mirror::new(&canvas, &proxy))
+        {
+            Ok(mirror) => mirror,
+            Err(e) => {
+                crate::web::warn(&format!("weft: no accessibility tree for the page: {e}"));
+                None
+            }
+        };
         Tool {
             adapter: Adapter::with_event_loop_proxy(el, window, proxy),
             attached: false,
+            #[cfg(target_family = "wasm")]
+            mirror,
         }
     }
 
@@ -57,20 +77,11 @@ impl Tool {
         self.adapter.process_event(window, event);
     }
 
-    /// A tool attached, detached or asked for something.
-    pub(crate) fn handle(&mut self, scene: &mut dyn Scene, event: Event) {
+    /// A tool attached, detached or asked for something. `scale` is the window's.
+    pub(crate) fn handle(&mut self, scene: &mut dyn Scene, event: Event, scale: f64) {
         match event.window_event {
-            Access::InitialTreeRequested => {
-                self.attached = true;
-                scene.a11y_set_active(true);
-                if let Some(tree) = scene.a11y_tree() {
-                    self.adapter.update_if_active(|| tree);
-                }
-            }
-            Access::ActionRequested(request) => {
-                scene.a11y_action(request);
-                self.push(scene);
-            }
+            Access::InitialTreeRequested => self.attach(scene, scale),
+            Access::ActionRequested(request) => self.action(scene, request, scale),
             Access::AccessibilityDeactivated => {
                 self.attached = false;
                 scene.a11y_set_active(false);
@@ -78,12 +89,56 @@ impl Tool {
         }
     }
 
-    /// Gives the tool what changed in the tree since it last looked.
-    pub(crate) fn push(&mut self, scene: &mut dyn Scene) {
+    /// What a page's element asked of the tree.
+    #[cfg(target_family = "wasm")]
+    pub(crate) fn page(&mut self, scene: &mut dyn Scene, event: crate::web::A11yEvent, scale: f64) {
+        match event {
+            crate::web::A11yEvent::Activate => {
+                self.attach(scene, scale);
+                if let Some(mirror) = &mut self.mirror {
+                    mirror.activated();
+                }
+            }
+            crate::web::A11yEvent::Action(request) => self.action(scene, request, scale),
+        }
+    }
+
+    /// A tool wants the tree: it is given all of it.
+    fn attach(&mut self, scene: &mut dyn Scene, scale: f64) {
+        if self.attached {
+            return;
+        }
+        self.attached = true;
+        scene.a11y_set_active(true);
+        if let Some(tree) = scene.a11y_tree() {
+            self.deliver(tree, scale);
+        }
+    }
+
+    fn action(&mut self, scene: &mut dyn Scene, request: accesskit::ActionRequest, scale: f64) {
+        if self.attached {
+            scene.a11y_action(request);
+            self.push(scene, scale);
+        }
+    }
+
+    /// Gives the tool what changed in the tree since it last looked. `scale` is the window's, for
+    /// a tool that wants places in px of the window (the page's).
+    pub(crate) fn push(&mut self, scene: &mut dyn Scene, scale: f64) {
         if self.attached
             && let Some(update) = scene.a11y_update()
         {
-            self.adapter.update_if_active(|| update);
+            self.deliver(update, scale);
         }
+    }
+
+    fn deliver(&mut self, update: accesskit::TreeUpdate, scale: f64) {
+        #[cfg(target_family = "wasm")]
+        if let Some(mirror) = &mut self.mirror {
+            mirror.apply(&update, scale);
+        }
+        #[cfg(not(target_family = "wasm"))]
+        let _ = scale;
+        self.adapter.update_if_active(|| update);
     }
 }

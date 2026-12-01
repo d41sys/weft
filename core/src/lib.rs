@@ -139,7 +139,7 @@ mod trace;
 mod tree_text;
 mod window;
 
-pub use a11y::{Adjust, Live, announced};
+pub use a11y::{Adjust, Autocomplete, Live, Popup, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;

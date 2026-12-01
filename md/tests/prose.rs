@@ -131,6 +131,37 @@ fn prose_tokens_that_equal_the_defaults_change_nothing() {
 // ---- headings and rules ----
 
 #[test]
+fn a_tool_is_told_the_level_of_each_heading() {
+    fn walk(n: &serde_json::Value, out: &mut Vec<(String, u64)>) {
+        if n["role"] == "heading" {
+            out.push((
+                n["name"].as_str().unwrap_or_default().to_string(),
+                n["level"].as_u64().unwrap(),
+            ));
+        }
+        for c in n["children"].as_array().into_iter().flatten() {
+            walk(c, out);
+        }
+    }
+    let mut rt = plain(
+        "# One\n\n## Two\n\n###### Six\n\ntext\n",
+        MdStyle::default(),
+    );
+    rt.set_a11y_active(true);
+    let tree = rt.a11y_json().expect("a tool is attached");
+    let mut found = Vec::new();
+    walk(&tree, &mut found);
+    assert_eq!(
+        found,
+        [
+            ("One".to_string(), 1),
+            ("Two".to_string(), 2),
+            ("Six".to_string(), 6)
+        ]
+    );
+}
+
+#[test]
 fn a_heading_has_the_margin_of_its_level() {
     let mut base = plain(HEADINGS, MdStyle::default());
     let b = base.tree();

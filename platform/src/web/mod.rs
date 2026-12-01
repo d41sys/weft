@@ -11,6 +11,7 @@
 //! the event, so that a browser that wants a copy or a paste to be made inside the event that
 //! asked for it finds it so.
 
+mod a11y;
 pub(crate) mod clipboard;
 pub(crate) mod files;
 mod listener;
@@ -26,6 +27,7 @@ use winit::event_loop::EventLoopProxy;
 use winit::platform::web::WindowExtWebSys;
 use winit::window::Window;
 
+pub(crate) use a11y::{A11yEvent, Mirror};
 pub(crate) use listener::Listener;
 
 use crate::a11y::HostEvent;
@@ -42,6 +44,9 @@ pub(crate) enum PageEvent {
     Files(files::Drag),
     /// The page gained or lost the focus (the canvas and the text input are both a part of it).
     Focus(bool),
+    /// A screen reader asked for the tree, or asked something of it, through the page's
+    /// elements (`a11y`).
+    A11y(A11yEvent),
 }
 
 pub(crate) fn window() -> web_sys::Window {

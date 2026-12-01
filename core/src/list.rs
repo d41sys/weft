@@ -91,6 +91,9 @@ pub(crate) struct ListSpec<S> {
     pub overscan: f32,
     /// The full text of row `i`, for a copy that takes in rows that are not built.
     pub row_text: Option<Rc<dyn Fn(&S, usize) -> String>>,
+    /// For assistive tools: how many of the rows are items, and which item (counted from 0)
+    /// row `i` is, `None` for a row that is not one (a heading, a day's divider).
+    pub items: Option<(usize, Rc<dyn Fn(usize) -> Option<usize>>)>,
 }
 
 impl<S> Clone for ListSpec<S> {
@@ -102,6 +105,7 @@ impl<S> Clone for ListSpec<S> {
             estimate: self.estimate.clone(),
             overscan: self.overscan,
             row_text: self.row_text.clone(),
+            items: self.items.clone(),
         }
     }
 }
@@ -157,6 +161,7 @@ pub fn list<S, K: Into<Key>>(
         estimate: None,
         overscan: OVERSCAN,
         row_text: None,
+        items: None,
     });
     e
 }
@@ -188,12 +193,28 @@ impl<S> El<S> {
         self
     }
 
+    /// Which rows of a `list` are items, for assistive tools. A person who hears "message 12 of
+    /// 400" must not hear a day's divider counted among the messages: `count` is how many
+    /// items there are, and `index(row)` is the place (from 0) of row `row` among them, `None`
+    /// when the row is not one. Rows that are not items are told with no place. Without it every
+    /// row is an item and the list's length is the count of rows. Called for each row the tools
+    /// ask about, so it must be cheap.
+    #[track_caller]
+    pub fn a11y_items(
+        mut self,
+        count: usize,
+        index: impl Fn(usize) -> Option<usize> + 'static,
+    ) -> Self {
+        self.list_spec().items = Some((count, Rc::new(index)));
+        self
+    }
+
     #[track_caller]
     fn list_spec(&mut self) -> &mut ListSpec<S> {
         self.p()
             .list
             .as_mut()
-            .expect("`estimate`, `overscan` and `row_text` are for the element `list(..)` made")
+            .expect("`estimate`, `overscan`, `row_text` and `a11y_items` are for the element `list(..)` made")
     }
 }
 

@@ -43,6 +43,8 @@ impl Text {
             .map_err(|_| "cannot make the text input")?;
         for (name, value) in [
             ("aria-hidden", "true"),
+            // What `a11y.rs` finds it by, to give it the name of the field it types in.
+            ("data-weft-ime", ""),
             ("autocapitalize", "off"),
             ("autocomplete", "off"),
             ("autocorrect", "off"),
