@@ -213,6 +213,45 @@ fn message(s: &Gallery, t: &Theme) -> View {
     )
 }
 
+/// The caret and selection read back from a field, and an area the user drags taller.
+fn inspected(s: &Gallery, t: &Theme) -> View {
+    let readout = match s.caret {
+        Some(sel) if sel.is_empty() => format!("Caret at byte {}", sel.caret()),
+        Some(sel) => format!("Selected bytes {} to {}", sel.start(), sel.end()),
+        None => "Focus the field to see its caret.".to_string(),
+    };
+    section(
+        t,
+        "Caret read-back and a resizable area",
+        col()
+            .gap(t.spacing.s2)
+            .child(labelled(
+                t,
+                "on_select: the caret and the selection",
+                input(
+                    t,
+                    text_field("probe")
+                        .value(&s.probe)
+                        .on_change(|s: &mut Gallery, _, v| s.probe = v.to_string())
+                        .on_select(|s: &mut Gallery, _, sel| s.caret = Some(sel)),
+                ),
+            ))
+            .child(caption(t, readout).key("caret-readout"))
+            .child(labelled(
+                t,
+                "resizable: drag the corner, between 70 and 160 px",
+                input(
+                    t,
+                    text_area("resizable")
+                        .value(&s.area)
+                        .placeholder("Drag the corner handle")
+                        .resizable(70.0, 160.0)
+                        .on_change(|s: &mut Gallery, _, v| s.area = v.to_string()),
+                ),
+            )),
+    )
+}
+
 pub fn text_fields(s: &Gallery, t: &Theme) -> View {
     debug_assert_eq!(s.page, Page::TextFields);
     // Two columns, each taking half of what the page has.
@@ -221,5 +260,10 @@ pub fn text_fields(s: &Gallery, t: &Theme) -> View {
         .gap(t.spacing.s4)
         .align(Align::Start)
         .child(half().child(lines(s, t)).child(password(s, t)))
-        .child(half().child(grows(s, t)).child(message(s, t)))
+        .child(
+            half()
+                .child(grows(s, t))
+                .child(message(s, t))
+                .child(inspected(s, t)),
+        )
 }

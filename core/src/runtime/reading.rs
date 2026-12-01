@@ -1,0 +1,84 @@
+//! What the runtime can be asked of text fields beyond their text: where the caret and the
+//! selection are (`on_select`, `Cx::selection`, `Runtime::selection_of`).
+
+use super::Runtime;
+use crate::el::Key;
+use crate::field::FieldSelection;
+use crate::keep::Node;
+
+/// Where the caret and the selection of a field are. A masked field keeps them to itself: they
+/// would give away how long the secret is.
+fn selection_in<S>(n: &Node<S>) -> Option<FieldSelection> {
+    let st = n.field.as_deref()?;
+    if st.buf.is_secure() {
+        return None;
+    }
+    Some(FieldSelection {
+        anchor: st.buf.anchor(),
+        head: st.buf.head(),
+    })
+}
+
+impl<S> Runtime<S> {
+    /// Where the caret and the selection of the text field or area with this key are, in bytes of
+    /// its text. `None` when there is none, or it is masked.
+    pub fn selection_of(&mut self, key: &str) -> Option<FieldSelection> {
+        self.ensure_layout();
+        let i = self.find_key(key)?;
+        selection_in(&self.nodes[i])
+    }
+
+    /// Where the keyed fields have their carets, for a view to ask about (`Cx::selection`).
+    pub(super) fn selection_snapshot(&self) -> Vec<(Key, FieldSelection)> {
+        self.nodes
+            .iter()
+            .filter(|n| !n.leaving)
+            .filter_map(|n| Some((n.props.key.clone()?, selection_in(n)?)))
+            .collect()
+    }
+
+    /// Tells `on_select` where a field has its caret now, where that is not what it was last
+    /// told, and the view that asked (`Cx::selection`) that its answer has changed. The first
+    /// time a field is seen it is told nothing: that is where it starts. True when a handler ran
+    /// or the view is to run again, which asks for another pass.
+    pub(super) fn report_selections(&mut self) -> bool {
+        let mut told = Vec::new();
+        for n in &mut self.nodes {
+            if n.leaving {
+                continue;
+            }
+            let now = selection_in(n);
+            let Some(st) = n.field.as_deref_mut() else {
+                continue;
+            };
+            let Some(now) = now else { continue };
+            match st.reported.replace(now) {
+                Some(was) if was != now => {
+                    if let Some(h) = n.props.field.as_deref().and_then(|f| f.on_select.clone()) {
+                        told.push((h, now));
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut changed = !told.is_empty();
+        for (h, now) in told {
+            self.act(|s, a| h(s, a, now));
+        }
+        if !self.selection_asks.is_empty() {
+            let now = self.selection_snapshot();
+            let moved = self.selection_asks.iter().any(|a| {
+                let have = now
+                    .iter()
+                    .find(|(k, _)| k.as_str() == a.key)
+                    .map(|(_, s)| *s);
+                have != a.answer
+            });
+            if moved {
+                self.state_changed();
+                changed = true;
+            }
+        }
+        changed
+    }
+}

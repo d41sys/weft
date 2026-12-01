@@ -104,7 +104,7 @@ weft began as an engine that read markup and stylesheets. That front is replaced
 - Moving through text that is not in a field with the caret and the keyboard.
 - Tokens and literal values changed while the app runs, with no rebuild.
 - A record of frames: what each cost and why; a film of a script.
-- A diff view; a split view; a tree and a table of data that build only the rows in view; rows and tabs reordered by dragging.
+- A diff view; a split view; a tree and a table of data that build only the rows in view; dragging between windows and out of them.
 - Small components: a notice that leaves by itself, a card on hover, a number field, a segmented choice.
 - Marks inside a field: a mention or an attached file as one unit in the text.
 - Animated pictures; trackpad gestures (pinch, rotate).

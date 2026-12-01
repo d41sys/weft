@@ -43,7 +43,7 @@ generic @0,0,1100,900
   generic @240,20,840,48
    heading @240,20,840,30 t="Surfaces"
    text @240,50,840,18 t="Fills, borders, radii (each corner its own), one shadow or several, opacity and clipping."
-  generic @240,84,840,690
+  generic @240,84,840,773
    generic @240,84,412,690
     generic @240,84,412,125
      heading @257,101,378,18 t="Fills"
@@ -127,7 +127,7 @@ generic @0,0,1100,900
          text @507.37,685,19.25,18 t="Aa"
         text @485,720,22.27,13 t="15%"
       text @257,741,378,16 t="It applies to the box and what is in it."
-   generic @668,84,412,600
+   generic @668,84,412,773
     generic @668,84,412,125
      heading @685,101,378,18 t="Borders"
      generic @685,131,378,61
@@ -178,3 +178,17 @@ generic @0,0,1100,900
        generic #frame-clipped @829,586,96,64
         generic @894,591,56,56
        text @829,654,38.58,13 t="clipped"
+    generic @668,700,412,157
+     heading @685,717,378,18 t="Inset shadow"
+     generic @685,747,378,93
+      generic @685,747,378,65
+       generic @685,747,72,65
+        generic #inset-top @685,747,72,48
+        text @685,799,64.92,13 t="from the top"
+       generic @769,747,72,65
+        generic #inset-all @769,747,72,48
+        text @769,799,45.43,13 t="all round"
+       generic @853,747,72,65
+        generic #inset-and-out @853,747,72,48
+        text @853,799,66.44,13 t="inset + outer"
+      text @685,824,378,16 t="An inset shadow lies on the fill and stays inside the border."

@@ -114,7 +114,7 @@ fn menus(s: &Gallery, cx: &Cx) -> View {
         cx,
         "fruit",
         "Pick a fruit",
-        &FRUIT,
+        FRUIT,
         s.fruit,
         s.fruit_open,
         |s: &mut Gallery, open| s.fruit_open = open,

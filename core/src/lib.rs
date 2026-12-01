@@ -44,6 +44,20 @@
 //! A field with `spellcheck` (an area by default) has its misspelled words underlined once typing
 //! has paused: a [`Speller`] (the system's in a window, a [`WordList`] in tests) is asked off the
 //! main thread, and its answer is used only for the text it was asked about (see `spell`).
+//! A field reports its caret and selection to `on_select` and to the view (`Cx::selection`), and
+//! a [`text_area`] with `resizable` has a handle at its corner that is dragged between a least
+//! and a most height.
+//! An element that says `draggable` is carried by the pointer across the window and dropped on
+//! one with `on_item_drop` (see [`ItemDrop`]); [`Reorder`] builds a list that is reordered that
+//! way, with an insertion line and Alt and the arrows for the same by key. [`Cx::drag`] tells a
+//! view what is held and what it is over. `on_double_click` runs after the second press, and
+//! `Act::clicks` counts the presses. An [`image`] shows a [`Picture`] from PNG or JPEG bytes or
+//! a file, decoded on worker threads and kept, placed by [`ImageFit`]. A [`disclosure`] shows or
+//! hides a body under a summary. An element with `sticky_top` stays at the top of the scroll
+//! view that holds it, up to the end of its parent, and `sticky_rows` does the same for the
+//! first rows of a grid. An overlay with `no_focus` leaves the focus where it is (suggestions
+//! under a field); an element with the `Alert` or `Status` role is announced to assistive tools
+//! when it appears or its text changes.
 //! Text outside fields is selectable where an element says `selectable`: a press and drag
 //! selects from any selectable text to any other, across paragraphs and rows of a long list,
 //! and Cmd+C copies it as plain text that follows the structure, or as Markdown. A selection is
@@ -84,12 +98,15 @@ mod a11y;
 mod act;
 mod cli;
 mod cx;
+mod disclosure;
+mod dnd;
 mod drops;
 mod el;
 mod field;
 mod files;
 mod grid;
 mod icon;
+mod image;
 mod ime;
 mod keep;
 mod list;
@@ -109,6 +126,7 @@ mod select;
 mod shaping;
 mod shortcuts;
 mod spell;
+mod sticky;
 mod theme;
 mod tree_text;
 mod window;
@@ -117,22 +135,25 @@ pub use a11y::{Live, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
+pub use disclosure::disclosure;
+pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
 pub use drops::{DropEvent, DropPhase};
 pub use el::{
     Align, Cursor, DragEvent, DragPhase, Edges, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
     WheelEvent, col, el, memo, row, text, wrap_row,
 };
-pub use field::{text_area, text_field};
+pub use field::{FieldSelection, text_area, text_field};
 pub use files::{FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
+pub use image::{ImageFit, Picture, PictureState, image};
 pub use list::list;
 pub use menubar::{Command, EditCommand, Menu, MenuBar, MenuEntry, Standard, Tray};
 pub use motion::{Repeat, Transition};
 pub use nav::Nav;
 pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
-pub use popup::{MenuItem, menu, select};
+pub use popup::{MenuItem, SelectOption, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, Span, rich, span};
 pub use runtime::{AppRequest, HotKeyId, Runtime};

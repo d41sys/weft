@@ -149,3 +149,31 @@ snapshot fields-fill-light
 dark on
 settle
 snapshot fields-dark
+
+# The caret read back from a field, and an area that is dragged taller within its limits (the
+# window is made tall to show the section under the fold).
+dark off
+size 1100 1500
+settle
+expect caret-readout text = Focus the field to see its caret.
+focus probe
+type !
+expect caret-readout text = Caret at byte 20
+key Home
+expect caret-readout text = Caret at byte 0
+key End shift
+expect caret-readout text = Selected bytes 0 to 20
+
+# The handle at the corner of the area: dragged down it stops at the largest height, dragged
+# up at the smallest.
+expect resizable h = 70
+drag 1056 696 1056 900
+settle
+expect resizable h = 160
+drag 1056 786 1056 700
+settle
+expect resizable h = 74
+snapshot fields-caret-light
+drag 1056 700 1056 300
+settle
+expect resizable h = 70

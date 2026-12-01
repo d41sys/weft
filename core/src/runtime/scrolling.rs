@@ -680,11 +680,8 @@ impl<S> Runtime<S> {
                 };
             }
             self.press = Some(Press {
-                target: None,
-                drag: None,
                 bar: grab,
-                field: None,
-                select: None,
+                ..Press::default()
             });
             return true;
         }

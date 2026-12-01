@@ -53,7 +53,7 @@ struct Look {
 }
 
 fn look<S>(n: &Node<S>, dark: bool, disabled: bool) -> Look {
-    let (rect, xf) = n.shape();
+    let (rect, xf) = n.base_shape();
     let p = &n.props;
     match &n.anim {
         Some(a) => Look {
@@ -139,6 +139,13 @@ pub(crate) fn display_list<S>(
                 node(nodes, i, &ctx, false, (0.0, 0.0), icons, &mut cmds);
             }
         }
+        // What the pointer holds is over all of it, where the pointer has it.
+        for i in 1..nodes.len() {
+            if nodes[i].lift.is_some() && !nodes[i].leaving {
+                let off = carried_around(nodes, i);
+                node(nodes, i, &ctx, false, off, icons, &mut cmds);
+            }
+        }
     }
     DisplayList {
         cmds,
@@ -152,13 +159,96 @@ pub(crate) fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
     Rect::new(r.x + dx, r.y + dy, r.w, r.h)
 }
 
+/// Where the space of node `i`'s parent is in the window: the shifts and the carrying of what
+/// the node is in.
+fn carried_around<S>(nodes: &[Node<S>], i: usize) -> (f64, f64) {
+    let mut off = (0.0, 0.0);
+    let mut at = nodes[i].parent;
+    while let Some(a) = at {
+        let (cx, cy) = nodes[a].carried();
+        off.0 += nodes[a].shift.0 + f64::from(cx);
+        off.1 += nodes[a].shift.1 + f64::from(cy);
+        at = nodes[a].parent;
+    }
+    off
+}
+
+/// The picture of an `image` in `inner`, the box inside its border and padding: placed by its
+/// fit, cut off at the box where it is larger or the box has rounded corners. While there is no
+/// picture (it is being decoded, or could not be) the box shows a quiet fill, unless it has a
+/// fill of its own.
+fn picture<S>(
+    n: &Node<S>,
+    inner: Rect,
+    radii: Radii,
+    filled: bool,
+    ctx: &Ctx,
+    cmds: &mut Vec<Cmd>,
+) {
+    let Some(spec) = n.props.image.as_deref() else {
+        return;
+    };
+    let Some(data) = &n.picture else {
+        if !filled {
+            cmds.push(Cmd::Rect {
+                rect: inner,
+                radii,
+                paint: Paint::Solid(ctx.theme.colors.sunken),
+            });
+        }
+        return;
+    };
+    let (at, overflows) = crate::image::placed(spec.fit, inner, data.width, data.height);
+    let rounded = radii != Radii::ZERO;
+    let clip = overflows || rounded;
+    if clip {
+        cmds.push(Cmd::PushClip {
+            rect: inner,
+            radii: if rounded { radii } else { Radii::ZERO },
+        });
+    }
+    let exact = (at.w * ctx.scale).round() == data.width as f32
+        && (at.h * ctx.scale).round() == data.height as f32;
+    cmds.push(Cmd::Image {
+        rect: at,
+        radii: Radii::ZERO,
+        image: Arc::clone(data),
+        opacity: 1.0,
+        tint: None,
+        exact,
+    });
+    if clip {
+        cmds.push(Cmd::PopClip);
+    }
+}
+
+/// The handle of a resizable area: three rows of dots in a triangle in its corner.
+fn grip(rect: Rect, color: Color, cmds: &mut Vec<Cmd>) {
+    for i in 0..3 {
+        for j in 0..3 {
+            if i + j > 2 {
+                continue;
+            }
+            cmds.push(Cmd::Rect {
+                rect: Rect::new(
+                    rect.x + rect.w - 5.0 - 4.0 * i as f32,
+                    rect.y + rect.h - 5.0 - 4.0 * j as f32,
+                    2.0,
+                    2.0,
+                ),
+                radii: Radii::all(1.0),
+                paint: Paint::Solid(color),
+            });
+        }
+    }
+}
 /// The area everything the node draws can touch, in its own space: its box, its shadow and
 /// its descendants, each where its own transform and its parent's shift put it.
 fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
     let n = &nodes[i];
     let (rect, _) = n.shape();
     let mut r = rect;
-    for s in &n.props.shadows {
+    for s in n.props.shadows.iter().filter(|s| !s.inset) {
         let reach = s.blur + s.spread.max(0.0);
         let sh = Rect::new(
             rect.x + s.offset.x - reach,
@@ -198,6 +288,9 @@ fn node<S>(
     let p = &n.props;
     let disabled = disabled || p.disabled;
     let look = look(n, ctx.dark, disabled);
+    // Where the pointer has the node, or the scrolling keeps it, carries what it draws.
+    let (cx, cy) = n.carried();
+    let off = (off.0 + f64::from(cx), off.1 + f64::from(cy));
     let layer = look.opacity < 1.0 || !look.xf.is_identity();
     let here = if layer { (0.0, 0.0) } else { off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
@@ -222,7 +315,7 @@ fn node<S>(
         }));
     }
     // The first shadow is on top, so the last is drawn first.
-    for s in p.shadows.iter().rev() {
+    for s in p.shadows.iter().rev().filter(|s| !s.inset) {
         cmds.push(Cmd::Shadow {
             rect,
             radii,
@@ -239,6 +332,29 @@ fn node<S>(
             radii,
             paint: Paint::Solid(color),
         });
+    }
+    // An inset shadow is inside the border, over the fill, and under the border, the text and
+    // what is in the box.
+    if p.shadows.iter().any(|s| s.inset) {
+        let w = p.border.map_or(0.0, |(w, _)| w);
+        let inside = rect.inset(Edges::all(w));
+        let inner = Radii {
+            tl: (radii.tl - w).max(0.0),
+            tr: (radii.tr - w).max(0.0),
+            br: (radii.br - w).max(0.0),
+            bl: (radii.bl - w).max(0.0),
+        };
+        for s in p.shadows.iter().rev().filter(|s| s.inset) {
+            cmds.push(Cmd::Shadow {
+                rect: inside,
+                radii: inner,
+                offset: s.offset,
+                blur: s.blur,
+                spread: s.spread,
+                color: s.color,
+                inset: true,
+            });
+        }
     }
     if let (Some((width, _)), Some(color)) = (p.border, look.border)
         && width > 0.0
@@ -262,6 +378,18 @@ fn node<S>(
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
         icon::draw(paint, inner, look.text, ctx.scale, icons, cmds);
+    }
+    if p.image.is_some() {
+        let inner = Rect::new(
+            rect.x + n.border[3] + n.padding[3],
+            rect.y + n.border[0] + n.padding[0],
+            rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
+            rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
+        );
+        picture(n, inner, radii, look.fill.is_some(), ctx, cmds);
+    }
+    if p.part == Part::Grip {
+        grip(rect, ctx.theme.colors.text_faint, cmds);
     }
     rich::paint_under(n, (dx, dy), cmds);
     if let Some(layout) = &n.text {
@@ -335,11 +463,18 @@ fn node<S>(
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
     let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
-    for &c in n
-        .children
-        .iter()
-        .filter(|&&c| nodes[c].props.overlay.is_none())
-    {
+    // What is kept at the top of a scroll view is drawn after what passes under it; what the
+    // pointer holds is drawn last of all, elsewhere.
+    let kids = || {
+        n.children
+            .iter()
+            .copied()
+            .filter(|&c| nodes[c].props.overlay.is_none() && nodes[c].lift.is_none())
+    };
+    for c in kids().filter(|&c| nodes[c].nudge <= 0.0) {
+        node(nodes, c, ctx, disabled, inner, icons, cmds);
+    }
+    for c in kids().filter(|&c| nodes[c].nudge > 0.0) {
         node(nodes, c, ctx, disabled, inner, icons, cmds);
     }
     if let Some(sc) = &n.scroll {

@@ -54,3 +54,4 @@ taffy = "0.15"
 unicode-segmentation = "1.12"
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "metal", "wgsl"] }
 winit = "0.30"
+zune-jpeg = "0.5"

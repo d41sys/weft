@@ -62,3 +62,36 @@ expect plus hovered = true
 snapshot buttons-pressed-light
 up 904 257
 expect count text = 2
+
+# Clicks and the disclosure; the window is made tall to show the sections under the fold.
+size 1100 1500
+dark off
+settle
+expect taps text = Nothing clicked yet.
+expect-missing details-body
+press tap-area
+expect taps text = Click 1
+dblclick 470 600
+expect taps text = Double-click
+press details/summary
+settle
+expect details-body w > 0
+press details/summary
+settle
+expect-missing details-body
+
+# Alt and an arrow moves the focused item one place: Draft goes below Review.
+expect Draft y = 781
+focus Draft
+key ArrowDown alt
+settle
+expect Review y = 781
+expect Draft y = 821
+# Dragging an item onto the upper half of another puts it before that one.
+drag 400 837 400 785
+settle
+expect Draft y = 781
+expect Review y = 821
+press details/summary
+settle
+snapshot buttons-clicks-light

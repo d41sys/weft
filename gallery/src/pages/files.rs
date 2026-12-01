@@ -1,7 +1,10 @@
 //! Files and links: a place to drop files from the system, its open and save panels, a link
 //! handed to the default handler, and the app's shortcuts.
 
-use weft::{Align, Cx, Justify, OpenOptions, Role, SaveOptions, Theme, col, row, text};
+use weft::{
+    Align, Cx, ImageFit, Justify, OpenOptions, PictureState, Role, SaveOptions, Theme, col, image,
+    row, text,
+};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, tag};
@@ -223,12 +226,53 @@ fn shortcuts(s: &Gallery, cx: &Cx) -> View {
     )
 }
 
+/// A picture decoded off the main thread, placed three ways in a square box.
+fn preview(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let c = &t.colors;
+    let said = match cx.picture(&s.swatch) {
+        PictureState::Loading => "Decoding…".to_string(),
+        PictureState::Ready { width, height } => format!("Decoded: {width} x {height} px"),
+        PictureState::Failed(why) => format!("Could not be shown: {why}"),
+    };
+    let boxed = |key: &str, name: &str, fit: ImageFit| {
+        col()
+            .gap(t.spacing.s1)
+            .align(Align::Start)
+            .child(
+                image(&s.swatch)
+                    .key(key)
+                    .label("A colour swatch")
+                    .size(96.0, 96.0)
+                    .fit(fit)
+                    .radius(t.radii.medium)
+                    .border(1.0, c.line),
+            )
+            .child(tag(t, name))
+    };
+    section(
+        t,
+        "Images",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s4)
+                    .child(boxed("image-contain", "contain", ImageFit::Contain))
+                    .child(boxed("image-cover", "cover", ImageFit::Cover))
+                    .child(boxed("image-fill", "fill", ImageFit::Fill)),
+            )
+            .child(caption(t, said).key("image-state")),
+    )
+}
+
 pub fn files(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
     col()
         .gap(t.spacing.s4)
         .child(drop_zone(s, t))
         .child(panels(s, t))
+        .child(preview(s, cx))
         .child(
             row()
                 .gap(t.spacing.s4)

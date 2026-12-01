@@ -35,8 +35,9 @@ struct Built {
     keys: Vec<(AkId, String)>,
     /// The id the node of each kept node stands for it by, when it has one.
     exposed: Vec<Option<AkId>>,
-    /// The live regions and what each says, block by block.
-    lives: Vec<(NodeId, Live, Vec<String>)>,
+    /// The live regions and what each says, block by block; whether the region is live only
+    /// because of its role (an alert, a status), which is told whole when it appears.
+    lives: Vec<(NodeId, Live, Vec<String>, bool)>,
 }
 
 struct Walk<'a, S> {
@@ -48,7 +49,12 @@ struct Walk<'a, S> {
 /// The box and the transforms of a node as the layout leaves it: motion that is on its way
 /// does not move what the tools see, which would send the node on every frame of it.
 fn laid<S>(n: &Kept<S>, acc: &Transform) -> (Rect, Transform, Transform) {
-    let xf = motion::transform(n.rect, n.props.translate, n.props.scale);
+    let mut xf = motion::transform(n.rect, n.props.translate, n.props.scale);
+    // Where a sticky node is kept, and where a held one is, is where a tool finds them.
+    let (dx, dy) = n.carried();
+    if dx != 0.0 || dy != 0.0 {
+        xf = xf.then(&Transform::translate(dx, dy));
+    }
     let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
     let r = if to_window.is_identity() {
         n.rect
@@ -172,8 +178,15 @@ impl<S> Walk<'_, S> {
         }
         let disabled = disabled || p.disabled;
         let (r, _, inner) = laid(n, acc);
-        if let Some(live) = p.a11y.live {
-            self.built.lives.push((n.id, live, self.blocks(i)));
+        let implied = match p.role {
+            Some(Role::Alert) => Some(Live::Assertive),
+            Some(Role::Status) => Some(Live::Polite),
+            _ => None,
+        };
+        if let Some(live) = p.a11y.live.or(implied) {
+            self.built
+                .lives
+                .push((n.id, live, self.blocks(i), p.a11y.live.is_none()));
         }
         if n.field.is_some() {
             let id = self.field(i, acc, r, disabled);
@@ -216,6 +229,10 @@ impl<S> Walk<'_, S> {
             Role::ListBox => AkRole::ListBox,
             Role::Option => AkRole::ListBoxOption,
             Role::ComboBox => AkRole::ComboBox,
+            Role::Alert => AkRole::Alert,
+            Role::Status => AkRole::Status,
+            Role::Disclosure => AkRole::Details,
+            Role::Summary => AkRole::DisclosureTriangle,
             Role::Text | Role::Generic => {
                 if pressable {
                     AkRole::Button
@@ -243,6 +260,7 @@ impl<S> Walk<'_, S> {
                 | AkRole::MenuItemCheckBox
                 | AkRole::ListBoxOption
                 | AkRole::ComboBox
+                | AkRole::DisclosureTriangle
         );
         let mut node = Node::new(ak_role);
         node.set_bounds(self.bounds(r));
@@ -545,12 +563,21 @@ impl<S> Runtime<S> {
         let clock = self.clock;
         let mut said = Vec::new();
         let mut seen = HashSet::new();
-        for (id, live, blocks) in std::mem::take(&mut built.lives) {
+        let told_first = self.a11y.initialized;
+        for (id, live, blocks, by_role) in std::mem::take(&mut built.lives) {
             seen.insert(id);
             match self.a11y.tracks.get_mut(&id) {
                 Some(t) => t.observe(blocks, live, clock, &mut said),
+                None if by_role && told_first => {
+                    // An alert or a status that appears while a tool listens is told whole.
+                    self.a11y
+                        .tracks
+                        .insert(id, Track::appeared(&blocks, live, clock, &mut said));
+                }
                 None => {
-                    self.a11y.tracks.insert(id, Track::new(blocks, live, clock));
+                    let mut track = Track::new(blocks, live, clock);
+                    track.set_immediate(by_role);
+                    self.a11y.tracks.insert(id, track);
                 }
             }
         }

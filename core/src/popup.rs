@@ -175,12 +175,12 @@ pub fn menu<S: 'static>(
         }
         row = row.child(
             text(item.label.clone())
-                .font_size(t.text.sm.size)
+                .font_size(t.text.menu)
                 .color(ink)
                 .grow(1.0),
         );
         if let Some(chord) = item.shortcut {
-            row = row.child(text(chord).font_size(t.text.sm.size).color(if on {
+            row = row.child(text(chord).font_size(t.text.menu).color(if on {
                 t.colors.on_accent
             } else {
                 t.colors.text_muted
@@ -189,12 +189,14 @@ pub fn menu<S: 'static>(
         if let Some(checked) = item.checked {
             row = row.role(Role::MenuItem).checked(checked);
         }
-        let hover_key = ikey.clone();
-        row = row.on_hover_with(move |_, a, over| {
-            if over {
-                a.focus(hover_key.as_str());
-            }
-        });
+        if !item.disabled {
+            let hover_key = ikey.clone();
+            row = row.on_hover_with(move |_, a, over| {
+                if over {
+                    a.focus(hover_key.as_str());
+                }
+            });
+        }
         let shut = Rc::clone(&close);
         let action = item.on_press;
         row = row.on_press_with(move |s, a| {
@@ -209,17 +211,66 @@ pub fn menu<S: 'static>(
     list.child(panel)
 }
 
+/// One choice of a [`select`]: its text, and whether it can be chosen. A `&str` or a `String`
+/// stands for an option that can.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SelectOption {
+    label: String,
+    disabled: bool,
+}
+
+impl SelectOption {
+    pub fn new(label: impl Into<String>) -> SelectOption {
+        SelectOption {
+            label: label.into(),
+            disabled: false,
+        }
+    }
+
+    /// A disabled option is shown dimmed, takes no focus (the arrow keys, Home, End and typing a
+    /// letter go past it), and does nothing when pressed.
+    pub fn disabled(mut self, disabled: bool) -> SelectOption {
+        self.disabled = disabled;
+        self
+    }
+}
+
+impl From<&str> for SelectOption {
+    fn from(label: &str) -> SelectOption {
+        SelectOption::new(label)
+    }
+}
+
+impl From<&&str> for SelectOption {
+    fn from(label: &&str) -> SelectOption {
+        SelectOption::new(*label)
+    }
+}
+
+impl From<String> for SelectOption {
+    fn from(label: String) -> SelectOption {
+        SelectOption::new(label)
+    }
+}
+
+impl From<&String> for SelectOption {
+    fn from(label: &String) -> SelectOption {
+        SelectOption::new(label.as_str())
+    }
+}
+
 /// A select: a button that shows the chosen option and opens a list of the `options` against
 /// itself. `open` is whether the list is open, and `selected` the position of the chosen one.
 /// `on_open` is called with the state to go to: when the button is pressed, and when the list
 /// closes by Escape or a press outside; `on_choose` with the position of the option pressed
 /// (the list is closed too). Arrow keys on the button open it; in the list they move through
-/// the options, and typing a letter finds one.
-pub fn select<S: 'static>(
+/// the options, and typing a letter finds one. An option can be given as text, or as a
+/// [`SelectOption`] that is `disabled`. The text is `Type::select` px.
+pub fn select<S: 'static, O: Into<SelectOption>>(
     cx: &Cx,
     key: impl Into<Key>,
     placeholder: &str,
-    options: &[&str],
+    options: impl IntoIterator<Item = O>,
     selected: Option<usize>,
     open: bool,
     on_open: impl Fn(&mut S, bool) + 'static,
@@ -227,9 +278,12 @@ pub fn select<S: 'static>(
 ) -> El<S> {
     let t = cx.theme();
     let key: Key = key.into();
+    let options: Vec<SelectOption> = options.into_iter().map(Into::into).collect();
     let on_open: Rc<dyn Fn(&mut S, bool)> = Rc::new(on_open);
     let on_choose: Rc<dyn Fn(&mut S, usize)> = Rc::new(on_choose);
-    let shown = selected.and_then(|i| options.get(i).copied());
+    let shown = selected
+        .and_then(|i| options.get(i))
+        .map(|o| o.label.as_str());
     let toggle = Rc::clone(&on_open);
     let arrows = Rc::clone(&on_open);
     let mut trigger = row()
@@ -246,7 +300,7 @@ pub fn select<S: 'static>(
         .radius(t.radii.medium)
         .child(
             text(shown.unwrap_or(placeholder))
-                .font_size(t.text.sm.size)
+                .font_size(t.text.select)
                 .color(if shown.is_some() {
                     t.colors.text_strong
                 } else {
@@ -283,11 +337,13 @@ pub fn select<S: 'static>(
             list = list.initial_focus(format!("{list_key}:{i}"));
         }
         let mut rows = Vec::new();
-        for (i, name) in options.iter().enumerate() {
+        for (i, option) in options.iter().enumerate() {
             let okey = format!("{list_key}:{i}");
             let on = cx.is_focused(&okey);
             let ink = if on {
                 t.colors.on_accent
+            } else if option.disabled {
+                t.colors.text_faint
             } else {
                 t.colors.text_strong
             };
@@ -296,14 +352,21 @@ pub fn select<S: 'static>(
             } else {
                 el()
             };
-            let choose = Rc::clone(&on_choose);
-            let close = Rc::clone(&on_open);
-            let hover_key = okey.clone();
-            rows.push(
-                line::<S>(cx, &okey, Role::Option, name)
-                    .selected(selected == Some(i))
-                    .child(mark.w(CHECK_SLOT).h(CHECK_SLOT))
-                    .child(text(*name).font_size(t.text.sm.size).color(ink).grow(1.0))
+            let mut item = line::<S>(cx, &okey, Role::Option, &option.label)
+                .selected(selected == Some(i))
+                .disabled(option.disabled)
+                .child(mark.w(CHECK_SLOT).h(CHECK_SLOT))
+                .child(
+                    text(option.label.clone())
+                        .font_size(t.text.select)
+                        .color(ink)
+                        .grow(1.0),
+                );
+            if !option.disabled {
+                let choose = Rc::clone(&on_choose);
+                let close = Rc::clone(&on_open);
+                let hover_key = okey.clone();
+                item = item
                     .on_hover_with(move |_, a, over| {
                         if over {
                             a.focus(hover_key.as_str());
@@ -312,8 +375,9 @@ pub fn select<S: 'static>(
                     .on_press(move |s| {
                         close(s, false);
                         choose(s, i);
-                    }),
-            );
+                    });
+            }
+            rows.push(item);
         }
         trigger = trigger.child(list.child(panel::<S>(cx).children(rows)));
     }

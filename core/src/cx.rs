@@ -2,13 +2,17 @@
 
 use std::cell::{Cell, RefCell};
 
+use crate::dnd::DragView;
 use crate::el::Key;
+use crate::field::FieldSelection;
+use crate::image::{Picture, PictureKey, PictureState};
 use crate::scroll::ScrollState;
 use crate::theme::{Scheme, Theme};
 
 pub(crate) const READ_SIZE: u8 = 1;
 pub(crate) const READ_SCALE: u8 = 2;
 pub(crate) const READ_REDUCED: u8 = 4;
+pub(crate) const READ_DRAG: u8 = 8;
 
 /// Where the focus is, as keys: the focused element's own key, and the keys of the elements
 /// around it, innermost first.
@@ -44,6 +48,20 @@ pub(crate) struct Ask {
     pub answer: bool,
 }
 
+/// A question a view asked about the selection of a field, and what it was told.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct SelectionAsk {
+    pub key: String,
+    pub answer: Option<FieldSelection>,
+}
+
+/// A question a view asked about a picture, and what it was told.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct PictureAsk {
+    pub key: PictureKey,
+    pub answer: PictureState,
+}
+
 /// A question a view asked about a scroll view, and what it was told.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ScrollAsk {
@@ -73,6 +91,11 @@ pub struct Cx<'a> {
     scrolls: &'a [(Key, ScrollState)],
     scroll_asked: RefCell<Vec<ScrollAsk>>,
     shortcuts: &'a [(String, String)],
+    drag: Option<DragView>,
+    selections: &'a [(Key, FieldSelection)],
+    selection_asked: RefCell<Vec<SelectionAsk>>,
+    pictures: &'a [(PictureKey, PictureState)],
+    picture_asked: RefCell<Vec<PictureAsk>>,
 }
 
 impl<'a> Cx<'a> {
@@ -88,6 +111,11 @@ impl<'a> Cx<'a> {
             scrolls: &[],
             scroll_asked: RefCell::new(Vec::new()),
             shortcuts: &[],
+            drag: None,
+            selections: &[],
+            selection_asked: RefCell::new(Vec::new()),
+            pictures: &[],
+            picture_asked: RefCell::new(Vec::new()),
         }
     }
 
@@ -95,6 +123,87 @@ impl<'a> Cx<'a> {
     pub(crate) fn with_shortcuts(mut self, shortcuts: &'a [(String, String)]) -> Cx<'a> {
         self.shortcuts = shortcuts;
         self
+    }
+
+    /// The drag in progress, for the view to be drawn from.
+    pub(crate) fn with_drag(mut self, drag: Option<DragView>) -> Cx<'a> {
+        self.drag = drag;
+        self
+    }
+
+    /// What the keyed text fields held selected when the last frame was laid out.
+    pub(crate) fn with_selections(mut self, selections: &'a [(Key, FieldSelection)]) -> Cx<'a> {
+        self.selections = selections;
+        self
+    }
+
+    /// The element being dragged (see `El::draggable`): what it carries, its key and the drop
+    /// target under the pointer, with which half of it the pointer is in; `None` when nothing is
+    /// held. A view draws an insertion line or a gap from it. The view runs again when the
+    /// answer changes (a different target, another half of it), and not at every move of the
+    /// pointer.
+    pub fn drag(&self) -> Option<DragView> {
+        self.mark(READ_DRAG);
+        self.drag.clone()
+    }
+
+    /// The caret and the selection of the text field or area with this key as the last frame
+    /// had them (bytes of its text); `None` when no field has the key (yet: the first run of a
+    /// view sees none of its own). The view runs again when the answer changes, so what it
+    /// builds from it (a list of suggestions for the word the caret is in, a count of the
+    /// characters selected) follows the caret.
+    pub fn selection(&self, key: &str) -> Option<FieldSelection> {
+        let mut asked = self.selection_asked.borrow_mut();
+        if let Some(a) = asked.iter().find(|a| a.key == key) {
+            return a.answer;
+        }
+        let answer = self
+            .selections
+            .iter()
+            .find(|(k, _)| k.as_str() == key)
+            .map(|(_, s)| *s);
+        asked.push(SelectionAsk {
+            key: key.to_string(),
+            answer,
+        });
+        answer
+    }
+
+    /// What the view asked about the selection of fields, and was told.
+    pub(crate) fn take_selection_asked(&self) -> Vec<SelectionAsk> {
+        std::mem::take(&mut *self.selection_asked.borrow_mut())
+    }
+
+    /// What the runtime knows of the pictures the views show.
+    pub(crate) fn with_pictures(mut self, pictures: &'a [(PictureKey, PictureState)]) -> Cx<'a> {
+        self.pictures = pictures;
+        self
+    }
+
+    /// How far the decoding of `picture` has got: `Loading` until a view has shown it and the
+    /// worker is done, then its size in px, or why it could not be read. The view runs again
+    /// when the answer changes, so a caption with the size, or a message for a file that is not
+    /// a picture, follows.
+    pub fn picture(&self, picture: &Picture) -> PictureState {
+        let mut asked = self.picture_asked.borrow_mut();
+        if let Some(a) = asked.iter().find(|a| &a.key == picture.key()) {
+            return a.answer.clone();
+        }
+        let answer = self
+            .pictures
+            .iter()
+            .find(|(k, _)| k == picture.key())
+            .map_or(PictureState::Loading, |(_, s)| s.clone());
+        asked.push(PictureAsk {
+            key: picture.key().clone(),
+            answer: answer.clone(),
+        });
+        answer
+    }
+
+    /// What the view asked about pictures, and was told.
+    pub(crate) fn take_picture_asked(&self) -> Vec<PictureAsk> {
+        std::mem::take(&mut *self.picture_asked.borrow_mut())
     }
 
     /// The chord of the shortcut named `id` in the app's `Shortcuts` (`Runtime::set_shortcuts`),

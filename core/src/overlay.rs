@@ -52,6 +52,9 @@ pub(crate) struct OverlaySpec<S> {
     pub placement: Placement,
     /// The pointer goes through it and it takes no focus, press or key: a tooltip.
     pub passive: bool,
+    /// It answers the pointer, but the focus stays where it was, and so do the keys: the
+    /// suggestions under a text field.
+    pub keep_focus: bool,
     pub focus: Option<Key>,
     pub on_dismiss: Option<Handler<S>>,
     /// At least as wide as the anchor.
@@ -114,6 +117,7 @@ pub fn overlay<S>() -> El<S> {
         anchor: Anchor::Window,
         placement: Placement::default(),
         passive: false,
+        keep_focus: false,
         focus: None,
         on_dismiss: None,
         match_width: false,
@@ -204,6 +208,18 @@ impl<S> El<S> {
         self
     }
 
+    /// The overlay answers the pointer but takes no focus: opening it leaves the focus where it
+    /// was (in the text field it hangs under), Tab and the keys go on to the focused element,
+    /// a press on it does not move the focus, and closing it moves nothing back. A press
+    /// anywhere else (not on its anchor) runs `on_dismiss` and goes on to what it is on, and
+    /// Escape runs it when the keys did not use it. Suggestions under a field are the use:
+    /// each is pressed with the pointer, and chosen with the keys by the field's own `on_key`.
+    #[track_caller]
+    pub fn no_focus(mut self) -> Self {
+        self.spec().keep_focus = true;
+        self
+    }
+
     /// A hint shown by the element's side when the pointer has rested on it for the theme's
     /// `motion.tooltip_delay`. A press, a key or the wheel hides it until the pointer has left
     /// and come back. It is an overlay the runtime makes: passive, above everything, flipped to
@@ -228,7 +244,9 @@ impl<S> El<S> {
 impl<S> Props<S> {
     /// An overlay that takes the pointer, the focus and the keys (not a tooltip).
     pub(crate) fn takes_input(&self) -> bool {
-        self.overlay.as_deref().is_some_and(|o| !o.passive)
+        self.overlay
+            .as_deref()
+            .is_some_and(|o| !o.passive && !o.keep_focus)
     }
 }
 

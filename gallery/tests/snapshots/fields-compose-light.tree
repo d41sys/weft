@@ -43,7 +43,7 @@ generic @0,0,1100,760 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Text fields"
    text @240,50,840,18 t="Fields of one line and of many, a placeholder, read-only and disabled, a message box."
-  generic @240,84,840,604 hov
+  generic @240,84,840,637 hov
    generic @240,84,412,604 hov
     generic @240,84,412,448 hov
      heading @257,101,378,18 t="One line"
@@ -75,7 +75,7 @@ generic @0,0,1100,760 hov
        button #show-password @566.39,595,68.61,36 lb="Show" tab
         text @583.39,605,34.61,16 t="Show"
       text @257,639,378,32 t="masked: dots, no copy or cut, no input method. The app drives the toggle."
-   generic @668,84,412,385
+   generic @668,84,412,637
     generic @668,84,412,213
      heading @685,101,378,18 t="Many lines"
      generic @685,131,378,149
@@ -92,3 +92,13 @@ generic @0,0,1100,760 hov
         text @1014.8,370,32.2,16 t="Send" dis
       text @685,408,378,16 t="Enter sends; Shift+Enter starts a new line."
       text #sent-log @685,436,378,16 t="Nothing sent yet."
+    generic @668,485,412,236
+     heading @685,502,378,18 t="Caret read-back and a resizable area"
+     generic @685,532,378,172
+      generic @685,532,378,53
+       textbox #probe @685,532,378,36 v="Move the caret here" sel=[19,19] caret=19 tab sc=0,0,0,0 end
+       text @685,572,378,13 t="on_select: the caret and the selection"
+      text #caret-readout @685,593,378,16 t="Focus the field to see its caret."
+      generic @685,617,378,87
+       textbox #resizable @685,617,378,70 v="" ph="Drag the corner handle" multi tab sc=0,0,0,0 end
+       text @685,691,378,13 t="resizable: drag the corner, between 70 and 160 px"

@@ -355,6 +355,9 @@ pub(crate) struct Track {
     last: String,
     quiet_since: f64,
     pending: bool,
+    /// Told as soon as it changes, with no wait for it to settle: a region that is live by its
+    /// role (an alert or a status) says something whole each time, not something that grows.
+    immediate: bool,
     live: Live,
 }
 
@@ -382,8 +385,33 @@ impl Track {
             blocks,
             quiet_since: clock,
             pending: false,
+            immediate: false,
             live,
         }
+    }
+
+    /// A region that came while the tool was listening, an alert or a status: everything it
+    /// says is told now, block by block, with no wait for it to stop changing.
+    pub(crate) fn appeared(
+        blocks: &[String],
+        live: Live,
+        clock: f64,
+        out: &mut Vec<(Live, String)>,
+    ) -> Track {
+        for b in blocks {
+            let text = b.trim();
+            if !text.is_empty() {
+                out.push((live, text.to_string()));
+            }
+        }
+        let mut track = Track::new(blocks.to_vec(), live, clock);
+        track.immediate = true;
+        track
+    }
+
+    /// Makes the region told as soon as it changes (see `immediate`).
+    pub(crate) fn set_immediate(&mut self, on: bool) {
+        self.immediate = on;
     }
 
     /// The region says `blocks` now. Blocks that another follows are told at once; the last one
@@ -403,8 +431,12 @@ impl Track {
             if heard.as_deref() == Some(b.as_str()) {
                 continue;
             }
-            if i + 1 < blocks.len() {
-                let text = told(heard.as_deref().unwrap_or(""), b);
+            if self.immediate || i + 1 < blocks.len() {
+                let text = if self.immediate {
+                    b.trim().to_string()
+                } else {
+                    told(heard.as_deref().unwrap_or(""), b)
+                };
                 self.said.truncate(i);
                 self.said.push(b.clone());
                 if !text.is_empty() {

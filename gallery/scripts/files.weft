@@ -71,3 +71,14 @@ snapshot files-light
 dark on
 settle
 snapshot files-dark
+
+# A picture is decoded off the main thread; `settle` waits for it. The three boxes are the
+# same size whatever the fit.
+dark off
+size 1100 1500
+settle
+expect image-state text = Decoded: 96 x 48 px
+expect image-contain w = 96
+expect image-cover w = 96
+expect image-fill h = 96
+snapshot files-image-light
