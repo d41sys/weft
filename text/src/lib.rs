@@ -12,6 +12,8 @@ use std::sync::Arc;
 
 use weft_base::{Point, Rect, Size, TextAlign, TextWrap};
 
+pub use weft_base::Direction;
+
 mod align;
 mod backend;
 mod cache;
@@ -23,6 +25,7 @@ mod portable;
 
 use backend::{Backend, Engine};
 
+pub use align::{contains_rtl, first_strong};
 pub use backend::{ENGINE, system_fonts};
 /// A font face the `FontSystem` has resolved (a file's face at one weight and slant).
 /// Size-independent; the size travels with each glyph.
@@ -75,6 +78,9 @@ pub struct LayoutOptions {
     pub max_width: Option<f32>,
     pub wrap: TextWrap,
     pub align: TextAlign,
+    /// The base direction of each paragraph (the text between newlines): `Auto` takes it from
+    /// the paragraph's first strong letter, which is what `Start` and `End` alignment follow.
+    pub direction: Direction,
     /// Lines beyond this are dropped.
     pub max_lines: Option<u32>,
     /// Ends the last kept line (or an over-wide unwrapped line) with "…".
@@ -87,6 +93,7 @@ impl Default for LayoutOptions {
             max_width: None,
             wrap: TextWrap::Word,
             align: TextAlign::Start,
+            direction: Direction::Auto,
             max_lines: None,
             ellipsis: false,
         }
@@ -118,6 +125,8 @@ pub struct LineInfo {
     pub height: f32,
     /// Baseline, from the layout top.
     pub baseline: f32,
+    /// The base direction of the paragraph the line is in is right to left.
+    pub rtl: bool,
     /// Left edge after alignment.
     pub x: f32,
     pub width: f32,
@@ -167,6 +176,16 @@ impl TextLayout {
     /// Line index holding byte `offset`.
     pub fn line_of(&self, offset: usize) -> usize {
         nav::line_of(self, offset)
+    }
+
+    /// The caret one step to the left (`right` false) or to the right of the one at byte
+    /// `offset`, in the order the letters are drawn: inside a right-to-left run the place to
+    /// the left is later in the text. At the visual end of a line it goes on to the next line
+    /// in the paragraph's reading order (the line after in a left-to-right paragraph when going
+    /// right, the line before in a right-to-left one), and it is `None` at the first and last
+    /// place of the text.
+    pub fn move_visual(&self, offset: usize, right: bool) -> Option<usize> {
+        nav::move_visual(self, offset, right)
     }
 
     /// Byte offset on `line` nearest horizontal position `x`.

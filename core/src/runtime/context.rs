@@ -13,6 +13,7 @@ use crate::el::{ContextEvent, El, KeyEvent};
 use crate::field::Intent;
 use crate::keep::NodeId;
 use crate::popup::{MenuItem, Opens, menu_at};
+use crate::strings::key;
 
 /// The key of the overlay of the menu of a field: there is one at a time.
 const KEY: &str = "weft-field-menu";
@@ -163,7 +164,11 @@ impl<S: 'static> Runtime<S> {
     pub(super) fn field_menu_el(&self) -> Option<El<S>> {
         let m = self.field_menu.as_ref()?;
         let fi = self.index_of(m.field)?;
-        let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced);
+        let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced).with_locale(
+            &self.strings,
+            &self.formats,
+            self.direction,
+        );
         let id = m.field;
         let item = |label: &str, hint: &str, command: EditCommand| {
             MenuItem::new(label)
@@ -172,19 +177,26 @@ impl<S: 'static> Runtime<S> {
                 .on_press_with(move |_, a| a.field_edit(id, command))
         };
         let items = vec![
-            item("Cut", "\u{2318}X", EditCommand::Cut),
-            item("Copy", "\u{2318}C", EditCommand::Copy),
-            item("Paste", "\u{2318}V", EditCommand::Paste),
+            item(cx.text(key::EDIT_CUT), "\u{2318}X", EditCommand::Cut),
+            item(cx.text(key::EDIT_COPY), "\u{2318}C", EditCommand::Copy),
+            item(cx.text(key::EDIT_PASTE), "\u{2318}V", EditCommand::Paste),
             MenuItem::separator(),
-            item("Select All", "\u{2318}A", EditCommand::SelectAll),
+            item(
+                cx.text(key::EDIT_SELECT_ALL),
+                "\u{2318}A",
+                EditCommand::SelectAll,
+            ),
         ];
-        Some(menu_at(
-            &cx,
-            KEY.into(),
-            Opens::At(m.at),
-            items,
-            Rc::new(|_, a| a.close_field_menu()),
-        ))
+        Some(
+            menu_at(
+                &cx,
+                KEY.into(),
+                Opens::At(m.at),
+                items,
+                Rc::new(|_, a| a.close_field_menu()),
+            )
+            .label(cx.text(key::FIELD_MENU)),
+        )
     }
 
     /// The menu of the field is gone with the field.

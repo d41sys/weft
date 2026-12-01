@@ -37,7 +37,9 @@ generic @0,0,1100,760 hov
    text @33,612.5,58.79,17 t="Overlays"
   listitem #nav-files @21,639,190,32 lb="Files" tab
    text @33,646.5,29.59,17 t="Files"
-  generic @21,673,190,35
+  listitem #nav-rtl @21,673,190,32 lb="Right to left" tab
+   text @33,680.5,75.33,17 t="Right to left"
+  generic @21,707,190,1
   text @21,710,190,29 t="Tab, then the arrow keys"
  generic #page-overlays @232,12,856,736
   generic @240,20,840,48
@@ -148,7 +150,7 @@ generic @0,0,1100,760 hov
     button #pop-bottom @240,708,71.57,36 lb="Above" tab
      text @256,718,39.57,16 t="Above"
     text @323.57,708,147.71,36 t="at the bottom of the window"
- menu #weft-field-menu @896,377,160,147 hov ovl side="bottom"
+ menu #weft-field-menu @896,377,160,147 lb="Edit" hov ovl side="bottom"
   generic @896,377,160,147 hov
    menuitem #weft-field-menu:0 @901,382,150,32 lb="Cut" foc tab
     text @913,390,97.38,16 t="Cut"

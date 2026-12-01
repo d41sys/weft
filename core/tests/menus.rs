@@ -4,7 +4,7 @@
 
 use weft::{
     Act, AppRequest, Color, Command, Cx, EditCommand, El, Lifetime, Menu, MenuBar, Runtime,
-    Shortcuts, Standard, Tray, col, text, text_field,
+    Shortcuts, Standard, Strings, Tray, col, text, text_field,
 };
 use weft_platform::{Entry, Found, Scene};
 
@@ -56,23 +56,26 @@ fn bar(s: &App) -> MenuBar<App> {
             "Notes",
             [Command::new("Settings…").shortcut("settings").into()],
         ))
-        .menu(Menu::file([
-            Command::new("New Note").shortcut("new").into(),
-            Command::new("Delete Note")
-                .enabled(s.notes > 0)
-                .action(|s: &mut App, _| {
-                    s.notes -= 1;
-                    s.log.push("delete");
-                })
-                .into(),
-            Command::new("Nothing To Run").shortcut("unbound").into(),
-        ]))
-        .menu(Menu::edit())
-        .menu(Menu::view([Command::new("Grid")
-            .shortcut("grid")
-            .checked(s.grid)
-            .into()]))
-        .menu(Menu::window([]))
+        .menu(Menu::file(
+            &Strings::new(),
+            [
+                Command::new("New Note").shortcut("new").into(),
+                Command::new("Delete Note")
+                    .enabled(s.notes > 0)
+                    .action(|s: &mut App, _| {
+                        s.notes -= 1;
+                        s.log.push("delete");
+                    })
+                    .into(),
+                Command::new("Nothing To Run").shortcut("unbound").into(),
+            ],
+        ))
+        .menu(Menu::edit(&Strings::new()))
+        .menu(Menu::view(
+            &Strings::new(),
+            [Command::new("Grid").shortcut("grid").checked(s.grid).into()],
+        ))
+        .menu(Menu::window(&Strings::new(), []))
 }
 
 fn shortcuts() -> Shortcuts<App> {

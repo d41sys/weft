@@ -16,7 +16,7 @@ mod pages;
 use weft::motion::Motion;
 use weft::{
     Act, Align, Args, Color, Command, Cursor, Cx, El, KeyEvent, Menu, MenuBar, Role, ScrollState,
-    Shortcuts, Theme, col, el, row, text,
+    Shortcuts, Strings, Theme, col, el, row, text,
 };
 use weft_md::Markdown;
 
@@ -42,10 +42,11 @@ pub enum Page {
     Spelling,
     Overlays,
     Files,
+    Rtl,
 }
 
 impl Page {
-    pub const ALL: [Page; 17] = [
+    pub const ALL: [Page; 18] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -63,6 +64,7 @@ impl Page {
         Page::Spelling,
         Page::Overlays,
         Page::Files,
+        Page::Rtl,
     ];
 
     pub fn name(self) -> &'static str {
@@ -84,6 +86,7 @@ impl Page {
             Page::Spelling => "Spelling",
             Page::Overlays => "Overlays",
             Page::Files => "Files",
+            Page::Rtl => "Right to left",
         }
     }
 
@@ -108,6 +111,7 @@ impl Page {
             Page::Spelling => "spelling",
             Page::Overlays => "overlays",
             Page::Files => "files",
+            Page::Rtl => "rtl",
         }
     }
 
@@ -159,6 +163,9 @@ impl Page {
             }
             Page::Files => {
                 "Dropped files, file panels, a link, shortcuts, a second window and a key for any program."
+            }
+            Page::Rtl => {
+                "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, words and digits a window can swap."
             }
         }
     }
@@ -270,6 +277,11 @@ pub struct Gallery {
     pub hotkey_presses: u32,
     pub dropped: Vec<String>,
     pub chosen: String,
+    /// Right to left: the field with Arabic in it, whether the window was turned around, and
+    /// the count the plural phrase is read for.
+    pub arabic_field: String,
+    pub arabic: bool,
+    pub files: i32,
 }
 
 /// What a link in a document does: the page says which it was.
@@ -373,6 +385,9 @@ impl Gallery {
             hotkey_presses: 0,
             dropped: Vec::new(),
             chosen: String::new(),
+            arabic_field: "مرحبا بالعالم, hello world 123".into(),
+            arabic: false,
+            files: 1,
         }
     }
 
@@ -498,6 +513,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Spelling => pages::spelling(s, t),
         Page::Overlays => pages::overlays(s, cx),
         Page::Files => pages::files(s, cx),
+        Page::Rtl => pages::rtl(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
@@ -561,17 +577,20 @@ fn menu_bar(s: &Gallery) -> MenuBar<Gallery> {
             "weft gallery",
             [Command::new("Settings…").shortcut("settings").into()],
         ))
-        .menu(Menu::file([
-            Command::new("New").shortcut("new").into(),
-            Command::new("Open…").shortcut("open").into(),
-            Command::new("Notes Window").shortcut("notes").into(),
-        ]))
-        .menu(Menu::edit())
-        .menu(Menu::view([Command::new("Grid")
-            .shortcut("grid")
-            .checked(s.grid)
-            .into()]))
-        .menu(Menu::window([]))
+        .menu(Menu::file(
+            &Strings::new(),
+            [
+                Command::new("New").shortcut("new").into(),
+                Command::new("Open…").shortcut("open").into(),
+                Command::new("Notes Window").shortcut("notes").into(),
+            ],
+        ))
+        .menu(Menu::edit(&Strings::new()))
+        .menu(Menu::view(
+            &Strings::new(),
+            [Command::new("Grid").shortcut("grid").checked(s.grid).into()],
+        ))
+        .menu(Menu::window(&Strings::new(), []))
 }
 
 /// The app's shortcuts, which a menu shows, and where the answer of a file panel goes.
@@ -591,6 +610,7 @@ fn setup(rt: &mut weft::Runtime<Gallery>) {
             }),
     );
     rt.set_menu_bar(menu_bar);
+    rt.set_strings(pages::english_words());
     rt.on_file_choice(|s: &mut Gallery, _, choice| {
         s.chosen = match choice.paths.first() {
             Some(path) => format!(

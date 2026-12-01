@@ -85,16 +85,6 @@ pub(crate) fn scrim(t: &Theme) -> Color {
     s.with_alpha((s.a * 2.0).min(0.5))
 }
 
-/// Writes `v` with `decimals` places and no trailing sign of a negative zero.
-pub(crate) fn number(v: f64, decimals: usize) -> String {
-    let s = format!("{v:.decimals$}");
-    if s.starts_with('-') && s[1..].chars().all(|c| c == '0' || c == '.') {
-        s[1..].to_string()
-    } else {
-        s
-    }
-}
-
 /// `v` rounded to the step grid that starts at `min`, within `[min, max]`.
 pub(crate) fn snap(v: f64, min: f64, max: f64, step: f64) -> f64 {
     let v = v.clamp(min, max);

@@ -440,7 +440,7 @@ fn node<S>(
             rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
-        icon::draw(paint, inner, look.text, ctx.scale, icons, cmds);
+        icon::draw(paint, inner, look.text, n.rtl, ctx.scale, icons, cmds);
     }
     if p.image.is_some() {
         let inner = Rect::new(
@@ -535,7 +535,7 @@ fn node<S>(
         }
     }
     if let Some(sc) = &n.scroll {
-        bars(rect, sc, p.scroll, &ctx.theme.scrollbar, cmds);
+        bars(rect, sc, p.scroll, &ctx.theme.scrollbar, n.rtl, cmds);
     }
     if n.clips() {
         cmds.push(Cmd::PopClip);
@@ -585,6 +585,7 @@ fn bars(
     sc: &scroll::Scroll,
     props: scroll::ScrollProps,
     tb: &crate::theme::Scrollbar,
+    rtl: bool,
     cmds: &mut Vec<Cmd>,
 ) {
     let alpha = sc.alpha(tb);
@@ -593,7 +594,7 @@ fn bars(
     }
     let active = sc.grab.or(sc.over);
     let fade = |c: Color| c.with_alpha(c.a * alpha);
-    for bar in scroll::bars(rect, sc, props, tb, active)
+    for bar in scroll::bars(rect, sc, props, tb, active, rtl)
         .into_iter()
         .flatten()
     {

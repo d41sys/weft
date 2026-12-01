@@ -5,27 +5,28 @@
 //! status item), so what is enabled or checked follows the state as the view does:
 //!
 //! ```
-//! use weft::{Command, Menu, MenuBar, Runtime, Shortcuts, Standard};
+//! use weft::{Command, Menu, MenuBar, Runtime, Shortcuts, Standard, Strings};
 //!
 //! struct App { grid: bool, documents: u32 }
 //!
 //! fn bar(s: &App) -> MenuBar<App> {
+//!     let strings = Strings::new();
 //!     MenuBar::new("Notes")
 //!         .menu(Menu::app("Notes", [
 //!             Command::new("Settings…").shortcut("settings").into(),
 //!         ]))
-//!         .menu(Menu::file([
+//!         .menu(Menu::file(&strings, [
 //!             Command::new("New Note").shortcut("new").into(),
 //!             Command::new("Delete Note")
 //!                 .enabled(s.documents > 0)
 //!                 .action(|s: &mut App, _| s.documents -= 1)
 //!                 .into(),
 //!         ]))
-//!         .menu(Menu::edit())
-//!         .menu(Menu::view([
+//!         .menu(Menu::edit(&strings))
+//!         .menu(Menu::view(&strings, [
 //!             Command::new("Grid").shortcut("grid").checked(s.grid).into(),
 //!         ]))
-//!         .menu(Menu::window([]))
+//!         .menu(Menu::window(&strings, []))
 //! }
 //!
 //! let mut rt = Runtime::new(App { grid: false, documents: 0 }, |_, _| weft::col(), (200.0, 100.0), 1.0, false);
@@ -58,6 +59,7 @@ use weft_platform as pf;
 use crate::act::Act;
 use crate::el::Handler;
 use crate::shortcuts::Shortcuts;
+use crate::strings::{Strings, key};
 
 pub use weft_platform::{EditCommand, Standard};
 
@@ -197,14 +199,15 @@ impl<S> Menu<S> {
             .standard(Standard::Quit)
     }
 
-    /// File: the app's own items.
-    pub fn file(own: impl IntoIterator<Item = MenuEntry<S>>) -> Menu<S> {
-        Menu::new("File").with(own, &[])
+    /// File: the app's own items. `strings` gives the title (`strings::key::MENU_FILE`), and
+    /// the same goes for the others that follow.
+    pub fn file(strings: &Strings, own: impl IntoIterator<Item = MenuEntry<S>>) -> Menu<S> {
+        Menu::new(strings.get(key::MENU_FILE)).with(own, &[])
     }
 
     /// Edit: Undo, Redo, Cut, Copy, Paste and Select All, done by the field that has the focus.
-    pub fn edit() -> Menu<S> {
-        Menu::new("Edit")
+    pub fn edit(strings: &Strings) -> Menu<S> {
+        Menu::new(strings.get(key::MENU_EDIT))
             .standard(Standard::Undo)
             .standard(Standard::Redo)
             .separator()
@@ -215,14 +218,14 @@ impl<S> Menu<S> {
     }
 
     /// View: the app's own items, then Enter Full Screen.
-    pub fn view(own: impl IntoIterator<Item = MenuEntry<S>>) -> Menu<S> {
-        Menu::new("View").with(own, &[Standard::EnterFullScreen])
+    pub fn view(strings: &Strings, own: impl IntoIterator<Item = MenuEntry<S>>) -> Menu<S> {
+        Menu::new(strings.get(key::MENU_VIEW)).with(own, &[Standard::EnterFullScreen])
     }
 
     /// Window: Minimise, Zoom and Close Window, the app's own items, Bring All to Front. The
     /// system adds the list of the application's windows.
-    pub fn window(own: impl IntoIterator<Item = MenuEntry<S>>) -> Menu<S> {
-        let mut menu = Menu::new("Window")
+    pub fn window(strings: &Strings, own: impl IntoIterator<Item = MenuEntry<S>>) -> Menu<S> {
+        let mut menu = Menu::new(strings.get(key::MENU_WINDOW))
             .standard(Standard::Minimise)
             .standard(Standard::Zoom)
             .standard(Standard::CloseWindow)

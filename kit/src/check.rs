@@ -371,7 +371,7 @@ impl<S: 'static> RadioGroup<S> {
                 .find(|i| cx.is_focused(&format!("{key}:{i}")))
                 .or(self.selected);
             group = group.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
-                let Some(mv) = key_move(ev, Axis::Both) else {
+                let Some(mv) = key_move(ev, Axis::Both, a.rtl()) else {
                     return false;
                 };
                 let Some(to) = reach(&choices, from, mv) else {

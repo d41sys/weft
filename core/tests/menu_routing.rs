@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use weft::{
-    Command, Cx, El, KeyEvent, Menu, MenuBar, Runtime, Shortcuts, Standard, Window, WindowId, col,
-    text,
+    Command, Cx, El, KeyEvent, Menu, MenuBar, Runtime, Shortcuts, Standard, Strings, Window,
+    WindowId, col, text,
 };
 use weft_platform::{Found, MenuTarget, Scene, SharedScene, route_menu};
 
@@ -32,15 +32,18 @@ fn panel_view(_: &Panel, _: &Cx) -> El<Panel> {
 fn bar(_: &Main) -> MenuBar<Main> {
     MenuBar::new("Notes")
         .menu(Menu::app("Notes", []))
-        .menu(Menu::file([
-            Command::new("New").shortcut("new").into(),
-            Command::new("Find").shortcut("find").into(),
-            Command::new("Archive")
-                .action(|s: &mut Main, _| s.log.push("archive"))
-                .into(),
-            Command::new("Close Panel").shortcut("close-panel").into(),
-        ]))
-        .menu(Menu::edit())
+        .menu(Menu::file(
+            &Strings::new(),
+            [
+                Command::new("New").shortcut("new").into(),
+                Command::new("Find").shortcut("find").into(),
+                Command::new("Archive")
+                    .action(|s: &mut Main, _| s.log.push("archive"))
+                    .into(),
+                Command::new("Close Panel").shortcut("close-panel").into(),
+            ],
+        ))
+        .menu(Menu::edit(&Strings::new()))
 }
 
 struct Windows {

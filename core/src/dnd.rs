@@ -30,12 +30,15 @@ pub struct ItemDrop {
     /// The size of the target.
     pub w: f32,
     pub h: f32,
+    /// The target is laid out right to left.
+    pub rtl: bool,
 }
 
 impl ItemDrop {
-    /// The pointer is in the right half of the target.
+    /// The pointer is in the half of the target that is after the middle in the direction of
+    /// reading: the right half, or the left in a target laid out right to left.
     pub fn after_x(&self) -> bool {
-        self.x > self.w / 2.0
+        (self.x > self.w / 2.0) != self.rtl
     }
 
     /// The pointer is in the lower half of the target.
@@ -49,6 +52,8 @@ impl ItemDrop {
 pub struct DragOver {
     /// The target's key; `None` when it has none.
     pub key: Option<Key>,
+    /// In the half after the middle in the direction of reading (the left in a right-to-left
+    /// target).
     pub after_x: bool,
     pub after_y: bool,
 }
@@ -215,8 +220,8 @@ impl<S: 'static> Reorder<S> {
                 let line = match (self.horizontal, after) {
                     (false, false) => line.left(0.0).right(0.0).top(-1.0).h(2.0),
                     (false, true) => line.left(0.0).right(0.0).bottom(-1.0).h(2.0),
-                    (true, false) => line.top(0.0).bottom(0.0).left(-1.0).w(2.0),
-                    (true, true) => line.top(0.0).bottom(0.0).right(-1.0).w(2.0),
+                    (true, false) => line.top(0.0).bottom(0.0).start(-1.0).w(2.0),
+                    (true, true) => line.top(0.0).bottom(0.0).end(-1.0).w(2.0),
                 };
                 item = item.child(line);
             }
@@ -246,7 +251,9 @@ impl<S: 'static> Reorder<S> {
             if !m.alt || m.ctrl || m.cmd || m.shift {
                 return false;
             }
-            let (back, forward) = if horizontal {
+            let (back, forward) = if horizontal && a.rtl() {
+                ("ArrowRight", "ArrowLeft")
+            } else if horizontal {
                 ("ArrowLeft", "ArrowRight")
             } else {
                 ("ArrowUp", "ArrowDown")

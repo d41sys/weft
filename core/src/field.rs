@@ -764,6 +764,18 @@ impl LineNav for Lines {
     fn page_lines(&self) -> usize {
         self.page
     }
+
+    fn visual_step(&self, offset: usize, right: bool) -> Option<usize> {
+        let to = self.layout.move_visual(self.shown.at(offset), right)?;
+        Some(self.shown.real_at(to))
+    }
+
+    fn rtl_at(&self, offset: usize) -> bool {
+        self.layout
+            .lines
+            .get(self.line_of(offset))
+            .is_some_and(|l| l.rtl)
+    }
 }
 
 // ---- Keys ----
@@ -825,8 +837,8 @@ pub(crate) fn intent(ev: &KeyEvent, multiline: bool, submit_on_enter: bool) -> O
             "x" => Some(Cut),
             "v" => Some(Paste),
             "z" => Some(if m.shift { Redo } else { Undo }),
-            "arrowleft" => Some(Move(Motion::LineStart, m.shift)),
-            "arrowright" => Some(Move(Motion::LineEnd, m.shift)),
+            "arrowleft" => Some(Move(Motion::LineLeft, m.shift)),
+            "arrowright" => Some(Move(Motion::LineRight, m.shift)),
             "arrowup" | "home" => Some(Move(Motion::DocStart, m.shift)),
             "arrowdown" | "end" => Some(Move(Motion::DocEnd, m.shift)),
             "backspace" => Some(Back(Unit::Line)),
@@ -851,19 +863,20 @@ pub(crate) fn intent(ev: &KeyEvent, multiline: bool, submit_on_enter: bool) -> O
     }
     let by_word = m.alt;
     match key {
+        // The arrows go the way they point on the screen, whichever way the text runs.
         "ArrowLeft" => Some(Move(
             if by_word {
-                Motion::WordLeft
+                Motion::VisualWordLeft
             } else {
-                Motion::Left
+                Motion::VisualLeft
             },
             m.shift,
         )),
         "ArrowRight" => Some(Move(
             if by_word {
-                Motion::WordRight
+                Motion::VisualWordRight
             } else {
-                Motion::Right
+                Motion::VisualRight
             },
             m.shift,
         )),
@@ -911,14 +924,17 @@ mod tests {
     fn the_keys_of_a_field_on_the_mac() {
         let i = |e: KeyEvent| intent(&e, true, false);
         assert_eq!(i(ev("a")), Some(Intent::Insert("a".into())));
-        assert_eq!(i(ev("ArrowLeft")), Some(Intent::Move(Motion::Left, false)));
+        assert_eq!(
+            i(ev("ArrowLeft")),
+            Some(Intent::Move(Motion::VisualLeft, false))
+        );
         assert_eq!(
             i(ev("ArrowLeft").alt().shift()),
-            Some(Intent::Move(Motion::WordLeft, true))
+            Some(Intent::Move(Motion::VisualWordLeft, true))
         );
         assert_eq!(
             i(ev("ArrowRight").cmd()),
-            Some(Intent::Move(Motion::LineEnd, false))
+            Some(Intent::Move(Motion::LineRight, false))
         );
         assert_eq!(
             i(ev("ArrowUp").cmd().shift()),

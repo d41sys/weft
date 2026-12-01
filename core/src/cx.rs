@@ -5,9 +5,14 @@ use std::cell::{Cell, RefCell};
 use crate::dnd::DragView;
 use crate::el::Key;
 use crate::field::FieldSelection;
+use crate::formats::{Date, Formats};
 use crate::image::{Picture, PictureKey, PictureState};
 use crate::scroll::ScrollState;
+use crate::strings::Strings;
 use crate::theme::{Scheme, Theme};
+use std::fmt::Display;
+use std::sync::LazyLock;
+use weft_base::Direction;
 
 pub(crate) const READ_SIZE: u8 = 1;
 pub(crate) const READ_SCALE: u8 = 2;
@@ -98,7 +103,12 @@ pub struct Cx<'a> {
     picture_asked: RefCell<Vec<PictureAsk>>,
     clock: f64,
     phased: RefCell<Vec<(f32, u64)>>,
+    strings: &'a Strings,
+    formats: &'a Formats,
+    direction: Option<Direction>,
 }
+
+static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
 
 impl<'a> Cx<'a> {
     pub fn new(theme: &'a Theme, size: (f32, f32), scale: f32, reduced: bool) -> Cx<'a> {
@@ -120,7 +130,68 @@ impl<'a> Cx<'a> {
             picture_asked: RefCell::new(Vec::new()),
             clock: 0.0,
             phased: RefCell::new(Vec::new()),
+            strings: &ENGLISH.0,
+            formats: &ENGLISH.1,
+            direction: None,
         }
+    }
+
+    /// The window's words, formats and direction.
+    pub(crate) fn with_locale(
+        mut self,
+        strings: &'a Strings,
+        formats: &'a Formats,
+        direction: Option<Direction>,
+    ) -> Cx<'a> {
+        (self.strings, self.formats, self.direction) = (strings, formats, direction);
+        self
+    }
+
+    /// The table of words the window has (`Runtime::set_strings`).
+    pub fn strings(&self) -> &Strings {
+        self.strings
+    }
+
+    /// The functions that write numbers and dates (`Runtime::set_formats`).
+    pub fn formats(&self) -> &Formats {
+        self.formats
+    }
+
+    /// What `key` says in the window's words.
+    pub fn text<'k>(&'k self, key: &'k str) -> &'k str {
+        self.strings.get(key)
+    }
+
+    /// What `key` says with each `{name}` put as `args` gives it.
+    pub fn format(&self, key: &str, args: &[(&str, &dyn Display)]) -> String {
+        self.strings.format(key, args)
+    }
+
+    /// The form of `key` that `count` takes, with `{count}` written by the window's number
+    /// format (see `Strings::plural`).
+    pub fn plural(&self, key: &str, count: f64, args: &[(&str, &dyn Display)]) -> String {
+        let shown = self.formats.number(count, 0);
+        let mut all: Vec<(&str, &dyn Display)> = args.to_vec();
+        if !args.iter().any(|(k, _)| *k == "count") {
+            all.push(("count", &shown));
+        }
+        self.strings.plural(key, count, &all)
+    }
+
+    /// `value` with `decimals` places, written as the window's number format says.
+    pub fn number(&self, value: f64, decimals: usize) -> String {
+        self.formats.number(value, decimals)
+    }
+
+    /// `date`, written as the window's date format says.
+    pub fn date(&self, date: Date) -> String {
+        self.formats.date(date)
+    }
+
+    /// The direction the app set for the window (`Runtime::set_direction`); `None` when it did
+    /// not. An element's own `dir` can say otherwise for what is in it.
+    pub fn direction(&self) -> Option<Direction> {
+        self.direction
     }
 
     /// The chords of the app's shortcuts, by the name of each action.

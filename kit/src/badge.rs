@@ -150,7 +150,10 @@ impl Avatar {
         face = face.shrink(0.0);
         // One picture for tools: the name, and the status after it when there is one.
         let name = match &self.status {
-            Some((_, status)) => format!("{}, {status}", self.label),
+            Some((_, status)) => cx.format(
+                weft::strings::key::LABEL_STATUS,
+                &[("label", &self.label), ("status", status)],
+            ),
             None => self.label.clone(),
         };
         let mut out = col()
@@ -163,7 +166,7 @@ impl Avatar {
             let d = (s / 4.0).max(6.0);
             out = out.child(
                 el().absolute()
-                    .right(-1.0)
+                    .end(-1.0)
                     .bottom(-1.0)
                     .size(d, d)
                     .radius(d / 2.0)

@@ -71,6 +71,8 @@ pub struct Markdown<S> {
     /// The theme the blocks were last built for, and how many looks there have been: a block is
     /// built again when it is not the look it was built in.
     theme: RefCell<Option<Rc<Theme>>>,
+    /// The table's words the blocks were last built with.
+    words: RefCell<Option<Rc<view::Words>>>,
     looks: Cell<u64>,
     /// The prose tokens this message is drawn with in place of the theme's own.
     prose: Option<Prose>,
@@ -109,6 +111,7 @@ impl<S> Markdown<S> {
                 style: MdStyle::default(),
             },
             theme: RefCell::new(None),
+            words: RefCell::new(None),
             looks: Cell::new(0),
             prose: None,
             ease: true,
@@ -373,19 +376,30 @@ impl<S> Markdown<S> {
     }
 
     /// The tokens of the look: the blocks are built again when the theme or an option changes.
-    fn look(&self, cx: &Cx) -> Rc<Theme> {
+    fn look(&self, cx: &Cx) -> (Rc<Theme>, Rc<view::Words>) {
+        let words = view::Words::of(cx);
+        let mut said = self.words.borrow_mut();
+        let words = match &*said {
+            Some(w) if **w == words => Rc::clone(w),
+            _ => {
+                let w = Rc::new(words);
+                *said = Some(Rc::clone(&w));
+                self.looks.set(self.looks.get() + 1);
+                w
+            }
+        };
         let mut cached = self.theme.borrow_mut();
         let mut want = std::borrow::Cow::Borrowed(cx.theme());
         if let Some(p) = &self.prose {
             want.to_mut().prose = p.clone();
         }
         match &*cached {
-            Some(t) if **t == *want => Rc::clone(t),
+            Some(t) if **t == *want => (Rc::clone(t), words),
             _ => {
                 let t = Rc::new(want.into_owned());
                 *cached = Some(Rc::clone(&t));
                 self.looks.set(self.looks.get() + 1);
-                t
+                (t, words)
             }
         }
     }
@@ -407,27 +421,26 @@ impl<S: 'static> Markdown<S> {
     /// The message as elements: a column of its blocks. A finished block is a `memo`, so while
     /// its look is the same it is neither built, laid out nor shaped again.
     pub fn view(&self, cx: &Cx) -> El<S> {
-        let theme = self.look(cx);
+        let (theme, words) = self.look(cx);
         let looks = self.looks.get();
         let opts = Rc::new(self.opts.clone());
         let gap = theme.prose.gap;
         let src = &self.src;
-        let make = |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
-            let (theme, opts, block, k) = (
-                Rc::clone(&theme),
-                Rc::clone(&opts),
-                Rc::clone(block),
-                key.to_string(),
-            );
-            let (src, range) = (Rc::clone(src), range.clone());
-            memo(key.clone(), version, move || {
-                view::block(&block, k.clone(), &Ctx::new(&theme, &opts)).markdown_source(
-                    Rc::clone(&src),
-                    range.clone(),
-                    crate::html::to_html,
-                )
-            })
-        };
+        let make =
+            |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
+                let (theme, words, opts, block, k) = (
+                    Rc::clone(&theme),
+                    Rc::clone(&words),
+                    Rc::clone(&opts),
+                    Rc::clone(block),
+                    key.to_string(),
+                );
+                let (src, range) = (Rc::clone(src), range.clone());
+                memo(key.clone(), version, move || {
+                    view::block(&block, k.clone(), &Ctx::new(&theme, &words, &opts))
+                        .markdown_source(Rc::clone(&src), range.clone(), crate::html::to_html)
+                })
+            };
         let mut root = col().key(self.opts.key.clone()).gap(gap);
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);

@@ -554,11 +554,8 @@ impl<'c, 'f> Builder<'c, 'f> {
             }
             TagEnd::Image => {
                 if let Some((alt, url)) = self.image.take() {
-                    let label = if alt.trim().is_empty() {
-                        "Image".to_string()
-                    } else {
-                        format!("Image: {}", alt.trim())
-                    };
+                    // The run holds the description; what it is shown as is the view's.
+                    let label = alt.trim().to_string();
                     self.images.push((
                         alt.trim().to_string(),
                         Rc::clone(&url),
@@ -568,7 +565,14 @@ impl<'c, 'f> Builder<'c, 'f> {
                     if own {
                         self.links.push(url);
                     }
-                    self.text(&label, IMAGE);
+                    // A run of its own, empty when the picture has no description: two
+                    // pictures in a row are two stand-ins.
+                    let run = Run {
+                        text: label,
+                        flags: self.style() | IMAGE,
+                        link: self.links.last().cloned(),
+                    };
+                    self.inline.push(run);
                     if own {
                         self.links.pop();
                     }

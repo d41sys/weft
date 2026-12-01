@@ -182,13 +182,14 @@ pub(crate) struct Bar {
 
 /// The bars of a view drawn in `rect` (its box in the space it is drawn in): one per axis that
 /// scrolls and has content past the view. `active` is the axis whose bar is under the pointer
-/// or held.
+/// or held. In a view laid out right to left (`rtl`) the vertical bar is at the left.
 pub(crate) fn bars(
     rect: Rect,
     sc: &Scroll,
     props: ScrollProps,
     tb: &Scrollbar,
     active: Option<Axis>,
+    rtl: bool,
 ) -> [Option<Bar>; 2] {
     let both = props.x && props.y && sc.max_x > 0.0 && sc.max_y > 0.0;
     let corner = if both {
@@ -228,12 +229,17 @@ pub(crate) fn bars(
         let at = (sc.offset(axis) / max).clamp(0.0, 1.0) as f32 * travel;
         let (track, thumb) = match axis {
             Axis::Y => {
-                let x = rect.right() - tb.inset - w;
+                let x = if rtl {
+                    rect.x + tb.inset
+                } else {
+                    rect.right() - tb.inset - w
+                };
                 let y = rect.y + tb.inset;
                 (Rect::new(x, y, w, len), Rect::new(x, y + at, w, thumb_len))
             }
             Axis::X => {
-                let x = rect.x + tb.inset;
+                // The corner that the other bar takes is at the end of this one.
+                let x = rect.x + tb.inset + if rtl { corner } else { 0.0 };
                 let y = rect.bottom() - tb.inset - w;
                 (Rect::new(x, y, len, w), Rect::new(x + at, y, thumb_len, w))
             }
@@ -351,19 +357,44 @@ mod tests {
             y: true,
             ..ScrollProps::default()
         };
-        let [_, bar] = bars(rect, &sc, props, &tb, None);
+        let [_, bar] = bars(rect, &sc, props, &tb, None, false);
         let bar = bar.expect("a bar");
         let len = 200.0 - 2.0 * tb.inset;
         assert!((bar.thumb.h - len / 4.0).abs() < 0.01);
         assert_eq!(bar.thumb.y, tb.inset);
         sc.y = 600.0;
-        let [_, bar] = bars(rect, &sc, props, &tb, None);
+        let [_, bar] = bars(rect, &sc, props, &tb, None, false);
         assert!((bar.unwrap().thumb.bottom() - (200.0 - tb.inset)).abs() < 0.01);
         sc.content = (100.0, 200_000.0);
         sc.max_y = 199_800.0;
-        let [_, bar] = bars(rect, &sc, props, &tb, None);
+        let [_, bar] = bars(rect, &sc, props, &tb, None, false);
         assert_eq!(bar.unwrap().thumb.h, tb.min_thumb);
         sc.max_y = 0.0;
-        assert!(bars(rect, &sc, props, &tb, None)[1].is_none());
+        assert!(bars(rect, &sc, props, &tb, None, false)[1].is_none());
+    }
+
+    #[test]
+    fn a_view_laid_out_right_to_left_has_its_vertical_bar_at_the_left() {
+        let tb = crate::Theme::light().scrollbar;
+        let mut sc = Scroll::new(false);
+        sc.view = (100.0, 200.0);
+        sc.content = (300.0, 800.0);
+        (sc.max_x, sc.max_y) = (200.0, 600.0);
+        let rect = Rect::new(10.0, 0.0, 100.0, 200.0);
+        let props = ScrollProps {
+            x: true,
+            y: true,
+            ..ScrollProps::default()
+        };
+        let [x, y] = bars(rect, &sc, props, &tb, None, false);
+        let (x, y) = (x.unwrap(), y.unwrap());
+        assert_eq!(y.track.right(), rect.right() - tb.inset);
+        assert_eq!(x.track.x, rect.x + tb.inset);
+        let [x, y] = bars(rect, &sc, props, &tb, None, true);
+        let (x, y) = (x.unwrap(), y.unwrap());
+        assert_eq!(y.track.x, rect.x + tb.inset);
+        // The horizontal bar keeps clear of the vertical one, which is now at its start.
+        assert!(x.track.x >= y.track.right());
+        assert_eq!(x.track.right(), rect.right() - tb.inset);
     }
 }

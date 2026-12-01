@@ -37,7 +37,9 @@ generic @0,0,1100,900
    text @33,613.5,58.26,17 t="Overlays"
   listitem #nav-files @21,640,190,32 lb="Files" tab
    text @33,647.5,30.6,17 t="Files"
-  generic @21,674,190,173
+  listitem #nav-rtl @21,674,190,32 lb="Right to left" tab
+   text @33,681.5,75.39,17 t="Right to left"
+  generic @21,708,190,139
   text @21,849,190,30 t="Tab, then the arrow keys"
  generic #page-surfaces @232,12,856,876
   generic @240,20,840,50

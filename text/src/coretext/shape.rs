@@ -5,7 +5,7 @@ use std::ptr::{self, NonNull};
 
 use objc2_core_foundation::*;
 use objc2_core_text::*;
-use weft_base::{Size, TextAlign, TextWrap};
+use weft_base::{Direction, Size, TextAlign, TextWrap};
 
 use super::cf;
 use super::fonts::Fonts;
@@ -140,6 +140,25 @@ pub(crate) fn layout(
         )
     };
 
+    // The base writing direction of the paragraphs when the caller asks for one; otherwise each
+    // takes the direction of its first strong letter.
+    let paragraph = match opts.direction {
+        Direction::Auto => None,
+        d => {
+            let value = if d == Direction::Rtl {
+                CTWritingDirection::RightToLeft
+            } else {
+                CTWritingDirection::LeftToRight
+            };
+            let setting = CTParagraphStyleSetting {
+                spec: CTParagraphStyleSpecifier::BaseWritingDirection,
+                valueSize: std::mem::size_of::<CTWritingDirection>(),
+                value: NonNull::from(&value).cast(),
+            };
+            Some(unsafe { CTParagraphStyle::new(&setting, 1) })
+        }
+    };
+
     let default_style = TextStyle::default();
     let mut span_fonts = Vec::with_capacity(spans.len());
     for span in &spans {
@@ -152,6 +171,9 @@ pub(crate) fn layout(
         if style.letter_spacing != 0.0 {
             entries.push((unsafe { kCTKernAttributeName }, kern.as_ref()));
             entries.push((unsafe { kCTLigatureAttributeName }, no_ligatures.as_ref()));
+        }
+        if let Some(p) = &paragraph {
+            entries.push((unsafe { kCTParagraphStyleAttributeName }, p.as_ref()));
         }
         let attrs = cf::dict(&entries);
         unsafe {
@@ -214,13 +236,15 @@ impl Shaper<'_> {
                 baseline,
                 x: 0.0,
                 width: piece.width as f32,
+                rtl: false,
                 glyphs: first..glyphs.len(),
             });
             y += height;
         }
 
         let widest = lines.iter().map(|l| l.width).fold(0.0f32, f32::max);
-        crate::align::align_lines(&mut lines, &mut glyphs, widest, mw, opts, text);
+        crate::align::mark_directions(&mut lines, text, opts.direction);
+        crate::align::align_lines(&mut lines, &mut glyphs, widest, mw, opts);
 
         TextLayout {
             size: Size::new(widest, y),

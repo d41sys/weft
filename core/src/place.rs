@@ -15,6 +15,11 @@ pub enum Side {
     Right,
     /// To the left of the anchor.
     Left,
+    /// Before the anchor in the direction of the text: the left in a box laid out left to right,
+    /// the right in one laid out right to left.
+    Start,
+    /// After the anchor in the direction of the text: the right, or the left when right to left.
+    End,
 }
 
 impl Side {
@@ -25,6 +30,17 @@ impl Side {
             Side::Top => Side::Bottom,
             Side::Right => Side::Left,
             Side::Left => Side::Right,
+            Side::Start => Side::End,
+            Side::End => Side::Start,
+        }
+    }
+
+    /// The side it is on the page: `Start` and `End` as the left or the right.
+    pub fn physical(self, rtl: bool) -> Side {
+        match (self, rtl) {
+            (Side::Start, false) | (Side::End, true) => Side::Left,
+            (Side::End, false) | (Side::Start, true) => Side::Right,
+            (side, _) => side,
         }
     }
 
@@ -34,6 +50,8 @@ impl Side {
 
     pub fn as_str(self) -> &'static str {
         match self {
+            Side::Start => "start",
+            Side::End => "end",
             Side::Bottom => "bottom",
             Side::Top => "top",
             Side::Right => "right",
@@ -45,7 +63,8 @@ impl Side {
 /// How an overlay lines up with its anchor along the anchor's edge.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Cross {
-    /// Its start edge on the anchor's (left edges for a box under or over, top edges beside).
+    /// Its start edge on the anchor's (left edges for a box under or over, right edges when the
+    /// placement is right to left, top edges beside).
     #[default]
     Start,
     Center,
@@ -63,6 +82,8 @@ pub struct Placement {
     pub gap: f32,
     /// The least space between the overlay and the window's edge, in px.
     pub margin: f32,
+    /// Laid out right to left: `Side::Start`/`End` and `Cross::Start`/`End` go the other way.
+    pub rtl: bool,
 }
 
 impl Default for Placement {
@@ -72,6 +93,7 @@ impl Default for Placement {
             cross: Cross::Start,
             gap: 4.0,
             margin: 8.0,
+            rtl: false,
         }
     }
 }
@@ -94,6 +116,12 @@ impl Placement {
 
     pub fn margin(mut self, margin: f32) -> Placement {
         self.margin = margin;
+        self
+    }
+
+    /// Whether `Start` and `End` are right to left.
+    pub fn rtl(mut self, rtl: bool) -> Placement {
+        self.rtl = rtl;
         self
     }
 }
@@ -125,11 +153,11 @@ pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
     let room_of = |side: Side| match side {
         Side::Bottom => y1 - (anchor.bottom() + p.gap),
         Side::Top => (anchor.y - p.gap) - y0,
-        Side::Right => x1 - (anchor.right() + p.gap),
-        Side::Left => (anchor.x - p.gap) - x0,
+        Side::Right | Side::End => x1 - (anchor.right() + p.gap),
+        Side::Left | Side::Start => (anchor.x - p.gap) - x0,
     };
     let need = |side: Side| if side.vertical() { size.h } else { size.w };
-    let first = p.side;
+    let first = p.side.physical(p.rtl);
     let second = first.opposite();
     let side = if room_of(first) >= need(first) {
         first
@@ -150,7 +178,13 @@ pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
         h = h.min(across_room);
     }
     let fits = (w - size.w).abs() < 1e-3 && (h - size.h).abs() < 1e-3;
-    let line_up = |start: f32, len: f32, own: f32| match p.cross {
+    // Along the page, `Start` is the right edge in a right-to-left placement.
+    let cross = match p.cross {
+        Cross::Start if p.rtl && side.vertical() => Cross::End,
+        Cross::End if p.rtl && side.vertical() => Cross::Start,
+        c => c,
+    };
+    let line_up = |start: f32, len: f32, own: f32| match cross {
         Cross::Start => start,
         Cross::Center => start + (len - own) * 0.5,
         Cross::End => start + len - own,
@@ -158,8 +192,8 @@ pub fn place(anchor: Rect, size: Size, window: Size, p: &Placement) -> Placed {
     let (mut x, mut y) = match side {
         Side::Bottom => (line_up(anchor.x, anchor.w, w), anchor.bottom() + p.gap),
         Side::Top => (line_up(anchor.x, anchor.w, w), anchor.y - p.gap - h),
-        Side::Right => (anchor.right() + p.gap, line_up(anchor.y, anchor.h, h)),
-        Side::Left => (anchor.x - p.gap - w, line_up(anchor.y, anchor.h, h)),
+        Side::Right | Side::End => (anchor.right() + p.gap, line_up(anchor.y, anchor.h, h)),
+        Side::Left | Side::Start => (anchor.x - p.gap - w, line_up(anchor.y, anchor.h, h)),
     };
     x = x.min(x1 - w).max(x0);
     y = y.min(y1 - h).max(y0);

@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Adjust, Align, Builtin, Cx, El, Key, KeyEvent, Role, el, icon, row, text_field};
 
-use crate::look::{Handler, held, hover, number, quick};
+use crate::look::{Handler, held, hover, quick};
 
 /// What a stepper tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -62,8 +62,20 @@ impl NumberModel {
 /// The number the text says: a comma stands for the decimal point when there is no point.
 fn parse(text: &str) -> Option<f64> {
     let t = text.trim();
+    // Digits of other scripts (Arabic-Indic, Persian) and their separators, as the number
+    // format of a window that writes them would have written them.
+    let t: String = t
+        .chars()
+        .filter(|&c| c != '\u{66c}' && c != '\u{200f}' && c != '\u{200e}')
+        .map(|c| match c {
+            '\u{660}'..='\u{669}' => char::from(b'0' + (c as u32 - 0x660) as u8),
+            '\u{6f0}'..='\u{6f9}' => char::from(b'0' + (c as u32 - 0x6f0) as u8),
+            '\u{66b}' => '.',
+            c => c,
+        })
+        .collect();
     let t = if t.contains('.') {
-        t.to_string()
+        t
     } else {
         t.replace(',', ".")
     };
@@ -188,10 +200,8 @@ impl<S: 'static> Stepper<S> {
         let c = &t.colors;
         let (min, max, step, decimals) = (self.min, self.max, self.step, self.decimals);
         let value = self.value.clamp(min, max);
-        let shown = self
-            .draft
-            .clone()
-            .unwrap_or_else(|| number(value, decimals));
+        let written = cx.number(value, decimals);
+        let shown = self.draft.clone().unwrap_or_else(|| written.clone());
         let key = self.key.as_str().to_string();
         let emit = self.on_event;
         // A step goes from the text when it is a number, else from the value.
@@ -278,7 +288,7 @@ impl<S: 'static> Stepper<S> {
             .role(Role::Group)
             .label(self.label.clone())
             .range(value, min, max, step)
-            .value_text(self.value_text.unwrap_or_else(|| number(value, decimals)))
+            .value_text(self.value_text.unwrap_or_else(|| written.clone()))
             .align(Align::Center)
             .gap(t.spacing.s1)
             .pad(2.0)
@@ -301,7 +311,7 @@ impl<S: 'static> Stepper<S> {
             group = group
                 .on_focus_change_with(move |s, a, within| {
                     // Leaving the field commits what was typed, once.
-                    if !within && typed != number(value, decimals) {
+                    if !within && typed != written {
                         blur(s, a, commit(&typed, min, max, decimals));
                     }
                 })
