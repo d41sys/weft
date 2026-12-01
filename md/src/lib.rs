@@ -23,6 +23,7 @@ mod code;
 mod doc;
 pub mod highlight;
 mod html;
+mod math;
 mod repair;
 mod style;
 mod table;

@@ -23,6 +23,8 @@ pub const STRIKE: u8 = 4;
 pub const CODE: u8 = 8;
 /// A picture: its description stands for it unless the app shows the picture.
 pub const IMAGE: u8 = 16;
+/// A formula written in line (`$x^2$`): set in the serif, with the signs Unicode has.
+pub const MATH: u8 = 32;
 
 /// Some text that looks one way.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -85,6 +87,8 @@ pub enum Block {
     Html(String),
     /// A paragraph of one picture and nothing else.
     Image(ImageBlock),
+    /// A formula of its own (`$$ ... $$`), as it is written in TeX.
+    Math(String),
 }
 
 /// A picture that is a paragraph of its own: the app may show it (`Markdown::on_image`), and
@@ -131,7 +135,10 @@ pub fn parse(
     soft_breaks: bool,
 ) -> Vec<(Range<usize>, Block)> {
     let options =
-        Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
+        Options::ENABLE_TABLES
+            | Options::ENABLE_STRIKETHROUGH
+            | Options::ENABLE_TASKLISTS
+            | Options::ENABLE_MATH;
     let known = refs.0.clone();
     let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
     let mut b = Builder::new(colour, soft_breaks);
@@ -227,6 +234,8 @@ struct Builder<'c, 'f> {
     row: Vec<Cell>,
     in_head: bool,
     soft_breaks: bool,
+    /// The paragraph being made has had a formula of its own taken out of it.
+    split: bool,
     colour: &'c mut Colourer<'f>,
 }
 
@@ -238,6 +247,7 @@ impl<'c, 'f> Builder<'c, 'f> {
             flat: 0,
             depth: 0,
             cur: 0..0,
+            split: false,
             inline: Vec::new(),
             flags: [0; 3],
             links: Vec::new(),
@@ -377,9 +387,42 @@ impl<'c, 'f> Builder<'c, 'f> {
                     *task_at = Some(range);
                 }
             }
-            Event::FootnoteReference(t) | Event::InlineMath(t) | Event::DisplayMath(t) => {
-                self.text(&t, 0)
+            Event::InlineMath(t) => match crate::math::inline(&t) {
+                Some(pieces) => {
+                    for (text, italic) in pieces {
+                        self.text(&text, MATH | if italic { ITALIC } else { 0 });
+                    }
+                }
+                None => self.text(&t, 0),
+            },
+            Event::DisplayMath(t) => {
+                if self.code.is_some()
+                    || self.html.is_some()
+                    || self.image.is_some()
+                    || self.heading.is_some()
+                    || self.table.is_some()
+                {
+                    // Where a block cannot be, the formula is a line of text.
+                    match crate::math::inline(&t) {
+                        Some(pieces) => {
+                            for (text, italic) in pieces {
+                                self.text(&text, MATH | if italic { ITALIC } else { 0 });
+                            }
+                        }
+                        None => self.text(&t, 0),
+                    }
+                } else {
+                    // The line break before the formula is not text.
+                    if let Some(last) = self.inline.last_mut() {
+                        last.text.truncate(last.text.trim_end().len());
+                    }
+                    self.inline.retain(|r| !r.text.is_empty());
+                    self.flush();
+                    self.split = true;
+                    self.put(Block::Math(t.trim().to_string()));
+                }
             }
+            Event::FootnoteReference(t) => self.text(&t, 0),
         }
     }
 
@@ -392,6 +435,7 @@ impl<'c, 'f> Builder<'c, 'f> {
             Tag::Paragraph => {
                 self.flush();
                 self.images.clear();
+                self.split = false;
             }
             Tag::Heading { level, .. } => {
                 self.flush();
@@ -495,7 +539,17 @@ impl<'c, 'f> Builder<'c, 'f> {
         self.depth = self.depth.saturating_sub(1);
         match tag {
             TagEnd::Paragraph => {
-                let runs = std::mem::take(&mut self.inline);
+                let mut runs = std::mem::take(&mut self.inline);
+                if std::mem::take(&mut self.split) {
+                    // What follows a formula of its own starts a line of its own.
+                    if let Some(first) = runs.first_mut() {
+                        first.text = first.text.trim_start().to_string();
+                    }
+                    runs.retain(|r| !r.text.is_empty());
+                    if runs.is_empty() {
+                        return;
+                    }
+                }
                 if let Some(Frame::Item { .. }) = self.frames.last()
                     && let Some(Frame::List { loose, .. }) = self
                         .frames

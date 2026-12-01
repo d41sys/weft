@@ -10,7 +10,7 @@ use weft::{
     PictureState, Role, Span, TextAlign, Theme, col, el, icon, image, rich, row, span, text,
 };
 
-use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, ImageBlock, Item, Run, STRIKE};
+use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, ImageBlock, Item, MATH, Run, STRIKE};
 use crate::style::{MdStyle, Quote};
 use crate::{code, table};
 
@@ -164,6 +164,9 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
             if r.flags & STRIKE != 0 {
                 s = s.strikethrough();
             }
+            if r.flags & MATH != 0 {
+                s = s.serif();
+            }
             if r.flags & CODE != 0 {
                 s = s
                     .mono()
@@ -263,6 +266,7 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
         Block::Table(tb) => table::table(tb, key, cx),
         Block::Rule => rule(key, cx),
         Block::Image(i) => picture_block(i, key, cx),
+        Block::Math(tex) => crate::math::display(tex, key, cx),
         Block::Html(h) => {
             let t = cx.t;
             rich([span(h.as_str()).mono()])
