@@ -60,6 +60,54 @@ pub(crate) enum Part {
     Text,
     /// The placeholder, shown in the place of the text while there is none.
     Placeholder,
+    /// The handle in a corner of an area that is dragged to change its height.
+    Grip,
+}
+
+/// What `on_select` runs: the state, the window and where the caret and the selection are now.
+pub(crate) type SelectHandler<S> = Rc<dyn Fn(&mut S, &mut Act, FieldSelection)>;
+
+/// What `on_resize` runs: the state, the window and the height the area was dragged to.
+pub(crate) type ResizeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, f32)>;
+
+/// The side of the handle of a resizable area, in px.
+pub(crate) const GRIP: f32 = 14.0;
+
+/// Where the caret and the selection of a text field are, as byte offsets of its text (the
+/// text the app gave it with `value`, as changed since): what `El::on_select` is told and
+/// `Cx::selection` answers. The selection is between `anchor` and `head`; the caret is at
+/// `head`, which is before `anchor` when the selection was made backwards.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FieldSelection {
+    pub anchor: usize,
+    pub head: usize,
+}
+
+impl FieldSelection {
+    /// Where the caret is.
+    pub fn caret(&self) -> usize {
+        self.head
+    }
+
+    /// The first byte selected, or the caret's when nothing is.
+    pub fn start(&self) -> usize {
+        self.anchor.min(self.head)
+    }
+
+    /// The byte after the last one selected, or the caret's when nothing is.
+    pub fn end(&self) -> usize {
+        self.anchor.max(self.head)
+    }
+
+    /// Nothing is selected: there is a caret only.
+    pub fn is_empty(&self) -> bool {
+        self.anchor == self.head
+    }
+
+    /// The bytes selected.
+    pub fn range(&self) -> Range<usize> {
+        self.start()..self.end()
+    }
 }
 
 /// What the app says about a field.
@@ -84,6 +132,11 @@ pub(crate) struct FieldProps<S> {
     pub spell_lang: String,
     /// Whether the text is drawn as dots and kept from the clipboard and assistive tools.
     pub masked: bool,
+    /// Told when the caret or the selection moves.
+    pub on_select: Option<SelectHandler<S>>,
+    /// For an area: the least and most height it is dragged to, in px (see `resizable`).
+    pub resize: Option<(f32, f32)>,
+    pub on_resize: Option<ResizeHandler<S>>,
 }
 
 impl<S> FieldProps<S> {
@@ -94,7 +147,10 @@ impl<S> FieldProps<S> {
 
     /// Whether two fields are placed alike.
     pub(crate) fn layout_eq(&self, o: &FieldProps<S>) -> bool {
-        self.multiline == o.multiline && self.min_rows == o.min_rows && self.max_rows == o.max_rows
+        self.multiline == o.multiline
+            && self.min_rows == o.min_rows
+            && self.max_rows == o.max_rows
+            && self.resize == o.resize
     }
 }
 
@@ -124,6 +180,9 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         spellcheck: None,
         spell_lang: String::new(),
         masked: false,
+        on_select: None,
+        resize: None,
+        on_resize: None,
     }));
     e
 }
@@ -308,6 +367,40 @@ impl<S> El<S> {
         self
     }
 
+    /// Runs when the caret or the selection of the field moves, from a key, the pointer, an
+    /// edit, an input method or an assistive tool, with where they are now
+    /// ([`FieldSelection`], byte offsets of the text). Not for a text the view sets, which may
+    /// move them too (`Cx::selection` and `Runtime::selection_of` read them whenever). It runs
+    /// once the layout is up to date, so a burst of moves in one input is told as its end.
+    #[track_caller]
+    pub fn on_select(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, FieldSelection) + 'static,
+    ) -> Self {
+        self.field_props("on_select").on_select = Some(Rc::new(handler));
+        self
+    }
+
+    /// For an area: a handle in its bottom right corner that is dragged to change its height,
+    /// between `min` and `max` px (the box's height, padding and border included). The height
+    /// a person gives it stays on the area, as its scroll offset does, whatever `h` says; before
+    /// the first drag it is as tall as its rows (`min_rows`, `max_rows`) make it.
+    #[track_caller]
+    pub fn resizable(mut self, min: f32, max: f32) -> Self {
+        let f = self.field_props("resizable");
+        assert!(f.multiline, "`resizable` is for `text_area`");
+        f.resize = Some((min.min(max), max.max(min)));
+        self
+    }
+
+    /// For a `resizable` area: runs while the handle is dragged, with the height the area has
+    /// now, in px.
+    #[track_caller]
+    pub fn on_resize(mut self, handler: impl Fn(&mut S, &mut Act, f32) + 'static) -> Self {
+        self.field_props("on_resize").on_resize = Some(Rc::new(handler));
+        self
+    }
+
     /// Everything in the field is selected when it gets the focus (by Tab, by `focus`, and by
     /// a press that was not on it before).
     #[track_caller]
@@ -328,6 +421,11 @@ pub(crate) struct FieldState {
     pub reveal: bool,
     /// A selection that a pressed button is making.
     pub drag: Option<SelDrag>,
+    /// What the last `on_select` was told, and the view that asked (`Cx::selection`) was
+    /// given.
+    pub reported: Option<FieldSelection>,
+    /// The height a person dragged the area to (`resizable`).
+    pub height: Option<f32>,
     /// The misspelled words, and what is needed to keep and renew them (see `spell`).
     pub spell: SpellState,
 }
@@ -358,6 +456,8 @@ impl FieldState {
             caret_on: true,
             reveal: true,
             drag: None,
+            reported: None,
+            height: None,
             spell,
         }
     }
@@ -451,7 +551,19 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
             ..ScrollProps::default()
         }
     };
-    vec![v]
+    let mut out = vec![v];
+    if f.resize.is_some() {
+        let mut grip = crate::el::el::<S>()
+            .key(format!("{key}/grip"))
+            .absolute()
+            .right(1.0)
+            .bottom(1.0)
+            .size(GRIP, GRIP)
+            .cursor(Cursor::ResizeY);
+        grip.props.part = Part::Grip;
+        out.push(grip);
+    }
+    out
 }
 
 /// The dot a masked field draws for each grapheme of its text.

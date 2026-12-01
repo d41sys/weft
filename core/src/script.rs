@@ -44,7 +44,7 @@
 //! ime-unmark                # it takes the marking away and keeps the marked text as it is
 //! tick 500                  # the clock moves 500 ms in steps of 16 ms, then a frame
 //! settle                    # the clock moves in steps of 16 ms until nothing is moving (but motion
-//!                           # that repeats for ever)
+//!                           # that repeats for ever); it also waits for pictures to be decoded
 //! expect switch checked = true
 //! expect title text contains weft
 //! expect card w > 300
@@ -1258,6 +1258,11 @@ fn execute<S>(
             let mut waited = 0;
             // Rows that wait their turn are built now: a script looks at what is there.
             rt.finish_rows();
+            // So are the pictures that are being decoded: the clock has no say in how long
+            // that takes, so this waits on the wall clock, with a limit.
+            if !rt.wait_for_pictures(std::time::Duration::from_secs(10)) {
+                return Err("a picture is still being decoded after 10 s".into());
+            }
             while rt.is_settling() {
                 if waited >= SETTLE_LIMIT_MS {
                     return Err(format!(

@@ -1,0 +1,109 @@
+generic @0,0,1100,1500
+ list #sidebar @12,12,208,1476 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,55.96,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,31.18,17 t="Files"
+  generic @21,673,190,775
+  text @21,1450,190,29 t="Tab, then the arrow keys"
+ generic #page-files @232,12,856,1476
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Files"
+   text @240,50,840,18 t="Dropped files, file panels, a link, shortcuts, a second window and a key for any program."
+  generic @240,84,840,881
+   generic @240,84,840,212
+    heading @257,101,806,18 t="Dropped files"
+    generic @257,131,806,148
+     group #drop-zone @257,131,806,120 lb="Drop files here"
+      text @608.68,173.5,102.65,18 t="Drop files here"
+      text @583.61,195.5,152.79,13 t="from Finder, onto the window"
+     text #dropped @257,263,806,16 t="Dropped: cat.png, todo.txt"
+   generic @240,312,840,156
+    heading @257,329,806,18 t="Open and save panels"
+    generic @257,359,806,92
+     generic @257,359,806,36
+      button #open-panel @257,359,151.75,36 lb="Choose an image…" tab
+       text @273,369,119.75,16 t="Choose an image…"
+      button #save-panel @420.75,359,93.77,36 lb="Save as…" tab
+       text @437.75,369,59.77,16 t="Save as…"
+     text #chosen @257,407,806,16 t="export: cancelled"
+     text @257,435,806,16 t="The panel is the system's and the call returns at once; the answer comes back to the app later, or says the person cancelled."
+   generic @240,484,840,205
+    heading @257,501,806,18 t="Images"
+    generic @257,531,806,141
+     generic @257,531,806,113
+      generic @257,531,96,113
+       image #image-contain @257,531,96,96 lb="A colour swatch"
+       text @257,631,38.73,13 t="contain"
+      generic @369,531,96,113
+       image #image-cover @369,531,96,96 lb="A colour swatch"
+       text @369,631,28.98,13 t="cover"
+      generic @481,531,96,113
+       image #image-fill @481,531,96,96 lb="A colour swatch"
+       text @481,631,12.52,13 t="fill"
+     text #image-state @257,656,806,16 t="Decoded: 96 x 48 px"
+   generic @240,705,840,260
+    generic @240,705,412,260
+     generic @240,705,412,100
+      heading @257,722,378,18 t="Links"
+      generic @257,752,378,36
+       button #open-link @257,752,144.31,36 lb="Open the website" tab
+        text @274,762,110.31,16 t="Open the website"
+       text @413.31,754,221.69,32 t="Handed to the default handler for the address."
+     generic @240,821,412,144
+      heading @257,838,378,18 t="Windows"
+      generic @257,868,378,80
+       generic @257,868,378,36
+        button #open-notes @257,868,106.46,36 lb="Open notes" tab
+         text @274,878,72.46,16 t="Open notes"
+        button #close-notes @375.46,868,79.42,36 lb="Close it" dis
+         text @391.46,878,47.42,16 t="Close it" dis
+        text #notes-state @466.88,878,83.17,16 t="Notes: closed"
+       text #hotkey-state @257,916,378,32 t="No hot key here: it needs the app in a window, and a chord nothing else holds."
+    generic @668,705,412,260
+     generic @668,705,412,152
+      heading @685,722,378,18 t="Shortcuts"
+      generic @685,752,378,88
+       generic @685,752,378,16
+        text @685,752,48,16 t="⌘N"
+        text @745,752,26.91,16 t="New"
+       generic @685,776,378,16
+        text @685,776,48,16 t="⌘O"
+        text @745,776,32.67,16 t="Open"
+       generic @685,800,378,16
+        text @685,800,48,16 t="⌘G"
+        text @745,800,91.25,16 t="Toggle the grid"
+       text #shortcut-last @685,824,378,16 t="Last: Grid"

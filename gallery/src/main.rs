@@ -189,6 +189,18 @@ pub struct Gallery {
     /// Buttons: the counter, and the switch.
     pub count: i32,
     pub notify: bool,
+    /// Buttons: what the click area last said, whether the disclosure is open, and the order of
+    /// the items that can be moved.
+    pub taps: String,
+    pub details: bool,
+    pub order: Vec<String>,
+    /// Text fields: the caret and selection last read back from the field, and the text of the
+    /// field that is read.
+    pub caret: Option<weft::FieldSelection>,
+    pub probe: String,
+    pub area: String,
+    /// Files: the picture that is previewed.
+    pub swatch: weft::Picture,
     /// Motion: where the balls are, the rows of the list, and the app's own wish for less
     /// movement (the system's reaches the view through `Cx`).
     pub far: bool,
@@ -264,6 +276,15 @@ impl Gallery {
             page: Page::Layout,
             count: 0,
             notify: true,
+            taps: "Nothing clicked yet.".into(),
+            details: false,
+            order: ["Draft", "Review", "Ship", "Retire"]
+                .map(String::from)
+                .to_vec(),
+            caret: None,
+            probe: "Move the caret here".into(),
+            area: String::new(),
+            swatch: weft::Picture::from_bytes(include_bytes!("../assets/swatch.png").to_vec()),
             far: false,
             rows: vec![1, 2, 3],
             next_row: 4,
@@ -452,7 +473,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Layout => pages::layout(t),
         Page::Text => pages::typography(t),
         Page::Surfaces => pages::surfaces(t),
-        Page::Buttons => pages::buttons(s, t),
+        Page::Buttons => pages::buttons(s, cx),
         Page::Motion => pages::motion(s, cx),
         Page::Scrolling => pages::scrolling(s, cx),
         Page::LongList => pages::long_list(s, t),

@@ -178,6 +178,12 @@ pub struct Type {
     pub md: TextSize,
     pub lg: TextSize,
     pub xl: TextSize,
+    /// The size of the text of the items of a menu (`menu`) and its shortcuts, in px.
+    pub menu: f32,
+    /// The size of the text of a select (`select`), on its button and in its list, in px.
+    pub select: f32,
+    /// The size of the text of a tooltip, in px.
+    pub tooltip: f32,
     pub weight: Weights,
 }
 
@@ -400,6 +406,7 @@ impl Blend for Shadow {
             blur: self.blur.blend(&to.blur, t),
             spread: self.spread.blend(&to.spread, t),
             color: self.color.blend(&to.color, t),
+            inset: if t < 0.5 { self.inset } else { to.inset },
         }
     }
 }
@@ -426,7 +433,7 @@ blend_fields! {
     Radii { small, medium, large, pill }
     TextSize { size, line }
     Weights { regular, medium, semibold, bold }
-    Type { family_text, family_serif, family_mono, xs, sm, md, lg, xl, weight }
+    Type { family_text, family_serif, family_mono, xs, sm, md, lg, xl, menu, select, tooltip, weight }
     SpringSpec { stiffness, damping }
     Motion { fast, normal, slow, tooltip_delay, spring_gentle, spring_snappy, spring_bouncy }
     Shadows { low, mid, high }
@@ -478,6 +485,9 @@ fn shared_type() -> Type {
         md: size(15.0, 22.0),
         lg: size(18.0, 26.0),
         xl: size(26.0, 34.0),
+        menu: 13.0,
+        select: 13.0,
+        tooltip: 13.0,
         weight: Weights {
             regular: 400,
             medium: 500,

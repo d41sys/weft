@@ -43,8 +43,8 @@ generic @0,0,1100,760 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Buttons and states"
    text @240,50,840,18 t="Hover, pressed, focus and disabled; a switch; a counter."
-  generic @240,84,840,432 hov
-   generic @240,84,464,432 hov
+  generic @240,84,840,890 hov
+   generic @240,84,464,890 hov
     generic @240,84,464,144 hov
      heading @257,101,430,18 t="Buttons"
      generic @257,131,430,80 hov
@@ -70,6 +70,28 @@ generic @0,0,1100,760 hov
     generic @240,404,464,112
      heading @257,421,430,18 t="Focus"
      text @257,451,430,48 t="Tab moves the focus through what can take it, Shift+Tab back. The ring shows when a key moved the focus, not when the pointer did. Space and Enter press."
+    generic @240,532,464,186
+     heading @257,549,430,18 t="Clicks and disclosure"
+     generic @257,579,430,122
+      button #tap-area @257,579,430,48 lb="Click area" tab
+       text @389.31,594.5,165.38,17 t="Click or double-click here"
+      text #taps @257,639,430,17 t="Nothing clicked yet."
+      disclosure #details @257,668,430,33
+       summary #details/summary @257,668,430,33 tab
+        image @265,677.5,14,14 deco
+        text @287,676,150.69,17 t="What is a double-click?"
+    generic @240,734,464,240
+     heading @257,751,430,18 t="Reorder"
+     generic @257,781,430,176
+      listitem #Draft @257,781,430,32 tab
+       text @270,788.5,32.63,17 t="Draft"
+      listitem #Review @257,821,430,32 tab
+       text @270,828.5,45.79,17 t="Review"
+      listitem #Ship @257,861,430,32 tab
+       text @270,868.5,28.56,17 t="Ship"
+      listitem #Retire @257,901,430,32 tab
+       text @270,908.5,37.71,17 t="Retire"
+      text @257,941,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
    generic @720,84,360,237
     generic @720,84,360,92
      heading @737,101,326,18 t="Switch"

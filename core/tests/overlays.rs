@@ -110,7 +110,7 @@ fn view(s: &App, cx: &Cx) -> El<App> {
                 cx,
                 "sel",
                 "Pick one",
-                &["Apple", "Banana", "Cherry"],
+                ["Apple", "Banana", "Cherry"],
                 s.choice,
                 s.sel_open,
                 |s: &mut App, open| s.sel_open = open,

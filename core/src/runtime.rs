@@ -15,7 +15,8 @@ use weft_platform::ClipboardItem;
 use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
-use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk};
+use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk, SelectionAsk};
+use crate::dnd::DragView;
 use crate::el::{
     Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, KeyHandler, Len,
     Mods, Props, Role, WheelEvent,
@@ -35,16 +36,20 @@ use crate::theme::{Scheme, SchemeChoice, Theme};
 
 mod a11y;
 mod app;
+mod dragging;
 mod editing;
 mod filing;
 mod ime;
 mod navigating;
 mod overlays;
 mod paste;
+mod picturing;
+mod reading;
 mod rows;
 mod scrolling;
 mod selecting;
 mod spelling;
+mod sticking;
 mod tips;
 mod windowing;
 
@@ -60,6 +65,7 @@ use windowing::HotKeys;
 pub(crate) const WRAP_SLACK: f32 = 0.01;
 
 /// A press the primary button has begun and not yet ended.
+#[derive(Default)]
 struct Press {
     /// The element with `on_press` the button went down on. It stays while the pointer is
     /// off it: coming back with the button still down arms the press again.
@@ -71,6 +77,14 @@ struct Press {
     field: Option<NodeId>,
     /// The selection of text outside fields a pressed button is making.
     select: Option<SelPress>,
+    /// The press is the `clicks`th in a row at about the same place.
+    clicks: u8,
+    /// The element with `on_double_click` that the second press of a double click is on.
+    double: Option<NodeId>,
+    /// The draggable element the button went down on, which a move of the pointer picks up.
+    pick: Option<dragging::Pick>,
+    /// The handle of a resizable area the button went down on.
+    grip: Option<dragging::Grip>,
 }
 
 /// Where `Act::copy` puts text.
@@ -211,6 +225,18 @@ pub struct Runtime<S> {
     /// The application's menus, lifetime and window options, as the first window's runtime
     /// speaks for them.
     app: App<S>,
+    /// The element the pointer holds, being dragged across the window (`draggable`).
+    carry: Option<dragging::Carry>,
+    /// The drag the view was last told of (`Cx::drag`).
+    drag_seen: Option<DragView>,
+    /// How many presses in a row the click that is running handlers is.
+    click_count: u8,
+    /// What the view asked about the selection of fields, and was told (`Cx::selection`).
+    selection_asks: Vec<SelectionAsk>,
+    /// What the view asked about pictures, and was told (`Cx::picture`).
+    picture_asks: Vec<crate::cx::PictureAsk>,
+    /// The pictures the views show, decoded, and the ones being decoded.
+    pictures: crate::image::Pictures,
 }
 
 impl<S> Runtime<S> {
@@ -288,6 +314,12 @@ impl<S> Runtime<S> {
             shortcuts: None,
             shortcut_labels: Vec::new(),
             app: App::default(),
+            carry: None,
+            drag_seen: None,
+            click_count: 1,
+            selection_asks: Vec::new(),
+            picture_asks: Vec::new(),
+            pictures: crate::image::Pictures::default(),
         }
     }
 
@@ -331,6 +363,7 @@ impl<S> Runtime<S> {
             || self.settle_stale
             || self.list.is_none()
             || self.proxy.pending()
+            || self.pictures.pending()
             || self.choices.pending()
             || self.overlays_stale
     }
@@ -541,6 +574,9 @@ impl<S> Runtime<S> {
             self.deliver_choice(choice);
             count += 1;
         }
+        if self.take_pictures() {
+            count += 1;
+        }
         count
     }
 
@@ -581,6 +617,7 @@ impl<S> Runtime<S> {
     pub(crate) fn set_waker(&mut self, waker: weft_platform::Waker) {
         self.proxy.set_waker(Arc::clone(&waker));
         self.choices.set_waker(Arc::clone(&waker));
+        self.pictures.set_waker(Arc::clone(&waker));
         self.set_spell_waker(waker);
     }
 
@@ -723,10 +760,12 @@ impl<S> Runtime<S> {
         self.ensure_layout();
         let p = Point::new(x, y);
         self.pointer = Some(p);
+        self.dnd_move(p);
         let path = self.path_at(p);
         self.follow(&path);
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
+        self.grip_drag(p);
         self.field_drag(p);
         self.select_drag(p);
         self.bar_drag(p);
@@ -776,19 +815,37 @@ impl<S> Runtime<S> {
         }
         self.keyboard = false;
         self.press = None;
+        // A press anywhere but on them closes the overlays that keep the focus where it is.
+        self.dismiss_quiet(&path);
         if path.iter().any(|&i| self.nodes[i].props.disabled) {
+            return;
+        }
+        if self.grip_press(&path, p) {
             return;
         }
         if self.bar_press(&path, p) {
             return;
         }
-        let focus = path
-            .iter()
-            .rev()
-            .find(|&&i| self.nodes[i].props.focusable)
-            .map(|&i| self.nodes[i].id);
+        // A press on an overlay that keeps the focus where it is leaves it there.
+        let quiet = path.iter().any(|&i| {
+            self.nodes[i]
+                .props
+                .overlay
+                .as_deref()
+                .is_some_and(|o| o.keep_focus)
+        });
+        let focus = if quiet {
+            self.focus
+        } else {
+            path.iter()
+                .rev()
+                .find(|&&i| self.nodes[i].props.focusable)
+                .map(|&i| self.nodes[i].id)
+        };
         let gained = self.focus != focus;
-        self.set_focus(focus, false);
+        if !quiet {
+            self.set_focus(focus, false);
+        }
         let target = path
             .iter()
             .rev()
@@ -799,6 +856,19 @@ impl<S> Runtime<S> {
             .rev()
             .copied()
             .find(|&i| self.nodes[i].props.on_drag.is_some());
+        let pick = path
+            .iter()
+            .rev()
+            .copied()
+            .find(|&i| self.nodes[i].props.draggable.is_some());
+        let double = (clicks == 2)
+            .then(|| {
+                path.iter()
+                    .rev()
+                    .copied()
+                    .find(|&i| self.nodes[i].props.on_double_click.is_some())
+            })
+            .flatten();
         if let Some(i) = target {
             self.set_pressed(i, true);
         }
@@ -811,9 +881,17 @@ impl<S> Runtime<S> {
                 id: self.nodes[i].id,
                 start: p,
             }),
-            bar: None,
             field: field.map(|i| self.nodes[i].id),
-            select: None,
+            clicks,
+            double: double.map(|i| self.nodes[i].id),
+            pick: pick.and_then(|i| {
+                Some(dragging::Pick {
+                    id: self.nodes[i].id,
+                    start: p,
+                    payload: self.nodes[i].props.draggable.clone()?,
+                })
+            }),
+            ..Press::default()
         });
         if let Some(fi) = field {
             self.field_press(fi, p, clicks, mods, gained);
@@ -835,6 +913,13 @@ impl<S> Runtime<S> {
         self.ensure_layout();
         let p = Point::new(x, y);
         self.pointer = Some(p);
+        if self.carrying() {
+            // A held element is dropped; nothing is pressed.
+            let dropped = self.dnd_release(p);
+            let path = self.path_at(p);
+            self.set_hover(&path);
+            return dropped;
+        }
         let path = self.path_at(p);
         self.set_hover(&path);
         self.drag(p, DragPhase::End);
@@ -845,11 +930,28 @@ impl<S> Runtime<S> {
         let Some(press) = self.press.take() else {
             return false;
         };
-        let Some(i) = press.target.and_then(|id| self.index_of(id)) else {
-            return false;
-        };
-        self.set_pressed(i, false);
-        (path.contains(&i) && !self.is_disabled(i)) && self.press(i)
+        let clicks = press.clicks.max(1);
+        let mut ran = false;
+        if let Some(i) = press.target.and_then(|id| self.index_of(id)) {
+            self.set_pressed(i, false);
+            if path.contains(&i) && !self.is_disabled(i) {
+                self.click_count = clicks;
+                ran = self.press(i);
+                self.click_count = 1;
+            }
+        }
+        // The second press of a double click, let go where it began.
+        if let Some(i) = press.double.and_then(|id| self.index_of(id))
+            && path.contains(&i)
+            && !self.is_disabled(i)
+            && let Some(h) = self.nodes[i].props.on_double_click.clone()
+        {
+            self.click_count = clicks;
+            self.act(|s, a| h(s, a));
+            self.click_count = 1;
+            ran = true;
+        }
+        ran
     }
 
     /// The wheel or trackpad scrolled by `(dx, dy)` logical px over `(x, y)`, as the system
@@ -881,6 +983,9 @@ impl<S> Runtime<S> {
     /// The pointer shape for where the pointer is: the one the deepest hovered element that
     /// names one asks for.
     pub fn cursor(&self) -> Cursor {
+        if self.carrying() {
+            return Cursor::Grabbing;
+        }
         self.hover_path()
             .iter()
             .rev()
@@ -942,6 +1047,10 @@ impl<S> Runtime<S> {
         self.ensure_layout();
         self.tip_hide();
         self.keyboard = true;
+        if ev.key == "Escape" && self.dnd_cancel() {
+            // A held element goes back where it was.
+            return true;
+        }
         let focus = self.focus.and_then(|id| self.index_of(id));
         let mut handled = false;
         let mut ran = false;
@@ -1046,7 +1155,7 @@ impl<S> Runtime<S> {
     /// Runs `f` with the state and an `Act` for it to write its requests in; marks the state
     /// changed, then does what was asked.
     fn act<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
-        let mut act = Act::new();
+        let mut act = Act::clicked(self.click_count);
         let r = f(&mut self.state, &mut act);
         self.state_changed();
         self.apply(act);
@@ -1268,6 +1377,10 @@ impl<S> Runtime<S> {
         if n.leaving {
             return false;
         }
+        if n.lift.is_some() {
+            // A held element is where the pointer has it, and is not under it.
+            return false;
+        }
         if n.props.overlay.as_deref().is_some_and(|o| o.passive) {
             // A tooltip is not there for the pointer.
             return false;
@@ -1287,7 +1400,18 @@ impl<S> Runtime<S> {
         path.push(i);
         // What is in the node is where its shift puts it: the point is that much the other way.
         let inner = Point::new(p.x - n.shift.0 as f32, p.y - n.shift.1 as f32);
-        for &c in n.children.iter().rev() {
+        // What is kept at the top of a scroll view is over what passes under it.
+        let stuck = n
+            .children
+            .iter()
+            .rev()
+            .filter(|&&c| self.nodes[c].nudge > 0.0);
+        let rest = n
+            .children
+            .iter()
+            .rev()
+            .filter(|&&c| self.nodes[c].nudge <= 0.0);
+        for &c in stuck.chain(rest) {
             // An overlay is not where it was written: it is found first, from the window.
             if self.nodes[c].props.overlay.is_none() && self.descend(c, inner, path) {
                 return true;
@@ -1478,6 +1602,10 @@ impl<S> Runtime<S> {
         fn walk<S>(nodes: &[Node<S>], i: usize, out: &mut Vec<usize>) {
             let n = &nodes[i];
             if n.props.disabled || n.leaving || (n.props.link.is_some() && n.frags.is_empty()) {
+                return;
+            }
+            // The suggestions under a field are not in the order Tab goes through.
+            if n.props.overlay.as_deref().is_some_and(|o| o.keep_focus) {
                 return;
             }
             if n.props.focusable {
@@ -1704,9 +1832,13 @@ impl<S> Runtime<S> {
                 || self.targets_stale
                 || self.settle_stale
                 || self.overlays_stale;
-            // Scroll views tell what they show once everything else is settled.
-            if !stale && !self.report_scrolls() {
-                return;
+            // Scroll views and fields tell what they show once everything else is settled.
+            if !stale {
+                let scrolled = self.report_scrolls();
+                let selected = self.report_selections();
+                if !scrolled && !selected {
+                    return;
+                }
             }
         }
     }
@@ -1717,14 +1849,23 @@ impl<S> Runtime<S> {
         if self.view_stale {
             self.stats.views_run += 1;
             let scrolls = self.scroll_snapshot();
+            let selections = self.selection_snapshot();
+            let pictures = self.picture_snapshot();
+            let drag = self.drag_view();
             let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
                 .with_focus(self.focus_path())
                 .with_scrolls(&scrolls)
+                .with_selections(&selections)
+                .with_pictures(&pictures)
+                .with_drag(drag.clone())
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();
             self.focus_asks = cx.take_asked();
             self.scroll_asks = cx.take_scroll_asked();
+            self.selection_asks = cx.take_selection_asked();
+            self.picture_asks = cx.take_picture_asked();
+            self.drag_seen = drag;
             self.add_overlays(&mut root);
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
@@ -1757,6 +1898,7 @@ impl<S> Runtime<S> {
                 self.select_in(key.as_str(), from, to);
             }
             if self.layout_stale {
+                self.sync_pictures();
                 self.stamp_lists();
                 self.layout();
                 self.layout_stale = false;
@@ -1782,6 +1924,9 @@ impl<S> Runtime<S> {
             self.a11y.stale = true;
             if self.settle() {
                 self.settle_stale = true;
+            }
+            if self.update_sticky() {
+                self.a11y.stale = true;
             }
             if self.overlays_moved() {
                 self.overlays_stale = true;
@@ -1951,6 +2096,7 @@ impl<S> Runtime<S> {
                 press.drag = None;
             }
         }
+        self.dnd_prune();
     }
 
     /// Places every node with flex layout and shapes the text to the width it got.
@@ -2068,7 +2214,9 @@ fn row_limits<S>(nodes: &[Node<S>], fonts: &mut FontSystem) -> Vec<RowLimit> {
         let Some(f) = n.props.field.as_deref().filter(|f| f.multiline) else {
             continue;
         };
-        if n.props.height != Len::Auto {
+        if n.props.height != Len::Auto
+            || (f.resize.is_some() && n.field.as_deref().is_some_and(|s| s.height.is_some()))
+        {
             continue;
         }
         let Some(&view) = n
@@ -2271,6 +2419,30 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
         st.min_size.height = tf::LengthPercentageAuto::length(min);
         if let Some(max) = max {
             st.max_size.height = tf::LengthPercentageAuto::length(max);
+        }
+    }
+    if let Some(f) = n.props.field.as_deref()
+        && let Some((min, max)) = f.resize
+    {
+        // A resizable area is no shorter and no taller than its limits, and as tall as it was
+        // dragged to.
+        st.min_size.height = tf::LengthPercentageAuto::length(min);
+        st.max_size.height = tf::LengthPercentageAuto::length(max);
+        if let Some(h) = n.field.as_deref().and_then(|s| s.height) {
+            st.size.height = tf::Dimension::length(h.clamp(min, max));
+        }
+    }
+    if n.props.image.is_some()
+        && let Some((w, h)) = n.picture.as_ref().map(|d| (d.width, d.height))
+        && h > 0
+    {
+        // A picture has its own proportions, and its own size when nothing else gives it one.
+        if st.aspect_ratio.is_none() {
+            st.aspect_ratio = Some(w as f32 / h as f32);
+        }
+        if st.size.width.is_auto() && st.size.height.is_auto() {
+            st.size.width = tf::Dimension::length(w as f32);
+            st.max_size.width = tf::LengthPercentageAuto::percent(1.0);
         }
     }
 }

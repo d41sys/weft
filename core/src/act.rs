@@ -62,14 +62,42 @@ pub(crate) enum Request {
 ///     )
 /// }
 /// ```
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Act {
     requests: Vec<Request>,
+    clicks: u8,
+}
+
+impl Default for Act {
+    fn default() -> Act {
+        Act::new()
+    }
 }
 
 impl Act {
     pub(crate) fn new() -> Act {
-        Act::default()
+        Act {
+            requests: Vec::new(),
+            clicks: 1,
+        }
+    }
+
+    /// An `Act` for a handler a click ran: `clicks` presses in a row.
+    pub(crate) fn clicked(clicks: u8) -> Act {
+        Act {
+            clicks: clicks.max(1),
+            ..Act::new()
+        }
+    }
+
+    /// How many presses in a row, at about the same place, the click that ran this handler
+    /// was: 1 for a single click, 2 for a double click, 3 for a triple. A handler that was not
+    /// run by the pointer (a key, an assistive tool, a script's `press`) counts as one. In
+    /// `on_press_with` a double click runs the handler twice, the second time with 2: an
+    /// element that does one thing for a click and another for two tests it there, or uses
+    /// `on_double_click` for the second only.
+    pub fn clicks(&self) -> u8 {
+        self.clicks
     }
 
     pub(crate) fn into_requests(self) -> Vec<Request> {

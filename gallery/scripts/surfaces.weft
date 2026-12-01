@@ -23,3 +23,12 @@ snapshot surfaces-light
 dark on
 settle
 snapshot surfaces-dark
+
+# Inset shadows lie inside the box and do not change its size (the window is made tall to
+# show the section under the fold).
+dark off
+size 1100 1300
+settle
+expect inset-top w = 72
+expect inset-all h = 48
+snapshot surfaces-inset-light

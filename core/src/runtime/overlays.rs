@@ -47,10 +47,19 @@ impl<S> Runtime<S> {
         self.top_layer.and_then(|id| self.index_of(id))
     }
 
-    /// Runs the `on_dismiss` of the overlay on top. False when there is none, or it has none.
+    /// Runs the `on_dismiss` of the overlay on top, or, when no overlay holds the focus, of the
+    /// last one that keeps it where it was. False when there is none, or it has none.
     pub(super) fn dismiss_top(&mut self) -> bool {
-        let Some(h) = self
-            .top_overlay()
+        let top = self.top_overlay().or_else(|| {
+            self.quiet_overlays().into_iter().rev().find(|&i| {
+                self.nodes[i]
+                    .props
+                    .overlay
+                    .as_deref()
+                    .is_some_and(|o| o.on_dismiss.is_some())
+            })
+        });
+        let Some(h) = top
             .and_then(|i| self.nodes[i].props.overlay.as_deref())
             .and_then(|o| o.on_dismiss.clone())
         else {
@@ -58,6 +67,45 @@ impl<S> Runtime<S> {
         };
         self.act(|s, a| h(s, a));
         true
+    }
+
+    /// The overlays that answer the pointer and leave the focus where it is (`no_focus`), the
+    /// ones on screen, in the order they are drawn.
+    pub(super) fn quiet_overlays(&self) -> Vec<usize> {
+        (1..self.nodes.len())
+            .filter(|&i| {
+                self.nodes[i]
+                    .props
+                    .overlay
+                    .as_deref()
+                    .is_some_and(|o| o.keep_focus)
+                    && !self.is_leaving(i)
+            })
+            .collect()
+    }
+
+    /// The press at `path` closes the overlays that keep the focus where it is, those it is not
+    /// on and that it is not on the anchor of; it goes on to what it is on.
+    pub(super) fn dismiss_quiet(&mut self, path: &[usize]) {
+        let mut handlers = Vec::new();
+        for i in self.quiet_overlays() {
+            if path.contains(&i) {
+                continue;
+            }
+            let Some(o) = self.nodes[i].props.overlay.as_deref() else {
+                continue;
+            };
+            let on_anchor = match &o.anchor {
+                Anchor::Key(k) => self.find_key(k.as_str()).is_some_and(|a| path.contains(&a)),
+                _ => false,
+            };
+            if let (false, Some(h)) = (on_anchor, o.on_dismiss.clone()) {
+                handlers.push(h);
+            }
+        }
+        for h in handlers {
+            self.act(|s, a| h(s, a));
+        }
     }
 
     /// Whether `n` is `ancestor` or in it.

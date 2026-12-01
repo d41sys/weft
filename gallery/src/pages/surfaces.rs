@@ -1,6 +1,6 @@
 //! Fills, borders, radii, shadows, opacity and clipping.
 
-use weft::{Align, Color, ColorExt, Theme, col, el, row, text};
+use weft::{Align, Color, ColorExt, Shadow, Theme, col, el, row, text};
 
 use crate::kit::{View, caption, ink_on, section, tag};
 
@@ -298,6 +298,53 @@ fn clipping(t: &Theme) -> View {
     )
 }
 
+/// Inset shadows: drawn inside the box, over its fill, as a pressed-in field or a well.
+fn inset(t: &Theme) -> View {
+    let c = &t.colors;
+    let ink = t.shadows.high.color.with_alpha(0.4);
+    let item = |key: &str, name: &str, shadows: Vec<Shadow>| {
+        labelled(
+            t,
+            name,
+            el().key(key)
+                .size(72.0, 48.0)
+                .radius(t.radii.medium)
+                .fill(c.raised)
+                .border(1.0, c.line)
+                .shadows(shadows),
+        )
+    };
+    section(
+        t,
+        "Inset shadow",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .child(item(
+                        "inset-top",
+                        "from the top",
+                        vec![Shadow::inset(0.0, 3.0, 6.0, 0.0, ink)],
+                    ))
+                    .child(item(
+                        "inset-all",
+                        "all round",
+                        vec![Shadow::inset(0.0, 0.0, 8.0, 0.0, ink)],
+                    ))
+                    .child(item(
+                        "inset-and-out",
+                        "inset + outer",
+                        vec![t.shadows.low, Shadow::inset(0.0, 2.0, 4.0, 0.0, ink)],
+                    )),
+            )
+            .child(caption(
+                t,
+                "An inset shadow lies on the fill and stays inside the border.",
+            )),
+    )
+}
+
 pub fn surfaces(t: &Theme) -> View {
     let s = &t.spacing;
     row()
@@ -320,6 +367,7 @@ pub fn surfaces(t: &Theme) -> View {
                 .gap(s.s4)
                 .child(borders(t))
                 .child(shadows(t))
-                .child(clipping(t)),
+                .child(clipping(t))
+                .child(inset(t)),
         )
 }

@@ -106,7 +106,7 @@ impl<S> Runtime<S> {
             .radius(th.radii.small)
             .shadow(th.shadows.mid)
             .max_w(width)
-            .child(text(words).font_size(th.text.sm.size).color(th.colors.page));
+            .child(text(words).font_size(th.text.tooltip).color(th.colors.page));
         if !self.reduced {
             // Reduced motion drops the fade; the delay before it shows is the same.
             let fade = Transition::fade(Motion::ease(th.motion.fast));

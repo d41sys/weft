@@ -60,6 +60,12 @@ pub(crate) struct Node<S> {
     /// Where what is in this node is drawn, from where layout put it: minus the offset of a
     /// scroll view, plus the start of the first row built in a list. Window space, logical px.
     pub shift: (f64, f64),
+    /// Where the pointer has taken the node, from its place, while it is held (`draggable`).
+    pub lift: Option<(f32, f32)>,
+    /// How far down a sticky node has been kept from its place (`sticky`), in px.
+    pub nudge: f32,
+    /// The decoded picture an `image` shows, once there is one.
+    pub picture: Option<Arc<weft_gfx::ImageData>>,
     /// The bytes of this text that the selection covers, when it is selectable text.
     pub selected: Option<std::ops::Range<usize>>,
     /// Where an overlay went, and what it was placed against.
@@ -90,6 +96,9 @@ impl<S> Node<S> {
             list: None,
             field: None,
             shift: (0.0, 0.0),
+            lift: None,
+            nudge: 0.0,
+            picture: None,
             selected: None,
             placed: None,
         }
@@ -128,8 +137,21 @@ impl<S> Node<S> {
     }
 
     /// The box as drawn, and the transform that carries it and what is in it to where it
-    /// shows, in its parent's space.
+    /// shows, in its parent's space: a held element is where the pointer has taken it, and
+    /// a sticky one where the scrolling has kept it.
     pub fn shape(&self) -> (Rect, Transform) {
+        let (rect, xf) = self.base_shape();
+        let (dx, dy) = self.carried();
+        if dx == 0.0 && dy == 0.0 {
+            (rect, xf)
+        } else {
+            (rect, xf.then(&Transform::translate(dx, dy)))
+        }
+    }
+
+    /// `shape` without what carries the node (`carried`): the box and the motion of the node
+    /// itself.
+    pub fn base_shape(&self) -> (Rect, Transform) {
         match &self.anim {
             Some(a) => a.shape(self.rect.origin()),
             None => (
@@ -137,6 +159,13 @@ impl<S> Node<S> {
                 motion::transform(self.rect, self.props.translate, self.props.scale),
             ),
         }
+    }
+
+    /// How far the node is carried from its place: by the pointer holding it, or by the
+    /// scrolling that keeps it in view (`sticky`).
+    pub fn carried(&self) -> (f32, f32) {
+        let (lx, ly) = self.lift.unwrap_or((0.0, 0.0));
+        (lx, ly + self.nudge)
     }
 }
 
@@ -177,6 +206,7 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
             _ => false,
         }
         && a.part == b.part
+        && a.image == b.image
         && match (&a.overlay, &b.overlay) {
             (None, None) => true,
             (Some(a), Some(b)) => a.layout_eq(b),

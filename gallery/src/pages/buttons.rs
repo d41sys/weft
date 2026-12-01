@@ -1,6 +1,6 @@
 //! Buttons and their states, a switch and a counter.
 
-use weft::{Act, Align, Justify, Role, Theme, col, row, text};
+use weft::{Act, Align, Cx, Justify, Reorder, Role, Theme, col, disclosure, move_item, row, text};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch, tag};
@@ -156,7 +156,86 @@ fn counter(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-pub fn buttons(s: &Gallery, t: &Theme) -> View {
+/// A box that tells how many clicks it was given, and a disclosure.
+fn clicks(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let c = &t.colors;
+    section(
+        t,
+        "Clicks and disclosure",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .key("tap-area")
+                    .role(Role::Button)
+                    .label("Click area")
+                    .focusable()
+                    .h(48.0)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .radius(t.radii.medium)
+                    .fill(c.sunken)
+                    .border(1.0, c.line)
+                    .child(text("Click or double-click here").color(c.text_body))
+                    .on_press_with(|s: &mut Gallery, a: &mut Act| {
+                        s.taps = format!("Click {}", a.clicks());
+                    })
+                    .on_double_click(|s: &mut Gallery| s.taps = "Double-click".into()),
+            )
+            .child(text(s.taps.clone()).key("taps").color(c.text_muted))
+            .child(disclosure(
+                cx,
+                "details",
+                text("What is a double-click?").color(c.text_strong),
+                s.details,
+                |s: &mut Gallery, open| s.details = open,
+                caption(
+                    t,
+                    "Two presses close together, in the same place. The second press carries \
+                     a click count of two.",
+                )
+                .key("details-body"),
+            )),
+    )
+}
+
+/// Items that move: by dragging one onto another, or with Alt and the arrows.
+fn reorder(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let c = &t.colors;
+    let order = Reorder::new("order", s.order.len(), |s: &mut Gallery, from, to| {
+        move_item(&mut s.order, from, to);
+    });
+    section(
+        t,
+        "Reorder",
+        col()
+            .gap(t.spacing.s2)
+            .children(s.order.iter().enumerate().map(|(i, name)| {
+                order.item(
+                    cx,
+                    i,
+                    name,
+                    row()
+                        .h(32.0)
+                        .align(Align::Center)
+                        .pad_xy(t.spacing.s3, 0.0)
+                        .radius(t.radii.medium)
+                        .fill(c.raised)
+                        .border(1.0, c.line)
+                        .child(text(name.clone()).color(c.text_body)),
+                )
+            }))
+            .child(caption(
+                t,
+                "Drag an item onto another, or focus one and press Alt and an arrow.",
+            )),
+    )
+}
+
+pub fn buttons(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let sp = &t.spacing;
     row()
         .gap(sp.s4)
@@ -168,7 +247,9 @@ pub fn buttons(s: &Gallery, t: &Theme) -> View {
                 .gap(sp.s4)
                 .child(kinds(t))
                 .child(disabled(t))
-                .child(focus(t)),
+                .child(focus(t))
+                .child(clicks(s, cx))
+                .child(reorder(s, cx)),
         )
         .child(
             col()

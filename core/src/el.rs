@@ -9,10 +9,12 @@ use weft_base::{Color, Point};
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 use crate::act::Act;
+use crate::dnd::ItemDrop;
 use crate::drops::DropEvent;
 use crate::field::{FieldProps, Part};
 use crate::grid::Track;
 use crate::icon::IconPaint;
+use crate::image::ImageSpec;
 use crate::list::ListSpec;
 use crate::motion::{Motion, Transition};
 use crate::nav::Nav;
@@ -30,6 +32,7 @@ pub(crate) type WheelHandler<S> = Rc<dyn Fn(&mut S, &mut Act, WheelEvent)>;
 pub(crate) type KeyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &KeyEvent) -> bool>;
 pub(crate) type DropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &DropEvent)>;
 pub(crate) type ScrollHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ScrollState)>;
+pub(crate) type ItemDropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &ItemDrop)>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,6 +139,19 @@ pub enum Role {
     Option,
     /// The part of a select that shows the choice and opens the list.
     ComboBox,
+    /// Words that are told as they appear, at once: an error, a warning. A change of what is in
+    /// it is announced by assistive tools (as `live(Live::Assertive)` does), and so is the whole
+    /// of one that appears after the tools have the tree.
+    Alert,
+    /// Words about how things are going that are told when the person is free: "3 results",
+    /// "Saved". A change of what is in it is announced politely (as `live(Live::Polite)` does),
+    /// and so is the whole of one that appears after the tools have the tree.
+    Status,
+    /// A part of the page the person opens and closes (`disclosure`).
+    Disclosure,
+    /// What a disclosure shows while it is closed, and what opens it: a button with an
+    /// expanded state.
+    Summary,
 }
 
 impl Role {
@@ -161,6 +177,10 @@ impl Role {
             Role::ListBox => "listbox",
             Role::Option => "option",
             Role::ComboBox => "combobox",
+            Role::Alert => "alert",
+            Role::Status => "status",
+            Role::Disclosure => "disclosure",
+            Role::Summary => "summary",
         }
     }
 }
@@ -186,22 +206,40 @@ pub enum Justify {
     SpaceEvenly,
 }
 
-/// A drop shadow under an element's box.
+/// A shadow of an element's box: cast outside it (a drop shadow, the default), or, with
+/// `inset`, cast inside it, as if the box were a hole in a lit surface (a field that is sunk
+/// into its card).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shadow {
     pub offset: Point,
     pub blur: f32,
     pub spread: f32,
     pub color: Color,
+    /// Drawn inside the box, over its fill and under its border, text and children.
+    pub inset: bool,
 }
 
 impl Shadow {
+    /// A drop shadow: `(dx, dy)` away from the box, blurred over `blur` px and grown by
+    /// `spread` on every side.
     pub fn new(dx: f32, dy: f32, blur: f32, spread: f32, color: Color) -> Shadow {
         Shadow {
             offset: Point::new(dx, dy),
             blur,
             spread,
             color,
+            inset: false,
+        }
+    }
+
+    /// A shadow inside the box. The light comes through a hole the size of the box moved by
+    /// `(dx, dy)` and shrunk by `spread` on every side; what is outside the hole is in
+    /// shadow, blurred over `blur` px. `inset(0.0, 1.0, 3.0, 0.0, color)` darkens the top
+    /// edge of a box more than the bottom. It is cut to the box's rounded shape.
+    pub fn inset(dx: f32, dy: f32, blur: f32, spread: f32, color: Color) -> Shadow {
+        Shadow {
+            inset: true,
+            ..Shadow::new(dx, dy, blur, spread, color)
         }
     }
 }
@@ -355,6 +393,18 @@ pub(crate) struct Props<S> {
     /// The most the tooltip is wide, in px; the text wraps at it.
     pub tooltip_w: Option<f32>,
     pub on_drop: Option<DropHandler<S>>,
+    /// Runs when the second press of a double click is let go on the element.
+    pub on_double_click: Option<Handler<S>>,
+    /// What the element carries when the person picks it up (`draggable`).
+    pub draggable: Option<String>,
+    /// Runs when something draggable is dropped on the element.
+    pub on_item_drop: Option<ItemDropHandler<S>>,
+    /// Stays at the top of the scroll view it is in while its place is scrolled past it.
+    pub sticky: bool,
+    /// For a grid: how many of its first rows (of cells) stick to the top as `sticky` does.
+    pub sticky_rows: usize,
+    /// `Some` for an element made by `image`.
+    pub image: Option<Box<ImageSpec>>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -447,6 +497,12 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             tooltip: None,
             tooltip_w: None,
             on_drop: None,
+            on_double_click: None,
+            draggable: None,
+            on_item_drop: None,
+            sticky: false,
+            sticky_rows: 0,
+            image: None,
         },
         children: Vec::new(),
         memo: None,
@@ -834,6 +890,22 @@ impl<S> El<S> {
     #[track_caller]
     pub fn on_press_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.p().on_press = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when the second press of a double click is let go on this element, or on something
+    /// inside it that has no such handler (the system counts a press in a row at about the same
+    /// place, within its double-click time, as the second). The first click of it ran
+    /// `on_press` as any click does; `Act::clicks` tells a handler which click it was in.
+    #[track_caller]
+    pub fn on_double_click(self, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.on_double_click_with(move |s, _| handler(s))
+    }
+
+    /// `on_double_click`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_double_click_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.p().on_double_click = Some(Rc::new(handler));
         self
     }
 
