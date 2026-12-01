@@ -2,10 +2,11 @@
 
 use std::ops::Range;
 
-use crate::el::Key;
+use crate::el::{Align, Key};
 use crate::files::{OpenOptions, SaveOptions};
 use crate::theme::{SchemeChoice, Theme};
-use weft_platform::ClipboardItem;
+use crate::window::{Opening, Window};
+use weft_platform::{ClipboardItem, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
 #[derive(Clone, Debug, PartialEq)]
@@ -19,14 +20,17 @@ pub(crate) enum Request {
     ReducedMotion(bool),
     ScrollIntoView(Key),
     ScrollToEnd(Key),
-    ScrollToRow(Key, usize),
+    ScrollToRow(Key, usize, Align),
     Copy(String),
     CopyRich(Box<ClipboardItem>),
     CopySelection { markdown: bool },
     ReplaceWord(Key, Range<usize>, String),
+    Select(Key, usize, usize),
     OpenPanel(String, OpenOptions),
     SavePanel(String, SaveOptions),
     OpenUrl(String),
+    OpenWindow(Opening),
+    CloseWindow(Option<WindowId>),
     Frame,
 }
 
@@ -125,12 +129,18 @@ impl Act {
         self.requests.push(Request::ScrollToEnd(key.into()));
     }
 
-    /// Scrolls the `list` with this key so that its row `index` is in view, built or not. A row
-    /// that is built comes in by as little movement as it takes; one that is not comes in at the
-    /// top of the view (a margin below it), with the rows after it to read. The rows around it
-    /// are built and measured as it goes, and the row stays in view when they are.
-    pub fn scroll_to_row(&mut self, list: impl Into<Key>, index: usize) {
-        self.requests.push(Request::ScrollToRow(list.into(), index));
+    /// Scrolls the `list` with this key to its row `index`, built or not: `Align::Start` puts the
+    /// top of the row at the top of the view, `Align::Center` the middle of the row in the middle
+    /// of the view, `Align::End` the bottom of the row at the bottom of the view; a list cannot
+    /// go past its ends, so a row near one of them lands where it can. `Align::Stretch` (the
+    /// default of a box) means the least movement: a row that is built comes in by as little as
+    /// it takes, with a margin (the theme's `s2`) at the edge it comes in by, and one that is not
+    /// comes in at the top of the view, a margin below it, with the rows after it to read. The
+    /// rows around the target are built and measured as it goes, and the row stays where it was
+    /// put when they are.
+    pub fn scroll_to_row(&mut self, list: impl Into<Key>, index: usize, align: Align) {
+        self.requests
+            .push(Request::ScrollToRow(list.into(), index, align));
     }
 
     /// Puts `text` on the clipboard as plain text. In a window that is the system's
@@ -175,6 +185,26 @@ impl Act {
             .push(Request::ReplaceWord(key.into(), range, text.into()));
     }
 
+    /// Puts the caret of the text field or area with this key at byte `at` of its text, and ends
+    /// any selection there. It moves no focus: a field that has none keeps its caret where it was
+    /// put for when it gets it (`focus` asks for the focus, in this handler or another, and a
+    /// caret put in the same handler after `focus` holds against a field that selects all on
+    /// focus). It is done once the view has run with the handler's change of state, so it can be
+    /// the caret in a text that change sets (`value`): after filling a field, `set_caret(key,
+    /// text.len())` puts the caret at the end, `set_caret(key, 0)` at the start. An offset past
+    /// the text, or inside a letter or a cluster, is moved back to the place before it. The field
+    /// shows the caret in view, scrolling to it. Dropped when no field has the key then.
+    pub fn set_caret(&mut self, key: impl Into<Key>, at: usize) {
+        self.requests.push(Request::Select(key.into(), at, at));
+    }
+
+    /// Selects bytes `from..to` of the text of the field with this key, with the caret at `to`
+    /// (a `from` after `to` selects backwards). Like `set_caret` it moves no focus and waits for
+    /// the view to have run with the handler's change of state.
+    pub fn set_selection(&mut self, key: impl Into<Key>, from: usize, to: usize) {
+        self.requests.push(Request::Select(key.into(), from, to));
+    }
+
     /// Shows the system's open panel. The answer, which is what was chosen or that the person
     /// cancelled, comes later, tagged with `tag`, to the function given to
     /// `Runtime::on_file_choice`: nothing waits for it here.
@@ -193,6 +223,23 @@ impl Act {
     /// address is dropped, as is one the system finds nothing to open with; nothing says so.
     pub fn open_url(&mut self, url: impl Into<String>) {
         self.requests.push(Request::OpenUrl(url.into()));
+    }
+
+    /// Opens `window`: it appears on the event loop of the app with its own state and view. A
+    /// window that is open already is left as it is.
+    pub fn open_window<T: 'static>(&mut self, window: &Window<T>) {
+        self.requests.push(Request::OpenWindow(window.opening()));
+    }
+
+    /// Closes the window with this id, as if the person had closed it. An id that is not open
+    /// is ignored. The app ends when the last window closes.
+    pub fn close_window(&mut self, id: WindowId) {
+        self.requests.push(Request::CloseWindow(Some(id)));
+    }
+
+    /// Closes the window this handler belongs to.
+    pub fn close(&mut self) {
+        self.requests.push(Request::CloseWindow(None));
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a

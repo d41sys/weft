@@ -247,7 +247,7 @@ impl<S> Runtime<S> {
                 theme,
                 ..
             } = &mut *self;
-            let mono = theme.text.family_mono;
+            let mono = crate::rich::Families::of(&theme.text);
             let placement = nodes[i]
                 .props
                 .overlay
@@ -285,7 +285,7 @@ fn place_one<S>(
     caches: &mut [TextCache],
     fonts: &mut weft_text::FontSystem,
     stats: &mut crate::shaping::Stats,
-    mono: &'static str,
+    mono: crate::rich::Families,
 ) -> Option<place::Side> {
     let cap = Size::new(
         (window.w - 2.0 * placement.margin).max(0.0),
@@ -316,6 +316,16 @@ fn place_one<S>(
             height: AvailableSpace::MaxContent,
         };
         solve(&mut tree, root, open, nodes, caches, fonts, stats, mono);
+        let most = nodes[i].props.max_w.map_or(max.w, |w| w.min(max.w));
+        if tree.layout(root).expect("the root was placed").size.width >= most - 0.01 {
+            // Held to its most width: its text was measured on one line and the height that
+            // came of it is too small. Taffy sizes a box from its content before it clamps, so
+            // lay it out again at the width it was held to, now definite.
+            let mut style = tree.style(root).expect("the root has a style").clone();
+            style.size.width = tf::Dimension::length(most);
+            tree.set_style(root, style).expect("the root is there");
+            solve(&mut tree, root, open, nodes, caches, fonts, stats, mono);
+        }
         let l = tree.layout(root).expect("the root was placed");
         let size = Size::new(l.size.width, l.size.height);
         let (rect, side, fits, room) = match anchor {

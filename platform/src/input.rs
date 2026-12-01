@@ -23,8 +23,15 @@
 //! they take. A call that comes while the host holds the scene (the system asking in reply to
 //! something the host did) gets the answer of a view with no text: nothing marked, nothing
 //! found.
+//!
+//! Every window has a view of its own and is a client of its own: what the system calls on a
+//! view reaches the scene of that view's window, and what the host says (that a field takes text,
+//! that marked text is to be dropped) goes to the view it names (`View`). A window that is
+//! closed is no client any more, and what the system still asks of its view gets the answer of a
+//! view with no text.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
@@ -52,10 +59,20 @@ pub(crate) const CONTROL: usize = 1 << 18;
 pub(crate) const OPTION: usize = 1 << 19;
 pub(crate) const COMMAND: usize = 1 << 20;
 
+/// A window's view as the host names it: the address of the view, which the client keeps alive
+/// for as long as the window is a client.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct View(usize);
+
 struct Client {
     scene: Rc<RefCell<dyn Scene>>,
     window: Arc<Window>,
-    view: Retained<AnyObject>,
+    /// Held so that the address that names the view is not given to another object.
+    _view: Retained<AnyObject>,
+    /// Something takes text now: keys are offered to the input method.
+    enabled: Cell<bool>,
+    /// Text came in since the host last drew.
+    activity: Cell<bool>,
 }
 
 /// What the input method did with the key being offered to it.
@@ -68,49 +85,55 @@ struct Outcome {
 }
 
 thread_local! {
-    static CLIENT: RefCell<Option<Client>> = const { RefCell::new(None) };
-    /// Something takes text now: keys are offered to the input method.
-    static ENABLED: Cell<bool> = const { Cell::new(false) };
-    /// Text came in since the host last drew.
-    static ACTIVITY: Cell<bool> = const { Cell::new(false) };
+    static CLIENTS: RefCell<HashMap<View, Rc<Client>>> = RefCell::new(HashMap::new());
     static OUTCOME: Cell<Outcome> = const { Cell::new(Outcome { touched: false, forward: false }) };
     /// Shift is held on the key being offered to the input method.
     static SHIFT_HELD: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Puts the view of `window` in charge of answering the text input protocol from `scene`.
-/// False when the window's view is not the one this is made for.
-pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> bool {
-    let Ok(handle) = window.window_handle() else {
-        return false;
-    };
+/// Puts the view of `window` in charge of answering the text input protocol from `scene`, and
+/// names it. `None` when the window's view is not the one this is made for.
+pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> Option<View> {
+    let handle = window.window_handle().ok()?;
     let RawWindowHandle::AppKit(h) = handle.as_raw() else {
-        return false;
+        return None;
     };
     // SAFETY: the handle's view is the window's content view, which lives as long as the window.
     let view: &AnyObject = unsafe { h.ns_view.cast::<AnyObject>().as_ref() };
     if !is_winit_view(view.class()) {
-        return false;
+        return None;
     }
-    let Some(class) = subclass(view.class()) else {
-        return false;
-    };
+    let class = subclass(view.class())?;
+    // The class is made once, for the first view; a view of another class is not given it.
+    if !class
+        .superclass()
+        .is_some_and(|s| std::ptr::eq(s, view.class()))
+    {
+        return None;
+    }
     // SAFETY: the class is a subclass of the view's, adds no variable, and overrides methods
     // with the signatures they have (checked when they are added).
     unsafe { AnyObject::set_class(view, class) };
     // SAFETY: `view` is a live object; retained, it outlives the window's use of it.
-    let Some(view) = (unsafe { Retained::retain(view as *const AnyObject as *mut AnyObject) })
-    else {
-        return false;
-    };
-    CLIENT.with(|c| {
-        *c.borrow_mut() = Some(Client {
-            scene,
-            window: Arc::clone(window),
-            view,
-        });
+    let retained = unsafe { Retained::retain(view as *const AnyObject as *mut AnyObject) }?;
+    let key = View(view as *const AnyObject as usize);
+    let client = Rc::new(Client {
+        scene,
+        window: Arc::clone(window),
+        _view: retained,
+        enabled: Cell::new(false),
+        activity: Cell::new(false),
     });
-    true
+    CLIENTS.with(|c| c.borrow_mut().insert(key, client));
+    Some(key)
+}
+
+/// The window of `view` is gone: what the system asks of the view reaches no scene any more,
+/// and the hold on the window and the scene is let go.
+pub(crate) fn uninstall(view: View) {
+    // Let go after the map is released, in case dropping the client calls the view.
+    let client = CLIENTS.with(|c| c.borrow_mut().remove(&view));
+    drop(client);
 }
 
 /// Whether `class` is the window's view class, or a subclass of it: the adapter for assistive
@@ -186,37 +209,39 @@ fn subclass(superclass: &AnyClass) -> Option<&'static AnyClass> {
 
 // ---- What the host does ----
 
-/// Turns the offering of keys to the input method on or off: on while something takes text.
-pub(crate) fn set_enabled(on: bool) {
-    ENABLED.set(on);
+/// Turns the offering of keys to the input method of `view` on or off: on while something in
+/// its window takes text.
+pub(crate) fn set_enabled(view: View, on: bool) {
+    if let Some(client) = client(view) {
+        client.enabled.set(on);
+    }
 }
 
-/// Whether text came in from the input method since this was last asked.
-pub(crate) fn take_activity() -> bool {
-    ACTIVITY.replace(false)
+/// Whether text came in from the input method of `view` since this was last asked.
+pub(crate) fn take_activity(view: View) -> bool {
+    client(view).is_some_and(|c| c.activity.replace(false))
 }
 
-/// The input method is told to drop what it has marked: the scene dropped it.
-pub(crate) fn discard_marked() {
-    with_context(|ctx| {
+/// The input method of `view` is told to drop what it has marked: the scene dropped it.
+pub(crate) fn discard_marked(view: View) {
+    with_context(view, |ctx| {
         // SAFETY: a plain message to the view's input context.
         let _: () = unsafe { msg_send![ctx, discardMarkedText] };
     });
 }
 
-/// The input method is told that where its candidates go changed.
-pub(crate) fn invalidate_coordinates() {
-    with_context(|ctx| {
+/// The input method of `view` is told that where its candidates go changed.
+pub(crate) fn invalidate_coordinates(view: View) {
+    with_context(view, |ctx| {
         // SAFETY: as above.
         let _: () = unsafe { msg_send![ctx, invalidateCharacterCoordinates] };
     });
 }
 
-fn with_context(f: impl FnOnce(&AnyObject)) {
-    let view = CLIENT.with(|c| c.borrow().as_ref().map(|c| c.view.clone()));
-    let Some(view) = view else { return };
+fn with_context(view: View, f: impl FnOnce(&AnyObject)) {
+    let Some(client) = client(view) else { return };
     // SAFETY: `inputContext` is a plain getter that may return nothing.
-    let ctx: Option<Retained<AnyObject>> = unsafe { msg_send_id![&*view, inputContext] };
+    let ctx: Option<Retained<AnyObject>> = unsafe { msg_send_id![&*client._view, inputContext] };
     if let Some(ctx) = ctx {
         f(&ctx);
     }
@@ -224,24 +249,31 @@ fn with_context(f: impl FnOnce(&AnyObject)) {
 
 // ---- Reaching the scene ----
 
-/// Runs `f` on the scene; `None` when there is none or the host holds it.
-fn with_scene<R>(f: impl FnOnce(&mut dyn Scene) -> R) -> Option<R> {
-    CLIENT.with(|c| {
-        let c = c.borrow();
-        let client = c.as_ref()?;
-        let mut scene = client.scene.try_borrow_mut().ok()?;
-        Some(f(&mut *scene))
-    })
+/// The client of `view`; `None` when its window is gone.
+fn client(view: View) -> Option<Rc<Client>> {
+    CLIENTS.with(|c| c.borrow().get(&view).cloned())
 }
 
-/// The scene changed: a frame is wanted, and the next is of text that just came in.
-fn changed() {
-    ACTIVITY.set(true);
-    CLIENT.with(|c| {
-        if let Some(c) = c.borrow().as_ref() {
-            c.window.request_redraw();
-        }
-    });
+/// The client of the view the system called, which is `this`.
+fn client_of(this: *const AnyObject) -> Option<Rc<Client>> {
+    client(View(this as usize))
+}
+
+/// Runs `f` on the scene of the window of the view `this`; `None` when there is none or the host
+/// holds it.
+fn with_scene<R>(this: *const AnyObject, f: impl FnOnce(&mut dyn Scene) -> R) -> Option<R> {
+    let client = client_of(this)?;
+    let mut scene = client.scene.try_borrow_mut().ok()?;
+    Some(f(&mut *scene))
+}
+
+/// The scene of the view `this` changed: a frame of its window is wanted, and the next is of
+/// text that just came in.
+fn changed(this: *const AnyObject) {
+    if let Some(client) = client_of(this) {
+        client.activity.set(true);
+        client.window.request_redraw();
+    }
 }
 
 fn touched() {
@@ -280,20 +312,20 @@ fn ns_range(r: Option<Range<usize>>) -> NSRange {
 
 // ---- The protocol ----
 
-extern "C" fn has_marked_text(_this: *mut AnyObject, _: Sel) -> Bool {
-    Bool::new(with_scene(|s| s.ime_marked_range().is_some()).unwrap_or(false))
+extern "C" fn has_marked_text(this: *mut AnyObject, _: Sel) -> Bool {
+    Bool::new(with_scene(this, |s| s.ime_marked_range().is_some()).unwrap_or(false))
 }
 
-extern "C" fn marked_range(_this: *mut AnyObject, _: Sel) -> NSRange {
-    ns_range(with_scene(|s| s.ime_marked_range()).flatten())
+extern "C" fn marked_range(this: *mut AnyObject, _: Sel) -> NSRange {
+    ns_range(with_scene(this, |s| s.ime_marked_range()).flatten())
 }
 
-extern "C" fn selected_range(_this: *mut AnyObject, _: Sel) -> NSRange {
-    ns_range(with_scene(|s| s.ime_selected_range()).flatten())
+extern "C" fn selected_range(this: *mut AnyObject, _: Sel) -> NSRange {
+    ns_range(with_scene(this, |s| s.ime_selected_range()).flatten())
 }
 
 extern "C" fn set_marked_text(
-    _this: *mut AnyObject,
+    this: *mut AnyObject,
     _: Sel,
     string: *mut AnyObject,
     selected: NSRange,
@@ -304,20 +336,20 @@ extern "C" fn set_marked_text(
     // With no caret named, it is at the end of the marked text.
     let selected = range_of(selected).unwrap_or(usize::MAX..usize::MAX);
     let replace = range_of(replacement);
-    if with_scene(|s| s.ime_marked(&text, selected, replace)).is_some() {
-        changed();
+    if with_scene(this, |s| s.ime_marked(&text, selected, replace)).is_some() {
+        changed(this);
     }
 }
 
-extern "C" fn unmark_text(_this: *mut AnyObject, _: Sel) {
+extern "C" fn unmark_text(this: *mut AnyObject, _: Sel) {
     touched();
-    if with_scene(|s| s.ime_unmark()).is_some() {
-        changed();
+    if with_scene(this, |s| s.ime_unmark()).is_some() {
+        changed(this);
     }
 }
 
 extern "C" fn insert_text(
-    _this: *mut AnyObject,
+    this: *mut AnyObject,
     _: Sel,
     string: *mut AnyObject,
     replacement: NSRange,
@@ -329,12 +361,12 @@ extern "C" fn insert_text(
     }
     touched();
     let replace = range_of(replacement);
-    if with_scene(|s| s.ime_insert(&text, replace)).is_some() {
-        changed();
+    if with_scene(this, |s| s.ime_insert(&text, replace)).is_some() {
+        changed(this);
     }
 }
 
-extern "C" fn do_command(_this: *mut AnyObject, _: Sel, command: Sel) {
+extern "C" fn do_command(this: *mut AnyObject, _: Sel, command: Sel) {
     touched();
     let name = command.name();
     let name = if SHIFT_HELD.get() {
@@ -342,8 +374,8 @@ extern "C" fn do_command(_this: *mut AnyObject, _: Sel, command: Sel) {
     } else {
         name
     };
-    match with_scene(|s| s.ime_command(name)) {
-        Some(true) => changed(),
+    match with_scene(this, |s| s.ime_command(name)) {
+        Some(true) => changed(this),
         _ => OUTCOME.with(|o| {
             let mut v = o.get();
             v.forward = true;
@@ -363,7 +395,7 @@ fn with_shift(command: &str) -> &str {
 }
 
 extern "C" fn attributed_substring(
-    _this: *mut AnyObject,
+    this: *mut AnyObject,
     _: Sel,
     range: NSRange,
     actual: *mut NSRange,
@@ -371,7 +403,7 @@ extern "C" fn attributed_substring(
     let Some(r) = range_of(range) else {
         return std::ptr::null_mut();
     };
-    let Some(Some((text, found))) = with_scene(|s| s.ime_text(r)) else {
+    let Some(Some((text, found))) = with_scene(this, |s| s.ime_text(r)) else {
         return std::ptr::null_mut();
     };
     if !actual.is_null() {
@@ -398,7 +430,7 @@ extern "C" fn character_index_for_point(this: *mut AnyObject, _: Sel, screen: NS
         msg_send![this, convertPoint: in_window, fromView: None::<&AnyObject>]
     };
     let at = weft_base::Point::new(at.x as f32, at.y as f32);
-    with_scene(|s| s.ime_index_at(at))
+    with_scene(this, |s| s.ime_index_at(at))
         .flatten()
         .unwrap_or(NOT_FOUND)
 }
@@ -409,7 +441,7 @@ extern "C" fn first_rect(
     range: NSRange,
     actual: *mut NSRange,
 ) -> NSRect {
-    let found = with_scene(|s| {
+    let found = with_scene(this, |s| {
         let range = range_of(range).unwrap_or_else(|| {
             let at = s.ime_selected_range().map_or(0, |r| r.end);
             at..at
@@ -449,7 +481,7 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
     let flags: usize = unsafe { msg_send![event, modifierFlags] };
     let mods = mods_of(flags);
     // A chord with Command or Control is a shortcut: it does not compose.
-    if ENABLED.get() && !mods.cmd && !mods.ctrl {
+    if client_of(this).is_some_and(|c| c.enabled.get()) && !mods.cmd && !mods.ctrl {
         OUTCOME.set(Outcome::default());
         SHIFT_HELD.set(mods.shift);
         // SAFETY: the system's own way to offer a key to the input method; it calls the
@@ -460,7 +492,7 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
         }
         SHIFT_HELD.set(false);
         let outcome = OUTCOME.replace(Outcome::default());
-        let composing = with_scene(|s| s.ime_marked_range().is_some()).unwrap_or(false);
+        let composing = with_scene(this, |s| s.ime_marked_range().is_some()).unwrap_or(false);
         // Text, a command and the keys an input method keeps for itself (it said nothing, but is
         // composing) are done with; the others are keys.
         if (outcome.touched && !outcome.forward) || (!outcome.touched && composing) {
@@ -470,8 +502,8 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
     let Some(key) = key_name(event, mods) else {
         return;
     };
-    if with_scene(|s| s.key_down(&KeyEvent { key, mods })).is_some() {
-        changed();
+    if with_scene(this, |s| s.key_down(&KeyEvent { key, mods })).is_some() {
+        changed(this);
     }
 }
 
@@ -485,7 +517,7 @@ fn mods_of(flags: usize) -> Mods {
 }
 
 /// The name of a key that is not a character, by the code of the key.
-fn named_key(code: u16) -> Option<&'static str> {
+pub(crate) fn named_key(code: u16) -> Option<&'static str> {
     Some(match code {
         36 | 76 => "Enter",
         48 => "Tab",

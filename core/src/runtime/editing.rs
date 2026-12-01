@@ -228,6 +228,37 @@ impl<S> Runtime<S> {
         true
     }
 
+    /// Puts the selection of the field with this key from byte `from` to byte `to` (the caret
+    /// is at `to`), without moving the focus: a caret in a field with no focus is kept for when
+    /// it has it. A composition in the field ends. False when no field has the key.
+    pub(super) fn select_in(&mut self, key: &str, from: usize, to: usize) -> bool {
+        let Some(fi) = self
+            .find_key(key)
+            .filter(|&i| self.nodes[i].field.is_some())
+        else {
+            return false;
+        };
+        self.cancel_composition(fi);
+        self.edit_field(fi, |b, _, _| b.set_selection(from, to));
+        true
+    }
+
+    /// Puts the caret of the field with this key at byte `at` of its text, and ends any
+    /// selection (`Act::set_caret` in a handler, which waits for the view). It moves no focus.
+    /// False when no field has the key.
+    pub fn set_caret(&mut self, key: &str, at: usize) -> bool {
+        self.select_range(key, at, at)
+    }
+
+    /// Selects bytes `from..to` of the text of the field with this key, with the caret at `to`,
+    /// and moves no focus. False when no field has the key.
+    pub fn select_range(&mut self, key: &str, from: usize, to: usize) -> bool {
+        self.ensure_layout();
+        let done = self.select_in(key, from, to);
+        self.ensure_layout();
+        done
+    }
+
     // ---- Composition ----
 
     /// Ends a composition in field `fi` without a change to the text.

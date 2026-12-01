@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use super::Runtime;
 use super::scrolling::ReqKind;
 use crate::cx::Cx;
-use crate::el::{El, Key, Len, Props, el};
+use crate::el::{Align, El, Key, Len, Props, el};
 use crate::keep::{self, NodeId};
 use crate::list::{ListSpec, ListState, MAX_BUILT};
 use crate::scroll::into_view;
@@ -341,8 +341,10 @@ impl<S> Runtime<S> {
             return false;
         }
 
-        let cx =
-            Cx::new(&self.theme, self.size, self.scale, self.reduced).with_focus(self.focus_path());
+        let scrolls = self.scroll_snapshot();
+        let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
+            .with_focus(self.focus_path())
+            .with_scrolls(&scrolls);
         let mut jobs: HashMap<NodeId, Vec<El<S>>> = HashMap::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();
         let mut holders: Vec<HashSet<usize>> = Vec::new();
@@ -403,6 +405,11 @@ impl<S> Runtime<S> {
         for ask in cx.take_asked() {
             if !self.focus_asks.contains(&ask) {
                 self.focus_asks.push(ask);
+            }
+        }
+        for ask in cx.take_scroll_asked() {
+            if !self.scroll_asks.contains(&ask) {
+                self.scroll_asks.push(ask);
             }
         }
 
@@ -492,7 +499,7 @@ impl<S> Runtime<S> {
     /// One step toward showing row `row` of the list with this key: the view moves to where the
     /// row is, built or not. True when it is not built yet, so the step is to be made again once
     /// it is, with its true height.
-    pub(super) fn scroll_to_row_step(&mut self, key: &Key, row: usize) -> bool {
+    pub(super) fn scroll_to_row_step(&mut self, key: &Key, row: usize, align: Align) -> bool {
         let Some(li) = self
             .find_key(key.as_str())
             .filter(|&i| self.nodes[i].list.is_some())
@@ -516,18 +523,25 @@ impl<S> Runtime<S> {
         );
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let margin = f64::from(self.theme.spacing.s2);
+        let view = f64::from(sc.view.1);
         // A row that is not built is far from the view: it comes in at the top, with the rows after
-        // it to read. One that is built comes in by the least movement, as any element does.
-        let y = if built.is_some() {
-            into_view(sc.y, f64::from(sc.view.1), top, h, margin)
-        } else {
-            top - margin
+        // it to read. One that is built comes in by the least movement, as any element does. When
+        // the place is named, the row goes there, from what its height is now: the step is made
+        // again once it is built and measured.
+        let y = match align {
+            Align::Start => top,
+            Align::Center => top + h / 2.0 - view / 2.0,
+            Align::End => top + h - view,
+            Align::Stretch if built.is_some() => into_view(sc.y, view, top, h, margin),
+            Align::Stretch => top - margin,
         };
         let x = sc.x;
         self.set_offset(si, x, y);
         match built {
             Some(c) => {
-                self.bring_into_view(c);
+                if align == Align::Stretch {
+                    self.bring_into_view(c);
+                }
                 false
             }
             None => true,
@@ -535,7 +549,7 @@ impl<S> Runtime<S> {
     }
 
     /// Asks for row `row` of the list with this key to be shown (`Act::scroll_to_row`).
-    pub(super) fn request_row(&mut self, key: Key, row: usize) {
-        self.request_scroll(ReqKind::Row(key, row, 0));
+    pub(super) fn request_row(&mut self, key: Key, row: usize, align: Align) {
+        self.request_scroll(ReqKind::Row(key, row, align, 0));
     }
 }

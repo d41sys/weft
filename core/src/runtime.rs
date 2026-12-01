@@ -15,7 +15,7 @@ use weft_platform::ClipboardItem;
 use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
-use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE};
+use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk};
 use crate::el::{
     Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, KeyHandler, Len,
     Mods, Props, Role, WheelEvent,
@@ -45,9 +45,12 @@ mod scrolling;
 mod selecting;
 mod spelling;
 mod tips;
+mod windowing;
 
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
+pub use windowing::HotKeyId;
+use windowing::HotKeys;
 
 /// Text that wraps at `width` may not fit by the last float bit; this much slack keeps a line
 /// that was measured to fit from wrapping when it is laid out again at that width.
@@ -127,6 +130,16 @@ pub struct Runtime<S> {
     pointer: Option<Point>,
     /// A focus request that could not be met yet: tried again when the view next runs.
     pending_focus: Option<Key>,
+    /// Carets and selections handlers asked for, put where they say once the view has run with
+    /// the text they were asked in: the field, the start and the end.
+    pending_selects: Vec<(Key, usize, usize)>,
+    /// The window this runtime is shown in, and the flag its `Window` reads (none for the first).
+    window_id: weft_platform::WindowId,
+    open: Option<Rc<std::cell::Cell<bool>>>,
+    /// The windows it opened, and the host's way of opening them.
+    children: crate::window::Children,
+    /// The system-wide chords it registered.
+    hotkeys: HotKeys,
     /// What handlers asked of the scroll views, done when there is a layout with what it names.
     scroll_reqs: Vec<ScrollReq>,
     /// The scroll views' offsets, sizes and rows are to be settled against the layout.
@@ -163,6 +176,8 @@ pub struct Runtime<S> {
     key_window: Option<KeyHandler<S>>,
     /// The questions the last run of the view asked about the focus, and the answers it got.
     focus_asks: Vec<Ask>,
+    /// The questions the last run of the view asked about scroll views, and the answers it got.
+    scroll_asks: Vec<ScrollAsk>,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
@@ -228,6 +243,11 @@ impl<S> Runtime<S> {
             choice: SchemeChoice::System,
             pointer: None,
             pending_focus: None,
+            pending_selects: Vec::new(),
+            window_id: weft_platform::WindowId::MAIN,
+            open: None,
+            children: Default::default(),
+            hotkeys: Default::default(),
             scroll_reqs: Vec::new(),
             settle_stale: false,
             rows_force: false,
@@ -246,6 +266,7 @@ impl<S> Runtime<S> {
             proxy: Arc::new(Shared::new()),
             key_window: None,
             focus_asks: Vec::new(),
+            scroll_asks: Vec::new(),
             hidden: false,
             layers: Vec::new(),
             top_layer: None,
@@ -1053,12 +1074,13 @@ impl<S> Runtime<S> {
                 Request::ReducedMotion(on) => self.set_reduced_motion(on),
                 Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
-                Request::ScrollToRow(key, row) => self.request_row(key, row),
+                Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),
                 Request::Copy(text) => self.copy(text),
                 Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopySelection { markdown } => {
                     self.copy_selected(markdown);
                 }
+                Request::Select(key, from, to) => self.pending_selects.push((key, from, to)),
                 Request::ReplaceWord(key, range, text) => {
                     self.replace_word(key.as_str(), range, &text);
                 }
@@ -1076,6 +1098,8 @@ impl<S> Runtime<S> {
                     });
                 }
                 Request::OpenUrl(url) => self.open_link(url),
+                Request::OpenWindow(opening) => self.open_asked(opening),
+                Request::CloseWindow(id) => self.close_asked(id),
             }
         }
     }
@@ -1664,12 +1688,13 @@ impl<S> Runtime<S> {
                 let path = self.path_at(p);
                 self.follow(&path);
             }
-            if !(self.view_stale
+            let stale = self.view_stale
                 || self.layout_stale
                 || self.targets_stale
                 || self.settle_stale
-                || self.overlays_stale)
-            {
+                || self.overlays_stale;
+            // Scroll views tell what they show once everything else is settled.
+            if !stale && !self.report_scrolls() {
                 return;
             }
         }
@@ -1680,12 +1705,15 @@ impl<S> Runtime<S> {
         let mut relaid = false;
         if self.view_stale {
             self.stats.views_run += 1;
+            let scrolls = self.scroll_snapshot();
             let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
                 .with_focus(self.focus_path())
+                .with_scrolls(&scrolls)
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();
             self.focus_asks = cx.take_asked();
+            self.scroll_asks = cx.take_scroll_asked();
             self.add_overlays(&mut root);
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
@@ -1713,6 +1741,9 @@ impl<S> Runtime<S> {
             }
             if let Some(key) = self.pending_focus.take() {
                 self.try_focus(key.as_str());
+            }
+            for (key, from, to) in std::mem::take(&mut self.pending_selects) {
+                self.select_in(key.as_str(), from, to);
             }
             if self.layout_stale {
                 self.stamp_lists();
@@ -1772,7 +1803,7 @@ impl<S> Runtime<S> {
             translate: p.translate,
             scale: p.scale,
             opacity: p.opacity.clamp(0.0, 1.0) * if self.shown(i) { 1.0 } else { 0.0 },
-            radius: p.radius,
+            radius: p.radii,
             fill: paint::fill_target(n, disabled),
             border: p.border.filter(|(w, _)| *w > 0.0).map(|(_, c)| c),
             text: p
@@ -1925,7 +1956,7 @@ impl<S> Runtime<S> {
             theme,
             ..
         } = self;
-        let mono = theme.text.family_mono;
+        let mono = rich::Families::of(&theme.text);
         let limits = row_limits(nodes, fonts);
         let mut caches: Vec<TextCache> = nodes
             .iter_mut()
@@ -1975,7 +2006,7 @@ fn solve<S>(
     caches: &mut [TextCache],
     fonts: &mut FontSystem,
     stats: &mut Stats,
-    mono: &'static str,
+    mono: rich::Families,
 ) {
     let _ = tree.compute_layout_with_measure(
         root,
@@ -2057,7 +2088,7 @@ fn shape<S>(
     stats: &mut Stats,
     cache: &mut TextCache,
     p: &Props<S>,
-    mono: &'static str,
+    mono: rich::Families,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
     cache.layout(fonts, stats, &Spec::of(p, mono), max_width)
@@ -2267,7 +2298,7 @@ fn collect<S>(
     caches: &mut [TextCache],
     fonts: &mut FontSystem,
     stats: &mut Stats,
-    mono: &'static str,
+    mono: rich::Families,
     i: usize,
     origin: Point,
     ids: &[taffy::NodeId],

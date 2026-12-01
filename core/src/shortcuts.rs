@@ -64,6 +64,14 @@ impl Chord {
         Ok(Chord { key, mods })
     }
 
+    /// The key event this chord is: what the system's hot keys are registered by.
+    pub(crate) fn to_event(&self) -> KeyEvent {
+        KeyEvent {
+            key: self.key.clone(),
+            mods: self.mods,
+        }
+    }
+
     /// Whether this key event is the chord. Modifiers must be the same; a symbol typed with
     /// Shift (`?`) already says it, so Shift is not asked for those.
     pub fn matches(&self, ev: &KeyEvent) -> bool {

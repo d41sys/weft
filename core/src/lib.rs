@@ -63,6 +63,15 @@
 //! dragged onto the window (a script or test sends them with `Runtime::drop_files`);
 //! `Act::open_url` opens a link in the person's default handler; `Shortcuts` is a table of chords
 //! and actions, set with `Runtime::set_shortcuts`, whose chords a menu shows.
+//!
+//! A scroll view says where it is: `El::on_scroll` and `Cx::scroll` give a [`ScrollState`] (offset,
+//! content, viewport, at the end), and `Act::scroll_to_row` takes an [`Align`]. `Act::set_caret`
+//! and `Act::set_selection` place a field's caret without moving the focus. `El::radius_corners`
+//! rounds each corner by itself, `El::letter_spacing` spaces letters and [`Family`] picks the
+//! text, serif or monospace family of the theme. `El::tooltip_max_width` sets where a tooltip
+//! wraps, and a disabled element shows its tooltip. A [`Window`] is another window over its own
+//! state and view (`Act::open_window`, `Act::close_window`, `Act::close`), and
+//! `Runtime::register_hotkey` registers a chord of the system that works in any program.
 
 mod a11y;
 mod act;
@@ -94,6 +103,7 @@ mod shortcuts;
 mod spell;
 mod theme;
 mod tree_text;
+mod window;
 
 pub use a11y::{Live, announced};
 pub use act::Act;
@@ -115,8 +125,9 @@ pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{MenuItem, menu, select};
 pub use proxy::Proxy;
-pub use rich::{Span, rich, span};
-pub use runtime::Runtime;
+pub use rich::{Family, Span, rich, span};
+pub use runtime::{HotKeyId, Runtime};
+pub use scroll::ScrollState;
 pub use select::CopySep;
 pub use shaping::Stats;
 pub use shortcuts::{Chord, Shortcuts};
@@ -127,7 +138,8 @@ pub use theme::{
 };
 pub use weft_base::{Color, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, ImageData, RgbaImage};
-pub use weft_platform::{CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat};
+pub use weft_platform::{CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, WindowId};
+pub use window::Window;
 
 use weft_platform::Scene;
 use weft_text::FontSystem;
@@ -290,6 +302,14 @@ impl<S> Scene for Runtime<S> {
 
     fn attach(&mut self, waker: weft_platform::Waker) {
         Runtime::set_waker(self, waker);
+    }
+
+    fn attach_windows(&mut self, windows: weft_platform::Windows) {
+        Runtime::set_windows(self, windows);
+    }
+
+    fn closed(&mut self) {
+        Runtime::was_closed(self);
     }
 
     fn poll(&mut self) {

@@ -42,7 +42,7 @@ generic @0,0,1100,760 hov
  generic #page-long @232,12,856,736 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Long list"
-   text @240,50,840,18 t="Ten thousand rows of which only those in view exist."
+   text @240,50,840,18 t="Ten thousand rows of which only those in view exist, jumped to at the start, the middle or the end of the view."
   generic @240,84,840,656 hov
    generic @240,84,840,656 hov
     heading @257,101,806,18 t="Ten thousand rows"
@@ -62,8 +62,8 @@ generic @0,0,1100,760 hov
       button #add-below @704.64,159,124.09,36 lb="Add at the end" tab
        text @720.64,169,92.09,16 t="Add at the end"
       text #row-count @836.73,169,70.55,16 t="10000 rows"
-     generic #log @257,207,806,516 hov sc=0,308631.25,0,440522.28
-      list #rows @258,-308423.25,804,441036.28 hov ls=10000,6994,7015
+     generic #log @257,207,806,468 hov sc=0,310597.16,0,443343.53
+      list #rows @258,-310389.16,804,443809.53 hov ls=10000,6994,7014
        generic #row-6994 @258,-40,804,48 i=6994
         text @270,-32,64,32 t="6994"
         text @346,-32,704,32 t="river ladder ladder signal stone garden winter morning ladder orchard harbour morning river copper evening bridge river paper"
@@ -127,6 +127,11 @@ generic @0,0,1100,760 hov
        generic #row-7014 @258,872,804,64 i=7014
         text @270,880,64,48 t="7014"
         text @346,880,704,48 t="stone orchard river signal window evening meadow stone river copper stone garden lantern harbour evening paper morning window orchard lantern signal bridge river evening bridge morning ladder river stone signal bridge signal harbour meadow"
-       generic #row-7015 @258,936,804,32 i=7015
-        text @270,944,64,16 t="7015"
-        text @346,944,704,16 t="window winter evening morning"
+     generic @257,687,806,36
+      text @257,697,99.92,16 t="Row 5000 at the"
+      button #place-start @364.92,687,65.5,36 lb="Start" tab
+       text @381.92,697,31.5,16 t="Start"
+      button #place-center @438.42,687,76.6,36 lb="Middle" tab
+       text @455.42,697,42.6,16 t="Middle"
+      button #place-end @523.02,687,57.97,36 lb="End" tab
+       text @540.02,697,23.97,16 t="End"

@@ -2,6 +2,7 @@
 //! offscreen.
 
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -17,7 +18,7 @@ use winit::dpi::LogicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key, ModifiersState, NamedKey};
-use winit::window::{CursorIcon, Theme, Window, WindowId};
+use winit::window::{CursorIcon, Theme, Window, WindowId as WinitId};
 
 use crate::a11y::{HostEvent, Tool};
 use crate::drive::{Drive, Turn};
@@ -25,6 +26,7 @@ use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
 use crate::input;
 use crate::system;
+use crate::windows::{SharedScene, WindowCommand, WindowId, Windows};
 
 /// The pointer shape an element asks for while the pointer is over it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -180,6 +182,15 @@ pub trait Scene {
     /// event loop then calls `poll`.
     fn attach(&mut self, _waker: Waker) {}
 
+    /// Called once when the window opens, with the handle through which the scene asks for
+    /// windows to be opened or closed (the same queue for every window of the host).
+    fn attach_windows(&mut self, _windows: Windows) {}
+
+    /// The window was closed (by the person or by a `Windows::close`); called once, after it is
+    /// gone from the screen. The scene is dropped by the host after this unless something else
+    /// holds it.
+    fn closed(&mut self) {}
+
     /// Takes in what came from other threads since the last call. Whatever it changed is
     /// seen through `is_dirty`.
     fn poll(&mut self) {}
@@ -290,25 +301,25 @@ pub fn render_image(fonts: &mut FontSystem, list: &DisplayList) -> Result<RgbaIm
     Ok(renderer.render_to_image(&gpu.device, &gpu.queue, fonts, list))
 }
 
-struct Live {
-    surf: Surf,
-    scale: f32,
-}
-
-struct Host {
-    title: String,
-    size: Size,
+/// What the host keeps of one window: everything that is its own. The host holds one for each
+/// window that is open, under the name the system gives the window.
+struct Win {
+    /// The name the app gave the window.
+    id: WindowId,
     /// Shared with the text input of the window view, which the system calls between the
     /// events of the loop.
-    scene: Rc<RefCell<dyn Scene>>,
-    live: Option<Live>,
+    scene: SharedScene,
+    surf: Surf,
+    scale: f32,
+    /// The adapter for assistive tools.
+    tool: Tool,
+    /// The window's view as the text input names it; `None` when the view is not the one the
+    /// text input is made for.
+    view: Option<input::View>,
     pointer: Point,
     mods: Mods,
     /// The shape the window shows now.
     cursor: Cursor,
-    error: Option<String>,
-    /// The keys and clicks the window plays into itself, when the environment asks for them.
-    drive: Option<Drive>,
     /// The system's reduce-motion setting as the scene was last told.
     reduced: bool,
     /// When the last frame was drawn while the scene was animating; `None` while it is not,
@@ -324,14 +335,37 @@ struct Host {
     trim: IdleTrim,
     /// Text was marked as the scene was last asked.
     marked: bool,
-    proxy: EventLoopProxy<HostEvent>,
-    /// The adapter for assistive tools, once the window exists.
-    tool: Option<Tool>,
     /// Files being dragged over the window: what they are, and whether the scene was told.
     hovering: Hovering,
     /// Files dropped in the turn of the loop that is going on (the system sends one event
     /// for each).
     dropped: Vec<PathBuf>,
+}
+
+/// The first window: what `run_scene` was given, until the loop has started and it is opened.
+struct First {
+    title: String,
+    size: Size,
+    scene: SharedScene,
+}
+
+struct Host {
+    first: Option<First>,
+    /// The device every window draws with, made with the first window.
+    gpu: Option<Gpu>,
+    /// The open windows, by the name the system gives them.
+    wins: HashMap<WinitId, Win>,
+    /// The system's name of each open window, by the app's.
+    ids: HashMap<WindowId, WinitId>,
+    /// What scenes ask of the host about windows, emptied at the end of each turn of the loop.
+    windows: Windows,
+    /// The first window has been opened: from then on, no window left is the end of the run.
+    started: bool,
+    error: Option<String>,
+    /// The keys and clicks the main window plays into itself, when the environment asks for
+    /// them.
+    drive: Option<Drive>,
+    proxy: EventLoopProxy<HostEvent>,
 }
 
 /// A drag of files from another program that is over the window.
@@ -400,45 +434,7 @@ fn dark(theme: Theme) -> bool {
     theme == Theme::Dark
 }
 
-impl Host {
-    fn open(&mut self, el: &ActiveEventLoop) -> Result<(), String> {
-        let attrs = Window::default_attributes()
-            .with_title(self.title.clone())
-            .with_inner_size(LogicalSize::new(
-                f64::from(self.size.w),
-                f64::from(self.size.h),
-            ))
-            .with_visible(false);
-        let window = Arc::new(
-            el.create_window(attrs)
-                .map_err(|e| format!("cannot create the window: {e}"))?,
-        );
-        let (gpu, surface) = Gpu::with_window(&window)?;
-        let surf = Surf::new(&gpu, window.clone(), surface)?;
-        // The adapter is made while the window is not yet shown.
-        self.tool = Some(Tool::new(el, &window, self.proxy.clone()));
-        let scale = window.scale_factor() as f32;
-        {
-            let proxy = self.proxy.clone();
-            self.scene
-                .borrow_mut()
-                .attach(Arc::new(move || drop(proxy.send_event(HostEvent::Wake))));
-        }
-        self.scene
-            .borrow_mut()
-            .set_dark(window.theme().is_some_and(dark));
-        self.reduced = system::reduce_motion();
-        self.scene.borrow_mut().set_reduced_motion(self.reduced);
-        self.live = Some(Live { surf, scale });
-        if !input::install(&window, Rc::clone(&self.scene)) {
-            eprintln!("weft: the window's view is not the one expected: no input methods");
-        }
-        self.sync_size();
-        window.set_visible(true);
-        window.request_redraw();
-        Ok(())
-    }
-
+impl Win {
     /// Reads the system's reduce-motion setting again and tells the scene if it changed. The
     /// setting is changed in the system's settings, which takes the focus from the window, so
     /// the window looks again when it gets the focus back and when the appearance changes.
@@ -447,28 +443,25 @@ impl Host {
         if reduced != self.reduced {
             self.reduced = reduced;
             self.scene.borrow_mut().set_reduced_motion(reduced);
-            if let Some(live) = &self.live {
-                live.surf.window.request_redraw();
-            }
+            self.surf.window.request_redraw();
         }
     }
 
     /// Tells the scene the window's logical size.
     fn sync_size(&mut self) {
-        let Some(live) = &self.live else { return };
-        let (pw, ph) = live.surf.size();
-        let scale = live.scale;
+        let (pw, ph) = self.surf.size();
+        let scale = self.scale;
         self.scene
             .borrow_mut()
             .resize(Size::new(pw as f32 / scale, ph as f32 / scale), scale);
     }
 
     fn redraw(&mut self) {
-        let Some(live) = &mut self.live else { return };
         let now = Instant::now();
         // Text from an input method restarts a blink like any input: time before it does not
         // count towards the next.
-        if input::take_activity() && self.wake_at.is_some() {
+        let activity = self.view.is_some_and(input::take_activity);
+        if activity && self.wake_at.is_some() {
             self.last_tick = None;
         }
         if let Some(last) = self.last_tick {
@@ -485,7 +478,7 @@ impl Host {
         let (animating, delay) = {
             let mut scene = self.scene.borrow_mut();
             let (list, fonts) = scene.frame();
-            live.surf.draw(fonts, list);
+            self.surf.draw(fonts, list);
             (scene.is_animating(), scene.frame_delay())
         };
         self.trim.drawn(Instant::now());
@@ -493,7 +486,7 @@ impl Host {
             self.last_tick = Some(now);
             match delay {
                 Some(delay) => self.wake_at = Some(now + Duration::from_secs_f32(delay)),
-                None => live.surf.window.request_redraw(),
+                None => self.surf.window.request_redraw(),
             }
         } else {
             self.last_tick = None;
@@ -501,38 +494,6 @@ impl Host {
         self.sync_ime(false);
         self.sync_a11y();
         self.sync_wake();
-        if let Some(drive) = &mut self.drive {
-            drive.frame_drawn();
-        }
-    }
-
-    /// Lets the self-drive send its next step into the window, or end the run.
-    fn drive_turn(&mut self, el: &ActiveEventLoop) {
-        let (Some(drive), Some(live)) = (&mut self.drive, &self.live) else {
-            return;
-        };
-        match drive.turn(&live.surf.window) {
-            Turn::Wait => {}
-            Turn::Sent => live.surf.window.request_redraw(),
-            Turn::Failed(e) => {
-                self.error = Some(e);
-                el.exit();
-            }
-            Turn::Finished => {
-                if let Some(out) = drive.out.clone() {
-                    let written = match self.scene.borrow_mut().tree_json() {
-                        Some(json) => std::fs::write(&out, json)
-                            .map_err(|e| format!("cannot write {}: {e}", out.display())),
-                        None => Err("the scene has no tree to write".to_string()),
-                    };
-                    if let Err(e) = written {
-                        self.error = Some(e);
-                    }
-                }
-                self.drive = None;
-                el.exit();
-            }
-        }
     }
 
     /// Arranges to wake up when the scene has something due after a pause, and to pass it the
@@ -551,9 +512,8 @@ impl Host {
     /// a change that comes with time. The time it waits is on the scene's clock, which moves
     /// only as frames pass it real time, so a frame is asked for when it is due.
     fn sync_a11y(&mut self) {
-        let Some(tool) = &mut self.tool else { return };
         let mut scene = self.scene.borrow_mut();
-        tool.push(&mut *scene);
+        self.tool.push(&mut *scene);
         if let Some(delay) = scene.a11y_delay() {
             let now = Instant::now();
             let at = now + Duration::from_secs_f32(delay.max(0.001));
@@ -565,18 +525,17 @@ impl Host {
     /// After input: the pointer shape follows the scene, and a frame is asked for only when
     /// the scene has something new to draw.
     fn after_input(&mut self) {
-        let Some(live) = &self.live else { return };
         let cursor = self.scene.borrow().cursor();
         if cursor != self.cursor {
             self.cursor = cursor;
-            live.surf.window.set_cursor(icon(cursor));
+            self.surf.window.set_cursor(icon(cursor));
         }
         if self.scene.borrow().is_dirty() {
             // What came in restarts a blink: time before it does not count towards the next.
             if self.wake_at.is_some() {
                 self.last_tick = None;
             }
-            live.surf.window.request_redraw();
+            self.surf.window.request_redraw();
         }
         self.sync_ime(true);
         self.sync_a11y();
@@ -591,14 +550,18 @@ impl Host {
             let mut scene = self.scene.borrow_mut();
             (scene.ime_cursor_rect(), scene.ime_marked_range().is_some())
         };
-        input::set_enabled(area.is_some());
-        if from_input && self.marked && !marked {
-            input::discard_marked();
+        if let Some(view) = self.view {
+            input::set_enabled(view, area.is_some());
+            if from_input && self.marked && !marked {
+                input::discard_marked(view);
+            }
         }
         self.marked = marked;
         if area != self.ime {
             self.ime = area;
-            input::invalidate_coordinates();
+            if let Some(view) = self.view {
+                input::invalidate_coordinates(view);
+            }
         }
     }
 
@@ -606,8 +569,7 @@ impl Host {
     /// loop: that they came in or the pointer moved, that they were dropped, or that the drag
     /// ended. True while a drag is going on and the pointer is to be looked at again soon.
     fn sync_files(&mut self) -> bool {
-        let Some(live) = &self.live else { return false };
-        let at = crate::files::pointer_in(&live.surf.window).unwrap_or(self.pointer);
+        let at = crate::files::pointer_in(&self.surf.window).unwrap_or(self.pointer);
         if !self.dropped.is_empty() {
             let paths = std::mem::take(&mut self.dropped);
             self.hovering = Hovering::default();
@@ -643,19 +605,224 @@ impl Host {
         self.last_click = Some((now, self.pointer, clicks));
         clicks
     }
+
+    /// The earliest moment the window is to be woken for: its blink or what the scene waits for,
+    /// or its idle trim.
+    fn deadline(&self) -> Option<Instant> {
+        match (self.wake_at, self.trim.deadline()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        }
+    }
+}
+
+impl Host {
+    /// Opens the window `id` of logical `size` showing `scene`, which is then told what it needs
+    /// to run (`attach`, `attach_windows`, the appearance, reduced motion, its size). A window
+    /// with this id that is open already is left as it is.
+    fn open(
+        &mut self,
+        el: &ActiveEventLoop,
+        id: WindowId,
+        title: &str,
+        size: Size,
+        scene: &SharedScene,
+    ) -> Result<(), String> {
+        if self.ids.contains_key(&id) {
+            return Ok(());
+        }
+        let attrs = Window::default_attributes()
+            .with_title(title)
+            .with_inner_size(LogicalSize::new(f64::from(size.w), f64::from(size.h)))
+            .with_visible(false);
+        let window = Arc::new(
+            el.create_window(attrs)
+                .map_err(|e| format!("cannot create the window: {e}"))?,
+        );
+        // Every window draws with the device made for the first.
+        let surf = match &self.gpu {
+            Some(gpu) => Surf::new(gpu, window.clone(), gpu.surface(&window)?)?,
+            None => {
+                let (gpu, surface) = Gpu::with_window(&window)?;
+                let surf = Surf::new(&gpu, window.clone(), surface)?;
+                self.gpu = Some(gpu);
+                surf
+            }
+        };
+        // The adapter is made while the window is not yet shown.
+        let tool = Tool::new(el, &window, self.proxy.clone());
+        let winit_id = window.id();
+        let scale = window.scale_factor() as f32;
+        let reduced = system::reduce_motion();
+        {
+            let proxy = self.proxy.clone();
+            let mut scene = scene.borrow_mut();
+            scene.attach(Arc::new(move || {
+                drop(proxy.send_event(HostEvent::Wake(winit_id)));
+            }));
+            scene.attach_windows(self.windows.clone());
+            scene.set_dark(window.theme().is_some_and(dark));
+            scene.set_reduced_motion(reduced);
+        }
+        let view = input::install(&window, Rc::clone(scene));
+        if view.is_none() {
+            eprintln!("weft: the window's view is not the one expected: no input methods");
+        }
+        let mut win = Win {
+            id,
+            scene: Rc::clone(scene),
+            surf,
+            scale,
+            tool,
+            view,
+            pointer: Point::ZERO,
+            mods: Mods::default(),
+            cursor: Cursor::Default,
+            reduced,
+            last_tick: None,
+            wake_at: None,
+            last_click: None,
+            ime: None,
+            trim: IdleTrim::default(),
+            marked: false,
+            hovering: Hovering::default(),
+            dropped: Vec::new(),
+        };
+        win.sync_size();
+        window.set_visible(true);
+        window.request_redraw();
+        self.ids.insert(id, winit_id);
+        self.wins.insert(winit_id, win);
+        Ok(())
+    }
+
+    /// Closes the window the system calls `winit_id`: it is taken off the screen, its adapter,
+    /// surface and text input are let go, and then its scene is told. Other windows go on.
+    fn close(&mut self, winit_id: WinitId) {
+        let Some(win) = self.wins.remove(&winit_id) else {
+            return;
+        };
+        self.ids.remove(&win.id);
+        let Win {
+            scene,
+            surf,
+            tool,
+            view,
+            ..
+        } = win;
+        if let Some(view) = view {
+            input::uninstall(view);
+        }
+        drop(tool);
+        surf.window.set_visible(false);
+        drop(surf);
+        scene.borrow_mut().closed();
+    }
+
+    /// Does what scenes asked for about windows, in the order they asked, and ends the run when
+    /// no window is left. A scene told that its window closed may ask again, so this goes on
+    /// until nothing is asked.
+    fn apply_windows(&mut self, el: &ActiveEventLoop) {
+        loop {
+            let commands = self.windows.take();
+            if commands.is_empty() {
+                break;
+            }
+            for command in commands {
+                match command {
+                    WindowCommand::Open {
+                        id,
+                        title,
+                        size,
+                        scene,
+                    } => {
+                        if self.ids.contains_key(&id) {
+                            continue;
+                        }
+                        if let Err(e) = self.open(el, id, &title, size, &scene) {
+                            eprintln!("weft: cannot open window {}: {e}", id.0);
+                            scene.borrow_mut().closed();
+                        }
+                    }
+                    WindowCommand::Close(id) => {
+                        if let Some(winit_id) = self.ids.get(&id).copied() {
+                            self.close(winit_id);
+                        }
+                    }
+                }
+            }
+        }
+        if self.started && self.wins.is_empty() {
+            el.exit();
+        }
+    }
+
+    /// Draws the window and lets the self-drive know when it is the main window.
+    fn redraw(&mut self, winit_id: WinitId) {
+        let Some(win) = self.wins.get_mut(&winit_id) else {
+            return;
+        };
+        win.redraw();
+        if win.id == WindowId::MAIN
+            && let Some(drive) = &mut self.drive
+        {
+            drive.frame_drawn();
+        }
+    }
+
+    /// Lets the self-drive send its next step into the main window, or end the run.
+    fn drive_turn(&mut self, el: &ActiveEventLoop) {
+        if !self.started {
+            return;
+        }
+        let Some(drive) = &mut self.drive else {
+            return;
+        };
+        let Some(win) = self.ids.get(&WindowId::MAIN).and_then(|w| self.wins.get(w)) else {
+            // The window it plays into is gone.
+            self.drive = None;
+            return;
+        };
+        match drive.turn(&win.surf.window) {
+            Turn::Wait => {}
+            Turn::Sent => win.surf.window.request_redraw(),
+            Turn::Failed(e) => {
+                self.error = Some(e);
+                el.exit();
+            }
+            Turn::Finished => {
+                if let Some(out) = drive.out.clone() {
+                    let written = match win.scene.borrow_mut().tree_json() {
+                        Some(json) => std::fs::write(&out, json)
+                            .map_err(|e| format!("cannot write {}: {e}", out.display())),
+                        None => Err("the scene has no tree to write".to_string()),
+                    };
+                    if let Err(e) = written {
+                        self.error = Some(e);
+                    }
+                }
+                self.drive = None;
+                el.exit();
+            }
+        }
+    }
 }
 
 impl ApplicationHandler<HostEvent> for Host {
-    fn user_event(&mut self, _el: &ActiveEventLoop, event: HostEvent) {
-        match event {
-            HostEvent::Access(event) => {
-                if let Some(tool) = &mut self.tool {
-                    tool.handle(&mut *self.scene.borrow_mut(), event);
-                }
+    fn user_event(&mut self, el: &ActiveEventLoop, event: HostEvent) {
+        let winit_id = match &event {
+            HostEvent::Access(event) => event.window_id,
+            HostEvent::Wake(id) => *id,
+        };
+        // A window that was closed since the event was sent has nobody to tell.
+        if let Some(win) = self.wins.get_mut(&winit_id) {
+            match event {
+                HostEvent::Access(event) => win.tool.handle(&mut *win.scene.borrow_mut(), event),
+                HostEvent::Wake(_) => win.scene.borrow_mut().poll(),
             }
-            HostEvent::Wake => self.scene.borrow_mut().poll(),
+            win.after_input();
         }
-        self.after_input();
+        self.apply_windows(el);
     }
 
     fn new_events(&mut self, _el: &ActiveEventLoop, cause: StartCause) {
@@ -663,32 +830,36 @@ impl ApplicationHandler<HostEvent> for Host {
         if let StartCause::ResumeTimeReached {
             requested_resume, ..
         } = cause
-            && self.wake_at.is_some_and(|at| at <= requested_resume)
-            && let Some(live) = &self.live
         {
-            live.surf.window.request_redraw();
+            for win in self.wins.values() {
+                if win.wake_at.is_some_and(|at| at <= requested_resume) {
+                    win.surf.window.request_redraw();
+                }
+            }
         }
     }
 
-    /// While a scene waits for its next blink the loop sleeps until it is due, or until the
-    /// window has been idle long enough to give back its spare GPU memory.
+    /// While a scene waits for its next blink the loop sleeps until it is due, or until a
+    /// window has been idle long enough to give back its spare GPU memory: whichever of the
+    /// windows is first.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
+        self.apply_windows(el);
         self.drive_turn(el);
-        let polling = self.sync_files();
-        if self.trim.due(Instant::now())
-            && let Some(live) = &mut self.live
-        {
-            live.surf.trim_idle();
+        let mut polling = false;
+        for win in self.wins.values_mut() {
+            polling |= win.sync_files();
+            if win.trim.due(Instant::now()) {
+                win.surf.trim_idle();
+            }
         }
+        // What a scene was told in this turn (files dropped on it) may have asked for windows.
+        self.apply_windows(el);
         // Steps being played are looked at on every turn: a frame ends the wait for the next.
         if self.drive.is_some() {
             el.set_control_flow(ControlFlow::Poll);
             return;
         }
-        let mut deadline = match (self.wake_at, self.trim.deadline()) {
-            (Some(a), Some(b)) => Some(a.min(b)),
-            (a, b) => a.or(b),
-        };
+        let mut deadline = self.wins.values().filter_map(Win::deadline).min();
         if polling {
             let at = Instant::now() + DRAG_POLL;
             deadline = Some(deadline.map_or(at, |d| d.min(at)));
@@ -700,60 +871,64 @@ impl ApplicationHandler<HostEvent> for Host {
     }
 
     fn resumed(&mut self, el: &ActiveEventLoop) {
-        if self.live.is_none()
-            && let Err(e) = self.open(el)
-        {
-            self.error = Some(e);
-            el.exit();
+        if let Some(First { title, size, scene }) = self.first.take() {
+            match self.open(el, WindowId::MAIN, &title, size, &scene) {
+                Ok(()) => self.started = true,
+                Err(e) => {
+                    self.error = Some(e);
+                    el.exit();
+                }
+            }
         }
     }
 
-    fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
-        if let (Some(tool), Some(live)) = (&mut self.tool, &self.live) {
-            tool.process_event(&live.surf.window, &event);
+    /// The loop is over (the last window closed, an error, the application quits): the scenes
+    /// of the windows still open are told, as for a window that closed.
+    fn exiting(&mut self, _el: &ActiveEventLoop) {
+        let open: Vec<WinitId> = self.wins.keys().copied().collect();
+        for winit_id in open {
+            self.close(winit_id);
         }
+    }
+
+    fn window_event(&mut self, el: &ActiveEventLoop, id: WinitId, event: WindowEvent) {
+        let Some(win) = self.wins.get_mut(&id) else {
+            return;
+        };
+        win.tool.process_event(&win.surf.window, &event);
         match event {
-            WindowEvent::CloseRequested => el.exit(),
+            WindowEvent::CloseRequested => {
+                self.close(id);
+                self.apply_windows(el);
+            }
             WindowEvent::Resized(size) => {
-                if let Some(live) = &mut self.live
-                    && live.surf.resize(size.width, size.height)
-                {
-                    self.sync_size();
-                    self.redraw();
+                if win.surf.resize(size.width, size.height) {
+                    win.sync_size();
+                    self.redraw(id);
                 }
             }
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
-                if let Some(live) = &mut self.live {
-                    live.scale = scale_factor as f32;
-                    live.surf.renderer.invalidate();
-                    self.sync_size();
-                    if let Some(live) = &self.live {
-                        live.surf.window.request_redraw();
-                    }
-                }
+                win.scale = scale_factor as f32;
+                win.surf.renderer.invalidate();
+                win.sync_size();
+                win.surf.window.request_redraw();
             }
-            WindowEvent::Focused(true) => self.sync_reduced_motion(),
+            WindowEvent::Focused(true) => win.sync_reduced_motion(),
             WindowEvent::ThemeChanged(theme) => {
-                self.sync_reduced_motion();
-                self.scene.borrow_mut().set_dark(dark(theme));
-                if let Some(live) = &mut self.live {
-                    live.surf.renderer.invalidate();
-                    live.surf.window.request_redraw();
-                }
+                win.sync_reduced_motion();
+                win.scene.borrow_mut().set_dark(dark(theme));
+                win.surf.renderer.invalidate();
+                win.surf.window.request_redraw();
             }
             WindowEvent::CursorMoved { position, .. } => {
-                if let Some(live) = &self.live {
-                    self.pointer = Point::new(
-                        position.x as f32 / live.scale,
-                        position.y as f32 / live.scale,
-                    );
-                    self.scene.borrow_mut().pointer_move(self.pointer);
-                    self.after_input();
-                }
+                win.pointer =
+                    Point::new(position.x as f32 / win.scale, position.y as f32 / win.scale);
+                win.scene.borrow_mut().pointer_move(win.pointer);
+                win.after_input();
             }
             WindowEvent::CursorLeft { .. } => {
-                self.scene.borrow_mut().pointer_leave();
-                self.after_input();
+                win.scene.borrow_mut().pointer_leave();
+                win.after_input();
             }
             WindowEvent::MouseInput {
                 state,
@@ -762,73 +937,70 @@ impl ApplicationHandler<HostEvent> for Host {
             } => {
                 match state {
                     ElementState::Pressed => {
-                        let clicks = self.count_click();
-                        self.scene
+                        let clicks = win.count_click();
+                        win.scene
                             .borrow_mut()
-                            .pointer_down(self.pointer, clicks, self.mods);
+                            .pointer_down(win.pointer, clicks, win.mods);
                     }
-                    ElementState::Released => self.scene.borrow_mut().pointer_up(self.pointer),
+                    ElementState::Released => win.scene.borrow_mut().pointer_up(win.pointer),
                 }
-                self.after_input();
+                win.after_input();
             }
             WindowEvent::MouseWheel { delta, .. } => {
-                if let Some(live) = &self.live {
-                    let (dx, dy) = match delta {
-                        MouseScrollDelta::LineDelta(x, y) => {
-                            (x * LINE_PX * LINES_PER_NOTCH, y * LINE_PX * LINES_PER_NOTCH)
-                        }
-                        MouseScrollDelta::PixelDelta(p) => {
-                            (p.x as f32 / live.scale, p.y as f32 / live.scale)
-                        }
-                    };
-                    self.scene.borrow_mut().wheel(self.pointer, dx, dy);
-                    self.after_input();
-                }
+                let (dx, dy) = match delta {
+                    MouseScrollDelta::LineDelta(x, y) => {
+                        (x * LINE_PX * LINES_PER_NOTCH, y * LINE_PX * LINES_PER_NOTCH)
+                    }
+                    MouseScrollDelta::PixelDelta(p) => {
+                        (p.x as f32 / win.scale, p.y as f32 / win.scale)
+                    }
+                };
+                win.scene.borrow_mut().wheel(win.pointer, dx, dy);
+                win.after_input();
             }
-            WindowEvent::ModifiersChanged(m) => self.mods = mods(m.state()),
+            WindowEvent::ModifiersChanged(m) => win.mods = mods(m.state()),
             WindowEvent::KeyboardInput { event, .. } => {
                 if event.state == ElementState::Pressed
                     && let Some(key) = key_name(&event.logical_key)
                 {
-                    self.scene.borrow_mut().key_down(&KeyEvent {
+                    win.scene.borrow_mut().key_down(&KeyEvent {
                         key,
-                        mods: self.mods,
+                        mods: win.mods,
                     });
-                    self.after_input();
+                    win.after_input();
                 }
             }
             WindowEvent::HoveredFile(path) => {
-                if !self.hovering.active {
-                    self.hovering = Hovering {
+                if !win.hovering.active {
+                    win.hovering = Hovering {
                         active: true,
                         ..Hovering::default()
                     };
                 }
-                self.hovering.paths.push(path);
-                self.hovering.fresh = true;
+                win.hovering.paths.push(path);
+                win.hovering.fresh = true;
             }
             WindowEvent::HoveredFileCancelled => {
                 // A drop that ends the drag is told before the cancel: what was dropped stays.
-                if self.hovering.active {
-                    self.hovering = Hovering::default();
-                    self.scene.borrow_mut().files_left();
-                    self.after_input();
+                if win.hovering.active {
+                    win.hovering = Hovering::default();
+                    win.scene.borrow_mut().files_left();
+                    win.after_input();
                 }
             }
-            WindowEvent::DroppedFile(path) => self.dropped.push(path),
-            WindowEvent::RedrawRequested => self.redraw(),
+            WindowEvent::DroppedFile(path) => win.dropped.push(path),
+            WindowEvent::RedrawRequested => self.redraw(id),
             WindowEvent::Occluded(hidden) => {
-                self.scene.borrow_mut().set_hidden(hidden);
-                if let Some(live) = &self.live {
-                    live.surf.window.request_redraw();
-                }
+                win.scene.borrow_mut().set_hidden(hidden);
+                win.surf.window.request_redraw();
             }
             _ => {}
         }
     }
 }
 
-/// Opens a window of logical `size` and runs `scene` in it until the window closes.
+/// Opens a window of logical `size` and runs `scene` in it until the last window closes. The
+/// window is `WindowId::MAIN`; the scene may ask for others (`Scene::attach_windows`).
 /// Frames are drawn on demand: after input that made the scene dirty, a resize, a change of
 /// scale, of the system appearance or of reduced motion, and, while the scene says it is animating, one after
 /// another with the real time between them passed to `Scene::advance`.
@@ -840,27 +1012,21 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         .build()
         .map_err(|e| format!("cannot start the event loop: {e}"))?;
     event_loop.set_control_flow(ControlFlow::Wait);
+    let scene: SharedScene = Rc::new(RefCell::new(scene));
     let mut host = Host {
-        title: title.to_string(),
-        size,
-        scene: Rc::new(RefCell::new(scene)),
-        live: None,
-        pointer: Point::ZERO,
-        mods: Mods::default(),
-        cursor: Cursor::Default,
+        first: Some(First {
+            title: title.to_string(),
+            size,
+            scene,
+        }),
+        gpu: None,
+        wins: HashMap::new(),
+        ids: HashMap::new(),
+        windows: Windows::new(),
+        started: false,
         error: None,
         drive: Drive::from_env()?,
-        reduced: false,
-        last_tick: None,
-        wake_at: None,
-        trim: IdleTrim::default(),
-        last_click: None,
-        ime: None,
-        marked: false,
         proxy: event_loop.create_proxy(),
-        tool: None,
-        hovering: Hovering::default(),
-        dropped: Vec::new(),
     };
     event_loop
         .run_app(&mut host)

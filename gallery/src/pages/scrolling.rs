@@ -1,7 +1,7 @@
 //! Scroll views: one inside another, a log that stays at its end as lines come, and a strip that
 //! scrolls sideways.
 
-use weft::{Align, Theme, col, row, text};
+use weft::{Align, Cx, Theme, col, row, text};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, tag, tile};
@@ -91,8 +91,11 @@ fn nested(t: &Theme) -> View {
 }
 
 /// A log that follows its end, with a button that adds a line.
-fn feed(s: &Gallery, t: &Theme) -> View {
+fn feed(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
+    // What the view reads of the log: the button is off while it is already at the end.
+    let at_end = cx.scroll("feed").is_some_and(|v| v.at_end);
     let log = col()
         .key("feed")
         .focusable()
@@ -138,7 +141,7 @@ fn feed(s: &Gallery, t: &Theme) -> View {
                     "to-end",
                     "To the end",
                     Kind::Secondary,
-                    false,
+                    at_end,
                     |_, a| a.scroll_to_end("feed"),
                 ))
                 .child(
@@ -154,7 +157,7 @@ fn feed(s: &Gallery, t: &Theme) -> View {
 }
 
 /// A row of tiles that scrolls sideways.
-fn strip(t: &Theme) -> View {
+fn strip(s: &Gallery, t: &Theme) -> View {
     let c = &t.colors;
     let tiles = [
         c.accent,
@@ -174,6 +177,7 @@ fn strip(t: &Theme) -> View {
         .border(1.0, c.line)
         .radius(t.radii.medium)
         .scroll_x()
+        .on_scroll(|s: &mut Gallery, v| s.strip = Some(v))
         .children((0..12).map(|i| {
             tile(t, &format!("Tile {}", i + 1), tiles[i % tiles.len()])
                 .w(120.0)
@@ -182,15 +186,28 @@ fn strip(t: &Theme) -> View {
     section(
         t,
         "Sideways",
-        col().gap(t.spacing.s2).child(strip).child(tag(
-            t,
-            "A trackpad or a shift-wheel moves it; the bar is along the bottom.",
-        )),
+        col().gap(t.spacing.s2).child(strip).child(
+            tag(
+                t,
+                match &s.strip {
+                    Some(v) => format!(
+                        "on_scroll: {:.0} of {:.0} px, {:.0} showing{}",
+                        v.offset.x,
+                        v.content.w,
+                        v.viewport.w,
+                        if v.at_end { ", at the end" } else { "" }
+                    ),
+                    None => "on_scroll: not told yet".to_string(),
+                },
+            )
+            .key("strip-info"),
+        ),
     )
     .shrink(0.0)
 }
 
-pub fn scrolling(s: &Gallery, t: &Theme) -> View {
+pub fn scrolling(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     row()
         .grow(1.0)
         .h(0.0)
@@ -201,7 +218,7 @@ pub fn scrolling(s: &Gallery, t: &Theme) -> View {
                 .grow(1.0)
                 .w(0.0)
                 .gap(t.spacing.s4)
-                .child(feed(s, t))
-                .child(strip(t)),
+                .child(feed(s, cx))
+                .child(strip(s, t)),
         )
 }

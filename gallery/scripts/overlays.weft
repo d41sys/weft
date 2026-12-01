@@ -125,6 +125,24 @@ tick 300
 expect weft-tooltip role = tooltip
 reduced off
 
+# A disabled button has its tooltip too, and a long one wraps at the width it was given.
+move 700 600
+settle
+move 451 453
+tick 600
+expect weft-tooltip role = tooltip
+expect tip-off disabled = true
+expect tip-off tooltip = "Publishing is off until the document has a title."
+move 700 600
+settle
+move 285 501
+tick 600
+expect weft-tooltip w = 220
+expect weft-tooltip h > 80
+snapshot overlays-tooltip-wrap-light
+move 700 600
+settle
+
 # A menu from a row of a list is drawn over the list, not cut by it.
 focus row-more-1
 key Enter

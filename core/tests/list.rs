@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 use weft::script::{self, Options};
-use weft::{Cx, El, Runtime, col, el, list, text};
+use weft::{Align, Cx, El, Runtime, col, el, list, text};
 
 struct Ui {
     count: usize,
@@ -89,22 +89,22 @@ fn view(s: &Ui, _: &Cx) -> El<Ui> {
         .child(
             el().key("jump")
                 .size(10.0, 10.0)
-                .on_press_with(|_, a| a.scroll_to_row("l", 7000)),
+                .on_press_with(|_, a| a.scroll_to_row("l", 7000, Align::Stretch)),
         )
         .child(
             el().key("near")
                 .size(10.0, 10.0)
-                .on_press_with(|_, a| a.scroll_to_row("l", 4_000)),
+                .on_press_with(|_, a| a.scroll_to_row("l", 4_000, Align::Stretch)),
         )
         .child(
             el().key("far")
                 .size(10.0, 10.0)
-                .on_press_with(|_, a| a.scroll_to_row("l", 40_000)),
+                .on_press_with(|_, a| a.scroll_to_row("l", 40_000, Align::Stretch)),
         )
         .child(
             el().key("jump end")
                 .size(10.0, 10.0)
-                .on_press_with(|s: &mut Ui, a| a.scroll_to_row("l", s.count - 1)),
+                .on_press_with(|s: &mut Ui, a| a.scroll_to_row("l", s.count - 1, Align::Stretch)),
         )
 }
 

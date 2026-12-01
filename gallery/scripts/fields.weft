@@ -132,6 +132,20 @@ expect sent-0 text contains second line
 expect message value = ""
 expect message caret = 0
 
+# The app sets the text and then the caret: at the end with the focus left where it is, or the
+# surname selected with the focus asked for.
+focus short
+press fill-end
+expect name value = Ada Lovelace
+expect name caret = 12
+expect name focused = false
+expect short focused = true
+press fill-surname
+expect name selection = 4,12
+expect name focused = true
+settle
+snapshot fields-fill-light
+
 dark on
 settle
 snapshot fields-dark

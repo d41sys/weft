@@ -165,12 +165,26 @@ fn tooltips(t: &Theme) -> View {
                 row()
                     .gap(t.spacing.s3)
                     .child(quiet("tip-save", "Save").tooltip("Saves the document"))
-                    .child(quiet("tip-share", "Share").tooltip("Sends a link to the document")),
+                    .child(quiet("tip-share", "Share").tooltip("Sends a link to the document"))
+                    .child(
+                        button(t, "tip-off", "Publish", Kind::Quiet, true, |_, _| {})
+                            .tooltip("Publishing is off until the document has a title."),
+                    ),
+            )
+            .child(
+                row().child(
+                quiet("tip-long", "Why?")
+                    .tooltip(
+                        "A tooltip wraps at the most width it is given, so a longer explanation \
+                         stays a short block by its element instead of one line across the window.",
+                    )
+                    .tooltip_max_width(220.0),
+            ),
             )
             .child(caption(
                 t,
-                "Rest the pointer on a button for half a second. A press or a key hides the tip; \
-                 under reduced motion it does not fade.",
+                "Rest the pointer on a button for half a second, a disabled one too. A press or a \
+                 key hides the tip; under reduced motion it does not fade.",
             )),
     )
 }

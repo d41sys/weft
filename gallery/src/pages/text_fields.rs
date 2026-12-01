@@ -63,6 +63,38 @@ fn lines(s: &Gallery, t: &Theme) -> View {
                         .value(&s.short)
                         .on_change(|s: &mut Gallery, _, v| s.short = v.to_string()),
                 ),
+            ))
+            .child(
+                row()
+                    .gap(t.spacing.s2)
+                    .child(button(
+                        t,
+                        "fill-end",
+                        "Fill, caret at the end",
+                        Kind::Secondary,
+                        false,
+                        |s, a| {
+                            s.name = "Ada Lovelace".to_string();
+                            a.set_caret("name", s.name.len());
+                        },
+                    ))
+                    .child(button(
+                        t,
+                        "fill-surname",
+                        "Fill, select the surname",
+                        Kind::Secondary,
+                        false,
+                        |s, a| {
+                            s.name = "Ada Lovelace".to_string();
+                            a.set_selection("name", 4, s.name.len());
+                            a.focus("name");
+                        },
+                    )),
+            )
+            .child(caption(
+                t,
+                "Act::set_caret and set_selection place the caret after the text is set, and \
+                 leave the focus where it is unless the handler asks for it.",
             )),
     )
 }

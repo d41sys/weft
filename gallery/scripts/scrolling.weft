@@ -35,6 +35,8 @@ press add-line
 expect line-count text = "20 lines"
 expect feed at_end = true
 expect feed scroll_y = 191
+# The view reads where the log is: the button that takes it to the end is off while it is there.
+expect to-end disabled = true
 
 # Scrolled back by 100 px it lets go: a new line does not move what is read.
 scroll feed -100
@@ -44,6 +46,7 @@ press add-line
 expect feed at_end = false
 expect feed scroll_y = 91
 expect feed max_y = 217
+expect to-end disabled = false
 
 # The button takes it back to the end, and it holds on again.
 press to-end
@@ -69,12 +72,16 @@ expect feed scroll_y = 0
 key End
 expect feed at_end = true
 
-# The strip goes sideways with a sideways wheel and stops at its end.
+# The strip goes sideways with a sideways wheel and stops at its end. It says where it is:
+# the 1544 px of its content (tiles, gaps and padding) in the 359 px it shows.
+expect strip-info text = "on_scroll: 0 of 1544 px, 359 showing"
 wheel 800 650 -200 0
 expect strip scroll_x = 200
+expect strip-info text = "on_scroll: 200 of 1544 px, 359 showing"
 wheel 800 650 -5000 0
 expect strip scroll_x = 1185
 expect strip scroll_y = 0
+expect strip-info text = "on_scroll: 1185 of 1544 px, 359 showing, at the end"
 
 # A bar shows while the view scrolls. With the pointer on the bar it stays, wider, with its track.
 wheel 800 300 0 120

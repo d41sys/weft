@@ -42,7 +42,7 @@ generic @0,0,1100,760 hov
  generic #page-scrolling @232,12,856,736 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Scrolling"
-   text @240,50,840,18 t="Nested scrollers, a log that sticks to its end, a strip that goes sideways."
+   text @240,50,840,18 t="Nested scrollers, a log that sticks to its end, a strip that goes sideways and says where it is."
   generic @240,84,840,656 hov
    generic @240,84,429,656
     heading @257,101,395,18 t="Nested"
@@ -197,4 +197,4 @@ generic @0,0,1100,760 hov
         text @849.38,647.5,33.25,13 t="Tile 11"
        generic @934,615,120,78
         text @976.63,647.5,34.75,13 t="Tile 12"
-      text @702,710,361,13 t="A trackpad or a shift-wheel moves it; the bar is along the bottom."
+      text #strip-info @702,710,361,13 t="on_scroll: 1185 of 1544 px, 359 showing, at the end"

@@ -7,7 +7,7 @@
 //! view; what is drawn and what a press lands on are carried by the offset (the node's `shift`),
 //! and layout never sees it.
 
-use weft_base::Rect;
+use weft_base::{Point, Rect, Size};
 
 use crate::el::El;
 use crate::keep::NodeId;
@@ -58,6 +58,23 @@ pub(crate) struct Anchor {
     pub row: Option<(NodeId, usize)>,
 }
 
+/// What a scroll view is showing, in logical px: where it is, how big its content and its view
+/// are, and whether it is at its end. This is what `El::on_scroll` is told, and what
+/// `Cx::scroll` and `Runtime::scroll_state` answer.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ScrollState {
+    /// How far the content has gone past the top left of the view.
+    pub offset: Point,
+    /// The size of the content: what scrolls, from its start to the end of its last child (and
+    /// the padding after it). For a long list, with the rows not built as the list guesses them.
+    pub content: Size,
+    /// The size of the view: the box inside the border.
+    pub viewport: Size,
+    /// The view is at the end of every axis it scrolls (to within half a px): the bottom of a
+    /// view that scrolls up and down, the right edge of one that scrolls sideways.
+    pub at_end: bool,
+}
+
 /// What a kept node knows about its scrolling.
 #[derive(Clone, Debug)]
 pub(crate) struct Scroll {
@@ -72,6 +89,8 @@ pub(crate) struct Scroll {
     /// A vertical scroller that sticks to its end is at it, and goes with it as it grows.
     pub stuck: bool,
     pub anchor: Option<Anchor>,
+    /// What `El::on_scroll` was last told, so that it is told again only when it changed.
+    pub reported: Option<ScrollState>,
     /// Seconds of the motion clock since the bars were last called up (by a scroll, by the
     /// pointer being over the view). Infinite until then.
     pub idle: f32,
@@ -92,6 +111,7 @@ impl Scroll {
             content: (0.0, 0.0),
             stuck: stick,
             anchor: None,
+            reported: None,
             idle: f32::INFINITY,
             over: None,
             grab: None,
@@ -115,6 +135,18 @@ impl Scroll {
     /// The offset is at the end of the content (the same to within half a px).
     pub fn at_end(&self) -> bool {
         self.max_y - self.y < 0.5
+    }
+
+    /// What the view shows, for a view that scrolls along the axes of `props`.
+    pub fn state(&self, props: ScrollProps) -> ScrollState {
+        let at_end =
+            (!props.y || self.max_y - self.y < 0.5) && (!props.x || self.max_x - self.x < 0.5);
+        ScrollState {
+            offset: Point::new(self.x as f32, self.y as f32),
+            content: Size::new(self.content.0, self.content.1),
+            viewport: Size::new(self.view.0, self.view.1),
+            at_end,
+        }
     }
 
     /// The bars are called up: shown in full, and fading out after the theme's hold.
@@ -260,6 +292,24 @@ impl<S> El<S> {
     #[track_caller]
     pub fn scroll(self) -> Self {
         self.scroll_x().scroll_y()
+    }
+
+    /// Runs when what a scroll view shows changes: the offset, the size of its content or of
+    /// its view. It is told once when the view is first laid out, then after each change, with
+    /// the numbers as they are (`ScrollState`). It does nothing on an element that does not scroll.
+    #[track_caller]
+    pub fn on_scroll(self, handler: impl Fn(&mut S, ScrollState) + 'static) -> Self {
+        self.on_scroll_with(move |s, _, e| handler(s, e))
+    }
+
+    /// `on_scroll`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_scroll_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut crate::act::Act, ScrollState) + 'static,
+    ) -> Self {
+        self.p().on_scroll = Some(std::rc::Rc::new(handler));
+        self
     }
 
     /// A vertical scroller that is at its end stays at its end when its content grows. Scrolling

@@ -1,5 +1,6 @@
 //! Tooltips: the text of `El::tooltip` shows in a passive overlay after the pointer has rested
-//! on the element for the delay of the theme.
+//! on the element for the delay of the theme, on a disabled element as on any other. The text
+//! wraps at the width the element names (`El::tooltip_max_width`), `TIP_WIDTH` by default.
 
 use super::Runtime;
 use crate::el::{El, Role, text};
@@ -10,6 +11,9 @@ use crate::place::{Cross, Placement, Side};
 
 /// The key of the tooltip's overlay: there is one at a time.
 const KEY: &str = "weft-tooltip";
+
+/// The most a tooltip is wide when its element names no other width, in px.
+pub(crate) const TIP_WIDTH: f32 = 280.0;
 
 /// The element the pointer is on that has a tooltip.
 pub(super) struct Tip {
@@ -29,7 +33,7 @@ impl<S> Runtime<S> {
             .iter()
             .rev()
             .copied()
-            .find(|&i| self.nodes[i].props.tooltip.is_some() && !self.nodes[i].props.disabled)
+            .find(|&i| self.nodes[i].props.tooltip.is_some())
             .map(|i| self.nodes[i].id);
         if self.tip.as_ref().map(|t| t.id) == target {
             return;
@@ -83,6 +87,7 @@ impl<S> Runtime<S> {
         let t = self.tip.as_ref().filter(|t| t.shown)?;
         let i = self.index_of(t.id)?;
         let words = self.nodes[i].props.tooltip.clone()?;
+        let width = self.nodes[i].props.tooltip_w.unwrap_or(TIP_WIDTH);
         let th = &self.theme;
         let mut tip = overlay()
             .key(KEY)
@@ -100,7 +105,7 @@ impl<S> Runtime<S> {
             .fill(th.colors.text_strong)
             .radius(th.radii.small)
             .shadow(th.shadows.mid)
-            .max_w(280.0)
+            .max_w(width)
             .child(text(words).font_size(th.text.sm.size).color(th.colors.page));
         if !self.reduced {
             // Reduced motion drops the fade; the delay before it shows is the same.

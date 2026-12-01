@@ -1,5 +1,5 @@
-generic @0,0,1100,760
- list #sidebar @12,12,208,736 lb="Pages"
+generic @0,0,1100,900
+ list #sidebar @12,12,208,876 lb="Pages"
   generic @21,21,190,72
    text @33,33,166,30 t="weft"
    text @33,65,166,16 t="gallery"
@@ -37,14 +37,14 @@ generic @0,0,1100,760
    text @33,612.5,55.96,17 t="Overlays"
   listitem #nav-files @21,639,190,32 lb="Files" tab
    text @33,646.5,29.59,17 t="Files"
-  generic @21,673,190,35
-  text @21,710,190,29 t="Tab, then the arrow keys"
- generic #page-surfaces @232,12,856,736
+  generic @21,673,190,175
+  text @21,850,190,29 t="Tab, then the arrow keys"
+ generic #page-surfaces @232,12,856,876
   generic @240,20,840,48
    heading @240,20,840,30 t="Surfaces"
-   text @240,50,840,18 t="Fills, borders, radii, one shadow or several, opacity and clipping."
-  generic @240,84,840,600
-   generic @240,84,412,431
+   text @240,50,840,18 t="Fills, borders, radii (each corner its own), one shadow or several, opacity and clipping."
+  generic @240,84,840,690
+   generic @240,84,412,690
     generic @240,84,412,125
      heading @257,101,378,18 t="Fills"
      generic @257,131,378,61
@@ -81,27 +81,52 @@ generic @0,0,1100,760
       generic @561,272,64,61
        generic @561,272,64,44
        text @561,320,15.25,13 t="pill"
-    generic @240,366,412,149
-     heading @257,383,378,18 t="Opacity"
-     generic @257,413,378,85
-      generic @257,413,378,61
-       generic @257,413,64,61
-        generic @257,413,64,44
-         text @279.37,426,19.25,18 t="Aa"
-        text @257,461,29.4,13 t="100%"
-       generic @333,413,64,61
-        generic @333,413,64,44
-         text @355.37,426,19.25,18 t="Aa"
-        text @333,461,23.4,13 t="70%"
-       generic @409,413,64,61
-        generic @409,413,64,44
-         text @431.37,426,19.25,18 t="Aa"
-        text @409,461,24.38,13 t="40%"
-       generic @485,413,64,61
-        generic @485,413,64,44
-         text @507.37,426,19.25,18 t="Aa"
-        text @485,461,22.27,13 t="15%"
-      text @257,482,378,16 t="It applies to the box and what is in it."
+    generic @240,366,412,243
+     heading @257,383,378,18 t="Corners"
+     generic @257,413,378,179
+      generic @257,413,378,34
+       generic #corner-tab-a @257,413,61.79,34
+        text @274,422,27.79,16 t="Files"
+       generic #corner-tab-b @322.79,413,76.28,34
+        text @339.79,422,42.28,16 t="Recent"
+       generic #corner-tab-c @403.07,413,76.82,34
+        text @420.07,422,42.82,16 t="Shared"
+      generic @257,459,378,32
+       generic #corner-seg-a @257,459,64,32
+        text @277.4,467,23.19,16 t="Day"
+       generic #corner-seg-b @321,459,64,32
+        text @336.22,467,33.55,16 t="Week"
+       generic #corner-seg-c @385,459,64,32
+        text @397.69,467,38.62,16 t="Month"
+      generic @257,503,378,61
+       generic @257,503,88,61
+        generic #corner-sent @257,503,88,44
+        text @257,551,22.71,13 t="sent"
+       generic @357,503,88,61
+        generic #corner-got @357,503,88,44
+        text @357,551,44.77,13 t="received"
+      text @257,576,378,16 t="radius_corners([top left, top right, bottom right, bottom left])."
+    generic @240,625,412,149
+     heading @257,642,378,18 t="Opacity"
+     generic @257,672,378,85
+      generic @257,672,378,61
+       generic @257,672,64,61
+        generic @257,672,64,44
+         text @279.37,685,19.25,18 t="Aa"
+        text @257,720,29.4,13 t="100%"
+       generic @333,672,64,61
+        generic @333,672,64,44
+         text @355.37,685,19.25,18 t="Aa"
+        text @333,720,23.4,13 t="70%"
+       generic @409,672,64,61
+        generic @409,672,64,44
+         text @431.37,685,19.25,18 t="Aa"
+        text @409,720,24.38,13 t="40%"
+       generic @485,672,64,61
+        generic @485,672,64,44
+         text @507.37,685,19.25,18 t="Aa"
+        text @485,720,22.27,13 t="15%"
+      text @257,741,378,16 t="It applies to the box and what is in it."
    generic @668,84,412,600
     generic @668,84,412,125
      heading @685,101,378,18 t="Borders"

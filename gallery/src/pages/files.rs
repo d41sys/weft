@@ -122,6 +122,53 @@ fn links(t: &Theme) -> View {
     )
 }
 
+/// A second window with its own state, and a chord that works in any program.
+fn windows(s: &Gallery, t: &Theme) -> View {
+    let open = s.notes.is_open();
+    let hotkey = match &s.hotkey {
+        Some(chord) => format!(
+            "{chord} opens it from any program ({} times so far).",
+            s.hotkey_presses
+        ),
+        None => "No hot key here: it needs the app in a window, and a chord nothing else holds."
+            .to_string(),
+    };
+    section(
+        t,
+        "Windows",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(button(
+                        t,
+                        "open-notes",
+                        "Open notes",
+                        Kind::Secondary,
+                        false,
+                        |s, a| a.open_window(&s.notes),
+                    ))
+                    .child(button(
+                        t,
+                        "close-notes",
+                        "Close it",
+                        Kind::Quiet,
+                        !open,
+                        |s, a| a.close_window(s.notes.id()),
+                    ))
+                    .child(
+                        text(if open { "Notes: open" } else { "Notes: closed" })
+                            .key("notes-state")
+                            .font_size(t.text.sm.size)
+                            .color(t.colors.text_body),
+                    ),
+            )
+            .child(caption(t, hotkey).key("hotkey-state")),
+    )
+}
+
 fn shortcuts(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
     let line = |id: &str, what: &str| {
@@ -173,7 +220,14 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
         .child(
             row()
                 .gap(t.spacing.s4)
-                .child(col().grow(1.0).w(0.0).child(links(t)))
+                .child(
+                    col()
+                        .grow(1.0)
+                        .w(0.0)
+                        .gap(t.spacing.s4)
+                        .child(links(t))
+                        .child(windows(s, t)),
+                )
                 .child(col().grow(1.0).w(0.0).child(shortcuts(s, cx))),
         )
 }
