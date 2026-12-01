@@ -1,7 +1,7 @@
 //! The wgpu device and per-window surfaces.
 
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
 
 use crate::frames::{Vsync, present_mode, waits_at_present};
 use weft_gfx::{DisplayList, FrameStats, Renderer};
@@ -143,7 +143,7 @@ impl Gpu {
     /// harness for each picture) with SIGSEGV now and then on Linux. A device is for any number
     /// of threads, and this one is never dropped.
     pub fn shared_headless() -> Result<&'static Gpu, String> {
-        static SHARED: OnceLock<Result<Gpu, String>> = OnceLock::new();
+        static SHARED: std::sync::OnceLock<Result<Gpu, String>> = std::sync::OnceLock::new();
         SHARED
             .get_or_init(Gpu::headless)
             .as_ref()
