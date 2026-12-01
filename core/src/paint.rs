@@ -558,6 +558,9 @@ fn node<S>(
                 cmds,
             );
         }
+        if !n.found.is_empty() && layout.text_len == p.text.as_deref().map_or(0, str::len) {
+            found(&n.found, layout, origin, &ctx.theme.colors, cmds);
+        }
         if let Some((_, st)) = field.filter(|_| p.part == Part::Text) {
             marks(st, layout, origin, &ctx.theme.colors, cmds);
         }
@@ -736,6 +739,39 @@ fn highlight(
             radii: Radii::all(2.0).clamp_to(rect.size()),
             paint: Paint::Solid(color),
         });
+    }
+}
+
+/// What a search is drawn as: a tint behind each match, one box for each line it is on, and a
+/// stronger one, outlined, behind the current match. The text does not move.
+fn found(
+    found: &[(std::ops::Range<usize>, bool)],
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    colors: &crate::theme::Colors,
+    cmds: &mut Vec<Cmd>,
+) {
+    let tint = colors.warning;
+    for (range, current) in found {
+        for r in layout.selection_rects(range.clone()) {
+            let rect = moved(r, origin.x, origin.y);
+            let radii = Radii::all(3.0).clamp_to(rect.size());
+            let alpha = if *current { 0.85 } else { 0.38 };
+            cmds.push(Cmd::Rect {
+                rect,
+                radii,
+                paint: Paint::Solid(tint.with_alpha(tint.a * alpha)),
+            });
+            if *current {
+                cmds.push(Cmd::Border {
+                    rect,
+                    radii,
+                    widths: Edges::all(1.5),
+                    colors: Edges::all(colors.text_strong.with_alpha(0.7)),
+                    kind: BorderKind::Solid,
+                });
+            }
+        }
     }
 }
 

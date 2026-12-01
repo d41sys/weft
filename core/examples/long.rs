@@ -7,7 +7,9 @@
 //! cargo run -p weft --release --example long -- --rows 60000 --bench
 //! ```
 //!
-//! `--rows N` sets how many rows there are (6,000 by default). `--bench` runs with no window:
+//! `--rows N` sets how many rows there are (6,000 by default). `--trailing` gives each row a time
+//! at the end of its last line (`El::trailing`), which is the cost of that for each frame to
+//! compare with the run without it. `--bench` runs with no window:
 //! it opens at the end, scrolls to the top and back in 600 wheel steps, then adds a word to the
 //! last row 200 times while it sticks to the end, and prints one line of JSON:
 //!
@@ -26,6 +28,8 @@ use weft::{Align, Args, Cx, El, Role, Runtime, Theme, col, el, list, row, text};
 
 struct Long {
     rows: usize,
+    /// Each row has a time at the end of its last line.
+    trailing: bool,
     /// How many words the last row has grown by.
     tail: usize,
 }
@@ -75,6 +79,7 @@ fn view(s: &Long, cx: &Cx) -> El<Long> {
     let c = &t.colors;
     let count = s.rows;
     let tail = s.tail;
+    let trailing = s.trailing;
     let (even, odd) = (c.page, c.raised);
     col()
         .fill(c.page)
@@ -112,10 +117,18 @@ fn view(s: &Long, cx: &Cx) -> El<Long> {
                     |i| i,
                     move |_: &Long, _: &Cx, i| {
                         let extra = if i + 1 == count { tail } else { 0 };
+                        let mut body = text(words(i, extra)).font_size(15.0);
+                        if trailing {
+                            body = body.trailing(
+                                text(format!("{}:{:02}", 9 + i % 12, i % 60))
+                                    .font_size(11.0)
+                                    .margin_start(8.0),
+                            );
+                        }
                         col()
                             .pad_xy(16.0, 10.0)
                             .fill(if i % 2 == 0 { even } else { odd })
-                            .child(text(words(i, extra)).font_size(15.0))
+                            .child(body)
                     },
                 )),
         )
@@ -153,9 +166,19 @@ impl Bench {
     }
 }
 
-fn bench(rows: usize) {
+fn bench(rows: usize, trailing: bool) {
     let (w, h) = (480.0, 720.0);
-    let mut rt = Runtime::new(Long { rows, tail: 0 }, view, (w, h), 1.0, false);
+    let mut rt = Runtime::new(
+        Long {
+            rows,
+            trailing,
+            tail: 0,
+        },
+        view,
+        (w, h),
+        1.0,
+        false,
+    );
     let mut b = Bench {
         ms: Vec::new(),
         alive_max: 0,
@@ -214,6 +237,7 @@ fn bench(rows: usize) {
 fn main() -> Result<(), String> {
     let mut rows = 6_000;
     let mut bench_run = false;
+    let mut trailing = false;
     let mut rest = Vec::new();
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
@@ -225,18 +249,23 @@ fn main() -> Result<(), String> {
                     .map_err(|_| format!("--rows wants a number, got `{v}`"))?;
             }
             "--bench" => bench_run = true,
+            "--trailing" => trailing = true,
             _ => rest.push(a),
         }
     }
     if bench_run {
-        bench(rows);
+        bench(rows, trailing);
         return Ok(());
     }
     let args = Args::parse(rest)?;
     args.launch(
         "weft long list",
         (480.0, 720.0),
-        Long { rows, tail: 0 },
+        Long {
+            rows,
+            trailing,
+            tail: 0,
+        },
         view,
     )
 }

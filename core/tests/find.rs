@@ -1,0 +1,437 @@
+//! Finding text in a conversation, with no window: what a search finds in text that is built
+//! and in rows of a long list that are not, how it folds case, accents and width, and where the
+//! current match is brought to.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use weft::{
+    Align, Cx, El, FindOptions, FindStatus, KeyEvent, Rect, Runtime, col, list, row, text,
+    text_field,
+};
+use weft_gfx::{Cmd, Paint};
+
+struct Chat {
+    count: usize,
+    /// What row `i` says, for the rows that are not the usual ones.
+    special: Vec<(usize, String)>,
+    status: Option<FindStatus>,
+}
+
+fn says(s: &Chat, i: usize) -> String {
+    s.special.iter().find(|(r, _)| *r == i).map_or_else(
+        || format!("Message number {i} says hello"),
+        |(_, t)| t.clone(),
+    )
+}
+
+fn view(s: &Chat, _: &Cx) -> El<Chat> {
+    col().w(380.0).h(400.0).pad(10.0).selectable().child(
+        col()
+            .key("sc")
+            .w(360.0)
+            .h(380.0)
+            .scroll_y()
+            .align(Align::Start)
+            .child(
+                list(
+                    "l",
+                    s.count,
+                    |i| format!("r{i}"),
+                    |s: &Chat, _: &Cx, i| {
+                        row().h(30.0).child(text(says(s, i)).key(format!("t{i}")))
+                    },
+                )
+                .row_text(|s: &Chat, i| says(s, i)),
+            ),
+    )
+}
+
+fn chat(count: usize, special: &[(usize, &str)]) -> Runtime<Chat> {
+    Runtime::new(
+        Chat {
+            count,
+            special: special.iter().map(|(i, t)| (*i, t.to_string())).collect(),
+            status: None,
+        },
+        view,
+        (400.0, 400.0),
+        1.0,
+        false,
+    )
+}
+
+fn plain() -> FindOptions {
+    FindOptions::default()
+}
+
+/// The boxes drawn for matches: (box, is it the current one).
+fn marks(rt: &mut Runtime<Chat>) -> Vec<(Rect, bool)> {
+    let warn = rt.theme().colors.warning;
+    rt.frame()
+        .cmds
+        .iter()
+        .filter_map(|c| match c {
+            Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } if (p.r, p.g, p.b) == (warn.r, warn.g, warn.b) => Some((*rect, p.a > 0.6)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn rows_that_are_not_built_are_searched_by_their_text_and_the_view_goes_to_the_match() {
+    let mut rt = chat(5000, &[(4321, "The needle is here")]);
+    assert!(rt.rect_of("t4321").is_none(), "row 4321 is not built");
+    let found = rt.find("NEEDLE", &plain());
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[0].path.last().map(String::as_str),
+        Some("r4321"),
+        "the path names the row by its key: {:?}",
+        found[0].path
+    );
+    assert_eq!(found[0].range, 4..10);
+    // The row is built now, and its match is in the middle of the scroll view, to a row.
+    assert!(rt.rect_of("t4321").is_some(), "row 4321 is built");
+    let sc = rt.rect_of("sc").unwrap();
+    let boxes = marks(&mut rt);
+    let (word, _) = boxes
+        .iter()
+        .find(|(_, c)| *c)
+        .expect("the current match is drawn");
+    let mid = word.y + word.h / 2.0;
+    assert!(
+        (mid - (sc.y + sc.h / 2.0)).abs() <= 1.0,
+        "the match is at {mid}, the middle of the view is {}",
+        sc.y + sc.h / 2.0
+    );
+    assert_eq!(
+        boxes.len(),
+        1,
+        "one match, and it is the current one: {boxes:?}"
+    );
+    let node = rt.tree();
+    let json = node.to_string();
+    assert!(json.contains(r#""found":[[4,10,"current"]]"#), "{json}");
+}
+
+#[test]
+fn the_count_does_not_depend_on_what_is_built_and_next_goes_round() {
+    let mut rt = chat(
+        3000,
+        &[
+            (2, "an apple"),
+            (1500, "apple pie, apple tart"),
+            (2999, "Apple"),
+        ],
+    );
+    let found = rt.find("apple", &plain());
+    assert_eq!(found.len(), 4);
+    assert_eq!(rt.find_status().unwrap().current, Some(0));
+    assert_eq!(rt.find_next(), Some(1));
+    assert!(
+        rt.rect_of("t1500").is_some(),
+        "the row of the second is built"
+    );
+    assert_eq!(rt.find_next(), Some(2));
+    // The third is the second of that row: its second `apple` is the current one.
+    let json = rt.tree().to_string();
+    assert!(json.contains(r#"[0,5],[11,16,"current"]"#), "{json}");
+    assert_eq!(rt.find_next(), Some(3));
+    assert!(rt.rect_of("t2999").is_some());
+    assert_eq!(rt.find_next(), Some(0), "after the last, the first");
+    assert_eq!(rt.find_prev(), Some(3), "and before the first, the last");
+    let sc = rt.rect_of("sc").unwrap();
+    let t = rt.rect_of("t2999").unwrap();
+    assert!(
+        t.y + t.h <= sc.y + sc.h + 0.5,
+        "the last row cannot be centred, and is at the end: {t:?} {sc:?}"
+    );
+}
+
+#[test]
+fn the_current_match_is_centred_once_its_row_has_been_built_and_measured() {
+    // Rows that are not the height that was guessed for them: once built, the match is moved to
+    // the middle again.
+    struct Tall;
+    let mut rt = Runtime::new(
+        Tall,
+        |_: &Tall, _: &Cx| {
+            col().w(300.0).h(300.0).selectable().child(
+                col()
+                    .key("sc")
+                    .w(300.0)
+                    .h(300.0)
+                    .scroll_y()
+                    .align(Align::Start)
+                    .child(
+                        list(
+                            "l",
+                            400,
+                            |i| format!("r{i}"),
+                            |_: &Tall, _: &Cx, i| {
+                                let lines = 1 + i % 5;
+                                col().child(
+                                    text(
+                                        (0..lines)
+                                            .map(|l| {
+                                                if l == lines - 1 {
+                                                    "tail marker"
+                                                } else {
+                                                    "filler line"
+                                                }
+                                            })
+                                            .collect::<Vec<_>>()
+                                            .join("\n"),
+                                    )
+                                    .key(format!("t{i}")),
+                                )
+                            },
+                        )
+                        .row_text(|_: &Tall, i| {
+                            let lines = 1 + i % 5;
+                            (0..lines)
+                                .map(|l| {
+                                    if l == lines - 1 {
+                                        "tail marker"
+                                    } else {
+                                        "filler line"
+                                    }
+                                })
+                                .collect::<Vec<_>>()
+                                .join("\n")
+                        }),
+                    ),
+            )
+        },
+        (300.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.find("tail", &plain());
+    for target in [3usize, 200, 399] {
+        // Walk to the row whose number is `target` by the order of rows with a match: every row
+        // has one.
+        while rt.find_status().unwrap().current != Some(target) {
+            rt.find_next();
+        }
+        let t = rt.rect_of(&format!("t{target}")).expect("built");
+        let sc = rt.rect_of("sc").unwrap();
+        let lines = 1 + target % 5;
+        let line = t.h / lines as f32;
+        let at = t.y + t.h - line / 2.0;
+        let max = target == 399;
+        if !max {
+            assert!(
+                (at - (sc.y + sc.h / 2.0)).abs() <= 2.0,
+                "row {target}: its match is at {at}, the middle is {}",
+                sc.y + sc.h / 2.0
+            );
+        }
+    }
+}
+
+#[test]
+fn a_query_without_accents_finds_the_accented_word_in_built_text() {
+    let mut rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col()
+                .w(300.0)
+                .pad(10.0)
+                .selectable()
+                .child(text("Un Café, deux cafés.").key("a"))
+                .child(text("ＣＡＦＥ in full width").key("b"))
+                .child(text("nothing here").key("c"))
+        },
+        (320.0, 200.0),
+        1.0,
+        false,
+    );
+    let found = rt.find("cafe", &plain());
+    let ranges: Vec<_> = found.iter().map(|m| m.range.clone()).collect();
+    assert_eq!(ranges, [3..7, 14..18, 0..4]);
+    let json = rt.tree().to_string();
+    assert!(
+        json.contains(r#""found":[[3,7,"current"],[14,18]]"#),
+        "{json}"
+    );
+    assert!(json.contains(r#""found":[[0,4]]"#), "{json}");
+    // With accents counting, the plain word is not the accented one.
+    let strict = FindOptions {
+        accent_sensitive: true,
+        width_sensitive: true,
+        ..FindOptions::default()
+    };
+    assert!(rt.find("cafe", &strict).is_empty());
+    assert_eq!(rt.find("café", &strict).len(), 2);
+}
+
+#[test]
+fn the_matches_are_drawn_where_the_text_is_and_the_text_does_not_move() {
+    let mut rt = chat(20, &[(3, "find the cat, the other cat")]);
+    let before = rt.rect_of("t3").unwrap();
+    rt.find("cat", &plain());
+    let boxes = marks(&mut rt);
+    assert_eq!(boxes.len(), 2, "two matches");
+    assert_eq!(
+        boxes.iter().filter(|(_, c)| *c).count(),
+        1,
+        "one of them is the current"
+    );
+    assert_eq!(rt.rect_of("t3").unwrap(), before, "text stays where it was");
+    let word = |r: &Rect| r.y >= before.y - 1.0 && r.y + r.h <= before.y + before.h + 1.0;
+    assert!(
+        boxes.iter().all(|(r, _)| word(r)),
+        "{boxes:?} on {before:?}"
+    );
+    let first = boxes.iter().find(|(_, c)| *c).unwrap().0;
+    let second = boxes
+        .iter()
+        .map(|(r, _)| r)
+        .max_by(|a, b| a.x.total_cmp(&b.x))
+        .unwrap();
+    assert!(
+        second.x > first.x + 40.0,
+        "the other match is further along"
+    );
+    rt.find_clear();
+    assert!(marks(&mut rt).is_empty());
+    assert!(!rt.tree().to_string().contains("\"found\""));
+}
+
+#[test]
+fn text_that_cannot_be_selected_is_not_searched() {
+    let mut rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col()
+                .w(300.0)
+                .pad(10.0)
+                .child(col().selectable().child(text("a needle").key("yes")))
+                .child(text("a needle").key("no"))
+                .child(text_field("f").value("needle in a field"))
+        },
+        (320.0, 200.0),
+        1.0,
+        false,
+    );
+    assert_eq!(rt.find("needle", &plain()).len(), 1);
+}
+
+#[test]
+fn a_search_follows_the_state_and_tells_the_app_how_many_matches_it_has() {
+    let mut rt = chat(100, &[(5, "a cat")]);
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let log = seen.clone();
+    rt.on_find(move |s: &mut Chat, st: &FindStatus| {
+        s.status = Some(st.clone());
+        log.borrow_mut().push((st.count, st.current));
+    });
+    rt.find("cat", &plain());
+    rt.frame();
+    assert_eq!(seen.borrow().last(), Some(&(1, Some(0))));
+    // A new message arrives that has the word: the count follows, and the match stays.
+    rt.update(|s, _| {
+        s.special.push((7, "cat and cat".into()));
+    });
+    rt.frame();
+    assert_eq!(seen.borrow().last(), Some(&(3, Some(0))));
+    let status = rt.find_status().unwrap();
+    assert_eq!(status.query, "cat");
+    rt.update(|_, a| a.find_next());
+    rt.frame();
+    assert_eq!(seen.borrow().last(), Some(&(3, Some(1))));
+    // An empty query ends it.
+    rt.update(|_, a| a.find("", FindOptions::default()));
+    rt.frame();
+    assert_eq!(rt.find_status(), None);
+    assert!(marks(&mut rt).is_empty());
+}
+
+#[test]
+fn a_find_field_drives_the_search_with_keys() {
+    struct App {
+        query: String,
+        status: Option<FindStatus>,
+    }
+    let mut rt = Runtime::new(
+        App {
+            query: String::new(),
+            status: None,
+        },
+        |s: &App, _: &Cx| {
+            col()
+                .w(380.0)
+                .h(300.0)
+                .child(
+                    text_field("q")
+                        .value(&s.query)
+                        .on_change(|s: &mut App, a, v| {
+                            s.query = v.to_string();
+                            a.find(v, FindOptions::default());
+                        })
+                        .on_submit(|_: &mut App, a| a.find_next()),
+                )
+                .child(
+                    text(s.status.as_ref().map_or("none".into(), |s| {
+                        format!("{} of {}", s.current.map_or(0, |c| c + 1), s.count)
+                    }))
+                    .key("status"),
+                )
+                .child(
+                    col()
+                        .selectable()
+                        .w(380.0)
+                        .child(text("one two two three two").key("body")),
+                )
+        },
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    rt.on_find(|s: &mut App, st: &FindStatus| s.status = Some(st.clone()));
+    rt.focus("q");
+    rt.type_text("two");
+    rt.frame();
+    assert!(rt.tree().to_string().contains("1 of 3"));
+    rt.key_down(&KeyEvent::new("Enter"));
+    rt.frame();
+    assert!(rt.tree().to_string().contains("2 of 3"));
+}
+
+#[test]
+fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
+    let mut rt = chat(60_000, &[(59_000, "the rare word")]);
+    rt.frame();
+    let found = rt.find("rare", &plain());
+    assert_eq!(found.len(), 1);
+    rt.frame();
+    let alive = rt.stats().elements_alive;
+    assert!(alive < 200, "elements alive: {alive}");
+    // Scrolling with a search on builds the rows that come in view and shapes only those.
+    let before = rt.stats();
+    for _ in 0..10 {
+        rt.scroll_by("sc", 0.0, 90.0);
+        rt.frame();
+    }
+    let after = rt.stats();
+    assert_eq!(
+        after.views_run, before.views_run,
+        "scrolling does not run the view"
+    );
+    assert!(
+        after.rows_built - before.rows_built <= 40,
+        "rows built: {}",
+        after.rows_built - before.rows_built
+    );
+    assert!(
+        after.texts_shaped - before.texts_shaped <= 60,
+        "texts shaped: {}",
+        after.texts_shaped - before.texts_shaped
+    );
+}

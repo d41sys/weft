@@ -88,7 +88,7 @@ impl<S: 'static> Runtime<S> {
                 have != a.answer
             });
             if moved {
-                self.state_changed();
+                self.view_asked();
                 changed = true;
             }
         }

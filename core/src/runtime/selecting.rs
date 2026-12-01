@@ -44,15 +44,15 @@ pub(super) struct SelPress {
 }
 
 /// Which nodes hold selectable text.
-struct Flags {
+pub(super) struct Flags {
     /// The node is selectable, by itself or from what is around it.
-    ok: Vec<bool>,
+    pub ok: Vec<bool>,
     /// The node is a text whose text can be selected.
-    unit: Vec<bool>,
+    pub unit: Vec<bool>,
 }
 
 /// What a position names in the tree now.
-enum Resolved {
+pub(super) enum Resolved {
     /// A text.
     Unit(usize),
     /// A row of a list that is not built; `true` when the path goes on inside it.
@@ -105,7 +105,7 @@ enum Item {
 impl<S: 'static> Runtime<S> {
     // ---- What there is ----
 
-    fn flags(&self) -> Flags {
+    pub(super) fn flags(&self) -> Flags {
         let n = self.nodes.len();
         let mut ok = vec![false; n];
         let mut unit = vec![false; n];
@@ -128,7 +128,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The last node, in tree order, that is in the subtree of `i`.
-    fn subtree_end(&self, mut i: usize) -> usize {
+    pub(super) fn subtree_end(&self, mut i: usize) -> usize {
         while let Some(&c) = self.nodes[i].children.last() {
             i = c;
         }
@@ -171,7 +171,7 @@ impl<S: 'static> Runtime<S> {
     // ---- Positions ----
 
     /// The position at `offset` graphemes into the text of node `i`.
-    fn pos_of(&self, i: usize, offset: usize) -> Pos {
+    pub(super) fn pos_of(&self, i: usize, offset: usize) -> Pos {
         let mut path = Vec::new();
         let mut at = i;
         while let Some(p) = self.nodes[at].parent {
@@ -204,7 +204,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The start (or, with `end`, the end) of row `row` of the list `li`, built or not.
-    fn row_pos(&self, li: usize, row: usize, end: bool) -> Pos {
+    pub(super) fn row_pos(&self, li: usize, row: usize, end: bool) -> Pos {
         let mut pos = self.pos_of(li, 0);
         let key = self.nodes[li].props.list.as_ref().map(|s| (s.key)(row));
         pos.path.push(Seg {
@@ -216,7 +216,7 @@ impl<S: 'static> Runtime<S> {
         pos
     }
 
-    fn resolve(&self, pos: &Pos) -> Resolved {
+    pub(super) fn resolve(&self, pos: &Pos) -> Resolved {
         if self.nodes.is_empty() {
             return Resolved::Gone;
         }

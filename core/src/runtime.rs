@@ -43,6 +43,7 @@ mod dragging;
 mod easing;
 mod editing;
 mod filing;
+mod finding;
 mod ime;
 mod navigating;
 mod overlays;
@@ -62,6 +63,7 @@ mod windowing;
 
 use app::App;
 pub use app::AppRequest;
+pub use finding::{FindStatus, FoundMatch};
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
 pub use windowing::HotKeyId;
@@ -161,6 +163,14 @@ pub struct Runtime<S> {
     pending_selects: Vec<(Key, usize, usize)>,
     /// Marks handlers asked to put in a field, once the view has run with their change.
     pending_marks: Vec<(Key, String, weft_edit::Mark)>,
+    /// What handlers asked of the search, waiting for a layout.
+    find_reqs: Vec<finding::FindReq>,
+    /// The search that is on, if one is.
+    find: Option<Box<finding::FindState>>,
+    find_handler: Option<Rc<dyn Fn(&mut S, &FindStatus)>>,
+    /// The search ended and the handler has not been told.
+    find_told_none: bool,
+
     /// The window this runtime is shown in, and the flag its `Window` reads (none for the first).
     window_id: weft_platform::WindowId,
     open: Option<Rc<std::cell::Cell<bool>>>,
@@ -309,6 +319,11 @@ impl<S: 'static> Runtime<S> {
             pending_focus: None,
             pending_selects: Vec::new(),
             pending_marks: Vec::new(),
+            find_reqs: Vec::new(),
+            find: None,
+            find_handler: None,
+            find_told_none: false,
+
             window_id: weft_platform::WindowId::MAIN,
             open: None,
             children: Default::default(),
@@ -1355,6 +1370,22 @@ impl<S: 'static> Runtime<S> {
                 Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),
+                Request::Find(query, options) => {
+                    self.find_reqs.push(finding::FindReq::Set(query, options));
+                    self.settle_stale = true;
+                }
+                Request::FindNext => {
+                    self.find_reqs.push(finding::FindReq::Next);
+                    self.settle_stale = true;
+                }
+                Request::FindPrev => {
+                    self.find_reqs.push(finding::FindReq::Prev);
+                    self.settle_stale = true;
+                }
+                Request::FindClear => {
+                    self.find_reqs.push(finding::FindReq::Clear);
+                    self.settle_stale = true;
+                }
                 Request::Copy(text) => self.copy(text),
                 Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopySelection { markdown } => {
@@ -1427,6 +1458,13 @@ impl<S: 'static> Runtime<S> {
     }
 
     fn state_changed(&mut self) {
+        self.view_asked();
+        self.find_state_changed();
+    }
+
+    /// The view is to run again: something it asked about (where a view is scrolled, where a
+    /// caret is) is not what it was, which is not a change of the state.
+    fn view_asked(&mut self) {
         self.view_stale = true;
         self.app.stale = true;
         self.list = None;
@@ -1870,6 +1908,23 @@ impl<S: 'static> Runtime<S> {
         if let Some(l) = &p.link {
             obj.insert("url".into(), json!(l.url));
         }
+        if !n.found.is_empty() {
+            // Where the search is found in this text, in graphemes, and which one is current.
+            let text = p.text.as_deref().unwrap_or("");
+            let at = |b: usize| crate::select::graphemes_before(text, b);
+            let found: Vec<Value> = n
+                .found
+                .iter()
+                .map(|(r, current)| {
+                    if *current {
+                        json!([at(r.start), at(r.end), "current"])
+                    } else {
+                        json!([at(r.start), at(r.end)])
+                    }
+                })
+                .collect();
+            obj.insert("found".into(), Value::Array(found));
+        }
         if let Some(c) = p.checked {
             obj.insert("checked".into(), json!(c));
         }
@@ -2058,7 +2113,8 @@ impl<S: 'static> Runtime<S> {
             if !stale {
                 let scrolled = self.report_scrolls();
                 let selected = self.report_selections();
-                if !scrolled && !selected {
+                let found = self.report_find();
+                if !scrolled && !selected && !found {
                     return;
                 }
             }
@@ -2105,6 +2161,7 @@ impl<S: 'static> Runtime<S> {
             self.prune_field_menu();
             self.sync_layers(false);
             self.sel_stale = true;
+            self.find_layout_changed();
             // The rows of the lists are made again with this state.
             self.rows_force = true;
             self.settle_stale = true;
@@ -2131,6 +2188,7 @@ impl<S: 'static> Runtime<S> {
             for (key, text, mark) in std::mem::take(&mut self.pending_marks) {
                 self.insert_mark_in(key.as_str(), &text, mark);
             }
+            self.run_find_reqs();
             for (id, command) in std::mem::take(&mut self.pending_edits) {
                 self.run_field_edit(id, command);
             }
@@ -2183,6 +2241,12 @@ impl<S: 'static> Runtime<S> {
         }
         if self.sel_stale {
             self.refresh_selection();
+        }
+        if self.find.is_some() {
+            if relaid {
+                self.find_layout_changed();
+            }
+            self.refresh_find();
         }
         relaid
     }

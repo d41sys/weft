@@ -69,6 +69,9 @@ pub(crate) struct Node<S> {
     pub marks: Vec<Mark>,
     /// The boxes a link is hit in, one for each line it is on; empty for any other node.
     pub frags: Vec<Rect>,
+    /// Where the search that is on has matches in the text of this node (bytes), and whether it
+    /// is the current one.
+    pub found: Vec<(std::ops::Range<usize>, bool)>,
     /// For a text with an element at its end (`trailing`): that element as the last layout
     /// measured it.
     pub trail: Option<Trail>,
@@ -131,6 +134,7 @@ impl<S> Node<S> {
             leaving: false,
             marks: Vec::new(),
             frags: Vec::new(),
+            found: Vec::new(),
             trail: None,
             scroll: None,
             list: None,
