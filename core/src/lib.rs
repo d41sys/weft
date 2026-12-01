@@ -53,7 +53,8 @@
 //! view what is held and what it is over. `on_double_click` runs after the second press, and
 //! `Act::clicks` counts the presses. An [`image`] shows a [`Picture`] from PNG or JPEG bytes or
 //! a file, decoded on worker threads and kept, placed by [`ImageFit`]. A [`disclosure`] shows or
-//! hides a body under a summary. An element with `sticky_top` stays at the top of the scroll
+//! hides a body under a summary, and [`disclosure_with`] does it under a summary row of the
+//! app's own. An element with `sticky_top` stays at the top of the scroll
 //! view that holds it, up to the end of its parent, and `sticky_rows` does the same for the
 //! first rows of a grid. An overlay with `no_focus` leaves the focus where it is (suggestions
 //! under a field); an element with the `Alert` or `Status` role is announced to assistive tools
@@ -92,7 +93,9 @@
 //! items go to the field that has the focus. `Runtime::set_keep_running` keeps the app running
 //! with no window until `Act::quit`; `Act::set_badge` puts a count on the Dock icon. A `Window`
 //! can be a panel (`level`, `borderless`, `non_activating`, `place`, `close_on_focus_loss`) and
-//! have a colour scheme of its own.
+//! have a colour scheme of its own. A menu item and its chord go to the window that has the keys
+//! (when it has a shortcut for the chord) before the first window, and `Act::bring_window_forward`
+//! shows a window that is behind other programs or minimised.
 
 mod a11y;
 mod act;
@@ -135,7 +138,7 @@ pub use a11y::{Live, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
-pub use disclosure::disclosure;
+pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
 pub use drops::{DropEvent, DropPhase};
 pub use el::{
@@ -169,8 +172,8 @@ pub use theme::{
 pub use weft_base::{Color, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, ImageData, RgbaImage};
 pub use weft_platform::{
-    CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, WindowId, WindowLevel,
-    WindowOptions, WindowPlace,
+    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, WindowId,
+    WindowLevel, WindowOptions, WindowPlace,
 };
 pub use window::Window;
 
@@ -384,6 +387,10 @@ impl<S> Scene for Runtime<S> {
 
     fn menu_chosen(&mut self, id: u32) {
         Runtime::menu_chosen(self, id);
+    }
+
+    fn shortcut_chosen(&mut self, chord: &KeyEvent) -> bool {
+        Runtime::shortcut_chosen(self, chord)
     }
 
     fn edit(&mut self, command: EditCommand) -> bool {

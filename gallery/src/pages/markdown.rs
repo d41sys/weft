@@ -141,12 +141,15 @@ let n = words("a b c");
 "#;
 
 /// The tokens the second copy of `PROSE` is drawn with: margins round headings and the rule,
-/// a quote with room above and below and a colour of its own, code with less room above and
-/// below than at the sides, and a table in smaller type with room that differs by side.
+/// the first heading tightened and the second opened up, a quote with room above and below and a
+/// colour of its own, code with less room above and below than at the sides, and a table in
+/// smaller type with room that differs by side.
 pub fn spaced_prose() -> Prose {
     let mut p = Theme::light().prose;
     p.heading_margin[0] = Margin::new(0.0, 8.0);
     p.heading_margin[1] = Margin::new(16.0, 0.0);
+    p.heading_tracking[0] = -0.4;
+    p.heading_tracking[1] = 0.6;
     p.rule_margin = Margin::new(8.0, 8.0);
     p.quote_pad_x = 20.0;
     p.quote_bar_pad_y = 6.0;

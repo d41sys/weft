@@ -23,6 +23,8 @@ pub enum AppRequest {
     Quit,
     /// `Act::show_main_window`.
     ShowMain,
+    /// `Act::bring_window_forward`.
+    BringForward(weft_platform::WindowId),
     /// `Act::set_badge` (`None` takes it off).
     Badge(Option<String>),
 }
@@ -150,6 +152,17 @@ impl<S> Runtime<S> {
         }
     }
 
+    /// An item of the app's menu bar that shows `chord` was chosen while this window, which is
+    /// not the first, has the keys: runs this window's own shortcut for the chord, as a key press
+    /// in it would. `false` when it has none, and nothing ran.
+    pub(crate) fn shortcut_chosen(&mut self, chord: &weft_platform::KeyEvent) -> bool {
+        let Some(action) = self.shortcut_action(chord) else {
+            return false;
+        };
+        self.act(|s, a| action(s, a));
+        true
+    }
+
     /// Whether the item at `path` (the title of the menu, of any menu inside it, then of the item)
     /// can be chosen now. False when there is no such item.
     pub fn menu_item_enabled(&mut self, path: &[&str]) -> bool {
@@ -251,11 +264,12 @@ impl<S> Runtime<S> {
         match request {
             AppRequest::Quit => host.quit(),
             AppRequest::ShowMain => host.show_main(),
+            AppRequest::BringForward(id) => host.bring_forward(id),
             AppRequest::Badge(label) => host.set_badge(label),
         }
     }
 
-    /// What was asked of the application (`Act::quit`, `Act::set_badge`, `Act::show_main_window`)
+    /// What was asked of the application (`Act::quit`, `Act::set_badge`, `Act::show_main_window`, `Act::bring_window_forward`)
     /// by a runtime with no host to do it, oldest first.
     pub fn take_app_requests(&mut self) -> Vec<AppRequest> {
         std::mem::take(&mut self.app.asked)

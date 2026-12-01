@@ -20,6 +20,8 @@ use crate::scene::{EditCommand, KeyEvent};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Standard {
     About,
+    /// The system's Services submenu: what other programs offer to do with the selection.
+    Services,
     Hide,
     HideOthers,
     ShowAll,
@@ -42,6 +44,7 @@ impl Standard {
     pub fn title(self, app: &str) -> String {
         match self {
             Standard::About => format!("About {app}"),
+            Standard::Services => "Services".into(),
             Standard::Hide => format!("Hide {app}"),
             Standard::HideOthers => "Hide Others".into(),
             Standard::ShowAll => "Show All".into(),
@@ -76,9 +79,11 @@ impl Standard {
             Standard::EnterFullScreen => Some(KeyEvent::new("f").cmd().ctrl()),
             Standard::Minimise => cmd("m"),
             Standard::CloseWindow => cmd("w"),
-            Standard::About | Standard::ShowAll | Standard::Zoom | Standard::BringAllToFront => {
-                None
-            }
+            Standard::About
+            | Standard::Services
+            | Standard::ShowAll
+            | Standard::Zoom
+            | Standard::BringAllToFront => None,
         }
     }
 
@@ -95,9 +100,11 @@ impl Standard {
         }
     }
 
-    /// The name of the action the system sends for the item, as the system names it.
-    pub fn selector(self) -> &'static str {
-        match self {
+    /// The name of the action the system sends for the item, as the system names it. `None` for
+    /// an item that opens a menu and sends nothing (`Services`).
+    pub fn selector(self) -> Option<&'static str> {
+        Some(match self {
+            Standard::Services => return None,
             Standard::About => "orderFrontStandardAboutPanel:",
             Standard::Hide => "hide:",
             Standard::HideOthers => "hideOtherApplications:",
@@ -114,7 +121,7 @@ impl Standard {
             Standard::Zoom => "performZoom:",
             Standard::CloseWindow => "performClose:",
             Standard::BringAllToFront => "arrangeInFront:",
-        }
+        })
     }
 }
 
@@ -275,8 +282,43 @@ pub(crate) fn on_chosen(chosen: Chosen) {
     imp::on_chosen(chosen);
 }
 
+thread_local! {
+    /// The chord each item of the installed menu bar shows, by the item's number.
+    static CHORDS: std::cell::RefCell<std::collections::HashMap<u32, KeyEvent>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+/// The chords the items of `bar` show, by their numbers: the items that have none are not in it.
+pub(crate) fn chords_of(bar: &MenuBar) -> std::collections::HashMap<u32, KeyEvent> {
+    fn walk(menu: &Menu, out: &mut std::collections::HashMap<u32, KeyEvent>) {
+        for entry in &menu.entries {
+            match entry {
+                Entry::Item(Item {
+                    id, key: Some(key), ..
+                }) => {
+                    out.insert(*id, key.clone());
+                }
+                Entry::Submenu(sub) => walk(sub, out),
+                _ => {}
+            }
+        }
+    }
+    let mut out = std::collections::HashMap::new();
+    for menu in &bar.menus {
+        walk(menu, &mut out);
+    }
+    out
+}
+
+/// The chord the item of the installed menu bar with this number shows. `None` for an item with
+/// none, and for one that is not in the bar (an item of the status item's menu, say).
+pub(crate) fn chord_of(id: u32) -> Option<KeyEvent> {
+    CHORDS.with(|c| c.borrow().get(&id).cloned())
+}
+
 /// Puts `bar` in the system's menu bar in the place of what was there.
 pub(crate) fn install(bar: &MenuBar) {
+    CHORDS.with(|c| *c.borrow_mut() = chords_of(bar));
     imp::install(bar);
 }
 
@@ -299,7 +341,7 @@ mod imp {
     };
     use objc2_foundation::{MainThreadMarker, NSString};
 
-    use super::{Chosen, Entry, Item, Menu, MenuBar, key_equivalent};
+    use super::{Chosen, Entry, Item, Menu, MenuBar, Standard, key_equivalent};
 
     /// What the system calls when an item of the app is chosen.
     static CHOSEN: Mutex<Option<Chosen>> = Mutex::new(None);
@@ -397,14 +439,28 @@ mod imp {
         made
     }
 
+    /// The Services item: its submenu is empty, and is the menu the system fills with what
+    /// other programs offer for the selection.
+    fn services_item(mtm: MainThreadMarker, app: &str) -> Retained<NSMenuItem> {
+        let item = string_item(mtm, &Standard::Services.title(app), None, None);
+        // SAFETY: a new empty menu with a title, made the application's services menu.
+        unsafe {
+            let sub = NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str("Services"));
+            item.setSubmenu(Some(&sub));
+            NSApplication::sharedApplication(mtm).setServicesMenu(Some(&sub));
+        }
+        item
+    }
+
     fn fill(mtm: MainThreadMarker, menu: &NSMenu, app: &str, entries: &[Entry]) {
         for entry in entries {
             let made = match entry {
                 Entry::Item(item) => app_item(mtm, item),
+                Entry::Standard(Standard::Services) => services_item(mtm, app),
                 Entry::Standard(s) => string_item(
                     mtm,
                     &s.title(app),
-                    Some(Sel::register(s.selector())),
+                    s.selector().map(Sel::register),
                     s.key().as_ref().and_then(key_equivalent),
                 ),
                 Entry::Separator => NSMenuItem::separatorItem(mtm),
@@ -486,8 +542,13 @@ mod tests {
         );
         assert_eq!(Standard::Redo.key(), Some(KeyEvent::new("z").cmd().shift()));
         assert_eq!(Standard::About.key(), None);
-        assert_eq!(Standard::Quit.selector(), "terminate:");
-        assert_eq!(Standard::CloseWindow.selector(), "performClose:");
+        assert_eq!(Standard::Quit.selector(), Some("terminate:"));
+        assert_eq!(Standard::CloseWindow.selector(), Some("performClose:"));
+        // Services opens the system's menu of services and sends no action.
+        assert_eq!(Standard::Services.title("Chat"), "Services");
+        assert_eq!(Standard::Services.selector(), None);
+        assert_eq!(Standard::Services.key(), None);
+        assert_eq!(Standard::Services.edit(), None);
         assert_eq!(Standard::Copy.edit(), Some(EditCommand::Copy));
         assert_eq!(Standard::Quit.edit(), None);
         // Every standard item that edits is a cut, copy, paste, undo, redo or select all.
@@ -547,6 +608,53 @@ mod tests {
         assert_eq!(key_equivalent(&KeyEvent::new("k").ctrl()), None);
         assert_eq!(key_equivalent(&KeyEvent::new("Enter")), None);
         assert_eq!(key_equivalent(&KeyEvent::new("Nonsense").cmd()), None);
+    }
+
+    #[test]
+    fn the_chords_of_the_bar_are_found_by_the_numbers_of_its_items() {
+        let with = |id, key: Option<KeyEvent>| {
+            Entry::Item(Item {
+                id,
+                title: format!("item {id}"),
+                key,
+                enabled: true,
+                checked: false,
+            })
+        };
+        let bar = MenuBar {
+            app: "Chat".into(),
+            menus: vec![
+                Menu {
+                    title: "File".into(),
+                    entries: vec![
+                        with(0, Some(KeyEvent::new("n").cmd())),
+                        with(1, None),
+                        Entry::Submenu(Menu {
+                            title: "Open Recent".into(),
+                            entries: vec![with(2, Some(KeyEvent::new("o").cmd().shift()))],
+                        }),
+                        Entry::Standard(Standard::Quit),
+                    ],
+                },
+                Menu {
+                    title: "View".into(),
+                    entries: vec![with(5, Some(KeyEvent::new("g").cmd()))],
+                },
+            ],
+        };
+        let chords = chords_of(&bar);
+        assert_eq!(chords.len(), 3);
+        assert_eq!(chords[&0], KeyEvent::new("n").cmd());
+        assert_eq!(chords[&2], KeyEvent::new("o").cmd().shift());
+        assert_eq!(chords[&5], KeyEvent::new("g").cmd());
+        assert!(!chords.contains_key(&1), "no chord");
+        // What is installed is what is asked for, and a new bar replaces it.
+        install(&bar);
+        assert_eq!(chord_of(2), Some(KeyEvent::new("o").cmd().shift()));
+        assert_eq!(chord_of(1), None);
+        assert_eq!(chord_of(99), None);
+        install(&MenuBar::default());
+        assert_eq!(chord_of(2), None);
     }
 
     #[test]

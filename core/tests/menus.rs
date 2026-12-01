@@ -109,9 +109,10 @@ fn the_bar_has_the_standard_menus_in_order_with_the_apps_items_among_them() {
     let titles: Vec<&str> = bar.menus.iter().map(|m| m.title.as_str()).collect();
     assert_eq!(titles, ["Notes", "File", "Edit", "View", "Window"]);
 
-    // The app menu: About, Settings, Hide, Hide Others, Show All, Quit.
+    // The app menu: About, Settings, Services, Hide, Hide Others, Show All, Quit.
     for (path, want) in [
         (["Notes", "About Notes"], Standard::About),
+        (["Notes", "Services"], Standard::Services),
         (["Notes", "Hide Notes"], Standard::Hide),
         (["Notes", "Hide Others"], Standard::HideOthers),
         (["Notes", "Show All"], Standard::ShowAll),
@@ -140,10 +141,38 @@ fn the_bar_has_the_standard_menus_in_order_with_the_apps_items_among_them() {
     assert!(matches!(app_menu[1], Entry::Separator));
     assert!(matches!(&app_menu[2], Entry::Item(i) if i.title == "Settings…"));
     assert!(matches!(app_menu[3], Entry::Separator));
+    // The system's Services submenu follows, between separators, before Hide.
+    assert!(matches!(app_menu[4], Entry::Standard(Standard::Services)));
+    assert!(matches!(app_menu[5], Entry::Separator));
+    assert!(matches!(app_menu[6], Entry::Standard(Standard::Hide)));
     assert!(matches!(
         app_menu.last(),
         Some(Entry::Standard(Standard::Quit))
     ));
+    assert_eq!(
+        app_menu
+            .iter()
+            .filter(|e| matches!(e, Entry::Standard(Standard::Services)))
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn the_services_item_is_the_systems_and_has_nothing_of_the_apps_to_run() {
+    let mut rt = runtime();
+    assert!(rt.menu_item_enabled(&["Notes", "Services"]));
+    assert_eq!(rt.menu_item_chord(&["Notes", "Services"]), None);
+    // Pressing it from a script does nothing: it only opens the system's list.
+    assert!(!rt.press_menu(&["Notes", "Services"]));
+    assert!(rt.state().log.is_empty());
+    // An app's menu with no items of its own has it too.
+    let mut rt = Runtime::new(App::default(), view, (100.0, 100.0), 1.0, false);
+    rt.set_menu_bar(|_| MenuBar::new("Notes").menu(Menu::app("Notes", [])));
+    assert_eq!(
+        rt.menu_bar().unwrap().find(&["Notes", "Services"]),
+        Some(Found::Standard(Standard::Services))
+    );
 }
 
 #[test]
@@ -617,6 +646,25 @@ fn the_application_runs_with_its_last_window_unless_the_runtime_says_otherwise()
     assert_eq!(Scene::lifetime(&rt), Lifetime::KeepRunning);
     rt.set_keep_running(false);
     assert_eq!(Scene::lifetime(&rt), Lifetime::QuitWithLastWindow);
+}
+
+#[test]
+fn a_handler_asks_for_a_window_to_be_brought_forward() {
+    let mut rt = runtime();
+    let other = weft::WindowId(7);
+    rt.update(|_, a| {
+        a.bring_window_forward(other);
+        a.show_main_window();
+        a.bring_window_forward(weft::WindowId::MAIN);
+    });
+    assert_eq!(
+        rt.take_app_requests(),
+        [
+            AppRequest::BringForward(other),
+            AppRequest::ShowMain,
+            AppRequest::BringForward(weft::WindowId::MAIN),
+        ]
+    );
 }
 
 #[test]

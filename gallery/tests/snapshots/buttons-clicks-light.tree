@@ -43,8 +43,8 @@ generic @0,0,1100,1500 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Buttons and states"
    text @240,50,840,18 t="Hover, pressed, focus and disabled; a switch; a counter."
-  generic @240,84,840,934 hov
-   generic @240,84,464,934 hov
+  generic @240,84,840,1030 hov
+   generic @240,84,464,1030 hov
     generic @240,84,464,144
      heading @257,101,430,18 t="Buttons"
      generic @257,131,430,80
@@ -70,9 +70,9 @@ generic @0,0,1100,1500 hov
     generic @240,404,464,112
      heading @257,421,430,18 t="Focus"
      text @257,451,430,48 t="Tab moves the focus through what can take it, Shift+Tab back. The ring shows when a key moved the focus, not when the pointer did. Space and Enter press."
-    generic @240,532,464,230
+    generic @240,532,464,326 hov
      heading @257,549,430,18 t="Clicks and disclosure"
-     generic @257,579,430,166
+     generic @257,579,430,262
       button #tap-area @257,579,430,48 lb="Click area" tab
        text @389.31,594.5,165.38,17 t="Click or double-click here"
       text #taps @257,639,430,17 t="Double-click"
@@ -82,18 +82,26 @@ generic @0,0,1100,1500 hov
         text @287,676,150.69,17 t="What is a double-click?"
        generic #details/body @257,701,430,44
         text #details-body @287,705,400,32 t="Two presses close together, in the same place. The second press carries a click count of two."
-    generic @240,778,464,240 hov
-     heading @257,795,430,18 t="Reorder"
-     generic @257,825,430,176
-      listitem #Draft @257,825,430,32 foc tab
-       text @270,832.5,32.63,17 t="Draft"
-      listitem #Review @257,865,430,32 tab
-       text @270,872.5,45.79,17 t="Review"
-      listitem #Ship @257,905,430,32 tab
-       text @270,912.5,28.56,17 t="Ship"
-      listitem #Retire @257,945,430,32 tab
-       text @270,952.5,37.71,17 t="Retire"
-      text @257,985,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
+      disclosure #more @257,757,430,84
+       summary #more/summary @257,757,430,60 foc tab
+        generic @270,770,376,34
+         text @270,770,376,17 t="Notifications"
+         text @270,787,376,17 t="Their own row, chevron and spacing"
+        image @658,779,16,16 deco
+       generic #more/body @257,817,430,24
+        text #more-body @257,817,430,24 t="Pressing anywhere on the row, or Enter or Space on it, opens this."
+    generic @240,874,464,240
+     heading @257,891,430,18 t="Reorder"
+     generic @257,921,430,176
+      listitem #Draft @257,921,430,32 tab
+       text @270,928.5,32.63,17 t="Draft"
+      listitem #Review @257,961,430,32 tab
+       text @270,968.5,45.79,17 t="Review"
+      listitem #Ship @257,1001,430,32 tab
+       text @270,1008.5,28.56,17 t="Ship"
+      listitem #Retire @257,1041,430,32 tab
+       text @270,1048.5,37.71,17 t="Retire"
+      text @257,1081,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
    generic @720,84,360,237
     generic @720,84,360,92
      heading @737,101,326,18 t="Switch"

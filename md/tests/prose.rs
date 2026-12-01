@@ -72,6 +72,18 @@ const QUOTE: &str = "> a quote\n> of two lines\n";
 const CODE: &str = "```rust\nfn main() {}\n```\n";
 const TABLE: &str = "| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n";
 
+/// The width of the first line of each text drawn, in the order they were drawn.
+fn text_widths(rt: &mut Runtime<Doc>) -> Vec<f32> {
+    rt.frame()
+        .cmds
+        .iter()
+        .filter_map(|c| match c {
+            Cmd::Text { layout, .. } => layout.lines.first().map(|l| l.width),
+            _ => None,
+        })
+        .collect()
+}
+
 // ---- the defaults ----
 
 #[test]
@@ -406,4 +418,97 @@ fn a_cell_has_its_room_on_each_side() {
         "6 px of room in place of 20 at the sides"
     );
     assert_eq!(cs.3, cb.3 - 8.0, "4 in place of 12 above and below");
+}
+
+// ---- heading tracking ----
+
+const TRACKED: &str = "# Tracking\n\n## Second line\n\n### Third\n\nbody words\n";
+/// The letters of each of the four texts above.
+const LETTERS: [f32; 4] = [8.0, 11.0, 5.0, 10.0];
+
+#[test]
+fn heading_tracking_is_none_by_default_and_changes_no_width() {
+    assert_eq!(light().prose.heading_tracking, [0.0; 6]);
+    assert_eq!(Theme::dark().prose.heading_tracking, [0.0; 6]);
+    let mut a = plain(TRACKED, MdStyle::default());
+    let mut b = drawn(TRACKED, MdStyle::default(), |p| {
+        p.heading_tracking = [0.0; 6]
+    });
+    assert_eq!(text_widths(&mut a), text_widths(&mut b));
+    assert_eq!(a.tree(), b.tree());
+}
+
+#[test]
+fn a_level_has_its_own_tracking_and_the_other_levels_and_the_body_do_not_move() {
+    let mut base = plain(TRACKED, MdStyle::default());
+    let w = text_widths(&mut base);
+    assert_eq!(w.len(), 4);
+    let mut set = drawn(TRACKED, MdStyle::default(), |p| {
+        p.heading_tracking[0] = 2.0;
+        p.heading_tracking[2] = -0.5;
+    });
+    let t = text_widths(&mut set);
+    // h1: 2 px after each of 8 letters; h2 none; h3 half a px closer for each of 5; the body none.
+    assert!(
+        (t[0] - (w[0] + 16.0)).abs() < 0.05,
+        "{} against {}",
+        t[0],
+        w[0]
+    );
+    assert!((t[1] - w[1]).abs() < 0.05);
+    assert!(
+        (t[2] - (w[2] - 2.5)).abs() < 0.05,
+        "{} against {}",
+        t[2],
+        w[2]
+    );
+    assert!((t[3] - w[3]).abs() < 0.05);
+    // The element reports the room it has: the heading's box is no narrower than its text.
+    let tree = set.tree();
+    assert_eq!(find(&tree, "md/b1").unwrap()["role"], "heading");
+}
+
+#[test]
+fn one_value_sets_the_tracking_of_every_level() {
+    let mut base = plain(TRACKED, MdStyle::default());
+    let w = text_widths(&mut base);
+    let mut set = drawn(TRACKED, MdStyle::default(), |p| {
+        *p = p.clone().heading_trackings(1.5);
+    });
+    assert_eq!(
+        light()
+            .prose
+            .clone()
+            .heading_trackings(1.5)
+            .heading_tracking,
+        [1.5; 6]
+    );
+    let t = text_widths(&mut set);
+    for i in 0..3 {
+        assert!(
+            (t[i] - (w[i] + 1.5 * LETTERS[i])).abs() < 0.05,
+            "heading {i}: {} against {}",
+            t[i],
+            w[i]
+        );
+    }
+    assert!((t[3] - w[3]).abs() < 0.05, "the body is not a heading");
+}
+
+#[test]
+fn tracked_headings_wrap_earlier() {
+    let doc = "# aaaa bbbb cccc dddd\n";
+    let rows = |rt: &mut Runtime<Doc>| {
+        rt.frame()
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                Cmd::Text { layout, .. } => Some(layout.lines.len()),
+                _ => None,
+            })
+            .expect("text")
+    };
+    let mut narrow = drawn(doc, MdStyle::default(), |_| {});
+    let mut spaced = drawn(doc, MdStyle::default(), |p| p.heading_tracking[0] = 12.0);
+    assert!(rows(&mut spaced) > rows(&mut narrow));
 }

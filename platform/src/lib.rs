@@ -18,15 +18,20 @@
 //! last window is closed.
 //!
 //! The first scene may give the host the application's menu bar (`Scene::app_menu`, a `MenuBar`
-//! of `Item`s the scene numbers and `Standard` items the system knows; the host calls
-//! `Scene::menu_chosen`), an item in the status bar (`Scene::tray`) and the Edit commands, which
+//! of `Item`s the scene numbers and `Standard` items the system knows, among them the system's
+//! `Services` submenu; the host calls `Scene::menu_chosen`, after offering an item that shows a
+//! chord to the scene of the window that has the keys, `Scene::shortcut_chosen`: `route_menu`),
+//! an item in the status bar (`Scene::tray`) and the Edit commands, which
 //! reach the window's view as `Scene::edit` and `Scene::can_edit`. `Scene::lifetime` lets the
 //! application run with no window (`Lifetime::KeepRunning`); a click on the Dock icon then opens
 //! the first window again, and `Windows::set_badge` and `Windows::quit` are the rest of what the
 //! application asks of the system. `Scene::window_options` makes a window a panel: a `WindowLevel`,
 //! no border, no activation, a `WindowPlace` such as the screen under the pointer
-//! (`screen_under`, `place_in`); `Scene::focus_changed` tells it when it loses the keys and
-//! `Scene::appearance` gives it a colour scheme of its own.
+//! (`screen_under`, `place_in`, `place_anchored`, by the middle or by an `Anchor` of the window);
+//! `Scene::focus_changed` tells it when it loses the keys and `Scene::appearance` gives it a
+//! colour scheme of its own. `Windows::bring_forward` brings a window forward: out of the Dock,
+//! above the others, and the application made the active one (`steps` says what a window in a
+//! given `WindowState` needs).
 //!
 //! `register_hotkey` registers a key chord with the system that works in any program, until the
 //! `HotKey` it returns is dropped.
@@ -45,6 +50,7 @@ mod clipboard;
 mod dock;
 mod drive;
 mod files;
+mod front;
 mod gpu;
 mod hotkey;
 mod idle;
@@ -62,14 +68,18 @@ pub use clipboard::{
     rtf_to_text,
 };
 pub use files::{OpenOptions, SaveOptions, open_panel, open_url, save_panel, url_is_openable};
+pub use front::{Step, WindowState, steps};
 pub use hotkey::{HotKey, register_hotkey};
 pub use lifetime::Lifetime;
 pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};
-pub use panel::{Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_in, screen_under};
+pub use panel::{
+    Anchor, Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_anchored, place_in,
+    screen_under,
+};
 pub use scene::{Cursor, EditCommand, KeyEvent, Mods, Scene, Waker, render_image, run_scene};
 pub use spell::{spell_check, spell_suggest};
 pub use system::{
     clipboard_read, clipboard_read_text, clipboard_read_without_picture, clipboard_write,
     reduce_motion,
 };
-pub use windows::{SharedScene, WindowId, Windows};
+pub use windows::{MenuTarget, SharedScene, WindowId, Windows, route_menu};

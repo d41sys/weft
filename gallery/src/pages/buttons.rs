@@ -1,6 +1,9 @@
 //! Buttons and their states, a switch and a counter.
 
-use weft::{Act, Align, Cx, Justify, Reorder, Role, Theme, col, disclosure, move_item, row, text};
+use weft::{
+    Act, Align, Builtin, Cx, Justify, Reorder, Role, Theme, col, disclosure, disclosure_with, icon,
+    move_item, row, text,
+};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch, tag};
@@ -196,6 +199,44 @@ fn clicks(s: &Gallery, cx: &Cx) -> View {
                      a click count of two.",
                 )
                 .key("details-body"),
+            ))
+            .child(disclosure_with(
+                "more",
+                // The summary is the app's own row, with its chevron on the right.
+                row()
+                    .align(Align::Center)
+                    .gap(t.spacing.s3)
+                    .pad_xy(t.spacing.s3, t.spacing.s3)
+                    .radius(t.radii.medium)
+                    .fill(c.sunken)
+                    .border(1.0, c.line)
+                    .child(
+                        col()
+                            .grow(1.0)
+                            .child(text("Notifications").color(c.text_strong))
+                            .child(text("Their own row, chevron and spacing").color(c.text_muted)),
+                    )
+                    .child(
+                        icon(if s.more {
+                            Builtin::ChevronUp
+                        } else {
+                            Builtin::ChevronDown
+                        })
+                        .size(16.0)
+                        .color(c.text_muted)
+                        .el(),
+                    ),
+                s.more,
+                |s: &mut Gallery, open| s.more = open,
+                caption(
+                    t,
+                    "Pressing anywhere on the row, or Enter or Space on it, opens this.",
+                )
+                .key("more-body")
+                .pad_edges(weft::Edges {
+                    top: t.spacing.s2,
+                    ..weft::Edges::default()
+                }),
             )),
     )
 }

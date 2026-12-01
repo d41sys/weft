@@ -27,12 +27,14 @@
 //!
 //! A window can be a panel: `level` raises it above the other windows, `borderless` takes its
 //! frame away, `non_activating` shows it without bringing the application forward, `place` puts
-//! it on the screen the pointer is on, `on_focus_lost` (or `close_on_focus_loss`) makes it go
-//! away when the person goes elsewhere, and `scheme` gives it a colour scheme of its own, which
-//! its frame follows.
+//! it on the screen the pointer is on (by its middle, or by any point of it: the top edge a sixth
+//! of the way down, say), `on_focus_lost` (or `close_on_focus_loss`) makes it go away when the
+//! person goes elsewhere, and `scheme` gives it a colour scheme of its own, which its frame
+//! follows. `Act::bring_window_forward` brings an open window in front of other programs' windows,
+//! or out of the Dock.
 //!
 //! ```
-//! use weft::{Cx, El, Window, WindowLevel, WindowPlace, col, text};
+//! use weft::{Anchor, Cx, El, Window, WindowLevel, WindowPlace, col, text};
 //!
 //! struct Launcher;
 //!
@@ -44,7 +46,7 @@
 //!     .level(WindowLevel::Floating)
 //!     .borderless()
 //!     .non_activating()
-//!     .place(WindowPlace::PointerScreen { x: 0.5, y: 0.3 })
+//!     .place(WindowPlace::PointerScreenAnchored { anchor: Anchor::TOP, x: 0.5, y: 1.0 / 6.0 })
 //!     .close_on_focus_loss();
 //! assert!(panel.runtime().window_options().borderless);
 //! ```

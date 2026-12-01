@@ -99,6 +99,7 @@ fn prose_tokens_blend_like_the_rest() {
     let a = Theme::light();
     let mut b = a.clone();
     b.prose.heading_margin[1] = Margin::new(20.0, 10.0);
+    b.prose.heading_tracking[1] = -1.0;
     b.prose.rule_margin = Margin::new(8.0, 8.0);
     b.prose.cell_pad = Edges::xy(20.0, 12.0);
     b.prose.quote_text = Some(Color::BLACK);
@@ -109,6 +110,8 @@ fn prose_tokens_blend_like_the_rest() {
     let m = Theme::mix(&a, &b, 0.25);
     assert_eq!(m.prose.heading_margin[0], Margin::default());
     assert_eq!(m.prose.heading_margin[1], Margin::new(5.0, 2.5));
+    assert_eq!(m.prose.heading_tracking[0], 0.0);
+    assert_eq!(m.prose.heading_tracking[1], -0.25);
     assert_eq!(m.prose.rule_margin, Margin::new(2.0, 2.0));
     assert_eq!(m.prose.cell_pad, Edges::xy(12.5, 7.5));
     // A value that is there at one end and not at the other switches halfway.
@@ -125,6 +128,7 @@ fn the_prose_defaults_are_the_values_the_blocks_always_had() {
     for (name, t) in both() {
         let p = t.prose;
         assert_eq!(p.heading_margin, [Margin::default(); 6], "{name}");
+        assert_eq!(p.heading_tracking, [0.0; 6], "{name}");
         assert_eq!(p.rule_margin, Margin::default(), "{name}");
         assert_eq!((p.quote_pad_x, p.quote_pad_y), (12.0, 12.0), "{name}");
         assert_eq!(p.quote_bar_pad_y, 0.0, "{name}");

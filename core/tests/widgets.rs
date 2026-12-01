@@ -4,8 +4,9 @@
 
 use serde_json::Value;
 use weft::{
-    Color, Cx, El, FieldSelection, Live, Mods, Role, Runtime, SelectOption, Shadow, announced, col,
-    disclosure, el, overlay, select, text, text_area, text_field,
+    Align, Builtin, Color, Cx, El, FieldSelection, Live, Mods, Role, Runtime, SelectOption, Shadow,
+    announced, col, disclosure, disclosure_with, el, icon, overlay, row, select, text, text_area,
+    text_field,
 };
 use weft_gfx::Cmd;
 
@@ -21,6 +22,7 @@ struct App {
     sel_open: bool,
     choice: Option<usize>,
     details: bool,
+    custom: bool,
 }
 
 fn view(s: &App, cx: &Cx) -> El<App> {
@@ -125,6 +127,28 @@ fn view(s: &App, cx: &Cx) -> El<App> {
                 .resizable(60.0, 140.0)
                 .on_resize(|s: &mut App, _, h| s.heights.push(h)),
         )
+        .child(disclosure_with(
+            "mine",
+            row()
+                .key("mine-row")
+                .align(Align::Center)
+                .gap(4.0)
+                .size(200.0, 30.0)
+                .child(text("Mine").key("mine-label"))
+                .child(
+                    icon(if s.custom {
+                        Builtin::ChevronUp
+                    } else {
+                        Builtin::ChevronDown
+                    })
+                    .size(10.0)
+                    .el()
+                    .key("mine-chevron"),
+                ),
+            s.custom,
+            |s: &mut App, open| s.custom = open,
+            text("Mine body").key("mine-body"),
+        ))
 }
 
 fn app() -> Runtime<App> {
@@ -438,6 +462,73 @@ fn a_disclosure_opens_by_pointer_and_keys_and_says_so_to_tools() {
     rt.key_down(&weft::KeyEvent::new("Space"));
     assert!(rt.state().details);
     assert!(states(&node(&mut rt, "more/summary")).contains(&"expanded".to_string()));
+}
+
+#[test]
+fn a_disclosure_with_the_apps_own_summary_keeps_its_keys_and_its_state_for_tools() {
+    let mut rt = app();
+    rt.set_a11y_active(true);
+    rt.a11y_update();
+    let node = |rt: &mut Runtime<App>, k: &str| find(&rt.a11y_json().unwrap(), k).unwrap();
+
+    // The app's row is drawn as it made it, and is the summary: its own key is replaced.
+    let tree = rt.tree();
+    assert!(
+        find(&tree, "mine-row").is_none(),
+        "the row is keyed `mine/summary`"
+    );
+    let summary = find(&tree, "mine/summary").expect("the summary");
+    assert_eq!(summary["role"], "summary");
+    assert!(find(&summary, "mine-label").is_some() && find(&summary, "mine-chevron").is_some());
+    assert_eq!(rt.rect_of("mine/summary").unwrap().h, 30.0, "its own size");
+    assert!(find(&tree, "mine-body").is_none(), "closed: no body");
+    assert_eq!(find(&tree, "mine").unwrap()["role"], "disclosure");
+
+    // To tools: the same roles and the expanded state as the plain one.
+    assert_eq!(node(&mut rt, "mine/summary")["role"], "disclosure-triangle");
+    assert_eq!(node(&mut rt, "mine")["role"], "details");
+    assert!(states(&node(&mut rt, "mine/summary")).contains(&"collapsed".to_string()));
+
+    // The pointer, anywhere on the app's row.
+    click(&mut rt, "mine-label", 1);
+    assert!(rt.state().custom);
+    let tree = rt.tree();
+    assert!(find(&tree, "mine-body").is_some());
+    assert!(
+        find(&tree, "mine/body").is_some(),
+        "the body is keyed `mine/body`"
+    );
+    let open = states(&node(&mut rt, "mine/summary"));
+    assert!(open.contains(&"expanded".to_string()) && !open.contains(&"collapsed".to_string()));
+    // The app's chevron follows the state, as the app drew it.
+    assert!(find(&tree, "mine-chevron").is_some());
+
+    // The keys: the summary is focusable, Enter and Space toggle it.
+    assert!(rt.focus("mine/summary"));
+    assert_eq!(focused(&mut rt).as_deref(), Some("mine/summary"));
+    rt.key_down(&weft::KeyEvent::new("Enter"));
+    assert!(!rt.state().custom);
+    assert!(states(&node(&mut rt, "mine/summary")).contains(&"collapsed".to_string()));
+    assert!(find(&rt.tree(), "mine-body").is_none());
+    rt.key_down(&weft::KeyEvent::new("Space"));
+    assert!(rt.state().custom);
+    assert!(states(&node(&mut rt, "mine/summary")).contains(&"expanded".to_string()));
+
+    // Tab reaches it, and an assistive tool can press it.
+    assert!(rt.focus("f"));
+    let mut reached = false;
+    for _ in 0..12 {
+        rt.key_down(&weft::KeyEvent::new("Tab"));
+        if focused(&mut rt).as_deref() == Some("mine/summary") {
+            reached = true;
+            break;
+        }
+    }
+    assert!(reached, "Tab reaches the summary");
+
+    // The plain one beside it is not changed.
+    assert!(find(&rt.tree(), "body-text").is_none());
+    assert_eq!(node(&mut rt, "more/summary")["role"], "disclosure-triangle");
 }
 
 // ---- Resizable text area ----

@@ -33,6 +33,7 @@ pub(crate) enum Request {
     CloseWindow(Option<WindowId>),
     Quit,
     ShowMain,
+    BringForward(WindowId),
     Badge(Option<String>),
     Frame,
 }
@@ -280,10 +281,24 @@ impl Act {
         self.requests.push(Request::Quit);
     }
 
-    /// Opens the first window again when it was closed and the application is running without it
-    /// (`Runtime::set_keep_running`): what a click on the Dock icon does. Ignored while it is open.
+    /// Brings the first window forward. When it was closed and the application is running
+    /// without it (`Runtime::set_keep_running`) it is opened again, as a click on the Dock icon
+    /// does; when it is open it is taken out of the Dock if it was minimised, put above the
+    /// other windows with the keys, and the application is made the active one if the person is
+    /// in another program (see `bring_window_forward`).
     pub fn show_main_window(&mut self) {
         self.requests.push(Request::ShowMain);
+    }
+
+    /// Brings the window with this id forward, whether it is behind other windows of the
+    /// app, behind the windows of other programs, or minimised to the Dock: it comes out of the
+    /// Dock, goes above the others, takes the keys, and the application becomes the active one
+    /// (a window that does not activate, `Window::non_activating`, leaves the application as it
+    /// is). A window that is in front already is left alone. An id that is not open is ignored,
+    /// except that of the first window, which is opened again if it was closed
+    /// (`show_main_window`).
+    pub fn bring_window_forward(&mut self, id: WindowId) {
+        self.requests.push(Request::BringForward(id));
     }
 
     /// Puts `label` (a count, a word) on the application's Dock icon; an empty label takes it

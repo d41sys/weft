@@ -193,6 +193,8 @@ pub struct Gallery {
     /// the items that can be moved.
     pub taps: String,
     pub details: bool,
+    /// Buttons: whether the disclosure with a summary of its own is open.
+    pub more: bool,
     pub order: Vec<String>,
     /// Text fields: the caret and selection last read back from the field, and the text of the
     /// field that is read.
@@ -278,6 +280,7 @@ impl Gallery {
             notify: true,
             taps: "Nothing clicked yet.".into(),
             details: false,
+            more: false,
             order: ["Draft", "Review", "Ship", "Retire"]
                 .map(String::from)
                 .to_vec(),

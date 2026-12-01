@@ -179,8 +179,8 @@ impl<S> Menu<S> {
         self
     }
 
-    /// The application's menu, first in the bar: About, `own` (Settings, ...), Hide, Hide
-    /// Others, Show All and Quit. The system shows its title as the application's name.
+    /// The application's menu, first in the bar: About, `own` (Settings, ...), Services, Hide,
+    /// Hide Others, Show All and Quit. The system shows its title as the application's name.
     pub fn app(name: impl Into<String>, own: impl IntoIterator<Item = MenuEntry<S>>) -> Menu<S> {
         let mut menu = Menu::new(name).standard(Standard::About).separator();
         let before = menu.entries.len();
@@ -188,7 +188,9 @@ impl<S> Menu<S> {
         if menu.entries.len() > before {
             menu.entries.push(MenuEntry::Separator);
         }
-        menu.standard(Standard::Hide)
+        menu.standard(Standard::Services)
+            .separator()
+            .standard(Standard::Hide)
             .standard(Standard::HideOthers)
             .standard(Standard::ShowAll)
             .separator()
