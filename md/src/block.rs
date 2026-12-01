@@ -44,6 +44,8 @@ pub enum Align {
 pub struct Item {
     /// `Some` for an item of a task list: whether it is done.
     pub task: Option<bool>,
+    /// Where the `[ ]` or `[x]` of a task is, in bytes from the start of the top-level block.
+    pub task_at: Option<Range<usize>>,
     pub blocks: Vec<Block>,
 }
 
@@ -119,12 +121,20 @@ pub type Colourer<'a> = dyn FnMut(Option<Lang>, &str) -> Vec<Colour> + 'a;
 
 /// Parses `src` into its top-level blocks and the byte range each has in it. `refs` is read for
 /// reference links and added to.
-pub fn parse(src: &str, refs: &mut Refs, colour: &mut Colourer<'_>) -> Vec<(Range<usize>, Block)> {
+///
+/// With `soft_breaks`, a line break inside a paragraph is a line break of the text; without, a
+/// space, as CommonMark has it.
+pub fn parse(
+    src: &str,
+    refs: &mut Refs,
+    colour: &mut Colourer<'_>,
+    soft_breaks: bool,
+) -> Vec<(Range<usize>, Block)> {
     let options =
         Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
     let known = refs.0.clone();
     let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
-    let mut b = Builder::new(colour);
+    let mut b = Builder::new(colour, soft_breaks);
     let mut iter = parser.into_offset_iter();
     for (event, range) in iter.by_ref() {
         b.event(event, range);
@@ -148,6 +158,37 @@ fn resolver<'a>(
     }
 }
 
+/// The addresses of the pictures that stand alone in a block or in the blocks inside it, in the
+/// order they are read.
+pub fn pictures(block: &Block, out: &mut Vec<Rc<str>>) {
+    match block {
+        Block::Image(i) => out.push(Rc::clone(&i.src)),
+        Block::Quote(blocks) => blocks.iter().for_each(|b| pictures(b, out)),
+        Block::List { items, .. } => items
+            .iter()
+            .flat_map(|i| &i.blocks)
+            .for_each(|b| pictures(b, out)),
+        _ => {}
+    }
+}
+
+/// Moves the places that blocks inside this one name from the start of the text to the start of
+/// the block.
+fn rebase(block: &mut Block, start: usize) {
+    match block {
+        Block::Quote(blocks) => blocks.iter_mut().for_each(|b| rebase(b, start)),
+        Block::List { items, .. } => {
+            for item in items {
+                if let Some(at) = &mut item.task_at {
+                    *at = at.start.saturating_sub(start)..at.end.saturating_sub(start);
+                }
+                item.blocks.iter_mut().for_each(|b| rebase(b, start));
+            }
+        }
+        _ => {}
+    }
+}
+
 /// The blocks being made: each container is a frame until it ends.
 enum Frame {
     Quote(Vec<Block>),
@@ -158,6 +199,7 @@ enum Frame {
     },
     Item {
         task: Option<bool>,
+        task_at: Option<Range<usize>>,
         blocks: Vec<Block>,
     },
 }
@@ -184,11 +226,12 @@ struct Builder<'c, 'f> {
     table: Option<(Vec<Align>, Vec<Cell>, Vec<Vec<Cell>>)>,
     row: Vec<Cell>,
     in_head: bool,
+    soft_breaks: bool,
     colour: &'c mut Colourer<'f>,
 }
 
 impl<'c, 'f> Builder<'c, 'f> {
-    fn new(colour: &'c mut Colourer<'f>) -> Builder<'c, 'f> {
+    fn new(colour: &'c mut Colourer<'f>, soft_breaks: bool) -> Builder<'c, 'f> {
         Builder {
             top: Vec::new(),
             frames: Vec::new(),
@@ -206,12 +249,18 @@ impl<'c, 'f> Builder<'c, 'f> {
             table: None,
             row: Vec::new(),
             in_head: false,
+            soft_breaks,
             colour,
         }
     }
 
     fn finish(mut self) -> Vec<(Range<usize>, Block)> {
         self.flush();
+        // What a task says of its place is from the start of its block, which is where the
+        // block is kept from (the block is not moved: the text before it is not touched).
+        for (range, block) in &mut self.top {
+            rebase(block, range.start);
+        }
         self.top
     }
 
@@ -259,6 +308,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                 if let Some(Frame::List { items, .. }) = self.frames.last_mut() {
                     items.push(Item {
                         task: None,
+                        task_at: None,
                         blocks: vec![block],
                     });
                 }
@@ -315,15 +365,16 @@ impl<'c, 'f> Builder<'c, 'f> {
                 }
             }
             Event::InlineHtml(t) => self.text(&t, 0),
-            Event::SoftBreak => self.text(" ", 0),
+            Event::SoftBreak => self.text(if self.soft_breaks { "\n" } else { " " }, 0),
             Event::HardBreak => self.text("\n", 0),
             Event::Rule => {
                 self.flush();
                 self.put(Block::Rule);
             }
             Event::TaskListMarker(done) => {
-                if let Some(Frame::Item { task, .. }) = self.frames.last_mut() {
+                if let Some(Frame::Item { task, task_at, .. }) = self.frames.last_mut() {
                     *task = Some(done);
+                    *task_at = Some(range);
                 }
             }
             Event::FootnoteReference(t) | Event::InlineMath(t) | Event::DisplayMath(t) => {
@@ -389,6 +440,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                 if self.container() {
                     self.frames.push(Frame::Item {
                         task: None,
+                        task_at: None,
                         blocks: Vec::new(),
                     });
                 }
@@ -519,10 +571,18 @@ impl<'c, 'f> Builder<'c, 'f> {
                 self.flush();
                 if self.flat > 0 {
                     self.flat -= 1;
-                } else if let Some(Frame::Item { task, blocks }) = self.frames.pop()
+                } else if let Some(Frame::Item {
+                    task,
+                    task_at,
+                    blocks,
+                }) = self.frames.pop()
                     && let Some(Frame::List { items, .. }) = self.frames.last_mut()
                 {
-                    items.push(Item { task, blocks });
+                    items.push(Item {
+                        task,
+                        task_at,
+                        blocks,
+                    });
                 }
             }
             TagEnd::Table => {

@@ -70,6 +70,22 @@ impl Families {
 /// What `on_link` runs: the state, the window and the link's address.
 pub(crate) type LinkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
 
+/// What `on_link_hover` runs: the state, the window and the link the pointer is over, or `None`
+/// when it left.
+pub(crate) type LinkHoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Option<&LinkHover>)>;
+
+/// A link of a paragraph the pointer is over.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LinkHover {
+    /// The address of the link, as the span gives it.
+    pub url: String,
+    /// What the link says: its text.
+    pub label: String,
+    /// Where it is drawn, in window px: the box round all the lines it is on (a link that
+    /// wraps has the box of its first line and its last, and the lines between).
+    pub rect: Rect,
+}
+
 /// One run of a rich paragraph: some text and how it looks.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Span {
@@ -248,6 +264,8 @@ pub(crate) struct Para {
     pub align: TextAlign,
     pub max_lines: Option<u32>,
     pub no_wrap: bool,
+    /// A word too long for a line stays whole instead of being broken to fit.
+    pub whole_words: bool,
     pub family: Family,
     pub letter_spacing: f32,
     pub spans: Option<Arc<[Span]>>,
@@ -261,6 +279,7 @@ impl Para {
             && self.align == o.align
             && self.max_lines == o.max_lines
             && self.no_wrap == o.no_wrap
+            && self.whole_words == o.whole_words
             && self.family == o.family
             && self.letter_spacing == o.letter_spacing
             && match (&self.spans, &o.spans) {
@@ -408,6 +427,8 @@ impl<'a> Spec<'a> {
             max_width,
             wrap: if self.para.no_wrap {
                 TextWrap::None
+            } else if self.para.whole_words {
+                TextWrap::WordsOnly
             } else {
                 TextWrap::Word
             },
@@ -432,6 +453,7 @@ pub(crate) struct ShapeKey {
     dir: Direction,
     max_lines: Option<u32>,
     no_wrap: bool,
+    whole_words: bool,
     family: Family,
     letter_spacing: f32,
     /// Some of the text is written right to left.
@@ -483,6 +505,7 @@ impl ShapeKey {
             && self.max_lines == spec.para.max_lines
             && self.no_wrap == spec.para.no_wrap
             && self.reserve == spec.reserve
+            && self.whole_words == spec.para.whole_words
             && match (&self.spans, &spec.para.spans) {
                 (None, None) => true,
                 (Some(a), Some(b)) => {
@@ -510,6 +533,7 @@ impl ShapeKey {
         self.max_lines = spec.para.max_lines;
         self.no_wrap = spec.para.no_wrap;
         self.reserve = spec.reserve;
+        self.whole_words = spec.para.whole_words;
         self.spans = spec
             .para
             .spans
@@ -576,6 +600,7 @@ pub(crate) fn link_els<S>(p: &Props<S>) -> Vec<El<S>> {
             }
             // The runtime runs the handler when the link is pressed.
             e.props.on_link = p.on_link.clone();
+            e.props.on_link_hover = p.on_link_hover.clone();
             e.props.link = Some(Link {
                 url: url.to_string(),
                 runs,
@@ -948,6 +973,25 @@ impl<S> El<S> {
     #[track_caller]
     pub fn wrap(mut self, on: bool) -> Self {
         self.p().para.no_wrap = !on;
+        self
+    }
+
+    /// Whether a word too long for its line is broken to fit the width (the default), or stays
+    /// whole and runs past the box, as a long address does in a column that scrolls.
+    #[track_caller]
+    pub fn break_words(mut self, on: bool) -> Self {
+        self.p().para.whole_words = !on;
+        self
+    }
+
+    /// Runs when the pointer comes over a link of this paragraph, with the link and where it
+    /// is drawn, and when it leaves, with `None`. Moving from one link to the next is both.
+    #[track_caller]
+    pub fn on_link_hover(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, Option<&LinkHover>) + 'static,
+    ) -> Self {
+        self.p().on_link_hover = Some(Rc::new(handler));
         self
     }
 

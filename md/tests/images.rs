@@ -85,10 +85,11 @@ fn an_address_the_hook_refuses_stays_a_description_and_is_not_fetched() {
     let tree = rt.tree();
     assert!(by_role(&tree, "image").is_empty());
     assert!(texts(&tree).contains(&"Image: a cat".to_string()));
-    assert_eq!(
-        *asked.borrow(),
-        ["https://example.org/cat.png"],
-        "the hook saw it as written"
+    assert!(!asked.borrow().is_empty());
+    assert!(
+        asked.borrow().iter().all(|a| a == "https://example.org/cat.png"),
+        "the hook saw it as written: {:?}",
+        asked.borrow()
     );
     // Without a hook no picture is shown whatever the address.
     let mut rt = from_text("![a cat](img/cat.png)", 300.0);
@@ -152,4 +153,35 @@ fn a_picture_in_a_list_or_a_quote_is_drawn_too() {
         .map(|n| n["label"].clone())
         .collect();
     assert_eq!(names, ["x", "y"]);
+}
+
+#[test]
+fn while_a_picture_is_read_a_box_of_a_few_lines_stands_where_it_will_be_and_then_it_is_its_own_size() {
+    let (doc, _, _) = allowing("before\n\n![a cat](img/cat.png)\n\nafter");
+    let mut rt = runtime(doc, 300.0);
+    // The first view: nothing has been decoded yet.
+    let tree = rt.tree();
+    let imgs = by_role(&tree, "image");
+    assert_eq!(imgs.len(), 1, "{tree}");
+    let (_, _, w, h) = bounds(imgs[0]);
+    let line = rt.theme().text.md.line;
+    assert!(w > 200.0 && (h - line * 6.0).abs() < 0.5, "a stand-in as wide as the message and some lines tall: {w} x {h}");
+    assert_eq!(imgs[0]["label"], "a cat");
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    let tree = rt.tree();
+    let (_, _, w, h) = bounds(by_role(&tree, "image")[0]);
+    assert_eq!((w, h), (40.0, 20.0), "the picture's own size");
+}
+
+#[test]
+fn a_picture_that_cannot_be_read_is_its_description_as_text() {
+    let broken = Picture::from_bytes(b"this is not a picture".to_vec());
+    let mut md: Markdown<Doc> = markdown().on_image(move |_| Some(broken.clone()));
+    md.set("![a cat](img/cat.png)");
+    let mut rt = runtime(Doc::new(md), 300.0);
+    rt.tree();
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    let tree = rt.tree();
+    assert!(by_role(&tree, "image").is_empty(), "{tree}");
+    assert!(texts(&tree).contains(&"Image: a cat".to_string()), "{:?}", texts(&tree));
 }

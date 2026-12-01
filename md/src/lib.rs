@@ -31,3 +31,4 @@ mod view;
 pub use doc::Markdown;
 pub use html::to_html;
 pub use style::{CodeHeader, MdStyle, Quote, TableRules};
+pub use view::TaskToggle;
