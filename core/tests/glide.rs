@@ -2,11 +2,9 @@
 //! thousand rows, bringing an element or a row to the middle of its view on a glide, and what the
 //! wheel does with notches, modifiers and a view inside a view.
 
-use weft::{
-    Align, Cx, El, Mods, Runtime, WheelSettings, col, el, list, text,
-};
-use weft_platform::WheelDelta;
+use weft::{Align, Cx, El, Mods, Runtime, WheelSettings, col, el, list, text};
 use weft_base::{Color, Point};
+use weft_platform::WheelDelta;
 
 const ROW: f32 = 40.0;
 const VIEW: f32 = 400.0;
@@ -108,7 +106,11 @@ fn the_list_tells_which_rows_are_built_and_again_when_they_change() {
     let n = rt.state().told.len();
     rt.frame();
     rt.frame();
-    assert_eq!(rt.state().told.len(), n, "a frame that changed nothing says nothing");
+    assert_eq!(
+        rt.state().told.len(),
+        n,
+        "a frame that changed nothing says nothing"
+    );
     rt.wheel(150.0, 200.0, 0.0, -4000.0);
     rt.frame();
     let last = *rt.state().told.last().unwrap();
@@ -137,7 +139,9 @@ fn a_header_far_above_the_view_stays_built_and_at_the_top_in_a_list_of_ten_thous
     rt.frame();
     // The row at the top is 5025, in the section of header 5000: that row is built although
     // its place is 25 rows (1000 px) above the view, and is at the top of the view.
-    let top = rt.rect_of("r5000").expect("the header of the section is built");
+    let top = rt
+        .rect_of("r5000")
+        .expect("the header of the section is built");
     let sc = rt.rect_of("sc").unwrap();
     assert!(
         (top.y - sc.y).abs() < 0.5,
@@ -147,7 +151,9 @@ fn a_header_far_above_the_view_stays_built_and_at_the_top_in_a_list_of_ten_thous
     // Scrolling on in the section keeps the same header there.
     rt.wheel(150.0, 200.0, 0.0, -ROW * 10.0);
     rt.frame();
-    let top = rt.rect_of("r5000").expect("still the header of the section");
+    let top = rt
+        .rect_of("r5000")
+        .expect("still the header of the section");
     assert!((top.y - sc.y).abs() < 0.5, "{top:?}");
     // The header of the section before is not kept.
     assert!(rt.rect_of("r4950").is_none());
@@ -223,7 +229,9 @@ fn the_glide_goes_toward_the_row_without_going_past_it_and_keeps_its_speed_when_
         "the speed carries over: {after} after {step}"
     );
     glide_to_rest(&mut rt);
-    let r = rt.rect_of("r7000").expect("it ends at the row it was last aimed at");
+    let r = rt
+        .rect_of("r7000")
+        .expect("it ends at the row it was last aimed at");
     let sc = rt.rect_of("sc").unwrap();
     assert!((r.y + r.h / 2.0 - sc.y - VIEW / 2.0).abs() < 1.0);
 }
@@ -292,18 +300,26 @@ fn wheel_view(_: &Plain, _: &Cx) -> El<Plain> {
         .on_wheel(|s: &mut Plain, e| s.zooms.push((e.dy, e.mods.cmd)))
         .claims_wheel(|m| m.cmd)
         .child(
-            col()
-                .key("outer")
-                .size(300.0, 300.0)
-                .scroll_y()
-                .child(col().h(900.0).child(
-                    col().key("inner").size(200.0, 200.0).scroll_y().child(col().h(600.0)),
-                )),
+            col().key("outer").size(300.0, 300.0).scroll_y().child(
+                col().h(900.0).child(
+                    col()
+                        .key("inner")
+                        .size(200.0, 200.0)
+                        .scroll_y()
+                        .child(col().h(600.0)),
+                ),
+            ),
         )
 }
 
 fn plain() -> Runtime<Plain> {
-    let mut rt = Runtime::new(Plain { zooms: Vec::new() }, wheel_view, (400.0, 400.0), 1.0, false);
+    let mut rt = Runtime::new(
+        Plain { zooms: Vec::new() },
+        wheel_view,
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
     rt.frame();
     rt
 }

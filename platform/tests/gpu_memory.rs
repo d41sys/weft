@@ -28,19 +28,19 @@ fn rig() -> Option<Rig> {
         pollster::block_on(adapter.request_device(&Default::default())).expect("a device");
     let format = wgpu::TextureFormat::Rgba8Unorm;
     let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("test target"),
-            size: wgpu::Extent3d {
-                width: SIZE.0,
-                height: SIZE.1,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[],
-        });
+        label: Some("test target"),
+        size: wgpu::Extent3d {
+            width: SIZE.0,
+            height: SIZE.1,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        view_formats: &[],
+    });
     let target = texture.create_view(&Default::default());
     let renderer = Renderer::new(&device, &queue, format);
     Some(Rig {
@@ -217,7 +217,10 @@ fn corners(colors: [Color; 3]) -> DisplayList {
 #[test]
 fn changes_far_apart_are_drawn_in_their_own_rectangles_and_leave_the_picture_whole() {
     let Some(mut rig) = rig() else { return };
-    let (a, b) = (Color::new(0.2, 0.4, 0.8, 1.0), Color::new(0.9, 0.5, 0.1, 1.0));
+    let (a, b) = (
+        Color::new(0.2, 0.4, 0.8, 1.0),
+        Color::new(0.9, 0.5, 0.1, 1.0),
+    );
     rig.draw(&corners([a, a, a]));
     // The first and the last change; the one between does not.
     let next = corners([b, a, b]);

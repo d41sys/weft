@@ -109,7 +109,15 @@ fn the_first_frame_the_first_picture_and_the_first_blur_take_no_longer_than_they
     let first_picture = t.elapsed();
 
     let t = Instant::now();
-    renderer.render(&device, &queue, &mut fonts, &blurred(), &target, SIZE.0, SIZE.1);
+    renderer.render(
+        &device,
+        &queue,
+        &mut fonts,
+        &blurred(),
+        &target,
+        SIZE.0,
+        SIZE.1,
+    );
     device
         .poll(wgpu::PollType::wait_indefinitely())
         .expect("poll");

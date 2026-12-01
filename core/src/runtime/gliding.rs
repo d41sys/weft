@@ -50,7 +50,11 @@ impl<S: 'static> Runtime<S> {
     /// The wheel or trackpad scrolled at `(x, y)` by `(dx, dy)` logical px, as the system
     /// reports it: positive `dy` moves the content down. See `wheel_with`.
     pub fn wheel(&mut self, x: f32, y: f32, dx: f32, dy: f32) -> bool {
-        self.wheel_with(Point::new(x, y), WheelDelta::Pixels(dx, dy), Mods::default())
+        self.wheel_with(
+            Point::new(x, y),
+            WheelDelta::Pixels(dx, dy),
+            Mods::default(),
+        )
     }
 
     /// The wheel scrolled at `at` with `mods` held, by `delta`: notches are as far as
@@ -70,7 +74,10 @@ impl<S: 'static> Runtime<S> {
             let p = &self.nodes[i].props;
             p.on_wheel.is_some() && p.wheel_claim.as_ref().is_some_and(|claim| claim(mods))
         });
-        for &i in claimed.iter().chain(path.iter().rev().filter(|_| claimed.is_none())) {
+        for &i in claimed
+            .iter()
+            .chain(path.iter().rev().filter(|_| claimed.is_none()))
+        {
             let p = &self.nodes[i].props;
             let handler = p
                 .on_wheel

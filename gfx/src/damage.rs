@@ -471,10 +471,17 @@ mod tests {
         let many: Vec<usize> = (0..64).filter(|i| i % 2 == 0 && (i / 8) % 2 == 0).collect();
         let (old, new) = (squares(64, &[]), squares(64, &many));
         let rects = damage_rects(&old, &new);
-        assert!(!rects.is_empty() && rects.len() <= MAX_RECTS, "{}", rects.len());
+        assert!(
+            !rects.is_empty() && rects.len() <= MAX_RECTS,
+            "{}",
+            rects.len()
+        );
         for i in &many {
             let sq = Rect::new((i % 8) as f32 * 50.0, (i / 8) as f32 * 50.0, 20.0, 20.0);
-            assert!(rects.iter().any(|r| contains(r, &sq)), "square {i} is in no rectangle");
+            assert!(
+                rects.iter().any(|r| contains(r, &sq)),
+                "square {i} is in no rectangle"
+            );
         }
     }
 

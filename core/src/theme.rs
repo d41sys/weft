@@ -774,7 +774,9 @@ impl Theme {
         ty.select *= scale;
         ty.tooltip *= scale;
         let p = &mut self.prose;
-        for t in [&mut p.h1, &mut p.h2, &mut p.h3, &mut p.h4, &mut p.h5, &mut p.h6] {
+        for t in [
+            &mut p.h1, &mut p.h2, &mut p.h3, &mut p.h4, &mut p.h5, &mut p.h6,
+        ] {
             by(t);
         }
         if let Some(t) = p.cell_text.as_mut() {
@@ -803,7 +805,8 @@ impl Theme {
             *l = raise(l.with_alpha(1.0), &surfaces, 4.5).with_alpha(a.max(0.9));
         }
         let ring = c.focus_ring.a;
-        c.focus_ring = raise(c.focus_ring.with_alpha(1.0), &surfaces, 3.0).with_alpha(ring.max(0.8));
+        c.focus_ring =
+            raise(c.focus_ring.with_alpha(1.0), &surfaces, 3.0).with_alpha(ring.max(0.8));
         self
     }
 

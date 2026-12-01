@@ -156,6 +156,11 @@ macOS is the reference. Windows, Linux and the web use the same engine, runtime 
 | Pointer during an outside drag | yes | yes | no (the last known place) | yes |
 | Open a link | yes | yes | yes (`xdg-open`) | a new tab |
 | Reduce motion | yes | yes | GNOME setting (`gsettings`) | the page's media query |
+| Larger text, more contrast, less transparency, accent colour, wide colour (`SystemSettings`, followed live) | yes (workspace settings, `controlAccentColor`, the screen's colour space) | yes (`UISettings`, `AccessibilitySettings`); wide colour: no | desktop portal (`org.freedesktop.appearance`); wide colour: no | the page's media queries; text size from the root font; accent from `AccentColor`; wide colour from `(color-gamut: p3)`. Reported only: nothing is drawn in a wide colour space yet |
+| Double-click time, wheel lines | yes | yes | no (0.5 s, 120 px a notch) | no (0.5 s, 120 px a notch) |
+| Vsync choice and 60 fps cap for motion nothing steers (`Pacing`, `WEFT_VSYNC`, `WEFT_FRAME_CAP`) | yes | yes | yes | the display decides (`requestAnimationFrame`): the choice is ignored |
+| Device loss: the device is made again and the frame is redrawn | yes | yes | yes | no (`Unsupported`: the loss is logged) |
+| GPU memory given back while the window is hidden | yes | yes | yes | no |
 | Menu bar | native | native window menu; chords handled by the host | none; chords handled by the host | none; chords handled by the host |
 | Window level, borderless, placement | yes | always-on-top, borderless, placement | X11 yes; Wayland: the compositor places and stacks | no |
 | Window that does not take the keys | yes (panel) | no: only not activated when opened | no: as Windows | no |

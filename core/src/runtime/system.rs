@@ -88,13 +88,15 @@ impl<S: 'static> Runtime<S> {
             self.shell.transparency_reduced = settings.reduce_transparency;
             self.list = None;
         }
-        if (before.reduce_transparency, before.wide_color, before.more_contrast)
-            != (
-                settings.reduce_transparency,
-                settings.wide_color,
-                settings.more_contrast,
-            )
-            || before.accent != settings.accent
+        if (
+            before.reduce_transparency,
+            before.wide_color,
+            before.more_contrast,
+        ) != (
+            settings.reduce_transparency,
+            settings.wide_color,
+            settings.more_contrast,
+        ) || before.accent != settings.accent
             || before.text_scale != settings.text_scale
         {
             self.view_stale |= self.view_reads & READ_SYSTEM != 0;

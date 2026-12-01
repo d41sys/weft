@@ -2,9 +2,7 @@
 //! larger text, more contrast, and less transparency, and that a view runs again only for
 //! what it read.
 
-use weft::{
-    Color, ColorExt, Cx, El, Runtime, SystemSettings, Theme, col, el, text,
-};
+use weft::{Color, ColorExt, Cx, El, Runtime, SystemSettings, Theme, col, el, text};
 use weft_gfx::{Cmd, Paint};
 
 struct Ui;
@@ -20,7 +18,11 @@ fn view(_: &Ui, cx: &Cx) -> El<Ui> {
                 .backdrop_blur(12.0)
                 .child(text("glass")),
         )
-        .child(el().key("plain").size(10.0, 10.0).fill(Color::rgba8(1, 2, 3, 64)))
+        .child(
+            el().key("plain")
+                .size(10.0, 10.0)
+                .fill(Color::rgba8(1, 2, 3, 64)),
+        )
 }
 
 fn runtime() -> Runtime<Ui> {
@@ -53,7 +55,10 @@ fn the_system_accent_is_the_accent_until_the_app_sets_its_own_colours() {
     // The text on it follows, as `with_accent` does it.
     assert_eq!(
         rt.theme().colors.on_accent,
-        Theme::light().with_accent(Color::rgba8(200, 40, 120, 255)).colors.on_accent
+        Theme::light()
+            .with_accent(Color::rgba8(200, 40, 120, 255))
+            .colors
+            .on_accent
     );
     // The scheme changing keeps it.
     rt.set_dark(true);
@@ -150,7 +155,10 @@ fn less_transparency_turns_the_blur_into_an_opaque_fill_and_leaves_other_fills_a
     let mut rt = runtime();
     assert_eq!(blur_layers(&mut rt), 1);
     let glass = |c: Color| (c.a - 0.5).abs() < 0.01;
-    assert!(fill_alpha(&mut rt, glass).is_some(), "the glass is see-through");
+    assert!(
+        fill_alpha(&mut rt, glass).is_some(),
+        "the glass is see-through"
+    );
     rt.set_system(SystemSettings {
         reduce_transparency: true,
         ..settings()
@@ -164,9 +172,11 @@ fn less_transparency_turns_the_blur_into_an_opaque_fill_and_leaves_other_fills_a
     let page = Theme::light().colors.page;
     let raised = Theme::light().colors.raised;
     let want = page.lerp(raised.with_alpha(1.0), 0.5);
-    let found = rt.frame().cmds.iter().any(|c| matches!(c, Cmd::Rect {
+    let found = rt.frame().cmds.iter().any(|c| {
+        matches!(c, Cmd::Rect {
         paint: Paint::Solid(color), ..
-    } if color.a == 1.0 && (color.r - want.r).abs() < 0.005 && (color.g - want.g).abs() < 0.005));
+    } if color.a == 1.0 && (color.r - want.r).abs() < 0.005 && (color.g - want.g).abs() < 0.005)
+    });
     assert!(found, "an opaque {want:?} is drawn");
     // A fill that is not behind a blur is as the app drew it.
     assert!(fill_alpha(&mut rt, |c| (c.a - 64.0 / 255.0).abs() < 0.01).is_some());
@@ -181,7 +191,11 @@ struct Reads {
 
 fn reading(s: &Reads, cx: &Cx) -> El<Reads> {
     let _ = s;
-    if cx.reduce_transparency() { col().child(text("opaque")) } else { col().child(text("glass")) }
+    if cx.reduce_transparency() {
+        col().child(text("opaque"))
+    } else {
+        col().child(text("glass"))
+    }
 }
 
 fn quiet(_: &Reads, cx: &Cx) -> El<Reads> {
@@ -199,7 +213,11 @@ fn a_view_runs_again_for_a_setting_it_read_and_not_for_one_it_did_not() {
         ..settings()
     });
     rt.frame();
-    assert_eq!(rt.stats().views_run, runs + 1, "it read the settings (transparency)");
+    assert_eq!(
+        rt.stats().views_run,
+        runs + 1,
+        "it read the settings (transparency)"
+    );
     let _ = rt.state().runs;
     let mut rt = Runtime::new(Reads { runs: 0 }, quiet, (100.0, 100.0), 1.0, false);
     rt.frame();

@@ -13,8 +13,7 @@ struct Spin {
 fn spinner(s: &Spin, _: &Cx) -> El<Spin> {
     col()
         .child(
-            el()
-                .key("dot")
+            el().key("dot")
                 .size(10.0, 10.0)
                 .fill(Color::BLACK)
                 .opacity(if s.dim { 0.2 } else { 1.0 })
@@ -37,7 +36,10 @@ fn a_frame_of_a_loop_runs_neither_the_view_nor_the_layout() {
     }
     let after = rt.stats();
     assert_eq!(after.views_run, before.views_run, "the view did not run");
-    assert_eq!(after.layouts_run, before.layouts_run, "nothing was laid out");
+    assert_eq!(
+        after.layouts_run, before.layouts_run,
+        "nothing was laid out"
+    );
     assert_eq!(after.texts_shaped, before.texts_shaped);
 }
 
@@ -59,16 +61,23 @@ fn log(s: &Log, _: &Cx) -> El<Log> {
                 "rows",
                 s.count,
                 |i| format!("r{i}"),
-                move |s: &Log, _: &Cx, i| {
-                    col().h(if i + 1 == s.count { last } else { 30.0 })
-                },
+                move |s: &Log, _: &Cx, i| col().h(if i + 1 == s.count { last } else { 30.0 }),
             )),
     )
 }
 
 #[test]
 fn a_list_pinned_to_its_end_stays_there_while_its_last_row_changes_height_at_once() {
-    let mut rt = Runtime::new(Log { count: 500, last: 30.0 }, log, (300.0, 400.0), 1.0, false);
+    let mut rt = Runtime::new(
+        Log {
+            count: 500,
+            last: 30.0,
+        },
+        log,
+        (300.0, 400.0),
+        1.0,
+        false,
+    );
     rt.scroll_to_end("log");
     for _ in 0..8 {
         rt.frame();
@@ -83,7 +92,10 @@ fn a_list_pinned_to_its_end_stays_there_while_its_last_row_changes_height_at_onc
             let s = rt.scroll_state("log").unwrap();
             assert!(s.at_end, "last row {last}: {s:?}");
             let r = rt.rect_of("r499").unwrap();
-            assert!((r.y + r.h - 200.0).abs() < 0.01 || r.y + r.h < 200.0, "{r:?}");
+            assert!(
+                (r.y + r.h - 200.0).abs() < 0.01 || r.y + r.h < 200.0,
+                "{r:?}"
+            );
             rt.advance(FRAME);
         }
         assert_eq!(rt.rect_of("r499").unwrap().h, last);

@@ -153,9 +153,11 @@ impl<'a> Cx<'a> {
     /// that one; this is the system's, for an app that wants to match it.
     pub fn accent(&self) -> weft_base::Color {
         self.mark(READ_SYSTEM);
-        self.system.accent.map_or(self.theme.colors.accent, |[r, g, b]| {
-            weft_base::Color::rgba8(r, g, b, 255)
-        })
+        self.system
+            .accent
+            .map_or(self.theme.colors.accent, |[r, g, b]| {
+                weft_base::Color::rgba8(r, g, b, 255)
+            })
     }
 
     /// The person asked for more contrast (the theme's text and lines are raised to a floor for
