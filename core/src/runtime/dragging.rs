@@ -329,6 +329,20 @@ impl<S: 'static> Runtime<S> {
             .any(|&i| self.nodes[i].props.drag_out.is_some() && !self.is_disabled(i))
     }
 
+    /// Whether a finger that goes down at `at` drags what is there: an element with an
+    /// `on_drag`, the field that has the focus (its selection), a scroll grip, a zoomable
+    /// picture. Any other finger scrolls what it is on, or taps (see `weft_platform::touch`).
+    pub fn touch_drags(&self, at: Point) -> bool {
+        self.path_at(at).into_iter().any(|i| {
+            let n = &self.nodes[i];
+            !self.is_disabled(i)
+                && (n.props.on_drag.is_some()
+                    || n.props.zoom.is_some()
+                    || n.props.part == Part::Grip
+                    || (n.field.is_some() && self.focus == Some(n.id)))
+        })
+    }
+
     /// What dragging out the element at `at` takes along: for a page, whose browser starts the
     /// drag from the element's own event.
     pub fn drag_out_at(&mut self, at: Point) -> Option<weft_platform::DragOut> {

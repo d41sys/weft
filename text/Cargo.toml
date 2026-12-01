@@ -12,7 +12,7 @@ portable = ["dep:fontdb", "dep:rustybuzz", "dep:swash", "dep:unicode-bidi", "dep
 weft-base.workspace = true
 unicode-segmentation.workspace = true
 
-[target.'cfg(not(target_os = "macos"))'.dependencies]
+[target.'cfg(not(any(target_os = "macos", target_os = "ios")))'.dependencies]
 fontdb.workspace = true
 rustybuzz.workspace = true
 swash.workspace = true
@@ -21,7 +21,7 @@ unicode-linebreak.workspace = true
 unicode-script.workspace = true
 memmap2.workspace = true
 
-[target.'cfg(target_os = "macos")'.dependencies]
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
 fontdb = { workspace = true, optional = true }
 rustybuzz = { workspace = true, optional = true }
 swash = { workspace = true, optional = true }

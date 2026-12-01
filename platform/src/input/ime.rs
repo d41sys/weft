@@ -35,6 +35,12 @@ struct Client {
     activity: Cell<bool>,
     /// The input method has text marked that it did not end.
     composing: Cell<bool>,
+    /// The soft keyboard's document and the field's, kept the same (Android).
+    #[cfg(target_os = "android")]
+    link: RefCell<crate::softkeys::Link>,
+    /// The document the keyboard last held, as the host read it.
+    #[cfg(target_os = "android")]
+    seen: RefCell<Option<crate::softkeys::Snapshot>>,
 }
 
 thread_local! {
@@ -54,6 +60,10 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> Op
         enabled: Cell::new(false),
         activity: Cell::new(false),
         composing: Cell::new(false),
+        #[cfg(target_os = "android")]
+        link: RefCell::default(),
+        #[cfg(target_os = "android")]
+        seen: RefCell::default(),
     });
     CLIENTS.with(|c| c.borrow_mut().insert(view, client));
     Some(view)
@@ -74,8 +84,52 @@ pub(crate) fn set_enabled(view: View, on: bool) {
     if let Some(c) = client(view)
         && c.enabled.replace(on) != on
     {
+        #[cfg(target_os = "android")]
+        {
+            // What the keyboard holds is the last field's: it is not news, and the new field's
+            // document is given to it at the next `sync`.
+            c.link.borrow_mut().reset();
+            *c.seen.borrow_mut() = crate::mobile::android::read_text_state();
+        }
         c.window.set_ime_allowed(on);
     }
+}
+
+/// Android's soft keyboard keeps its document in the activity and says nothing when it edits it:
+/// the host looks at it after each turn of the loop. What the keyboard changed goes to the field,
+/// and what the field made of it (or what the app did to the field) goes back to the keyboard.
+/// True when the scene was told something.
+#[cfg(target_os = "android")]
+pub(crate) fn sync(view: View) -> bool {
+    use crate::softkeys::SceneDocument;
+    let Some(c) = client(view) else {
+        return false;
+    };
+    if !c.enabled.get() {
+        return false;
+    }
+    let Ok(mut scene) = c.scene.try_borrow_mut() else {
+        return false;
+    };
+    let mut doc = SceneDocument(&mut *scene);
+    let mut link = c.link.borrow_mut();
+    let mut seen = c.seen.borrow_mut();
+    let reported = crate::mobile::android::read_text_state();
+    if reported.is_some() && reported != *seen {
+        *seen = reported.clone();
+        let back = reported.and_then(|r| link.from_keyboard(&mut doc, r));
+        if let Some(back) = back {
+            crate::mobile::android::write_text_state(&back);
+            *seen = Some(back);
+        }
+        c.activity.set(true);
+        return true;
+    }
+    if let Some(now) = link.from_field(&mut doc) {
+        crate::mobile::android::write_text_state(&now);
+        *seen = Some(now);
+    }
+    false
 }
 
 /// Whether text came in since this was last asked.

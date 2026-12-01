@@ -204,7 +204,7 @@ pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::Dragged;
 pub use weft_platform::{
-    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, Pacing,
+    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Insets, Lifetime, Pacing,
     SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions, WindowPlace,
 };
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
@@ -425,6 +425,14 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn can_drag_out(&self, at: Point) -> bool {
         Runtime::can_drag_out(self, at)
+    }
+
+    fn touch_drags(&self, at: Point) -> bool {
+        Runtime::touch_drags(self, at)
+    }
+
+    fn back(&mut self) -> bool {
+        Runtime::back_pressed(self)
     }
 
     fn drag_out_at(&mut self, at: Point) -> Option<weft_platform::DragOut> {

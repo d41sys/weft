@@ -468,7 +468,7 @@ mod imp {
     use winit::window::{Window, WindowLevel as Level};
 
     use super::{WindowLevel, WindowOptions, WindowPlace};
-    use crate::desktop::screens;
+    use crate::host::screens;
 
     pub(super) fn center(window: &Window) {
         screens::place(window, WindowPlace::Center);

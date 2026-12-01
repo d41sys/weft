@@ -28,7 +28,9 @@ use crate::drag::{DragOut, Dragged, DropAction};
 use crate::drive::{Drive, Turn};
 use crate::frames::{FrameClock, Pacing};
 use crate::front::{self, WindowState};
-use crate::gesture::{self, GestureEvent, Touches};
+#[cfg(not(mobile))]
+use crate::gesture::Touches;
+use crate::gesture::{self, GestureEvent};
 use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
 use crate::input;
@@ -37,6 +39,8 @@ use crate::menu::{self, Menu, MenuBar, Tray};
 use crate::panel::{self, WindowOptions};
 use crate::settings::{self, SystemSettings};
 use crate::system;
+#[cfg(mobile)]
+use crate::touch;
 #[cfg(target_family = "wasm")]
 use crate::web;
 use crate::windows::{MenuTarget, SharedScene, WindowCommand, WindowId, Windows, route_menu};
@@ -234,6 +238,20 @@ pub trait Scene {
     /// when an element took it, which a window that scrolls for a pinch (a page) takes as the
     /// word that the pinch was used.
     fn gesture(&mut self, _event: &GestureEvent) -> bool {
+        false
+    }
+
+    /// The back button of a phone (Android's, or its gesture) was used. True when the scene took
+    /// it (closed a menu, went back a screen); false when there is nothing to go back to and the
+    /// system may do what it does with it (put the app in the background).
+    fn back(&mut self) -> bool {
+        false
+    }
+
+    /// Whether a finger that goes down at `at` drags what is there (a slider, a text field, an
+    /// element with a drag handler) and so is not to scroll it. The host sends such a press at
+    /// once; any other finger is a tap when it lifts, or a pan or a long press.
+    fn touch_drags(&self, _at: Point) -> bool {
         false
     }
 
@@ -622,7 +640,22 @@ struct Win {
     /// primary button.
     secondary: bool,
     /// The fingers on a touch screen, which two of make a pinch and a rotation.
+    #[cfg(not(mobile))]
     touches: Touches,
+    /// A phone's fingers as a pointer, a wheel and a context click (`touch`), on the clock that
+    /// began with the window; and when the clock is next wanted (a long press to time).
+    #[cfg(mobile)]
+    panel: touch::Panel,
+    #[cfg(mobile)]
+    epoch: Instant,
+    #[cfg(mobile)]
+    touch_at: Option<Instant>,
+    /// The app is in the background: nothing is drawn, and a window made for a screen that was
+    /// taken away is made again when it comes back.
+    #[cfg(mobile)]
+    suspended: bool,
+    /// The colour scheme the scene was last told.
+    dark: bool,
     /// Where an input method was last told text goes; `None` while it is off.
     ime: Option<Rect>,
     /// When the window next gives back its spare GPU memory.
@@ -755,7 +788,7 @@ fn mods(state: ModifiersState) -> Mods {
 
 /// Whether the shortcut key is Command: on macOS, and in a page on one of Apple's systems.
 fn apple_keys() -> bool {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     {
         true
     }
@@ -763,7 +796,7 @@ fn apple_keys() -> bool {
     {
         web::is_apple()
     }
-    #[cfg(not(any(target_os = "macos", target_family = "wasm")))]
+    #[cfg(not(any(target_os = "macos", target_os = "ios", target_family = "wasm")))]
     {
         false
     }
@@ -808,8 +841,31 @@ fn key_name(key: &Key, text: Option<&str>) -> Option<String> {
     }
 }
 
+/// The room the phone's own parts take at the window's edges and the height of the soft keyboard,
+/// logical px; none on a desktop.
+fn window_insets(window: &Window, scale: f32) -> (crate::insets::Insets, f32) {
+    #[cfg(mobile)]
+    {
+        crate::mobile::insets(window, scale)
+    }
+    #[cfg(not(mobile))]
+    {
+        let _ = (window, scale);
+        (crate::insets::Insets::ZERO, 0.0)
+    }
+}
+
 fn dark(theme: Theme) -> bool {
     theme == Theme::Dark
+}
+
+/// Whether the window is in the dark appearance: the window library's word when it has one, and
+/// the system's setting where it has none (Android).
+fn window_dark(window: &Window) -> bool {
+    match window.theme() {
+        Some(theme) => dark(theme),
+        None => crate::system::dark_fallback(),
+    }
 }
 
 impl Win {
@@ -848,10 +904,24 @@ impl Win {
         self.surf
             .window
             .set_theme(want.map(|d| if d { Theme::Dark } else { Theme::Light }));
-        let now = self.surf.window.theme().is_some_and(dark);
+        let now = window_dark(&self.surf.window);
+        self.dark = now;
         self.scene.borrow_mut().set_dark(now);
         self.surf.renderer.invalidate();
         self.surf.window.request_redraw();
+    }
+
+    /// Reads the system's colour scheme again, for a system that does not tell the window when
+    /// it changes (Android), and tells the scene if it changed and the scene follows the system.
+    #[cfg(mobile)]
+    fn sync_dark(&mut self) {
+        let now = window_dark(&self.surf.window);
+        if now != self.dark && self.appearance.is_none() {
+            self.dark = now;
+            self.scene.borrow_mut().set_dark(now);
+            self.surf.renderer.invalidate();
+            self.surf.window.request_redraw();
+        }
     }
 
     /// Takes the pacing the scene asks for (and the environment's, for measuring), and the
@@ -932,7 +1002,10 @@ impl Win {
                 (p.y - origin.y) as f32 / scale,
             ))
         });
+        let (safe_area, keyboard) = window_insets(window, scale);
         WindowInfo {
+            safe_area,
+            keyboard,
             fullscreen,
             zoomed: window.is_maximized(),
             minimised: window.is_minimized().unwrap_or(false),
@@ -1002,6 +1075,14 @@ impl Win {
     }
 
     fn redraw(&mut self) {
+        // A phone's app that is in the background draws nothing: its GPU work is refused.
+        #[cfg(mobile)]
+        {
+            if self.suspended {
+                return;
+            }
+            self.tick_touch();
+        }
         let now = Instant::now();
         // Text from an input method restarts a blink like any input: time before it does not
         // count towards the next.
@@ -1062,6 +1143,69 @@ impl Win {
         self.sync_a11y();
         self.sync_wake();
         self.sync_chrome();
+    }
+
+    /// A finger did something: the scene hears what a mouse would have done (see `touch`).
+    #[cfg(mobile)]
+    fn touch_event(&mut self, event: winit::event::Touch) {
+        let at = Point::new(
+            event.location.x as f32 / self.scale,
+            event.location.y as f32 / self.scale,
+        );
+        let now = self.epoch.elapsed().as_secs_f64();
+        let scene = Rc::clone(&self.scene);
+        let actions = self
+            .panel
+            .touch(event.id, event.phase, at, now, |p| scene.borrow().touch_drags(p));
+        self.run_touch(actions);
+    }
+
+    /// The clock of the fingers moved on: a long press that is due, the next step of a fling.
+    #[cfg(mobile)]
+    fn tick_touch(&mut self) {
+        let actions = self.panel.tick(self.epoch.elapsed().as_secs_f64());
+        self.run_touch(actions);
+        if self.panel.flinging() {
+            self.surf.window.request_redraw();
+        }
+    }
+
+    /// Does what the fingers asked of the scene, in order, and arranges to be woken when the
+    /// fingers next need the clock.
+    #[cfg(mobile)]
+    fn run_touch(&mut self, actions: Vec<touch::Action>) {
+        use touch::Action;
+        for action in &actions {
+            let mut scene = self.scene.borrow_mut();
+            match *action {
+                Action::Move(at) => {
+                    self.pointer = at;
+                    scene.pointer_move(at);
+                }
+                Action::Down { at, clicks } => {
+                    self.pointer = at;
+                    scene.pointer_down(at, clicks, Mods::default());
+                }
+                Action::Up(at) => scene.pointer_up(at),
+                Action::Leave => scene.pointer_leave(),
+                Action::Context(at) => scene.context_click(at, Mods::default()),
+                Action::Scroll { at, dx, dy } => {
+                    scene.wheel_input(at, WheelDelta::Pixels(dx, dy), Mods::default());
+                }
+                Action::Gesture(ev) => {
+                    scene.gesture(&ev);
+                }
+                Action::Haptic => crate::mobile::haptic_tick(),
+            }
+        }
+        let now = self.epoch.elapsed().as_secs_f64();
+        self.touch_at = self
+            .panel
+            .wake(now)
+            .map(|seconds| Instant::now() + Duration::from_secs_f64(seconds));
+        if !actions.is_empty() {
+            self.after_input();
+        }
     }
 
     /// Arranges to wake up when the scene has something due after a pause, and to pass it the
@@ -1210,7 +1354,11 @@ impl Win {
     /// The earliest moment the window is to be woken for: its blink or what the scene waits for,
     /// or its idle trim.
     fn deadline(&self) -> Option<Instant> {
-        [self.wake_at, self.frame_at, self.trim.deadline()]
+        #[cfg(mobile)]
+        let touch = self.touch_at;
+        #[cfg(not(mobile))]
+        let touch = None;
+        [self.wake_at, self.frame_at, self.trim.deadline(), touch]
             .into_iter()
             .flatten()
             .min()
@@ -1323,7 +1471,7 @@ impl Host {
         if let Some(d) = appearance {
             window.set_theme(Some(if d { Theme::Dark } else { Theme::Light }));
         }
-        let dark_now = window.theme().is_some_and(dark);
+        let dark_now = window_dark(&window);
         {
             let proxy = self.proxy.clone();
             let mut scene = scene.borrow_mut();
@@ -1373,7 +1521,17 @@ impl Host {
             released: false,
             last_click: None,
             secondary: false,
+            #[cfg(not(mobile))]
             touches: Touches::default(),
+            #[cfg(mobile)]
+            panel: touch::Panel::default(),
+            #[cfg(mobile)]
+            epoch: Instant::now(),
+            #[cfg(mobile)]
+            touch_at: None,
+            #[cfg(mobile)]
+            suspended: false,
+            dark: dark_now,
             ime: None,
             trim: IdleTrim::default(),
             marked: false,
@@ -1700,6 +1858,8 @@ impl Host {
         if focused {
             win.sync_reduced_motion();
             win.sync_system();
+            #[cfg(mobile)]
+            win.sync_dark();
             self.key = Some(id);
         } else if self.key == Some(id) {
             self.key = None;
@@ -1810,6 +1970,33 @@ impl Host {
         }
     }
 
+    /// The app is back in the foreground: Android gave the window a new screen to draw on, so its
+    /// surface is made again, and the frame is drawn whole.
+    #[cfg(mobile)]
+    fn resume_windows(&mut self, el: &ActiveEventLoop) {
+        for win in self.wins.values_mut() {
+            if !std::mem::take(&mut win.suspended) {
+                continue;
+            }
+            #[cfg(target_os = "android")]
+            if let Some(gpu) = &self.gpu {
+                if let Err(e) = win.surf.rebuild(gpu) {
+                    self.error = Some(format!("the window's new screen cannot be drawn on: {e}"));
+                    el.exit();
+                    return;
+                }
+                let size = crate::gpu::surface_size(&win.surf.window);
+                win.surf.resize(size.width, size.height);
+                win.sync_size();
+            }
+            win.scene.borrow_mut().set_hidden(false);
+            win.surf.renderer.invalidate();
+            win.sync_info();
+            win.surf.window.request_redraw();
+        }
+        let _ = el;
+    }
+
     /// Draws the window and lets the self-drive know when it is the main window.
     fn redraw(&mut self, el: &ActiveEventLoop, winit_id: WinitId) {
         self.recover_gpu(el);
@@ -1887,6 +2074,12 @@ impl ApplicationHandler<HostEvent> for Host {
                 }
             }
             HostEvent::Menu(id) => self.menu_item(id),
+            #[cfg(target_os = "ios")]
+            HostEvent::Insets => {
+                for win in self.wins.values_mut() {
+                    win.sync_info();
+                }
+            }
             HostEvent::Reopen => self.reopen_main(el),
             HostEvent::Settings => {
                 for win in self.wins.values_mut() {
@@ -1907,8 +2100,13 @@ impl ApplicationHandler<HostEvent> for Host {
         } = cause
         {
             for win in self.wins.values() {
+                #[cfg(mobile)]
+                let touch_due = win.touch_at.is_some_and(|at| at <= requested_resume);
+                #[cfg(not(mobile))]
+                let touch_due = false;
                 if win.wake_at.is_some_and(|at| at <= requested_resume)
                     || win.frame_at.is_some_and(|at| at <= requested_resume)
+                    || touch_due
                 {
                     win.surf.window.request_redraw();
                 }
@@ -1924,6 +2122,17 @@ impl ApplicationHandler<HostEvent> for Host {
         self.recover_gpu(el);
         self.sync_app();
         self.drive_turn(el);
+        // What a phone does not tell the window: the room at its edges (Android's change with
+        // the keyboard and the bars) and the text its keyboard's input connection holds.
+        #[cfg(mobile)]
+        for win in self.wins.values_mut().filter(|w| !w.suspended) {
+            win.sync_info();
+            if let Some(view) = win.view
+                && input::sync(view)
+            {
+                win.after_input();
+            }
+        }
         let mut polling = false;
         for win in self.wins.values_mut() {
             polling |= win.sync_files();
@@ -1949,8 +2158,24 @@ impl ApplicationHandler<HostEvent> for Host {
         });
     }
 
+    /// A phone's app went to the background (Android destroys the window's surface, iOS forbids
+    /// GPU work): nothing is drawn until it comes back, and what the GPU holds is given back.
+    fn suspended(&mut self, _el: &ActiveEventLoop) {
+        #[cfg(mobile)]
+        for win in self.wins.values_mut() {
+            win.suspended = true;
+            let stopped = win.panel.stop();
+            win.run_touch(stopped);
+            win.scene.borrow_mut().set_hidden(true);
+            win.surf.release();
+            win.released = true;
+        }
+    }
+
     fn resumed(&mut self, el: &ActiveEventLoop) {
         if self.life.is_started() {
+            #[cfg(mobile)]
+            self.resume_windows(el);
             return;
         }
         let (title, size, scene) = (
@@ -2005,7 +2230,18 @@ impl ApplicationHandler<HostEvent> for Host {
                 self.close_asked(id);
                 self.apply_windows(el);
             }
-            WindowEvent::Resized(size) => {
+            WindowEvent::Resized(reported) => {
+                // The window of a phone is the whole screen: its size is not the part the system
+                // keeps free (iOS reports that as the inner size).
+                #[cfg(target_os = "ios")]
+                let size = {
+                    let _ = reported;
+                    crate::gpu::surface_size(&win.surf.window)
+                };
+                #[cfg(not(target_os = "ios"))]
+                let size = reported;
+                #[cfg(mobile)]
+                win.sync_dark();
                 if win.surf.resize(size.width, size.height) {
                     win.sync_size();
                     win.keep_aspect();
@@ -2028,6 +2264,7 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::ThemeChanged(theme) => {
                 win.sync_reduced_motion();
                 win.sync_system();
+                win.dark = dark(theme);
                 win.scene.borrow_mut().set_dark(dark(theme));
                 win.surf.renderer.invalidate();
                 win.surf.window.request_redraw();
@@ -2115,7 +2352,11 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.scene.borrow_mut().gesture(&ev);
                 win.after_input();
             }
+            // A phone's fingers are a pointer, a wheel, a context click and gestures (`touch`).
+            #[cfg(mobile)]
+            WindowEvent::Touch(touch) => win.touch_event(touch),
             // Fingers on a touch screen (or a page): two of them are a pinch and a rotation.
+            #[cfg(not(mobile))]
             WindowEvent::Touch(touch) => {
                 let at = Point::new(
                     touch.location.x as f32 / win.scale,
@@ -2130,6 +2371,20 @@ impl ApplicationHandler<HostEvent> for Host {
                 }
             }
             WindowEvent::ModifiersChanged(m) => win.mods = mods(m.state()),
+            // The back button of Android: the scene may take it, and when it does not the app goes
+            // to the background, as the system does with an app that has nothing to go back to.
+            #[cfg(mobile)]
+            WindowEvent::KeyboardInput { event, .. }
+                if event.logical_key == Key::Named(NamedKey::BrowserBack) =>
+            {
+                if event.state == ElementState::Pressed && !event.repeat {
+                    let handled = win.scene.borrow_mut().back();
+                    win.after_input();
+                    if !handled {
+                        crate::mobile::leave_to_background();
+                    }
+                }
+            }
             WindowEvent::KeyboardInput { event, .. } => {
                 if event.state == ElementState::Pressed
                     && let Some(key) = key_event(&event, win.mods)
@@ -2205,7 +2460,17 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
     if let Some(doc) = web::document() {
         doc.set_title(title);
     }
-    let event_loop = EventLoop::<HostEvent>::with_user_event()
+    #[allow(unused_mut)]
+    let mut builder = EventLoop::<HostEvent>::with_user_event();
+    #[cfg(target_os = "android")]
+    {
+        use winit::platform::android::EventLoopBuilderExtAndroid;
+        let app = crate::mobile::android::app().ok_or(
+            "weft_platform::mobile::android::set_app must be called first in android_main",
+        )?;
+        builder.with_android_app(app.clone());
+    }
+    let event_loop = builder
         .build()
         .map_err(|e| format!("cannot start the event loop: {e}"))?;
     event_loop.set_control_flow(ControlFlow::Wait);
@@ -2224,6 +2489,14 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         let proxy = proxy.clone();
         lifetime::on_reopen(Arc::new(move || {
             drop(proxy.send_event(HostEvent::Reopen));
+        }));
+    }
+    #[cfg(target_os = "ios")]
+    {
+        // The soft keyboard comes and goes over the bottom of the window.
+        let proxy = proxy.clone();
+        crate::mobile::ios::watch_keyboard(Arc::new(move || {
+            drop(proxy.send_event(HostEvent::Insets));
         }));
     }
     {

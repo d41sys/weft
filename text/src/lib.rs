@@ -17,10 +17,10 @@ pub use weft_base::Direction;
 mod align;
 mod backend;
 mod cache;
-#[cfg(all(target_os = "macos", not(feature = "portable")))]
+#[cfg(all(coretext, not(feature = "portable")))]
 mod coretext;
 mod nav;
-#[cfg(any(not(target_os = "macos"), feature = "portable"))]
+#[cfg(any(not(coretext), feature = "portable"))]
 mod portable;
 
 use backend::{Backend, Engine};

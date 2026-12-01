@@ -1,0 +1,52 @@
+# A phone's screen, 390 x 844 logical px with a notch above and a gesture bar below: the list keeps
+# clear of both, scrolls, opens a row, and the keyboard lifts the page.
+size 390 844
+insets 47 0 34 0
+settle
+expect scroller y > 58
+snapshot list
+
+# A finger that goes over the list scrolls it.
+wheel 195 400 0 -300
+settle
+expect scroller scroll_y = 300
+
+# A long press on a row opens its menu where the finger is.
+secondary-press-at 195 210
+expect row-menu y > 0
+snapshot menu
+key Escape
+expect-missing row-menu
+
+# A tap opens the row's page.
+press row-5
+settle
+expect-missing scroller
+snapshot row
+
+# The keyboard comes up over the gesture bar and the page rises over it.
+expect body h = 739
+focus note
+type A walk by the water
+keyboard 291
+settle
+expect body h = 482
+expect note value = A walk by the water
+snapshot keyboard
+keyboard 0
+
+# The share sheet is asked for with the note.
+press share
+expect-shared "A walk by the water - https://example.com"
+press copy
+expect-clipboard A walk by the water
+
+# A pinch zooms the photograph.
+pinch 195 300 2
+settle
+
+# The back button returns to the list.
+back handled
+settle
+expect scroller y > 58
+back unhandled

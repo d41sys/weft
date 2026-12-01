@@ -243,6 +243,23 @@ impl<'a> Cx<'a> {
         &self.window.0
     }
 
+    /// On a phone: the room the status bar, the cutout, the rounded corners and the gesture bar
+    /// take at the window's edges, logical px. The window is the whole screen, so content that
+    /// must stay clear of them is padded by this. Nothing on a desktop. The view runs again when
+    /// it changes (a turn of the phone).
+    pub fn safe_area(&self) -> weft_platform::Insets {
+        self.mark(READ_WINDOW);
+        self.window.0.safe_area
+    }
+
+    /// On a phone: the height of the soft keyboard over the window's bottom, logical px, 0 while
+    /// it is not shown. Content with a text field is padded by it (or by the larger of it and
+    /// `safe_area().bottom`) to stay in view. The view runs again when it changes.
+    pub fn keyboard(&self) -> f32 {
+        self.mark(READ_WINDOW);
+        self.window.0.keyboard
+    }
+
     /// The room the window's own buttons take over a content that runs under the title bar
     /// (`WindowOptions::full_size_content`): the leading edge the buttons reach, and the title
     /// bar's height. Nothing where the window has none (a window that does not run under its title

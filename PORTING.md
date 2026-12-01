@@ -1,6 +1,6 @@
 # Putting weft on another system
 
-`core`, `gfx`, `edit`, `md`, `anim` and `base` know no system. Two crates do: `weft-platform` (the window and what surrounds it) and `weft-text` (fonts and text). A test (`core/tests/boundary.rs`) fails when any other crate names `objc2`, `core_text` or `target_os`. Each has one module per system behind `cfg(target_os)`: `weft-text` puts a `Backend` trait in front of its engines (`coretext/`, `portable/`); `weft-platform` keeps macOS in `cfg(target_os = "macos")` modules and the other systems' in `desktop/` and `input/ime.rs`, and a page in `web/` behind `cfg(target_family = "wasm")` (its mapping from the page's events, `browser.rs`, is plain Rust built everywhere, so the tests run on the desktop).
+`core`, `gfx`, `edit`, `md`, `anim` and `base` know no system. Two crates do: `weft-platform` (the window and what surrounds it) and `weft-text` (fonts and text). A test (`core/tests/boundary.rs`) fails when any other crate names `objc2`, `core_text` or `target_os`. Each has one module per system behind `cfg(target_os)`: `weft-text` puts a `Backend` trait in front of its engines (`coretext/`, `portable/`); `weft-platform` keeps macOS in `cfg(target_os = "macos")` modules, the desktop systems' in `desktop/` and `input/ime.rs`, the phones' in `mobile/` and `input/ios.rs`, and a page in `web/` behind `cfg(target_family = "wasm")` (its mapping from the page's events, `browser.rs`, is plain Rust built everywhere, so the tests run on the desktop).
 
 ## What a host answers
 
@@ -29,10 +29,35 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Fonts | `weft_text::Backend` | the bundled font |
 | Menu bar, hot keys, file panels, links, reduced motion | `menu`, `hotkey`, `files`, `system` | see the README |
 | Fonts the system has no files for | `Scene::add_font` | the bundled font |
+| Safe area, soft keyboard height | `WindowInfo::safe_area`, `keyboard` (`Cx::safe_area`, `Cx::keyboard`) | zero |
+| Back button | `Scene::back` (`Window::on_back`) | `false`: not taken |
+| Which touches drag | `Scene::touch_drags` | `false`: a touch scrolls or taps |
+| Share sheet | `files::share_text` (`Act::share`) | `false` |
 
 ## Scripts a host runs
 
 `core/scripts/host/*.weft`, run by `core/tests/host.rs` on every system: a resize during an animation, a scale change, a dead key followed by a space, a composition ended by Enter, an idle window drawing no frames. Each says in its comments which events of a host become which lines. They run against the runtime, so they check what the runtime does with what a host sends; that a host sends it is for the host's author to check against each script.
+
+## Android and iOS
+
+The phones are two more hosts of the same loop (`platform/src/scene.rs`): the same window library, the same GPU library, the same runtime. What is different is the screen, the fingers and the keyboard, and each of those is a module of plain Rust with tests, so the part that does not need a phone runs on every desktop in CI. The code that does need one is in `platform/src/mobile/{android,ios}.rs` and `platform/src/input/{ime,ios}.rs`.
+
+| What | Where | How |
+|---|---|---|
+| Touch | `touch.rs` (`Panel`) | A phone's fingers are not a mouse and the runtime is told what a mouse would have done. A finger that lifts inside 10 px is a tap (move, press, release, leave; two close together are a double tap); one that goes past it is a scroll (`wheel_input` in pixels) that goes on after the finger lifts, slowing by an exponential of the real time so frames of any length cover the same distance; one that rests 0.5 s is a context click and a haptic tick. What the scene says a finger drags (`Scene::touch_drags`: an `on_drag`, the field that has the focus, a zoomable picture) is pressed at once and followed, and a second finger makes a pinch and a rotation (`gesture::Touches`). The host gives it the clock (`Panel::wake`) and steps the fling from the frame. |
+| Safe area | `insets.rs`, `WindowInfo::safe_area` | The window is the whole screen. iOS: the window library's inner rectangle is the safe area and its outer size the screen, so the insets are the difference, and the surface is made on the outer size (`gpu::surface_size`). Android: `getRootWindowInsets` through JNI (bars, cutout) in physical px. The keyboard is a height: iOS `UIKeyboardWillChangeFrameNotification`, Android the system inset minus the stable one. The manifest uses `adjustNothing` so the window is not resized for it. |
+| Soft keyboard | `softkeys.rs`, `input/ios.rs`, `input/ime.rs` | iOS: a one-pixel view of the program's own, the first responder while a field takes text, answers `UITextInput` from `Scene::ime_*` (UTF-16 places, marked text, replacement ranges), and is told when the app changed the field. Android: `GameActivity`'s text state is a document; the host reads it after each turn of the loop, turns the difference to the last one into `ime_marked`, `ime_insert` and `ime_unmark` (`softkeys::edits`), and gives the keyboard back what the field made of it. A keyboard's first report is the document it was given and changes nothing. |
+| Back button | `Scene::back` | The key reaches the host as `BrowserBack`. An open menu or dialog takes it, then `Window::on_back`; when nothing does, the host moves the task to the background. |
+| Background | `Host::suspended`, `resume_windows` | Nothing is drawn while the app is in the background (iOS refuses GPU work; Android destroys the surface). On Android the surface is made again from the window (`Surf::rebuild`) when it returns. |
+| Text | `weft_text` portable | Android has no font directory the font database knows: `/system/fonts` and the other folders the system keeps fonts in are loaded, and Roboto, Noto Serif and Roboto Mono stand for the generic families. iOS uses CoreText as macOS does. |
+| Unsupported | `platform/src/mobile/` | Menu bar, tray, hot keys, more than one window, file drag-out, notifications, credentials, file panels, single instance, launch at login: an `Err`, `false` or nothing, as the README table says. |
+
+**Building.** `rustup target add aarch64-linux-android aarch64-apple-ios aarch64-apple-ios-sim`. Android needs the NDK (`ANDROID_NDK_HOME`): `. scripts/android-env.sh` points cargo at its linker, then `cargo build -p weft-mobile --lib --release --target aarch64-linux-android` makes `libweft_mobile.so`, with `android_main` in it (`weft_platform::mobile_main!`). `GameActivity` is Java, which an APK carries: a Gradle project with the `androidx.games:games-activity` dependency, the library in `lib/arm64-v8a/` and `mobile/android/AndroidManifest.xml` makes the app; none is in the repository. iOS needs Xcode: `scripts/bundle-ios-sim.sh` builds the program for the simulator and puts it in `dist/WeftMobile.app` with an `Info.plist`; a device wants the same with `WEFT_IOS_TARGET=aarch64-apple-ios` and a signature.
+
+**What to look at first on a device.** None of this has run on one.
+- Android: that `getRootWindowInsets` answers once the window is up and the keyboard inset follows the keyboard; that `GameActivity`'s text state indexes by UTF-8 bytes as `softkeys` assumes, and that a suggestion's replacement and a deletion arrive as the edits the tests show; that `BrowserBack` is the back gesture too (with predictive back off); that the surface is made again after the app returns; that `/system/fonts` is readable by the app and the families named are there.
+- iOS: that `inner_position` and `inner_size` are the safe rectangle in the orientation the phone is in, and the surface covers the screen; that the keyboard view becomes the first responder and its `UITextInput` answers are enough for the system (a missing method is a crash with the name in the log); that marked text from a Japanese keyboard ends as one change; that a hardware keyboard's shortcuts reach the scene (the window library's view gets them only while it is the first responder, which a field takes away).
+- Both: the momentum of a fling against the platform's (the friction and the slop are constants of `touch.rs`), a long press on a text field, and the accessibility tree with TalkBack and VoiceOver.
 
 ## Hazards seen on Windows and Linux hosts
 

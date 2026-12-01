@@ -15,6 +15,8 @@ struct Page {
     changes: u32,
     submits: u32,
     wide: bool,
+    /// How many screens deep the page is, for the back button.
+    depth: u32,
 }
 
 fn view(s: &Page, cx: &Cx) -> El<Page> {
@@ -48,12 +50,35 @@ fn view(s: &Page, cx: &Cx) -> El<Page> {
         .child(text(format!("scale {}", cx.scale())).key("scale-readout"))
         .child(text(s.changes.to_string()).key("changes"))
         .child(text(s.submits.to_string()).key("submits"))
+        .child(
+            el().key("push")
+                .size(60.0, 24.0)
+                .on_press(|s: &mut Page| s.depth += 1),
+        )
+        .child(text(format!("depth {}", s.depth)).key("depth"))
+        .child(
+            text(format!(
+                "safe {} {} {} {}",
+                cx.safe_area().top,
+                cx.safe_area().left,
+                cx.safe_area().bottom,
+                cx.safe_area().right
+            ))
+            .key("safe"),
+        )
+        .child(text(format!("keyboard {}", cx.keyboard())).key("keyboard"))
 }
 
 fn run(name: &str) {
     let path = Path::new("scripts/host").join(format!("{name}.weft"));
     let source = std::fs::read_to_string(&path).expect("the script is there");
     let mut rt = Runtime::new(Page::default(), view, (400.0, 300.0), 1.0, false);
+    // A phone's back button goes up a screen, and has nothing to take at the first.
+    rt.on_back(|s: &mut Page, _| {
+        let deeper = s.depth > 0;
+        s.depth = s.depth.saturating_sub(1);
+        deeper
+    });
     let opts = Options::new(path.display().to_string(), std::env::temp_dir());
     if let Err(e) = script::run(&mut rt, &source, &opts) {
         panic!("{e}");
@@ -84,4 +109,6 @@ scripts!(
     a_dead_key_and_a_space: "dead-key-space",
     a_composition_ended_by_enter: "composition-ends-with-enter",
     an_idle_window_draws_nothing: "idle-draws-nothing",
+    the_room_of_a_phones_bars_and_keyboard_is_read_by_the_view: "phone-insets",
+    the_back_button_closes_what_is_open_then_goes_up_a_screen: "phone-back",
 );

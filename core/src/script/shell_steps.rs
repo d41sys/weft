@@ -68,6 +68,9 @@ pub(super) enum Step {
         leading: f32,
         height: f32,
     },
+    Insets(weft_platform::Insets),
+    Keyboard(f32),
+    Back(Option<bool>),
     Dock(Vec<String>),
     ExpectDock(Vec<String>, bool),
     LaunchAtLogin(bool),
@@ -303,6 +306,33 @@ fn parse_step(name: &str, w: &mut Words) -> Result<Option<Step>, String> {
             w.end()?;
             Step::ExpectInset { leading, height }
         }
+        "insets" => {
+            let top = w.num("the top inset")?;
+            let left = w.num("the left inset")?;
+            let bottom = w.num("the bottom inset")?;
+            let right = w.num("the right inset")?;
+            w.end()?;
+            Step::Insets(weft_platform::Insets::new(top, left, bottom, right))
+        }
+        "keyboard" => {
+            let height = w.num("the keyboard's height")?;
+            w.end()?;
+            Step::Keyboard(height)
+        }
+        "back" => {
+            let taken = match w.next() {
+                None => None,
+                Some("handled") => Some(true),
+                Some("unhandled") => Some(false),
+                Some(other) => {
+                    return Err(format!(
+                        "`back` wants `handled` or `unhandled`, got `{other}`"
+                    ));
+                }
+            };
+            w.end()?;
+            Step::Back(taken)
+        }
         "dock" => {
             let p = w.text("a menu path")?;
             w.end()?;
@@ -497,6 +527,31 @@ pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), St
                     )
                 },
             )?;
+        }
+        Step::Insets(safe_area) => {
+            let info = weft_platform::WindowInfo {
+                safe_area: *safe_area,
+                ..rt.window_info().clone()
+            };
+            rt.set_window_info(info);
+        }
+        Step::Keyboard(keyboard) => {
+            let info = weft_platform::WindowInfo {
+                keyboard: *keyboard,
+                ..rt.window_info().clone()
+            };
+            rt.set_window_info(info);
+        }
+        Step::Back(taken) => {
+            let handled = rt.back_pressed();
+            if let Some(taken) = taken {
+                want(handled == *taken, || {
+                    format!(
+                        "the back button was {}",
+                        if handled { "taken" } else { "not taken" }
+                    )
+                })?;
+            }
         }
         Step::Dock(path) => {
             let titles: Vec<&str> = path.iter().map(String::as_str).collect();

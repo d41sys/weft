@@ -69,7 +69,22 @@ pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
     }
 }
 
-#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+/// Android's families: Roboto is the system's, Noto the rest of what `/system/fonts` holds.
+#[cfg(target_os = "android")]
+pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
+    match g {
+        Generic::System => &["Roboto", "Noto Sans", "Droid Sans", "Open Sans"],
+        Generic::Rounded => &["Google Sans", "Google Sans Text", "Roboto", "Noto Sans"],
+        Generic::Serif => &["Noto Serif", "Droid Serif", "Source Serif 4"],
+        Generic::Mono => &["Roboto Mono", "Droid Sans Mono", "Cutive Mono", "Noto Sans Mono"],
+        Generic::Cursive => &["Dancing Script", "Cursive", "Noto Serif"],
+        Generic::Fantasy => &["Roboto Condensed", "Noto Sans"],
+        Generic::Emoji => EMOJI,
+        Generic::Math => &["Noto Sans Math", "Noto Sans Symbols 2", "Roboto"],
+    }
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "android")))]
 pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
     match g {
         Generic::System => &[
@@ -150,7 +165,25 @@ pub(crate) const FALLBACKS: &[&str] = &[
     "Menlo",
 ];
 
-#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+#[cfg(target_os = "android")]
+pub(crate) const FALLBACKS: &[&str] = &[
+    "Roboto",
+    "Noto Sans",
+    "Noto Sans CJK JP",
+    "Noto Sans CJK SC",
+    "Noto Sans CJK KR",
+    "Noto Sans CJK TC",
+    "Noto Sans Arabic",
+    "Noto Sans Hebrew",
+    "Noto Sans Devanagari",
+    "Noto Sans Thai",
+    "Noto Sans Symbols",
+    "Noto Sans Symbols 2",
+    "Noto Sans Math",
+    "Droid Sans Fallback",
+];
+
+#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "android")))]
 pub(crate) const FALLBACKS: &[&str] = &[
     "Noto Sans",
     "DejaVu Sans",

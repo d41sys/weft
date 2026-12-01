@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the activity of the app needs said (see PORTING.md, "Android"): GameActivity loads the
+     library `weft_mobile` and calls its `android_main`. `adjustNothing` leaves the window as big as
+     the screen when the soft keyboard comes: the app reads the keyboard's height (`Cx::keyboard`)
+     and makes room itself. The configuration changes are the ones the app follows without being
+     made again (a turn, a change of dark mode or text size). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Weft Mobile" android:hasCode="true">
+        <activity
+            android:name="com.google.androidgamesdk.GameActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|fontScale|density|smallestScreenSize">
+            <meta-data android:name="android.app.lib_name" android:value="weft_mobile" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -5,7 +5,7 @@
 //! desktops a desktop entry in `~/.config/autostart`. They name the program that is running now.
 //! A page has none.
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", mobile)))]
 use std::path::Path;
 
 /// Whether the application is set to start when the person signs in.
@@ -21,7 +21,7 @@ pub fn set_launch_at_login(id: &str, enabled: bool) -> Result<(), String> {
 }
 
 /// What an `id` may be in a file name: letters, digits, `.`, `-` and `_`.
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", mobile)))]
 fn check_id(id: &str) -> Result<(), String> {
     if !id.is_empty()
         && id
@@ -58,10 +58,7 @@ pub(crate) fn launch_agent(id: &str, exe: &Path) -> String {
 }
 
 /// The desktop entry of the other desktops.
-#[cfg(any(
-    not(any(target_os = "macos", target_os = "windows", target_family = "wasm")),
-    all(test, not(target_family = "wasm"))
-))]
+#[cfg(any(desktop_unix, all(test, not(target_family = "wasm"))))]
 pub(crate) fn autostart_entry(id: &str, exe: &Path) -> String {
     let exec = exe
         .display()
@@ -74,7 +71,7 @@ pub(crate) fn autostart_entry(id: &str, exe: &Path) -> String {
 }
 
 /// Writes `text` to `path` (making its folder) when `enabled`, removes the file when not.
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", mobile)))]
 #[cfg_attr(target_os = "windows", allow(dead_code))]
 pub(crate) fn file_entry(path: &Path, text: &str, enabled: bool) -> Result<(), String> {
     if enabled {
@@ -138,7 +135,7 @@ mod imp {
     }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(desktop_unix)]
 mod imp {
     use std::path::{Path, PathBuf};
 
@@ -158,6 +155,19 @@ mod imp {
         super::check_id(id)?;
         let path = path(id).ok_or("no configuration folder")?;
         super::file_entry(&path, &super::autostart_entry(id, exe), enabled)
+    }
+}
+
+#[cfg(mobile)]
+mod imp {
+    use std::path::Path;
+
+    pub(super) fn get(_: &str) -> bool {
+        false
+    }
+
+    pub(super) fn set(_: &str, _: &Path, _: bool) -> Result<(), String> {
+        Err("an app on a phone cannot start when the person signs in".to_string())
     }
 }
 

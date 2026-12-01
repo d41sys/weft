@@ -31,7 +31,7 @@ pub fn first_strong(text: &str) -> Option<Direction> {
     })
 }
 
-#[cfg(all(target_os = "macos", not(feature = "portable")))]
+#[cfg(all(coretext, not(feature = "portable")))]
 /// Whether the paragraph that starts at byte `start` of `text` is set right to left under `dir`.
 pub(crate) fn paragraph_rtl(text: &str, start: usize, dir: Direction) -> bool {
     match dir {
@@ -44,7 +44,7 @@ pub(crate) fn paragraph_rtl(text: &str, start: usize, dir: Direction) -> bool {
     }
 }
 
-#[cfg(all(target_os = "macos", not(feature = "portable")))]
+#[cfg(all(coretext, not(feature = "portable")))]
 /// Sets `rtl` on every line from the direction of the paragraph it is in.
 pub(crate) fn mark_directions(lines: &mut [LineInfo], text: &str, dir: Direction) {
     let mut last: Option<(usize, bool)> = None;
