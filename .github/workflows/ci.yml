@@ -36,7 +36,9 @@ jobs:
       - run: cargo test --workspace --locked
       # The tests that need scripts the bundled font has no letters for use the system's fonts.
       - name: Tests that need the fonts of the system
-        run: cargo test -p weft --locked --test rich --test corners_tracking
+        run: |
+          cargo test -p weft --locked --test rich mixed_scripts_all_have_glyphs
+          cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
         env:
           WEFT_FONTS: ""
 
@@ -51,6 +53,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - name: Tests that need the fonts of the system
-        run: cargo test -p weft --locked --test rich --test corners_tracking
+        run: |
+          cargo test -p weft --locked --test rich mixed_scripts_all_have_glyphs
+          cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
         env:
           WEFT_FONTS: ""
