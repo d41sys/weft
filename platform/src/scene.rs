@@ -500,7 +500,7 @@ pub fn render_image(fonts: &mut FontSystem, list: &DisplayList) -> Result<RgbaIm
     }
     #[cfg(not(target_family = "wasm"))]
     {
-        let gpu = Gpu::headless()?;
+        let gpu = Gpu::shared_headless()?;
         let mut renderer =
             weft_gfx::Renderer::new(&gpu.device, &gpu.queue, wgpu::TextureFormat::Rgba8Unorm);
         Ok(renderer.render_to_image(&gpu.device, &gpu.queue, fonts, list))

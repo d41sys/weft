@@ -1,7 +1,7 @@
 //! The wgpu device and per-window surfaces.
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 
 use crate::frames::{Vsync, present_mode, waits_at_present};
 use weft_gfx::{DisplayList, FrameStats, Renderer};
@@ -133,7 +133,25 @@ impl Gpu {
             .map_err(|e| format!("cannot create the surface: {e}"))
     }
 
-    /// A device without any surface, for offscreen rendering.
+    /// The device offscreen pictures are drawn with, made the first time it is asked for and
+    /// shared by the whole process. An `Err` (no adapter) is kept too, so a process with no GPU
+    /// asks the system once.
+    ///
+    /// It is one device, not one for each caller, because the system's Vulkan library is not
+    /// safe to start and stop from several threads at once: it loads and unloads the drivers
+    /// while another thread is inside one, which ended test processes (a thread of the test
+    /// harness for each picture) with SIGSEGV now and then on Linux. A device is for any number
+    /// of threads, and this one is never dropped.
+    pub fn shared_headless() -> Result<&'static Gpu, String> {
+        static SHARED: OnceLock<Result<Gpu, String>> = OnceLock::new();
+        SHARED
+            .get_or_init(Gpu::headless)
+            .as_ref()
+            .map_err(Clone::clone)
+    }
+
+    /// A device of its own without any surface, for offscreen rendering. Starts the system's GPU
+    /// library: not to be called from several threads at once (see `shared_headless`).
     pub fn headless() -> Result<Gpu, String> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
