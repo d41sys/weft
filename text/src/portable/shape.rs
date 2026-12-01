@@ -344,12 +344,12 @@ pub(crate) fn shape_chars(
     }
     buffer.guess_segment_properties();
     let mut features: Vec<rustybuzz::Feature> = Vec::new();
-    if style.tabular_nums {
-        features.push(rustybuzz::Feature::new(Tag::from_bytes(b"tnum"), 1, ..));
-    }
-    if style.letter_spacing != 0.0 {
-        features.push(rustybuzz::Feature::new(Tag::from_bytes(b"liga"), 0, ..));
-        features.push(rustybuzz::Feature::new(Tag::from_bytes(b"clig"), 0, ..));
+    for s in style.features.settings(style.letter_spacing != 0.0) {
+        features.push(rustybuzz::Feature::new(
+            Tag::from_bytes(&s.tag),
+            s.value,
+            ..,
+        ));
     }
     let shaped = rustybuzz::shape(face.hb(), &features, buffer);
     let infos = shaped.glyph_infos();

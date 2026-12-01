@@ -32,6 +32,142 @@ pub use backend::{ENGINE, system_fonts};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FontKey(pub u32);
 
+/// What a font does with ligatures.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Ligatures {
+    /// The font's own: the common ligatures (`fi`) and contextual alternates are on, the
+    /// discretionary ones are off.
+    #[default]
+    Default,
+    /// No ligatures and no contextual alternates: the letters are drawn one by one.
+    Off,
+    /// The common ones and the discretionary (rare, decorative) ones too.
+    Discretionary,
+}
+
+/// How a font draws small capitals.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SmallCaps {
+    #[default]
+    Off,
+    /// Lower case letters are drawn as small capitals (`smcp`).
+    Lower,
+    /// Capitals are small capitals too (`smcp` and `c2sc`).
+    All,
+}
+
+/// The OpenType features of a run. A letter-spaced run (`letter_spacing` not 0) has no
+/// ligatures whatever is asked, as a ligature cannot be spaced inside.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct FontFeatures {
+    pub ligatures: Ligatures,
+    /// Figures of one width (`tnum`), so that columns of numbers line up.
+    pub tabular_nums: bool,
+    pub small_caps: SmallCaps,
+    /// Stylistic sets `ss01` to `ss20`: bit `n - 1` is set `n`.
+    pub stylistic_sets: u32,
+}
+
+/// One feature setting of a font: its OpenType tag, and its value (0 off, 1 on). With the
+/// AAT (type, selector) that says the same to a font that has no OpenType tables.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Setting {
+    pub tag: [u8; 4],
+    pub value: u32,
+    pub aat: Option<(i32, i32)>,
+}
+
+impl FontFeatures {
+    /// The font's own, with nothing asked.
+    pub const NONE: FontFeatures = FontFeatures {
+        ligatures: Ligatures::Default,
+        tabular_nums: false,
+        small_caps: SmallCaps::Off,
+        stylistic_sets: 0,
+    };
+
+    /// These features with `over` laid on them: its ligatures when it names any, its small
+    /// capitals when it asks for them, and the figures and sets of both.
+    pub fn merged(self, over: FontFeatures) -> FontFeatures {
+        FontFeatures {
+            ligatures: if over.ligatures == Ligatures::Default {
+                self.ligatures
+            } else {
+                over.ligatures
+            },
+            tabular_nums: self.tabular_nums || over.tabular_nums,
+            small_caps: if over.small_caps == SmallCaps::Off {
+                self.small_caps
+            } else {
+                over.small_caps
+            },
+            stylistic_sets: self.stylistic_sets | over.stylistic_sets,
+        }
+    }
+
+    /// Whether anything is asked beyond the font's own.
+    pub fn is_none(&self) -> bool {
+        *self == FontFeatures::NONE
+    }
+
+    /// Stylistic set `n` (1 to 20) is on.
+    pub fn with_set(mut self, n: u32) -> FontFeatures {
+        if (1..=20).contains(&n) {
+            self.stylistic_sets |= 1 << (n - 1);
+        }
+        self
+    }
+
+    /// The settings that say this to a shaper. `spaced`: the run is letter-spaced.
+    pub(crate) fn settings(&self, spaced: bool) -> Vec<Setting> {
+        let mut out = Vec::new();
+        let mut push = |tag: &[u8; 4], value: u32, aat: Option<(i32, i32)>| {
+            out.push(Setting {
+                tag: *tag,
+                value,
+                aat,
+            });
+        };
+        let ligatures = if spaced {
+            Ligatures::Off
+        } else {
+            self.ligatures
+        };
+        match ligatures {
+            Ligatures::Default => {}
+            Ligatures::Off => {
+                // Common ligatures off, contextual ligatures off, contextual alternates off.
+                push(b"liga", 0, Some((1, 3)));
+                push(b"clig", 0, Some((1, 19)));
+                if !spaced {
+                    push(b"calt", 0, Some((36, 1)));
+                }
+            }
+            Ligatures::Discretionary => {
+                push(b"dlig", 1, Some((1, 4)));
+            }
+        }
+        if self.tabular_nums {
+            push(b"tnum", 1, Some((6, 0)));
+        }
+        match self.small_caps {
+            SmallCaps::Off => {}
+            SmallCaps::Lower => push(b"smcp", 1, Some((37, 1))),
+            SmallCaps::All => {
+                push(b"smcp", 1, Some((37, 1)));
+                push(b"c2sc", 1, Some((38, 1)));
+            }
+        }
+        for n in 1..=20u32 {
+            if self.stylistic_sets & (1 << (n - 1)) != 0 {
+                let tag = [b's', b's', b'0' + (n / 10) as u8, b'0' + (n % 10) as u8];
+                push(&tag, 1, Some((35, 2 * n as i32)));
+            }
+        }
+        out
+    }
+}
+
 /// The font a run of text asks for.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TextStyle {
@@ -47,7 +183,9 @@ pub struct TextStyle {
     pub letter_spacing: f32,
     /// px; `None` = the font's natural line height.
     pub line_height: Option<f32>,
-    pub tabular_nums: bool,
+    /// OpenType features the font is asked for: ligatures, tabular figures, small capitals and
+    /// stylistic sets. What a font does not have is not drawn differently.
+    pub features: FontFeatures,
     /// The run is not broken across lines inside: it wraps as a whole, and goes to the next
     /// line when it does not fit (its spaces stay, as no-break spaces).
     pub no_break: bool,
@@ -62,7 +200,7 @@ impl Default for TextStyle {
             italic: false,
             letter_spacing: 0.0,
             line_height: None,
-            tabular_nums: false,
+            features: FontFeatures::NONE,
             no_break: false,
         }
     }

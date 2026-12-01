@@ -17,9 +17,13 @@ use std::sync::Arc;
 
 use weft_base::{Color, Direction, Point, Radii, Rect, TextAlign, TextWrap};
 use weft_gfx::{Cmd, Paint};
-use weft_text::{FontMetrics, FontSystem, LayoutOptions, TextLayout, TextRun, TextStyle};
+use weft_text::{
+    FontFeatures, FontMetrics, FontSystem, LayoutOptions, Ligatures, SmallCaps, TextLayout,
+    TextRun, TextStyle,
+};
 
 use crate::act::Act;
+use crate::decoration::{self, Line};
 use crate::el::{Cursor, El, Props, Role, el};
 use crate::image::{Picture, image};
 use crate::keep::Node;
@@ -96,8 +100,9 @@ pub struct Span {
     family: Option<Family>,
     letter_spacing: Option<f32>,
     size: Option<f32>,
-    underline: bool,
-    strike: bool,
+    features: FontFeatures,
+    underline: Option<Line>,
+    strike: Option<Line>,
     background: Option<Color>,
     link: Option<String>,
     nowrap: bool,
@@ -133,8 +138,9 @@ pub fn span(text: impl Into<String>) -> Span {
         family: None,
         letter_spacing: None,
         size: None,
-        underline: false,
-        strike: false,
+        features: FontFeatures::NONE,
+        underline: None,
+        strike: None,
         background: None,
         link: None,
         nowrap: false,
@@ -220,13 +226,60 @@ impl Span {
         self
     }
 
-    pub fn underline(mut self) -> Self {
-        self.underline = true;
+    /// Font features for the run, laid on those of its paragraph (see `El::font_features`).
+    pub fn font_features(mut self, features: FontFeatures) -> Self {
+        self.features = self.features.merged(features);
         self
     }
 
-    pub fn strikethrough(mut self) -> Self {
-        self.strike = true;
+    /// Figures of one width, so that a column of them lines up.
+    pub fn tabular_nums(self) -> Self {
+        self.font_features(FontFeatures {
+            tabular_nums: true,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// Lower case letters as small capitals (the font's, where it has them).
+    pub fn small_caps(self) -> Self {
+        self.font_features(FontFeatures {
+            small_caps: SmallCaps::Lower,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// No ligatures and no contextual alternates.
+    pub fn no_ligatures(self) -> Self {
+        self.font_features(FontFeatures {
+            ligatures: Ligatures::Off,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// Stylistic set `n`, 1 to 20 (`ss01` to `ss20`), for a font that has it.
+    pub fn stylistic_set(self, n: u32) -> Self {
+        self.font_features(FontFeatures::NONE.with_set(n))
+    }
+
+    /// A solid line under the run, in its colour.
+    pub fn underline(self) -> Self {
+        self.underline_with(Line::solid())
+    }
+
+    /// A line under the run of the style, colour and thickness `line` says (see `Line`).
+    pub fn underline_with(mut self, line: Line) -> Self {
+        self.underline = Some(line);
+        self
+    }
+
+    /// A solid line through the run, in its colour.
+    pub fn strikethrough(self) -> Self {
+        self.strikethrough_with(Line::solid())
+    }
+
+    /// A line through the run of the style, colour and thickness `line` says.
+    pub fn strikethrough_with(mut self, line: Line) -> Self {
+        self.strike = Some(line);
         self
     }
 
@@ -268,6 +321,7 @@ pub(crate) struct Para {
     pub whole_words: bool,
     pub family: Family,
     pub letter_spacing: f32,
+    pub features: FontFeatures,
     pub spans: Option<Arc<[Span]>>,
 }
 
@@ -282,6 +336,7 @@ impl Para {
             && self.whole_words == o.whole_words
             && self.family == o.family
             && self.letter_spacing == o.letter_spacing
+            && self.features == o.features
             && match (&self.spans, &o.spans) {
                 (None, None) => true,
                 (Some(a), Some(b)) => {
@@ -293,6 +348,7 @@ impl Para {
                                 && a.family == b.family
                                 && a.letter_spacing == b.letter_spacing
                                 && a.size == b.size
+                                && a.features == b.features
                                 && a.underline == b.underline
                                 && a.strike == b.strike
                                 && a.background.is_some() == b.background.is_some()
@@ -392,6 +448,7 @@ impl<'a> Spec<'a> {
             weight: self.weight,
             letter_spacing: self.para.letter_spacing,
             line_height: self.para.line_height,
+            features: self.para.features,
             ..TextStyle::default()
         };
         let Some(spans) = &self.para.spans else {
@@ -416,6 +473,7 @@ impl<'a> Spec<'a> {
                 if let Some(px) = s.letter_spacing {
                     style.letter_spacing = px;
                 }
+                style.features = self.para.features.merged(s.features);
                 style.no_break = s.nowrap;
                 TextRun { range, style }
             })
@@ -456,6 +514,7 @@ pub(crate) struct ShapeKey {
     whole_words: bool,
     family: Family,
     letter_spacing: f32,
+    features: FontFeatures,
     /// Some of the text is written right to left.
     has_rtl: bool,
     reserve: f32,
@@ -472,6 +531,7 @@ struct SpanShape {
     family: Option<Family>,
     letter_spacing: Option<f32>,
     size: Option<f32>,
+    features: FontFeatures,
     nowrap: bool,
     inline: Option<(f32, f32)>,
 }
@@ -485,6 +545,7 @@ impl SpanShape {
             family: s.family,
             letter_spacing: s.letter_spacing,
             size: s.size,
+            features: s.features,
             nowrap: s.nowrap,
             inline: s.inline.as_ref().map(Inline::size),
         }
@@ -499,6 +560,7 @@ impl ShapeKey {
             && self.fonts == spec.fonts
             && self.family == spec.para.family
             && self.letter_spacing == spec.para.letter_spacing
+            && self.features == spec.para.features
             && self.line_height == spec.para.line_height
             && self.align == spec.para.align
             && self.dir == spec.dir
@@ -524,6 +586,7 @@ impl ShapeKey {
         self.fonts = spec.fonts;
         self.family = spec.para.family;
         self.letter_spacing = spec.para.letter_spacing;
+        self.features = spec.para.features;
         self.line_height = spec.para.line_height;
         self.align = spec.para.align;
         self.dir = spec.dir;
@@ -718,7 +781,11 @@ pub(crate) fn geometry(
 ) -> Option<Geometry> {
     let spans = spec.para.spans.as_deref()?;
     let drawn = |s: &Span| {
-        s.underline || s.strike || s.background.is_some() || s.link.is_some() || s.inline.is_some()
+        s.underline.is_some()
+            || s.strike.is_some()
+            || s.background.is_some()
+            || s.link.is_some()
+            || s.inline.is_some()
     };
     if !spans.iter().any(drawn) {
         return Some(Geometry {
@@ -770,7 +837,11 @@ pub(crate) fn geometry(
     let at = |x: f32, y: f32, w: f32, h: f32| Rect::new(origin.x + x, origin.y + y, w, h);
     let underline = |p: &Piece| {
         let b = run_box(p.run);
-        at(p.l, p.baseline + b.underline_offset, p.r - p.l, b.thickness)
+        let t = spans[p.run]
+            .underline
+            .and_then(|l| l.thickness)
+            .unwrap_or(b.thickness);
+        at(p.l, p.baseline + b.underline_offset, p.r - p.l, t)
     };
     let mut marks = Vec::new();
     let mut inlines = Vec::new();
@@ -802,23 +873,19 @@ pub(crate) fn geometry(
                 ),
             });
         }
-        if s.underline {
+        if s.underline.is_some() {
             marks.push(Mark {
                 kind: Kind::Underline,
                 run: p.run,
                 rect: underline(p),
             });
         }
-        if s.strike {
+        if let Some(line) = s.strike {
+            let t = line.thickness.unwrap_or(b.thickness);
             marks.push(Mark {
                 kind: Kind::Strike,
                 run: p.run,
-                rect: at(
-                    p.l,
-                    p.baseline - b.x_height / 2.0 - b.thickness / 2.0,
-                    p.r - p.l,
-                    b.thickness,
-                ),
+                rect: at(p.l, p.baseline - b.x_height / 2.0 - t / 2.0, p.r - p.l, t),
             });
         }
     }
@@ -906,19 +973,28 @@ pub(crate) fn paint_over<S>(
     let Some(spans) = &n.props.para.spans else {
         return;
     };
+    // A mark is drawn as its run's line says; the underline a hovered link shows is plain.
     let line = |m: &Mark, cmds: &mut Vec<Cmd>| {
-        cmds.push(Cmd::Rect {
-            rect: moved(m.rect, dx, dy),
-            radii: Radii::ZERO,
-            paint: Paint::Solid(spans[m.run].color.unwrap_or(text)),
-        });
+        let span = &spans[m.run];
+        let (own, down) = match m.kind {
+            Kind::Strike => (span.strike, false),
+            _ => (span.underline, true),
+        };
+        let own = own.unwrap_or_default();
+        let color = own.color.or(span.color).unwrap_or(text);
+        let shapes = decoration::shapes(own.style, m.rect, down);
+        decoration::paint(&shapes, color, (dx, dy), cmds);
     };
     for m in n.marks.iter().filter(|m| m.kind != Kind::Background) {
         line(m, cmds);
     }
     for &c in &n.children {
         if nodes[c].hovered {
-            for m in nodes[c].marks.iter().filter(|m| !spans[m.run].underline) {
+            for m in nodes[c]
+                .marks
+                .iter()
+                .filter(|m| spans[m.run].underline.is_none())
+            {
                 line(m, cmds);
             }
         }
@@ -966,6 +1042,69 @@ impl<S> El<S> {
     pub fn letter_spacing(mut self, px: f32) -> Self {
         self.p().para.letter_spacing = px;
         self
+    }
+
+    /// The OpenType features of a text (see `FontFeatures`), laid on those it has. The runs of
+    /// a `rich` paragraph take them and may add their own. A font that does not have a feature
+    /// draws as it did.
+    #[track_caller]
+    pub fn font_features(mut self, features: FontFeatures) -> Self {
+        let para = &mut self.p().para;
+        para.features = para.features.merged(features);
+        self
+    }
+
+    /// Figures of one width (`tnum`): a column of numbers lines up, and a number that counts
+    /// does not shift what is beside it.
+    #[track_caller]
+    pub fn tabular_nums(self) -> Self {
+        self.font_features(FontFeatures {
+            tabular_nums: true,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// Lower case letters as small capitals, for a font that has them (`smcp`).
+    #[track_caller]
+    pub fn small_caps(self) -> Self {
+        self.font_features(FontFeatures {
+            small_caps: SmallCaps::Lower,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// Capitals as small capitals too (`smcp` and `c2sc`).
+    #[track_caller]
+    pub fn all_small_caps(self) -> Self {
+        self.font_features(FontFeatures {
+            small_caps: SmallCaps::All,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// No ligatures and no contextual alternates: the letters are drawn one by one (code, and
+    /// text that is spaced out).
+    #[track_caller]
+    pub fn no_ligatures(self) -> Self {
+        self.font_features(FontFeatures {
+            ligatures: Ligatures::Off,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// The decorative ligatures as well as the common ones (`dlig`).
+    #[track_caller]
+    pub fn discretionary_ligatures(self) -> Self {
+        self.font_features(FontFeatures {
+            ligatures: Ligatures::Discretionary,
+            ..FontFeatures::NONE
+        })
+    }
+
+    /// Stylistic set `n`, 1 to 20 (`ss01` to `ss20`), for a font that has it.
+    #[track_caller]
+    pub fn stylistic_set(self, n: u32) -> Self {
+        self.font_features(FontFeatures::NONE.with_set(n))
     }
 
     /// Whether a text breaks into lines to fit its width (the default). Off, it breaks at

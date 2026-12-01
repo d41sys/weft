@@ -102,6 +102,7 @@ mod a11y;
 mod act;
 mod cli;
 mod cx;
+mod decoration;
 mod direction;
 mod disclosure;
 mod dnd;
@@ -149,6 +150,7 @@ pub use a11y::{Adjust, Autocomplete, Live, Popup, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
+pub use decoration::{Line, LineStyle};
 pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
 pub use drops::{DropAction, DropEvent, DropKind, DropPayload, DropPhase};
@@ -206,6 +208,7 @@ pub use weft_platform::{
     SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions, WindowPlace,
 };
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
+pub use weft_text::{FontFeatures, Ligatures, SmallCaps};
 pub use window::Window;
 pub use zoom::{ZoomView, picture_view};
 
