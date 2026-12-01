@@ -1228,7 +1228,14 @@ impl<S: 'static> Runtime<S> {
         while let Some(i) = at {
             // A disabled element the focus can still reach (`focus_when_disabled`) hears no key.
             let off = self.nodes[i].props.disabled;
-            if !off && let Some(h) = self.nodes[i].props.on_key.clone() {
+            // The keys of a field belong to the input method while it composes: its `on_key` does
+            // not see them, as the field's own keys do not.
+            let composing = Some(i) == focus
+                && self.nodes[i]
+                    .field
+                    .as_deref()
+                    .is_some_and(|f| f.buf.is_composing());
+            if !off && let Some(h) = self.nodes[i].props.on_key.clone().filter(|_| !composing) {
                 ran = true;
                 act.set_rtl(self.nodes[i].rtl);
                 if h(&mut self.state, &mut act, ev) {

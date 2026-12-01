@@ -5,7 +5,7 @@
 //! the app through `on_change` and the view then runs again with the new text; a change of the
 //! caret or selection only needs the picture drawn again.
 
-use weft_base::Point;
+use weft_base::{Point, Rect};
 use weft_edit::{EditBuffer, LineNav, Mark};
 use weft_platform::EditCommand;
 
@@ -742,6 +742,27 @@ impl<S: 'static> Runtime<S> {
             st.caret_on = on;
             self.list = None;
         }
+    }
+
+    /// Where the caret of the field `fi` is drawn, in the window: no wide, as high as its line.
+    /// `None` while the text is not laid out as it is shown.
+    pub(super) fn caret_screen_rect(&self, fi: usize) -> Option<Rect> {
+        let (_, t) = self.field_parts(fi)?;
+        let layout = self.nodes[t].text.clone()?;
+        let st = self.nodes[fi].field.as_deref()?;
+        let shown = st.shown();
+        let placeholder = self.nodes[t].props.part == Part::Placeholder;
+        if !placeholder && layout.text_len != shown.len() {
+            return None;
+        }
+        let offset = if placeholder {
+            0
+        } else {
+            shown.at(st.buf.head())
+        };
+        let c = layout.caret_rect(offset.min(layout.text_len));
+        let o = self.text_origin(t);
+        Some(Rect::new(o.x + c.x, o.y + c.y, 0.0, c.h))
     }
 
     /// Scrolls the fields whose caret moved so that it is in view, with a margin: sideways for

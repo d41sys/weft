@@ -118,7 +118,7 @@ pub(crate) const GRIP: f32 = 14.0;
 /// text the app gave it with `value`, as changed since): what `El::on_select` is told and
 /// `Cx::selection` answers. The selection is between `anchor` and `head`; the caret is at
 /// `head`, which is before `anchor` when the selection was made backwards.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FieldSelection {
     pub anchor: usize,
     pub head: usize,

@@ -41,6 +41,8 @@ pub(crate) enum Anchor {
     Window,
     /// The element with this key.
     Key(Key),
+    /// The caret of the text field with this key, a box as high as its line and no wide.
+    Caret(Key),
     /// A box in window space: a point where a menu was asked for, or what the runtime knew of
     /// an element when it made the overlay.
     Rect(Rect),
@@ -140,6 +142,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn anchor(mut self, key: impl Into<Key>) -> Self {
         self.spec().anchor = Anchor::Key(key.into());
+        self
+    }
+
+    /// The overlay is placed against the caret of the text field or area with this key, and goes
+    /// with it as it moves: the list of suggestions of a field that offers `@` and `/`. When the
+    /// field has no caret to show (it is not laid out yet) the overlay is in the middle of the
+    /// window.
+    #[track_caller]
+    pub fn anchor_caret(mut self, key: impl Into<Key>) -> Self {
+        self.spec().anchor = Anchor::Caret(key.into());
         self
     }
 

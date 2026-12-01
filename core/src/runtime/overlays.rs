@@ -253,6 +253,10 @@ impl<S: 'static> Runtime<S> {
                 let a = self.find_key(k.as_str())?;
                 (!self.within(a, i)).then(|| self.on_screen(a))
             }
+            Anchor::Caret(k) => {
+                let f = self.find_key(k.as_str())?;
+                self.caret_screen_rect(f)
+            }
         }
     }
 
@@ -264,7 +268,7 @@ impl<S: 'static> Runtime<S> {
             n.props
                 .overlay
                 .as_deref()
-                .is_some_and(|o| matches!(o.anchor, Anchor::Key(_)))
+                .is_some_and(|o| matches!(o.anchor, Anchor::Key(_) | Anchor::Caret(_)))
                 && !n.leaving
                 && n.placed.is_some_and(|p| p.anchor != self.anchor_of(i))
         })
