@@ -30,7 +30,7 @@
 
 mod decode;
 mod decoded;
-mod encode;
+pub(crate) mod encode;
 mod heic;
 mod icc;
 

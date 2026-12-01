@@ -266,6 +266,160 @@ fn preview(s: &Gallery, cx: &Cx) -> View {
     )
 }
 
+/// A zone that takes pictures and text and refuses the rest, and what it is given.
+fn typed_drop(s: &Gallery, t: &Theme) -> View {
+    let c = &t.colors;
+    let zone = col()
+        .key("typed-zone")
+        .role(Role::Group)
+        .label("Pictures and text go here")
+        .h(80.0)
+        .align(Align::Center)
+        .justify(Justify::Center)
+        .radius(t.radii.large)
+        .border(2.0, c.line_strong)
+        .fill(c.sunken)
+        .accepts_drop(|p| match p {
+            weft::DropPayload::Text(_) => Some(weft::DropAction::Copy),
+            weft::DropPayload::Picture(_) => Some(weft::DropAction::Link),
+            weft::DropPayload::Files(f)
+                if f.iter().all(|f| f.extension().is_some_and(|e| e == "png")) =>
+            {
+                Some(weft::DropAction::Copy)
+            }
+            _ => None,
+        })
+        .on_drop(|s: &mut Gallery, ev| {
+            if ev.phase == weft::DropPhase::Drop {
+                s.typed = match &ev.payload {
+                    weft::DropPayload::Text(t) => format!("Text ({:?}): {t}", ev.action),
+                    weft::DropPayload::Picture(_) => format!("Picture ({:?})", ev.action),
+                    weft::DropPayload::Files(f) => {
+                        format!("{} png file(s) ({:?})", f.len(), ev.action)
+                    }
+                    weft::DropPayload::Url(u) => format!("Address: {u}"),
+                };
+            }
+        })
+        .child(text("Pictures and text go here").color(c.text_strong))
+        .child(tag(t, "an address or another kind of file is refused"));
+    section(
+        t,
+        "Typed drops",
+        col()
+            .gap(t.spacing.s3)
+            .child(zone)
+            .child(
+                text(if s.typed.is_empty() {
+                    "Nothing given yet".to_string()
+                } else {
+                    s.typed.clone()
+                })
+                .key("typed")
+                .font_size(t.text.sm.size)
+                .color(c.text_body),
+            )
+            .child(caption(
+                t,
+                "on_drop says what the payload is and the action the element gives it; \
+                 accepts_drop refuses what it does not take, and the zone can show it.",
+            )),
+    )
+}
+
+/// Taking a picture out of the window, showing a file in the file manager, and the file icon.
+fn taking_out(s: &Gallery, t: &Theme) -> View {
+    let chip = |key: &str, label: &str| {
+        row()
+            .key(key.to_string())
+            .role(Role::Group)
+            .label(label.to_string())
+            .pad(t.spacing.s2)
+            .radius(t.radii.medium)
+            .border(1.0, t.colors.line)
+            .child(text(label.to_string()).font_size(t.text.sm.size))
+    };
+    section(
+        t,
+        "Out of the window",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(chip("drag-file", "Drag this file out").draggable_file("/tmp/notes.txt"))
+                    .child(chip("drag-picture", "Drag this picture out").draggable_image(&s.swatch)),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .child(button(t, "reveal", "Show in the file manager", Kind::Secondary, false, |_, a| {
+                        a.reveal_in_file_manager("/tmp/notes.txt")
+                    }))
+                    .child(button(t, "open-folder", "Open the folder", Kind::Secondary, false, |_, a| {
+                        a.open_folder("/tmp")
+                    }))
+                    .child(button(t, "preview", "Preview", Kind::Secondary, false, |_, a| {
+                        a.preview_file("/tmp/notes.txt")
+                    })),
+            )
+            .child(caption(
+                t,
+                "A press that moves on an element with draggable_file or draggable_image starts the \
+                 system's drag.",
+            )),
+    )
+}
+
+/// A picture that pinch, smart zoom, a double click, the wheel, the arrow keys and these buttons zoom.
+fn zooming(s: &Gallery, t: &Theme) -> View {
+    section(
+        t,
+        "Picture view",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                weft::picture_view::<Gallery>(&s.swatch)
+                    .key("zoom-view")
+                    .size(240.0, 160.0)
+                    .label("A colour swatch, zoomable")
+                    .radius(t.radii.medium)
+                    .border(1.0, t.colors.line)
+                    .on_zoom(|s, z| s.zoomed = format!("Zoom {}%", (z.scale * 100.0).round())),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .child(button(
+                        t,
+                        "zoom-in",
+                        "Zoom in",
+                        Kind::Secondary,
+                        false,
+                        |_, a| a.set_zoom("zoom-view", 2.0),
+                    ))
+                    .child(button(
+                        t,
+                        "zoom-reset",
+                        "Fit",
+                        Kind::Secondary,
+                        false,
+                        |_, a| a.reset_zoom("zoom-view"),
+                    ))
+                    .child(button(
+                        t,
+                        "copy-picture",
+                        "Copy picture",
+                        Kind::Secondary,
+                        false,
+                        |s, a| a.copy_picture(&s.swatch),
+                    )),
+            )
+            .child(caption(t, s.zoomed.clone()).key("zoom-state")),
+    )
+}
+
 pub fn files(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
     col()
@@ -273,6 +427,9 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
         .child(drop_zone(s, t))
         .child(panels(s, t))
         .child(preview(s, cx))
+        .child(typed_drop(s, t))
+        .child(taking_out(s, t))
+        .child(zooming(s, t))
         .child(
             row()
                 .gap(t.spacing.s4)

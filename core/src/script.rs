@@ -93,7 +93,7 @@
 //!                           # again to move it; `drop-leave` cancels the drag)
 //! drop 40 60 a.png          # the files are let go there; fails when no `on_drop` element that
 //!                           # takes them is there
-//! drop-text 40 60 Hello     # text (`drop-url`, `drop-picture 40 60 photo.png`, a picture file)
+//! drop-text 40 60 Hello     # text (`drop-url`, `drop-picture 40 60 photo.png`, a picture file, or none for a small one made here)
 //!                           # let go there; the `drop-hover-` forms (`drop-hover-text`, ...) only
 //!                           # drag it over
 //! expect-drag-out file a.png   # the last press on a `draggable_file` element that moved took this
@@ -1018,11 +1018,25 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                     }
                 }
                 "picture" => {
-                    let file = w.text("a picture file")?;
-                    w.end()?;
-                    Dragged::Image(
-                        std::fs::read(&file).map_err(|e| format!("cannot read {file}: {e}"))?,
-                    )
+                    if w.rest.trim().is_empty() {
+                        // No file: a small picture made here, so a script does not depend on
+                        // where it is run from.
+                        let side = 8usize;
+                        let pixels: Vec<u8> = (0..side * side)
+                            .flat_map(|i| [(i * 4) as u8, 120, 200, 255])
+                            .collect();
+                        Dragged::Image(crate::image::encode::png(
+                            side as u32,
+                            side as u32,
+                            &pixels,
+                        )?)
+                    } else {
+                        let file = w.text("a picture file")?;
+                        w.end()?;
+                        Dragged::Image(
+                            std::fs::read(&file).map_err(|e| format!("cannot read {file}: {e}"))?,
+                        )
+                    }
                 }
                 _ => {
                     let mut paths = Vec::new();

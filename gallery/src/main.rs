@@ -285,6 +285,9 @@ pub struct Gallery {
     pub hotkey_presses: u32,
     pub dropped: Vec<String>,
     pub chosen: String,
+    /// What the typed drop zone was last given, and what the picture view says it is at.
+    pub typed: String,
+    pub zoomed: String,
     /// Right to left: the field with Arabic in it, whether the window was turned around, and
     /// the count the plural phrase is read for.
     pub arabic_field: String,
@@ -453,6 +456,8 @@ impl Gallery {
             hotkey_presses: 0,
             dropped: Vec::new(),
             chosen: String::new(),
+            typed: String::new(),
+            zoomed: "Zoom 100%".into(),
             arabic_field: "مرحبا بالعالم, hello world 123".into(),
             arabic: false,
             files: 1,
