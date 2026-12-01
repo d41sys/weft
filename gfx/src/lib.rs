@@ -17,13 +17,13 @@ mod plan;
 use std::num::NonZeroU64;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Instant;
+use web_time::Instant;
 
 use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
 use weft_text::{FontSystem, TextLayout};
 
 use crate::atlas::{Atlas, Images};
-use crate::gpu::{Gpu, GrowBuf, Pool};
+use crate::gpu::{DataTex, Gpu, GrowBuf, Pool};
 use crate::plan::{Bind, IRect, Planner, Scratch, Step};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -229,8 +229,8 @@ pub struct Renderer {
     pool: Pool,
     scratch: Scratch,
     inst_buf: GrowBuf,
-    clip_buf: GrowBuf,
-    stop_buf: GrowBuf,
+    clip_tex: DataTex,
+    stop_tex: DataTex,
     pass_buf: GrowBuf,
     pass_bytes: Vec<u8>,
     bg0: Option<wgpu::BindGroup>,
@@ -257,8 +257,8 @@ impl Renderer {
             pool: Pool::new(),
             scratch: Scratch::new(),
             inst_buf: GrowBuf::new(device, "weft instances", wgpu::BufferUsages::VERTEX),
-            clip_buf: GrowBuf::new(device, "weft clips", wgpu::BufferUsages::STORAGE),
-            stop_buf: GrowBuf::new(device, "weft stops", wgpu::BufferUsages::STORAGE),
+            clip_tex: DataTex::new(device, "weft clips"),
+            stop_tex: DataTex::new(device, "weft stops"),
             pass_buf: GrowBuf::new(device, "weft passes", wgpu::BufferUsages::UNIFORM),
             pass_bytes: Vec::new(),
             bg0: None,
@@ -611,10 +611,10 @@ impl Renderer {
         self.inst_buf.upload(device, queue, &self.scratch.bytes);
         let mut rebuilt = self.bg0.is_none();
         rebuilt |= self
-            .clip_buf
+            .clip_tex
             .upload(device, queue, bytemuck::cast_slice(&self.scratch.clips));
         rebuilt |= self
-            .stop_buf
+            .stop_tex
             .upload(device, queue, bytemuck::cast_slice(&self.scratch.stops));
         rebuilt |= self.pass_buf.upload(device, queue, &self.pass_bytes);
         if rebuilt {
@@ -632,11 +632,11 @@ impl Renderer {
                     },
                     wgpu::BindGroupEntry {
                         binding: 1,
-                        resource: self.clip_buf.buf.as_entire_binding(),
+                        resource: wgpu::BindingResource::TextureView(&self.clip_tex.view),
                     },
                     wgpu::BindGroupEntry {
                         binding: 2,
-                        resource: self.stop_buf.buf.as_entire_binding(),
+                        resource: wgpu::BindingResource::TextureView(&self.stop_tex.view),
                     },
                 ],
             }));

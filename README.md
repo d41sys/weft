@@ -16,11 +16,11 @@ flowchart TB
 | Crate | Role |
 |---|---|
 | `weft-base` | Shared value types |
-| `weft-text` | Fonts and text: CoreText on macOS; elsewhere (and on macOS with the `portable` feature) system font files, HarfBuzz shaping, bidi and line breaking in Rust, and a bundled font |
-| `weft-gfx` | `DisplayList` → pixels with wgpu (Metal, DX12 or Vulkan); redraws only the changed region |
+| `weft-text` | Fonts and text: CoreText on macOS; elsewhere (and on macOS with the `portable` feature) system font files, HarfBuzz shaping, bidi and line breaking in Rust, and a bundled font; on a page, the bundled font and the font files the page names |
+| `weft-gfx` | `DisplayList` → pixels with wgpu (Metal, DX12, Vulkan, or WebGPU and WebGL2 on a page); redraws only the changed region |
 | `weft-anim` | Timing functions and springs |
 | `weft-edit` | Caret, selection, undo and IME model for text fields |
-| `weft-platform` | Runs a scene in a window, or draws a display list offscreen |
+| `weft-platform` | Runs a scene in a window or on a page's canvas, or draws a display list offscreen |
 | `weft` | Elements, the view, the runtime, the theme, motion and scripts |
 | `weft-md` | Markdown as elements: finished blocks kept, the open one repaired, tables, coloured code |
 | `weft-gallery` | A page for each thing `weft` can do, with a script for each |
@@ -33,7 +33,10 @@ cargo run -p weft-gallery -- --snap out.png --size 1100x760 # a picture, no wind
 cargo run -p weft-gallery -- --tree                         # the elements as JSON
 cargo run -p weft-gallery -- --script gallery/scripts/layout.weft   # a script, no window
 cargo test --workspace                                      # runs every script against its snapshots
+scripts/build-web.sh                                        # the gallery as a page, for browsers with WebGPU or WebGL2
 ```
+
+The page is `target/web/gallery` (`CARGO_TARGET_DIR/web/gallery` when that is set); serve it with any static file server, for example `python3 -m http.server -d target/web/gallery`. The script needs `rustup target add wasm32-unknown-unknown` and the `wasm-bindgen` command line tool of the version the script names when it is missing. Hosting an app of your own: [PORTING.md](PORTING.md#the-web).
 
 A script is a text file of steps (`press`, `key`, `type`, `tick`, `expect`, `snapshot`, …); the first line that is not true stops it with its file and line. The commands are listed in the `script` module of `weft`. `WEFT_UPDATE_SNAPSHOTS=1` writes the snapshots a script compares with; `WEFT_NO_GPU=1` compares trees alone. `WEFT_FONTS=bundled` sets all text with the font that ships with `weft-text` and none of the system's, which is what makes text the same on every machine: the trees of the portable engine in `tests/snapshots/portable` are made that way, and CI runs Linux and Windows with it. A script line may begin with `coretext:` or `portable:` to run on that text engine only, for the places that depend on how text is set.
 
@@ -117,33 +120,33 @@ A window that has drawn nothing for two seconds gives back the layer textures a 
 
 ## Systems
 
-macOS is the reference. Windows and Linux use the same engine, runtime and renderer; what the window library gives (windows, resize, display scale, drag and drop, input methods, accessibility) works on all of them, and what only macOS has is marked. "No" answers with nothing (`None`, `false`, an empty list) or an `Err` that says why. Hazards and what a new host must answer: [PORTING.md](PORTING.md).
+macOS is the reference. Windows, Linux and the web use the same engine, runtime and renderer; what the window library gives (windows, resize, display scale, drag and drop, input methods, accessibility) works on all of them, and what only macOS has is marked. "No" answers with nothing (`None`, `false`, an empty list) or an `Err` that says why. Hazards and what a new host must answer: [PORTING.md](PORTING.md).
 
-| | macOS | Windows | Linux (X11 / Wayland) |
-|---|---|---|---|
-| GPU | Metal | DX12 (Vulkan) | Vulkan (GLES) |
-| Text engine | CoreText | portable | portable |
-| Window, frame, resize, display scale | yes | yes | yes (Wayland: fractional scale as the compositor gives it) |
-| Input methods | full (marked text, replacement ranges) | preedit and commit from `Ime` events; no replacement ranges | as Windows |
-| Shortcut key | Command | Control | Control |
-| Accessibility | yes | yes (UI Automation) | yes (AT-SPI) |
-| Clipboard text, HTML | yes | yes | yes (Wayland: needs the data-control protocol, else XWayland) |
-| Clipboard picture, files | yes | yes (one form, with its text) | yes (as Windows) |
-| Clipboard RTF | read | no | no |
-| File dialogs | sheet | common dialogs, not tied to the window | desktop portal, not tied to the window |
-| Files dropped on the window | yes | yes | X11 yes; Wayland no (not in the window library) |
-| Pointer during an outside drag | yes | yes | no (the last known place) |
-| Open a link | yes | yes | yes (`xdg-open`) |
-| Reduce motion | yes | yes | GNOME setting (`gsettings`) |
-| Menu bar | native | native window menu; chords handled by the host | none; chords handled by the host |
-| Window level, borderless, placement | yes | always-on-top, borderless, placement | X11 yes; Wayland: the compositor places and stacks |
-| Window that does not take the keys | yes (panel) | no: only not activated when opened | no: as Windows |
-| Status item, Dock badge | yes | no | no |
-| System-wide hot keys | yes | no (`Err`) | no (`Err`) |
-| Spell checking | yes | no | no |
-| Self-drive (`WEFT_SELF_DRIVE`) | yes | refused | refused |
+| | macOS | Windows | Linux (X11 / Wayland) | Web |
+|---|---|---|---|---|
+| GPU | Metal | DX12 (Vulkan) | Vulkan (GLES) | WebGPU, else WebGL2 |
+| Text engine | CoreText | portable | portable | portable, with the bundled font and the fonts the page names (no system fonts) |
+| Window, frame, resize, display scale | yes | yes | yes (Wayland: fractional scale as the compositor gives it) | one window: the canvas, as the page sizes it; the page's pixel ratio, changes included |
+| Input methods | full (marked text, replacement ranges) | preedit and commit from `Ime` events; no replacement ranges | as Windows | marked text and commit through a hidden text input; no replacement ranges |
+| Shortcut key | Command | Control | Control | Command on Apple systems, else Control |
+| Accessibility | yes | yes (UI Automation) | yes (AT-SPI) | no |
+| Clipboard text, HTML | yes | yes | yes (Wayland: needs the data-control protocol, else XWayland) | yes, through the page's clipboard API, which asks the person's leave; a paste outside the app's own keys may need a second try |
+| Clipboard picture, files | yes | yes (one form, with its text) | yes (as Windows) | picture yes; files no |
+| Clipboard RTF | read | no | no | no |
+| File dialogs | sheet | common dialogs, not tied to the window | desktop portal, not tied to the window | open: the browser's file chooser; save: no (cancelled at once) |
+| Files dropped on the window | yes | yes | X11 yes; Wayland no (not in the window library) | yes (held in memory; read with `weft_platform::read_file`) |
+| Pointer during an outside drag | yes | yes | no (the last known place) | yes |
+| Open a link | yes | yes | yes (`xdg-open`) | a new tab |
+| Reduce motion | yes | yes | GNOME setting (`gsettings`) | the page's media query |
+| Menu bar | native | native window menu; chords handled by the host | none; chords handled by the host | none; chords handled by the host |
+| Window level, borderless, placement | yes | always-on-top, borderless, placement | X11 yes; Wayland: the compositor places and stacks | no |
+| Window that does not take the keys | yes (panel) | no: only not activated when opened | no: as Windows | no |
+| Status item, Dock badge | yes | no | no | no |
+| System-wide hot keys | yes | no (`Err`) | no (`Err`) | no (`Err`) |
+| Spell checking | yes | no | no | no |
+| Self-drive (`WEFT_SELF_DRIVE`) | yes | refused | refused | refused |
 
-Not run on real Windows or Linux sessions yet: the window-library and system paths in this table beyond what builds and the headless tests cover; see PORTING.md.
+Not run on real Windows or Linux sessions yet: the window-library and system paths in this table beyond what builds and the headless tests cover; see PORTING.md. The web column was run in a headless browser, by hand, with each of the two GPU APIs; CI builds it and does not start a browser.
 
 ## Status
 

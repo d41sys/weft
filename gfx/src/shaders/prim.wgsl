@@ -54,11 +54,11 @@ struct PO {
 }
 
 fn stop_color(base: u32, i: u32) -> vec4<f32> {
-    return stops[base + 2u * i];
+    return data_at(stop_data, base + 2u * i);
 }
 
 fn stop_off(base: u32, i: u32) -> f32 {
-    return stops[base + 2u * i + 1u].x;
+    return data_at(stop_data, base + 2u * i + 1u).x;
 }
 
 fn gradient(t_in: f32, base: u32, count: u32, rep: bool, first: f32, last: f32) -> vec4<f32> {

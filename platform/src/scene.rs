@@ -7,14 +7,13 @@ use std::ops::Range;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use accesskit::{ActionRequest, TreeUpdate};
 use weft_base::{Point, Rect, Size};
-use weft_gfx::{DisplayList, Renderer, RgbaImage};
+use weft_gfx::{DisplayList, RgbaImage};
 use weft_text::FontSystem;
 use winit::application::ApplicationHandler;
-use winit::dpi::LogicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key, ModifiersState, NamedKey};
@@ -31,6 +30,8 @@ use crate::lifetime::{self, Life, Lifetime};
 use crate::menu::{self, MenuBar, Tray};
 use crate::panel::{self, WindowOptions};
 use crate::system;
+#[cfg(target_family = "wasm")]
+use crate::web;
 use crate::windows::{MenuTarget, SharedScene, WindowCommand, WindowId, Windows, route_menu};
 
 /// The pointer shape an element asks for while the pointer is over it.
@@ -224,6 +225,13 @@ pub trait Scene {
         WindowOptions::default()
     }
 
+    /// A font file the host fetched for the scene before its window opens: a page has no
+    /// installed fonts to find, so the page names the files it wants (see `run_scene`). Returns
+    /// the family names it adds, or why it is no font.
+    fn add_font(&mut self, _data: Vec<u8>) -> Result<Vec<String>, String> {
+        Err("this scene takes no fonts".to_string())
+    }
+
     /// The scene's own choice of appearance for its window: `Some(true)` dark, `Some(false)`
     /// light, `None` to follow the system. Looked at after every input; the window's frame and
     /// controls follow it.
@@ -379,11 +387,21 @@ pub trait Scene {
 }
 
 /// Draws `list` offscreen at `list.size × list.scale` and reads it back, with no window.
-/// `Err` when the machine has no GPU to draw with.
+/// `Err` when the machine has no GPU to draw with, and on the web, where there is nothing to wait
+/// on while the GPU finishes.
 pub fn render_image(fonts: &mut FontSystem, list: &DisplayList) -> Result<RgbaImage, String> {
-    let gpu = Gpu::headless()?;
-    let mut renderer = Renderer::new(&gpu.device, &gpu.queue, wgpu::TextureFormat::Rgba8Unorm);
-    Ok(renderer.render_to_image(&gpu.device, &gpu.queue, fonts, list))
+    #[cfg(target_family = "wasm")]
+    {
+        let _ = (fonts, list);
+        Err("a page cannot draw a picture and wait for it".to_string())
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let gpu = Gpu::headless()?;
+        let mut renderer =
+            weft_gfx::Renderer::new(&gpu.device, &gpu.queue, wgpu::TextureFormat::Rgba8Unorm);
+        Ok(renderer.render_to_image(&gpu.device, &gpu.queue, fonts, list))
+    }
 }
 
 /// What the host keeps of one window: everything that is its own. The host holds one for each
@@ -401,6 +419,9 @@ struct Win {
     /// The window's view as the text input names it; `None` when the view is not the one the
     /// text input is made for.
     view: Option<input::View>,
+    /// What the page gives the window: its text input and its listeners.
+    #[cfg(target_family = "wasm")]
+    page: Option<web::Page>,
     pointer: Point,
     mods: Mods,
     /// The shape the window shows now.
@@ -465,6 +486,16 @@ struct Host {
     /// them.
     drive: Option<Drive>,
     proxy: EventLoopProxy<HostEvent>,
+    /// The canvas of the page and the surface made for it, until the window takes them.
+    #[cfg(target_family = "wasm")]
+    canvas: Option<WebCanvas>,
+}
+
+/// What a page's one window is made on.
+#[cfg(target_family = "wasm")]
+struct WebCanvas {
+    canvas: web_sys::HtmlCanvasElement,
+    surface: Option<wgpu::Surface<'static>>,
 }
 
 /// A drag of files from another program that is over the window.
@@ -513,15 +544,32 @@ fn icon(c: Cursor) -> CursorIcon {
 /// The modifiers held. The key of shortcuts is Command on macOS and Control elsewhere, so that a
 /// shortcut is written once: it is `cmd` in a `Mods`, and `ctrl` is then only ever set on macOS.
 fn mods(state: ModifiersState) -> Mods {
+    let apple = apple_keys();
     Mods {
         shift: state.shift_key(),
-        ctrl: cfg!(target_os = "macos") && state.control_key(),
+        ctrl: apple && state.control_key(),
         alt: state.alt_key(),
-        cmd: if cfg!(target_os = "macos") {
+        cmd: if apple {
             state.super_key()
         } else {
             state.control_key()
         },
+    }
+}
+
+/// Whether the shortcut key is Command: on macOS, and in a page on one of Apple's systems.
+fn apple_keys() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        true
+    }
+    #[cfg(target_family = "wasm")]
+    {
+        web::is_apple()
+    }
+    #[cfg(not(any(target_os = "macos", target_family = "wasm")))]
+    {
+        false
     }
 }
 
@@ -531,7 +579,7 @@ fn mods(state: ModifiersState) -> Mods {
 fn key_event(event: &winit::event::KeyEvent, held: Mods) -> Option<KeyEvent> {
     let key = key_name(&event.logical_key)?;
     let mut mods = held;
-    if !cfg!(target_os = "macos")
+    if !apple_keys()
         && mods.cmd
         && mods.alt
         && event
@@ -572,6 +620,16 @@ impl Win {
             self.scene.borrow_mut().set_reduced_motion(reduced);
             self.surf.window.request_redraw();
         }
+    }
+
+    /// Tells the scene the colour scheme and the wish for less motion the page's media queries
+    /// say now.
+    #[cfg(target_family = "wasm")]
+    fn sync_scheme(&mut self) {
+        self.scene.borrow_mut().set_dark(web::media::read().dark);
+        self.surf.renderer.invalidate();
+        self.sync_reduced_motion();
+        self.surf.window.request_redraw();
     }
 
     /// Gives the window the appearance the scene chose for it (or the system's again), and tells
@@ -702,11 +760,22 @@ impl Win {
                 input::discard_marked(view);
             }
         }
+        #[cfg(target_family = "wasm")]
+        if let Some(page) = &self.page {
+            page.set_text_enabled(area.is_some());
+            if from_input && self.marked && !marked {
+                page.discard_marked();
+            }
+        }
         self.marked = marked;
         if area != self.ime {
             self.ime = area;
             if let Some(view) = self.view {
                 input::invalidate_coordinates(view, area);
+            }
+            #[cfg(target_family = "wasm")]
+            if let (Some(page), Some(area)) = (&self.page, area) {
+                page.place_text(area);
             }
         }
     }
@@ -780,16 +849,33 @@ impl Host {
         let options = scene.borrow().window_options();
         let attrs = Window::default_attributes()
             .with_title(title)
-            .with_inner_size(LogicalSize::new(f64::from(size.w), f64::from(size.h)))
             .with_decorations(!options.borderless)
             .with_resizable(options.resizable)
             .with_active(options.activating)
             .with_visible(false);
+        // The size of a window in a page is the canvas's, which the page's style gives.
+        #[cfg(not(target_family = "wasm"))]
+        let attrs = attrs.with_inner_size(winit::dpi::LogicalSize::new(
+            f64::from(size.w),
+            f64::from(size.h),
+        ));
+        #[cfg(target_family = "wasm")]
+        let _ = size;
+        #[cfg(target_family = "wasm")]
+        let (attrs, mut canvas) = {
+            use winit::platform::web::WindowAttributesExtWebSys;
+            let canvas = self
+                .canvas
+                .take()
+                .ok_or("a page has one canvas, and it is in use")?;
+            (attrs.with_canvas(Some(canvas.canvas.clone())), canvas)
+        };
         let window = Arc::new(
             el.create_window(attrs)
                 .map_err(|e| format!("cannot create the window: {e}"))?,
         );
         // Every window draws with the device made for the first.
+        #[cfg(not(target_family = "wasm"))]
         let surf = match &self.gpu {
             Some(gpu) => Surf::new(gpu, window.clone(), gpu.surface(&window)?)?,
             None => {
@@ -798,6 +884,16 @@ impl Host {
                 self.gpu = Some(gpu);
                 surf
             }
+        };
+        // In a page the device was made before the event loop, for the canvas.
+        #[cfg(target_family = "wasm")]
+        let surf = {
+            let gpu = self.gpu.as_ref().ok_or("the GPU is not ready")?;
+            Surf::new(
+                gpu,
+                window.clone(),
+                canvas.surface.take().ok_or("no surface")?,
+            )?
         };
         // The adapter is made while the window is not yet shown.
         let tool = Tool::new(el, &window, self.proxy.clone());
@@ -808,6 +904,7 @@ impl Host {
         if let Some(d) = appearance {
             window.set_theme(Some(if d { Theme::Dark } else { Theme::Light }));
         }
+        let dark_now = window.theme().is_some_and(dark);
         {
             let proxy = self.proxy.clone();
             let mut scene = scene.borrow_mut();
@@ -815,7 +912,7 @@ impl Host {
                 drop(proxy.send_event(HostEvent::Wake(id)));
             }));
             scene.attach_windows(self.windows.clone());
-            scene.set_dark(window.theme().is_some_and(dark));
+            scene.set_dark(dark_now);
             scene.set_reduced_motion(reduced);
             // What other threads sent while the window was not open is taken in now.
             scene.poll();
@@ -827,6 +924,14 @@ impl Host {
         if view.is_none() {
             eprintln!("weft: the window's view is not the one expected: no input methods");
         }
+        #[cfg(target_family = "wasm")]
+        let page = match web::Page::attach(&window, scene, view, &self.proxy, id) {
+            Ok(page) => Some(page),
+            Err(e) => {
+                web::warn(&format!("weft: no clipboard, files or text input: {e}"));
+                None
+            }
+        };
         let mut win = Win {
             id,
             scene: Rc::clone(scene),
@@ -834,6 +939,8 @@ impl Host {
             scale,
             tool,
             view,
+            #[cfg(target_family = "wasm")]
+            page,
             pointer: Point::ZERO,
             mods: Mods::default(),
             cursor: Cursor::Default,
@@ -855,6 +962,11 @@ impl Host {
         window.request_redraw();
         self.ids.insert(id, winit_id);
         self.wins.insert(winit_id, win);
+        #[cfg(target_family = "wasm")]
+        drop(
+            self.proxy
+                .send_event(HostEvent::Page(web::PageEvent::Focus(web::has_focus()))),
+        );
         Ok(())
     }
 
@@ -883,6 +995,8 @@ impl Host {
         if let Some(view) = view {
             input::uninstall(view);
         }
+        // Where the accessibility adapter has nothing to release (the web), this drops nothing.
+        #[allow(clippy::drop_non_drop)]
         drop(tool);
         menu::detach(&surf.window);
         surf.window.set_visible(false);
@@ -1062,6 +1176,64 @@ impl Host {
         front::apply(&win.surf.window, &front::steps(state));
     }
 
+    /// The window `id` gained or lost the keys.
+    fn focus_changed(&mut self, el: &ActiveEventLoop, id: WinitId, focused: bool) {
+        let Some(win) = self.wins.get_mut(&id) else {
+            return;
+        };
+        if focused {
+            win.sync_reduced_motion();
+            self.key = Some(id);
+        } else if self.key == Some(id) {
+            self.key = None;
+        }
+        win.scene.borrow_mut().focus_changed(focused);
+        win.after_input();
+        self.apply_windows(el);
+    }
+
+    /// What the page says, for its one window.
+    #[cfg(target_family = "wasm")]
+    fn page_event(&mut self, el: &ActiveEventLoop, event: web::PageEvent) {
+        use web::PageEvent;
+        use web::files::Drag;
+        let Some(id) = self.ids.get(&WindowId::MAIN).copied() else {
+            return;
+        };
+        let Some(win) = self.wins.get_mut(&id) else {
+            return;
+        };
+        match event {
+            PageEvent::Focus(focused) => self.focus_changed(el, id, focused),
+            PageEvent::Media => win.sync_scheme(),
+            PageEvent::Files(Drag::Over { count, at }) => {
+                // The canvas hears nothing of a drag that began elsewhere, but the drag says where it is.
+                win.pointer = at;
+                if !win.hovering.active {
+                    win.hovering = Hovering {
+                        active: true,
+                        ..Hovering::default()
+                    };
+                }
+                if win.hovering.paths.len() != count {
+                    win.hovering.paths = web::files::placeholders(count);
+                    win.hovering.fresh = true;
+                }
+            }
+            PageEvent::Files(Drag::Left) => {
+                if win.hovering.active {
+                    win.hovering = Hovering::default();
+                    win.scene.borrow_mut().files_left();
+                    win.after_input();
+                }
+            }
+            PageEvent::Files(Drag::Drop { paths, at }) => {
+                win.pointer = at;
+                win.dropped = paths;
+            }
+        }
+    }
+
     /// Draws the window and lets the self-drive know when it is the main window.
     fn redraw(&mut self, winit_id: WinitId) {
         let Some(win) = self.wins.get_mut(&winit_id) else {
@@ -1138,6 +1310,8 @@ impl ApplicationHandler<HostEvent> for Host {
             }
             HostEvent::Menu(id) => self.menu_item(id),
             HostEvent::Reopen => self.reopen_main(el),
+            #[cfg(target_family = "wasm")]
+            HostEvent::Page(event) => self.page_event(el, event),
         }
         self.apply_windows(el);
     }
@@ -1200,6 +1374,8 @@ impl ApplicationHandler<HostEvent> for Host {
         match self.open(el, WindowId::MAIN, &title, size, &scene) {
             Ok(()) => self.life.mark_started(),
             Err(e) => {
+                #[cfg(target_family = "wasm")]
+                web::report(&e);
                 self.error = Some(e);
                 el.exit();
             }
@@ -1251,17 +1427,10 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.sync_size();
                 win.surf.window.request_redraw();
             }
-            WindowEvent::Focused(focused) => {
-                if focused {
-                    win.sync_reduced_motion();
-                    self.key = Some(id);
-                } else if self.key == Some(id) {
-                    self.key = None;
-                }
-                win.scene.borrow_mut().focus_changed(focused);
-                win.after_input();
-                self.apply_windows(el);
-            }
+            // A page's focus is the page's (`PageEvent::Focus`): the canvas loses it to the text
+            // input while the window still has the keys.
+            #[cfg(not(target_family = "wasm"))]
+            WindowEvent::Focused(focused) => self.focus_changed(el, id, focused),
             WindowEvent::ThemeChanged(theme) => {
                 win.sync_reduced_motion();
                 win.scene.borrow_mut().set_dark(dark(theme));
@@ -1369,9 +1538,24 @@ impl ApplicationHandler<HostEvent> for Host {
 /// Frames are drawn on demand: after input that made the scene dirty, a resize, a change of
 /// scale, of the system appearance or of reduced motion, and, while the scene says it is animating, one after
 /// another with the real time between them passed to `Scene::advance`.
+///
+/// In a page (the web target) it draws on the page's `<canvas id="weft">`, or on one it adds that
+/// fills the window, which the page's style sizes, so `size` is not used; and it returns as soon
+/// as the GPU has been asked for, since a page has no loop to wait in. The app runs from the
+/// page's own events from then on. Fonts the page wants besides the one that ships with weft are
+/// named in the canvas's `data-fonts` (addresses of TTF or OTF files, separated by spaces) and
+/// are fetched before the window opens (`Scene::add_font`).
 pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Result<(), String> {
     if !system::on_main_thread() {
         return Err("weft_platform::run_scene must be called on the main thread".to_string());
+    }
+    #[cfg(target_family = "wasm")]
+    web::catch_panics();
+    #[cfg(target_family = "wasm")]
+    let canvas = web::canvas()?;
+    #[cfg(target_family = "wasm")]
+    if let Some(doc) = web::document() {
+        doc.set_title(title);
     }
     let event_loop = EventLoop::<HostEvent>::with_user_event()
         .build()
@@ -1409,9 +1593,38 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         error: None,
         drive: Drive::from_env()?,
         proxy,
+        #[cfg(target_family = "wasm")]
+        canvas: None,
     };
-    event_loop
-        .run_app(&mut host)
-        .map_err(|e| format!("event loop: {e}"))?;
-    host.error.take().map_or(Ok(()), Err)
+    #[cfg(not(target_family = "wasm"))]
+    {
+        event_loop
+            .run_app(&mut host)
+            .map_err(|e| format!("event loop: {e}"))?;
+        host.error.take().map_or(Ok(()), Err)
+    }
+    #[cfg(target_family = "wasm")]
+    {
+        use winit::platform::web::EventLoopExtWebSys;
+        // A page's GPU is asked for with `await`, so the loop starts when it has answered.
+        wasm_bindgen_futures::spawn_local(async move {
+            match Gpu::for_canvas(&canvas).await {
+                Ok((gpu, surface)) => {
+                    for data in web::fetch_fonts(&canvas).await {
+                        if let Err(e) = host.main.scene.borrow_mut().add_font(data) {
+                            web::warn(&format!("weft: a font was not added: {e}"));
+                        }
+                    }
+                    host.gpu = Some(gpu);
+                    host.canvas = Some(WebCanvas {
+                        canvas,
+                        surface: Some(surface),
+                    });
+                    event_loop.spawn_app(host);
+                }
+                Err(e) => web::report(&e),
+            }
+        });
+        Ok(())
+    }
 }

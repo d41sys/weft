@@ -1,0 +1,4 @@
+# The browser's WebGPU and clipboard bindings are still marked unstable in `web-sys`, and are only
+# there with this flag. It applies to the web target alone.
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg=web_sys_unstable_apis"]

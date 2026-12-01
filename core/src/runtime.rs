@@ -652,6 +652,19 @@ impl<S: 'static> Runtime<S> {
         self.set_theme(self.theme_for(self.theme.scheme));
     }
 
+    /// Adds a font file (TTF, OTF or a collection) to the fonts this runtime's text is set in,
+    /// and returns the family names it brings; the text already shaped is shaped again. Where
+    /// the system has no font files to read (the web) this, with the font that ships with
+    /// `weft-text`, is where the fonts come from.
+    pub fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
+        let families = self.fonts.register_font(data)?;
+        self.view_stale = true;
+        self.layout_stale = true;
+        self.targets_stale = true;
+        self.list = None;
+        Ok(families)
+    }
+
     /// The theme the app has for `scheme`: the one `set_themes` gave, or the default.
     fn theme_for(&self, scheme: Scheme) -> Theme {
         match self.themes.as_deref() {

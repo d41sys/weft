@@ -6,19 +6,27 @@ struct PassU {
     pad: vec2<f32>,
 };
 
-// A chain of up to 6 rounded clips, rects in target px (left, top, right, bottom).
-struct ClipSet {
-    n: u32,
-    p0: u32,
-    p1: u32,
-    p2: u32,
-    rect: array<vec4<f32>, 6>,
-    radii: array<vec4<f32>, 6>,
-};
+// The clip sets and the gradient stops are in textures of 4 x 32 bits per texel, DATA_W texels
+// wide, because a storage buffer is not there on every GPU API weft draws with. A texel holds
+// the bits of 4 floats (or of 4 u32s).
+//
+// A clip set is a chain of up to 6 rounded clips: 13 texels, the first with the count in its
+// first component, then 6 rects in target px (left, top, right, bottom), then 6 sets of corner
+// radii.
+const DATA_W: u32 = 2048u;
+const CLIP_TEXELS: u32 = 13u;
 
 @group(0) @binding(0) var<uniform> gu: PassU;
-@group(0) @binding(1) var<storage, read> clips: array<ClipSet>;
-@group(0) @binding(2) var<storage, read> stops: array<vec4<f32>>;
+@group(0) @binding(1) var clip_data: texture_2d<u32>;
+@group(0) @binding(2) var stop_data: texture_2d<u32>;
+
+fn data_bits(t: texture_2d<u32>, i: u32) -> vec4<u32> {
+    return textureLoad(t, vec2<u32>(i % DATA_W, i / DATA_W), 0);
+}
+
+fn data_at(t: texture_2d<u32>, i: u32) -> vec4<f32> {
+    return bitcast<vec4<f32>>(data_bits(t, i));
+}
 
 fn to_ndc(p: vec2<f32>) -> vec4<f32> {
     return vec4<f32>(p.x / gu.size.x * 2.0 - 1.0, 1.0 - p.y / gu.size.y * 2.0, 0.0, 1.0);
@@ -54,13 +62,14 @@ fn clip_cov(p: vec2<f32>, idx: u32) -> f32 {
     if idx == 0u {
         return 1.0;
     }
-    let n = clips[idx].n;
+    let base = idx * CLIP_TEXELS;
+    let n = data_bits(clip_data, base).x;
     var c = 1.0;
     for (var i = 0u; i < n; i = i + 1u) {
-        let r = clips[idx].rect[i];
+        let r = data_at(clip_data, base + 1u + i);
         let hs = (r.zw - r.xy) * 0.5;
         let ctr = (r.xy + r.zw) * 0.5;
-        c = c * cov_of(sd_rrect(p - ctr, hs, clips[idx].radii[i]));
+        c = c * cov_of(sd_rrect(p - ctr, hs, data_at(clip_data, base + 7u + i)));
     }
     return c;
 }

@@ -7,6 +7,7 @@ license.workspace = true
 [dependencies]
 weft-base.workspace = true
 weft-text.workspace = true
+web-time.workspace = true
 bytemuck.workspace = true
 png.workspace = true
 wgpu.workspace = true
@@ -17,8 +18,11 @@ wgpu = { workspace = true, features = ["metal"] }
 [target.'cfg(target_os = "windows")'.dependencies]
 wgpu = { workspace = true, features = ["dx12", "vulkan"] }
 
-[target.'cfg(not(any(target_os = "macos", target_os = "windows")))'.dependencies]
+[target.'cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))'.dependencies]
 wgpu = { workspace = true, features = ["vulkan", "gles"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+wgpu = { workspace = true, features = ["webgpu", "webgl"] }
 
 [lints]
 workspace = true

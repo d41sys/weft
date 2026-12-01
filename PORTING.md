@@ -1,6 +1,6 @@
 # Putting weft on another system
 
-`core`, `gfx`, `edit`, `md`, `anim` and `base` know no system. Two crates do: `weft-platform` (the window and what surrounds it) and `weft-text` (fonts and text). A test (`core/tests/boundary.rs`) fails when any other crate names `objc2`, `core_text` or `target_os`. Each has one module per system behind `cfg(target_os)`: `weft-text` puts a `Backend` trait in front of its engines (`coretext/`, `portable/`); `weft-platform` keeps macOS in `cfg(target_os = "macos")` modules and the other systems' in `desktop/` and `input/ime.rs`.
+`core`, `gfx`, `edit`, `md`, `anim` and `base` know no system. Two crates do: `weft-platform` (the window and what surrounds it) and `weft-text` (fonts and text). A test (`core/tests/boundary.rs`) fails when any other crate names `objc2`, `core_text` or `target_os`. Each has one module per system behind `cfg(target_os)`: `weft-text` puts a `Backend` trait in front of its engines (`coretext/`, `portable/`); `weft-platform` keeps macOS in `cfg(target_os = "macos")` modules and the other systems' in `desktop/` and `input/ime.rs`, and a page in `web/` behind `cfg(target_family = "wasm")` (its mapping from the page's events, `browser.rs`, is plain Rust built everywhere, so the tests run on the desktop).
 
 ## What a host answers
 
@@ -21,6 +21,7 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Spelling | `spell` | no speller |
 | Fonts | `weft_text::Backend` | the bundled font |
 | Menu bar, hot keys, file panels, links, reduced motion | `menu`, `hotkey`, `files`, `system` | see the README |
+| Fonts the system has no files for | `Scene::add_font` | the bundled font |
 
 ## Scripts a host runs
 
@@ -42,3 +43,36 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | An input method that ends a composition with Enter | the host drops keys the method took (`Process`) | `host.rs` `a_composition_ended_by_enter` |
 
 None of the Windows and Linux paths has been run on a real session by the author of this note; the guards above are headless.
+
+## The web
+
+`weft-platform` builds for `wasm32-unknown-unknown`, where `run_scene` draws on a `<canvas>` of the page. The window library's web backend gives the canvas, pointer, wheel and key events and the display scale; the GPU is requested before the loop starts (WebGPU if the page has it, else WebGL2), so `run_scene` returns at once and the scene runs from the page's events. What the host answers there differs from a desktop in these ways:
+
+| Item | On a page |
+|---|---|
+| Window | one: the page's `<canvas id="weft">` (made to fill the page if there is none); `size` and `window_options` are ignored, and a second window is an `Err` |
+| Resize, display scale | the canvas's size in device pixels, and `devicePixelRatio`, from the window library's observers |
+| Fonts | no system font files: the bundled font, and the TTF or OTF files the canvas's `data-fonts` names (fetched before the window opens, handed to `Scene::add_font`; `Runtime::register_font` does the same for an app that fetches its own) |
+| Input method | a hidden `<textarea>` placed at the caret takes the focus while a text field has it: its composition events become marked text and a commit (`browser::composition_update`, `composition_end`), its `input` events text from a virtual keyboard; keys the input method has (`isComposing`, key code 229) are not keys |
+| Clipboard | the page's asynchronous clipboard API, which cannot be asked for an answer at once: the host keeps the last it knows (from a copy, a completed read or a paste event) and refreshes it on a paste chord, which is held back until the read has been answered, so a paste is whole. A read the scene makes at any other time answers with what is known and refreshes in the background; a menu paste may need a second try. A copy is done inside the key event, as the browser demands. Text, HTML and PNG; the person's leave may be asked |
+| Files | a file chosen in the chooser or dropped is read into memory (up to 256 MB held) and has the path `/browser-files/<n>/<name>`, which `weft_platform::read_file` opens (and the pictures do); there is no save panel (`save_panel` answers `None` at once) and no file system |
+| Pictures | decoded on the thread that asks, when a thread cannot be started |
+| Links | `open_url` opens a new tab; a pop-up blocker can stop one that is not made by a key or a click |
+| Colour scheme, reduced motion | `prefers-color-scheme` and `prefers-reduced-motion`, watched for changes |
+| Tray, badge, hot keys, menu bar, panels, spelling | the answers of Windows and Linux (`Unsupported`, `Err`, no speller) |
+| Accessibility | none: the window library has no adapter for a page. The mirror of the tree as hidden DOM elements is not written |
+
+Hazards:
+
+| Hazard | What the code does | Guard |
+|---|---|---|
+| The browser's own paste needs the key event not stopped | a capture listener on the page takes the paste chord before the canvas's handler, which would stop the key | none (needs a browser) |
+| A key typed while an input method composes | `DomKey::composing` keeps it from the scene | `browser.rs` tests |
+| The canvas is drawn at its device-pixel size, which the observers report after the first frame | the scene is told the size and the scale that came with the window | none |
+| WebGL2 has no storage buffers | clip sets and gradient stops are in textures read by `textureLoad` on every GPU API | the gallery's pictures, compared on the desktop GPU |
+| A page that loses the focus may find another clipboard | the known clipboard is dropped when the page is blurred | none |
+| A panic ends the scene without a trace | a hook writes the message to the console | none |
+
+The gallery is the example: `scripts/build-web.sh` builds it and runs `wasm-bindgen`; `gallery/web/index.html` is the page. For an app of your own, build the `wasm32-unknown-unknown` binary, run `wasm-bindgen --target web --no-typescript`, and load the module from a page that has a `<canvas id="weft">` sized by its style and calls the module's default export. `main` runs when the module is initialised, and `std::env::args` is empty.
+
+Not run: a browser on Windows or Linux, a touch screen, an input method of a real keyboard (composition events were sent by script), a real drag from outside the browser (drag events were sent by script), and WebGPU on any GPU but the one of a Mac.
