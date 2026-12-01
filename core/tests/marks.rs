@@ -279,11 +279,10 @@ fn bytes_a_mark_conceals_stay_in_the_model_and_the_text_shows_its_label() {
     // The model holds the markup, the screen the label.
     assert_eq!(rt.state().text, "hello <@U12> ok");
     rt.set_a11y_active(true);
-    assert_eq!(
+    assert!(
         rt.a11y_json().unwrap()["children"]
             .to_string()
-            .contains("hello @Ada ok"),
-        true
+            .contains("hello @Ada ok")
     );
     // The caret goes over it as one: from the end of the text, three steps come to its end.
     for _ in 0..3 {

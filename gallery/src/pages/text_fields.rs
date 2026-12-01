@@ -290,7 +290,12 @@ pub fn text_fields(s: &Gallery, t: &Theme) -> View {
     row()
         .gap(t.spacing.s4)
         .align(Align::Start)
-        .child(half().child(lines(s, t)).child(password(s, t)).child(marks(s, t)))
+        .child(
+            half()
+                .child(lines(s, t))
+                .child(password(s, t))
+                .child(marks(s, t)),
+        )
         .child(
             half()
                 .child(grows(s, t))

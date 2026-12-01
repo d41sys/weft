@@ -12,8 +12,8 @@ mod pages;
 use weft::motion::Motion;
 use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
 use weft_kit::{
-    Check, ComboModel, ComposerModel, Edge, HoverModel, NumberModel, SidebarModel, SliderModel, SplitModel, Toast,
-    Toasts,
+    Check, ComboModel, ComposerModel, Edge, HoverModel, NumberModel, SidebarModel, SliderModel,
+    SplitModel, Toast, Toasts,
 };
 
 /// One page of the gallery.

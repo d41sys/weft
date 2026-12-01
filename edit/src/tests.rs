@@ -1128,10 +1128,8 @@ fn marks_are_kept_in_order_and_bad_ones_are_dropped() {
     ]);
     assert_eq!(b.marks().len(), 1);
     assert_eq!(b.marks()[0].kind, "a");
-    assert!(
-        !b.set_marks(&b.marks().to_vec()),
-        "the same marks change nothing"
-    );
+    let same: Vec<Mark> = b.marks().to_vec();
+    assert!(!b.set_marks(&same), "the same marks change nothing");
 }
 
 #[test]

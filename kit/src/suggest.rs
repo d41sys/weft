@@ -647,8 +647,12 @@ mod tests {
 
     #[test]
     fn the_text_of_a_mark_does_not_start_a_word() {
-        assert_eq!(trigger_at("@Ada", 4, &[AT], &[0..4]), None);
-        assert_eq!(trigger_at("@Ada @b", 7, &[AT], &[0..4]), Some((5, AT, "b")));
+        let mention = vec![Range { start: 0, end: 4 }];
+        assert_eq!(trigger_at("@Ada", 4, &[AT], &mention), None);
+        assert_eq!(
+            trigger_at("@Ada @b", 7, &[AT], &mention),
+            Some((5, AT, "b"))
+        );
     }
 
     #[test]

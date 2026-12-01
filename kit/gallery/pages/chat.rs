@@ -62,10 +62,14 @@ fn people() -> Vec<Suggestion> {
 }
 
 fn commands() -> Vec<Suggestion> {
-    [("summarize", "Sum up the thread"), ("translate", "Into another language"), ("shorten", "Make it brief")]
-        .into_iter()
-        .map(|(c, d)| Suggestion::new(c).detail(d).text(format!("/{c} ")))
-        .collect()
+    [
+        ("summarize", "Sum up the thread"),
+        ("translate", "Into another language"),
+        ("shorten", "Make it brief"),
+    ]
+    .into_iter()
+    .map(|(c, d)| Suggestion::new(c).detail(d).text(format!("/{c} ")))
+    .collect()
 }
 
 fn find_status_words(status: &Option<FindStatus>) -> String {
@@ -117,10 +121,23 @@ fn find_bar(s: &Kit, cx: &Cx) -> El<Kit> {
                     _ => false,
                 }),
         )
-        .child(readout(t, "chat-find-count", find_status_words(&s.find_status)))
-        .child(button(t, "chat-find-prev", "Previous", |_| {}).on_press_with(|_: &mut Kit, a| a.find_prev()))
-        .child(button(t, "chat-find-next", "Next", |_| {}).on_press_with(|_: &mut Kit, a| a.find_next()))
-        .child(button(t, "chat-find-close", "Close", |_| {}).on_press_with(|s: &mut Kit, a| close_find(s, a)))
+        .child(readout(
+            t,
+            "chat-find-count",
+            find_status_words(&s.find_status),
+        ))
+        .child(
+            button(t, "chat-find-prev", "Previous", |_| {})
+                .on_press_with(|_: &mut Kit, a| a.find_prev()),
+        )
+        .child(
+            button(t, "chat-find-next", "Next", |_| {})
+                .on_press_with(|_: &mut Kit, a| a.find_next()),
+        )
+        .child(
+            button(t, "chat-find-close", "Close", |_| {})
+                .on_press_with(|s: &mut Kit, a| close_find(s, a)),
+        )
 }
 
 fn close_find(s: &mut Kit, a: &mut weft::Act) {
@@ -219,27 +236,19 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
     if s.find_open {
         page = page.child(find_bar(s, cx));
     }
-    page.child(conversation)
-        .child(composer)
-        .child(
-            row()
-                .gap(t.spacing.s3)
-                .align(Align::Center)
-                .child(
-                    button(t, "chat-attach", "Attach a file", |s: &mut Kit| {
-                        let n = s.composer.attachments().len() + 1;
-                        s.composer
-                            .attach(Attachment::new(format!("f{n}"), format!("notes-{n}.pdf")));
-                    }),
-                )
-                .child(readout(
-                    t,
-                    "chat-readout",
-                    format!(
-                        "{} messages, {} files sent",
-                        s.chat.len(),
-                        s.sent_files
-                    ),
-                )),
-        )
+    page.child(conversation).child(composer).child(
+        row()
+            .gap(t.spacing.s3)
+            .align(Align::Center)
+            .child(button(t, "chat-attach", "Attach a file", |s: &mut Kit| {
+                let n = s.composer.attachments().len() + 1;
+                s.composer
+                    .attach(Attachment::new(format!("f{n}"), format!("notes-{n}.pdf")));
+            }))
+            .child(readout(
+                t,
+                "chat-readout",
+                format!("{} messages, {} files sent", s.chat.len(), s.sent_files),
+            )),
+    )
 }
