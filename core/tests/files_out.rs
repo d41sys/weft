@@ -1,0 +1,232 @@
+//! What is dragged over the window and dropped on it, typed and refusable, what the person drags
+//! out of it, and what the file manager is asked to show.
+
+use std::path::PathBuf;
+
+use serde_json::Value;
+use weft::{
+    Cx, Dragged, DropAction, DropEvent, DropKind, DropPayload, DropPhase, El, FileAction, Picture,
+    RgbaImage, Runtime, col, el,
+};
+use weft_gfx::encode_png;
+use weft_platform::DragItem;
+
+#[derive(Default)]
+struct App {
+    log: Vec<String>,
+    picture: Option<Picture>,
+}
+
+fn describe(ev: &DropEvent) -> String {
+    let what = match &ev.payload {
+        DropPayload::Files(p) => format!("files {}", p.len()),
+        DropPayload::Text(t) => format!("text {t}"),
+        DropPayload::Url(u) => format!("url {u}"),
+        DropPayload::Picture(_) => "picture".to_string(),
+    };
+    format!("{:?} {what} as {:?}", ev.phase, ev.action)
+}
+
+fn view(s: &App, _: &Cx) -> El<App> {
+    let picture = s.picture.clone().unwrap();
+    col()
+        .pad(10.0)
+        .gap(8.0)
+        .child(
+            // Takes pictures as links, text as moves, and png files as copies; refuses the rest.
+            el().key("zone")
+                .size(200.0, 60.0)
+                .on_drop(|s: &mut App, ev| s.log.push(describe(ev)))
+                .accepts_drop(|p| match p {
+                    DropPayload::Picture(_) => Some(DropAction::Link),
+                    DropPayload::Text(_) => Some(DropAction::Move),
+                    DropPayload::Files(f)
+                        if f.iter().all(|f| f.extension().is_some_and(|e| e == "png")) =>
+                    {
+                        Some(DropAction::Copy)
+                    }
+                    _ => None,
+                }),
+        )
+        .child(
+            el().key("any")
+                .size(200.0, 60.0)
+                .on_drop(|s: &mut App, ev| s.log.push(format!("any: {}", describe(ev)))),
+        )
+        .child(
+            el().key("file")
+                .size(60.0, 30.0)
+                .draggable_file("/tmp/report.pdf"),
+        )
+        .child(el().key("pic").size(60.0, 30.0).draggable_image(&picture))
+        .child(el().key("plain").size(60.0, 30.0))
+}
+
+fn png() -> Vec<u8> {
+    encode_png(&RgbaImage {
+        width: 3,
+        height: 2,
+        data: vec![200; 3 * 2 * 4],
+    })
+}
+
+fn app() -> Runtime<App> {
+    let s = App {
+        log: Vec::new(),
+        picture: Some(Picture::from_bytes(png())),
+    };
+    Runtime::new(s, view, (300.0, 400.0), 1.0, false)
+}
+
+fn find<'a>(n: &'a Value, key: &str) -> Option<&'a Value> {
+    if n["key"] == key {
+        return Some(n);
+    }
+    n["children"].as_array()?.iter().find_map(|c| find(c, key))
+}
+
+fn centre(rt: &mut Runtime<App>, key: &str) -> (f32, f32) {
+    let r = rt.rect_of(key).unwrap();
+    (r.x + r.w / 2.0, r.y + r.h / 2.0)
+}
+
+fn log(rt: &mut Runtime<App>) -> Vec<String> {
+    rt.update(|s, _| s.log.split_off(0))
+}
+
+#[test]
+fn a_drag_says_what_it_carries_and_the_action_the_element_gives_it() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "zone");
+    assert!(rt.drop_payload(Dragged::Text("hello".into()), x, y));
+    assert!(!rt.drop_payload(Dragged::Url("https://example.com".into()), x, y));
+    assert!(rt.drop_payload(Dragged::Image(png()), x, y));
+    assert!(rt.drop_files(vec![PathBuf::from("/tmp/a.png")], x, y));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "Enter text hello as Move",
+            "Drop text hello as Move",
+            "Leave text hello as Move",
+            "Enter picture as Link",
+            "Drop picture as Link",
+            "Leave picture as Link",
+            "Enter files 1 as Copy",
+            "Drop files 1 as Copy",
+            "Leave files 1 as Copy",
+        ]
+    );
+    assert_eq!(DropPayload::Text(String::new()).kind(), DropKind::Text);
+    assert_eq!(DropPhase::Drop, DropPhase::Drop);
+}
+
+#[test]
+fn an_element_that_refuses_a_drag_shows_it_and_is_not_told() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "zone");
+    rt.drop_payload_over(&Dragged::Url("https://example.com".into()), x, y);
+    let tree = rt.tree();
+    let zone = find(&tree, "zone").unwrap();
+    assert_eq!(zone["drop_rejected"], true);
+    assert_eq!(zone["drop_over"], Value::Null);
+    assert_eq!(rt.drop_action(), None, "a drop here would be refused");
+    // A drag that comes on a different payload is taken again.
+    rt.drop_payload_over(&Dragged::Text("hi".into()), x, y);
+    let tree = rt.tree();
+    let zone = find(&tree, "zone").unwrap();
+    assert_eq!(zone["drop_rejected"], Value::Null);
+    assert_eq!(zone["drop_over"], true);
+    assert_eq!(rt.drop_action(), Some(DropAction::Move));
+    rt.drop_leave();
+    assert_eq!(
+        log(&mut rt),
+        ["Enter text hi as Move", "Leave text hi as Move"]
+    );
+    // Files that are not all png are refused, a drop on it is not taken, and nothing is told.
+    assert!(!rt.drop_files(
+        vec![PathBuf::from("/tmp/a.png"), PathBuf::from("/tmp/b.txt")],
+        x,
+        y
+    ));
+    assert!(log(&mut rt).is_empty());
+    // The refusal is gone with the drag.
+    let tree = rt.tree();
+    assert_eq!(find(&tree, "zone").unwrap()["drop_rejected"], Value::Null);
+}
+
+#[test]
+fn an_element_that_says_nothing_takes_everything_as_a_copy() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "any");
+    assert!(rt.drop_payload(Dragged::Url("https://example.com".into()), x, y));
+    assert_eq!(
+        log(&mut rt),
+        [
+            "any: Enter url https://example.com as Copy",
+            "any: Drop url https://example.com as Copy",
+            "any: Leave url https://example.com as Copy",
+        ]
+    );
+}
+
+#[test]
+fn pressing_on_a_draggable_file_and_moving_takes_the_file_out_of_the_window() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "file");
+    // A press that stays still takes nothing out.
+    rt.pointer_down(x, y);
+    rt.pointer_move(x + 2.0, y);
+    assert!(rt.take_drag_out().is_none());
+    rt.pointer_move(x + 20.0, y + 5.0);
+    let out = rt.take_drag_out().expect("the drag began");
+    assert_eq!(
+        out.items,
+        [DragItem::File(PathBuf::from("/tmp/report.pdf"))]
+    );
+    // It begins once, and the press is over: moving on begins nothing.
+    rt.pointer_move(x + 40.0, y + 5.0);
+    assert!(rt.take_drag_out().is_none());
+}
+
+#[test]
+fn a_picture_goes_out_as_a_png_with_a_name_and_an_element_with_nothing_to_carry_takes_nothing() {
+    let mut rt = app();
+    let (x, y) = centre(&mut rt, "pic");
+    rt.pointer_down(x, y);
+    rt.pointer_move(x + 30.0, y);
+    let out = rt.take_drag_out().expect("the drag began");
+    match &out.items[..] {
+        [DragItem::Image { png: bytes, name }] => {
+            assert_eq!(bytes, &png(), "a PNG goes out as it is");
+            assert_eq!(name, "picture.png");
+        }
+        other => panic!("{other:?}"),
+    }
+    let (x, y) = centre(&mut rt, "plain");
+    rt.pointer_down(x, y);
+    rt.pointer_move(x + 30.0, y);
+    assert!(rt.take_drag_out().is_none());
+    // A page asks what is at a place without a press.
+    let (x, y) = centre(&mut rt, "file");
+    assert!(rt.can_drag_out(weft::Point::new(x, y)));
+    assert!(!rt.can_drag_out(weft::Point::new(x, 390.0)));
+    assert!(rt.drag_out_at(weft::Point::new(x, y)).is_some());
+}
+
+#[test]
+fn the_file_manager_is_asked_to_show_a_file_and_open_a_folder() {
+    let mut rt = app();
+    rt.update(|_, a| {
+        a.reveal_in_file_manager("/tmp/report.pdf");
+        a.open_folder("/tmp");
+        a.preview_file("/tmp/report.pdf");
+    });
+    assert_eq!(
+        rt.file_actions(),
+        [
+            (FileAction::Reveal, PathBuf::from("/tmp/report.pdf")),
+            (FileAction::OpenFolder, PathBuf::from("/tmp")),
+            (FileAction::Preview, PathBuf::from("/tmp/report.pdf")),
+        ]
+    );
+}

@@ -13,6 +13,7 @@
 
 mod a11y;
 pub(crate) mod clipboard;
+mod dragout;
 pub(crate) mod files;
 mod gestures;
 mod listener;
@@ -274,10 +275,18 @@ impl Page {
             Rc::new(move || drop(proxy.send_event(HostEvent::Page(PageEvent::Media))))
         }));
         listeners.extend(gestures::watch(&canvas, scene, Rc::clone(&wake)));
-        listeners.extend(files::watch(&canvas, {
-            let proxy = proxy.clone();
-            Rc::new(move |drag| drop(proxy.send_event(HostEvent::Page(PageEvent::Files(drag)))))
-        }));
+        listeners.extend(files::watch(
+            &canvas,
+            {
+                let proxy = proxy.clone();
+                Rc::new(move |drag| drop(proxy.send_event(HostEvent::Page(PageEvent::Files(drag)))))
+            },
+            {
+                let scene = Rc::clone(scene);
+                Rc::new(move || scene.try_borrow().ok().and_then(|s| s.drop_action()))
+            },
+        ));
+        listeners.extend(dragout::watch(&canvas, scene));
         Ok(Page {
             text,
             _listeners: listeners,

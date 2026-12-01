@@ -24,6 +24,8 @@ pub struct OpenOptions {
     pub extensions: Vec<String>,
     /// The folder the panel opens in; the system's choice when `None`.
     pub start: Option<PathBuf>,
+    /// The panel does not use the system's list of recent files: see `recent`.
+    pub without_recent: bool,
 }
 
 impl OpenOptions {
@@ -59,6 +61,16 @@ impl OpenOptions {
         self.start = Some(folder.into());
         self
     }
+
+    /// Whether the panel uses the system's list of recent files (on unless `false` is said). Off,
+    /// what is chosen is not added to the list, and the panel opens in `start`, or the home
+    /// folder, and not on the list. Windows keeps a choice out of the list; macOS has no switch
+    /// for the list in the panel's sidebar, so there it is the starting place that changes; the
+    /// desktop portal of a Linux desktop and a page have no such list to turn off.
+    pub fn recent(mut self, on: bool) -> OpenOptions {
+        self.without_recent = !on;
+        self
+    }
 }
 
 /// What a save panel offers.
@@ -70,6 +82,8 @@ pub struct SaveOptions {
     /// The extensions the file can have; the first is added to a name that has none.
     pub extensions: Vec<String>,
     pub start: Option<PathBuf>,
+    /// The panel does not use the system's list of recent files: see `recent`.
+    pub without_recent: bool,
 }
 
 impl SaveOptions {
@@ -98,6 +112,12 @@ impl SaveOptions {
 
     pub fn start(mut self, folder: impl Into<PathBuf>) -> SaveOptions {
         self.start = Some(folder.into());
+        self
+    }
+
+    /// As `OpenOptions::recent`: whether the panel uses the system's list of recent files.
+    pub fn recent(mut self, on: bool) -> SaveOptions {
+        self.without_recent = !on;
         self
     }
 }
@@ -152,6 +172,31 @@ pub fn open_url(url: &str) -> bool {
     url_is_openable(url) && imp::open_url(url)
 }
 
+/// Shows the file or folder at `path` in the system's file manager, selected in the folder that
+/// holds it. False when the system has no file manager to ask (a page) or it could not be started.
+pub fn reveal_in_file_manager(path: &Path) -> bool {
+    imp::reveal_in_file_manager(path)
+}
+
+/// Opens the folder at `path` in the system's file manager. False as `reveal_in_file_manager`.
+pub fn open_folder(path: &Path) -> bool {
+    imp::open_folder(path)
+}
+
+/// Shows the file at `path` in the system's preview (Quick Look on macOS; Sushi, where it is
+/// installed, on a Linux desktop). False where the system has none: Windows has no preview a
+/// program can ask for, and a page has no files.
+pub fn preview_file(path: &Path) -> bool {
+    imp::preview_file(path)
+}
+
+/// The icon the system shows for the file or folder at `path`, as the bytes of a PNG about `side`
+/// px square. `None` where the system has none to give (a Linux desktop, a page) or the path
+/// has no icon.
+pub fn file_icon(path: &Path, side: u32) -> Option<Vec<u8>> {
+    imp::file_icon(path, side)
+}
+
 /// Where the pointer is in the window, in logical px from its top left, even while a drag from
 /// another program is going on (the window gets no pointer events then).
 pub(crate) fn pointer_in(window: &Window) -> Option<Point> {
@@ -167,7 +212,7 @@ mod imp {
     use objc2::rc::Retained;
     use objc2::runtime::{AnyObject, Bool};
     use objc2::{class, msg_send, msg_send_id};
-    use objc2_foundation::{MainThreadMarker, NSArray, NSPoint, NSRect, NSString};
+    use objc2_foundation::{MainThreadMarker, NSArray, NSPoint, NSRect, NSSize, NSString};
     use weft_base::Point;
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use winit::window::Window;
@@ -228,6 +273,16 @@ mod imp {
         }
     }
 
+    /// Where a panel opens: the folder it was given, else the home folder when the panel is to
+    /// stay off the list of recent files, else the system's choice (which may be that list).
+    fn start_folder(start: Option<&std::path::Path>, without_recent: bool) -> Option<PathBuf> {
+        match start {
+            Some(p) => Some(p.to_path_buf()),
+            None if without_recent => std::env::var_os("HOME").map(PathBuf::from),
+            None => None,
+        }
+    }
+
     pub fn open_panel(options: &OpenOptions, done: Box<dyn FnOnce(Vec<PathBuf>) + Send>) {
         if MainThreadMarker::new().is_none() {
             done(Vec::new());
@@ -245,7 +300,10 @@ mod imp {
             if let Some(types) = extension_list(&options.extensions) {
                 let _: () = msg_send![&*panel, setAllowedFileTypes: &*types];
             }
-            if let Some(url) = options.start.as_deref().and_then(url_of_path) {
+            if let Some(url) = start_folder(options.start.as_deref(), options.without_recent)
+                .as_deref()
+                .and_then(url_of_path)
+            {
                 let _: () = msg_send![&*panel, setDirectoryURL: &*url];
             }
             panel
@@ -286,7 +344,10 @@ mod imp {
             if let Some(types) = extension_list(&options.extensions) {
                 let _: () = msg_send![&*panel, setAllowedFileTypes: &*types];
             }
-            if let Some(url) = options.start.as_deref().and_then(url_of_path) {
+            if let Some(url) = start_folder(options.start.as_deref(), options.without_recent)
+                .as_deref()
+                .and_then(url_of_path)
+            {
                 let _: () = msg_send![&*panel, setDirectoryURL: &*url];
             }
             panel
@@ -305,6 +366,68 @@ mod imp {
             }
             done(path);
         });
+    }
+
+    fn run(program: &str, args: &[&std::ffi::OsStr]) -> bool {
+        std::process::Command::new(program)
+            .args(args)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .is_ok()
+    }
+
+    pub fn reveal_in_file_manager(path: &std::path::Path) -> bool {
+        run("/usr/bin/open", &["-R".as_ref(), path.as_os_str()])
+    }
+
+    pub fn open_folder(path: &std::path::Path) -> bool {
+        run("/usr/bin/open", &[path.as_os_str()])
+    }
+
+    pub fn preview_file(path: &std::path::Path) -> bool {
+        run("/usr/bin/qlmanage", &["-p".as_ref(), path.as_os_str()])
+    }
+
+    pub fn file_icon(path: &std::path::Path, side: u32) -> Option<Vec<u8>> {
+        objc2::rc::autoreleasepool(|_| {
+            let ns_path = nsstring(&path.to_string_lossy());
+            let side = f64::from(side);
+            // SAFETY: plain getters and a bitmap's encoder, with the types the methods take; the
+            // icon is made and encoded here and kept by nothing. The image is not drawn, so
+            // this is no work for the main thread.
+            unsafe {
+                let workspace: Retained<AnyObject> =
+                    msg_send_id![class!(NSWorkspace), sharedWorkspace];
+                let image: Option<Retained<AnyObject>> =
+                    msg_send_id![&*workspace, iconForFile: &*ns_path];
+                let image = image?;
+                let mut rect = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(side, side));
+                let cg: *mut std::ffi::c_void = msg_send![
+                    &*image,
+                    CGImageForProposedRect: &mut rect,
+                    context: None::<&AnyObject>,
+                    hints: None::<&AnyObject>
+                ];
+                if cg.is_null() {
+                    return None;
+                }
+                let alloc: objc2::rc::Allocated<AnyObject> =
+                    msg_send_id![class!(NSBitmapImageRep), alloc];
+                let rep: Option<Retained<AnyObject>> = msg_send_id![alloc, initWithCGImage: cg];
+                let rep = rep?;
+                let props: Retained<AnyObject> = msg_send_id![class!(NSDictionary), dictionary];
+                // 4 is `NSBitmapImageFileTypePNG`.
+                let data: Option<Retained<AnyObject>> =
+                    msg_send_id![&*rep, representationUsingType: 4usize, properties: &*props];
+                let data = data?;
+                let len: usize = msg_send![&*data, length];
+                let bytes: *const u8 = msg_send![&*data, bytes];
+                (!bytes.is_null() && len > 0)
+                    .then(|| std::slice::from_raw_parts(bytes, len).to_vec())
+            }
+        })
     }
 
     pub fn open_url(url: &str) -> bool {
@@ -356,7 +479,10 @@ mod imp {
 
     use crate::desktop::{files, screens};
 
-    pub(super) use files::{open_panel, open_url, save_panel};
+    pub(super) use files::{
+        file_icon, open_folder, open_panel, open_url, preview_file, reveal_in_file_manager,
+        save_panel,
+    };
 
     pub fn pointer_in(window: &Window) -> Option<Point> {
         screens::pointer_in(window)
@@ -385,6 +511,23 @@ mod imp {
 
     pub(super) fn open_url(url: &str) -> bool {
         web::open_url(url)
+    }
+
+    // A page has no file manager and no files of its own to show in one.
+    pub(super) fn reveal_in_file_manager(_: &std::path::Path) -> bool {
+        false
+    }
+
+    pub(super) fn open_folder(_: &std::path::Path) -> bool {
+        false
+    }
+
+    pub(super) fn preview_file(_: &std::path::Path) -> bool {
+        false
+    }
+
+    pub(super) fn file_icon(_: &std::path::Path, _: u32) -> Option<Vec<u8>> {
+        None
     }
 
     pub fn pointer_in(_: &Window) -> Option<Point> {

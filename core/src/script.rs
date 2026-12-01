@@ -91,7 +91,16 @@
 //!                           # window draws none and sets no timer; `expect-busy` is the reverse
 //! drop-hover 40 60 a.png b.txt   # files are dragged over the window, the pointer at 40 60 (call
 //!                           # again to move it; `drop-leave` cancels the drag)
-//! drop 40 60 a.png          # the files are let go there; fails when no `on_drop` element is there
+//! drop 40 60 a.png          # the files are let go there; fails when no `on_drop` element that
+//!                           # takes them is there
+//! drop-text 40 60 Hello     # text (`drop-url`, `drop-picture 40 60 photo.png`, a picture file)
+//!                           # let go there; the `drop-hover-` forms (`drop-hover-text`, ...) only
+//!                           # drag it over
+//! expect-drag-out file a.png   # the last press on a `draggable_file` element that moved took this
+//!                           # file out of the window; `image` (and a name) for `draggable_image`,
+//!                           # `none` that nothing went out
+//! expect-file-action reveal /tmp/a.png   # `Act::reveal_in_file_manager` (`open-folder`,
+//!                           # `preview`) was asked for this path; the system does not show it
 //! expect-panel open avatar  # a file panel (`open` or `save`) was asked for with this tag and
 //!                           # waits; the tag is optional
 //! panel-pick /tmp/a.png     # the person chooses these files in the oldest panel that waits
@@ -141,8 +150,8 @@
 //!
 //! `expect <key> <field> <op> <value>`: `field` is one of `text label role checked focused hovered
 //! disabled x y w h`, for an overlay `overlay` (a flag) and `side` (the side of its anchor it is
-//! on: `bottom top right left`; text), for an element with `on_drop` `drop_over` (a flag: files
-//! are dragged over it), for a `picture_view` `zoom` (a number: 1 is the fit) and `pan_x pan_y`
+//! on: `bottom top right left`; text), for an element with `on_drop` `drop_over` (a flag: a drag it takes
+//! is over it) and `drop_rejected` (a flag: a drag it refuses is), for a `picture_view` `zoom` (a number: 1 is the fit) and `pan_x pan_y`
 //! (how far its picture is from the middle), `tooltip` (the text the element shows after a wait), or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
 //! far it can go) and `at_end` (a flag), or, for a text field, `value placeholder preedit`
 //! (text), `selection` (the two positions it is between, as `2,5`), `caret` (a number: where it
@@ -202,7 +211,11 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use weft_gfx::{RgbaImage, encode_png};
 
-use crate::{GestureEvent, GesturePhase, KeyEvent, Mods, Runtime, SchemeChoice, tree_text};
+use weft_platform::Dragged;
+
+use crate::{
+    FileAction, GestureEvent, GesturePhase, KeyEvent, Mods, Runtime, SchemeChoice, tree_text,
+};
 
 mod shell_steps;
 
@@ -379,6 +392,7 @@ enum Field {
     Tooltip,
     Overlay,
     DropOver,
+    DropRejected,
     Zoom,
     PanX,
     PanY,
@@ -417,6 +431,7 @@ impl Field {
             "tooltip" => Field::Tooltip,
             "overlay" => Field::Overlay,
             "drop_over" => Field::DropOver,
+            "drop_rejected" => Field::DropRejected,
             "zoom" => Field::Zoom,
             "pan_x" => Field::PanX,
             "pan_y" => Field::PanY,
@@ -551,9 +566,11 @@ enum Cmd {
     ExpectClipboard(String),
     ExpectClipboardHtml(String),
     ExpectMissing(String),
-    DropHover(f32, f32, Vec<PathBuf>),
+    DropHover(f32, f32, Dragged),
     DropLeave,
-    Drop(f32, f32, Vec<PathBuf>),
+    Drop(f32, f32, Dragged),
+    ExpectDragOut(String, Option<String>),
+    ExpectFileAction(FileAction, PathBuf),
     ExpectPanel(String, Option<String>),
     PanelPick(Vec<PathBuf>),
     ExpectOpened(String),
@@ -982,21 +999,70 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             w.end()?;
             Cmd::ExpectMissing(key)
         }
-        "drop-hover" | "drop" => {
+        "drop-hover" | "drop" | "drop-hover-text" | "drop-text" | "drop-hover-url" | "drop-url"
+        | "drop-hover-picture" | "drop-picture" => {
             let x = w.num("x")?;
             let y = w.num("y")?;
-            let mut paths = Vec::new();
-            while let Some(p) = w.next() {
-                paths.push(PathBuf::from(p));
-            }
-            if paths.is_empty() {
-                return Err(format!("`{name}` needs the files"));
-            }
-            if name == "drop" {
-                Cmd::Drop(x, y, paths)
+            let drop = !name.contains("hover");
+            let kind = name.rsplit('-').next().unwrap_or("");
+            let dragged = match kind {
+                "text" | "url" => {
+                    let raw = w.rest.trim();
+                    if raw.is_empty() {
+                        return Err(format!("`{name}` needs the {kind}"));
+                    }
+                    if kind == "text" {
+                        Dragged::Text(unescape(raw))
+                    } else {
+                        Dragged::Url(raw.to_string())
+                    }
+                }
+                "picture" => {
+                    let file = w.text("a picture file")?;
+                    w.end()?;
+                    Dragged::Image(
+                        std::fs::read(&file).map_err(|e| format!("cannot read {file}: {e}"))?,
+                    )
+                }
+                _ => {
+                    let mut paths = Vec::new();
+                    while let Some(p) = w.next() {
+                        paths.push(PathBuf::from(p));
+                    }
+                    if paths.is_empty() {
+                        return Err(format!("`{name}` needs the files"));
+                    }
+                    Dragged::Files(paths)
+                }
+            };
+            if drop {
+                Cmd::Drop(x, y, dragged)
             } else {
-                Cmd::DropHover(x, y, paths)
+                Cmd::DropHover(x, y, dragged)
             }
+        }
+        "expect-drag-out" => {
+            let kind = w.word("`file`, `image` or `none`")?.to_string();
+            if !matches!(kind.as_str(), "file" | "image" | "none") {
+                return Err("`expect-drag-out` is for `file`, `image` or `none`".into());
+            }
+            let what = (!w.rest.trim().is_empty()).then(|| w.rest.trim().to_string());
+            Cmd::ExpectDragOut(kind, what)
+        }
+        "expect-file-action" => {
+            let what = match w.word("`reveal`, `open-folder` or `preview`")? {
+                "reveal" => FileAction::Reveal,
+                "open-folder" => FileAction::OpenFolder,
+                "preview" => FileAction::Preview,
+                other => {
+                    return Err(format!(
+                        "`{other}` is not `reveal`, `open-folder` or `preview`"
+                    ));
+                }
+            };
+            let path = w.text("a path")?;
+            w.end()?;
+            Cmd::ExpectFileAction(what, PathBuf::from(path))
         }
         "drop-leave" => {
             w.end()?;
@@ -1199,7 +1265,8 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::Multiline
         | Field::Masked
         | Field::Overlay
-        | Field::DropOver => match value {
+        | Field::DropOver
+        | Field::DropRejected => match value {
             "true" => Want::Bool(true),
             "false" => Want::Bool(false),
             _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
@@ -1701,11 +1768,40 @@ fn execute<S: 'static>(
                 return Err(format!("`{key}` is there, and was expected to be missing"));
             }
         }
-        Cmd::DropHover(x, y, paths) => rt.drop_over(paths, *x, *y),
+        Cmd::DropHover(x, y, dragged) => rt.drop_payload_over(dragged, *x, *y),
         Cmd::DropLeave => rt.drop_leave(),
+        Cmd::ExpectDragOut(kind, what) => {
+            use weft_platform::DragItem;
+            let out = rt.take_drag_out();
+            let have = out.as_ref().and_then(|o| o.items.first());
+            let ok = match (kind.as_str(), have) {
+                ("none", None) => true,
+                ("file", Some(DragItem::File(p))) => {
+                    what.as_ref().is_none_or(|w| Path::new(w) == p.as_path())
+                }
+                ("image", Some(DragItem::Image { name, png })) => {
+                    png.starts_with(b"\x89PNG") && what.as_ref().is_none_or(|w| w == name)
+                }
+                _ => false,
+            };
+            if !ok {
+                return Err(format!(
+                    "expected a drag out of {kind}, but it was {have:?}"
+                ));
+            }
+        }
+        Cmd::ExpectFileAction(what, path) => {
+            if !rt
+                .file_actions()
+                .iter()
+                .any(|(w, p)| w == what && p == path)
+            {
+                return Err(format!("{what:?} of {} was not asked for", path.display()));
+            }
+        }
         Cmd::Drop(x, y, paths) => {
-            if !rt.drop_files(paths.clone(), *x, *y) {
-                return Err(format!("nothing at {x} {y} takes dropped files"));
+            if !rt.drop_payload(paths.clone(), *x, *y) {
+                return Err(format!("nothing at {x} {y} takes what is dropped"));
             }
         }
         Cmd::ExpectPanel(kind, tag) => {
@@ -1856,6 +1952,7 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::Masked => flag("masked"),
                 Field::Overlay => flag("overlay"),
                 Field::DropOver => flag("drop_over"),
+                Field::DropRejected => flag("drop_rejected"),
                 _ => flag("disabled"),
             };
             (if op == Op::Eq { a == *w } else { a != *w }, a.to_string())

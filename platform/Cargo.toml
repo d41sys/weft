@@ -33,7 +33,7 @@ rfd.workspace = true
 wgpu = { workspace = true, features = ["dx12", "vulkan"] }
 muda.workspace = true
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader"] }
-windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections"] }
+windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections", "Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))'.dependencies]
 wgpu = { workspace = true, features = ["vulkan", "gles"] }

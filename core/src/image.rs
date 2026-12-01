@@ -84,12 +84,15 @@ pub enum PictureState {
 pub(crate) enum PictureKey {
     Bytes(u64),
     File(PathBuf),
+    Icon(PathBuf),
 }
 
 #[derive(Clone)]
 enum Source {
     Bytes(Arc<[u8]>),
     File(PathBuf),
+    /// The icon the system shows for the file at this path.
+    Icon(PathBuf),
 }
 
 /// A picture in one of the formats the decoder reads, named by its bytes or by the path of its file. Cheap to clone: copies
@@ -106,6 +109,7 @@ impl std::fmt::Debug for Picture {
         match &self.key {
             PictureKey::Bytes(id) => write!(f, "Picture(bytes #{id})"),
             PictureKey::File(p) => write!(f, "Picture({})", p.display()),
+            PictureKey::Icon(p) => write!(f, "Picture(icon of {})", p.display()),
         }
     }
 }
@@ -137,6 +141,32 @@ impl Picture {
         }
     }
 
+    /// The icon the system shows for the file or folder at `path` (what its file manager draws
+    /// beside its name), drawn at the size it is shown at. It is decoded on a worker like any
+    /// picture; where the system gives no icon (a Linux desktop, a page) the picture fails, and
+    /// `Cx::picture` says so, for the app to show a symbol of its own instead.
+    pub fn file_icon(path: impl AsRef<Path>) -> Picture {
+        let path = path.as_ref().to_path_buf();
+        Picture {
+            key: PictureKey::Icon(path.clone()),
+            source: Source::Icon(path),
+        }
+    }
+
+    /// The name a file of this picture is given when it is dragged out: its own, or `picture.png`.
+    pub(crate) fn file_name(&self) -> String {
+        let stem = match &self.source {
+            Source::File(p) => p
+                .file_stem()
+                .map_or_else(|| "picture".into(), |s| s.to_string_lossy().into_owned()),
+            Source::Icon(p) => p
+                .file_name()
+                .map_or_else(|| "icon".into(), |s| s.to_string_lossy().into_owned()),
+            Source::Bytes(_) => "picture".into(),
+        };
+        format!("{stem}.png")
+    }
+
     pub(crate) fn key(&self) -> &PictureKey {
         &self.key
     }
@@ -149,6 +179,9 @@ impl Picture {
             Source::Bytes(b) => Arc::clone(b),
             Source::File(p) => weft_platform::read_file(p)
                 .map_err(|e| format!("cannot read {}: {e}", p.display()))?
+                .into(),
+            Source::Icon(p) => weft_platform::file_icon(p, 512)
+                .ok_or_else(|| format!("the system has no icon for {}", p.display()))?
                 .into(),
         };
         if bytes.starts_with(b"\x89PNG") {
@@ -594,6 +627,9 @@ fn work(shared: &Shared) {
             Source::Bytes(b) => decode::decode(b, want),
             Source::File(p) => weft_platform::read_file(p)
                 .map_err(|e| format!("cannot read {}: {e}", p.display()))
+                .and_then(|b| decode::decode(&b, want)),
+            Source::Icon(p) => weft_platform::file_icon(p, want.clamp(16, 1024))
+                .ok_or_else(|| format!("the system has no icon for {}", p.display()))
                 .and_then(|b| decode::decode(&b, want)),
         };
         lock(&shared.done).push((key, want, result));
