@@ -1,6 +1,7 @@
 # The Surfaces page: a box that clips keeps its size, and what hangs out of it is cut.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/surfaces.weft
+size 1100 900
 press nav-surfaces
 settle
 expect page-surfaces w = 856
@@ -11,6 +12,12 @@ expect frame-open h = 64
 # Several shadows on one box do not change its size.
 expect shadows-pair w = 72
 expect shadows-ring h = 48
+
+# Corners: each its own radius. The shape of the box is the same whatever its corners.
+expect corner-tab-a h = 34
+expect corner-seg-a w = 64
+expect corner-seg-c h = 32
+expect corner-sent w = 88
 
 snapshot surfaces-light
 dark on

@@ -5,9 +5,9 @@
 use weft_base::Point;
 
 use super::{Press, Runtime};
-use crate::el::{Key, KeyEvent};
+use crate::el::{Align, Key, KeyEvent};
 use crate::keep::NodeId;
-use crate::scroll::{Anchor, Axis, LINE, PAGE, STICK_SLOP, bars, into_view};
+use crate::scroll::{Anchor, Axis, LINE, PAGE, STICK_SLOP, ScrollState, bars, into_view};
 
 /// What a handler asked of the scroll views, waiting for a layout that has what it names.
 pub(crate) struct ScrollReq {
@@ -22,9 +22,9 @@ pub(crate) enum ReqKind {
     /// Take the scroll view with this key to its end; `.1` is how many layouts it has had to get
     /// there, and `.2` how far the end was the last time.
     End(Key, u8, f64),
-    /// Bring row `.1` of the list with this key into view; `.2` is how many layouts it has had
-    /// to find the row built.
-    Row(Key, usize, u8),
+    /// Bring row `.1` of the list with this key into view, placed as `.2` says; `.3` is how many
+    /// layouts it has had to find the row built.
+    Row(Key, usize, Align, u8),
 }
 
 /// A thumb held by the pointer.
@@ -232,6 +232,67 @@ impl<S> Runtime<S> {
         }
     }
 
+    /// What the scroll view with this key shows: its offset, the size of its content and of its
+    /// view, and whether it is at its end.
+    pub fn scroll_state(&mut self, key: &str) -> Option<ScrollState> {
+        self.ensure_layout();
+        let i = self.find_key(key)?;
+        let sc = self.nodes[i].scroll.as_deref()?;
+        Some(sc.state(self.nodes[i].props.scroll))
+    }
+
+    /// What the keyed scroll views show now, for a view to ask about (`Cx::scroll`).
+    pub(super) fn scroll_snapshot(&self) -> Vec<(Key, ScrollState)> {
+        self.nodes
+            .iter()
+            .filter(|n| !n.leaving)
+            .filter_map(|n| {
+                let key = n.props.key.clone()?;
+                let sc = n.scroll.as_deref()?;
+                Some((key, sc.state(n.props.scroll)))
+            })
+            .collect()
+    }
+
+    /// Tells `on_scroll` what a scroll view shows now, where that is not what it was last told,
+    /// and the view that asked about a scroll view (`Cx::scroll`) that its answer has changed.
+    /// True when a handler ran or the view is to run again, which asks for another pass.
+    pub(super) fn report_scrolls(&mut self) -> bool {
+        let mut told = Vec::new();
+        for n in &mut self.nodes {
+            if n.leaving {
+                continue;
+            }
+            let (Some(h), Some(sc)) = (n.props.on_scroll.clone(), n.scroll.as_deref_mut()) else {
+                continue;
+            };
+            let now = sc.state(n.props.scroll);
+            if sc.reported != Some(now) {
+                sc.reported = Some(now);
+                told.push((h, now));
+            }
+        }
+        let mut changed = !told.is_empty();
+        for (h, now) in told {
+            self.act(|s, a| h(s, a, now));
+        }
+        if !self.scroll_asks.is_empty() {
+            let now = self.scroll_snapshot();
+            let moved = self.scroll_asks.iter().any(|a| {
+                let have = now
+                    .iter()
+                    .find(|(k, _)| k.as_str() == a.key)
+                    .map(|(_, s)| *s);
+                have != a.answer
+            });
+            if moved {
+                self.state_changed();
+                changed = true;
+            }
+        }
+        changed
+    }
+
     /// Where the scroll view with this key is, `(x, y)` from the top left of its content.
     pub fn scroll_offset(&mut self, key: &str) -> Option<(f32, f32)> {
         self.ensure_layout();
@@ -321,10 +382,10 @@ impl<S> Runtime<S> {
                         }
                     }
                 }
-                ReqKind::Row(key, row, tries) => {
-                    if self.scroll_to_row_step(&key, row) && tries < ROW_TRIES {
+                ReqKind::Row(key, row, align, tries) => {
+                    if self.scroll_to_row_step(&key, row, align) && tries < ROW_TRIES {
                         waiting.push(ScrollReq {
-                            kind: ReqKind::Row(key, row, tries + 1),
+                            kind: ReqKind::Row(key, row, align, tries + 1),
                         });
                     }
                 }

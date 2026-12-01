@@ -535,7 +535,8 @@ pub(crate) struct Targets {
     pub translate: Point,
     pub scale: f32,
     pub opacity: f32,
-    pub radius: f32,
+    /// Top left, top right, bottom right, bottom left.
+    pub radius: [f32; 4],
     pub fill: Option<Color>,
     pub border: Option<Color>,
     pub text: Option<Color>,
@@ -578,7 +579,7 @@ pub(crate) struct Anim {
     ty: Chan,
     scale: Chan,
     opacity: Chan,
-    radius: Chan,
+    radius: [Chan; 4],
     fill: ColorChan,
     border: ColorChan,
     text: ColorChan,
@@ -601,7 +602,7 @@ impl Anim {
             ty: Chan::new(t.translate.y, EPS_PX),
             scale: Chan::new(t.scale, EPS_UNIT),
             opacity: Chan::new(t.opacity, EPS_UNIT),
-            radius: Chan::new(t.radius, EPS_PX),
+            radius: t.radius.map(|r| Chan::new(r, EPS_PX)),
             fill: ColorChan::new(t.fill),
             border: ColorChan::new(t.border),
             text: ColorChan::new(t.text),
@@ -622,7 +623,9 @@ impl Anim {
         self.tx.go(t.translate.x, motion, Move, reduced);
         self.ty.go(t.translate.y, motion, Move, reduced);
         self.scale.go(t.scale, motion, Move, reduced);
-        self.radius.go(t.radius, motion, Move, reduced);
+        for (c, r) in self.radius.iter_mut().zip(t.radius) {
+            c.go(r, motion, Move, reduced);
+        }
         self.opacity.go(t.opacity, motion, Fade, reduced);
         self.fill.go(t.fill, motion, reduced);
         self.border.go(t.border, motion, reduced);
@@ -655,11 +658,13 @@ impl Anim {
             &mut self.tx,
             &mut self.ty,
             &mut self.scale,
-            &mut self.radius,
             &mut self.away_dx,
             &mut self.away_dy,
             &mut self.away_scale,
-        ] {
+        ]
+        .into_iter()
+        .chain(&mut self.radius)
+        {
             f(c, Class::Move);
         }
         for c in [&mut self.opacity, &mut self.away_opacity] {
@@ -709,7 +714,6 @@ impl Anim {
             &self.tx,
             &self.ty,
             &self.scale,
-            &self.radius,
             &self.opacity,
             &self.away_opacity,
             &self.away_dx,
@@ -717,6 +721,7 @@ impl Anim {
             &self.away_scale,
         ]
         .into_iter()
+        .chain(&self.radius)
         .chain(colours)
         .any(|c| c.running() && f(c))
     }
@@ -751,8 +756,9 @@ impl Anim {
         (self.opacity.value * self.away_opacity.value).clamp(0.0, 1.0)
     }
 
-    pub fn radius(&self) -> f32 {
-        self.radius.value.max(0.0)
+    /// The corner radii as drawn: top left, top right, bottom right, bottom left.
+    pub fn radius(&self) -> [f32; 4] {
+        self.radius.each_ref().map(|c| c.value.max(0.0))
     }
 
     pub fn fill(&self) -> Option<Color> {

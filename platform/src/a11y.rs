@@ -1,20 +1,23 @@
 //! The adapter that lets the window be read by assistive tools. The scene builds the tree and
 //! carries out what is asked of it (see `Scene`); this file is the part that talks to the
 //! system: it is made before the window is shown, hears when a tool attaches or detaches and
-//! what it asks for, and hands it the scene's updates.
+//! what it asks for, and hands it the scene's updates. Each window of the host has an adapter of
+//! its own; the events name the window they are for.
 
 use accesskit_winit::{Adapter, Event, WindowEvent as Access};
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, EventLoopProxy};
-use winit::window::Window;
+use winit::window::{Window, WindowId};
 
 use crate::scene::Scene;
 
-/// What wakes the window's event loop from the adapter.
+/// What wakes the event loop from the adapter of a window or from a scene's thread.
 pub(crate) enum HostEvent {
+    /// For the window the event names (`Event::window_id`).
     Access(Event),
-    /// Something the scene waits for came in from another thread (see `Scene::attach`).
-    Wake,
+    /// Something the scene of the window waits for came in from another thread (see
+    /// `Scene::attach`).
+    Wake(WindowId),
 }
 
 impl From<Event> for HostEvent {

@@ -5,7 +5,7 @@
 # that would have been opened.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/files.weft
-size 1100 760
+size 1100 900
 press nav-files
 settle
 expect drop-zone role = group
@@ -46,6 +46,19 @@ expect chosen text = "export: cancelled"
 # A link goes to the default handler.
 press open-link
 expect-opened https://example.com
+
+# A second window with its own state opens and closes on its own. (The hot key is for a real
+# window: it says so here.)
+expect notes-state text = "Notes: closed"
+expect close-notes disabled = true
+expect hotkey-state text contains "No hot key"
+press open-notes
+expect notes-state text = "Notes: open"
+expect close-notes disabled = false
+expect page-files w = 856
+press open-notes
+press close-notes
+expect notes-state text = "Notes: closed"
 
 # Shortcuts run with the focus anywhere.
 key o cmd

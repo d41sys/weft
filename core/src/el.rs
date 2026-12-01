@@ -18,7 +18,7 @@ use crate::motion::{Motion, Transition};
 use crate::nav::Nav;
 use crate::overlay::OverlaySpec;
 use crate::rich::{Link, LinkHandler, Para};
-use crate::scroll::ScrollProps;
+use crate::scroll::{ScrollProps, ScrollState};
 use crate::select::{CopySep, SourceRef};
 
 /// What a handler is: it runs with the app's state, which it may change, and the window,
@@ -29,6 +29,7 @@ pub(crate) type DragHandler<S> = Rc<dyn Fn(&mut S, &mut Act, DragEvent)>;
 pub(crate) type WheelHandler<S> = Rc<dyn Fn(&mut S, &mut Act, WheelEvent)>;
 pub(crate) type KeyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &KeyEvent) -> bool>;
 pub(crate) type DropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &DropEvent)>;
+pub(crate) type ScrollHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ScrollState)>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -292,7 +293,8 @@ pub(crate) struct Props<S> {
     pub aspect: Option<f32>,
     pub fill: Option<Color>,
     pub border: Option<(f32, Color)>,
-    pub radius: f32,
+    /// The radius of each corner: top left, top right, bottom right, bottom left.
+    pub radii: [f32; 4],
     /// Drawn in this order, the first on top.
     pub shadows: Vec<Shadow>,
     pub opacity: f32,
@@ -326,6 +328,7 @@ pub(crate) struct Props<S> {
     pub link: Option<Link>,
     pub on_link: Option<LinkHandler<S>>,
     pub scroll: ScrollProps,
+    pub on_scroll: Option<ScrollHandler<S>>,
     /// Stands for the kept node it matches, as it is (a row of a list that is already built).
     pub reuse: bool,
     /// `Some` for an element made by `list`: its rows are built by the runtime.
@@ -349,6 +352,8 @@ pub(crate) struct Props<S> {
     pub nav: Option<Nav>,
     /// What the runtime shows over the element after the pointer has rested on it.
     pub tooltip: Option<String>,
+    /// The most the tooltip is wide, in px; the text wraps at it.
+    pub tooltip_w: Option<f32>,
     pub on_drop: Option<DropHandler<S>>,
 }
 
@@ -398,7 +403,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             aspect: None,
             fill: None,
             border: None,
-            radius: 0.0,
+            radii: [0.0; 4],
             shadows: Vec::new(),
             opacity: 1.0,
             reveal: false,
@@ -427,6 +432,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             link: None,
             on_link: None,
             scroll: ScrollProps::default(),
+            on_scroll: None,
             reuse: false,
             list: None,
             field: None,
@@ -439,6 +445,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             overlay: None,
             nav: None,
             tooltip: None,
+            tooltip_w: None,
             on_drop: None,
         },
         children: Vec::new(),
@@ -669,9 +676,21 @@ impl<S> El<S> {
         self
     }
 
+    /// The same radius at all four corners of the box, in px.
     #[track_caller]
     pub fn radius(mut self, radius: f32) -> Self {
-        self.p().radius = radius;
+        self.p().radii = [radius; 4];
+        self
+    }
+
+    /// A radius for each corner, in px, as `[top left, top right, bottom right, bottom left]`:
+    /// a tab with only its top corners round is `[8.0, 8.0, 0.0, 0.0]`. As the box is drawn,
+    /// two radii along one side that add up to more than the side are scaled down together, so
+    /// the corners never overlap. The fill, the border, the clip, the shadows and the focus
+    /// ring follow it, and a change of it moves with `animate` like `radius` does.
+    #[track_caller]
+    pub fn radius_corners(mut self, radii: [f32; 4]) -> Self {
+        self.p().radii = radii;
         self
     }
 

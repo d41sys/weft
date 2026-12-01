@@ -29,6 +29,43 @@ const BACKGROUND_PAD_X: f32 = 1.5;
 const BACKGROUND_PAD_Y: f32 = 1.0;
 const BACKGROUND_RADIUS: f32 = 4.0;
 
+/// Which of the theme's font families a text is set in: the text family (`Type::family_text`,
+/// the system's by default), the serif one (`Type::family_serif`, the system's serif) or the
+/// monospace one (`Type::family_mono`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Family {
+    #[default]
+    Text,
+    Serif,
+    Mono,
+}
+
+/// The family lists of the theme, as the shaper is given them.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Families {
+    pub text: &'static str,
+    pub serif: &'static str,
+    pub mono: &'static str,
+}
+
+impl Families {
+    pub(crate) fn of(t: &crate::theme::Type) -> Families {
+        Families {
+            text: t.family_text,
+            serif: t.family_serif,
+            mono: t.family_mono,
+        }
+    }
+
+    fn list(&self, family: Family) -> &'static str {
+        match family {
+            Family::Text => self.text,
+            Family::Serif => self.serif,
+            Family::Mono => self.mono,
+        }
+    }
+}
+
 /// What `on_link` runs: the state, the window and the link's address.
 pub(crate) type LinkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
 
@@ -39,7 +76,8 @@ pub struct Span {
     weight: Option<u16>,
     italic: bool,
     color: Option<Color>,
-    mono: bool,
+    family: Option<Family>,
+    letter_spacing: Option<f32>,
     size: Option<f32>,
     underline: bool,
     strike: bool,
@@ -54,7 +92,8 @@ pub fn span(text: impl Into<String>) -> Span {
         weight: None,
         italic: false,
         color: None,
-        mono: false,
+        family: None,
+        letter_spacing: None,
         size: None,
         underline: false,
         strike: false,
@@ -82,8 +121,25 @@ impl Span {
     }
 
     /// The theme's monospace family.
-    pub fn mono(mut self) -> Self {
-        self.mono = true;
+    pub fn mono(self) -> Self {
+        self.family(Family::Mono)
+    }
+
+    /// The theme's serif family.
+    pub fn serif(self) -> Self {
+        self.family(Family::Serif)
+    }
+
+    /// One of the theme's families; the paragraph's when not set.
+    pub fn family(mut self, family: Family) -> Self {
+        self.family = Some(family);
+        self
+    }
+
+    /// Room added after each letter of the run, in px (negative tightens it); the paragraph's
+    /// when not set.
+    pub fn letter_spacing(mut self, px: f32) -> Self {
+        self.letter_spacing = Some(px);
         self
     }
 
@@ -137,6 +193,8 @@ pub(crate) struct Para {
     pub align: TextAlign,
     pub max_lines: Option<u32>,
     pub no_wrap: bool,
+    pub family: Family,
+    pub letter_spacing: f32,
     pub spans: Option<Arc<[Span]>>,
 }
 
@@ -148,6 +206,8 @@ impl Para {
             && self.align == o.align
             && self.max_lines == o.max_lines
             && self.no_wrap == o.no_wrap
+            && self.family == o.family
+            && self.letter_spacing == o.letter_spacing
             && match (&self.spans, &o.spans) {
                 (None, None) => true,
                 (Some(a), Some(b)) => {
@@ -156,7 +216,8 @@ impl Para {
                             a.text == b.text
                                 && a.weight == b.weight
                                 && a.italic == b.italic
-                                && a.mono == b.mono
+                                && a.family == b.family
+                                && a.letter_spacing == b.letter_spacing
                                 && a.size == b.size
                                 && a.underline == b.underline
                                 && a.strike == b.strike
@@ -181,27 +242,30 @@ pub(crate) struct Spec<'a> {
     pub text: &'a str,
     pub size: f32,
     pub weight: u16,
-    /// The theme's monospace family list.
-    pub mono: &'static str,
+    /// The theme's family lists.
+    pub fonts: Families,
     pub para: &'a Para,
 }
 
 impl<'a> Spec<'a> {
-    pub(crate) fn of<S>(p: &'a Props<S>, mono: &'static str) -> Spec<'a> {
+    pub(crate) fn of<S>(p: &'a Props<S>, fonts: Families) -> Spec<'a> {
         Spec {
             text: p.text.as_deref().unwrap_or(""),
             size: p.font_size,
             weight: p.weight,
-            mono,
+            fonts,
             para: &p.para,
         }
     }
 
     /// The runs the text crate lays out: one for plain text, one for each span otherwise.
     pub(crate) fn runs(&self) -> Vec<TextRun> {
+        let families = |f: Family| Arc::new(vec![self.fonts.list(f).to_string()]);
         let base = TextStyle {
+            families: families(self.para.family),
             size: self.size,
             weight: self.weight,
+            letter_spacing: self.para.letter_spacing,
             line_height: self.para.line_height,
             ..TextStyle::default()
         };
@@ -211,7 +275,6 @@ impl<'a> Spec<'a> {
                 style: base,
             }];
         };
-        let mono = Arc::new(vec![self.mono.to_string()]);
         let mut at = 0;
         spans
             .iter()
@@ -222,8 +285,11 @@ impl<'a> Spec<'a> {
                 style.weight = s.weight.unwrap_or(self.weight);
                 style.size = s.size.unwrap_or(self.size);
                 style.italic = s.italic;
-                if s.mono {
-                    style.families = Arc::clone(&mono);
+                if let Some(f) = s.family {
+                    style.families = families(f);
+                }
+                if let Some(px) = s.letter_spacing {
+                    style.letter_spacing = px;
                 }
                 TextRun { range, style }
             })
@@ -251,11 +317,13 @@ pub(crate) struct ShapeKey {
     text: String,
     size: f32,
     weight: u16,
-    mono: &'static str,
+    fonts: Families,
     line_height: Option<f32>,
     align: TextAlign,
     max_lines: Option<u32>,
     no_wrap: bool,
+    family: Family,
+    letter_spacing: f32,
     /// `Some` for a rich paragraph.
     spans: Option<Vec<SpanShape>>,
 }
@@ -266,7 +334,8 @@ struct SpanShape {
     len: usize,
     weight: Option<u16>,
     italic: bool,
-    mono: bool,
+    family: Option<Family>,
+    letter_spacing: Option<f32>,
     size: Option<f32>,
 }
 
@@ -276,7 +345,8 @@ impl SpanShape {
             len: s.text.len(),
             weight: s.weight,
             italic: s.italic,
-            mono: s.mono,
+            family: s.family,
+            letter_spacing: s.letter_spacing,
             size: s.size,
         }
     }
@@ -287,7 +357,9 @@ impl ShapeKey {
         self.text == spec.text
             && self.size == spec.size
             && self.weight == spec.weight
-            && self.mono == spec.mono
+            && self.fonts == spec.fonts
+            && self.family == spec.para.family
+            && self.letter_spacing == spec.para.letter_spacing
             && self.line_height == spec.para.line_height
             && self.align == spec.para.align
             && self.max_lines == spec.para.max_lines
@@ -307,7 +379,9 @@ impl ShapeKey {
         self.text.push_str(spec.text);
         self.size = spec.size;
         self.weight = spec.weight;
-        self.mono = spec.mono;
+        self.fonts = spec.fonts;
+        self.family = spec.para.family;
+        self.letter_spacing = spec.para.letter_spacing;
         self.line_height = spec.para.line_height;
         self.align = spec.para.align;
         self.max_lines = spec.para.max_lines;
@@ -649,6 +723,24 @@ impl<S> El<S> {
     #[track_caller]
     pub fn max_lines(mut self, lines: u32) -> Self {
         self.p().para.max_lines = Some(lines);
+        self
+    }
+
+    /// The family a text is set in: the theme's text family (the default), its serif or its
+    /// monospace. The runs of a `rich` paragraph take it unless they name another.
+    #[track_caller]
+    pub fn family(mut self, family: Family) -> Self {
+        self.p().para.family = family;
+        self
+    }
+
+    /// Room added after each letter of a text, in px: positive opens it up (small capitals and
+    /// labels), negative tightens it (large headings). A line is that much longer for every
+    /// letter in it, the last included. The runs of a `rich` paragraph take it unless they
+    /// name their own.
+    #[track_caller]
+    pub fn letter_spacing(mut self, px: f32) -> Self {
+        self.p().para.letter_spacing = px;
         self
     }
 

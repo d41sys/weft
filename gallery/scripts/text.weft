@@ -1,6 +1,7 @@
 # The Text page: the same paragraph wrapped at two widths, the narrower one taller.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/text.weft
+size 1100 900
 press nav-text
 settle
 expect page-text w = 856
@@ -10,6 +11,14 @@ expect wrap-150 w = 150
 expect wrap-220 h > 90
 expect wrap-220 h < 150
 expect wrap-150 h > 150
+
+# Letter spacing adds its room after each of the 13 letters of the label: 1 px more for each,
+# 13 px wider than none, and 26 for 2.
+expect track-0 w = 87.917
+expect track-1 w = 100.917
+expect track-2 w = 113.917
+expect track-0 h = 13
+expect serif-sample h > 30
 
 snapshot text-light
 dark on

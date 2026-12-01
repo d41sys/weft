@@ -425,6 +425,8 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
     tp.pad.right = CARET_ROOM;
     tp.para.line_height = p.para.line_height;
     tp.para.align = p.para.align;
+    tp.para.family = p.para.family;
+    tp.para.letter_spacing = p.para.letter_spacing;
     tp.para.no_wrap = !f.multiline;
     if placeholder && !f.multiline {
         tp.para.max_lines = Some(1);

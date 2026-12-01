@@ -1,5 +1,5 @@
-generic @0,0,1100,760
- list #sidebar @12,12,208,736 lb="Pages"
+generic @0,0,1100,900
+ list #sidebar @12,12,208,876 lb="Pages"
   generic @21,21,190,72
    text @33,33,166,30 t="weft"
    text @33,65,166,16 t="gallery"
@@ -37,13 +37,13 @@ generic @0,0,1100,760
    text @33,612.5,55.96,17 t="Overlays"
   listitem #nav-files @21,639,190,32 lb="Files" tab
    text @33,646.5,29.59,17 t="Files"
-  generic @21,673,190,35
-  text @21,710,190,29 t="Tab, then the arrow keys"
- generic #page-text @232,12,856,736
+  generic @21,673,190,175
+  text @21,850,190,29 t="Tab, then the arrow keys"
+ generic #page-text @232,12,856,876
   generic @240,20,840,48
    heading @240,20,840,30 t="Text"
-   text @240,50,840,18 t="Sizes, weights, wrapping and colours from the type tokens."
-  generic @240,84,840,586
+   text @240,50,840,18 t="Sizes, weights, wrapping, letter spacing, the serif family and colours from the type tokens."
+  generic @240,84,840,717
    generic @240,84,524,586
     generic @240,84,524,194
      heading @257,101,490,18 t="Sizes"
@@ -89,7 +89,7 @@ generic @0,0,1100,760
        generic #wrap-150 @489,466,150,170
         text @502,479,124,144 t="Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
        text @489,640,150,13 t="150 px wide"
-   generic @780,84,300,304
+   generic @780,84,300,717
     generic @780,84,300,304
      heading @797,101,266,18 t="Colours"
      generic @797,131,266,240
@@ -118,3 +118,23 @@ generic @0,0,1100,760
        text @797,315.5,78,13 t="success"
        text @887,313,135.84,18 t="Words in this colour"
       text @797,339,266,32 t="Muted and faint are for what can be skipped."
+    generic @780,404,300,197
+     heading @797,421,266,18 t="Letter spacing"
+     generic @797,451,266,133
+      generic @797,451,266,13
+       text @797,451,34,13 t="+0"
+       text #track-0 @843,451,87.92,13 t="SECTION LABEL"
+      generic @797,472,266,13
+       text @797,472,34,13 t="+1"
+       text #track-1 @843,472,100.92,13 t="SECTION LABEL"
+      generic @797,493,266,13
+       text @797,493,34,13 t="+2"
+       text #track-2 @843,493,113.92,13 t="SECTION LABEL"
+      text #track-tight @797,514,266,30 t="Tight heading"
+      text @797,552,266,32 t="letter_spacing(px) on a text, or on one run of a rich text."
+    generic @780,617,300,184
+     heading @797,634,266,18 t="Serif"
+     generic @797,664,266,120
+      text #serif-sample @797,664,266,40 t="Aa Gg Rr"
+      text @797,712,266,32 t="A run in the serif family inside a line of the text family."
+      text @797,752,266,32 t="Family::Serif is the theme's family_serif: the system's."

@@ -12,6 +12,14 @@
 //!
 //! `spell_check` and `spell_suggest` are the system's spelling checker, for a thread of its own.
 //!
+//! A host has any number of windows: `run_scene` opens the first (`WindowId::MAIN`), and a scene
+//! asks for others, or for a window to be closed, through the `Windows` it is given in
+//! `Scene::attach_windows`; it hears of a closed window in `Scene::closed`. The host runs until the
+//! last window is closed.
+//!
+//! `register_hotkey` registers a key chord with the system that works in any program, until the
+//! `HotKey` it returns is dropped.
+//!
 //! A window can be read by assistive tools: the scene answers `Scene::a11y_*` (the tree is built
 //! only while a tool is attached), and the window hands a tool the updates and the scene its
 //! requests.
@@ -26,20 +34,24 @@ mod clipboard;
 mod drive;
 mod files;
 mod gpu;
+mod hotkey;
 mod idle;
 mod input;
 mod scene;
 mod spell;
 mod system;
+mod windows;
 
 pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
     rtf_to_text,
 };
 pub use files::{OpenOptions, SaveOptions, open_panel, open_url, save_panel, url_is_openable};
+pub use hotkey::{HotKey, register_hotkey};
 pub use scene::{Cursor, KeyEvent, Mods, Scene, Waker, render_image, run_scene};
 pub use spell::{spell_check, spell_suggest};
 pub use system::{
     clipboard_read, clipboard_read_text, clipboard_read_without_picture, clipboard_write,
     reduce_motion,
 };
+pub use windows::{SharedScene, WindowId, Windows};

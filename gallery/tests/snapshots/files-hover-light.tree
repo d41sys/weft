@@ -1,5 +1,5 @@
-generic @0,0,1100,760
- list #sidebar @12,12,208,736 lb="Pages"
+generic @0,0,1100,900
+ list #sidebar @12,12,208,876 lb="Pages"
   generic @21,21,190,72
    text @33,33,166,30 t="weft"
    text @33,65,166,16 t="gallery"
@@ -37,13 +37,13 @@ generic @0,0,1100,760
    text @33,612.5,55.96,17 t="Overlays"
   listitem #nav-files @21,639,190,32 lb="Files" tab
    text @33,646.5,31.18,17 t="Files"
-  generic @21,673,190,35
-  text @21,710,190,29 t="Tab, then the arrow keys"
- generic #page-files @232,12,856,736
+  generic @21,673,190,175
+  text @21,850,190,29 t="Tab, then the arrow keys"
+ generic #page-files @232,12,856,876
   generic @240,20,840,48
    heading @240,20,840,30 t="Files"
-   text @240,50,840,18 t="Files dropped on the window, the system's open and save panels, a link, shortcuts."
-  generic @240,84,840,552
+   text @240,50,840,18 t="Dropped files, file panels, a link, shortcuts, a second window and a key for any program."
+  generic @240,84,840,660
    generic @240,84,840,212
     heading @257,101,806,18 t="Dropped files"
     generic @257,131,806,148
@@ -61,15 +61,25 @@ generic @0,0,1100,760
        text @437.75,369,59.77,16 t="Save as…"
      text #chosen @257,407,806,16 t="No choice yet"
      text @257,435,806,16 t="The panel is the system's and the call returns at once; the answer comes back to the app later, or says the person cancelled."
-   generic @240,484,840,152
-    generic @240,484,412,152
+   generic @240,484,840,260
+    generic @240,484,412,260
      generic @240,484,412,100
       heading @257,501,378,18 t="Links"
       generic @257,531,378,36
        button #open-link @257,531,144.31,36 lb="Open the website" tab
         text @274,541,110.31,16 t="Open the website"
        text @413.31,533,221.69,32 t="Handed to the default handler for the address."
-    generic @668,484,412,152
+     generic @240,600,412,144
+      heading @257,617,378,18 t="Windows"
+      generic @257,647,378,80
+       generic @257,647,378,36
+        button #open-notes @257,647,106.46,36 lb="Open notes" tab
+         text @274,657,72.46,16 t="Open notes"
+        button #close-notes @375.46,647,79.42,36 lb="Close it" dis
+         text @391.46,657,47.42,16 t="Close it" dis
+        text #notes-state @466.88,657,83.17,16 t="Notes: closed"
+       text #hotkey-state @257,695,378,32 t="No hot key here: it needs the app in a window, and a chord nothing else holds."
+    generic @668,484,412,260
      generic @668,484,412,152
       heading @685,501,378,18 t="Shortcuts"
       generic @685,531,378,88

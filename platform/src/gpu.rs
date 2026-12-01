@@ -11,8 +11,8 @@ pub struct Gpu {
     pub adapter: wgpu::Adapter,
     pub device: wgpu::Device,
     pub queue: wgpu::Queue,
-    /// Held so the instance outlives the surfaces made from it.
-    _instance: wgpu::Instance,
+    /// The instance the adapter came from, which every surface is made from.
+    instance: wgpu::Instance,
 }
 
 fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue), String> {
@@ -42,10 +42,24 @@ impl Gpu {
                 adapter,
                 device,
                 queue,
-                _instance: instance,
+                instance,
             },
             surface,
         ))
+    }
+
+    /// A surface for a further window, to present with this device: the instance and the
+    /// adapter are the ones every window of the process shares. `Err` when the adapter cannot
+    /// present to it.
+    pub fn surface(&self, window: &Arc<Window>) -> Result<wgpu::Surface<'static>, String> {
+        let surface = self
+            .instance
+            .create_surface(window.clone())
+            .map_err(|e| format!("cannot create the surface: {e}"))?;
+        if !self.adapter.is_surface_supported(&surface) {
+            return Err("the GPU cannot present to the window".to_string());
+        }
+        Ok(surface)
     }
 
     /// A device without any surface, for offscreen rendering.
@@ -61,7 +75,7 @@ impl Gpu {
             adapter,
             device,
             queue,
-            _instance: instance,
+            instance,
         })
     }
 }

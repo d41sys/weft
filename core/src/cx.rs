@@ -3,6 +3,7 @@
 use std::cell::{Cell, RefCell};
 
 use crate::el::Key;
+use crate::scroll::ScrollState;
 use crate::theme::{Scheme, Theme};
 
 pub(crate) const READ_SIZE: u8 = 1;
@@ -43,6 +44,13 @@ pub(crate) struct Ask {
     pub answer: bool,
 }
 
+/// A question a view asked about a scroll view, and what it was told.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ScrollAsk {
+    pub key: String,
+    pub answer: Option<ScrollState>,
+}
+
 /// The window as a view finds it: the theme that follows the system appearance, the size,
 /// the display scale, whether motion is reduced and where the focus is. A view takes it as
 /// its second argument, `fn(&State, &Cx) -> El<State>`.
@@ -51,7 +59,9 @@ pub(crate) struct Ask {
 /// reduced motion changes and the last run read it; a view that never asks for the size is
 /// not run on every step of a resize. The same holds for the focus: it is run again when
 /// the answer to a question the last run asked (`is_focused`, `focus_within`) is no longer
-/// the same, and not when the focus moves somewhere that changes none of them.
+/// the same, and not when the focus moves somewhere that changes none of them. A scroll view
+/// is asked about in the same way (`scroll`): the view runs again when what it was told is no
+/// longer what the scroll view shows.
 pub struct Cx<'a> {
     theme: &'a Theme,
     size: (f32, f32),
@@ -60,6 +70,8 @@ pub struct Cx<'a> {
     read: Cell<u8>,
     focus: FocusPath,
     asked: RefCell<Vec<Ask>>,
+    scrolls: &'a [(Key, ScrollState)],
+    scroll_asked: RefCell<Vec<ScrollAsk>>,
     shortcuts: &'a [(String, String)],
 }
 
@@ -73,6 +85,8 @@ impl<'a> Cx<'a> {
             read: Cell::new(0),
             focus: FocusPath::default(),
             asked: RefCell::new(Vec::new()),
+            scrolls: &[],
+            scroll_asked: RefCell::new(Vec::new()),
             shortcuts: &[],
         }
     }
@@ -91,6 +105,12 @@ impl<'a> Cx<'a> {
             .iter()
             .find(|(name, _)| name == id)
             .map(|(_, chord)| chord.as_str())
+    }
+
+    /// What the scroll views of the last frame showed, by key.
+    pub(crate) fn with_scrolls(mut self, scrolls: &'a [(Key, ScrollState)]) -> Cx<'a> {
+        self.scrolls = scrolls;
+        self
     }
 
     pub(crate) fn with_focus(mut self, focus: FocusPath) -> Cx<'a> {
@@ -141,6 +161,27 @@ impl<'a> Cx<'a> {
         self.ask(key, true)
     }
 
+    /// What the scroll view with this key showed when the last frame was laid out: where it is,
+    /// the size of its content and its view, and whether it is at its end. `None` when no
+    /// scroll view has the key (yet: the first run of a view sees none of its own). The view
+    /// runs again when the answer changes, so what it builds from it follows the scrolling.
+    pub fn scroll(&self, key: &str) -> Option<ScrollState> {
+        let mut asked = self.scroll_asked.borrow_mut();
+        if let Some(a) = asked.iter().find(|a| a.key == key) {
+            return a.answer;
+        }
+        let answer = self
+            .scrolls
+            .iter()
+            .find(|(k, _)| k.as_str() == key)
+            .map(|(_, s)| *s);
+        asked.push(ScrollAsk {
+            key: key.to_string(),
+            answer,
+        });
+        answer
+    }
+
     fn ask(&self, key: &str, within: bool) -> bool {
         let mut asked = self.asked.borrow_mut();
         if let Some(a) = asked.iter().find(|a| a.within == within && a.key == key) {
@@ -163,6 +204,11 @@ impl<'a> Cx<'a> {
 
     pub(crate) fn reads(&self) -> u8 {
         self.read.get()
+    }
+
+    /// What the view asked about the scroll views, and was told.
+    pub(crate) fn take_scroll_asked(&self) -> Vec<ScrollAsk> {
+        std::mem::take(&mut *self.scroll_asked.borrow_mut())
     }
 
     /// What the view asked about the focus, and was told.

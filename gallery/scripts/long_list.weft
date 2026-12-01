@@ -37,6 +37,20 @@ expect-missing row-7000
 expect row-9999 y > 400
 expect row-9999 y < 723
 
+# Row 5000 put at the start, the middle or the end of the view (the rows are of different
+# heights, so the row is only near the line asked for until the ones measured settle it).
+press place-start
+settle
+expect row-5000 y = 208
+press place-center
+settle
+expect row-5000 y > 380
+expect row-5000 y < 441
+press place-end
+settle
+expect row-5000 y > 480
+expect row-5000 y < 674
+
 # Back to the top.
 press jump-top
 settle

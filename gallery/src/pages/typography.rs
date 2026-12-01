@@ -1,6 +1,6 @@
 //! Sizes, weights, wrapping and colours from the type tokens.
 
-use weft::{Align, Theme, col, row, text};
+use weft::{Align, Family, Theme, col, rich, row, span, text};
 
 use crate::kit::{View, caption, section, tag, well};
 
@@ -118,6 +118,78 @@ fn colours(t: &Theme) -> View {
     )
 }
 
+/// Room added after each letter: wide for small capitals, narrow for a large heading.
+fn tracking(t: &Theme) -> View {
+    let c = &t.colors;
+    let label = |key: &str, px: f32| {
+        row()
+            .align(Align::Center)
+            .gap(t.spacing.s3)
+            .child(tag(t, format!("{px:+}")).w(34.0).shrink(0.0))
+            .child(
+                text("SECTION LABEL")
+                    .key(key)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.semibold)
+                    .letter_spacing(px)
+                    .color(c.text_muted),
+            )
+    };
+    section(
+        t,
+        "Letter spacing",
+        col()
+            .gap(t.spacing.s2)
+            .child(label("track-0", 0.0))
+            .child(label("track-1", 1.0))
+            .child(label("track-2", 2.0))
+            .child(
+                text("Tight heading")
+                    .key("track-tight")
+                    .font_size(t.text.xl.size)
+                    .weight(t.text.weight.bold)
+                    .letter_spacing(-0.8)
+                    .color(c.text_strong),
+            )
+            .child(caption(
+                t,
+                "letter_spacing(px) on a text, or on one run of a rich text.",
+            )),
+    )
+}
+
+/// The theme's serif family, for a text or a run.
+fn serif(t: &Theme) -> View {
+    let c = &t.colors;
+    section(
+        t,
+        "Serif",
+        col()
+            .gap(t.spacing.s2)
+            .child(
+                text("Aa Gg Rr")
+                    .key("serif-sample")
+                    .family(Family::Serif)
+                    .font_size(t.text.xl.size + 8.0)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong),
+            )
+            .child(
+                rich([
+                    span("A run in the "),
+                    span("serif family").serif().weight(600),
+                    span(" inside a line of the text family."),
+                ])
+                .font_size(t.text.sm.size)
+                .color(c.text_body),
+            )
+            .child(caption(
+                t,
+                "Family::Serif is the theme's family_serif: the system's.",
+            )),
+    )
+}
+
 pub fn typography(t: &Theme) -> View {
     row()
         .gap(t.spacing.s4)
@@ -131,5 +203,13 @@ pub fn typography(t: &Theme) -> View {
                 .child(weights(t))
                 .child(wrapping(t)),
         )
-        .child(col().w(300.0).shrink(0.0).child(colours(t)))
+        .child(
+            col()
+                .w(300.0)
+                .shrink(0.0)
+                .gap(t.spacing.s4)
+                .child(colours(t))
+                .child(tracking(t))
+                .child(serif(t)),
+        )
 }

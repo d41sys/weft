@@ -83,10 +83,14 @@ fn view(s: &Long, cx: &Cx) -> El<Long> {
                 .gap(t.spacing.s2)
                 .pad(t.spacing.s3)
                 .align(Align::Center)
-                .child(button("top", "Top", t).on_press_with(|_, a| a.scroll_to_row("rows", 0)))
                 .child(
-                    button("middle", "Middle", t)
-                        .on_press_with(|s: &mut Long, a| a.scroll_to_row("rows", s.rows / 2)),
+                    button("top", "Top", t)
+                        .on_press_with(|_, a| a.scroll_to_row("rows", 0, Align::Stretch)),
+                )
+                .child(
+                    button("middle", "Middle", t).on_press_with(|s: &mut Long, a| {
+                        a.scroll_to_row("rows", s.rows / 2, Align::Stretch)
+                    }),
                 )
                 .child(button("end", "End", t).on_press_with(|_, a| a.scroll_to_end("log")))
                 .child(button("append", "Add a word", t).on_press(|s: &mut Long| s.tail += 1))

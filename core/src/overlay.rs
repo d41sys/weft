@@ -207,10 +207,20 @@ impl<S> El<S> {
     /// A hint shown by the element's side when the pointer has rested on it for the theme's
     /// `motion.tooltip_delay`. A press, a key or the wheel hides it until the pointer has left
     /// and come back. It is an overlay the runtime makes: passive, above everything, flipped to
-    /// fit the window. Under reduced motion it does not fade; the delay is the same.
+    /// fit the window. Under reduced motion it does not fade; the delay is the same. A disabled
+    /// element shows its tooltip as well.
     #[track_caller]
     pub fn tooltip(mut self, words: impl Into<String>) -> Self {
         self.p().tooltip = Some(words.into());
+        self
+    }
+
+    /// The most the element's tooltip is wide, in px: longer words wrap onto more lines (280 when
+    /// this is not set). A tooltip shows on a disabled element too, which is where a person
+    /// most wants to be told why it is.
+    #[track_caller]
+    pub fn tooltip_max_width(mut self, px: f32) -> Self {
+        self.p().tooltip_w = Some(px);
         self
     }
 }

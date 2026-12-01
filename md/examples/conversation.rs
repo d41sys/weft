@@ -250,7 +250,9 @@ fn view(s: &Chat, cx: &Cx) -> El<Chat> {
                         .key("pair")
                         .absolute()
                         .size(1.0, 1.0)
-                        .on_press_with(|s: &mut Chat, a| a.scroll_to_row("rows", s.count - 2)),
+                        .on_press_with(|s: &mut Chat, a| {
+                            a.scroll_to_row("rows", s.count - 2, Align::Stretch)
+                        }),
                 ),
         )
         .child(

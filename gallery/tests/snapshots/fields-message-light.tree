@@ -43,11 +43,11 @@ generic @0,0,1100,760 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Text fields"
    text @240,50,840,18 t="Fields of one line and of many, a placeholder, read-only and disabled, a message box."
-  generic @240,84,840,496 hov
-   generic @240,84,412,496 hov
-    generic @240,84,412,340 hov
+  generic @240,84,840,604 hov
+   generic @240,84,412,604 hov
+    generic @240,84,412,448 hov
      heading @257,101,378,18 t="One line"
-     generic @257,131,378,276 hov
+     generic @257,131,378,384 hov
       generic @257,131,378,53 hov
        textbox #name @257,131,378,36 v="tiếng " ph="Your name" sel=[6,6] caret=6 hov tab sc=0,0,0,0 end
        text @257,171,378,13 t="text_field with a placeholder; Enter submits"
@@ -61,14 +61,20 @@ generic @0,0,1100,760 hov
       generic @257,354,378,53
        textbox #short @257,354,378,36 v="tiếng Việt, " ph="At most twelve" sel=[12,12] caret=12 tab sc=0,0,0,0 end
        text @257,394,378,13 t="max_len(12), counted in graphemes"
-    generic @240,440,412,140
-     heading @257,457,378,18 t="A secret"
-     generic @257,487,378,76
-      generic @257,487,378,36
-       password #password @257,487,301.39,36 mask len=15 ph="Password" sel=[0,15] caret=15 tab sc=0,0,0,0 end
-       button #show-password @566.39,487,68.61,36 lb="Show" tab
-        text @583.39,497,34.61,16 t="Show"
-      text @257,531,378,32 t="masked: dots, no copy or cut, no input method. The app drives the toggle."
+      generic @257,419,378,36
+       button #fill-end @257,419,159.25,36 lb="Fill, caret at the end" tab
+        text @274,429,125.25,16 t="Fill, caret at the end"
+       button #fill-surname @424.25,419,180.46,36 lb="Fill, select the surname" tab
+        text @441.25,429,146.46,16 t="Fill, select the surname"
+      text @257,467,378,48 t="Act::set_caret and set_selection place the caret after the text is set, and leave the focus where it is unless the handler asks for it."
+    generic @240,548,412,140
+     heading @257,565,378,18 t="A secret"
+     generic @257,595,378,76
+      generic @257,595,378,36
+       password #password @257,595,301.39,36 mask len=15 ph="Password" sel=[0,15] caret=15 tab sc=0,0,0,0 end
+       button #show-password @566.39,595,68.61,36 lb="Show" tab
+        text @583.39,605,34.61,16 t="Show"
+      text @257,639,378,32 t="masked: dots, no copy or cut, no input method. The app drives the toggle."
    generic @668,84,412,403
     generic @668,84,412,213
      heading @685,101,378,18 t="Many lines"

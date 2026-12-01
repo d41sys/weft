@@ -10,11 +10,13 @@
 //! Home and End move the focus (and the page with it), and a ring shows where it is.
 
 mod kit;
+mod notes;
 mod pages;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, Shortcuts, Theme, col, el, row, text,
+    Act, Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, ScrollState, Shortcuts, Theme, col,
+    el, row, text,
 };
 use weft_md::Markdown;
 
@@ -114,16 +116,22 @@ impl Page {
             Page::Layout => {
                 "Rows, columns, grow, gap, alignment, absolute placement and a most for a width."
             }
-            Page::Text => "Sizes, weights, wrapping and colours from the type tokens.",
-            Page::Surfaces => "Fills, borders, radii, one shadow or several, opacity and clipping.",
+            Page::Text => {
+                "Sizes, weights, wrapping, letter spacing, the serif family and colours from the type tokens."
+            }
+            Page::Surfaces => {
+                "Fills, borders, radii (each corner its own), one shadow or several, opacity and clipping."
+            }
             Page::Buttons => "Hover, pressed, focus and disabled; a switch; a counter.",
             Page::Motion => {
                 "Easing against springs, a dot that breathes, a list item that comes and goes, reduced motion."
             }
             Page::Scrolling => {
-                "Nested scrollers, a log that sticks to its end, a strip that goes sideways."
+                "Nested scrollers, a log that sticks to its end, a strip that goes sideways and says where it is."
             }
-            Page::LongList => "Ten thousand rows of which only those in view exist.",
+            Page::LongList => {
+                "Ten thousand rows of which only those in view exist, jumped to at the start, the middle or the end of the view."
+            }
             Page::Tokens => "The colours, type, spacing, radii and shadows of the theme.",
             Page::Icons => {
                 "Vector icons drawn at the exact device size and tinted with the text colour."
@@ -150,7 +158,7 @@ impl Page {
                 "A popover that flips to fit the window, a menu, a select and tooltips, above everything."
             }
             Page::Files => {
-                "Files dropped on the window, the system's open and save panels, a link, shortcuts."
+                "Dropped files, file panels, a link, shortcuts, a second window and a key for any program."
             }
         }
     }
@@ -193,8 +201,9 @@ pub struct Gallery {
     pub moon: bool,
     /// Rich text: the address of the link last pressed.
     pub link: Option<String>,
-    /// Scrolling: the lines of the log.
+    /// Scrolling: the lines of the log, and what the sideways strip last said it shows.
     pub lines: u32,
+    pub strip: Option<ScrollState>,
     /// Long list: how many rows, and the id of row 0 (it goes down as rows are added above).
     pub list_count: usize,
     pub list_origin: i64,
@@ -235,6 +244,11 @@ pub struct Gallery {
     /// Files: files are over the drop zone, the names of those dropped, and what a panel
     /// answered last.
     pub dropping: bool,
+    /// Files: the second window, and what the system-wide hot key said (`None` when none was
+    /// registered) with how many times it was pressed.
+    pub notes: weft::Window<notes::Notes>,
+    pub hotkey: Option<String>,
+    pub hotkey_presses: u32,
     pub dropped: Vec<String>,
     pub chosen: String,
 }
@@ -258,6 +272,7 @@ impl Gallery {
             moon: false,
             link: None,
             lines: 18,
+            strip: None,
             list_count: 10_000,
             list_origin: 0,
             markdown: {
@@ -321,6 +336,9 @@ impl Gallery {
             grid: false,
             last: String::new(),
             dropping: false,
+            notes: notes::window(),
+            hotkey: None,
+            hotkey_presses: 0,
             dropped: Vec::new(),
             chosen: String::new(),
         }
@@ -436,7 +454,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Surfaces => pages::surfaces(t),
         Page::Buttons => pages::buttons(s, t),
         Page::Motion => pages::motion(s, cx),
-        Page::Scrolling => pages::scrolling(s, t),
+        Page::Scrolling => pages::scrolling(s, cx),
         Page::LongList => pages::long_list(s, t),
         Page::Tokens => pages::tokens(t),
         Page::Icons => pages::icons(s, t),
@@ -487,7 +505,20 @@ fn view(s: &Gallery, cx: &Cx) -> El<Gallery> {
 
 fn main() -> Result<(), String> {
     let args = Args::from_env()?;
-    args.launch_with("weft gallery", (1100.0, 760.0), Gallery::new(), view, setup)
+    // A chord of the system is for a window, not for a script or a picture.
+    let windowed = !args.headless();
+    args.launch_with(
+        "weft gallery",
+        (1100.0, 760.0),
+        Gallery::new(),
+        view,
+        move |rt| {
+            setup(rt);
+            if windowed {
+                hotkey(rt);
+            }
+        },
+    )
 }
 
 /// The app's shortcuts, which a menu shows, and where the answer of a file panel goes.
@@ -512,4 +543,19 @@ fn setup(rt: &mut weft::Runtime<Gallery>) {
             None => format!("{}: cancelled", choice.tag),
         };
     });
+}
+
+/// The chord that opens the notes window from any program.
+const HOTKEY: &str = "ctrl+alt+cmd+g";
+
+/// Registers it, and says in the state how that went.
+fn hotkey(rt: &mut weft::Runtime<Gallery>) {
+    let said = match rt.register_hotkey(HOTKEY, |s: &mut Gallery, a: &mut Act| {
+        s.hotkey_presses += 1;
+        a.open_window(&s.notes);
+    }) {
+        Ok(_) => Some("Ctrl+Alt+Cmd+G".to_string()),
+        Err(_) => None,
+    };
+    rt.update(move |s, _| s.hotkey = said);
 }

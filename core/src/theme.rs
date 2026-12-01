@@ -170,6 +170,8 @@ pub struct Weights {
 pub struct Type {
     /// Family list in the order the text crate reads it (generic names are fine).
     pub family_text: &'static str,
+    /// The serif family: `serif` is the system's (New York on macOS).
+    pub family_serif: &'static str,
     pub family_mono: &'static str,
     pub xs: TextSize,
     pub sm: TextSize,
@@ -424,7 +426,7 @@ blend_fields! {
     Radii { small, medium, large, pill }
     TextSize { size, line }
     Weights { regular, medium, semibold, bold }
-    Type { family_text, family_mono, xs, sm, md, lg, xl, weight }
+    Type { family_text, family_serif, family_mono, xs, sm, md, lg, xl, weight }
     SpringSpec { stiffness, damping }
     Motion { fast, normal, slow, tooltip_delay, spring_gentle, spring_snappy, spring_bouncy }
     Shadows { low, mid, high }
@@ -469,6 +471,7 @@ fn shared_type() -> Type {
     let size = |size, line| TextSize { size, line };
     Type {
         family_text: "system-ui",
+        family_serif: "ui-serif",
         family_mono: "ui-monospace",
         xs: size(11.0, 16.0),
         sm: size(13.0, 18.0),

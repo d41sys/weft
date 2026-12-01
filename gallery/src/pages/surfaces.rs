@@ -88,6 +88,78 @@ fn radii(t: &Theme) -> View {
     )
 }
 
+/// Boxes with only some corners round: a strip of tabs, a segmented control, a bubble.
+fn corners(t: &Theme) -> View {
+    let c = &t.colors;
+    let r = t.radii.large;
+    let tab = |key: &str, name: &str, on: bool| {
+        row()
+            .key(key)
+            .h(34.0)
+            .pad_xy(t.spacing.s4, 0.0)
+            .align(Align::Center)
+            .radius_corners([r, r, 0.0, 0.0])
+            .fill(if on { c.raised } else { c.sunken })
+            .border(1.0, c.line_strong)
+            .child(text(name).font_size(t.text.sm.size).color(if on {
+                c.text_strong
+            } else {
+                c.text_muted
+            }))
+    };
+    let segment = |key: &str, name: &str, radii: [f32; 4]| {
+        row()
+            .key(key)
+            .size(64.0, 32.0)
+            .shrink(0.0)
+            .center()
+            .radius_corners(radii)
+            .fill(c.accent.with_alpha(0.16))
+            .border(1.0, c.accent)
+            .child(text(name).font_size(t.text.sm.size).color(c.text_strong))
+    };
+    let (m, z) = (t.radii.medium, 0.0);
+    let bubble = |key: &str, name: &str, radii: [f32; 4], fill: Color| {
+        labelled(
+            t,
+            name,
+            el().key(key)
+                .size(88.0, 44.0)
+                .radius_corners(radii)
+                .fill(fill),
+        )
+    };
+    section(
+        t,
+        "Corners",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s1)
+                    .child(tab("corner-tab-a", "Files", true))
+                    .child(tab("corner-tab-b", "Recent", false))
+                    .child(tab("corner-tab-c", "Shared", false)),
+            )
+            .child(
+                row()
+                    .child(segment("corner-seg-a", "Day", [m, z, z, m]))
+                    .child(segment("corner-seg-b", "Week", [z; 4]))
+                    .child(segment("corner-seg-c", "Month", [z, m, m, z])),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .child(bubble("corner-sent", "sent", [m, m, 2.0, m], c.accent))
+                    .child(bubble("corner-got", "received", [m, m, m, 2.0], c.sunken)),
+            )
+            .child(caption(
+                t,
+                "radius_corners([top left, top right, bottom right, bottom left]).",
+            )),
+    )
+}
+
 fn shadows(t: &Theme) -> View {
     let c = &t.colors;
     let item = |name: &str, shadow: weft::Shadow| {
@@ -238,6 +310,7 @@ pub fn surfaces(t: &Theme) -> View {
                 .gap(s.s4)
                 .child(fills(t))
                 .child(radii(t))
+                .child(corners(t))
                 .child(opacity(t)),
         )
         .child(

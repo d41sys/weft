@@ -72,10 +72,16 @@ pub fn long_list(s: &Gallery, t: &Theme) -> View {
         .child(rows);
     let jump = |key: &'static str, label: &'static str, kind| {
         button(t, key, label, kind, false, move |s, a| match key {
-            "jump-top" => a.scroll_to_row("rows", 0),
-            "jump-middle" => a.scroll_to_row("rows", s.list_count / 2),
-            "jump-7000" => a.scroll_to_row("rows", 7000.min(s.list_count - 1)),
-            _ => a.scroll_to_row("rows", s.list_count - 1),
+            "jump-top" => a.scroll_to_row("rows", 0, Align::Stretch),
+            "jump-middle" => a.scroll_to_row("rows", s.list_count / 2, Align::Stretch),
+            "jump-7000" => a.scroll_to_row("rows", 7000.min(s.list_count - 1), Align::Stretch),
+            _ => a.scroll_to_row("rows", s.list_count - 1, Align::Stretch),
+        })
+    };
+    // Row 5000 put at the start, the middle or the end of the view.
+    let place = |key: &'static str, label: &'static str, align: Align| {
+        button(t, key, label, Kind::Secondary, false, move |s, a| {
+            a.scroll_to_row("rows", 5000.min(s.list_count - 1), align)
         })
     };
     el().grow(1.0).h(0.0).child(
@@ -112,7 +118,20 @@ pub fn long_list(s: &Gallery, t: &Theme) -> View {
                                 .color(c.text_muted),
                         ),
                 )
-                .child(log),
+                .child(log)
+                .child(
+                    row()
+                        .gap(t.spacing.s2)
+                        .align(Align::Center)
+                        .child(
+                            text("Row 5000 at the")
+                                .font_size(t.text.sm.size)
+                                .color(c.text_muted),
+                        )
+                        .child(place("place-start", "Start", Align::Start))
+                        .child(place("place-center", "Middle", Align::Center))
+                        .child(place("place-end", "End", Align::End)),
+                ),
         )
         .grow(1.0)
         .h(0.0),

@@ -46,7 +46,7 @@ struct Look {
     rect: Rect,
     xf: Transform,
     opacity: f32,
-    radius: f32,
+    radius: [f32; 4],
     fill: Option<Color>,
     border: Option<Color>,
     text: Color,
@@ -69,12 +69,17 @@ fn look<S>(n: &Node<S>, dark: bool, disabled: bool) -> Look {
             rect,
             xf,
             opacity: p.opacity,
-            radius: p.radius,
+            radius: p.radii,
             fill: fill_target(n, disabled),
             border: p.border.map(|(_, c)| c),
             text: text_color(n, dark),
         },
     }
+}
+
+/// Radii from `[top left, top right, bottom right, bottom left]`.
+fn corners([tl, tr, br, bl]: [f32; 4]) -> Radii {
+    Radii { tl, tr, br, bl }
 }
 
 fn paper(dark: bool) -> Color {
@@ -197,7 +202,7 @@ fn node<S>(
     let here = if layer { (0.0, 0.0) } else { off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
     let rect = moved(look.rect, dx, dy);
-    let radii = Radii::all(look.radius).clamp_to(rect.size());
+    let radii = corners(look.radius).clamp_to(rect.size());
     if layer {
         let xf = if off == (0.0, 0.0) {
             look.xf
@@ -351,7 +356,7 @@ fn node<S>(
                 ring_color()
             }
         });
-        let mut draw = |around: Rect, offset: f32, radius: f32| {
+        let mut draw = |around: Rect, offset: f32, radius: [f32; 4]| {
             let reach = offset + RING_WIDTH;
             let outer = Rect::new(
                 around.x - reach,
@@ -361,7 +366,7 @@ fn node<S>(
             );
             cmds.push(Cmd::Border {
                 rect: outer,
-                radii: Radii::all(radius + reach).clamp_to(outer.size()),
+                radii: corners(radius.map(|r| r + reach)).clamp_to(outer.size()),
                 widths: Edges::all(RING_WIDTH),
                 colors: Edges::all(color),
                 kind: BorderKind::Solid,
@@ -372,7 +377,7 @@ fn node<S>(
         } else {
             // A link that wraps has a ring around each of its pieces.
             for f in &n.frags {
-                draw(moved(*f, dx, dy), FRAGMENT_RING_OFFSET, 2.0);
+                draw(moved(*f, dx, dy), FRAGMENT_RING_OFFSET, [2.0; 4]);
             }
         }
     }
