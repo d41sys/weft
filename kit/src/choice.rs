@@ -70,16 +70,17 @@ pub(crate) enum Move {
     Last,
 }
 
-/// The move a key asks for, when it asks for one and no chord is held.
-pub(crate) fn key_move(ev: &KeyEvent, axis: Axis) -> Option<Move> {
+/// The move a key asks for, when it asks for one and no chord is held. The left arrow is the
+/// way forward in a group laid out right to left (`rtl`).
+pub(crate) fn key_move(ev: &KeyEvent, axis: Axis, rtl: bool) -> Option<Move> {
     let m = ev.mods;
     if m.cmd || m.ctrl || m.alt {
         return None;
     }
     let down = axis == Axis::Both;
     match ev.key.as_str() {
-        "ArrowLeft" => Some(Move::Previous),
-        "ArrowRight" => Some(Move::Next),
+        "ArrowLeft" => Some(if rtl { Move::Next } else { Move::Previous }),
+        "ArrowRight" => Some(if rtl { Move::Previous } else { Move::Next }),
         "ArrowUp" if down => Some(Move::Previous),
         "ArrowDown" if down => Some(Move::Next),
         "Home" => Some(Move::First),

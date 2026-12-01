@@ -194,6 +194,9 @@ impl<S: 'static> Slider<S> {
                             key_h(s, a, SliderEvent::Cancel);
                             return true;
                         }
+                        // The value grows to the left in a slider laid out right to left.
+                        "ArrowRight" if a.rtl() => value - step,
+                        "ArrowLeft" if a.rtl() => value + step,
                         "ArrowRight" | "ArrowUp" => value + step,
                         "ArrowLeft" | "ArrowDown" => value - step,
                         "PageUp" => value + 10.0 * step,
@@ -248,7 +251,8 @@ impl<S: 'static> Slider<S> {
             let key = key.clone();
             root = root.on_drag_with(move |s, a, ev: DragEvent| {
                 let room = (ev.size.w - THUMB).max(1.0);
-                let at = f64::from(((ev.at.x - THUMB / 2.0) / room).clamp(0.0, 1.0));
+                let x = if ev.rtl { ev.size.w - ev.at.x } else { ev.at.x };
+                let at = f64::from(((x - THUMB / 2.0) / room).clamp(0.0, 1.0));
                 let to = snap(min + at * (max - min), min, max, step);
                 match ev.phase {
                     DragPhase::Start => {

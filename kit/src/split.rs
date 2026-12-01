@@ -187,7 +187,15 @@ impl<S: 'static> Split<S> {
         if let Some(get) = self.get {
             bar = bar
                 .on_drag_with(move |s, _, ev| {
-                    let at = if stacked { ev.at.y } else { ev.at.x };
+                    // The first pane is on the right in a split laid out right to left, and
+                    // grows as the divider goes left.
+                    let at = if stacked {
+                        ev.at.y
+                    } else if ev.rtl {
+                        -ev.at.x
+                    } else {
+                        ev.at.x
+                    };
                     get(s).apply(match ev.phase {
                         DragPhase::Start => SplitEvent::Begin(at),
                         DragPhase::Move => SplitEvent::Drag(at),
@@ -195,10 +203,12 @@ impl<S: 'static> Split<S> {
                     });
                 })
                 .on_double_click_with(move |s, _| get(s).apply(SplitEvent::Reset))
-                .on_key_with(move |s, _, ev: &KeyEvent| {
+                .on_key_with(move |s, a, ev: &KeyEvent| {
                     let model = *get(s);
                     let (less, more) = if stacked {
                         ("ArrowUp", "ArrowDown")
+                    } else if a.rtl() {
+                        ("ArrowRight", "ArrowLeft")
                     } else {
                         ("ArrowLeft", "ArrowRight")
                     };

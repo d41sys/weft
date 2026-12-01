@@ -110,7 +110,7 @@ impl<S: 'static> Segmented<S> {
                 .find(|i| cx.is_focused(&format!("{key}:{i}")))
                 .or(self.selected);
             track = track.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
-                let Some(mv) = key_move(ev, Axis::Both) else {
+                let Some(mv) = key_move(ev, Axis::Both, a.rtl()) else {
                     return false;
                 };
                 let Some(to) = reach(&choices, from, mv) else {

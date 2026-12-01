@@ -434,7 +434,7 @@ impl<S: 'static> Sidebar<S> {
             if let Some((tone, label)) = &r.status {
                 item = item.child(
                     el().absolute()
-                        .right(6.0)
+                        .end(6.0)
                         .top(6.0)
                         .role(Role::Image)
                         .label(label.clone())

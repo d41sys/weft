@@ -6,10 +6,10 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use weft_base::{Rect, Transform};
+use weft_base::{Direction, Rect, Transform};
 use weft_text::TextLayout;
 
-use crate::el::{El, Key, Props};
+use crate::el::{Edges, El, Key, Props};
 use crate::field::{self, FieldState};
 use crate::list::ListState;
 use crate::motion::{self, Anim, Grow};
@@ -32,6 +32,14 @@ pub(crate) struct Node<S> {
     pub rect: Rect,
     pub border: [f32; 4],
     pub padding: [f32; 4],
+    /// The direction chosen for this node: its own `dir`, or the one around it, or the
+    /// window's; `None` when nothing was said (laid out left to right, text by its letters).
+    pub dir: Option<Direction>,
+    /// The node is laid out right to left: what is in it is mirrored.
+    pub rtl: bool,
+    /// The room outside the box as it is laid out: `margin`, with the start and the end
+    /// of `margin_start` and `margin_end` put on the left and the right.
+    pub margin: Edges,
     pub text: Option<Arc<TextLayout>>,
     pub cache: TextCache,
     /// The pointer is over this node or something in it.
@@ -90,6 +98,9 @@ impl<S> Node<S> {
             rect: Rect::ZERO,
             border: [0.0; 4],
             padding: [0.0; 4],
+            dir: None,
+            rtl: false,
+            margin: Edges::default(),
             text: None,
             cache: TextCache::default(),
             hovered: false,
@@ -224,6 +235,13 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.wrap == b.wrap
         && a.pad == b.pad
         && a.margin == b.margin
+        && a.pad_start == b.pad_start
+        && a.pad_end == b.pad_end
+        && a.margin_start == b.margin_start
+        && a.margin_end == b.margin_end
+        && a.inset_start == b.inset_start
+        && a.inset_end == b.inset_end
+        && a.bidi == b.bidi
         && a.align == b.align
         && a.align_self == b.align_self
         && a.justify == b.justify

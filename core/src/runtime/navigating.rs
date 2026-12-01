@@ -24,6 +24,7 @@ impl<S: 'static> Runtime<S> {
         let last = items.len() - 1;
         let (back, forward) = match nav {
             Nav::Vertical => ("ArrowUp", "ArrowDown"),
+            Nav::Horizontal if self.nodes[group].rtl => ("ArrowRight", "ArrowLeft"),
             Nav::Horizontal => ("ArrowLeft", "ArrowRight"),
         };
         let to = match ev.key.as_str() {

@@ -1,0 +1,99 @@
+# The Right to left page: the same box laid out both ways, paragraphs from their first strong
+# letter, a field whose arrows follow what is seen, and a window turned around with Arabic words
+# and digits. The goldens are gallery/tests/snapshots/rtl-*; WEFT_UPDATE_SNAPSHOTS=1 writes them
+# again.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/rtl.weft
+size 1100 1300
+press nav-rtl
+settle
+expect page-rtl w = 856
+expect-missing page-text
+
+# One row of three tiles with 24 px of start padding and 8 px between: from the left in the first
+# box, from the right in the second (the boxes are 397 wide, the second ends at 1063).
+expect ltr-tile-1 x = 294
+expect ltr-tile-2 x = 358
+expect ltr-tile-3 x = 422
+expect rtl-tile-1 x = 970
+expect rtl-tile-2 x = 906
+expect rtl-tile-3 x = 842
+# The pin is start(8) from its box: 8 px from the left, and 8 px from the right.
+expect ltr-pin x = 279
+expect rtl-pin x = 1017
+# The chevron is at the start of its row, and its row is laid out with the start at the right.
+expect ltr-chevron x = 270
+expect rtl-chevron x = 1034
+coretext: snapshot rtl-light
+portable: snapshot rtl-light
+
+# A scroll view in the second box keeps its bar at the left (see the picture).
+scroll rtl-scroll 12
+coretext: snapshot rtl-scroll-light
+portable: snapshot rtl-scroll-light
+
+# The left arrow goes on through Arabic, which starts at the right; the right arrow goes back.
+focus rtl-field
+key Home
+expect rtl-field caret = 0
+key ArrowLeft
+expect rtl-field caret = 1
+key ArrowLeft
+expect rtl-field caret = 2
+key ArrowRight
+expect rtl-field caret = 1
+# At the other end of the Arabic the English begins, to the left of it: the arrows follow what
+# is seen, so the caret goes from the end of the Arabic words to the end of the English.
+key End
+expect rtl-field caret = 30
+key ArrowRight
+expect rtl-field caret = 29
+key ArrowLeft
+expect rtl-field caret = 30
+coretext: snapshot rtl-field-light
+portable: snapshot rtl-field-light
+
+# The window turns around: the sidebar is on the right and the page on the left, the box that
+# says Ltr stays as it was, and the number is written in Arabic digits.
+expect rtl-number text = 1234.5
+expect rtl-files text = 1 file
+press window-rtl
+settle
+expect sidebar x = 880
+expect page-rtl x = 12
+expect ltr-tile-1 x = 483
+expect rtl-tile-1 x = 341
+expect rtl-number text = ١٢٣٤٫٥
+expect rtl-files text = ملف واحد
+press files-0
+expect rtl-files text = لا ملفات
+press files-2
+expect rtl-files text = ملفان
+press files-5
+expect rtl-files text = ٥ ملفات
+press files-11
+expect rtl-files text = ١١ ملفا
+press files-1
+coretext: snapshot rtl-window-light
+portable: snapshot rtl-window-light
+
+# The menu of a field has the words of the table, to tools as well.
+a11y on
+secondary-press-at 300 860
+expect weft-field-menu:0 label = قص
+expect-a11y weft-field-menu:0 name = قص
+expect-a11y weft-field-menu:1 name = نسخ
+expect-a11y weft-field-menu:2 name = لصق
+expect-a11y weft-field-menu:4 name = تحديد الكل
+expect-a11y weft-field-menu role = menu
+expect-a11y weft-field-menu name = تحرير
+coretext: snapshot rtl-menu-light
+portable: snapshot rtl-menu-light
+key Escape
+
+# And back.
+press window-ltr
+settle
+expect sidebar x = 12
+expect rtl-number text = 1234.5
+expect rtl-files text = 1 file

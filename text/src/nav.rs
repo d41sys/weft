@@ -179,6 +179,59 @@ pub(crate) fn caret_stops(layout: &TextLayout, line: usize) -> Vec<(usize, f32)>
         .unwrap_or_default()
 }
 
+/// The line's stops from left to right on the screen; stops at the same place keep the order
+/// the paragraph reads them in.
+fn visual_order(stops: &[Stop], rtl: bool) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..stops.len()).collect();
+    order.sort_by(|&a, &b| {
+        stops[a]
+            .x
+            .total_cmp(&stops[b].x)
+            .then(if rtl { b.cmp(&a) } else { a.cmp(&b) })
+    });
+    order
+}
+
+pub(crate) fn move_visual(layout: &TextLayout, offset: usize, right: bool) -> Option<usize> {
+    let li = line_of(layout, offset);
+    let line = layout.lines.get(li)?;
+    let s = stops(layout, line);
+    let at = s.iter().rposition(|st| st.offset <= offset).unwrap_or(0);
+    let order = visual_order(&s, line.rtl);
+    let p = order.iter().position(|&i| i == at)?;
+    // The next place that is not where the caret is: the two sides of a change of direction
+    // can be one place on the screen, and a key that moves nothing seen is no move.
+    let mut next = if right { p + 1 } else { p.wrapping_sub(1) };
+    while let Some(&i) = order.get(next) {
+        if (s[i].x - s[at].x).abs() > 0.01 {
+            return Some(s[i].offset);
+        }
+        next = if right {
+            next + 1
+        } else {
+            next.wrapping_sub(1)
+        };
+    }
+    // At the end of the line on that side: on to the line the paragraph reads next in that
+    // direction (rightwards is forwards in a left-to-right paragraph, backwards in the other).
+    let forwards = right != line.rtl;
+    if forwards {
+        let next = layout.lines.get(li + 1)?;
+        let t = stops(layout, next);
+        // A line that wrapped starts where this one ends: the place after its first letter.
+        Some(
+            t.iter()
+                .map(|st| st.offset)
+                .find(|&o| o > offset)
+                .unwrap_or(next.range.start),
+        )
+    } else {
+        let prev = layout.lines.get(li.checked_sub(1)?)?;
+        let t = stops(layout, prev);
+        t.iter().rev().map(|st| st.offset).find(|&o| o < offset)
+    }
+}
+
 pub(crate) fn caret_rect(layout: &TextLayout, offset: usize) -> Rect {
     let Some(line) = layout.lines.get(line_of(layout, offset)) else {
         return Rect::new(0.0, 0.0, 1.0, 0.0);
@@ -207,6 +260,43 @@ pub(crate) fn selection_rects(layout: &TextLayout, range: Range<usize>) -> Vec<R
             continue;
         }
         let s = stops(layout, line);
+        let glyphs = &layout.glyphs[line.glyphs.clone()];
+        if line.rtl || glyph_rtl(glyphs).iter().any(|&r| r) {
+            // Right-to-left letters make a range of the text several pieces of the line:
+            // the covered letters, side by side where they touch.
+            let mut spans: Vec<(f32, f32)> = glyphs
+                .iter()
+                .filter(|g| (lo..hi).contains(&(g.cluster as usize)))
+                .map(|g| (g.x.min(g.x + g.advance), g.x.max(g.x + g.advance)))
+                .collect();
+            spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+            let mut merged: Vec<(f32, f32)> = Vec::new();
+            for (l, r) in spans {
+                match merged.last_mut() {
+                    Some(last) if l <= last.1 + 0.5 => last.1 = last.1.max(r),
+                    _ => merged.push((l, r)),
+                }
+            }
+            if merged.is_empty() {
+                let x = x_at(&s, lo);
+                merged.push((x, x));
+            }
+            if covers_break {
+                // The line break is at the end of the paragraph's reading order.
+                let extra = line.height * NEWLINE_SELECTION;
+                if line.rtl {
+                    merged[0].0 -= extra;
+                } else if let Some(last) = merged.last_mut() {
+                    last.1 += extra;
+                }
+            }
+            rects.extend(
+                merged
+                    .into_iter()
+                    .map(|(l, r)| Rect::new(l, line.y, r - l, line.height)),
+            );
+            continue;
+        }
         let (a, b) = (x_at(&s, lo), x_at(&s, hi));
         let mut w = (b - a).abs();
         if covers_break {

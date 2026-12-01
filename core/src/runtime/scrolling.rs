@@ -454,7 +454,7 @@ impl<S: 'static> Runtime<S> {
             }
             content.0 = content
                 .0
-                .max(f64::from(cn.rect.right() + cn.props.margin.right) - ox);
+                .max(f64::from(cn.rect.right() + cn.margin.right) - ox);
             if by_rows.is_none() {
                 // A list is as long as its rows are together, which is not the length it was laid
                 // out with when a row was measured since: what is read goes by the length it has.
@@ -469,9 +469,7 @@ impl<S: 'static> Runtime<S> {
                     }
                     None => f64::from(cn.rect.bottom()),
                 };
-                content.1 = content
-                    .1
-                    .max(bottom + f64::from(cn.props.margin.bottom) - oy);
+                content.1 = content.1.max(bottom + f64::from(cn.margin.bottom) - oy);
             }
         }
         content.0 += f64::from(p[1]);
@@ -519,6 +517,9 @@ impl<S: 'static> Runtime<S> {
         }
         if !props.x {
             x = 0.0;
+        } else if self.nodes[si].rtl && sc.view == (0.0, 0.0) {
+            // Content that runs from the right starts at its right end.
+            x = max_x;
         }
         let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
         let changed = sc.x != x
@@ -640,7 +641,7 @@ impl<S: 'static> Runtime<S> {
         }
         let rect = self.on_screen(i);
         [Axis::Y, Axis::X].into_iter().find_map(|axis| {
-            let [x, y] = bars(rect, sc, n.props.scroll, tb, Some(axis));
+            let [x, y] = bars(rect, sc, n.props.scroll, tb, Some(axis), n.rtl);
             let bar = match axis {
                 Axis::X => x,
                 Axis::Y => y,

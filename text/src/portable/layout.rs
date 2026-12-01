@@ -210,7 +210,7 @@ pub(crate) fn layout(
         default_style,
         spans,
         chains,
-        bidi: Bidi::new(text),
+        bidi: Bidi::new(text, opts.direction),
     };
     let mut l = Layouter {
         fonts,
@@ -325,20 +325,14 @@ impl Layouter<'_, '_> {
                 baseline,
                 x: 0.0,
                 width: piece.justify.unwrap_or(piece.width),
+                rtl: piece.base_level % 2 == 1,
                 glyphs: first..glyphs.len(),
             });
             y += height;
         }
 
         let widest = lines.iter().map(|l| l.width).fold(0.0f32, f32::max);
-        crate::align::align_lines(
-            &mut lines,
-            &mut glyphs,
-            widest,
-            mw.map(f64::from),
-            opts,
-            text,
-        );
+        crate::align::align_lines(&mut lines, &mut glyphs, widest, mw.map(f64::from), opts);
 
         TextLayout {
             size: weft_base::Size::new(widest, y),

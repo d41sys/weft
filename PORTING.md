@@ -35,6 +35,7 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Fractional scale (125 %, 150 %; Wayland) | scale is an `f32`, sizes stay logical | `host.rs` `a_change_of_scale` |
 | Portal prompts (a dialog that waits on another process) | dialogs run on a thread of their own; `done` is called from it | none |
 | Fallback fonts | per-script faces by a family list, then a whole-database scan, then the bundled font | `weft-text` portable tests (`unknown_families_fall_through…`); `rich.rs` `mixed_scripts_…` with system fonts in CI |
+| Right-to-left text and caret movement | CoreText takes the paragraph's base direction from a paragraph style; the portable engine forces the bidi base level; carets move by `move_visual` on the layout's lines | `text/tests/direction.rs`; `core/tests/direction.rs`; `gallery/scripts/rtl.weft` (pictures on CoreText only, trees on both) |
 | Double decorations (the compositor and the app both draw a frame) | `borderless` sets `with_decorations(false)`; the app draws its own | none |
 | AltGr arrives as Control and Alt | `key_event` treats Control+Alt with a typed character as text | none (needs a winit event) |
 | A dead key followed by a space | winit gives the accent as the key after it | `host.rs` `a_dead_key_and_a_space` |

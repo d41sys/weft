@@ -45,7 +45,7 @@ impl<S: 'static> Runtime<S> {
             .and_then(|i| self.nodes[i].props.key.clone());
         let over = self.drop_target(c.at).map(|(i, x, y, w, h)| DragOver {
             key: self.nodes[i].props.key.clone(),
-            after_x: x > w / 2.0,
+            after_x: (x > w / 2.0) != self.nodes[i].rtl,
             after_y: y > h / 2.0,
         });
         Some(DragView {
@@ -152,6 +152,7 @@ impl<S: 'static> Runtime<S> {
             y,
             w,
             h,
+            rtl: self.nodes[i].rtl,
         };
         self.act(|s, a| handler(s, a, &drop));
         true

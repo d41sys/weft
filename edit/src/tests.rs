@@ -983,3 +983,97 @@ fn a_secure_buffer_has_no_words() {
     b.move_caret(Motion::WordRight, false, None);
     assert_eq!(b.selection(), 7..7);
 }
+
+// ---- Visual movement ----
+
+/// One line of ASCII drawn right to left: the first letter is at the right end.
+struct Mirrored(String);
+
+impl LineNav for Mirrored {
+    fn line_count(&self) -> usize {
+        1
+    }
+    fn line_of(&self, _: usize) -> usize {
+        0
+    }
+    fn line_range(&self, _: usize) -> (usize, usize) {
+        (0, self.0.len())
+    }
+    fn x_of(&self, offset: usize) -> f32 {
+        (self.0.len() - offset) as f32 * 10.0
+    }
+    fn offset_at(&self, _: usize, x: f32) -> usize {
+        self.0.len() - ((x / 10.0).round() as usize).min(self.0.len())
+    }
+    fn page_lines(&self) -> usize {
+        1
+    }
+    fn visual_step(&self, offset: usize, right: bool) -> Option<usize> {
+        if right {
+            offset.checked_sub(1)
+        } else {
+            (offset < self.0.len()).then_some(offset + 1)
+        }
+    }
+    fn rtl_at(&self, _: usize) -> bool {
+        true
+    }
+}
+
+fn go_visual(picture: &str, motion: Motion, extend: bool) -> String {
+    let mut b = buf(picture);
+    let nav = Mirrored(b.text().to_string());
+    b.move_caret(motion, extend, Some(&nav));
+    show(&b)
+}
+
+#[test]
+fn a_step_to_the_right_in_a_mirrored_line_goes_back_in_the_text() {
+    assert_eq!(go_visual("ab|c", Motion::VisualRight, false), "a|bc");
+    assert_eq!(go_visual("ab|c", Motion::VisualLeft, false), "abc|");
+    assert_eq!(
+        go_visual("|abc", Motion::VisualRight, false),
+        "|abc",
+        "nothing further right"
+    );
+    assert_eq!(go_visual("abc|", Motion::VisualLeft, false), "abc|");
+    assert_eq!(go_visual("ab|c", Motion::VisualRight, true), "a[|b]c");
+}
+
+#[test]
+fn without_a_layout_a_visual_step_is_a_logical_one() {
+    assert_eq!(go("a|bc", Motion::VisualRight, false), "ab|c");
+    assert_eq!(go("a|bc", Motion::VisualLeft, false), "|abc");
+}
+
+#[test]
+fn a_selection_collapses_to_the_end_of_it_on_the_side_of_the_key() {
+    // In a mirrored line the start of the text is at the right.
+    assert_eq!(go_visual("a[bc|]", Motion::VisualRight, false), "a|bc");
+    assert_eq!(go_visual("a[bc|]", Motion::VisualLeft, false), "abc|");
+    assert_eq!(go("a[bc|]", Motion::VisualLeft, false), "a|bc");
+    assert_eq!(go("a[bc|]", Motion::VisualRight, false), "abc|");
+}
+
+#[test]
+fn words_and_line_ends_follow_the_direction_of_the_paragraph() {
+    let mut b = buf("one |two three");
+    let nav = Mirrored(b.text().to_string());
+    b.move_caret(Motion::VisualWordLeft, false, Some(&nav));
+    assert_eq!(
+        show(&b),
+        "one two| three",
+        "left is later in a right-to-left paragraph"
+    );
+    b.move_caret(Motion::VisualWordRight, false, Some(&nav));
+    assert_eq!(show(&b), "one |two three");
+    b.move_caret(Motion::LineLeft, false, Some(&nav));
+    assert_eq!(show(&b), "one two three|");
+    b.move_caret(Motion::LineRight, false, Some(&nav));
+    assert_eq!(show(&b), "|one two three");
+    let mut b = buf("one |two three");
+    b.move_caret(Motion::VisualWordLeft, false, None);
+    assert_eq!(show(&b), "|one two three");
+    b.move_caret(Motion::LineRight, false, None);
+    assert_eq!(show(&b), "one two three|");
+}

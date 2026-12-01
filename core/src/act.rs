@@ -4,9 +4,12 @@ use std::ops::Range;
 
 use crate::el::{Align, Key};
 use crate::files::{OpenOptions, SaveOptions};
+use crate::formats::Formats;
 use crate::keep::NodeId;
+use crate::strings::Strings;
 use crate::theme::{SchemeChoice, Theme};
 use crate::window::{Opening, Window};
+use weft_base::Direction;
 use weft_platform::{ClipboardItem, EditCommand, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
@@ -19,6 +22,9 @@ pub(crate) enum Request {
     Scheme(SchemeChoice),
     Theme(Box<Theme>),
     ReducedMotion(bool),
+    Direction(Direction),
+    Strings(Box<Strings>),
+    Formats(Box<Formats>),
     ScrollIntoView(Key),
     ScrollToEnd(Key),
     ScrollToRow(Key, usize, Align),
@@ -71,6 +77,7 @@ pub struct Act {
     requests: Vec<Request>,
     clicks: u8,
     elapsed: f32,
+    rtl: bool,
 }
 
 impl Default for Act {
@@ -85,6 +92,7 @@ impl Act {
             requests: Vec::new(),
             clicks: 1,
             elapsed: 0.0,
+            rtl: false,
         }
     }
 
@@ -120,6 +128,17 @@ impl Act {
     /// `on_double_click` for the second only.
     pub fn clicks(&self) -> u8 {
         self.clicks
+    }
+
+    /// In a key handler: the element the handler is on is laid out right to left, so that the
+    /// left arrow goes forward in it and the right arrow goes back.
+    pub fn rtl(&self) -> bool {
+        self.rtl
+    }
+
+    /// Notes which way the element a handler is run for is laid out.
+    pub(crate) fn set_rtl(&mut self, rtl: bool) {
+        self.rtl = rtl;
     }
 
     pub(crate) fn into_requests(self) -> Vec<Request> {
@@ -165,6 +184,21 @@ impl Act {
     /// setting is read when the window opens and when it changes; the last word is kept.
     pub fn set_reduced_motion(&mut self, reduced: bool) {
         self.requests.push(Request::ReducedMotion(reduced));
+    }
+
+    /// Sets the direction the window is laid out in (see `Runtime::set_direction`).
+    pub fn set_direction(&mut self, direction: Direction) {
+        self.requests.push(Request::Direction(direction));
+    }
+
+    /// Replaces the words the toolkit says (see `Runtime::set_strings`).
+    pub fn set_strings(&mut self, strings: Strings) {
+        self.requests.push(Request::Strings(Box::new(strings)));
+    }
+
+    /// Replaces the functions that write numbers and dates (see `Runtime::set_formats`).
+    pub fn set_formats(&mut self, formats: Formats) {
+        self.requests.push(Request::Formats(Box::new(formats)));
     }
 
     /// Scrolls the scroll views around the element with this key as little as it takes to

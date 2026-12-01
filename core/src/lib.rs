@@ -102,12 +102,14 @@ mod a11y;
 mod act;
 mod cli;
 mod cx;
+mod direction;
 mod disclosure;
 mod dnd;
 mod drops;
 mod el;
 mod field;
 mod files;
+mod formats;
 mod grid;
 mod icon;
 mod image;
@@ -131,6 +133,7 @@ mod shaping;
 mod shortcuts;
 mod spell;
 mod sticky;
+pub mod strings;
 mod theme;
 mod trace;
 mod tree_text;
@@ -149,6 +152,7 @@ pub use el::{
 };
 pub use field::{FieldSelection, text_area, text_field};
 pub use files::{FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions};
+pub use formats::{Date, Formats};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use image::{ImageFit, Picture, PictureState, image};
@@ -167,11 +171,12 @@ pub use select::CopySep;
 pub use shaping::Stats;
 pub use shortcuts::{Chord, Shortcuts};
 pub use spell::{PAUSE as SPELL_PAUSE, Speller, SystemSpeller, WordList};
+pub use strings::{Plural, Strings};
 pub use theme::{
     Code, ColorExt, Colors, Margin, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
     Spacing, SpringSpec, TextSize, Theme, Type, Weights,
 };
-pub use weft_base::{BlendMode, Color, Point, Rect, Size, TextAlign};
+pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, WindowId,

@@ -479,6 +479,24 @@ pub enum TextAlign {
     Justify,
 }
 
+/// The direction text and layout run in: the base direction of a paragraph, and which side of
+/// a box is its start.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Direction {
+    /// Follows the first strong letter of the text, or, for a layout, of the text in it.
+    #[default]
+    Auto,
+    Ltr,
+    Rtl,
+}
+
+impl Direction {
+    /// Whether this is `Rtl`.
+    pub fn is_rtl(self) -> bool {
+        self == Direction::Rtl
+    }
+}
+
 /// How text breaks into lines.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum TextWrap {

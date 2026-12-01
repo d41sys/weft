@@ -232,12 +232,7 @@ impl<S: 'static> Combobox<S> {
             .expanded(open)
             .align(Align::Center)
             .gap(t.spacing.s1)
-            .pad_edges(weft::Edges {
-                top: 0.0,
-                right: t.spacing.s2,
-                bottom: 0.0,
-                left: 0.0,
-            })
+            .pad_end(t.spacing.s2)
             .fill(c.raised)
             .border(1.0, c.line_strong)
             .radius(t.radii.medium)

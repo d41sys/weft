@@ -9,7 +9,7 @@ use unicode_script::{Script, UnicodeScript};
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::fonts::Fonts;
-use crate::{TextRun, TextStyle};
+use crate::{Direction, TextRun, TextStyle};
 
 /// A style run as a byte range of the paragraph.
 pub(crate) struct Span {
@@ -65,15 +65,24 @@ pub(crate) struct Bidi {
     pub(crate) levels: Vec<u8>,
     /// Byte range and base level of each paragraph.
     pub(crate) paragraphs: Vec<(Range<usize>, u8)>,
+    /// The base level of a place no paragraph holds (the empty line at the end of the text).
+    pub(crate) fallback: u8,
 }
 
 impl Bidi {
-    pub(crate) fn new(text: &str) -> Option<Bidi> {
-        if text.is_ascii() {
+    /// The levels of `text` under the direction asked for; `None` when every letter is at level
+    /// 0, as with text with nothing right to left in a left-to-right paragraph.
+    pub(crate) fn new(text: &str, direction: Direction) -> Option<Bidi> {
+        let forced = match direction {
+            Direction::Auto => None,
+            Direction::Ltr => Some(unicode_bidi::Level::ltr()),
+            Direction::Rtl => Some(unicode_bidi::Level::rtl()),
+        };
+        if direction != Direction::Rtl && text.is_ascii() {
             return None;
         }
-        let info = unicode_bidi::BidiInfo::new(text, None);
-        if !info.has_rtl() {
+        let info = unicode_bidi::BidiInfo::new(text, forced);
+        if direction != Direction::Rtl && !info.has_rtl() {
             return None;
         }
         Some(Bidi {
@@ -83,6 +92,7 @@ impl Bidi {
                 .iter()
                 .map(|p| (p.range.clone(), p.level.number()))
                 .collect(),
+            fallback: u8::from(direction == Direction::Rtl),
         })
     }
 }
@@ -115,7 +125,7 @@ impl Para<'_> {
             b.paragraphs
                 .iter()
                 .find(|(r, _)| r.contains(&byte))
-                .map_or(0, |(_, l)| *l)
+                .map_or(b.fallback, |(_, l)| *l)
         })
     }
 }

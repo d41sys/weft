@@ -63,7 +63,7 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
     let p = &t.prose;
     let line = t.text.sm.line + 2.0;
     let label = if c.label.is_empty() {
-        "code"
+        cx.w.code.as_str()
     } else {
         c.label.as_str()
     };
@@ -71,7 +71,7 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
     let copy = row()
         .key(format!("{key}/copy"))
         .role(Role::Button)
-        .label("Copy code")
+        .label(cx.w.copy_code.as_str())
         .h(24.0)
         .shrink(0.0)
         .gap(t.spacing.s1)
@@ -92,7 +92,7 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
                 .el::<S>(),
         )
         .child(
-            text("Copy")
+            text(cx.w.copy.as_str())
                 .font_size(t.text.xs.size)
                 .weight(t.text.weight.medium)
                 .color(t.colors.text_muted),
@@ -124,7 +124,7 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
                 .unselectable()
                 .absolute()
                 .top(t.spacing.s2)
-                .right(t.spacing.s2)
+                .end(t.spacing.s2)
                 .h(28.0)
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s2, 0.0)

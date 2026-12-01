@@ -52,6 +52,9 @@ struct Inner {
     id: u64,
     name: String,
     tree: usvg::Tree,
+    /// The drawing points a way (an arrow, a chevron): it is turned about in a box laid out
+    /// right to left.
+    mirror: bool,
 }
 
 /// A vector picture made from SVG source. Cloning shares it; the SVG is parsed once, when the
@@ -97,11 +100,30 @@ impl Icon {
             id: NEXT.fetch_add(1, Ordering::Relaxed),
             name: name.to_string(),
             tree,
+            mirror: false,
         })))
     }
 
     pub fn name(&self) -> &str {
         &self.0.name
+    }
+
+    /// The same drawing, marked as one that points a way (an arrow, a chevron, a paper plane
+    /// that is sent), so that it is drawn turned about, left for right, in an element laid out
+    /// right to left. A drawing that does not point (a magnifier, a cross) is not.
+    pub fn mirrorable(&self) -> Icon {
+        static NEXT: AtomicU64 = AtomicU64::new(1 << 40);
+        Icon(Arc::new(Inner {
+            id: NEXT.fetch_add(1, Ordering::Relaxed),
+            name: self.0.name.clone(),
+            tree: self.0.tree.clone(),
+            mirror: true,
+        }))
+    }
+
+    /// Whether the drawing is turned about in an element laid out right to left.
+    pub fn mirrors(&self) -> bool {
+        self.0.mirror
     }
 
     /// The size the SVG says it has, in its own units.
@@ -115,6 +137,11 @@ impl Icon {
     /// icon uses only their opacity, which is its coverage. `None` for a size of 0 or more than
     /// 1024 px on a side.
     pub fn rasterize(&self, width: u32, height: u32) -> Option<Arc<ImageData>> {
+        self.raster(width, height, false)
+    }
+
+    /// `rasterize`, turned about left for right when `flip`.
+    fn raster(&self, width: u32, height: u32, flip: bool) -> Option<Arc<ImageData>> {
         if width == 0 || height == 0 || width > MAX_RASTER || height > MAX_RASTER {
             return None;
         }
@@ -126,8 +153,13 @@ impl Icon {
             let o = (box_px as f32 - extent * s) / 2.0;
             if o.abs() < 1e-3 { 0.0 } else { o }
         };
-        let transform =
+        let mut transform =
             tiny_skia::Transform::from_scale(s, s).post_translate(off(width, tw), off(height, th));
+        if flip {
+            transform = transform
+                .post_scale(-1.0, 1.0)
+                .post_translate(width as f32, 0.0);
+        }
         resvg::render(&self.0.tree, transform, &mut pixmap.as_mut());
         Some(ImageData::new(width, height, pixmap.take()))
     }
@@ -203,6 +235,8 @@ fn nesting(src: &str) -> usize {
 pub(crate) struct IconPaint {
     pub icon: Icon,
     pub original: bool,
+    /// Turned about when drawn in an element laid out right to left.
+    pub mirror: bool,
 }
 
 /// An icon element being built: `icon(source).size(16.0).color(c)`, then [`IconEl::el`] for the
@@ -216,6 +250,7 @@ pub struct IconEl {
     label: Option<String>,
     key: Option<Key>,
     original: bool,
+    mirror: bool,
 }
 
 /// An icon element. `source` is an [`Icon`] or one of the [`Builtin`] set.
@@ -227,6 +262,7 @@ pub fn icon(source: impl Into<Icon>) -> IconEl {
         label: None,
         key: None,
         original: false,
+        mirror: false,
     }
 }
 
@@ -262,6 +298,13 @@ impl IconEl {
         self
     }
 
+    /// The icon is turned about, left for right, where the element is laid out right to left,
+    /// as the built-in arrows and chevrons are without this (see `Icon::mirrorable`).
+    pub fn mirrored(mut self) -> Self {
+        self.mirror = true;
+        self
+    }
+
     /// The name assistive tools know the icon by. An icon with none is decoration: the tree
     /// marks it `decorative`.
     pub fn label(mut self, label: impl Into<String>) -> Self {
@@ -281,6 +324,7 @@ impl IconEl {
             .size(self.size, self.size)
             .shrink(0.0);
         e.props.icon = Some(IconPaint {
+            mirror: self.mirror || self.icon.mirrors(),
             icon: self.icon,
             original: self.original,
         });
@@ -301,7 +345,7 @@ impl<S> From<IconEl> for El<S> {
 /// colours share a bitmap: the tint is applied when it is drawn.
 #[derive(Default)]
 pub(crate) struct IconCache {
-    map: HashMap<(u64, u32, u32), Entry>,
+    map: HashMap<(u64, u32, u32, bool), Entry>,
     bytes: usize,
     tick: u64,
     /// Bitmaps made, cumulative.
@@ -314,14 +358,14 @@ struct Entry {
 }
 
 impl IconCache {
-    fn get(&mut self, icon: &Icon, w: u32, h: u32) -> Option<Arc<ImageData>> {
+    fn get(&mut self, icon: &Icon, w: u32, h: u32, flip: bool) -> Option<Arc<ImageData>> {
         self.tick += 1;
-        let key = (icon.0.id, w, h);
+        let key = (icon.0.id, w, h, flip);
         if let Some(e) = self.map.get_mut(&key) {
             e.used = self.tick;
             return Some(Arc::clone(&e.image));
         }
-        let image = icon.rasterize(w, h)?;
+        let image = icon.raster(w, h, flip)?;
         self.rasterised += 1;
         self.bytes += image.rgba.len();
         self.map.insert(
@@ -352,6 +396,7 @@ pub(crate) fn draw(
     paint: &IconPaint,
     inner: Rect,
     tint: Color,
+    rtl: bool,
     scale: f32,
     cache: &mut IconCache,
     cmds: &mut Vec<Cmd>,
@@ -365,7 +410,7 @@ pub(crate) fn draw(
         dw.min(MAX_RASTER as f32) as u32,
         dh.min(MAX_RASTER as f32) as u32,
     );
-    let Some(image) = cache.get(&paint.icon, w, h) else {
+    let Some(image) = cache.get(&paint.icon, w, h, paint.mirror && rtl) else {
         return;
     };
     let rect = if exact {
@@ -446,6 +491,19 @@ builtins! {
 }
 
 impl Builtin {
+    /// The drawing points a way along the line of text, so that it is turned about in an
+    /// element laid out right to left: the arrows and chevrons that go left and right, and Send.
+    pub fn points(self) -> bool {
+        matches!(
+            self,
+            Builtin::ChevronLeft
+                | Builtin::ChevronRight
+                | Builtin::ArrowLeft
+                | Builtin::ArrowRight
+                | Builtin::Send
+        )
+    }
+
     /// The drawing as SVG source.
     pub fn svg(self) -> String {
         format!(
@@ -461,7 +519,9 @@ impl Builtin {
             Builtin::ALL
                 .iter()
                 .map(|b| {
-                    Icon::from_svg(b.name(), &b.svg()).expect("a built-in drawing is valid SVG")
+                    let icon = Icon::from_svg(b.name(), &b.svg())
+                        .expect("a built-in drawing is valid SVG");
+                    if b.points() { icon.mirrorable() } else { icon }
                 })
                 .collect()
         });

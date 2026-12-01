@@ -152,7 +152,8 @@ impl Placing {
                 continue;
             }
             seen += 1;
-            let mut style = style_of(&node.props, (i == 0).then_some(size));
+            let outer_rtl = node.parent.is_some_and(|p| nodes[p].rtl);
+            let mut style = style_of(&node.props, (i == 0).then_some(size), node.rtl, outer_rtl);
             adjust_style(nodes, i, &mut style, limits);
             let is_text = node.props.text.is_some();
             self.scratch.clear();

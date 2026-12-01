@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use taffy::geometry::Size as TSize;
 use taffy::style::{self as tf, AvailableSpace};
 use taffy::{LayoutInput, LayoutOutput, TaffyTree};
-use weft_base::{Point, Rect, Size, Transform};
+use weft_base::{Direction, Point, Rect, Size, Transform};
 use weft_gfx::{DisplayList, RgbaImage};
 use weft_platform::{ClipboardItem, EditCommand};
 use weft_text::FontSystem;
@@ -255,6 +255,11 @@ pub struct Runtime<S> {
     pending_edits: Vec<(NodeId, EditCommand)>,
     /// The frame-time trace, while it is on (`trace_frames`, or `WEFT_FRAME_TRACE`).
     pub(crate) trace: Option<Trace>,
+    /// The direction the window is laid out and its text set in, when the app said one.
+    direction: Option<Direction>,
+    /// The words the toolkit says, and how it writes numbers and dates.
+    strings: crate::strings::Strings,
+    formats: crate::formats::Formats,
 }
 
 impl<S: 'static> Runtime<S> {
@@ -344,6 +349,9 @@ impl<S: 'static> Runtime<S> {
             placing: placing::Placing::new(),
             pending_edits: Vec::new(),
             trace: Trace::from_env(Stats::default()),
+            direction: None,
+            strings: Default::default(),
+            formats: Default::default(),
         }
     }
 
@@ -516,6 +524,53 @@ impl<S: 'static> Runtime<S> {
             }
             self.list = None;
         }
+    }
+
+    /// The direction the window is laid out and its text set in: `Rtl` mirrors the layout (see
+    /// `El::dir`, which does the same for a part of it), `Ltr` sets it left to right and every
+    /// paragraph of text with it, and `Auto` takes it from the first strong letter of the text
+    /// in the window. A window that was never told is laid out left to right and each paragraph
+    /// of its text is set by its own first strong letter.
+    pub fn set_direction(&mut self, direction: Direction) {
+        if self.direction != Some(direction) {
+            self.direction = Some(direction);
+            self.view_stale = true;
+            self.layout_stale = true;
+            self.list = None;
+        }
+    }
+
+    /// Replaces the words the toolkit says (the names in a text field's menu, of the scroll
+    /// bars, ...) and the app's own that it reads with `Cx::text`. The view runs again.
+    pub fn set_strings(&mut self, strings: crate::strings::Strings) {
+        if self.strings != strings {
+            self.strings = strings;
+            self.view_stale = true;
+            self.list = None;
+        }
+    }
+
+    pub fn strings(&self) -> &crate::strings::Strings {
+        &self.strings
+    }
+
+    /// Replaces the functions that write the numbers and dates the toolkit shows and the view
+    /// reads with `Cx::number` and `Cx::date`. The view runs again.
+    pub fn set_formats(&mut self, formats: crate::formats::Formats) {
+        if self.formats != formats {
+            self.formats = formats;
+            self.view_stale = true;
+            self.list = None;
+        }
+    }
+
+    pub fn formats(&self) -> &crate::formats::Formats {
+        &self.formats
+    }
+
+    /// The direction the app set (`None` when it has not).
+    pub fn direction(&self) -> Option<Direction> {
+        self.direction
     }
 
     pub fn reduced_motion(&self) -> bool {
@@ -1125,6 +1180,7 @@ impl<S: 'static> Runtime<S> {
         while let Some(i) = at {
             if let Some(h) = self.nodes[i].props.on_key.clone() {
                 ran = true;
+                act.set_rtl(self.nodes[i].rtl);
                 if h(&mut self.state, &mut act, ev) {
                     handled = true;
                     break;
@@ -1256,6 +1312,9 @@ impl<S: 'static> Runtime<S> {
                 Request::Scheme(choice) => self.set_scheme(choice),
                 Request::Theme(theme) => self.set_theme(*theme),
                 Request::ReducedMotion(on) => self.set_reduced_motion(on),
+                Request::Direction(d) => self.set_direction(d),
+                Request::Strings(t) => self.set_strings(*t),
+                Request::Formats(f) => self.set_formats(*f),
                 Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),
@@ -1576,7 +1635,9 @@ impl<S: 'static> Runtime<S> {
             .index_of(d.id)
             .and_then(|i| self.nodes[i].props.on_drag.clone());
         let at = self.index_of(d.id).map(|i| self.on_screen(i));
+        let rtl = self.index_of(d.id).is_some_and(|i| self.nodes[i].rtl);
         let ev = DragEvent {
+            rtl,
             phase,
             dx: p.x - d.start.x,
             dy: p.y - d.start.y,
@@ -1926,6 +1987,7 @@ impl<S: 'static> Runtime<S> {
                 .with_pictures(&pictures)
                 .with_drag(drag.clone())
                 .with_clock(self.clock)
+                .with_locale(&self.strings, &self.formats, self.direction)
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&self.state, &cx);
             self.view_reads = cx.reads();
@@ -2209,8 +2271,10 @@ impl<S: 'static> Runtime<S> {
             stats,
             theme,
             placing,
+            direction,
             ..
         } = self;
+        crate::direction::resolve(nodes, *direction);
         let mono = rich::Families::of(&theme.text);
         let limits = row_limits(nodes, fonts);
         let mut caches: Vec<TextCache> = nodes
@@ -2246,6 +2310,7 @@ impl<S: 'static> Runtime<S> {
             mono,
             0,
             Point::ZERO,
+            None,
             placing.ids(),
             Some(placing.touched()),
         );
@@ -2303,10 +2368,10 @@ fn solve<S>(
                                 AvailableSpace::MaxContent => None,
                             });
                             let l = if narrowest {
-                                let spec = Spec::of(&nodes[i].props, mono);
+                                let spec = Spec::of(&nodes[i].props, para_dir(&nodes[i]), mono);
                                 caches[i].narrowest(fonts, stats, &spec)
                             } else {
-                                shape(fonts, stats, &mut caches[i], &nodes[i].props, mono, max)
+                                shape(fonts, stats, &mut caches[i], &nodes[i], mono, max)
                             };
                             t.width = known.width.unwrap_or(l.size.w);
                             t.height = known.height.unwrap_or(l.size.h);
@@ -2356,15 +2421,25 @@ fn row_limits<S>(nodes: &[Node<S>], fonts: &mut FontSystem) -> Vec<RowLimit> {
     out
 }
 
+/// The base direction the paragraphs of a text node are set in.
+fn para_dir<S>(n: &Node<S>) -> weft_base::Direction {
+    n.dir.unwrap_or_default()
+}
+
 fn shape<S>(
     fonts: &mut FontSystem,
     stats: &mut Stats,
     cache: &mut TextCache,
-    p: &Props<S>,
+    n: &Node<S>,
     mono: rich::Families,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
-    cache.layout(fonts, stats, &Spec::of(p, mono), max_width)
+    cache.layout(
+        fonts,
+        stats,
+        &Spec::of(&n.props, para_dir(n), mono),
+        max_width,
+    )
 }
 
 fn dim(len: Len) -> tf::Dimension {
@@ -2398,7 +2473,18 @@ fn align_items(a: Align) -> tf::AlignItems {
     }
 }
 
-fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
+/// The flex style of an element laid out in `rtl`, inside a box laid out in `outer_rtl`. A box
+/// is placed as if it were left to right, with its start on the left, and its children are
+/// mirrored after (see `direction`): the padding of the start and the end go on the left and
+/// the right as they come, and the physical left and right are put on the side they end up on.
+fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>, rtl: bool, outer_rtl: bool) -> tf::Style {
+    let (pad_start, pad_end) = crate::direction::pad_of(p, rtl);
+    let margin = crate::direction::margin_of(p, rtl);
+    let (margin_left, margin_right) = if outer_rtl {
+        (margin.right, margin.left)
+    } else {
+        (margin.left, margin.right)
+    };
     let mut st = tf::Style {
         display: tf::Display::Flex,
         box_sizing: tf::BoxSizing::BorderBox,
@@ -2420,16 +2506,16 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
             height: tf::LengthPercentage::length(p.gap),
         },
         padding: taffy::geometry::Rect {
-            left: tf::LengthPercentage::length(p.pad.left),
-            right: tf::LengthPercentage::length(p.pad.right),
+            left: tf::LengthPercentage::length(pad_start),
+            right: tf::LengthPercentage::length(pad_end),
             top: tf::LengthPercentage::length(p.pad.top),
             bottom: tf::LengthPercentage::length(p.pad.bottom),
         },
         margin: taffy::geometry::Rect {
-            left: tf::LengthPercentageAuto::length(p.margin.left),
-            right: tf::LengthPercentageAuto::length(p.margin.right),
-            top: tf::LengthPercentageAuto::length(p.margin.top),
-            bottom: tf::LengthPercentageAuto::length(p.margin.bottom),
+            left: tf::LengthPercentageAuto::length(margin_left),
+            right: tf::LengthPercentageAuto::length(margin_right),
+            top: tf::LengthPercentageAuto::length(margin.top),
+            bottom: tf::LengthPercentageAuto::length(margin.bottom),
         },
         ..tf::Style::default()
     };
@@ -2486,9 +2572,19 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
     }
     if p.absolute {
         st.position = tf::Position::Absolute;
+        // From the left and the right of the box it is in, as it is drawn: `start` and `end`
+        // are the left and the right for a box laid out left to right, and the right and the
+        // left for one laid out right to left.
+        let left = p.left.or(if rtl { p.inset_end } else { p.inset_start });
+        let right = p.right.or(if rtl { p.inset_start } else { p.inset_end });
+        let (left, right) = if outer_rtl {
+            (right, left)
+        } else {
+            (left, right)
+        };
         st.inset = taffy::geometry::Rect {
-            left: inset(p.left),
-            right: inset(p.right),
+            left: inset(left),
+            right: inset(right),
             top: inset(p.top),
             bottom: inset(p.bottom),
         };
@@ -2529,15 +2625,32 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
         if parent.props.scroll.any() || parent.props.ease_height.is_some() {
             st.flex_shrink = 0.0;
         }
+        // The text of a one-line field that is set from the right in a box that is laid out
+        // from the left fills the line, so that it sits against the right edge of the field.
+        if matches!(n.props.part, Part::Text | Part::Placeholder)
+            && parent.props.part == Part::Viewport
+            && !n.rtl
+            && match n.dir {
+                Some(Direction::Rtl) => true,
+                Some(Direction::Ltr) => false,
+                _ => {
+                    n.props.text.as_deref().and_then(weft_text::first_strong)
+                        == Some(Direction::Rtl)
+                }
+            }
+        {
+            st.flex_grow = 1.0;
+        }
         if let Some(l) = parent.list.as_deref()
             && let Some(row) = l.pinned.filter(|_| l.pinned_id == Some(n.id))
         {
             let y =
                 (l.heights.offset(row) - l.heights.offset(l.first)) as f32 + parent.props.pad.top;
+            let (start, end) = crate::direction::pad_of(&parent.props, parent.rtl);
             st.position = tf::Position::Absolute;
             st.inset = taffy::geometry::Rect {
-                left: tf::LengthPercentageAuto::length(parent.props.pad.left),
-                right: tf::LengthPercentageAuto::length(parent.props.pad.right),
+                left: tf::LengthPercentageAuto::length(start),
+                right: tf::LengthPercentageAuto::length(end),
                 top: tf::LengthPercentageAuto::length(y),
                 bottom: tf::LengthPercentageAuto::auto(),
             };
@@ -2584,6 +2697,8 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
     }
 }
 
+/// Makes the flex tree of the subtree at `i`. `outer_rtl` is whether the box `i` is in is laid
+/// out right to left (false for the top of a tree: an overlay is placed on its own).
 fn build<S>(
     tree: &mut TaffyTree<usize>,
     nodes: &[Node<S>],
@@ -2591,9 +2706,10 @@ fn build<S>(
     viewport: (f32, f32),
     ids: &mut [taffy::NodeId],
     limits: &[RowLimit],
+    outer_rtl: bool,
 ) -> taffy::NodeId {
     let root = (i == 0).then_some(viewport);
-    let mut style = style_of(&nodes[i].props, root);
+    let mut style = style_of(&nodes[i].props, root, nodes[i].rtl, outer_rtl);
     adjust_style(nodes, i, &mut style, limits);
     let id = if nodes[i].props.text.is_some() {
         tree.new_leaf_with_context(style, i)
@@ -2602,7 +2718,7 @@ fn build<S>(
             .children
             .iter()
             .filter(|&&c| !nodes[c].leaving && nodes[c].props.overlay.is_none())
-            .map(|&c| build(tree, nodes, c, viewport, ids, limits))
+            .map(|&c| build(tree, nodes, c, viewport, ids, limits, nodes[i].rtl))
             .collect();
         tree.new_with_children(style, &kids)
     }
@@ -2611,7 +2727,10 @@ fn build<S>(
     id
 }
 
-/// Copies the placed boxes into the nodes and shapes the text to its final width.
+/// Copies the placed boxes into the nodes and shapes the text to its final width. `flip` is
+/// the width a box laid out right to left is mirrored about, when the box `i` is in one: the
+/// flex layout puts the start on the left, and the places of its children are turned about
+/// its middle here, which is the whole of what a right-to-left layout is.
 fn collect<S>(
     tree: &TaffyTree<usize>,
     nodes: &mut [Node<S>],
@@ -2621,23 +2740,39 @@ fn collect<S>(
     mono: rich::Families,
     i: usize,
     origin: Point,
+    flip: Option<f32>,
     ids: &[taffy::NodeId],
     touched: Option<&[bool]>,
 ) {
     let l = tree.layout(ids[i]).expect("every node was placed");
+    let x = match flip {
+        Some(width) => width - l.location.x - l.size.width,
+        None => l.location.x,
+    };
     let rect = Rect::new(
-        origin.x + l.location.x,
+        origin.x + x,
         origin.y + l.location.y,
         l.size.width,
         l.size.height,
     );
     let border = [l.border.top, l.border.right, l.border.bottom, l.border.left];
-    let padding = [
-        l.padding.top,
-        l.padding.right,
-        l.padding.bottom,
-        l.padding.left,
-    ];
+    // The padding is laid out with its start on the left, and drawn with it on the right.
+    let rtl = nodes[i].rtl;
+    let padding = if rtl {
+        [
+            l.padding.top,
+            l.padding.left,
+            l.padding.bottom,
+            l.padding.right,
+        ]
+    } else {
+        [
+            l.padding.top,
+            l.padding.right,
+            l.padding.bottom,
+            l.padding.left,
+        ]
+    };
     if let Some(t) = touched
         && !t[i]
         && nodes[i].rect == rect
@@ -2653,7 +2788,7 @@ fn collect<S>(
             fonts,
             stats,
             &mut caches[i],
-            &nodes[i].props,
+            &nodes[i],
             mono,
             Some(inner.max(0.0) + WRAP_SLACK),
         )
@@ -2663,7 +2798,12 @@ fn collect<S>(
             rect.x + border[3] + padding[3],
             rect.y + border[0] + padding[0],
         );
-        rich::geometry(fonts, &Spec::of(&nodes[i].props, mono), layout, at)
+        rich::geometry(
+            fonts,
+            &Spec::of(&nodes[i].props, para_dir(&nodes[i]), mono),
+            layout,
+            at,
+        )
     });
     let kids: Vec<usize> = nodes[i]
         .children
@@ -2704,6 +2844,25 @@ fn collect<S>(
         }
         return;
     }
+    // What a box laid out right to left turns its children about: its own width, or, for a
+    // view that scrolls sideways, the width of its content when that is more, so that the
+    // content runs on to the left of the start, where it is scrolled to.
+    let about = rtl.then(|| {
+        let n = &nodes[i];
+        if !n.props.scroll.x {
+            return l.size.width;
+        }
+        let reach = kids
+            .iter()
+            .map(|&c| {
+                let k = tree.layout(ids[c]).expect("every node was placed");
+                // Laid out with its start on the left, a child's margin at its end is the one
+                // that is drawn on its left.
+                k.location.x + k.size.width + nodes[c].margin.left
+            })
+            .fold(0.0, f32::max);
+        l.size.width.max(reach + l.padding.right + l.border.right)
+    });
     for c in kids {
         collect(
             tree,
@@ -2714,6 +2873,7 @@ fn collect<S>(
             mono,
             c,
             rect.origin(),
+            about,
             ids,
             touched,
         );

@@ -28,6 +28,18 @@ pub enum Motion {
     DocEnd,
     PageUp,
     PageDown,
+    /// One place to the left or right on the screen: in a right-to-left run that is the next or
+    /// previous grapheme. Needs `LineNav::visual_step`; without a `nav` it is `Left` or `Right`.
+    VisualLeft,
+    VisualRight,
+    /// The word to the left or right on the screen, as the paragraph the caret is in reads:
+    /// in a right-to-left paragraph the left word is the next one.
+    VisualWordLeft,
+    VisualWordRight,
+    /// The left or right end of the line on the screen: the end or the start of a line of a
+    /// right-to-left paragraph.
+    LineLeft,
+    LineRight,
 }
 
 /// What a delete removes.
@@ -52,6 +64,16 @@ pub trait LineNav {
     fn offset_at(&self, line: usize, x: f32) -> usize;
     /// Lines per page for PageUp/PageDown.
     fn page_lines(&self) -> usize;
+    /// The place the caret goes to one step to the left (`right` false) or right of `offset`
+    /// on the screen, going on to the next line at the end of one; `None` at the ends of the
+    /// text. Offsets are byte offsets in `text()`.
+    fn visual_step(&self, _offset: usize, _right: bool) -> Option<usize> {
+        None
+    }
+    /// Whether the paragraph holding byte `offset` is set right to left.
+    fn rtl_at(&self, _offset: usize) -> bool {
+        false
+    }
 }
 
 /// The grapheme boundary at or before `offset` in `text` (clamped to it).
@@ -356,6 +378,46 @@ impl EditBuffer {
             Motion::Right if !extend && !sel.is_empty() => sel.end,
             Motion::Left => self.prev_grapheme(head),
             Motion::Right => self.next_grapheme(head),
+            Motion::VisualLeft | Motion::VisualRight => {
+                let right = motion == Motion::VisualRight;
+                match nav {
+                    // A selection collapses to the end of it that is on that side.
+                    Some(n) if !extend && !sel.is_empty() => {
+                        let (a, b) = (sel.start, sel.end);
+                        if (n.x_of(a) <= n.x_of(b)) != right {
+                            a
+                        } else {
+                            b
+                        }
+                    }
+                    Some(n) => n.visual_step(head, right).unwrap_or(head),
+                    None if !extend && !sel.is_empty() => {
+                        if right {
+                            sel.end
+                        } else {
+                            sel.start
+                        }
+                    }
+                    None if right => self.next_grapheme(head),
+                    None => self.prev_grapheme(head),
+                }
+            }
+            Motion::VisualWordLeft | Motion::VisualWordRight => {
+                let right = motion == Motion::VisualWordRight;
+                if nav.is_some_and(|n| n.rtl_at(head)) == right {
+                    self.word_left(head)
+                } else {
+                    self.word_right(head)
+                }
+            }
+            Motion::LineLeft | Motion::LineRight => {
+                let right = motion == Motion::LineRight;
+                if nav.is_some_and(|n| n.rtl_at(head)) == right {
+                    self.line_start(head, nav)
+                } else {
+                    self.line_end(head, nav)
+                }
+            }
             Motion::WordLeft => self.word_left(head),
             Motion::WordRight => self.word_right(head),
             Motion::LineStart => self.line_start(head, nav),

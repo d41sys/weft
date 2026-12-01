@@ -194,7 +194,7 @@ impl<S: 'static> Tabs<S> {
                 .find(|&i| cx.is_focused(&names[i]))
                 .unwrap_or(selected);
             strip = strip.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
-                let Some(mv) = key_move(ev, Axis::Horizontal) else {
+                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
                     return false;
                 };
                 let Some(to) = reach(&choices, Some(from), mv) else {

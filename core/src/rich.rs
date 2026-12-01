@@ -15,7 +15,7 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use weft_base::{Color, Point, Radii, Rect, TextAlign, TextWrap};
+use weft_base::{Color, Direction, Point, Radii, Rect, TextAlign, TextWrap};
 use weft_gfx::{Cmd, Paint};
 use weft_text::{FontMetrics, FontSystem, LayoutOptions, TextLayout, TextRun, TextStyle};
 
@@ -245,16 +245,19 @@ pub(crate) struct Spec<'a> {
     /// The theme's family lists.
     pub fonts: Families,
     pub para: &'a Para,
+    /// The base direction of its paragraphs.
+    pub dir: Direction,
 }
 
 impl<'a> Spec<'a> {
-    pub(crate) fn of<S>(p: &'a Props<S>, fonts: Families) -> Spec<'a> {
+    pub(crate) fn of<S>(p: &'a Props<S>, dir: Direction, fonts: Families) -> Spec<'a> {
         Spec {
             text: p.text.as_deref().unwrap_or(""),
             size: p.font_size,
             weight: p.weight,
             fonts,
             para: &p.para,
+            dir,
         }
     }
 
@@ -305,6 +308,7 @@ impl<'a> Spec<'a> {
                 TextWrap::Word
             },
             align: self.para.align,
+            direction: self.dir,
             max_lines: self.para.max_lines,
             ellipsis: self.para.max_lines.is_some(),
         }
@@ -320,10 +324,13 @@ pub(crate) struct ShapeKey {
     fonts: Families,
     line_height: Option<f32>,
     align: TextAlign,
+    dir: Direction,
     max_lines: Option<u32>,
     no_wrap: bool,
     family: Family,
     letter_spacing: f32,
+    /// Some of the text is written right to left.
+    has_rtl: bool,
     /// `Some` for a rich paragraph.
     spans: Option<Vec<SpanShape>>,
 }
@@ -362,6 +369,7 @@ impl ShapeKey {
             && self.letter_spacing == spec.para.letter_spacing
             && self.line_height == spec.para.line_height
             && self.align == spec.para.align
+            && self.dir == spec.dir
             && self.max_lines == spec.para.max_lines
             && self.no_wrap == spec.para.no_wrap
             && match (&self.spans, &spec.para.spans) {
@@ -384,6 +392,10 @@ impl ShapeKey {
         self.letter_spacing = spec.para.letter_spacing;
         self.line_height = spec.para.line_height;
         self.align = spec.para.align;
+        self.dir = spec.dir;
+        self.has_rtl = spec.dir == Direction::Auto
+            && spec.para.align == TextAlign::Start
+            && weft_text::contains_rtl(spec.text);
         self.max_lines = spec.para.max_lines;
         self.no_wrap = spec.para.no_wrap;
         self.spans = spec
@@ -393,9 +405,16 @@ impl ShapeKey {
             .map(|s| s.iter().map(SpanShape::of).collect());
     }
 
-    /// Whether the lines sit where they do whatever the width: only left-aligned text does.
+    /// Whether the lines sit where they do whatever the width: only left-aligned text does,
+    /// and that is `Start` in a paragraph set left to right.
     pub(crate) fn width_free(&self) -> bool {
-        matches!(self.align, TextAlign::Start | TextAlign::Left)
+        match self.align {
+            TextAlign::Left => true,
+            TextAlign::Start => {
+                self.dir == Direction::Ltr || (self.dir == Direction::Auto && !self.has_rtl)
+            }
+            _ => false,
+        }
     }
 }
 

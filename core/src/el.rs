@@ -5,7 +5,7 @@ use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use weft_base::{BlendMode, Color, Point, Size};
+use weft_base::{BlendMode, Color, Direction, Point, Size};
 use weft_gfx::GradientStop;
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
@@ -61,6 +61,8 @@ pub struct DragEvent {
     pub at: Point,
     /// The size of that element's box.
     pub size: Size,
+    /// The element is laid out right to left.
+    pub rtl: bool,
 }
 
 /// The wheel or trackpad scrolling over an element, in logical px as the system reports it.
@@ -406,6 +408,18 @@ pub(crate) struct Props<S> {
     /// Room outside the box, which the layout leaves between it and its neighbours and the
     /// edges of its parent's content box.
     pub margin: Edges,
+    /// Room at the start and the end of the box (the left and the right, or the right and
+    /// the left in a right-to-left one), which takes the place of `pad` and `margin` there.
+    pub pad_start: Option<f32>,
+    pub pad_end: Option<f32>,
+    pub margin_start: Option<f32>,
+    pub margin_end: Option<f32>,
+    /// Where an absolute element is from the start and the end edge of its parent.
+    pub inset_start: Option<f32>,
+    pub inset_end: Option<f32>,
+    /// The direction this element and what is in it is laid out and set in; `None` follows the
+    /// element around it, and the window.
+    pub bidi: Option<Direction>,
     pub align: Option<Align>,
     /// Where this element sits on the cross axis of its parent, instead of what the parent says.
     pub align_self: Option<Align>,
@@ -552,6 +566,13 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             wrap: false,
             pad: Edges::all(0.0),
             margin: Edges::all(0.0),
+            pad_start: None,
+            pad_end: None,
+            margin_start: None,
+            margin_end: None,
+            inset_start: None,
+            inset_end: None,
+            bidi: None,
             align: None,
             align_self: None,
             justify: None,
@@ -811,6 +832,65 @@ impl<S> El<S> {
     #[track_caller]
     pub fn margin_edges(mut self, margin: Edges) -> Self {
         self.p().margin = margin;
+        self
+    }
+
+    /// Room inside the box at its start: the left, or the right when the box is laid out right
+    /// to left (see `dir`). It takes the place of the left (right) of `pad`.
+    #[track_caller]
+    pub fn pad_start(mut self, pad: f32) -> Self {
+        self.p().pad_start = Some(pad);
+        self
+    }
+
+    /// Room inside the box at its end: the right, or the left when it is laid out right to left.
+    #[track_caller]
+    pub fn pad_end(mut self, pad: f32) -> Self {
+        self.p().pad_end = Some(pad);
+        self
+    }
+
+    /// Room outside the box at its start (see `pad_start`).
+    #[track_caller]
+    pub fn margin_start(mut self, margin: f32) -> Self {
+        self.p().margin_start = Some(margin);
+        self
+    }
+
+    /// Room outside the box at its end (see `pad_end`).
+    #[track_caller]
+    pub fn margin_end(mut self, margin: f32) -> Self {
+        self.p().margin_end = Some(margin);
+        self
+    }
+
+    /// Where an absolute element is from the start edge of its parent: `left` in a box laid
+    /// out left to right, `right` in one laid out right to left.
+    #[track_caller]
+    pub fn start(mut self, v: f32) -> Self {
+        self.p().inset_start = Some(v);
+        self
+    }
+
+    /// Where an absolute element is from the end edge of its parent.
+    #[track_caller]
+    pub fn end(mut self, v: f32) -> Self {
+        self.p().inset_end = Some(v);
+        self
+    }
+
+    /// The direction this element and everything in it is laid out and set in, until an element
+    /// inside says another. `Ltr` and `Rtl` mirror what is in the box: a row runs from its
+    /// right, `Align::Start` and `Justify::Start` mean the right, the padding, margin and inset
+    /// of the start and the end (`pad_start`, `margin_end`, `start`) swap sides, a scroll bar goes
+    /// to the left, an overlay lines up by its anchor's right edge, and the paragraphs of text in
+    /// it start on the right. `Auto` takes the direction from the first strong letter of the
+    /// text in the box (not counting the text of fields, which is the person's). What the
+    /// window has not been told (`Runtime::set_direction`) is `Ltr` for layout, and each
+    /// paragraph of text follows its own letters.
+    #[track_caller]
+    pub fn dir(mut self, direction: Direction) -> Self {
+        self.p().bidi = Some(direction);
         self
     }
 

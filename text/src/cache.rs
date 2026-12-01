@@ -43,6 +43,7 @@ fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
     opts.max_width.map(f32::to_bits).hash(&mut h);
     opts.wrap.hash(&mut h);
     opts.align.hash(&mut h);
+    opts.direction.hash(&mut h);
     opts.max_lines.hash(&mut h);
     opts.ellipsis.hash(&mut h);
     h.finish()

@@ -303,7 +303,8 @@ impl<S: 'static> Runtime<S> {
                 .props
                 .overlay
                 .as_deref()
-                .map_or_else(Placement::default, |o| o.placement);
+                .map_or_else(Placement::default, |o| o.placement)
+                .rtl(nodes[i].rtl);
             let side = place_one(
                 nodes,
                 i,
@@ -348,7 +349,15 @@ fn place_one<S>(
         let mut tree: TaffyTree<usize> = TaffyTree::new();
         tree.disable_rounding();
         let mut ids = vec![taffy::NodeId::from(0u64); nodes.len()];
-        let root = build(&mut tree, nodes, i, (window.w, window.h), &mut ids, limits);
+        let root = build(
+            &mut tree,
+            nodes,
+            i,
+            (window.w, window.h),
+            &mut ids,
+            limits,
+            false,
+        );
         let mut style = tree.style(root).expect("the root has a style").clone();
         let own = &nodes[i].props;
         style.max_size = TSize {
@@ -406,6 +415,7 @@ fn place_one<S>(
                 mono,
                 i,
                 rect.origin(),
+                None,
                 &ids,
                 None,
             );

@@ -39,9 +39,47 @@ impl<S> Clone for Opts<S> {
     }
 }
 
+/// The words the blocks say for themselves, as the window's table has them.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Words {
+    pub copy: String,
+    pub copy_code: String,
+    pub code: String,
+    pub image: String,
+    pub image_alt: String,
+    /// How the numbers of an ordered list are written.
+    pub formats: weft::Formats,
+}
+
+impl Words {
+    pub fn of(cx: &weft::Cx) -> Words {
+        use weft::strings::key;
+        let strings = cx.strings();
+        Words {
+            formats: cx.formats().clone(),
+            copy: strings.get(key::CODE_COPY).to_string(),
+            copy_code: strings.get(key::CODE_COPY_NAME).to_string(),
+            code: strings.get(key::CODE).to_string(),
+            image: strings.get(key::IMAGE).to_string(),
+            image_alt: strings.get(key::IMAGE_ALT).to_string(),
+        }
+    }
+
+    /// What a picture is called: its description, with the table's words around it.
+    pub fn picture(&self, alt: &str) -> String {
+        let alt = alt.trim();
+        if alt.is_empty() {
+            self.image.clone()
+        } else {
+            self.image_alt.replace("{alt}", alt)
+        }
+    }
+}
+
 /// What is needed to make elements from a block.
 pub(crate) struct Ctx<'a, S> {
     pub t: &'a Theme,
+    pub w: &'a Words,
     pub opts: &'a Opts<S>,
     /// The colour of running text here: the body's, or a quote's.
     pub ink: weft::Color,
@@ -50,9 +88,10 @@ pub(crate) struct Ctx<'a, S> {
 }
 
 impl<'a, S> Ctx<'a, S> {
-    pub fn new(t: &'a Theme, opts: &'a Opts<S>) -> Ctx<'a, S> {
+    pub fn new(t: &'a Theme, w: &'a Words, opts: &'a Opts<S>) -> Ctx<'a, S> {
         Ctx {
             t,
+            w,
             opts,
             ink: t.colors.text_body,
             depth: 0,
@@ -62,6 +101,7 @@ impl<'a, S> Ctx<'a, S> {
     fn nested(&self, ink: weft::Color) -> Ctx<'a, S> {
         Ctx {
             t: self.t,
+            w: self.w,
             opts: self.opts,
             ink,
             depth: self.depth + 1,
@@ -92,7 +132,10 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
                     .background(t.code.surface);
             }
             if r.flags & IMAGE != 0 {
-                s = s.color(t.colors.text_muted).background(t.colors.sunken);
+                // The run holds the description; what stands for the picture is the table's.
+                s = span(cx.w.picture(&r.text))
+                    .color(t.colors.text_muted)
+                    .background(t.colors.sunken);
             }
             if let Some(url) = &r.link {
                 s = s.color(t.colors.accent).underline().link(url.as_ref());
@@ -180,7 +223,7 @@ fn picture_block<S: 'static>(i: &ImageBlock, key: String, cx: &Ctx<S>) -> El<S> 
         return runs_el(&i.fallback, t.text.md.size, t.text.md.line, cx, key);
     };
     let label = if i.alt.is_empty() {
-        "Image"
+        cx.w.image.as_str()
     } else {
         i.alt.as_str()
     };
@@ -364,13 +407,16 @@ fn list_item<S: 'static>(
     let t = cx.t;
     let mark = match (item.task, start) {
         (Some(done), _) => task_box(done, format!("{ik}/m"), cx),
-        (None, Some(n)) => text(format!("{}.", n + i as u64))
-            .key(format!("{ik}/m"))
-            .font_size(t.text.md.size)
-            .line_height(t.text.md.line)
-            .color(t.colors.text_muted)
-            .text_align(TextAlign::End)
-            .unselectable(),
+        (None, Some(n)) => text(format!(
+            "{}.",
+            cx.w.formats.number((n + i as u64) as f64, 0)
+        ))
+        .key(format!("{ik}/m"))
+        .font_size(t.text.md.size)
+        .line_height(t.text.md.line)
+        .color(t.colors.text_muted)
+        .text_align(TextAlign::End)
+        .unselectable(),
         (None, None) => text(["•", "◦", "▪"][cx.depth.min(2)])
             .key(format!("{ik}/m"))
             .font_size(t.text.md.size)
