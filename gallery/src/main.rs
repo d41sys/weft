@@ -231,6 +231,8 @@ pub struct Gallery {
     pub busy: bool,
     /// Icons: the round button shows the moon rather than the sun.
     pub moon: bool,
+    /// Motion: the ring and the tick are drawn.
+    pub drawn: bool,
     /// Rich text: the address of the link last pressed.
     pub link: Option<String>,
     /// Scrolling: the lines of the log, and what the sideways strip last said it shows.
@@ -353,6 +355,7 @@ impl Gallery {
             reduce: false,
             busy: false,
             moon: false,
+            drawn: false,
             link: None,
             lines: 18,
             strip: None,

@@ -9,6 +9,7 @@ use weft::{
 
 use crate::Gallery;
 use crate::kit::{View, caption, hover, section, tag, well};
+use crate::pages;
 
 /// A two-colour drawing: kept in a static, because an icon is parsed once and its bitmaps are
 /// kept by the icon, not by its source.
@@ -383,4 +384,5 @@ pub fn icons(s: &Gallery, t: &Theme) -> View {
         .child(colours(t))
         .child(originals(t))
         .child(in_buttons(s, t))
+        .child(pages::shapes(t))
 }

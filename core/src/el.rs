@@ -345,6 +345,13 @@ pub enum Gradient {
         center: Point,
         stops: Arc<[GradientStop]>,
     },
+    /// Turning round `center` (fractions of the box, as for `Radial`), clockwise, starting at
+    /// `angle` degrees clockwise from up: the stops run once round.
+    Conic {
+        center: Point,
+        angle: f32,
+        stops: Arc<[GradientStop]>,
+    },
 }
 
 /// Stops from `(offset, colour)` pairs: offsets held to 0 to 1 and never going back.
@@ -485,6 +492,10 @@ pub(crate) struct Props<S> {
     /// Drawn only while the pointer is over the element around it, or the focus is in it.
     pub reveal: bool,
     pub clip: bool,
+    /// `Some` for an element made by `path`: the shape it draws.
+    pub path: Option<Box<crate::vector::PathSpec>>,
+    /// The element and what is in it are cut to this path.
+    pub clip_path: Option<Box<crate::vector::ClipPathSpec>>,
     pub font_size: f32,
     pub weight: u16,
     pub color: Option<Color>,
@@ -646,6 +657,8 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             titlebar: false,
             reveal: false,
             clip: false,
+            path: None,
+            clip_path: None,
             font_size: 14.0,
             weight: 400,
             color: None,
@@ -1050,6 +1063,31 @@ impl<S> El<S> {
     ) -> Self {
         self.p().gradient = Some(Gradient::Radial {
             center: Point::new(x, y),
+            stops: stops_of(stops),
+        });
+        self
+    }
+
+    /// A colour that turns round the middle of the box, like the hand of a clock: the stops run
+    /// once round clockwise, from the top.
+    #[track_caller]
+    pub fn conic_gradient(self, stops: impl IntoIterator<Item = (f32, Color)>) -> Self {
+        self.conic_gradient_at(0.5, 0.5, 0.0, stops)
+    }
+
+    /// `conic_gradient` round a point given as fractions of the box, starting at `angle` degrees
+    /// clockwise from up.
+    #[track_caller]
+    pub fn conic_gradient_at(
+        mut self,
+        x: f32,
+        y: f32,
+        angle: f32,
+        stops: impl IntoIterator<Item = (f32, Color)>,
+    ) -> Self {
+        self.p().gradient = Some(Gradient::Conic {
+            center: Point::new(x, y),
+            angle,
             stops: stops_of(stops),
         });
         self

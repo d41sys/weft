@@ -592,6 +592,8 @@ pub(crate) struct Targets {
     pub fill: Option<Color>,
     pub border: Option<Color>,
     pub text: Option<Color>,
+    /// The part of the length of a path's line that is drawn: start and end, 0 to 1.
+    pub trim: (f32, f32),
 }
 
 /// What a node looks like away from the screen, as numbers.
@@ -637,6 +639,8 @@ pub(crate) struct Anim {
     fill: ColorChan,
     border: ColorChan,
     text: ColorChan,
+    trim_start: Chan,
+    trim_end: Chan,
     /// The look of being away from the screen, which a node entering or leaving moves between.
     away_opacity: Chan,
     away_dx: Chan,
@@ -662,6 +666,8 @@ impl Anim {
             fill: ColorChan::new(t.fill),
             border: ColorChan::new(t.border),
             text: ColorChan::new(t.text),
+            trim_start: Chan::new(t.trim.0, EPS_UNIT),
+            trim_end: Chan::new(t.trim.1, EPS_UNIT),
             away_opacity: Chan::new(away.opacity, EPS_UNIT),
             away_dx: Chan::new(away.offset.x, EPS_PX),
             away_dy: Chan::new(away.offset.y, EPS_PX),
@@ -688,6 +694,8 @@ impl Anim {
         self.fill.go(t.fill, motion, reduced);
         self.border.go(t.border, motion, reduced);
         self.text.go(t.text, motion, reduced);
+        self.trim_start.go(t.trim.0, motion, Fade, reduced);
+        self.trim_end.go(t.trim.1, motion, Fade, reduced);
     }
 
     /// Moves the look of being away from the screen toward `away`.
@@ -727,7 +735,12 @@ impl Anim {
         {
             f(c, Class::Move);
         }
-        for c in [&mut self.opacity, &mut self.away_opacity] {
+        for c in [
+            &mut self.opacity,
+            &mut self.away_opacity,
+            &mut self.trim_start,
+            &mut self.trim_end,
+        ] {
             f(c, Class::Fade);
         }
         for c in [&mut self.fill, &mut self.border, &mut self.text] {
@@ -777,6 +790,8 @@ impl Anim {
             &self.sy,
             &self.rot,
             &self.opacity,
+            &self.trim_start,
+            &self.trim_end,
             &self.away_opacity,
             &self.away_dx,
             &self.away_dy,
@@ -834,6 +849,11 @@ impl Anim {
 
     pub fn text(&self) -> Option<Color> {
         self.text.get()
+    }
+
+    /// The part of the length of a path's line that is drawn, as it is moving.
+    pub fn trim(&self) -> (f32, f32) {
+        (self.trim_start.value, self.trim_end.value)
     }
 }
 

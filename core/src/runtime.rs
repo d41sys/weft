@@ -2184,8 +2184,17 @@ impl<S: 'static> Runtime<S> {
         }
         if let Some(l) = &p.label {
             obj.insert("label".into(), json!(l));
-        } else if p.icon.is_some() {
+        } else if p.icon.is_some() || p.path.is_some() {
             obj.insert("decorative".into(), json!(true));
+        }
+        if p.path.is_some() {
+            // How much of its line is drawn now, while it moves too.
+            let (start, end) = n.anim.as_ref().map_or_else(
+                || p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
+                |a| a.trim(),
+            );
+            obj.insert("trim_start".into(), json!(start));
+            obj.insert("trim_end".into(), json!(end));
         }
         if let Some(t) = &p.text {
             obj.insert("text".into(), json!(t));
@@ -2552,6 +2561,7 @@ impl<S: 'static> Runtime<S> {
                 .text
                 .is_some()
                 .then(|| paint::text_color(n, self.theme.scheme.is_dark())),
+            trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
         }
     }
 

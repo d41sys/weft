@@ -51,6 +51,8 @@ struct Look {
     fill: Option<Color>,
     border: Option<Color>,
     text: Color,
+    /// The part of the length of a path's line that is drawn.
+    trim: (f32, f32),
 }
 
 fn look<S>(n: &Node<S>, dark: bool, disabled: bool) -> Look {
@@ -65,6 +67,7 @@ fn look<S>(n: &Node<S>, dark: bool, disabled: bool) -> Look {
             fill: a.fill(),
             border: a.border(),
             text: a.text().unwrap_or_else(|| text_color(n, dark)),
+            trim: a.trim(),
         },
         None => Look {
             rect,
@@ -74,6 +77,7 @@ fn look<S>(n: &Node<S>, dark: bool, disabled: bool) -> Look {
             fill: fill_target(n, disabled),
             border: p.border.map(|(_, c)| c),
             text: text_color(n, dark),
+            trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
         },
     }
 }
@@ -204,7 +208,7 @@ const BACKDROP_LAYER: u64 = 1 << 40;
 const MATERIAL_LAYER: u64 = 1 << 41;
 
 /// The paint of a gradient over `rect`.
-fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
+pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
     match g {
         Gradient::Linear { angle, stops } => {
             // The line goes through the middle of the box and is long enough that the corners
@@ -232,6 +236,16 @@ fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
                 repeat: false,
             }
         }
+        Gradient::Conic {
+            center,
+            angle,
+            stops,
+        } => Paint::Conic {
+            center: Point::new(rect.x + center.x * rect.w, rect.y + center.y * rect.h),
+            start: angle.to_radians(),
+            stops: Arc::clone(stops),
+            repeat: false,
+        },
     }
 }
 
@@ -337,6 +351,12 @@ fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
     let n = &nodes[i];
     let (rect, _) = n.shape();
     let mut r = rect;
+    if let Some(spec) = n.props.path.as_deref() {
+        let reach = spec.reach(rect);
+        if reach > 0.0 {
+            r = r.union(&rect.outset(reach));
+        }
+    }
     for s in n.props.shadows.iter().filter(|s| !s.inset) {
         let reach = s.blur + s.spread.max(0.0);
         let sh = Rect::new(
@@ -447,6 +467,9 @@ fn node<S>(
             backdrop: Vec::new(),
         }));
     }
+    if let Some(spec) = p.clip_path.as_deref() {
+        cmds.push(crate::vector::clip_command(spec, rect));
+    }
     // The first shadow is on top, so the last is drawn first.
     for s in p.shadows.iter().rev().filter(|s| !s.inset) {
         cmds.push(Cmd::Shadow {
@@ -524,6 +547,15 @@ fn node<S>(
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
         icon::draw(paint, inner, look.text, n.rtl, ctx.scale, icons, cmds);
+    }
+    if let Some(spec) = p.path.as_deref() {
+        let inner = Rect::new(
+            rect.x + n.border[3] + n.padding[3],
+            rect.y + n.border[0] + n.padding[0],
+            rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
+            rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
+        );
+        cmds.extend(crate::vector::command(spec, inner, look.trim));
     }
     if p.image.is_some() {
         let inner = Rect::new(
@@ -628,6 +660,9 @@ fn node<S>(
     }
     if n.clips() {
         cmds.push(Cmd::PopClip);
+    }
+    if p.clip_path.is_some() {
+        cmds.push(Cmd::PopPathClip);
     }
     if ctx.ring == Some(i) && !p.field.as_deref().is_some_and(|f| f.plain) {
         let color = p.focus_ring.unwrap_or_else(|| {

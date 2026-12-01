@@ -3,6 +3,7 @@
 use weft::{Align, BlendMode, Color, ColorExt, Shadow, Theme, col, el, row, text};
 
 use crate::kit::{View, caption, ink_on, section, tag, tile};
+use crate::pages;
 
 /// A demo box with its name under it.
 fn labelled(t: &Theme, name: &str, shape: View) -> View {
@@ -383,10 +384,31 @@ fn gradients(t: &Theme) -> View {
                             .radial_gradient([(0.0, c.on_accent), (1.0, c.accent)]),
                     )),
             )
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .child(swatch(
+                        "grad-conic",
+                        "conic",
+                        el().conic_gradient([(0.0, c.accent), (0.5, c.success), (1.0, c.accent)]),
+                    ))
+                    .child(labelled(
+                        t,
+                        "a slow gradient, 8 levels over 200 px",
+                        el().key("grad-dither")
+                            .size(204.0, 64.0)
+                            .radius(t.radii.medium)
+                            .linear_gradient(
+                                90.0,
+                                [(0.0, Color::hex(0x303030)), (1.0, Color::hex(0x383838))],
+                            ),
+                    )),
+            )
             .child(caption(
                 t,
                 "linear_gradient(angle, stops) runs clockwise from up: 0° is up, 90° to the right. \
-                 radial_gradient starts at the middle and reaches the farthest corner.",
+                 radial_gradient starts at the middle and reaches the farthest corner; \
+                 conic_gradient turns round it. All are dithered, so a slow one has no steps.",
             )),
     )
 }
@@ -523,6 +545,7 @@ pub fn surfaces(t: &Theme) -> View {
                 .child(borders(t))
                 .child(shadows(t))
                 .child(clipping(t))
+                .child(pages::clips(t))
                 .child(inset(t))
                 .child(glass_and_transforms(t)),
         )

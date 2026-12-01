@@ -141,6 +141,7 @@ mod themefile;
 mod trace;
 mod trailing;
 mod tree_text;
+mod vector;
 mod window;
 mod zoom;
 
@@ -192,10 +193,12 @@ pub use theme::{
 };
 pub use themefile::ThemeFileError;
 pub use trace::OverBudget;
+pub use vector::path;
 pub use weft_base::{
     BlendMode, Color, CountingAlloc, Direction, HeapUse, Point, Rect, Size, TextAlign, heap_use,
 };
 pub use weft_edit::Mark;
+pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::Dragged;
 pub use weft_platform::{

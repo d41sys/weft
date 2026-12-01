@@ -6,6 +6,7 @@ use weft::{Act, Align, Cx, Justify, Repeat, Role, Theme, Transition, col, el, ro
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch, tag};
+use crate::pages;
 
 const ROW_H: f32 = 44.0;
 const MAX_ROWS: usize = 5;
@@ -284,7 +285,8 @@ pub fn motion(s: &Gallery, cx: &Cx) -> View {
                 .gap(t.spacing.s4)
                 .child(curves(s, t, reduced))
                 .child(breathing(s, t))
-                .child(reduced_motion(s, cx, reduced)),
+                .child(reduced_motion(s, cx, reduced))
+                .child(pages::trims(s, t)),
         )
         .child(col().w(340.0).shrink(0.0).child(list(s, t, reduced)))
 }

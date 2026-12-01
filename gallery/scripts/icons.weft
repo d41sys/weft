@@ -52,3 +52,18 @@ expect ib-mode-icon w = 20
 press ib-mode
 settle
 expect ib-mode label = Showing the sun
+
+# Paths: fills of two rules, curves, an arc, a gradient, dashes and dots, joins and caps. Each
+# is a box of 64 with the drawing fitted in it. (The window is made tall enough to show them.)
+size 1100 1800
+settle
+expect path-nonzero w = 64
+expect path-nonzero h = 64
+expect path-heart w = 64
+expect path-dashed w = 64
+expect path-cap-round h = 64
+expect path-nonzero label = ""
+snapshot icons-paths-light
+dark on
+settle
+snapshot icons-paths-dark
