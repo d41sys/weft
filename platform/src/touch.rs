@@ -704,7 +704,9 @@ mod tests {
     fn the_scene_is_asked_what_a_finger_drags_only_for_the_first_finger() {
         let mut t = Panel::default();
         t.touch(1, Started, p(0.0, 0.0), 0.0, |_| false);
-        t.touch(2, Started, p(10.0, 0.0), 0.0, |_| panic!("asked for a second finger"));
+        t.touch(2, Started, p(10.0, 0.0), 0.0, |_| {
+            panic!("asked for a second finger")
+        });
     }
 
     #[test]
@@ -756,7 +758,13 @@ mod tests {
         let mut t = Panel::default();
         plain(&mut t, 1, Started, p(100.0, 100.0), 0.0);
         for i in 1..=6 {
-            plain(&mut t, 1, Moved, p(100.0, 100.0 + 30.0 * i as f32), 0.016 * i as f64);
+            plain(
+                &mut t,
+                1,
+                Moved,
+                p(100.0, 100.0 + 30.0 * i as f32),
+                0.016 * i as f64,
+            );
         }
         plain(&mut t, 2, Started, p(200.0, 280.0), 0.1);
         plain(&mut t, 2, Ended, p(200.0, 280.0), 0.12);

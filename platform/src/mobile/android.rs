@@ -15,10 +15,10 @@
 
 use std::sync::OnceLock;
 
-pub use winit::platform::android::activity::AndroidApp;
-use winit::platform::android::activity::input::{TextInputState, TextSpan};
 use jni::objects::{JObject, JString, JValue};
 use jni::{JNIEnv, JavaVM};
+pub use winit::platform::android::activity::AndroidApp;
+use winit::platform::android::activity::input::{TextInputState, TextSpan};
 
 use crate::insets::{AndroidInsets, Insets};
 use crate::settings::SystemSettings;
@@ -112,7 +112,12 @@ pub(crate) fn clipboard_text() -> Option<String> {
             return Ok(None);
         }
         let clip = env
-            .call_method(&manager, "getPrimaryClip", "()Landroid/content/ClipData;", &[])?
+            .call_method(
+                &manager,
+                "getPrimaryClip",
+                "()Landroid/content/ClipData;",
+                &[],
+            )?
             .l()?;
         if clip.is_null() {
             return Ok(None);
@@ -276,7 +281,10 @@ pub(crate) fn share(item: &Share) -> bool {
 
 /// An `int` getter of the insets object, or 0 for a method this Android has not got.
 fn inset(env: &mut JNIEnv<'_>, insets: &JObject<'_>, getter: &str) -> i32 {
-    match env.call_method(insets, getter, "()I", &[]).and_then(|v| v.i()) {
+    match env
+        .call_method(insets, getter, "()I", &[])
+        .and_then(|v| v.i())
+    {
         Ok(v) => v,
         Err(_) => {
             let _ = env.exception_clear();

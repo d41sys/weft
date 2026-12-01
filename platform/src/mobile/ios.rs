@@ -82,8 +82,10 @@ fn on_main(f: impl FnOnce(MainThreadMarker) + Send + 'static) {
     }
     let f = std::sync::Mutex::new(Some(f));
     let block = RcBlock::new(move || {
-        if let (Some(f), Some(mtm)) = (f.lock().ok().and_then(|mut f| f.take()), MainThreadMarker::new())
-        {
+        if let (Some(f), Some(mtm)) = (
+            f.lock().ok().and_then(|mut f| f.take()),
+            MainThreadMarker::new(),
+        ) {
             f(mtm);
         }
     });

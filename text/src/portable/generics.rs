@@ -76,7 +76,12 @@ pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
         Generic::System => &["Roboto", "Noto Sans", "Droid Sans", "Open Sans"],
         Generic::Rounded => &["Google Sans", "Google Sans Text", "Roboto", "Noto Sans"],
         Generic::Serif => &["Noto Serif", "Droid Serif", "Source Serif 4"],
-        Generic::Mono => &["Roboto Mono", "Droid Sans Mono", "Cutive Mono", "Noto Sans Mono"],
+        Generic::Mono => &[
+            "Roboto Mono",
+            "Droid Sans Mono",
+            "Cutive Mono",
+            "Noto Sans Mono",
+        ],
         Generic::Cursive => &["Dancing Script", "Cursive", "Noto Serif"],
         Generic::Fantasy => &["Roboto Condensed", "Noto Sans"],
         Generic::Emoji => EMOJI,

@@ -462,6 +462,8 @@ mod tests {
         );
     }
 
+    // A selection with its ends the other way round is what the test is about.
+    #[allow(clippy::reversed_empty_ranges)]
     #[test]
     fn a_keyboard_positions_in_bytes_are_units_of_the_scene() {
         // "é" is two bytes and one unit; the emoji four bytes and two units.
@@ -476,7 +478,10 @@ mod tests {
         assert_eq!(Snapshot::from_bytes("é", 1..99, None).selection, 0..1);
         // And back.
         let s = Snapshot::from_bytes("é😀x", 0..0, None);
-        assert_eq!([0, 1, 2, 3, 4, 99].map(|u| s.byte_of(u)), [0, 2, 2, 6, 7, 7]);
+        assert_eq!(
+            [0, 1, 2, 3, 4, 99].map(|u| s.byte_of(u)),
+            [0, 2, 2, 6, 7, 7]
+        );
     }
 
     /// A keyboard that holds a document and says it back after it edits it.
@@ -493,15 +498,15 @@ mod tests {
         assert_eq!(given, snap("hi ", 3, None));
 
         // n, ni, then the candidate.
-        for (typed, caret, compose) in [
-            ("hi n", 4, Some(3..4)),
-            ("hi ni", 5, Some(3..5)),
-        ] {
+        for (typed, caret, compose) in [("hi n", 4, Some(3..4)), ("hi ni", 5, Some(3..5))] {
             let back = keyboard_types(&mut link, &mut field, snap(typed, caret, compose.clone()));
             assert!(back.is_none(), "the field took it as it was");
             assert_eq!(string(&field.doc), typed);
             assert_eq!(field.compose, compose);
-            assert!(field.changes.is_empty(), "a composition is not yet a change");
+            assert!(
+                field.changes.is_empty(),
+                "a composition is not yet a change"
+            );
         }
         let back = keyboard_types(&mut link, &mut field, snap("hi 你", 4, None));
         assert!(back.is_none());

@@ -165,8 +165,8 @@ pub use clipboard::{
 pub use drag::materialize;
 pub use drag::{DragItem, DragOut, Dragged, DropAction};
 pub use files::{
-    OpenOptions, SaveOptions, file_icon, open_folder, open_panel, open_url, preview_file, share_text,
-    read_file, reveal_in_file_manager, save_panel, url_is_openable,
+    OpenOptions, SaveOptions, file_icon, open_folder, open_panel, open_url, preview_file,
+    read_file, reveal_in_file_manager, save_panel, share_text, url_is_openable,
 };
 pub use frames::{Pacing, Vsync};
 pub use front::{Step, WindowState, steps};

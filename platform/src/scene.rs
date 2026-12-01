@@ -1154,9 +1154,9 @@ impl Win {
         );
         let now = self.epoch.elapsed().as_secs_f64();
         let scene = Rc::clone(&self.scene);
-        let actions = self
-            .panel
-            .touch(event.id, event.phase, at, now, |p| scene.borrow().touch_drags(p));
+        let actions = self.panel.touch(event.id, event.phase, at, now, |p| {
+            scene.borrow().touch_drags(p)
+        });
         self.run_touch(actions);
     }
 

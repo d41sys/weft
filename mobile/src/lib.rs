@@ -60,7 +60,14 @@ const LINK: &str = "https://example.com";
 
 fn title(i: usize) -> String {
     const PLACES: [&str; 8] = [
-        "Harbour", "Orchard", "Quarry", "Meadow", "Lighthouse", "Market", "Ridge", "Station",
+        "Harbour",
+        "Orchard",
+        "Quarry",
+        "Meadow",
+        "Lighthouse",
+        "Market",
+        "Ridge",
+        "Station",
     ];
     format!("{} {}", PLACES[i % PLACES.len()], i / PLACES.len() + 1)
 }
@@ -87,8 +94,7 @@ fn page(cx: &Cx, body: El<App>) -> El<App> {
 fn button(cx: &Cx, key: &str, label: &str) -> El<App> {
     let t = cx.theme();
     let c = &t.colors;
-    el()
-        .key(key)
+    el().key(key)
         .role(Role::Button)
         .label(label)
         .h(48.0)
@@ -182,7 +188,11 @@ fn list_screen(cx: &Cx, s: &App) -> El<App> {
                     } else {
                         s.pinned.push(i);
                     }
-                    s.said = format!("{} {}", title(i), if pinned { "unpinned" } else { "pinned" });
+                    s.said = format!(
+                        "{} {}",
+                        title(i),
+                        if pinned { "unpinned" } else { "pinned" }
+                    );
                 }),
                 MenuItem::separator(),
                 MenuItem::new("Share").on_press_with(move |s: &mut App, a| {

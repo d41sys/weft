@@ -207,14 +207,14 @@ mod tests {
         assert_eq!(safe.with_keyboard(300.0).bottom, 300.0);
         assert_eq!(safe.with_keyboard(10.0).bottom, 34.0);
         let free = safe.inside(Size::new(390.0, 844.0));
-        assert_eq!(
-            (free.x, free.y, free.w, free.h),
-            (0.0, 47.0, 390.0, 763.0)
-        );
+        assert_eq!((free.x, free.y, free.w, free.h), (0.0, 47.0, 390.0, 763.0));
     }
 
     #[test]
     fn nonsense_from_a_system_is_no_room() {
-        assert_eq!(Insets::new(-3.0, f32::NAN, f32::INFINITY, 4.0), Insets::new(0.0, 0.0, 0.0, 4.0));
+        assert_eq!(
+            Insets::new(-3.0, f32::NAN, f32::INFINITY, 4.0),
+            Insets::new(0.0, 0.0, 0.0, 4.0)
+        );
     }
 }

@@ -27,13 +27,13 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject, AnyProtocol, Bool, ClassBuilder, Sel};
 use objc2::{class, msg_send, msg_send_id, sel};
 use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString};
-use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use weft_base::Rect;
+use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
-use crate::{KeyEvent, Mods};
 use crate::scene::Scene;
 use crate::softkeys::{Document, SceneDocument, Snapshot};
+use crate::{KeyEvent, Mods};
 
 /// The window's keyboard view as the host names it. There is one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -199,8 +199,7 @@ fn nsstring(s: &str) -> *mut AnyObject {
 }
 
 fn field_class() -> &'static AnyClass {
-    let mut b =
-        ClassBuilder::new("WeftTextInput", class!(UIView)).expect("the class name is free");
+    let mut b = ClassBuilder::new("WeftTextInput", class!(UIView)).expect("the class name is free");
     b.add_ivar::<*mut AnyObject>("delegate");
     b.add_ivar::<*mut AnyObject>("tokenizer");
     if let Some(p) = AnyProtocol::get("UITextInput") {
@@ -290,7 +289,9 @@ fn field_class() -> &'static AnyClass {
     extern "C" fn set_marked_style(_: &AnyObject, _: Sel, _: *const AnyObject) {}
     extern "C" fn set_marked_text(_: &AnyObject, _: Sel, text: *const NSString, selected: NSRange) {
         // SAFETY: the keyboard passes a string or nothing.
-        let text = unsafe { text.as_ref() }.map(|t| t.to_string()).unwrap_or_default();
+        let text = unsafe { text.as_ref() }
+            .map(|t| t.to_string())
+            .unwrap_or_default();
         let sel = selected.location..selected.location + selected.length;
         with_doc(|doc, _| {
             if text.is_empty() {
@@ -465,23 +466,50 @@ fn field_class() -> &'static AnyClass {
     // SAFETY: each signature is the one the protocol declares for the selector (object arguments
     // and results are object pointers; NSInteger is `isize`; the structs are CGRect and CGPoint).
     unsafe {
-        b.add_method(sel!(canBecomeFirstResponder), can_become as extern "C" fn(_, _) -> _);
+        b.add_method(
+            sel!(canBecomeFirstResponder),
+            can_become as extern "C" fn(_, _) -> _,
+        );
         b.add_method(sel!(hasText), has_text as extern "C" fn(_, _) -> _);
         b.add_method(sel!(insertText:), insert_text as extern "C" fn(_, _, _));
         b.add_method(sel!(deleteBackward), delete_backward as extern "C" fn(_, _));
-        b.add_method(sel!(textInRange:), text_in_range as extern "C" fn(_, _, _) -> _);
-        b.add_method(sel!(replaceRange:withText:), replace_range as extern "C" fn(_, _, _, _));
-        b.add_method(sel!(selectedTextRange), selected_range as extern "C" fn(_, _) -> _);
-        b.add_method(sel!(setSelectedTextRange:), set_selected_range as extern "C" fn(_, _, _));
-        b.add_method(sel!(markedTextRange), marked_range as extern "C" fn(_, _) -> _);
-        b.add_method(sel!(markedTextStyle), marked_style as extern "C" fn(_, _) -> _);
-        b.add_method(sel!(setMarkedTextStyle:), set_marked_style as extern "C" fn(_, _, _));
+        b.add_method(
+            sel!(textInRange:),
+            text_in_range as extern "C" fn(_, _, _) -> _,
+        );
+        b.add_method(
+            sel!(replaceRange:withText:),
+            replace_range as extern "C" fn(_, _, _, _),
+        );
+        b.add_method(
+            sel!(selectedTextRange),
+            selected_range as extern "C" fn(_, _) -> _,
+        );
+        b.add_method(
+            sel!(setSelectedTextRange:),
+            set_selected_range as extern "C" fn(_, _, _),
+        );
+        b.add_method(
+            sel!(markedTextRange),
+            marked_range as extern "C" fn(_, _) -> _,
+        );
+        b.add_method(
+            sel!(markedTextStyle),
+            marked_style as extern "C" fn(_, _) -> _,
+        );
+        b.add_method(
+            sel!(setMarkedTextStyle:),
+            set_marked_style as extern "C" fn(_, _, _),
+        );
         b.add_method(
             sel!(setMarkedText:selectedRange:),
             set_marked_text as extern "C" fn(_, _, _, _),
         );
         b.add_method(sel!(unmarkText), unmark as extern "C" fn(_, _));
-        b.add_method(sel!(beginningOfDocument), beginning as extern "C" fn(_, _) -> _);
+        b.add_method(
+            sel!(beginningOfDocument),
+            beginning as extern "C" fn(_, _) -> _,
+        );
         b.add_method(sel!(endOfDocument), end as extern "C" fn(_, _) -> _);
         b.add_method(
             sel!(textRangeFromPosition:toPosition:),
@@ -504,7 +532,10 @@ fn field_class() -> &'static AnyClass {
             offset_from as extern "C" fn(_, _, _, _) -> _,
         );
         b.add_method(sel!(inputDelegate), delegate as extern "C" fn(_, _) -> _);
-        b.add_method(sel!(setInputDelegate:), set_delegate as extern "C" fn(_, _, _));
+        b.add_method(
+            sel!(setInputDelegate:),
+            set_delegate as extern "C" fn(_, _, _),
+        );
         b.add_method(sel!(tokenizer), tokenizer as extern "C" fn(_, _) -> _);
         b.add_method(
             sel!(positionWithinRange:farthestInDirection:),
@@ -522,14 +553,26 @@ fn field_class() -> &'static AnyClass {
             sel!(setBaseWritingDirection:forRange:),
             set_writing_direction as extern "C" fn(_, _, _, _),
         );
-        b.add_method(sel!(firstRectForRange:), first_rect as extern "C" fn(_, _, _) -> _);
-        b.add_method(sel!(caretRectForPosition:), caret_for as extern "C" fn(_, _, _) -> _);
+        b.add_method(
+            sel!(firstRectForRange:),
+            first_rect as extern "C" fn(_, _, _) -> _,
+        );
+        b.add_method(
+            sel!(caretRectForPosition:),
+            caret_for as extern "C" fn(_, _, _) -> _,
+        );
         b.add_method(
             sel!(selectionRectsForRange:),
             selection_rects as extern "C" fn(_, _, _) -> _,
         );
-        b.add_method(sel!(characterRangeAtPoint:), range_at_point as extern "C" fn(_, _, _) -> _);
-        b.add_method(sel!(closestPositionToPoint:), closest_point as extern "C" fn(_, _, _) -> _);
+        b.add_method(
+            sel!(characterRangeAtPoint:),
+            range_at_point as extern "C" fn(_, _, _) -> _,
+        );
+        b.add_method(
+            sel!(closestPositionToPoint:),
+            closest_point as extern "C" fn(_, _, _) -> _,
+        );
         b.add_method(
             sel!(closestPositionToPoint:withinRange:),
             closest_point_in as extern "C" fn(_, _, _, _) -> _,
