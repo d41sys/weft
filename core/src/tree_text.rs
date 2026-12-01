@@ -53,6 +53,7 @@ const FIELDS: &[(&str, &str)] = &[
     ("side", "side"),
     ("tooltip", "tip"),
     ("drop_over", "drop"),
+    ("drop_rejected", "nodrop"),
 ];
 
 /// Fields written by a line of their own kind rather than as `name=value`.

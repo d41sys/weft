@@ -6,20 +6,34 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use weft_base::Point;
-use weft_platform::KeyEvent;
+use weft_platform::{Dragged, KeyEvent};
 
 use super::Runtime;
 use crate::act::Act;
-use crate::drops::{DropEvent, DropPhase};
-use crate::files::{FileChoice, PanelOptions, PanelRequest};
+use crate::drops::{DropAction, DropEvent, DropPayload, DropPhase};
+use crate::files::{FileAction, FileChoice, PanelOptions, PanelRequest};
 use crate::keep::NodeId;
 use crate::shortcuts::Shortcuts;
 
-/// A drag of files over the window: what is dragged and the elements with an `on_drop` that the
-/// pointer is over.
+/// A drag from another program over the window: what is dragged, the elements with an `on_drop`
+/// that take it and that the pointer is over, and the ones that refuse it.
 pub(super) struct FileDrag {
-    paths: Vec<PathBuf>,
+    dragged: Dragged,
+    payload: DropPayload,
     pub(super) over: Vec<NodeId>,
+    /// The `on_drop` elements that refuse the drag, when no element under the pointer takes it.
+    pub(super) rejected: Vec<NodeId>,
+}
+
+impl FileDrag {
+    fn new(dragged: &Dragged) -> FileDrag {
+        FileDrag {
+            dragged: dragged.clone(),
+            payload: DropPayload::from_dragged(dragged),
+            over: Vec::new(),
+            rejected: Vec::new(),
+        }
+    }
 }
 
 impl<S: 'static> Runtime<S> {
@@ -98,6 +112,24 @@ impl<S: 'static> Runtime<S> {
         }
     }
 
+    /// What this runtime was asked to do with paths in the file manager, in order, when it does
+    /// not use the system's files.
+    pub fn file_actions(&self) -> &[(FileAction, PathBuf)] {
+        &self.file_actions
+    }
+
+    pub(super) fn file_action(&mut self, what: FileAction, path: PathBuf) {
+        if self.system_files {
+            match what {
+                FileAction::Reveal => weft_platform::reveal_in_file_manager(&path),
+                FileAction::OpenFolder => weft_platform::open_folder(&path),
+                FileAction::Preview => weft_platform::preview_file(&path),
+            };
+        } else {
+            self.file_actions.push((what, path));
+        }
+    }
+
     pub(super) fn open_link(&mut self, url: String) {
         if !weft_platform::url_is_openable(&url) {
             return;
@@ -126,14 +158,18 @@ impl<S: 'static> Runtime<S> {
     /// Call it again when the pointer moves. The `on_drop` elements under it hear
     /// `DropPhase::Enter` when it comes on them and `Leave` when it goes off.
     pub fn drop_over(&mut self, paths: &[PathBuf], x: f32, y: f32) {
+        self.drop_payload_over(&Dragged::Files(paths.to_vec()), x, y);
+    }
+
+    /// `drop_over` for what a page is given as well: text, an address, a picture.
+    pub fn drop_payload_over(&mut self, dragged: &Dragged, x: f32, y: f32) {
         self.ensure_layout();
         let at = Point::new(x, y);
         let path = self.path_at(at);
-        let drag = self.file_drag.get_or_insert_with(|| FileDrag {
-            paths: Vec::new(),
-            over: Vec::new(),
-        });
-        drag.paths = paths.to_vec();
+        match &mut self.file_drag {
+            Some(d) if d.dragged == *dragged => {}
+            slot => *slot = Some(FileDrag::new(dragged)),
+        }
         self.drag_follow(&path, at);
     }
 
@@ -142,85 +178,123 @@ impl<S: 'static> Runtime<S> {
         self.drag_end(Point::ZERO);
     }
 
-    /// Files were let go at `(x, y)`. The innermost `on_drop` element there hears
-    /// `DropPhase::Drop`, and then the ones that had `Enter` hear `Leave`. True when one took
-    /// them.
+    /// Files were let go at `(x, y)`. The innermost `on_drop` element there that takes them
+    /// hears `DropPhase::Drop`, and then the ones that had `Enter` hear `Leave`. True when one
+    /// took them.
     pub fn drop_files(&mut self, paths: Vec<PathBuf>, x: f32, y: f32) -> bool {
+        self.drop_payload(Dragged::Files(paths), x, y)
+    }
+
+    /// `drop_files` for what a page is given as well.
+    pub fn drop_payload(&mut self, dragged: Dragged, x: f32, y: f32) -> bool {
         self.ensure_layout();
         let at = Point::new(x, y);
         let path = self.path_at(at);
-        self.file_drag = Some(FileDrag {
-            paths: paths.clone(),
-            over: Vec::new(),
-        });
+        self.file_drag = Some(FileDrag::new(&dragged));
         self.drag_follow(&path, at);
-        let target = path
-            .iter()
-            .rev()
-            .find_map(|&i| self.nodes[i].props.on_drop.clone());
-        let taken = target.is_some();
-        if let Some(h) = target {
-            let ev = DropEvent {
-                phase: DropPhase::Drop,
-                paths,
-                at,
-            };
-            self.act(|s, a| h(s, a, &ev));
+        let target = self
+            .file_drag
+            .as_ref()
+            .and_then(|d| d.over.last().copied())
+            .and_then(|id| self.index_of(id));
+        if let Some(i) = target {
+            self.tell_drop(&[self.nodes[i].id], DropPhase::Drop, at);
         }
         self.drag_end(at);
-        taken
+        target.is_some()
+    }
+
+    /// What a drop of the drag over the window would be now: the action of the innermost element
+    /// that takes it. `None` when none does.
+    pub fn drop_action(&self) -> Option<DropAction> {
+        let drag = self.file_drag.as_ref()?;
+        let i = self.index_of(*drag.over.last()?)?;
+        self.action_of(i, &drag.payload)
+    }
+
+    /// What element `i` does with `payload`: `None` when it refuses it.
+    fn action_of(&self, i: usize, payload: &DropPayload) -> Option<DropAction> {
+        match &self.nodes[i].props.drop_accepts {
+            Some(f) => f(payload),
+            None => Some(DropAction::Copy),
+        }
     }
 
     /// Tells the elements that the drag came on or went off them, given where it is now.
     fn drag_follow(&mut self, path: &[usize], at: Point) {
-        let now: Vec<NodeId> = path
-            .iter()
-            .filter(|&&i| self.nodes[i].props.on_drop.is_some())
-            .map(|&i| self.nodes[i].id)
-            .collect();
+        let Some(drag) = &self.file_drag else {
+            return;
+        };
+        let (mut taking, mut refusing) = (Vec::new(), Vec::new());
+        for &i in path {
+            if self.nodes[i].props.on_drop.is_none() || self.is_disabled(i) {
+                continue;
+            }
+            if self.action_of(i, &drag.payload).is_some() {
+                taking.push(self.nodes[i].id);
+            } else {
+                refusing.push(self.nodes[i].id);
+            }
+        }
+        // A refusal shows only where nothing takes the drag.
+        if !taking.is_empty() {
+            refusing.clear();
+        }
         let Some(drag) = &mut self.file_drag else {
             return;
         };
-        let paths = drag.paths.clone();
-        let before = std::mem::replace(&mut drag.over, now.clone());
+        let before = std::mem::replace(&mut drag.over, taking.clone());
+        let refused_before = std::mem::replace(&mut drag.rejected, refusing.clone());
         let left: Vec<NodeId> = before
             .iter()
             .rev()
-            .filter(|id| !now.contains(id))
+            .filter(|id| !taking.contains(id))
             .copied()
             .collect();
-        let entered: Vec<NodeId> = now
+        let entered: Vec<NodeId> = taking
             .iter()
             .filter(|id| !before.contains(id))
             .copied()
             .collect();
-        self.tell_drop(&left, DropPhase::Leave, &paths, at);
-        self.tell_drop(&entered, DropPhase::Enter, &paths, at);
-        if !(left.is_empty() && entered.is_empty()) {
+        self.tell_drop(&left, DropPhase::Leave, at);
+        self.tell_drop(&entered, DropPhase::Enter, at);
+        if !(left.is_empty() && entered.is_empty()) || refused_before != refusing {
             self.state_changed();
         }
     }
 
     fn drag_end(&mut self, at: Point) {
-        let Some(drag) = self.file_drag.take() else {
+        let Some(drag) = self.file_drag.as_ref() else {
             return;
         };
         let left: Vec<NodeId> = drag.over.iter().rev().copied().collect();
-        self.tell_drop(&left, DropPhase::Leave, &drag.paths, at);
+        self.tell_drop(&left, DropPhase::Leave, at);
+        self.file_drag = None;
         self.state_changed();
     }
 
-    fn tell_drop(&mut self, ids: &[NodeId], phase: DropPhase, paths: &[PathBuf], at: Point) {
+    /// Tells `phase` to the `on_drop` of each element in `ids` that is still there.
+    fn tell_drop(&mut self, ids: &[NodeId], phase: DropPhase, at: Point) {
         for &id in ids {
-            let Some(h) = self
-                .index_of(id)
-                .and_then(|i| self.nodes[i].props.on_drop.clone())
+            let Some(i) = self.index_of(id) else {
+                continue;
+            };
+            let (Some(h), Some(drag)) =
+                (self.nodes[i].props.on_drop.clone(), self.file_drag.as_ref())
             else {
                 continue;
             };
+            let payload = drag.payload.clone();
+            let action = self.action_of(i, &payload).unwrap_or_default();
+            let paths = match &payload {
+                DropPayload::Files(p) => p.clone(),
+                _ => Vec::new(),
+            };
             let ev = DropEvent {
                 phase,
-                paths: paths.to_vec(),
+                payload,
+                action,
+                paths,
                 at,
             };
             self.act(|s, a| h(s, a, &ev));

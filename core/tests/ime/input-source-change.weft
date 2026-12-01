@@ -1,0 +1,34 @@
+# The input source changes while a Japanese conversion is on screen (the person switches to the
+# English source, or another program takes the input method). The marked text is what the
+# person converted: it stays, as typed text, and is not lost with the composition.
+#
+# macOS sends unmarkText. On Windows and Linux the window library says the input method was
+# disabled, and the host does the same as unmarkText.
+size 320 200
+focus line
+
+ime-insert 今日は
+expect line value = 今日は
+
+ime-marked n 1 0
+ime-marked にほん 3 0
+ime-marked 日本 0 2
+expect line preedit = 日本
+expect line value = 今日は
+expect changes text = 1
+
+# The source changes: the conversion is in the field, as one change, unmarked.
+ime-unmark
+expect line value = 今日は日本
+expect line preedit = ""
+expect line caret = 5
+expect changes text = 2
+
+# Nothing is marked now: Enter is the field's.
+key Enter
+expect submits text = 1
+expect changes text = 2
+
+# And the field goes on as it was: the English source types letters.
+type ok
+expect line value = 今日は日本ok

@@ -1207,6 +1207,47 @@ fn a_blink_is_a_new_list_and_no_layout_or_shaping() {
     );
 }
 
+/// A focused field with no text, with and without a placeholder, over `seconds`: how many times
+/// the caret went on or off, and what the runtime did for it.
+fn blink_of_an_empty_field(placeholder: Option<&'static str>) {
+    let mut rt = rt_with(|f| f.placeholder = placeholder);
+    focus(&mut rt, "line");
+    tick(&mut rt, 0.1);
+    assert_eq!(value(&mut rt, "line"), "");
+    let before = rt.stats();
+    let mut last = carets(rt.frame());
+    let mut flips = 0u64;
+    for _ in 0..400 {
+        rt.advance(0.05);
+        let now = carets(rt.frame());
+        flips += u64::from(now != last);
+        last = now;
+    }
+    let after = rt.stats();
+    // 20 s of the clock at a half period of 0.53 s.
+    assert!((35..=40).contains(&flips), "{flips} changes of the caret");
+    assert_eq!(after.layouts_run, before.layouts_run, "no layout");
+    assert_eq!(after.texts_shaped, before.texts_shaped, "nothing shaped");
+    assert_eq!(after.views_run, before.views_run, "the view did not run");
+    // A new list for each change of the caret, and for nothing else.
+    assert_eq!(after.lists_built - before.lists_built, flips);
+    assert!(rt.is_animating() && !rt.is_moving());
+    assert!(
+        rt.blink_delay()
+            .is_some_and(|d| d > 0.0 && d <= 0.53 + 1e-3)
+    );
+}
+
+#[test]
+fn a_focused_empty_field_draws_only_when_the_caret_blinks() {
+    blink_of_an_empty_field(None);
+}
+
+#[test]
+fn a_focused_empty_field_with_a_placeholder_draws_only_when_the_caret_blinks() {
+    blink_of_an_empty_field(Some("Name"));
+}
+
 #[test]
 fn a_field_that_sets_things_moving_has_no_blink_delay() {
     let mut rt = rt();

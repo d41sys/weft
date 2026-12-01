@@ -16,16 +16,19 @@ use weft_text::FontSystem;
 use winit::application::ApplicationHandler;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::keyboard::{Key, ModifiersState, NamedKey};
+use winit::keyboard::{Key, ModifiersState, NamedKey, PhysicalKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId as WinitId};
 
 use crate::a11y::{HostEvent, Tool};
+use crate::browser;
 use crate::chrome::{self, Limits, MaterialRegion, WindowInfo};
 use crate::chrome_sys::{self, Materials};
 use crate::dock::{self, StatusItem};
+use crate::drag::{DragOut, Dragged, DropAction};
 use crate::drive::{Drive, Turn};
 use crate::frames::{FrameClock, Pacing};
 use crate::front::{self, WindowState};
+use crate::gesture::{self, GestureEvent, Touches};
 use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
 use crate::input;
@@ -208,6 +211,13 @@ pub trait Scene {
         Pacing::default()
     }
 
+    /// A step of a pinch, a rotation or a smart zoom at `event.at` (see `GestureEvent`). True
+    /// when an element took it, which a window that scrolls for a pinch (a page) takes as the
+    /// word that the pinch was used.
+    fn gesture(&mut self, _event: &GestureEvent) -> bool {
+        false
+    }
+
     /// Files from another program are being dragged over the window, named by `paths`, and
     /// the pointer is at `at`. Called when they come in and again whenever the pointer has
     /// moved, until `files_left` or `files_dropped`.
@@ -219,6 +229,45 @@ pub trait Scene {
     /// Files were let go on the window at `at`. True when something took them.
     fn files_dropped(&mut self, _paths: Vec<PathBuf>, _at: Point) -> bool {
         false
+    }
+
+    /// `files_over` for whatever is dragged over the window, which on a page is also text, an
+    /// address or a picture. Files go to `files_over`.
+    fn payload_over(&mut self, dragged: &Dragged, at: Point) {
+        if let Dragged::Files(paths) = dragged {
+            self.files_over(paths, at);
+        }
+    }
+
+    /// `files_dropped` for whatever is let go on the window. Files go to `files_dropped`.
+    fn payload_dropped(&mut self, dragged: Dragged, at: Point) -> bool {
+        match dragged {
+            Dragged::Files(paths) => self.files_dropped(paths, at),
+            _ => false,
+        }
+    }
+
+    /// What a drop of the drag that is over the window would be: `None` when the element under
+    /// the pointer refuses it. A page shows it as the pointer of the drag.
+    fn drop_action(&self) -> Option<DropAction> {
+        Some(DropAction::Copy)
+    }
+
+    /// The person took something out of the window: what and where, once. The window starts the
+    /// drag of the system with it, from the event that moved the pointer.
+    fn drag_out(&mut self) -> Option<DragOut> {
+        None
+    }
+
+    /// Whether an element at `at` can be dragged out of the window.
+    fn can_drag_out(&self, _at: Point) -> bool {
+        false
+    }
+
+    /// What dragging out the element at `at` takes along, for a page, whose drag the browser
+    /// starts.
+    fn drag_out_at(&mut self, _at: Point) -> Option<DragOut> {
+        None
     }
 
     /// A key went down (also for each repeat while it is held).
@@ -553,6 +602,8 @@ struct Win {
     /// scene was told of a context click, and the release that follows is not a release of the
     /// primary button.
     secondary: bool,
+    /// The fingers on a touch screen, which two of make a pinch and a rotation.
+    touches: Touches,
     /// Where an input method was last told text goes; `None` while it is off.
     ime: Option<Rect>,
     /// When the window next gives back its spare GPU memory.
@@ -703,7 +754,7 @@ fn apple_keys() -> bool {
 /// systems whose Control is the key of shortcuts, a letter typed with AltGr (which they report
 /// as Control and Alt held together) is text and not a shortcut.
 fn key_event(event: &winit::event::KeyEvent, held: Mods) -> Option<KeyEvent> {
-    let key = key_name(&event.logical_key)?;
+    let key = key_name(&event.logical_key, event.text.as_deref())?;
     let mut mods = held;
     if !apple_keys()
         && mods.cmd
@@ -716,14 +767,21 @@ fn key_event(event: &winit::event::KeyEvent, held: Mods) -> Option<KeyEvent> {
         mods.cmd = false;
         mods.alt = false;
     }
+    let key = match event.physical_key {
+        PhysicalKey::Code(code) if mods.cmd || mods.ctrl => {
+            browser::chord_key(key, &format!("{code:?}"), mods)
+        }
+        _ => key,
+    };
     Some(KeyEvent { key, mods })
 }
 
 /// The name a key goes by in a `KeyEvent`; `None` for keys with no name (dead keys, unknown).
-fn key_name(key: &Key) -> Option<String> {
+/// `text` is what the press typed: the space bar types a joiner on some layouts.
+fn key_name(key: &Key, text: Option<&str>) -> Option<String> {
     match key {
         Key::Character(s) => Some(s.to_string()),
-        Key::Named(NamedKey::Space) => Some("Space".to_string()),
+        Key::Named(NamedKey::Space) => Some(browser::space_name(text)),
         // What an input method took: its text comes as `Ime` events.
         Key::Named(NamedKey::Process) => None,
         Key::Named(n) => Some(format!("{n:?}")),
@@ -1010,6 +1068,7 @@ impl Win {
     /// the scene has something new to draw.
     fn after_input(&mut self) {
         self.clock.steer(Instant::now());
+        self.start_drag_out();
         self.sync_appearance();
         let cursor = self.scene.borrow().cursor();
         if cursor != self.cursor {
@@ -1027,6 +1086,18 @@ impl Win {
         self.sync_a11y();
         self.sync_wake();
         self.sync_chrome();
+    }
+
+    /// Starts the system's drag when the scene says the person took something out of the window.
+    fn start_drag_out(&mut self) {
+        let out = self.scene.borrow_mut().drag_out();
+        #[cfg(not(target_family = "wasm"))]
+        if let Some(out) = out {
+            crate::dragout::start(&self.surf.window, &out, self.scale);
+        }
+        // A page's drag is the browser's (`web::dragout`).
+        #[cfg(target_family = "wasm")]
+        drop(out);
     }
 
     /// The input method is on while a field that takes text has the focus, and told where the
@@ -1276,6 +1347,7 @@ impl Host {
             released: false,
             last_click: None,
             secondary: false,
+            touches: Touches::default(),
             ime: None,
             trim: IdleTrim::default(),
             marked: false,
@@ -1647,9 +1719,20 @@ impl Host {
             PageEvent::Files(Drag::Left) => {
                 if win.hovering.active {
                     win.hovering = Hovering::default();
-                    win.scene.borrow_mut().files_left();
-                    win.after_input();
                 }
+                // Also for a drag of text or an address, which `hovering` does not hold.
+                win.scene.borrow_mut().files_left();
+                win.after_input();
+            }
+            PageEvent::Files(Drag::Kind { dragged, at }) => {
+                win.pointer = at;
+                win.scene.borrow_mut().payload_over(&dragged, at);
+                win.after_input();
+            }
+            PageEvent::Files(Drag::Typed { dragged, at }) => {
+                win.pointer = at;
+                win.scene.borrow_mut().payload_dropped(dragged, at);
+                win.after_input();
             }
             PageEvent::Files(Drag::Drop { paths, at }) => {
                 win.pointer = at;
@@ -1983,6 +2066,39 @@ impl ApplicationHandler<HostEvent> for Host {
                     .borrow_mut()
                     .wheel_input(win.pointer, delta, win.mods);
                 win.after_input();
+            }
+            // The Mac's trackpad. The window library moves the pointer first, so `win.pointer`
+            // is where the fingers are.
+            WindowEvent::PinchGesture { delta, phase, .. } => {
+                if let Some(ev) = gesture::trackpad_pinch(delta, phase, win.pointer) {
+                    win.scene.borrow_mut().gesture(&ev);
+                    win.after_input();
+                }
+            }
+            WindowEvent::RotationGesture { delta, phase, .. } => {
+                if let Some(ev) = gesture::trackpad_rotation(delta, phase, win.pointer) {
+                    win.scene.borrow_mut().gesture(&ev);
+                    win.after_input();
+                }
+            }
+            WindowEvent::DoubleTapGesture { .. } => {
+                let ev = GestureEvent::smart_zoom(win.pointer);
+                win.scene.borrow_mut().gesture(&ev);
+                win.after_input();
+            }
+            // Fingers on a touch screen (or a page): two of them are a pinch and a rotation.
+            WindowEvent::Touch(touch) => {
+                let at = Point::new(
+                    touch.location.x as f32 / win.scale,
+                    touch.location.y as f32 / win.scale,
+                );
+                let events = win.touches.touch(touch.id, touch.phase, at);
+                if !events.is_empty() {
+                    for ev in &events {
+                        win.scene.borrow_mut().gesture(ev);
+                    }
+                    win.after_input();
+                }
             }
             WindowEvent::ModifiersChanged(m) => win.mods = mods(m.state()),
             WindowEvent::KeyboardInput { event, .. } => {

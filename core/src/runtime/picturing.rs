@@ -13,16 +13,95 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// Makes the pictures the nodes show the ones that are kept and decoded: sends the new ones
-    /// to a worker, drops the ones no node shows, and gives each node the size of its picture.
+    /// to a worker, with the size each is wanted at, drops the ones no node shows, and gives each
+    /// node the size of its picture.
     pub(super) fn sync_pictures(&mut self) {
-        let shown: Vec<&Picture> = self
+        // A picture not laid out yet is wanted at the size of the window, which no box of it
+        // is larger than; one that was laid out, at the box it had. `fit_pictures` says what it
+        // is drawn at once the layout is made, and takes the pixels the window does not need.
+        let window = (self.size.0.max(self.size.1) * self.scale).ceil() as u32;
+        let scale = self.scale;
+        let shown: Vec<(&Picture, u32)> = self
             .nodes
             .iter()
             .filter(|n| !n.leaving)
-            .filter_map(|n| n.props.image.as_deref().map(|i| &i.picture))
+            .filter_map(|n| {
+                let spec = n.props.image.as_deref()?;
+                let want = if n.rect.w > 0.0 && n.rect.h > 0.0 {
+                    (n.rect.w.max(n.rect.h) * scale).ceil() as u32
+                } else {
+                    window
+                };
+                Some((&spec.picture, want.max(1)))
+            })
             .collect();
         self.pictures.show(shown.into_iter());
         self.refresh_pictures();
+    }
+
+    /// Tells the cache how large each picture is drawn, now that the layout is made: a picture
+    /// drawn larger than the pixels it has is decoded again at the size, and the pixels a drawing
+    /// does not use are let go.
+    pub(super) fn fit_pictures(&mut self) {
+        let mut wants: std::collections::HashMap<PictureKey, (f32, f32)> =
+            std::collections::HashMap::new();
+        for n in self.nodes.iter().filter(|n| !n.leaving) {
+            let (Some(spec), Some(shown)) = (n.props.image.as_deref(), n.picture.as_ref()) else {
+                continue;
+            };
+            let at = self.drawn_picture(n, shown);
+            let (w, h) = (at.w * self.scale, at.h * self.scale);
+            let e = wants
+                .entry(spec.picture.key().clone())
+                .or_insert((0.0, 0.0));
+            *e = (e.0.max(w), e.1.max(h));
+        }
+        if self.pictures.fit(&wants) {
+            self.refresh_pictures();
+            self.list = None;
+        }
+    }
+
+    /// The box inside the border and padding of a node, in logical px.
+    pub(super) fn picture_inner(&self, n: &crate::keep::Node<S>) -> weft_base::Rect {
+        weft_base::Rect::new(
+            n.rect.x + n.border[3] + n.padding[3],
+            n.rect.y + n.border[0] + n.padding[0],
+            n.rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
+            n.rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
+        )
+    }
+
+    /// The box inside the border and padding of a node, and the box its picture is placed in
+    /// there by its fit (before any zoom).
+    pub(super) fn placed_picture(
+        &self,
+        n: &crate::keep::Node<S>,
+        shown: &crate::image::Shown,
+    ) -> (weft_base::Rect, weft_base::Rect) {
+        let inner = self.picture_inner(n);
+        let fit = n
+            .props
+            .image
+            .as_deref()
+            .map_or_else(Default::default, |i| i.fit);
+        let at = crate::image::placed(fit, inner, shown.decoded.width, shown.decoded.height).0;
+        (inner, at)
+    }
+
+    /// The box a node draws its picture in, in logical px: placed by its fit in the box inside its
+    /// border and padding, and zoomed.
+    fn drawn_picture(
+        &self,
+        n: &crate::keep::Node<S>,
+        shown: &crate::image::Shown,
+    ) -> weft_base::Rect {
+        let (inner, at) = self.placed_picture(n, shown);
+        if n.props.zoom.is_some() {
+            n.zoom.within(at, inner).applied(at, inner)
+        } else {
+            at
+        }
     }
 
     /// Gives each node the pixels and the frame its picture is at.

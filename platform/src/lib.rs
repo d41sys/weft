@@ -65,10 +65,13 @@ mod delegate;
 #[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod desktop;
 mod dock;
+mod drag;
+mod dragout;
 mod drive;
 mod files;
 mod frames;
 mod front;
+mod gesture;
 mod gpu;
 mod hotkey;
 mod idle;
@@ -103,11 +106,16 @@ pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
     rtf_to_text,
 };
+#[cfg(not(target_family = "wasm"))]
+pub use drag::materialize;
+pub use drag::{DragItem, DragOut, Dragged, DropAction};
 pub use files::{
-    OpenOptions, SaveOptions, open_panel, open_url, read_file, save_panel, url_is_openable,
+    OpenOptions, SaveOptions, file_icon, open_folder, open_panel, open_url, preview_file,
+    read_file, reveal_in_file_manager, save_panel, url_is_openable,
 };
 pub use frames::{Pacing, Vsync};
 pub use front::{Step, WindowState, steps};
+pub use gesture::{GestureEvent, GestureKind, GesturePhase};
 pub use hotkey::{HotKey, register_hotkey};
 pub use lifetime::{Lifetime, QuitReason};
 pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};

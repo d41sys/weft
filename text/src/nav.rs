@@ -43,6 +43,45 @@ fn glyph_rtl(glyphs: &[GlyphPos]) -> Vec<bool> {
         .collect()
 }
 
+/// Whether each glyph (in visual order) belongs to a right-to-left run, told apart at the edges of
+/// runs better than `glyph_rtl`, which the caret's places are made with. Inside a run the clusters
+/// that sit side by side are next to each other in the text too: they count up from the left in
+/// a left-to-right run and down in a right-to-left one. Where one run ends and another begins the
+/// clusters jump, and that jump says nothing of the glyph at either side of it: the last letter
+/// of an English word before an Arabic one has a falling neighbour but is not right to left. A
+/// glyph with no neighbour that is next to it in the text (a run of one) goes by whether the
+/// clusters around it fall.
+fn glyph_direction(glyphs: &[GlyphPos]) -> Vec<bool> {
+    let mut ranked: Vec<u32> = glyphs.iter().map(|g| g.cluster).collect();
+    ranked.sort_unstable();
+    ranked.dedup();
+    let rank = |c: u32| ranked.partition_point(|&k| k < c);
+    (0..glyphs.len())
+        .map(|i| {
+            let c = glyphs[i].cluster;
+            let before = glyphs[..i].iter().rev().find(|g| g.cluster != c);
+            let after = glyphs[i + 1..].iter().find(|g| g.cluster != c);
+            let r = rank(c);
+            let (mut up, mut down) = (false, false);
+            if let Some(b) = before {
+                let rb = rank(b.cluster);
+                up |= rb + 1 == r;
+                down |= rb == r + 1;
+            }
+            if let Some(a) = after {
+                let ra = rank(a.cluster);
+                up |= ra == r + 1;
+                down |= ra + 1 == r;
+            }
+            match (up, down) {
+                (true, false) => false,
+                (false, true) => true,
+                _ => before.is_some_and(|g| g.cluster > c) || after.is_some_and(|g| c > g.cluster),
+            }
+        })
+        .collect()
+}
+
 /// Caret stops of a line in logical order: one per glyph cluster, plus the line end.
 fn stops(layout: &TextLayout, line: &LineInfo) -> Vec<Stop> {
     let glyphs = &layout.glyphs[line.glyphs.clone()];
@@ -138,10 +177,84 @@ pub(crate) fn line_of(layout: &TextLayout, offset: usize) -> usize {
         .saturating_sub(1)
 }
 
+/// Where a click at `x` is when it is on a letter: before the letter or after it, whichever
+/// edge of it is nearer, as the letter is drawn. The edge a letter starts at is its left one in
+/// a left-to-right run and its right one in a right-to-left run, so the left half of an Arabic
+/// letter is after it. This is what a click on the first or last letter of a run of the other
+/// direction needs: the place before it (or after it) in the text is on the far side of the run
+/// in the line, and the places the line's stops name (one for each offset) are the other ones.
+/// `None` when `x` is on no letter (the line's margin, a gap).
+fn offset_on_letter(layout: &TextLayout, line: &LineInfo, x: f32) -> Option<usize> {
+    let glyphs = &layout.glyphs[line.glyphs.clone()];
+    if glyphs.is_empty() {
+        return None;
+    }
+    let rtl = glyph_direction(glyphs);
+    let mut order: Vec<usize> = (0..glyphs.len()).collect();
+    order.sort_by_key(|&i| glyphs[i].cluster);
+    // The letters in the order of the text: where each starts in it, the box it fills, and
+    // whether it runs right to left.
+    let mut letters: Vec<(usize, f32, f32, bool)> = Vec::new();
+    for &i in &order {
+        let g = &glyphs[i];
+        let (l, r) = (g.x.min(g.x + g.advance), g.x.max(g.x + g.advance));
+        match letters.last_mut() {
+            Some(last) if last.0 == g.cluster as usize => {
+                last.1 = last.1.min(l);
+                last.2 = last.2.max(r);
+                last.3 |= rtl[i];
+            }
+            _ => letters.push((g.cluster as usize, l, r, rtl[i])),
+        }
+    }
+    let end = line.range.end.max(letters.last()?.0);
+    let k = letters
+        .iter()
+        .position(|&(_, l, r, _)| r > l && x >= l && x <= r)?;
+    let (offset, l, r, back) = letters[k];
+    let after = letters.get(k + 1).map_or(end, |n| n.0);
+    let left_half = x < (l + r) / 2.0;
+    Some(if left_half != back { offset } else { after })
+}
+
+/// Where a click is that is left of every letter of the line or right of all of them: the edge
+/// of the paragraph on that side, which is its start or its end by the paragraph's direction
+/// (the letters next to the edge may run the other way).
+fn offset_past_letters(layout: &TextLayout, line: &LineInfo, x: f32) -> Option<usize> {
+    let glyphs = &layout.glyphs[line.glyphs.clone()];
+    if glyphs.is_empty() {
+        return None;
+    }
+    let boxes = |g: &GlyphPos| (g.x.min(g.x + g.advance), g.x.max(g.x + g.advance));
+    let left = glyphs
+        .iter()
+        .map(|g| boxes(g).0)
+        .fold(f32::INFINITY, f32::min);
+    let right = glyphs
+        .iter()
+        .map(|g| boxes(g).1)
+        .fold(f32::NEG_INFINITY, f32::max);
+    let last = glyphs.iter().map(|g| g.cluster as usize).max()?;
+    let (start, end) = (line.range.start, line.range.end.max(last));
+    if x < left {
+        Some(if line.rtl { end } else { start })
+    } else if x > right {
+        Some(if line.rtl { start } else { end })
+    } else {
+        None
+    }
+}
+
 pub(crate) fn offset_at(layout: &TextLayout, line: usize, x: f32) -> usize {
     let Some(info) = layout.lines.get(clamp_line(layout, line)) else {
         return 0;
     };
+    if let Some(offset) = offset_on_letter(layout, info, x) {
+        return offset;
+    }
+    if let Some(offset) = offset_past_letters(layout, info, x) {
+        return offset;
+    }
     let mut best: Option<(f32, usize)> = None;
     for s in stops(layout, info) {
         let d = (s.x - x).abs();

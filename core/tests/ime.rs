@@ -16,24 +16,32 @@ struct Form {
     /// What `on_change` of `line` ran with, in order.
     changes: Vec<String>,
     submits: u32,
+    /// The Enter keys that reached the window and not a field.
+    enters: u32,
+    /// The line has been taken out of the view.
+    gone: bool,
 }
 
 fn view(s: &Form, _: &Cx) -> El<Form> {
+    let line = text_field("line")
+        .w(240.0)
+        .pad(8.0)
+        .value(&s.line)
+        .on_change(|s: &mut Form, _, new| {
+            s.line = new.to_string();
+            s.changes.push(new.to_string());
+        })
+        .on_submit(|s: &mut Form, _| s.submits += 1);
     col()
         .pad(20.0)
         .gap(12.0)
         .fill(Color::WHITE)
-        .child(
-            text_field("line")
-                .w(240.0)
-                .pad(8.0)
-                .value(&s.line)
-                .on_change(|s: &mut Form, _, new| {
-                    s.line = new.to_string();
-                    s.changes.push(new.to_string());
-                })
-                .on_submit(|s: &mut Form, _| s.submits += 1),
-        )
+        .on_key_with(|s: &mut Form, _, ev| {
+            let enter = ev.key == "Enter";
+            s.enters += u32::from(enter);
+            enter
+        })
+        .children((!s.gone).then_some(line))
         .child(
             text_area("area")
                 .w(240.0)
@@ -50,6 +58,7 @@ fn view(s: &Form, _: &Cx) -> El<Form> {
         )
         .child(text(s.changes.len().to_string()).key("changes"))
         .child(text(s.submits.to_string()).key("submits"))
+        .child(text(s.enters.to_string()).key("enters"))
         .child(el().key("reset").size(60.0, 24.0).focusable())
 }
 
@@ -464,4 +473,125 @@ fn a_composition_goes_when_the_focus_does_and_is_not_a_change() {
     assert_eq!(preedit(&mut rt, "line"), None);
     assert_eq!(value(&mut rt, "line"), "ab");
     assert_eq!(rt.state().changes.len(), before);
+}
+
+// ---- Cases from the field ----
+
+#[test]
+fn chinese_punctuation_with_no_candidate_window_is_full_width_text() {
+    let mut rt = session(
+        "chinese-punctuation",
+        include_str!("ime/chinese-punctuation.weft"),
+    );
+    assert_eq!(value(&mut rt, "line"), "你好，。？！");
+    assert_eq!(
+        rt.state().changes,
+        [
+            "你好",
+            "你好，",
+            "你好，。",
+            "你好，。？",
+            "你好，。？“",
+            "你好，。？“”",
+            "你好，。？！"
+        ]
+    );
+}
+
+#[test]
+fn an_input_source_change_keeps_the_conversion_that_was_on_screen() {
+    let mut rt = session(
+        "input-source-change",
+        include_str!("ime/input-source-change.weft"),
+    );
+    assert_eq!(value(&mut rt, "line"), "今日は日本ok");
+    assert_eq!(rt.state().changes.first().unwrap(), "今日は");
+    assert_eq!(
+        rt.state().changes[1],
+        "今日は日本",
+        "one change for the conversion"
+    );
+}
+
+#[test]
+fn return_reaches_the_app_when_the_focused_field_is_removed_during_a_composition() {
+    let mut rt = rt();
+    let opts = Options::new("field-removed", "tests/snapshots");
+    script::run(
+        &mut rt,
+        "size 320 200\nfocus line\nime-preedit にほん\nexpect line preedit = にほん\n",
+        &opts,
+    )
+    .unwrap();
+    // The app takes the field away while the input method composes in it: a reply arrives, a
+    // timer runs out. It is not a key of the person's.
+    rt.proxy().send(|s: &mut Form, _| s.gone = true);
+    script::run(
+        &mut rt,
+        "expect-missing line\n\
+         expect enters text = 0\n\
+         key Enter\n\
+         expect enters text = 1\n\
+         expect submits text = 0\n",
+        &opts,
+    )
+    .unwrap();
+    assert_eq!(rt.ime_marked_range(), None, "nothing is marked in no field");
+    assert!(
+        !rt.ime_marked("に", 1..1, None),
+        "the input method is told there is no field to compose in"
+    );
+    // A field of the same key that comes back starts clean.
+    rt.proxy().send(|s: &mut Form, _| s.gone = false);
+    rt.frame();
+    focus(&mut rt, "line");
+    assert_eq!(preedit(&mut rt, "line"), None);
+    assert_eq!(value(&mut rt, "line"), "");
+}
+
+#[test]
+fn shift_space_that_types_a_zero_width_joiner_types_it_and_no_space() {
+    let mut rt = rt();
+    focus(&mut rt, "line");
+    typed(&mut rt, "\u{645}\u{6CC}");
+    // A layout whose Shift+Space is the joiner: the host sends the character it made.
+    assert!(rt.key_down(&KeyEvent::new("\u{200D}").shift()));
+    assert_eq!(value(&mut rt, "line"), "\u{645}\u{6CC}\u{200D}");
+    assert_eq!(
+        caret(&mut rt, "line"),
+        2,
+        "the joiner is one grapheme with the letter before it"
+    );
+    typed(&mut rt, "\u{646}");
+    assert_eq!(value(&mut rt, "line"), "\u{645}\u{6CC}\u{200D}\u{646}");
+    // Backspace takes the letter and then the joiner with its letter: no stray space is left.
+    rt.key_down(&KeyEvent::new("Backspace"));
+    rt.key_down(&KeyEvent::new("Backspace"));
+    assert_eq!(value(&mut rt, "line"), "\u{645}");
+    assert!(!value(&mut rt, "line").contains(' '));
+    // The same joiner pressed with Shift and Space as a named key is a space: not what that
+    // layout means, and the host does not send it (the window library's space bar names that character).
+    rt.key_down(&KeyEvent::new("Space").shift());
+    assert_eq!(value(&mut rt, "line"), "\u{645} ");
+}
+
+#[test]
+fn a_shortcut_chord_with_a_letter_of_another_script_types_nothing() {
+    let mut rt = rt();
+    focus(&mut rt, "line");
+    typed(&mut rt, "до");
+    for chord in [
+        KeyEvent::new("я").cmd(),
+        KeyEvent::new("я").ctrl(),
+        KeyEvent::new("я").cmd().shift(),
+        KeyEvent::new("ж").cmd(),
+        KeyEvent::new("ж").alt().cmd(),
+    ] {
+        rt.key_down(&chord);
+        assert_eq!(value(&mut rt, "line"), "до", "{chord:?}");
+    }
+    // What the host sends for Ctrl+Я on a Russian layout is the key of the same place on a
+    // Latin one, and that is the chord: undo.
+    assert!(rt.key_down(&KeyEvent::new("z").cmd()));
+    assert_eq!(value(&mut rt, "line"), "");
 }

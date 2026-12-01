@@ -77,6 +77,7 @@ impl Text {
                 move |e: KeyboardEvent| {
                     let dom = DomKey {
                         key: &e.key(),
+                        code: &e.code(),
                         ctrl: e.ctrl_key(),
                         alt: e.alt_key(),
                         shift: e.shift_key(),
