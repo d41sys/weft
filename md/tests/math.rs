@@ -337,3 +337,25 @@ fn a_formula_growing_a_character_at_a_time_never_shows_its_source() {
         }
     }
 }
+
+#[test]
+fn formulas_of_any_shape_are_drawn_and_never_fail() {
+    let alphabet = [
+        "x", "y", "1", "2", " ", "{", "}", "^", "_", "\\frac", "\\sqrt", "\\left", "\\right", "(", ")", "[", "]", "|", "\\\\", "&",
+        "\\begin{pmatrix}", "\\end{pmatrix}", "\\begin{cases}", "\\end{cases}", "\\sum", "\\int", "\\alpha", "\\text{", "\\mathbb{R}",
+        "\\hat", "\\overline", "\\foo", "\\", "é", "日", "$", "'", "+", "=", "\\,", "\\binom",
+    ];
+    let mut x = 7u64;
+    for _ in 0..200 {
+        let mut src = String::new();
+        for _ in 0..30 {
+            x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            src.push_str(alphabet[(x >> 33) as usize % alphabet.len()]);
+        }
+        // As a block and in a line; what the reader makes of `$` inside is its own business.
+        let block = tree_of(&format!("a\n\n$$\n{}\n$$\n", src.replace('$', "")));
+        assert!(find(&block, "md").is_some(), "{src:?}");
+        let inline = tree_of(&format!("a ${}$ b", src.replace('$', "")));
+        assert!(find(&inline, "md").is_some(), "{src:?}");
+    }
+}

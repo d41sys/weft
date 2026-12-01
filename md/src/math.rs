@@ -1527,7 +1527,7 @@ impl Laying {
         let num = self.seq::<S>(a, inner, face);
         let den = self.seq::<S>(b, inner, face);
         let t = if bar { rule_thickness(s) } else { 0.0 };
-        let pad = if st == Style::Display { 0.2 * s } else { 0.12 * s };
+        let pad = if st == Style::Display { 0.12 * s } else { 0.08 * s };
         let total = num.h() + pad + t + pad + den.h();
         let centre = num.h() + pad + t / 2.0;
         let asc = centre + AXIS * s;
@@ -1733,9 +1733,11 @@ impl Laying {
         let mut items: Vec<Set<S>> = Vec::new();
         if left != Delim::None {
             items.push(self.delimiter(left, false, height, s));
+            items.push(self.space(0.1 * s));
         }
         items.push(inner);
         if right != Delim::None {
+            items.push(self.space(0.1 * s));
             items.push(self.delimiter(right, true, height, s));
         }
         self.row(items)
@@ -1841,7 +1843,7 @@ impl Laying {
         }
         cols.reverse();
         // Columns in an aligned block touch; in a matrix they have a gap.
-        let gap = if align == "rl" { 0.0 } else { 1.0 * s };
+        let gap = if align == "rl" { 0.28 * s } else { 1.0 * s };
         let axis = AXIS * s;
         let body = Set::new(
             row().gap(gap).align(Align::Start).children(cols),

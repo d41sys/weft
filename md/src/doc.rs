@@ -495,7 +495,7 @@ impl<S> Markdown<S> {
 
 fn count_code(b: &Block) -> usize {
     match b {
-        Block::Code(_) => 1,
+        Block::Code(_) | Block::Diagram(_) => 1,
         Block::Quote(blocks) => blocks.iter().map(count_code).sum(),
         Block::List { items, .. } => items
             .iter()

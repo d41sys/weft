@@ -89,6 +89,14 @@ pub enum Block {
     Image(ImageBlock),
     /// A formula of its own (`$$ ... $$`), as it is written in TeX.
     Math(String),
+    /// A fenced `mermaid` block that is a diagram this reads, with the text it was made from.
+    Diagram(DiagramBlock),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct DiagramBlock {
+    pub diagram: crate::diagram::Diagram,
+    pub source: String,
 }
 
 /// A picture that is a paragraph of its own: the app may show it (`Markdown::on_image`), and
@@ -141,7 +149,7 @@ pub fn parse(
             | Options::ENABLE_MATH;
     let known = refs.0.clone();
     let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
-    let mut b = Builder::new(colour, soft_breaks);
+    let mut b = Builder::new(colour, soft_breaks, src);
     let mut iter = parser.into_offset_iter();
     for (event, range) in iter.by_ref() {
         b.event(event, range);
@@ -152,6 +160,26 @@ pub fn parse(
             .or_insert_with(|| def.dest.to_string());
     }
     b.finish()
+}
+
+/// Whether the source of a fenced block ends with the line that closes the fence: the same mark,
+/// at least as long as the one that opened it.
+fn fence_closed(block: &str) -> bool {
+    let block = block.trim_end();
+    let Some(first) = block.lines().next() else {
+        return false;
+    };
+    let Some(at) = first.find(['`', '~']) else {
+        return false;
+    };
+    let mark = first.as_bytes()[at];
+    let open = first[at..].bytes().take_while(|&b| b == mark).count();
+    if open < 3 || block.lines().count() < 2 {
+        return false;
+    }
+    let last = block.lines().last().unwrap_or("");
+    let last = last.trim_start_matches([' ', '>', '\t']);
+    last.len() >= open && last.bytes().all(|b| b == mark)
 }
 
 /// Finds the address of a reference link whose definition an earlier block made.
@@ -234,13 +262,16 @@ struct Builder<'c, 'f> {
     row: Vec<Cell>,
     in_head: bool,
     soft_breaks: bool,
+    src: &'c str,
+    /// The fenced block being read has its closing line.
+    code_closed: bool,
     /// The paragraph being made has had a formula of its own taken out of it.
     split: bool,
     colour: &'c mut Colourer<'f>,
 }
 
 impl<'c, 'f> Builder<'c, 'f> {
-    fn new(colour: &'c mut Colourer<'f>, soft_breaks: bool) -> Builder<'c, 'f> {
+    fn new(colour: &'c mut Colourer<'f>, soft_breaks: bool, src: &'c str) -> Builder<'c, 'f> {
         Builder {
             top: Vec::new(),
             frames: Vec::new(),
@@ -248,6 +279,8 @@ impl<'c, 'f> Builder<'c, 'f> {
             depth: 0,
             cur: 0..0,
             split: false,
+            src,
+            code_closed: false,
             inline: Vec::new(),
             flags: [0; 3],
             links: Vec::new(),
@@ -463,6 +496,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                     CodeBlockKind::Indented => String::new(),
                 };
                 let lang = Lang::from_name(&label);
+                self.code_closed = self.src.get(range.clone()).is_some_and(fence_closed);
                 self.code = Some((label, lang, String::new()));
             }
             Tag::HtmlBlock => {
@@ -592,6 +626,17 @@ impl<'c, 'f> Builder<'c, 'f> {
                         text.pop();
                     }
                     let runs = (self.colour)(lang, &text);
+                    // A fence that has its closing line and holds a diagram that is read.
+                    if self.code_closed
+                        && label.eq_ignore_ascii_case("mermaid")
+                        && let Some(diagram) = crate::diagram::parse(&text)
+                    {
+                        self.put(Block::Diagram(DiagramBlock {
+                            diagram,
+                            source: text,
+                        }));
+                        return;
+                    }
                     self.put(Block::Code(CodeBlock {
                         label,
                         lang,

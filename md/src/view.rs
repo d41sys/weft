@@ -267,6 +267,7 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
         Block::Rule => rule(key, cx),
         Block::Image(i) => picture_block(i, key, cx),
         Block::Math(tex) => crate::math::display(tex, key, cx),
+        Block::Diagram(d) => crate::diagram::view(&d.diagram, &d.source, key, cx),
         Block::Html(h) => {
             let t = cx.t;
             rich([span(h.as_str()).mono()])

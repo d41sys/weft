@@ -20,6 +20,7 @@
 
 mod block;
 mod code;
+mod diagram;
 mod doc;
 pub mod highlight;
 mod html;
