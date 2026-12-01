@@ -15,8 +15,8 @@ mod pages;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Align, Args, Color, Cursor, Cx, El, KeyEvent, Role, ScrollState, Shortcuts, Theme, col,
-    el, row, text,
+    Act, Align, Args, Color, Command, Cursor, Cx, El, KeyEvent, Menu, MenuBar, Role, ScrollState,
+    Shortcuts, Theme, col, el, row, text,
 };
 use weft_md::Markdown;
 
@@ -521,6 +521,27 @@ fn main() -> Result<(), String> {
     )
 }
 
+/// The menu bar: the app's own items sit among the ones the system has, and the check mark on
+/// Grid follows the state.
+fn menu_bar(s: &Gallery) -> MenuBar<Gallery> {
+    MenuBar::new("weft gallery")
+        .menu(Menu::app(
+            "weft gallery",
+            [Command::new("Settings…").shortcut("settings").into()],
+        ))
+        .menu(Menu::file([
+            Command::new("New").shortcut("new").into(),
+            Command::new("Open…").shortcut("open").into(),
+            Command::new("Notes Window").shortcut("notes").into(),
+        ]))
+        .menu(Menu::edit())
+        .menu(Menu::view([Command::new("Grid")
+            .shortcut("grid")
+            .checked(s.grid)
+            .into()]))
+        .menu(Menu::window([]))
+}
+
 /// The app's shortcuts, which a menu shows, and where the answer of a file panel goes.
 fn setup(rt: &mut weft::Runtime<Gallery>) {
     let say = |what: &'static str| move |s: &mut Gallery, _: &mut Act| s.last = what.to_string();
@@ -528,11 +549,16 @@ fn setup(rt: &mut weft::Runtime<Gallery>) {
         Shortcuts::new()
             .bind("mod+n", "new", say("New"))
             .bind("mod+o", "open", say("Open"))
+            .bind("mod+,", "settings", say("Settings"))
+            .bind("mod+shift+n", "notes", |s: &mut Gallery, a: &mut Act| {
+                a.open_window(&s.notes);
+            })
             .bind("mod+g", "grid", |s: &mut Gallery, _: &mut Act| {
                 s.grid = !s.grid;
                 s.last = "Grid".to_string();
             }),
     );
+    rt.set_menu_bar(menu_bar);
     rt.on_file_choice(|s: &mut Gallery, _, choice| {
         s.chosen = match choice.paths.first() {
             Some(path) => format!(

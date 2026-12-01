@@ -20,19 +20,46 @@
 //! A [`Window`] is made with its state and view and opened with `Act::open_window` (or
 //! `Runtime::open_window`). It is closed by the person, by `Act::close_window` from any window's
 //! handler, or by `Act::close` from its own. Each window has its own `Runtime`: its own focus,
-//! scroll positions, theme and clipboard choice. The app ends when the last window closes. A
-//! runtime that has no window of the system (a test, a script) keeps what it opens in memory, so
-//! the same code runs headless and `Window::runtime` shows what the window would.
+//! scroll positions, theme and clipboard choice. The app ends when the last window closes (unless
+//! the first window's runtime keeps it running: `Runtime::set_keep_running`). A runtime that has
+//! no window of the system (a test, a script) keeps what it opens in memory, so the same code
+//! runs headless and `Window::runtime` shows what the window would.
+//!
+//! A window can be a panel: `level` raises it above the other windows, `borderless` takes its
+//! frame away, `non_activating` shows it without bringing the application forward, `place` puts
+//! it on the screen the pointer is on, `on_focus_lost` (or `close_on_focus_loss`) makes it go
+//! away when the person goes elsewhere, and `scheme` gives it a colour scheme of its own, which
+//! its frame follows.
+//!
+//! ```
+//! use weft::{Cx, El, Window, WindowLevel, WindowPlace, col, text};
+//!
+//! struct Launcher;
+//!
+//! fn view(_: &Launcher, _: &Cx) -> El<Launcher> {
+//!     col().child(text("Go to…"))
+//! }
+//!
+//! let panel = Window::new("Launcher", (520.0, 64.0), Launcher, view)
+//!     .level(WindowLevel::Floating)
+//!     .borderless()
+//!     .non_activating()
+//!     .place(WindowPlace::PointerScreen { x: 0.5, y: 0.3 })
+//!     .close_on_focus_loss();
+//! assert!(panel.runtime().window_options().borderless);
+//! ```
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use weft_platform::{SharedScene, WindowId, Windows};
+use weft_platform::{SharedScene, WindowId, WindowLevel, WindowPlace, Windows};
 
+use crate::act::Act;
 use crate::cx::Cx;
 use crate::el::El;
 use crate::runtime::Runtime;
+use crate::theme::SchemeChoice;
 
 /// The ids windows are given: 0 is the main window.
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -72,6 +99,61 @@ impl<T: 'static> Window<T> {
     /// opened, or to read what it shows. Panics if it is borrowed already.
     pub fn runtime(&self) -> std::cell::RefMut<'_, Runtime<T>> {
         self.runtime.borrow_mut()
+    }
+
+    fn options(self, change: impl FnOnce(&mut weft_platform::WindowOptions)) -> Window<T> {
+        {
+            let mut runtime = self.runtime.borrow_mut();
+            let mut options = runtime.window_options().clone();
+            change(&mut options);
+            runtime.set_window_options(options);
+        }
+        self
+    }
+
+    /// How far above the other windows it floats.
+    pub fn level(self, level: WindowLevel) -> Window<T> {
+        self.options(|o| o.level = level)
+    }
+
+    /// No title bar, buttons or border.
+    pub fn borderless(self) -> Window<T> {
+        self.options(|o| o.borderless = true)
+    }
+
+    /// Showing it, and clicking it, does not make the application the active one: the windows of
+    /// the program the person was in stay where they are. It still takes the keys.
+    pub fn non_activating(self) -> Window<T> {
+        self.options(|o| o.activating = false)
+    }
+
+    /// Where it appears when it opens.
+    pub fn place(self, place: WindowPlace) -> Window<T> {
+        self.options(|o| o.place = place)
+    }
+
+    /// Whether the person can resize it (they can by default).
+    pub fn resizable(self, resizable: bool) -> Window<T> {
+        self.options(|o| o.resizable = resizable)
+    }
+
+    /// What runs, with the window's state and an `Act`, when it loses the keys.
+    pub fn on_focus_lost(self, handler: impl Fn(&mut T, &mut Act) + 'static) -> Window<T> {
+        self.runtime.borrow_mut().on_focus_lost(handler);
+        self
+    }
+
+    /// The window closes when it loses the keys: the person went to another window or program.
+    /// It opens again, with the state it had, when it is next opened.
+    pub fn close_on_focus_loss(self) -> Window<T> {
+        self.on_focus_lost(|_, a| a.close())
+    }
+
+    /// A colour scheme of its own: the window's frame and controls follow it, whatever the
+    /// system's appearance is, until it is set to `SchemeChoice::System`.
+    pub fn scheme(self, choice: impl Into<SchemeChoice>) -> Window<T> {
+        self.runtime.borrow_mut().set_scheme(choice);
+        self
     }
 
     pub(crate) fn opening(&self) -> Opening {

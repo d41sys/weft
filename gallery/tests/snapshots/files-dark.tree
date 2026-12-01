@@ -80,9 +80,9 @@ generic @0,0,1100,900
         text #notes-state @466.88,657,83.17,16 t="Notes: closed"
        text #hotkey-state @257,695,378,32 t="No hot key here: it needs the app in a window, and a chord nothing else holds."
     generic @668,484,412,260
-     generic @668,484,412,152
+     generic @668,484,412,224
       heading @685,501,378,18 t="Shortcuts"
-      generic @685,531,378,88
+      generic @685,531,378,160
        generic @685,531,378,16
         text @685,531,48,16 t="⌘N"
         text @745,531,26.91,16 t="New"
@@ -92,4 +92,11 @@ generic @0,0,1100,900
        generic @685,579,378,16
         text @685,579,48,16 t="⌘G"
         text @745,579,91.25,16 t="Toggle the grid"
-       text #shortcut-last @685,603,378,16 t="Last: Grid"
+       generic @685,603,378,16
+        text @685,603,48,16 t="⌘,"
+        text @745,603,50.07,16 t="Settings"
+       generic @685,627,378,16
+        text @685,627,48,16 t="⇧⌘N"
+        text @745,627,85.27,16 t="Notes window"
+       text #menu-note @685,651,378,16 t="All of them are in the menu bar. View, Grid is checked."
+       text #shortcut-last @685,675,378,16 t="Last: Grid"

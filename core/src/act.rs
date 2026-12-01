@@ -31,6 +31,9 @@ pub(crate) enum Request {
     OpenUrl(String),
     OpenWindow(Opening),
     CloseWindow(Option<WindowId>),
+    Quit,
+    ShowMain,
+    Badge(Option<String>),
     Frame,
 }
 
@@ -240,6 +243,27 @@ impl Act {
     /// Closes the window this handler belongs to.
     pub fn close(&mut self) {
         self.requests.push(Request::CloseWindow(None));
+    }
+
+    /// Asks the application to quit: every window is closed and the run ends, whatever
+    /// `Runtime::set_keep_running` said. An application that keeps running with no window ends by
+    /// this and by the system's Quit item alone.
+    pub fn quit(&mut self) {
+        self.requests.push(Request::Quit);
+    }
+
+    /// Opens the first window again when it was closed and the application is running without it
+    /// (`Runtime::set_keep_running`): what a click on the Dock icon does. Ignored while it is open.
+    pub fn show_main_window(&mut self) {
+        self.requests.push(Request::ShowMain);
+    }
+
+    /// Puts `label` (a count, a word) on the application's Dock icon; an empty label takes it
+    /// off.
+    pub fn set_badge(&mut self, label: impl Into<String>) {
+        let label = label.into();
+        self.requests
+            .push(Request::Badge((!label.is_empty()).then_some(label)));
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a

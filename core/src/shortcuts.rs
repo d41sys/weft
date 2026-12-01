@@ -64,6 +64,16 @@ impl Chord {
         Ok(Chord { key, mods })
     }
 
+    /// The chord a key event is: for showing it as a menu does.
+    pub(crate) fn of(ev: &KeyEvent) -> Chord {
+        let key = if ev.key.chars().count() == 1 {
+            ev.key.to_lowercase()
+        } else {
+            ev.key.clone()
+        };
+        Chord { key, mods: ev.mods }
+    }
+
     /// The key event this chord is: what the system's hot keys are registered by.
     pub(crate) fn to_event(&self) -> KeyEvent {
         KeyEvent {
@@ -233,6 +243,22 @@ impl<S> Shortcuts<S> {
             .iter()
             .find(|e| e.id == id)
             .map(|e| e.chord.to_string())
+    }
+
+    /// The chord of the action `id`, as a key event: what a menu item gets as its key.
+    pub(crate) fn chord_of(&self, id: &str) -> Option<KeyEvent> {
+        self.entries
+            .iter()
+            .find(|e| e.id == id)
+            .map(|e| e.chord.to_event())
+    }
+
+    /// The action named `id`.
+    pub(crate) fn action_of(&self, id: &str) -> Option<Rc<dyn Fn(&mut S, &mut Act)>> {
+        self.entries
+            .iter()
+            .find(|e| e.id == id)
+            .map(|e| Rc::clone(&e.action))
     }
 
     /// The action `ev` is the chord of.

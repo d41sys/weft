@@ -214,3 +214,96 @@ fn a_chord_that_is_not_one_is_refused_with_the_reason() {
     assert!(e.contains("nonsense"), "{e}");
     assert_eq!(rt.hotkey_count(), 0);
 }
+
+// ---- Panels ----
+
+#[test]
+fn a_panel_says_how_it_wants_to_appear_before_it_is_opened() {
+    use weft::{Lifetime, WindowLevel, WindowOptions, WindowPlace};
+    use weft_platform::Scene;
+
+    let window = palette();
+    // Left alone, a window is an ordinary one.
+    let plain = Scene::window_options(&*window.runtime());
+    assert_eq!(plain, WindowOptions::default());
+    assert!(plain.activating && plain.resizable && !plain.borderless);
+    assert_eq!(plain.level, WindowLevel::Normal);
+    assert_eq!(plain.place, WindowPlace::System);
+
+    let panel = palette()
+        .level(WindowLevel::Floating)
+        .borderless()
+        .non_activating()
+        .resizable(false)
+        .place(WindowPlace::PointerScreen { x: 0.5, y: 0.25 });
+    let options = Scene::window_options(&*panel.runtime());
+    assert_eq!(options.level, WindowLevel::Floating);
+    assert!(options.borderless && !options.activating && !options.resizable);
+    assert_eq!(
+        options.place,
+        WindowPlace::PointerScreen { x: 0.5, y: 0.25 }
+    );
+    // Asking for a panel does not change how long the application runs.
+    assert_eq!(
+        Scene::lifetime(&*panel.runtime()),
+        Lifetime::QuitWithLastWindow
+    );
+}
+
+#[test]
+fn a_panel_closes_when_it_loses_the_keys_and_opens_again_as_it_was() {
+    use weft_platform::Scene;
+
+    let mut main = main_rt();
+    let panel = palette().close_on_focus_loss();
+    main.open_window(&panel);
+    panel.runtime().press_key("pick");
+
+    // Gaining the keys is not losing them.
+    Scene::focus_changed(&mut *panel.runtime(), true);
+    assert!(panel.is_open());
+    Scene::focus_changed(&mut *panel.runtime(), false);
+    assert!(!panel.is_open(), "the focus went elsewhere");
+    assert_eq!(main.windows(), []);
+
+    // Nothing is lost by it: its state is there, and the next opening shows it.
+    assert_eq!(panel.runtime().state().picked, "pear");
+    main.open_window(&panel);
+    assert!(panel.is_open());
+}
+
+#[test]
+fn a_window_that_does_not_ask_stays_when_it_loses_the_keys() {
+    use weft_platform::Scene;
+
+    let mut main = main_rt();
+    let window = palette();
+    main.open_window(&window);
+    Scene::focus_changed(&mut *window.runtime(), false);
+    assert!(window.is_open());
+}
+
+#[test]
+fn a_handler_for_the_loss_of_the_keys_runs_with_the_state() {
+    use weft_platform::Scene;
+
+    let mut main = main_rt();
+    let window = palette().on_focus_lost(|s, _| s.picked = "lost".into());
+    main.open_window(&window);
+    Scene::focus_changed(&mut *window.runtime(), false);
+    assert_eq!(window.runtime().state().picked, "lost");
+    assert!(window.is_open());
+}
+
+#[test]
+fn a_window_has_a_scheme_of_its_own() {
+    use weft::SchemeChoice;
+    use weft_platform::Scene;
+
+    let window = palette().scheme(SchemeChoice::Dark);
+    assert_eq!(Scene::appearance(&*window.runtime()), Some(true));
+    let light = palette().scheme(SchemeChoice::Light);
+    assert_eq!(Scene::appearance(&*light.runtime()), Some(false));
+    // Following the system leaves the frame to the system.
+    assert_eq!(Scene::appearance(&*palette().runtime()), None);
+}

@@ -75,6 +75,11 @@
 //!                           # (a save panel takes the first); `panel-cancel` cancels it
 //! expect-opened https://example.com   # `Act::open_url` was asked to open this link; the system
 //!                           # does not open it in a script
+//! menu "File/New Note"      # chooses an item of the menu bar, by the titles on the way to it
+//!                           # (`Edit/Copy` goes to the field in focus); fails when there is none,
+//!                           # or it is disabled
+//! expect-menu "View/Grid" checked   # `enabled`, `disabled`, `checked`, `unchecked` or `missing`
+//! expect-menu-chord "File/New Note" ⌘N   # the chord the item shows
 //! shot out.png              # the picture, written to a file
 //! tree out.json             # the elements, written to a file
 //! snapshot hello-light      # compared with the golden picture and tree
@@ -341,6 +346,33 @@ enum Want {
     Num(f32),
 }
 
+/// What `expect-menu` asks of an item.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MenuState {
+    Enabled,
+    Disabled,
+    Checked,
+    Unchecked,
+    Missing,
+}
+
+impl fmt::Display for MenuState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            MenuState::Enabled => "enabled",
+            MenuState::Disabled => "disabled",
+            MenuState::Checked => "checked",
+            MenuState::Unchecked => "unchecked",
+            MenuState::Missing => "missing",
+        })
+    }
+}
+
+/// The titles on the way to a menu item, from `File/New Note`.
+fn menu_path(path: &str) -> Vec<String> {
+    path.split('/').map(|t| t.trim().to_string()).collect()
+}
+
 #[derive(Clone, Debug, PartialEq)]
 enum Cmd {
     Size(f32, f32),
@@ -405,6 +437,9 @@ enum Cmd {
     ExpectPanel(String, Option<String>),
     PanelPick(Vec<PathBuf>),
     ExpectOpened(String),
+    Menu(Vec<String>),
+    ExpectMenu(Vec<String>, MenuState),
+    ExpectMenuChord(Vec<String>, String),
     Speller(Option<Vec<(String, Vec<String>)>>),
     ExpectMisspelled {
         key: String,
@@ -794,6 +829,36 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let url = w.word("a link")?.to_string();
             w.end()?;
             Cmd::ExpectOpened(url)
+        }
+        "menu" => {
+            let path = w.text("a menu path")?;
+            w.end()?;
+            Cmd::Menu(menu_path(&path))
+        }
+        "expect-menu" => {
+            let path = w.text("a menu path")?;
+            let state = match w
+                .word("`enabled`, `disabled`, `checked`, `unchecked` or `missing`")?
+            {
+                "enabled" => MenuState::Enabled,
+                "disabled" => MenuState::Disabled,
+                "checked" => MenuState::Checked,
+                "unchecked" => MenuState::Unchecked,
+                "missing" => MenuState::Missing,
+                other => {
+                    return Err(format!(
+                        "`expect-menu` wants `enabled`, `disabled`, `checked`, `unchecked` or `missing`, got `{other}`"
+                    ));
+                }
+            };
+            w.end()?;
+            Cmd::ExpectMenu(menu_path(&path), state)
+        }
+        "expect-menu-chord" => {
+            let path = w.text("a menu path")?;
+            let chord = w.text("a chord")?;
+            w.end()?;
+            Cmd::ExpectMenuChord(menu_path(&path), chord)
         }
         "speller" => parse_speller(rest)?,
         "expect-misspelled" => {
@@ -1340,6 +1405,43 @@ fn execute<S>(
         Cmd::ExpectOpened(url) => {
             if !rt.opened_urls().iter().any(|u| u == url) {
                 return Err(format!("`{url}` was not opened"));
+            }
+        }
+        Cmd::Menu(path) => {
+            let titles: Vec<&str> = path.iter().map(String::as_str).collect();
+            if rt.menu_bar().is_none_or(|b| b.find(&titles).is_none()) {
+                return Err(format!("the menu bar has no `{}`", path.join("/")));
+            }
+            if !rt.press_menu(&titles) {
+                return Err(format!("`{}` cannot be chosen now", path.join("/")));
+            }
+        }
+        Cmd::ExpectMenu(path, state) => {
+            let titles: Vec<&str> = path.iter().map(String::as_str).collect();
+            let present = rt.menu_bar().is_some_and(|b| b.find(&titles).is_some());
+            let ok = match state {
+                MenuState::Missing => !present,
+                _ if !present => {
+                    return Err(format!("the menu bar has no `{}`", path.join("/")));
+                }
+                MenuState::Enabled => rt.menu_item_enabled(&titles),
+                MenuState::Disabled => !rt.menu_item_enabled(&titles),
+                MenuState::Checked => rt.menu_item_checked(&titles),
+                MenuState::Unchecked => !rt.menu_item_checked(&titles),
+            };
+            if !ok {
+                return Err(format!("`{}` is not {state}", path.join("/")));
+            }
+        }
+        Cmd::ExpectMenuChord(path, chord) => {
+            let titles: Vec<&str> = path.iter().map(String::as_str).collect();
+            let shown = rt.menu_item_chord(&titles);
+            if shown.as_deref() != Some(chord.as_str()) {
+                return Err(format!(
+                    "`{}` shows {}, not {chord}",
+                    path.join("/"),
+                    shown.as_deref().unwrap_or("no chord")
+                ));
             }
         }
         Cmd::Shot(path) => {

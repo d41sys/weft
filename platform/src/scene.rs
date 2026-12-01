@@ -21,10 +21,14 @@ use winit::keyboard::{Key, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId as WinitId};
 
 use crate::a11y::{HostEvent, Tool};
+use crate::dock::{self, StatusItem};
 use crate::drive::{Drive, Turn};
 use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
 use crate::input;
+use crate::lifetime::{self, Life, Lifetime};
+use crate::menu::{self, MenuBar, Tray};
+use crate::panel::{self, WindowOptions};
 use crate::system;
 use crate::windows::{SharedScene, WindowCommand, WindowId, Windows};
 
@@ -92,6 +96,18 @@ impl KeyEvent {
         self.mods.cmd = true;
         self
     }
+}
+
+/// What the person asked of the text that has the keys, from the menu: the edits every text
+/// control has.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum EditCommand {
+    Undo,
+    Redo,
+    Cut,
+    Copy,
+    Paste,
+    SelectAll,
 }
 
 /// Wakes the window's event loop from any thread: what a scene calls when something it waits
@@ -194,6 +210,60 @@ pub trait Scene {
     /// Takes in what came from other threads since the last call. Whatever it changed is
     /// seen through `is_dirty`.
     fn poll(&mut self) {}
+
+    /// How the window is to look and appear when it opens: read once, before the scene is told
+    /// anything else.
+    fn window_options(&self) -> WindowOptions {
+        WindowOptions::default()
+    }
+
+    /// The scene's own choice of appearance for its window: `Some(true)` dark, `Some(false)`
+    /// light, `None` to follow the system. Looked at after every input; the window's frame and
+    /// controls follow it.
+    fn appearance(&self) -> Option<bool> {
+        None
+    }
+
+    /// The window gained (`true`) or lost (`false`) the keys. A panel that goes away when the
+    /// person goes elsewhere closes itself here.
+    fn focus_changed(&mut self, _focused: bool) {}
+
+    /// What ends the run. Asked of the first window's scene, after every turn of the loop.
+    fn lifetime(&self) -> Lifetime {
+        Lifetime::default()
+    }
+
+    // ---- The application ----
+    //
+    // Asked of the first window's scene only: the menu bar, the item in the status bar and the
+    // answers to the items chosen belong to the application. The scene stays alive while
+    // `lifetime` is `KeepRunning` and its window is closed.
+
+    /// The menu bar, when it is not what this returned last (the first call returns it
+    /// whole). Called after every turn of the loop.
+    fn app_menu(&mut self) -> Option<MenuBar> {
+        None
+    }
+
+    /// The item in the status bar, when it is not what this returned last.
+    fn tray(&mut self) -> Option<Tray> {
+        None
+    }
+
+    /// An item the app made was chosen in the menu bar or the status item's menu; `id` is the
+    /// number it was given in `Item::id`.
+    fn menu_chosen(&mut self, _id: u32) {}
+
+    /// The text that has the keys is to do what `command` says (a menu item or its chord).
+    /// True when it did something. Called on the scene of the window that has the keys.
+    fn edit(&mut self, _command: EditCommand) -> bool {
+        false
+    }
+
+    /// Whether `command` can be done now: what enables its item in the menu.
+    fn can_edit(&mut self, _command: EditCommand) -> bool {
+        false
+    }
 
     // ---- Text input ----
     //
@@ -340,17 +410,21 @@ struct Win {
     /// Files dropped in the turn of the loop that is going on (the system sends one event
     /// for each).
     dropped: Vec<PathBuf>,
+    /// The appearance the window was last given because the scene chose one; `None` while it
+    /// follows the system.
+    appearance: Option<bool>,
 }
 
-/// The first window: what `run_scene` was given, until the loop has started and it is opened.
-struct First {
+/// The main window: what `run_scene` was given. Kept for the whole run, so that the window can be
+/// opened again after it was closed.
+struct Main {
     title: String,
     size: Size,
     scene: SharedScene,
 }
 
 struct Host {
-    first: Option<First>,
+    main: Main,
     /// The device every window draws with, made with the first window.
     gpu: Option<Gpu>,
     /// The open windows, by the name the system gives them.
@@ -359,8 +433,12 @@ struct Host {
     ids: HashMap<WindowId, WinitId>,
     /// What scenes ask of the host about windows, emptied at the end of each turn of the loop.
     windows: Windows,
-    /// The first window has been opened: from then on, no window left is the end of the run.
-    started: bool,
+    /// What ends the run.
+    life: Life,
+    /// The name of the application, for the titles of the standard items of its menus.
+    app: String,
+    /// The application's item in the status bar, while there is one.
+    status: Option<StatusItem>,
     error: Option<String>,
     /// The keys and clicks the main window plays into itself, when the environment asks for
     /// them.
@@ -447,6 +525,24 @@ impl Win {
         }
     }
 
+    /// Gives the window the appearance the scene chose for it (or the system's again), and tells
+    /// the scene which it is, since its frame and controls are drawn by the system in that
+    /// appearance.
+    fn sync_appearance(&mut self) {
+        let want = self.scene.borrow().appearance();
+        if want == self.appearance {
+            return;
+        }
+        self.appearance = want;
+        self.surf
+            .window
+            .set_theme(want.map(|d| if d { Theme::Dark } else { Theme::Light }));
+        let now = self.surf.window.theme().is_some_and(dark);
+        self.scene.borrow_mut().set_dark(now);
+        self.surf.renderer.invalidate();
+        self.surf.window.request_redraw();
+    }
+
     /// Tells the scene the window's logical size.
     fn sync_size(&mut self) {
         let (pw, ph) = self.surf.size();
@@ -525,6 +621,7 @@ impl Win {
     /// After input: the pointer shape follows the scene, and a frame is asked for only when
     /// the scene has something new to draw.
     fn after_input(&mut self) {
+        self.sync_appearance();
         let cursor = self.scene.borrow().cursor();
         if cursor != self.cursor {
             self.cursor = cursor;
@@ -631,9 +728,13 @@ impl Host {
         if self.ids.contains_key(&id) {
             return Ok(());
         }
+        let options = scene.borrow().window_options();
         let attrs = Window::default_attributes()
             .with_title(title)
             .with_inner_size(LogicalSize::new(f64::from(size.w), f64::from(size.h)))
+            .with_decorations(!options.borderless)
+            .with_resizable(options.resizable)
+            .with_active(options.activating)
             .with_visible(false);
         let window = Arc::new(
             el.create_window(attrs)
@@ -654,15 +755,21 @@ impl Host {
         let winit_id = window.id();
         let scale = window.scale_factor() as f32;
         let reduced = system::reduce_motion();
+        let appearance = scene.borrow().appearance();
+        if let Some(d) = appearance {
+            window.set_theme(Some(if d { Theme::Dark } else { Theme::Light }));
+        }
         {
             let proxy = self.proxy.clone();
             let mut scene = scene.borrow_mut();
             scene.attach(Arc::new(move || {
-                drop(proxy.send_event(HostEvent::Wake(winit_id)));
+                drop(proxy.send_event(HostEvent::Wake(id)));
             }));
             scene.attach_windows(self.windows.clone());
             scene.set_dark(window.theme().is_some_and(dark));
             scene.set_reduced_motion(reduced);
+            // What other threads sent while the window was not open is taken in now.
+            scene.poll();
         }
         let view = input::install(&window, Rc::clone(scene));
         if view.is_none() {
@@ -687,8 +794,10 @@ impl Host {
             marked: false,
             hovering: Hovering::default(),
             dropped: Vec::new(),
+            appearance,
         };
         win.sync_size();
+        panel::prepare(&window, &options);
         window.set_visible(true);
         window.request_redraw();
         self.ids.insert(id, winit_id);
@@ -702,6 +811,11 @@ impl Host {
         let Some(win) = self.wins.remove(&winit_id) else {
             return;
         };
+        if win.id == WindowId::MAIN {
+            // The window comes back as large as it was left.
+            let (pw, ph) = win.surf.size();
+            self.main.size = Size::new(pw as f32 / win.scale, ph as f32 / win.scale);
+        }
         self.ids.remove(&win.id);
         let Win {
             scene,
@@ -749,11 +863,70 @@ impl Host {
                             self.close(winit_id);
                         }
                     }
+                    WindowCommand::ShowMain => self.reopen_main(el),
+                    WindowCommand::Badge(label) => dock::set_badge(label.as_deref()),
+                    WindowCommand::Quit => self.life.quit(),
                 }
             }
         }
-        if self.started && self.wins.is_empty() {
+        if self.life.should_exit(self.wins.len()) {
             el.exit();
+        }
+    }
+
+    /// Opens the main window again, when the application is running and it is not open.
+    fn reopen_main(&mut self, el: &ActiveEventLoop) {
+        if !self
+            .life
+            .reopen_main(self.ids.contains_key(&WindowId::MAIN))
+        {
+            return;
+        }
+        let (title, size, scene) = (
+            self.main.title.clone(),
+            self.main.size,
+            Rc::clone(&self.main.scene),
+        );
+        if let Err(e) = self.open(el, WindowId::MAIN, &title, size, &scene) {
+            eprintln!("weft: cannot open the main window: {e}");
+            scene.borrow_mut().closed();
+        }
+    }
+
+    /// Brings what belongs to the application (its lifetime, the menu bar, the status item) up
+    /// to date with the first scene, which owns them whether or not its window is open.
+    fn sync_app(&mut self) {
+        let Ok(mut scene) = self.main.scene.try_borrow_mut() else {
+            return;
+        };
+        self.life.set_policy(scene.lifetime());
+        if let Some(bar) = scene.app_menu() {
+            self.app.clone_from(&bar.app);
+            menu::install(&bar);
+        }
+        if let Some(tray) = scene.tray() {
+            if !tray.visible {
+                self.status = None;
+            } else if let Some(item) = &mut self.status {
+                item.update(&tray, &self.app);
+            } else {
+                self.status = StatusItem::new(&tray, &self.app);
+            }
+        }
+    }
+
+    /// An item of the menu bar or the status item's menu was chosen: the first scene does what it
+    /// stands for.
+    fn menu_chosen(&mut self, id: u32) {
+        if let Ok(mut scene) = self.main.scene.try_borrow_mut() {
+            scene.menu_chosen(id);
+        }
+        if let Some(win) = self
+            .ids
+            .get(&WindowId::MAIN)
+            .and_then(|w| self.wins.get_mut(w))
+        {
+            win.after_input();
         }
     }
 
@@ -772,7 +945,7 @@ impl Host {
 
     /// Lets the self-drive send its next step into the main window, or end the run.
     fn drive_turn(&mut self, el: &ActiveEventLoop) {
-        if !self.started {
+        if !self.life.is_started() {
             return;
         }
         let Some(drive) = &mut self.drive else {
@@ -810,17 +983,29 @@ impl Host {
 
 impl ApplicationHandler<HostEvent> for Host {
     fn user_event(&mut self, el: &ActiveEventLoop, event: HostEvent) {
-        let winit_id = match &event {
-            HostEvent::Access(event) => event.window_id,
-            HostEvent::Wake(id) => *id,
-        };
-        // A window that was closed since the event was sent has nobody to tell.
-        if let Some(win) = self.wins.get_mut(&winit_id) {
-            match event {
-                HostEvent::Access(event) => win.tool.handle(&mut *win.scene.borrow_mut(), event),
-                HostEvent::Wake(_) => win.scene.borrow_mut().poll(),
+        match event {
+            HostEvent::Access(event) => {
+                // A window that was closed since the event was sent has nobody to tell.
+                if let Some(win) = self.wins.get_mut(&event.window_id) {
+                    win.tool.handle(&mut *win.scene.borrow_mut(), event);
+                    win.after_input();
+                }
             }
-            win.after_input();
+            HostEvent::Wake(id) => {
+                let win = self.ids.get(&id).and_then(|w| self.wins.get_mut(w));
+                if let Some(win) = win {
+                    win.scene.borrow_mut().poll();
+                    win.after_input();
+                } else if id == WindowId::MAIN {
+                    // The first scene lives on without its window: what other threads sent
+                    // (a key of the system, a status item's answer) still reaches it.
+                    if let Ok(mut scene) = self.main.scene.try_borrow_mut() {
+                        scene.poll();
+                    }
+                }
+            }
+            HostEvent::Menu(id) => self.menu_chosen(id),
+            HostEvent::Reopen => self.reopen_main(el),
         }
         self.apply_windows(el);
     }
@@ -844,6 +1029,7 @@ impl ApplicationHandler<HostEvent> for Host {
     /// windows is first.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
         self.apply_windows(el);
+        self.sync_app();
         self.drive_turn(el);
         let mut polling = false;
         for win in self.wins.values_mut() {
@@ -871,13 +1057,19 @@ impl ApplicationHandler<HostEvent> for Host {
     }
 
     fn resumed(&mut self, el: &ActiveEventLoop) {
-        if let Some(First { title, size, scene }) = self.first.take() {
-            match self.open(el, WindowId::MAIN, &title, size, &scene) {
-                Ok(()) => self.started = true,
-                Err(e) => {
-                    self.error = Some(e);
-                    el.exit();
-                }
+        if self.life.is_started() {
+            return;
+        }
+        let (title, size, scene) = (
+            self.main.title.clone(),
+            self.main.size,
+            Rc::clone(&self.main.scene),
+        );
+        match self.open(el, WindowId::MAIN, &title, size, &scene) {
+            Ok(()) => self.life.mark_started(),
+            Err(e) => {
+                self.error = Some(e);
+                el.exit();
             }
         }
     }
@@ -913,7 +1105,14 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.sync_size();
                 win.surf.window.request_redraw();
             }
-            WindowEvent::Focused(true) => win.sync_reduced_motion(),
+            WindowEvent::Focused(focused) => {
+                if focused {
+                    win.sync_reduced_motion();
+                }
+                win.scene.borrow_mut().focus_changed(focused);
+                win.after_input();
+                self.apply_windows(el);
+            }
             WindowEvent::ThemeChanged(theme) => {
                 win.sync_reduced_motion();
                 win.scene.borrow_mut().set_dark(dark(theme));
@@ -1013,20 +1212,36 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         .map_err(|e| format!("cannot start the event loop: {e}"))?;
     event_loop.set_control_flow(ControlFlow::Wait);
     let scene: SharedScene = Rc::new(RefCell::new(scene));
+    let proxy = event_loop.create_proxy();
+    {
+        let proxy = proxy.clone();
+        menu::on_chosen(Arc::new(move |id| {
+            drop(proxy.send_event(HostEvent::Menu(id)));
+        }));
+    }
+    {
+        let proxy = proxy.clone();
+        lifetime::on_reopen(Arc::new(move || {
+            drop(proxy.send_event(HostEvent::Reopen));
+        }));
+    }
+    let life = Life::new(scene.borrow().lifetime());
     let mut host = Host {
-        first: Some(First {
+        life,
+        app: title.to_string(),
+        status: None,
+        main: Main {
             title: title.to_string(),
             size,
             scene,
-        }),
+        },
         gpu: None,
         wins: HashMap::new(),
         ids: HashMap::new(),
         windows: Windows::new(),
-        started: false,
         error: None,
         drive: Drive::from_env()?,
-        proxy: event_loop.create_proxy(),
+        proxy,
     };
     event_loop
         .run_app(&mut host)
