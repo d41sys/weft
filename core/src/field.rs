@@ -564,11 +564,27 @@ impl<S> El<S> {
         self
     }
 
-    /// An element at the end of the field's box, in the room the field leaves it: a send
-    /// button. It stays at the bottom of an area and in the middle of a field, and the text
-    /// wraps in what is left.
+    /// An element at the end of a text's last line, or at the end of a field's box.
+    ///
+    /// On a text or a `rich` paragraph it sits on the last line when it fits there, with the
+    /// element's margin around it, and else on a line of its own below, at the end: a message's
+    /// time. Both are in the one layout pass the paragraph's size comes from, whatever width it
+    /// gets, and a paragraph cut by `max_lines` leaves it room on the line it is cut at. It is
+    /// a child of the paragraph for pointer, focus and the tree; selecting and copying the
+    /// paragraph leave it out.
+    ///
+    /// On a field it takes the room it needs at the end of the box, which the text wraps
+    /// around: a send button. It stays at the bottom of an area and in the middle of a field.
     #[track_caller]
     pub fn trailing(mut self, el: El<S>) -> Self {
+        if self.props.text.is_some() {
+            if self.props.trailing {
+                self.children.pop();
+            }
+            self.props.trailing = true;
+            self.children.push(el);
+            return self;
+        }
         self.field_props("trailing");
         self.children.push(el.align_self(Align::End));
         self

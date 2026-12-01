@@ -39,6 +39,7 @@ fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
         r.style.letter_spacing.to_bits().hash(&mut h);
         r.style.line_height.map(f32::to_bits).hash(&mut h);
         r.style.tabular_nums.hash(&mut h);
+        r.style.no_break.hash(&mut h);
     }
     opts.max_width.map(f32::to_bits).hash(&mut h);
     opts.wrap.hash(&mut h);
@@ -46,6 +47,7 @@ fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
     opts.direction.hash(&mut h);
     opts.max_lines.hash(&mut h);
     opts.ellipsis.hash(&mut h);
+    opts.end_reserve.to_bits().hash(&mut h);
     h.finish()
 }
 

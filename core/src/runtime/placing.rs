@@ -75,6 +75,11 @@ impl Placing {
         (&mut self.tree, &self.node_of)
     }
 
+    /// Whether node `i` of the list is in the layout.
+    pub(super) fn in_layout(&self, i: usize) -> bool {
+        self.in_tree.get(i).copied().unwrap_or(false)
+    }
+
     /// The taffy node of each node of the list that is in the layout.
     pub(super) fn ids(&self) -> &[taffy::NodeId] {
         &self.tid
@@ -146,6 +151,12 @@ impl Placing {
                 } else {
                     below |= self.touched[c];
                 }
+            }
+            // The text measures itself with the element at its end: when that changes, so does it.
+            if node.props.trailing
+                && let Some(&c) = node.children.last()
+            {
+                kids_changed |= self.touched[c];
             }
             if !self.in_tree[i] {
                 self.touched[i] = own | below | kids_changed;

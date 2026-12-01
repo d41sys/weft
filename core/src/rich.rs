@@ -21,6 +21,7 @@ use weft_text::{FontMetrics, FontSystem, LayoutOptions, TextLayout, TextRun, Tex
 
 use crate::act::Act;
 use crate::el::{Cursor, El, Props, Role, el};
+use crate::image::{Picture, image};
 use crate::keep::Node;
 use crate::paint::moved;
 
@@ -83,7 +84,28 @@ pub struct Span {
     strike: bool,
     background: Option<Color>,
     link: Option<String>,
+    nowrap: bool,
+    inline: Option<Inline>,
 }
+
+/// What stands in a line in place of letters: a box of a size, or a picture in one.
+#[derive(Clone, Debug, PartialEq)]
+enum Inline {
+    Box { w: f32, h: f32 },
+    Picture { picture: Picture, w: f32, h: f32 },
+}
+
+impl Inline {
+    fn size(&self) -> (f32, f32) {
+        match self {
+            Inline::Box { w, h } | Inline::Picture { w, h, .. } => (*w, *h),
+        }
+    }
+}
+
+/// What a run holds in place of letters: the object replacement character. It is not drawn
+/// and is left out of what is copied.
+pub(crate) const OBJECT: char = '\u{FFFC}';
 
 /// A run of `text` that looks as its paragraph does until a builder says otherwise.
 pub fn span(text: impl Into<String>) -> Span {
@@ -99,10 +121,43 @@ pub fn span(text: impl Into<String>) -> Span {
         strike: false,
         background: None,
         link: None,
+        nowrap: false,
+        inline: None,
     }
 }
 
+/// An empty box `w` by `h` px that sits in a line of its paragraph like a letter and wraps with
+/// it: its bottom on the baseline, the line made taller if it needs room. It is a gap for the
+/// app to fill with what it draws over the paragraph, or, with `background`, a chip; a `link`
+/// makes it a hit target.
+pub fn inline_box(w: f32, h: f32) -> Span {
+    let mut s = span(OBJECT.to_string());
+    s.inline = Some(Inline::Box { w, h });
+    s
+}
+
+/// A picture `w` by `h` px that sits in a line of its paragraph like a letter and wraps with it
+/// (an emoji, a logo, an avatar): its bottom on the baseline. It is an `image` child of the
+/// paragraph, put where its place in the line is.
+pub fn inline_image(picture: &Picture, w: f32, h: f32) -> Span {
+    let mut s = span(OBJECT.to_string());
+    s.inline = Some(Inline::Picture {
+        picture: picture.clone(),
+        w,
+        h,
+    });
+    s
+}
+
 impl Span {
+    /// Keeps the run on one line: it is not broken inside, so it moves to the next line as a
+    /// whole when it does not fit (a name, a date, a number with its unit). A run wider than
+    /// a whole line breaks as a word that long does.
+    pub fn nowrap(mut self) -> Self {
+        self.nowrap = true;
+        self
+    }
+
     /// 100 to 900; the paragraph's weight when not set.
     pub fn weight(mut self, weight: u16) -> Self {
         self.weight = Some(weight);
@@ -223,6 +278,9 @@ impl Para {
                                 && a.strike == b.strike
                                 && a.background.is_some() == b.background.is_some()
                                 && a.link == b.link
+                                && a.nowrap == b.nowrap
+                                && a.inline.as_ref().map(Inline::size)
+                                    == b.inline.as_ref().map(Inline::size)
                         })
                 }
                 _ => false,
@@ -247,6 +305,8 @@ pub(crate) struct Spec<'a> {
     pub para: &'a Para,
     /// The base direction of its paragraphs.
     pub dir: Direction,
+    /// Room a trailing element needs at the end of the last line that `max_lines` keeps.
+    pub reserve: f32,
 }
 
 impl<'a> Spec<'a> {
@@ -258,7 +318,50 @@ impl<'a> Spec<'a> {
             fonts,
             para: &p.para,
             dir,
+            reserve: 0.0,
         }
+    }
+
+    /// The same, with `width` kept free at the end of the last line when `max_lines` cuts the
+    /// text: a text that is not cut has no use for it.
+    pub(crate) fn reserving(mut self, width: f32) -> Spec<'a> {
+        if self.para.max_lines.is_some() {
+            self.reserve = width;
+        }
+        self
+    }
+
+    /// `runs`, with each inline box and picture made as wide as it says: its run takes a font
+    /// size whose ascent is its height when that is more than the paragraph's, and the spacing
+    /// that, with the width of the character it holds, is the width of the box.
+    pub(crate) fn runs_fitted(&self, fonts: &mut FontSystem) -> Vec<TextRun> {
+        let mut runs = self.runs();
+        let Some(spans) = &self.para.spans else {
+            return runs;
+        };
+        for (run, span) in runs.iter_mut().zip(spans.iter()) {
+            let Some(inline) = &span.inline else { continue };
+            let (w, h) = inline.size();
+            let ascent = fonts.metrics(&run.style).ascent.round().max(1.0);
+            if h > ascent {
+                run.style.size *= h / ascent;
+            }
+            run.style.letter_spacing = 0.0;
+            let alone = TextRun {
+                range: 0..OBJECT.len_utf8(),
+                style: run.style.clone(),
+            };
+            let adv = fonts
+                .layout(
+                    &OBJECT.to_string(),
+                    std::slice::from_ref(&alone),
+                    &LayoutOptions::default(),
+                )
+                .size
+                .w;
+            run.style.letter_spacing = w - adv;
+        }
+        runs
     }
 
     /// The runs the text crate lays out: one for plain text, one for each span otherwise.
@@ -294,6 +397,7 @@ impl<'a> Spec<'a> {
                 if let Some(px) = s.letter_spacing {
                     style.letter_spacing = px;
                 }
+                style.no_break = s.nowrap;
                 TextRun { range, style }
             })
             .collect()
@@ -311,6 +415,7 @@ impl<'a> Spec<'a> {
             direction: self.dir,
             max_lines: self.para.max_lines,
             ellipsis: self.para.max_lines.is_some(),
+            end_reserve: self.reserve,
         }
     }
 }
@@ -331,6 +436,7 @@ pub(crate) struct ShapeKey {
     letter_spacing: f32,
     /// Some of the text is written right to left.
     has_rtl: bool,
+    reserve: f32,
     /// `Some` for a rich paragraph.
     spans: Option<Vec<SpanShape>>,
 }
@@ -344,6 +450,8 @@ struct SpanShape {
     family: Option<Family>,
     letter_spacing: Option<f32>,
     size: Option<f32>,
+    nowrap: bool,
+    inline: Option<(f32, f32)>,
 }
 
 impl SpanShape {
@@ -355,6 +463,8 @@ impl SpanShape {
             family: s.family,
             letter_spacing: s.letter_spacing,
             size: s.size,
+            nowrap: s.nowrap,
+            inline: s.inline.as_ref().map(Inline::size),
         }
     }
 }
@@ -372,6 +482,7 @@ impl ShapeKey {
             && self.dir == spec.dir
             && self.max_lines == spec.para.max_lines
             && self.no_wrap == spec.para.no_wrap
+            && self.reserve == spec.reserve
             && match (&self.spans, &spec.para.spans) {
                 (None, None) => true,
                 (Some(a), Some(b)) => {
@@ -398,6 +509,7 @@ impl ShapeKey {
             && weft_text::contains_rtl(spec.text);
         self.max_lines = spec.para.max_lines;
         self.no_wrap = spec.para.no_wrap;
+        self.reserve = spec.reserve;
         self.spans = spec
             .para
             .spans
@@ -473,6 +585,41 @@ pub(crate) fn link_els<S>(p: &Props<S>) -> Vec<El<S>> {
         .collect()
 }
 
+/// The children of a rich paragraph after its links: an `image` for each inline picture, in the
+/// order of the runs. Each is keyed after the paragraph (`<key>/inline-<n>`) when it has a key.
+pub(crate) fn picture_els<S>(p: &Props<S>) -> Vec<El<S>> {
+    let Some(spans) = &p.para.spans else {
+        return Vec::new();
+    };
+    spans
+        .iter()
+        .filter_map(|s| match &s.inline {
+            Some(Inline::Picture { picture, w, h }) => Some((picture, *w, *h)),
+            _ => None,
+        })
+        .enumerate()
+        .map(|(n, (picture, w, h))| {
+            let mut e = image::<S>(picture).size(w, h);
+            if let Some(k) = &p.key {
+                e = e.key(format!("{k}/inline-{n}"));
+            }
+            e
+        })
+        .collect()
+}
+
+/// The runs that are inline pictures, in order: the runs the children after the links are for.
+pub(crate) fn picture_runs<S>(p: &Props<S>) -> Vec<usize> {
+    p.para.spans.as_deref().map_or_else(Vec::new, |spans| {
+        spans
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| matches!(s.inline, Some(Inline::Picture { .. })))
+            .map(|(i, _)| i)
+            .collect()
+    })
+}
+
 // ---- Geometry ----
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -495,6 +642,9 @@ pub(crate) struct Mark {
 pub(crate) struct Geometry {
     pub marks: Vec<Mark>,
     pub links: Vec<LinkGeometry>,
+    /// Where each inline box and picture that is laid out is: its run and its place, in window
+    /// space.
+    pub inlines: Vec<(usize, Rect)>,
 }
 
 pub(crate) struct LinkGeometry {
@@ -542,11 +692,14 @@ pub(crate) fn geometry(
     origin: Point,
 ) -> Option<Geometry> {
     let spans = spec.para.spans.as_deref()?;
-    let drawn = |s: &Span| s.underline || s.strike || s.background.is_some() || s.link.is_some();
+    let drawn = |s: &Span| {
+        s.underline || s.strike || s.background.is_some() || s.link.is_some() || s.inline.is_some()
+    };
     if !spans.iter().any(drawn) {
         return Some(Geometry {
             marks: Vec::new(),
             links: Vec::new(),
+            inlines: Vec::new(),
         });
     }
     let runs = spec.runs();
@@ -595,9 +748,23 @@ pub(crate) fn geometry(
         at(p.l, p.baseline + b.underline_offset, p.r - p.l, b.thickness)
     };
     let mut marks = Vec::new();
+    let mut inlines = Vec::new();
     for p in &pieces {
         let s = &spans[p.run];
         let b = run_box(p.run);
+        if let Some(inline) = &s.inline {
+            let (_, h) = inline.size();
+            let rect = at(p.l, p.baseline - h, p.r - p.l, h);
+            if s.background.is_some() {
+                marks.push(Mark {
+                    kind: Kind::Background,
+                    run: p.run,
+                    rect,
+                });
+            }
+            inlines.push((p.run, rect));
+            continue;
+        }
         if s.background.is_some() {
             marks.push(Mark {
                 kind: Kind::Background,
@@ -658,7 +825,11 @@ pub(crate) fn geometry(
             LinkGeometry { frags, marks }
         })
         .collect();
-    Some(Geometry { marks, links })
+    Some(Geometry {
+        marks,
+        links,
+        inlines,
+    })
 }
 
 // ---- Paint ----
@@ -668,7 +839,16 @@ pub(crate) fn run_colors(spans: &[Span], text: Color) -> Arc<[Color]> {
     if spans.is_empty() {
         return Arc::from([text]);
     }
-    spans.iter().map(|s| s.color.unwrap_or(text)).collect()
+    spans
+        .iter()
+        .map(|s| {
+            if s.inline.is_some() {
+                Color::TRANSPARENT
+            } else {
+                s.color.unwrap_or(text)
+            }
+        })
+        .collect()
 }
 
 /// What is drawn behind the letters of a text node: the highlights of its runs.

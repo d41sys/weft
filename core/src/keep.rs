@@ -21,6 +21,13 @@ use crate::shaping::{Stats, TextCache};
 /// A name for a node that is the same for as long as the node is kept.
 pub(crate) type NodeId = u64;
 
+/// The element at the end of a text, as the layout has it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Trail {
+    /// Its size with its margins.
+    pub size: (f32, f32),
+}
+
 /// One element after the view ran: its props, its place and its shaped text.
 pub(crate) struct Node<S> {
     pub id: NodeId,
@@ -62,6 +69,9 @@ pub(crate) struct Node<S> {
     pub marks: Vec<Mark>,
     /// The boxes a link is hit in, one for each line it is on; empty for any other node.
     pub frags: Vec<Rect>,
+    /// For a text with an element at its end (`trailing`): that element as the last layout
+    /// measured it.
+    pub trail: Option<Trail>,
     /// What a scroll view holds: the offset, and what is known of its content.
     pub scroll: Option<Box<Scroll>>,
     /// What a long list holds: the heights of its rows and which rows are built.
@@ -89,6 +99,15 @@ pub(crate) struct Node<S> {
 }
 
 impl<S> Node<S> {
+    /// The size, margins included, of the element at the end of this text, once it has one.
+    pub(crate) fn trail_size(&self) -> Option<(f32, f32)> {
+        if self.props.trailing {
+            self.trail.map(|t| t.size)
+        } else {
+            None
+        }
+    }
+
     fn fresh(id: NodeId, props: Props<S>, entering: bool) -> Node<S> {
         Node {
             id,
@@ -112,6 +131,7 @@ impl<S> Node<S> {
             leaving: false,
             marks: Vec::new(),
             frags: Vec::new(),
+            trail: None,
             scroll: None,
             list: None,
             field: None,
@@ -453,8 +473,16 @@ impl<S> Recon<'_, S> {
         let at = self.out.len();
         self.out.push(node);
         if is_text {
-            // Children given to a text element are ignored; its links are its children.
+            // Children given to a text element are ignored, but the one at its end (`trailing`):
+            // its links are its children, then its inline pictures, then that one.
+            let trailing = if self.out[at].props.trailing {
+                children.pop()
+            } else {
+                None
+            };
             children = rich::link_els(&self.out[at].props);
+            children.extend(rich::picture_els(&self.out[at].props));
+            children.extend(trailing);
         }
         if let Some(state) = self.out[at].field.as_deref() {
             // A field is made of the parts the runtime makes for the text it holds, and what

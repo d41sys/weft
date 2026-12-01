@@ -137,6 +137,7 @@ mod sticky;
 pub mod strings;
 mod theme;
 mod trace;
+mod trailing;
 mod tree_text;
 mod window;
 
@@ -165,7 +166,7 @@ pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{MenuItem, SelectOption, context_menu, menu, select};
 pub use proxy::Proxy;
-pub use rich::{Family, Span, rich, span};
+pub use rich::{Family, Span, inline_box, inline_image, rich, span};
 pub use runtime::{AppRequest, HotKeyId, Runtime};
 pub use scroll::ScrollState;
 pub use select::CopySep;

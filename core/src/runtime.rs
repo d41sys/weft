@@ -24,7 +24,7 @@ use crate::el::{
 use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
 use crate::icon::IconCache;
-use crate::keep::{self, Node, NodeId};
+use crate::keep::{self, Node, NodeId, Trail};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
 use crate::proxy::{Choices, Proxy, Shared};
@@ -34,6 +34,7 @@ use crate::shaping::{Stats, TextCache};
 use crate::shortcuts::Shortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
 use crate::trace::{Phase, Trace};
+use crate::trailing;
 
 mod a11y;
 mod app;
@@ -2381,6 +2382,19 @@ impl<S: 'static> Runtime<S> {
             .collect();
         let t0 = mark();
         let root = placing.sync(nodes, *size, &limits, mono, stats);
+        let texts: Vec<usize> = (0..nodes.len())
+            .filter(|&i| nodes[i].props.trailing && placing.in_layout(i))
+            .collect();
+        let trails = lay_trails(
+            nodes,
+            &texts,
+            &mut caches,
+            fonts,
+            stats,
+            mono,
+            &limits,
+            *size,
+        );
         let t1 = mark();
         let avail = TSize {
             width: AvailableSpace::Definite(size.0),
@@ -2411,6 +2425,7 @@ impl<S: 'static> Runtime<S> {
             None,
             placing.ids(),
             Some(placing.touched()),
+            &trails,
         );
         let t3 = mark();
         for (n, c) in nodes.iter_mut().zip(caches) {
@@ -2466,13 +2481,20 @@ fn solve<S>(
                                 AvailableSpace::MaxContent => None,
                             });
                             let l = if narrowest {
-                                let spec = Spec::of(&nodes[i].props, para_dir(&nodes[i]), mono);
+                                let spec = spec_of(&nodes[i], mono);
                                 caches[i].narrowest(fonts, stats, &spec)
                             } else {
                                 shape(fonts, stats, &mut caches[i], &nodes[i], mono, max)
                             };
-                            t.width = known.width.unwrap_or(l.size.w);
-                            t.height = known.height.unwrap_or(l.size.h);
+                            let (mut w, mut h) = (l.size.w, l.size.h);
+                            if let Some(tr) = nodes[i].trail_size() {
+                                // The element goes where the text leaves room for it.
+                                let room = if narrowest { Some(l.size.w) } else { max };
+                                let p = trailing::place(&l, tr, room);
+                                (w, h) = p.size;
+                            }
+                            t.width = known.width.unwrap_or(w);
+                            t.height = known.height.unwrap_or(h);
                             t
                         },
                     )
@@ -2532,12 +2554,117 @@ fn shape<S>(
     mono: rich::Families,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
-    cache.layout(
-        fonts,
-        stats,
-        &Spec::of(&n.props, para_dir(n), mono),
-        max_width,
-    )
+    cache.layout(fonts, stats, &spec_of(n, mono), max_width)
+}
+
+/// What a text node is laid out from: its props, with room left at the end of its last line for
+/// the element it has there.
+fn spec_of<S>(n: &Node<S>, mono: rich::Families) -> Spec<'_> {
+    let spec = Spec::of(&n.props, para_dir(n), mono);
+    match n.trail_size() {
+        Some((w, _)) => spec.reserving(w),
+        None => spec,
+    }
+}
+
+/// The scratch layout of the elements at the end of texts (see [`lay_trails`]).
+pub(crate) struct Trails {
+    tree: TaffyTree<usize>,
+    ids: Vec<taffy::NodeId>,
+}
+
+impl Trails {
+    pub(crate) fn none() -> Trails {
+        Trails {
+            tree: TaffyTree::new(),
+            ids: Vec::new(),
+        }
+    }
+}
+
+/// The texts under `root` (itself included) that have an element at their end.
+pub(crate) fn trailing_texts<S>(nodes: &[Node<S>], root: usize) -> Vec<usize> {
+    let mut out = Vec::new();
+    let mut open = vec![root];
+    while let Some(i) = open.pop() {
+        if nodes[i].props.trailing {
+            out.push(i);
+        }
+        if nodes[i].props.text.is_none() {
+            open.extend(
+                nodes[i]
+                    .children
+                    .iter()
+                    .copied()
+                    .filter(|&c| !nodes[c].leaving && nodes[c].props.overlay.is_none()),
+            );
+        }
+    }
+    out
+}
+
+/// The element at the end of text `t`, when it has one that is in the layout.
+fn trailing_child<S>(nodes: &[Node<S>], t: usize) -> Option<usize> {
+    if !nodes[t].props.trailing {
+        return None;
+    }
+    nodes[t]
+        .children
+        .last()
+        .copied()
+        .filter(|&c| !nodes[c].leaving && nodes[c].props.overlay.is_none())
+}
+
+/// Lays out the elements at the end of the texts `texts` at the size each wants, apart from the
+/// tree the texts are in, and tells each text how large its element is: the text needs it to
+/// measure itself. Where the element goes is set once the text has its width (`collect`).
+pub(crate) fn lay_trails<S>(
+    nodes: &mut [Node<S>],
+    texts: &[usize],
+    caches: &mut [TextCache],
+    fonts: &mut FontSystem,
+    stats: &mut Stats,
+    mono: rich::Families,
+    limits: &[RowLimit],
+    viewport: (f32, f32),
+) -> Trails {
+    if texts.is_empty() {
+        return Trails::none();
+    }
+    let mut tree: TaffyTree<usize> = TaffyTree::new();
+    tree.disable_rounding();
+    let mut ids = vec![taffy::NodeId::from(0u64); nodes.len()];
+    let open = TSize {
+        width: AvailableSpace::MaxContent,
+        height: AvailableSpace::MaxContent,
+    };
+    for &t in texts {
+        let Some(c) = trailing_child(nodes, t) else {
+            nodes[t].trail = None;
+            continue;
+        };
+        let root = build(
+            &mut tree,
+            nodes,
+            c,
+            viewport,
+            &mut ids,
+            limits,
+            nodes[t].rtl,
+        );
+        solve(
+            &mut tree, root, open, nodes, caches, fonts, stats, mono, None,
+        );
+        let l = tree.layout(root).expect("the element was placed");
+        let m = nodes[c].margin;
+        nodes[t].trail = Some(Trail {
+            size: (
+                l.size.width + m.left + m.right,
+                l.size.height + m.top + m.bottom,
+            ),
+        });
+    }
+    Trails { tree, ids }
 }
 
 fn dim(len: Len) -> tf::Dimension {
@@ -2841,6 +2968,7 @@ fn collect<S>(
     flip: Option<f32>,
     ids: &[taffy::NodeId],
     touched: Option<&[bool]>,
+    trails: &Trails,
 ) {
     let l = tree.layout(ids[i]).expect("every node was placed");
     let x = match flip {
@@ -2896,12 +3024,7 @@ fn collect<S>(
             rect.x + border[3] + padding[3],
             rect.y + border[0] + padding[0],
         );
-        rich::geometry(
-            fonts,
-            &Spec::of(&nodes[i].props, para_dir(&nodes[i]), mono),
-            layout,
-            at,
-        )
+        rich::geometry(fonts, &spec_of(&nodes[i], mono), layout, at)
     });
     let kids: Vec<usize> = nodes[i]
         .children
@@ -2920,9 +3043,61 @@ fn collect<S>(
         let geometry = geometry.unwrap_or(rich::Geometry {
             marks: Vec::new(),
             links: Vec::new(),
+            inlines: Vec::new(),
         });
         n.marks = geometry.marks;
         let mut links = geometry.links.into_iter();
+        let pictures = rich::picture_runs(&n.props);
+        let mut kids = kids;
+        let trailing = (n.trail_size().is_some() && !kids.is_empty())
+            .then(|| kids.pop())
+            .flatten();
+        // The links come first among the children, then the inline pictures.
+        let own = kids.len().saturating_sub(pictures.len());
+        let pics = kids.split_off(own.min(kids.len()));
+        for (c, run) in pics.into_iter().zip(pictures) {
+            let k = &mut nodes[c];
+            k.rect = geometry
+                .inlines
+                .iter()
+                .find(|(r, _)| *r == run)
+                .map_or(Rect::ZERO, |(_, r)| *r);
+            k.border = [0.0; 4];
+            k.padding = [0.0; 4];
+            k.frags.clear();
+            k.marks.clear();
+        }
+        if let Some(c) = trailing {
+            let layout = nodes[i].text.clone();
+            if let (Some(layout), Some(tr)) = (layout, nodes[i].trail) {
+                let inner = (rect.w - border[1] - border[3] - padding[1] - padding[3]).max(0.0);
+                let p = trailing::place(&layout, tr.size, Some(inner));
+                let m = nodes[c].margin;
+                let at = Point::new(
+                    rect.x + border[3] + padding[3] + p.at.x + m.left,
+                    rect.y + border[0] + padding[0] + p.at.y + m.top,
+                );
+                let held = trails
+                    .tree
+                    .layout(trails.ids[c])
+                    .expect("the element was placed");
+                let from = Point::new(at.x - held.location.x, at.y - held.location.y);
+                collect(
+                    &trails.tree,
+                    nodes,
+                    caches,
+                    fonts,
+                    stats,
+                    mono,
+                    c,
+                    from,
+                    None,
+                    &trails.ids,
+                    None,
+                    trails,
+                );
+            }
+        }
         for c in kids {
             let link = links.next().unwrap_or(rich::LinkGeometry {
                 frags: Vec::new(),
@@ -2974,6 +3149,7 @@ fn collect<S>(
             about,
             ids,
             touched,
+            trails,
         );
     }
 }

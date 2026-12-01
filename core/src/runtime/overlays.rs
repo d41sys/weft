@@ -345,6 +345,7 @@ fn place_one<S>(
     );
     let mut max = cap;
     let mut pass = 0;
+    let texts = super::trailing_texts(nodes, i);
     loop {
         let mut tree: TaffyTree<usize> = TaffyTree::new();
         tree.disable_rounding();
@@ -357,6 +358,16 @@ fn place_one<S>(
             &mut ids,
             limits,
             false,
+        );
+        let trails = super::lay_trails(
+            nodes,
+            &texts,
+            caches,
+            fonts,
+            stats,
+            mono,
+            limits,
+            (window.w, window.h),
         );
         let mut style = tree.style(root).expect("the root has a style").clone();
         let own = &nodes[i].props;
@@ -418,6 +429,7 @@ fn place_one<S>(
                 None,
                 &ids,
                 None,
+                &trails,
             );
             return side;
         }

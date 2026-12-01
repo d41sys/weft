@@ -114,7 +114,11 @@ impl<S: 'static> Runtime<S> {
             let node = &self.nodes[i];
             let (inherited, away) = node.parent.map_or((false, false), |p| (ok[p], gone[p]));
             ok[i] = node.props.selectable.unwrap_or(inherited);
-            gone[i] = away || node.leaving;
+            // What a text has at its end is not part of what it says.
+            let trailing = node.parent.is_some_and(|p| {
+                self.nodes[p].props.trailing && self.nodes[p].children.last() == Some(&i)
+            });
+            gone[i] = away || node.leaving || trailing;
             unit[i] = ok[i]
                 && !gone[i]
                 && node.props.part == Part::None
