@@ -97,3 +97,26 @@ settle
 expect sidebar x = 12
 expect rtl-number text = 1234.5
 expect rtl-files text = 1 file
+
+# Clicks, with the window back as it was. A click lands on the half of the letter it is on, as the letter is drawn: the Arabic reads
+# from the right, so the left half of a letter of it is after it, and the English in the line
+# reads from the left. At the end of a run the place the click means is on the far side of the
+# run, not next to the letter. (The text is 30 letters: the Arabic 0 to 13, the English 15 to 29.)
+click-letter 0 right
+expect rtl-field caret = 0
+click-letter 0 left
+expect rtl-field caret = 1
+click-letter 12 left
+expect rtl-field caret = 13
+click-letter 12 right
+expect rtl-field caret = 12
+click-letter 15 left
+expect rtl-field caret = 15
+click-letter 15 right
+expect rtl-field caret = 16
+click-letter 25 right
+expect rtl-field caret = 26
+click-letter 29 left
+expect rtl-field caret = 29
+click-letter 29 right
+expect rtl-field caret = 30

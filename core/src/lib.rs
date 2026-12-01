@@ -141,6 +141,7 @@ mod trace;
 mod trailing;
 mod tree_text;
 mod window;
+mod zoom;
 
 pub use a11y::{Adjust, Autocomplete, Live, Popup, announced};
 pub use act::Act;
@@ -148,13 +149,15 @@ pub use cli::Args;
 pub use cx::Cx;
 pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
-pub use drops::{DropEvent, DropPhase};
+pub use drops::{DropAction, DropEvent, DropKind, DropPayload, DropPhase};
 pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
     Mods, Role, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
 };
 pub use field::{FieldMouse, FieldSelection, History, text_area, text_field};
-pub use files::{FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions};
+pub use files::{
+    FileAction, FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions,
+};
 pub use find::FindOptions;
 pub use formats::{Date, Formats};
 pub use grid::Track;
@@ -189,11 +192,14 @@ pub use theme::{
 pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
 pub use weft_edit::Mark;
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
+pub use weft_platform::Dragged;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, Pacing,
     SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions, WindowPlace,
 };
+pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
 pub use window::Window;
+pub use zoom::{ZoomView, picture_view};
 
 use weft_platform::Scene;
 use weft_text::FontSystem;
@@ -257,6 +263,10 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn key_down(&mut self, key: &KeyEvent) {
         Runtime::key_down(self, key);
+    }
+
+    fn gesture(&mut self, event: &GestureEvent) -> bool {
+        Runtime::gesture(self, event)
     }
 
     fn cursor(&self) -> Cursor {
@@ -376,6 +386,30 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn files_dropped(&mut self, paths: Vec<std::path::PathBuf>, at: Point) -> bool {
         Runtime::drop_files(self, paths, at.x, at.y)
+    }
+
+    fn payload_over(&mut self, dragged: &Dragged, at: Point) {
+        Runtime::drop_payload_over(self, dragged, at.x, at.y);
+    }
+
+    fn payload_dropped(&mut self, dragged: Dragged, at: Point) -> bool {
+        Runtime::drop_payload(self, dragged, at.x, at.y)
+    }
+
+    fn drop_action(&self) -> Option<DropAction> {
+        Runtime::drop_action(self)
+    }
+
+    fn drag_out(&mut self) -> Option<weft_platform::DragOut> {
+        Runtime::take_drag_out(self)
+    }
+
+    fn can_drag_out(&self, at: Point) -> bool {
+        Runtime::can_drag_out(self, at)
+    }
+
+    fn drag_out_at(&mut self, at: Point) -> Option<weft_platform::DragOut> {
+        Runtime::drag_out_at(self, at)
     }
 
     fn attach(&mut self, waker: weft_platform::Waker) {

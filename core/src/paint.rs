@@ -278,8 +278,14 @@ fn picture<S>(
         }
         return;
     };
-    let (at, overflows) =
+    let (at, mut overflows) =
         crate::image::placed(spec.fit, inner, shown.decoded.width, shown.decoded.height);
+    let at = if n.props.zoom.is_some() && !n.zoom.is_fit() {
+        overflows = true;
+        n.zoom.within(at, inner).applied(at, inner)
+    } else {
+        at
+    };
     // The copy of the picture nearest the size it is drawn at, not smaller.
     let data = shown.level_for(at.w, at.h, ctx.scale);
     let rounded = radii != Radii::ZERO;

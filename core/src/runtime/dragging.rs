@@ -248,3 +248,99 @@ impl<S: 'static> Runtime<S> {
         }
     }
 }
+
+/// The button went down on a `picture_view`; the picture follows the pointer from `last`.
+pub(super) struct Pan {
+    pub id: NodeId,
+    pub last: Point,
+}
+
+/// A press on an element that can be dragged out of the window (`draggable_file`).
+pub(super) struct OutPick {
+    pub id: NodeId,
+    pub start: Point,
+}
+
+impl<S: 'static> Runtime<S> {
+    /// The button went down on `path`: the innermost element on it that can be dragged out.
+    pub(super) fn out_press(&self, path: &[usize], at: Point) -> Option<OutPick> {
+        path.iter()
+            .rev()
+            .copied()
+            .find(|&i| self.nodes[i].props.drag_out.is_some())
+            .map(|i| OutPick {
+                id: self.nodes[i].id,
+                start: at,
+            })
+    }
+
+    /// The pointer moved to `p`: a press on an element that goes out of the window, moved far
+    /// enough, takes it out. The press ends (the system's drag has the pointer from here).
+    pub(super) fn out_move(&mut self, p: Point) {
+        let Some(pick) = self.press.as_ref().and_then(|pr| pr.out.as_ref()) else {
+            return;
+        };
+        if (p.x - pick.start.x).hypot(p.y - pick.start.y) < SLOP {
+            return;
+        }
+        let id = pick.id;
+        let Some(i) = self.index_of(id) else {
+            return;
+        };
+        let Some(items) = self.out_items(i) else {
+            // What it carries cannot be read: it is not a drag, and the press goes on as one.
+            if let Some(pr) = self.press.as_mut() {
+                pr.out = None;
+            }
+            return;
+        };
+        if let Some(press) = self.press.take()
+            && let Some(t) = press.target.and_then(|id| self.index_of(id))
+        {
+            self.set_pressed(t, false);
+        }
+        self.drag_out = Some(weft_platform::DragOut { items, at: p });
+    }
+
+    /// What dragging element `i` out of the window takes along. `None` when a picture cannot be
+    /// read or decoded.
+    fn out_items(&self, i: usize) -> Option<Vec<weft_platform::DragItem>> {
+        use crate::drops::OutSpec;
+        use weft_platform::DragItem;
+        Some(vec![match self.nodes[i].props.drag_out.as_deref()? {
+            OutSpec::File(p) => DragItem::File(p.clone()),
+            OutSpec::Image(picture) => DragItem::Image {
+                png: picture.png().ok()?,
+                name: picture.file_name(),
+            },
+        }])
+    }
+
+    /// The drag out of the window the person began, once: what a window starts the system's drag
+    /// with. Also for a test or a script, which see what would have gone.
+    pub fn take_drag_out(&mut self) -> Option<weft_platform::DragOut> {
+        self.drag_out.take()
+    }
+
+    /// Whether an element at `at` can be dragged out of the window.
+    pub fn can_drag_out(&self, at: Point) -> bool {
+        self.path_at(at)
+            .iter()
+            .any(|&i| self.nodes[i].props.drag_out.is_some() && !self.is_disabled(i))
+    }
+
+    /// What dragging out the element at `at` takes along: for a page, whose browser starts the
+    /// drag from the element's own event.
+    pub fn drag_out_at(&mut self, at: Point) -> Option<weft_platform::DragOut> {
+        self.ensure_layout();
+        let i = self
+            .path_at(at)
+            .into_iter()
+            .rev()
+            .find(|&i| self.nodes[i].props.drag_out.is_some() && !self.is_disabled(i))?;
+        Some(weft_platform::DragOut {
+            items: self.out_items(i)?,
+            at,
+        })
+    }
+}

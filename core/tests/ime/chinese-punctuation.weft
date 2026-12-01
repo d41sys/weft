@@ -1,0 +1,43 @@
+# Chinese punctuation typed with no candidate window open: nothing is being composed, so the
+# input method gives the full-width mark itself, as text, and the field puts it where the caret
+# is. A host gets it as insertText (macOS) or as a commit with no composition before it (Windows
+# and Linux); both are `ime-insert` and `ime-commit` with nothing marked.
+#
+# A mark that follows a candidate is the same: the word is kept, the mark goes after it.
+size 320 200
+focus line
+
+ime-marked "ni hao" 6 0
+ime-insert 你好
+expect line value = 你好
+expect line preedit = ""
+
+# No composition: a comma, a full stop, a question mark.
+ime-insert ，
+expect line value = 你好，
+expect line preedit = ""
+ime-commit 。
+expect line value = 你好，。
+ime-commit ？
+expect line value = 你好，。？
+expect line caret = 5
+
+# A pair of quotation marks: each is its own commit, the second after the first.
+ime-insert “
+ime-insert ”
+expect line value = 你好，。？“”
+expect line caret = 7
+# One change for each mark and for the word before them.
+expect changes text = 6
+
+# A mark typed over a selection replaces it, as any text does.
+key ArrowLeft shift
+key ArrowLeft shift
+expect line selection = 5,7
+ime-insert ！
+expect line value = 你好，。？！
+expect changes text = 7
+
+# The mark is not a composition: Enter is the field's.
+key Enter
+expect submits text = 1

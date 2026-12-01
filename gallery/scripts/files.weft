@@ -82,3 +82,58 @@ expect image-contain w = 96
 expect image-cover w = 96
 expect image-fill h = 96
 snapshot files-image-light
+
+
+# Typed drops: the zone takes text, pictures and png files and refuses an address. The refusal
+# shows while the address is over it, and nothing is told when it is let go.
+drop-hover-url 660 792 https://example.com
+settle
+expect typed-zone drop_rejected = true
+expect typed-zone drop_over = false
+drop-leave
+settle
+expect typed-zone drop_rejected = false
+drop-text 660 792 hello there
+settle
+expect typed text = "Text (Copy): hello there"
+drop-picture 660 792
+settle
+expect typed text = "Picture (Link)"
+drop 660 792 a.png b.png
+settle
+expect typed text = "2 png file(s) (Copy)"
+
+# The picture view: a pinch zooms about the fingers, a smart zoom goes back out, and the zoom is told.
+expect zoom-view zoom = 1
+pinch 377 1254 2
+settle
+expect zoom-view zoom = 2
+expect zoom-state text = "Zoom 200%"
+snapshot files-picture-light
+smart-zoom 377 1254
+settle
+expect zoom-view zoom = 1
+expect zoom-state text = "Zoom 100%"
+pinch 377 1254 50
+expect zoom-view zoom = 8
+dark on
+settle
+snapshot files-picture-dark
+dark off
+
+# What goes out of the window: a press that moves on a draggable file or picture. And the file
+# manager is asked to show a file and open a folder.
+drag 316 1001 400 1001
+expect-drag-out file /tmp/notes.txt
+drag 458 1001 540 1001
+expect-drag-out image picture.png
+drag 660 792 720 792
+expect-drag-out none
+press reveal
+expect-file-action reveal /tmp/notes.txt
+press open-folder
+expect-file-action open-folder /tmp
+press preview
+expect-file-action preview /tmp/notes.txt
+press copy-picture
+expect-clipboard-image 96 48

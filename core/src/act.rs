@@ -1,11 +1,13 @@
 //! What a handler can ask of the window besides changing the app's state.
 
 use std::ops::Range;
+use std::path::PathBuf;
 
 use crate::a11y::Live;
 use crate::el::{Align, Key};
-use crate::files::{OpenOptions, SaveOptions};
+use crate::files::{FileAction, OpenOptions, SaveOptions};
 use crate::formats::Formats;
+use crate::image::Picture;
 use crate::keep::NodeId;
 use crate::shell::{CredentialCall, CredentialKind, Notification, WindowRequest};
 use crate::strings::Strings;
@@ -38,6 +40,9 @@ pub(crate) enum Request {
     Pacing(weft_platform::Pacing),
     Copy(String),
     CopyRich(Box<ClipboardItem>),
+    CopyPicture(Picture),
+    FileAction(FileAction, PathBuf),
+    Zoom(Key, Option<f32>),
     CopySelection { markdown: bool },
     ReplaceWord(Key, Range<usize>, String),
     Select(Key, usize, usize),
@@ -302,6 +307,43 @@ impl Act {
     /// the text.
     pub fn copy_rich(&mut self, item: ClipboardItem) {
         self.requests.push(Request::CopyRich(Box::new(item)));
+    }
+
+    /// Puts `picture` on the clipboard as a picture, at its full size (not at the size it is
+    /// shown): a program that pastes takes it as a PNG. Nothing is copied when the picture cannot
+    /// be read or decoded. A `picture_view` copies its own with Cmd+C (Ctrl+C elsewhere).
+    pub fn copy_picture(&mut self, picture: &Picture) {
+        self.requests.push(Request::CopyPicture(picture.clone()));
+    }
+
+    /// Shows the file or folder at `path` in the system's file manager, selected in the folder
+    /// that holds it. Does nothing where there is no file manager (a page).
+    pub fn reveal_in_file_manager(&mut self, path: impl Into<PathBuf>) {
+        self.requests
+            .push(Request::FileAction(FileAction::Reveal, path.into()));
+    }
+
+    /// Opens the folder at `path` in the system's file manager.
+    pub fn open_folder(&mut self, path: impl Into<PathBuf>) {
+        self.requests
+            .push(Request::FileAction(FileAction::OpenFolder, path.into()));
+    }
+
+    /// Shows the file at `path` in the system's preview: Quick Look on macOS, Sushi on a Linux
+    /// desktop that has it. Does nothing where the system has none (Windows, a page).
+    pub fn preview_file(&mut self, path: impl Into<PathBuf>) {
+        self.requests
+            .push(Request::FileAction(FileAction::Preview, path.into()));
+    }
+
+    /// Zooms the `picture_view` with this key to `scale` times the fit, about its middle.
+    pub fn set_zoom(&mut self, key: impl Into<Key>, scale: f32) {
+        self.requests.push(Request::Zoom(key.into(), Some(scale)));
+    }
+
+    /// Puts the `picture_view` with this key back to the fit.
+    pub fn reset_zoom(&mut self, key: impl Into<Key>) {
+        self.requests.push(Request::Zoom(key.into(), None));
     }
 
     /// Copies the text the person has selected in the window (not in a field) to the clipboard

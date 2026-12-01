@@ -15,12 +15,12 @@ pub(crate) fn is_heic(bytes: &[u8]) -> bool {
 }
 
 #[cfg(not(target_os = "macos"))]
-pub(crate) fn decode(_bytes: &[u8]) -> Result<Decoded, String> {
+pub(crate) fn decode(_bytes: &[u8], _want: u32) -> Result<Decoded, String> {
     Err("HEIC pictures are decoded by the system on macOS only".into())
 }
 
 #[cfg(target_os = "macos")]
-pub(crate) fn decode(bytes: &[u8]) -> Result<Decoded, String> {
+pub(crate) fn decode(bytes: &[u8], want: u32) -> Result<Decoded, String> {
     use std::ffi::c_void;
 
     use objc2_core_foundation::{
@@ -66,7 +66,9 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Decoded, String> {
     let (w, h) = w.zip(h).ok_or("the HEIC picture has no size")?;
     check_size(w, h)?;
 
-    let longest = w.max(h).min(MAX_SIDE);
+    // The system makes the picture at the size asked for, so no more is decoded than is wanted.
+    let own = w.max(h);
+    let longest = own.min(MAX_SIDE).min(want.max(1));
     let yes = CFBoolean::new(true);
     let max = CFNumber::new_i64(i64::from(longest));
     // SAFETY: statics of the framework.
@@ -81,7 +83,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Decoded, String> {
         &[k_always, k_transform, k_max],
         &[yes.as_ref(), yes.as_ref(), max.as_ref()],
     );
-    // The thumbnail is the picture itself, at no more than `MAX_SIDE`, upright.
+    // The thumbnail is the picture itself, at `longest` px on its longer side, upright.
     // SAFETY: the options are the dictionary ImageIO documents.
     let image = unsafe { source.thumbnail_at_index(0, Some(options.as_opaque())) }
         .ok_or("the system could not decode this HEIC picture")?;
@@ -118,5 +120,12 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Decoded, String> {
         Some(&image),
     );
     drop(ctx);
-    Ok(Decoded::still(w as u32, h as u32, rgba))
+    // The picture's own size, upright, from the proportions of the thumbnail.
+    let (tw, th) = (w as u64, h as u64);
+    let size = if tw >= th {
+        (own, ((u64::from(own) * th).div_ceil(tw)).max(1) as u32)
+    } else {
+        ((u64::from(own) * tw).div_ceil(th).max(1) as u32, own)
+    };
+    Ok(Decoded::still(size, (w as u32, h as u32), rgba))
 }

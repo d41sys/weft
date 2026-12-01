@@ -216,6 +216,94 @@ mod caret {
         assert!(at_start >= text.chars().count() - 1, "{back:?}");
     }
 
+    /// Where a click lands: `frac` of the way across the letter `k` of the text (counted in
+    /// characters, all in the first plane), from its left edge.
+    fn click_in(rt: &mut Runtime<Form>, k: usize, frac: f32) -> u64 {
+        let r = rt.ime_rect(k..k + 1).expect("the letter has a place");
+        assert!(r.w > 1.0, "letter {k} has a width: {r:?}");
+        rt.press_at(r.x + r.w * frac, r.y + r.h / 2.0);
+        rt.frame();
+        caret(rt)
+    }
+
+    /// Arabic and Latin in one line, under a paragraph that reads from the left and under one
+    /// that reads from the right: the click lands before or after the letter it is on, by the
+    /// half of it it is in as the letter is seen, whichever way the letter runs.
+    const ARABIC: &str = "\u{645}\u{631}\u{62d}\u{628}\u{627}";
+
+    #[test]
+    fn a_click_in_mixed_arabic_and_latin_lands_on_the_half_of_the_letter_it_is_in() {
+        // "ab " 0..3, the Arabic 3..8 read from the right, " cd" 8..11.
+        let text = format!("ab {ARABIC} cd");
+        let mut rt = form(&text, Direction::Ltr);
+        for (k, name) in [(0, "a"), (1, "b"), (9, "c"), (10, "d")] {
+            assert_eq!(click_in(&mut rt, k, 0.2), k as u64, "left of {name}");
+            assert_eq!(click_in(&mut rt, k, 0.8), k as u64 + 1, "right of {name}");
+        }
+        // In the Arabic the left half of a letter is after it.
+        for k in 3..8 {
+            assert_eq!(
+                click_in(&mut rt, k, 0.2),
+                k as u64 + 1,
+                "left half of letter {k}"
+            );
+            assert_eq!(
+                click_in(&mut rt, k, 0.8),
+                k as u64,
+                "right half of letter {k}"
+            );
+        }
+        // Past either end of the line: the visual start is the left of the paragraph, the end the
+        // right.
+        let line = rt.rect_of("line").unwrap();
+        rt.press_at(line.x + 1.0, line.y + line.h / 2.0);
+        rt.frame();
+        assert_eq!(caret(&mut rt), 0);
+        rt.press_at(line.right() - 1.0, line.y + line.h / 2.0);
+        rt.frame();
+        assert_eq!(caret(&mut rt), 11);
+    }
+
+    #[test]
+    fn a_click_in_latin_inside_arabic_lands_on_the_half_of_the_letter_it_is_in() {
+        // The paragraph reads from the right: the Arabic first (0..5), then " hello 12".
+        let text = format!("{ARABIC} hello");
+        let mut rt = form(&text, Direction::Auto);
+        for k in 0..5 {
+            assert_eq!(
+                click_in(&mut rt, k, 0.2),
+                k as u64 + 1,
+                "left half of letter {k}"
+            );
+            assert_eq!(
+                click_in(&mut rt, k, 0.8),
+                k as u64,
+                "right half of letter {k}"
+            );
+        }
+        // The English is to the left of the Arabic, and reads from the left.
+        for k in 6..11 {
+            assert_eq!(
+                click_in(&mut rt, k, 0.2),
+                k as u64,
+                "left half of letter {k}"
+            );
+            assert_eq!(
+                click_in(&mut rt, k, 0.8),
+                k as u64 + 1,
+                "right half of letter {k}"
+            );
+        }
+        // The right end of the line is where the paragraph starts, the left end where it ends.
+        let line = rt.rect_of("line").unwrap();
+        rt.press_at(line.right() - 1.0, line.y + line.h / 2.0);
+        rt.frame();
+        assert_eq!(caret(&mut rt), 0);
+        rt.press_at(line.x + 1.0, line.y + line.h / 2.0);
+        rt.frame();
+        assert_eq!(caret(&mut rt), 11);
+    }
+
     #[test]
     fn a_field_in_a_right_to_left_window_is_mirrored_in_its_parent() {
         let mut ltr = form("abc", Direction::Ltr);

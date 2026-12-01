@@ -551,6 +551,14 @@ pub(crate) struct Props<S> {
     /// The most the tooltip is wide, in px; the text wraps at it.
     pub tooltip_w: Option<f32>,
     pub on_drop: Option<DropHandler<S>>,
+    /// What the element takes of a drag (`accepts_drop`).
+    pub drop_accepts: Option<crate::drops::AcceptFn>,
+    /// What the element carries out of the window (`draggable_file`, `draggable_image`).
+    pub drag_out: Option<Box<crate::drops::OutSpec>>,
+    /// Runs for the steps of a pinch, a rotation or a smart zoom over the element.
+    pub on_gesture: Option<crate::zoom::GestureHandler<S>>,
+    /// `Some` for an element made by `picture_view`.
+    pub zoom: Option<Box<crate::zoom::ZoomSpec<S>>>,
     /// Runs when the second press of a double click is let go on the element.
     pub on_double_click: Option<Handler<S>>,
     /// What the element carries when the person picks it up (`draggable`).
@@ -684,6 +692,10 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             tooltip: None,
             tooltip_w: None,
             on_drop: None,
+            drop_accepts: None,
+            drag_out: None,
+            on_gesture: None,
+            zoom: None,
             on_double_click: None,
             draggable: None,
             on_item_drop: None,

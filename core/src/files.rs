@@ -19,6 +19,18 @@ pub enum PanelKind {
     Save,
 }
 
+/// What a handler asked the system's file manager to do with a path (`Act::reveal_in_file_manager`,
+/// `Act::open_folder`, `Act::preview_file`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileAction {
+    /// Show it, selected, in the folder that holds it.
+    Reveal,
+    /// Open the folder.
+    OpenFolder,
+    /// Show it in the system's preview.
+    Preview,
+}
+
 /// What a panel was asked for.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PanelOptions {

@@ -30,6 +30,9 @@
 //! focus switch              # give the focus to the element with this key
 //! dblclick 40 60            # two clicks in a row (a word is selected); tripleclick: three
 //! shift-click 90 60         # a click with Shift held (grows a field's selection)
+//! click-letter 3 left       # a click on the left (or `right`) part of the letter at this place
+//!                           # (UTF-16 units) of the text of the focused field, wherever the line
+//!                           # draws it: on either text engine, with Arabic and Latin mixed
 //! paste some text           # puts the text into the focused field, as a paste does
 //! paste-html <p>Hi</p>      # the clipboard holds only this HTML, and it is pasted: a field takes
 //!                           # its text
@@ -76,13 +79,28 @@
 //! replace-word bio teh the  # puts `the` in the place of the marked word `teh`, as one change
 //! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard; `\n`, `\t` and
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
+//! expect-clipboard-image 2000 1500   # what a copy put on the clipboard is a picture this size
+//! pinch 200 150 1.5         # a pinch at that place that grows by that factor (`0.5` is a
+//!                           # pinch in), from its first finger down to its last up; fails when no
+//!                           # `picture_view` or `on_gesture` element is there
+//! rotate 200 150 30         # a rotation by that many degrees, clockwise
+//! smart-zoom 200 150        # the two-finger double tap of a Mac's trackpad
 //! expect-clipboard-html <ul>  # the HTML that a copy put on the clipboard has this in it
 //! expect-missing dialog     # no element has this key
 //! expect-idle               # nothing asks for a frame: nothing changed and nothing moves, so a
 //!                           # window draws none and sets no timer; `expect-busy` is the reverse
 //! drop-hover 40 60 a.png b.txt   # files are dragged over the window, the pointer at 40 60 (call
 //!                           # again to move it; `drop-leave` cancels the drag)
-//! drop 40 60 a.png          # the files are let go there; fails when no `on_drop` element is there
+//! drop 40 60 a.png          # the files are let go there; fails when no `on_drop` element that
+//!                           # takes them is there
+//! drop-text 40 60 Hello     # text (`drop-url`, `drop-picture 40 60 photo.png`, a picture file, or none for a small one made here)
+//!                           # let go there; the `drop-hover-` forms (`drop-hover-text`, ...) only
+//!                           # drag it over
+//! expect-drag-out file a.png   # the last press on a `draggable_file` element that moved took this
+//!                           # file out of the window; `image` (and a name) for `draggable_image`,
+//!                           # `none` that nothing went out
+//! expect-file-action reveal /tmp/a.png   # `Act::reveal_in_file_manager` (`open-folder`,
+//!                           # `preview`) was asked for this path; the system does not show it
 //! expect-panel open avatar  # a file panel (`open` or `save`) was asked for with this tag and
 //!                           # waits; the tag is optional
 //! panel-pick /tmp/a.png     # the person chooses these files in the oldest panel that waits
@@ -132,8 +150,9 @@
 //!
 //! `expect <key> <field> <op> <value>`: `field` is one of `text label role checked focused hovered
 //! disabled x y w h`, for an overlay `overlay` (a flag) and `side` (the side of its anchor it is
-//! on: `bottom top right left`; text), for an element with `on_drop` `drop_over` (a flag: files
-//! are dragged over it), `tooltip` (the text the element shows after a wait), or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
+//! on: `bottom top right left`; text), for an element with `on_drop` `drop_over` (a flag: a drag it takes
+//! is over it) and `drop_rejected` (a flag: a drag it refuses is), for a `picture_view` `zoom` (a number: 1 is the fit) and `pan_x pan_y`
+//! (how far its picture is from the middle), `tooltip` (the text the element shows after a wait), or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
 //! far it can go) and `at_end` (a flag), or, for a text field, `value placeholder preedit`
 //! (text), `selection` (the two positions it is between, as `2,5`), `caret` (a number: where it
 //! is) and `read_only multiline masked` (flags); positions count graphemes. A masked field has
@@ -192,7 +211,11 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use weft_gfx::{RgbaImage, encode_png};
 
-use crate::{KeyEvent, Mods, Runtime, SchemeChoice, tree_text};
+use weft_platform::Dragged;
+
+use crate::{
+    FileAction, GestureEvent, GesturePhase, KeyEvent, Mods, Runtime, SchemeChoice, tree_text,
+};
 
 mod shell_steps;
 
@@ -369,6 +392,10 @@ enum Field {
     Tooltip,
     Overlay,
     DropOver,
+    DropRejected,
+    Zoom,
+    PanX,
+    PanY,
 }
 
 impl Field {
@@ -404,6 +431,10 @@ impl Field {
             "tooltip" => Field::Tooltip,
             "overlay" => Field::Overlay,
             "drop_over" => Field::DropOver,
+            "drop_rejected" => Field::DropRejected,
+            "zoom" => Field::Zoom,
+            "pan_x" => Field::PanX,
+            "pan_y" => Field::PanY,
             _ => return None,
         })
     }
@@ -480,11 +511,16 @@ enum Cmd {
     Up(f32, f32),
     Drag(f32, f32, f32, f32),
     Wheel(f32, f32, f32, f32),
+    Pinch(f32, f32, f32),
+    Rotate(f32, f32, f32),
+    SmartZoom(f32, f32),
+    ExpectClipboardImage(u32, u32),
     Scroll(String, f32, f32),
     ScrollToEnd(String),
     Key(KeyEvent),
     Type(String),
     DoubleClick(f32, f32),
+    ClickLetter(usize, bool),
     TripleClick(f32, f32),
     ShiftClick(f32, f32),
     ImePreedit(String),
@@ -530,9 +566,11 @@ enum Cmd {
     ExpectClipboard(String),
     ExpectClipboardHtml(String),
     ExpectMissing(String),
-    DropHover(f32, f32, Vec<PathBuf>),
+    DropHover(f32, f32, Dragged),
     DropLeave,
-    Drop(f32, f32, Vec<PathBuf>),
+    Drop(f32, f32, Dragged),
+    ExpectDragOut(String, Option<String>),
+    ExpectFileAction(FileAction, PathBuf),
     ExpectPanel(String, Option<String>),
     PanelPick(Vec<PathBuf>),
     ExpectOpened(String),
@@ -761,6 +799,27 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             w.end()?;
             c
         }
+        "pinch" | "rotate" => {
+            let (x, y, v) = (w.num("x")?, w.num("y")?, w.num("a factor or degrees")?);
+            w.end()?;
+            if name == "pinch" {
+                Cmd::Pinch(x, y, v)
+            } else {
+                Cmd::Rotate(x, y, v)
+            }
+        }
+        "smart-zoom" => {
+            let c = Cmd::SmartZoom(w.num("x")?, w.num("y")?);
+            w.end()?;
+            c
+        }
+        "expect-clipboard-image" => {
+            let size =
+                |w: &mut Words, what: &str| -> Result<u32, String> { Ok(w.index(what)? as u32) };
+            let c = Cmd::ExpectClipboardImage(size(&mut w, "a width")?, size(&mut w, "a height")?);
+            w.end()?;
+            c
+        }
         "scroll" => {
             let key = w.word("a key")?.to_string();
             let dy = w.num("dy")?;
@@ -801,6 +860,19 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 "dblclick" => Cmd::DoubleClick(x, y),
                 "tripleclick" => Cmd::TripleClick(x, y),
                 _ => Cmd::ShiftClick(x, y),
+            }
+        }
+        "click-letter" => {
+            let at = w.index("the place of the letter, in UTF-16 units")?;
+            let side = w.word("`left` or `right`")?;
+            w.end()?;
+            match side {
+                "left" | "right" => Cmd::ClickLetter(at, side == "left"),
+                other => {
+                    return Err(format!(
+                        "`click-letter` takes `left` or `right`, not `{other}`"
+                    ));
+                }
             }
         }
         "ime-preedit" => Cmd::ImePreedit(rest_text(rest, name)?),
@@ -927,21 +999,84 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             w.end()?;
             Cmd::ExpectMissing(key)
         }
-        "drop-hover" | "drop" => {
+        "drop-hover" | "drop" | "drop-hover-text" | "drop-text" | "drop-hover-url" | "drop-url"
+        | "drop-hover-picture" | "drop-picture" => {
             let x = w.num("x")?;
             let y = w.num("y")?;
-            let mut paths = Vec::new();
-            while let Some(p) = w.next() {
-                paths.push(PathBuf::from(p));
-            }
-            if paths.is_empty() {
-                return Err(format!("`{name}` needs the files"));
-            }
-            if name == "drop" {
-                Cmd::Drop(x, y, paths)
+            let drop = !name.contains("hover");
+            let kind = name.rsplit('-').next().unwrap_or("");
+            let dragged = match kind {
+                "text" | "url" => {
+                    let raw = w.rest.trim();
+                    if raw.is_empty() {
+                        return Err(format!("`{name}` needs the {kind}"));
+                    }
+                    if kind == "text" {
+                        Dragged::Text(unescape(raw))
+                    } else {
+                        Dragged::Url(raw.to_string())
+                    }
+                }
+                "picture" => {
+                    if w.rest.trim().is_empty() {
+                        // No file: a small picture made here, so a script does not depend on
+                        // where it is run from.
+                        let side = 8usize;
+                        let pixels: Vec<u8> = (0..side * side)
+                            .flat_map(|i| [(i * 4) as u8, 120, 200, 255])
+                            .collect();
+                        Dragged::Image(crate::image::encode::png(
+                            side as u32,
+                            side as u32,
+                            &pixels,
+                        )?)
+                    } else {
+                        let file = w.text("a picture file")?;
+                        w.end()?;
+                        Dragged::Image(
+                            std::fs::read(&file).map_err(|e| format!("cannot read {file}: {e}"))?,
+                        )
+                    }
+                }
+                _ => {
+                    let mut paths = Vec::new();
+                    while let Some(p) = w.next() {
+                        paths.push(PathBuf::from(p));
+                    }
+                    if paths.is_empty() {
+                        return Err(format!("`{name}` needs the files"));
+                    }
+                    Dragged::Files(paths)
+                }
+            };
+            if drop {
+                Cmd::Drop(x, y, dragged)
             } else {
-                Cmd::DropHover(x, y, paths)
+                Cmd::DropHover(x, y, dragged)
             }
+        }
+        "expect-drag-out" => {
+            let kind = w.word("`file`, `image` or `none`")?.to_string();
+            if !matches!(kind.as_str(), "file" | "image" | "none") {
+                return Err("`expect-drag-out` is for `file`, `image` or `none`".into());
+            }
+            let what = (!w.rest.trim().is_empty()).then(|| w.rest.trim().to_string());
+            Cmd::ExpectDragOut(kind, what)
+        }
+        "expect-file-action" => {
+            let what = match w.word("`reveal`, `open-folder` or `preview`")? {
+                "reveal" => FileAction::Reveal,
+                "open-folder" => FileAction::OpenFolder,
+                "preview" => FileAction::Preview,
+                other => {
+                    return Err(format!(
+                        "`{other}` is not `reveal`, `open-folder` or `preview`"
+                    ));
+                }
+            };
+            let path = w.text("a path")?;
+            w.end()?;
+            Cmd::ExpectFileAction(what, PathBuf::from(path))
         }
         "drop-leave" => {
             w.end()?;
@@ -1144,7 +1279,8 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::Multiline
         | Field::Masked
         | Field::Overlay
-        | Field::DropOver => match value {
+        | Field::DropOver
+        | Field::DropRejected => match value {
             "true" => Want::Bool(true),
             "false" => Want::Bool(false),
             _ => return Err(format!("`{field_name}` is true or false, got `{value}`")),
@@ -1158,7 +1294,10 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::MaxX
         | Field::MaxY
         | Field::Caret
-        | Field::Length => Want::Num(
+        | Field::Length
+        | Field::Zoom
+        | Field::PanX
+        | Field::PanY => Want::Num(
             value
                 .parse::<f32>()
                 .ok()
@@ -1308,6 +1447,46 @@ fn execute<S: 'static>(
         Cmd::Wheel(x, y, dx, dy) => {
             rt.wheel(*x, *y, *dx, *dy);
         }
+        Cmd::Pinch(x, y, factor) => {
+            let at = weft_base::Point::new(*x, *y);
+            let begin = GestureEvent::pinch(GesturePhase::Begin, at, 1.0);
+            let step = GestureEvent::pinch(GesturePhase::Update, at, *factor);
+            let end = GestureEvent::pinch(GesturePhase::End, at, 1.0);
+            let took = rt.gesture(&begin);
+            rt.gesture(&step);
+            rt.gesture(&end);
+            if !took {
+                return Err(format!("nothing at {x} {y} takes a pinch"));
+            }
+        }
+        Cmd::Rotate(x, y, degrees) => {
+            let at = weft_base::Point::new(*x, *y);
+            let took = rt.gesture(&GestureEvent::rotate(GesturePhase::Begin, at, 0.0));
+            rt.gesture(&GestureEvent::rotate(GesturePhase::Update, at, *degrees));
+            rt.gesture(&GestureEvent::rotate(GesturePhase::End, at, 0.0));
+            if !took {
+                return Err(format!("nothing at {x} {y} takes a rotation"));
+            }
+        }
+        Cmd::SmartZoom(x, y) => {
+            if !rt.gesture(&GestureEvent::smart_zoom(weft_base::Point::new(*x, *y))) {
+                return Err(format!("nothing at {x} {y} takes a smart zoom"));
+            }
+        }
+        Cmd::ExpectClipboardImage(w, h) => {
+            let have = rt.clipboard_item().image.and_then(|i| {
+                // The size is in the header of a PNG: after its signature and the chunk's name.
+                let d = i.data.get(16..24)?;
+                let n = |b: &[u8]| u32::from_be_bytes([b[0], b[1], b[2], b[3]]);
+                Some((n(&d[..4]), n(&d[4..])))
+            });
+            if have != Some((*w, *h)) {
+                return Err(format!(
+                    "expected the clipboard to hold a {w}x{h} picture, but it holds {}",
+                    have.map_or("none".to_string(), |(a, b)| format!("one {a}x{b}"))
+                ));
+            }
+        }
         Cmd::Scroll(key, dx, dy) => {
             if rt.scroll_offset(key).is_none() {
                 return Err(format!("no scroll view has the key `{key}`"));
@@ -1341,6 +1520,18 @@ fn execute<S: 'static>(
         Cmd::DoubleClick(x, y) => {
             rt.press_at_with(*x, *y, 1, Mods::default());
             rt.press_at_with(*x, *y, 2, Mods::default());
+        }
+        Cmd::ClickLetter(at, left) => {
+            let Some(r) = rt.ime_rect(*at..*at + 1) else {
+                return Err(NO_FIELD.into());
+            };
+            // A fifth of the way in from the side the click is meant for.
+            let x = if *left {
+                r.x + r.w * 0.2
+            } else {
+                r.right() - r.w * 0.2
+            };
+            rt.press_at(x, r.y + r.h / 2.0);
         }
         Cmd::TripleClick(x, y) => {
             for clicks in 1..=3 {
@@ -1591,11 +1782,40 @@ fn execute<S: 'static>(
                 return Err(format!("`{key}` is there, and was expected to be missing"));
             }
         }
-        Cmd::DropHover(x, y, paths) => rt.drop_over(paths, *x, *y),
+        Cmd::DropHover(x, y, dragged) => rt.drop_payload_over(dragged, *x, *y),
         Cmd::DropLeave => rt.drop_leave(),
+        Cmd::ExpectDragOut(kind, what) => {
+            use weft_platform::DragItem;
+            let out = rt.take_drag_out();
+            let have = out.as_ref().and_then(|o| o.items.first());
+            let ok = match (kind.as_str(), have) {
+                ("none", None) => true,
+                ("file", Some(DragItem::File(p))) => {
+                    what.as_ref().is_none_or(|w| Path::new(w) == p.as_path())
+                }
+                ("image", Some(DragItem::Image { name, png })) => {
+                    png.starts_with(b"\x89PNG") && what.as_ref().is_none_or(|w| w == name)
+                }
+                _ => false,
+            };
+            if !ok {
+                return Err(format!(
+                    "expected a drag out of {kind}, but it was {have:?}"
+                ));
+            }
+        }
+        Cmd::ExpectFileAction(what, path) => {
+            if !rt
+                .file_actions()
+                .iter()
+                .any(|(w, p)| w == what && p == path)
+            {
+                return Err(format!("{what:?} of {} was not asked for", path.display()));
+            }
+        }
         Cmd::Drop(x, y, paths) => {
-            if !rt.drop_files(paths.clone(), *x, *y) {
-                return Err(format!("nothing at {x} {y} takes dropped files"));
+            if !rt.drop_payload(paths.clone(), *x, *y) {
+                return Err(format!("nothing at {x} {y} takes what is dropped"));
             }
         }
         Cmd::ExpectPanel(kind, tag) => {
@@ -1746,6 +1966,7 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::Masked => flag("masked"),
                 Field::Overlay => flag("overlay"),
                 Field::DropOver => flag("drop_over"),
+                Field::DropRejected => flag("drop_rejected"),
                 _ => flag("disabled"),
             };
             (if op == Op::Eq { a == *w } else { a != *w }, a.to_string())
@@ -1761,6 +1982,9 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::MaxX => scroll("max_x"),
                 Field::Caret => node["caret"].as_f64().unwrap_or(f64::NAN) as f32,
                 Field::Length => node["length"].as_f64().unwrap_or(f64::NAN) as f32,
+                Field::Zoom => node["zoom"].as_f64().unwrap_or(f64::NAN) as f32,
+                Field::PanX => node["pan_x"].as_f64().unwrap_or(0.0) as f32,
+                Field::PanY => node["pan_y"].as_f64().unwrap_or(0.0) as f32,
                 _ => scroll("max_y"),
             };
             let ok = match op {

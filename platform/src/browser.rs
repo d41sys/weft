@@ -26,6 +26,8 @@ pub(crate) fn is_apple(platform: &str) -> bool {
 pub(crate) struct DomKey<'a> {
     /// `KeyboardEvent.key`.
     pub key: &'a str,
+    /// `KeyboardEvent.code`: the key's place on the board (`"KeyZ"`), whatever the layout.
+    pub code: &'a str,
     pub ctrl: bool,
     pub alt: bool,
     pub shift: bool,
@@ -73,7 +75,82 @@ pub(crate) fn key_event(k: &DomKey, apple: bool) -> Option<KeyEvent> {
         mods.cmd = false;
         mods.alt = false;
     }
+    let key = chord_key(key, k.code, mods);
     Some(KeyEvent { key, mods })
+}
+
+/// The Latin letter or digit of the key at `code` (`"KeyZ"` is `z`, `"Digit4"` is `4`), which
+/// is the same place on every layout: what a chord is named by when the layout has no such
+/// letter. The names are those of the web's `KeyboardEvent.code`, which winit's `KeyCode`
+/// prints as well.
+pub(crate) fn latin_at(code: &str) -> Option<char> {
+    let name = code
+        .strip_prefix("Key")
+        .or_else(|| code.strip_prefix("Digit"))?;
+    let mut chars = name.chars();
+    let c = chars.next()?;
+    (chars.next().is_none() && c.is_ascii_alphanumeric()).then(|| c.to_ascii_lowercase())
+}
+
+/// What a key is called when it is held with the shortcut key or Control: a letter of another
+/// script (Ctrl+Я on a Russian layout, Ctrl+ש on a Hebrew one) is the Latin letter in the same
+/// place of the board, so that Ctrl+Z is undo and Ctrl+C is copy on every layout. A key that
+/// is typed as text (no shortcut key or Control held), a punctuation mark and a Latin letter
+/// (with or without marks) keep their names.
+pub(crate) fn chord_key(key: String, code: &str, mods: Mods) -> String {
+    if !(mods.cmd || mods.ctrl) {
+        return key;
+    }
+    let mut chars = key.chars();
+    let (Some(c), None) = (chars.next(), chars.next()) else {
+        return key;
+    };
+    // Latin letters with marks (é, ñ) are letters of their own on the layouts that have them.
+    if (c as u32) <= 0x024F || !c.is_alphabetic() {
+        return key;
+    }
+    match latin_at(code) {
+        Some(latin) => {
+            if mods.shift {
+                latin.to_ascii_uppercase().to_string()
+            } else {
+                latin.to_string()
+            }
+        }
+        None => key,
+    }
+}
+
+/// The name of the space bar when it types something else (`text`): the Shift+Space of a layout
+/// that types a zero-width joiner or a no-break space is that character, which a field puts in
+/// its text, and not a space.
+pub(crate) fn space_name(text: Option<&str>) -> String {
+    match text {
+        Some(t) if t != " " && !t.is_empty() && !t.chars().any(char::is_control) => t.to_string(),
+        _ => "Space".to_string(),
+    }
+}
+
+// ---- Gestures ----
+
+/// The factor a pinch on a trackpad makes through the page: browsers other than Safari send it
+/// as a wheel with Control held, and `delta_y` that is negative when the fingers spread. A line
+/// or page delta (`delta_mode` 1 or 2) is made pixels first.
+pub(crate) fn pinch_of_wheel(delta_y: f64, delta_mode: u32) -> f32 {
+    let px = match delta_mode {
+        1 => delta_y * 16.0,
+        2 => delta_y * 400.0,
+        _ => delta_y,
+    };
+    // What the browsers themselves do with it for the zoom of a page.
+    ((-px * 0.01).exp() as f32).clamp(0.2, 5.0)
+}
+
+/// The steps of Safari's gesture events, which say where the gesture is since it began (`scale`
+/// from 1, `rotation` in degrees clockwise): what changed since the one before.
+pub(crate) fn gesture_step(last: (f32, f32), now: (f32, f32)) -> (f32, f32) {
+    let ratio = if last.0 > 0.0 { now.0 / last.0 } else { 1.0 };
+    (ratio.clamp(0.2, 5.0), now.1 - last.1)
 }
 
 /// Whether the chord is a paste. The page's clipboard is read for it before the scene hears it
@@ -323,6 +400,80 @@ mod tests {
         for none in ["Dead", "Unidentified", "Process", ""] {
             assert_eq!(name(none), None, "{none:?}");
         }
+    }
+
+    #[test]
+    fn a_chord_with_a_letter_of_another_script_is_named_by_its_place_on_the_board() {
+        let ctrl = Mods {
+            cmd: true,
+            ..Mods::default()
+        };
+        let shifted = Mods {
+            cmd: true,
+            shift: true,
+            ..Mods::default()
+        };
+        // Ctrl+Я on a Russian layout is on the Z key; Ctrl+Ж is on the semicolon, which has no
+        // letter and keeps its own.
+        assert_eq!(chord_key("я".into(), "KeyZ", ctrl), "z");
+        assert_eq!(chord_key("Я".into(), "KeyZ", shifted), "Z");
+        assert_eq!(chord_key("ש".into(), "KeyA", ctrl), "a");
+        assert_eq!(chord_key("ж".into(), "Semicolon", ctrl), "ж");
+        // Latin, digits, punctuation and text keep their names; so does a key with no chord.
+        assert_eq!(
+            chord_key("z".into(), "KeyY", ctrl),
+            "z",
+            "a Z key that is Y"
+        );
+        assert_eq!(
+            chord_key("é".into(), "Digit2", ctrl),
+            "é",
+            "a Latin letter with a mark"
+        );
+        assert_eq!(chord_key("，".into(), "Comma", ctrl), "，");
+        assert_eq!(chord_key("я".into(), "KeyZ", Mods::default()), "я");
+        assert_eq!(
+            chord_key("ArrowLeft".into(), "ArrowLeft", ctrl),
+            "ArrowLeft"
+        );
+        let k = DomKey {
+            key: "я",
+            code: "KeyZ",
+            ctrl: true,
+            ..DomKey::default()
+        };
+        assert_eq!(key_event(&k, false).unwrap().key, "z");
+    }
+
+    #[test]
+    fn a_pinch_through_a_wheel_event_grows_when_the_fingers_spread() {
+        assert!(pinch_of_wheel(-10.0, 0) > 1.0);
+        assert!(pinch_of_wheel(10.0, 0) < 1.0);
+        assert_eq!(pinch_of_wheel(0.0, 0), 1.0);
+        // The step of a spread and the step of the same pinch closed multiply to nothing.
+        let up = pinch_of_wheel(-30.0, 0) * pinch_of_wheel(30.0, 0);
+        assert!((up - 1.0).abs() < 1e-5);
+        // A line is 16 px, and no one event is more than a few times the size.
+        assert!((pinch_of_wheel(-1.0, 1) - pinch_of_wheel(-16.0, 0)).abs() < 1e-6);
+        assert_eq!(pinch_of_wheel(-100000.0, 0), 5.0);
+    }
+
+    #[test]
+    fn safaris_gesture_events_are_turned_into_steps() {
+        assert_eq!(gesture_step((1.0, 0.0), (1.5, 10.0)), (1.5, 10.0));
+        let (ratio, turn) = gesture_step((1.5, 10.0), (3.0, 4.0));
+        assert!((ratio - 2.0).abs() < 1e-6 && (turn + 6.0).abs() < 1e-6);
+        assert_eq!(gesture_step((0.0, 0.0), (2.0, 0.0)).0, 1.0);
+    }
+
+    #[test]
+    fn a_space_that_types_a_joiner_is_the_joiner() {
+        assert_eq!(space_name(Some(" ")), "Space");
+        assert_eq!(space_name(None), "Space");
+        assert_eq!(space_name(Some("")), "Space");
+        assert_eq!(space_name(Some("\u{200D}")), "\u{200D}");
+        assert_eq!(space_name(Some("\u{A0}")), "\u{A0}");
+        assert_eq!(space_name(Some("\t")), "Space");
     }
 
     #[test]

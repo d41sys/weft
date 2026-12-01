@@ -141,12 +141,14 @@ pub(crate) fn event(view: View, ime: &Ime) -> bool {
             c.composing.set(false);
             scene.ime_insert(text, None);
         }
+        // The input source changed, or another program took the input method, while text was
+        // marked: what the person converted stays, as text, as `unmarkText` does on macOS.
         Ime::Disabled => {
             c.composing.set(false);
             if scene.ime_marked_range().is_none() {
                 return false;
             }
-            scene.ime_marked("", 0..0, None);
+            scene.ime_unmark();
         }
     }
     c.activity.set(true);

@@ -1,5 +1,9 @@
 //! What a decoded picture is: one frame or many, each a chain of mip levels.
 //!
+//! A picture is decoded at no more pixels than it is drawn with (`decode`'s `want`), so the
+//! first level may be smaller than the picture: `width` and `height` are the picture's own size,
+//! the one layout and the app know it by, and `levels[0]` is as many pixels of it as were kept.
+//!
 //! A level is half the size of the one before it, by the mean of the four pixels it covers, so
 //! that a photograph drawn small is taken from a level near the size it is drawn at (sharp, and
 //! cheap to upload) instead of from the whole of it by a sample that skips pixels.
@@ -29,8 +33,12 @@ pub(crate) enum Loops {
 
 /// The pixels of a picture and, for an animation, when each frame is due.
 pub(crate) struct Decoded {
+    /// The picture's own size, upright, in px.
     pub width: u32,
     pub height: u32,
+    /// The size of the first level of each frame: the picture itself, or less when it was decoded
+    /// to be drawn smaller than it is.
+    pub kept: (u32, u32),
     pub frames: Vec<Frame>,
     /// Seconds into a loop at which each frame ends; empty for a still.
     ends: Vec<f64>,
@@ -40,14 +48,21 @@ pub(crate) struct Decoded {
 }
 
 impl Decoded {
-    /// A picture that does not move.
-    pub fn still(width: u32, height: u32, premultiplied: Vec<u8>) -> Decoded {
-        Decoded::build(width, height, vec![(premultiplied, 0)], Loops::Times(1))
+    /// A picture that does not move: `premultiplied` pixels of `kept` size, of a picture that is
+    /// `size` px.
+    pub fn still(size: (u32, u32), kept: (u32, u32), premultiplied: Vec<u8>) -> Decoded {
+        Decoded::build(size, kept, vec![(premultiplied, 0)], Loops::Times(1))
     }
 
-    /// A picture of `frames` (each `(premultiplied pixels, milliseconds)`, all `width` x
-    /// `height`) that plays `loops` times.
-    pub fn build(width: u32, height: u32, frames: Vec<(Vec<u8>, u32)>, loops: Loops) -> Decoded {
+    /// A picture of `frames` (each `(premultiplied pixels, milliseconds)`, all `kept` size) that
+    /// plays `loops` times and is `size` px.
+    pub fn build(
+        size: (u32, u32),
+        kept: (u32, u32),
+        frames: Vec<(Vec<u8>, u32)>,
+        loops: Loops,
+    ) -> Decoded {
+        let (width, height) = size;
         let mut ends = Vec::new();
         let mut at = 0.0f64;
         let mut built = Vec::with_capacity(frames.len());
@@ -59,7 +74,7 @@ impl Decoded {
                 ends.push(at);
             }
             built.push(Frame {
-                levels: mips(width, height, rgba),
+                levels: mips(kept.0, kept.1, rgba),
             });
         }
         let bytes = built
@@ -70,11 +85,68 @@ impl Decoded {
         Decoded {
             width,
             height,
+            kept,
             frames: built,
             ends,
             loops,
             bytes,
         }
+    }
+
+    /// The longest side of what was kept, in px.
+    pub fn kept_side(&self) -> u32 {
+        self.kept.0.max(self.kept.1)
+    }
+
+    /// Every pixel the picture can have is kept (up to what `MAX_SIDE` allows): decoding it
+    /// again would give the same.
+    pub fn is_whole(&self) -> bool {
+        let side = self.width.max(self.height);
+        // A picture over `MAX_SIDE` is kept at a whole fraction of its size.
+        let most = side.div_ceil(side.div_ceil(super::decode::MAX_SIDE).max(1));
+        self.kept_side() >= most
+    }
+
+    /// Whether what is kept has at least `w` x `h` px, so that a picture drawn that large is
+    /// not stretched.
+    pub fn covers(&self, w: f32, h: f32) -> bool {
+        self.kept.0 as f32 >= w && self.kept.1 as f32 >= h
+    }
+
+    /// The same picture without the levels larger than the one that `level_for` draws a box of
+    /// `w` x `h` device px from, which are never used at that size. `None` when there are none.
+    pub fn trimmed(&self, w: f32, h: f32) -> Option<Decoded> {
+        let first = &self.frames[0].levels;
+        let at = first
+            .iter()
+            .rev()
+            .position(|l| l.width as f32 >= w && l.height as f32 >= h)
+            .map_or(0, |from_end| first.len() - 1 - from_end);
+        if at == 0 {
+            return None;
+        }
+        let frames: Vec<Frame> = self
+            .frames
+            .iter()
+            .map(|f| Frame {
+                levels: f.levels[at..].to_vec(),
+            })
+            .collect();
+        let bytes = frames
+            .iter()
+            .flat_map(|f| &f.levels)
+            .map(|l| l.rgba.len())
+            .sum();
+        let top = &frames[0].levels[0];
+        Some(Decoded {
+            width: self.width,
+            height: self.height,
+            kept: (top.width, top.height),
+            frames,
+            ends: self.ends.clone(),
+            loops: self.loops,
+            bytes,
+        })
     }
 
     pub fn animated(&self) -> bool {

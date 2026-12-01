@@ -89,6 +89,11 @@ impl<S: 'static> Runtime<S> {
                 self.settle_focus();
                 return true;
             }
+            if self.zoom_wheel(i, dx, dy) {
+                self.pointer = Some(at);
+                self.settle_focus();
+                return true;
+            }
             if self.nodes[i].scroll.is_some() && self.wheel_scroll(i, dx, dy, smooth) {
                 self.pointer = Some(at);
                 self.after_scroll();
