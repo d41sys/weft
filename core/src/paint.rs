@@ -2,12 +2,13 @@
 
 use std::sync::Arc;
 
-use weft_base::{BlendMode, Color, Edges, Point, Radii, Rect, Size, Transform};
+use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
 use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint};
 
+use crate::el::Gradient;
 use crate::field::{CARET_WIDTH, FieldState, Part};
 use crate::icon::{self, IconCache};
-use crate::keep::Node;
+use crate::keep::{Node, stack};
 use crate::rich;
 use crate::scroll::{self, Axis};
 use crate::theme::Theme;
@@ -155,6 +156,42 @@ pub(crate) fn display_list<S>(
     }
 }
 
+/// The ids of the layers that blur what is behind a box are these ORed with the node's index,
+/// apart from the ids of the layers of the nodes (which are the index and one).
+const BACKDROP_LAYER: u64 = 1 << 40;
+
+/// The paint of a gradient over `rect`.
+fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
+    match g {
+        Gradient::Linear { angle, stops } => {
+            // The line goes through the middle of the box and is long enough that the corners
+            // are on its ends' perpendiculars.
+            let (s, c) = angle.to_radians().sin_cos();
+            let half = (rect.w * s.abs() + rect.h * c.abs()) / 2.0;
+            let mid = rect.center();
+            Paint::Linear {
+                start: Point::new(mid.x - s * half, mid.y + c * half),
+                end: Point::new(mid.x + s * half, mid.y - c * half),
+                stops: Arc::clone(stops),
+                repeat: false,
+            }
+        }
+        Gradient::Radial { center, stops } => {
+            let at = Point::new(rect.x + center.x * rect.w, rect.y + center.y * rect.h);
+            // The ellipse that reaches the farthest corner, with the box's proportions about `at`.
+            let reach = std::f32::consts::SQRT_2;
+            let rx = center.x.max(1.0 - center.x) * rect.w * reach;
+            let ry = center.y.max(1.0 - center.y) * rect.h * reach;
+            Paint::Radial {
+                center: at,
+                radius: Size::new(rx.max(0.01), ry.max(0.01)),
+                stops: Arc::clone(stops),
+                repeat: false,
+            }
+        }
+    }
+}
+
 pub(crate) fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
     Rect::new(r.x + dx, r.y + dy, r.w, r.h)
 }
@@ -291,25 +328,41 @@ fn node<S>(
     // Where the pointer has the node, or the scrolling keeps it, carries what it draws.
     let (cx, cy) = n.carried();
     let off = (off.0 + f64::from(cx), off.1 + f64::from(cy));
-    let layer = look.opacity < 1.0 || !look.xf.is_identity();
+    let layer = look.opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
     let here = if layer { (0.0, 0.0) } else { off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
     let rect = moved(look.rect, dx, dy);
     let radii = corners(look.radius).clamp_to(rect.size());
+    // Where the layer is in its parent: the node's own transform and where what it is in is.
+    let xf = if off == (0.0, 0.0) {
+        look.xf
+    } else {
+        look.xf
+            .then(&Transform::translate(off.0 as f32, off.1 as f32))
+    };
+    if p.backdrop_blur > 0.0 && look.opacity > 0.0 {
+        // The blurred copy of what is behind the box goes in before the box, shadow and all:
+        // a layer of the box's own size that holds no commands.
+        cmds.push(Cmd::PushLayer(Layer {
+            id: BACKDROP_LAYER | i as u64,
+            bounds: rect,
+            radii,
+            opacity: 1.0,
+            transform: if layer { xf } else { Transform::IDENTITY },
+            blend: BlendMode::Normal,
+            filters: Vec::new(),
+            backdrop: vec![Filter::Blur(p.backdrop_blur)],
+        }));
+        cmds.push(Cmd::PopLayer);
+    }
     if layer {
-        let xf = if off == (0.0, 0.0) {
-            look.xf
-        } else {
-            look.xf
-                .then(&Transform::translate(off.0 as f32, off.1 as f32))
-        };
         cmds.push(Cmd::PushLayer(Layer {
             id: i as u64 + 1,
             bounds: visual_bounds(nodes, i),
             radii: Radii::ZERO,
             opacity: look.opacity.clamp(0.0, 1.0),
             transform: xf,
-            blend: BlendMode::Normal,
+            blend: p.blend,
             filters: Vec::new(),
             backdrop: Vec::new(),
         }));
@@ -331,6 +384,13 @@ fn node<S>(
             rect,
             radii,
             paint: Paint::Solid(color),
+        });
+    }
+    if let Some(g) = &p.gradient {
+        cmds.push(Cmd::Rect {
+            rect,
+            radii,
+            paint: gradient_paint(g, rect),
         });
     }
     // An inset shadow is inside the border, over the fill, and under the border, the text and
@@ -463,19 +523,13 @@ fn node<S>(
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
     let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
-    // What is kept at the top of a scroll view is drawn after what passes under it; what the
-    // pointer holds is drawn last of all, elsewhere.
-    let kids = || {
-        n.children
-            .iter()
-            .copied()
-            .filter(|&c| nodes[c].props.overlay.is_none() && nodes[c].lift.is_none())
-    };
-    for c in kids().filter(|&c| nodes[c].nudge <= 0.0) {
-        node(nodes, c, ctx, disabled, inner, icons, cmds);
-    }
-    for c in kids().filter(|&c| nodes[c].nudge > 0.0) {
-        node(nodes, c, ctx, disabled, inner, icons, cmds);
+    // What is kept at the top of a scroll view is drawn after what passes under it, and a
+    // z-index puts a child over or under its siblings; what the pointer holds is drawn last
+    // of all, elsewhere.
+    for &c in stack(nodes, i).iter() {
+        if nodes[c].props.overlay.is_none() && nodes[c].lift.is_none() {
+            node(nodes, c, ctx, disabled, inner, icons, cmds);
+        }
     }
     if let Some(sc) = &n.scroll {
         bars(rect, sc, p.scroll, &ctx.theme.scrollbar, cmds);

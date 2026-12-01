@@ -24,7 +24,7 @@ pub(super) struct Layer<S> {
     dismiss: Option<Handler<S>>,
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// Lifts the overlays out of the tree the view made to the end of its root, in the order
     /// they were written, and adds the tooltip the pointer has waited for.
     pub(super) fn add_overlays(&mut self, root: &mut El<S>) {
@@ -36,6 +36,9 @@ impl<S> Runtime<S> {
                 el.props.key = Some(Key::from(format!("overlay#{n}")));
             }
             root.children.push(el);
+        }
+        if let Some(menu) = self.field_menu_el() {
+            root.children.push(menu);
         }
         if let Some(tip) = self.tip_el() {
             root.children.push(tip);

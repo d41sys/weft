@@ -19,7 +19,7 @@ fn selection_in<S>(n: &Node<S>) -> Option<FieldSelection> {
     })
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// Where the caret and the selection of the text field or area with this key are, in bytes of
     /// its text. `None` when there is none, or it is masked.
     pub fn selection_of(&mut self, key: &str) -> Option<FieldSelection> {

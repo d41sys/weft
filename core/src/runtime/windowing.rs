@@ -26,7 +26,7 @@ pub(crate) struct HotKeys {
     held: Vec<(HotKeyId, HotKey, Press)>,
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// Opens `window` on the event loop: the same as `Act::open_window`, for a place that has the
     /// runtime (`setup` of `run_with`, a test).
     pub fn open_window<T: 'static>(&mut self, window: &Window<T>) {

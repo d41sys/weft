@@ -53,7 +53,7 @@ fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool
     (st.first <= lo || st.first == 0) && (st.last > hi || st.last >= count)
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// The list `li` has placeholders, and the frame can still afford to build rows for them.
     pub(super) fn wants_more_rows(&self, li: usize) -> bool {
         self.nodes[li]

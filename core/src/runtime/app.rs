@@ -67,7 +67,7 @@ impl<S> Default for App<S> {
     }
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// Gives the application a menu bar, made from the state by `bar` after every change of it.
     /// Only the runtime of the first window is asked for it.
     pub fn set_menu_bar(&mut self, bar: fn(&S) -> MenuBar<S>) {

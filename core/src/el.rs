@@ -5,7 +5,8 @@ use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use weft_base::{Color, Point};
+use weft_base::{BlendMode, Color, Point};
+use weft_gfx::GradientStop;
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
 use crate::act::Act;
@@ -33,6 +34,7 @@ pub(crate) type KeyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &KeyEvent) -> bool>;
 pub(crate) type DropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &DropEvent)>;
 pub(crate) type ScrollHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ScrollState)>;
 pub(crate) type ItemDropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &ItemDrop)>;
+pub(crate) type ContextHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ContextEvent)>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,6 +61,17 @@ pub struct DragEvent {
 pub struct WheelEvent {
     pub dx: f32,
     pub dy: f32,
+}
+
+/// A request for the context menu of an element: a secondary click (the right button, or Ctrl
+/// and the primary button on macOS), the Menu key, or Shift+F10.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ContextEvent {
+    /// Where the menu is to open, in window space: the point of the click, or, for the
+    /// keyboard, the lower left corner of the element that has the focus.
+    pub at: Point,
+    /// The request came from the keyboard, so the focus is to move into the menu.
+    pub keyboard: bool,
 }
 
 /// A name for an element that stays the same from one frame to the next.
@@ -244,6 +257,41 @@ impl Shadow {
     }
 }
 
+/// A colour that changes across the box, drawn over its `fill` and under its border, text and
+/// children, cut to its rounded corners. Stops run from 0 to 1 in order; a stop before the
+/// one that comes before it is held at that one's place.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Gradient {
+    /// Along a line through the middle of the box at `angle` degrees clockwise from up (0 goes
+    /// to the top, 90 to the right, 180 to the bottom), long enough that the corners have the
+    /// first and the last colour.
+    Linear {
+        angle: f32,
+        stops: Arc<[GradientStop]>,
+    },
+    /// An ellipse around `center`, given as fractions of the box's width and height (0.5, 0.5
+    /// is the middle), that reaches the farthest corner.
+    Radial {
+        center: Point,
+        stops: Arc<[GradientStop]>,
+    },
+}
+
+/// Stops from `(offset, colour)` pairs: offsets held to 0 to 1 and never going back.
+fn stops_of(stops: impl IntoIterator<Item = (f32, Color)>) -> Arc<[GradientStop]> {
+    let mut last = 0.0_f32;
+    stops
+        .into_iter()
+        .map(|(offset, color)| {
+            last = offset.clamp(0.0, 1.0).max(last);
+            GradientStop {
+                offset: last,
+                color,
+            }
+        })
+        .collect()
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Len {
     Auto,
@@ -315,7 +363,12 @@ pub(crate) struct Props<S> {
     /// A row whose children flow on to the next line when they do not fit.
     pub wrap: bool,
     pub pad: Edges,
+    /// Room outside the box, which the layout leaves between it and its neighbours and the
+    /// edges of its parent's content box.
+    pub margin: Edges,
     pub align: Option<Align>,
+    /// Where this element sits on the cross axis of its parent, instead of what the parent says.
+    pub align_self: Option<Align>,
     pub justify: Option<Justify>,
     pub absolute: bool,
     pub left: Option<f32>,
@@ -330,12 +383,18 @@ pub(crate) struct Props<S> {
     /// Width over height, for a box that has only one of them.
     pub aspect: Option<f32>,
     pub fill: Option<Color>,
+    pub gradient: Option<Gradient>,
     pub border: Option<(f32, Color)>,
     /// The radius of each corner: top left, top right, bottom right, bottom left.
     pub radii: [f32; 4],
     /// Drawn in this order, the first on top.
     pub shadows: Vec<Shadow>,
     pub opacity: f32,
+    /// The box and what is in it are blended with what is behind them by this mode.
+    pub blend: BlendMode,
+    /// What is behind the box is blurred by this much (a standard deviation, in px) before the
+    /// box is drawn over it.
+    pub backdrop_blur: f32,
     /// Drawn only while the pointer is over the element around it, or the focus is in it.
     pub reveal: bool,
     pub clip: bool,
@@ -347,6 +406,7 @@ pub(crate) struct Props<S> {
     pub on_drag: Option<DragHandler<S>>,
     pub on_wheel: Option<WheelHandler<S>>,
     pub on_key: Option<KeyHandler<S>>,
+    pub on_context_menu: Option<ContextHandler<S>>,
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
     pub cursor: Option<Cursor>,
@@ -354,7 +414,11 @@ pub(crate) struct Props<S> {
     pub disabled: bool,
     pub focus_ring: Option<Color>,
     pub translate: Point,
-    pub scale: f32,
+    pub scale: Point,
+    /// Turns the element about its centre, in radians clockwise.
+    pub rotate: f32,
+    /// Among its siblings, the higher is drawn later (over) and found first by the pointer.
+    pub z_index: i32,
     pub animate: Option<Motion>,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
@@ -439,7 +503,9 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             line_gap: None,
             wrap: false,
             pad: Edges::all(0.0),
+            margin: Edges::all(0.0),
             align: None,
+            align_self: None,
             justify: None,
             absolute: false,
             left: None,
@@ -452,10 +518,13 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             max_h: None,
             aspect: None,
             fill: None,
+            gradient: None,
             border: None,
             radii: [0.0; 4],
             shadows: Vec::new(),
             opacity: 1.0,
+            blend: BlendMode::Normal,
+            backdrop_blur: 0.0,
             reveal: false,
             clip: false,
             font_size: 14.0,
@@ -466,6 +535,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             on_drag: None,
             on_wheel: None,
             on_key: None,
+            on_context_menu: None,
             hover_fill: None,
             pressed_fill: None,
             cursor: None,
@@ -473,7 +543,9 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             disabled: false,
             focus_ring: None,
             translate: Point::ZERO,
-            scale: 1.0,
+            scale: Point::new(1.0, 1.0),
+            rotate: 0.0,
+            z_index: 0,
             animate: None,
             enter: None,
             exit: None,
@@ -669,9 +741,38 @@ impl<S> El<S> {
         self
     }
 
+    /// Room outside the box, the same on all four sides. The layout leaves it between the
+    /// element and its neighbours and the edges of its parent's content box; margins do not
+    /// collapse. It is part of what a scroll view's content is.
+    #[track_caller]
+    pub fn margin(self, margin: f32) -> Self {
+        self.margin_edges(Edges::all(margin))
+    }
+
+    /// `x` of room at the left and right and `y` at the top and bottom, outside the box.
+    #[track_caller]
+    pub fn margin_xy(self, x: f32, y: f32) -> Self {
+        self.margin_edges(Edges::xy(x, y))
+    }
+
+    /// Room outside the box, a different amount on each side.
+    #[track_caller]
+    pub fn margin_edges(mut self, margin: Edges) -> Self {
+        self.p().margin = margin;
+        self
+    }
+
     #[track_caller]
     pub fn align(mut self, align: Align) -> Self {
         self.p().align = Some(align);
+        self
+    }
+
+    /// Where this element sits on the cross axis of the box it is in, whatever that box says
+    /// children do (`align`): a button at the end of a row of centred ones.
+    #[track_caller]
+    pub fn align_self(mut self, align: Align) -> Self {
+        self.p().align_self = Some(align);
         self
     }
 
@@ -722,6 +823,45 @@ impl<S> El<S> {
     #[track_caller]
     pub fn fill(mut self, color: Color) -> Self {
         self.p().fill = Some(color);
+        self
+    }
+
+    /// A colour that goes from one to another along a line at `angle` degrees clockwise from up
+    /// (0 to the top, 90 to the right, 180 to the bottom), with `(offset, colour)` stops from 0
+    /// to 1. It is drawn over the `fill`, under the border, the text and what is in the box.
+    #[track_caller]
+    pub fn linear_gradient(
+        mut self,
+        angle: f32,
+        stops: impl IntoIterator<Item = (f32, Color)>,
+    ) -> Self {
+        self.p().gradient = Some(Gradient::Linear {
+            angle,
+            stops: stops_of(stops),
+        });
+        self
+    }
+
+    /// A colour that goes from one to another outwards from the middle of the box, in an
+    /// ellipse that reaches the corners.
+    #[track_caller]
+    pub fn radial_gradient(self, stops: impl IntoIterator<Item = (f32, Color)>) -> Self {
+        self.radial_gradient_at(0.5, 0.5, stops)
+    }
+
+    /// `radial_gradient` around a point given as fractions of the box (0.0, 0.0 is its top left
+    /// corner); the ellipse reaches the farthest corner.
+    #[track_caller]
+    pub fn radial_gradient_at(
+        mut self,
+        x: f32,
+        y: f32,
+        stops: impl IntoIterator<Item = (f32, Color)>,
+    ) -> Self {
+        self.p().gradient = Some(Gradient::Radial {
+            center: Point::new(x, y),
+            stops: stops_of(stops),
+        });
         self
     }
 
@@ -815,6 +955,33 @@ impl<S> El<S> {
     #[track_caller]
     pub fn opacity(mut self, opacity: f32) -> Self {
         self.p().opacity = opacity;
+        self
+    }
+
+    /// How the element, and what is in it, mixes with what is drawn behind it.
+    #[track_caller]
+    pub fn blend(mut self, mode: BlendMode) -> Self {
+        self.p().blend = mode;
+        self
+    }
+
+    /// Blurs what is behind the box, inside its rounded corners, by a standard deviation of
+    /// `radius` px before the box is drawn: frosted glass, under a fill with some transparency.
+    /// The blur takes in what is behind the box's bounds, so it is for boxes that are not
+    /// turned (a turned box blurs the bounds of its turned shape).
+    #[track_caller]
+    pub fn backdrop_blur(mut self, radius: f32) -> Self {
+        self.p().backdrop_blur = radius.max(0.0);
+        self
+    }
+
+    /// Where the element is among its siblings, 0 by default: a higher one is drawn over a
+    /// lower one and is found first by the pointer; with the same number, the one later in the
+    /// tree is on top. It orders the children of one parent, and what is in an element stays
+    /// with it (an element with a z-index is a stacking context of its own).
+    #[track_caller]
+    pub fn z_index(mut self, z: i32) -> Self {
+        self.p().z_index = z;
         self
     }
 
@@ -970,6 +1137,27 @@ impl<S> El<S> {
         self
     }
 
+    /// Runs for a secondary click on this element, or on something inside it that has no such
+    /// handler (the right button, or Ctrl and the primary button on macOS), and for the Menu key
+    /// and Shift+F10 while this element or something in it has the focus. `ContextEvent::at` is
+    /// where a menu is to open (`context_menu` places one there): the point of the click, or the
+    /// lower left corner of the element for the keyboard. A text field with no such handler
+    /// shows a menu of Cut, Copy, Paste and Select All by itself.
+    #[track_caller]
+    pub fn on_context_menu(self, handler: impl Fn(&mut S, ContextEvent) + 'static) -> Self {
+        self.on_context_menu_with(move |s, _, ev| handler(s, ev))
+    }
+
+    /// `on_context_menu`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_context_menu_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, ContextEvent) + 'static,
+    ) -> Self {
+        self.p().on_context_menu = Some(Rc::new(handler));
+        self
+    }
+
     /// The fill while the pointer is over the element (or something in it).
     #[track_caller]
     pub fn hover_fill(mut self, color: Color) -> Self {
@@ -1027,7 +1215,23 @@ impl<S> El<S> {
     /// not see it, and a press lands where the element is drawn.
     #[track_caller]
     pub fn scale(mut self, scale: f32) -> Self {
-        self.p().scale = scale;
+        self.p().scale = Point::new(scale, scale);
+        self
+    }
+
+    /// `scale` by a different amount across and down.
+    #[track_caller]
+    pub fn scale_xy(mut self, x: f32, y: f32) -> Self {
+        self.p().scale = Point::new(x, y);
+        self
+    }
+
+    /// Turns the element and what is in it about its centre by `degrees` clockwise when it is
+    /// drawn (after it is scaled). Layout does not see it, and a press lands where the element
+    /// is drawn: the turned box is hit, not the box it was laid out as.
+    #[track_caller]
+    pub fn rotate(mut self, degrees: f32) -> Self {
+        self.p().rotate = degrees.to_radians();
         self
     }
 

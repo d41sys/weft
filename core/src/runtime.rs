@@ -11,7 +11,7 @@ use taffy::style::{self as tf, AvailableSpace};
 use taffy::{LayoutInput, LayoutOutput, TaffyTree};
 use weft_base::{Point, Rect, Size, Transform};
 use weft_gfx::{DisplayList, RgbaImage};
-use weft_platform::ClipboardItem;
+use weft_platform::{ClipboardItem, EditCommand};
 use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
@@ -36,6 +36,7 @@ use crate::theme::{Scheme, SchemeChoice, Theme};
 
 mod a11y;
 mod app;
+mod context;
 mod dragging;
 mod editing;
 mod filing;
@@ -237,9 +238,13 @@ pub struct Runtime<S> {
     picture_asks: Vec<crate::cx::PictureAsk>,
     /// The pictures the views show, decoded, and the ones being decoded.
     pictures: crate::image::Pictures,
+    /// The menu of a text field that is open (see `context`).
+    field_menu: Option<context::FieldMenu>,
+    /// What the menu of a field chose, to be done once the view has run.
+    pending_edits: Vec<(NodeId, EditCommand)>,
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// `size` is logical px, `scale` the physical px per logical px, `dark` the appearance the
     /// theme starts in.
     pub fn new(
@@ -320,6 +325,8 @@ impl<S> Runtime<S> {
             selection_asks: Vec::new(),
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
+            field_menu: None,
+            pending_edits: Vec::new(),
         }
     }
 
@@ -679,13 +686,20 @@ impl<S> Runtime<S> {
             // wants to see where the text will go.
             let focus = self.focus.and_then(|id| self.index_of(id));
             let ring = focus.filter(|&i| self.focus_visible || self.nodes[i].field.is_some());
+            // The field whose menu is open still shows its selection and caret, though the
+            // menu has the focus.
+            let shown = self
+                .field_menu
+                .as_ref()
+                .and_then(|m| self.index_of(m.field))
+                .or(focus);
             let list = paint::display_list(
                 &self.nodes,
                 Size::new(self.size.0, self.size.1),
                 self.scale,
                 &self.theme,
                 ring,
-                focus,
+                shown,
                 &mut self.icons,
             );
             self.stats.lists_built += 1;
@@ -1095,6 +1109,9 @@ impl<S> Runtime<S> {
     /// What a key does that no `on_key` took: copy, select all, Tab, Enter and Space on a
     /// button, the scroll keys.
     fn default_key(&mut self, focus: Option<usize>, ev: &KeyEvent) -> bool {
+        if context::is_context_key(ev) {
+            return self.context_key(focus);
+        }
         if ev.mods.cmd && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.shift {
             match ev.key.to_ascii_lowercase().as_str() {
                 "c" => return self.copy_selected(false),
@@ -1220,6 +1237,8 @@ impl<S> Runtime<S> {
                 Request::ShowMain => self.ask_app(AppRequest::ShowMain),
                 Request::BringForward(id) => self.ask_app(AppRequest::BringForward(id)),
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
+                Request::CloseFieldMenu => self.close_field_menu(),
+                Request::FieldEdit(id, command) => self.pending_edits.push((id, command)),
             }
         }
     }
@@ -1401,18 +1420,9 @@ impl<S> Runtime<S> {
         path.push(i);
         // What is in the node is where its shift puts it: the point is that much the other way.
         let inner = Point::new(p.x - n.shift.0 as f32, p.y - n.shift.1 as f32);
-        // What is kept at the top of a scroll view is over what passes under it.
-        let stuck = n
-            .children
-            .iter()
-            .rev()
-            .filter(|&&c| self.nodes[c].nudge > 0.0);
-        let rest = n
-            .children
-            .iter()
-            .rev()
-            .filter(|&&c| self.nodes[c].nudge <= 0.0);
-        for &c in stuck.chain(rest) {
+        // What is kept at the top of a scroll view is over what passes under it, and a child
+        // with a higher z-index is over its siblings: the topmost is found first.
+        for &c in keep::stack(&self.nodes, i).iter().rev() {
             // An overlay is not where it was written: it is found first, from the window.
             if self.nodes[c].props.overlay.is_none() && self.descend(c, inner, path) {
                 return true;
@@ -1876,6 +1886,7 @@ impl<S> Runtime<S> {
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
+            self.prune_field_menu();
             self.sync_layers(false);
             self.sel_stale = true;
             // The rows of the lists are made again with this state.
@@ -1897,6 +1908,9 @@ impl<S> Runtime<S> {
             }
             for (key, from, to) in std::mem::take(&mut self.pending_selects) {
                 self.select_in(key.as_str(), from, to);
+            }
+            for (id, command) in std::mem::take(&mut self.pending_edits) {
+                self.run_field_edit(id, command);
             }
             if self.layout_stale {
                 self.sync_pictures();
@@ -1959,6 +1973,7 @@ impl<S> Runtime<S> {
             size: n.rect.size(),
             translate: p.translate,
             scale: p.scale,
+            rotate: p.rotate,
             opacity: p.opacity.clamp(0.0, 1.0) * if self.shown(i) { 1.0 } else { 0.0 },
             radius: p.radii,
             fill: paint::fill_target(n, disabled),
@@ -2276,6 +2291,15 @@ fn inset(v: Option<f32>) -> tf::LengthPercentageAuto {
     })
 }
 
+fn align_items(a: Align) -> tf::AlignItems {
+    match a {
+        Align::Start => tf::AlignItems::FLEX_START,
+        Align::Center => tf::AlignItems::CENTER,
+        Align::End => tf::AlignItems::FLEX_END,
+        Align::Stretch => tf::AlignItems::STRETCH,
+    }
+}
+
 fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
     let mut st = tf::Style {
         display: tf::Display::Flex,
@@ -2302,6 +2326,12 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
             right: tf::LengthPercentage::length(p.pad.right),
             top: tf::LengthPercentage::length(p.pad.top),
             bottom: tf::LengthPercentage::length(p.pad.bottom),
+        },
+        margin: taffy::geometry::Rect {
+            left: tf::LengthPercentageAuto::length(p.margin.left),
+            right: tf::LengthPercentageAuto::length(p.margin.right),
+            top: tf::LengthPercentageAuto::length(p.margin.top),
+            bottom: tf::LengthPercentageAuto::length(p.margin.bottom),
         },
         ..tf::Style::default()
     };
@@ -2341,12 +2371,10 @@ fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>) -> tf::Style {
         };
     }
     if let Some(a) = p.align {
-        st.align_items = match a {
-            Align::Start => tf::AlignItems::FLEX_START,
-            Align::Center => tf::AlignItems::CENTER,
-            Align::End => tf::AlignItems::FLEX_END,
-            Align::Stretch => tf::AlignItems::STRETCH,
-        };
+        st.align_items = align_items(a);
+    }
+    if let Some(a) = p.align_self {
+        st.align_self = Some(align_items(a));
     }
     if let Some(j) = p.justify {
         st.justify_content = match j {

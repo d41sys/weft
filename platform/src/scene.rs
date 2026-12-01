@@ -146,6 +146,11 @@ pub trait Scene {
     /// The primary button went up at `at`.
     fn pointer_up(&mut self, at: Point);
 
+    /// A secondary click at `at` with `mods` held: the right button went down, or, on macOS, the
+    /// primary button with Ctrl held. A context menu is asked for when the button goes down; the
+    /// release is not told.
+    fn context_click(&mut self, _at: Point, _mods: Mods) {}
+
     /// The wheel or trackpad scrolled by `(dx, dy)` logical px at `at`, as the system reports it.
     fn wheel(&mut self, at: Point, dx: f32, dy: f32);
 
@@ -408,6 +413,10 @@ struct Win {
     wake_at: Option<Instant>,
     /// The last press of the primary button: when, where, and how many in a row.
     last_click: Option<(Instant, Point, u8)>,
+    /// The primary button was pressed with Ctrl held, which is a secondary click on macOS: the
+    /// scene was told of a context click, and the release that follows is not a release of the
+    /// primary button.
+    secondary: bool,
     /// Where an input method was last told text goes; `None` while it is off.
     ime: Option<Rect>,
     /// When the window next gives back its spare GPU memory.
@@ -800,6 +809,7 @@ impl Host {
             last_tick: None,
             wake_at: None,
             last_click: None,
+            secondary: false,
             ime: None,
             trim: IdleTrim::default(),
             marked: false,
@@ -1182,14 +1192,27 @@ impl ApplicationHandler<HostEvent> for Host {
                 ..
             } => {
                 match state {
+                    ElementState::Pressed if win.mods.ctrl && !win.mods.cmd => {
+                        win.secondary = true;
+                        win.scene.borrow_mut().context_click(win.pointer, win.mods);
+                    }
                     ElementState::Pressed => {
                         let clicks = win.count_click();
                         win.scene
                             .borrow_mut()
                             .pointer_down(win.pointer, clicks, win.mods);
                     }
+                    ElementState::Released if std::mem::take(&mut win.secondary) => {}
                     ElementState::Released => win.scene.borrow_mut().pointer_up(win.pointer),
                 }
+                win.after_input();
+            }
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Right,
+                ..
+            } => {
+                win.scene.borrow_mut().context_click(win.pointer, win.mods);
                 win.after_input();
             }
             WindowEvent::MouseWheel { delta, .. } => {

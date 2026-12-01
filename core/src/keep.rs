@@ -2,6 +2,7 @@
 //! to it, so a node that is still there keeps its id and what is known about it (place, shaped
 //! text, hover, pressed), and a frame can tell whether anything that affects layout changed.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -156,7 +157,12 @@ impl<S> Node<S> {
             Some(a) => a.shape(self.rect.origin()),
             None => (
                 self.rect,
-                motion::transform(self.rect, self.props.translate, self.props.scale),
+                motion::transform(
+                    self.rect,
+                    self.props.translate,
+                    self.props.scale,
+                    self.props.rotate,
+                ),
             ),
         }
     }
@@ -167,6 +173,23 @@ impl<S> Node<S> {
         let (lx, ly) = self.lift.unwrap_or((0.0, 0.0));
         (lx, ly + self.nudge)
     }
+}
+
+/// The children of node `i` in the order they are drawn, the last on top, and the reverse of the
+/// order the pointer finds them in: by `z_index`, the children with the same one in tree order,
+/// and what a scroll view keeps at its top (`sticky`) after the rest. The children as they are
+/// when that is the order they are in.
+pub(crate) fn stack<S>(nodes: &[Node<S>], i: usize) -> Cow<'_, [usize]> {
+    let kids = &nodes[i].children;
+    if kids
+        .iter()
+        .all(|&c| nodes[c].props.z_index == 0 && nodes[c].nudge <= 0.0)
+    {
+        return Cow::Borrowed(kids);
+    }
+    let mut order = kids.clone();
+    order.sort_by_key(|&c| (nodes[c].nudge > 0.0, nodes[c].props.z_index));
+    Cow::Owned(order)
 }
 
 /// Whether two sets of props place their element the same way and shape its text the same way.
@@ -181,7 +204,9 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.line_gap == b.line_gap
         && a.wrap == b.wrap
         && a.pad == b.pad
+        && a.margin == b.margin
         && a.align == b.align
+        && a.align_self == b.align_self
         && a.justify == b.justify
         && a.absolute == b.absolute
         && a.left == b.left

@@ -19,7 +19,7 @@ use super::Runtime;
 use crate::field::Part;
 use crate::ime::{command_key, range_from_utf16, range_to_utf16, to_utf16};
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// The field the input method works in: the one that has the focus, when it can be changed
     /// and holds no secret: the system's input methods are off in a masked field.
     fn ime_field(&mut self) -> Option<usize> {

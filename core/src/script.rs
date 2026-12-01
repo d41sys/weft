@@ -9,6 +9,9 @@
 //! reduced on                # the system's reduced motion: on | off
 //! press switch              # run the on_press of the element with this key
 //! press-at 320 200          # the primary button goes down and up at a point
+//! secondary-press-at 320 200 # a secondary click at a point (the right button): the context menu
+//!                           # of the element there, or of a text field; `key ContextMenu` and
+//!                           # `key F10 shift` ask the focused element for its menu
 //! move 10 10                # the pointer moves
 //! down 10 10                # the primary button goes down
 //! up 10 10                  # ... and up
@@ -222,7 +225,11 @@ impl fmt::Display for ScriptError {
 impl std::error::Error for ScriptError {}
 
 /// Runs the script against the runtime. Stops at the first line that fails.
-pub fn run<S>(rt: &mut Runtime<S>, source: &str, opts: &Options) -> Result<Report, ScriptError> {
+pub fn run<S: 'static>(
+    rt: &mut Runtime<S>,
+    source: &str,
+    opts: &Options,
+) -> Result<Report, ScriptError> {
     let fail = |line: usize, message: String| ScriptError {
         file: opts.name.clone(),
         line,
@@ -381,6 +388,7 @@ enum Cmd {
     Reduced(bool),
     Press(String),
     PressAt(f32, f32),
+    SecondaryPressAt(f32, f32),
     Move(f32, f32),
     Down(f32, f32),
     Up(f32, f32),
@@ -622,6 +630,11 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let key = w.word("a key")?.to_string();
             w.end()?;
             Cmd::Press(key)
+        }
+        "secondary-press-at" => {
+            let (x, y) = (w.num("x")?, w.num("y")?);
+            w.end()?;
+            Cmd::SecondaryPressAt(x, y)
         }
         "press-at" | "move" | "down" | "up" => {
             let (x, y) = (w.num("x")?, w.num("y")?);
@@ -1074,13 +1087,20 @@ fn parse_expect_a11y(w: &mut Words) -> Result<Cmd, String> {
 // ---- Running ----
 
 /// The marked words of the field with this key, and where they are.
-fn marked_words<S>(rt: &mut Runtime<S>, key: &str) -> Result<Vec<(Range<usize>, String)>, String> {
+fn marked_words<S: 'static>(
+    rt: &mut Runtime<S>,
+    key: &str,
+) -> Result<Vec<(Range<usize>, String)>, String> {
     rt.misspelled_words(key)
         .ok_or_else(|| format!("no text field has the key `{key}`"))
 }
 
 /// Where the first marked `word` of the field with this key is.
-fn marked_word<S>(rt: &mut Runtime<S>, key: &str, word: &str) -> Result<Range<usize>, String> {
+fn marked_word<S: 'static>(
+    rt: &mut Runtime<S>,
+    key: &str,
+    word: &str,
+) -> Result<Range<usize>, String> {
     marked_words(rt, key)?
         .into_iter()
         .find(|(_, w)| w == word)
@@ -1088,7 +1108,7 @@ fn marked_word<S>(rt: &mut Runtime<S>, key: &str, word: &str) -> Result<Range<us
         .ok_or_else(|| format!("`{key}` has no word {word:?} marked as misspelled"))
 }
 
-fn execute<S>(
+fn execute<S: 'static>(
     rt: &mut Runtime<S>,
     cmd: &Cmd,
     opts: &Options,
@@ -1114,6 +1134,9 @@ fn execute<S>(
         }
         Cmd::PressAt(x, y) => {
             rt.press_at(*x, *y);
+        }
+        Cmd::SecondaryPressAt(x, y) => {
+            rt.context_click(*x, *y);
         }
         Cmd::Move(x, y) => rt.pointer_move(*x, *y),
         Cmd::Down(x, y) => rt.pointer_down(*x, *y),
@@ -1698,7 +1721,7 @@ fn read(path: &Path, what: &str, name: &str) -> Result<Vec<u8>, String> {
     })
 }
 
-fn snapshot<S>(
+fn snapshot<S: 'static>(
     rt: &mut Runtime<S>,
     name: &str,
     opts: &Options,

@@ -25,7 +25,7 @@ pub(super) struct Tip {
     dismissed: bool,
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// The pointer is on the nodes of `path` (root first): starts the wait for the innermost
     /// one that has a tooltip, or ends the tooltip when there is none.
     pub(super) fn tip_follow(&mut self, path: &[usize]) {

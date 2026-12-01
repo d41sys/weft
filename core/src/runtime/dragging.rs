@@ -36,7 +36,7 @@ pub(super) struct Grip {
     pub start_h: f32,
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// What a view that asks `Cx::drag` is told now.
     pub(super) fn drag_view(&self) -> Option<DragView> {
         let c = self.carry.as_ref()?;

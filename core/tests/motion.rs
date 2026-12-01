@@ -63,7 +63,7 @@ fn knob_x(rt: &mut Runtime<Switch>) -> f32 {
 }
 
 /// Steps frames until nothing moves, at most `limit` seconds. Returns the seconds it took.
-fn settle<S>(rt: &mut Runtime<S>, limit: f32) -> f32 {
+fn settle<S: 'static>(rt: &mut Runtime<S>, limit: f32) -> f32 {
     let mut t = 0.0;
     while rt.is_animating() && t < limit {
         rt.advance(FRAME);
@@ -73,7 +73,7 @@ fn settle<S>(rt: &mut Runtime<S>, limit: f32) -> f32 {
 }
 
 /// Presses the small button with this key, which changes the state.
-fn act<S>(rt: &mut Runtime<S>, key: &str) {
+fn act<S: 'static>(rt: &mut Runtime<S>, key: &str) {
     assert!(rt.press_key(key), "the button {key} is there");
 }
 
@@ -454,7 +454,7 @@ fn an_element_that_goes_stays_leaving_until_its_exit_ends() {
 }
 
 /// The opacity of the one layer that is not the whole.
-fn leaf_opacity<S>(rt: &mut Runtime<S>) -> f32 {
+fn leaf_opacity<S: 'static>(rt: &mut Runtime<S>) -> f32 {
     rt.frame()
         .cmds
         .iter()

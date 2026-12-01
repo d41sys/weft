@@ -15,7 +15,7 @@ use crate::field::{BLINK_HALF, CARET_WIDTH, FieldState, Grain, Intent, Lines, Pa
 use crate::keep::NodeId;
 use crate::scroll::into_view;
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// The text field that has the focus.
     pub(super) fn focused_field(&self) -> Option<usize> {
         let i = self.index_of(self.focus?)?;
@@ -135,7 +135,7 @@ impl<S> Runtime<S> {
         self.field_intent(fi, intent)
     }
 
-    fn field_intent(&mut self, fi: usize, intent: Intent) -> bool {
+    pub(super) fn field_intent(&mut self, fi: usize, intent: Intent) -> bool {
         let read_only = self.nodes[fi]
             .props
             .field
@@ -234,13 +234,22 @@ impl<S> Runtime<S> {
                 _ => false,
             };
         };
+        self.can_edit_in(fi, command)
+    }
+
+    /// `can_edit` for the field at node `fi`, whether or not it has the focus.
+    pub(super) fn can_edit_in(&self, fi: usize, command: EditCommand) -> bool {
         let Some(buf) = self.nodes[fi].field.as_deref().map(|f| &f.buf) else {
             return false;
         };
         if buf.is_composing() {
             return false;
         }
-        let editable = self.editable_field() == Some(fi);
+        let editable = self.nodes[fi]
+            .props
+            .field
+            .as_deref()
+            .is_some_and(|f| !f.read_only);
         match command {
             EditCommand::Undo => editable && buf.can_undo(),
             EditCommand::Redo => editable && buf.can_redo(),

@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use super::Runtime;
 use crate::image::{Picture, PictureKey, PictureState};
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// What the runtime knows of the pictures it holds, for a view to ask about (`Cx::picture`).
     pub(super) fn picture_snapshot(&self) -> Vec<(PictureKey, PictureState)> {
         self.pictures.states()
