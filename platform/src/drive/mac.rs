@@ -284,7 +284,7 @@ pub(crate) struct Drive {
 impl Drive {
     /// The drive the environment asks for; `None` when it asks for none.
     pub(crate) fn from_env() -> Result<Option<Drive>, String> {
-        let Some(path) = std::env::var_os(STEPS_VAR).filter(|p| !p.is_empty()) else {
+        let Some(path) = weft_base::dev::var_os(STEPS_VAR).filter(|p| !p.is_empty()) else {
             return Ok(None);
         };
         let source = std::fs::read_to_string(&path)
@@ -293,7 +293,7 @@ impl Drive {
             parse(&source).map_err(|e| format!("{STEPS_VAR}: {}: {e}", path.to_string_lossy()))?;
         Ok(Some(Drive {
             steps: steps.into(),
-            out: std::env::var_os(OUT_VAR)
+            out: weft_base::dev::var_os(OUT_VAR)
                 .filter(|p| !p.is_empty())
                 .map(PathBuf::from),
             ready: false,

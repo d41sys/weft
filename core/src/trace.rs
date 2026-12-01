@@ -1,13 +1,21 @@
-//! The frame-time trace: one line of JSON for each frame, with how long each phase of the frame
-//! took in milliseconds, and what the runtime did in it (views run, layouts made, texts shaped,
-//! rows built). It is off until a sink is given (`Runtime::trace_frames`) or the environment
-//! names one (`WEFT_FRAME_TRACE`); while it is off a phase costs one test of an `Option`.
+//! The record of frames: for each frame a line of JSON with how long each phase of the frame
+//! took in milliseconds, what the runtime did in it (views run, layouts made, texts shaped, rows
+//! built), why it was drawn, what still asks for the next one, and, in a window, how long the
+//! draw took. It is off until a sink is given (`Runtime::trace_frames`, `Runtime::trace_document`
+//! or the environment variable `WEFT_FRAME_TRACE`, which debug builds read); while it is off a
+//! phase costs one test of an `Option`.
 //!
 //! A frame is what ends at a call of `Runtime::frame`; the time that input and `advance` spent
 //! since the last one counts in it.
+//!
+//! A frame budget (`Runtime::set_frame_budget`) turns the timing on with no sink and remembers
+//! the first frame that took longer, for a script to fail on.
 
+use std::fmt;
 use std::io::Write;
 use std::time::{Duration, Instant};
+
+use serde_json::Value;
 
 use crate::shaping::Stats;
 
@@ -50,27 +58,227 @@ const PHASES: [(&str, Phase); 9] = [
     ("paint", Phase::Paint),
 ];
 
+/// Why a frame was drawn: what happened since the one before.
+#[derive(Clone, Copy)]
+pub(crate) enum Why {
+    /// The first frame of the record.
+    Start = 1,
+    /// A handler, an update or something sent through a `Proxy` changed the state.
+    State = 1 << 1,
+    /// Pointer, keys, text, wheel, files or the input method.
+    Input = 1 << 2,
+    /// The clock moved something: a motion, a blink, a picture that plays.
+    Motion = 1 << 3,
+    /// The window's size or scale changed.
+    Resize = 1 << 4,
+    /// The system's settings, appearance or reduced motion changed.
+    Settings = 1 << 5,
+    /// The theme or the values being tuned changed.
+    Tokens = 1 << 6,
+    /// A picture was decoded.
+    Pictures = 1 << 7,
+    /// A file panel answered, the system sent the app an event.
+    Events = 1 << 8,
+}
+
+const WHY: [(&str, Why); 9] = [
+    ("start", Why::Start),
+    ("state", Why::State),
+    ("input", Why::Input),
+    ("motion", Why::Motion),
+    ("resize", Why::Resize),
+    ("settings", Why::Settings),
+    ("tokens", Why::Tokens),
+    ("pictures", Why::Pictures),
+    ("events", Why::Events),
+];
+
+/// What is still asking for a frame when this one ends: why the loop does not go to sleep.
+#[derive(Clone, Copy)]
+pub(crate) enum Awake {
+    /// A motion is on its way to its target.
+    Motion = 1,
+    /// Something is to be placed, laid out or settled again.
+    Placing = 1 << 1,
+    /// The caret of a field blinks.
+    Blink = 1 << 2,
+    /// A drag selects while the pointer is held outside a scroll view.
+    Autoscroll = 1 << 3,
+    /// A scroll glides.
+    Glide = 1 << 4,
+    /// A picture plays.
+    Pictures = 1 << 5,
+    /// Something sent from another thread waits to be taken.
+    Pending = 1 << 6,
+}
+
+const AWAKE: [(&str, Awake); 7] = [
+    ("motion", Awake::Motion),
+    ("placing", Awake::Placing),
+    ("blink", Awake::Blink),
+    ("autoscroll", Awake::Autoscroll),
+    ("glide", Awake::Glide),
+    ("pictures", Awake::Pictures),
+    ("pending", Awake::Pending),
+];
+
+/// What one frame cost and did.
+struct Record {
+    frame: u64,
+    spent: [Duration; PHASES.len()],
+    views: u64,
+    layouts: u64,
+    texts_shaped: u64,
+    rows_built: u64,
+    lists_built: u64,
+    moving: bool,
+    why: u16,
+    awake: u16,
+    draw_ms: Option<f32>,
+}
+
+fn ms(d: Duration) -> f64 {
+    (d.as_secs_f64() * 1e6).round() / 1e3
+}
+
+impl Record {
+    fn total(&self) -> Duration {
+        self.spent.iter().sum()
+    }
+
+    fn json(&self) -> String {
+        let mut line = format!(
+            "{{\"frame\":{},\"total_ms\":{}",
+            self.frame,
+            ms(self.total())
+        );
+        for ((name, _), d) in PHASES.iter().zip(&self.spent) {
+            line.push_str(&format!(",\"{name}\":{}", ms(*d)));
+        }
+        line.push_str(&format!(
+            ",\"views\":{},\"layouts\":{},\"texts_shaped\":{},\"rows_built\":{},\"lists_built\":{},\"moving\":{}",
+            self.views, self.layouts, self.texts_shaped, self.rows_built, self.lists_built, self.moving,
+        ));
+        line.push_str(",\"why\":");
+        names(
+            &mut line,
+            self.why,
+            WHY.iter().map(|(n, w)| (*n, *w as u16)),
+        );
+        line.push_str(",\"awake\":");
+        names(
+            &mut line,
+            self.awake,
+            AWAKE.iter().map(|(n, a)| (*n, *a as u16)),
+        );
+        match self.draw_ms {
+            Some(d) => line.push_str(&format!(",\"draw_ms\":{}", (d * 1e3).round() / 1e3)),
+            None => line.push_str(",\"draw_ms\":null"),
+        }
+        line.push('}');
+        line
+    }
+}
+
+/// `["a","b"]`: the names whose bit is in `bits`.
+fn names<'a>(out: &mut String, bits: u16, all: impl Iterator<Item = (&'a str, u16)>) {
+    out.push('[');
+    let mut first = true;
+    for (name, bit) in all {
+        if bits & bit != 0 {
+            if !first {
+                out.push(',');
+            }
+            first = false;
+            out.push('"');
+            out.push_str(name);
+            out.push('"');
+        }
+    }
+    out.push(']');
+}
+
+/// The first frame that took longer than the budget.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OverBudget {
+    /// The number of the frame in the record, from 1.
+    pub frame: u64,
+    /// What the frame took, and what it was allowed, in milliseconds.
+    pub ms: f64,
+    pub budget_ms: f64,
+    /// The phase that took the most, and how long.
+    pub phase: &'static str,
+    pub phase_ms: f64,
+}
+
+impl fmt::Display for OverBudget {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "frame {} took {:.3} ms, over the budget of {} ms ({} took {:.3} ms of it)",
+            self.frame, self.ms, self.budget_ms, self.phase, self.phase_ms
+        )
+    }
+}
+
+enum Out {
+    /// Nothing is written: only the budget watches.
+    Discard,
+    /// A line for each frame.
+    Lines(Box<dyn Write>),
+    /// One JSON document: the frames in an array, and when the record ends, the memory.
+    Document(Box<dyn Write>, u64),
+}
+
 pub(crate) struct Trace {
-    sink: Box<dyn Write>,
+    out: Out,
     frame: u64,
     spent: [Duration; PHASES.len()],
     /// The counters at the end of the last frame.
     seen: Stats,
+    why: u16,
+    /// The line of the last frame, held until the window says what the draw took.
+    pending: Option<Record>,
+    budget: Option<f64>,
+    over: Option<OverBudget>,
+    /// The document is closed: nothing more is written.
+    closed: bool,
 }
 
 impl Trace {
-    pub(crate) fn new(sink: Box<dyn Write>, stats: Stats) -> Trace {
+    fn with(out: Out, stats: Stats) -> Trace {
         Trace {
-            sink,
+            out,
             frame: 0,
             spent: [Duration::ZERO; PHASES.len()],
             seen: stats,
+            why: Why::Start as u16,
+            pending: None,
+            budget: None,
+            over: None,
+            closed: false,
         }
+    }
+
+    /// A line for each frame, written to `sink`.
+    pub(crate) fn new(sink: Box<dyn Write>, stats: Stats) -> Trace {
+        Trace::with(Out::Lines(sink), stats)
+    }
+
+    /// A document, opened now: `{"frames":[`, closed by `finish`.
+    pub(crate) fn document(mut sink: Box<dyn Write>, stats: Stats) -> Trace {
+        let _ = sink.write_all(b"{\"frames\":[");
+        Trace::with(Out::Document(sink, 0), stats)
+    }
+
+    /// The timing alone, for a budget.
+    pub(crate) fn watching(stats: Stats) -> Trace {
+        Trace::with(Out::Discard, stats)
     }
 
     /// The sink the environment names, if it names one that can be opened.
     pub(crate) fn from_env(stats: Stats) -> Option<Trace> {
-        let v = std::env::var(ENV).ok().filter(|v| !v.is_empty())?;
+        let v = weft_base::dev::var(ENV).filter(|v| !v.is_empty())?;
         let sink: Box<dyn Write> = match v.as_str() {
             "1" | "-" | "stderr" => Box::new(std::io::stderr()),
             path => Box::new(
@@ -84,33 +292,136 @@ impl Trace {
         Some(Trace::new(sink, stats))
     }
 
+    /// Whether anything is written (not only watched).
+    pub(crate) fn writes(&self) -> bool {
+        !matches!(self.out, Out::Discard)
+    }
+
+    /// Keeps what a budget has seen and the budget, and writes elsewhere.
+    pub(crate) fn rebase(self, mut next: Trace) -> Trace {
+        next.budget = self.budget;
+        next.over = self.over;
+        next
+    }
+
+    pub(crate) fn set_budget(&mut self, ms: Option<f64>) {
+        self.budget = ms;
+        self.over = None;
+    }
+
+    pub(crate) fn has_budget(&self) -> bool {
+        self.budget.is_some()
+    }
+
+    pub(crate) fn take_over(&mut self) -> Option<OverBudget> {
+        self.over.take()
+    }
+
     pub(crate) fn add(&mut self, phase: Phase, d: Duration) {
         self.spent[phase as usize] += d;
     }
 
-    /// Writes the line of the frame that just ended, and starts the next.
-    pub(crate) fn end_frame(&mut self, stats: Stats, moving: bool) {
+    pub(crate) fn note(&mut self, why: Why) {
+        self.why |= why as u16;
+    }
+
+    /// Ends the frame that was running: its line is written now, or, when `hold` is set (a
+    /// window will tell what drawing it took), with the next call that comes.
+    pub(crate) fn end_frame(&mut self, stats: Stats, moving: bool, awake: u16, hold: bool) {
         self.frame += 1;
-        let ms = |d: Duration| (d.as_secs_f64() * 1e6).round() / 1e3;
-        let total: Duration = self.spent.iter().sum();
-        let mut line = format!("{{\"frame\":{},\"total_ms\":{}", self.frame, ms(total));
-        for ((name, _), d) in PHASES.iter().zip(&self.spent) {
-            line.push_str(&format!(",\"{name}\":{}", ms(*d)));
-        }
         let d = |now: u64, then: u64| now.saturating_sub(then);
-        line.push_str(&format!(
-            ",\"views\":{},\"layouts\":{},\"texts_shaped\":{},\"rows_built\":{},\"lists_built\":{},\"moving\":{moving}}}",
-            d(stats.views_run, self.seen.views_run),
-            d(stats.layouts_run, self.seen.layouts_run),
-            d(stats.texts_shaped, self.seen.texts_shaped),
-            d(stats.rows_built, self.seen.rows_built),
-            d(stats.lists_built, self.seen.lists_built),
-        ));
-        line.push('\n');
-        // A trace that cannot be written is not worth stopping a frame for.
-        let _ = self.sink.write_all(line.as_bytes());
+        let record = Record {
+            frame: self.frame,
+            spent: self.spent,
+            views: d(stats.views_run, self.seen.views_run),
+            layouts: d(stats.layouts_run, self.seen.layouts_run),
+            texts_shaped: d(stats.texts_shaped, self.seen.texts_shaped),
+            rows_built: d(stats.rows_built, self.seen.rows_built),
+            lists_built: d(stats.lists_built, self.seen.lists_built),
+            moving,
+            why: self.why,
+            awake,
+            draw_ms: None,
+        };
         self.spent = [Duration::ZERO; PHASES.len()];
         self.seen = stats;
+        self.why = 0;
+        if let Some(budget) = self.budget {
+            let total = ms(record.total());
+            if total > budget && self.over.is_none() {
+                let (i, worst) = record
+                    .spent
+                    .iter()
+                    .enumerate()
+                    .max_by_key(|(_, d)| **d)
+                    .expect("phases");
+                self.over = Some(OverBudget {
+                    frame: record.frame,
+                    ms: total,
+                    budget_ms: budget,
+                    phase: PHASES[i].0,
+                    phase_ms: ms(*worst),
+                });
+            }
+        }
+        self.flush();
+        if hold && self.writes() {
+            self.pending = Some(record);
+        } else {
+            self.write(&record);
+        }
+    }
+
+    /// A window drew the last frame and it took `ms`: the line of that frame is written.
+    pub(crate) fn drawn(&mut self, ms: f32) {
+        if let Some(mut record) = self.pending.take() {
+            record.draw_ms = Some(ms);
+            self.write(&record);
+        }
+    }
+
+    /// Writes the line that waits, as it is.
+    pub(crate) fn flush(&mut self) {
+        if let Some(record) = self.pending.take() {
+            self.write(&record);
+        }
+    }
+
+    /// Ends a document: the memory is written after the frames, and nothing after it. A trace of
+    /// lines is only flushed.
+    pub(crate) fn finish(&mut self, memory: Option<Value>) {
+        self.flush();
+        if self.closed {
+            return;
+        }
+        self.closed = true;
+        if let Out::Document(w, frames) = &mut self.out {
+            let memory = memory.map_or("null".to_string(), |m| m.to_string());
+            let _ = write!(w, "\n],\"frames_total\":{frames},\"memory\":{memory}}}\n");
+            let _ = w.flush();
+        } else if let Out::Lines(w) = &mut self.out {
+            let _ = w.flush();
+        }
+    }
+
+    fn write(&mut self, record: &Record) {
+        if self.closed {
+            return;
+        }
+        // A trace that cannot be written is not worth stopping a frame for.
+        match &mut self.out {
+            Out::Discard => {}
+            Out::Lines(w) => {
+                let mut line = record.json();
+                line.push('\n');
+                let _ = w.write_all(line.as_bytes());
+            }
+            Out::Document(w, n) => {
+                let sep = if *n == 0 { "\n" } else { ",\n" };
+                *n += 1;
+                let _ = write!(w, "{sep}{}", record.json());
+            }
+        }
     }
 }
 
@@ -124,6 +435,13 @@ impl<S: 'static> crate::runtime::Runtime<S> {
     pub(crate) fn lap(&mut self, phase: Phase, since: Option<Instant>) {
         if let (Some(t), Some(s)) = (self.trace.as_mut(), since) {
             t.add(phase, s.elapsed());
+        }
+    }
+
+    /// Notes why the frame that is coming is drawn.
+    pub(crate) fn note(&mut self, why: Why) {
+        if let Some(t) = self.trace.as_mut() {
+            t.note(why);
         }
     }
 }

@@ -775,6 +775,13 @@ impl DataTex {
     }
 }
 
+impl DataTex {
+    /// Bytes the table holds.
+    pub fn bytes(&self) -> u64 {
+        u64::from(DATA_W) * u64::from(self.rows) * 16
+    }
+}
+
 /// A buffer that only grows; `upload` rewrites its contents each frame.
 pub(crate) struct GrowBuf {
     pub buf: wgpu::Buffer,
@@ -806,6 +813,11 @@ impl GrowBuf {
             usage: usage | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         })
+    }
+
+    /// Bytes the buffer holds.
+    pub fn bytes(&self) -> u64 {
+        self.cap
     }
 
     /// Writes `data` (length a multiple of 4) at offset 0. Returns true when the buffer was recreated.

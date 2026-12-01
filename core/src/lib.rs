@@ -137,6 +137,7 @@ mod spell;
 mod sticky;
 pub mod strings;
 mod theme;
+mod themefile;
 mod trace;
 mod trailing;
 mod tree_text;
@@ -172,7 +173,7 @@ pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{MenuItem, SelectOption, context_menu, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
-pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Runtime};
+pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime};
 pub use scroll::{ScrollState, WheelSettings};
 pub use select::CopySep;
 pub use shaping::Stats;
@@ -189,7 +190,11 @@ pub use theme::{
     Code, ColorExt, Colors, Margin, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
     Spacing, SpringSpec, TextSize, Theme, Type, Weights,
 };
-pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
+pub use themefile::ThemeFileError;
+pub use trace::OverBudget;
+pub use weft_base::{
+    BlendMode, Color, CountingAlloc, Direction, HeapUse, Point, Rect, Size, TextAlign, heap_use,
+};
 pub use weft_edit::Mark;
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::Dragged;
@@ -342,7 +347,15 @@ impl<S: 'static> Scene for Runtime<S> {
     }
 
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {
-        self.parts()
+        self.parts_for_window()
+    }
+
+    fn drawn(&mut self, report: weft_platform::DrawReport) {
+        Runtime::frame_drawn(self, report);
+    }
+
+    fn finished(&mut self) {
+        Runtime::finish_trace(self);
     }
 
     fn a11y_set_active(&mut self, active: bool) {

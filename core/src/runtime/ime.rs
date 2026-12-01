@@ -18,6 +18,7 @@ use weft_base::{Point, Rect};
 use super::Runtime;
 use crate::field::Part;
 use crate::ime::{command_key, range_from_utf16, range_to_utf16, to_utf16};
+use crate::trace::Why;
 
 impl<S: 'static> Runtime<S> {
     /// The field the input method works in: the one that has the focus, when it can be changed
@@ -171,6 +172,7 @@ impl<S: 'static> Runtime<S> {
         selected: Range<usize>,
         replace: Option<Range<usize>>,
     ) -> bool {
+        self.note(Why::Input);
         let Some(fi) = self.ime_field() else {
             return false;
         };
@@ -187,6 +189,7 @@ impl<S: 'static> Runtime<S> {
     /// `on_change` does not run. An empty `text` ends the composition. False when the focus is
     /// not on a field that can be changed.
     pub fn ime_preedit(&mut self, text: &str, cursor: Option<Range<usize>>) -> bool {
+        self.note(Why::Input);
         let Some(fi) = self.ime_field() else {
             return false;
         };
@@ -222,6 +225,7 @@ impl<S: 'static> Runtime<S> {
     /// composition ends, the letters it replaced are replaced, and the app is told once. False
     /// when the focus is not on a field that can be changed.
     pub fn ime_insert(&mut self, text: &str, replace: Option<Range<usize>>) -> bool {
+        self.note(Why::Input);
         let Some(fi) = self.ime_field() else {
             return false;
         };
@@ -255,6 +259,7 @@ impl<S: 'static> Runtime<S> {
     /// The input method takes the marking away and leaves the marked text as it is: it becomes
     /// the field's, as one change. False when nothing was marked.
     pub fn ime_unmark(&mut self) -> bool {
+        self.note(Why::Input);
         let Some(fi) = self.ime_field() else {
             return false;
         };
@@ -273,6 +278,7 @@ impl<S: 'static> Runtime<S> {
 
     /// The input method gave up: the composition goes and the text is as it was.
     pub fn ime_cancel(&mut self) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let Some(fi) = self.focused_field() else {
             return false;
@@ -288,6 +294,7 @@ impl<S: 'static> Runtime<S> {
     /// not known, or when no field that can be changed has the focus: the key itself is for the
     /// window then.
     pub fn ime_command(&mut self, selector: &str) -> bool {
+        self.note(Why::Input);
         let Some(ev) = command_key(selector) else {
             return false;
         };

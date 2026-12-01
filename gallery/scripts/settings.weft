@@ -1,0 +1,62 @@
+# The System settings page: what the person set in the system, one setting at a time, and then
+# all of them, in light and in dark. The steps do what the system's own settings do to a window.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/settings.weft
+press nav-settings
+settle
+expect page-settings w = 856
+expect accent-state text = Accent #0A60D0
+expect contrast-state text = Increased contrast is off
+expect transparency-state text = Reduced transparency is off
+expect scale-state text = Text is 100% of the usual size
+snapshot settings-light
+
+# The accent: the swatch, the button and the text on it follow.
+accent #C2410C
+settle
+expect accent-state text = Accent #C2410C
+snapshot settings-accent
+accent off
+settle
+expect accent-state text = Accent #0A60D0
+
+# More contrast: the faint and muted lines are raised, and the thin line is stronger.
+contrast on
+settle
+expect contrast-state text = Increased contrast is on
+snapshot settings-contrast
+contrast off
+
+# Less transparency: the glass over the stripes is opaque.
+transparency on
+settle
+expect transparency-state text = Reduced transparency is on
+snapshot settings-transparency
+transparency off
+
+# Larger text: the sizes and the lines grow, and the boxes with text in them with them.
+text-scale 1.25
+settle
+# The rows are taller now: choosing the page again keeps its entry in sight.
+press nav-settings
+settle
+expect scale-state text = Text is 125% of the usual size
+snapshot settings-text-scale
+text-scale 1
+settle
+expect scale-state text = Text is 100% of the usual size
+
+# Everything at once, in dark.
+dark on
+accent #F97316
+contrast on
+transparency on
+text-scale 1.25
+settle
+press nav-settings
+settle
+expect accent-state text = Accent #F97316
+expect contrast-state text = Increased contrast is on
+expect transparency-state text = Reduced transparency is on
+expect scale-state text = Text is 125% of the usual size
+snapshot settings-all-dark

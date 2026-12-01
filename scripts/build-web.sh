@@ -35,7 +35,7 @@ wasm-bindgen $version is not installed, so the page is not made. Install it, or 
 
   cargo install wasm-bindgen-cli --version $version --locked
   wasm-bindgen --target web --no-typescript --out-dir $out --out-name weft-gallery $wasm
-  cp gallery/web/index.html $out/
+  cp gallery/web/index.html gallery/assets/icon/weft-256.png $out/
 
 MSG
   exit 1
@@ -43,7 +43,7 @@ fi
 
 mkdir -p "$out"
 wasm-bindgen --target web --no-typescript --out-dir "$out" --out-name weft-gallery "$wasm"
-cp gallery/web/index.html "$out/"
+cp gallery/web/index.html gallery/assets/icon/weft-256.png "$out/"
 # Binaryen's optimiser makes the file smaller when it is there; the page works without it.
 if [ "$profile" = release ] && command -v wasm-opt >/dev/null 2>&1; then
   wasm-opt -O2 --all-features "$out/weft-gallery_bg.wasm" -o "$out/weft-gallery_bg.wasm"

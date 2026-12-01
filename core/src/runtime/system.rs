@@ -12,6 +12,8 @@ use weft_platform::SystemSettings;
 use super::Runtime;
 use crate::cx::READ_SYSTEM;
 use crate::theme::Theme;
+use crate::themefile::{ThemeFile, ThemeFileError};
+use crate::trace::Why;
 
 /// The seconds between the presses of a double click when neither the app nor the system say.
 pub(crate) const DOUBLE_CLICK_SECONDS: f32 = 0.5;
@@ -26,6 +28,9 @@ pub(crate) struct System {
     pub own_accent: bool,
     /// The app's time for a double click, when it has one.
     pub double_click: Option<f32>,
+    /// The theme file, and why the last one was not applied.
+    pub file: Option<ThemeFile>,
+    pub file_error: Option<ThemeFileError>,
 }
 
 impl System {
@@ -35,15 +40,27 @@ impl System {
             base,
             own_accent: false,
             double_click: None,
+            file: None,
+            file_error: None,
         }
     }
 }
 
 /// The theme `base` with the settings applied.
-pub(crate) fn adjusted(base: &Theme, settings: &SystemSettings, own_accent: bool) -> Theme {
+pub(crate) fn adjusted(
+    base: &Theme,
+    file: Option<&ThemeFile>,
+    settings: &SystemSettings,
+    own_accent: bool,
+) -> Theme {
     let mut theme = base.clone();
     if !own_accent && let Some([r, g, b]) = settings.accent {
         theme = theme.with_accent(Color::rgba8(r, g, b, 255));
+    }
+    // What the file sets is the last word of the app's look, then the person's settings of
+    // contrast and size are applied to it.
+    if let Some(file) = file {
+        theme = file.apply(&theme);
     }
     if settings.more_contrast {
         theme = theme.more_contrast();
@@ -62,8 +79,13 @@ impl<S: 'static> Runtime<S> {
         self.apply_theme();
     }
 
-    fn apply_theme(&mut self) {
-        let theme = adjusted(&self.sys.base, &self.sys.settings, self.sys.own_accent);
+    pub(super) fn apply_theme(&mut self) {
+        let theme = adjusted(
+            &self.sys.base,
+            self.sys.file.as_ref(),
+            &self.sys.settings,
+            self.sys.own_accent,
+        );
         if self.theme != theme {
             // Only a change in the size of the text moves anything.
             let sized = self.theme.text != theme.text || self.theme.prose != theme.prose;
@@ -84,6 +106,7 @@ impl<S: 'static> Runtime<S> {
         if settings == self.sys.settings {
             return;
         }
+        self.note(Why::Settings);
         let before = std::mem::replace(&mut self.sys.settings, settings);
         self.apply_theme();
         if before.reduce_transparency != settings.reduce_transparency {

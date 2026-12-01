@@ -5,6 +5,11 @@
 
 use std::ops::{Add, Mul, Sub};
 
+mod count;
+pub mod dev;
+
+pub use count::{CountingAlloc, HeapUse, heap_use};
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Point {
     pub x: f32,

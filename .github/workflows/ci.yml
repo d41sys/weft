@@ -13,6 +13,12 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo run -p weft --example hello --locked -- --script core/scripts/hello.weft
+      # The app: a release build in a bundle, signed ad hoc.
+      - run: scripts/bundle-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-macos
+          path: dist/*.zip
 
   # The other two systems have no GPU to draw pictures with (`WEFT_NO_GPU` leaves the pictures
   # out; the trees are still compared) and set text with the font that ships with the text crate
@@ -41,6 +47,11 @@ jobs:
           cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
         env:
           WEFT_FONTS: ""
+      - run: scripts/bundle-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-linux
+          path: dist/*.tar.gz
 
   windows:
     runs-on: windows-latest
@@ -58,6 +69,11 @@ jobs:
           cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
         env:
           WEFT_FONTS: ""
+      - run: ./scripts/bundle-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-windows
+          path: dist/*.zip
 
   # The page host: every crate builds for a browser (`wasm32-unknown-unknown`), and the gallery is
   # made into a page. No browser is started here. The mapping the page host does from the page's
@@ -83,8 +99,8 @@ jobs:
           key: wasm-bindgen-${{ steps.bindgen.outputs.version }}
       - if: steps.bindgen-cache.outputs.cache-hit != 'true'
         run: cargo install wasm-bindgen-cli --version "${{ steps.bindgen.outputs.version }}" --locked
-      - run: scripts/build-web.sh
+      - run: scripts/bundle-web.sh
       - uses: actions/upload-artifact@v4
         with:
           name: gallery-web
-          path: target/web/gallery
+          path: dist/weft-gallery-*-web

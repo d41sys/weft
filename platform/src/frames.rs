@@ -47,11 +47,12 @@ impl Default for Pacing {
 
 impl Pacing {
     /// This pacing, changed by the environment: `WEFT_VSYNC` (`on`, `off`, `adaptive`) and
-    /// `WEFT_FRAME_CAP` (`off` or a number of frames a second), which are for measuring.
+    /// `WEFT_FRAME_CAP` (`off` or a number of frames a second), which are for measuring and are read in
+    /// debug builds only (`weft_base::dev`).
     pub fn with_env(self) -> Pacing {
         self.with_overrides(
-            std::env::var("WEFT_VSYNC").ok().as_deref(),
-            std::env::var("WEFT_FRAME_CAP").ok().as_deref(),
+            weft_base::dev::var("WEFT_VSYNC").as_deref(),
+            weft_base::dev::var("WEFT_FRAME_CAP").as_deref(),
         )
     }
 

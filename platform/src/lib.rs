@@ -124,9 +124,10 @@ pub use panel::{
     screen_under,
 };
 pub use scene::{
-    Cursor, EditCommand, KeyEvent, Mods, Scene, Waker, WheelDelta, render_image, run_scene,
+    Cursor, DrawReport, EditCommand, KeyEvent, Mods, Scene, Waker, WheelDelta, render_image,
+    run_scene,
 };
-pub use settings::SystemSettings;
+pub use settings::{SystemSettings, TEXT_SCALE_RANGE};
 pub use spell::{spell_check, spell_suggest};
 pub use system::{
     clipboard_read, clipboard_read_text, clipboard_read_without_picture, clipboard_write,

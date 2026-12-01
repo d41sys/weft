@@ -10,6 +10,7 @@ use crate::image::{Picture, PictureKey, PictureState};
 use crate::scroll::ScrollState;
 use crate::strings::Strings;
 use crate::theme::{Scheme, Theme};
+use crate::themefile::{Tuned, Tuning};
 use std::fmt::Display;
 use std::sync::LazyLock;
 use weft_base::Direction;
@@ -20,6 +21,7 @@ pub(crate) const READ_REDUCED: u8 = 4;
 pub(crate) const READ_DRAG: u8 = 8;
 pub(crate) const READ_WINDOW: u8 = 16;
 pub(crate) const READ_SYSTEM: u8 = 32;
+pub(crate) const READ_TUNE: u8 = 64;
 
 /// Where the focus is, as keys: the focused element's own key, and the keys of the elements
 /// around it, innermost first.
@@ -110,6 +112,7 @@ pub struct Cx<'a> {
     direction: Option<Direction>,
     window: (weft_platform::WindowInfo, weft_platform::Inset),
     system: weft_platform::SystemSettings,
+    tuning: Option<&'a Tuning>,
 }
 
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
@@ -139,6 +142,41 @@ impl<'a> Cx<'a> {
             direction: None,
             window: Default::default(),
             system: Default::default(),
+            tuning: None,
+        }
+    }
+
+    /// The values a theme file sets for the app's own code (`tune`).
+    pub(crate) fn with_tuning(mut self, tuning: Option<&'a Tuning>) -> Cx<'a> {
+        self.tuning = tuning;
+        self
+    }
+
+    /// A number the app lets a theme file change while it runs: the value `name` has in the
+    /// `[tune]` section of the file (see `Runtime::watch_theme_file`), and `default` while the
+    /// file has none, or has a colour under that name. The view runs again when the file
+    /// changes it.
+    ///
+    /// ```
+    /// # use weft::{Cx, El, col};
+    /// fn view(_: &(), cx: &Cx) -> El<()> {
+    ///     col().gap(cx.tune("card.gap", 12.0))
+    /// }
+    /// ```
+    pub fn tune(&self, name: &str, default: f32) -> f32 {
+        self.mark(READ_TUNE);
+        match self.tuning.and_then(|t| t.get(name)) {
+            Some(Tuned::Number(n)) => *n,
+            _ => default,
+        }
+    }
+
+    /// A colour the app lets a theme file change while it runs: as `tune`, for colours.
+    pub fn tune_color(&self, name: &str, default: weft_base::Color) -> weft_base::Color {
+        self.mark(READ_TUNE);
+        match self.tuning.and_then(|t| t.get(name)) {
+            Some(Tuned::Color(c)) => *c,
+            _ => default,
         }
     }
 

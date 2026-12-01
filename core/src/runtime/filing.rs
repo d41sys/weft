@@ -14,6 +14,7 @@ use crate::drops::{DropAction, DropEvent, DropPayload, DropPhase};
 use crate::files::{FileAction, FileChoice, PanelOptions, PanelRequest};
 use crate::keep::NodeId;
 use crate::shortcuts::Shortcuts;
+use crate::trace::Why;
 
 /// A drag from another program over the window: what is dragged, the elements with an `on_drop`
 /// that take it and that the pointer is over, and the ones that refuse it.
@@ -163,6 +164,7 @@ impl<S: 'static> Runtime<S> {
 
     /// `drop_over` for what a page is given as well: text, an address, a picture.
     pub fn drop_payload_over(&mut self, dragged: &Dragged, x: f32, y: f32) {
+        self.note(Why::Input);
         self.ensure_layout();
         let at = Point::new(x, y);
         let path = self.path_at(at);
@@ -175,6 +177,7 @@ impl<S: 'static> Runtime<S> {
 
     /// The drag of files left the window or was cancelled.
     pub fn drop_leave(&mut self) {
+        self.note(Why::Input);
         self.drag_end(Point::ZERO);
     }
 
@@ -187,6 +190,7 @@ impl<S: 'static> Runtime<S> {
 
     /// `drop_files` for what a page is given as well.
     pub fn drop_payload(&mut self, dragged: Dragged, x: f32, y: f32) -> bool {
+        self.note(Why::Input);
         self.ensure_layout();
         let at = Point::new(x, y);
         let path = self.path_at(at);

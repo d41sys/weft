@@ -17,7 +17,7 @@ mod pages;
 use weft::motion::Motion;
 use weft::{
     Act, Align, Args, Color, Command, Cursor, Cx, El, KeyEvent, Menu, MenuBar, Role, ScrollState,
-    Shortcuts, Strings, Theme, col, el, row, text,
+    Shortcuts, Strings, Theme, col, row, text,
 };
 use weft_md::Markdown;
 
@@ -44,10 +44,11 @@ pub enum Page {
     Overlays,
     Files,
     Rtl,
+    Settings,
 }
 
 impl Page {
-    pub const ALL: [Page; 18] = [
+    pub const ALL: [Page; 19] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -66,6 +67,7 @@ impl Page {
         Page::Overlays,
         Page::Files,
         Page::Rtl,
+        Page::Settings,
     ];
 
     pub fn name(self) -> &'static str {
@@ -88,6 +90,7 @@ impl Page {
             Page::Overlays => "Overlays",
             Page::Files => "Files",
             Page::Rtl => "Right to left",
+            Page::Settings => "System settings",
         }
     }
 
@@ -113,6 +116,7 @@ impl Page {
             Page::Overlays => "overlays",
             Page::Files => "files",
             Page::Rtl => "rtl",
+            Page::Settings => "settings",
         }
     }
 
@@ -167,6 +171,9 @@ impl Page {
             }
             Page::Rtl => {
                 "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, words and digits a window can swap."
+            }
+            Page::Settings => {
+                "What the person set in the system: the accent, more contrast, less transparency, larger text."
             }
         }
     }
@@ -501,6 +508,7 @@ fn nav_item(t: &Theme, page: Page, selected: bool) -> View {
         .role(Role::ListItem)
         .label(page.name())
         .h(32.0)
+        .shrink(0.0)
         .pad_xy(t.spacing.s3, 0.0)
         .radius(t.radii.medium)
         .fill(fill)
@@ -510,7 +518,11 @@ fn nav_item(t: &Theme, page: Page, selected: bool) -> View {
         .align(Align::Center)
         .focusable()
         .focus_ring(t.colors.focus_ring)
-        .on_press(move |s: &mut Gallery| s.page = page)
+        .on_press_with(move |s: &mut Gallery, a: &mut Act| {
+            s.page = page;
+            // The list scrolls when the window is low: the page that was chosen stays in sight.
+            a.scroll_into_view(format!("nav-{}", page.id()));
+        })
         .on_key_with(move |s: &mut Gallery, a: &mut Act, ev: &KeyEvent| {
             if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                 return false;
@@ -566,8 +578,16 @@ fn sidebar(s: &Gallery, t: &Theme) -> View {
                         .color(c.text_muted),
                 ),
         )
-        .children(Page::ALL.iter().map(|&p| nav_item(t, p, p == s.page)))
-        .child(el().grow(1.0))
+        // The pages scroll when the window is too low for all of them.
+        .child(
+            col()
+                .key("pages")
+                .grow(1.0)
+                .h(0.0)
+                .gap(2.0)
+                .scroll_y()
+                .children(Page::ALL.iter().map(|&p| nav_item(t, p, p == s.page))),
+        )
         .child(
             text("Tab, then the arrow keys")
                 .font_size(t.text.xs.size)
@@ -598,6 +618,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Overlays => pages::overlays(s, cx),
         Page::Files => pages::files(s, cx),
         Page::Rtl => pages::rtl(s, cx),
+        Page::Settings => pages::settings(cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
@@ -634,6 +655,10 @@ fn view(s: &Gallery, cx: &Cx) -> El<Gallery> {
         .child(sidebar(s, t))
         .child(content(s, cx))
 }
+
+/// Counts what the heap holds, so a trace of the gallery can say what the process keeps.
+#[global_allocator]
+static ALLOC: weft::CountingAlloc = weft::CountingAlloc;
 
 fn main() -> Result<(), String> {
     let args = Args::from_env()?;

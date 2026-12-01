@@ -162,6 +162,11 @@ impl<S: 'static> Runtime<S> {
         self.pictures.bytes()
     }
 
+    /// How many pictures are decoded and kept.
+    pub(super) fn pictures_decoded(&self) -> usize {
+        self.pictures.decoded()
+    }
+
     /// Takes what the workers decoded. The layout is made again with the sizes, and a view
     /// that asked about one of them runs again. True when something came.
     pub(super) fn take_pictures(&mut self) -> bool {
