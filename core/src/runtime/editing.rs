@@ -539,6 +539,18 @@ impl<S: 'static> Runtime<S> {
         Some((BLINK_HALF - phase).max(0.001))
     }
 
+    /// Seconds to the next change on the screen when that is all that moves at set times: the
+    /// caret's blink, the next frame of an animated picture. A window can sleep until then.
+    pub fn frame_delay(&self) -> Option<f32> {
+        if self.is_moving() || self.is_autoscrolling() {
+            return None;
+        }
+        [self.blink_delay(), self.picture_delay()]
+            .into_iter()
+            .flatten()
+            .min_by(f32::total_cmp)
+    }
+
     /// Moves the blink of the caret `seconds` on.
     pub(super) fn step_blink(&mut self, seconds: f32) {
         let Some(fi) = self.blinking_field() else {

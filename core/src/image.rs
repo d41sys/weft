@@ -1,19 +1,31 @@
-//! Pictures from PNG and JPEG files: a handle that names the bytes, an element that shows them,
-//! and the runtime's cache that decodes them away from the thread that draws.
+//! Pictures from PNG, JPEG, GIF, WebP and HEIC files: a handle that names the bytes, an element
+//! that shows them, and the runtime's cache that decodes them away from the thread that draws.
 //!
 //! A [`Picture`] is made once (from the bytes of a file, or from its path) and kept in the
 //! app's state; [`image`] makes the element for it. The first time a view shows a picture the
 //! runtime decodes it on a worker thread, and the element draws nothing but its fill until the
-//! pixels are there, when the layout and the screen are updated by themselves. The decoded
-//! pixels are kept for as long as a view shows the picture and dropped a frame after it stops.
-//! A picture that cannot be decoded is drawn as an empty box, and `Cx::picture` says why.
+//! pixels are there, when the layout and the screen are updated by themselves. A picture of
+//! more than 100 million pixels is refused from its header, before it is decoded. The colours of
+//! a picture that carries a profile (Display P3, Adobe RGB) are converted to sRGB, and each
+//! picture is kept with half-size copies of itself so that one drawn small is drawn from a copy
+//! near that size. A GIF or WebP that moves plays while a view shows it, except while the window
+//! is hidden, and holds its first frame under reduced motion.
+//!
+//! The decoded pixels are kept while a view shows the picture. When none does they stay, the
+//! longest unshown first to go, until all the pixels kept are over what the runtime allows
+//! (`Runtime::set_picture_cache_limit`); a picture a view shows is never dropped. A picture that
+//! cannot be decoded is drawn as an empty box, and `Cx::picture` says why.
 //!
 //! The element has the picture's proportions: with a width only, or a height only, it takes the
 //! other from them; with neither it is as large as the picture has pixels (and no wider than
 //! what holds it); with both, `ImageFit` says what the picture does in the box.
 
+mod decode;
+mod decoded;
+mod heic;
+mod icc;
+
 use std::collections::{HashMap, VecDeque};
-use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -24,9 +36,11 @@ use weft_platform::Waker;
 
 use crate::el::{El, Role, el};
 
-/// The longest side a decoded picture keeps, in px: a larger one is reduced by a whole factor
-/// as it is decoded, so that a photograph costs what a screen can show of it.
-const MAX_SIDE: u32 = 4096;
+pub(crate) use decoded::Decoded;
+
+/// What the decoded pixels of the pictures a runtime keeps may come to, in bytes, until it is
+/// told otherwise.
+pub(crate) const DEFAULT_CACHE_LIMIT: usize = 256 << 20;
 
 /// How many pictures are decoded at the same time.
 const WORKERS: usize = 3;
@@ -66,7 +80,7 @@ enum Source {
     File(PathBuf),
 }
 
-/// A PNG or JPEG picture, named by its bytes or by the path of its file. Cheap to clone: copies
+/// A picture in one of the formats the decoder reads, named by its bytes or by the path of its file. Cheap to clone: copies
 /// share what is decoded. Make it once and keep it in the state; a new one made at every run of
 /// the view is a new picture to decode. Two pictures of the same path are the same picture.
 #[derive(Clone)]
@@ -91,7 +105,7 @@ impl PartialEq for Picture {
 }
 
 impl Picture {
-    /// The picture in these bytes (the contents of a PNG or JPEG file).
+    /// The picture in these bytes (the contents of a PNG, JPEG, GIF, WebP or HEIC file).
     pub fn from_bytes(bytes: impl Into<Arc<[u8]>>) -> Picture {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         Picture {
@@ -183,13 +197,43 @@ pub(crate) fn placed(fit: ImageFit, content: Rect, w: u32, h: u32) -> (Rect, boo
 
 // ---- The cache ----
 
+/// What a node that shows a picture holds: the pixels, and the frame of them to draw.
+#[derive(Clone)]
+pub(crate) struct Shown {
+    pub decoded: Arc<Decoded>,
+    pub frame: usize,
+}
+
+impl Shown {
+    /// The pixels to draw in a box `w` x `h` logical px at `scale`.
+    pub fn level_for(&self, w: f32, h: f32, scale: f32) -> &Arc<ImageData> {
+        self.decoded.level_for(self.frame, w * scale, h * scale)
+    }
+}
+
+/// A decoded picture and how far it has played.
+struct Playing {
+    decoded: Arc<Decoded>,
+    /// Seconds since it began.
+    t: f64,
+    frame: usize,
+    /// It has played as often as it should, and holds its last frame.
+    done: bool,
+}
+
 enum Slot {
     Loading,
-    Ready(Arc<ImageData>),
+    Ready(Playing),
     Failed(String),
 }
 
-type Done = (PictureKey, Result<Arc<ImageData>, String>);
+struct Entry {
+    slot: Slot,
+    /// The `show` that last had a view show this picture.
+    used: u64,
+}
+
+type Done = (PictureKey, Result<Decoded, String>);
 
 /// What the workers and the runtime share.
 struct Shared {
@@ -210,8 +254,11 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 /// The decoded pictures of a runtime, and the ones that are being decoded.
 pub(crate) struct Pictures {
-    slots: HashMap<PictureKey, Slot>,
+    slots: HashMap<PictureKey, Entry>,
     shared: Arc<Shared>,
+    /// How many times `show` has run.
+    tick: u64,
+    limit: usize,
 }
 
 impl Default for Pictures {
@@ -223,6 +270,8 @@ impl Default for Pictures {
                 done: Mutex::new(Vec::new()),
                 waker: Mutex::new(None),
             }),
+            tick: 0,
+            limit: DEFAULT_CACHE_LIMIT,
         }
     }
 }
@@ -235,6 +284,23 @@ impl Pictures {
         }
     }
 
+    /// What is decoded may come to this many bytes while no view shows it.
+    pub(crate) fn set_limit(&mut self, bytes: usize) {
+        self.limit = bytes;
+        self.evict();
+    }
+
+    /// The bytes of the pixels that are kept.
+    pub(crate) fn bytes(&self) -> usize {
+        self.slots
+            .values()
+            .map(|e| match &e.slot {
+                Slot::Ready(p) => p.decoded.bytes,
+                _ => 0,
+            })
+            .sum()
+    }
+
     /// What the workers finished is waiting to be taken.
     pub(crate) fn pending(&self) -> bool {
         !lock(&self.shared.done).is_empty()
@@ -242,21 +308,55 @@ impl Pictures {
 
     /// Pictures are being decoded.
     pub(crate) fn loading(&self) -> bool {
-        self.slots.values().any(|s| matches!(s, Slot::Loading))
+        self.slots.values().any(|e| matches!(e.slot, Slot::Loading))
     }
 
-    /// Makes `shown` the pictures that are kept: the ones not in the cache are sent to be
-    /// decoded, the ones in it that nothing shows any more are dropped.
+    /// Makes `shown` the pictures that are in use: the ones not in the cache are sent to be
+    /// decoded. A picture that was shown and is not now stays until the cache is over its limit;
+    /// one that was loading, or could not be decoded, is dropped.
     pub(crate) fn show<'a>(&mut self, shown: impl Iterator<Item = &'a Picture>) {
-        let mut keep = Vec::new();
+        self.tick += 1;
         for p in shown {
-            keep.push(p.key.clone());
-            if !self.slots.contains_key(&p.key) {
-                self.slots.insert(p.key.clone(), Slot::Loading);
-                self.submit(p.key.clone(), p.source.clone());
+            match self.slots.get_mut(&p.key) {
+                Some(e) => e.used = self.tick,
+                None => {
+                    self.slots.insert(
+                        p.key.clone(),
+                        Entry {
+                            slot: Slot::Loading,
+                            used: self.tick,
+                        },
+                    );
+                    self.submit(p.key.clone(), p.source.clone());
+                }
             }
         }
-        self.slots.retain(|k, _| keep.contains(k));
+        let tick = self.tick;
+        self.slots
+            .retain(|_, e| e.used == tick || matches!(e.slot, Slot::Ready(_)));
+        self.evict();
+    }
+
+    /// Drops the pictures that were shown longest ago, none a view shows, until what is kept is
+    /// within the limit.
+    fn evict(&mut self) {
+        let mut total = self.bytes();
+        while total > self.limit {
+            let oldest = self
+                .slots
+                .iter()
+                .filter(|(_, e)| e.used != self.tick && matches!(e.slot, Slot::Ready(_)))
+                .min_by_key(|(_, e)| e.used)
+                .map(|(k, _)| k.clone());
+            let Some(key) = oldest else { return };
+            if let Some(Entry {
+                slot: Slot::Ready(p),
+                ..
+            }) = self.slots.remove(&key)
+            {
+                total -= p.decoded.bytes;
+            }
+        }
     }
 
     fn submit(&self, key: PictureKey, source: Source) {
@@ -285,12 +385,76 @@ impl Pictures {
         let mut changed = false;
         for (key, result) in done {
             // A picture nothing shows any more is not kept.
-            if let Some(slot) = self.slots.get_mut(&key) {
-                *slot = match result {
-                    Ok(data) => Slot::Ready(data),
-                    Err(e) => Slot::Failed(e),
+            if let Some(e) = self.slots.get_mut(&key) {
+                e.slot = match result {
+                    Ok(d) => Slot::Ready(Playing {
+                        decoded: Arc::new(d),
+                        t: 0.0,
+                        frame: 0,
+                        done: false,
+                    }),
+                    Err(m) => Slot::Failed(m),
                 };
                 changed = true;
+            }
+        }
+        changed
+    }
+
+    fn shown_moving(&mut self) -> impl Iterator<Item = &mut Playing> {
+        let tick = self.tick;
+        self.slots.values_mut().filter_map(move |e| {
+            let shown = e.used == tick;
+            match &mut e.slot {
+                Slot::Ready(p) if shown && p.decoded.animated() && !p.done => Some(p),
+                _ => None,
+            }
+        })
+    }
+
+    /// Whether a picture a view shows is moving: some frame is yet to give way to another.
+    pub(crate) fn playing(&self) -> bool {
+        self.slots.values().any(|e| {
+            matches!(&e.slot, Slot::Ready(p) if e.used == self.tick && p.decoded.animated() && !p.done)
+        })
+    }
+
+    /// The seconds until the next frame of the moving pictures.
+    pub(crate) fn next_frame_in(&self) -> Option<f32> {
+        self.slots
+            .values()
+            .filter_map(|e| match &e.slot {
+                Slot::Ready(p) if e.used == self.tick && p.decoded.animated() && !p.done => {
+                    Some(p.decoded.until_next(p.t) as f32)
+                }
+                _ => None,
+            })
+            .min_by(f32::total_cmp)
+    }
+
+    /// Moves the pictures that are shown `seconds` on. True when one has a new frame.
+    pub(crate) fn advance(&mut self, seconds: f64) -> bool {
+        let mut changed = false;
+        for p in self.shown_moving() {
+            p.t += seconds;
+            let (frame, _, done) = p.decoded.at(p.t);
+            p.done = done;
+            changed |= frame != p.frame;
+            p.frame = frame;
+        }
+        changed
+    }
+
+    /// Takes every animation back to its first frame, as it is held under reduced motion. True
+    /// when one was elsewhere.
+    pub(crate) fn rewind(&mut self) -> bool {
+        let mut changed = false;
+        for e in self.slots.values_mut() {
+            if let Slot::Ready(p) = &mut e.slot {
+                changed |= p.frame != 0;
+                p.t = 0.0;
+                p.frame = 0;
+                p.done = false;
             }
         }
         changed
@@ -304,18 +468,21 @@ impl Pictures {
             .collect()
     }
 
-    pub(crate) fn data(&self, key: &PictureKey) -> Option<&Arc<ImageData>> {
-        match self.slots.get(key)? {
-            Slot::Ready(d) => Some(d),
+    pub(crate) fn data(&self, key: &PictureKey) -> Option<Shown> {
+        match &self.slots.get(key)?.slot {
+            Slot::Ready(p) => Some(Shown {
+                decoded: Arc::clone(&p.decoded),
+                frame: p.frame,
+            }),
             _ => None,
         }
     }
 
     pub(crate) fn state(&self, key: &PictureKey) -> PictureState {
-        match self.slots.get(key) {
-            Some(Slot::Ready(d)) => PictureState::Ready {
-                width: d.width,
-                height: d.height,
+        match self.slots.get(key).map(|e| &e.slot) {
+            Some(Slot::Ready(p)) => PictureState::Ready {
+                width: p.decoded.width,
+                height: p.decoded.height,
             },
             Some(Slot::Failed(e)) => PictureState::Failed(e.clone()),
             Some(Slot::Loading) | None => PictureState::Loading,
@@ -337,197 +504,15 @@ fn work(shared: &Shared) {
         };
         let (key, source) = job;
         let result = match &source {
-            Source::Bytes(b) => decode(b),
+            Source::Bytes(b) => decode::decode(b),
             Source::File(p) => std::fs::read(p)
                 .map_err(|e| format!("cannot read {}: {e}", p.display()))
-                .and_then(|b| decode(&b)),
+                .and_then(|b| decode::decode(&b)),
         };
         lock(&shared.done).push((key, result));
         let waker = lock(&shared.waker).clone();
         if let Some(wake) = waker {
             wake();
-        }
-    }
-}
-
-// ---- Decoding ----
-
-/// The pixels of a PNG or JPEG file, premultiplied, upright, and no longer than `MAX_SIDE`.
-pub(crate) fn decode(bytes: &[u8]) -> Result<Arc<ImageData>, String> {
-    let (w, h, rgba) = if bytes.starts_with(b"\x89PNG") {
-        decode_png(bytes)?
-    } else if bytes.starts_with(&[0xFF, 0xD8]) {
-        decode_jpeg(bytes)?
-    } else {
-        return Err("not a PNG or JPEG picture".into());
-    };
-    let (w, h, mut rgba) = reduce(w, h, rgba);
-    premultiply(&mut rgba);
-    Ok(ImageData::new(w, h, rgba))
-}
-
-fn decode_png(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), String> {
-    let mut decoder = png::Decoder::new(Cursor::new(bytes));
-    decoder.set_transformations(png::Transformations::normalize_to_color8());
-    let mut reader = decoder.read_info().map_err(|e| e.to_string())?;
-    let size = reader
-        .output_buffer_size()
-        .ok_or("the picture is too large")?;
-    let mut data = vec![0; size];
-    let info = reader.next_frame(&mut data).map_err(|e| e.to_string())?;
-    data.truncate(info.buffer_size());
-    let n = (info.width as usize) * (info.height as usize);
-    let rgba = match info.color_type {
-        png::ColorType::Rgba => data,
-        png::ColorType::Rgb => {
-            let mut out = Vec::with_capacity(n * 4);
-            for p in data.chunks_exact(3) {
-                out.extend_from_slice(&[p[0], p[1], p[2], 255]);
-            }
-            out
-        }
-        png::ColorType::Grayscale => {
-            let mut out = Vec::with_capacity(n * 4);
-            for &g in &data {
-                out.extend_from_slice(&[g, g, g, 255]);
-            }
-            out
-        }
-        png::ColorType::GrayscaleAlpha => {
-            let mut out = Vec::with_capacity(n * 4);
-            for p in data.chunks_exact(2) {
-                out.extend_from_slice(&[p[0], p[0], p[0], p[1]]);
-            }
-            out
-        }
-        png::ColorType::Indexed => return Err("a palette picture was not expanded".into()),
-    };
-    Ok((info.width, info.height, rgba))
-}
-
-fn decode_jpeg(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), String> {
-    use zune_jpeg::JpegDecoder;
-    use zune_jpeg::zune_core::colorspace::ColorSpace;
-    use zune_jpeg::zune_core::options::DecoderOptions;
-
-    let options = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGBA);
-    let mut decoder = JpegDecoder::new_with_options(Cursor::new(bytes), options);
-    decoder.decode_headers().map_err(|e| e.to_string())?;
-    let info = decoder.info().ok_or("the picture has no size")?;
-    let (w, h) = (u32::from(info.width), u32::from(info.height));
-    let rgba = decoder.decode().map_err(|e| e.to_string())?;
-    if rgba.len() != (w as usize) * (h as usize) * 4 {
-        return Err("the picture decoded to an unexpected size".into());
-    }
-    let turn = decoder.exif().map_or(1, |e| exif_orientation(e));
-    Ok(orient(w, h, rgba, turn))
-}
-
-/// The orientation (1 to 8) a camera wrote in the EXIF data, which starts at the TIFF header;
-/// 1, as it is, when there is none.
-fn exif_orientation(exif: &[u8]) -> u16 {
-    // Some writers keep the "Exif\0\0" that precedes the header.
-    let exif = exif.strip_prefix(b"Exif\0\0").unwrap_or(exif);
-    let big = match exif.get(..2) {
-        Some(b"MM") => true,
-        Some(b"II") => false,
-        _ => return 1,
-    };
-    let u16_at = |at: usize| {
-        let b = exif.get(at..at + 2)?;
-        Some(if big {
-            u16::from_be_bytes([b[0], b[1]])
-        } else {
-            u16::from_le_bytes([b[0], b[1]])
-        })
-    };
-    let u32_at = |at: usize| {
-        let b = exif.get(at..at + 4)?;
-        Some(if big {
-            u32::from_be_bytes([b[0], b[1], b[2], b[3]])
-        } else {
-            u32::from_le_bytes([b[0], b[1], b[2], b[3]])
-        })
-    };
-    let find = || {
-        let dir = u32_at(4)? as usize;
-        let count = u16_at(dir)? as usize;
-        (0..count).find_map(|k| {
-            let entry = dir + 2 + k * 12;
-            (u16_at(entry)? == 0x0112).then(|| u16_at(entry + 8))?
-        })
-    };
-    find().filter(|o| (1..=8).contains(o)).unwrap_or(1)
-}
-
-/// The pixels turned upright, from how the camera held the picture: the EXIF orientations.
-fn orient(w: u32, h: u32, rgba: Vec<u8>, turn: u16) -> (u32, u32, Vec<u8>) {
-    if turn == 1 {
-        return (w, h, rgba);
-    }
-    let (w, h) = (w as usize, h as usize);
-    let swap = turn >= 5;
-    let (nw, nh) = if swap { (h, w) } else { (w, h) };
-    let mut out = vec![0u8; rgba.len()];
-    for y in 0..h {
-        for x in 0..w {
-            // Where the pixel of the source goes.
-            let (nx, ny) = match turn {
-                2 => (w - 1 - x, y),
-                3 => (w - 1 - x, h - 1 - y),
-                4 => (x, h - 1 - y),
-                5 => (y, x),
-                6 => (h - 1 - y, x),
-                7 => (h - 1 - y, w - 1 - x),
-                8 => (y, w - 1 - x),
-                _ => (x, y),
-            };
-            let from = (y * w + x) * 4;
-            let to = (ny * nw + nx) * 4;
-            out[to..to + 4].copy_from_slice(&rgba[from..from + 4]);
-        }
-    }
-    (nw as u32, nh as u32, out)
-}
-
-/// The picture reduced by a whole factor, by the mean of the pixels it covers, until its longest
-/// side is no more than `MAX_SIDE`.
-fn reduce(w: u32, h: u32, rgba: Vec<u8>) -> (u32, u32, Vec<u8>) {
-    let factor = w.max(h).div_ceil(MAX_SIDE);
-    if factor <= 1 {
-        return (w, h, rgba);
-    }
-    let (nw, nh) = (w.div_ceil(factor), h.div_ceil(factor));
-    let mut out = vec![0u8; (nw * nh * 4) as usize];
-    for y in 0..nh {
-        for x in 0..nw {
-            let mut sum = [0u32; 4];
-            let mut count = 0;
-            for sy in (y * factor)..((y + 1) * factor).min(h) {
-                for sx in (x * factor)..((x + 1) * factor).min(w) {
-                    let at = ((sy * w + sx) * 4) as usize;
-                    for c in 0..4 {
-                        sum[c] += u32::from(rgba[at + c]);
-                    }
-                    count += 1;
-                }
-            }
-            let to = ((y * nw + x) * 4) as usize;
-            for c in 0..4 {
-                out[to + c] = (sum[c] / count) as u8;
-            }
-        }
-    }
-    (nw, nh, out)
-}
-
-fn premultiply(rgba: &mut [u8]) {
-    for p in rgba.chunks_exact_mut(4) {
-        let a = u32::from(p[3]);
-        if a != 255 {
-            for c in &mut p[..3] {
-                *c = ((u32::from(*c) * a + 127) / 255) as u8;
-            }
         }
     }
 }

@@ -12,7 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use std::rc::Rc;
 
-use weft::{Act, Cx, El, Key, Prose, Theme, col, memo};
+use weft::{Act, Cx, El, Key, Picture, Prose, Theme, col, memo};
 
 use crate::block::{self, Block, Item, Refs};
 use crate::highlight::{Highlighter, Lang, Run};
@@ -99,6 +99,8 @@ impl<S> Markdown<S> {
             opts: Opts {
                 key: "md".to_string(),
                 on_link: None,
+                on_image: None,
+                image_max_height: None,
                 wrap_code: false,
                 code_max_height: None,
                 style: MdStyle::default(),
@@ -121,6 +123,30 @@ impl<S> Markdown<S> {
     /// app's state, the window, and the link's address. With none, a link does nothing.
     pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
         self.opts.on_link = Some(Rc::new(f));
+        self.restyle();
+        self
+    }
+
+    /// Shows a picture that stands alone in a paragraph (`![alt](address)`) as a picture. The
+    /// app decides: `f` gets the address as it is written and returns the [`Picture`] to show,
+    /// or `None` for an address it does not allow, and then the description is shown as text,
+    /// as it is when no hook is set. Nothing is fetched by the message itself, so the hook is
+    /// where an address is resolved against a folder or checked against a list of hosts, and
+    /// where a picture from the network is the app's to get: `f` is run each time the
+    /// block is built, so it must give the same `Picture` for the same address (a `Picture`
+    /// made from bytes, made again, is another picture), and be quick. The picture is as large as
+    /// it has pixels and no wider than the message; its description is its name for a screen
+    /// reader.
+    pub fn on_image(mut self, f: impl Fn(&str) -> Option<Picture> + 'static) -> Self {
+        self.opts.on_image = Some(Rc::new(f));
+        self.restyle();
+        self
+    }
+
+    /// A picture shown by `on_image` is no taller than this many px (and is drawn smaller to
+    /// fit).
+    pub fn image_max_height(mut self, max: f32) -> Self {
+        self.opts.image_max_height = Some(max);
         self.restyle();
         self
     }

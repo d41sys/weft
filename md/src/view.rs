@@ -4,11 +4,11 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, CopySep, Edges, El, Margin, Role, Span, TextAlign, Theme, col, el, icon,
-    rich, row, span, text,
+    Act, Align, Builtin, CopySep, Edges, El, ImageFit, Margin, Picture, Role, Span, TextAlign,
+    Theme, col, el, icon, image, rich, row, span, text,
 };
 
-use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, Item, Run, STRIKE};
+use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, ImageBlock, Item, Run, STRIKE};
 use crate::style::{MdStyle, Quote};
 use crate::{code, table};
 
@@ -17,6 +17,9 @@ pub(crate) struct Opts<S> {
     /// The key the message's elements are named after.
     pub key: String,
     pub on_link: Option<Rc<dyn Fn(&mut S, &mut Act, &str)>>,
+    /// Turns the address of a picture into the picture to show, or says no.
+    pub on_image: Option<Rc<dyn Fn(&str) -> Option<Picture>>>,
+    pub image_max_height: Option<f32>,
     pub wrap_code: bool,
     pub code_max_height: Option<f32>,
     pub style: MdStyle,
@@ -27,6 +30,8 @@ impl<S> Clone for Opts<S> {
         Opts {
             key: self.key.clone(),
             on_link: self.on_link.clone(),
+            on_image: self.on_image.clone(),
+            image_max_height: self.image_max_height,
             wrap_code: self.wrap_code,
             code_max_height: self.code_max_height,
             style: self.style,
@@ -154,6 +159,7 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
         Block::Code(c) => code::code_block(c, key, cx),
         Block::Table(tb) => table::table(tb, key, cx),
         Block::Rule => rule(key, cx),
+        Block::Image(i) => picture_block(i, key, cx),
         Block::Html(h) => {
             let t = cx.t;
             rich([span(h.as_str()).mono()])
@@ -162,6 +168,36 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
                 .line_height(t.text.sm.line)
                 .color(t.colors.text_muted)
         }
+    }
+}
+
+/// A picture of a paragraph of its own: the one the app's `on_image` makes of its address,
+/// described to assistive tools by what the text says it shows. Where the app has none, or no
+/// hook, the paragraph of the stand-in.
+fn picture_block<S: 'static>(i: &ImageBlock, key: String, cx: &Ctx<S>) -> El<S> {
+    let t = cx.t;
+    let Some(picture) = cx.opts.on_image.as_ref().and_then(|f| f(&i.src)) else {
+        return runs_el(&i.fallback, t.text.md.size, t.text.md.line, cx, key);
+    };
+    let label = if i.alt.is_empty() {
+        "Image"
+    } else {
+        i.alt.as_str()
+    };
+    let mut pic = image::<S>(&picture)
+        .key(key.clone())
+        .fit(ImageFit::Contain)
+        .radius(t.radii.medium)
+        .label(label);
+    if let Some(max) = cx.opts.image_max_height {
+        pic = pic.max_h(max);
+    }
+    match (&i.link, &cx.opts.on_link) {
+        (Some(url), Some(h)) => {
+            let (url, h) = (Rc::clone(url), Rc::clone(h));
+            pic.on_press_with(move |s: &mut S, a: &mut Act| h(s, a, url.as_ref()))
+        }
+        _ => pic,
     }
 }
 

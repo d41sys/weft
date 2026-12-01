@@ -8,7 +8,8 @@
 //!
 //! Headings, paragraphs, lists (nested, numbered, tasks), quotes, code (coloured by language,
 //! with a strip that names it and copies it), rules, tables (columns sized from their text),
-//! pictures (a labelled stand-in; nothing is fetched) and HTML (shown as written) are blocks;
+//! pictures (a labelled stand-in, or the picture itself when the app's `on_image` allows the
+//! address; nothing is fetched here) and HTML (shown as written) are blocks;
 //! emphasis, strong, strike, inline code, links and line breaks are runs of a paragraph, laid
 //! out by `weft::rich`. A link calls the `on_link` the app set. What it all looks like comes
 //! from the theme's tokens (`prose`, `code` and the colours); `Markdown::style` chooses between a

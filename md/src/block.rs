@@ -21,7 +21,7 @@ pub const BOLD: u8 = 1;
 pub const ITALIC: u8 = 2;
 pub const STRIKE: u8 = 4;
 pub const CODE: u8 = 8;
-/// A picture, which is not fetched: its description stands for it.
+/// A picture: its description stands for it unless the app shows the picture.
 pub const IMAGE: u8 = 16;
 
 /// Some text that looks one way.
@@ -81,6 +81,22 @@ pub enum Block {
     Table(Table),
     /// Shown as it is written; never interpreted.
     Html(String),
+    /// A paragraph of one picture and nothing else.
+    Image(ImageBlock),
+}
+
+/// A picture that is a paragraph of its own: the app may show it (`Markdown::on_image`), and
+/// where it does not, its description stands for it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ImageBlock {
+    /// What the picture is of, as the text of the link says; empty for none.
+    pub alt: String,
+    /// The address as it is written.
+    pub src: Rc<str>,
+    /// The address of the link that holds the picture, if one does.
+    pub link: Option<Rc<str>>,
+    /// The stand-in paragraph.
+    pub fallback: Vec<Run>,
 }
 
 /// The link definitions (`[name]: address`) the blocks before this one made, which a
@@ -159,6 +175,9 @@ struct Builder<'c, 'f> {
     flags: [u32; 3],
     links: Vec<Rc<str>>,
     image: Option<(String, Rc<str>)>,
+    /// The pictures of the paragraph being made: what each says, where it is, and the link
+    /// that holds it.
+    images: Vec<(String, Rc<str>, Option<Rc<str>>)>,
     heading: Option<u8>,
     code: Option<(String, Option<Lang>, String)>,
     html: Option<String>,
@@ -180,6 +199,7 @@ impl<'c, 'f> Builder<'c, 'f> {
             flags: [0; 3],
             links: Vec::new(),
             image: None,
+            images: Vec::new(),
             heading: None,
             code: None,
             html: None,
@@ -252,6 +272,7 @@ impl<'c, 'f> Builder<'c, 'f> {
         if self.inline.is_empty() || self.heading.is_some() || self.table.is_some() {
             return;
         }
+        self.images.clear();
         let runs = std::mem::take(&mut self.inline);
         self.put(Block::Para(runs));
     }
@@ -319,6 +340,7 @@ impl<'c, 'f> Builder<'c, 'f> {
         match tag {
             Tag::Paragraph => {
                 self.flush();
+                self.images.clear();
             }
             Tag::Heading { level, .. } => {
                 self.flush();
@@ -431,7 +453,18 @@ impl<'c, 'f> Builder<'c, 'f> {
                 {
                     *loose = true;
                 }
-                self.put(Block::Para(runs));
+                let images = std::mem::take(&mut self.images);
+                match (runs.as_slice(), images.as_slice()) {
+                    ([run], [(alt, src, link)]) if run.flags & IMAGE != 0 => {
+                        self.put(Block::Image(ImageBlock {
+                            alt: alt.clone(),
+                            src: Rc::clone(src),
+                            link: link.clone(),
+                            fallback: runs,
+                        }));
+                    }
+                    _ => self.put(Block::Para(runs)),
+                }
             }
             TagEnd::Heading(_) => {
                 let level = self.heading.take().unwrap_or(1);
@@ -526,6 +559,11 @@ impl<'c, 'f> Builder<'c, 'f> {
                     } else {
                         format!("Image: {}", alt.trim())
                     };
+                    self.images.push((
+                        alt.trim().to_string(),
+                        Rc::clone(&url),
+                        self.links.last().cloned(),
+                    ));
                     let own = self.links.is_empty();
                     if own {
                         self.links.push(url);

@@ -389,7 +389,7 @@ impl<S: 'static> Runtime<S> {
     /// after a press runs the movement it caused to its end. When it is false, nothing
     /// changes with time.
     pub fn is_animating(&self) -> bool {
-        self.is_moving() || self.is_blinking() || self.is_autoscrolling()
+        self.is_moving() || self.is_blinking() || self.is_autoscrolling() || self.pictures_playing()
     }
 
     /// `is_animating` without the blink of a caret, which never ends while a field has the
@@ -446,6 +446,7 @@ impl<S: 'static> Runtime<S> {
         self.spell_tick();
         self.step_blink(seconds);
         self.autoscroll(seconds);
+        self.advance_pictures(seconds);
         let dt = seconds.min(MAX_STEP);
         let mut stepped = false;
         let mut any = false;
@@ -471,6 +472,9 @@ impl<S: 'static> Runtime<S> {
             return;
         }
         self.reduced = reduced;
+        if reduced {
+            self.rewind_pictures();
+        }
         self.targets_stale = true;
         self.view_stale |= self.view_reads & READ_REDUCED != 0;
         if reduced {
@@ -2486,7 +2490,10 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
         }
     }
     if n.props.image.is_some()
-        && let Some((w, h)) = n.picture.as_ref().map(|d| (d.width, d.height))
+        && let Some((w, h)) = n
+            .picture
+            .as_ref()
+            .map(|s| (s.decoded.width, s.decoded.height))
         && h > 0
     {
         // A picture has its own proportions, and its own size when nothing else gives it one.

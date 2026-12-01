@@ -16,12 +16,19 @@ weft-text.workspace = true
 weft-edit.workspace = true
 weft-gfx.workspace = true
 weft-platform.workspace = true
+gif.workspace = true
+image-webp.workspace = true
 png.workspace = true
 resvg.workspace = true
 serde_json.workspace = true
 taffy.workspace = true
 unicode-segmentation.workspace = true
 zune-jpeg.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-core-foundation.workspace = true
+objc2-core-graphics.workspace = true
+objc2-image-io = { workspace = true, features = ["CGImageSource", "CGImageProperties", "objc2-core-graphics"] }
 
 [lints]
 workspace = true

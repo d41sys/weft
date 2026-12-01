@@ -66,7 +66,7 @@ pub(crate) struct Node<S> {
     /// How far down a sticky node has been kept from its place (`sticky`), in px.
     pub nudge: f32,
     /// The decoded picture an `image` shows, once there is one.
-    pub picture: Option<Arc<weft_gfx::ImageData>>,
+    pub picture: Option<crate::image::Shown>,
     /// The bytes of this text that the selection covers, when it is selectable text.
     pub selected: Option<std::ops::Range<usize>>,
     /// Where an overlay went, and what it was placed against.
