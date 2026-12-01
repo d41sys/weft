@@ -1,0 +1,160 @@
+generic @0,0,1100,760 hov
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,58.79,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,35
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-overlays @232,12,856,736
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Overlays"
+   text @240,50,840,18 t="A popover that flips to fit the window, a menu, a select and tooltips, above everything."
+  generic @240,84,840,660
+   generic @240,84,840,128
+    heading @257,101,806,18 t="Popover"
+    generic @257,131,806,64
+     generic @257,131,806,36
+      button #pop-top @257,131,70.07,36 lb="Below" tab
+       text @273,141,38.07,16 t="Below"
+      text @339.07,141,427.11,16 t="Escape or a press outside closes it; the focus goes in and comes back."
+     text @257,179,806,16 t="The button at the bottom of the page has no room below it: its popover goes above."
+   generic @240,228,840,228
+    generic @240,228,540.78,144
+     heading @257,245,506.78,18 t="Menu and select"
+     generic @257,275,506.78,80
+      generic @257,275,506.78,36
+       button #menu-open @257,275,81.61,36 lb="Actions" tab
+        text @274,285,47.61,16 t="Actions"
+       combobox #fruit @350.61,276,200,34 lb="Cherry" tab
+        text @363.61,285,152,16 t="Cherry"
+        image @523.61,286,14,14 deco
+       text #last @562.61,285,59.99,16 t="Last: New"
+      text @257,323,506.78,32 t="Arrow keys, Home and End move through the items, a letter finds one by its first letters, Enter presses it. The chords are those of the app's shortcuts."
+    generic @796.78,228,283.22,228
+     heading @813.78,245,249.22,18 t="Context menu"
+     generic @813.78,275,249.22,164
+      generic #ctx-message @813.78,275,249.22,72 tab
+       text @826.78,288,223.22,16 t="Right-click this message"
+       text @826.78,308,223.22,26 t="or Ctrl+click, or focus it and press the Menu key"
+      generic @813.78,359,249.22,36
+       textbox #ctx-field @813.78,359,165.67,36 v="Select some of this text" sel=[24,24] caret=24 tab sc=25.45,0,25.45,0 end
+       text #ctx-last @991.44,361,71.56,32 t="Last: nothing"
+      text @813.78,407,249.22,32 t="A field has Cut, Copy, Paste and Select All unless the app gives it a menu."
+   generic @240,472,840,204
+    generic @240,472,532.67,204
+     heading @257,489,498.67,18 t="Tooltips"
+     generic @257,519,498.67,128
+      generic @257,519,498.67,36
+       button #tip-save @257,519,62.28,36 lb="Save" tab tip="Saves the document"
+        text @273,529,30.28,16 t="Save"
+       button #tip-share @331.28,519,68.6,36 lb="Share" tab tip="Sends a link to the document"
+        text @347.28,529,36.6,16 t="Share"
+       button #tip-off @411.88,519,78.62,36 lb="Publish" dis tip="Publishing is off until the document has a title."
+        text @427.88,529,46.62,16 t="Publish" dis
+      generic @257,567,498.67,36
+       button #tip-long @257,567,66.95,36 lb="Why?" tab tip="A tooltip wraps at the most width it is given, so a longer explanation stays a short block by its element instead of one line across the window."
+        text @273,577,34.95,16 t="Why?"
+      text @257,615,498.67,32 t="Rest the pointer on a button for half a second, a disabled one too. A press or a key hides the tip; under reduced motion it does not fade."
+    generic @788.67,472,291.33,204
+     heading @805.67,489,257.33,18 t="In a list"
+     generic @805.67,519,257.33,140
+      generic #conversations @805.67,519,257.33,96 sc=0,0,0,288
+       list #conversations-rows @813.67,519,241.33,384 ls=12,0,11
+        generic #0 @813.67,519,241.33,32 i=0
+         text @813.67,527,196.73,16 t="Conversation 0"
+         button #row-more-0 @1010.4,517,44.6,36 lb="..." tab tip="More"
+          text @1026.4,527,12.6,16 t="..."
+        generic #1 @813.67,551,241.33,32 i=1
+         text @813.67,559,196.73,16 t="Conversation 1"
+         button #row-more-1 @1010.4,549,44.6,36 lb="..." tab tip="More"
+          text @1026.4,559,12.6,16 t="..."
+        generic #2 @813.67,583,241.33,32 i=2
+         text @813.67,591,196.73,16 t="Conversation 2"
+         button #row-more-2 @1010.4,581,44.6,36 lb="..." tab tip="More"
+          text @1026.4,591,12.6,16 t="..."
+        generic #3 @813.67,615,241.33,32 i=3
+         text @813.67,623,196.73,16 t="Conversation 3"
+         button #row-more-3 @1010.4,613,44.6,36 lb="..." tab tip="More"
+          text @1026.4,623,12.6,16 t="..."
+        generic #4 @813.67,647,241.33,32 i=4
+         text @813.67,655,196.73,16 t="Conversation 4"
+         button #row-more-4 @1010.4,645,44.6,36 lb="..." tab tip="More"
+          text @1026.4,655,12.6,16 t="..."
+        generic #5 @813.67,679,241.33,32 i=5
+         text @813.67,687,196.73,16 t="Conversation 5"
+         button #row-more-5 @1010.4,677,44.6,36 lb="..." tab tip="More"
+          text @1026.4,687,12.6,16 t="..."
+        generic #6 @813.67,711,241.33,32 i=6
+         text @813.67,719,196.73,16 t="Conversation 6"
+         button #row-more-6 @1010.4,709,44.6,36 lb="..." tab tip="More"
+          text @1026.4,719,12.6,16 t="..."
+        generic #7 @813.67,743,241.33,32 i=7
+         text @813.67,751,196.73,16 t="Conversation 7"
+         button #row-more-7 @1010.4,741,44.6,36 lb="..." tab tip="More"
+          text @1026.4,751,12.6,16 t="..."
+        generic #8 @813.67,775,241.33,32 i=8
+         text @813.67,783,196.73,16 t="Conversation 8"
+         button #row-more-8 @1010.4,773,44.6,36 lb="..." tab tip="More"
+          text @1026.4,783,12.6,16 t="..."
+        generic #9 @813.67,807,241.33,32 i=9
+         text @813.67,815,196.73,16 t="Conversation 9"
+         button #row-more-9 @1010.4,805,44.6,36 lb="..." tab tip="More"
+          text @1026.4,815,12.6,16 t="..."
+        generic #10 @813.67,839,241.33,32 i=10
+         text @813.67,847,196.73,16 t="Conversation 10"
+         button #row-more-10 @1010.4,837,44.6,36 lb="..." tab tip="More"
+          text @1026.4,847,12.6,16 t="..."
+        generic #11 @813.67,871,241.33,32 i=11
+         text @813.67,879,196.73,16 t="Conversation 11"
+         button #row-more-11 @1010.4,869,44.6,36 lb="..." tab tip="More"
+          text @1026.4,879,12.6,16 t="..."
+      text @805.67,627,257.33,32 t="A menu opened from a row of a list is drawn over the list, not cut by it."
+   generic @240,692,840,0
+   generic @240,708,840,36
+    button #pop-bottom @240,708,71.57,36 lb="Above" tab
+     text @256,718,39.57,16 t="Above"
+    text @323.57,708,147.71,36 t="at the bottom of the window"
+ menu #ctx-menu @900,300,160,115 hov ovl side="bottom"
+  generic @900,300,160,115 hov
+   menuitem #ctx-menu:0 @905,305,150,32 lb="Reply" foc tab
+    text @917,313,126,16 t="Reply"
+   menuitem #ctx-menu:1 @905,337,150,32 lb="Copy text" tab
+    text @917,345,126,16 t="Copy text"
+   generic @905,369,150,9
+    generic @905,373,150,1
+   menuitem #ctx-menu:3 @905,378,150,32 lb="Delete" tab
+    text @917,386,126,16 t="Delete"

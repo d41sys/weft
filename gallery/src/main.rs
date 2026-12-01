@@ -255,6 +255,11 @@ pub struct Gallery {
     pub row_menu: Option<usize>,
     pub grid: bool,
     pub last: String,
+    /// Where the context menu of the message is open, and what it last did.
+    pub context: Option<weft::Point>,
+    pub context_last: String,
+    /// What the field with the menu of its own holds.
+    pub context_field: String,
     /// Files: files are over the drop zone, the names of those dropped, and what a panel
     /// answered last.
     pub dropping: bool,
@@ -359,6 +364,9 @@ impl Gallery {
             row_menu: None,
             grid: false,
             last: String::new(),
+            context: None,
+            context_last: String::new(),
+            context_field: "Select some of this text".into(),
             dropping: false,
             notes: notes::window(),
             hotkey: None,

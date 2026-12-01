@@ -1,6 +1,6 @@
 //! Rows, columns, grow, gap, alignment and absolute placement.
 
-use weft::{Align, Justify, Theme, col, el, row, text, wrap_row};
+use weft::{Align, Edges, Justify, Theme, col, el, row, text, wrap_row};
 
 use crate::kit::{View, caption, section, tag, tile, well};
 
@@ -303,6 +303,128 @@ fn wrapping(t: &Theme) -> View {
     )
 }
 
+/// Room outside a box, a place of its own on the cross axis, and which of two overlapping boxes
+/// is on top.
+fn margins_and_stacking(t: &Theme) -> View {
+    let c = &t.colors;
+    let s = &t.spacing;
+    let margins = well(t).key("margin-well").child(
+        row()
+            .align(Align::Start)
+            .child(tile(t, "a", c.accent).key("margin-a").size(40.0, 32.0))
+            .child(
+                tile(t, "b", c.success)
+                    .key("margin-b")
+                    .size(40.0, 32.0)
+                    .margin_edges(Edges {
+                        top: 12.0,
+                        right: 0.0,
+                        bottom: 0.0,
+                        left: 16.0,
+                    }),
+            )
+            .child(
+                tile(t, "c", c.warning)
+                    .key("margin-c")
+                    .size(40.0, 32.0)
+                    .margin(8.0),
+            ),
+    );
+    let selves = well(t).child(
+        row()
+            .key("self-row")
+            .h(84.0)
+            .gap(s.s2)
+            .align(Align::Start)
+            .child(
+                tile(t, "start", c.accent)
+                    .key("self-start")
+                    .size(44.0, 24.0),
+            )
+            .child(
+                tile(t, "mid", c.success)
+                    .key("self-center")
+                    .size(44.0, 24.0)
+                    .align_self(Align::Center),
+            )
+            .child(
+                tile(t, "end", c.warning)
+                    .key("self-end")
+                    .size(44.0, 24.0)
+                    .align_self(Align::End),
+            )
+            .child(
+                tile(t, "fill", c.line_strong)
+                    .key("self-stretch")
+                    .w(44.0)
+                    .align_self(Align::Stretch),
+            ),
+    );
+    // Three boxes that overlap by 24 px: the later is over the earlier, unless the first has a
+    // higher z-index.
+    let overlap = |key: &str, name: &str, fill, z: i32, first: bool| {
+        let b = tile(t, name, fill)
+            .key(key)
+            .size(64.0, 48.0)
+            .border(1.0, c.line_strong)
+            .z_index(z);
+        if first {
+            b
+        } else {
+            b.margin_edges(Edges {
+                left: -24.0,
+                ..Edges::default()
+            })
+        }
+    };
+    let stacks = |prefix: &str, first_z: i32| {
+        well(t).child(
+            row()
+                .key(format!("{prefix}-row"))
+                .child(overlap(
+                    &format!("{prefix}-a"),
+                    "a",
+                    c.accent,
+                    first_z,
+                    true,
+                ))
+                .child(overlap(&format!("{prefix}-b"), "b", c.success, 0, false))
+                .child(overlap(&format!("{prefix}-c"), "c", c.warning, 0, false)),
+        )
+    };
+    section(
+        t,
+        "Margin, self-alignment and stacking",
+        col()
+            .gap(s.s2)
+            .child(margins)
+            .child(tag(t, "margin: none, 12 above and 16 left, 8 all round"))
+            .child(selves)
+            .child(tag(t, "align_self: start, center, end, stretch"))
+            .child(
+                row()
+                    .gap(s.s3)
+                    .child(
+                        col()
+                            .gap(s.s1)
+                            .child(stacks("stack", 0))
+                            .child(tag(t, "later is over")),
+                    )
+                    .child(
+                        col()
+                            .gap(s.s1)
+                            .child(stacks("lifted", 1))
+                            .child(tag(t, "z_index(1) on a")),
+                    ),
+            )
+            .child(caption(
+                t,
+                "A margin is room outside the box that its parent keeps; z_index orders siblings \
+                 for drawing and for the pointer.",
+            )),
+    )
+}
+
 pub fn layout(t: &Theme) -> View {
     let s = &t.spacing;
     row()
@@ -325,6 +447,7 @@ pub fn layout(t: &Theme) -> View {
                 .gap(s.s4)
                 .child(alignment(t))
                 .child(absolute(t))
-                .child(wrapping(t)),
+                .child(wrapping(t))
+                .child(margins_and_stacking(t)),
         )
 }

@@ -2157,7 +2157,7 @@ impl<S: 'static> Runtime<S> {
             fonts,
             stats,
             mono,
-            Some(&via),
+            Some(via),
         );
         collect(
             placing.tree(),

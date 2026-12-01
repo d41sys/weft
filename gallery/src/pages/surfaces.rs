@@ -1,8 +1,8 @@
 //! Fills, borders, radii, shadows, opacity and clipping.
 
-use weft::{Align, Color, ColorExt, Shadow, Theme, col, el, row, text};
+use weft::{Align, BlendMode, Color, ColorExt, Shadow, Theme, col, el, row, text};
 
-use crate::kit::{View, caption, ink_on, section, tag};
+use crate::kit::{View, caption, ink_on, section, tag, tile};
 
 /// A demo box with its name under it.
 fn labelled(t: &Theme, name: &str, shape: View) -> View {
@@ -345,6 +345,160 @@ fn inset(t: &Theme) -> View {
     )
 }
 
+/// Linear and radial gradients as backgrounds, with their corners rounded.
+fn gradients(t: &Theme) -> View {
+    let c = &t.colors;
+    let swatch = |key: &str, name: &str, shape: View| {
+        labelled(
+            t,
+            name,
+            shape.key(key).size(96.0, 64.0).radius(t.radii.medium),
+        )
+    };
+    section(
+        t,
+        "Gradients",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .child(swatch(
+                        "grad-linear",
+                        "90°",
+                        el().linear_gradient(90.0, [(0.0, c.accent), (1.0, c.success)]),
+                    ))
+                    .child(swatch(
+                        "grad-angled",
+                        "135°, three stops",
+                        el().linear_gradient(
+                            135.0,
+                            [(0.0, c.accent), (0.5, c.warning), (1.0, c.danger)],
+                        ),
+                    ))
+                    .child(swatch(
+                        "grad-radial",
+                        "radial",
+                        el().fill(c.accent)
+                            .radial_gradient([(0.0, c.on_accent), (1.0, c.accent)]),
+                    )),
+            )
+            .child(caption(
+                t,
+                "linear_gradient(angle, stops) runs clockwise from up: 0° is up, 90° to the right. \
+                 radial_gradient starts at the middle and reaches the farthest corner.",
+            )),
+    )
+}
+
+/// Frosted glass over stripes, two boxes that multiply, and boxes turned and scaled.
+fn glass_and_transforms(t: &Theme) -> View {
+    let c = &t.colors;
+    let stripes = [c.accent, c.success, c.warning, c.danger];
+    let stage = |blur: f32, key: &str| {
+        let mut bars = row().size(144.0, 72.0).radius(t.radii.medium).clip();
+        for i in 0..12 {
+            bars = bars.child(el().w(12.0).fill(stripes[i % stripes.len()]));
+        }
+        let mut glass = el()
+            .key(key)
+            .absolute()
+            .left(24.0)
+            .top(14.0)
+            .size(96.0, 44.0)
+            .radius(t.radii.medium)
+            .fill(c.raised.with_alpha(0.35))
+            .border(1.0, c.line)
+            .center()
+            .child(tag(t, "glass"));
+        if blur > 0.0 {
+            glass = glass.backdrop_blur(blur);
+        }
+        el().size(144.0, 72.0).child(bars).child(glass)
+    };
+    let blend = |mode: BlendMode, key: &str| {
+        el().size(96.0, 56.0)
+            .child(
+                el().absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .size(56.0, 56.0)
+                    .radius(28.0)
+                    .fill(c.accent),
+            )
+            .child(
+                el().key(key)
+                    .absolute()
+                    .left(36.0)
+                    .top(0.0)
+                    .size(56.0, 56.0)
+                    .radius(28.0)
+                    .fill(c.warning)
+                    .blend(mode),
+            )
+    };
+    let turned = |key: &str, name: &str, shape: View| {
+        labelled(
+            t,
+            name,
+            el().size(64.0, 64.0).center().child(shape.key(key)),
+        )
+    };
+    section(
+        t,
+        "Backdrop blur, blend, rotate and scale",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s4)
+                    .child(labelled(t, "no blur", stage(0.0, "glass-clear")))
+                    .child(labelled(t, "backdrop_blur(6)", stage(6.0, "glass-blurred"))),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s4)
+                    .child(labelled(
+                        t,
+                        "normal",
+                        blend(BlendMode::Normal, "blend-normal"),
+                    ))
+                    .child(labelled(
+                        t,
+                        "multiply",
+                        blend(BlendMode::Multiply, "blend-multiply"),
+                    )),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s4)
+                    .child(turned(
+                        "turn-rotated",
+                        "rotate(20)",
+                        tile(t, "20°", c.accent).size(44.0, 28.0).rotate(20.0),
+                    ))
+                    .child(turned(
+                        "turn-scaled",
+                        "scale_xy(1.4, 0.8)",
+                        tile(t, "x", c.success).size(36.0, 36.0).scale_xy(1.4, 0.8),
+                    ))
+                    .child(turned(
+                        "turn-both",
+                        "rotate + scale",
+                        tile(t, "both", c.warning)
+                            .size(36.0, 28.0)
+                            .scale(1.3)
+                            .rotate(-30.0),
+                    )),
+            )
+            .child(caption(
+                t,
+                "A turned or scaled box is found by the pointer where it is drawn; layout does not \
+                 see the transform. Blur and blend need a layer, so use them where they show.",
+            )),
+    )
+}
+
 pub fn surfaces(t: &Theme) -> View {
     let s = &t.spacing;
     row()
@@ -358,7 +512,8 @@ pub fn surfaces(t: &Theme) -> View {
                 .child(fills(t))
                 .child(radii(t))
                 .child(corners(t))
-                .child(opacity(t)),
+                .child(opacity(t))
+                .child(gradients(t)),
         )
         .child(
             col()
@@ -368,6 +523,7 @@ pub fn surfaces(t: &Theme) -> View {
                 .child(borders(t))
                 .child(shadows(t))
                 .child(clipping(t))
-                .child(inset(t)),
+                .child(inset(t))
+                .child(glass_and_transforms(t)),
         )
 }

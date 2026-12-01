@@ -36,7 +36,7 @@ fn card(id: u32, words: &str, s: &Page) -> El<Page> {
                 .child(text(format!("#{id}")).key(format!("n-{id}")))
                 .child(words_el),
         );
-    if id % 3 == 0 {
+    if id.is_multiple_of(3) {
         // One level more for some: a different depth and an unkeyed child.
         c = c.child(col().pad(2.0).child(text("note")));
     }
@@ -161,7 +161,10 @@ fn removed_nodes_leave_the_layout_and_come_back_as_new_ones() {
     let _ = rt.frame();
     let alive = rt.stats().elements_alive;
     let s = rt.stats();
-    assert_eq!(s.layout_nodes_built, alive, "a node of the layout for each node");
+    assert_eq!(
+        s.layout_nodes_built, alive,
+        "a node of the layout for each node"
+    );
     assert_eq!(s.layout_nodes_dropped, 0);
     rt.update(|s, _| s.cards.truncate(10));
     let _ = rt.frame();
@@ -177,7 +180,10 @@ fn removed_nodes_leave_the_layout_and_come_back_as_new_ones() {
     rt.update(|s, _| *s = page(30));
     let _ = rt.frame();
     let s = rt.stats();
-    assert_eq!(s.layout_nodes_built - s.layout_nodes_dropped, s.elements_alive);
+    assert_eq!(
+        s.layout_nodes_built - s.layout_nodes_dropped,
+        s.elements_alive
+    );
     assert_eq!(rt.tree(), fresh(&page(30), (400.0, 800.0)));
 }
 
