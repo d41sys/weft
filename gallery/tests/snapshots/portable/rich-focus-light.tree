@@ -1,52 +1,52 @@
-generic @0,0,1100,760 hov
- list #sidebar @12,12,208,736 lb="Pages"
+generic @0,0,1100,1000 hov
+ list #sidebar @12,12,208,976 lb="Pages"
   generic @21,21,190,73
    text @33,33,166,31 t="weft"
    text @33,66,166,16 t="gallery"
-  listitem #nav-layout @21,96,190,31.94 lb="Layout" tab
-   text @33,103.47,44.42,17 t="Layout"
-  listitem #nav-text @21,129.94,190,31.94 lb="Text" tab
-   text @33,137.42,28.29,17 t="Text"
-  listitem #nav-surfaces @21,163.89,190,31.94 lb="Surfaces" tab
-   text @33,171.36,59.12,17 t="Surfaces"
-  listitem #nav-buttons @21,197.83,190,31.94 lb="Buttons and states" tab
-   text @33,205.31,122.99,17 t="Buttons and states"
-  listitem #nav-motion @21,231.78,190,31.94 lb="Motion" tab
-   text @33,239.25,45.68,17 t="Motion"
-  listitem #nav-scrolling @21,265.72,190,31.94 lb="Scrolling" tab
-   text @33,273.19,57.44,17 t="Scrolling"
-  listitem #nav-long @21,299.67,190,31.94 lb="Long list" tab
-   text @33,307.14,55.86,17 t="Long list"
-  listitem #nav-tokens @21,333.61,190,31.94 lb="Tokens" tab
-   text @33,341.08,47.53,17 t="Tokens"
-  listitem #nav-icons @21,367.56,190,31.94 lb="Icons" tab
-   text @33,375.03,35.81,17 t="Icons"
-  listitem #nav-rich @21,401.5,190,31.94 lb="Rich text" tab
-   text @33,408.97,58.97,17 t="Rich text"
-  listitem #nav-markdown @21,435.44,190,31.94 lb="Markdown" tab
-   text @33,442.92,69.81,17 t="Markdown"
-  listitem #nav-streaming @21,469.39,190,31.94 lb="Streaming" tab
-   text @33,476.86,67.27,17 t="Streaming"
-  listitem #nav-selection @21,503.33,190,31.94 lb="Selection" tab
-   text @33,510.81,61.33,17 t="Selection"
-  listitem #nav-fields @21,537.28,190,31.94 lb="Text fields" tab
-   text @33,544.75,68.31,17 t="Text fields"
-  listitem #nav-spelling @21,571.22,190,31.94 lb="Spelling" tab
-   text @33,578.69,52.75,17 t="Spelling"
-  listitem #nav-overlays @21,605.17,190,31.94 lb="Overlays" tab
-   text @33,612.64,58.26,17 t="Overlays"
-  listitem #nav-files @21,639.11,190,31.94 lb="Files" tab
-   text @33,646.58,30.6,17 t="Files"
-  listitem #nav-rtl @21,673.06,190,31.94 lb="Right to left" tab
-   text @33,680.53,75.39,17 t="Right to left"
-  generic @21,707,190,0
-  text @21,709,190,30 t="Tab, then the arrow keys"
- generic #page-rich @232,12,856,736 hov
+  listitem #nav-layout @21,96,190,32 lb="Layout" tab
+   text @33,103.5,44.42,17 t="Layout"
+  listitem #nav-text @21,130,190,32 lb="Text" tab
+   text @33,137.5,28.29,17 t="Text"
+  listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+   text @33,171.5,59.12,17 t="Surfaces"
+  listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+   text @33,205.5,122.99,17 t="Buttons and states"
+  listitem #nav-motion @21,232,190,32 lb="Motion" tab
+   text @33,239.5,45.68,17 t="Motion"
+  listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+   text @33,273.5,57.44,17 t="Scrolling"
+  listitem #nav-long @21,300,190,32 lb="Long list" tab
+   text @33,307.5,55.86,17 t="Long list"
+  listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+   text @33,341.5,47.53,17 t="Tokens"
+  listitem #nav-icons @21,368,190,32 lb="Icons" tab
+   text @33,375.5,35.81,17 t="Icons"
+  listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+   text @33,409.5,58.97,17 t="Rich text"
+  listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+   text @33,443.5,69.81,17 t="Markdown"
+  listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+   text @33,477.5,67.27,17 t="Streaming"
+  listitem #nav-selection @21,504,190,32 lb="Selection" tab
+   text @33,511.5,61.33,17 t="Selection"
+  listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+   text @33,545.5,68.31,17 t="Text fields"
+  listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+   text @33,579.5,52.75,17 t="Spelling"
+  listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+   text @33,613.5,58.26,17 t="Overlays"
+  listitem #nav-files @21,640,190,32 lb="Files" tab
+   text @33,647.5,30.6,17 t="Files"
+  listitem #nav-rtl @21,674,190,32 lb="Right to left" tab
+   text @33,681.5,75.39,17 t="Right to left"
+  generic @21,708,190,239
+  text @21,949,190,30 t="Tab, then the arrow keys"
+ generic #page-rich @232,12,856,976 hov
   generic @240,20,840,50
    heading @240,20,840,31 t="Rich text"
    text @240,51,840,19 t="Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
-  generic @240,86,840,498 hov
-   generic @240,86,524,482 hov
+  generic @240,86,840,924 hov
+   generic @240,86,524,924 hov
     generic @240,86,524,154
      heading @257,103,490,19 t="Runs"
      text #runs @257,134,490,89 t="One paragraph keeps its runs together: bold, italic, code, struck, underlined, highlighted, larger and coloured. They wrap as one text, so a highlight that reaches the end of a line continues on the next line as a second box."
@@ -72,6 +72,30 @@ generic @0,0,1100,760 hov
        generic @593,475,160,42
         text #nowrap @606,488,134,16 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
        text @593,521,160,14 t="no wrap, 1 line"
+    generic @240,584,524,426
+     heading @257,601,490,19 t="At the end of a paragraph"
+     generic @257,632,490,361
+      generic @257,632,490,238
+       generic @257,632,440,63
+        generic @257,632,440,45
+         text #end-fits @270,645,414,19 t="Sent it this morning, so it should be there by now."
+          text @662.64,650,21.36,14 t="9:41"
+        text @257,681,440,14 t="trailing, 440 px"
+       generic @257,703,380,77
+        generic @257,703,380,59
+         text #end-wraps @270,716,354,33 t="Sent it this morning, so it should be there by now."
+          text @602.64,735,21.36,14 t="9:41"
+        text @257,766,380,14 t="trailing, 380 px"
+       generic @257,788,180,82
+        generic @257,788,180,64
+         text #end-clamped @270,801,154,38 t="Sent it this morning, so it should be there by now. Sent it this morning, so it should be there by now."
+          text @402.64,825,21.36,14 t="9:41"
+        text @257,856,180,14 t="max_lines(2)"
+      generic @257,882,490,111
+       generic @257,882,480,93
+        text #end-inline @270,895,454,67 t="Assigned to ￼ with the ￼ colour, due Friday 14 March, 17:30, and a long sentence after it so that the line breaks somewhere."
+         image #end-inline/inline-0 @474.86,896,16,16
+       text @257,979,490,14 t="inline box, picture and a run kept on one line"
    generic @780,86,300,498
     generic @780,86,300,291
      heading @797,103,266,19 t="Alignment and line height"

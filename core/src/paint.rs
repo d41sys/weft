@@ -756,7 +756,7 @@ fn found(
         for r in layout.selection_rects(range.clone()) {
             let rect = moved(r, origin.x, origin.y);
             let radii = Radii::all(3.0).clamp_to(rect.size());
-            let alpha = if *current { 0.85 } else { 0.38 };
+            let alpha = if *current { 0.6 } else { 0.35 };
             cmds.push(Cmd::Rect {
                 rect,
                 radii,

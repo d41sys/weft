@@ -1,5 +1,5 @@
-generic @0,0,1100,760 hov
- list #sidebar @12,12,208,736 lb="Pages"
+generic @0,0,1100,1000 hov
+ list #sidebar @12,12,208,976 lb="Pages"
   generic @21,21,190,72
    text @33,33,166,30 t="weft"
    text @33,65,166,16 t="gallery"
@@ -39,14 +39,14 @@ generic @0,0,1100,760 hov
    text @33,646.5,29.59,17 t="Files"
   listitem #nav-rtl @21,673,190,32 lb="Right to left" tab
    text @33,680.5,75.33,17 t="Right to left"
-  generic @21,707,190,1
-  text @21,710,190,29 t="Tab, then the arrow keys"
- generic #page-rich @232,12,856,736 hov
+  generic @21,707,190,241
+  text @21,950,190,29 t="Tab, then the arrow keys"
+ generic #page-rich @232,12,856,976 hov
   generic @240,20,840,48
    heading @240,20,840,30 t="Rich text"
    text @240,50,840,18 t="Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
-  generic @240,84,840,496 hov
-   generic @240,84,524,478 hov
+  generic @240,84,840,909 hov
+   generic @240,84,524,909 hov
     generic @240,84,524,153
      heading @257,101,490,18 t="Runs"
      text #runs @257,131,490,89 t="One paragraph keeps its runs together: bold, italic, code, struck, underlined, highlighted, larger and coloured. They wrap as one text, so a highlight that reaches the end of a line continues on the next line as a second box."
@@ -72,6 +72,30 @@ generic @0,0,1100,760 hov
        generic @593,470,160,42
         text #nowrap @606,483,134,16 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
        text @593,516,160,13 t="no wrap, 1 line"
+    generic @240,578,524,415
+     heading @257,595,490,18 t="At the end of a paragraph"
+     generic @257,625,490,351
+      generic @257,625,490,230
+       generic @257,625,440,61
+        generic @257,625,440,44
+         text #end-fits @270,638,414,18 t="Sent it this morning, so it should be there by now."
+          text @661.4,643,22.6,13 t="9:41"
+        text @257,673,440,13 t="trailing, 440 px"
+       generic @257,694,380,74
+        generic @257,694,380,57
+         text #end-wraps @270,707,354,31 t="Sent it this morning, so it should be there by now."
+          text @601.4,725,22.6,13 t="9:41"
+        text @257,755,380,13 t="trailing, 380 px"
+       generic @257,776,180,79
+        generic @257,776,180,62
+         text #end-clamped @270,789,154,36 t="Sent it this morning, so it should be there by now. Sent it this morning, so it should be there by now."
+          text @401.4,812,22.6,13 t="9:41"
+        text @257,842,180,13 t="max_lines(2)"
+      generic @257,867,490,109
+       generic @257,867,480,92
+        text #end-inline @270,880,454,66 t="Assigned to ￼ with the ￼ colour, due Friday 14 March, 17:30, and a long sentence after it so that the line breaks somewhere."
+         image #end-inline/inline-0 @469.48,881,16,16
+       text @257,963,490,13 t="inline box, picture and a run kept on one line"
    generic @780,84,300,496
     generic @780,84,300,290
      heading @797,101,266,18 t="Alignment and line height"

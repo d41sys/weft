@@ -252,6 +252,37 @@ fn inspected(s: &Gallery, t: &Theme) -> View {
     )
 }
 
+/// A mention that is a name on the screen and an id in the text, and a link: each one unit.
+fn marks(s: &Gallery, t: &Theme) -> View {
+    section(
+        t,
+        "Marks",
+        col()
+            .gap(t.spacing.s2)
+            .child(labelled(
+                t,
+                "marks: a mention (shown as a name) and a link; the caret goes over each",
+                input(
+                    t,
+                    text_area("marked")
+                        .min_rows(2)
+                        .value(&s.marked)
+                        .marks(&s.note_marks)
+                        .on_change(|s: &mut Gallery, _, v| s.marked = v.to_string())
+                        .on_marks(|s: &mut Gallery, _, m| s.note_marks = m.to_vec())
+                        .on_mark_press(|s: &mut Gallery, _, m, _| {
+                            s.note_log = format!("Pressed the {} {}.", m.kind, m.payload);
+                        }),
+                ),
+            ))
+            .child(caption(t, s.note_log.clone()).key("marks-readout"))
+            .child(caption(
+                t,
+                "Backspace takes a mark whole, and Copy gives what the text says.",
+            )),
+    )
+}
+
 pub fn text_fields(s: &Gallery, t: &Theme) -> View {
     debug_assert_eq!(s.page, Page::TextFields);
     // Two columns, each taking half of what the page has.
@@ -259,7 +290,7 @@ pub fn text_fields(s: &Gallery, t: &Theme) -> View {
     row()
         .gap(t.spacing.s4)
         .align(Align::Start)
-        .child(half().child(lines(s, t)).child(password(s, t)))
+        .child(half().child(lines(s, t)).child(password(s, t)).child(marks(s, t)))
         .child(
             half()
                 .child(grows(s, t))

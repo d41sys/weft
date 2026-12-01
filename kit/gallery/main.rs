@@ -12,7 +12,7 @@ mod pages;
 use weft::motion::Motion;
 use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
 use weft_kit::{
-    Check, ComboModel, Edge, HoverModel, NumberModel, SidebarModel, SliderModel, SplitModel, Toast,
+    Check, ComboModel, ComposerModel, Edge, HoverModel, NumberModel, SidebarModel, SliderModel, SplitModel, Toast,
     Toasts,
 };
 
@@ -22,16 +22,18 @@ pub enum Page {
     Controls,
     Feedback,
     Shell,
+    Chat,
 }
 
 impl Page {
-    pub const ALL: [Page; 3] = [Page::Controls, Page::Feedback, Page::Shell];
+    pub const ALL: [Page; 4] = [Page::Controls, Page::Feedback, Page::Shell, Page::Chat];
 
     pub fn name(self) -> &'static str {
         match self {
             Page::Controls => "Form controls",
             Page::Feedback => "Feedback",
             Page::Shell => "Containers and shell",
+            Page::Chat => "Chat",
         }
     }
 
@@ -42,6 +44,7 @@ impl Page {
             Page::Controls => "controls",
             Page::Feedback => "feedback",
             Page::Shell => "shell",
+            Page::Chat => "chat",
         }
     }
 
@@ -55,6 +58,9 @@ impl Page {
             }
             Page::Shell => {
                 "Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
+            }
+            Page::Chat => {
+                "A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
             }
         }
     }
@@ -92,6 +98,13 @@ pub struct Kit {
     pub bold: bool,
     pub card_presses: u32,
     pub last: String,
+    // Chat
+    pub chat: Vec<pages::Msg>,
+    pub find_open: bool,
+    pub find_query: String,
+    pub find_status: Option<weft::FindStatus>,
+    pub composer: ComposerModel,
+    pub sent_files: usize,
 }
 
 impl Kit {
@@ -136,6 +149,12 @@ impl Kit {
             bold: false,
             card_presses: 0,
             last: String::new(),
+            chat: pages::conversation(),
+            find_open: false,
+            find_query: String::new(),
+            find_status: None,
+            composer: ComposerModel::new(),
+            sent_files: 0,
         }
     }
 
@@ -246,6 +265,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Controls => pages::controls(s, cx),
         Page::Feedback => pages::feedback(s, cx),
         Page::Shell => pages::shell(s, cx),
+        Page::Chat => pages::chat(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
@@ -288,5 +308,11 @@ fn view(s: &Kit, cx: &Cx) -> El<Kit> {
 
 fn main() -> Result<(), String> {
     let args = Args::from_env()?;
-    args.launch_with("weft kit", (1100.0, 900.0), Kit::new(), view, |_| {})
+    args.launch_with("weft kit", (1100.0, 900.0), Kit::new(), view, setup)
+}
+
+/// Cmd+F opens the find field of the chat, and what the search finds is told to the page.
+fn setup(rt: &mut weft::Runtime<Kit>) {
+    rt.set_shortcuts(weft::Shortcuts::new().bind("mod+f", "find", pages::open_find));
+    rt.on_find(|s: &mut Kit, st| s.find_status = Some(st.clone()));
 }

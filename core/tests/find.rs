@@ -61,6 +61,19 @@ fn chat(count: usize, special: &[(usize, &str)]) -> Runtime<Chat> {
     )
 }
 
+/// Frames go by, as they do for a person, until the row with this text is built: rows come a few
+/// to a frame, and the view is brought to a match once its row is.
+fn until_built<S: 'static>(rt: &mut Runtime<S>, key: &str) {
+    for _ in 0..200 {
+        rt.frame();
+        if rt.rect_of(key).is_some() {
+            rt.frame();
+            return;
+        }
+    }
+    panic!("the row with {key} was not built after 200 frames");
+}
+
 fn plain() -> FindOptions {
     FindOptions::default()
 }
@@ -76,7 +89,7 @@ fn marks(rt: &mut Runtime<Chat>) -> Vec<(Rect, bool)> {
                 rect,
                 paint: Paint::Solid(p),
                 ..
-            } if (p.r, p.g, p.b) == (warn.r, warn.g, warn.b) => Some((*rect, p.a > 0.6)),
+            } if (p.r, p.g, p.b) == (warn.r, warn.g, warn.b) => Some((*rect, p.a > 0.5)),
             _ => None,
         })
         .collect()
@@ -96,8 +109,7 @@ fn rows_that_are_not_built_are_searched_by_their_text_and_the_view_goes_to_the_m
     );
     assert_eq!(found[0].range, 4..10);
     // The row is built now, and its match is in the middle of the scroll view, to a row.
-    rt.finish_rows();
-    assert!(rt.rect_of("t4321").is_some(), "row 4321 is built");
+    until_built(&mut rt, "t4321");
     let sc = rt.rect_of("sc").unwrap();
     let boxes = marks(&mut rt);
     let (word, _) = boxes
@@ -134,7 +146,7 @@ fn the_count_does_not_depend_on_what_is_built_and_next_goes_round() {
     assert_eq!(found.len(), 4);
     assert_eq!(rt.find_status().unwrap().current, Some(0));
     assert_eq!(rt.find_next(), Some(1));
-    rt.finish_rows();
+    until_built(&mut rt, "t1500");
     assert!(
         rt.rect_of("t1500").is_some(),
         "the row of the second is built"
@@ -144,11 +156,11 @@ fn the_count_does_not_depend_on_what_is_built_and_next_goes_round() {
     let json = rt.tree().to_string();
     assert!(json.contains(r#"[0,5],[11,16,"current"]"#), "{json}");
     assert_eq!(rt.find_next(), Some(3));
-    rt.finish_rows();
+    until_built(&mut rt, "t2999");
     assert!(rt.rect_of("t2999").is_some());
     assert_eq!(rt.find_next(), Some(0), "after the last, the first");
     assert_eq!(rt.find_prev(), Some(3), "and before the first, the last");
-    rt.finish_rows();
+    until_built(&mut rt, "t2999");
     let sc = rt.rect_of("sc").unwrap();
     let t = rt.rect_of("t2999").unwrap();
     assert!(
@@ -223,7 +235,7 @@ fn the_current_match_is_centred_once_its_row_has_been_built_and_measured() {
         while rt.find_status().unwrap().current != Some(target) {
             rt.find_next();
         }
-        rt.finish_rows();
+        until_built(&mut rt, &format!("t{target}"));
         let t = rt.rect_of(&format!("t{target}")).expect("built");
         let sc = rt.rect_of("sc").unwrap();
         let lines = 1 + target % 5;
@@ -435,7 +447,7 @@ fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
     let mut rt = chat(60_000, &[(59_000, "the rare word")]);
     rt.frame();
     assert_eq!(rt.find("rare", &plain()).len(), 1);
-    rt.finish_rows();
+    until_built(&mut rt, "t59000");
     assert!(
         rt.stats().elements_alive < 200,
         "elements alive: {}",
@@ -443,7 +455,7 @@ fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
     );
     // Back to the top, so that the scroll is the same one.
     rt.scroll_by("sc", 0.0, -1.0e9);
-    rt.finish_rows();
+    until_built(&mut rt, "t0");
     let with_search = scroll_cost(&mut rt);
     assert!(
         with_search.0 <= baseline.0 + 5 && with_search.1 <= baseline.1 + 10,
