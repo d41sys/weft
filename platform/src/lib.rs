@@ -98,6 +98,10 @@ mod web;
 mod windows;
 
 pub use appid::{app_id, set_app_id};
+
+/// Whether F7 turns caret browsing on and off here: it does where programs that browse with a
+/// caret use that key (Windows, Linux, the web), and not on macOS, where F7 is a media key.
+pub const F7_CARET_BROWSING: bool = !cfg!(target_os = "macos");
 pub use chrome::{
     DEFAULT_INSET, Display, Inset, Limits, Material, MaterialRegion, Placement, Saved, TitleBar,
     WindowInfo, place_saved,

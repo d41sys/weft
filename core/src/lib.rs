@@ -580,7 +580,7 @@ pub fn run_with<S: 'static>(
     setup: impl FnOnce(&mut Runtime<S>),
 ) -> Result<(), String> {
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
-    runtime.set_caret_browsing_key(!cfg!(target_os = "macos"));
+    runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
     runtime.use_system_clipboard();
     runtime.use_system_speller();
     runtime.use_system_files();
