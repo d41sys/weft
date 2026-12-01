@@ -1,0 +1,402 @@
+//! Toasts: short notices that stack in a corner, last a while, wait while they are looked at,
+//! and go.
+
+use std::rc::Rc;
+
+use weft::motion::{Motion, Transition};
+use weft::{Act, Align, Builtin, Cx, El, Key, Live, Role, col, el, row, text};
+
+use crate::choice::Tone;
+use crate::look::{Action, icon_button, text_button, tone_color, tone_ink};
+use crate::surface::tone_mark;
+
+/// How often a stack with a toast to time looks at the clock, in seconds.
+const TICK: f32 = 0.1;
+
+/// How long a notice stays when it is not told otherwise, in seconds.
+const STAY: f32 = 5.0;
+
+/// Where the stack is in the window.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ToastPlace {
+    TopLeft,
+    TopCenter,
+    TopRight,
+    BottomLeft,
+    BottomCenter,
+    #[default]
+    BottomRight,
+}
+
+impl ToastPlace {
+    fn top(self) -> bool {
+        matches!(
+            self,
+            ToastPlace::TopLeft | ToastPlace::TopCenter | ToastPlace::TopRight
+        )
+    }
+}
+
+/// A notice: its words, how serious it is, how long it stays, and an action it offers. The
+/// words are the app's.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Toast {
+    tone: Tone,
+    title: Option<String>,
+    message: String,
+    action: Option<String>,
+    stay: Option<f32>,
+}
+
+impl Toast {
+    pub fn new(tone: Tone, message: impl Into<String>) -> Toast {
+        Toast {
+            tone,
+            title: None,
+            message: message.into(),
+            action: None,
+            stay: Some(STAY),
+        }
+    }
+
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    /// A button on the notice ("Undo"); the stack's `on_action` hears it with the notice's id.
+    pub fn action(mut self, label: impl Into<String>) -> Self {
+        self.action = Some(label.into());
+        self
+    }
+
+    /// How long it stays, in seconds, counted only while it is on the screen and not looked at.
+    pub fn stay(mut self, seconds: f32) -> Self {
+        self.stay = Some(seconds.max(0.0));
+        self
+    }
+
+    /// It stays until it is closed.
+    pub fn sticky(mut self) -> Self {
+        self.stay = None;
+        self
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Entry {
+    id: u64,
+    toast: Toast,
+    left: Option<f32>,
+}
+
+/// The notices that wait and the ones that show. Keep one in the state, `push` to it, and put a
+/// [`ToastStack`] in the view. At most `limit` show at once, the oldest first; the others wait
+/// their turn and their time begins when they show. While the pointer is over the stack or the
+/// keyboard is in it, time stands still.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Toasts {
+    entries: Vec<Entry>,
+    next: u64,
+    limit: usize,
+    hovered: bool,
+    focused: bool,
+}
+
+impl Toasts {
+    pub fn new(limit: usize) -> Toasts {
+        Toasts {
+            entries: Vec::new(),
+            next: 1,
+            limit: limit.max(1),
+            hovered: false,
+            focused: false,
+        }
+    }
+
+    /// Adds a notice at the end of the line; its id is what the app hears of it.
+    pub fn push(&mut self, toast: Toast) -> u64 {
+        let id = self.next;
+        self.next += 1;
+        let left = toast.stay;
+        self.entries.push(Entry { id, toast, left });
+        id
+    }
+
+    pub fn dismiss(&mut self, id: u64) {
+        self.entries.retain(|e| e.id != id);
+    }
+
+    pub fn clear(&mut self) {
+        self.entries.clear();
+    }
+
+    /// How many there are, showing and waiting.
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    /// How many show.
+    pub fn shown(&self) -> usize {
+        self.entries.len().min(self.limit)
+    }
+
+    /// The ids of those that show, oldest first.
+    pub fn shown_ids(&self) -> Vec<u64> {
+        self.entries.iter().take(self.limit).map(|e| e.id).collect()
+    }
+
+    /// Whether time stands still: the pointer or the keyboard is in the stack.
+    pub fn is_paused(&self) -> bool {
+        self.hovered || self.focused
+    }
+
+    /// Whether some notice that shows has a time to run out.
+    fn running(&self) -> bool {
+        !self.is_paused()
+            && self
+                .entries
+                .iter()
+                .take(self.limit)
+                .any(|e| e.left.is_some())
+    }
+
+    /// Lets `seconds` go by for the notices that show, and removes those that ran out.
+    pub fn tick(&mut self, seconds: f32) {
+        if self.is_paused() {
+            return;
+        }
+        let limit = self.limit;
+        for e in self.entries.iter_mut().take(limit) {
+            if let Some(left) = &mut e.left {
+                *left -= seconds;
+            }
+        }
+        let mut shown = 0;
+        self.entries.retain(|e| {
+            shown += 1;
+            shown > limit || e.left.is_none_or(|l| l > 0.0)
+        });
+    }
+
+    pub fn set_hovered(&mut self, hovered: bool) {
+        self.hovered = hovered;
+    }
+
+    pub fn set_focused(&mut self, focused: bool) {
+        self.focused = focused;
+    }
+}
+
+/// The stack in the view: a column in a corner of the window, to be the last child of the root
+/// so that it is drawn over the rest. It is a polite live region: a notice that comes in is
+/// told to a person who cannot see it, when they are not in the middle of something else (a
+/// danger or a warning at once).
+pub struct ToastStack<S> {
+    key: Key,
+    label: String,
+    close: String,
+    place: ToastPlace,
+    get: fn(&mut S) -> &mut Toasts,
+    shown: Vec<(u64, Toast)>,
+    running: bool,
+    on_action: Option<Rc<dyn Fn(&mut S, &mut Act, u64)>>,
+}
+
+impl<S: 'static> ToastStack<S> {
+    /// `label` names the region for tools ("Notifications"), `close` the button on each notice.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        close_label: impl Into<String>,
+        toasts: &Toasts,
+        get: fn(&mut S) -> &mut Toasts,
+    ) -> ToastStack<S> {
+        ToastStack {
+            key: key.into(),
+            label: label.into(),
+            close: close_label.into(),
+            place: ToastPlace::default(),
+            get,
+            shown: toasts
+                .entries
+                .iter()
+                .take(toasts.limit)
+                .map(|e| (e.id, e.toast.clone()))
+                .collect(),
+            running: toasts.running(),
+            on_action: None,
+        }
+    }
+
+    pub fn place(mut self, place: ToastPlace) -> Self {
+        self.place = place;
+        self
+    }
+
+    /// Runs with the id of the notice whose action was pressed (it is closed first).
+    pub fn on_action(mut self, f: impl Fn(&mut S, &mut Act, u64) + 'static) -> Self {
+        self.on_action = Some(Rc::new(f));
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str().to_string();
+        let get = self.get;
+        let top = self.place.top();
+        let slide = if top { -12.0 } else { 12.0 };
+        let mut stack = col()
+            .key(self.key.clone())
+            .role(Role::Group)
+            .label(self.label)
+            .live(Live::Polite)
+            .absolute()
+            .gap(t.spacing.s2)
+            .align(match self.place {
+                ToastPlace::TopLeft | ToastPlace::BottomLeft => Align::Start,
+                ToastPlace::TopCenter | ToastPlace::BottomCenter => Align::Center,
+                ToastPlace::TopRight | ToastPlace::BottomRight => Align::End,
+            });
+        let edge = t.spacing.s4;
+        stack = if top {
+            stack.top(edge)
+        } else {
+            stack.bottom(edge)
+        };
+        stack = match self.place {
+            ToastPlace::TopLeft | ToastPlace::BottomLeft => stack.left(edge),
+            ToastPlace::TopRight | ToastPlace::BottomRight => stack.right(edge),
+            ToastPlace::TopCenter | ToastPlace::BottomCenter => stack.left(0.0).right(0.0),
+        };
+        if self.shown.is_empty() {
+            return stack;
+        }
+        for (id, toast) in self.shown {
+            let ink = tone_ink(t, toast.tone);
+            let mut words = col().grow(1.0).gap(2.0);
+            if let Some(title) = toast.title {
+                words = words.child(
+                    text(title)
+                        .font_size(t.text.md.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                );
+            }
+            words = words.child(
+                text(toast.message)
+                    .font_size(t.text.md.size)
+                    .color(c.text_body),
+            );
+            let mut item = row()
+                .key(format!("{key}:{id}"))
+                .role(match toast.tone {
+                    Tone::Warning | Tone::Danger => Role::Alert,
+                    _ => Role::Status,
+                })
+                .w(360.0)
+                .align(Align::Center)
+                .gap(t.spacing.s3)
+                .pad_xy(t.spacing.s3, t.spacing.s3)
+                .fill(c.overlay)
+                .border(1.0, c.line)
+                .radius(t.radii.medium)
+                .shadow(t.shadows.high)
+                .enter(Transition::fade(Motion::ease(t.motion.normal)).offset(0.0, slide))
+                .exit(Transition::fade(Motion::ease(t.motion.fast)))
+                .child(
+                    el().size(4.0, 32.0)
+                        .shrink(0.0)
+                        .radius(2.0)
+                        .fill(tone_color(t, toast.tone)),
+                )
+                .child(tone_mark(toast.tone, ink, c.on_accent))
+                .child(words);
+            if let Some(label) = toast.action {
+                let act = self.on_action.clone();
+                let run: Action<S> = Rc::new(move |s, a| {
+                    get(s).dismiss(id);
+                    if let Some(f) = &act {
+                        f(s, a, id);
+                    }
+                });
+                item = item.child(text_button(
+                    t,
+                    format!("{key}:{id}:action"),
+                    &label,
+                    c.accent,
+                    run,
+                ));
+            }
+            let close: Action<S> = Rc::new(move |s, _| get(s).dismiss(id));
+            item = item.child(icon_button(
+                t,
+                format!("{key}:{id}:close"),
+                &self.close,
+                Builtin::Close,
+                c.text_muted,
+                close,
+            ));
+            stack = stack.child(item);
+        }
+        stack = stack
+            .on_hover_with(move |s, _, on| get(s).set_hovered(on))
+            .on_focus_change_with(move |s, _, within| get(s).set_focused(within));
+        if self.running {
+            stack = stack.on_interval_with(TICK, move |s, a| get(s).tick(a.elapsed()));
+        }
+        stack
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn note(message: &str) -> Toast {
+        Toast::new(Tone::Neutral, message).stay(1.0)
+    }
+
+    #[test]
+    fn only_the_toasts_that_show_run_down_and_the_waiting_start_after() {
+        let mut q = Toasts::new(2);
+        let (a, b, c) = (q.push(note("a")), q.push(note("b")), q.push(note("c")));
+        q.tick(0.6);
+        q.tick(0.6);
+        // `a` and `b` ran out; `c` waited with its whole second.
+        assert_eq!(q.shown_ids(), vec![c]);
+        q.tick(0.5);
+        assert_eq!(q.shown_ids(), vec![c]);
+        q.tick(0.6);
+        assert!(q.is_empty());
+        let _ = (a, b);
+    }
+
+    #[test]
+    fn time_stands_still_while_the_pointer_is_over_the_stack() {
+        let mut q = Toasts::new(3);
+        q.push(note("a"));
+        q.set_hovered(true);
+        q.tick(10.0);
+        assert_eq!(q.len(), 1);
+        q.set_hovered(false);
+        q.tick(1.5);
+        assert!(q.is_empty());
+    }
+
+    #[test]
+    fn a_sticky_toast_stays_until_it_is_closed() {
+        let mut q = Toasts::new(3);
+        let id = q.push(Toast::new(Tone::Danger, "x").sticky());
+        q.tick(1000.0);
+        assert_eq!(q.len(), 1);
+        assert!(!q.running());
+        q.dismiss(id);
+        assert!(q.is_empty());
+    }
+}

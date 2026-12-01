@@ -1,0 +1,196 @@
+//! Small marks of identity and state: a badge, an avatar.
+
+use weft::{Cx, El, Key, Picture, Role, col, el, image, row, text};
+
+use crate::choice::Tone;
+use crate::look::{tone_color, tone_ink, tone_tint};
+
+/// A badge: a short word or number in a pill, tinted by its tone, or a dot. It is text for
+/// assistive tools; a dot has no text, so it needs a name (`label`).
+pub struct Badge {
+    words: String,
+    tone: Tone,
+    dot: bool,
+    key: Option<Key>,
+}
+
+impl Badge {
+    /// A pill with these words (the app writes a count as it likes: `9`, `99+`).
+    pub fn new(words: impl Into<String>) -> Badge {
+        Badge {
+            words: words.into(),
+            tone: Tone::Neutral,
+            dot: false,
+            key: None,
+        }
+    }
+
+    /// A dot with no words, named `label` for tools.
+    pub fn dot(label: impl Into<String>) -> Badge {
+        Badge {
+            words: label.into(),
+            tone: Tone::Accent,
+            dot: true,
+            key: None,
+        }
+    }
+
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    pub fn key(mut self, key: impl Into<Key>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let mut b = if self.dot {
+            el().role(Role::Image)
+                .label(self.words)
+                .size(8.0, 8.0)
+                .shrink(0.0)
+                .radius(4.0)
+                .fill(tone_color(t, self.tone))
+        } else {
+            row()
+                .shrink(0.0)
+                .pad_xy(t.spacing.s2, 1.0)
+                .radius(t.radii.pill)
+                .fill(tone_tint(t, self.tone))
+                .center()
+                .child(
+                    text(self.words)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.semibold)
+                        .color(tone_ink(t, self.tone)),
+                )
+        };
+        if let Some(k) = self.key {
+            b = b.key(k);
+        }
+        b
+    }
+}
+
+/// A person or a thing: a picture, or initials on a tint that the name picks (the same name has
+/// the same colour in light and dark), in a circle. A status dot may sit at its corner. The
+/// name (`label`) and the initials are the app's.
+pub struct Avatar {
+    label: String,
+    initials: String,
+    size: f32,
+    picture: Option<Picture>,
+    status: Option<(Tone, String)>,
+    key: Option<Key>,
+}
+
+impl Avatar {
+    pub fn new(label: impl Into<String>, initials: impl Into<String>) -> Avatar {
+        Avatar {
+            label: label.into(),
+            initials: initials.into(),
+            size: 32.0,
+            picture: None,
+            status: None,
+            key: None,
+        }
+    }
+
+    pub fn size(mut self, px: f32) -> Self {
+        self.size = px.max(12.0);
+        self
+    }
+
+    pub fn picture(mut self, picture: Picture) -> Self {
+        self.picture = Some(picture);
+        self
+    }
+
+    /// A dot at the corner; its name ("Online") is said after the person's.
+    pub fn status(mut self, tone: Tone, label: impl Into<String>) -> Self {
+        self.status = Some((tone, label.into()));
+        self
+    }
+
+    pub fn key(mut self, key: impl Into<Key>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let tones = [
+            Tone::Accent,
+            Tone::Success,
+            Tone::Warning,
+            Tone::Danger,
+            Tone::Neutral,
+        ];
+        let pick = self.label.bytes().map(usize::from).sum::<usize>() % tones.len();
+        let tone = tones[pick];
+        let s = self.size;
+        let mut face = match &self.picture {
+            Some(p) => image(p).size(s, s).radius(s / 2.0).clip(),
+            None => el()
+                .size(s, s)
+                .radius(s / 2.0)
+                .fill(c.raised.mix_tone(tone_tint(t, tone)))
+                .center()
+                .child(
+                    text(self.initials)
+                        .font_size((s * 0.38).max(9.0))
+                        .weight(t.text.weight.semibold)
+                        .color(tone_ink(t, tone)),
+                ),
+        };
+        face = face.shrink(0.0);
+        // One picture for tools: the name, and the status after it when there is one.
+        let name = match &self.status {
+            Some((_, status)) => format!("{}, {status}", self.label),
+            None => self.label.clone(),
+        };
+        let mut out = col()
+            .role(Role::Image)
+            .label(name)
+            .size(s, s)
+            .shrink(0.0)
+            .child(face);
+        if let Some((tone, _)) = self.status {
+            let d = (s / 4.0).max(6.0);
+            out = out.child(
+                el().absolute()
+                    .right(-1.0)
+                    .bottom(-1.0)
+                    .size(d, d)
+                    .radius(d / 2.0)
+                    .fill(tone_color(t, tone))
+                    .border(1.5, c.raised),
+            );
+        }
+        if let Some(k) = self.key {
+            out = out.key(k);
+        }
+        out
+    }
+}
+
+/// A colour laid over another: what a tint looks like on a surface.
+trait Over {
+    fn mix_tone(self, tint: weft::Color) -> weft::Color;
+}
+
+impl Over for weft::Color {
+    fn mix_tone(self, tint: weft::Color) -> weft::Color {
+        let a = tint.a;
+        weft::Color::new(
+            self.r + (tint.r - self.r) * a,
+            self.g + (tint.g - self.g) * a,
+            self.b + (tint.b - self.b) * a,
+            self.a,
+        )
+    }
+}

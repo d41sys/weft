@@ -1,0 +1,126 @@
+//! A segmented control: a few choices side by side, of which one is taken.
+
+use std::rc::Rc;
+
+use weft::{Act, Align, Cx, El, Justify, Key, KeyEvent, Role, row, text};
+
+use crate::choice::{Axis, Choice, key_move, reach};
+use crate::look::{Handler, hover, pressable, quick};
+
+/// A row of segments in a sunken track; the one that is taken is raised. The arrow keys walk it
+/// and take the segment they reach, as a radio group does; the segments are radios in a radio
+/// group for assistive tools. The words are the app's.
+pub struct Segmented<S> {
+    key: Key,
+    label: String,
+    choices: Vec<Choice>,
+    selected: Option<usize>,
+    disabled: bool,
+    on_select: Option<Handler<S, usize>>,
+}
+
+impl<S: 'static> Segmented<S> {
+    pub fn new<C: Into<Choice>>(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        choices: impl IntoIterator<Item = C>,
+    ) -> Segmented<S> {
+        Segmented {
+            key: key.into(),
+            label: label.into(),
+            choices: choices.into_iter().map(Into::into).collect(),
+            selected: None,
+            disabled: false,
+            on_select: None,
+        }
+    }
+
+    pub fn selected(mut self, selected: Option<usize>) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str().to_string();
+        let mut track = row()
+            .key(self.key.clone())
+            .role(Role::RadioGroup)
+            .label(self.label.clone())
+            .pad(2.0)
+            .gap(2.0)
+            .fill(c.sunken)
+            .border(1.0, c.line)
+            .radius(t.radii.medium)
+            .disabled(self.disabled);
+        for (i, choice) in self.choices.iter().enumerate() {
+            let on = self.selected == Some(i);
+            let mut seg = row()
+                .key(format!("{key}:{i}"))
+                .role(Role::Radio)
+                .label(choice.label.clone())
+                .checked(on)
+                .grow(1.0)
+                .pad_xy(t.spacing.s3, t.spacing.s1 + 1.0)
+                .radius(t.radii.small)
+                .fill(if on {
+                    c.raised
+                } else {
+                    weft::Color::TRANSPARENT
+                })
+                .hover_fill(if on { c.raised } else { hover(t) })
+                .shadow(if on {
+                    t.shadows.low
+                } else {
+                    weft::Shadow::new(0.0, 0.0, 0.0, 0.0, weft::Color::TRANSPARENT)
+                })
+                .animate(quick(t))
+                .align(Align::Center)
+                .justify(Justify::Center)
+                .child(
+                    text(choice.label.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(if on {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if on { c.text_strong } else { c.text_muted }),
+                );
+            if let Some(h) = &self.on_select {
+                let h = Rc::clone(h);
+                seg = seg.on_press_with(move |s, a| h(s, a, i));
+            }
+            track = track.child(pressable(t, seg, self.disabled || choice.disabled));
+        }
+        if let Some(h) = self.on_select {
+            let choices = self.choices;
+            let from = (0..choices.len())
+                .find(|i| cx.is_focused(&format!("{key}:{i}")))
+                .or(self.selected);
+            track = track.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Both) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, from, mv) else {
+                    return false;
+                };
+                h(s, a, to);
+                a.focus(format!("{key}:{to}"));
+                true
+            });
+        }
+        track
+    }
+}

@@ -1,0 +1,365 @@
+//! A combobox: a text field with a list of suggestions under it that narrows as the person
+//! types. The focus stays in the field, and the list is walked with the arrow keys.
+
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Builtin, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, icon, overlay,
+    row, text, text_field,
+};
+
+use crate::look::{Handler, hover};
+
+/// What a combobox tells the app.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ComboEvent {
+    /// The person typed: the text now in the field. The list opens.
+    Edit(String),
+    /// The list opened or closed.
+    Open(bool),
+    /// The suggestion at this position of the list that is shown is the one the keys or the
+    /// pointer are on.
+    Highlight(usize),
+    /// A suggestion was taken: its words. The field shows them and the list closes.
+    Choose(String),
+}
+
+/// What a combobox needs the app to keep: the text of the field, whether the list is open and
+/// which suggestion is lit. Keep one in the state and bind the combobox to it
+/// ([`Combobox::bind`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ComboModel {
+    text: String,
+    open: bool,
+    active: Option<usize>,
+}
+
+impl ComboModel {
+    pub fn new(text: impl Into<String>) -> ComboModel {
+        ComboModel {
+            text: text.into(),
+            open: false,
+            active: None,
+        }
+    }
+
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+
+    pub fn apply(&mut self, ev: ComboEvent) {
+        match ev {
+            ComboEvent::Edit(text) => {
+                self.text = text;
+                self.open = true;
+                self.active = None;
+            }
+            ComboEvent::Open(open) => {
+                self.open = open;
+                if !open {
+                    self.active = None;
+                }
+            }
+            ComboEvent::Highlight(i) => {
+                self.open = true;
+                self.active = Some(i);
+            }
+            ComboEvent::Choose(words) => {
+                self.text = words;
+                self.open = false;
+                self.active = None;
+            }
+        }
+    }
+}
+
+/// The positions of `options` that the text narrows to: those that contain it, without regard
+/// to case; all of them when it is empty.
+pub(crate) fn narrow(options: &[String], text: &str) -> Vec<usize> {
+    let want = text.trim().to_lowercase();
+    (0..options.len())
+        .filter(|&i| want.is_empty() || options[i].to_lowercase().contains(&want))
+        .collect()
+}
+
+/// A text field with suggestions. Typing narrows the list to the options that contain the text;
+/// Down and Up light a suggestion (and open the list), Enter takes the one that is lit, Escape
+/// closes the list, and a press on a suggestion takes it, all while the focus stays in the
+/// field. The words (the name, the placeholder, what is said when nothing matches) are the app's.
+pub struct Combobox<S> {
+    key: Key,
+    label: String,
+    options: Vec<String>,
+    text: String,
+    open: bool,
+    active: Option<usize>,
+    placeholder: Option<String>,
+    empty: String,
+    disabled: bool,
+    on_event: Option<Handler<S, ComboEvent>>,
+}
+
+impl<S: 'static> Combobox<S> {
+    /// `empty` is what the list says when no option matches.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        options: impl IntoIterator<Item = impl Into<String>>,
+        empty: impl Into<String>,
+    ) -> Combobox<S> {
+        Combobox {
+            key: key.into(),
+            label: label.into(),
+            options: options.into_iter().map(Into::into).collect(),
+            text: String::new(),
+            open: false,
+            active: None,
+            placeholder: None,
+            empty: empty.into(),
+            disabled: false,
+            on_event: None,
+        }
+    }
+
+    pub fn text(mut self, text: &str) -> Self {
+        self.text = text.to_string();
+        self
+    }
+
+    pub fn open(mut self, open: bool) -> Self {
+        self.open = open;
+        self
+    }
+
+    pub fn active(mut self, active: Option<usize>) -> Self {
+        self.active = active;
+        self
+    }
+
+    pub fn placeholder(mut self, words: impl Into<String>) -> Self {
+        self.placeholder = Some(words.into());
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, ComboEvent) + 'static) -> Self {
+        self.on_event = Some(Rc::new(f));
+        self
+    }
+
+    /// The combobox shows and changes the model `get` finds in the state.
+    pub fn bind(self, model: &ComboModel, get: fn(&mut S) -> &mut ComboModel) -> Self {
+        self.text(&model.text)
+            .open(model.open)
+            .active(model.active)
+            .on_event(move |s, _, ev| get(s).apply(ev))
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str().to_string();
+        let shown = narrow(&self.options, &self.text);
+        let open = self.open && !self.disabled;
+        let words: Vec<String> = shown.iter().map(|&i| self.options[i].clone()).collect();
+        let emit = self.on_event;
+
+        let mut field = text_field(format!("{key}:field"))
+            .label(self.label.clone())
+            .value(&self.text)
+            .grow(1.0)
+            .pad_xy(t.spacing.s3, t.spacing.s2)
+            .font_size(t.text.md.size)
+            .color(c.text_strong)
+            .disabled(self.disabled);
+        if let Some(p) = &self.placeholder {
+            field = field.placeholder(p);
+        }
+        if let Some(h) = &emit {
+            let (edit, keys) = (Rc::clone(h), Rc::clone(h));
+            let lit = self.active;
+            let list = words.clone();
+            let list_key = format!("{key}:opt");
+            field = field
+                .on_change(move |s, a, new: &str| edit(s, a, ComboEvent::Edit(new.to_string())))
+                .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                    let m = ev.mods;
+                    if m.cmd || m.ctrl || m.alt || m.shift {
+                        return false;
+                    }
+                    let n = list.len();
+                    match ev.key.as_str() {
+                        "ArrowDown" | "ArrowUp" if n > 0 => {
+                            let down = ev.key == "ArrowDown";
+                            let to = match (lit, down) {
+                                (None, true) => 0,
+                                (None, false) => n - 1,
+                                (Some(i), true) => (i + 1) % n,
+                                (Some(i), false) => (i + n - 1) % n,
+                            };
+                            keys(s, a, ComboEvent::Highlight(to));
+                            a.scroll_into_view(format!("{list_key}:{to}"));
+                            true
+                        }
+                        "Enter" if open => match lit.and_then(|i| list.get(i)) {
+                            Some(words) => {
+                                keys(s, a, ComboEvent::Choose(words.clone()));
+                                true
+                            }
+                            None => false,
+                        },
+                        "Escape" if open => {
+                            keys(s, a, ComboEvent::Open(false));
+                            true
+                        }
+                        _ => false,
+                    }
+                });
+        }
+
+        let mut bar = row()
+            .key(key.clone())
+            .role(Role::ComboBox)
+            .label(self.label.clone())
+            .expanded(open)
+            .align(Align::Center)
+            .gap(t.spacing.s1)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: t.spacing.s2,
+                bottom: 0.0,
+                left: 0.0,
+            })
+            .fill(c.raised)
+            .border(1.0, c.line_strong)
+            .radius(t.radii.medium)
+            .child(field)
+            .child(
+                icon(Builtin::ChevronDown)
+                    .size(14.0)
+                    .color(c.text_muted)
+                    .el(),
+            );
+        if let (Some(h), false) = (&emit, self.disabled) {
+            let h = Rc::clone(h);
+            bar = bar.on_focus_change_with(move |s, a, within| {
+                if !within {
+                    h(s, a, ComboEvent::Open(false));
+                }
+            });
+        }
+
+        if open {
+            let h = emit.clone();
+            let mut rows = Vec::new();
+            for (pos, label) in words.iter().enumerate() {
+                let lit = self.active == Some(pos);
+                let mut item = row()
+                    .key(format!("{key}:opt:{pos}"))
+                    .role(Role::Option)
+                    .label(label.clone())
+                    .selected(lit)
+                    .pad_xy(t.spacing.s3, t.spacing.s2)
+                    .radius(t.radii.small)
+                    .fill(if lit {
+                        c.accent
+                    } else {
+                        weft::Color::TRANSPARENT
+                    })
+                    .child(text(label.clone()).font_size(t.text.select).color(if lit {
+                        c.on_accent
+                    } else {
+                        c.text_strong
+                    }));
+                if let Some(h) = &h {
+                    let (pick, over) = (Rc::clone(h), Rc::clone(h));
+                    let label = label.clone();
+                    item = item
+                        .hover_fill(if lit { c.accent } else { hover(t) })
+                        .on_hover_with(move |s, a, on| {
+                            if on {
+                                over(s, a, ComboEvent::Highlight(pos));
+                            }
+                        })
+                        .on_press_with(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
+                }
+                rows.push(item);
+            }
+            let mut panel = col()
+                .pad(t.spacing.s1)
+                .fill(c.overlay)
+                .border(1.0, c.line)
+                .radius(t.radii.medium)
+                .shadow(t.shadows.high)
+                .max_h(232.0)
+                .scroll_y();
+            panel = if rows.is_empty() {
+                panel.child(
+                    text(self.empty)
+                        .key(format!("{key}:empty"))
+                        .role(Role::Status)
+                        .pad_xy(t.spacing.s3, t.spacing.s2)
+                        .font_size(t.text.select)
+                        .color(c.text_muted),
+                )
+            } else {
+                panel.children(rows)
+            };
+            let mut list = overlay()
+                .key(format!("{key}:list"))
+                .role(Role::ListBox)
+                .label(self.label)
+                .anchor(key.as_str())
+                .placement(
+                    Placement::default()
+                        .side(Side::Bottom)
+                        .cross(Cross::Start)
+                        .gap(2.0),
+                )
+                .match_anchor_width()
+                .no_focus();
+            if let Some(h) = h {
+                list = list.on_dismiss_with(move |s, a| h(s, a, ComboEvent::Open(false)));
+            }
+            bar = bar.child(list.child(panel));
+        }
+        bar
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fruit() -> Vec<String> {
+        ["Apple", "Apricot", "Banana", "Cherry"]
+            .map(String::from)
+            .to_vec()
+    }
+
+    #[test]
+    fn the_list_narrows_to_what_contains_the_text() {
+        assert_eq!(narrow(&fruit(), "ap"), vec![0, 1]);
+        assert_eq!(narrow(&fruit(), "AN"), vec![2]);
+        assert_eq!(narrow(&fruit(), ""), vec![0, 1, 2, 3]);
+        assert!(narrow(&fruit(), "zzz").is_empty());
+    }
+
+    #[test]
+    fn typing_opens_the_list_and_choosing_closes_it() {
+        let mut m = ComboModel::new("");
+        m.apply(ComboEvent::Edit("ap".into()));
+        assert!(m.is_open());
+        m.apply(ComboEvent::Highlight(1));
+        m.apply(ComboEvent::Choose("Apricot".into()));
+        assert_eq!((m.text(), m.is_open()), ("Apricot", false));
+    }
+}

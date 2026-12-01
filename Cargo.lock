@@ -2266,6 +2266,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft-kit"
+version = "0.1.0"
+dependencies = [
+ "accesskit",
+ "serde_json",
+ "weft",
+]
+
+[[package]]
 name = "weft-md"
 version = "0.1.0"
 dependencies = [

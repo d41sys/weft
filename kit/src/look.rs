@@ -1,0 +1,162 @@
+//! What the parts share of the look: every value comes from the theme.
+
+use std::rc::Rc;
+
+use weft::motion::Motion;
+use weft::{Act, Align, Builtin, Color, ColorExt, Cursor, El, Role, Theme, icon, row, text};
+
+use crate::choice::Tone;
+
+/// What a part tells the app: the state, the window, and what happened.
+pub(crate) type Handler<S, T> = Rc<dyn Fn(&mut S, &mut Act, T)>;
+
+/// What a part runs when it is pressed.
+pub(crate) type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
+
+/// The fill of a quiet thing under the pointer: a step towards the viewer on either scheme.
+pub(crate) fn hover(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.overlay
+    } else {
+        t.colors.sunken
+    }
+}
+
+/// The fill of a thing that is held down.
+pub(crate) fn held(t: &Theme) -> Color {
+    t.colors.line
+}
+
+/// How a colour or a place changes: over the theme's quick time (reduced motion shortens it).
+pub(crate) fn quick(t: &Theme) -> Motion {
+    Motion::ease(t.motion.fast)
+}
+
+/// A thing the pointer can press, the keyboard can reach, and that shows both.
+pub(crate) fn pressable<S>(t: &Theme, e: El<S>, disabled: bool) -> El<S> {
+    e.focusable()
+        .focus_ring(t.colors.focus_ring)
+        .cursor(if disabled {
+            Cursor::NotAllowed
+        } else {
+            Cursor::Pointer
+        })
+        .disabled(disabled)
+        .opacity(if disabled { 0.45 } else { 1.0 })
+}
+
+/// The colour a tone is drawn in.
+pub(crate) fn tone_color(t: &Theme, tone: Tone) -> Color {
+    let c = &t.colors;
+    match tone {
+        Tone::Neutral => c.text_muted,
+        Tone::Accent => c.accent,
+        Tone::Success => c.success,
+        Tone::Warning => c.warning,
+        Tone::Danger => c.danger,
+    }
+}
+
+/// The text of a tone on its own tint: the tone moved towards the strong text colour until
+/// it reads on either scheme.
+pub(crate) fn tone_ink(t: &Theme, tone: Tone) -> Color {
+    let base = tone_color(t, tone);
+    if tone == Tone::Neutral {
+        return t.colors.text_body;
+    }
+    base.mix(t.colors.text_strong, 0.55)
+}
+
+/// The faint wash of a tone behind its text.
+pub(crate) fn tone_tint(t: &Theme, tone: Tone) -> Color {
+    let base = tone_color(t, tone);
+    let wash = if t.scheme.is_dark() { 0.22 } else { 0.14 };
+    if tone == Tone::Neutral {
+        t.colors.line.with_alpha(0.7)
+    } else {
+        base.with_alpha(wash)
+    }
+}
+
+/// The dim behind a dialog or a sheet, from the theme's shadow: darker in dark mode, but not
+/// black.
+pub(crate) fn scrim(t: &Theme) -> Color {
+    let s = t.shadows.high.color;
+    s.with_alpha((s.a * 2.0).min(0.5))
+}
+
+/// Writes `v` with `decimals` places and no trailing sign of a negative zero.
+pub(crate) fn number(v: f64, decimals: usize) -> String {
+    let s = format!("{v:.decimals$}");
+    if s.starts_with('-') && s[1..].chars().all(|c| c == '0' || c == '.') {
+        s[1..].to_string()
+    } else {
+        s
+    }
+}
+
+/// `v` rounded to the step grid that starts at `min`, within `[min, max]`.
+pub(crate) fn snap(v: f64, min: f64, max: f64, step: f64) -> f64 {
+    let v = v.clamp(min, max);
+    if !(step > 0.0) {
+        return v;
+    }
+    let n = ((v - min) / step).round();
+    let snapped = (min + n * step).clamp(min, max);
+    // Steps like 0.1 land on 0.30000000000000004: tidy what a person would not write.
+    (snapped * 1e9).round() / 1e9
+}
+
+/// A quiet button with words, as a banner or a toast has: hover and press shown, the ring for
+/// the keyboard.
+pub(crate) fn text_button<S: 'static>(
+    t: &Theme,
+    key: String,
+    label: &str,
+    ink: Color,
+    action: Action<S>,
+) -> El<S> {
+    let b = row()
+        .key(key)
+        .role(Role::Button)
+        .label(label.to_string())
+        .pad_xy(t.spacing.s2, t.spacing.s1)
+        .radius(t.radii.small)
+        .hover_fill(hover(t))
+        .pressed_fill(held(t))
+        .animate(quick(t))
+        .align(Align::Center)
+        .child(
+            text(label.to_string())
+                .font_size(t.text.sm.size)
+                .weight(t.text.weight.semibold)
+                .color(ink),
+        )
+        .on_press_with(move |s, a| action(s, a));
+    pressable(t, b, false)
+}
+
+/// A square button with a picture and a name (which is all a tool has of it).
+pub(crate) fn icon_button<S: 'static>(
+    t: &Theme,
+    key: String,
+    label: &str,
+    glyph: Builtin,
+    ink: Color,
+    action: Action<S>,
+) -> El<S> {
+    let b = row()
+        .key(key)
+        .role(Role::Button)
+        .label(label.to_string())
+        .size(24.0, 24.0)
+        .shrink(0.0)
+        .radius(t.radii.small)
+        .hover_fill(hover(t))
+        .pressed_fill(held(t))
+        .animate(quick(t))
+        .center()
+        .child(icon(glyph).size(14.0).color(ink).el())
+        .on_press_with(move |s, a| action(s, a));
+    pressable(t, b, false)
+}
