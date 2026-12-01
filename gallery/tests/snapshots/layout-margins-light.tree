@@ -1,0 +1,299 @@
+generic @0,0,1100,1400 hov
+ list #sidebar @12,12,208,1376 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,45.51,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,55.96,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,675
+  text @21,1350,190,29 t="Tab, then the arrow keys"
+ generic #page-layout @232,12,856,1376
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Layout"
+   text @240,50,840,18 t="Rows, columns, grow, gap, alignment, absolute placement and a most for a width."
+  generic @240,84,840,1276
+   generic @240,84,412,694
+    generic @240,84,412,179
+     heading @257,101,378,18 t="Rows and columns"
+     generic @257,131,378,115
+      generic @257,131,130,71
+       generic @257,131,130,50
+        generic @266,140,112,32
+         generic @266,140,32,32
+          text @279.32,149.5,5.36,13 t="1"
+         generic @306,140,32,32
+          text @318.57,149.5,6.86,13 t="2"
+         generic @346,140,32,32
+          text @358.43,149.5,7.13,13 t="3"
+       text @257,189,130,13 t="row"
+      generic @403,131,50,115
+       generic @403,131,50,94
+        generic @412,140,32,76
+         generic @412,140,32,20
+          text @425.32,143.5,5.36,13 t="1"
+         generic @412,168,32,20
+          text @424.57,171.5,6.86,13 t="2"
+         generic @412,196,32,20
+          text @424.43,199.5,7.13,13 t="3"
+       text @403,233,50,13 t="col"
+      generic @469,131,114,99
+       generic @469,131,114,78
+        generic @478,140,96,60
+         generic @478,140,32,60
+          text @482.81,163.5,22.38,13 t="side"
+         generic @518,140,56,60
+          generic @518,140,56,26
+           text @537.1,146.5,17.8,13 t="top"
+          generic @518,174,56,26
+           text @526.66,180.5,38.69,13 t="bottom"
+       text @469,217,114,13 t="nested"
+    generic @240,279,412,154
+     heading @257,296,378,18 t="Grow"
+     generic @257,326,378,90
+      generic @257,326,378,66
+       generic @270,339,352,40
+        generic #grow-fixed @270,339,72,40
+         text @299.33,352.5,13.33,13 t="72"
+        generic #grow-1 @350,339,88,40
+         text @376.51,352.5,34.99,13 t="grow 1"
+        generic #grow-2 @446,339,176,40
+         text @515.75,352.5,36.49,13 t="grow 2"
+      text @257,400,378,16 t="The free width is shared 1 to 2 between the two that grow."
+    generic @240,449,412,119
+     heading @257,466,378,18 t="Gap"
+     generic @257,496,378,55
+      generic @257,496,86,55
+       generic @257,496,86,38
+        generic @266,505,68,20
+         generic @266,505,20,20
+         generic @290,505,20,20
+         generic @314,505,20,20
+       text @257,538,86,13 t="s1 = 4"
+      generic @355,496,102,55
+       generic @355,496,102,38
+        generic @364,505,84,20
+         generic @364,505,20,20
+         generic @396,505,20,20
+         generic @428,505,20,20
+       text @355,538,102,13 t="s3 = 12"
+      generic @469,496,126,55
+       generic @469,496,126,38
+        generic @478,505,108,20
+         generic @478,505,20,20
+         generic @522,505,20,20
+         generic @566,505,20,20
+       text @469,538,126,13 t="s5 = 24"
+    generic @240,584,412,194
+     heading @257,601,378,18 t="Most and least"
+     generic @257,631,378,130
+      generic #limits-area @257,631,378,106
+       generic #limit-max @326,644,240,32
+        text @385.47,653.5,121.06,13 t="full width, at most 240"
+       generic #limit-aspect @366,684,160,40
+        text @434.83,697.5,22.34,13 t="4 : 1"
+      text @257,745,378,16 t="The parent puts what is narrower than its room in the middle."
+   generic @668,84,412,1276
+    generic @668,84,412,246
+     heading @685,101,378,18 t="Alignment"
+     generic @685,131,378,182
+      generic @685,131,378,101
+       generic @685,131,84,101
+        generic #across-start @685,131,84,84
+         generic @694,140,66,66
+          generic @694,140,18,20
+          generic @716,140,18,40
+          generic @738,140,18,28
+        text @685,219,84,13 t="start"
+       generic @777,131,84,101
+        generic #across-center @777,131,84,84
+         generic @786,140,66,66
+          generic @786,163,18,20
+          generic @808,153,18,40
+          generic @830,159,18,28
+        text @777,219,84,13 t="center"
+       generic @869,131,84,101
+        generic #across-end @869,131,84,84
+         generic @878,140,66,66
+          generic @878,186,18,20
+          generic @900,166,18,40
+          generic @922,178,18,28
+        text @869,219,84,13 t="end"
+       generic @961,131,84,101
+        generic #across-stretch @961,131,84,84
+         generic @970,140,66,66
+          generic @970,140,18,66
+          generic @992,140,18,66
+          generic @1014,140,18,66
+        text @961,219,84,13 t="stretch"
+      generic @685,244,378,69
+       generic @685,244,84,69
+        generic #along-start @685,244,84,52
+         generic @694,253,66,34
+          generic @694,258,12,24
+          generic @706,258,12,24
+          generic @718,258,12,24
+        text @685,300,84,13 t="start"
+       generic @777,244,84,69
+        generic #along-center @777,244,84,52
+         generic @786,253,66,34
+          generic @801,258,12,24
+          generic @813,258,12,24
+          generic @825,258,12,24
+        text @777,300,84,13 t="center"
+       generic @869,244,84,69
+        generic #along-end @869,244,84,52
+         generic @878,253,66,34
+          generic @908,258,12,24
+          generic @920,258,12,24
+          generic @932,258,12,24
+        text @869,300,84,13 t="end"
+       generic @961,244,84,69
+        generic #along-between @961,244,84,52
+         generic @970,253,66,34
+          generic @970,258,12,24
+          generic @997,258,12,24
+          generic @1024,258,12,24
+        text @961,300,84,13 t="between"
+    generic @668,346,412,200
+     heading @685,363,378,18 t="Absolute"
+     generic @685,393,378,136
+      generic #absolute-area @685,393,378,112
+       text @846.82,442.5,54.35,13 t="in the flow"
+       generic #abs-tl @694,402,40,24
+        text @710.36,407.5,7.28,13 t="tl"
+       generic #abs-tr @1014,402,40,24
+        text @1029.63,407.5,8.73,13 t="tr"
+       generic #abs-bl @694,472,40,24
+        text @709.01,477.5,9.99,13 t="bl"
+       generic #abs-br @1014,472,40,24
+        text @1028.28,477.5,11.44,13 t="br"
+      text @685,513,378,16 t="Out of the flow; placed from the edges of the parent."
+    generic @668,562,412,345
+     heading @685,579,378,18 t="Wrapping row"
+     generic @685,609,378,281
+      generic #wrap-area @685,609,378,76
+       generic #wrap @698,622,352,50
+        generic #wrap-row @698,622,37.02,23
+         text @707,627,19.02,13 t="row"
+        generic #wrap-column @743.02,622,56.23,23
+         text @752.02,627,38.23,13 t="column"
+        generic #wrap-grow @807.26,622,43.79,23
+         text @816.26,627,25.79,13 t="grow"
+        generic #wrap-shrink @859.05,622,49.92,23
+         text @868.05,627,31.92,13 t="shrink"
+        generic #wrap-gap @916.96,622,37.68,23
+         text @925.96,627,19.68,13 t="gap"
+        generic #wrap-wrap @962.64,622,43.75,23
+         text @971.64,627,25.75,13 t="wrap"
+        generic #wrap-align @698,649,43.01,23
+         text @707,654,25.01,13 t="align"
+        generic #wrap-justify @749.01,649,49.95,23
+         text @758.01,654,31.95,13 t="justify"
+        generic #wrap-absolute @806.97,649,63,23
+         text @815.97,654,45,13 t="absolute"
+        generic #wrap-aspect @877.96,649,53.47,23
+         text @886.96,654,35.47,13 t="aspect"
+        generic #wrap-pad @939.44,649,37.73,23
+         text @948.44,654,19.73,13 t="pad"
+      generic @685,693,378,157
+       generic #wrap-narrow @698,706,150,131
+        generic #wrap-narrow-row @698,706,37.02,23
+         text @707,711,19.02,13 t="row"
+        generic #wrap-narrow-column @743.02,706,56.23,23
+         text @752.02,711,38.23,13 t="column"
+        generic #wrap-narrow-grow @698,733,43.79,23
+         text @707,738,25.79,13 t="grow"
+        generic #wrap-narrow-shrink @749.79,733,49.92,23
+         text @758.79,738,31.92,13 t="shrink"
+        generic #wrap-narrow-gap @807.71,733,37.68,23
+         text @816.71,738,19.68,13 t="gap"
+        generic #wrap-narrow-wrap @698,760,43.75,23
+         text @707,765,25.75,13 t="wrap"
+        generic #wrap-narrow-align @749.75,760,43.01,23
+         text @758.75,765,25.01,13 t="align"
+        generic #wrap-narrow-justify @698,787,49.95,23
+         text @707,792,31.95,13 t="justify"
+        generic #wrap-narrow-absolute @755.95,787,63,23
+         text @764.95,792,45,13 t="absolute"
+        generic #wrap-narrow-aspect @698,814,53.47,23
+         text @707,819,35.47,13 t="aspect"
+        generic #wrap-narrow-pad @759.47,814,37.73,23
+         text @768.47,819,19.73,13 t="pad"
+      text @685,858,378,32 t="wrap_row: what does not fit goes to the next line; gap between items, line_gap between lines."
+    generic @668,923,412,437
+     heading @685,940,378,18 t="Margin, self-alignment and stacking"
+     generic @685,970,378,373
+      generic #margin-well @685,970,378,74
+       generic @698,983,352,48
+        generic #margin-a @698,983,40,32
+         text @714.86,992.5,6.29,13 t="a"
+        generic #margin-b @754,995,40,32
+         text @770.51,1004.5,6.97,13 t="b"
+        generic #margin-c @802,991,40,32
+         text @818.83,1000.5,6.33,13 t="c"
+      text @685,1052,378,13 t="margin: none, 12 above and 16 left, 8 all round"
+      generic @685,1073,378,110
+       generic #self-row @698,1086,352,84
+        generic #self-start @698,1086,44,24
+         text @707.33,1091.5,25.35,13 t="start"
+        generic #self-center @750,1116,44,24
+         text @762.1,1121.5,19.8,13 t="mid"
+        generic #self-end @802,1146,44,24
+         text @813.95,1151.5,20.1,13 t="end"
+        generic #self-stretch @854,1086,44,84
+         text @869.4,1121.5,13.21,13 t="fill"
+      text @685,1191,378,13 t="align_self: start, center, end, stretch"
+      generic @685,1212,378,91
+       generic @685,1212,170,91
+        generic @685,1212,170,74
+         generic #stack-row @698,1225,144,48
+          generic #stack-a @698,1225,64,48
+           text @726.86,1242.5,6.29,13 t="a"
+          generic #stack-b @738,1225,64,48
+           text @766.51,1242.5,6.97,13 t="b"
+          generic #stack-c @778,1225,64,48
+           text @806.83,1242.5,6.33,13 t="c"
+        text @685,1290,170,13 t="later is over"
+       generic @867,1212,170,91
+        generic @867,1212,170,74
+         generic #lifted-row @880,1225,144,48
+          generic #lifted-a @880,1225,64,48
+           text @908.86,1242.5,6.29,13 t="a"
+          generic #lifted-b @920,1225,64,48
+           text @948.51,1242.5,6.97,13 t="b"
+          generic #lifted-c @960,1225,64,48
+           text @988.83,1242.5,6.33,13 t="c"
+        text @867,1290,170,13 t="z_index(1) on a"
+      text @685,1311,378,32 t="A margin is room outside the box that its parent keeps; z_index orders siblings for drawing and for the pointer."

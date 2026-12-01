@@ -43,8 +43,8 @@ generic @0,0,1100,900
   generic @240,20,840,48
    heading @240,20,840,30 t="Surfaces"
    text @240,50,840,18 t="Fills, borders, radii (each corner its own), one shadow or several, opacity and clipping."
-  generic @240,84,840,773
-   generic @240,84,412,690
+  generic @240,84,840,1180
+   generic @240,84,412,911
     generic @240,84,412,125
      heading @257,101,378,18 t="Fills"
      generic @257,131,378,61
@@ -127,7 +127,21 @@ generic @0,0,1100,900
          text @507.37,685,19.25,18 t="Aa"
         text @485,720,22.27,13 t="15%"
       text @257,741,378,16 t="It applies to the box and what is in it."
-   generic @668,84,412,773
+    generic @240,790,412,205
+     heading @257,807,378,18 t="Gradients"
+     generic @257,837,378,141
+      generic @257,837,378,81
+       generic @257,837,96,81
+        generic #grad-linear @257,837,96,64
+        text @257,905,19.21,13 t="90°"
+       generic @365,837,96,81
+        generic #grad-angled @365,837,96,64
+        text @365,905,88.69,13 t="135°, three stops"
+       generic @473,837,96,81
+        generic #grad-radial @473,837,96,64
+        text @473,905,28.97,13 t="radial"
+      text @257,930,378,48 t="linear_gradient(angle, stops) runs clockwise from up: 0° is up, 90° to the right. radial_gradient starts at the middle and reaches the farthest corner."
+   generic @668,84,412,1180
     generic @668,84,412,125
      heading @685,101,378,18 t="Borders"
      generic @685,131,378,61
@@ -192,3 +206,71 @@ generic @0,0,1100,900
         generic #inset-and-out @853,747,72,48
         text @853,799,66.44,13 t="inset + outer"
       text @685,824,378,16 t="An inset shadow lies on the fill and stays inside the border."
+    generic @668,873,412,391
+     heading @685,890,378,18 t="Backdrop blur, blend, rotate and scale"
+     generic @685,920,378,327
+      generic @685,920,378,89
+       generic @685,920,144,89
+        generic @685,920,144,72
+         generic @685,920,144,72
+          generic @685,920,12,72
+          generic @697,920,12,72
+          generic @709,920,12,72
+          generic @721,920,12,72
+          generic @733,920,12,72
+          generic @745,920,12,72
+          generic @757,920,12,72
+          generic @769,920,12,72
+          generic @781,920,12,72
+          generic @793,920,12,72
+          generic @805,920,12,72
+          generic @817,920,12,72
+         generic #glass-clear @709,934,96,44
+          text @743.36,949.5,27.29,13 t="glass"
+        text @685,996,36.61,13 t="no blur"
+       generic @845,920,144,89
+        generic @845,920,144,72
+         generic @845,920,144,72
+          generic @845,920,12,72
+          generic @857,920,12,72
+          generic @869,920,12,72
+          generic @881,920,12,72
+          generic @893,920,12,72
+          generic @905,920,12,72
+          generic @917,920,12,72
+          generic @929,920,12,72
+          generic @941,920,12,72
+          generic @953,920,12,72
+          generic @965,920,12,72
+          generic @977,920,12,72
+         generic #glass-blurred @869,934,96,44
+          text @903.36,949.5,27.29,13 t="glass"
+        text @845,996,91.36,13 t="backdrop_blur(6)"
+      generic @685,1021,378,73
+       generic @685,1021,96,73
+        generic @685,1021,96,56
+         generic @685,1021,56,56
+         generic #blend-normal @721,1021,56,56
+        text @685,1081,36.02,13 t="normal"
+       generic @797,1021,96,73
+        generic @797,1021,96,56
+         generic @797,1021,56,56
+         generic #blend-multiply @833,1021,56,56
+        text @797,1081,41.47,13 t="multiply"
+      generic @685,1106,378,81
+       generic @685,1106,64,81
+        generic @685,1106,64,64
+         generic #turn-rotated @691.54,1117.32,50.92,41.36
+          text @705.71,1128.59,22.58,18.81 t="20°"
+        text @685,1174,53.4,13 t="rotate(20)"
+       generic @765,1106,91.81,81
+        generic @765,1106,64,64
+         generic #turn-scaled @771.8,1123.6,50.4,28.8
+          text @792.76,1132.8,8.48,10.4 t="x"
+        text @765,1174,91.81,13 t="scale_xy(1.4, 0.8)"
+       generic @872.81,1106,71.86,81
+        generic @872.81,1106,64,64
+         generic #turn-both @875.44,1110.54,58.73,54.92
+          text @886.72,1122.68,36.17,30.64 t="both"
+        text @872.81,1174,71.86,13 t="rotate + scale"
+      text @685,1199,378,48 t="A turned or scaled box is found by the pointer where it is drawn; layout does not see the transform. Blur and blend need a layer, so use them where they show."

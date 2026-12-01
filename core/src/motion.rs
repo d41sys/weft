@@ -533,7 +533,9 @@ pub(crate) struct Targets {
     pub pos: Point,
     pub size: Size,
     pub translate: Point,
-    pub scale: f32,
+    pub scale: Point,
+    /// Radians, clockwise.
+    pub rotate: f32,
     pub opacity: f32,
     /// Top left, top right, bottom right, bottom left.
     pub radius: [f32; 4],
@@ -577,7 +579,9 @@ pub(crate) struct Anim {
     h: Chan,
     tx: Chan,
     ty: Chan,
-    scale: Chan,
+    sx: Chan,
+    sy: Chan,
+    rot: Chan,
     opacity: Chan,
     radius: [Chan; 4],
     fill: ColorChan,
@@ -600,7 +604,9 @@ impl Anim {
             h: Chan::new(t.size.h, EPS_PX),
             tx: Chan::new(t.translate.x, EPS_PX),
             ty: Chan::new(t.translate.y, EPS_PX),
-            scale: Chan::new(t.scale, EPS_UNIT),
+            sx: Chan::new(t.scale.x, EPS_UNIT),
+            sy: Chan::new(t.scale.y, EPS_UNIT),
+            rot: Chan::new(t.rotate, EPS_UNIT),
             opacity: Chan::new(t.opacity, EPS_UNIT),
             radius: t.radius.map(|r| Chan::new(r, EPS_PX)),
             fill: ColorChan::new(t.fill),
@@ -622,7 +628,9 @@ impl Anim {
         self.h.go(t.size.h, motion, Move, reduced);
         self.tx.go(t.translate.x, motion, Move, reduced);
         self.ty.go(t.translate.y, motion, Move, reduced);
-        self.scale.go(t.scale, motion, Move, reduced);
+        self.sx.go(t.scale.x, motion, Move, reduced);
+        self.sy.go(t.scale.y, motion, Move, reduced);
+        self.rot.go(t.rotate, motion, Move, reduced);
         for (c, r) in self.radius.iter_mut().zip(t.radius) {
             c.go(r, motion, Move, reduced);
         }
@@ -657,7 +665,9 @@ impl Anim {
             &mut self.h,
             &mut self.tx,
             &mut self.ty,
-            &mut self.scale,
+            &mut self.sx,
+            &mut self.sy,
+            &mut self.rot,
             &mut self.away_dx,
             &mut self.away_dy,
             &mut self.away_scale,
@@ -713,7 +723,9 @@ impl Anim {
             &self.h,
             &self.tx,
             &self.ty,
-            &self.scale,
+            &self.sx,
+            &self.sy,
+            &self.rot,
             &self.opacity,
             &self.away_opacity,
             &self.away_dx,
@@ -748,8 +760,9 @@ impl Anim {
             self.tx.value + dx + self.away_dx.value,
             self.ty.value + dy + self.away_dy.value,
         );
-        let s = (self.scale.value * self.away_scale.value).max(0.0);
-        (r, transform(r, t, s))
+        let s = self.away_scale.value;
+        let scale = Point::new((self.sx.value * s).max(0.0), (self.sy.value * s).max(0.0));
+        (r, transform(r, t, scale, self.rot.value))
     }
 
     pub fn opacity(&self) -> f32 {
@@ -774,16 +787,20 @@ impl Anim {
     }
 }
 
-/// Scales about the centre of `r`, then moves by `t`.
-pub(crate) fn transform(r: weft_base::Rect, t: Point, s: f32) -> Transform {
-    if s == 1.0 {
+/// Scales about the centre of `r`, turns about it (`rotate` in radians, clockwise on the
+/// screen), then moves by `t`.
+pub(crate) fn transform(r: weft_base::Rect, t: Point, scale: Point, rotate: f32) -> Transform {
+    let flat = scale.x == 1.0 && scale.y == 1.0 && rotate == 0.0;
+    if flat {
         if t == Point::ZERO {
             return Transform::IDENTITY;
         }
         return Transform::translate(t.x, t.y);
     }
     let c = r.center();
-    Transform::translate(-c.x, -c.y)
-        .then(&Transform::scale(s, s))
-        .then(&Transform::translate(c.x + t.x, c.y + t.y))
+    let mut xf = Transform::translate(-c.x, -c.y).then(&Transform::scale(scale.x, scale.y));
+    if rotate != 0.0 {
+        xf = xf.then(&Transform::rotate(rotate));
+    }
+    xf.then(&Transform::translate(c.x + t.x, c.y + t.y))
 }

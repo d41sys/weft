@@ -92,7 +92,7 @@ settle
 expect fruit label = Cherry
 
 # A tooltip appears after the pointer has rested on the button, not before.
-move 288 453
+move 288 537
 tick 300
 expect-missing weft-tooltip
 tick 300
@@ -109,7 +109,7 @@ expect-missing weft-tooltip
 tick 1000
 expect-missing weft-tooltip
 move 700 600
-move 288 453
+move 288 537
 tick 600
 expect weft-tooltip role = tooltip
 
@@ -118,7 +118,7 @@ reduced on
 move 700 600
 settle
 expect-missing weft-tooltip
-move 288 453
+move 288 537
 tick 300
 expect-missing weft-tooltip
 tick 300
@@ -128,14 +128,14 @@ reduced off
 # A disabled button has its tooltip too, and a long one wraps at the width it was given.
 move 700 600
 settle
-move 451 453
+move 451 537
 tick 600
 expect weft-tooltip role = tooltip
 expect tip-off disabled = true
 expect tip-off tooltip = "Publishing is off until the document has a title."
 move 700 600
 settle
-move 285 501
+move 285 585
 tick 600
 expect weft-tooltip w = 220
 expect weft-tooltip h > 80
@@ -154,6 +154,61 @@ key Escape
 settle
 expect-missing row-menu
 expect row-more-1 focused = true
+
+# A secondary click opens the menu of the element under the pointer, at the pointer: the corner
+# of the menu is the point, and the focus goes in. Escape closes it.
+secondary-press-at 900 300
+settle
+expect ctx-menu role = menu
+expect ctx-menu x = 900
+expect ctx-menu y = 300
+expect ctx-menu:0 focused = true
+snapshot overlays-context-light
+key Escape
+settle
+expect-missing ctx-menu
+expect ctx-message focused = true
+
+# The Menu key, or Shift+F10, opens it under the focused element, at its lower left corner; an
+# item chosen runs and closes the menu.
+focus ctx-message
+key F10 shift
+settle
+expect ctx-menu y = 347
+expect ctx-menu x > 813
+expect ctx-menu x < 814
+press ctx-menu:1
+settle
+expect-missing ctx-menu
+expect ctx-last text = "Last: Copy text"
+key ContextMenu
+settle
+expect ctx-menu role = menu
+key Escape
+settle
+
+# A press outside closes a menu and a secondary click outside does too, with nothing else done.
+secondary-press-at 900 300
+settle
+secondary-press-at 500 140
+settle
+expect-missing ctx-menu
+
+# A field with no menu of its own has Cut, Copy, Paste and Select All, at the pointer: with the
+# text selected and the pointer in it, Copy puts the selection on the clipboard.
+focus ctx-field
+select-all
+secondary-press-at 896 377
+settle
+expect weft-field-menu role = menu
+expect weft-field-menu x = 896
+expect weft-field-menu:4 label = "Select All"
+snapshot overlays-field-menu-light
+press weft-field-menu:1
+settle
+expect-missing weft-field-menu
+expect-clipboard Select some of this text
+expect ctx-field focused = true
 
 dark on
 settle

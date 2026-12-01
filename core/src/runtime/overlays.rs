@@ -24,7 +24,7 @@ pub(super) struct Layer<S> {
     dismiss: Option<Handler<S>>,
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// Lifts the overlays out of the tree the view made to the end of its root, in the order
     /// they were written, and adds the tooltip the pointer has waited for.
     pub(super) fn add_overlays(&mut self, root: &mut El<S>) {
@@ -36,6 +36,9 @@ impl<S> Runtime<S> {
                 el.props.key = Some(Key::from(format!("overlay#{n}")));
             }
             root.children.push(el);
+        }
+        if let Some(menu) = self.field_menu_el() {
+            root.children.push(menu);
         }
         if let Some(tip) = self.tip_el() {
             root.children.push(tip);
@@ -363,7 +366,9 @@ fn place_one<S>(
             width: AvailableSpace::MaxContent,
             height: AvailableSpace::MaxContent,
         };
-        solve(&mut tree, root, open, nodes, caches, fonts, stats, mono);
+        solve(
+            &mut tree, root, open, nodes, caches, fonts, stats, mono, None,
+        );
         let most = nodes[i].props.max_w.map_or(max.w, |w| w.min(max.w));
         if tree.layout(root).expect("the root was placed").size.width >= most - 0.01 {
             // Held to its most width: its text was measured on one line and the height that
@@ -372,7 +377,9 @@ fn place_one<S>(
             let mut style = tree.style(root).expect("the root has a style").clone();
             style.size.width = tf::Dimension::length(most);
             tree.set_style(root, style).expect("the root is there");
-            solve(&mut tree, root, open, nodes, caches, fonts, stats, mono);
+            solve(
+                &mut tree, root, open, nodes, caches, fonts, stats, mono, None,
+            );
         }
         let l = tree.layout(root).expect("the root was placed");
         let size = Size::new(l.size.width, l.size.height);
@@ -400,6 +407,7 @@ fn place_one<S>(
                 i,
                 rect.origin(),
                 &ids,
+                None,
             );
             return side;
         }

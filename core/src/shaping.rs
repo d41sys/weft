@@ -21,6 +21,13 @@ pub struct Stats {
     pub memos_run: u64,
     /// Times the elements were placed (flex layout of the whole tree).
     pub layouts_run: u64,
+    /// Nodes of the flex layout made for kept nodes that had none: new ones.
+    pub layout_nodes_built: u64,
+    /// Nodes of the flex layout that were updated because their style, children or text were
+    /// not what they had.
+    pub layout_nodes_changed: u64,
+    /// Nodes of the flex layout dropped because their node was gone, or out of the layout.
+    pub layout_nodes_dropped: u64,
     /// Texts handed to the font system to be shaped and broken into lines.
     pub texts_shaped: u64,
     /// Display lists built.

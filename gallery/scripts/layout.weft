@@ -54,3 +54,40 @@ snapshot layout-light
 dark on
 settle
 snapshot layout-dark
+
+# Margin, self-alignment and stacking, at the bottom of the right column (the window is made
+# tall to show them). The margin is room outside the box: b is 16 to the right of a's end and 12
+# down, c has 8 all round, and the well is as tall as the tallest with its margins (48, c's).
+dark off
+size 1100 1400
+settle
+expect margin-well h = 74
+expect margin-a x = 698
+expect margin-a y = 983
+expect margin-b x = 754
+expect margin-b y = 995
+expect margin-c x = 802
+expect margin-c y = 991
+expect margin-a w = 40
+
+# Each box of a row chooses its place on the cross axis, whatever the row says (start): the
+# row is 84 tall, the boxes 24, and the last stretches.
+expect self-start y = 1086
+expect self-center y = 1116
+expect self-end y = 1146
+expect self-stretch h = 84
+
+# Overlapping boxes (b and c are pulled 24 px left over the one before): the later is over where
+# they meet, and the pointer finds it; with a z-index of 1 on the first, the first is.
+expect stack-b x = 738
+expect lifted-b x = 920
+move 750 1250
+expect stack-b hovered = true
+expect stack-a hovered = false
+move 932 1250
+expect lifted-a hovered = true
+expect lifted-b hovered = false
+move 700 1250
+expect stack-a hovered = true
+move 1090 20
+snapshot layout-margins-light

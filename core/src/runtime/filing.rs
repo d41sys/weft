@@ -22,7 +22,7 @@ pub(super) struct FileDrag {
     pub(super) over: Vec<NodeId>,
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// Sets where the answers of the file panels go: `Act::open_panel` and `Act::save_panel`
     /// return at once, and what the person chose, or that they cancelled, comes here later,
     /// tagged with what the panel was asked for.

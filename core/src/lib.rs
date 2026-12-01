@@ -142,8 +142,8 @@ pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
 pub use drops::{DropEvent, DropPhase};
 pub use el::{
-    Align, Cursor, DragEvent, DragPhase, Edges, El, Justify, Key, KeyEvent, Mods, Role, Shadow,
-    WheelEvent, col, el, memo, row, text, wrap_row,
+    Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
+    Mods, Role, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
 };
 pub use field::{FieldSelection, text_area, text_field};
 pub use files::{FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions};
@@ -156,7 +156,7 @@ pub use motion::{Repeat, Transition};
 pub use nav::Nav;
 pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
-pub use popup::{MenuItem, SelectOption, menu, select};
+pub use popup::{MenuItem, SelectOption, context_menu, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, Span, rich, span};
 pub use runtime::{AppRequest, HotKeyId, Runtime};
@@ -169,8 +169,8 @@ pub use theme::{
     Code, ColorExt, Colors, Margin, Motion, Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows,
     Spacing, SpringSpec, TextSize, Theme, Type, Weights,
 };
-pub use weft_base::{Color, Point, Rect, Size, TextAlign};
-pub use weft_gfx::{DisplayList, ImageData, RgbaImage};
+pub use weft_base::{BlendMode, Color, Point, Rect, Size, TextAlign};
+pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, WindowId,
     WindowLevel, WindowOptions, WindowPlace,
@@ -180,7 +180,7 @@ pub use window::Window;
 use weft_platform::Scene;
 use weft_text::FontSystem;
 
-impl<S> Scene for Runtime<S> {
+impl<S: 'static> Scene for Runtime<S> {
     fn resize(&mut self, size: Size, scale: f32) {
         Runtime::resize(self, (size.w, size.h), scale);
     }
@@ -211,6 +211,10 @@ impl<S> Scene for Runtime<S> {
 
     fn pointer_up(&mut self, at: Point) {
         Runtime::pointer_up(self, at.x, at.y);
+    }
+
+    fn context_click(&mut self, at: Point, _mods: Mods) {
+        Runtime::context_click(self, at.x, at.y);
     }
 
     fn wheel(&mut self, at: Point, dx: f32, dy: f32) {

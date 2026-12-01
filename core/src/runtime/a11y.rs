@@ -49,7 +49,7 @@ struct Walk<'a, S> {
 /// The box and the transforms of a node as the layout leaves it: motion that is on its way
 /// does not move what the tools see, which would send the node on every frame of it.
 fn laid<S>(n: &Kept<S>, acc: &Transform) -> (Rect, Transform, Transform) {
-    let mut xf = motion::transform(n.rect, n.props.translate, n.props.scale);
+    let mut xf = motion::transform(n.rect, n.props.translate, n.props.scale, n.props.rotate);
     // Where a sticky node is kept, and where a held one is, is where a tool finds them.
     let (dx, dy) = n.carried();
     if dx != 0.0 || dy != 0.0 {
@@ -70,7 +70,7 @@ fn laid<S>(n: &Kept<S>, acc: &Transform) -> (Rect, Transform, Transform) {
     (r, to_window, inner)
 }
 
-impl<S> Walk<'_, S> {
+impl<S: 'static> Walk<'_, S> {
     fn bounds(&self, r: Rect) -> AkRect {
         let s = self.scale;
         AkRect {
@@ -459,7 +459,7 @@ impl<S> Walk<'_, S> {
     }
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// The text of field `fi` as shown, its runs, and where the layout's top left is in the
     /// window. `inner` carries what is in the field to the window.
     fn field_runs(&self, fi: usize, inner: &Transform) -> (String, Vec<a11y::Run>, Point) {

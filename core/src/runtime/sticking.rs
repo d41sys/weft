@@ -6,7 +6,7 @@ use super::Runtime;
 /// Less than this is no move.
 const EPSILON: f32 = 0.01;
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     /// Works out how far each sticky node is from its place. True when one moved.
     pub(super) fn update_sticky(&mut self) -> bool {
         let count = self.nodes.len();

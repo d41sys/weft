@@ -2,12 +2,12 @@
 //! shortcuts in the right column, a select, and tooltips that wait for the pointer.
 
 use weft::{
-    Cross, Cx, MenuItem, Placement, Role, Side, Theme, col, el, list, menu, overlay, row, select,
-    text,
+    Cross, Cx, MenuItem, Placement, Role, Side, Theme, col, context_menu, el, list, menu, overlay,
+    row, select, text, text_field,
 };
 
 use crate::Gallery;
-use crate::kit::{Kind, View, button, caption, section, tag};
+use crate::kit::{Kind, View, button, caption, input, section, tag};
 
 /// The options of the select.
 const FRUIT: [&str; 5] = ["Apple", "Banana", "Cherry", "Damson", "Elderberry"];
@@ -154,6 +154,78 @@ fn menus(s: &Gallery, cx: &Cx) -> View {
     )
 }
 
+/// The menu of an element at the pointer: a right click, Ctrl+click, the Menu key or Shift+F10 on
+/// the message; a field has one by itself.
+fn context(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let c = &t.colors;
+    let mut message = col()
+        .key("ctx-message")
+        .focusable()
+        .pad(t.spacing.s3)
+        .gap(t.spacing.s1)
+        .fill(c.sunken)
+        .border(1.0, c.line)
+        .radius(t.radii.medium)
+        .on_context_menu(|s: &mut Gallery, ev| s.context = Some(ev.at))
+        .child(
+            text("Right-click this message")
+                .font_size(t.text.sm.size)
+                .color(c.text_body),
+        )
+        .child(tag(t, "or Ctrl+click, or focus it and press the Menu key"));
+    if let Some(at) = s.context {
+        let say = |what: &'static str| move |s: &mut Gallery| s.context_last = what.to_string();
+        message = message.child(context_menu(
+            cx,
+            "ctx-menu",
+            at,
+            vec![
+                MenuItem::new("Reply").on_press(say("Reply")),
+                MenuItem::new("Copy text").on_press(say("Copy text")),
+                MenuItem::separator(),
+                MenuItem::new("Delete").on_press(say("Delete")),
+            ],
+            |s: &mut Gallery| s.context = None,
+        ));
+    }
+    section(
+        t,
+        "Context menu",
+        col()
+            .gap(t.spacing.s3)
+            .child(message)
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(weft::Align::Center)
+                    .child(
+                        input(
+                            t,
+                            text_field("ctx-field")
+                                .value(&s.context_field)
+                                .on_change(|s: &mut Gallery, _, v| s.context_field = v.to_string()),
+                        )
+                        .w(180.0),
+                    )
+                    .child(
+                        text(if s.context_last.is_empty() {
+                            "Last: nothing".to_string()
+                        } else {
+                            format!("Last: {}", s.context_last)
+                        })
+                        .key("ctx-last")
+                        .font_size(t.text.sm.size)
+                        .color(c.text_muted),
+                    ),
+            )
+            .child(caption(
+                t,
+                "A field has Cut, Copy, Paste and Select All unless the app gives it a menu.",
+            )),
+    )
+}
+
 fn tooltips(t: &Theme) -> View {
     let quiet = |key: &str, label: &str| button(t, key, label, Kind::Quiet, false, |_, _| {});
     section(
@@ -261,7 +333,13 @@ pub fn overlays(s: &Gallery, cx: &Cx) -> View {
         .grow(1.0)
         .gap(t.spacing.s4)
         .child(popovers(s, t))
-        .child(menus(s, cx))
+        .child(
+            row()
+                .gap(t.spacing.s4)
+                .align(weft::Align::Start)
+                .child(menus(s, cx).grow(1.0))
+                .child(context(s, cx).grow(1.0)),
+        )
         .child(
             row()
                 .gap(t.spacing.s4)

@@ -42,7 +42,7 @@ pub(crate) struct Grab {
 /// A scroll view settles in at most this many layouts that ask for the next.
 const ROW_TRIES: u8 = 8;
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     // ---- What there is ----
 
     /// The nearest node at or above `i` that scrolls.
@@ -452,9 +452,13 @@ impl<S> Runtime<S> {
             if cn.leaving || cn.props.overlay.is_some() {
                 continue;
             }
-            content.0 = content.0.max(f64::from(cn.rect.right()) - ox);
+            content.0 = content
+                .0
+                .max(f64::from(cn.rect.right() + cn.props.margin.right) - ox);
             if by_rows.is_none() {
-                content.1 = content.1.max(f64::from(cn.rect.bottom()) - oy);
+                content.1 = content
+                    .1
+                    .max(f64::from(cn.rect.bottom() + cn.props.margin.bottom) - oy);
             }
         }
         content.0 += f64::from(p[1]);

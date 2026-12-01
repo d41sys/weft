@@ -4,9 +4,10 @@ use std::ops::Range;
 
 use crate::el::{Align, Key};
 use crate::files::{OpenOptions, SaveOptions};
+use crate::keep::NodeId;
 use crate::theme::{SchemeChoice, Theme};
 use crate::window::{Opening, Window};
-use weft_platform::{ClipboardItem, WindowId};
+use weft_platform::{ClipboardItem, EditCommand, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
 #[derive(Clone, Debug, PartialEq)]
@@ -35,6 +36,8 @@ pub(crate) enum Request {
     ShowMain,
     BringForward(WindowId),
     Badge(Option<String>),
+    CloseFieldMenu,
+    FieldEdit(NodeId, EditCommand),
     Frame,
 }
 
@@ -307,6 +310,16 @@ impl Act {
         let label = label.into();
         self.requests
             .push(Request::Badge((!label.is_empty()).then_some(label)));
+    }
+
+    /// Closes the menu of a text field the runtime opened (the menu's own items use it).
+    pub(crate) fn close_field_menu(&mut self) {
+        self.requests.push(Request::CloseFieldMenu);
+    }
+
+    /// Does an edit command to the text field with this node id (the menu's own items use it).
+    pub(crate) fn field_edit(&mut self, id: NodeId, command: EditCommand) {
+        self.requests.push(Request::FieldEdit(id, command));
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a

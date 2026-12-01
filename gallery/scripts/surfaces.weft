@@ -32,3 +32,22 @@ settle
 expect inset-top w = 72
 expect inset-all h = 48
 snapshot surfaces-inset-light
+
+# Gradients, frosted glass, blend and transforms sit at the bottom of the columns (the window is
+# made taller still). Layout does not see a transform: the bounds a tool reads are those of the
+# box as drawn, so a box turned 20° is as wide as 44 cos 20° + 28 sin 20° = 50.9 px, and one
+# scaled 1.4 across is 36 * 1.4 = 50.4.
+dark off
+size 1100 1500
+settle
+expect grad-linear w = 96
+expect grad-linear h = 64
+expect grad-radial w = 96
+expect glass-clear w = 96
+expect glass-blurred h = 44
+expect blend-multiply w = 56
+expect turn-rotated w > 50
+expect turn-rotated w < 51.5
+expect turn-scaled w > 50
+expect turn-scaled w < 51
+snapshot surfaces-effects-light

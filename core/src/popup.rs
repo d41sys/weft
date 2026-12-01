@@ -10,7 +10,7 @@ use crate::icon::{Builtin, icon};
 use crate::nav::Nav;
 use crate::overlay::overlay;
 use crate::place::{Cross, Placement, Side};
-use weft_base::Color;
+use weft_base::{Color, Point, Rect};
 
 type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
 
@@ -129,17 +129,69 @@ pub fn menu<S: 'static>(
     items: Vec<MenuItem<S>>,
     close: impl Fn(&mut S) + 'static,
 ) -> El<S> {
+    menu_at(
+        cx,
+        key.into(),
+        Opens::Under(anchor.into()),
+        items,
+        Rc::new(move |s, _| close(s)),
+    )
+}
+
+/// A menu that opens at a point in the window, its top left corner there (it moves as far as it
+/// takes to be inside the window, and goes above the point when there is no room under it): the
+/// context menu of an element, at the `at` of its `ContextEvent`. It is the same as [`menu`] in
+/// what it does with keys, presses, `close` and the focus.
+pub fn context_menu<S: 'static>(
+    cx: &Cx,
+    key: impl Into<Key>,
+    at: Point,
+    items: Vec<MenuItem<S>>,
+    close: impl Fn(&mut S) + 'static,
+) -> El<S> {
+    menu_at(
+        cx,
+        key.into(),
+        Opens::At(at),
+        items,
+        Rc::new(move |s, _| close(s)),
+    )
+}
+
+/// What a menu opens against.
+pub(crate) enum Opens {
+    /// Under the element with this key.
+    Under(Key),
+    /// At a point in the window.
+    At(Point),
+}
+
+/// The menu both builders make; `close` also gets the window to act on.
+pub(crate) fn menu_at<S: 'static>(
+    cx: &Cx,
+    key: Key,
+    opens: Opens,
+    items: Vec<MenuItem<S>>,
+    close: Rc<dyn Fn(&mut S, &mut Act)>,
+) -> El<S> {
     let t = cx.theme();
-    let key: Key = key.into();
-    let close: Rc<dyn Fn(&mut S)> = Rc::new(close);
     let list = overlay()
         .key(key.clone())
         .role(Role::Menu)
-        .anchor(anchor)
-        .placement(Placement::default().side(Side::Bottom).cross(Cross::Start))
         .arrow_nav(Nav::Vertical);
+    let list = match opens {
+        Opens::Under(anchor) => list
+            .anchor(anchor)
+            .placement(Placement::default().side(Side::Bottom).cross(Cross::Start)),
+        Opens::At(at) => list.anchor_rect(Rect::new(at.x, at.y, 0.0, 0.0)).placement(
+            Placement::default()
+                .side(Side::Bottom)
+                .cross(Cross::Start)
+                .gap(0.0),
+        ),
+    };
     let shut = Rc::clone(&close);
-    let list = list.on_dismiss(move |s| shut(s));
+    let list = list.on_dismiss_with(move |s, a| shut(s, a));
     let mut panel = panel::<S>(cx);
     let mut have_check = false;
     let mut shown = Vec::new();
@@ -200,7 +252,7 @@ pub fn menu<S: 'static>(
         let shut = Rc::clone(&close);
         let action = item.on_press;
         row = row.on_press_with(move |s, a| {
-            shut(s);
+            shut(s, a);
             if let Some(h) = &action {
                 h(s, a);
             }

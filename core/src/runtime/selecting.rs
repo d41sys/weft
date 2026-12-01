@@ -102,7 +102,7 @@ enum Item {
     },
 }
 
-impl<S> Runtime<S> {
+impl<S: 'static> Runtime<S> {
     // ---- What there is ----
 
     fn flags(&self) -> Flags {
