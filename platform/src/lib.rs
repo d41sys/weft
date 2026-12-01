@@ -102,6 +102,7 @@ pub use appid::{app_id, set_app_id};
 /// The device and queue offscreen pictures are drawn with, shared by the whole process (see
 /// `render_image`): for code that keeps a `weft_gfx::Renderer` across frames. `Err` when there is
 /// no GPU.
+#[cfg(not(target_family = "wasm"))]
 pub fn shared_headless_device() -> Result<(&'static wgpu::Device, &'static wgpu::Queue), String> {
     let gpu = gpu::Gpu::shared_headless()?;
     Ok((&gpu.device, &gpu.queue))

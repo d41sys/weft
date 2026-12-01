@@ -2,6 +2,8 @@
 //!
 //! These draw with the machine's GPU; on one with none they say so and pass.
 
+#![cfg(not(target_family = "wasm"))]
+
 use std::sync::Arc;
 
 use weft_base::{Color, Point, Radii, Rect, Size, Transform};
