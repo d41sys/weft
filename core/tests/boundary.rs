@@ -21,7 +21,9 @@ fn no_crate_but_the_platform_and_the_text_engine_names_a_system_api() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let banned = ["objc2", "core_foundation", "core_text", "target_os"];
     let mut found = Vec::new();
-    for krate in ["base", "anim", "edit", "gfx", "md", "core", "gallery"] {
+    for krate in [
+        "base", "anim", "edit", "gfx", "md", "kit", "core", "gallery",
+    ] {
         let mut files = Vec::new();
         sources(&root.join(krate).join("src"), &mut files);
         for file in files {
