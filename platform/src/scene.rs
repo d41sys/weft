@@ -16,10 +16,11 @@ use weft_text::FontSystem;
 use winit::application::ApplicationHandler;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::keyboard::{Key, ModifiersState, NamedKey};
+use winit::keyboard::{Key, ModifiersState, NamedKey, PhysicalKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId as WinitId};
 
 use crate::a11y::{HostEvent, Tool};
+use crate::browser;
 use crate::chrome::{self, Limits, MaterialRegion, WindowInfo};
 use crate::chrome_sys::{self, Materials};
 use crate::dock::{self, StatusItem};
@@ -703,7 +704,7 @@ fn apple_keys() -> bool {
 /// systems whose Control is the key of shortcuts, a letter typed with AltGr (which they report
 /// as Control and Alt held together) is text and not a shortcut.
 fn key_event(event: &winit::event::KeyEvent, held: Mods) -> Option<KeyEvent> {
-    let key = key_name(&event.logical_key)?;
+    let key = key_name(&event.logical_key, event.text.as_deref())?;
     let mut mods = held;
     if !apple_keys()
         && mods.cmd
@@ -716,14 +717,21 @@ fn key_event(event: &winit::event::KeyEvent, held: Mods) -> Option<KeyEvent> {
         mods.cmd = false;
         mods.alt = false;
     }
+    let key = match event.physical_key {
+        PhysicalKey::Code(code) if mods.cmd || mods.ctrl => {
+            browser::chord_key(key, &format!("{code:?}"), mods)
+        }
+        _ => key,
+    };
     Some(KeyEvent { key, mods })
 }
 
 /// The name a key goes by in a `KeyEvent`; `None` for keys with no name (dead keys, unknown).
-fn key_name(key: &Key) -> Option<String> {
+/// `text` is what the press typed: the space bar types a joiner on some layouts.
+fn key_name(key: &Key, text: Option<&str>) -> Option<String> {
     match key {
         Key::Character(s) => Some(s.to_string()),
-        Key::Named(NamedKey::Space) => Some("Space".to_string()),
+        Key::Named(NamedKey::Space) => Some(browser::space_name(text)),
         // What an input method took: its text comes as `Ime` events.
         Key::Named(NamedKey::Process) => None,
         Key::Named(n) => Some(format!("{n:?}")),

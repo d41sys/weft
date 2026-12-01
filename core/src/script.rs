@@ -30,6 +30,9 @@
 //! focus switch              # give the focus to the element with this key
 //! dblclick 40 60            # two clicks in a row (a word is selected); tripleclick: three
 //! shift-click 90 60         # a click with Shift held (grows a field's selection)
+//! click-letter 3 left       # a click on the left (or `right`) part of the letter at this place
+//!                           # (UTF-16 units) of the text of the focused field, wherever the line
+//!                           # draws it: on either text engine, with Arabic and Latin mixed
 //! paste some text           # puts the text into the focused field, as a paste does
 //! paste-html <p>Hi</p>      # the clipboard holds only this HTML, and it is pasted: a field takes
 //!                           # its text
@@ -485,6 +488,7 @@ enum Cmd {
     Key(KeyEvent),
     Type(String),
     DoubleClick(f32, f32),
+    ClickLetter(usize, bool),
     TripleClick(f32, f32),
     ShiftClick(f32, f32),
     ImePreedit(String),
@@ -801,6 +805,19 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 "dblclick" => Cmd::DoubleClick(x, y),
                 "tripleclick" => Cmd::TripleClick(x, y),
                 _ => Cmd::ShiftClick(x, y),
+            }
+        }
+        "click-letter" => {
+            let at = w.index("the place of the letter, in UTF-16 units")?;
+            let side = w.word("`left` or `right`")?;
+            w.end()?;
+            match side {
+                "left" | "right" => Cmd::ClickLetter(at, side == "left"),
+                other => {
+                    return Err(format!(
+                        "`click-letter` takes `left` or `right`, not `{other}`"
+                    ));
+                }
             }
         }
         "ime-preedit" => Cmd::ImePreedit(rest_text(rest, name)?),
@@ -1341,6 +1358,18 @@ fn execute<S: 'static>(
         Cmd::DoubleClick(x, y) => {
             rt.press_at_with(*x, *y, 1, Mods::default());
             rt.press_at_with(*x, *y, 2, Mods::default());
+        }
+        Cmd::ClickLetter(at, left) => {
+            let Some(r) = rt.ime_rect(*at..*at + 1) else {
+                return Err(NO_FIELD.into());
+            };
+            // A fifth of the way in from the side the click is meant for.
+            let x = if *left {
+                r.x + r.w * 0.2
+            } else {
+                r.right() - r.w * 0.2
+            };
+            rt.press_at(x, r.y + r.h / 2.0);
         }
         Cmd::TripleClick(x, y) => {
             for clicks in 1..=3 {

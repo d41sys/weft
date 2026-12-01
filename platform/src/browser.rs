@@ -26,6 +26,8 @@ pub(crate) fn is_apple(platform: &str) -> bool {
 pub(crate) struct DomKey<'a> {
     /// `KeyboardEvent.key`.
     pub key: &'a str,
+    /// `KeyboardEvent.code`: the key's place on the board (`"KeyZ"`), whatever the layout.
+    pub code: &'a str,
     pub ctrl: bool,
     pub alt: bool,
     pub shift: bool,
@@ -73,7 +75,60 @@ pub(crate) fn key_event(k: &DomKey, apple: bool) -> Option<KeyEvent> {
         mods.cmd = false;
         mods.alt = false;
     }
+    let key = chord_key(key, k.code, mods);
     Some(KeyEvent { key, mods })
+}
+
+/// The Latin letter or digit of the key at `code` (`"KeyZ"` is `z`, `"Digit4"` is `4`), which
+/// is the same place on every layout: what a chord is named by when the layout has no such
+/// letter. The names are those of the web's `KeyboardEvent.code`, which winit's `KeyCode`
+/// prints as well.
+pub(crate) fn latin_at(code: &str) -> Option<char> {
+    let name = code
+        .strip_prefix("Key")
+        .or_else(|| code.strip_prefix("Digit"))?;
+    let mut chars = name.chars();
+    let c = chars.next()?;
+    (chars.next().is_none() && c.is_ascii_alphanumeric()).then(|| c.to_ascii_lowercase())
+}
+
+/// What a key is called when it is held with the shortcut key or Control: a letter of another
+/// script (Ctrl+Я on a Russian layout, Ctrl+ש on a Hebrew one) is the Latin letter in the same
+/// place of the board, so that Ctrl+Z is undo and Ctrl+C is copy on every layout. A key that
+/// is typed as text (no shortcut key or Control held), a punctuation mark and a Latin letter
+/// (with or without marks) keep their names.
+pub(crate) fn chord_key(key: String, code: &str, mods: Mods) -> String {
+    if !(mods.cmd || mods.ctrl) {
+        return key;
+    }
+    let mut chars = key.chars();
+    let (Some(c), None) = (chars.next(), chars.next()) else {
+        return key;
+    };
+    // Latin letters with marks (é, ñ) are letters of their own on the layouts that have them.
+    if (c as u32) <= 0x024F || !c.is_alphabetic() {
+        return key;
+    }
+    match latin_at(code) {
+        Some(latin) => {
+            if mods.shift {
+                latin.to_ascii_uppercase().to_string()
+            } else {
+                latin.to_string()
+            }
+        }
+        None => key,
+    }
+}
+
+/// The name of the space bar when it types something else (`text`): the Shift+Space of a layout
+/// that types a zero-width joiner or a no-break space is that character, which a field puts in
+/// its text, and not a space.
+pub(crate) fn space_name(text: Option<&str>) -> String {
+    match text {
+        Some(t) if t != " " && !t.is_empty() && !t.chars().any(char::is_control) => t.to_string(),
+        _ => "Space".to_string(),
+    }
 }
 
 /// Whether the chord is a paste. The page's clipboard is read for it before the scene hears it
@@ -323,6 +378,59 @@ mod tests {
         for none in ["Dead", "Unidentified", "Process", ""] {
             assert_eq!(name(none), None, "{none:?}");
         }
+    }
+
+    #[test]
+    fn a_chord_with_a_letter_of_another_script_is_named_by_its_place_on_the_board() {
+        let ctrl = Mods {
+            cmd: true,
+            ..Mods::default()
+        };
+        let shifted = Mods {
+            cmd: true,
+            shift: true,
+            ..Mods::default()
+        };
+        // Ctrl+Я on a Russian layout is on the Z key; Ctrl+Ж is on the semicolon, which has no
+        // letter and keeps its own.
+        assert_eq!(chord_key("я".into(), "KeyZ", ctrl), "z");
+        assert_eq!(chord_key("Я".into(), "KeyZ", shifted), "Z");
+        assert_eq!(chord_key("ש".into(), "KeyA", ctrl), "a");
+        assert_eq!(chord_key("ж".into(), "Semicolon", ctrl), "ж");
+        // Latin, digits, punctuation and text keep their names; so does a key with no chord.
+        assert_eq!(
+            chord_key("z".into(), "KeyY", ctrl),
+            "z",
+            "a Z key that is Y"
+        );
+        assert_eq!(
+            chord_key("é".into(), "Digit2", ctrl),
+            "é",
+            "a Latin letter with a mark"
+        );
+        assert_eq!(chord_key("，".into(), "Comma", ctrl), "，");
+        assert_eq!(chord_key("я".into(), "KeyZ", Mods::default()), "я");
+        assert_eq!(
+            chord_key("ArrowLeft".into(), "ArrowLeft", ctrl),
+            "ArrowLeft"
+        );
+        let k = DomKey {
+            key: "я",
+            code: "KeyZ",
+            ctrl: true,
+            ..DomKey::default()
+        };
+        assert_eq!(key_event(&k, false).unwrap().key, "z");
+    }
+
+    #[test]
+    fn a_space_that_types_a_joiner_is_the_joiner() {
+        assert_eq!(space_name(Some(" ")), "Space");
+        assert_eq!(space_name(None), "Space");
+        assert_eq!(space_name(Some("")), "Space");
+        assert_eq!(space_name(Some("\u{200D}")), "\u{200D}");
+        assert_eq!(space_name(Some("\u{A0}")), "\u{A0}");
+        assert_eq!(space_name(Some("\t")), "Space");
     }
 
     #[test]

@@ -105,7 +105,7 @@ generic @0,0,1100,1300 hov
     heading @37,777,806,19 t="Carets"
     generic @37,808,806,99
      text @37,808,806,32 t="The arrow keys go the way they point on the screen: in the Arabic the left arrow moves on through the letters, and across a run of English the caret follows what is seen."
-     textbox #rtl-field @37,848,806,37 v="مرحبا بالعالم, hello world 123" sel=[15,15] caret=15 tab sc=0,0,0,0 end
+     textbox #rtl-field @37,848,806,37 v="مرحبا بالعالم, hello world 123" sel=[30,30] caret=30 tab sc=0,0,0,0 end
      text @37,893,806,14 t="text_field"
    generic @20,940,840,226
     heading @37,957,806,19 t="The whole window"
