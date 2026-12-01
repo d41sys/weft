@@ -18,7 +18,7 @@ winit.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2.workspace = true
-objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSPasteboard", "NSPasteboardItem", "NSSpellChecker", "NSWorkspace"] }
+objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSApplication", "NSButton", "NSCell", "NSControl", "NSDockTile", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSScreen", "NSSpellChecker", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace"] }
 objc2-foundation = { workspace = true, features = ["NSString", "NSRange", "NSGeometry", "NSArray", "NSData"] }
 
 [lints]

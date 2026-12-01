@@ -7,6 +7,7 @@
 
 use weft_base::Point;
 use weft_edit::{EditBuffer, LineNav};
+use weft_platform::EditCommand;
 
 use super::Runtime;
 use crate::el::{KeyEvent, Mods};
@@ -183,6 +184,71 @@ impl<S> Runtime<S> {
             }
         }
         true
+    }
+
+    /// Does what a menu item says (Undo, Redo, Cut, Copy, Paste, Select All) to the text field
+    /// that has the focus; with none, Copy copies the selected text outside fields and Select All
+    /// selects it. True when it did something. Nothing is done while an input method composes in
+    /// the field: the keys belong to it.
+    pub fn edit(&mut self, command: EditCommand) -> bool {
+        self.ensure_layout();
+        let done = match self.focused_field() {
+            Some(fi) => {
+                let composing = self.nodes[fi]
+                    .field
+                    .as_deref()
+                    .is_some_and(|f| f.buf.is_composing());
+                !composing
+                    && self.field_intent(
+                        fi,
+                        match command {
+                            EditCommand::Undo => Intent::Undo,
+                            EditCommand::Redo => Intent::Redo,
+                            EditCommand::Cut => Intent::Cut,
+                            EditCommand::Copy => Intent::Copy,
+                            EditCommand::Paste => Intent::Paste,
+                            EditCommand::SelectAll => Intent::SelectAll,
+                        },
+                    )
+            }
+            None => match command {
+                EditCommand::Copy => self.copy_selected(false),
+                EditCommand::SelectAll => self.select_all_content(),
+                _ => false,
+            },
+        };
+        self.settle_focus();
+        done
+    }
+
+    /// Whether `edit` would do something: what enables the item of a menu. Undo and Redo ask
+    /// for a history to go back or forward in, Cut and Paste for a field that can be changed, Cut
+    /// and Copy for text selected (a secret is never copied), Select All for a field or text
+    /// that can be selected.
+    pub fn can_edit(&mut self, command: EditCommand) -> bool {
+        self.ensure_layout();
+        let Some(fi) = self.focused_field() else {
+            return match command {
+                EditCommand::Copy => self.selection.as_ref().is_some_and(|s| !s.is_empty()),
+                EditCommand::SelectAll => true,
+                _ => false,
+            };
+        };
+        let Some(buf) = self.nodes[fi].field.as_deref().map(|f| &f.buf) else {
+            return false;
+        };
+        if buf.is_composing() {
+            return false;
+        }
+        let editable = self.editable_field() == Some(fi);
+        match command {
+            EditCommand::Undo => editable && buf.can_undo(),
+            EditCommand::Redo => editable && buf.can_redo(),
+            EditCommand::Cut => editable && buf.copy().is_some(),
+            EditCommand::Copy => buf.copy().is_some(),
+            EditCommand::Paste => editable,
+            EditCommand::SelectAll => true,
+        }
     }
 
     /// Types `text` into the field that has the focus, as text from the keyboard: grouped for

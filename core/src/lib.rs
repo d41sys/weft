@@ -72,6 +72,13 @@
 //! wraps, and a disabled element shows its tooltip. A [`Window`] is another window over its own
 //! state and view (`Act::open_window`, `Act::close_window`, `Act::close`), and
 //! `Runtime::register_hotkey` registers a chord of the system that works in any program.
+//! The application's menu bar and its item in the system's status bar are made from the state
+//! (`Runtime::set_menu_bar`, `Runtime::set_tray`, the builders of [`MenuBar`]): the
+//! items show the chords of the `Shortcuts`, and enabled and checked follow the state. The Edit
+//! items go to the field that has the focus. `Runtime::set_keep_running` keeps the app running
+//! with no window until `Act::quit`; `Act::set_badge` puts a count on the Dock icon. A `Window`
+//! can be a panel (`level`, `borderless`, `non_activating`, `place`, `close_on_focus_loss`) and
+//! have a colour scheme of its own.
 
 mod a11y;
 mod act;
@@ -86,6 +93,7 @@ mod icon;
 mod ime;
 mod keep;
 mod list;
+mod menubar;
 pub mod motion;
 mod nav;
 mod overlay;
@@ -119,6 +127,7 @@ pub use files::{FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, 
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use list::list;
+pub use menubar::{Command, EditCommand, Menu, MenuBar, MenuEntry, Standard, Tray};
 pub use motion::{Repeat, Transition};
 pub use nav::Nav;
 pub use overlay::overlay;
@@ -126,7 +135,7 @@ pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{MenuItem, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, Span, rich, span};
-pub use runtime::{HotKeyId, Runtime};
+pub use runtime::{AppRequest, HotKeyId, Runtime};
 pub use scroll::ScrollState;
 pub use select::CopySep;
 pub use shaping::Stats;
@@ -138,7 +147,10 @@ pub use theme::{
 };
 pub use weft_base::{Color, Point, Rect, Size, TextAlign};
 pub use weft_gfx::{DisplayList, ImageData, RgbaImage};
-pub use weft_platform::{CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, WindowId};
+pub use weft_platform::{
+    CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, WindowId, WindowLevel,
+    WindowOptions, WindowPlace,
+};
 pub use window::Window;
 
 use weft_platform::Scene;
@@ -315,6 +327,50 @@ impl<S> Scene for Runtime<S> {
     fn poll(&mut self) {
         self.run_proxied();
         Runtime::finish_spelling(self);
+    }
+
+    fn window_options(&self) -> weft_platform::WindowOptions {
+        Runtime::window_options(self).clone()
+    }
+
+    fn appearance(&self) -> Option<bool> {
+        match Runtime::scheme_choice(self) {
+            SchemeChoice::System => None,
+            SchemeChoice::Light => Some(false),
+            SchemeChoice::Dark => Some(true),
+        }
+    }
+
+    fn focus_changed(&mut self, focused: bool) {
+        Runtime::window_focus(self, focused);
+    }
+
+    fn lifetime(&self) -> weft_platform::Lifetime {
+        if Runtime::keeps_running(self) {
+            weft_platform::Lifetime::KeepRunning
+        } else {
+            weft_platform::Lifetime::QuitWithLastWindow
+        }
+    }
+
+    fn app_menu(&mut self) -> Option<weft_platform::MenuBar> {
+        Runtime::take_menu_bar(self)
+    }
+
+    fn tray(&mut self) -> Option<weft_platform::Tray> {
+        Runtime::take_tray(self)
+    }
+
+    fn menu_chosen(&mut self, id: u32) {
+        Runtime::menu_chosen(self, id);
+    }
+
+    fn edit(&mut self, command: EditCommand) -> bool {
+        Runtime::edit(self, command)
+    }
+
+    fn can_edit(&mut self, command: EditCommand) -> bool {
+        Runtime::can_edit(self, command)
     }
 }
 

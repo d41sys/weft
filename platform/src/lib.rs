@@ -17,6 +17,17 @@
 //! `Scene::attach_windows`; it hears of a closed window in `Scene::closed`. The host runs until the
 //! last window is closed.
 //!
+//! The first scene may give the host the application's menu bar (`Scene::app_menu`, a `MenuBar`
+//! of `Item`s the scene numbers and `Standard` items the system knows; the host calls
+//! `Scene::menu_chosen`), an item in the status bar (`Scene::tray`) and the Edit commands, which
+//! reach the window's view as `Scene::edit` and `Scene::can_edit`. `Scene::lifetime` lets the
+//! application run with no window (`Lifetime::KeepRunning`); a click on the Dock icon then opens
+//! the first window again, and `Windows::set_badge` and `Windows::quit` are the rest of what the
+//! application asks of the system. `Scene::window_options` makes a window a panel: a `WindowLevel`,
+//! no border, no activation, a `WindowPlace` such as the screen under the pointer
+//! (`screen_under`, `place_in`); `Scene::focus_changed` tells it when it loses the keys and
+//! `Scene::appearance` gives it a colour scheme of its own.
+//!
 //! `register_hotkey` registers a key chord with the system that works in any program, until the
 //! `HotKey` it returns is dropped.
 //!
@@ -31,12 +42,16 @@
 
 mod a11y;
 mod clipboard;
+mod dock;
 mod drive;
 mod files;
 mod gpu;
 mod hotkey;
 mod idle;
 mod input;
+mod lifetime;
+mod menu;
+mod panel;
 mod scene;
 mod spell;
 mod system;
@@ -48,7 +63,10 @@ pub use clipboard::{
 };
 pub use files::{OpenOptions, SaveOptions, open_panel, open_url, save_panel, url_is_openable};
 pub use hotkey::{HotKey, register_hotkey};
-pub use scene::{Cursor, KeyEvent, Mods, Scene, Waker, render_image, run_scene};
+pub use lifetime::Lifetime;
+pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};
+pub use panel::{Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_in, screen_under};
+pub use scene::{Cursor, EditCommand, KeyEvent, Mods, Scene, Waker, render_image, run_scene};
 pub use spell::{spell_check, spell_suggest};
 pub use system::{
     clipboard_read, clipboard_read_text, clipboard_read_without_picture, clipboard_write,

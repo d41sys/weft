@@ -115,6 +115,7 @@ impl<S> Runtime<S> {
         self.shortcut_labels = table.labels();
         self.shortcuts = Some(table);
         self.view_stale = true;
+        self.app.stale = true;
     }
 
     pub(super) fn shortcut_action(&self, ev: &KeyEvent) -> Option<Rc<dyn Fn(&mut S, &mut Act)>> {

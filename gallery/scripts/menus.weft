@@ -1,0 +1,83 @@
+# The menu bar: the app's own items sit among the system's, show the chords of the shortcuts,
+# run what the shortcuts run, follow the state (the check mark on Grid), and the Edit items go
+# to the field that has the focus, enabled only when they can be done. The runtime has no window
+# here, so the script chooses from the bar the way a person would.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/menus.weft
+size 1100 900
+press nav-files
+settle
+
+# What the bar has, and the chord of each.
+expect-menu "weft gallery/About weft gallery" enabled
+expect-menu "weft gallery/Settings…" enabled
+expect-menu "weft gallery/Quit weft gallery" enabled
+expect-menu "File/New" enabled
+expect-menu "Window/Close Window" enabled
+expect-menu "Window/No Such Item" missing
+expect-menu-chord "weft gallery/Settings…" ⌘,
+expect-menu-chord "weft gallery/Quit weft gallery" ⌘Q
+expect-menu-chord "File/New" ⌘N
+expect-menu-chord "File/Open…" ⌘O
+expect-menu-chord "View/Grid" ⌘G
+expect-menu-chord "Edit/Copy" ⌘C
+expect-menu-chord "Window/Close Window" ⌘W
+
+# An item runs what its shortcut runs.
+expect shortcut-last text = "Last: nothing"
+menu "File/New"
+expect shortcut-last text = "Last: New"
+menu "File/Open…"
+expect shortcut-last text = "Last: Open"
+menu "weft gallery/Settings…"
+expect shortcut-last text = "Last: Settings"
+
+# The check mark follows the state, whichever way it changed.
+expect-menu "View/Grid" unchecked
+menu "View/Grid"
+expect-menu "View/Grid" checked
+expect shortcut-last text = "Last: Grid"
+expect menu-note text = "All of them are in the menu bar. View, Grid is checked."
+settle
+snapshot menus-grid-light
+key g cmd
+expect-menu "View/Grid" unchecked
+expect menu-note text = "All of them are in the menu bar. View, Grid is not checked."
+
+# Nothing is in focus, so there is nothing to undo, cut or paste into.
+expect-menu "Edit/Undo" disabled
+expect-menu "Edit/Cut" disabled
+expect-menu "Edit/Copy" disabled
+expect-menu "Edit/Paste" disabled
+expect-menu "Edit/Select All" enabled
+
+# On the Text fields page the Edit items reach the field in focus.
+press nav-fields
+settle
+focus name
+type Ada Lovelace
+expect-menu "Edit/Undo" enabled
+expect-menu "Edit/Paste" enabled
+expect-menu "Edit/Cut" disabled
+menu "Edit/Select All"
+expect name selection = 0,12
+expect-menu "Edit/Cut" enabled
+expect-menu "Edit/Copy" enabled
+menu "Edit/Copy"
+expect-clipboard Ada Lovelace
+menu "Edit/Cut"
+expect name value = ""
+menu "Edit/Paste"
+expect name value = Ada Lovelace
+menu "Edit/Undo"
+expect name value = ""
+menu "Edit/Redo"
+expect name value = Ada Lovelace
+
+# A field that cannot be changed can be copied from, and no more.
+focus read-only
+menu "Edit/Select All"
+expect-menu "Edit/Copy" enabled
+expect-menu "Edit/Cut" disabled
+expect-menu "Edit/Paste" disabled
+expect-menu "Edit/Undo" disabled

@@ -195,6 +195,18 @@ fn shortcuts(s: &Gallery, cx: &Cx) -> View {
             .child(line("new", "New"))
             .child(line("open", "Open"))
             .child(line("grid", "Toggle the grid"))
+            .child(line("settings", "Settings"))
+            .child(line("notes", "Notes window"))
+            .child(
+                caption(
+                    t,
+                    format!(
+                        "All of them are in the menu bar. View, Grid is {}.",
+                        if s.grid { "checked" } else { "not checked" }
+                    ),
+                )
+                .key("menu-note"),
+            )
             .child(
                 text(format!(
                     "Last: {}",

@@ -7,7 +7,7 @@
 use accesskit_winit::{Adapter, Event, WindowEvent as Access};
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, EventLoopProxy};
-use winit::window::{Window, WindowId};
+use winit::window::Window;
 
 use crate::scene::Scene;
 
@@ -16,8 +16,12 @@ pub(crate) enum HostEvent {
     /// For the window the event names (`Event::window_id`).
     Access(Event),
     /// Something the scene of the window waits for came in from another thread (see
-    /// `Scene::attach`).
-    Wake(WindowId),
+    /// `Scene::attach`); the window is the app's name for it.
+    Wake(crate::windows::WindowId),
+    /// An item the app made was chosen in a menu of the system.
+    Menu(u32),
+    /// The system asks the application to reopen (a click on its Dock icon).
+    Reopen,
 }
 
 impl From<Event> for HostEvent {

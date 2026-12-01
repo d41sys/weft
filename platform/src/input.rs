@@ -44,7 +44,7 @@ use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
-use crate::scene::{KeyEvent, Mods, Scene};
+use crate::scene::{EditCommand, KeyEvent, Mods, Scene};
 
 /// What the protocol uses for "no place".
 const NOT_FOUND: usize = isize::MAX as usize;
@@ -201,6 +201,24 @@ fn subclass(superclass: &AnyClass) -> Option<&'static AnyClass> {
             b.add_method(
                 sel!(keyDown:),
                 key_down as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject),
+            );
+            // The edits of the Edit menu: the view is the first responder, so they reach it.
+            for (name, f) in [
+                (
+                    sel!(undo:),
+                    undo as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject),
+                ),
+                (sel!(redo:), redo),
+                (sel!(cut:), cut),
+                (sel!(copy:), copy),
+                (sel!(paste:), paste),
+                (sel!(selectAll:), select_all),
+            ] {
+                b.add_method(name, f);
+            }
+            b.add_method(
+                sel!(validateMenuItem:),
+                validate_menu_item as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject) -> Bool,
             );
         }
         Some(b.register())
@@ -470,6 +488,63 @@ extern "C" fn first_rect(
             None => in_window,
         }
     }
+}
+
+// ---- Edits from the menu ----
+
+/// The scene of the view does an edit, and a frame follows when it did something.
+fn edit(this: *mut AnyObject, command: EditCommand) {
+    if with_scene(this, |s| s.edit(command)) == Some(true) {
+        changed(this);
+    }
+}
+
+extern "C" fn undo(this: *mut AnyObject, _: Sel, _: *mut AnyObject) {
+    edit(this, EditCommand::Undo);
+}
+
+extern "C" fn redo(this: *mut AnyObject, _: Sel, _: *mut AnyObject) {
+    edit(this, EditCommand::Redo);
+}
+
+extern "C" fn cut(this: *mut AnyObject, _: Sel, _: *mut AnyObject) {
+    edit(this, EditCommand::Cut);
+}
+
+extern "C" fn copy(this: *mut AnyObject, _: Sel, _: *mut AnyObject) {
+    edit(this, EditCommand::Copy);
+}
+
+extern "C" fn paste(this: *mut AnyObject, _: Sel, _: *mut AnyObject) {
+    edit(this, EditCommand::Paste);
+}
+
+extern "C" fn select_all(this: *mut AnyObject, _: Sel, _: *mut AnyObject) {
+    edit(this, EditCommand::SelectAll);
+}
+
+/// The edit an action of the menu stands for.
+fn edit_of(action: Sel) -> Option<EditCommand> {
+    Some(match action.name() {
+        "undo:" => EditCommand::Undo,
+        "redo:" => EditCommand::Redo,
+        "cut:" => EditCommand::Cut,
+        "copy:" => EditCommand::Copy,
+        "paste:" => EditCommand::Paste,
+        "selectAll:" => EditCommand::SelectAll,
+        _ => return None,
+    })
+}
+
+/// Whether the item of the menu is enabled: an edit is when the scene can do it now, anything
+/// else the view is asked about is.
+extern "C" fn validate_menu_item(this: *mut AnyObject, _: Sel, item: *mut AnyObject) -> Bool {
+    // SAFETY: the system passes the item being validated, alive for the call.
+    let action: Option<Sel> = unsafe { msg_send![&*item, action] };
+    let Some(command) = action.and_then(edit_of) else {
+        return Bool::YES;
+    };
+    Bool::new(with_scene(this, |s| s.can_edit(command)).unwrap_or(false))
 }
 
 // ---- Keys ----

@@ -32,6 +32,12 @@ pub(crate) enum WindowCommand {
         scene: SharedScene,
     },
     Close(WindowId),
+    /// Opens the main window again if it is closed.
+    ShowMain,
+    /// The badge on the Dock icon.
+    Badge(Option<String>),
+    /// Ends the run.
+    Quit,
 }
 
 /// What a scene asks of the host about windows. Main thread only; cheap to clone; all clones
@@ -62,6 +68,23 @@ impl Windows {
     /// window for (already closed, never opened) is ignored.
     pub fn close(&self, id: WindowId) {
         self.queue.borrow_mut().push(WindowCommand::Close(id));
+    }
+
+    /// Asks for the main window (`WindowId::MAIN`, the one `run_scene` opened) to be opened again
+    /// when it was closed while the application kept running. Ignored while it is open.
+    pub fn show_main(&self) {
+        self.queue.borrow_mut().push(WindowCommand::ShowMain);
+    }
+
+    /// Puts `label` on the application's Dock icon; `None` takes it off.
+    pub fn set_badge(&self, label: Option<String>) {
+        self.queue.borrow_mut().push(WindowCommand::Badge(label));
+    }
+
+    /// Asks the application to quit: every window is closed and the run ends, whatever the
+    /// `Lifetime` is.
+    pub fn quit(&self) {
+        self.queue.borrow_mut().push(WindowCommand::Quit);
     }
 
     /// What was asked since the last call, oldest first.
@@ -151,7 +174,7 @@ mod tests {
                 assert_eq!(title, "Settings");
                 assert_eq!(*size, Size::new(400.0, 300.0));
             }
-            WindowCommand::Close(_) => panic!("the first ask was to open"),
+            _ => panic!("the first ask was to open"),
         }
         assert!(matches!(taken[1], WindowCommand::Close(WindowId(2))));
         match &taken[2] {
@@ -159,11 +182,26 @@ mod tests {
                 assert_eq!(*id, WindowId(3));
                 assert_eq!(title, "Notes");
             }
-            WindowCommand::Close(_) => panic!("the third ask was to open"),
+            _ => panic!("the third ask was to open"),
         }
         assert!(matches!(taken[3], WindowCommand::Close(WindowId(1))));
 
         assert!(windows.take().is_empty(), "what was taken is gone");
+    }
+
+    #[test]
+    fn the_asks_of_the_application_are_queued_with_the_others() {
+        let windows = Windows::new();
+        windows.set_badge(Some("3".into()));
+        windows.show_main();
+        windows.set_badge(None);
+        windows.quit();
+        let taken = windows.take();
+        assert_eq!(taken.len(), 4);
+        assert!(matches!(&taken[0], WindowCommand::Badge(Some(b)) if b == "3"));
+        assert!(matches!(taken[1], WindowCommand::ShowMain));
+        assert!(matches!(taken[2], WindowCommand::Badge(None)));
+        assert!(matches!(taken[3], WindowCommand::Quit));
     }
 
     #[test]

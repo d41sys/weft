@@ -34,6 +34,7 @@ use crate::shortcuts::Shortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
 
 mod a11y;
+mod app;
 mod editing;
 mod filing;
 mod ime;
@@ -47,6 +48,8 @@ mod spelling;
 mod tips;
 mod windowing;
 
+use app::App;
+pub use app::AppRequest;
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
 pub use windowing::HotKeyId;
@@ -205,6 +208,9 @@ pub struct Runtime<S> {
     /// The app's shortcuts, and their chords as a view reads them.
     shortcuts: Option<Shortcuts<S>>,
     shortcut_labels: Vec<(String, String)>,
+    /// The application's menus, lifetime and window options, as the first window's runtime
+    /// speaks for them.
+    app: App<S>,
 }
 
 impl<S> Runtime<S> {
@@ -281,6 +287,7 @@ impl<S> Runtime<S> {
             opened: Vec::new(),
             shortcuts: None,
             shortcut_labels: Vec::new(),
+            app: App::default(),
         }
     }
 
@@ -1100,6 +1107,9 @@ impl<S> Runtime<S> {
                 Request::OpenUrl(url) => self.open_link(url),
                 Request::OpenWindow(opening) => self.open_asked(opening),
                 Request::CloseWindow(id) => self.close_asked(id),
+                Request::Quit => self.ask_app(AppRequest::Quit),
+                Request::ShowMain => self.ask_app(AppRequest::ShowMain),
+                Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
             }
         }
     }
@@ -1126,6 +1136,7 @@ impl<S> Runtime<S> {
 
     fn state_changed(&mut self) {
         self.view_stale = true;
+        self.app.stale = true;
         self.list = None;
     }
 
