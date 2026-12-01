@@ -1099,3 +1099,232 @@ fn wiping_zeroes_the_text_and_what_undo_remembers_of_it() {
     let bytes = unsafe { std::slice::from_raw_parts(ptr, capacity) };
     assert!(bytes.iter().all(|&b| b == 0));
 }
+
+// ---- Marks ----
+
+/// "hi @Ada and a.png ok" with the mention and the file as marks.
+fn marked() -> EditBuffer {
+    let mut b = EditBuffer::new("hi @Ada and a.png ok", true);
+    let ada = b.text().find("@Ada").unwrap();
+    let file = b.text().find("a.png").unwrap();
+    assert!(b.set_marks(&[
+        Mark::new(file..file + 5, "file", "/tmp/a.png"),
+        Mark::new(ada..ada + 4, "mention", "U12"),
+    ]));
+    b
+}
+
+#[test]
+fn marks_are_kept_in_order_and_bad_ones_are_dropped() {
+    let mut b = marked();
+    assert_eq!(b.marks()[0].range, 3..7);
+    assert_eq!(b.marks()[1].range, 12..17);
+    // Empty, overlapping and outside the text.
+    b.set_marks(&[
+        Mark::new(2..2, "x", ""),
+        Mark::new(0..5, "a", ""),
+        Mark::new(3..8, "b", ""),
+        Mark::new(30..40, "c", ""),
+    ]);
+    assert_eq!(b.marks().len(), 1);
+    assert_eq!(b.marks()[0].kind, "a");
+    assert!(
+        !b.set_marks(&b.marks().to_vec()),
+        "the same marks change nothing"
+    );
+}
+
+#[test]
+fn the_caret_goes_over_a_mark_and_never_into_it() {
+    let mut b = marked();
+    b.set_selection(3, 3);
+    b.move_caret(Motion::Right, false, None);
+    assert_eq!(b.head(), 7);
+    b.move_caret(Motion::Left, false, None);
+    assert_eq!(b.head(), 3);
+    // A press inside goes to the nearer end.
+    b.set_selection(4, 4);
+    assert_eq!(b.head(), 3);
+    b.set_selection(6, 6);
+    assert_eq!(b.head(), 7);
+}
+
+#[test]
+fn a_word_move_takes_a_mark_as_one_word() {
+    let mut b = marked();
+    b.set_selection(7, 7);
+    b.move_caret(Motion::WordLeft, false, None);
+    assert_eq!(b.head(), 3);
+    b.move_caret(Motion::WordRight, false, None);
+    assert_eq!(b.head(), 7);
+    b.set_selection(3, 3);
+    b.move_caret(Motion::WordRight, false, None);
+    assert_eq!(b.head(), 7);
+}
+
+#[test]
+fn backspace_and_delete_take_the_whole_mark() {
+    let mut b = marked();
+    b.set_selection(7, 7);
+    b.delete_backward(Unit::Grapheme, None);
+    assert_eq!(b.text(), "hi  and a.png ok");
+    assert_eq!(b.head(), 3);
+    assert_eq!(b.marks().len(), 1);
+    assert_eq!(
+        b.marks()[0].range,
+        8..13,
+        "the other mark moved with the text"
+    );
+
+    let mut b = marked();
+    b.set_selection(3, 3);
+    b.delete_forward(Unit::Grapheme, None);
+    assert_eq!(b.text(), "hi  and a.png ok");
+
+    let mut b = marked();
+    b.set_selection(7, 7);
+    b.delete_backward(Unit::Word, None);
+    assert_eq!(b.text(), "hi  and a.png ok");
+}
+
+#[test]
+fn a_selection_that_touches_a_mark_holds_all_of_it() {
+    let mut b = marked();
+    b.set_selection(1, 5);
+    assert_eq!(b.selection(), 1..7);
+    b.set_selection(5, 1);
+    assert_eq!((b.anchor(), b.head()), (7, 1));
+    // Shift+Right from before the mark takes it whole.
+    b.set_selection(2, 2);
+    b.move_caret(Motion::Right, true, None);
+    b.move_caret(Motion::Right, true, None);
+    assert_eq!(b.selection(), 2..7);
+    // Typing over a selection that cuts a mark replaces the mark.
+    b.set_selection(5, 9);
+    b.insert("X", 0.0);
+    assert_eq!(b.text(), "hi Xnd a.png ok");
+    assert_eq!(b.marks().len(), 1);
+}
+
+#[test]
+fn a_double_click_on_a_mark_selects_it() {
+    let mut b = marked();
+    b.select_word_at(5);
+    assert_eq!(b.selection(), 3..7);
+}
+
+#[test]
+fn text_typed_beside_a_mark_is_not_in_it() {
+    let mut b = marked();
+    b.set_selection(7, 7);
+    b.insert("!", 0.0);
+    assert_eq!(b.text(), "hi @Ada! and a.png ok");
+    assert_eq!(b.marks()[0].range, 3..7);
+    assert_eq!(b.marks()[1].range, 13..18);
+    b.set_selection(3, 3);
+    b.insert("-", 1.0);
+    assert_eq!(b.marks()[0].range, 4..8);
+}
+
+#[test]
+fn copy_gives_the_payload_of_a_mark_it_holds_whole() {
+    let mut b = marked();
+    b.select_all();
+    assert_eq!(b.copy().unwrap(), "hi U12 and /tmp/a.png ok");
+    // Half of a mark cannot be selected, so the copy has its payload.
+    b.set_selection(0, 5);
+    assert_eq!(b.copy().unwrap(), "hi U12");
+    assert_eq!(b.cut().unwrap(), "hi U12");
+    assert_eq!(b.text(), " and a.png ok");
+    // A mark with no payload copies its bytes.
+    let mut p = EditBuffer::new("see @x", true);
+    p.set_marks(&[Mark::new(4..6, "mention", "")]);
+    p.select_all();
+    assert_eq!(p.copy().unwrap(), "see @x");
+}
+
+#[test]
+fn marks_survive_undo_and_redo() {
+    let mut b = marked();
+    b.set_selection(7, 7);
+    b.delete_backward(Unit::Grapheme, None);
+    assert_eq!(b.marks().len(), 1);
+    assert!(b.undo());
+    assert_eq!(b.text(), "hi @Ada and a.png ok");
+    assert_eq!(b.marks().len(), 2);
+    assert_eq!(b.marks()[0].payload, "U12");
+    assert!(b.redo());
+    assert_eq!(b.marks().len(), 1);
+    // A mark that was put in is taken out by one undo, and comes back with one redo.
+    let mut b = EditBuffer::new("hello ", true);
+    assert!(b.insert_mark("@Bo", Mark::new(0..0, "mention", "U7"), 0.0));
+    assert_eq!(b.text(), "hello @Bo");
+    assert_eq!(b.marks()[0].range, 6..9);
+    assert_eq!(b.head(), 9);
+    assert!(b.undo());
+    assert_eq!((b.text(), b.marks().len()), ("hello ", 0));
+    assert!(b.redo());
+    assert_eq!((b.text(), b.marks().len()), ("hello @Bo", 1));
+}
+
+#[test]
+fn text_set_from_outside_drops_the_marks_it_changes_and_moves_the_rest() {
+    let mut b = marked();
+    assert!(b.adopt("hey @Ada and a.png ok"));
+    assert_eq!(b.marks().len(), 2);
+    assert_eq!(b.marks()[0].range, 4..8);
+    assert!(b.adopt("hey @Adx and a.png ok"));
+    assert_eq!(b.marks().len(), 1);
+    assert_eq!(b.marks()[0].kind, "file");
+    b.set_text("fresh");
+    assert!(b.marks().is_empty());
+}
+
+#[test]
+fn a_mark_that_is_put_in_over_a_selection_replaces_it() {
+    let mut b = EditBuffer::new("ask @a please", true);
+    b.set_selection(4, 6);
+    assert!(b.insert_mark("@Ada", Mark::new(0..0, "mention", "U1"), 0.0));
+    assert_eq!(b.text(), "ask @Ada please");
+    assert_eq!(b.marks()[0].range, 4..8);
+    // The length limit cannot cut a unit.
+    let mut b = EditBuffer::new("ab", true);
+    b.set_max_len(Some(4));
+    assert!(!b.insert_mark("@Ada", Mark::new(0..0, "mention", "U1"), 0.0));
+    assert_eq!(b.text(), "ab");
+}
+
+#[test]
+fn a_concealed_mark_is_drawn_as_its_label_and_stays_in_the_model() {
+    let mut b = EditBuffer::new("hi <@U12> ok", true);
+    b.set_marks(&[Mark::new(3..9, "mention", "U12").concealing("@Ada")]);
+    assert_eq!(b.text(), "hi <@U12> ok");
+    assert_eq!(b.display_text(), "hi @Ada ok");
+    assert_eq!(b.to_display(3), 3);
+    assert_eq!(b.to_display(9), 7);
+    assert_eq!(b.to_display(12), 10);
+    assert_eq!(b.to_display(5), 3, "inside it is its start");
+    assert_eq!(b.from_display(7..10), 9..12);
+    assert_eq!(b.from_display(0..3), 0..3);
+    assert_eq!(b.from_display(4..6), 3..9);
+    b.set_selection(12, 12);
+    b.move_caret(Motion::Left, false, None);
+    b.move_caret(Motion::Left, false, None);
+    b.move_caret(Motion::Left, false, None);
+    assert_eq!(b.head(), 9);
+    b.move_caret(Motion::Left, false, None);
+    assert_eq!(b.head(), 3);
+    // A composition after it is placed in the text as drawn.
+    b.set_selection(12, 12);
+    b.set_preedit("x", None);
+    assert_eq!(b.display_text(), "hi @Ada okx");
+    assert_eq!(b.preedit_range(), Some(10..11));
+}
+
+#[test]
+fn what_a_mark_conceals_is_copied_as_its_payload() {
+    let mut b = EditBuffer::new("<@U12> says hi", true);
+    b.set_marks(&[Mark::new(0..6, "mention", "U12").concealing("@Ada")]);
+    b.select_all();
+    assert_eq!(b.copy().unwrap(), "U12 says hi");
+}

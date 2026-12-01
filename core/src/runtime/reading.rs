@@ -3,7 +3,7 @@
 
 use super::Runtime;
 use crate::el::Key;
-use crate::field::FieldSelection;
+use crate::field::{FieldSelection, History};
 use crate::keep::Node;
 
 /// Where the caret and the selection of a field are. A masked field keeps them to itself: they
@@ -43,6 +43,7 @@ impl<S: 'static> Runtime<S> {
     /// or the view is to run again, which asks for another pass.
     pub(super) fn report_selections(&mut self) -> bool {
         let mut told = Vec::new();
+        let mut history = Vec::new();
         for n in &mut self.nodes {
             if n.leaving {
                 continue;
@@ -51,6 +52,15 @@ impl<S: 'static> Runtime<S> {
             let Some(st) = n.field.as_deref_mut() else {
                 continue;
             };
+            if let Some(h) = n.props.field.as_deref().and_then(|f| f.on_history.clone()) {
+                let now = History {
+                    can_undo: st.buf.can_undo(),
+                    can_redo: st.buf.can_redo(),
+                };
+                if st.history.replace(now) != Some(now) {
+                    history.push((h, now));
+                }
+            }
             let Some(now) = now else { continue };
             match st.reported.replace(now) {
                 Some(was) if was != now => {
@@ -61,8 +71,11 @@ impl<S: 'static> Runtime<S> {
                 _ => {}
             }
         }
-        let mut changed = !told.is_empty();
+        let mut changed = !told.is_empty() || !history.is_empty();
         for (h, now) in told {
+            self.act(|s, a| h(s, a, now));
+        }
+        for (h, now) in history {
             self.act(|s, a| h(s, a, now));
         }
         if !self.selection_asks.is_empty() {

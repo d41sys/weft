@@ -35,6 +35,7 @@ pub(crate) enum Request {
     CopySelection { markdown: bool },
     ReplaceWord(Key, Range<usize>, String),
     Select(Key, usize, usize),
+    InsertMark(Key, String, weft_edit::Mark),
     OpenPanel(String, OpenOptions),
     SavePanel(String, SaveOptions),
     OpenUrl(String),
@@ -301,6 +302,23 @@ impl Act {
     /// the view to have run with the handler's change of state.
     pub fn set_selection(&mut self, key: impl Into<Key>, from: usize, to: usize) {
         self.requests.push(Request::Select(key.into(), from, to));
+    }
+
+    /// Puts `text` in the place of the selection of the field with this key as one mark: a
+    /// mention, an attached file (see [`weft_edit::Mark`]; its `range` is ignored, the mark
+    /// lands over `text`). The caret goes after it and one undo takes it out again. Like
+    /// `set_caret` it moves no focus and waits for the view to have run with the handler's
+    /// change of state; a field that cannot be changed, or whose length limit would cut `text`,
+    /// ignores it. Tell the field what is typed first by changing the state, then this: a
+    /// completion replaces the `@ab` that was typed with `set_selection`, then `insert_mark`.
+    pub fn insert_mark(
+        &mut self,
+        key: impl Into<Key>,
+        text: impl Into<String>,
+        mark: weft_edit::Mark,
+    ) {
+        self.requests
+            .push(Request::InsertMark(key.into(), text.into(), mark));
     }
 
     /// Shows the system's open panel. The answer, which is what was chosen or that the person

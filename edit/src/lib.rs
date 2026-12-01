@@ -76,6 +76,63 @@ pub trait LineNav {
     }
 }
 
+/// A stretch of the text that is one unit: a mention, an attached file, a link. The caret
+/// goes over it and not into it, a delete takes all of it, a selection that touches it holds
+/// all of it, and a copy gives its `payload`. Its `range` is bytes of `EditBuffer::text()`; the
+/// buffer keeps it in place as text is typed before it and after it, and it is gone when an
+/// edit replaces part of it. The marks of a buffer do not overlap.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Mark {
+    pub range: Range<usize>,
+    /// What the app calls it (`"mention"`, `"file"`); the buffer does not look at it.
+    pub kind: String,
+    /// What a copy gives for it: an identifier, a path, an address. The bytes of the mark
+    /// themselves when it is empty.
+    pub payload: String,
+    /// What is drawn in place of the bytes of the mark, when they are to be hidden: the model
+    /// holds `<@U12>` and the person sees `@Ada`. `None` draws the bytes.
+    pub shown: Option<String>,
+    /// What assistive tools call it, when that is not what is drawn (`Ada Lovelace` for the
+    /// `@Ada` that is drawn); what is drawn when `None`.
+    pub name: Option<String>,
+}
+
+impl Mark {
+    /// The kind of a link: pressing it opens its payload, the address.
+    pub const LINK: &'static str = "link";
+
+    pub fn new(range: Range<usize>, kind: impl Into<String>, payload: impl Into<String>) -> Mark {
+        Mark {
+            range,
+            kind: kind.into(),
+            payload: payload.into(),
+            shown: None,
+            name: None,
+        }
+    }
+
+    /// A link to `url` over `range`.
+    pub fn link(range: Range<usize>, url: impl Into<String>) -> Mark {
+        Mark::new(range, Mark::LINK, url)
+    }
+
+    pub fn is_link(&self) -> bool {
+        self.kind == Mark::LINK
+    }
+
+    /// What assistive tools say for the mark.
+    pub fn named(mut self, name: impl Into<String>) -> Mark {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Draws `label` in the place of the bytes of the mark.
+    pub fn concealing(mut self, label: impl Into<String>) -> Mark {
+        self.shown = Some(label.into());
+        self
+    }
+}
+
 /// The grapheme boundary at or before `offset` in `text` (clamped to it).
 pub fn grapheme_start(text: &str, offset: usize) -> usize {
     let mut offset = offset.min(text.len());
@@ -126,6 +183,9 @@ struct Edit {
     /// (anchor, head) before and after the change.
     before: (usize, usize),
     after: (usize, usize),
+    /// The marks before and after the change.
+    marks_before: Vec<Mark>,
+    marks_after: Vec<Mark>,
 }
 
 #[derive(Clone, Debug)]
@@ -158,6 +218,8 @@ pub struct EditBuffer {
     goal_col: Option<usize>,
     revision: u64,
     secure: bool,
+    /// Sorted by place, none overlapping, none empty.
+    marks: Vec<Mark>,
 }
 
 impl Drop for EditBuffer {
@@ -219,6 +281,7 @@ impl EditBuffer {
             goal_col: None,
             revision: 0,
             secure: false,
+            marks: Vec::new(),
         };
         buf.set_text(text);
         buf
@@ -236,6 +299,9 @@ impl EditBuffer {
     /// copies nothing: `copy` and `cut` return `None` and leave the text alone.
     pub fn set_secure(&mut self, on: bool) {
         self.secure = on;
+        if on {
+            self.marks.clear();
+        }
     }
 
     pub fn is_secure(&self) -> bool {
@@ -245,6 +311,7 @@ impl EditBuffer {
     /// Replaces everything (not undoable); the caret goes to the end.
     pub fn set_text(&mut self, text: &str) {
         self.text = self.sanitize(text).into_owned();
+        self.marks.clear();
         self.anchor = self.text.len();
         self.head = self.text.len();
         self.preedit = None;
@@ -275,7 +342,17 @@ impl EditBuffer {
     }
 
     pub fn set_selection(&mut self, anchor: usize, head: usize) {
-        let (anchor, head) = (self.snap(anchor), self.snap(head));
+        let (anchor, head) = (self.snap_grapheme(anchor), self.snap_grapheme(head));
+        let (anchor, head) = if self.marks.is_empty() {
+            (anchor, head)
+        } else if anchor < head {
+            (self.floor_mark(anchor), self.ceil_mark(head))
+        } else if anchor > head {
+            (self.ceil_mark(anchor), self.floor_mark(head))
+        } else {
+            let at = self.nearest_mark(anchor);
+            (at, at)
+        };
         self.place(anchor, head);
     }
 
@@ -290,6 +367,9 @@ impl EditBuffer {
             return 0..self.text.len();
         }
         let offset = self.snap(offset);
+        if let Some(m) = self.marks.iter().find(|m| m.range.contains(&offset)) {
+            return m.range.clone();
+        }
         let mut found = 0..0;
         for (start, seg) in self.text.split_word_bound_indices() {
             found = start..start + seg.len();
@@ -297,7 +377,7 @@ impl EditBuffer {
                 break;
             }
         }
-        found
+        self.cover(found)
     }
 
     /// The paragraph around `offset`, without its newline; what a triple-click selects.
@@ -375,6 +455,18 @@ impl EditBuffer {
             }
         };
         let (anchor, head) = (map(self.anchor), map(self.head));
+        let delta = new_end as isize - old_end as isize;
+        self.marks.retain_mut(|m| {
+            if m.range.end <= prefix {
+                true
+            } else if m.range.start >= old_end {
+                m.range = m.range.start.saturating_add_signed(delta)
+                    ..m.range.end.saturating_add_signed(delta);
+                true
+            } else {
+                false
+            }
+        });
         let inside_last = self
             .undo
             .back()
@@ -385,6 +477,7 @@ impl EditBuffer {
                 let to = old_end - e.pos;
                 e.inserted.replace_range(from..to, &new[prefix..new_end]);
                 e.after = (head, head);
+                e.marks_after.clone_from(&self.marks);
             }
             if self
                 .undo
@@ -404,6 +497,158 @@ impl EditBuffer {
         self.reset_goal();
         self.revision += 1;
         true
+    }
+
+    // ---- Marks ----
+
+    /// The marks, by place.
+    pub fn marks(&self) -> &[Mark] {
+        &self.marks
+    }
+
+    /// The mark that has the byte `offset` in it (its first byte up to its last).
+    pub fn mark_at(&self, offset: usize) -> Option<&Mark> {
+        self.marks.iter().find(|m| m.range.contains(&offset))
+    }
+
+    /// Takes `marks` as the marks of the text: a controlled field is told by its owner which
+    /// they are. A mark that is empty, outside the text or over another is dropped, and the
+    /// ends of the others are moved to grapheme boundaries. Not an edit: the history is kept,
+    /// and so is what it holds. True when they are not the marks held.
+    pub fn set_marks(&mut self, marks: &[Mark]) -> bool {
+        if self.secure {
+            return false;
+        }
+        let mut fresh: Vec<Mark> = Vec::with_capacity(marks.len());
+        let mut sorted: Vec<&Mark> = marks.iter().collect();
+        sorted.sort_by_key(|m| (m.range.start, m.range.end));
+        let mut floor = 0;
+        for m in sorted {
+            let start = self.snap_grapheme(m.range.start);
+            let end = if m.range.end >= self.text.len() {
+                self.text.len()
+            } else {
+                self.snap_grapheme(m.range.end)
+            };
+            if start < floor || end <= start {
+                continue;
+            }
+            floor = end;
+            fresh.push(Mark {
+                range: start..end,
+                ..m.clone()
+            });
+        }
+        if fresh == self.marks {
+            return false;
+        }
+        self.marks = fresh;
+        let (anchor, head) = (self.anchor, self.head);
+        self.set_selection(anchor, head);
+        self.revision += 1;
+        true
+    }
+
+    /// Puts `text` in the place of the selection as one unit: `mark` says what it is (its
+    /// `range` is ignored). One change for undo, and the caret goes after it. Nothing is done
+    /// (false) when the length limit would cut `text`, since a unit cannot be cut.
+    pub fn insert_mark(&mut self, text: &str, mark: Mark, now: f64) -> bool {
+        if text.is_empty() || self.secure || text.contains(['\r', '\n']) {
+            return false;
+        }
+        let range = self.fit_marks(self.selection());
+        if self.fit(text, &range).len() != text.len() {
+            return false;
+        }
+        self.replace(range.clone(), text, false, now);
+        let at = range.start..range.start + text.len();
+        let pos = self.marks.partition_point(|m| m.range.start < at.start);
+        self.marks.insert(pos, Mark { range: at, ..mark });
+        if let Some(e) = self.undo.back_mut() {
+            e.marks_after.clone_from(&self.marks);
+        }
+        true
+    }
+
+    /// The text of `range` as a copy gives it: a mark inside it as its payload (or its bytes
+    /// when it has none), what is outside as it is.
+    pub fn text_for_copy(&self, range: Range<usize>) -> String {
+        let range = self.clamp_range(range);
+        let mut out = String::new();
+        let mut at = range.start;
+        for m in self.marks.iter().filter(|m| m.range.end > range.start) {
+            if m.range.start >= range.end {
+                break;
+            }
+            let (a, b) = (m.range.start.max(range.start), m.range.end.min(range.end));
+            out.push_str(&self.text[at..a]);
+            if m.range.start >= range.start && m.range.end <= range.end && !m.payload.is_empty() {
+                out.push_str(&m.payload);
+            } else {
+                out.push_str(&self.text[a..b]);
+            }
+            at = b;
+        }
+        out.push_str(&self.text[at..range.end]);
+        out
+    }
+
+    /// `range` widened to take in the whole of each mark it touches inside.
+    fn cover(&self, range: Range<usize>) -> Range<usize> {
+        if self.marks.is_empty() {
+            return range;
+        }
+        self.floor_mark(range.start)..self.ceil_mark(range.end)
+    }
+
+    /// As `cover`, but a range with nothing in it goes to the nearer end of the mark it is in:
+    /// text typed there lands beside the mark, not in it.
+    fn fit_marks(&self, range: Range<usize>) -> Range<usize> {
+        if self.marks.is_empty() {
+            range
+        } else if range.is_empty() {
+            let at = self.nearest_mark(range.start);
+            at..at
+        } else {
+            self.cover(range)
+        }
+    }
+
+    /// `offset`, or the start of the mark it is inside.
+    fn floor_mark(&self, offset: usize) -> usize {
+        match self
+            .marks
+            .iter()
+            .find(|m| m.range.start < offset && offset < m.range.end)
+        {
+            Some(m) => m.range.start,
+            None => offset,
+        }
+    }
+
+    /// `offset`, or the end of the mark it is inside.
+    fn ceil_mark(&self, offset: usize) -> usize {
+        match self
+            .marks
+            .iter()
+            .find(|m| m.range.start < offset && offset < m.range.end)
+        {
+            Some(m) => m.range.end,
+            None => offset,
+        }
+    }
+
+    /// `offset`, or the nearer end of the mark it is inside (the start when level).
+    fn nearest_mark(&self, offset: usize) -> usize {
+        match self
+            .marks
+            .iter()
+            .find(|m| m.range.start < offset && offset < m.range.end)
+        {
+            Some(m) if offset - m.range.start <= m.range.end - offset => m.range.start,
+            Some(m) => m.range.end,
+            None => offset,
+        }
     }
 
     /// Moves the head; `extend` keeps the anchor (Shift). Without `extend`,
@@ -478,11 +723,19 @@ impl EditBuffer {
                 nav,
             ),
         };
-        let target = self.snap(target);
-        if !matches!(
+        // A move that lands inside a mark goes on over it, the way it was going.
+        let vertical = matches!(
             motion,
             Motion::Up | Motion::Down | Motion::PageUp | Motion::PageDown
-        ) {
+        );
+        let target = if vertical || target == head {
+            self.snap(target)
+        } else if target < head {
+            self.snap_grapheme(self.floor_mark(target))
+        } else {
+            self.snap_grapheme(self.ceil_mark(target))
+        };
+        if !vertical {
             self.reset_goal();
         }
         let anchor = if extend { self.anchor } else { target };
@@ -581,7 +834,7 @@ impl EditBuffer {
     /// The selected text, if any; never in a secure buffer, so `cut` takes nothing either.
     pub fn copy(&self) -> Option<String> {
         let sel = self.selection();
-        (!self.secure && !sel.is_empty()).then(|| self.text[sel].to_string())
+        (!self.secure && !sel.is_empty()).then(|| self.text_for_copy(sel))
     }
 
     pub fn cut(&mut self) -> Option<String> {
@@ -604,6 +857,7 @@ impl EditBuffer {
         };
         let end = edit.pos + edit.inserted.len();
         self.text.replace_range(edit.pos..end, &edit.removed);
+        self.marks.clone_from(&edit.marks_before);
         self.after_history(edit.before);
         self.redo.push(edit);
         true
@@ -615,6 +869,7 @@ impl EditBuffer {
         };
         let end = edit.pos + edit.removed.len();
         self.text.replace_range(edit.pos..end, &edit.inserted);
+        self.marks.clone_from(&edit.marks_after);
         self.after_history(edit.after);
         self.undo.push_back(edit);
         true
@@ -676,73 +931,122 @@ impl EditBuffer {
         self.preedit.as_ref().map(|p| p.over.clone())
     }
 
-    /// `text()` with the preedit spliced in where it stands (what to draw).
+    /// `text()` as it is drawn: a concealed mark shows its label, and the preedit is spliced in
+    /// where it stands.
     pub fn display_text(&self) -> Cow<'_, str> {
-        match &self.preedit {
-            None => Cow::Borrowed(&self.text),
-            Some(p) => {
-                let mut s = String::with_capacity(self.text.len() + p.text.len());
-                s.push_str(&self.text[..p.over.start]);
-                s.push_str(&p.text);
-                s.push_str(&self.text[p.over.end..]);
-                Cow::Owned(s)
-            }
+        let subs = self.subs();
+        if subs.is_empty() {
+            return Cow::Borrowed(&self.text);
         }
+        let mut s = String::with_capacity(self.text.len());
+        let mut at = 0;
+        for (over, shown) in subs {
+            s.push_str(&self.text[at..over.start]);
+            s.push_str(shown);
+            at = over.end;
+        }
+        s.push_str(&self.text[at..]);
+        Cow::Owned(s)
     }
 
     /// Byte range of the preedit in `display_text()`.
     pub fn preedit_range(&self) -> Option<Range<usize>> {
         let p = self.preedit.as_ref()?;
-        Some(p.over.start..p.over.start + p.text.len())
+        let start = p
+            .over
+            .start
+            .saturating_add_signed(self.conceal_shift(p.over.start));
+        Some(start..start + p.text.len())
     }
 
     /// The IME's cursor/highlight range inside the preedit, in `display_text()` bytes.
     pub fn preedit_cursor(&self) -> Option<Range<usize>> {
         let p = self.preedit.as_ref()?;
         let c = p.cursor.as_ref()?;
-        Some(p.over.start + c.start..p.over.start + c.end)
+        let start = p
+            .over
+            .start
+            .saturating_add_signed(self.conceal_shift(p.over.start));
+        Some(start + c.start..start + c.end)
     }
 
-    /// Maps an offset in `text()` to `display_text()`: what lies after the composition's place
-    /// shifts by the preedit's length less the place's, and what lies inside it goes to the
-    /// preedit's start.
+    /// Maps an offset in `text()` to `display_text()`: what lies after a place that is drawn as
+    /// something else (the composition's, a concealed mark's) shifts by the length of what is
+    /// drawn there less the place's, and what lies inside it goes to its start.
     pub fn to_display(&self, offset: usize) -> usize {
-        let Some(p) = &self.preedit else {
-            return offset;
-        };
-        if offset <= p.over.start {
-            offset
-        } else if offset >= p.over.end {
-            offset - p.over.len() + p.text.len()
-        } else {
-            p.over.start
+        let mut shift: isize = 0;
+        for (over, shown) in self.subs() {
+            if offset <= over.start {
+                break;
+            }
+            if offset >= over.end {
+                shift += shown.len() as isize - over.len() as isize;
+            } else {
+                return over.start.saturating_add_signed(shift);
+            }
         }
+        offset.saturating_add_signed(shift)
     }
 
     /// Maps a byte range of `display_text()` to the bytes of `text()` it covers: a place
-    /// inside the preedit goes to the start of what the preedit stands in for when it begins
-    /// the range and to the end of it when it ends it. The inverse of `to_display` for what
-    /// lies outside the preedit.
+    /// inside what is drawn for another goes to the start of what it stands in for when it
+    /// begins the range and to the end of it when it ends it. The inverse of `to_display` for
+    /// what lies outside such places.
     pub fn from_display(&self, range: Range<usize>) -> Range<usize> {
-        let Some(p) = &self.preedit else {
+        let subs = self.subs();
+        if subs.is_empty() {
             return self.clamp_range(range);
+        }
+        let map = |d: usize, end: bool| {
+            let mut shift: isize = 0;
+            for (over, shown) in &subs {
+                let from = over.start.saturating_add_signed(shift);
+                let to = from + shown.len();
+                if d <= from {
+                    break;
+                }
+                if d >= to {
+                    shift += shown.len() as isize - over.len() as isize;
+                } else {
+                    return if end { over.end } else { over.start };
+                }
+            }
+            d.saturating_add_signed(-shift)
         };
-        let shown_end = p.over.start + p.text.len();
-        let start = if range.start <= p.over.start {
-            range.start
-        } else if range.start >= shown_end {
-            range.start - p.text.len() + p.over.len()
-        } else {
-            p.over.start
-        };
-        let end = if range.end <= p.over.start {
-            range.end
-        } else if range.end >= shown_end {
-            range.end - p.text.len() + p.over.len()
-        } else {
-            p.over.end
-        };
+        let (start, end) = (map(range.start, false), map(range.end, true));
         self.clamp_range(start..end.max(start))
+    }
+
+    /// The places of `text()` drawn as something else, by place: concealed marks (those the
+    /// composition stands in for are left out) and the composition.
+    fn subs(&self) -> Vec<(Range<usize>, &str)> {
+        let over = self.preedit.as_ref().map(|p| p.over.clone());
+        let mut out: Vec<(Range<usize>, &str)> = self
+            .marks
+            .iter()
+            .filter_map(|m| {
+                let label = m.shown.as_deref()?;
+                let hidden = over
+                    .as_ref()
+                    .is_some_and(|o| m.range.start < o.end && o.start < m.range.end);
+                (!hidden).then_some((m.range.clone(), label))
+            })
+            .collect();
+        if let Some(p) = &self.preedit {
+            out.push((p.over.clone(), p.text.as_str()));
+            out.sort_by_key(|(r, _)| (r.start, r.end));
+        }
+        out
+    }
+
+    /// How much longer `display_text()` is than `text()` before byte `at`, for the concealed
+    /// marks that end by it.
+    fn conceal_shift(&self, at: usize) -> isize {
+        self.marks
+            .iter()
+            .filter(|m| m.range.end <= at)
+            .filter_map(|m| Some(m.shown.as_deref()?.len() as isize - m.range.len() as isize))
+            .sum()
     }
 
     /// Counts edits; changes whenever `text()` changes.
@@ -810,7 +1114,21 @@ impl EditBuffer {
     /// Replaces `range` with `s`, records undo, and puts the caret after `s`.
     /// `typing` marks single-grapheme input that may merge with adjacent typing.
     fn replace(&mut self, range: Range<usize>, s: &str, typing: bool, now: f64) {
+        let range = self.fit_marks(range);
         let before = (self.anchor, self.head);
+        let marks_before = self.marks.clone();
+        let delta = s.len() as isize - range.len() as isize;
+        self.marks.retain_mut(|m| {
+            if m.range.end <= range.start {
+                true
+            } else if m.range.start >= range.end {
+                m.range = m.range.start.saturating_add_signed(delta)
+                    ..m.range.end.saturating_add_signed(delta);
+                true
+            } else {
+                false
+            }
+        });
         let merge = typing
             && self.typing_open
             && range.is_empty()
@@ -829,6 +1147,7 @@ impl EditBuffer {
             if let Some(e) = self.undo.back_mut() {
                 e.inserted.push_str(s);
                 e.after = (caret, caret);
+                e.marks_after.clone_from(&self.marks);
             }
         } else {
             let removed = self.text[range.clone()].to_string();
@@ -839,6 +1158,8 @@ impl EditBuffer {
                 inserted: s.to_string(),
                 before,
                 after: (caret, caret),
+                marks_before,
+                marks_after: self.marks.clone(),
             });
             if self.undo.len() > MAX_UNDO {
                 self.undo.pop_front();
@@ -878,8 +1199,18 @@ impl EditBuffer {
         self.goal_col = None;
     }
 
-    /// Clamps `offset` to the text and moves it back to a grapheme boundary.
+    /// Clamps `offset` to the text, moves it back to a grapheme boundary and out of a mark.
     fn snap(&self, offset: usize) -> usize {
+        let at = self.snap_grapheme(offset);
+        if self.marks.is_empty() {
+            at
+        } else {
+            self.nearest_mark(at)
+        }
+    }
+
+    /// Clamps `offset` to the text and moves it back to a grapheme boundary.
+    fn snap_grapheme(&self, offset: usize) -> usize {
         let len = self.text.len();
         let mut offset = offset.min(len);
         while !self.text.is_char_boundary(offset) {
@@ -899,20 +1230,22 @@ impl EditBuffer {
 
     fn prev_grapheme(&self, offset: usize) -> usize {
         let mut cursor = GraphemeCursor::new(offset, self.text.len(), true);
-        cursor
+        let at = cursor
             .prev_boundary(&self.text, 0)
             .ok()
             .flatten()
-            .unwrap_or(0)
+            .unwrap_or(0);
+        self.floor_mark(at)
     }
 
     fn next_grapheme(&self, offset: usize) -> usize {
         let mut cursor = GraphemeCursor::new(offset, self.text.len(), true);
-        cursor
+        let at = cursor
             .next_boundary(&self.text, 0)
             .ok()
             .flatten()
-            .unwrap_or(self.text.len())
+            .unwrap_or(self.text.len());
+        self.ceil_mark(at)
     }
 
     /// Start of the word before `from` (or of the word `from` is inside).
@@ -920,10 +1253,14 @@ impl EditBuffer {
         if self.secure {
             return 0;
         }
-        self.text[..from]
+        if let Some(m) = self.marks.iter().find(|m| m.range.end == from) {
+            return m.range.start;
+        }
+        let at = self.text[..from]
             .unicode_word_indices()
             .next_back()
-            .map_or(0, |(i, _)| i)
+            .map_or(0, |(i, _)| i);
+        self.floor_mark(at)
     }
 
     /// End of the word after `from` (or of the word `from` is inside).
@@ -931,10 +1268,14 @@ impl EditBuffer {
         if self.secure {
             return self.text.len();
         }
-        self.text[from..]
+        if let Some(m) = self.marks.iter().find(|m| m.range.start == from) {
+            return m.range.end;
+        }
+        let at = self.text[from..]
             .unicode_word_indices()
             .next()
-            .map_or(self.text.len(), |(i, w)| from + i + w.len())
+            .map_or(self.text.len(), |(i, w)| from + i + w.len());
+        self.ceil_mark(at)
     }
 
     /// (start, end) of the paragraph holding `offset`, newline excluded.

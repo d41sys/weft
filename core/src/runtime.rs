@@ -91,6 +91,8 @@ struct Press {
     pick: Option<dragging::Pick>,
     /// The handle of a resizable area the button went down on.
     grip: Option<dragging::Grip>,
+    /// The keys held when it went down.
+    mods: Mods,
 }
 
 /// Where `Act::copy` puts text.
@@ -156,6 +158,8 @@ pub struct Runtime<S> {
     /// Carets and selections handlers asked for, put where they say once the view has run with
     /// the text they were asked in: the field, the start and the end.
     pending_selects: Vec<(Key, usize, usize)>,
+    /// Marks handlers asked to put in a field, once the view has run with their change.
+    pending_marks: Vec<(Key, String, weft_edit::Mark)>,
     /// The window this runtime is shown in, and the flag its `Window` reads (none for the first).
     window_id: weft_platform::WindowId,
     open: Option<Rc<std::cell::Cell<bool>>>,
@@ -303,6 +307,7 @@ impl<S: 'static> Runtime<S> {
             pointer: None,
             pending_focus: None,
             pending_selects: Vec::new(),
+            pending_marks: Vec::new(),
             window_id: weft_platform::WindowId::MAIN,
             open: None,
             children: Default::default(),
@@ -1025,6 +1030,7 @@ impl<S: 'static> Runtime<S> {
             }),
             field: field.map(|i| self.nodes[i].id),
             clicks,
+            mods,
             double: double.map(|i| self.nodes[i].id),
             pick: pick.and_then(|i| {
                 Some(dragging::Pick {
@@ -1066,7 +1072,11 @@ impl<S: 'static> Runtime<S> {
         self.set_hover(&path);
         self.drag(p, DragPhase::End);
         if let Some(id) = self.press.as_ref().and_then(|p| p.field) {
-            self.field_release(id);
+            let (clicks, mods) = self
+                .press
+                .as_ref()
+                .map_or((1, Mods::default()), |p| (p.clicks, p.mods));
+            self.field_release(id, p, clicks, mods);
         }
         self.bar_release();
         let Some(press) = self.press.take() else {
@@ -1350,6 +1360,9 @@ impl<S: 'static> Runtime<S> {
                     self.copy_selected(markdown);
                 }
                 Request::Select(key, from, to) => self.pending_selects.push((key, from, to)),
+                Request::InsertMark(key, text, mark) => {
+                    self.pending_marks.push((key, text, mark));
+                }
                 Request::ReplaceWord(key, range, text) => {
                     self.replace_word(key.as_str(), range, &text);
                 }
@@ -1882,6 +1895,30 @@ impl<S: 'static> Runtime<S> {
             if let Some(pre) = st.buf.preedit_text() {
                 obj.insert("preedit".into(), json!(pre));
             }
+            if !st.buf.marks().is_empty() && !f.masked {
+                let at = |b: usize| st.buf.grapheme_index(b);
+                let marks: Vec<Value> = st
+                    .buf
+                    .marks()
+                    .iter()
+                    .map(|m| {
+                        let mut o = json!({
+                            "from": at(m.range.start),
+                            "to": at(m.range.end),
+                            "kind": m.kind,
+                            "payload": m.payload,
+                        });
+                        if let Some(s) = &m.shown {
+                            o["shown"] = json!(s);
+                        }
+                        if let Some(name) = &m.name {
+                            o["name"] = json!(name);
+                        }
+                        o
+                    })
+                    .collect();
+                obj.insert("marks".into(), Value::Array(marks));
+            }
         }
         if let Some(r) = row {
             obj.insert("index".into(), json!(r));
@@ -2089,6 +2126,9 @@ impl<S: 'static> Runtime<S> {
             }
             for (key, from, to) in std::mem::take(&mut self.pending_selects) {
                 self.select_in(key.as_str(), from, to);
+            }
+            for (key, text, mark) in std::mem::take(&mut self.pending_marks) {
+                self.insert_mark_in(key.as_str(), &text, mark);
             }
             for (id, command) in std::mem::take(&mut self.pending_edits) {
                 self.run_field_edit(id, command);

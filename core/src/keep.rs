@@ -457,8 +457,11 @@ impl<S> Recon<'_, S> {
             children = rich::link_els(&self.out[at].props);
         }
         if let Some(state) = self.out[at].field.as_deref() {
-            // A field is made of the parts the runtime makes for the text it holds.
-            children = field::part_els(&self.out[at].props, state);
+            // A field is made of the parts the runtime makes for the text it holds, and what
+            // the view put at its end (`trailing`).
+            let mut parts = field::part_els(&self.out[at].props, state);
+            parts.append(&mut children);
+            children = parts;
         }
         if is_list {
             // The rows are made by the runtime, which knows the state and what is in view

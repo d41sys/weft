@@ -61,6 +61,7 @@ impl<S: 'static> Runtime<S> {
             return;
         }
         if let Some(t) = text {
+            let t = self.paste_hook(fi, t);
             self.edit_field(fi, |b, _, now| b.insert(&t, now));
         }
     }

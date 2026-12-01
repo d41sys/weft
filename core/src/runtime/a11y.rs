@@ -479,6 +479,47 @@ impl<S: 'static> Walk<'_, S> {
             self.built.nodes.push((rid, rn));
             run_ids.push(rid);
         }
+        // Each mark is a node of its own, with the name the app gave it: a mention is
+        // `Ada Lovelace` to a tool, whatever is drawn.
+        if !f.masked && !st.buf.marks().is_empty() {
+            let shown = st.shown();
+            let layout = rt
+                .field_parts(i)
+                .and_then(|(_, t)| rt.nodes[t].text.clone())
+                .filter(|l| l.text_len == shown.len());
+            for (k, m) in st.buf.marks().iter().enumerate() {
+                let mid = run_id(n.id, runs.len() + k);
+                let mut mn = Node::new(if m.is_link() {
+                    AkRole::Link
+                } else {
+                    AkRole::Label
+                });
+                let name = m
+                    .name
+                    .clone()
+                    .or_else(|| m.shown.clone())
+                    .unwrap_or_else(|| st.buf.text()[m.range.clone()].to_string());
+                mn.set_label(name.clone());
+                mn.set_value(name);
+                if m.is_link() {
+                    mn.set_url(m.payload.clone());
+                }
+                let at = layout
+                    .as_ref()
+                    .and_then(|l| {
+                        l.selection_rects(shown.range(m.range.clone()))
+                            .first()
+                            .copied()
+                    })
+                    .map_or(r, |q| Rect::new(runs_at.x + q.x, runs_at.y + q.y, q.w, q.h));
+                mn.set_bounds(self.bounds(at));
+                if let Some(key) = &p.key {
+                    self.built.keys.push((mid, format!("{key}/mark-{k}")));
+                }
+                self.built.nodes.push((mid, mn));
+                run_ids.push(mid);
+            }
+        }
         // What a masked field holds is not said to a tool: only that it is a password field.
         if !f.masked {
             node.set_value(text.clone());
@@ -513,7 +554,10 @@ impl<S: 'static> Walk<'_, S> {
         // the caret is where its text ends.
         let (a, h) = match st.buf.preedit_range() {
             Some(pr) => (pr.end, pr.end),
-            None => (st.buf.anchor(), st.buf.head()),
+            None => (
+                st.buf.to_display(st.buf.anchor()),
+                st.buf.to_display(st.buf.head()),
+            ),
         };
         let at = |byte: usize| {
             let (k, c) = a11y::locate(&runs, byte);

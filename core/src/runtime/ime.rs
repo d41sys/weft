@@ -43,7 +43,8 @@ impl<S: 'static> Runtime<S> {
         } else if let Some(p) = buf.preedit_range() {
             p.end..p.end
         } else {
-            buf.selection()
+            let sel = buf.selection();
+            buf.to_display(sel.start)..buf.to_display(sel.end)
         };
         Some(range_to_utf16(&doc, r))
     }
@@ -125,7 +126,7 @@ impl<S: 'static> Runtime<S> {
         } else if let Some(r) = st.buf.preedit_range() {
             r.end
         } else {
-            st.buf.head()
+            st.buf.to_display(st.buf.head())
         };
         let caret = layout.caret_rect(offset.min(layout.text_len));
         let o = self.text_origin(t);

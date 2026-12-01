@@ -151,7 +151,7 @@ pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
     Mods, Role, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
 };
-pub use field::{FieldSelection, text_area, text_field};
+pub use field::{FieldMouse, FieldSelection, History, text_area, text_field};
 pub use files::{FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions};
 pub use formats::{Date, Formats};
 pub use grid::Track;
@@ -184,6 +184,7 @@ pub use theme::{
     Spacing, SpringSpec, TextSize, Theme, Type, Weights,
 };
 pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
+pub use weft_edit::Mark;
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, WindowId,

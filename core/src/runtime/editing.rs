@@ -6,12 +6,14 @@
 //! caret or selection only needs the picture drawn again.
 
 use weft_base::Point;
-use weft_edit::{EditBuffer, LineNav};
+use weft_edit::{EditBuffer, LineNav, Mark};
 use weft_platform::EditCommand;
 
 use super::Runtime;
 use crate::el::{KeyEvent, Mods};
-use crate::field::{BLINK_HALF, CARET_WIDTH, FieldState, Grain, Intent, Lines, Part, SelDrag};
+use crate::field::{
+    BLINK_HALF, CARET_WIDTH, FieldMouse, FieldState, Grain, History, Intent, Lines, Part, SelDrag,
+};
 use crate::keep::NodeId;
 use crate::scroll::into_view;
 
@@ -103,15 +105,58 @@ impl<S: 'static> Runtime<S> {
             .field
             .as_deref()
             .and_then(|f| f.on_change.clone());
-        let text = self.nodes[fi]
+        let marks_handler = self.nodes[fi]
+            .props
             .field
             .as_deref()
-            .map(|f| f.buf.text().to_string())
+            .and_then(|f| f.on_marks.clone());
+        let (text, marks) = self.nodes[fi]
+            .field
+            .as_deref()
+            .map(|f| (f.buf.text().to_string(), f.buf.marks().to_vec()))
             .unwrap_or_default();
-        match handler {
-            Some(h) => self.act(|s, a| h(s, a, &text)),
-            None => self.state_changed(),
+        if handler.is_none() && marks_handler.is_none() {
+            return self.state_changed();
         }
+        // The text and the marks are told in one go: the view that follows has both.
+        self.act(|s, a| {
+            if let Some(h) = &handler {
+                h(s, a, &text);
+            }
+            if let Some(h) = &marks_handler {
+                h(s, a, &marks);
+            }
+        });
+    }
+
+    /// What field `fi` copies for `text`: what its `on_copy` answers, else `text`.
+    fn copy_hook(&mut self, fi: usize, text: String) -> String {
+        let Some(h) = self.nodes[fi]
+            .props
+            .field
+            .as_deref()
+            .and_then(|f| f.on_copy.clone())
+        else {
+            return text;
+        };
+        let mut out = None;
+        self.act(|s, a| out = h(s, a, &text));
+        out.unwrap_or(text)
+    }
+
+    /// What field `fi` pastes for `text`: what its `on_paste_text` answers, else `text`.
+    pub(super) fn paste_hook(&mut self, fi: usize, text: String) -> String {
+        let Some(h) = self.nodes[fi]
+            .props
+            .field
+            .as_deref()
+            .and_then(|f| f.on_paste_text.clone())
+        else {
+            return text;
+        };
+        let out = h(&mut self.state, &text);
+        self.state_changed();
+        out
     }
 
     // ---- Keys ----
@@ -154,6 +199,7 @@ impl<S: 'static> Runtime<S> {
             Intent::Newline => self.edit_field(fi, |b, _, now| b.insert("\n", now)),
             Intent::Cut => {
                 if let Some(t) = self.edit_field(fi, |b, _, _| b.cut()) {
+                    let t = self.copy_hook(fi, t);
                     self.copy(t);
                 }
             }
@@ -168,6 +214,7 @@ impl<S: 'static> Runtime<S> {
             Intent::Copy => {
                 let t = self.nodes[fi].field.as_deref().and_then(|f| f.buf.copy());
                 if let Some(t) = t {
+                    let t = self.copy_hook(fi, t);
                     self.copy(t);
                 }
             }
@@ -285,7 +332,8 @@ impl<S: 'static> Runtime<S> {
         };
         if self.editable_field() == Some(fi) {
             self.cancel_composition(fi);
-            self.edit_field(fi, |b, _, now| b.insert(text, now));
+            let text = self.paste_hook(fi, text.to_string());
+            self.edit_field(fi, |b, _, now| b.insert(&text, now));
         }
         self.settle_focus();
         true
@@ -334,6 +382,58 @@ impl<S: 'static> Runtime<S> {
         done
     }
 
+    /// Puts `text` in the place of the selection of the field with this key as one mark (see
+    /// [`Mark`]; the mark's range is the place it lands in), one step for undo, and moves no
+    /// focus. False when no field has the key, it cannot be changed, or its length limit would
+    /// cut `text`.
+    pub fn insert_mark(&mut self, key: &str, text: &str, mark: Mark) -> bool {
+        self.ensure_layout();
+        let done = self.insert_mark_in(key, text, mark);
+        self.ensure_layout();
+        done
+    }
+
+    /// `insert_mark` for the layout that is there.
+    pub(super) fn insert_mark_in(&mut self, key: &str, text: &str, mark: Mark) -> bool {
+        let Some(fi) = self
+            .find_key(key)
+            .filter(|&i| self.nodes[i].field.is_some())
+        else {
+            return false;
+        };
+        if self.nodes[fi]
+            .props
+            .field
+            .as_deref()
+            .is_some_and(|f| f.read_only)
+        {
+            return false;
+        }
+        self.cancel_composition(fi);
+        self.edit_field(fi, |b, _, now| b.insert_mark(text, mark, now))
+    }
+
+    /// The marks of the field with this key, by place, in bytes of its text.
+    pub fn marks_of(&mut self, key: &str) -> Vec<Mark> {
+        self.ensure_layout();
+        self.find_key(key)
+            .and_then(|i| self.nodes[i].field.as_deref())
+            .map(|f| f.buf.marks().to_vec())
+            .unwrap_or_default()
+    }
+
+    /// Whether undo and redo of the field with this key have a step to go to.
+    pub fn history_of(&mut self, key: &str) -> Option<History> {
+        self.ensure_layout();
+        let st = self
+            .find_key(key)
+            .and_then(|i| self.nodes[i].field.as_deref())?;
+        Some(History {
+            can_undo: st.buf.can_undo(),
+            can_redo: st.buf.can_redo(),
+        })
+    }
+
     // ---- Composition ----
 
     /// Ends a composition in field `fi` without a change to the text.
@@ -364,6 +464,14 @@ impl<S: 'static> Runtime<S> {
                 st.drag = None;
             }
             self.cancel_composition(fi);
+            if let Some(h) = self.nodes[fi]
+                .props
+                .field
+                .as_deref()
+                .and_then(|f| f.on_blur.clone())
+            {
+                self.act(|s, a| h(s, a));
+            }
         }
         if let Some(fi) = new
             .and_then(|id| self.index_of(id))
@@ -451,6 +559,32 @@ impl<S: 'static> Runtime<S> {
         st.wake();
         self.list = None;
         self.settle_stale = true;
+        self.field_press_hooks(fi, p, clicks, mods);
+    }
+
+    /// The press is made: tells the field's mouse hook, and a mark under the pointer its own.
+    fn field_press_hooks(&mut self, fi: usize, p: Point, clicks: u8, mods: Mods) {
+        let Some(f) = self.nodes[fi].props.field.as_deref() else {
+            return;
+        };
+        let (down, on_mark) = (f.on_mouse_down.clone(), f.on_mark_press.clone());
+        let link = self.nodes[fi].props.on_link.clone();
+        if down.is_none() && on_mark.is_none() && link.is_none() {
+            return;
+        }
+        let ev = self.field_mouse(fi, p, clicks, mods);
+        if let Some(h) = down {
+            let ev = ev.clone();
+            self.act(|s, a| h(s, a, ev));
+        }
+        let Some(mark) = ev.mark else { return };
+        if let Some(h) = on_mark {
+            self.act(|s, a| h(s, a, &mark, p));
+        }
+        if let Some(h) = link.filter(|_| mark.is_link()) {
+            let url = mark.payload.clone();
+            self.act(|s, a| h(s, a, &url));
+        }
     }
 
     /// The pointer moved to `p` with the button down: grows the selection of the field it
@@ -501,13 +635,58 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The button went up: the drag ends.
-    pub(super) fn field_release(&mut self, id: NodeId) {
-        if let Some(st) = self
-            .index_of(id)
-            .and_then(|i| self.nodes[i].field.as_deref_mut())
-        {
+    pub(super) fn field_release(&mut self, id: NodeId, p: Point, clicks: u8, mods: Mods) {
+        let Some(fi) = self.index_of(id) else {
+            return;
+        };
+        if let Some(st) = self.nodes[fi].field.as_deref_mut() {
             st.drag = None;
         }
+        let handler = self.nodes[fi]
+            .props
+            .field
+            .as_deref()
+            .and_then(|f| f.on_mouse_up.clone());
+        if let Some(h) = handler {
+            let ev = self.field_mouse(fi, p, clicks, mods);
+            self.act(|s, a| h(s, a, ev));
+        }
+    }
+
+    /// What a pointer event at `p` in field `fi` is, for its mouse hooks.
+    fn field_mouse(&self, fi: usize, p: Point, clicks: u8, mods: Mods) -> FieldMouse {
+        FieldMouse {
+            at: p,
+            offset: self.field_offset(fi, p),
+            clicks,
+            mods,
+            mark: self.mark_under(fi, p).cloned(),
+        }
+    }
+
+    /// The mark of field `fi` that the window point `p` is over.
+    pub(super) fn mark_under(&self, fi: usize, p: Point) -> Option<&Mark> {
+        let st = self.nodes[fi].field.as_deref()?;
+        if st.buf.marks().is_empty() {
+            return None;
+        }
+        let (view, t) = self.field_parts(fi)?;
+        let layout = self.nodes[t].text.as_ref()?;
+        let shown = st.shown();
+        if layout.text_len != shown.len() || self.nodes[t].props.part != Part::Text {
+            return None;
+        }
+        let o = self.text_origin(t);
+        let r = self.on_screen(view);
+        if !r.contains(p) {
+            return None;
+        }
+        st.buf.marks().iter().find(|m| {
+            layout
+                .selection_rects(shown.range(m.range.clone()))
+                .iter()
+                .any(|q| weft_base::Rect::new(o.x + q.x, o.y + q.y, q.w, q.h).contains(p))
+        })
     }
 
     // ---- Caret ----
@@ -587,9 +766,9 @@ impl<S: 'static> Runtime<S> {
             let offset = if placeholder {
                 0
             } else if let Some(c) = st.buf.preedit_cursor() {
-                shown.at(c.end)
+                shown.at_display(c.end)
             } else if let Some(r) = st.buf.preedit_range() {
-                shown.at(r.end)
+                shown.at_display(r.end)
             } else {
                 shown.at(st.buf.head())
             };

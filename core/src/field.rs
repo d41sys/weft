@@ -22,13 +22,13 @@ use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 use weft_base::Point;
 use weft_edit::{
-    EditBuffer, LineNav, Motion, Unit, grapheme_after, grapheme_before, grapheme_start,
+    EditBuffer, LineNav, Mark, Motion, Unit, grapheme_after, grapheme_before, grapheme_start,
 };
 use weft_platform::ClipboardItem;
 use weft_text::TextLayout;
 
 use crate::act::Act;
-use crate::el::{Align, Cursor, El, Handler, Key, KeyEvent, Role, col, row, text};
+use crate::el::{Align, Cursor, El, Handler, Key, KeyEvent, Mods, Role, col, row, text};
 use crate::scroll::ScrollProps;
 use crate::spell::SpellState;
 
@@ -48,6 +48,47 @@ pub(crate) type ChangeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
 
 /// What `on_paste` runs: the state, the window and what was pasted that is not text.
 pub(crate) type PasteHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ClipboardItem)>;
+
+/// What `on_marks` runs: the state, the window and the marks the text has now.
+pub(crate) type MarksHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &[Mark])>;
+
+/// What `on_mark_press` and `on_mark_context` run: the state, the window, the mark and the
+/// point of the window the pointer is at.
+pub(crate) type MarkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &Mark, Point)>;
+
+/// What `on_copy` runs: the state, the window and the text about to be copied; the text it
+/// answers with is copied instead.
+pub(crate) type CopyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str) -> Option<String>>;
+
+/// What `on_paste_text` runs: the text about to be pasted, and the text to paste instead.
+pub(crate) type PasteTextHandler<S> = Rc<dyn Fn(&mut S, &str) -> String>;
+
+/// What `on_mouse_down` and `on_mouse_up` run: the state, the window and what the pointer did.
+pub(crate) type MouseHandler<S> = Rc<dyn Fn(&mut S, &mut Act, FieldMouse)>;
+
+/// What `on_history` runs: the state, the window and whether undo and redo have a step now.
+pub(crate) type HistoryHandler<S> = Rc<dyn Fn(&mut S, &mut Act, History)>;
+
+/// A press or release of the primary button in a text field.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FieldMouse {
+    /// Where the pointer is, in the window.
+    pub at: Point,
+    /// The byte of the text nearest it.
+    pub offset: usize,
+    /// How many presses in a row this is (1 for a release after one).
+    pub clicks: u8,
+    pub mods: Mods,
+    /// The mark the pointer is over, if any.
+    pub mark: Option<Mark>,
+}
+
+/// Whether undo and redo of a field have something to go back or forward to.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct History {
+    pub can_undo: bool,
+    pub can_redo: bool,
+}
 
 /// Which part of a field an element is, for the elements the runtime makes for it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -137,6 +178,19 @@ pub(crate) struct FieldProps<S> {
     /// For an area: the least and most height it is dragged to, in px (see `resizable`).
     pub resize: Option<(f32, f32)>,
     pub on_resize: Option<ResizeHandler<S>>,
+    /// The marks of the text, as the app says them; `None` leaves the field's own.
+    pub marks: Option<Vec<Mark>>,
+    pub on_marks: Option<MarksHandler<S>>,
+    pub on_mark_press: Option<MarkHandler<S>>,
+    pub on_mark_context: Option<MarkHandler<S>>,
+    pub on_copy: Option<CopyHandler<S>>,
+    pub on_paste_text: Option<PasteTextHandler<S>>,
+    pub on_mouse_down: Option<MouseHandler<S>>,
+    pub on_mouse_up: Option<MouseHandler<S>>,
+    pub on_history: Option<HistoryHandler<S>>,
+    pub on_blur: Option<Handler<S>>,
+    /// The box is drawn by whatever holds the field: no ring of its own.
+    pub plain: bool,
 }
 
 impl<S> FieldProps<S> {
@@ -183,6 +237,17 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         on_select: None,
         resize: None,
         on_resize: None,
+        marks: None,
+        on_marks: None,
+        on_mark_press: None,
+        on_mark_context: None,
+        on_copy: None,
+        on_paste_text: None,
+        on_mouse_down: None,
+        on_mouse_up: None,
+        on_history: None,
+        on_blur: None,
+        plain: false,
     }));
     e
 }
@@ -401,6 +466,122 @@ impl<S> El<S> {
         self
     }
 
+    /// The marks of the text, in bytes of what `value` says: a mention, an attached file, a link
+    /// (see [`Mark`]). Each is one unit in the field: the caret goes over it, Backspace and
+    /// Delete take all of it, a selection that touches it holds all of it, a copy gives its
+    /// payload, and undo brings it back. Set from the state on every view along with `value`;
+    /// `on_marks` tells the state what they are after a change. A field that never says is left
+    /// with the marks it has (`Act::insert_mark` puts one in).
+    #[track_caller]
+    pub fn marks(mut self, marks: &[Mark]) -> Self {
+        self.field_props("marks").marks = Some(marks.to_vec());
+        self
+    }
+
+    /// Runs after every change of the text, right after `on_change`, with the marks the text
+    /// has now (in bytes of that text).
+    #[track_caller]
+    pub fn on_marks(mut self, handler: impl Fn(&mut S, &mut Act, &[Mark]) + 'static) -> Self {
+        self.field_props("on_marks").on_marks = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when the primary button goes down on a mark, with the mark and the point. The caret
+    /// goes beside it as for any press. A mark of kind `"link"` (see [`Mark::link`]) also runs the
+    /// element's `on_link` with its payload, so a link opens with no other handler.
+    #[track_caller]
+    pub fn on_mark_press(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &Mark, Point) + 'static,
+    ) -> Self {
+        self.field_props("on_mark_press").on_mark_press = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs on a secondary press (or the Menu key with the caret beside it, which is not a
+    /// press and gives the point of the mark's start) on a mark, in the place of the field's
+    /// menu, with the mark and the point.
+    #[track_caller]
+    pub fn on_mark_context(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &Mark, Point) + 'static,
+    ) -> Self {
+        self.field_props("on_mark_context").on_mark_context = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when Copy or Cut takes text from the field, with the text (marks as their payload);
+    /// what it answers is put on the clipboard instead, and `None` leaves the text as it is.
+    #[track_caller]
+    pub fn on_copy(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &str) -> Option<String> + 'static,
+    ) -> Self {
+        self.field_props("on_copy").on_copy = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs on text about to be pasted (the clipboard's text, or what a script pastes), and
+    /// the text it answers is what goes in: a trimmed text, a link made short. Typing is not
+    /// pasting.
+    #[track_caller]
+    pub fn on_paste_text(mut self, handler: impl Fn(&mut S, &str) -> String + 'static) -> Self {
+        self.field_props("on_paste_text").on_paste_text = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when the primary button goes down in the field (after the caret has moved), with
+    /// where, how many presses in a row, the keys held and the mark under the pointer.
+    #[track_caller]
+    pub fn on_mouse_down(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, FieldMouse) + 'static,
+    ) -> Self {
+        self.field_props("on_mouse_down").on_mouse_down = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when the primary button is let go after a press in the field, wherever the pointer
+    /// is by then.
+    #[track_caller]
+    pub fn on_mouse_up(mut self, handler: impl Fn(&mut S, &mut Act, FieldMouse) + 'static) -> Self {
+        self.field_props("on_mouse_up").on_mouse_up = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when whether the field can undo or redo changes, once the layout is up to date
+    /// (and the first time it is laid out), so that a button for either can be dimmed.
+    #[track_caller]
+    pub fn on_history(mut self, handler: impl Fn(&mut S, &mut Act, History) + 'static) -> Self {
+        self.field_props("on_history").on_history = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs when the focus leaves the field (a composition in it has been dropped first).
+    #[track_caller]
+    pub fn on_blur(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.field_props("on_blur").on_blur = Some(Rc::new(handler));
+        self
+    }
+
+    /// An element at the end of the field's box, in the room the field leaves it: a send
+    /// button. It stays at the bottom of an area and in the middle of a field, and the text
+    /// wraps in what is left.
+    #[track_caller]
+    pub fn trailing(mut self, el: El<S>) -> Self {
+        self.field_props("trailing");
+        self.children.push(el.align_self(Align::End));
+        self
+    }
+
+    /// The field draws no box of its own, no focus ring: whatever holds it draws the box, and
+    /// can show the focus with `Cx::focus_within`. Give it no padding, fill or border.
+    #[track_caller]
+    pub fn plain(mut self) -> Self {
+        self.field_props("plain").plain = true;
+        self
+    }
+
     /// Everything in the field is selected when it gets the focus (by Tab, by `focus`, and by
     /// a press that was not on it before).
     #[track_caller]
@@ -426,6 +607,8 @@ pub(crate) struct FieldState {
     pub reported: Option<FieldSelection>,
     /// The height a person dragged the area to (`resizable`).
     pub height: Option<f32>,
+    /// What the last `on_history` was told.
+    pub history: Option<History>,
     /// The misspelled words, and what is needed to keep and renew them (see `spell`).
     pub spell: SpellState,
 }
@@ -449,6 +632,9 @@ impl FieldState {
         let mut buf = EditBuffer::new(f.value.as_deref().unwrap_or(""), f.multiline);
         buf.set_max_len(f.max_len);
         buf.set_secure(f.masked);
+        if let Some(m) = &f.marks {
+            buf.set_marks(m);
+        }
         let spell = SpellState::new(buf.text(), buf.revision());
         FieldState {
             buf,
@@ -458,6 +644,7 @@ impl FieldState {
             drag: None,
             reported: None,
             height: None,
+            history: None,
             spell,
         }
     }
@@ -477,6 +664,11 @@ impl FieldState {
         }
         if let Some(v) = &f.value
             && self.buf.adopt(v)
+        {
+            self.reveal = true;
+        }
+        if let Some(m) = &f.marks
+            && self.buf.set_marks(m)
         {
             self.reveal = true;
         }
@@ -571,10 +763,13 @@ pub(crate) const MASK: char = '\u{2022}';
 
 /// The text of a field as it is drawn, and the way from the offsets of the text it stands for
 /// to the offsets of what is drawn. A masked field draws one dot for each grapheme, so that
-/// none of its text reaches the layout, the display list, the tree or an assistive tool.
+/// none of its text reaches the layout, the display list, the tree or an assistive tool; a mark
+/// that conceals its bytes is drawn as its label.
 pub(crate) struct Shown<'a> {
     real: Cow<'a, str>,
     masked: bool,
+    /// The places of the text drawn as a label: the bytes they are and how long the label is.
+    conceals: Vec<(Range<usize>, usize)>,
 }
 
 impl Shown<'_> {
@@ -596,8 +791,27 @@ impl Shown<'_> {
         }
     }
 
-    /// Where the offset `offset` of the real text is in the text as drawn.
+    /// Where the offset `offset` of the text the model holds is in the text as drawn.
     pub(crate) fn at(&self, offset: usize) -> usize {
+        let mut shift: isize = 0;
+        let mut at = offset;
+        for (over, label) in &self.conceals {
+            if offset <= over.start {
+                break;
+            }
+            if offset >= over.end {
+                shift += *label as isize - over.len() as isize;
+            } else {
+                at = over.start;
+                break;
+            }
+        }
+        self.at_display(at.saturating_add_signed(shift))
+    }
+
+    /// Where the offset `offset` of the text with its composition in it is in the text as drawn
+    /// (the offsets an input method gives).
+    pub(crate) fn at_display(&self, offset: usize) -> usize {
         if !self.masked {
             return offset;
         }
@@ -605,34 +819,67 @@ impl Shown<'_> {
         before.graphemes(true).count() * MASK.len_utf8()
     }
 
-    /// The range of the text as drawn that `range` of the real text is.
+    /// The range of the text as drawn that `range` of the model's text is.
     pub(crate) fn range(&self, range: Range<usize>) -> Range<usize> {
         self.at(range.start)..self.at(range.end)
     }
 
-    /// The offset of the real text that the offset `shown` of the text as drawn is.
+    /// The offset of the model's text that the offset `shown` of the text as drawn is: inside
+    /// a label, the nearer end of the bytes it stands for.
     pub(crate) fn real_at(&self, shown: usize) -> usize {
-        if !self.masked {
-            return shown;
+        self.real_biased(shown, 0)
+    }
+
+    /// `real_at`, with the bytes a label stands for given their start when `bias` is below
+    /// zero and their end when it is above, so a move goes over a label in the way it goes.
+    pub(crate) fn real_biased(&self, shown: usize, bias: i8) -> usize {
+        let display = if self.masked {
+            match self
+                .real
+                .grapheme_indices(true)
+                .nth(shown / MASK.len_utf8())
+            {
+                Some((i, _)) => i,
+                None => self.real.len(),
+            }
+        } else {
+            shown
+        };
+        let mut shift: isize = 0;
+        for (over, label) in &self.conceals {
+            let from = over.start.saturating_add_signed(shift);
+            let to = from + label;
+            if display <= from {
+                break;
+            }
+            if display >= to {
+                shift += *label as isize - over.len() as isize;
+            } else if bias < 0 || (bias == 0 && display - from <= to - display) {
+                return over.start;
+            } else {
+                return over.end;
+            }
         }
-        match self
-            .real
-            .grapheme_indices(true)
-            .nth(shown / MASK.len_utf8())
-        {
-            Some((i, _)) => i,
-            None => self.real.len(),
-        }
+        display.saturating_add_signed(-shift)
     }
 }
 
 impl FieldState {
+    fn conceals(&self) -> Vec<(Range<usize>, usize)> {
+        self.buf
+            .marks()
+            .iter()
+            .filter_map(|m| Some((m.range.clone(), m.shown.as_deref()?.len())))
+            .collect()
+    }
+
     /// The text as it is drawn: the dots of a masked field, the text, with a composition in
     /// it, of any other.
     pub(crate) fn shown(&self) -> Shown<'_> {
         Shown {
             real: self.buf.display_text(),
             masked: self.buf.is_secure(),
+            conceals: self.conceals(),
         }
     }
 
@@ -641,6 +888,7 @@ impl FieldState {
         Shown {
             real: Cow::Owned(self.buf.display_text().into_owned()),
             masked: self.buf.is_secure(),
+            conceals: self.conceals(),
         }
     }
 }
@@ -766,8 +1014,9 @@ impl LineNav for Lines {
     }
 
     fn visual_step(&self, offset: usize, right: bool) -> Option<usize> {
-        let to = self.layout.move_visual(self.shown.at(offset), right)?;
-        Some(self.shown.real_at(to))
+        let from = self.shown.at(offset);
+        let to = self.layout.move_visual(from, right)?;
+        Some(self.shown.real_biased(to, if to < from { -1 } else { 1 }))
     }
 
     fn rtl_at(&self, offset: usize) -> bool {
