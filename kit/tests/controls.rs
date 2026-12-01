@@ -491,6 +491,25 @@ fn a_press_on_a_suggestion_takes_it_and_the_text_keeps_the_focus() {
 }
 
 #[test]
+fn a_tool_clicking_a_suggestion_does_what_a_press_on_it_does() {
+    let mut rt = runtime();
+    type_in(&mut rt, "cb:field", "an");
+    let target_node = NodeId(node(&mut rt, "cb:opt:0")["id"].as_u64().unwrap());
+    assert!(rt.a11y_action(ActionRequest {
+        action: Action::Click,
+        target_tree: TreeId::ROOT,
+        target_node,
+        data: None,
+    }));
+    assert_eq!(rt.state().combo.text(), "Banana");
+    assert!(
+        rt.rect_of("cb:list").is_none(),
+        "the list closes as it does for a press"
+    );
+    assert_eq!(focused(&rt), "cb:field");
+}
+
+#[test]
 fn alt_with_an_arrow_is_not_a_move_of_a_radio_group() {
     let mut rt = runtime();
     rt.focus("r:0");

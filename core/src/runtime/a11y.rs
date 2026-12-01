@@ -11,11 +11,11 @@
 //! content is not what the tool has. A node's id is made from the kept node's id, so a node that
 //! is still there is the same node to the tool.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use accesskit::{
-    Action, ActionData, ActionRequest, Node, NodeId as AkId, Rect as AkRect, Role as AkRole,
-    TextPosition, TextSelection, Toggled, TreeId, TreeInfo, TreeUpdate,
+    Action, ActionData, ActionRequest, CustomAction, Node, NodeId as AkId, Rect as AkRect,
+    Role as AkRole, TextPosition, TextSelection, Toggled, TreeId, TreeInfo, TreeUpdate,
 };
 use serde_json::Value;
 use weft_base::{Point, Rect, Transform};
@@ -23,7 +23,7 @@ use weft_base::{Point, Rect, Transform};
 use super::Runtime;
 use super::scrolling::ReqKind;
 use crate::a11y::{self, Adjust, Live, ROOT, Track, node_id, run_id};
-use crate::el::{Props, Role};
+use crate::el::{Key, Props, Role};
 use crate::field::Part;
 use crate::keep::{Node as Kept, NodeId};
 use crate::motion;
@@ -38,6 +38,8 @@ struct Built {
     /// The live regions and what each says, block by block; whether the region is live only
     /// because of its role (an alert, a status), which is told whole when it appears.
     lives: Vec<(NodeId, Live, Vec<String>, bool)>,
+    /// The nodes that name, describe or control others by key: the node and its kept node.
+    relations: Vec<(AkId, usize)>,
 }
 
 struct Walk<'a, S> {
@@ -145,15 +147,19 @@ impl<S: 'static> Walk<'_, S> {
         let rt = self.rt;
         let n = &rt.nodes[i];
         let rows = n.list.as_deref().map(|l| &l.idx);
-        let count = n.props.list.as_ref().map(|s| s.count);
+        let spec = n.props.list.as_ref();
         let mut out = Vec::new();
         for (k, &c) in n.children.iter().enumerate() {
             // A placeholder is a row not built yet: it has nothing to read.
             if n.list.as_deref().is_some_and(|l| l.is_placeholder(k)) {
                 continue;
             }
-            let row = match (rows, count) {
-                (Some(r), Some(count)) => r.get(k).map(|&r| (r, count)),
+            // The place of a row among the items; a row the app says is not one has none.
+            let row = match (rows, spec) {
+                (Some(r), Some(spec)) => r.get(k).and_then(|&r| match &spec.items {
+                    Some((total, index)) => index(r).map(|at| (at, *total)),
+                    None => Some((r, spec.count)),
+                }),
                 _ => None,
             };
             out.extend(self.walk(c, inner, disabled, row));
@@ -183,7 +189,7 @@ impl<S: 'static> Walk<'_, S> {
             Some(Role::Status) => Some(Live::Polite),
             _ => None,
         };
-        if let Some(live) = p.a11y.live.or(implied) {
+        if let Some(live) = p.a11y.live.or(implied).filter(|l| *l != Live::Off) {
             self.built
                 .lives
                 .push((n.id, live, self.blocks(i), p.a11y.live.is_none()));
@@ -244,6 +250,14 @@ impl<S: 'static> Walk<'_, S> {
             Role::Separator => AkRole::Splitter,
             Role::Navigation => AkRole::Navigation,
             Role::Splitter => AkRole::Splitter,
+            Role::Feed => AkRole::Feed,
+            Role::Banner => AkRole::Banner,
+            Role::Main => AkRole::Main,
+            Role::ContentInfo => AkRole::ContentInfo,
+            Role::Complementary => AkRole::Complementary,
+            Role::Region => AkRole::Region,
+            Role::Search => AkRole::Search,
+            Role::Form => AkRole::Form,
             Role::Text | Role::Generic => {
                 if pressable {
                     AkRole::Button
@@ -285,7 +299,7 @@ impl<S: 'static> Walk<'_, S> {
             // A label is named by its value.
             let said = p.label.as_deref().or(text).unwrap_or_default();
             node.set_value(said.to_string());
-        } else if whole || p.label.is_some() {
+        } else if whole || p.label.is_some() || p.tooltip.is_some() {
             let name = match &p.label {
                 Some(l) => Some(l.clone()),
                 None if whole && ak_role != AkRole::Image => {
@@ -295,7 +309,8 @@ impl<S: 'static> Walk<'_, S> {
                 }
                 None => None,
             };
-            if let Some(name) = name.filter(|n| !n.is_empty()) {
+            // What an element is not named is called by its tooltip.
+            if let Some(name) = name.filter(|n| !n.is_empty()).or_else(|| p.tooltip.clone()) {
                 node.set_label(name);
             }
         }
@@ -343,6 +358,7 @@ impl<S: 'static> Walk<'_, S> {
         if let Some(d) = &p.a11y.description {
             node.set_description(d.clone());
         }
+        self.extras(&mut node, i, node_id(n.id), disabled);
         if let Some(e) = p.a11y.expanded {
             node.set_expanded(e);
             if pressable && !disabled {
@@ -357,17 +373,17 @@ impl<S: 'static> Walk<'_, S> {
             if pressable {
                 node.add_action(Action::Click);
             }
-            if p.focusable && !(p.link.is_some() && n.frags.is_empty()) {
-                node.add_action(Action::Focus);
-            }
             if p.on_adjust.is_some() {
                 node.add_action(Action::Increment);
                 node.add_action(Action::Decrement);
                 node.add_action(Action::SetValue);
             }
         }
+        if rt.can_focus(i) && !(p.link.is_some() && n.frags.is_empty()) {
+            node.add_action(Action::Focus);
+        }
         if let Some(spec) = &p.list {
-            node.set_size_of_set(spec.count);
+            node.set_size_of_set(spec.items.as_ref().map_or(spec.count, |(c, _)| *c));
         }
         if let Some((at, count)) = row {
             node.set_position_in_set(at);
@@ -393,11 +409,16 @@ impl<S: 'static> Walk<'_, S> {
         }
         // A thing that is read whole has its subtree left out, unless something in it is
         // for the person to reach.
-        let kids = if !whole || self.interactive_inside(i) {
-            self.children(i, &inner, disabled)
-        } else {
+        let mut kids = if p.a11y.hidden || (whole && !self.interactive_inside(i)) {
             Vec::new()
+        } else {
+            self.children(i, &inner, disabled)
         };
+        if let Some(sc) = n.scroll.as_deref()
+            && !p.a11y.hidden
+        {
+            self.bars(i, sc, r, &mut kids);
+        }
         if !kids.is_empty() {
             node.set_children(kids);
         }
@@ -469,6 +490,8 @@ impl<S: 'static> Walk<'_, S> {
         }
         if let Some(l) = &p.label {
             node.set_label(l.clone());
+        } else if let Some(t) = &p.tooltip {
+            node.set_label(t.clone());
         }
         if p.a11y.invalid {
             node.set_invalid(accesskit::Invalid::True);
@@ -479,6 +502,7 @@ impl<S: 'static> Walk<'_, S> {
         if let Some(d) = &p.a11y.description {
             node.set_description(d.clone());
         }
+        self.extras(&mut node, i, id, disabled);
         if f.read_only {
             node.set_read_only();
         }
@@ -507,7 +531,6 @@ impl<S: 'static> Walk<'_, S> {
         node.set_children(run_ids);
         node.add_action(Action::ScrollIntoView);
         if !disabled {
-            node.add_action(Action::Focus);
             if !f.read_only {
                 node.add_action(Action::SetValue);
                 node.add_action(Action::ReplaceSelectedText);
@@ -516,12 +539,154 @@ impl<S: 'static> Walk<'_, S> {
                 node.add_action(Action::SetTextSelection);
             }
         }
+        if rt.can_focus(i) {
+            node.add_action(Action::Focus);
+        }
         if let Some(k) = &p.key {
             self.built.keys.push((id, k.as_str().to_string()));
         }
         self.built.exposed[i] = Some(id);
         self.built.nodes.push((id, node));
         id
+    }
+
+    /// Points the nodes that are named, described or controlled by others at them, by the keys
+    /// they were given. A key that no node the tools have stands for points at nothing.
+    fn relate(&mut self) {
+        if self.built.relations.is_empty() {
+            return;
+        }
+        let by_key: HashMap<&str, AkId> = self
+            .built
+            .keys
+            .iter()
+            .map(|(id, k)| (k.as_str(), *id))
+            .collect();
+        let at: HashMap<AkId, usize> = self
+            .built
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(k, (id, _))| (*id, k))
+            .collect();
+        let find = |keys: &[Key]| -> Vec<AkId> {
+            keys.iter()
+                .filter_map(|k| by_key.get(k.as_str()).copied())
+                .collect()
+        };
+        let mut made = Vec::with_capacity(self.built.relations.len());
+        for &(id, i) in &self.built.relations {
+            let a = &self.rt.nodes[i].props.a11y;
+            made.push((
+                at[&id],
+                find(&a.controls),
+                find(&a.labelled_by),
+                find(&a.described_by),
+            ));
+        }
+        for (k, controls, labelled_by, described_by) in made {
+            let node = &mut self.built.nodes[k].1;
+            if !controls.is_empty() {
+                node.set_controls(controls);
+            }
+            if !labelled_by.is_empty() {
+                node.set_labelled_by(labelled_by);
+            }
+            if !described_by.is_empty() {
+                node.set_described_by(described_by);
+            }
+        }
+    }
+
+    /// What an element says beyond its role and name: what kind of thing it is, what it opens,
+    /// how it completes, its level, its custom actions, whether it is left out, and (once every
+    /// node is made) the nodes it points to.
+    fn extras(&mut self, node: &mut Node, i: usize, id: AkId, disabled: bool) {
+        let rt = self.rt;
+        let a = &rt.nodes[i].props.a11y;
+        if let Some(d) = &a.role_description {
+            node.set_role_description(d.clone());
+        }
+        if let Some(p) = a.popup {
+            node.set_has_popup(p.to_ak());
+        }
+        if let Some(c) = a.autocomplete {
+            node.set_auto_complete(c.to_ak());
+        }
+        // A heading with no level is level 2, as in the markup it is modelled on.
+        let level = a.level.or((node.role() == AkRole::Heading).then_some(2));
+        if let Some(l) = level {
+            node.set_level(usize::from(l));
+        }
+        if a.hidden {
+            node.set_hidden();
+        }
+        if !a.actions.is_empty() {
+            node.set_custom_actions(
+                a.actions
+                    .iter()
+                    .enumerate()
+                    .map(|(k, d)| CustomAction {
+                        id: k as i32,
+                        description: d.clone(),
+                    })
+                    .collect::<Vec<_>>(),
+            );
+            if !disabled {
+                node.add_action(Action::CustomAction);
+            }
+        }
+        if !(a.controls.is_empty() && a.labelled_by.is_empty() && a.described_by.is_empty()) {
+            self.built.relations.push((id, i));
+        }
+    }
+
+    /// The scroll bars of a scroll view, as nodes of their own after its children: they have the
+    /// place of the bar and its position, and the tool's scroll requests on them go to the view.
+    fn bars(&mut self, i: usize, sc: &crate::scroll::Scroll, r: Rect, kids: &mut Vec<AkId>) {
+        let n = &self.rt.nodes[i];
+        let tb = &self.rt.theme.scrollbar;
+        let thick = tb.width_active + tb.inset;
+        let s = self.scale;
+        let hide_x = n.props.scroll.hide_bar_x;
+        for (k, vertical) in [true, false].into_iter().enumerate() {
+            let (max, now, track) = if vertical {
+                (
+                    sc.max_y,
+                    sc.y,
+                    Rect::new(r.x + r.w - thick, r.y, thick, r.h),
+                )
+            } else {
+                (
+                    sc.max_x,
+                    sc.x,
+                    Rect::new(r.x, r.y + r.h - thick, r.w, thick),
+                )
+            };
+            if max <= 0.0 || (!vertical && hide_x) {
+                continue;
+            }
+            let mut bar = Node::new(AkRole::ScrollBar);
+            bar.set_bounds(self.bounds(track));
+            bar.set_orientation(if vertical {
+                accesskit::Orientation::Vertical
+            } else {
+                accesskit::Orientation::Horizontal
+            });
+            bar.set_numeric_value(now * s);
+            bar.set_min_numeric_value(0.0);
+            bar.set_max_numeric_value(max * s);
+            let (back, forward) = if vertical {
+                (Action::ScrollUp, Action::ScrollDown)
+            } else {
+                (Action::ScrollLeft, Action::ScrollRight)
+            };
+            bar.add_action(back);
+            bar.add_action(forward);
+            let id = run_id(n.id, k);
+            self.built.nodes.push((id, bar));
+            kids.push(id);
+        }
     }
 }
 
@@ -558,6 +723,7 @@ impl<S: 'static> Runtime<S> {
                 keys: Vec::new(),
                 exposed: vec![None; self.nodes.len()],
                 lives: Vec::new(),
+                relations: Vec::new(),
             },
         };
         let top = if self.nodes.is_empty() {
@@ -569,6 +735,7 @@ impl<S: 'static> Runtime<S> {
         root.set_bounds(w.bounds(Rect::new(0.0, 0.0, self.size.0, self.size.1)));
         root.set_children(top);
         w.built.nodes.push((ROOT, root));
+        w.relate();
         // The focus is on the node that stands for the focused one, or for what is around it.
         let mut focus = ROOT;
         let mut at = self.focus.and_then(|id| self.index_of(id));
@@ -592,6 +759,17 @@ impl<S: 'static> Runtime<S> {
         self.a11y.tracks.clear();
         self.a11y.queue.clear();
         self.a11y.reset();
+    }
+
+    /// Tells the attached tool `text` as a live region does, with no element: it goes out with
+    /// the next update. Nothing is kept for a tool that is not attached, and `Live::Off` says
+    /// nothing.
+    pub fn announce(&mut self, text: impl Into<String>, live: Live) {
+        let text = text.into();
+        if self.a11y.active && live != Live::Off && !text.is_empty() {
+            self.a11y.queue.push((live, text));
+            self.a11y.stale = true;
+        }
     }
 
     pub fn a11y_active(&self) -> bool {
@@ -774,22 +952,31 @@ impl<S: 'static> Runtime<S> {
                 self.request_scroll(ReqKind::IntoNode(id));
                 true
             }
-            _ if disabled => false,
-            Action::Click => Self::presses(&self.nodes[i]) && self.press(i),
-            Action::Expand | Action::Collapse => {
-                let open = self.nodes[i].props.a11y.expanded;
-                let want = request.action == Action::Expand;
-                open == Some(!want) && Self::presses(&self.nodes[i]) && self.press(i)
-            }
             Action::Focus => {
                 let n = &self.nodes[i];
-                if n.props.focusable && !(n.props.link.is_some() && n.frags.is_empty()) {
+                if self.can_focus(i) && !(n.props.link.is_some() && n.frags.is_empty()) {
                     self.set_focus(Some(id), true);
                     self.request_scroll(ReqKind::IntoNode(id));
                     true
                 } else {
                     false
                 }
+            }
+            _ if disabled => false,
+            Action::CustomAction => match request.data {
+                Some(ActionData::CustomAction(k)) => {
+                    let found = usize::try_from(k)
+                        .ok()
+                        .and_then(|k| self.nodes[i].props.on_custom.get(k).cloned());
+                    found.is_some_and(|h| self.run(&h))
+                }
+                _ => false,
+            },
+            Action::Click => Self::presses(&self.nodes[i]) && self.press(i),
+            Action::Expand | Action::Collapse => {
+                let open = self.nodes[i].props.a11y.expanded;
+                let want = request.action == Action::Expand;
+                open == Some(!want) && Self::presses(&self.nodes[i]) && self.press(i)
             }
             Action::Blur => {
                 if self.focus == Some(id) {

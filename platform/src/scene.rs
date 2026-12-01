@@ -716,7 +716,7 @@ impl Win {
     /// only as frames pass it real time, so a frame is asked for when it is due.
     fn sync_a11y(&mut self) {
         let mut scene = self.scene.borrow_mut();
-        self.tool.push(&mut *scene);
+        self.tool.push(&mut *scene, f64::from(self.scale));
         if let Some(delay) = scene.a11y_delay() {
             let now = Instant::now();
             let at = now + Duration::from_secs_f32(delay.max(0.001));
@@ -1205,6 +1205,11 @@ impl Host {
         };
         match event {
             PageEvent::Focus(focused) => self.focus_changed(el, id, focused),
+            PageEvent::A11y(event) => {
+                let scale = f64::from(win.scale);
+                win.tool.page(&mut *win.scene.borrow_mut(), event, scale);
+                win.after_input();
+            }
             PageEvent::Media => win.sync_scheme(),
             PageEvent::Files(Drag::Over { count, at }) => {
                 // The canvas hears nothing of a drag that began elsewhere, but the drag says where it is.
@@ -1291,7 +1296,8 @@ impl ApplicationHandler<HostEvent> for Host {
             HostEvent::Access(event) => {
                 // A window that was closed since the event was sent has nobody to tell.
                 if let Some(win) = self.wins.get_mut(&event.window_id) {
-                    win.tool.handle(&mut *win.scene.borrow_mut(), event);
+                    let scale = f64::from(win.scale);
+                    win.tool.handle(&mut *win.scene.borrow_mut(), event, scale);
                     win.after_input();
                 }
             }

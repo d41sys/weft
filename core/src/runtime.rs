@@ -1153,7 +1153,7 @@ impl<S: 'static> Runtime<S> {
         let Some(i) = self.find_key(key) else {
             return false;
         };
-        if !self.nodes[i].props.focusable || self.is_disabled(i) {
+        if !self.can_focus(i) {
             return false;
         }
         let id = self.nodes[i].id;
@@ -1191,7 +1191,9 @@ impl<S: 'static> Runtime<S> {
         let mut at = focus.or((!self.nodes.is_empty()).then_some(0));
         let mut act = Act::new();
         while let Some(i) = at {
-            if let Some(h) = self.nodes[i].props.on_key.clone() {
+            // A disabled element the focus can still reach (`focus_when_disabled`) hears no key.
+            let off = self.nodes[i].props.disabled;
+            if !off && let Some(h) = self.nodes[i].props.on_key.clone() {
                 ran = true;
                 act.set_rtl(self.nodes[i].rtl);
                 if h(&mut self.state, &mut act, ev) {
@@ -1199,7 +1201,7 @@ impl<S: 'static> Runtime<S> {
                     break;
                 }
             }
-            if Some(i) == focus && self.nodes[i].field.is_some() && self.field_key(i, ev) {
+            if !off && Some(i) == focus && self.nodes[i].field.is_some() && self.field_key(i, ev) {
                 handled = true;
                 break;
             }
@@ -1249,7 +1251,9 @@ impl<S: 'static> Runtime<S> {
         match ev.key.as_str() {
             "Tab" => self.move_focus(!m.shift),
             "Enter" | "Space" | " " => focus.is_some_and(|i| {
-                if Self::presses(&self.nodes[i]) {
+                if self.nodes[i].props.disabled {
+                    false
+                } else if Self::presses(&self.nodes[i]) {
                     self.press(i)
                 } else {
                     self.scroll_key(i, ev)
@@ -1360,6 +1364,7 @@ impl<S: 'static> Runtime<S> {
                 Request::ShowMain => self.ask_app(AppRequest::ShowMain),
                 Request::BringForward(id) => self.ask_app(AppRequest::BringForward(id)),
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
+                Request::Announce(text, live) => self.announce(text, live),
                 Request::CloseFieldMenu => self.close_field_menu(),
                 Request::FieldEdit(id, command) => self.pending_edits.push((id, command)),
             }
@@ -1466,6 +1471,17 @@ impl<S: 'static> Runtime<S> {
         } else {
             self.nodes[i].parent
         }
+    }
+
+    /// Whether the node can take the focus: it is focusable and not disabled, or disabled by its
+    /// own say and asked to be reached anyway (`focus_when_disabled`).
+    fn can_focus(&self, i: usize) -> bool {
+        let n = &self.nodes[i];
+        n.props.focusable
+            && (!self.is_disabled(i)
+                || (n.props.a11y.focus_disabled
+                    && n.props.disabled
+                    && n.parent.is_none_or(|p| !self.is_disabled(p))))
     }
 
     /// The node or something around it is disabled.
@@ -1741,7 +1757,14 @@ impl<S: 'static> Runtime<S> {
     fn focus_order_from(&self, from: usize) -> Vec<usize> {
         fn walk<S>(nodes: &[Node<S>], i: usize, out: &mut Vec<usize>) {
             let n = &nodes[i];
-            if n.props.disabled || n.leaving || (n.props.link.is_some() && n.frags.is_empty()) {
+            if n.leaving || (n.props.link.is_some() && n.frags.is_empty()) {
+                return;
+            }
+            // A disabled element is passed over, unless it asked to be reached; nothing in it is.
+            if n.props.disabled {
+                if n.props.focusable && n.props.a11y.focus_disabled {
+                    out.push(i);
+                }
                 return;
             }
             // The suggestions under a field are not in the order Tab goes through.
@@ -2224,9 +2247,9 @@ impl<S: 'static> Runtime<S> {
     /// Lets go of what the new tree no longer has or allows.
     fn prune(&mut self) {
         if let Some(id) = self.focus {
-            let ok = self.index_of(id).is_some_and(|i| {
-                self.nodes[i].props.focusable && !self.is_disabled(i) && !self.is_leaving(i)
-            });
+            let ok = self
+                .index_of(id)
+                .is_some_and(|i| self.can_focus(i) && !self.is_leaving(i));
             if !ok {
                 self.focus = None;
                 self.focus_visible = false;

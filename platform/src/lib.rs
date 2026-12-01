@@ -68,6 +68,9 @@ mod idle;
 mod input;
 mod lifetime;
 mod menu;
+// Read by the web target; built, and tested, everywhere.
+#[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+mod mirror;
 mod panel;
 mod scene;
 mod spell;

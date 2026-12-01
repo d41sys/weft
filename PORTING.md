@@ -60,7 +60,7 @@ None of the Windows and Linux paths has been run on a real session by the author
 | Links | `open_url` opens a new tab; a pop-up blocker can stop one that is not made by a key or a click |
 | Colour scheme, reduced motion | `prefers-color-scheme` and `prefers-reduced-motion`, watched for changes |
 | Tray, badge, hot keys, menu bar, panels, spelling | the answers of Windows and Linux (`Unsupported`, `Err`, no speller) |
-| Accessibility | none: the window library has no adapter for a page. The mirror of the tree as hidden DOM elements is not written |
+| Accessibility | the window library has no adapter for a page, so `web/a11y.rs` carries out what `mirror.rs` (plain Rust, tested natively) makes of each `TreeUpdate`: a container after the canvas, placed over it, that cannot be seen and takes no pointer, holding an element for each node (role and ARIA attributes, name, state, places in px) and two live regions for announcements. It is made when the window opens and filled when a screen reader presses the first button in it (`data-a11y="on"` on the canvas fills it at once, `"off"` leaves it out). A click, a focus or a custom action's button on an element is an `ActionRequest`; a key typed with the page's focus on an element is sent on to the canvas |
 
 Hazards:
 
@@ -72,6 +72,9 @@ Hazards:
 | WebGL2 has no storage buffers | clip sets and gradient stops are in textures read by `textureLoad` on every GPU API | the gallery's pictures, compared on the desktop GPU |
 | A page that loses the focus may find another clipboard | the known clipboard is dropped when the page is blurred | none |
 | A panic ends the scene without a trace | a hook writes the message to the console | none |
+| A screen reader's focus on an element takes the page's focus from the canvas | the key events of the element are copied to the canvas, and the element's focus is not sent back as a request when the host itself gave it (a flag, set before `focus()`) | `mirror::tests` for the requests; not heard on a real reader |
+| A text field's text is read from an element, but the keyboard is in the page's text input | the input is named by the field while the field is focused and hidden from readers otherwise; its content is empty, so the text of the field is read from the field's element | none: a person has to check it with a screen reader |
+| The tree is updated for each frame that changes it | `Tree::apply` gives only the operations for what differs: nodes sent unchanged make none, a moved node is moved and not made again | `mirror::tests` |
 
 The gallery is the example: `scripts/build-web.sh` builds it and runs `wasm-bindgen`; `gallery/web/index.html` is the page. For an app of your own, build the `wasm32-unknown-unknown` binary, run `wasm-bindgen --target web --no-typescript`, and load the module from a page that has a `<canvas id="weft">` sized by its style and calls the module's default export. `main` runs when the module is initialised, and `std::env::args` is empty.
 

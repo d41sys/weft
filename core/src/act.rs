@@ -2,6 +2,7 @@
 
 use std::ops::Range;
 
+use crate::a11y::Live;
 use crate::el::{Align, Key};
 use crate::files::{OpenOptions, SaveOptions};
 use crate::formats::Formats;
@@ -42,6 +43,7 @@ pub(crate) enum Request {
     ShowMain,
     BringForward(WindowId),
     Badge(Option<String>),
+    Announce(String, Live),
     CloseFieldMenu,
     FieldEdit(NodeId, EditCommand),
     Frame,
@@ -362,6 +364,13 @@ impl Act {
         let label = label.into();
         self.requests
             .push(Request::Badge((!label.is_empty()).then_some(label)));
+    }
+
+    /// Tells an assistive tool `text`, as a live region would when it changed, and shows
+    /// nothing: for what happened that no element says ("Message sent", "3 results"). `Live::Off`
+    /// says nothing. Told only to a tool that is attached; nothing waits for one that is not.
+    pub fn announce(&mut self, text: impl Into<String>, live: Live) {
+        self.requests.push(Request::Announce(text.into(), live));
     }
 
     /// Closes the menu of a text field the runtime opened (the menu's own items use it).

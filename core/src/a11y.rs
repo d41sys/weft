@@ -16,7 +16,7 @@ use serde_json::{Map, Value, json};
 use weft_edit::grapheme_after;
 use weft_text::TextLayout;
 
-use crate::el::El;
+use crate::el::{El, Key};
 
 /// How urgently a change of a live region is told to the person.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -26,11 +26,15 @@ pub enum Live {
     Polite,
     /// Told at once.
     Assertive,
+    /// Never told, though the role would have it so: an alert or a status that is not to speak
+    /// (while it is being set up, or because the same words are said another way).
+    Off,
 }
 
 impl Live {
     pub(crate) fn to_ak(self) -> AkLive {
         match self {
+            Live::Off => AkLive::Off,
             Live::Polite => AkLive::Polite,
             Live::Assertive => AkLive::Assertive,
         }
@@ -45,6 +49,49 @@ pub enum Adjust {
     Decrement,
     /// The value the tool asks for, as it gave it; the control rounds and limits it.
     Set(f64),
+}
+
+/// What an element opens, which a tool says before it is pressed ("menu button").
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Popup {
+    Menu,
+    ListBox,
+    Tree,
+    Grid,
+    Dialog,
+}
+
+impl Popup {
+    pub(crate) fn to_ak(self) -> accesskit::HasPopup {
+        match self {
+            Popup::Menu => accesskit::HasPopup::Menu,
+            Popup::ListBox => accesskit::HasPopup::Listbox,
+            Popup::Tree => accesskit::HasPopup::Tree,
+            Popup::Grid => accesskit::HasPopup::Grid,
+            Popup::Dialog => accesskit::HasPopup::Dialog,
+        }
+    }
+}
+
+/// How a field offers to finish what is typed in it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Autocomplete {
+    /// The rest of the word is put in the field, selected.
+    Inline,
+    /// A list of what could follow is shown.
+    List,
+    /// Both.
+    Both,
+}
+
+impl Autocomplete {
+    pub(crate) fn to_ak(self) -> accesskit::AutoComplete {
+        match self {
+            Autocomplete::Inline => accesskit::AutoComplete::Inline,
+            Autocomplete::List => accesskit::AutoComplete::List,
+            Autocomplete::Both => accesskit::AutoComplete::Both,
+        }
+    }
 }
 
 /// What an element says to assistive tools beyond its role, label and handlers.
@@ -70,6 +117,24 @@ pub(crate) struct A11yProps {
     pub vertical: Option<bool>,
     /// What more there is to say about it: the help line of a field.
     pub description: Option<String>,
+    /// What it is called as a kind of thing when the role's name is not enough ("message").
+    pub role_description: Option<String>,
+    /// What it opens.
+    pub popup: Option<Popup>,
+    /// How it offers to finish what is typed.
+    pub autocomplete: Option<Autocomplete>,
+    /// The level of a heading (1 to 6), or of an item in a tree.
+    pub level: Option<u8>,
+    /// Left out of what the tools are given, with everything in it.
+    pub hidden: bool,
+    /// The elements, by key, that this one controls, is named by and is described by.
+    pub controls: Vec<Key>,
+    pub labelled_by: Vec<Key>,
+    pub described_by: Vec<Key>,
+    /// The names of the custom actions, which `Props::on_custom` has the handlers of.
+    pub actions: Vec<String>,
+    /// A disabled element that Tab still reaches, so that a person hears it is there.
+    pub focus_disabled: bool,
 }
 
 impl<S> El<S> {
@@ -171,6 +236,103 @@ impl<S> El<S> {
     #[track_caller]
     pub fn describe(mut self, words: impl Into<String>) -> Self {
         self.p().a11y.description = Some(words.into());
+        self
+    }
+
+    /// What kind of thing the element is, in words, where the role's own is too general: a
+    /// tool says it in place of the role ("message", "card").
+    #[track_caller]
+    pub fn role_description(mut self, words: impl Into<String>) -> Self {
+        self.p().a11y.role_description = Some(words.into());
+        self
+    }
+
+    /// The element opens something of this kind when it is pressed.
+    #[track_caller]
+    pub fn has_popup(mut self, popup: Popup) -> Self {
+        self.p().a11y.popup = Some(popup);
+        self
+    }
+
+    /// How a text field offers to finish what is typed.
+    #[track_caller]
+    pub fn autocomplete(mut self, how: Autocomplete) -> Self {
+        self.p().a11y.autocomplete = Some(how);
+        self
+    }
+
+    /// The element is a heading of this level, 1 (the largest) to 6. A heading with no level
+    /// is told as level 2.
+    #[track_caller]
+    pub fn heading_level(mut self, level: u8) -> Self {
+        let p = self.p();
+        p.role = Some(crate::el::Role::Heading);
+        p.a11y.level = Some(level.clamp(1, 6));
+        self
+    }
+
+    /// Leaves the element, and what is in it, out of what assistive tools are given: it is
+    /// drawn and heard by the pointer, but a screen reader does not say it. For what is there to
+    /// look at and says nothing new (a drawing that repeats the text beside it).
+    #[track_caller]
+    pub fn a11y_hidden(mut self, on: bool) -> Self {
+        self.p().a11y.hidden = on;
+        self
+    }
+
+    /// The element controls the one with this key (a tab its panel, a button the list it
+    /// opens). It may be said again for each.
+    #[track_caller]
+    pub fn controls(mut self, key: impl Into<Key>) -> Self {
+        self.p().a11y.controls.push(key.into());
+        self
+    }
+
+    /// The element is named by the one with this key, which stays where it is, text for a
+    /// field drawn beside it. It may be said again for each. A `label` on the element wins.
+    #[track_caller]
+    pub fn labelled_by(mut self, key: impl Into<Key>) -> Self {
+        self.p().a11y.labelled_by.push(key.into());
+        self
+    }
+
+    /// The element is described by the one with this key: the help line under a field. It may
+    /// be said again for each.
+    #[track_caller]
+    pub fn described_by(mut self, key: impl Into<Key>) -> Self {
+        self.p().a11y.described_by.push(key.into());
+        self
+    }
+
+    /// An action a tool lists for the element beside its own ("Archive", "Reply"), which runs
+    /// `handler` as a press does. For what a pointer does with a menu or a swipe. Said again, it
+    /// adds another.
+    #[track_caller]
+    pub fn a11y_action(self, name: impl Into<String>, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.a11y_action_with(name, move |s, _| handler(s))
+    }
+
+    /// `a11y_action`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn a11y_action_with(
+        mut self,
+        name: impl Into<String>,
+        handler: impl Fn(&mut S, &mut crate::Act) + 'static,
+    ) -> Self {
+        let p = self.p();
+        p.a11y.actions.push(name.into());
+        p.on_custom.push(std::rc::Rc::new(handler));
+        self
+    }
+
+    /// A disabled element that Tab and a tool's focus request still reach, so that a person
+    /// finds a control that is there and hears why they cannot use it (`describe`). It takes no
+    /// press and none of what is in it does.
+    #[track_caller]
+    pub fn focus_when_disabled(mut self) -> Self {
+        let p = self.p();
+        p.focusable = true;
+        p.a11y.focus_disabled = true;
         self
     }
 
@@ -610,7 +772,7 @@ fn kebab(role: Role) -> String {
     out
 }
 
-const ACTIONS: [(Action, &str); 14] = [
+const ACTIONS: [(Action, &str); 15] = [
     (Action::Click, "click"),
     (Action::Focus, "focus"),
     (Action::Expand, "expand"),
@@ -625,6 +787,7 @@ const ACTIONS: [(Action, &str); 14] = [
     (Action::Decrement, "decrement"),
     (Action::ReplaceSelectedText, "replace-selected-text"),
     (Action::SetTextSelection, "set-text-selection"),
+    (Action::CustomAction, "custom-action"),
 ];
 
 /// The states of a node that a person would be told, in alphabetical order.
@@ -643,6 +806,9 @@ fn states(node: &Node, focused: bool) -> Vec<&'static str> {
     }
     if node.is_busy() {
         out.push("busy");
+    }
+    if node.is_hidden() {
+        out.push("hidden");
     }
     if node.aria_current().is_some() {
         out.push("current");
@@ -724,6 +890,36 @@ pub(crate) fn dump(
         if let Some(d) = node.description() {
             o.insert("description".into(), json!(d));
         }
+        if let Some(d) = node.role_description() {
+            o.insert("role_description".into(), json!(d));
+        }
+        if let Some(p) = node.has_popup() {
+            o.insert("popup".into(), json!(format!("{p:?}").to_lowercase()));
+        }
+        if let Some(a) = node.auto_complete() {
+            o.insert(
+                "autocomplete".into(),
+                json!(format!("{a:?}").to_lowercase()),
+            );
+        }
+        if let Some(l) = node.level() {
+            o.insert("level".into(), json!(l));
+        }
+        for (name, ids) in [
+            ("controls", node.controls()),
+            ("labelled_by", node.labelled_by()),
+            ("described_by", node.described_by()),
+        ] {
+            if !ids.is_empty() {
+                let named: Vec<&String> = ids.iter().filter_map(|i| keys.get(i)).collect();
+                o.insert(name.into(), json!(named));
+            }
+        }
+        let custom = node.custom_actions();
+        if !custom.is_empty() {
+            let names: Vec<&str> = custom.iter().map(|c| c.description.as_str()).collect();
+            o.insert("custom_actions".into(), json!(names));
+        }
         for (name, v) in [
             ("now", node.numeric_value()),
             ("min", node.min_numeric_value()),
@@ -794,8 +990,8 @@ pub(crate) fn dump(
 }
 
 /// The fields `expect-a11y` reads.
-pub(crate) const FIELDS: &str =
-    "role name value description states actions set_size position now min max step x y w h";
+pub(crate) const FIELDS: &str = "role name value description states actions set_size position now min max step level x y w h \
+     role_description popup autocomplete controls labelled_by described_by custom_actions";
 
 fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
     if node.get("key").and_then(Value::as_str) == Some(key) {
@@ -840,7 +1036,7 @@ pub(crate) fn check(
     let number = match field {
         "set_size" => Some(node.get("set_size").and_then(Value::as_f64)),
         "position" => Some(node.get("position").and_then(Value::as_f64)),
-        "now" | "min" | "max" | "step" => Some(node.get(field).and_then(Value::as_f64)),
+        "now" | "min" | "max" | "step" | "level" => Some(node.get(field).and_then(Value::as_f64)),
         "x" | "y" | "w" | "h" => Some(bound(field)),
         _ => None,
     };
@@ -866,8 +1062,10 @@ pub(crate) fn check(
         )
     } else {
         let (joined, items) = match field {
-            "states" | "actions" => (list(field).join(","), Some(list(field))),
-            "role" | "name" | "value" | "description" => (text(field), None),
+            "states" | "actions" | "controls" | "labelled_by" | "described_by"
+            | "custom_actions" => (list(field).join(","), Some(list(field))),
+            "role" | "name" | "value" | "description" | "role_description" | "popup"
+            | "autocomplete" => (text(field), None),
             other => return Err(format!("`{other}` is not a field; the fields are {FIELDS}")),
         };
         let ok = match (op, &items) {

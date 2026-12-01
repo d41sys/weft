@@ -108,10 +108,15 @@
 //! `expect-a11y <key> <field> <op> <value>` reads the node the tool has for the element with
 //! this key (it needs `a11y on`): `field` is `role` (the tool's names, as `text-input`),
 //! `name`, `value`, `description`, `states` (any of `checked unchecked mixed expanded collapsed
-//! disabled focused multiline read-only selected busy current invalid modal required vertical`;
+//! disabled focused hidden multiline read-only selected busy current invalid modal required
+//! vertical`;
 //! with `contains` it asks whether one is there, with `=` it is the whole list in alphabetical
 //! order, joined by commas), `actions` (a list the same way, with `increment` and `decrement`
-//! for what has `on_adjust`), or `set_size`, `position` (counted from 1), `now min max step` (the
+//! for what has `on_adjust`, `custom-action` for what has `a11y_action`), `custom_actions` (their
+//! names), `controls`, `labelled_by` and `described_by` (the keys of the elements pointed at),
+//! `role_description`, `popup` (`menu`, `listbox`, `tree`, `grid`, `dialog`), `autocomplete`
+//! (`inline`, `list`, `both`), or `set_size`, `position` (counted from 1), `level` (of a heading),
+//! `now min max step` (the
 //! range of a slider or a progress bar), `x y w h` (numbers). Elements that are only
 //! structure have no node of their own, and so can be found only when they have a key.
 //!

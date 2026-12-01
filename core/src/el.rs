@@ -196,6 +196,24 @@ pub enum Role {
     Navigation,
     /// The handle between two panes, which moves with the keys; it has a `range`.
     Splitter,
+    /// A stream of items that goes on as the person reads, a conversation or a log: it is a
+    /// `list` whose rows are told with their place and the size of the whole (`a11y_items`),
+    /// and more of them may come at either end.
+    Feed,
+    /// The part of a page that is about the page, the head: a title and what leads on from it.
+    Banner,
+    /// What the page is for. A window has one.
+    Main,
+    /// What is said about the page, at its foot: authorship, rights.
+    ContentInfo,
+    /// A part that is about the main part and makes sense on its own: a side panel of details.
+    Complementary,
+    /// A part a person may want to go to, which has a name (`label`).
+    Region,
+    /// The part of a page where something is looked for.
+    Search,
+    /// A set of fields that are sent together; give it a name.
+    Form,
 }
 
 impl Role {
@@ -236,6 +254,14 @@ impl Role {
             Role::Separator => "separator",
             Role::Navigation => "navigation",
             Role::Splitter => "splitter",
+            Role::Feed => "feed",
+            Role::Banner => "banner",
+            Role::Main => "main",
+            Role::ContentInfo => "contentinfo",
+            Role::Complementary => "complementary",
+            Role::Region => "region",
+            Role::Search => "search",
+            Role::Form => "form",
         }
     }
 }
@@ -531,6 +557,8 @@ pub(crate) struct Props<S> {
     pub on_focus: Option<HoverHandler<S>>,
     /// What an assistive tool's increment, decrement and set-value do.
     pub on_adjust: Option<AdjustHandler<S>>,
+    /// What each of the custom actions (`a11y_action`) does, in the order they were added.
+    pub on_custom: Vec<Handler<S>>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -648,6 +676,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             interval: None,
             on_focus: None,
             on_adjust: None,
+            on_custom: Vec::new(),
         },
         children: Vec::new(),
         memo: None,
