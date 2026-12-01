@@ -139,13 +139,15 @@ pub(crate) fn px(style: &TextStyle) -> f32 {
     }
 }
 
-/// Characters a face need not have a glyph for: they draw nothing.
+/// Characters a face need not have a glyph for: they draw nothing. U+FFFC stands for an inline
+/// box or picture the app draws itself: it takes the style's own face, so that no fallback face
+/// with other metrics makes the line taller than the box needs.
 fn invisible(c: char) -> bool {
     c.is_control()
         || matches!(c as u32,
             0x00AD | 0x034F | 0x061C | 0x115F..=0x1160 | 0x17B4..=0x17B5
             | 0x180B..=0x180F | 0x200B..=0x200F | 0x202A..=0x202E | 0x2060..=0x206F
-            | 0x3164 | 0xFE00..=0xFE0F | 0xFEFF | 0xFFA0 | 0xE0000..=0xE0FFF)
+            | 0x3164 | 0xFE00..=0xFE0F | 0xFEFF | 0xFFA0 | 0xFFFC | 0xE0000..=0xE0FFF)
 }
 
 /// Whether a grapheme is drawn as a picture by default.
