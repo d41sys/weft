@@ -65,10 +65,12 @@ impl<S: 'static> Runtime<S> {
     fn apply_theme(&mut self) {
         let theme = adjusted(&self.sys.base, &self.sys.settings, self.sys.own_accent);
         if self.theme != theme {
+            // Only a change in the size of the text moves anything.
+            let sized = self.theme.text != theme.text || self.theme.prose != theme.prose;
             self.theme = theme;
             self.view_stale = true;
             self.targets_stale = true;
-            self.layout_stale = true;
+            self.layout_stale |= sized;
             self.list = None;
         }
     }
