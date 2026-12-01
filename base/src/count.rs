@@ -92,10 +92,16 @@ mod tests {
 
     const BIG: usize = 64 << 20;
 
+    /// The two tests hold 64 MiB each and read process-wide counts: one at a time.
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     /// What is held is counted while it is held, the peak remembers it, and freeing it gives
     /// the bytes back. Other threads of the test run allocate a little, hence the slack.
     #[test]
     fn counts_what_is_held_and_gives_it_back() {
+        let _one = ONE_AT_A_TIME
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let before = heap_use().expect("the allocator counts in this test run");
         let held = vec![1u8; BIG];
         let during = heap_use().unwrap();
@@ -114,6 +120,9 @@ mod tests {
     /// A buffer that grows is counted at its new size, one that shrinks at its new size.
     #[test]
     fn a_reallocation_changes_the_count_by_the_difference() {
+        let _one = ONE_AT_A_TIME
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut v: Vec<u8> = Vec::with_capacity(1 << 10);
         let a = heap_use().unwrap().live;
         v.reserve_exact(BIG);

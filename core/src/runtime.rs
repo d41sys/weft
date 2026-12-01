@@ -469,10 +469,7 @@ impl<S: 'static> Runtime<S> {
     /// next frame.
     pub fn trace_frames(&mut self, sink: Option<Box<dyn std::io::Write>>) {
         let stats = self.stats();
-        self.put_trace(match sink {
-            Some(s) => Some(Trace::new(s, stats)),
-            None => None,
-        });
+        self.put_trace(sink.map(|s| Trace::new(s, stats)));
     }
 
     /// The trace as one JSON document in `sink`: `{"frames":[the lines of `trace_frames`],

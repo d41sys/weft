@@ -4,7 +4,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, SystemTime};
 
 use weft_platform::Waker;
 
@@ -14,7 +13,8 @@ use crate::themefile::{ThemeFile, ThemeFileError};
 use crate::trace::Why;
 
 /// How often a watched file is looked at.
-const POLL: Duration = Duration::from_millis(200);
+#[cfg(not(target_family = "wasm"))]
+const POLL: std::time::Duration = std::time::Duration::from_millis(200);
 
 /// What the thread that watches a file hands over: the text of the file after a change.
 #[derive(Default)]
@@ -38,6 +38,7 @@ impl Live {
         lock(&self.inbox).take()
     }
 
+    #[cfg(not(target_family = "wasm"))]
     fn send(&self, text: String) {
         *lock(&self.inbox) = Some(text);
         let waker = lock(&self.waker).clone();
@@ -55,7 +56,8 @@ impl Live {
 }
 
 /// What tells that a file was written again.
-fn stamp(path: &Path) -> Option<(SystemTime, u64)> {
+#[cfg(not(target_family = "wasm"))]
+fn stamp(path: &Path) -> Option<(std::time::SystemTime, u64)> {
     let meta = std::fs::metadata(path).ok()?;
     Some((meta.modified().ok()?, meta.len()))
 }
