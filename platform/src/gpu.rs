@@ -180,6 +180,8 @@ pub struct Surf {
     device: wgpu::Device,
     queue: wgpu::Queue,
     pub renderer: Renderer,
+    /// The ways the surface can be composited with what is behind the window.
+    alpha_modes: Vec<wgpu::CompositeAlphaMode>,
 }
 
 impl Surf {
@@ -223,7 +225,36 @@ impl Surf {
             device: gpu.device.clone(),
             queue: gpu.queue.clone(),
             renderer,
+            alpha_modes: caps.alpha_modes,
         })
+    }
+
+    /// Lets what is behind the window show through the parts of the picture that are
+    /// transparent (the frame is premultiplied, as the renderer makes it), or draws it opaque
+    /// again. True when the surface is transparent now: false when the system offers no way to
+    /// composite it so.
+    pub fn set_transparent(&mut self, transparent: bool) -> bool {
+        let mode = if transparent {
+            [
+                wgpu::CompositeAlphaMode::PreMultiplied,
+                wgpu::CompositeAlphaMode::Inherit,
+            ]
+            .into_iter()
+            .find(|m| self.alpha_modes.contains(m))
+        } else {
+            [wgpu::CompositeAlphaMode::Opaque]
+                .into_iter()
+                .find(|m| self.alpha_modes.contains(m))
+        };
+        let Some(mode) = mode else {
+            return false;
+        };
+        if self.config.alpha_mode != mode {
+            self.config.alpha_mode = mode;
+            self.surface.configure(&self.device, &self.config);
+            self.renderer.invalidate();
+        }
+        transparent
     }
 
     /// Physical size of the surface.

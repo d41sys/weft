@@ -44,8 +44,8 @@ generic @0,0,1100,1500
  generic #page-files @232,12,856,1476
   generic @240,20,840,48
    heading @240,20,840,30 t="Files"
-   text @240,50,840,18 t="Dropped files, file panels, a link, shortcuts, a second window and a key for any program."
-  generic @240,84,840,881
+   text @240,50,840,18 t="Dropped files, panels, links, shortcuts, windows, notifications, secrets, quitting and chrome."
+  generic @240,84,840,1979
    generic @240,84,840,212
     heading @257,101,806,18 t="Dropped files"
     generic @257,131,806,148
@@ -116,3 +116,67 @@ generic @0,0,1100,1500
         text @745,848,85.27,16 t="Notes window"
        text #menu-note @685,872,378,16 t="All of them are in the menu bar. View, Grid is checked."
        text #shortcut-last @685,896,378,16 t="Last: Grid"
+   generic @240,981,840,200
+    heading @257,998,806,18 t="Notifications"
+    generic @257,1028,806,136
+     generic @257,1028,806,36
+      button #notify @257,1028,86.93,36 lb="Post one" tab
+       text @273,1038,54.93,16 t="Post one"
+      button #ask-permission @355.93,1028,109.83,36 lb="Ask to allow" tab
+       text @372.93,1038,75.83,16 t="Ask to allow"
+      button #badge @477.76,1028,83.93,36 lb="Badge 3" tab
+       text @493.76,1038,51.93,16 t="Badge 3"
+     text #inbox @257,1076,806,16 t="No notification answered yet"
+     text #permission @257,1104,806,16 t="Allowed: not asked"
+     text @257,1132,806,32 t="A click, a button or an answer typed into the notification comes back as an event with the id and the payload. A person who refused still sees the badge."
+   generic @240,1197,840,220
+    heading @257,1214,806,18 t="Secrets"
+    generic @257,1244,806,156
+     password #secret @257,1244,260,36 mask len=0 ph="A secret to keep" tab sc=0,0,0,0 end
+     generic @257,1292,806,36
+      button #secret-keep @257,1292,63.72,36 lb="Keep" dis
+       text @273,1302,31.72,16 t="Keep" dis
+      button #secret-read @332.72,1292,99.66,36 lb="Read back" tab
+       text @349.72,1302,65.66,16 t="Read back"
+      button #secret-forget @444.38,1292,73.35,36 lb="Forget" tab
+       text @460.38,1302,41.35,16 t="Forget"
+     text #secret-note @257,1340,806,16 t="Nothing kept yet"
+     text @257,1368,806,32 t="The keychain, the Credential Manager or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
+   generic @240,1433,840,288
+    heading @257,1450,806,18 t="Starting and ending"
+    generic @257,1480,806,224
+     generic @257,1480,806,28
+      switch #unsaved @257,1480,46,28 lb="Unsaved work" ck=false tab
+       generic #unsaved-knob @260,1483,22,22
+      text @315,1486,85.34,16 t="Unsaved work"
+     text @257,1520,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
+     text #lifecycle-note @257,1564,806,16 t="Nothing refused yet"
+     text #opened @257,1592,806,16 t="Nothing opened with the app yet"
+     text #power-note @257,1620,806,16 t="No sleep or wake yet"
+     generic @257,1648,806,28
+      switch #login @257,1648,46,28 lb="Launch at login" ck=false tab
+       generic #login-knob @260,1651,22,22
+      text @315,1654,92.4,16 t="Launch at login"
+     text #dock-note @257,1688,806,16 t="Dock menu: New Note"
+   generic @240,1737,840,326
+    heading @257,1754,806,18 t="Window chrome"
+    generic @257,1784,806,262
+     group #chrome-preview @257,1784,520,170 lb="A window whose content runs under the title bar"
+      generic #chrome-sidebar @258,1785,150,168
+       generic #chrome-lights @270,1785,126,28
+        generic @270,1793,12,12
+        generic @290,1793,12,12
+        generic @310,1793,12,12
+       text @270,1821,126,16 t="Inbox"
+       text @270,1845,126,16 t="Drafts"
+       text @270,1869,126,16 t="Sent"
+      generic @408,1785,368,168
+       generic #chrome-titlebar @408,1785,368,28
+        text @424,1791,202.39,16 t="Drag here, double-click to zoom"
+       generic @408,1813,368,48
+        text #chrome-inset @424,1829,336,16 t="The room the buttons take: 78 wide, 28 high"
+     generic @257,1966,806,36
+      button #open-chrome @257,1966,143.35,36 lb="Open the window" tab
+       text @274,1976,109.35,16 t="Open the window"
+      text #window-state @412.35,1976,97.42,16 t="Window: normal"
+     text @257,2014,806,32 t="The real window (the button) puts the sidebar over the system's material, leaves room for the traffic lights, moves by its title bar, remembers where it was and keeps a least size. The picture draws the buttons where the system would."

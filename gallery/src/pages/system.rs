@@ -1,0 +1,266 @@
+//! The application and the system around its windows: notifications that answer, a secret in the
+//! credential store, how the app starts and ends, the Dock menu and the window's chrome.
+
+use weft::{Align, Cx, DEFAULT_INSET, Notification, Role, Theme, col, row, text, text_field};
+
+use crate::Gallery;
+use crate::kit::{Kind, View, button, caption, section, switch};
+
+pub fn notifications(s: &Gallery, t: &Theme) -> View {
+    section(
+        t,
+        "Notifications",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(button(
+                        t,
+                        "notify",
+                        "Post one",
+                        Kind::Primary,
+                        false,
+                        |_, a| {
+                            a.notify_with(
+                                Notification::new("gallery-mail", "New mail", "From Ada: lunch?")
+                                    .payload("thread=7")
+                                    .button("snooze", "Snooze")
+                                    .reply("Send", "Answer"),
+                            );
+                        },
+                    ))
+                    .child(button(
+                        t,
+                        "ask-permission",
+                        "Ask to allow",
+                        Kind::Secondary,
+                        false,
+                        |_, a| a.request_notification_permission(),
+                    ))
+                    .child(button(t, "badge", "Badge 3", Kind::Quiet, false, |_, a| {
+                        a.set_badge("3")
+                    })),
+            )
+            .child(
+                text(s.inbox.clone())
+                    .key("inbox")
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_body),
+            )
+            .child(
+                text(format!("Allowed: {}", s.permission))
+                    .key("permission")
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_muted),
+            )
+            .child(caption(
+                t,
+                "A click, a button or an answer typed into the notification comes back as an \
+                 event with the id and the payload. A person who refused still sees the badge.",
+            )),
+    )
+}
+
+pub fn secrets(s: &Gallery, t: &Theme) -> View {
+    section(
+        t,
+        "Secrets",
+        col()
+            .gap(t.spacing.s3)
+            .child(crate::kit::input(
+                t,
+                text_field("secret")
+                    .w(260.0)
+                    .masked(true)
+                    .placeholder("A secret to keep")
+                    .value(&s.secret_field)
+                    .on_change(|s: &mut Gallery, _, v| s.secret_field = v.to_string()),
+            ))
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(button(
+                        t,
+                        "secret-keep",
+                        "Keep",
+                        Kind::Primary,
+                        s.secret_field.is_empty(),
+                        |s, a| {
+                            a.credential_set(
+                                "keep",
+                                "weft-gallery",
+                                "demo",
+                                s.secret_field.clone(),
+                            );
+                            // The field is emptied and its text overwritten: the secret is held
+                            // only for the call.
+                            weft::credentials::wipe_string(&mut s.secret_field);
+                        },
+                    ))
+                    .child(button(
+                        t,
+                        "secret-read",
+                        "Read back",
+                        Kind::Secondary,
+                        false,
+                        |_, a| a.credential_get("read", "weft-gallery", "demo"),
+                    ))
+                    .child(button(
+                        t,
+                        "secret-forget",
+                        "Forget",
+                        Kind::Quiet,
+                        false,
+                        |_, a| a.credential_delete("forget", "weft-gallery", "demo"),
+                    )),
+            )
+            .child(
+                text(s.secret_note.clone())
+                    .key("secret-note")
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_body),
+            )
+            .child(caption(
+                t,
+                "The keychain, the Credential Manager or the Secret Service, called off the main \
+                 thread. The answer says if the store is locked or the person refused.",
+            )),
+    )
+}
+
+pub fn lifecycle(s: &Gallery, t: &Theme) -> View {
+    section(
+        t,
+        "Starting and ending",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(switch(t, "unsaved", "Unsaved work", s.unsaved, |s, _| {
+                        s.unsaved = !s.unsaved
+                    }))
+                    .child(
+                        text("Unsaved work")
+                            .font_size(t.text.sm.size)
+                            .color(t.colors.text_body),
+                    ),
+            )
+            .child(caption(
+                t,
+                "With unsaved work the window keeps itself open when it is closed, and the app \
+                 does not quit when the person quits it; a logout or a shutdown is not asked.",
+            ))
+            .child(
+                text(s.lifecycle_note.clone())
+                    .key("lifecycle-note")
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_body),
+            )
+            .child(
+                text(if s.opened.is_empty() {
+                    "Nothing opened with the app yet".to_string()
+                } else {
+                    format!("Opened with the app: {}", s.opened.join(", "))
+                })
+                .key("opened")
+                .font_size(t.text.sm.size)
+                .color(t.colors.text_body),
+            )
+            .child(
+                text(s.power_note.clone())
+                    .key("power-note")
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_muted),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(switch(t, "login", "Launch at login", s.login, |s, a| {
+                        s.login = !s.login;
+                        a.set_launch_at_login(s.login);
+                    }))
+                    .child(
+                        text("Launch at login")
+                            .font_size(t.text.sm.size)
+                            .color(t.colors.text_body),
+                    ),
+            )
+            .child(
+                text(s.dock_note.clone())
+                    .key("dock-note")
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_muted),
+            ),
+    )
+}
+
+pub fn chrome(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let open = s.chrome.is_open();
+    section(
+        t,
+        "Window chrome",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                crate::chrome::frame(t, DEFAULT_INSET, true, (520.0, 170.0))
+                    .key("chrome-preview")
+                    .role(Role::Group)
+                    .label("A window whose content runs under the title bar")
+                    .radius(t.radii.medium)
+                    .border(1.0, t.colors.line)
+                    .clip(),
+            )
+            .child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(button(
+                        t,
+                        "open-chrome",
+                        if open { "Close it" } else { "Open the window" },
+                        Kind::Secondary,
+                        false,
+                        |s, a| {
+                            if s.chrome.is_open() {
+                                a.close_window(s.chrome.id());
+                            } else {
+                                a.open_window(&s.chrome);
+                            }
+                        },
+                    ))
+                    .child(
+                        text(format!(
+                            "Window: {}{}",
+                            if cx.window().fullscreen {
+                                "full screen"
+                            } else if cx.window().zoomed {
+                                "zoomed"
+                            } else {
+                                "normal"
+                            },
+                            match &cx.window().display {
+                                Some(d) => format!(" on {d}"),
+                                None => String::new(),
+                            }
+                        ))
+                        .key("window-state")
+                        .font_size(t.text.sm.size)
+                        .color(t.colors.text_muted),
+                    ),
+            )
+            .child(caption(
+                t,
+                "The real window (the button) puts the sidebar over the system's material, \
+                 leaves room for the traffic lights, moves by its title bar, remembers where it \
+                 was and keeps a least size. The picture draws the buttons where the system \
+                 would.",
+            )),
+    )
+}

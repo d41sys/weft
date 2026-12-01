@@ -77,6 +77,7 @@ impl<S: 'static> Runtime<S> {
         match id {
             Some(id) => self.children.close(id),
             None => {
+                self.shell_closed();
                 self.was_closed();
                 self.children.close_own(self.window_id);
             }

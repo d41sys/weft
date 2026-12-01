@@ -142,6 +142,9 @@ pub enum Entry {
     Standard(Standard),
     Separator,
     Submenu(Menu),
+    /// Where the system lists the application's windows, which it keeps up to date (macOS; the
+    /// menu that has this is the Window menu). Elsewhere it is nothing.
+    Windows,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -159,6 +162,11 @@ pub struct MenuBar {
 }
 
 impl Menu {
+    /// Whether the menu has no entry.
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
     /// The item with the titles in `path` (a submenu's title for each step but the last), when it
     /// is there. A standard item is found by its title, `app` filled in.
     pub fn find(&self, app: &str, path: &[&str]) -> Option<Found<'_>> {
@@ -471,6 +479,8 @@ mod imp {
                     s.key().as_ref().and_then(key_equivalent),
                 ),
                 Entry::Separator => NSMenuItem::separatorItem(mtm),
+                // The system adds the list of windows to the menu that is the windows menu.
+                Entry::Windows => continue,
                 Entry::Submenu(sub) => {
                     let item = string_item(mtm, &sub.title, None, None);
                     item.setSubmenu(Some(&menu_for(mtm, app, sub)));
@@ -505,7 +515,7 @@ mod imp {
             let sub = menu_for(mtm, &bar.app, menu);
             item.setSubmenu(Some(&sub));
             root.addItem(&item);
-            if menu.title == "Window" {
+            if menu.title == "Window" || menu.entries.contains(&Entry::Windows) {
                 windows = Some(sub);
             }
         }

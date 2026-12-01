@@ -14,7 +14,7 @@ use weft_platform::{self as pf, Standard, WindowOptions};
 use super::Runtime;
 use crate::act::Act;
 use crate::el::Handler;
-use crate::menubar::{self, Actions, MenuBar, Tray};
+use crate::menubar::{self, Actions, Menu, MenuBar, Tray};
 
 /// What a handler asked of the application as a whole.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,6 +32,7 @@ pub enum AppRequest {
 pub(crate) struct App<S> {
     bar: Option<fn(&S) -> MenuBar<S>>,
     tray: Option<fn(&S) -> Tray<S>>,
+    dock: Option<fn(&S) -> Menu<S>>,
     /// The state changed since the menus were made from it.
     pub stale: bool,
     /// What choosing each item does, by the number it was given.
@@ -39,8 +40,10 @@ pub(crate) struct App<S> {
     /// The menus as last made, and what the host has not taken yet.
     bar_model: Option<pf::MenuBar>,
     tray_model: Option<pf::Tray>,
+    dock_model: Option<pf::Menu>,
     bar_new: bool,
     tray_new: bool,
+    dock_new: bool,
     pub options: WindowOptions,
     pub keep_running: bool,
     pub focus_lost: Option<Handler<S>>,
@@ -53,12 +56,15 @@ impl<S> Default for App<S> {
         App {
             bar: None,
             tray: None,
+            dock: None,
             stale: true,
             actions: Vec::new(),
             bar_model: None,
             tray_model: None,
+            dock_model: None,
             bar_new: false,
             tray_new: false,
+            dock_new: false,
             options: WindowOptions::default(),
             keep_running: false,
             focus_lost: None,
@@ -83,6 +89,15 @@ impl<S: 'static> Runtime<S> {
         self.app.stale = true;
     }
 
+    /// Gives the application's Dock icon a menu, made from the state by `dock` after every change
+    /// of it: its entries are above the ones the system adds (the windows, Quit). Only the runtime
+    /// of the first window is asked for it. macOS has such a menu; the jump list of Windows and the
+    /// desktop actions of other desktops are not set by it.
+    pub fn set_dock_menu(&mut self, dock: fn(&S) -> Menu<S>) {
+        self.app.dock = Some(dock);
+        self.app.stale = true;
+    }
+
     /// Makes the menus again if the state changed since they were made, and keeps for the host
     /// the ones that differ from what it has.
     fn refresh_app(&mut self) {
@@ -100,7 +115,15 @@ impl<S: 'static> Runtime<S> {
             .app
             .tray
             .map(|f| menubar::lower_tray(f(&self.state), shortcuts, &mut actions));
+        let dock = self
+            .app
+            .dock
+            .map(|f| menubar::lower_dock(f(&self.state), shortcuts, &mut actions));
         self.app.actions = actions;
+        if dock != self.app.dock_model {
+            self.app.dock_new = dock.is_some();
+            self.app.dock_model = dock;
+        }
         if bar != self.app.bar_model {
             self.app.bar_new = bar.is_some();
             self.app.bar_model = bar;
@@ -138,6 +161,39 @@ impl<S: 'static> Runtime<S> {
         self.refresh_app();
         if std::mem::take(&mut self.app.tray_new) {
             self.app.tray_model.clone()
+        } else {
+            None
+        }
+    }
+
+    /// The Dock icon's menu the state gives now; `None` when there is none.
+    pub fn dock_menu(&mut self) -> Option<&pf::Menu> {
+        self.refresh_app();
+        self.app.dock_model.as_ref()
+    }
+
+    /// Chooses the item at `path` of the Dock icon's menu (the titles of its menus, if any, then
+    /// of the item).
+    pub fn press_dock_item(&mut self, path: &[&str]) -> bool {
+        self.refresh_app();
+        let app = self
+            .app
+            .bar_model
+            .as_ref()
+            .map_or_else(String::new, |b| b.app.clone());
+        let found = self
+            .app
+            .dock_model
+            .as_ref()
+            .and_then(|m| m.find(&app, path));
+        self.press_found(found.map(owned))
+    }
+
+    /// The Dock menu, when it is not what the host was given last.
+    pub(crate) fn take_dock_menu(&mut self) -> Option<pf::Menu> {
+        self.refresh_app();
+        if std::mem::take(&mut self.app.dock_new) {
+            self.app.dock_model.clone()
         } else {
             None
         }
@@ -243,7 +299,7 @@ impl<S: 'static> Runtime<S> {
                     true
                 }
                 Standard::CloseWindow => {
-                    self.close_asked(None);
+                    self.close_by_person();
                     true
                 }
                 other => match other.edit() {
@@ -258,6 +314,10 @@ impl<S: 'static> Runtime<S> {
     /// Asks the application to do something: the host does it, or, with none, it is kept.
     pub(crate) fn ask_app(&mut self, request: AppRequest) {
         let Some(host) = &self.children.host else {
+            // With no host nobody else asks `on_quit`.
+            if request == AppRequest::Quit && !self.request_quit(weft_platform::QuitReason::User) {
+                return;
+            }
             self.app.asked.push(request);
             return;
         };
@@ -267,6 +327,12 @@ impl<S: 'static> Runtime<S> {
             AppRequest::BringForward(id) => host.bring_forward(id),
             AppRequest::Badge(label) => host.set_badge(label),
         }
+    }
+
+    /// What was asked of the application so far and not taken (`take_app_requests`), oldest
+    /// first.
+    pub fn app_requests(&self) -> &[AppRequest] {
+        &self.app.asked
     }
 
     /// What was asked of the application (`Act::quit`, `Act::set_badge`, `Act::show_main_window`, `Act::bring_window_forward`)

@@ -11,6 +11,8 @@
 
 use winit::window::Window;
 
+use crate::chrome::{Limits, Material, TitleBar};
+
 /// How far above the other windows a window floats.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum WindowLevel {
@@ -94,6 +96,17 @@ pub struct WindowOptions {
     pub activating: bool,
     pub place: WindowPlace,
     pub resizable: bool,
+    /// How the title bar is drawn (`TitleBar`).
+    pub title_bar: TitleBar,
+    /// Where the window's three buttons are, as the first one's top left from the window's top
+    /// left in logical px, when they are not where the system puts them.
+    pub traffic_lights: Option<(f32, f32)>,
+    /// The size the window may have, and the shape it keeps.
+    pub limits: Limits,
+    /// A material under the whole window.
+    pub material: Option<Material>,
+    /// The name the window's place is saved under, so that it opens where it was left.
+    pub remember: Option<String>,
 }
 
 impl Default for WindowOptions {
@@ -104,7 +117,73 @@ impl Default for WindowOptions {
             activating: true,
             place: WindowPlace::System,
             resizable: true,
+            title_bar: TitleBar::Standard,
+            traffic_lights: None,
+            limits: Limits::default(),
+            material: None,
+            remember: None,
         }
+    }
+}
+
+impl WindowOptions {
+    /// A material under the whole window (`Sidebar`, `Content`, `Popover`): the window is
+    /// translucent and shows it where the scene leaves nothing of its own. A part of a window is
+    /// a material by the scene's own element (`El::material` in `weft`).
+    pub fn material(mut self, material: Material) -> WindowOptions {
+        self.material = Some(material);
+        self
+    }
+
+    /// A title bar of the colour of the content, with no title.
+    pub fn transparent_title_bar(mut self) -> WindowOptions {
+        self.title_bar = TitleBar::Transparent;
+        self
+    }
+
+    /// The content runs under the title bar, and the window's buttons float over it: the scene
+    /// leaves them room (`Inset`).
+    pub fn full_size_content(mut self) -> WindowOptions {
+        self.title_bar = TitleBar::FullSize;
+        self
+    }
+
+    /// The window's three buttons, the first with its top left `x` and `y` logical px from the
+    /// window's top left.
+    pub fn traffic_lights(mut self, x: f32, y: f32) -> WindowOptions {
+        self.traffic_lights = Some((x, y));
+        self
+    }
+
+    /// The window opens in the middle of the main screen.
+    pub fn centered(mut self) -> WindowOptions {
+        self.place = WindowPlace::Center;
+        self
+    }
+
+    /// The least size of the window's content, in logical px.
+    pub fn min_size(mut self, w: f32, h: f32) -> WindowOptions {
+        self.limits.min = Some(weft_base::Size::new(w, h));
+        self
+    }
+
+    /// The most size of the window's content, in logical px.
+    pub fn max_size(mut self, w: f32, h: f32) -> WindowOptions {
+        self.limits.max = Some(weft_base::Size::new(w, h));
+        self
+    }
+
+    /// The window keeps this shape (width over height) while it is resized.
+    pub fn aspect(mut self, aspect: f32) -> WindowOptions {
+        self.limits.aspect = Some(aspect);
+        self
+    }
+
+    /// The window's place is saved under `name` when it closes, and it opens there again
+    /// (on the display it was left on, if that display is still there).
+    pub fn remember(mut self, name: impl Into<String>) -> WindowOptions {
+        self.remember = Some(name.into());
+        self
     }
 }
 
@@ -194,6 +273,11 @@ pub(crate) fn ns_window(window: &Window) -> Option<objc2::rc::Retained<objc2::ru
     imp::ns_window(window)
 }
 
+/// Puts `window` in the middle of the main screen.
+pub(crate) fn center(window: &Window) {
+    imp::center(window);
+}
+
 /// Sets what the options say about `window`, which is not shown yet.
 pub(crate) fn prepare(window: &Window, options: &WindowOptions) {
     imp::prepare(window, options);
@@ -212,6 +296,13 @@ mod imp {
     use winit::window::Window;
 
     use super::{Area, Screen, WindowOptions, WindowPlace, place_anchored, screen_under};
+
+    pub(super) fn center(window: &Window) {
+        if let Some(win) = super::ns_window(window) {
+            // SAFETY: a plain call on the window, on the main thread.
+            let _: () = unsafe { msg_send![&*win, center] };
+        }
+    }
 
     /// The style bit that makes a panel not activate the application.
     const NONACTIVATING_PANEL: usize = 1 << 7;
@@ -367,6 +458,8 @@ mod imp {
 
     use super::WindowOptions;
 
+    pub(super) fn center(_: &Window) {}
+
     pub(super) fn prepare(_: &Window, _: &WindowOptions) {}
 }
 
@@ -374,8 +467,12 @@ mod imp {
 mod imp {
     use winit::window::{Window, WindowLevel as Level};
 
-    use super::{WindowLevel, WindowOptions};
+    use super::{WindowLevel, WindowOptions, WindowPlace};
     use crate::desktop::screens;
+
+    pub(super) fn center(window: &Window) {
+        screens::place(window, WindowPlace::Center);
+    }
 
     /// A raised window is one the window manager keeps above the others. The levels above
     /// Normal are not told apart: windows have two, the usual and the raised.
@@ -416,6 +513,30 @@ mod tests {
         assert_eq!(o.level, WindowLevel::Normal);
         assert!(!o.borderless && o.activating && o.resizable);
         assert_eq!(o.place, WindowPlace::System);
+        assert_eq!(o.title_bar, TitleBar::Standard);
+        assert!(o.material.is_none() && o.remember.is_none() && o.traffic_lights.is_none());
+        assert_eq!(o.limits, Limits::default());
+    }
+
+    #[test]
+    fn the_chrome_is_set_by_chaining() {
+        let o = WindowOptions::default()
+            .material(Material::Sidebar)
+            .full_size_content()
+            .traffic_lights(14.0, 18.0)
+            .centered()
+            .min_size(400.0, 300.0)
+            .max_size(1200.0, 900.0)
+            .aspect(1.5)
+            .remember("main");
+        assert_eq!(o.material, Some(Material::Sidebar));
+        assert!(o.title_bar.is_full_size());
+        assert_eq!(o.traffic_lights, Some((14.0, 18.0)));
+        assert_eq!(o.place, WindowPlace::Center);
+        assert_eq!(o.limits.min, Some(weft_base::Size::new(400.0, 300.0)));
+        assert_eq!(o.limits.max, Some(weft_base::Size::new(1200.0, 900.0)));
+        assert_eq!(o.limits.aspect, Some(1.5));
+        assert_eq!(o.remember.as_deref(), Some("main"));
     }
 
     #[test]

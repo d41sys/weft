@@ -20,14 +20,16 @@ use winit::keyboard::{Key, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Theme, Window, WindowId as WinitId};
 
 use crate::a11y::{HostEvent, Tool};
+use crate::chrome::{self, Limits, MaterialRegion, WindowInfo};
+use crate::chrome_sys::{self, Materials};
 use crate::dock::{self, StatusItem};
 use crate::drive::{Drive, Turn};
 use crate::front::{self, WindowState};
 use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
 use crate::input;
-use crate::lifetime::{self, Life, Lifetime};
-use crate::menu::{self, MenuBar, Tray};
+use crate::lifetime::{self, Life, Lifetime, QuitReason};
+use crate::menu::{self, Menu, MenuBar, Tray};
 use crate::panel::{self, WindowOptions};
 use crate::system;
 #[cfg(target_family = "wasm")]
@@ -248,6 +250,51 @@ pub trait Scene {
         Lifetime::default()
     }
 
+    /// The person asked to close this window (the close button, Close Window, the window
+    /// manager's close). `false` keeps it open; the scene may ask the person first and close
+    /// the window itself when they have answered. A window that the app closes (`Windows::close`)
+    /// is not asked.
+    fn close_requested(&mut self) -> bool {
+        true
+    }
+
+    /// The application is asked to quit, for `reason`. `false` keeps it running. Asked of the
+    /// first window's scene.
+    fn quit_requested(&mut self, _reason: QuitReason) -> bool {
+        true
+    }
+
+    /// Whether a press at `at` is on a part of the window that moves it (a title bar the scene
+    /// draws): the window is then dragged by it, and zoomed by a double click, and the scene is
+    /// not told of the press.
+    fn drag_region_at(&mut self, _at: Point) -> bool {
+        false
+    }
+
+    /// The least and most size the window may have and the shape it keeps, as of now: looked at
+    /// after every input, so it may change while the window runs.
+    fn limits(&self) -> Limits {
+        Limits::default()
+    }
+
+    /// The parts of the window that are a system material, as of now: looked at after every
+    /// frame. The window puts the material under them (where the system has any) and lets them
+    /// show through the picture; see `set_materials`.
+    fn materials(&mut self) -> Vec<MaterialRegion> {
+        Vec::new()
+    }
+
+    /// Whether the system draws materials under the regions (`available`) and whether the person
+    /// asked for less transparency (`reduced`), in which case it draws none. A scene that has
+    /// no material under a region fills it itself. Told once at the start and when `reduced`
+    /// changes.
+    fn set_materials(&mut self, _available: bool, _reduced: bool) {}
+
+    /// What the window is, as the system says: full screen, zoomed, minimised, the room its
+    /// buttons take over a full-size content, its size and place. Told at the start and when it
+    /// changes.
+    fn window_info(&mut self, _info: WindowInfo) {}
+
     // ---- The application ----
     //
     // Asked of the first window's scene only: the menu bar, the item in the status bar and the
@@ -262,6 +309,12 @@ pub trait Scene {
 
     /// The item in the status bar, when it is not what this returned last.
     fn tray(&mut self) -> Option<Tray> {
+        None
+    }
+
+    /// The entries of the Dock icon's menu, when they are not what this returned last (an empty
+    /// menu takes them away).
+    fn dock_menu(&mut self) -> Option<Menu> {
         None
     }
 
@@ -453,6 +506,20 @@ struct Win {
     /// The appearance the window was last given because the scene chose one; `None` while it
     /// follows the system.
     appearance: Option<bool>,
+    /// What the window was made with.
+    options: WindowOptions,
+    /// The translucent surfaces under the regions the scene says.
+    materials: Materials,
+    /// The regions as the window was last given them, and whether it was told that less
+    /// transparency was asked for.
+    regions: Vec<MaterialRegion>,
+    transparency_reduced: bool,
+    /// The limits as they were last set on the window, and whether the system keeps the shape
+    /// itself.
+    limits: Limits,
+    native_aspect: bool,
+    /// What the scene was last told of the window.
+    info: Option<WindowInfo>,
 }
 
 /// The main window: what `run_scene` was given. Kept for the whole run, so that the window can be
@@ -650,6 +717,120 @@ impl Win {
         self.surf.window.request_redraw();
     }
 
+    /// Reads the "reduce transparency" setting again and tells the scene if it changed.
+    fn sync_transparency(&mut self) {
+        let reduced = chrome_sys::reduce_transparency();
+        if reduced != self.transparency_reduced {
+            self.transparency_reduced = reduced;
+            self.scene
+                .borrow_mut()
+                .set_materials(chrome_sys::materials_supported(), reduced);
+            self.regions.clear();
+            self.surf.renderer.invalidate();
+            self.surf.window.request_redraw();
+        }
+    }
+
+    /// Brings the window's size limits, its translucent surfaces and its reported state up to date
+    /// with the scene.
+    fn sync_chrome(&mut self) {
+        let limits = self.scene.borrow().limits();
+        if limits != self.limits {
+            self.limits = limits;
+            let window = &self.surf.window;
+            let logical = |s: Size| winit::dpi::LogicalSize::new(f64::from(s.w), f64::from(s.h));
+            window.set_min_inner_size(limits.min.map(logical));
+            window.set_max_inner_size(limits.max.map(logical));
+            self.native_aspect = chrome_sys::set_aspect(window, limits.aspect);
+        }
+        let regions = self.scene.borrow_mut().materials();
+        if regions != self.regions {
+            self.regions = regions;
+            if self
+                .materials
+                .apply(&self.surf.window, &self.regions, self.transparency_reduced)
+            {
+                self.surf.set_transparent(true);
+                self.surf.window.request_redraw();
+            }
+        }
+        self.sync_info();
+    }
+
+    /// What the window is now, as the system says.
+    fn info(&self) -> WindowInfo {
+        let window = &self.surf.window;
+        let fullscreen = window.fullscreen().is_some();
+        let (pw, ph) = self.surf.size();
+        let scale = self.scale;
+        let monitor = window.current_monitor();
+        let position = window.outer_position().ok().and_then(|p| {
+            let origin = monitor.as_ref()?.position();
+            Some(Point::new(
+                (p.x - origin.x) as f32 / scale,
+                (p.y - origin.y) as f32 / scale,
+            ))
+        });
+        WindowInfo {
+            fullscreen,
+            zoomed: window.is_maximized(),
+            minimised: window.is_minimized().unwrap_or(false),
+            inset: if fullscreen {
+                chrome::Inset::default()
+            } else {
+                chrome_sys::inset(window, &self.options)
+            },
+            size: Size::new(pw as f32 / scale, ph as f32 / scale),
+            position,
+            display: monitor.and_then(|m| m.name()),
+        }
+    }
+
+    /// Tells the scene what the window is, when that changed.
+    fn sync_info(&mut self) {
+        let info = self.info();
+        if self.info.as_ref() != Some(&info) {
+            self.info = Some(info.clone());
+            self.scene.borrow_mut().window_info(info);
+            self.surf.window.request_redraw();
+        }
+    }
+
+    /// Keeps the shape the scene asked for where the system cannot: the height follows the width.
+    fn keep_aspect(&mut self) {
+        if self.native_aspect || self.limits.aspect.is_none() {
+            return;
+        }
+        let (pw, ph) = self.surf.size();
+        let now = Size::new(pw as f32 / self.scale, ph as f32 / self.scale);
+        let want = self.limits.fit(now);
+        if (want.w - now.w).abs() >= 1.0 || (want.h - now.h).abs() >= 1.0 {
+            let _ = self
+                .surf
+                .window
+                .request_inner_size(winit::dpi::LogicalSize::new(
+                    f64::from(want.w),
+                    f64::from(want.h),
+                ));
+        }
+    }
+
+    /// The place to save for the window: where it is on its display and how big.
+    fn saved(&self) -> Option<chrome::Saved> {
+        let name = self.options.remember.clone()?;
+        let info = self.info();
+        let at = info.position?;
+        Some(chrome::Saved {
+            name,
+            display: info.display.unwrap_or_default(),
+            x: at.x,
+            y: at.y,
+            w: info.size.w,
+            h: info.size.h,
+            zoomed: info.zoomed,
+        })
+    }
+
     /// Tells the scene the window's logical size.
     fn sync_size(&mut self) {
         let (pw, ph) = self.surf.size();
@@ -697,6 +878,7 @@ impl Win {
         self.sync_ime(false);
         self.sync_a11y();
         self.sync_wake();
+        self.sync_chrome();
     }
 
     /// Arranges to wake up when the scene has something due after a pause, and to pass it the
@@ -744,6 +926,7 @@ impl Win {
         self.sync_ime(true);
         self.sync_a11y();
         self.sync_wake();
+        self.sync_chrome();
     }
 
     /// The input method is on while a field that takes text has the focus, and told where the
@@ -847,6 +1030,19 @@ impl Host {
             return Ok(());
         }
         let options = scene.borrow().window_options();
+        let displays: Vec<chrome::Display> = el
+            .available_monitors()
+            .map(|m| chrome::Display {
+                name: m.name().unwrap_or_default(),
+                origin: (m.position().x, m.position().y),
+                size: (m.size().width, m.size().height),
+                scale: m.scale_factor(),
+            })
+            .collect();
+        let remembered = options.remember.as_deref().and_then(|name| {
+            let saved = chrome::load(&chrome::store_path(&self.app_dir())?, name)?;
+            chrome::place_saved(&saved, &displays)
+        });
         let attrs = Window::default_attributes()
             .with_title(title)
             .with_decorations(!options.borderless)
@@ -855,10 +1051,30 @@ impl Host {
             .with_visible(false);
         // The size of a window in a page is the canvas's, which the page's style gives.
         #[cfg(not(target_family = "wasm"))]
-        let attrs = attrs.with_inner_size(winit::dpi::LogicalSize::new(
-            f64::from(size.w),
-            f64::from(size.h),
-        ));
+        let attrs = {
+            let (w, h) = remembered
+                .as_ref()
+                .map_or((f64::from(size.w), f64::from(size.h)), |p| {
+                    (f64::from(p.size.0), f64::from(p.size.1))
+                });
+            let attrs = attrs.with_inner_size(winit::dpi::LogicalSize::new(w, h));
+            match &remembered {
+                Some(p) => attrs.with_position(winit::dpi::PhysicalPosition::new(
+                    p.position.0,
+                    p.position.1,
+                )),
+                None => attrs,
+            }
+        };
+        #[cfg(target_os = "macos")]
+        let attrs = {
+            use winit::platform::macos::WindowAttributesExtMacOS;
+            let bar = options.title_bar;
+            attrs
+                .with_titlebar_transparent(bar != chrome::TitleBar::Standard)
+                .with_title_hidden(bar != chrome::TitleBar::Standard)
+                .with_fullsize_content_view(bar.is_full_size())
+        };
         #[cfg(target_family = "wasm")]
         let _ = size;
         #[cfg(target_family = "wasm")]
@@ -955,9 +1171,24 @@ impl Host {
             hovering: Hovering::default(),
             dropped: Vec::new(),
             appearance,
+            options: options.clone(),
+            materials: Materials::default(),
+            regions: Vec::new(),
+            transparency_reduced: chrome_sys::reduce_transparency(),
+            limits: Limits::default(),
+            native_aspect: false,
+            info: None,
         };
+        win.scene
+            .borrow_mut()
+            .set_materials(chrome_sys::materials_supported(), win.transparency_reduced);
         win.sync_size();
         panel::prepare(&window, &options);
+        chrome_sys::place_buttons(&window, &options);
+        if remembered.as_ref().is_some_and(|p| p.zoomed) {
+            window.set_maximized(true);
+        }
+        win.sync_info();
         window.set_visible(true);
         window.request_redraw();
         self.ids.insert(id, winit_id);
@@ -980,6 +1211,12 @@ impl Host {
             // The window comes back as large as it was left.
             let (pw, ph) = win.surf.size();
             self.main.size = Size::new(pw as f32 / win.scale, ph as f32 / win.scale);
+        }
+        if let Some(saved) = win.saved()
+            && let Some(path) = chrome::store_path(&self.app_dir())
+            && let Err(e) = chrome::store(&path, saved)
+        {
+            eprintln!("weft: cannot save the place of the window: {e}");
         }
         self.ids.remove(&win.id);
         if self.key == Some(winit_id) {
@@ -1036,12 +1273,76 @@ impl Host {
                     }
                     WindowCommand::Front(id) => self.bring_forward(el, id),
                     WindowCommand::Badge(label) => dock::set_badge(label.as_deref()),
-                    WindowCommand::Quit => self.life.quit(),
+                    WindowCommand::Quit => self.request_quit(QuitReason::User),
+                    WindowCommand::Minimise(id) => {
+                        if let Some(win) = self.win_of(id) {
+                            win.surf.window.set_minimized(true);
+                        }
+                    }
+                    WindowCommand::Zoom(id) => {
+                        if let Some(win) = self.win_of(id) {
+                            let window = &win.surf.window;
+                            window.set_maximized(!window.is_maximized());
+                        }
+                    }
+                    WindowCommand::FullScreen(id, on) => {
+                        if let Some(win) = self.win_of(id) {
+                            win.surf.window.set_fullscreen(
+                                on.then_some(winit::window::Fullscreen::Borderless(None)),
+                            );
+                        }
+                    }
+                    WindowCommand::Center(id) => {
+                        if let Some(win) = self.win_of(id) {
+                            panel::center(&win.surf.window);
+                        }
+                    }
                 }
             }
         }
         if self.life.should_exit(self.wins.len()) {
             el.exit();
+        }
+    }
+
+    /// The open window the app calls `id`.
+    fn win_of(&mut self, id: WindowId) -> Option<&mut Win> {
+        let winit_id = self.ids.get(&id)?;
+        self.wins.get_mut(winit_id)
+    }
+
+    /// The folder name the application's own files are kept under: its identifier when it set
+    /// one, else its name.
+    fn app_dir(&self) -> String {
+        crate::appid::app_id().unwrap_or_else(|| {
+            self.app
+                .chars()
+                .map(|c| if c.is_alphanumeric() { c } else { '-' })
+                .collect()
+        })
+    }
+
+    /// Asks the first scene whether the application may quit, and ends the run when it may.
+    fn request_quit(&mut self, reason: QuitReason) {
+        let allowed = self
+            .main
+            .scene
+            .try_borrow_mut()
+            .map_or(true, |mut scene| scene.quit_requested(reason));
+        if allowed {
+            self.life.quit();
+        }
+    }
+
+    /// The person asked to close the window: it closes unless its scene keeps it open.
+    fn close_asked(&mut self, winit_id: WinitId) {
+        let allowed = self.wins.get(&winit_id).is_none_or(|win| {
+            win.scene
+                .try_borrow_mut()
+                .map_or(true, |mut s| s.close_requested())
+        });
+        if allowed {
+            self.close(winit_id);
         }
     }
 
@@ -1075,6 +1376,9 @@ impl Host {
             self.app.clone_from(&bar.app);
             menu::install(&bar);
         }
+        if let Some(menu) = scene.dock_menu() {
+            dock::set_menu(Some(&menu).filter(|m| !m.is_empty()), &self.app);
+        }
         if let Some(tray) = scene.tray() {
             if !tray.visible {
                 self.status = None;
@@ -1102,10 +1406,10 @@ impl Host {
     fn standard(&mut self, item: menu::Standard) {
         use menu::Standard;
         match item {
-            Standard::Quit => self.life.quit(),
+            Standard::Quit => self.request_quit(QuitReason::User),
             Standard::CloseWindow => {
                 if let Some(key) = self.key {
-                    self.close(key);
+                    self.close_asked(key);
                 }
             }
             _ => {
@@ -1183,6 +1487,7 @@ impl Host {
         };
         if focused {
             win.sync_reduced_motion();
+            win.sync_transparency();
             self.key = Some(id);
         } else if self.key == Some(id) {
             self.key = None;
@@ -1418,15 +1723,19 @@ impl ApplicationHandler<HostEvent> for Host {
         win.tool.process_event(&win.surf.window, &event);
         match event {
             WindowEvent::CloseRequested => {
-                self.close(id);
+                self.close_asked(id);
                 self.apply_windows(el);
             }
             WindowEvent::Resized(size) => {
                 if win.surf.resize(size.width, size.height) {
                     win.sync_size();
+                    win.keep_aspect();
+                    chrome_sys::place_buttons(&win.surf.window, &win.options);
+                    win.sync_info();
                     self.redraw(id);
                 }
             }
+            WindowEvent::Moved(_) => win.sync_info(),
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
                 win.scale = scale_factor as f32;
                 win.surf.renderer.invalidate();
@@ -1439,6 +1748,7 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::Focused(focused) => self.focus_changed(el, id, focused),
             WindowEvent::ThemeChanged(theme) => {
                 win.sync_reduced_motion();
+                win.sync_transparency();
                 win.scene.borrow_mut().set_dark(dark(theme));
                 win.surf.renderer.invalidate();
                 win.surf.window.request_redraw();
@@ -1465,9 +1775,22 @@ impl ApplicationHandler<HostEvent> for Host {
                     }
                     ElementState::Pressed => {
                         let clicks = win.count_click();
-                        win.scene
-                            .borrow_mut()
-                            .pointer_down(win.pointer, clicks, win.mods);
+                        let titlebar = win.scene.borrow_mut().drag_region_at(win.pointer);
+                        if titlebar && clicks == 2 {
+                            let window = &win.surf.window;
+                            window.set_maximized(!window.is_maximized());
+                            // The release that follows belongs to no one.
+                            win.secondary = true;
+                        } else if titlebar {
+                            // The system moves the window, and the release never comes.
+                            if win.surf.window.drag_window().is_ok() {
+                                return;
+                            }
+                        } else {
+                            win.scene
+                                .borrow_mut()
+                                .pointer_down(win.pointer, clicks, win.mods);
+                        }
                     }
                     ElementState::Released if std::mem::take(&mut win.secondary) => {}
                     ElementState::Released => win.scene.borrow_mut().pointer_up(win.pointer),
@@ -1567,6 +1890,9 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         .build()
         .map_err(|e| format!("cannot start the event loop: {e}"))?;
     event_loop.set_control_flow(ControlFlow::Wait);
+    // The loop made the application's delegate: the methods asked for before it, which answer
+    // the system's open events and the Dock menu, are added to it now.
+    lifetime::flush_delegate();
     let scene: SharedScene = Rc::new(RefCell::new(scene));
     let proxy = event_loop.create_proxy();
     {
@@ -1579,6 +1905,15 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         let proxy = proxy.clone();
         lifetime::on_reopen(Arc::new(move || {
             drop(proxy.send_event(HostEvent::Reopen));
+        }));
+    }
+    {
+        // The system asks the application to quit (macOS: the Quit item, a logout): the first
+        // scene may say no.
+        let main = Rc::clone(&scene);
+        lifetime::on_quit_request(Rc::new(move |reason| {
+            main.try_borrow_mut()
+                .map_or(true, |mut scene| scene.quit_requested(reason))
         }));
     }
     let life = Life::new(scene.borrow().lifetime());

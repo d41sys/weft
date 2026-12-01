@@ -343,6 +343,7 @@ impl<S: 'static> Runtime<S> {
 
         let scrolls = self.scroll_snapshot();
         let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
+            .with_window(self.window_info(), self.titlebar_inset())
             .with_locale(&self.strings, &self.formats, self.direction)
             .with_focus(self.focus_path())
             .with_scrolls(&scrolls);

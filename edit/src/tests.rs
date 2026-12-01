@@ -1077,3 +1077,25 @@ fn words_and_line_ends_follow_the_direction_of_the_paragraph() {
     b.move_caret(Motion::LineRight, false, None);
     assert_eq!(show(&b), "one two three|");
 }
+
+#[test]
+fn wiping_zeroes_the_text_and_what_undo_remembers_of_it() {
+    let mut b = EditBuffer::new("", false);
+    b.set_secure(true);
+    b.type_text("hunter2 correct horse", 0.0);
+    b.set_selection(0, 7);
+    b.type_text("x", 5.0);
+    let (ptr, capacity) = (b.text.as_ptr(), b.text.capacity());
+    let remembered = b
+        .undo
+        .iter()
+        .any(|e| e.removed.contains("hunter2") || e.inserted.contains("hunter"));
+    assert!(remembered, "undo keeps what was typed");
+    b.wipe();
+    assert_eq!(b.text(), "");
+    assert!(b.undo.is_empty() && b.redo.is_empty());
+    // The room the text had holds zeros: the text is not merely forgotten.
+    // SAFETY: the allocation is still the buffer's own; only its length is zero.
+    let bytes = unsafe { std::slice::from_raw_parts(ptr, capacity) };
+    assert!(bytes.iter().all(|&b| b == 0));
+}

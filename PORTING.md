@@ -14,8 +14,15 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Clipboard | `system::clipboard_read/write` | empty item |
 | Drag | `Scene::files_dropped`, `files_left`, `files::pointer_in` | `None`: the last known place |
 | Tray | `menu::Tray`, `dock::StatusItem` | not shown |
-| Notifications | not in `weft-platform` yet | |
-| Credentials | not in `weft-platform` yet | |
+| Notifications | `notify::post`, `request_permission`, `on_response` | `Err(Unsupported)`; the badge still works |
+| Credentials | `credentials::set/get/delete` (blocking: call off the main thread) | `Err(CredentialError::Unsupported)` |
+| Single instance, links and files opened with the app | `instance::acquire`, `launch::on_open`, `claim_scheme` | `Err` that says why; the program runs alone |
+| Close request, quit request and its reason | `Scene::close_requested`, `quit_requested(reason)`, `lifetime::on_quit_request` | the window closes; a quit is a `User` quit |
+| Sleep and wake | `power::on_power` | returns `false`: no handler |
+| Launch at login | `login::set_launch_at_login` | `Err` that says why |
+| Dock menu, Window menu | `Scene::dock_menu`, `menu::Entry::Windows` | not shown |
+| Materials, title bar, traffic lights | `Scene::materials`, `window_options`, `drag_region_at`, `chrome_sys` | options ignored; the theme colour is drawn |
+| Size limits, aspect, remembered place, state | `Scene::limits`, `window_info`, `chrome::load/store` | the window is not limited; the state stays at its default |
 | Input method | `Scene::ime_*`, `input` | keys are keys |
 | Accessibility | `Scene::a11y_*`, `a11y::Tool` | no tree is built |
 | Spelling | `spell` | no speller |

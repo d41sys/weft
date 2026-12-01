@@ -286,4 +286,8 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
                 )
                 .child(col().grow(1.0).w(0.0).child(shortcuts(s, cx))),
         )
+        .child(super::notifications(s, t))
+        .child(super::secrets(s, t))
+        .child(super::lifecycle(s, t))
+        .child(super::chrome(s, cx))
 }

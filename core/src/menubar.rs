@@ -117,6 +117,9 @@ pub enum MenuEntry<S> {
     Separator,
     /// A menu inside the menu.
     Menu(Menu<S>),
+    /// Where the system lists the application's windows, and keeps the list up to date: the menu
+    /// that has it is the Window menu (macOS; elsewhere it is nothing).
+    Windows,
 }
 
 impl<S> From<Command<S>> for MenuEntry<S> {
@@ -166,6 +169,12 @@ impl<S> Menu<S> {
 
     pub fn separator(mut self) -> Menu<S> {
         self.entries.push(MenuEntry::Separator);
+        self
+    }
+
+    /// The list of the application's windows (`MenuEntry::Windows`).
+    pub fn windows(mut self) -> Menu<S> {
+        self.entries.push(MenuEntry::Windows);
         self
     }
 
@@ -365,6 +374,7 @@ fn lower_menu<S>(
             MenuEntry::Standard(s) => pf::Entry::Standard(s),
             MenuEntry::Separator => pf::Entry::Separator,
             MenuEntry::Menu(m) => pf::Entry::Submenu(lower_menu(m, shortcuts, actions)),
+            MenuEntry::Windows => pf::Entry::Windows,
         })
         .collect();
     pf::Menu {
@@ -386,6 +396,14 @@ pub(crate) fn lower_bar<S>(
             .map(|m| lower_menu(m, shortcuts, actions))
             .collect(),
     }
+}
+
+pub(crate) fn lower_dock<S>(
+    menu: Menu<S>,
+    shortcuts: Option<&Shortcuts<S>>,
+    actions: &mut Actions<S>,
+) -> pf::Menu {
+    lower_menu(menu, shortcuts, actions)
 }
 
 pub(crate) fn lower_tray<S>(

@@ -18,6 +18,7 @@ pub(crate) const READ_SIZE: u8 = 1;
 pub(crate) const READ_SCALE: u8 = 2;
 pub(crate) const READ_REDUCED: u8 = 4;
 pub(crate) const READ_DRAG: u8 = 8;
+pub(crate) const READ_WINDOW: u8 = 16;
 
 /// Where the focus is, as keys: the focused element's own key, and the keys of the elements
 /// around it, innermost first.
@@ -106,6 +107,7 @@ pub struct Cx<'a> {
     strings: &'a Strings,
     formats: &'a Formats,
     direction: Option<Direction>,
+    window: (weft_platform::WindowInfo, weft_platform::Inset),
 }
 
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
@@ -133,7 +135,35 @@ impl<'a> Cx<'a> {
             strings: &ENGLISH.0,
             formats: &ENGLISH.1,
             direction: None,
+            window: Default::default(),
         }
+    }
+
+    /// What the system says the window is, and the room its buttons take.
+    pub(crate) fn with_window(
+        mut self,
+        info: &weft_platform::WindowInfo,
+        inset: weft_platform::Inset,
+    ) -> Cx<'a> {
+        self.window = (info.clone(), inset);
+        self
+    }
+
+    /// What the window is as the system says: full screen, zoomed, minimised, its place and the
+    /// display it is on. The view runs again when it changes.
+    pub fn window(&self) -> &weft_platform::WindowInfo {
+        self.mark(READ_WINDOW);
+        &self.window.0
+    }
+
+    /// The room the window's own buttons take over a content that runs under the title bar
+    /// (`WindowOptions::full_size_content`): the leading edge the buttons reach, and the title
+    /// bar's height. Nothing where the window has none (a window that does not run under its title
+    /// bar, one in full screen, a system that has no buttons to leave room for). The view runs
+    /// again when it changes.
+    pub fn titlebar_inset(&self) -> weft_platform::Inset {
+        self.mark(READ_WINDOW);
+        self.window.1
     }
 
     /// The window's words, formats and direction.

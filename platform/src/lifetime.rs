@@ -68,6 +68,34 @@ impl Life {
     }
 }
 
+/// Why the application is asked to quit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum QuitReason {
+    /// The person quit the application (the Quit item, a chord), or the app asked to.
+    User,
+    /// The person is logging out.
+    Logout,
+    /// The machine is shutting down.
+    Shutdown,
+    /// The machine is restarting.
+    Restart,
+}
+
+/// What is asked when the application is asked to quit: false keeps it running.
+pub(crate) type QuitHook = std::rc::Rc<dyn Fn(QuitReason) -> bool>;
+
+/// Sets what decides a request to quit that the system makes (macOS: the Quit item, Dock's Quit,
+/// a logout or shutdown asking the application to end). Main thread only.
+pub(crate) fn on_quit_request(hook: QuitHook) {
+    imp::on_quit_request(hook);
+}
+
+/// Gives the application's delegate the methods asked for before it was made.
+pub(crate) fn flush_delegate() {
+    #[cfg(target_os = "macos")]
+    crate::delegate::flush();
+}
+
 /// The system asks the application to reopen (the Dock icon was clicked while it runs).
 #[cfg(target_os = "macos")]
 pub(crate) fn on_reopen(call: std::sync::Arc<dyn Fn() + Send + Sync>) {
@@ -77,18 +105,92 @@ pub(crate) fn on_reopen(call: std::sync::Arc<dyn Fn() + Send + Sync>) {
 #[cfg(not(target_os = "macos"))]
 pub(crate) fn on_reopen(_: std::sync::Arc<dyn Fn() + Send + Sync>) {}
 
+#[cfg(not(target_os = "macos"))]
+mod imp {
+    use super::QuitHook;
+
+    /// Off macOS the host asks (`Host::request_quit`): the system sends no request of its own
+    /// that the program can answer.
+    pub(super) fn on_quit_request(_: QuitHook) {}
+}
+
 #[cfg(target_os = "macos")]
 mod imp {
-    use std::ffi::CString;
     use std::sync::{Arc, Mutex};
 
+    use std::cell::RefCell;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
     use objc2::encode::Encode;
-    use objc2::ffi;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyObject, Bool, Sel};
-    use objc2::{msg_send, msg_send_id, sel};
-    use objc2_app_kit::NSApplication;
-    use objc2_foundation::MainThreadMarker;
+    use objc2::{class, msg_send, msg_send_id, sel};
+
+    use super::{QuitHook, QuitReason};
+    use crate::delegate::{self, Method};
+
+    thread_local! {
+        static QUIT: RefCell<Option<QuitHook>> = const { RefCell::new(None) };
+    }
+
+    /// The workspace said the machine is powering off or the person is logging out.
+    static POWERING_OFF: AtomicBool = AtomicBool::new(false);
+
+    const NS_TERMINATE_CANCEL: usize = 0;
+    const NS_TERMINATE_NOW: usize = 1;
+
+    /// The code of the Apple event's reason for the quit (`kAEQuitReason`, `why?`), when the
+    /// request came as one.
+    fn quit_reason_code() -> Option<u32> {
+        // SAFETY: plain getters of the event manager's current event, whose reason is read at
+        // once.
+        unsafe {
+            let manager: Retained<AnyObject> =
+                msg_send_id![class!(NSAppleEventManager), sharedAppleEventManager];
+            let event: Option<Retained<AnyObject>> = msg_send_id![&*manager, currentAppleEvent];
+            let reason: Option<Retained<AnyObject>> =
+                msg_send_id![&*event?, paramDescriptorForKeyword: 0x7768_793Fu32];
+            Some(msg_send![&*reason?, enumCodeValue])
+        }
+    }
+
+    fn reason() -> QuitReason {
+        let code = quit_reason_code().map(|c| c.to_be_bytes());
+        match code.as_ref().map(|c| &c[..]) {
+            Some(b"logo" | b"rlgo") => QuitReason::Logout,
+            Some(b"shut") => QuitReason::Shutdown,
+            Some(b"rest") => QuitReason::Restart,
+            _ if POWERING_OFF.load(Ordering::Relaxed) => QuitReason::Shutdown,
+            _ => QuitReason::User,
+        }
+    }
+
+    /// `applicationShouldTerminate:`: the application is asked whether it may end.
+    extern "C" fn should_terminate(_: *mut AnyObject, _: Sel, _: *mut AnyObject) -> usize {
+        let hook = QUIT.with(|q| q.borrow().clone());
+        match hook {
+            Some(hook) if !hook(reason()) => NS_TERMINATE_CANCEL,
+            _ => NS_TERMINATE_NOW,
+        }
+    }
+
+    pub(super) fn on_quit_request(hook: QuitHook) {
+        QUIT.with(|q| *q.borrow_mut() = Some(hook));
+        crate::power::observe("NSWorkspaceWillPowerOffNotification", || {
+            POWERING_OFF.store(true, Ordering::Relaxed);
+        });
+        // SAFETY: the function has the arguments and result of the selector.
+        let imp: unsafe extern "C" fn() = unsafe {
+            std::mem::transmute(
+                should_terminate as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject) -> usize,
+            )
+        };
+        delegate::add(&[Method {
+            sel: sel!(applicationShouldTerminate:),
+            types: "Q@:@",
+            imp,
+        }]);
+    }
 
     static REOPEN: Mutex<Option<Arc<dyn Fn() + Send + Sync>>> = Mutex::new(None);
 
@@ -109,38 +211,20 @@ mod imp {
 
     pub(super) fn on_reopen(call: Arc<dyn Fn() + Send + Sync>) {
         *REOPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some(call);
-        let Some(mtm) = MainThreadMarker::new() else {
-            return;
+        let types: &'static str =
+            Box::leak(format!("{}@:@{}", Bool::ENCODING, Bool::ENCODING).into_boxed_str());
+        // SAFETY: the function has the arguments and result of the selector.
+        let imp: unsafe extern "C" fn() = unsafe {
+            std::mem::transmute(
+                should_handle_reopen
+                    as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject, Bool) -> Bool,
+            )
         };
-        let app = NSApplication::sharedApplication(mtm);
-        // SAFETY: plain getters and setters of the application, on the main thread. The delegate
-        // is the loop's, which keeps it alive.
-        unsafe {
-            let delegate: Option<Retained<AnyObject>> = msg_send_id![&*app, delegate];
-            let Some(delegate) = delegate else {
-                return;
-            };
-            let class = delegate.class();
-            let action = sel!(applicationShouldHandleReopen:hasVisibleWindows:);
-            if class.instance_method(action).is_none() {
-                let types = CString::new(format!("{}@:@{}", Bool::ENCODING, Bool::ENCODING))
-                    .expect("an encoding has no zero byte");
-                let imp: unsafe extern "C" fn() = std::mem::transmute(
-                    should_handle_reopen
-                        as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject, Bool) -> Bool,
-                );
-                // The class is the loop's own, made at run time: a method may be added to it.
-                let class_ptr = (class as *const objc2::runtime::AnyClass)
-                    .cast::<ffi::objc_class>()
-                    .cast_mut();
-                ffi::class_addMethod(class_ptr, action.as_ptr(), Some(imp), types.as_ptr());
-            }
-            // The application asks what its delegate does when the delegate is set, so it is set
-            // again for it to see the method.
-            let none: *const AnyObject = std::ptr::null();
-            let _: () = msg_send![&*app, setDelegate: none];
-            let _: () = msg_send![&*app, setDelegate: &*delegate];
-        }
+        delegate::add(&[Method {
+            sel: sel!(applicationShouldHandleReopen:hasVisibleWindows:),
+            types,
+            imp,
+        }]);
     }
 }
 
