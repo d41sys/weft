@@ -1,8 +1,8 @@
 //! One running copy of an app: a second launch hands its arguments to the first and exits.
 //!
 //! The first copy holds a lock file (`File::try_lock`, which the system releases when the
-//! process ends, however it ends) and listens on a loopback port; the file also says the port and
-//! a token that only the same user can read. A second copy finds the lock held, reads the port
+//! process ends, however it ends) and listens on a loopback port; a file beside it says the port
+//! and a token that only the same user can read. A second copy finds the lock held, reads the port
 //! and the token, connects, sends the token and its arguments, and waits for the first to answer.
 //! The same code runs on every desktop system, so the handoff is checked by the tests wherever
 //! they run.
@@ -72,21 +72,21 @@ mod desktop {
     /// `acquire` with the lock file in `dir`.
     pub fn acquire_in(dir: &Path, id: &str, args: &[String]) -> Result<Instance, String> {
         let path = dir.join(file_name(id));
+        let address = path.with_extension("addr");
         let mut options = OpenOptions::new();
         options.read(true).write(true).create(true).truncate(false);
         #[cfg(unix)]
         {
             use std::os::unix::fs::OpenOptionsExt;
-            // Only this user may read the token.
             options.mode(0o600);
         }
         let lock = options
             .open(&path)
             .map_err(|e| format!("cannot open {}: {e}", path.display()))?;
         match lock.try_lock() {
-            Ok(()) => first(lock, &path),
+            Ok(()) => first(lock, &address),
             Err(std::fs::TryLockError::WouldBlock) => {
-                hand_over(&path, args)?;
+                hand_over(&address, args)?;
                 Ok(Instance::Handed)
             }
             Err(std::fs::TryLockError::Error(e)) => {
@@ -95,7 +95,10 @@ mod desktop {
         }
     }
 
-    fn first(mut lock: File, path: &Path) -> Result<Instance, String> {
+    /// Makes the first copy. The lock is a file of its own, empty: where the other copies are told
+    /// to connect is written to `address`, since a system that locks by force (Windows) does not
+    /// let a second copy read the file it has locked.
+    fn first(lock: File, address: &Path) -> Result<Instance, String> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
             .map_err(|e| format!("cannot listen for a second launch: {e}"))?;
         let port = listener
@@ -103,14 +106,18 @@ mod desktop {
             .map_err(|e| format!("cannot read the port: {e}"))?
             .port();
         let token = token();
-        lock.set_len(0)
-            .and_then(|()| {
-                use std::io::Seek;
-                lock.rewind()
-            })
-            .and_then(|()| write!(lock, "{port}\n{token}\n"))
-            .and_then(|()| lock.flush())
-            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        let mut options = OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            // Only this user may read the token.
+            options.mode(0o600);
+        }
+        options
+            .open(address)
+            .and_then(|mut f| write!(f, "{port}\n{token}\n"))
+            .map_err(|e| format!("cannot write {}: {e}", address.display()))?;
         Ok(Instance::First(Primary {
             _lock: lock,
             listener,
@@ -358,7 +365,11 @@ mod tests {
         };
         let (tx, rx) = mpsc::channel();
         first.listen(move |a| tx.send(a).unwrap());
-        let text = std::fs::read_to_string(dir.join(desktop::file_name("app.token"))).unwrap();
+        let text = std::fs::read_to_string(
+            dir.join(desktop::file_name("app.token"))
+                .with_extension("addr"),
+        )
+        .unwrap();
         let port: u16 = text.lines().next().unwrap().parse().unwrap();
 
         let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
