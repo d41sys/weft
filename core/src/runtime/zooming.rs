@@ -16,6 +16,7 @@ impl<S: 'static> Runtime<S> {
     /// there that is a `picture_view` or has `on_gesture`; a pinch or a rotation, once begun,
     /// keeps going to the element it began on until it ends. True when an element took it.
     pub fn gesture(&mut self, ev: &GestureEvent) -> bool {
+        self.note(crate::trace::Why::Input);
         self.ensure_layout();
         let held = self
             .gesturing

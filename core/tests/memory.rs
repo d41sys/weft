@@ -30,6 +30,8 @@ impl Write for Sink {
 struct App {
     lines: usize,
     picture: Option<Picture>,
+    /// The side of the square the picture is drawn in.
+    side: f32,
 }
 
 fn view(s: &App, _: &Cx) -> El<App> {
@@ -38,7 +40,7 @@ fn view(s: &App, _: &Cx) -> El<App> {
         c = c.child(text(format!("a line of text, number {i}")).key(format!("l{i}")));
     }
     if let Some(p) = &s.picture {
-        c = c.child(image::<App>(p).size(64.0, 64.0));
+        c = c.child(image::<App>(p).size(s.side, s.side));
     }
     c
 }
@@ -48,6 +50,7 @@ fn runtime(lines: usize) -> Runtime<App> {
         App {
             lines,
             picture: None,
+            side: 64.0,
         },
         view,
         (400.0, 600.0),
@@ -83,17 +86,31 @@ fn text_is_counted_by_the_layouts_the_elements_keep() {
 }
 
 #[test]
-fn pictures_are_counted_by_the_pixels_kept() {
+fn pictures_are_counted_by_the_pixels_kept_at_the_size_they_are_drawn() {
     let mut rt = runtime(0);
     rt.frame();
     assert_eq!((rt.memory().pictures, rt.memory().picture_bytes), (0, 0));
-    rt.update(|s, _| s.picture = Some(Picture::from_bytes(png(128, 64))));
+    rt.update(|s, _| {
+        s.picture = Some(Picture::from_bytes(png(128, 64)));
+        s.side = 24.0;
+    });
     rt.frame();
     assert!(rt.wait_for_pictures(Duration::from_secs(10)));
     rt.frame();
-    let m = rt.memory();
-    assert_eq!(m.pictures, 1);
-    assert!(m.picture_bytes >= 128 * 64 * 4, "{m:?}");
+    let small = rt.memory();
+    assert_eq!(small.pictures, 1);
+    assert!(small.picture_bytes > 0, "{small:?}");
+    // Drawn larger, the picture is decoded larger, up to the pixels it has.
+    rt.update(|s, _| s.side = 128.0);
+    rt.frame();
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    rt.frame();
+    let big = rt.memory();
+    assert_eq!(big.pictures, 1);
+    assert!(
+        big.picture_bytes > small.picture_bytes && big.picture_bytes <= 128 * 64 * 4 * 2,
+        "{small:?} then {big:?}"
+    );
 }
 
 #[test]
