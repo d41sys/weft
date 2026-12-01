@@ -22,7 +22,7 @@ use weft_base::{Point, Rect, Transform};
 
 use super::Runtime;
 use super::scrolling::ReqKind;
-use crate::a11y::{self, Live, ROOT, Track, node_id, run_id};
+use crate::a11y::{self, Adjust, Live, ROOT, Track, node_id, run_id};
 use crate::el::{Props, Role};
 use crate::field::Part;
 use crate::keep::{Node as Kept, NodeId};
@@ -233,6 +233,17 @@ impl<S: 'static> Walk<'_, S> {
             Role::Status => AkRole::Status,
             Role::Disclosure => AkRole::Details,
             Role::Summary => AkRole::DisclosureTriangle,
+            Role::Slider => AkRole::Slider,
+            Role::Radio => AkRole::RadioButton,
+            Role::RadioGroup => AkRole::RadioGroup,
+            Role::Tab => AkRole::Tab,
+            Role::TabList => AkRole::TabList,
+            Role::TabPanel => AkRole::TabPanel,
+            Role::ProgressBar => AkRole::ProgressIndicator,
+            Role::Toolbar => AkRole::Toolbar,
+            Role::Separator => AkRole::Splitter,
+            Role::Navigation => AkRole::Navigation,
+            Role::Splitter => AkRole::Splitter,
             Role::Text | Role::Generic => {
                 if pressable {
                     AkRole::Button
@@ -261,6 +272,9 @@ impl<S: 'static> Walk<'_, S> {
                 | AkRole::ListBoxOption
                 | AkRole::ComboBox
                 | AkRole::DisclosureTriangle
+                | AkRole::RadioButton
+                | AkRole::Tab
+                | AkRole::Slider
         );
         let mut node = Node::new(ak_role);
         node.set_bounds(self.bounds(r));
@@ -289,7 +303,45 @@ impl<S: 'static> Walk<'_, S> {
             node.set_url(l.url.clone());
         }
         if let Some(c) = p.checked {
-            node.set_toggled(Toggled::from(c));
+            node.set_toggled(if p.a11y.mixed {
+                Toggled::Mixed
+            } else {
+                Toggled::from(c)
+            });
+        }
+        if let Some(v) = &p.a11y.value {
+            node.set_value(v.clone());
+        }
+        if let Some((now, min, max, step)) = p.a11y.range {
+            node.set_numeric_value(now);
+            node.set_min_numeric_value(min);
+            node.set_max_numeric_value(max);
+            node.set_numeric_value_step(step);
+        }
+        if p.a11y.invalid {
+            node.set_invalid(accesskit::Invalid::True);
+        }
+        if p.a11y.required {
+            node.set_required();
+        }
+        if p.a11y.modal {
+            node.set_modal();
+        }
+        if p.a11y.current {
+            node.set_aria_current(accesskit::AriaCurrent::Page);
+        }
+        if p.a11y.busy {
+            node.set_busy();
+        }
+        if let Some(vertical) = p.a11y.vertical {
+            node.set_orientation(if vertical {
+                accesskit::Orientation::Vertical
+            } else {
+                accesskit::Orientation::Horizontal
+            });
+        }
+        if let Some(d) = &p.a11y.description {
+            node.set_description(d.clone());
         }
         if let Some(e) = p.a11y.expanded {
             node.set_expanded(e);
@@ -307,6 +359,11 @@ impl<S: 'static> Walk<'_, S> {
             }
             if p.focusable && !(p.link.is_some() && n.frags.is_empty()) {
                 node.add_action(Action::Focus);
+            }
+            if p.on_adjust.is_some() {
+                node.add_action(Action::Increment);
+                node.add_action(Action::Decrement);
+                node.add_action(Action::SetValue);
             }
         }
         if let Some(spec) = &p.list {
@@ -412,6 +469,15 @@ impl<S: 'static> Walk<'_, S> {
         }
         if let Some(l) = &p.label {
             node.set_label(l.clone());
+        }
+        if p.a11y.invalid {
+            node.set_invalid(accesskit::Invalid::True);
+        }
+        if p.a11y.required {
+            node.set_required();
+        }
+        if let Some(d) = &p.a11y.description {
+            node.set_description(d.clone());
         }
         if f.read_only {
             node.set_read_only();
@@ -731,6 +797,16 @@ impl<S: 'static> Runtime<S> {
                 }
                 true
             }
+            Action::Increment => self.a11y_adjust(i, Adjust::Increment),
+            Action::Decrement => self.a11y_adjust(i, Adjust::Decrement),
+            Action::SetValue if self.nodes[i].props.on_adjust.is_some() => match request.data {
+                Some(ActionData::NumericValue(v)) => self.a11y_adjust(i, Adjust::Set(v)),
+                Some(ActionData::Value(v)) => match v.trim().parse::<f64>() {
+                    Ok(v) => self.a11y_adjust(i, Adjust::Set(v)),
+                    Err(_) => false,
+                },
+                _ => false,
+            },
             Action::SetValue => match request.data {
                 Some(ActionData::Value(v)) => self.a11y_replace(i, &v, true),
                 _ => false,
@@ -750,6 +826,15 @@ impl<S: 'static> Runtime<S> {
         };
         self.settle_focus();
         ok
+    }
+
+    /// Runs the `on_adjust` of node `i` for a tool's step or value.
+    fn a11y_adjust(&mut self, i: usize, adjust: Adjust) -> bool {
+        let Some(h) = self.nodes[i].props.on_adjust.clone() else {
+            return false;
+        };
+        self.act(|s, a| h(s, a, adjust));
+        true
     }
 
     /// Puts `text` in field `fi` in place of its selection, or of all of it.

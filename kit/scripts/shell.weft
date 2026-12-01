@@ -1,0 +1,320 @@
+# The Containers and shell page: toolbar, breadcrumb, tabs that reorder, cards, the hover card, the
+# split view with its divider, the sidebar (fold, rename, reorder, rail), the dialog and the sheet.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/shell.weft
+size 1100 1200
+press nav-shell
+settle
+a11y on
+expect page-shell w > 800
+snapshot shell-light
+dark on
+settle
+snapshot shell-dark
+dark off
+settle
+
+# Toolbar: the arrow keys walk the buttons and skip the disabled one; a toggle is pressed.
+expect-a11y toolbar role = toolbar
+expect-a11y toolbar name = Formatting
+expect tb-bold checked = false
+press tb-bold
+expect tb-bold checked = true
+expect shell-readout text contains bold
+press tb-bold
+expect tb-bold checked = false
+focus tb-bold
+key ArrowRight
+expect tb-copy focused = true
+key ArrowRight
+expect tb-search focused = true
+key ArrowRight
+expect tb-delete focused = true
+key Home
+expect tb-bold focused = true
+expect tb-gone disabled = true
+
+# Breadcrumb: the last step is where the person is; a press on an earlier one goes back to it.
+expect-a11y crumbs role = navigation
+expect-a11y crumbs:1 role = link
+expect-a11y crumbs:2 states contains current
+press crumbs:1
+settle
+expect-missing crumbs:2
+expect-a11y crumbs:1 states contains current
+press crumbs:0
+settle
+expect-missing crumbs:1
+
+# Tabs: roles, the arrow keys open the tab they reach, Alt and the arrows move a tab.
+expect-a11y tabs role = tab-list
+expect-a11y tabs:overview role = tab
+expect-a11y tabs:overview states contains selected
+expect-a11y tabs:panel role = tab-panel
+expect-a11y tabs:panel name = Overview
+focus tabs:overview
+key ArrowRight
+expect tab-body text = The Activity tab is open.
+expect tabs:activity focused = true
+expect-a11y tabs:panel name = Activity
+key End
+expect tab-body text = The Settings tab is open.
+key ArrowRight
+expect tab-body text = The Overview tab is open.
+expect tabs:overview focused = true
+key ArrowRight alt
+settle
+expect tabs:activity x < 300
+expect tabs:overview x > 300
+expect tabs:overview focused = true
+expect tab-body text = The Overview tab is open.
+# Dragged onto the left half of the first tab, the last tab goes first and stays closed or not as it was.
+drag 466 273 255 273
+settle
+expect tabs:settings x = 249
+expect tab-body text = The Overview tab is open.
+# Back to where they were.
+focus tabs:overview
+key Home alt
+settle
+expect tabs:overview x = 249
+focus tabs:settings
+key ArrowRight alt
+settle
+expect tabs:activity x < 350
+expect tabs:settings x > 400
+
+# A card that is pressed is a button.
+expect-a11y card-link role = button
+expect-a11y card-link name = Open the project
+press card-link
+expect card-count text = Pressed 1 times.
+press card-link
+expect card-count text = Pressed 2 times.
+
+# Hover card: it opens after the pointer has rested, stays while the pointer is on it, and closes a
+# moment after the pointer left.
+expect-missing person:card
+move 880 413
+tick 300
+expect-missing person:card
+tick 300
+settle
+expect person:card overlay = true
+expect-a11y person:card name = About Ada
+snapshot shell-hover-light
+dark on
+settle
+snapshot shell-hover-dark
+dark off
+settle
+move 900 450
+tick 1000
+expect person:card overlay = true
+move 300 1100
+tick 400
+settle
+expect-missing person:card
+# The keyboard opens it at once, and Escape closes it.
+focus person-link
+settle
+expect person:card overlay = true
+key Escape
+settle
+expect-missing person:card
+focus nav-shell
+
+# Split view: a drag moves the divider, a double press puts it back, the keys move it by steps.
+expect-a11y split:divider role = splitter
+expect-a11y split:divider name = Resize the panes
+expect-a11y split:divider now = 180
+expect-a11y split:divider min = 80
+expect-a11y split:divider max = 360
+expect pane-a w = 180
+drag 433 750 533 750
+settle
+expect pane-a w = 280
+expect-a11y split:divider now = 280
+drag 533 750 700 750
+settle
+expect pane-a w = 360
+drag 613 750 300 750
+settle
+expect pane-a w = 80
+dblclick 333 750
+settle
+expect pane-a w = 180
+focus split:divider
+key ArrowRight
+expect pane-a w = 196
+key ArrowLeft
+key ArrowLeft
+expect pane-a w = 164
+key ArrowRight shift
+expect pane-a w = 228
+key Home
+expect pane-a w = 80
+key End
+expect pane-a w = 360
+key Enter
+expect pane-a w = 180
+expect-a11y split:divider actions contains increment
+
+# Sidebar: the open row, rows walked with the arrow keys, a section that folds.
+expect-a11y side role = navigation
+expect-a11y side:row:inbox states contains selected
+focus side:row:inbox
+key ArrowDown
+expect side:row:drafts focused = true
+key Enter
+expect shell-readout text contains drafts
+press side:section:labels
+settle
+expect-missing side:row:work
+expect-a11y side:section:labels states contains collapsed
+press side:section:labels
+settle
+expect side:row:work w > 0
+expect-a11y side:row:sent name = Sent
+
+# Rename: F2 turns the name into a field, Enter keeps it and Escape drops it.
+focus side:row:drafts
+key F2
+expect side:rename focused = true
+expect side:rename value = Drafts
+key a cmd
+type Notes
+key Enter
+settle
+expect side:row:drafts label = Notes
+expect side:row:drafts focused = true
+key F2
+key a cmd
+type Lost
+key Escape
+settle
+expect side:row:drafts label = Notes
+expect-missing side:rename
+# A double press renames too, and the focus leaving keeps the name.
+dblclick 900 806
+settle
+expect side:rename focused = true
+key a cmd
+type Ideas
+focus nav-shell
+settle
+expect side:row:drafts label = Ideas
+# An empty name is not a name.
+focus side:row:drafts
+key F2
+key a cmd
+key Backspace
+key Enter
+settle
+expect side:row:drafts label = Ideas
+
+# Reorder: Alt and the arrow moves the focused row down; the focus goes with it.
+focus side:row:inbox
+key ArrowDown alt
+settle
+expect side:row:drafts y < 760
+expect side:row:inbox y > 790
+expect side:row:inbox focused = true
+key ArrowUp alt
+settle
+expect side:row:inbox y < 760
+
+# The rail: the pane collapses to pictures, with the names kept for tools, and opens again.
+expect side w = 232
+press side:toggle
+settle
+expect side w = 52
+expect-a11y side:toggle states contains collapsed
+expect-a11y side:row:inbox name = Inbox
+expect-missing side:section:mail
+snapshot shell-rail-light
+dark on
+settle
+snapshot shell-rail-dark
+dark off
+settle
+press side:toggle
+settle
+expect side w = 232
+expect-a11y side:toggle states contains expanded
+
+# Dialog: a scrim, the focus inside, Tab kept inside, Escape and a press outside close it and give the
+# focus back.
+focus open-dialog
+key Enter
+settle
+expect dialog overlay = true
+expect-a11y dialog role = dialog
+expect-a11y dialog name = Delete this project?
+expect-a11y dialog states contains modal
+expect dialog:scrim w = 1100
+expect dialog:scrim h = 1200
+expect dialog:close focused = true
+snapshot shell-dialog-light
+dark on
+settle
+snapshot shell-dialog-dark
+dark off
+settle
+key Tab
+expect dialog-cancel focused = true
+key Tab
+expect dialog-confirm focused = true
+key Tab
+expect dialog:close focused = true
+key Tab shift
+expect dialog-confirm focused = true
+key Escape
+settle
+expect-missing dialog
+expect open-dialog focused = true
+press open-dialog
+settle
+expect dialog overlay = true
+down 40 1100
+up 40 1100
+settle
+expect-missing dialog
+expect shell-readout text contains drafts
+press open-dialog
+settle
+press dialog-confirm
+settle
+expect-missing dialog
+expect shell-readout text contains Deleted
+
+# Sheets come from an edge and are as tall, or as wide, as the window.
+press open-sheet
+settle
+expect sheet overlay = true
+expect sheet x = 740
+expect sheet w = 360
+expect sheet h = 1200
+snapshot shell-sheet-light
+dark on
+settle
+snapshot shell-sheet-dark
+dark off
+settle
+key Escape
+settle
+expect-missing sheet
+press open-bottom
+settle
+expect sheet y = 840
+expect sheet w = 1100
+press sheet-done
+settle
+expect-missing sheet
+
+# Reduced motion: a dialog is there at once.
+reduced on
+press open-dialog
+expect dialog overlay = true
+expect dialog w = 420
+key Escape

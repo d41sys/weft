@@ -134,7 +134,7 @@ mod theme;
 mod tree_text;
 mod window;
 
-pub use a11y::{Live, announced};
+pub use a11y::{Adjust, Live, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
@@ -322,10 +322,14 @@ impl<S: 'static> Scene for Runtime<S> {
     }
 
     fn wake_delay(&self) -> Option<f32> {
-        [Runtime::spell_delay(self), Runtime::tip_delay(self)]
-            .into_iter()
-            .flatten()
-            .reduce(f32::min)
+        [
+            Runtime::spell_delay(self),
+            Runtime::tip_delay(self),
+            Runtime::timer_delay(self),
+        ]
+        .into_iter()
+        .flatten()
+        .reduce(f32::min)
     }
 
     fn files_over(&mut self, paths: &[std::path::PathBuf], at: Point) {

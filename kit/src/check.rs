@@ -1,0 +1,387 @@
+//! Choosing with a mark: a checkbox (with a state between on and off), a switch, and a radio
+//! group.
+
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Justify, Key, KeyEvent, Role, col, el, icon, row,
+    text,
+};
+
+use crate::choice::{Axis, Choice, key_move, reach};
+use crate::look::{Handler, hover, pressable, quick};
+
+/// What a checkbox shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Check {
+    #[default]
+    Off,
+    On,
+    /// Neither: some of what the box stands for is on. A press makes it on.
+    Mixed,
+}
+
+impl Check {
+    /// The state a press leads to: off and mixed become on, on becomes off.
+    pub fn toggled(self) -> Check {
+        match self {
+            Check::On => Check::Off,
+            Check::Off | Check::Mixed => Check::On,
+        }
+    }
+
+    pub fn is_on(self) -> bool {
+        self == Check::On
+    }
+}
+
+impl From<bool> for Check {
+    fn from(on: bool) -> Check {
+        if on { Check::On } else { Check::Off }
+    }
+}
+
+/// A checkbox: a box with a mark and the words beside it. Space and Enter press it. Its name is
+/// `label`; with [`Checkbox::hide_label`] the words are not drawn, and only tools hear them.
+pub struct Checkbox<S> {
+    key: Key,
+    label: String,
+    state: Check,
+    disabled: bool,
+    hide_label: bool,
+    invalid: bool,
+    on_change: Option<Handler<S, Check>>,
+}
+
+impl<S: 'static> Checkbox<S> {
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Checkbox<S> {
+        Checkbox {
+            key: key.into(),
+            label: label.into(),
+            state: Check::Off,
+            disabled: false,
+            hide_label: false,
+            invalid: false,
+            on_change: None,
+        }
+    }
+
+    pub fn state(mut self, state: impl Into<Check>) -> Self {
+        self.state = state.into();
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn hide_label(mut self) -> Self {
+        self.hide_label = true;
+        self
+    }
+
+    /// The answer is not accepted: the box is drawn in the danger colour and tools are told.
+    pub fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+
+    /// Runs with the state a press asks for (`On` or `Off`).
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, Check) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let filled = self.state != Check::Off;
+        let (fill, edge) = if filled {
+            (c.accent, c.accent)
+        } else if self.invalid {
+            (c.raised, c.danger)
+        } else {
+            (c.raised, c.line_strong)
+        };
+        let mark = match self.state {
+            Check::On => icon(Builtin::Check).size(12.0).color(c.on_accent).el::<S>(),
+            Check::Mixed => el().size(8.0, 2.0).radius(1.0).fill(c.on_accent),
+            Check::Off => el(),
+        };
+        let boxed = el()
+            .size(18.0, 18.0)
+            .shrink(0.0)
+            .radius(t.radii.small)
+            .fill(fill)
+            .border(1.5, edge)
+            .hover_fill(if filled { c.accent_hover } else { hover(t) })
+            .animate(quick(t))
+            .center()
+            .child(mark);
+        let mut r = row()
+            .key(self.key.clone())
+            .role(Role::Checkbox)
+            .label(self.label.clone())
+            .checked(self.state == Check::On)
+            .invalid(self.invalid)
+            .gap(t.spacing.s2)
+            .align(Align::Center)
+            .radius(t.radii.small)
+            .child(boxed);
+        if self.state == Check::Mixed {
+            r = r.mixed();
+        }
+        if self.hide_label {
+            // Nothing but the box to press: not the width of what it is in.
+            r = r.w(18.0);
+        } else {
+            r = r.child(
+                text(self.label.clone())
+                    .font_size(t.text.md.size)
+                    .color(c.text_strong),
+            );
+        }
+        let next = self.state.toggled();
+        if let Some(h) = self.on_change {
+            r = r.on_press_with(move |s, a| h(s, a, next));
+        }
+        pressable(t, r, self.disabled)
+    }
+}
+
+/// An on/off switch: a track that takes the accent and a knob that slides with a spring (a
+/// reduced-motion window moves it at once).
+pub struct Switch<S> {
+    key: Key,
+    label: String,
+    on: bool,
+    disabled: bool,
+    hide_label: bool,
+    on_change: Option<Handler<S, bool>>,
+}
+
+impl<S: 'static> Switch<S> {
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Switch<S> {
+        Switch {
+            key: key.into(),
+            label: label.into(),
+            on: false,
+            disabled: false,
+            hide_label: false,
+            on_change: None,
+        }
+    }
+
+    pub fn on(mut self, on: bool) -> Self {
+        self.on = on;
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn hide_label(mut self) -> Self {
+        self.hide_label = true;
+        self
+    }
+
+    /// Runs with the state a press asks for.
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let (track, hover_track) = if self.on {
+            (c.accent, c.accent_hover)
+        } else {
+            (c.line_strong, c.line_strong.mix(c.text_faint, 0.4))
+        };
+        let key = self.key.clone();
+        let switch = row()
+            .size(40.0, 24.0)
+            .shrink(0.0)
+            .pad(2.0)
+            .radius(t.radii.pill)
+            .fill(track)
+            .hover_fill(hover_track)
+            .animate(quick(t))
+            .align(Align::Center)
+            .justify(if self.on {
+                Justify::End
+            } else {
+                Justify::Start
+            })
+            .child(
+                el().key(format!("{key}:knob"))
+                    .size(20.0, 20.0)
+                    .radius(10.0)
+                    .fill(Color::WHITE)
+                    .shadow(t.shadows.low)
+                    .animate(t.motion.spring_snappy),
+            );
+        let mut r = row()
+            .key(self.key)
+            .role(Role::Switch)
+            .label(self.label.clone())
+            .checked(self.on)
+            .gap(t.spacing.s2)
+            .align(Align::Center)
+            .radius(t.radii.pill)
+            .child(switch);
+        if self.hide_label {
+            r = r.w(40.0);
+        } else {
+            r = r.child(
+                text(self.label)
+                    .font_size(t.text.md.size)
+                    .color(c.text_strong),
+            );
+        }
+        let next = !self.on;
+        if let Some(h) = self.on_change {
+            r = r.on_press_with(move |s, a| h(s, a, next));
+        }
+        pressable(t, r, self.disabled)
+    }
+}
+
+/// A group of radio buttons, of which one is taken. The arrow keys walk it and take the one
+/// they reach (Home and End the first and last), skipping those that are disabled. Its name is
+/// `label`, which the app gives; so is each choice's.
+pub struct RadioGroup<S> {
+    key: Key,
+    label: String,
+    choices: Vec<Choice>,
+    selected: Option<usize>,
+    horizontal: bool,
+    disabled: bool,
+    invalid: bool,
+    on_select: Option<Handler<S, usize>>,
+}
+
+impl<S: 'static> RadioGroup<S> {
+    pub fn new<C: Into<Choice>>(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        choices: impl IntoIterator<Item = C>,
+    ) -> RadioGroup<S> {
+        RadioGroup {
+            key: key.into(),
+            label: label.into(),
+            choices: choices.into_iter().map(Into::into).collect(),
+            selected: None,
+            horizontal: false,
+            disabled: false,
+            invalid: false,
+            on_select: None,
+        }
+    }
+
+    pub fn selected(mut self, selected: Option<usize>) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    /// The buttons sit side by side.
+    pub fn horizontal(mut self) -> Self {
+        self.horizontal = true;
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+
+    /// Runs with the position of the choice taken, by a press or by a key.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str().to_string();
+        let mut group = if self.horizontal {
+            row().gap(t.spacing.s4)
+        } else {
+            col().gap(t.spacing.s2)
+        }
+        .key(self.key.clone())
+        .role(Role::RadioGroup)
+        .label(self.label.clone())
+        .invalid(self.invalid)
+        .disabled(self.disabled);
+        for (i, choice) in self.choices.iter().enumerate() {
+            let on = self.selected == Some(i);
+            let off = self.disabled || choice.disabled;
+            let dot = el()
+                .size(18.0, 18.0)
+                .shrink(0.0)
+                .radius(9.0)
+                .fill(c.raised)
+                .border(
+                    if on { 5.0 } else { 1.5 },
+                    if on {
+                        c.accent
+                    } else if self.invalid {
+                        c.danger
+                    } else {
+                        c.line_strong
+                    },
+                )
+                .hover_fill(hover(t))
+                .animate(quick(t));
+            let mut item = row()
+                .key(format!("{key}:{i}"))
+                .role(Role::Radio)
+                .label(choice.label.clone())
+                .checked(on)
+                .gap(t.spacing.s2)
+                .align(Align::Center)
+                .radius(t.radii.small)
+                .child(dot)
+                .child(
+                    text(choice.label.clone())
+                        .font_size(t.text.md.size)
+                        .color(c.text_strong),
+                );
+            if let Some(h) = &self.on_select {
+                let h = Rc::clone(h);
+                item = item.on_press_with(move |s, a| h(s, a, i));
+            }
+            group = group.child(pressable(t, item, off));
+        }
+        if let Some(h) = self.on_select {
+            let choices = self.choices;
+            // Arrows go from where the focus is, which a Tab may have left off the taken one.
+            let from = (0..choices.len())
+                .find(|i| cx.is_focused(&format!("{key}:{i}")))
+                .or(self.selected);
+            group = group.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Both) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, from, mv) else {
+                    return false;
+                };
+                h(s, a, to);
+                a.focus(format!("{key}:{to}"));
+                true
+            });
+        }
+        group
+    }
+}

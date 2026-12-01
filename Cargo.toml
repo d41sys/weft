@@ -9,6 +9,7 @@ members = [
     "platform",
     "core",
     "md",
+    "kit",
     "gallery",
 ]
 
@@ -35,6 +36,7 @@ weft-edit = { path = "edit" }
 weft-platform = { path = "platform" }
 weft = { path = "core" }
 weft-md = { path = "md" }
+weft-kit = { path = "kit" }
 
 accesskit = "0.25"
 accesskit_winit = { version = "0.34", default-features = false, features = ["rwh_06"] }

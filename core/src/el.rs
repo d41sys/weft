@@ -5,10 +5,11 @@ use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use weft_base::{BlendMode, Color, Point};
+use weft_base::{BlendMode, Color, Point, Size};
 use weft_gfx::GradientStop;
 pub use weft_platform::{Cursor, KeyEvent, Mods};
 
+use crate::a11y::Adjust;
 use crate::act::Act;
 use crate::dnd::ItemDrop;
 use crate::drops::DropEvent;
@@ -35,6 +36,7 @@ pub(crate) type DropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &DropEvent)>;
 pub(crate) type ScrollHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ScrollState)>;
 pub(crate) type ItemDropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &ItemDrop)>;
 pub(crate) type ContextHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ContextEvent)>;
+pub(crate) type AdjustHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Adjust)>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,6 +56,11 @@ pub struct DragEvent {
     /// Logical px moved since the button went down.
     pub dx: f32,
     pub dy: f32,
+    /// Where the pointer is, from the top left of the element that took hold of the drag, in
+    /// logical px (it can be outside the box while the button is held).
+    pub at: Point,
+    /// The size of that element's box.
+    pub size: Size,
 }
 
 /// The wheel or trackpad scrolling over an element, in logical px as the system reports it.
@@ -165,6 +172,28 @@ pub enum Role {
     /// What a disclosure shows while it is closed, and what opens it: a button with an
     /// expanded state.
     Summary,
+    /// A control that takes a value from a range: a slider.
+    Slider,
+    /// One choice of a radio group (or a segmented control); `checked` says which is taken.
+    Radio,
+    /// A set of choices of which one is taken.
+    RadioGroup,
+    /// One of the tabs of a tab list; `selected` says which is shown.
+    Tab,
+    /// The row of tabs that choose what a panel shows.
+    TabList,
+    /// What a tab shows.
+    TabPanel,
+    /// How far something has got (`range`), or that it is busy with no end in sight.
+    ProgressBar,
+    /// A row of commands.
+    Toolbar,
+    /// A line between parts of a page.
+    Separator,
+    /// A part of the page that leads to other parts: a sidebar, a trail of breadcrumbs.
+    Navigation,
+    /// The handle between two panes, which moves with the keys; it has a `range`.
+    Splitter,
 }
 
 impl Role {
@@ -194,6 +223,17 @@ impl Role {
             Role::Status => "status",
             Role::Disclosure => "disclosure",
             Role::Summary => "summary",
+            Role::Slider => "slider",
+            Role::Radio => "radio",
+            Role::RadioGroup => "radiogroup",
+            Role::Tab => "tab",
+            Role::TabList => "tablist",
+            Role::TabPanel => "tabpanel",
+            Role::ProgressBar => "progressbar",
+            Role::Toolbar => "toolbar",
+            Role::Separator => "separator",
+            Role::Navigation => "navigation",
+            Role::Splitter => "splitter",
         }
     }
 }
@@ -469,6 +509,12 @@ pub(crate) struct Props<S> {
     pub sticky_rows: usize,
     /// `Some` for an element made by `image`.
     pub image: Option<Box<ImageSpec>>,
+    /// Runs every this many seconds of the runtime's clock while the element is in the view.
+    pub interval: Option<(f32, Handler<S>)>,
+    /// Runs when the focus comes into the element or something in it, and when it leaves.
+    pub on_focus: Option<HoverHandler<S>>,
+    /// What an assistive tool's increment, decrement and set-value do.
+    pub on_adjust: Option<AdjustHandler<S>>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
@@ -575,6 +621,9 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             sticky: false,
             sticky_rows: 0,
             image: None,
+            interval: None,
+            on_focus: None,
+            on_adjust: None,
         },
         children: Vec::new(),
         memo: None,
@@ -1263,6 +1312,45 @@ impl<S> El<S> {
     #[track_caller]
     pub fn exit(mut self, transition: Transition) -> Self {
         self.p().exit = Some(transition);
+        self
+    }
+
+    /// Runs `handler` every `seconds` of the runtime's clock for as long as the element is in
+    /// the view (the first time `seconds` after it came in), and wakes the window for it, so a
+    /// window that is otherwise still draws a frame only when one is due. The clock is the one
+    /// `Runtime::advance` moves, so a script's `tick` runs it. A timer that is to wait for a
+    /// pointer or a state is an element that the view has only while it waits.
+    #[track_caller]
+    pub fn on_interval(self, seconds: f32, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.on_interval_with(seconds, move |s, _| handler(s))
+    }
+
+    /// `on_interval`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_interval_with(
+        mut self,
+        seconds: f32,
+        handler: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.p().interval = Some((seconds.max(0.001), Rc::new(handler)));
+        self
+    }
+
+    /// Runs when the focus comes into the element or something in it (`true`) and when it
+    /// leaves (`false`); moving between two things inside it runs nothing. A field that commits
+    /// what was typed when it is left, a list that closes when the focus goes elsewhere.
+    #[track_caller]
+    pub fn on_focus_change(self, handler: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.on_focus_change_with(move |s, _, within| handler(s, within))
+    }
+
+    /// `on_focus_change`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_focus_change_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, bool) + 'static,
+    ) -> Self {
+        self.p().on_focus = Some(Rc::new(handler));
         self
     }
 }

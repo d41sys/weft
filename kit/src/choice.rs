@@ -1,0 +1,142 @@
+//! What a group of choices shares: a choice, a tone, and the keys that walk a group.
+
+use weft::KeyEvent;
+
+/// How serious a notice, a badge or a status is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Tone {
+    #[default]
+    Neutral,
+    Accent,
+    Success,
+    Warning,
+    Danger,
+}
+
+/// One choice of a radio group, a segmented control or a list: its words, which the app gives,
+/// and whether it can be taken.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Choice {
+    pub label: String,
+    pub disabled: bool,
+}
+
+impl Choice {
+    pub fn new(label: impl Into<String>) -> Choice {
+        Choice {
+            label: label.into(),
+            disabled: false,
+        }
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Choice {
+        self.disabled = disabled;
+        self
+    }
+}
+
+impl From<&str> for Choice {
+    fn from(label: &str) -> Choice {
+        Choice::new(label)
+    }
+}
+
+impl From<String> for Choice {
+    fn from(label: String) -> Choice {
+        Choice::new(label)
+    }
+}
+
+impl From<&String> for Choice {
+    fn from(label: &String) -> Choice {
+        Choice::new(label.as_str())
+    }
+}
+
+/// Which arrow keys walk a group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Axis {
+    Horizontal,
+    /// Both: a radio group is walked by any arrow.
+    Both,
+}
+
+/// Where a key takes the choice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Move {
+    Previous,
+    Next,
+    First,
+    Last,
+}
+
+/// The move a key asks for, when it asks for one and no chord is held.
+pub(crate) fn key_move(ev: &KeyEvent, axis: Axis) -> Option<Move> {
+    let m = ev.mods;
+    if m.cmd || m.ctrl || m.alt {
+        return None;
+    }
+    let down = axis == Axis::Both;
+    match ev.key.as_str() {
+        "ArrowLeft" => Some(Move::Previous),
+        "ArrowRight" => Some(Move::Next),
+        "ArrowUp" if down => Some(Move::Previous),
+        "ArrowDown" if down => Some(Move::Next),
+        "Home" => Some(Move::First),
+        "End" => Some(Move::Last),
+        _ => None,
+    }
+}
+
+/// The choice a move reaches from `from`, skipping those that are disabled; the ends are
+/// joined, so the last is followed by the first. `None` when no choice can be taken.
+pub(crate) fn reach(choices: &[Choice], from: Option<usize>, mv: Move) -> Option<usize> {
+    let n = choices.len();
+    if n == 0 {
+        return None;
+    }
+    let open = |i: &usize| !choices[*i].disabled;
+    match mv {
+        Move::First => (0..n).find(open),
+        Move::Last => (0..n).rev().find(open),
+        Move::Next => {
+            let start = from.map_or(0, |f| f + 1);
+            (0..n).map(|k| (start + k) % n).find(open)
+        }
+        Move::Previous => {
+            let start = from.unwrap_or(0);
+            (1..=n).map(|k| (start + n - k % n) % n).find(open)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn choices(disabled: &[bool]) -> Vec<Choice> {
+        disabled
+            .iter()
+            .map(|&d| Choice::new("x").disabled(d))
+            .collect()
+    }
+
+    #[test]
+    fn a_move_wraps_and_skips_what_is_disabled() {
+        let c = choices(&[false, true, false]);
+        assert_eq!(reach(&c, Some(0), Move::Next), Some(2));
+        assert_eq!(reach(&c, Some(2), Move::Next), Some(0));
+        assert_eq!(reach(&c, Some(0), Move::Previous), Some(2));
+        assert_eq!(reach(&c, Some(2), Move::Previous), Some(0));
+        assert_eq!(reach(&c, None, Move::Next), Some(0));
+        assert_eq!(reach(&c, Some(1), Move::First), Some(0));
+        assert_eq!(reach(&c, Some(0), Move::Last), Some(2));
+    }
+
+    #[test]
+    fn nothing_is_reached_when_all_are_disabled() {
+        let c = choices(&[true, true]);
+        assert_eq!(reach(&c, Some(0), Move::Next), None);
+        assert_eq!(reach(&[], None, Move::First), None);
+    }
+}

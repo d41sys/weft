@@ -1,0 +1,23 @@
+[package]
+name = "weft-kit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Form controls, feedback and shell parts over weft's primitives: behaviour over theme tokens."
+
+[lib]
+name = "weft_kit"
+
+[[bin]]
+name = "kit-gallery"
+path = "gallery/main.rs"
+
+[dependencies]
+weft.workspace = true
+
+[dev-dependencies]
+accesskit.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

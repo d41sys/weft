@@ -1,0 +1,254 @@
+//! Dialogs and sheets: a panel over a dimmed window that asks for the person's attention, holds
+//! the focus until it is closed, and gives it back.
+
+use std::rc::Rc;
+
+use weft::motion::{Motion, Transition};
+use weft::{
+    Act, Align, Builtin, Cross, Cx, El, Key, Placement, Rect, Role, Side, col, overlay, row, text,
+};
+
+use crate::look::{Action, icon_button, scrim};
+
+/// The edge of the window a sheet comes from.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Edge {
+    Left,
+    #[default]
+    Right,
+    Top,
+    Bottom,
+}
+
+/// A dialog: a panel in the middle of the window, over a dim. Tab stays inside it, the focus
+/// goes to `initial_focus` (or the first thing that can take it) and comes back when it is
+/// closed, and a press outside or Escape runs `on_dismiss`. For tools it is a modal dialog
+/// named by its title; its words (the title, the description, the close button's name, what
+/// the children say) are the app's.
+pub struct Dialog<S> {
+    key: Key,
+    title: String,
+    description: Option<String>,
+    close_label: Option<String>,
+    width: f32,
+    edge: Option<Edge>,
+    children: Vec<El<S>>,
+    initial_focus: Option<Key>,
+    on_dismiss: Option<Action<S>>,
+}
+
+impl<S: 'static> Dialog<S> {
+    pub fn new(key: impl Into<Key>, title: impl Into<String>) -> Dialog<S> {
+        Dialog {
+            key: key.into(),
+            title: title.into(),
+            description: None,
+            close_label: None,
+            width: 420.0,
+            edge: None,
+            children: Vec::new(),
+            initial_focus: None,
+            on_dismiss: None,
+        }
+    }
+
+    pub fn description(mut self, words: impl Into<String>) -> Self {
+        self.description = Some(words.into());
+        self
+    }
+
+    /// A close button in the corner, named `label`, that does what `on_dismiss` does.
+    pub fn close_label(mut self, label: impl Into<String>) -> Self {
+        self.close_label = Some(label.into());
+        self
+    }
+
+    /// The panel's width in px (a sheet from the top or the bottom: its height).
+    pub fn size(mut self, px: f32) -> Self {
+        self.width = px;
+        self
+    }
+
+    pub fn child(mut self, child: El<S>) -> Self {
+        self.children.push(child);
+        self
+    }
+
+    pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
+        self.children.extend(children);
+        self
+    }
+
+    pub fn initial_focus(mut self, key: impl Into<Key>) -> Self {
+        self.initial_focus = Some(key.into());
+        self
+    }
+
+    /// Runs when a press lands outside the panel, on Escape, and on the close button.
+    pub fn on_dismiss(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_dismiss = Some(Rc::new(f));
+        self
+    }
+
+    /// The dialog is built as two overlays, the dim and the panel, one after the other: write
+    /// both as children of the root, at the end.
+    pub fn build(self, cx: &Cx) -> [El<S>; 2] {
+        let t = cx.theme();
+        let c = &t.colors;
+        let (w, h) = cx.size();
+        let key = self.key.as_str().to_string();
+        let fade = Motion::ease(t.motion.normal);
+
+        let dim = overlay()
+            .key(format!("{key}:scrim"))
+            .passive()
+            .placement(Placement::default().margin(0.0))
+            .size(w, h)
+            .fill(scrim(t))
+            .enter(Transition::fade(fade))
+            .exit(Transition::fade(Motion::ease(t.motion.fast)));
+
+        let mut head = row().align(Align::Start).gap(t.spacing.s3).child(
+            col().grow(1.0).gap(t.spacing.s1).child(
+                text(self.title.clone())
+                    .key(format!("{key}:title"))
+                    .role(Role::Heading)
+                    .font_size(t.text.lg.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong),
+            ),
+        );
+        if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
+            head = head.child(icon_button(
+                t,
+                format!("{key}:close"),
+                label,
+                Builtin::Close,
+                c.text_muted,
+                Rc::clone(f),
+            ));
+        }
+        let mut body = col().gap(t.spacing.s3).child(head);
+        let described = self.description.clone();
+        if let Some(d) = self.description {
+            body = body.child(text(d).font_size(t.text.md.size).color(c.text_muted));
+        }
+        body = body.children(self.children);
+
+        let sheet = self.edge;
+        let mut panel = overlay()
+            .key(self.key.clone())
+            .role(Role::Dialog)
+            .label(self.title)
+            .modal()
+            .pad(t.spacing.s5)
+            .fill(c.overlay)
+            .border(1.0, c.line)
+            .shadow(t.shadows.high)
+            .child(body);
+        if let Some(d) = described {
+            panel = panel.describe(d);
+        }
+        let travel = 24.0;
+        panel = match sheet {
+            None => panel
+                .w(self.width)
+                .max_w((w - 32.0).max(120.0))
+                .radius(t.radii.large)
+                .enter(Transition::fade(fade).scale(0.97).offset(0.0, 8.0))
+                .exit(Transition::fade(Motion::ease(t.motion.fast))),
+            Some(edge) => {
+                let (anchor, side, size, away) = match edge {
+                    Edge::Right => (
+                        Rect::new(w, 0.0, 0.0, h),
+                        Side::Left,
+                        (self.width, h),
+                        (travel, 0.0),
+                    ),
+                    Edge::Left => (
+                        Rect::new(0.0, 0.0, 0.0, h),
+                        Side::Right,
+                        (self.width, h),
+                        (-travel, 0.0),
+                    ),
+                    Edge::Bottom => (
+                        Rect::new(0.0, h, w, 0.0),
+                        Side::Top,
+                        (w, self.width),
+                        (0.0, travel),
+                    ),
+                    Edge::Top => (
+                        Rect::new(0.0, 0.0, w, 0.0),
+                        Side::Bottom,
+                        (w, self.width),
+                        (0.0, -travel),
+                    ),
+                };
+                panel
+                    .anchor_rect(anchor)
+                    .placement(
+                        Placement::default()
+                            .side(side)
+                            .cross(Cross::Start)
+                            .gap(0.0)
+                            .margin(0.0),
+                    )
+                    .size(size.0, size.1)
+                    .enter(Transition::fade(fade).offset(away.0, away.1))
+                    .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(away.0, away.1))
+            }
+        };
+        if let Some(f) = self.on_dismiss {
+            panel = panel.on_dismiss_with(move |s, a| f(s, a));
+        }
+        if let Some(k) = self.initial_focus {
+            panel = panel.initial_focus(k);
+        }
+        [dim, panel]
+    }
+}
+
+/// A sheet: a dialog that comes from an edge of the window and is as tall (or as wide) as it.
+/// It has what a [`Dialog`] has; `size` is its width, or its height from the top or the bottom.
+pub struct Sheet<S>(Dialog<S>);
+
+impl<S: 'static> Sheet<S> {
+    pub fn new(key: impl Into<Key>, title: impl Into<String>, edge: Edge) -> Sheet<S> {
+        let mut d = Dialog::new(key, title);
+        d.edge = Some(edge);
+        d.width = 360.0;
+        Sheet(d)
+    }
+
+    pub fn description(self, words: impl Into<String>) -> Self {
+        Sheet(self.0.description(words))
+    }
+
+    pub fn close_label(self, label: impl Into<String>) -> Self {
+        Sheet(self.0.close_label(label))
+    }
+
+    pub fn size(self, px: f32) -> Self {
+        Sheet(self.0.size(px))
+    }
+
+    pub fn child(self, child: El<S>) -> Self {
+        Sheet(self.0.child(child))
+    }
+
+    pub fn children(self, children: impl IntoIterator<Item = El<S>>) -> Self {
+        Sheet(self.0.children(children))
+    }
+
+    pub fn initial_focus(self, key: impl Into<Key>) -> Self {
+        Sheet(self.0.initial_focus(key))
+    }
+
+    pub fn on_dismiss(self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        Sheet(self.0.on_dismiss(f))
+    }
+
+    pub fn build(self, cx: &Cx) -> [El<S>; 2] {
+        self.0.build(cx)
+    }
+}

@@ -1,0 +1,61 @@
+//! Form controls, feedback and shell parts, made of weft's primitives and styled only by the
+//! tokens of the [`Theme`](weft::Theme) the view reads.
+//!
+//! Each part is a builder that ends in `build(cx)` (or a function that takes the `Cx`), and
+//! returns an [`El`](weft::El) the app places like any other. What every part has, once, here:
+//!
+//! - the keys of its kind (arrows, Home and End in a group, Space and Enter to press, Escape to
+//!   cancel or close), a ring while the keyboard has the focus, and a pointer shape;
+//! - a role, a name, and a state for assistive tools (checked, mixed, selected, expanded, a
+//!   value and its range, busy, invalid), with the steps a tool can take (`Adjust`);
+//! - colours, radii, spacing, type and motion from the theme, so light and dark follow it, and
+//!   motion that follows the person's wish for less (a repeating motion is not played, and an
+//!   element that comes and goes only fades);
+//! - words that the app gives: a label, a close button's name, "no matches". The kit has no
+//!   text of its own.
+//!
+//! What a part must remember between frames beyond the app's own values lives in a small model
+//! the app keeps in its state ([`SliderModel`], [`Toasts`], [`SplitModel`], ...), and a part
+//! is bound to it with a function from the state to the model (`fn(&mut S) -> &mut Model`), so
+//! the app writes the binding once and the part does the rest.
+
+mod badge;
+mod breadcrumb;
+mod check;
+mod choice;
+mod combo;
+mod dialog;
+mod field;
+mod hover;
+mod look;
+mod number;
+mod progress;
+mod segmented;
+mod shortcut;
+mod sidebar;
+mod slider;
+mod split;
+mod surface;
+mod tabs;
+mod toast;
+mod toolbar;
+
+pub use badge::{Avatar, Badge};
+pub use breadcrumb::{Breadcrumb, Crumb};
+pub use check::{Check, Checkbox, RadioGroup, Switch};
+pub use choice::{Choice, Tone};
+pub use combo::{ComboEvent, ComboModel, Combobox};
+pub use dialog::{Dialog, Edge, Sheet};
+pub use field::Field;
+pub use hover::{HoverCard, HoverModel};
+pub use number::{NumberEvent, NumberModel, Stepper};
+pub use progress::{ProgressBar, Spinner};
+pub use segmented::Segmented;
+pub use shortcut::Shortcut;
+pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
+pub use slider::{Slider, SliderEvent, SliderModel};
+pub use split::{Split, SplitModel};
+pub use surface::{Banner, Card, EmptyState};
+pub use tabs::{TabItem, Tabs};
+pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
+pub use toolbar::{Toolbar, ToolbarItem};
