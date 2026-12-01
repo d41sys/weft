@@ -264,7 +264,7 @@ mod tests {
         assert!((dots.last().unwrap().0.right() - 51.0).abs() < 1e-4);
         for pair in dots.windows(2) {
             let gap = pair[1].0.x - pair[0].0.right();
-            assert!(gap >= 1.9 && gap < 3.0, "about a thickness: {gap}");
+            assert!((1.9..3.0).contains(&gap), "about a thickness: {gap}");
         }
     }
 

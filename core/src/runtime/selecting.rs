@@ -1056,10 +1056,11 @@ impl<S: 'static> Runtime<S> {
         self.selection = Some(sel);
         // The caret of caret browsing is a mark with nothing in it.
         let mut marks = marks;
-        if self.browse && self.selection.as_ref().is_some_and(Selection::is_empty) {
-            if let Some((i, b)) = self.caret_at(&flags) {
-                marks[i] = Some(b..b);
-            }
+        if self.browse
+            && self.selection.as_ref().is_some_and(Selection::is_empty)
+            && let Some((i, b)) = self.caret_at(&flags)
+        {
+            marks[i] = Some(b..b);
         }
         for (n, m) in self.nodes.iter_mut().zip(marks) {
             if n.selected != m {
