@@ -10,6 +10,11 @@ expect langs/b1/label text = kotlin
 expect langs/b5/label text = haskell
 expect langs2/b1/label text = powershell
 expect langs2/b5/label text = tsx
+# A line that is longer than the narrow column is reached by scrolling it, not cut.
+expect langs2/b1/body max_x > 0
+scroll langs2/b1/body 0 60
+expect langs2/b1/body scroll_x = 60
+scroll langs2/b1/body 0 -60
 
 # Maths: a formula of its own is an image named by its source; one in a line is text.
 expect maths/b1 text contains ½

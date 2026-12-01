@@ -320,12 +320,15 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
                     continue;
                 }
                 let next = seg[i + n..].chars().next();
-                // `$5` and `$ 5` are money and words, not the start of a formula, unless a
-                // `$` comes later to close it.
-                let money = n == 1 && next.is_none_or(|c| c.is_whitespace() || c.is_ascii_digit());
+                // A `$` with a space after it opens nothing. One that nothing closes yet is a
+                // formula only when what follows reads as TeX (`$x^2`, `$\\alpha`, `$a_i`): `$5`
+                // and `$HOME` are words, and are not drawn as a formula while they arrive.
+                let opens = n == 2 || next.is_none_or(|c| !c.is_whitespace());
+                let tex_like = n == 2 || seg[i + n..].contains(['\\', '^', '_', '{']);
                 match math_end(b, i + n, n) {
+                    _ if !opens => i += n,
                     Some(end) => i = end,
-                    None if money && next.is_some() => i += n,
+                    None if !tex_like && next.is_some() => i += n,
                     None => {
                         st.push(Open {
                             kind: Kind::Math(n),
@@ -428,7 +431,13 @@ fn math_end(b: &[u8], from: usize, n: usize) -> Option<usize> {
             b'\\' => j += 2,
             b'$' => {
                 let m = b[j..].iter().take_while(|&&x| x == b'$').count();
-                if m == n {
+                // A single `$` closes a formula when no space is before it and no digit after it:
+                // `$5 and $10` is two prices.
+                let closes = n == 2
+                    || (j > from
+                        && !b[j - 1].is_ascii_whitespace()
+                        && !b.get(j + 1).is_some_and(u8::is_ascii_digit));
+                if m == n && closes {
                     return Some(j + m);
                 }
                 j += m;

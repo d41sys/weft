@@ -143,6 +143,8 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
         .line_height(line)
         .color(k.plain);
     if !cx.opts.wrap_code {
+        // A line that is not wrapped is as wide as it is, not as wide as the block: the
+        // block scrolls to the rest of it.
         body = body.wrap(false);
     }
     // The block scrolls along x when its lines do not wrap, and along y when it is taller than
@@ -158,7 +160,9 @@ pub(crate) fn code_block<S: 'static>(c: &CodeBlock, key: String, cx: &Ctx<S>) ->
         }
     }
     if !cx.opts.wrap_code {
-        body = body.scroll_x();
+        // Lines that are not wrapped take the width they have, so that there is something to
+        // scroll to: with the lines stretched to the block, the end of a long one would be cut.
+        body = body.scroll_x().align(Align::Start);
     }
     let mut block = col().key(key).fill(k.surface).radius(t.radii.medium).clip();
     if cx.opts.style.code_border {

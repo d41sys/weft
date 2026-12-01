@@ -362,6 +362,70 @@ fn money_is_not_a_formula() {
 }
 
 #[test]
+fn dollars_in_chat_text_stay_text() {
+    for plain in [
+        "it costs $5 and $10 per month",
+        "$HOME and $PATH",
+        "set $HOME, then $PATH.",
+        "between $5 and $10",
+        "$5-$10 each",
+        "pay $ 5 and $ 6",
+        "a $ b $ c",
+        "$x $ y",
+        "x$ and $y",
+        "$1,000 or $2,000",
+    ] {
+        assert_eq!(line(plain), plain, "{plain:?}");
+    }
+    // A closing dollar that a digit follows does not close, so `$a$5` is not a formula.
+    assert_eq!(line("$a$5"), "$a$5");
+    // The opening one has no space after it and the closing one none before it: a formula.
+    assert_eq!(line("so $x$ here"), "so x here");
+    assert_eq!(
+        line("it costs $5, and $x^2$ is a formula"),
+        "it costs $5, and x² is a formula"
+    );
+}
+
+#[test]
+fn a_backslash_escapes_a_dollar() {
+    assert_eq!(line("\\$5 and \\$6"), "$5 and $6");
+    assert_eq!(line("\\$x^2\\$"), "$x^2$");
+    assert_eq!(line("a \\$ b $x$"), "a $ b x");
+    // In a formula, `\$` is a dollar sign.
+    assert_eq!(line("$a \\$ b$"), "a$b");
+}
+
+#[test]
+fn a_reply_about_money_is_never_a_formula_while_it_streams() {
+    for full in [
+        "it costs $5 and $10 per month",
+        "$HOME and $PATH are set",
+        "pay \\$5 now, \\$10 later",
+    ] {
+        let want = line(full);
+        let mut at = 0;
+        let ends: Vec<usize> = full.char_indices().map(|(i, c)| i + c.len_utf8()).collect();
+        for end in ends {
+            let prefix = &full[..end];
+            if prefix.ends_with('\\') {
+                continue;
+            }
+            let got = line(prefix);
+            // What has arrived is what is shown: the text of the reply so far, never a formula,
+            // and never a mark that is not in it.
+            let shown = want.get(..got.len()).unwrap_or(&want);
+            assert!(
+                want.starts_with(got.trim_end()) || got.trim_end() == shown.trim_end(),
+                "{prefix:?} shows {got:?}, the whole shows {want:?}"
+            );
+            at += 1;
+        }
+        assert!(at > 5);
+    }
+}
+
+#[test]
 fn a_formula_in_a_heading_or_a_table_is_a_line_of_text() {
     assert_eq!(line("# The $x^2$ rule"), "The x² rule");
     let tree = tree_of("| a | b |\n|---|---|\n| $x^2$ | $$y_1$$ |\n");

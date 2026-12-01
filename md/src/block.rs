@@ -419,6 +419,17 @@ impl<'c, 'f> Builder<'c, 'f> {
                     *task_at = Some(range);
                 }
             }
+            // A closing `$` that a digit follows does not close: `$5-$10` is two prices.
+            Event::InlineMath(_)
+                if self
+                    .src
+                    .get(range.end..)
+                    .is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))
+                    && self.src.get(range.clone()).is_some() =>
+            {
+                let source = self.src[range.clone()].to_string();
+                self.text(&source, 0);
+            }
             Event::InlineMath(t) => match crate::math::inline(&t) {
                 Some(pieces) => {
                     for (text, italic) in pieces {

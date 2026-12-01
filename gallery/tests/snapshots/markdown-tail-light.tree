@@ -147,7 +147,7 @@ generic @0,0,1100,6000 hov
          image @997.32,770.5,13,13 deco
          text @1014.32,770.5,27.68,13 t="Copy"
        generic #doc/b9/body @258,793,804,184 sc=0,0,0,0 end
-        text #doc/b9/code @270,805,780,160 t="/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
+        text #doc/b9/code @270,805,305.37,160 t="/// Counts the words in a line.\nfn words(line: &str) -> usize {\n    let mut n = 0; // the count\n    for w in line.split_whitespace() {\n        if !w.is_empty() { n += 1; }\n    }\n    n\n}"
       generic #doc/b10 @257,990,806,118
        generic #doc/b10/strip @258,991,804,32
         text #doc/b10/label @270,1000.5,37.27,13 t="python"
@@ -155,7 +155,7 @@ generic @0,0,1100,6000 hov
          image @997.32,1000.5,13,13 deco
          text @1014.32,1000.5,27.68,13 t="Copy"
        generic #doc/b10/body @258,1023,804,84 sc=0,0,0,0 end
-        text #doc/b10/code @270,1035,780,60 t="def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
+        text #doc/b10/code @270,1035,401.81,60 t="def fib(n: int) -> int:\n    \"\"\"The nth Fibonacci number.\"\"\"\n    return n if n < 2 else fib(n - 1) + fib(n - 2)"
       generic #doc/b11 @257,1120,806,78
        generic #doc/b11/strip @258,1121,804,32
         text #doc/b11/label @270,1130.5,22.27,13 t="json"
@@ -163,7 +163,7 @@ generic @0,0,1100,6000 hov
          image @997.32,1130.5,13,13 deco
          text @1014.32,1130.5,27.68,13 t="Copy"
        generic #doc/b11/body @258,1153,804,44 sc=0,0,0,0 end
-        text #doc/b11/code @270,1165,780,20 t="{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
+        text #doc/b11/code @270,1165,626.82,20 t="{ \"name\": \"weft\", \"version\": \"0.1.0\", \"private\": true, \"tags\": [\"gpu\", \"ui\"] }"
       generic #doc/b12 @257,1210,806,178
        generic #doc/b12/strip @258,1211,804,32
         text #doc/b12/label @270,1220.5,18.4,13 t="diff"
@@ -171,7 +171,7 @@ generic @0,0,1100,6000 hov
          image @997.32,1220.5,13,13 deco
          text @1014.32,1220.5,27.68,13 t="Copy"
        generic #doc/b12/body @258,1243,804,144 sc=0,0,0,0 end
-        text #doc/b12/code @270,1255,780,120 t="--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
+        text #doc/b12/code @270,1255,144.65,120 t="--- a/greeting.txt\n+++ b/greeting.txt\n@@ -1,2 +1,2 @@\n-Hello, world\n+Hello, weft\n and goodbye"
       generic #doc/b13 @257,1400,806,78
        generic #doc/b13/strip @258,1401,804,32
         text #doc/b13/label @270,1410.5,20.76,13 t="text"
@@ -179,7 +179,7 @@ generic @0,0,1100,6000 hov
          image @997.32,1410.5,13,13 deco
          text @1014.32,1410.5,27.68,13 t="Copy"
        generic #doc/b13/body @258,1433,804,44 sc=0,0,0,0 end
-        text #doc/b13/code @270,1445,780,20 t="A language that is not known stays plain."
+        text #doc/b13/code @270,1445,329.48,20 t="A language that is not known stays plain."
       heading #doc/b14 @257,1490,806,24 t="Tables"
       generic #doc/b15 @257,1526,806,125 sc=0,0,0,0 end
        generic @257,1526,806,125
@@ -234,7 +234,7 @@ generic @0,0,1100,6000 hov
          image @997.32,1877.5,13,13 deco
          text @1014.32,1877.5,27.68,13 t="Copy"
        generic #doc/b21/body @258,1900,804,44 sc=0,0,0,0 end
-        text #doc/b21/code @270,1912,780,20 t="Indented text is code too."
+        text #doc/b21/code @270,1912,208.94,20 t="Indented text is code too."
       heading #doc/b22 @257,1957,806,20 t="The smallest heading"
      text #md-link-log @257,1989,806,16 t="No link followed yet."
    generic @240,2038,840,361
@@ -254,7 +254,7 @@ generic @0,0,1100,6000 hov
            image @586.32,2129.5,13,13 deco
            text @603.32,2129.5,27.68,13 t="Copy"
          generic #plain/b2/body @258,2152,393,44 sc=0,0,0,0 end
-          text #plain/b2/code @270,2164,369,20 t="let n = words(\"a b c\");"
+          text #plain/b2/code @270,2164,184.83,20 t="let n = words(\"a b c\");"
         generic #plain/b3 @257,2209,395,94 sc=0,0,0,0 end
          generic @257,2209,395,94
           generic #plain/b3/box @257,2209,114.28,94
@@ -281,7 +281,7 @@ generic @0,0,1100,6000 hov
           text #soft/b1/0 @680,2097,371,22 t="A quote, set apart from the text."
         generic #soft/b2 @668,2143,395,44
          generic #soft/b2/body @668,2143,395,44 sc=0,0,0,0 end
-          text #soft/b2/code @680,2155,371,20 t="let n = words(\"a b c\");"
+          text #soft/b2/code @680,2155,184.83,20 t="let n = words(\"a b c\");"
          generic #soft/b2/strip @944.98,2151,110.02,28
           text #soft/b2/label @952.98,2158.5,21.34,13 t="rust"
           button #soft/b2/copy @986.32,2153,60.68,24 lb="Copy code" tab
@@ -330,7 +330,7 @@ generic @0,0,1100,6000 hov
            image @586.32,2639.5,13,13 deco
            text @603.32,2639.5,27.68,13 t="Copy"
          generic #prose-default/b6/body @258,2662,393,44 sc=0,0,0,0 end
-          text #prose-default/b6/code @270,2674,369,20 t="let n = words(\"a b c\");"
+          text #prose-default/b6/code @270,2674,184.83,20 t="let n = words(\"a b c\");"
         generic #prose-default/b7 @257,2719,395,94 sc=0,0,0,0 end
          generic @257,2719,395,94
           generic #prose-default/b7/box @257,2719,114.28,94
@@ -366,7 +366,7 @@ generic @0,0,1100,6000 hov
            image @989.32,2691.5,13,13 deco
            text @1006.32,2691.5,27.68,13 t="Copy"
          generic #prose-set/b6/body @669,2714,393,32 sc=0,0,0,0 end
-          text #prose-set/b6/code @689,2720,353,20 t="let n = words(\"a b c\");"
+          text #prose-set/b6/code @689,2720,184.83,20 t="let n = words(\"a b c\");"
         generic #prose-set/b7 @668,2759,395,88 sc=0,0,0,0 end
          generic @668,2759,395,88
           generic #prose-set/b7/box @668,2759,133.43,88
@@ -397,16 +397,16 @@ generic @0,0,1100,6000 hov
           button #langs/b1/copy @578.32,2977,60.68,24 lb="Copy code" tab
            image @586.32,2982.5,13,13 deco
            text @603.32,2982.5,27.68,13 t="Copy"
-         generic #langs/b1/body @258,3005,393,64 sc=0,0,0,0 end
-          text #langs/b1/code @270,3017,369,40 t="data class User(val name: String, val age: Int?)\nfun greet(u: User) = println(\"Hello, ${u.name}\") // say hi"
+         generic #langs/b1/body @258,3005,393,64 sc=0,0,97.1,0 end
+          text #langs/b1/code @270,3017,466.1,40 t="data class User(val name: String, val age: Int?)\nfun greet(u: User) = println(\"Hello, ${u.name}\") // say hi"
         generic #langs/b2 @257,3082,395,98
          generic #langs/b2/strip @258,3083,393,32
           text #langs/b2/label @270,3092.5,20.56,13 t="php"
           button #langs/b2/copy @578.32,3087,60.68,24 lb="Copy code" tab
            image @586.32,3092.5,13,13 deco
            text @603.32,3092.5,27.68,13 t="Copy"
-         generic #langs/b2/body @258,3115,393,64 sc=0,0,0,0 end
-          text #langs/b2/code @270,3127,369,40 t="<?php\nfunction total(array $xs): int { return array_sum($xs); }"
+         generic #langs/b2/body @258,3115,393,64 sc=0,0,89.06,0 end
+          text #langs/b2/code @270,3127,458.06,40 t="<?php\nfunction total(array $xs): int { return array_sum($xs); }"
         generic #langs/b3 @257,3192,395,118
          generic #langs/b3/strip @258,3193,393,32
           text #langs/b3/label @270,3202.5,24.13,13 t="ruby"
@@ -414,7 +414,7 @@ generic @0,0,1100,6000 hov
            image @586.32,3202.5,13,13 deco
            text @603.32,3202.5,27.68,13 t="Copy"
          generic #langs/b3/body @258,3225,393,84 sc=0,0,0,0 end
-          text #langs/b3/code @270,3237,369,60 t="class Greeter\n  def hello(name) = puts \"Hello, #{name}\"\nend"
+          text #langs/b3/code @270,3237,329.48,60 t="class Greeter\n  def hello(name) = puts \"Hello, #{name}\"\nend"
         generic #langs/b4 @257,3322,395,118
          generic #langs/b4/strip @258,3323,393,32
           text #langs/b4/label @270,3332.5,25.9,13 t="elixir"
@@ -422,7 +422,7 @@ generic @0,0,1100,6000 hov
            image @586.32,3332.5,13,13 deco
            text @603.32,3332.5,27.68,13 t="Copy"
          generic #langs/b4/body @258,3355,393,84 sc=0,0,0,0 end
-          text #langs/b4/code @270,3367,369,60 t="defmodule Math do\n  def sum(a, b), do: a + b\nend"
+          text #langs/b4/code @270,3367,208.94,60 t="defmodule Math do\n  def sum(a, b), do: a + b\nend"
         generic #langs/b5 @257,3452,395,98
          generic #langs/b5/strip @258,3453,393,32
           text #langs/b5/label @270,3462.5,37.47,13 t="haskell"
@@ -430,7 +430,7 @@ generic @0,0,1100,6000 hov
            image @586.32,3462.5,13,13 deco
            text @603.32,3462.5,27.68,13 t="Copy"
          generic #langs/b5/body @258,3485,393,64 sc=0,0,0,0 end
-          text #langs/b5/code @270,3497,369,40 t="fact :: Integer -> Integer\nfact n = product [1..n] -- a product"
+          text #langs/b5/code @270,3497,289.3,40 t="fact :: Integer -> Integer\nfact n = product [1..n] -- a product"
       generic @668,2972,395,458
        generic #langs2 @668,2972,395,458
         generic #langs2/b1 @668,2972,395,78
@@ -439,16 +439,16 @@ generic @0,0,1100,6000 hov
           button #langs2/b1/copy @989.32,2977,60.68,24 lb="Copy code" tab
            image @997.32,2982.5,13,13 deco
            text @1014.32,2982.5,27.68,13 t="Copy"
-         generic #langs2/b1/body @669,3005,393,44 sc=0,0,0,0 end
-          text #langs2/b1/code @681,3017,369,20 t="Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB }"
+         generic #langs2/b1/body @669,3005,393,44 sc=0,0,97.1,0 end
+          text #langs2/b1/code @681,3017,466.1,20 t="Get-ChildItem -Path . | Where-Object { $_.Length -gt 1KB }"
         generic #langs2/b2 @668,3062,395,78
          generic #langs2/b2/strip @669,3063,393,32
           text #langs2/b2/label @681,3072.5,15.93,13 t="sql"
           button #langs2/b2/copy @989.32,3067,60.68,24 lb="Copy code" tab
            image @997.32,3072.5,13,13 deco
            text @1014.32,3072.5,27.68,13 t="Copy"
-         generic #langs2/b2/body @669,3095,393,44 sc=0,0,0,0 end
-          text #langs2/b2/code @681,3107,369,20 t="SELECT name, count(*) FROM users WHERE age > 21 GROUP BY name;"
+         generic #langs2/b2/body @669,3095,393,44 sc=0,0,129.24,0 end
+          text #langs2/b2/code @681,3107,498.24,20 t="SELECT name, count(*) FROM users WHERE age > 21 GROUP BY name;"
         generic #langs2/b3 @668,3152,395,98
          generic #langs2/b3/strip @669,3153,393,32
           text #langs2/b3/label @681,3162.5,53.85,13 t="dockerfile"
@@ -456,23 +456,23 @@ generic @0,0,1100,6000 hov
            image @997.32,3162.5,13,13 deco
            text @1014.32,3162.5,27.68,13 t="Copy"
          generic #langs2/b3/body @669,3185,393,64 sc=0,0,0,0 end
-          text #langs2/b3/code @681,3197,369,40 t="FROM rust:1.92 AS build\nRUN cargo build --release"
+          text #langs2/b3/code @681,3197,200.9,40 t="FROM rust:1.92 AS build\nRUN cargo build --release"
         generic #langs2/b4 @668,3262,395,78
          generic #langs2/b4/strip @669,3263,393,32
           text #langs2/b4/label @681,3272.5,15.66,13 t="nix"
           button #langs2/b4/copy @989.32,3267,60.68,24 lb="Copy code" tab
            image @997.32,3272.5,13,13 deco
            text @1014.32,3272.5,27.68,13 t="Copy"
-         generic #langs2/b4/body @669,3295,393,44 sc=0,0,0,0 end
-          text #langs2/b4/code @681,3307,369,20 t="{ pkgs ? import <nixpkgs> {} }: pkgs.mkShell { buildInputs = [ pkgs.rustc ]; }"
+         generic #langs2/b4/body @669,3295,393,44 sc=0,0,257.82,0 end
+          text #langs2/b4/code @681,3307,626.82,20 t="{ pkgs ? import <nixpkgs> {} }: pkgs.mkShell { buildInputs = [ pkgs.rustc ]; }"
         generic #langs2/b5 @668,3352,395,78
          generic #langs2/b5/strip @669,3353,393,32
           text #langs2/b5/label @681,3362.5,16.09,13 t="tsx"
           button #langs2/b5/copy @989.32,3357,60.68,24 lb="Copy code" tab
            image @997.32,3362.5,13,13 deco
            text @1014.32,3362.5,27.68,13 t="Copy"
-         generic #langs2/b5/body @669,3385,393,44 sc=0,0,0,0 end
-          text #langs2/b5/code @681,3397,369,20 t="const Hello = ({ name }: { name: string }) => <h1 className=\"big\">Hi {name}</h1>;"
+         generic #langs2/b5/body @669,3385,393,44 sc=0,0,281.93,0 end
+          text #langs2/b5/code @681,3397,650.93,20 t="const Hello = ({ name }: { name: string }) => <h1 className=\"big\">Hi {name}</h1>;"
      text @257,3562,806,16 t="One table of languages: a fence names one, and an unknown name stays plain."
    generic @240,3611,840,489.34
     heading @257,3628,806,18 t="Maths"
@@ -1066,7 +1066,7 @@ generic @0,0,1100,6000 hov
          image @997.32,5255.84,13,13 deco
          text @1014.32,5255.84,27.68,13 t="Copy"
        generic #diagrams/b4/body @258,5278.34,804,64 sc=0,0,0,0 end
-        text #diagrams/b4/code @270,5290.34,780,40 t="pie title Not read, so it stays code\n    \"Dogs\" : 4"
+        text #diagrams/b4/code @270,5290.34,289.3,40 t="pie title Not read, so it stays code\n    \"Dogs\" : 4"
      text @257,5355.34,806,16 t="A closed mermaid fence is drawn as elements when it is a flowchart or a sequence diagram."
    generic @240,5404.34,840,455 hov
     heading @257,5421.34,806,18 t="Long replies"
