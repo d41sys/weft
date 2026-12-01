@@ -12,7 +12,7 @@ use weft_text::TextLayout;
 use crate::el::{El, Key, Props};
 use crate::field::{self, FieldState};
 use crate::list::ListState;
-use crate::motion::{self, Anim};
+use crate::motion::{self, Anim, Grow};
 use crate::overlay::OverlayAt;
 use crate::rich::{self, Mark};
 use crate::scroll::Scroll;
@@ -42,6 +42,8 @@ pub(crate) struct Node<S> {
     pub memo_version: Option<u64>,
     /// What moves on this node, made when the node first has something that moves.
     pub anim: Option<Anim>,
+    /// The height the element has in the layout while it eases (`ease_height`).
+    pub ease: Option<Box<Grow>>,
     /// The node came in new (not in the first frame) and has an `enter` to play.
     pub entering: bool,
     /// The view no longer has this node; it stays, drawn and out of reach, while its `exit`
@@ -94,6 +96,7 @@ impl<S> Node<S> {
             pressed: false,
             memo_version: None,
             anim: None,
+            ease: None,
             entering,
             leaving: false,
             marks: Vec::new(),
@@ -114,6 +117,9 @@ impl<S> Node<S> {
 
     /// Makes the state the props call for: a scroll view or a list has its own, anything else none.
     fn sync_state(&mut self) {
+        if self.props.ease_height.is_none() {
+            self.ease = None;
+        }
         if self.props.scroll.any() {
             let stick = self.props.scroll.stick;
             self.scroll
@@ -174,6 +180,12 @@ impl<S> Node<S> {
         }
     }
 
+    /// What is in the node is cut off at its box: it clips, or its height is held back while it
+    /// eases to the height its content asks for.
+    pub fn clips(&self) -> bool {
+        self.props.clip || self.ease.as_deref().is_some_and(|e| e.forced)
+    }
+
     /// How far the node is carried from its place: by the pointer holding it, or by the
     /// scrolling that keeps it in view (`sticky`).
     pub fn carried(&self) -> (f32, f32) {
@@ -231,6 +243,7 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         && a.grid == b.grid
         && a.para.layout_eq(&b.para)
         && a.scroll == b.scroll
+        && a.ease_height.is_some() == b.ease_height.is_some()
         && a.list.is_some() == b.list.is_some()
         && match (&a.field, &b.field) {
             (None, None) => true,

@@ -24,8 +24,30 @@ pub(crate) struct Engine {
 // and documented as safe to use from any thread.
 unsafe impl Send for Engine {}
 
+/// CoreText sets itself up the first time it is asked for a font (about 8 ms, and more for
+/// the first line of text that needs a fallback font), which would be in the first frame.
+/// The first `Engine` of the process has it done on another thread while the app makes its
+/// window; a frame that comes first waits for what it needs, as it did.
+fn warm() {
+    let mut fonts = fonts::Fonts::new();
+    let text = "Aa é 你好";
+    let style = TextStyle::default();
+    let runs = [TextRun {
+        range: 0..text.len(),
+        style: style.clone(),
+    }];
+    fonts.resolve(&style);
+    shape::layout(&mut fonts, text, &runs, &LayoutOptions::default());
+}
+
 impl Engine {
     pub(crate) fn new() -> Engine {
+        static WARMED: std::sync::Once = std::sync::Once::new();
+        WARMED.call_once(|| {
+            let _ = std::thread::Builder::new()
+                .name("weft-text-warm".into())
+                .spawn(warm);
+        });
         Engine {
             fonts: fonts::Fonts::new(),
         }

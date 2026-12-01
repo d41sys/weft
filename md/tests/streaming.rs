@@ -124,3 +124,96 @@ fn two_messages_in_one_view_do_not_share_keys() {
         assert!(find(&tree, k).is_some(), "{k}");
     }
 }
+
+/// What streaming 60 pieces into the end of a message of `paras` paragraphs costs, a frame at a
+/// time on a clock of 60 frames a second: the texts shaped and the layout nodes changed in all,
+/// the most texts any frame shaped, the heights of the message after each frame, and the frames
+/// that shaped something with no piece to cause it.
+struct Run {
+    shaped: u64,
+    changed: u64,
+    most_shaped: u64,
+    heights: Vec<f32>,
+    shaped_with_no_piece: u64,
+}
+
+fn stream(paras: usize, ease: bool) -> Run {
+    let mut md = Markdown::new()
+        .on_link(|s: &mut Doc, _, url| s.followed.push(url.to_string()))
+        .ease(ease);
+    md.set(&paragraphs(paras));
+    let chunks: Vec<String> = (0..60)
+        .map(|i| format!(" lantern{i} drifts past"))
+        .collect();
+    let mut rt = runtime(Doc::new(md).with_chunks(chunks), 300.0);
+    rt.tree();
+    let frame = 1.0 / 60.0;
+    let mut run = Run {
+        shaped: 0,
+        changed: 0,
+        most_shaped: 0,
+        heights: Vec::new(),
+        shaped_with_no_piece: 0,
+    };
+    // A piece every 4th frame, then frames until it has all settled.
+    for tick in 0..400 {
+        let (s0, c0) = (rt.stats().texts_shaped, rt.stats().layout_nodes_changed);
+        let piece = tick % 4 == 0 && tick / 4 < 60;
+        if piece {
+            assert!(rt.press_key("append"));
+        } else if !rt.is_animating() && tick / 4 >= 60 {
+            break;
+        } else {
+            rt.advance(frame);
+        }
+        rt.frame();
+        let s = rt.stats();
+        run.shaped += s.texts_shaped - s0;
+        run.changed += s.layout_nodes_changed - c0;
+        run.most_shaped = run.most_shaped.max(s.texts_shaped - s0);
+        if !piece {
+            run.shaped_with_no_piece += s.texts_shaped - s0;
+        }
+        run.heights.push(rt.rect_of("md").unwrap().h);
+    }
+    assert!(!rt.is_animating(), "it came to rest");
+    run
+}
+
+#[test]
+fn a_reply_that_streams_eases_its_height_and_shapes_and_places_only_its_tail() {
+    let short = stream(10, true);
+    let long = stream(400, true);
+    let at_once = stream(400, false);
+    // The same height in the end, and the steps on the way are smaller than a line.
+    assert_eq!(long.heights.last(), at_once.heights.last());
+    let step = |h: &[f32]| {
+        h.windows(2)
+            .map(|w| (w[1] - w[0]).abs())
+            .fold(0.0, f32::max)
+    };
+    assert!(
+        step(&at_once.heights) > 20.0,
+        "a line is a jump without it: {}",
+        step(&at_once.heights)
+    );
+    assert!(
+        step(&long.heights) < 12.0,
+        "and a few px of a frame with it: {}",
+        step(&long.heights)
+    );
+    // Only the tail is shaped: no frame shaped more than one text, none shaped without a piece,
+    // and the number of texts and of layout nodes touched does not depend on the length.
+    assert!(long.most_shaped <= 1, "{}", long.most_shaped);
+    assert_eq!(long.shaped_with_no_piece, 0);
+    assert_eq!(long.shaped, short.shaped);
+    // (a node or two may differ with where a line happens to break; 390 more paragraphs would
+    // be hundreds)
+    assert!(
+        long.changed.abs_diff(short.changed) <= 4,
+        "{} {}",
+        long.changed,
+        short.changed
+    );
+    assert_eq!(long.shaped, at_once.shaped);
+}

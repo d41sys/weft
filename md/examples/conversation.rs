@@ -8,6 +8,7 @@
 //! cargo run -p weft-md --release --example conversation                      # a window
 //! cargo run -p weft-md --example conversation -- --messages 60000 --snap out.png
 //! cargo run -p weft-md --release --example conversation -- --messages 60000 --bench
+//! cargo run -p weft-md --release --example conversation -- --messages 6000 --stream
 //! ```
 //!
 //! `--messages N` sets how many messages there are (6,000 by default; an even number, so that
@@ -31,6 +32,28 @@
 //! - `selection_ms` and `copy_ms`: the frame after the drag that selects across two messages, and
 //!   the copy; `copied_chars` is the length of what was copied.
 //!
+//! `--stream` runs the reply as a person sees it instead: with no window, at the end of the log,
+//! on a clock of 60 frames a second, a piece of the reply of 2 to 6 characters arrives
+//! `--rate N` times a second (40 by default), and a frame is made only when a piece came or
+//! something still moves, as a window makes it. It prints one line of JSON:
+//!
+//! - `pieces`, `drawn_frames` and `idle_ticks`: the pieces sent, the frames made, and the 60ths
+//!   of a second in which nothing came and nothing moved, so that no frame was made.
+//! - `piece_frame_ms_median`, `_p95` and `_max`: the CPU time of a frame in which a piece came
+//!   (the view, the rows, the layout, the display list, with no GPU): the open message's frame.
+//! - `motion_frame_ms_median` and `_max`: the same for a frame in which the height of the
+//!   open message was still easing and nothing came.
+//! - `rest_frames`: frames made after the last piece until nothing moved.
+//! - `pin_gap_max_px`: the most the log was ever off its end after a frame, while it was at its
+//!   end before the stream began; 0 means it held to its end through every frame.
+//! - `height_steps_max_px`: the most the height of the open message changed from one frame to
+//!   the next, and `height_steps_over_8px`, how many frames changed it by more than 8 px (a
+//!   line of text is 22 px: a jump).
+//!
+//! `--no-ease` (with `--bench` or `--stream`, or in a window) makes the messages take their
+//! height at once, as they did before it was eased.
+//! `WEFT_FRAME_TRACE=path` writes the phases of every frame of any run to a file.
+//!
 //! The other flags are those of `weft::Args` (`--snap`, `--tree`, `--script`, ...).
 
 use std::cell::RefCell;
@@ -46,6 +69,8 @@ struct Chat {
     /// The reply that streams into the last message, and how much of it has come.
     reply: String,
     sent: usize,
+    /// Messages take a new height over a motion (on), or at once.
+    ease: bool,
 }
 
 impl Chat {
@@ -57,6 +82,7 @@ impl Chat {
             mds: RefCell::new(mds),
             reply: stream_text(),
             sent: 0,
+            ease: true,
         }
     }
 
@@ -71,6 +97,23 @@ impl Chat {
             .flatten()
             .map(Markdown::blocks_parsed)
             .sum()
+    }
+
+    /// The next 2 to 6 characters of the reply, as the piece of a token stream.
+    fn piece(&self) -> &str {
+        let len = 2 + hash(self.sent) % 5;
+        let end = (self.sent + len).min(self.reply.len());
+        &self.reply[self.sent..end]
+    }
+
+    /// The next piece of the reply goes into the last message.
+    fn push_piece(&mut self) {
+        let piece = self.piece().to_string();
+        self.sent += piece.len();
+        let last = self.count - 1;
+        if let Some(md) = self.mds.borrow_mut()[last].as_mut() {
+            md.push_str(&piece);
+        }
     }
 }
 
@@ -207,7 +250,7 @@ fn message(s: &Chat, cx: &Cx, i: usize) -> El<Chat> {
     }
     let mut mds = s.mds.borrow_mut();
     let md = mds[i].get_or_insert_with(|| {
-        let mut md = Markdown::new().key(format!("m{i}"));
+        let mut md = Markdown::new().key(format!("m{i}")).ease(s.ease);
         if i + 1 != s.count {
             md.set(&bot(i));
         }
@@ -323,9 +366,11 @@ fn round(v: f64) -> f64 {
     (v * 1000.0).round() / 1000.0
 }
 
-fn bench(count: usize) {
+fn bench(count: usize, ease: bool) {
     let (w, h) = (640.0, 720.0);
-    let mut rt = Runtime::new(Chat::new(count), view, (w, h), 1.0, false);
+    let mut chat = Chat::new(count);
+    chat.ease = ease;
+    let mut rt = Runtime::new(chat, view, (w, h), 1.0, false);
     let mut b = Bench {
         ms: Vec::new(),
         alive_max: 0,
@@ -420,9 +465,118 @@ fn bench(count: usize) {
     );
 }
 
+/// The value `q` (0 to 1) of the way up a sorted list, 0 for none.
+fn quantile(sorted: &[f64], q: f64) -> f64 {
+    sorted
+        .get(((sorted.len() as f64 - 1.0) * q).round().max(0.0) as usize)
+        .copied()
+        .unwrap_or(0.0)
+}
+
+/// The reply streams in at `rate` pieces a second into the open message at the end of the log,
+/// on a clock of 60 frames a second, with a frame made only when a piece came or something moves.
+fn stream(count: usize, rate: f64, ease: bool) {
+    let (w, h) = (640.0, 720.0);
+    let mut chat = Chat::new(count);
+    chat.ease = ease;
+    let mut rt = Runtime::new(chat, view, (w, h), 1.0, false);
+    // Open at the end, and let what is built settle.
+    rt.scroll_to_end("log");
+    rt.frame();
+    while rt.is_animating() {
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+    }
+    let log_gap = |rt: &mut Runtime<Chat>| {
+        let (max, y) = (
+            rt.scroll_extent("log").map_or(0.0, |e| e.1),
+            rt.scroll_offset("log").map_or(0.0, |o| o.1),
+        );
+        f64::from(max - y)
+    };
+    let at_end_before = log_gap(&mut rt) < 0.5;
+    let key = format!("m{}", count - 1);
+    let height = |rt: &mut Runtime<Chat>| rt.rect_of(&key).map_or(0.0, |r| f64::from(r.h));
+
+    let dt = 1.0 / 60.0;
+    let (mut clock, mut next) = (0.0_f64, 0.0_f64);
+    let total = rt.state().reply.len();
+    let (mut pieces, mut idle, mut rest) = (0, 0, 0);
+    let (mut piece_ms, mut motion_ms) = (Vec::new(), Vec::new());
+    let (mut pin_gap, mut step_max, mut jumps) = (0.0_f64, 0.0_f64, 0);
+    let mut last_height = height(&mut rt);
+    loop {
+        clock += dt;
+        let t0 = Instant::now();
+        let mut came = false;
+        while rt.state().sent < total && next <= clock {
+            rt.update(|s, _| s.push_piece());
+            next += 1.0 / rate;
+            pieces += 1;
+            came = true;
+        }
+        let moving = rt.is_animating();
+        if !came && !moving && !rt.is_dirty() {
+            if rt.state().sent >= total {
+                break;
+            }
+            idle += 1;
+            continue;
+        }
+        if moving {
+            rt.advance(dt as f32);
+        }
+        rt.frame();
+        let ms = t0.elapsed().as_secs_f64() * 1e3;
+        if came {
+            piece_ms.push(ms);
+        } else {
+            motion_ms.push(ms);
+        }
+        if rt.state().sent >= total {
+            rest += usize::from(!came);
+        }
+        pin_gap = pin_gap.max(log_gap(&mut rt));
+        let now = height(&mut rt);
+        let step = (now - last_height).abs();
+        step_max = step_max.max(step);
+        jumps += usize::from(step > 8.0);
+        last_height = now;
+    }
+    piece_ms.sort_by(f64::total_cmp);
+    motion_ms.sort_by(f64::total_cmp);
+    println!(
+        "{}",
+        serde_json::json!({
+            "messages": count,
+            "ease": ease,
+            "rate_per_s": rate,
+            "pieces": pieces,
+            "drawn_frames": piece_ms.len() + motion_ms.len(),
+            "idle_ticks": idle,
+            "piece_frame_ms_median": round(quantile(&piece_ms, 0.5)),
+            "piece_frame_ms_p95": round(quantile(&piece_ms, 0.95)),
+            "piece_frame_ms_max": round(quantile(&piece_ms, 1.0)),
+            "motion_frames": motion_ms.len(),
+            "motion_frame_ms_median": round(quantile(&motion_ms, 0.5)),
+            "motion_frame_ms_max": round(quantile(&motion_ms, 1.0)),
+            "rest_frames": rest,
+            "at_end_before": at_end_before,
+            "pin_gap_max_px": round(pin_gap),
+            "height_steps_max_px": round(step_max),
+            "height_steps_over_8px": jumps,
+            "final_height_px": round(last_height),
+            "texts_shaped": rt.stats().texts_shaped,
+        })
+    );
+}
+
 fn main() -> Result<(), String> {
     let mut count: usize = 6_000;
     let mut bench_run = false;
+    let mut stream_run = false;
+    let mut rate = 40.0_f64;
+    let mut ease = true;
     let mut rest = Vec::new();
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
@@ -437,13 +591,29 @@ fn main() -> Result<(), String> {
                 }
             }
             "--bench" => bench_run = true,
+            "--stream" => stream_run = true,
+            "--no-ease" => ease = false,
+            "--rate" => {
+                let v = it.next().ok_or("--rate needs a value")?;
+                rate = v
+                    .parse()
+                    .ok()
+                    .filter(|r: &f64| *r > 0.0)
+                    .ok_or(format!("--rate wants a positive number, got `{v}`"))?;
+            }
             _ => rest.push(a),
         }
     }
     if bench_run {
-        bench(count);
+        bench(count, ease);
+        return Ok(());
+    }
+    if stream_run {
+        stream(count, rate, ease);
         return Ok(());
     }
     let args = Args::parse(rest)?;
-    args.launch("weft conversation", (640.0, 720.0), Chat::new(count), view)
+    let mut chat = Chat::new(count);
+    chat.ease = ease;
+    args.launch("weft conversation", (640.0, 720.0), chat, view)
 }

@@ -33,11 +33,13 @@ use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
 use crate::shortcuts::Shortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
+use crate::trace::{Phase, Trace};
 
 mod a11y;
 mod app;
 mod context;
 mod dragging;
+mod easing;
 mod editing;
 mod filing;
 mod ime;
@@ -174,6 +176,9 @@ pub struct Runtime<S> {
     rows_pending: bool,
     /// Some scroll bar is on its way out.
     bars_fading: bool,
+    /// Some element's height is held back while it eases to the height its content asks for
+    /// (`ease_height`).
+    growing: bool,
     clipboard: Clipboard,
     /// Seconds `advance` has been given: what groups typing for undo.
     clock: f64,
@@ -248,6 +253,8 @@ pub struct Runtime<S> {
     placing: placing::Placing,
     /// What the menu of a field chose, to be done once the view has run.
     pending_edits: Vec<(NodeId, EditCommand)>,
+    /// The frame-time trace, while it is on (`trace_frames`, or `WEFT_FRAME_TRACE`).
+    pub(crate) trace: Option<Trace>,
 }
 
 impl<S: 'static> Runtime<S> {
@@ -298,6 +305,7 @@ impl<S: 'static> Runtime<S> {
             row_budget: crate::list::RowBudget::new(crate::list::ROW_BUDGET),
             rows_pending: false,
             bars_fading: false,
+            growing: false,
             clipboard: Clipboard::Memory(None),
             clock: 0.0,
             selection: None,
@@ -335,6 +343,7 @@ impl<S: 'static> Runtime<S> {
             field_menu: None,
             placing: placing::Placing::new(),
             pending_edits: Vec::new(),
+            trace: Trace::from_env(Stats::default()),
         }
     }
 
@@ -361,6 +370,18 @@ impl<S: 'static> Runtime<S> {
     /// The tokens the view sees through `Cx::theme`.
     pub fn theme(&self) -> &Theme {
         &self.theme
+    }
+
+    /// Turns the frame-time trace on with a sink, or off with `None`. For each frame (each
+    /// `frame` call) a line of JSON is written: `frame` (its number), `total_ms`, the
+    /// milliseconds of each phase (`advance`, `view`, `rows`, `place`, `solve`, `collect`,
+    /// `settle`, `targets`, `paint`), what the runtime did in the frame (`views`, `layouts`,
+    /// `texts_shaped`, `rows_built`, `lists_built`) and whether something still `moving` when it
+    /// ended. The time that input and `advance` took since the last frame counts in this one.
+    /// A runtime made while the environment variable `WEFT_FRAME_TRACE` is set (`1` for stderr,
+    /// otherwise a file path to append to) starts with it on.
+    pub fn trace_frames(&mut self, sink: Option<Box<dyn std::io::Write>>) {
+        self.trace = sink.map(|s| Trace::new(s, self.stats()));
     }
 
     /// What the runtime has done so far: views run, texts shaped, layouts made, rows built.
@@ -395,7 +416,7 @@ impl<S: 'static> Runtime<S> {
     /// `is_animating` without the blink of a caret, which never ends while a field has the
     /// focus: whether anything but that moves, or is to be placed again.
     pub fn is_moving(&self) -> bool {
-        self.animating || self.is_placing()
+        self.animating || self.growing || self.is_placing()
     }
 
     /// `is_moving` without the motions that repeat for ever (`Repeat::Forever`), which are not
@@ -404,6 +425,7 @@ impl<S: 'static> Runtime<S> {
     /// rest has stopped.
     pub fn is_settling(&self) -> bool {
         self.is_placing()
+            || self.growing
             || (self.animating
                 && self
                     .nodes
@@ -438,6 +460,7 @@ impl<S: 'static> Runtime<S> {
         if !(seconds > 0.0) {
             return;
         }
+        let lapped = self.lap_start();
         let before = self.clock;
         self.clock += f64::from(seconds);
         self.timers_tick(before);
@@ -447,6 +470,7 @@ impl<S: 'static> Runtime<S> {
         self.step_blink(seconds);
         self.autoscroll(seconds);
         self.advance_pictures(seconds);
+        self.step_eases(seconds);
         let dt = seconds.min(MAX_STEP);
         let mut stepped = false;
         let mut any = false;
@@ -463,6 +487,7 @@ impl<S: 'static> Runtime<S> {
         self.animating = any;
         self.bars_fading = self.step_bars(dt);
         self.drop_finished();
+        self.lap(Phase::Advance, lapped);
     }
 
     /// Reduced motion: movement and scale are applied at once; opacity and colour still fade,
@@ -485,6 +510,7 @@ impl<S: 'static> Runtime<S> {
                 any |= a.moving(hidden);
             }
             self.animating = any;
+            self.finish_eases();
             for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
                 f.caret_on = true;
             }
@@ -699,6 +725,7 @@ impl<S: 'static> Runtime<S> {
         // The next frame has the whole budget again.
         self.row_budget.begin(self.stats.texts_shaped);
         if self.list.is_none() {
+            let lapped = self.lap_start();
             // A field shows its ring however it got the focus: a person who clicks into one
             // wants to see where the text will go.
             let focus = self.focus.and_then(|id| self.index_of(id));
@@ -721,6 +748,13 @@ impl<S: 'static> Runtime<S> {
             );
             self.stats.lists_built += 1;
             self.list = Some(list);
+            self.lap(Phase::Paint, lapped);
+        }
+        if self.trace.is_some() {
+            let (stats, moving) = (self.stats(), self.is_moving());
+            if let Some(t) = self.trace.as_mut() {
+                t.end_frame(stats, moving);
+            }
         }
         let Runtime { list, fonts, .. } = self;
         (list.as_ref().expect("list built above"), fonts)
@@ -1431,7 +1465,7 @@ impl<S: 'static> Runtime<S> {
                 None => return false,
             }
         };
-        if n.props.clip && !rect.contains(p) {
+        if n.clips() && !rect.contains(p) {
             return false;
         }
         path.push(i);
@@ -1879,6 +1913,7 @@ impl<S: 'static> Runtime<S> {
     fn refresh(&mut self) -> bool {
         let mut relaid = false;
         if self.view_stale {
+            let lapped = self.lap_start();
             self.stats.views_run += 1;
             let scrolls = self.scroll_snapshot();
             let selections = self.selection_snapshot();
@@ -1915,13 +1950,16 @@ impl<S: 'static> Runtime<S> {
             // The rows of the lists are made again with this state.
             self.rows_force = true;
             self.settle_stale = true;
+            self.lap(Phase::View, lapped);
         }
         // Rows are built for where the view is, laid out and measured, which moves the view
         // (what is read stays where it is while the rows above are measured) and asks for other
         // rows: so it goes round until it holds still. What it does not finish is left for the
         // next call.
         for _ in 0..LAYOUT_PASSES {
+            let lapped = self.lap_start();
             let built = self.sync_rows();
+            self.lap(Phase::Rows, lapped);
             if built || !self.layers.is_empty() {
                 // An overlay in a row shows when the row is built, and is gone with it.
                 self.sync_layers(true);
@@ -1957,6 +1995,7 @@ impl<S: 'static> Runtime<S> {
                 break;
             }
             self.settle_stale = false;
+            let lapped = self.lap_start();
             // Everything that can change what a tool reads (the view, places, scrolling, edits)
             // passes through here.
             self.a11y.stale = true;
@@ -1969,6 +2008,7 @@ impl<S: 'static> Runtime<S> {
             if self.overlays_moved() {
                 self.overlays_stale = true;
             }
+            self.lap(Phase::Settle, lapped);
             if !(self.settle_stale || self.layout_stale || self.overlays_stale || self.rows_wanted)
             {
                 break;
@@ -1976,7 +2016,9 @@ impl<S: 'static> Runtime<S> {
         }
         self.stats.elements_alive = self.nodes.len() as u64;
         if self.targets_stale {
+            let lapped = self.lap_start();
             self.retarget();
+            self.lap(Phase::Targets, lapped);
         }
         if self.sel_stale {
             self.refresh_selection();
@@ -2138,14 +2180,28 @@ impl<S: 'static> Runtime<S> {
         self.dnd_prune();
     }
 
+    /// Places the nodes, and again for as long as the height of an element that eases is not the
+    /// one it was laid out with (a layout that holds one back is followed by one that reads what
+    /// its content asks for).
+    fn layout(&mut self) {
+        self.layout_once();
+        for _ in 0..easing::RELAYOUTS {
+            if !self.ease_heights() {
+                break;
+            }
+            self.layout_once();
+        }
+    }
     /// Places every node with flex layout and shapes the text to the width it got. The flex
     /// tree is kept: only what changed since the last time is updated, and only what is in or
     /// under a node that changed is placed and shaped again.
-    fn layout(&mut self) {
+    fn layout_once(&mut self) {
         self.stats.layouts_run += 1;
         if self.nodes.is_empty() {
             return;
         }
+        let tracing = self.trace.is_some();
+        let mark = || tracing.then(std::time::Instant::now);
         let Runtime {
             nodes,
             fonts,
@@ -2161,7 +2217,9 @@ impl<S: 'static> Runtime<S> {
             .iter_mut()
             .map(|n| std::mem::take(&mut n.cache))
             .collect();
+        let t0 = mark();
         let root = placing.sync(nodes, *size, &limits, mono, stats);
+        let t1 = mark();
         let avail = TSize {
             width: AvailableSpace::Definite(size.0),
             height: AvailableSpace::Definite(size.1),
@@ -2178,6 +2236,7 @@ impl<S: 'static> Runtime<S> {
             mono,
             Some(via),
         );
+        let t2 = mark();
         collect(
             placing.tree(),
             nodes,
@@ -2190,9 +2249,17 @@ impl<S: 'static> Runtime<S> {
             placing.ids(),
             Some(placing.touched()),
         );
+        let t3 = mark();
         for (n, c) in nodes.iter_mut().zip(caches) {
             n.cache = c;
             n.relayout = false;
+        }
+        if let (Some(t0), Some(t1), Some(t2), Some(t3)) = (t0, t1, t2, t3)
+            && let Some(t) = self.trace.as_mut()
+        {
+            t.add(Phase::Place, t1 - t0);
+            t.add(Phase::Solve, t2 - t1);
+            t.add(Phase::Collect, t3 - t2);
         }
     }
 }
@@ -2451,8 +2518,15 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
     if n.props.scroll.y {
         st.overflow.y = tf::Overflow::Hidden;
     }
+    if let Some(e) = n.ease.as_deref().filter(|e| e.forced) {
+        // Held back while it eases: the height is the eased one, whatever the content asks for.
+        st.size.height = tf::Dimension::length(e.value());
+        st.min_size.height = tf::LengthPercentageAuto::auto();
+        st.max_size.height = tf::LengthPercentageAuto::auto();
+        st.flex_shrink = 0.0;
+    }
     if let Some(parent) = n.parent.map(|p| &nodes[p]) {
-        if parent.props.scroll.any() {
+        if parent.props.scroll.any() || parent.props.ease_height.is_some() {
             st.flex_shrink = 0.0;
         }
         if let Some(l) = parent.list.as_deref()

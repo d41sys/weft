@@ -479,6 +479,56 @@ impl Chan {
     }
 }
 
+/// The height an element with `ease_height` has in the layout, on its way to the height its
+/// content asks for.
+#[derive(Clone, Debug)]
+pub(crate) struct Grow {
+    chan: Chan,
+    /// The layout is given `value` as the height (set while it moves, and for the layout that
+    /// follows its end), and what the content asks for is read from what is in the element.
+    pub forced: bool,
+    /// The width the height was last known for: another width is another wrap of the text, and
+    /// the height that follows from it is taken at once.
+    pub width: f32,
+}
+
+impl Grow {
+    pub fn at(height: f32, width: f32) -> Grow {
+        Grow {
+            chan: Chan::new(height, EPS_PX),
+            forced: false,
+            width,
+        }
+    }
+
+    pub fn value(&self) -> f32 {
+        self.chan.value
+    }
+
+    pub fn target(&self) -> f32 {
+        self.chan.target
+    }
+
+    pub fn running(&self) -> bool {
+        self.chan.running()
+    }
+
+    /// Aims at `to` from the height and the speed it has now. With reduced motion it is there at
+    /// once.
+    pub fn go(&mut self, to: f32, motion: Motion, reduced: bool) {
+        self.chan.go(to, Some(motion), Class::Move, reduced);
+    }
+
+    pub fn snap(&mut self, to: f32) {
+        self.chan.snap(to);
+    }
+
+    /// Moves `dt` seconds on; true while it moves.
+    pub fn step(&mut self, dt: f32) -> bool {
+        self.chan.step(dt)
+    }
+}
+
 /// A colour that may be absent: four numbers and whether it is meant to be there. A colour
 /// that goes fades out, and one that comes fades in from nothing, in its own hue.
 #[derive(Clone, Debug)]
