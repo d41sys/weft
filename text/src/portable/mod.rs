@@ -20,9 +20,11 @@ mod layout;
 mod raster;
 mod shape;
 
-/// Whether the environment asks for the bundled font alone.
+/// Whether the bundled font is the only one: the environment asks for it, or the system has no
+/// font files to read (the web: fonts come from `FontSystem::register_font`).
 pub(crate) fn bundled_only() -> bool {
-    std::env::var("WEFT_FONTS").is_ok_and(|v| v.eq_ignore_ascii_case("bundled"))
+    cfg!(target_family = "wasm")
+        || std::env::var("WEFT_FONTS").is_ok_and(|v| v.eq_ignore_ascii_case("bundled"))
 }
 
 pub(crate) struct Engine {

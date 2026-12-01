@@ -10,6 +10,12 @@
 //! a link to the person's default handler; files dragged onto the window reach the scene as
 //! `Scene::files_over`, `files_left` and `files_dropped`.
 //!
+//! On the web (`wasm32-unknown-unknown`) `run_scene` draws on the page's `<canvas id="weft">` with
+//! WebGPU or WebGL2 and returns at once, the scene running from the page's events; the clipboard is
+//! the page's, input methods go through a hidden text input, a dropped or chosen file is held in
+//! memory (`read_file`), and what a page has no answer for gives the answer of the other systems.
+//! PORTING.md has the list.
+//!
 //! `spell_check` and `spell_suggest` are the system's spelling checker, for a thread of its own.
 //!
 //! A host has any number of windows: `run_scene` opens the first (`WindowId::MAIN`), and a scene
@@ -46,8 +52,11 @@
 //! Frames are drawn on demand only: after input, or while the scene reports motion in flight.
 
 mod a11y;
+// Read by the web target; built, and tested, everywhere.
+#[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+mod browser;
 mod clipboard;
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod desktop;
 mod dock;
 mod drive;
@@ -63,13 +72,17 @@ mod panel;
 mod scene;
 mod spell;
 mod system;
+#[cfg(target_family = "wasm")]
+mod web;
 mod windows;
 
 pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
     rtf_to_text,
 };
-pub use files::{OpenOptions, SaveOptions, open_panel, open_url, save_panel, url_is_openable};
+pub use files::{
+    OpenOptions, SaveOptions, open_panel, open_url, read_file, save_panel, url_is_openable,
+};
 pub use front::{Step, WindowState, steps};
 pub use hotkey::{HotKey, register_hotkey};
 pub use lifetime::Lifetime;

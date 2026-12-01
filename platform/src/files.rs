@@ -6,7 +6,7 @@
 //! person has chosen or cancelled. `done` is `Send` so that it can hand the answer on to
 //! whatever runs the app, which in weft is the runtime's proxy.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use weft_base::Point;
 use winit::window::Window;
@@ -113,6 +113,20 @@ pub fn open_panel(options: &OpenOptions, done: impl FnOnce(Vec<PathBuf>) + Send 
 /// cancelled. Threads as for `open_panel`.
 pub fn save_panel(options: &SaveOptions, done: impl FnOnce(Option<PathBuf>) + Send + 'static) {
     imp::save_panel(options, Box::new(done));
+}
+
+/// The bytes of the file at `path`. A page has no file system: there it is a file the person gave
+/// it (by an open panel or by dropping it on the window), which is held in memory for as long as
+/// the page keeps it, and an `Err` for any other path.
+pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
+    #[cfg(target_family = "wasm")]
+    {
+        crate::web::files::read(path)
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        std::fs::read(path)
+    }
 }
 
 /// Whether `url` is one `open_url` will pass on: it has a scheme (`https:`, `mailto:`), has no
@@ -335,7 +349,7 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod imp {
     use weft_base::Point;
     use winit::window::Window;
@@ -346,6 +360,35 @@ mod imp {
 
     pub fn pointer_in(window: &Window) -> Option<Point> {
         screens::pointer_in(window)
+    }
+}
+
+/// A page has no panels but the input element of a file open, no way to say where a file is saved
+/// (a save panel is cancelled at once), and no pointer to look at beyond the events it is given.
+#[cfg(target_family = "wasm")]
+mod imp {
+    use std::path::PathBuf;
+
+    use weft_base::Point;
+    use winit::window::Window;
+
+    use super::{OpenOptions, SaveOptions};
+    use crate::web;
+
+    pub(super) fn open_panel(options: &OpenOptions, done: Box<dyn FnOnce(Vec<PathBuf>) + Send>) {
+        web::files::open_panel(options, done);
+    }
+
+    pub(super) fn save_panel(_: &SaveOptions, done: Box<dyn FnOnce(Option<PathBuf>) + Send>) {
+        done(None);
+    }
+
+    pub(super) fn open_url(url: &str) -> bool {
+        web::open_url(url)
+    }
+
+    pub fn pointer_in(_: &Window) -> Option<Point> {
+        None
     }
 }
 

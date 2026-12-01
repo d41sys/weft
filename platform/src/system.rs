@@ -4,7 +4,8 @@
 use crate::clipboard::ClipboardItem;
 
 /// Whether the caller is on the thread the system's windows belong to. Only macOS has one that
-/// can be told from the others; elsewhere the window library takes the thread it is given.
+/// can be told from the others; elsewhere the window library takes the thread it is given (a page
+/// has one thread).
 pub fn on_main_thread() -> bool {
     #[cfg(target_os = "macos")]
     {
@@ -173,7 +174,29 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_family = "wasm")]
+mod imp {
+    use super::ClipboardItem;
+    use crate::web::{clipboard, media};
+
+    pub fn reduce_motion() -> bool {
+        media::read().reduced_motion
+    }
+
+    pub fn clipboard_read_text() -> Option<String> {
+        clipboard::read_text()
+    }
+
+    pub fn clipboard_read(picture: bool) -> ClipboardItem {
+        clipboard::read(picture)
+    }
+
+    pub fn clipboard_write(item: &ClipboardItem) {
+        clipboard::write(item);
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod imp {
     use super::ClipboardItem;
     use crate::desktop::{clipboard, motion};

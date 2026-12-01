@@ -360,7 +360,17 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+/// A page's window is its canvas: it has no level, border or place of its own.
+#[cfg(target_family = "wasm")]
+mod imp {
+    use winit::window::Window;
+
+    use super::WindowOptions;
+
+    pub(super) fn prepare(_: &Window, _: &WindowOptions) {}
+}
+
+#[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod imp {
     use winit::window::{Window, WindowLevel as Level};
 

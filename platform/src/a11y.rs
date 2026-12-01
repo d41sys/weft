@@ -22,6 +22,9 @@ pub(crate) enum HostEvent {
     Menu(u32),
     /// The system asks the application to reopen (a click on its Dock icon).
     Reopen,
+    /// The page says something the window library does not (the web).
+    #[cfg(target_family = "wasm")]
+    Page(crate::web::PageEvent),
 }
 
 impl From<Event> for HostEvent {

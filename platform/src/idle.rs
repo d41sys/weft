@@ -5,7 +5,7 @@
 //! event loop does not poll for this: it is told the instant the window is due to trim
 //! (`ControlFlow::WaitUntil`) and sleeps until then, or until something else wakes it.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 /// How long a window draws nothing before it trims.
 pub(crate) const IDLE_TRIM: Duration = Duration::from_secs(2);

@@ -415,6 +415,10 @@ impl<S: 'static> Scene for Runtime<S> {
     fn can_edit(&mut self, command: EditCommand) -> bool {
         Runtime::can_edit(self, command)
     }
+
+    fn add_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
+        Runtime::register_font(self, data)
+    }
 }
 
 /// Opens a window of logical `size` and runs `view` over `state` until the window closes.

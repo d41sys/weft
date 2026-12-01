@@ -173,14 +173,14 @@ fn sampler_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
     }
 }
 
-fn storage_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
+fn data_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
     wgpu::BindGroupLayoutEntry {
         binding,
         visibility: wgpu::ShaderStages::FRAGMENT,
-        ty: wgpu::BindingType::Buffer {
-            ty: wgpu::BufferBindingType::Storage { read_only: true },
-            has_dynamic_offset: false,
-            min_binding_size: None,
+        ty: wgpu::BindingType::Texture {
+            sample_type: wgpu::TextureSampleType::Uint,
+            view_dimension: wgpu::TextureViewDimension::D2,
+            multisampled: false,
         },
         count: None,
     }
@@ -202,8 +202,8 @@ impl Gpu {
                     },
                     count: None,
                 },
-                storage_entry(1),
-                storage_entry(2),
+                data_entry(1),
+                data_entry(2),
             ],
         });
         let bgl_tex = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -680,6 +680,98 @@ impl Pool {
                 *s = None;
             }
         }
+    }
+}
+
+/// Width, in texels, of a `DataTex` (`DATA_W` in common.wgsl): the width every GPU API weft draws
+/// with allows a texture to have.
+const DATA_W: u32 = 2048;
+
+/// A table of 16-byte texels, read by the shaders in the place of a storage buffer (the clip sets
+/// and the gradient stops): `DATA_W` texels to a row, rows added as it grows, rewritten each frame.
+pub(crate) struct DataTex {
+    texture: wgpu::Texture,
+    pub view: wgpu::TextureView,
+    rows: u32,
+    label: &'static str,
+}
+
+impl DataTex {
+    pub fn new(device: &wgpu::Device, label: &'static str) -> DataTex {
+        let rows = 1;
+        let (texture, view) = Self::make(device, label, rows);
+        DataTex {
+            texture,
+            view,
+            rows,
+            label,
+        }
+    }
+
+    fn make(
+        device: &wgpu::Device,
+        label: &'static str,
+        rows: u32,
+    ) -> (wgpu::Texture, wgpu::TextureView) {
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some(label),
+            size: wgpu::Extent3d {
+                width: DATA_W,
+                height: rows,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba32Uint,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        (texture, view)
+    }
+
+    /// Writes `data` (a whole number of texels) from the first texel. Returns true when the
+    /// texture was recreated, which is when a bind group naming its view is out of date.
+    pub fn upload(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, data: &[u8]) -> bool {
+        const TEXEL: usize = 16;
+        let texels = data.len() / TEXEL;
+        let need = (texels as u32).div_ceil(DATA_W).max(1);
+        let replaced = need > self.rows;
+        if replaced {
+            self.rows = need.next_power_of_two();
+            (self.texture, self.view) = Self::make(device, self.label, self.rows);
+        }
+        let row = DATA_W as usize;
+        let (full, rest) = (texels / row, texels % row);
+        let write = |y: u32, width: u32, height: u32, bytes: &[u8]| {
+            queue.write_texture(
+                wgpu::TexelCopyTextureInfo {
+                    texture: &self.texture,
+                    mip_level: 0,
+                    origin: wgpu::Origin3d { x: 0, y, z: 0 },
+                    aspect: wgpu::TextureAspect::All,
+                },
+                bytes,
+                wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(DATA_W * TEXEL as u32),
+                    rows_per_image: None,
+                },
+                wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+            );
+        };
+        if full > 0 {
+            write(0, DATA_W, full as u32, &data[..full * row * TEXEL]);
+        }
+        if rest > 0 {
+            write(full as u32, rest as u32, 1, &data[full * row * TEXEL..]);
+        }
+        replaced
     }
 }
 

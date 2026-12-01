@@ -369,11 +369,10 @@ impl Pictures {
                 .name("weft-picture".into())
                 .spawn(move || work(&shared));
             if spawned.is_err() {
-                todo.workers -= 1;
-                // No thread to decode on: the picture fails, and says so.
-                if let Some((key, _)) = todo.queue.pop_back() {
-                    lock(&self.shared.done).push((key, Err("no thread to decode on".into())));
-                }
+                // No thread to decode on (a page has none): the picture is decoded here, which
+                // ends with the queue empty and the worker counted out.
+                drop(todo);
+                work(&self.shared);
             }
         }
     }
@@ -505,7 +504,7 @@ fn work(shared: &Shared) {
         let (key, source) = job;
         let result = match &source {
             Source::Bytes(b) => decode::decode(b),
-            Source::File(p) => std::fs::read(p)
+            Source::File(p) => weft_platform::read_file(p)
                 .map_err(|e| format!("cannot read {}: {e}", p.display()))
                 .and_then(|b| decode::decode(&b)),
         };

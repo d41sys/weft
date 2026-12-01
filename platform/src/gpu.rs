@@ -12,17 +12,24 @@ pub struct Gpu {
     pub device: wgpu::Device,
     pub queue: wgpu::Queue,
     /// The instance the adapter came from, which every surface is made from.
+    #[cfg_attr(target_family = "wasm", allow(dead_code))]
     instance: wgpu::Instance,
 }
 
-fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue), String> {
-    let desc = wgpu::DeviceDescriptor {
+fn device_description(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
+    wgpu::DeviceDescriptor {
         required_limits: adapter.limits(),
         ..Default::default()
-    };
-    pollster::block_on(adapter.request_device(&desc)).map_err(|e| format!("no GPU device: {e}"))
+    }
 }
 
+#[cfg(not(target_family = "wasm"))]
+fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue), String> {
+    pollster::block_on(adapter.request_device(&device_description(adapter)))
+        .map_err(|e| format!("no GPU device: {e}"))
+}
+
+#[cfg(not(target_family = "wasm"))]
 impl Gpu {
     /// The device for a window: the adapter is chosen to present to `window`'s surface, which is returned.
     pub fn with_window(window: &Arc<Window>) -> Result<(Gpu, wgpu::Surface<'static>), String> {
@@ -80,6 +87,91 @@ impl Gpu {
     }
 }
 
+/// The device of the page, made once for its canvas. A browser has no blocking calls, so it is
+/// asked for with `await`.
+#[cfg(target_family = "wasm")]
+impl Gpu {
+    /// The device for `canvas` and the surface that presents to it: WebGPU where the browser has
+    /// it, else WebGL2. A canvas takes one kind of context for good, so WebGPU is tried to the
+    /// end (an adapter and a device) before the canvas is asked for its context, and the fallback
+    /// meets a canvas no one has taken.
+    pub async fn for_canvas(
+        canvas: &web_sys::HtmlCanvasElement,
+    ) -> Result<(Gpu, wgpu::Surface<'static>), String> {
+        match Gpu::webgpu(canvas).await {
+            Ok(found) => Ok(found),
+            Err(webgpu) => Gpu::webgl(canvas).await.map_err(|webgl| {
+                format!("this browser has neither WebGPU ({webgpu}) nor WebGL2 ({webgl})")
+            }),
+        }
+    }
+
+    fn instance(backends: wgpu::Backends) -> wgpu::Instance {
+        wgpu::Instance::new(wgpu::InstanceDescriptor {
+            backends,
+            ..wgpu::InstanceDescriptor::new_without_display_handle()
+        })
+    }
+
+    async fn request(
+        instance: &wgpu::Instance,
+        surface: Option<&wgpu::Surface<'_>>,
+    ) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue), String> {
+        let adapter = instance
+            .request_adapter(&wgpu::RequestAdapterOptions {
+                power_preference: wgpu::PowerPreference::HighPerformance,
+                compatible_surface: surface,
+                ..Default::default()
+            })
+            .await
+            .map_err(|e| format!("no GPU adapter: {e}"))?;
+        let (device, queue) = adapter
+            .request_device(&device_description(&adapter))
+            .await
+            .map_err(|e| format!("no GPU device: {e}"))?;
+        Ok((adapter, device, queue))
+    }
+
+    async fn webgpu(
+        canvas: &web_sys::HtmlCanvasElement,
+    ) -> Result<(Gpu, wgpu::Surface<'static>), String> {
+        let instance = Gpu::instance(wgpu::Backends::BROWSER_WEBGPU);
+        let (adapter, device, queue) = Gpu::request(&instance, None).await?;
+        let surface = instance
+            .create_surface(wgpu::SurfaceTarget::Canvas(canvas.clone()))
+            .map_err(|e| format!("cannot create the surface: {e}"))?;
+        Ok((
+            Gpu {
+                adapter,
+                device,
+                queue,
+                instance,
+            },
+            surface,
+        ))
+    }
+
+    async fn webgl(
+        canvas: &web_sys::HtmlCanvasElement,
+    ) -> Result<(Gpu, wgpu::Surface<'static>), String> {
+        let instance = Gpu::instance(wgpu::Backends::GL);
+        // WebGL2 makes the adapter from the canvas's own context.
+        let surface = instance
+            .create_surface(wgpu::SurfaceTarget::Canvas(canvas.clone()))
+            .map_err(|e| format!("cannot create the surface: {e}"))?;
+        let (adapter, device, queue) = Gpu::request(&instance, Some(&surface)).await?;
+        Ok((
+            Gpu {
+                adapter,
+                device,
+                queue,
+                instance,
+            },
+            surface,
+        ))
+    }
+}
+
 /// A window's Metal surface and the renderer that draws into it.
 pub struct Surf {
     pub window: Arc<Window>,
@@ -113,7 +205,11 @@ impl Surf {
             width: size.width.max(1),
             height: size.height.max(1),
             present_mode: wgpu::PresentMode::Fifo,
-            alpha_mode: wgpu::CompositeAlphaMode::Opaque,
+            alpha_mode: if caps.alpha_modes.contains(&wgpu::CompositeAlphaMode::Opaque) {
+                wgpu::CompositeAlphaMode::Opaque
+            } else {
+                caps.alpha_modes.first().copied().unwrap_or_default()
+            },
             view_formats: vec![],
             desired_maximum_frame_latency: 1,
             color_space: wgpu::SurfaceColorSpace::Auto,
