@@ -180,3 +180,20 @@ coretext: drag 1056 700 1056 300
 portable: drag 1056 707 1056 307
 settle
 expect resizable h = 70
+
+# Marks: a mention that is an id in the text and a name on the screen, and a link. The caret goes
+# over a mark in one step, and Backspace takes all of it.
+expect marked value = Ask {user:7} about the docs, and see the report.
+focus marked
+key ArrowUp cmd
+expect marked caret = 0
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+expect marked caret = 4
+key ArrowRight
+expect marked caret = 12
+snapshot fields-marks-light
+key Backspace
+expect marked value = Ask  about the docs, and see the report.

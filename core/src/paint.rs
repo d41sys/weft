@@ -558,6 +558,12 @@ fn node<S>(
                 cmds,
             );
         }
+        if !n.found.is_empty() && layout.text_len == p.text.as_deref().map_or(0, str::len) {
+            found(&n.found, layout, origin, &ctx.theme.colors, cmds);
+        }
+        if let Some((_, st)) = field.filter(|_| p.part == Part::Text) {
+            marks(st, layout, origin, &ctx.theme.colors, cmds);
+        }
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
@@ -604,7 +610,7 @@ fn node<S>(
     if n.clips() {
         cmds.push(Cmd::PopClip);
     }
-    if ctx.ring == Some(i) {
+    if ctx.ring == Some(i) && !p.field.as_deref().is_some_and(|f| f.plain) {
         let color = p.focus_ring.unwrap_or_else(|| {
             if p.field.is_some() {
                 ctx.theme.colors.focus_ring
@@ -736,6 +742,75 @@ fn highlight(
     }
 }
 
+/// What a search is drawn as: a tint behind each match, one box for each line it is on, and a
+/// stronger one, outlined, behind the current match. The text does not move.
+fn found(
+    found: &[(std::ops::Range<usize>, bool)],
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    colors: &crate::theme::Colors,
+    cmds: &mut Vec<Cmd>,
+) {
+    let tint = colors.warning;
+    for (range, current) in found {
+        for r in layout.selection_rects(range.clone()) {
+            let rect = moved(r, origin.x, origin.y);
+            let radii = Radii::all(3.0).clamp_to(rect.size());
+            let alpha = if *current { 0.6 } else { 0.35 };
+            cmds.push(Cmd::Rect {
+                rect,
+                radii,
+                paint: Paint::Solid(tint.with_alpha(tint.a * alpha)),
+            });
+            if *current {
+                cmds.push(Cmd::Border {
+                    rect,
+                    radii,
+                    widths: Edges::all(1.5),
+                    colors: Edges::all(colors.text_strong.with_alpha(0.7)),
+                    kind: BorderKind::Solid,
+                });
+            }
+        }
+    }
+}
+
+/// What marks of a field look like: a rounded tint behind each, one box for each line it is on,
+/// and a line under a link.
+fn marks(
+    st: &FieldState,
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    colors: &crate::theme::Colors,
+    cmds: &mut Vec<Cmd>,
+) {
+    if st.buf.marks().is_empty() {
+        return;
+    }
+    let shown = st.shown();
+    if layout.text_len != shown.len() {
+        return;
+    }
+    for m in st.buf.marks() {
+        for r in layout.selection_rects(shown.range(m.range.clone())) {
+            let r = moved(r, origin.x, origin.y);
+            if m.is_link() {
+                cmds.push(Cmd::Rect {
+                    rect: Rect::new(r.x, r.bottom() - 2.0, r.w, 1.0),
+                    radii: Radii::ZERO,
+                    paint: Paint::Solid(colors.accent),
+                });
+            } else {
+                cmds.push(Cmd::Rect {
+                    rect: r,
+                    radii: Radii::all(4.0).clamp_to(r.size()),
+                    paint: Paint::Solid(colors.accent.with_alpha(colors.accent.a * 0.18)),
+                });
+            }
+        }
+    }
+}
+
 /// The line under each word of a field that a spelling checker says is wrong: dots, every
 /// other one a little lower, so that it reads as a wave at the size of text. The word the caret is
 /// in is left alone while the field has the focus.
@@ -812,20 +887,20 @@ fn caret(
         return;
     }
     // With nothing typed the layout is the placeholder's, and the caret is before it.
+    let shown = st.shown();
     let at = if empty {
         Some(0)
     } else if st.buf.is_composing() {
-        st.buf.preedit_cursor().map(|c| c.end)
+        st.buf.preedit_cursor().map(|c| shown.at_display(c.end))
     } else if st.buf.selection().is_empty() {
-        Some(st.buf.head())
+        Some(shown.at(st.buf.head()))
     } else {
         None
     };
-    let shown = st.shown();
     let Some(at) = at.filter(|_| empty || layout.text_len == shown.len()) else {
         return;
     };
-    let c = layout.caret_rect(shown.at(at));
+    let c = layout.caret_rect(at);
     cmds.push(Cmd::Rect {
         rect: Rect::new(origin.x + c.x, origin.y + c.y, CARET_WIDTH, c.h),
         radii: Radii::ZERO,

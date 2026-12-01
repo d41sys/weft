@@ -25,6 +25,9 @@ pub(crate) enum ReqKind {
     /// Bring row `.1` of the list with this key into view, placed as `.2` says; `.3` is how many
     /// layouts it has had to find the row built.
     Row(Key, usize, Align, u8),
+    /// Bring the current match of the search to the middle of the views around it; `.0` is how
+    /// many layouts it has had to get there.
+    Match(u8),
 }
 
 /// A thumb held by the pointer.
@@ -286,7 +289,7 @@ impl<S: 'static> Runtime<S> {
                 have != a.answer
             });
             if moved {
-                self.state_changed();
+                self.view_asked();
                 changed = true;
             }
         }
@@ -380,6 +383,18 @@ impl<S: 'static> Runtime<S> {
                                 kind: ReqKind::End(key, tries + 1, max),
                             });
                         }
+                    }
+                }
+                ReqKind::Match(tries) => {
+                    match self.reveal_match_step() {
+                        // Its row comes with a later frame: asked again then.
+                        None => waiting.push(ScrollReq {
+                            kind: ReqKind::Match(tries),
+                        }),
+                        Some(true) if tries < ROW_TRIES => waiting.push(ScrollReq {
+                            kind: ReqKind::Match(tries + 1),
+                        }),
+                        Some(_) => {}
                     }
                 }
                 ReqKind::Row(key, row, align, tries) => {

@@ -368,7 +368,15 @@ impl Layouter<'_, '_> {
         'outer: for (hi, hr) in hard.iter().enumerate() {
             let (hs, he) = (hr.start, hr.end);
             let clusters = shape::shape_line(self.fonts, &self.para, hs..he, &mut self.store);
-            let opps = opportunities(&text[hs..he]);
+            let mut opps = opportunities(&text[hs..he]);
+            // A run that is kept whole is not broken inside, only at its edges.
+            for r in self.para.runs.iter().filter(|r| r.style.no_break) {
+                for at in r.range.start + 1..r.range.end {
+                    if at > hs && at <= he {
+                        opps[at - hs] = false;
+                    }
+                }
+            }
             let breaker = Breaker {
                 opps: &opps,
                 base: hs,
@@ -411,7 +419,8 @@ impl Layouter<'_, '_> {
                     truncated = true;
                     if opts.ellipsis {
                         let rest = &clusters[pos.min(n)..];
-                        self.ellipsize_tail(&mut piece, he, mw, wrapping, rest);
+                        let kept = mw.map(|m| (m - opts.end_reserve).max(0.0));
+                        self.ellipsize_tail(&mut piece, he, kept, wrapping, rest);
                     }
                     pieces.push(piece);
                     break 'outer;

@@ -37,6 +37,13 @@
 //!                           # selectable text in the scroll view that has the focus, or the window
 //! copy                      # Cmd+C's copy of the selection of text outside fields
 //! copy-markdown             # ... as Markdown: the source of the blocks it covers
+//! find café                 # searches the selectable text for the rest of the line, folding
+//!                           # case, accents and width (`FindOptions::default`): the matches are
+//!                           # drawn and the first is brought to the middle of its view
+//! find-next                 # the next match becomes the current one (`find-prev`: the one
+//!                           # before); `find-clear` ends the search
+//! expect-match-count 12     # the search has this many matches (a number)
+//! expect-match-current 3    # the current match is the third, counted from 1 (0: none)
 //! ime-preedit tie           # the input method composes this text (replacing the selection)
 //! ime-commit tiếng          # ... and commits this text; ime-cancel drops the composition
 //! ime-marked "tiế" 3 0      # the input method marks this text (in double quotes when it has
@@ -496,6 +503,11 @@ enum Cmd {
     Paste(String),
     PasteHtml(String),
     SelectAll,
+    Find(String),
+    FindStep(bool),
+    FindClear,
+    MatchCount(usize),
+    MatchCurrent(usize),
     Copy,
     CopyMarkdown,
     Focus(String),
@@ -824,6 +836,33 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
         "select-all" => {
             w.end()?;
             Cmd::SelectAll
+        }
+        "find" => {
+            let text = rest.strip_prefix(char::is_whitespace).unwrap_or(rest);
+            if text.is_empty() {
+                return Err("`find` needs the text to search for".into());
+            }
+            Cmd::Find(text.to_string())
+        }
+        "find-next" | "find-prev" => {
+            w.end()?;
+            Cmd::FindStep(name == "find-next")
+        }
+        "find-clear" => {
+            w.end()?;
+            Cmd::FindClear
+        }
+        "expect-match-count" | "expect-match-current" => {
+            let v = w.word("a number")?;
+            let n = v
+                .parse::<usize>()
+                .map_err(|_| format!("`{name}` wants a whole number, got `{v}`"))?;
+            w.end()?;
+            if name == "expect-match-count" {
+                Cmd::MatchCount(n)
+            } else {
+                Cmd::MatchCurrent(n)
+            }
         }
         "copy" | "copy-markdown" => {
             w.end()?;
@@ -1367,6 +1406,36 @@ fn execute<S: 'static>(
         Cmd::SelectAll => {
             if !rt.select_all() && !rt.select_all_content() {
                 return Err("no text field has the focus and nothing is selectable".into());
+            }
+        }
+        Cmd::Find(query) => {
+            rt.find(query, &crate::FindOptions::default());
+        }
+        Cmd::FindStep(next) => {
+            if if *next {
+                rt.find_next()
+            } else {
+                rt.find_prev()
+            }
+            .is_none()
+            {
+                return Err("there is no search with matches to step through".into());
+            }
+        }
+        Cmd::FindClear => rt.find_clear(),
+        Cmd::MatchCount(n) => {
+            let count = rt.find_status().map_or(0, |s| s.count);
+            if count != *n {
+                return Err(format!("the search has {count} matches, expected {n}"));
+            }
+        }
+        Cmd::MatchCurrent(n) => {
+            let at = rt
+                .find_status()
+                .and_then(|s| s.current)
+                .map_or(0, |c| c + 1);
+            if at != *n {
+                return Err(format!("the current match is {at}, expected {n}"));
             }
         }
         Cmd::Copy | Cmd::CopyMarkdown => {

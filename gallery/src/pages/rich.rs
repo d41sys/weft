@@ -1,7 +1,10 @@
 //! Runs of weight, slant, colour, code and links in one paragraph; clamping, alignment and
 //! mixed scripts.
 
-use weft::{Align, ColorExt, TextAlign, Theme, col, rich, row, span, text};
+use weft::{
+    Align, ColorExt, TextAlign, Theme, col, inline_box, inline_image, rich, row, span, text,
+    wrap_row,
+};
 
 use crate::Gallery;
 use crate::kit::{View, caption, hover, section, tag, well};
@@ -208,6 +211,80 @@ fn mixed(t: &Theme) -> View {
     )
 }
 
+/// The time of a message, as a chat shows it at the end of the last line.
+fn stamp(t: &Theme, time: &str) -> View {
+    text(time)
+        .font_size(t.text.xs.size)
+        .color(t.colors.text_faint)
+        .margin_start(t.spacing.s2)
+}
+
+/// An element at the end of a paragraph, and boxes and pictures in a line.
+fn ends(s: &Gallery, t: &Theme) -> View {
+    let c = &t.colors;
+    let message = "Sent it this morning, so it should be there by now.";
+    let at = |name: &str, w: f32, el: View| {
+        col()
+            .gap(t.spacing.s1)
+            .child(well(t).w(w).child(el))
+            .child(tag(t, name))
+    };
+    let said = |key: &str, w: f32, time: &str| {
+        at(
+            &format!("trailing, {w:.0} px"),
+            w,
+            text(message)
+                .key(key)
+                .font_size(t.text.md.size)
+                .color(c.text_body)
+                .trailing(stamp(t, time)),
+        )
+    };
+    section(
+        t,
+        "At the end of a paragraph",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                wrap_row()
+                    .gap(t.spacing.s2)
+                    .line_gap(t.spacing.s2)
+                    .align(Align::Start)
+                    .child(said("end-fits", 440.0, "9:41"))
+                    .child(said("end-wraps", 380.0, "9:41"))
+                    .child(at(
+                        "max_lines(2)",
+                        180.0,
+                        text(format!("{message} {message}"))
+                            .key("end-clamped")
+                            .font_size(t.text.md.size)
+                            .color(c.text_body)
+                            .max_lines(2)
+                            .trailing(stamp(t, "9:41")),
+                    )),
+            )
+            .child(at(
+                "inline box, picture and a run kept on one line",
+                480.0,
+                body(
+                    t,
+                    [
+                        span("Assigned to "),
+                        inline_box(52.0, 18.0)
+                            .background(c.accent.with_alpha(0.25))
+                            .color(c.accent),
+                        span(" with the "),
+                        inline_image(&s.swatch, 16.0, 16.0),
+                        span(" colour, due "),
+                        span("Friday 14 March, 17:30").nowrap().weight(600),
+                        span(", and a long sentence after it so that the line breaks somewhere."),
+                    ],
+                )
+                .key("end-inline"),
+            )),
+    )
+}
+
 pub fn rich_text(s: &Gallery, t: &Theme) -> View {
     row()
         .gap(t.spacing.s4)
@@ -219,7 +296,8 @@ pub fn rich_text(s: &Gallery, t: &Theme) -> View {
                 .gap(t.spacing.s4)
                 .child(runs(t))
                 .child(links(s, t))
-                .child(clamp(t)),
+                .child(clamp(t))
+                .child(ends(s, t)),
         )
         .child(
             col()

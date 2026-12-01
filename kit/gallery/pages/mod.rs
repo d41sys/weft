@@ -1,9 +1,11 @@
 //! One function for each page of the gallery; each returns the body under the page's title.
 
+mod chat;
 mod controls;
 mod feedback;
 mod shell;
 
+pub use chat::{Msg, chat, conversation, open_find};
 pub use controls::controls;
 pub use feedback::{feedback, toasts};
 pub use shell::{shell, shell_overlays};

@@ -45,8 +45,8 @@ generic @0,0,1100,760 hov
   generic @240,20,840,50
    heading @240,20,840,31 t="Text fields"
    text @240,51,840,19 t="Fields of one line and of many, a placeholder, read-only and disabled, a message box."
-  generic @240,86,840,650 hov
-   generic @240,86,412,615 hov
+  generic @240,86,840,848 hov
+   generic @240,86,412,848 hov
     generic @240,86,412,457 hov
      heading @257,103,378,19 t="One line"
      generic @257,134,378,392 hov
@@ -77,6 +77,14 @@ generic @0,0,1100,760 hov
        button #show-password @565.95,607.5,69.05,36 lb="Show" tab
         text @582.95,617.5,35.05,16 t="Show"
       text @257,652,378,32 t="masked: dots, no copy or cut, no input method. The app drives the toggle."
+    generic @240,717,412,217
+     heading @257,734,378,19 t="Marks"
+     generic @257,765,378,152
+      generic @257,765,378,88
+       textbox #marked @257,765,378,56 v="Ask {user:7} about the docs, and see the report." sel=[48,48] caret=48 multi tab sc=0,0,0,0 end marks=[{"from":4,"kind":"mention","name":"Ada Lovelace","payload":"7","shown":"@Ada Lovelace","to":12},{"from":23,"kind":"link","payload":"https://example.org/docs","to":27}]
+       text @257,825,378,28 t="marks: a mention (shown as a name) and a link; the caret goes over each"
+      text #marks-readout @257,861,378,16 t="Nothing pressed yet."
+      text @257,885,378,32 t="Backspace takes a mark whole, and Copy gives what the text says."
    generic @668,86,412,650
     generic @668,86,412,220
      heading @685,103,378,19 t="Many lines"

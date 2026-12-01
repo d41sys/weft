@@ -48,6 +48,9 @@ pub struct TextStyle {
     /// px; `None` = the font's natural line height.
     pub line_height: Option<f32>,
     pub tabular_nums: bool,
+    /// The run is not broken across lines inside: it wraps as a whole, and goes to the next
+    /// line when it does not fit (its spaces stay, as no-break spaces).
+    pub no_break: bool,
 }
 
 impl Default for TextStyle {
@@ -60,6 +63,7 @@ impl Default for TextStyle {
             letter_spacing: 0.0,
             line_height: None,
             tabular_nums: false,
+            no_break: false,
         }
     }
 }
@@ -85,6 +89,10 @@ pub struct LayoutOptions {
     pub max_lines: Option<u32>,
     /// Ends the last kept line (or an over-wide unwrapped line) with "…".
     pub ellipsis: bool,
+    /// Room in px at the end of the last line that is kept when `max_lines` cuts the text, for
+    /// something the caller puts there: that line, with its "…", is that much narrower than
+    /// `max_width`. Nothing when the text is not cut.
+    pub end_reserve: f32,
 }
 
 impl Default for LayoutOptions {
@@ -96,6 +104,7 @@ impl Default for LayoutOptions {
             direction: Direction::Auto,
             max_lines: None,
             ellipsis: false,
+            end_reserve: 0.0,
         }
     }
 }

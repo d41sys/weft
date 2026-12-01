@@ -208,6 +208,9 @@ pub struct Gallery {
     /// field that is read.
     pub caret: Option<weft::FieldSelection>,
     pub probe: String,
+    pub marked: String,
+    pub note_marks: Vec<weft::Mark>,
+    pub note_log: String,
     pub area: String,
     /// Files: the picture that is previewed.
     pub swatch: weft::Picture,
@@ -320,6 +323,14 @@ impl Gallery {
                 .to_vec(),
             caret: None,
             probe: "Move the caret here".into(),
+            marked: "Ask {user:7} about the docs, and see the report.".into(),
+            note_marks: vec![
+                weft::Mark::new(4..12, "mention", "7")
+                    .concealing("@Ada Lovelace")
+                    .named("Ada Lovelace"),
+                weft::Mark::link(23..27, "https://example.org/docs"),
+            ],
+            note_log: "Nothing pressed yet.".into(),
             area: String::new(),
             swatch: weft::Picture::from_bytes(include_bytes!("../assets/swatch.png").to_vec()),
             far: false,

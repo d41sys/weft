@@ -35,6 +35,11 @@ pub(crate) enum Request {
     CopySelection { markdown: bool },
     ReplaceWord(Key, Range<usize>, String),
     Select(Key, usize, usize),
+    InsertMark(Key, String, weft_edit::Mark),
+    Find(String, crate::find::FindOptions),
+    FindNext,
+    FindPrev,
+    FindClear,
     OpenPanel(String, OpenOptions),
     SavePanel(String, SaveOptions),
     OpenUrl(String),
@@ -301,6 +306,46 @@ impl Act {
     /// the view to have run with the handler's change of state.
     pub fn set_selection(&mut self, key: impl Into<Key>, from: usize, to: usize) {
         self.requests.push(Request::Select(key.into(), from, to));
+    }
+
+    /// Searches the selectable text for `query` (see [`Runtime::find`](crate::Runtime::find)):
+    /// the matches are drawn, the first is brought to the middle of the view and the handler of
+    /// `Runtime::on_find` is told how many there are. An empty query ends the search. It is done
+    /// once the view has run with the handler's change of state.
+    pub fn find(&mut self, query: impl Into<String>, options: crate::find::FindOptions) {
+        self.requests.push(Request::Find(query.into(), options));
+    }
+
+    /// Makes the next match of the search the current one and shows it.
+    pub fn find_next(&mut self) {
+        self.requests.push(Request::FindNext);
+    }
+
+    /// Makes the match before the current one the current one and shows it.
+    pub fn find_prev(&mut self) {
+        self.requests.push(Request::FindPrev);
+    }
+
+    /// Ends the search: no match is drawn.
+    pub fn find_clear(&mut self) {
+        self.requests.push(Request::FindClear);
+    }
+
+    /// Puts `text` in the place of the selection of the field with this key as one mark: a
+    /// mention, an attached file (see [`weft_edit::Mark`]; its `range` is ignored, the mark
+    /// lands over `text`). The caret goes after it and one undo takes it out again. Like
+    /// `set_caret` it moves no focus and waits for the view to have run with the handler's
+    /// change of state; a field that cannot be changed, or whose length limit would cut `text`,
+    /// ignores it. Tell the field what is typed first by changing the state, then this: a
+    /// completion replaces the `@ab` that was typed with `set_selection`, then `insert_mark`.
+    pub fn insert_mark(
+        &mut self,
+        key: impl Into<Key>,
+        text: impl Into<String>,
+        mark: weft_edit::Mark,
+    ) {
+        self.requests
+            .push(Request::InsertMark(key.into(), text.into(), mark));
     }
 
     /// Shows the system's open panel. The answer, which is what was chosen or that the person

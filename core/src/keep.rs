@@ -21,6 +21,13 @@ use crate::shaping::{Stats, TextCache};
 /// A name for a node that is the same for as long as the node is kept.
 pub(crate) type NodeId = u64;
 
+/// The element at the end of a text, as the layout has it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Trail {
+    /// Its size with its margins.
+    pub size: (f32, f32),
+}
+
 /// One element after the view ran: its props, its place and its shaped text.
 pub(crate) struct Node<S> {
     pub id: NodeId,
@@ -62,6 +69,12 @@ pub(crate) struct Node<S> {
     pub marks: Vec<Mark>,
     /// The boxes a link is hit in, one for each line it is on; empty for any other node.
     pub frags: Vec<Rect>,
+    /// Where the search that is on has matches in the text of this node (bytes), and whether it
+    /// is the current one.
+    pub found: Vec<(std::ops::Range<usize>, bool)>,
+    /// For a text with an element at its end (`trailing`): that element as the last layout
+    /// measured it.
+    pub trail: Option<Trail>,
     /// What a scroll view holds: the offset, and what is known of its content.
     pub scroll: Option<Box<Scroll>>,
     /// What a long list holds: the heights of its rows and which rows are built.
@@ -89,6 +102,15 @@ pub(crate) struct Node<S> {
 }
 
 impl<S> Node<S> {
+    /// The size, margins included, of the element at the end of this text, once it has one.
+    pub(crate) fn trail_size(&self) -> Option<(f32, f32)> {
+        if self.props.trailing {
+            self.trail.map(|t| t.size)
+        } else {
+            None
+        }
+    }
+
     fn fresh(id: NodeId, props: Props<S>, entering: bool) -> Node<S> {
         Node {
             id,
@@ -112,6 +134,8 @@ impl<S> Node<S> {
             leaving: false,
             marks: Vec::new(),
             frags: Vec::new(),
+            found: Vec::new(),
+            trail: None,
             scroll: None,
             list: None,
             field: None,
@@ -453,12 +477,10 @@ impl<S> Recon<'_, S> {
         let at = self.out.len();
         self.out.push(node);
         if is_text {
-            // Children given to a text element are ignored; its links are its children.
-            children = rich::link_els(&self.out[at].props);
+            children = self.text_children(at, children);
         }
-        if let Some(state) = self.out[at].field.as_deref() {
-            // A field is made of the parts the runtime makes for the text it holds.
-            children = field::part_els(&self.out[at].props, state);
+        if self.out[at].field.is_some() {
+            children = self.field_children(at, children);
         }
         if is_list {
             // The rows are made by the runtime, which knows the state and what is in view
@@ -590,5 +612,30 @@ impl<S> Recon<'_, S> {
             .collect();
         self.out[at].children = kids;
         at
+    }
+}
+
+impl<S> Recon<'_, S> {
+    /// Children given to a text element are ignored, but the one at its end (`trailing`): its
+    /// links are its children, then its inline pictures, then that one. Kept out of `keep`, which
+    /// recurses, so that each level of a deep tree costs a small frame.
+    #[inline(never)]
+    fn text_children(&self, at: usize, mut children: Vec<El<S>>) -> Vec<El<S>> {
+        let props = &self.out[at].props;
+        let trailing = if props.trailing { children.pop() } else { None };
+        let mut kids = rich::link_els(props);
+        kids.extend(rich::picture_els(props));
+        kids.extend(trailing);
+        kids
+    }
+
+    /// A field is made of the parts the runtime makes for the text it holds, and what the view
+    /// put at its end (`trailing`).
+    #[inline(never)]
+    fn field_children(&self, at: usize, mut children: Vec<El<S>>) -> Vec<El<S>> {
+        let state = self.out[at].field.as_deref().expect("a field");
+        let mut parts = field::part_els(&self.out[at].props, state);
+        parts.append(&mut children);
+        parts
     }
 }

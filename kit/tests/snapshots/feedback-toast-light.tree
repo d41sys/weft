@@ -8,6 +8,8 @@ generic @0,0,1100,1000
    text @33,118,69.77,18 t="Feedback"
   listitem #nav-shell @21,145,182,32 lb="Containers and shell" tab
    text @33,152,139.35,18 t="Containers and shell"
+  listitem #nav-chat @21,179,182,32 lb="Chat" tab
+   text @33,186,32.35,18 t="Chat"
  generic #page-feedback @224,12,864,976
   generic @232,20,848,48
    heading @232,20,848,30 t="Feedback"

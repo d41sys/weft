@@ -24,7 +24,7 @@ use crate::el::{
 use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
 use crate::icon::IconCache;
-use crate::keep::{self, Node, NodeId};
+use crate::keep::{self, Node, NodeId, Trail};
 use crate::motion::{Anim, Away, MAX_STEP, Targets};
 use crate::paint;
 use crate::proxy::{Choices, Proxy, Shared};
@@ -34,6 +34,7 @@ use crate::shaping::{Stats, TextCache};
 use crate::shortcuts::Shortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
 use crate::trace::{Phase, Trace};
+use crate::trailing;
 
 mod a11y;
 mod app;
@@ -42,6 +43,7 @@ mod dragging;
 mod easing;
 mod editing;
 mod filing;
+mod finding;
 mod ime;
 mod navigating;
 mod overlays;
@@ -61,6 +63,7 @@ mod windowing;
 
 use app::App;
 pub use app::AppRequest;
+pub use finding::{FindStatus, FoundMatch};
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
 pub use windowing::HotKeyId;
@@ -91,6 +94,8 @@ struct Press {
     pick: Option<dragging::Pick>,
     /// The handle of a resizable area the button went down on.
     grip: Option<dragging::Grip>,
+    /// The keys held when it went down.
+    mods: Mods,
 }
 
 /// Where `Act::copy` puts text.
@@ -156,6 +161,16 @@ pub struct Runtime<S> {
     /// Carets and selections handlers asked for, put where they say once the view has run with
     /// the text they were asked in: the field, the start and the end.
     pending_selects: Vec<(Key, usize, usize)>,
+    /// Marks handlers asked to put in a field, once the view has run with their change.
+    pending_marks: Vec<(Key, String, weft_edit::Mark)>,
+    /// What handlers asked of the search, waiting for a layout.
+    find_reqs: Vec<finding::FindReq>,
+    /// The search that is on, if one is.
+    find: Option<Box<finding::FindState>>,
+    find_handler: Option<Rc<dyn Fn(&mut S, &FindStatus)>>,
+    /// The search ended and the handler has not been told.
+    find_told_none: bool,
+
     /// The window this runtime is shown in, and the flag its `Window` reads (none for the first).
     window_id: weft_platform::WindowId,
     open: Option<Rc<std::cell::Cell<bool>>>,
@@ -303,6 +318,12 @@ impl<S: 'static> Runtime<S> {
             pointer: None,
             pending_focus: None,
             pending_selects: Vec::new(),
+            pending_marks: Vec::new(),
+            find_reqs: Vec::new(),
+            find: None,
+            find_handler: None,
+            find_told_none: false,
+
             window_id: weft_platform::WindowId::MAIN,
             open: None,
             children: Default::default(),
@@ -1025,6 +1046,7 @@ impl<S: 'static> Runtime<S> {
             }),
             field: field.map(|i| self.nodes[i].id),
             clicks,
+            mods,
             double: double.map(|i| self.nodes[i].id),
             pick: pick.and_then(|i| {
                 Some(dragging::Pick {
@@ -1066,7 +1088,11 @@ impl<S: 'static> Runtime<S> {
         self.set_hover(&path);
         self.drag(p, DragPhase::End);
         if let Some(id) = self.press.as_ref().and_then(|p| p.field) {
-            self.field_release(id);
+            let (clicks, mods) = self
+                .press
+                .as_ref()
+                .map_or((1, Mods::default()), |p| (p.clicks, p.mods));
+            self.field_release(id, p, clicks, mods);
         }
         self.bar_release();
         let Some(press) = self.press.take() else {
@@ -1202,7 +1228,14 @@ impl<S: 'static> Runtime<S> {
         while let Some(i) = at {
             // A disabled element the focus can still reach (`focus_when_disabled`) hears no key.
             let off = self.nodes[i].props.disabled;
-            if !off && let Some(h) = self.nodes[i].props.on_key.clone() {
+            // The keys of a field belong to the input method while it composes: its `on_key` does
+            // not see them, as the field's own keys do not.
+            let composing = Some(i) == focus
+                && self.nodes[i]
+                    .field
+                    .as_deref()
+                    .is_some_and(|f| f.buf.is_composing());
+            if !off && let Some(h) = self.nodes[i].props.on_key.clone().filter(|_| !composing) {
                 ran = true;
                 act.set_rtl(self.nodes[i].rtl);
                 if h(&mut self.state, &mut act, ev) {
@@ -1344,12 +1377,31 @@ impl<S: 'static> Runtime<S> {
                 Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),
+                Request::Find(query, options) => {
+                    self.find_reqs.push(finding::FindReq::Set(query, options));
+                    self.settle_stale = true;
+                }
+                Request::FindNext => {
+                    self.find_reqs.push(finding::FindReq::Next);
+                    self.settle_stale = true;
+                }
+                Request::FindPrev => {
+                    self.find_reqs.push(finding::FindReq::Prev);
+                    self.settle_stale = true;
+                }
+                Request::FindClear => {
+                    self.find_reqs.push(finding::FindReq::Clear);
+                    self.settle_stale = true;
+                }
                 Request::Copy(text) => self.copy(text),
                 Request::CopyRich(item) => self.copy_item(*item),
                 Request::CopySelection { markdown } => {
                     self.copy_selected(markdown);
                 }
                 Request::Select(key, from, to) => self.pending_selects.push((key, from, to)),
+                Request::InsertMark(key, text, mark) => {
+                    self.pending_marks.push((key, text, mark));
+                }
                 Request::ReplaceWord(key, range, text) => {
                     self.replace_word(key.as_str(), range, &text);
                 }
@@ -1413,6 +1465,13 @@ impl<S: 'static> Runtime<S> {
     }
 
     fn state_changed(&mut self) {
+        self.view_asked();
+        self.find_state_changed();
+    }
+
+    /// The view is to run again: something it asked about (where a view is scrolled, where a
+    /// caret is) is not what it was, which is not a change of the state.
+    fn view_asked(&mut self) {
         self.view_stale = true;
         self.app.stale = true;
         self.list = None;
@@ -1827,18 +1886,75 @@ impl<S: 'static> Runtime<S> {
         true
     }
 
-    fn node_json(
+    /// Where the search is found in this text, in graphemes, and which one is current. Apart from
+    /// `node_json`, which recurses, so that each level of a deep tree costs a small frame.
+    #[inline(never)]
+    fn found_json(n: &Node<S>) -> Option<Value> {
+        if n.found.is_empty() {
+            return None;
+        }
+        let text = n.props.text.as_deref().unwrap_or("");
+        let at = |b: usize| crate::select::graphemes_before(text, b);
+        let found: Vec<Value> = n
+            .found
+            .iter()
+            .map(|(r, current)| {
+                if *current {
+                    json!([at(r.start), at(r.end), "current"])
+                } else {
+                    json!([at(r.start), at(r.end)])
+                }
+            })
+            .collect();
+        Some(Value::Array(found))
+    }
+
+    /// The marks of a field, in graphemes.
+    #[inline(never)]
+    fn marks_json(st: &crate::field::FieldState, masked: bool) -> Option<Value> {
+        if st.buf.marks().is_empty() || masked {
+            return None;
+        }
+        let at = |b: usize| st.buf.grapheme_index(b);
+        let marks: Vec<Value> = st
+            .buf
+            .marks()
+            .iter()
+            .map(|m| {
+                let mut o = json!({
+                    "from": at(m.range.start),
+                    "to": at(m.range.end),
+                    "kind": m.kind,
+                    "payload": m.payload,
+                });
+                if let Some(s) = &m.shown {
+                    o["shown"] = json!(s);
+                }
+                if let Some(name) = &m.name {
+                    o["name"] = json!(name);
+                }
+                o
+            })
+            .collect();
+        Some(Value::Array(marks))
+    }
+
+    /// One node of the tree for a script, without its children. A function of its own so that
+    /// `node_json`, which recurses, holds no more than it must: each level of a deep tree costs
+    /// the frame of this one only while it runs.
+    #[inline(never)]
+    fn node_obj(
         &self,
         i: usize,
         row: Option<usize>,
         disabled: bool,
         leaving: bool,
-        acc: &Transform,
-    ) -> Value {
+        to_window: &Transform,
+        rect: Rect,
+    ) -> serde_json::Map<String, Value> {
         let n = &self.nodes[i];
         let p = &n.props;
-        let disabled = disabled || p.disabled;
-        let leaving = leaving || n.leaving;
+        let to_window = *to_window;
         let role = p.role.unwrap_or(Role::Generic);
         let mut obj = serde_json::Map::new();
         obj.insert("role".into(), json!(role.as_str()));
@@ -1855,6 +1971,9 @@ impl<S: 'static> Runtime<S> {
         }
         if let Some(l) = &p.link {
             obj.insert("url".into(), json!(l.url));
+        }
+        if let Some(found) = Self::found_json(n) {
+            obj.insert("found".into(), found);
         }
         if let Some(c) = p.checked {
             obj.insert("checked".into(), json!(c));
@@ -1881,6 +2000,9 @@ impl<S: 'static> Runtime<S> {
             obj.insert("read_only".into(), json!(f.read_only));
             if let Some(pre) = st.buf.preedit_text() {
                 obj.insert("preedit".into(), json!(pre));
+            }
+            if let Some(marks) = Self::marks_json(st, f.masked) {
+                obj.insert("marks".into(), marks);
             }
         }
         if let Some(r) = row {
@@ -1945,8 +2067,6 @@ impl<S: 'static> Runtime<S> {
         {
             obj.insert("drop_over".into(), json!(true));
         }
-        let (rect, xf) = n.shape();
-        let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
         let r = if to_window.is_identity() {
             rect
         } else {
@@ -1971,6 +2091,23 @@ impl<S: 'static> Runtime<S> {
                 .collect();
             obj.insert("fragments".into(), Value::Array(frags));
         }
+        obj
+    }
+
+    fn node_json(
+        &self,
+        i: usize,
+        row: Option<usize>,
+        disabled: bool,
+        leaving: bool,
+        acc: &Transform,
+    ) -> Value {
+        let n = &self.nodes[i];
+        let disabled = disabled || n.props.disabled;
+        let leaving = leaving || n.leaving;
+        let (rect, xf) = n.shape();
+        let to_window = if xf.is_identity() { *acc } else { xf.then(acc) };
+        let mut obj = self.node_obj(i, row, disabled, leaving, &to_window, rect);
         // A field is one node to what reads the tree; the parts it is made of are not shown.
         if !n.children.is_empty() && n.field.is_none() {
             // What is in the node is carried by its shift on the way to the window.
@@ -2020,7 +2157,8 @@ impl<S: 'static> Runtime<S> {
             if !stale {
                 let scrolled = self.report_scrolls();
                 let selected = self.report_selections();
-                if !scrolled && !selected {
+                let found = self.report_find();
+                if !scrolled && !selected && !found {
                     return;
                 }
             }
@@ -2067,6 +2205,7 @@ impl<S: 'static> Runtime<S> {
             self.prune_field_menu();
             self.sync_layers(false);
             self.sel_stale = true;
+            self.find_layout_changed();
             // The rows of the lists are made again with this state.
             self.rows_force = true;
             self.settle_stale = true;
@@ -2090,6 +2229,10 @@ impl<S: 'static> Runtime<S> {
             for (key, from, to) in std::mem::take(&mut self.pending_selects) {
                 self.select_in(key.as_str(), from, to);
             }
+            for (key, text, mark) in std::mem::take(&mut self.pending_marks) {
+                self.insert_mark_in(key.as_str(), &text, mark);
+            }
+            self.run_find_reqs();
             for (id, command) in std::mem::take(&mut self.pending_edits) {
                 self.run_field_edit(id, command);
             }
@@ -2142,6 +2285,12 @@ impl<S: 'static> Runtime<S> {
         }
         if self.sel_stale {
             self.refresh_selection();
+        }
+        if self.find.is_some() {
+            if relaid {
+                self.find_layout_changed();
+            }
+            self.refresh_find();
         }
         relaid
     }
@@ -2341,6 +2490,19 @@ impl<S: 'static> Runtime<S> {
             .collect();
         let t0 = mark();
         let root = placing.sync(nodes, *size, &limits, mono, stats);
+        let texts: Vec<usize> = (0..nodes.len())
+            .filter(|&i| nodes[i].props.trailing && placing.in_layout(i))
+            .collect();
+        let trails = lay_trails(
+            nodes,
+            &texts,
+            &mut caches,
+            fonts,
+            stats,
+            mono,
+            &limits,
+            *size,
+        );
         let t1 = mark();
         let avail = TSize {
             width: AvailableSpace::Definite(size.0),
@@ -2371,6 +2533,7 @@ impl<S: 'static> Runtime<S> {
             None,
             placing.ids(),
             Some(placing.touched()),
+            &trails,
         );
         let t3 = mark();
         for (n, c) in nodes.iter_mut().zip(caches) {
@@ -2426,13 +2589,20 @@ fn solve<S>(
                                 AvailableSpace::MaxContent => None,
                             });
                             let l = if narrowest {
-                                let spec = Spec::of(&nodes[i].props, para_dir(&nodes[i]), mono);
+                                let spec = spec_of(&nodes[i], mono);
                                 caches[i].narrowest(fonts, stats, &spec)
                             } else {
                                 shape(fonts, stats, &mut caches[i], &nodes[i], mono, max)
                             };
-                            t.width = known.width.unwrap_or(l.size.w);
-                            t.height = known.height.unwrap_or(l.size.h);
+                            let (mut w, mut h) = (l.size.w, l.size.h);
+                            if let Some(tr) = nodes[i].trail_size() {
+                                // The element goes where the text leaves room for it.
+                                let room = if narrowest { Some(l.size.w) } else { max };
+                                let p = trailing::place(&l, tr, room);
+                                (w, h) = p.size;
+                            }
+                            t.width = known.width.unwrap_or(w);
+                            t.height = known.height.unwrap_or(h);
                             t
                         },
                     )
@@ -2492,12 +2662,117 @@ fn shape<S>(
     mono: rich::Families,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
-    cache.layout(
-        fonts,
-        stats,
-        &Spec::of(&n.props, para_dir(n), mono),
-        max_width,
-    )
+    cache.layout(fonts, stats, &spec_of(n, mono), max_width)
+}
+
+/// What a text node is laid out from: its props, with room left at the end of its last line for
+/// the element it has there.
+fn spec_of<S>(n: &Node<S>, mono: rich::Families) -> Spec<'_> {
+    let spec = Spec::of(&n.props, para_dir(n), mono);
+    match n.trail_size() {
+        Some((w, _)) => spec.reserving(w),
+        None => spec,
+    }
+}
+
+/// The scratch layout of the elements at the end of texts (see [`lay_trails`]).
+pub(crate) struct Trails {
+    tree: TaffyTree<usize>,
+    ids: Vec<taffy::NodeId>,
+}
+
+impl Trails {
+    pub(crate) fn none() -> Trails {
+        Trails {
+            tree: TaffyTree::new(),
+            ids: Vec::new(),
+        }
+    }
+}
+
+/// The texts under `root` (itself included) that have an element at their end.
+pub(crate) fn trailing_texts<S>(nodes: &[Node<S>], root: usize) -> Vec<usize> {
+    let mut out = Vec::new();
+    let mut open = vec![root];
+    while let Some(i) = open.pop() {
+        if nodes[i].props.trailing {
+            out.push(i);
+        }
+        if nodes[i].props.text.is_none() {
+            open.extend(
+                nodes[i]
+                    .children
+                    .iter()
+                    .copied()
+                    .filter(|&c| !nodes[c].leaving && nodes[c].props.overlay.is_none()),
+            );
+        }
+    }
+    out
+}
+
+/// The element at the end of text `t`, when it has one that is in the layout.
+fn trailing_child<S>(nodes: &[Node<S>], t: usize) -> Option<usize> {
+    if !nodes[t].props.trailing {
+        return None;
+    }
+    nodes[t]
+        .children
+        .last()
+        .copied()
+        .filter(|&c| !nodes[c].leaving && nodes[c].props.overlay.is_none())
+}
+
+/// Lays out the elements at the end of the texts `texts` at the size each wants, apart from the
+/// tree the texts are in, and tells each text how large its element is: the text needs it to
+/// measure itself. Where the element goes is set once the text has its width (`collect`).
+pub(crate) fn lay_trails<S>(
+    nodes: &mut [Node<S>],
+    texts: &[usize],
+    caches: &mut [TextCache],
+    fonts: &mut FontSystem,
+    stats: &mut Stats,
+    mono: rich::Families,
+    limits: &[RowLimit],
+    viewport: (f32, f32),
+) -> Trails {
+    if texts.is_empty() {
+        return Trails::none();
+    }
+    let mut tree: TaffyTree<usize> = TaffyTree::new();
+    tree.disable_rounding();
+    let mut ids = vec![taffy::NodeId::from(0u64); nodes.len()];
+    let open = TSize {
+        width: AvailableSpace::MaxContent,
+        height: AvailableSpace::MaxContent,
+    };
+    for &t in texts {
+        let Some(c) = trailing_child(nodes, t) else {
+            nodes[t].trail = None;
+            continue;
+        };
+        let root = build(
+            &mut tree,
+            nodes,
+            c,
+            viewport,
+            &mut ids,
+            limits,
+            nodes[t].rtl,
+        );
+        solve(
+            &mut tree, root, open, nodes, caches, fonts, stats, mono, None,
+        );
+        let l = tree.layout(root).expect("the element was placed");
+        let m = nodes[c].margin;
+        nodes[t].trail = Some(Trail {
+            size: (
+                l.size.width + m.left + m.right,
+                l.size.height + m.top + m.bottom,
+            ),
+        });
+    }
+    Trails { tree, ids }
 }
 
 fn dim(len: Len) -> tf::Dimension {
@@ -2801,6 +3076,7 @@ fn collect<S>(
     flip: Option<f32>,
     ids: &[taffy::NodeId],
     touched: Option<&[bool]>,
+    trails: &Trails,
 ) {
     let l = tree.layout(ids[i]).expect("every node was placed");
     let x = match flip {
@@ -2856,12 +3132,7 @@ fn collect<S>(
             rect.x + border[3] + padding[3],
             rect.y + border[0] + padding[0],
         );
-        rich::geometry(
-            fonts,
-            &Spec::of(&nodes[i].props, para_dir(&nodes[i]), mono),
-            layout,
-            at,
-        )
+        rich::geometry(fonts, &spec_of(&nodes[i], mono), layout, at)
     });
     let kids: Vec<usize> = nodes[i]
         .children
@@ -2880,9 +3151,61 @@ fn collect<S>(
         let geometry = geometry.unwrap_or(rich::Geometry {
             marks: Vec::new(),
             links: Vec::new(),
+            inlines: Vec::new(),
         });
         n.marks = geometry.marks;
         let mut links = geometry.links.into_iter();
+        let pictures = rich::picture_runs(&n.props);
+        let mut kids = kids;
+        let trailing = (n.trail_size().is_some() && !kids.is_empty())
+            .then(|| kids.pop())
+            .flatten();
+        // The links come first among the children, then the inline pictures.
+        let own = kids.len().saturating_sub(pictures.len());
+        let pics = kids.split_off(own.min(kids.len()));
+        for (c, run) in pics.into_iter().zip(pictures) {
+            let k = &mut nodes[c];
+            k.rect = geometry
+                .inlines
+                .iter()
+                .find(|(r, _)| *r == run)
+                .map_or(Rect::ZERO, |(_, r)| *r);
+            k.border = [0.0; 4];
+            k.padding = [0.0; 4];
+            k.frags.clear();
+            k.marks.clear();
+        }
+        if let Some(c) = trailing {
+            let layout = nodes[i].text.clone();
+            if let (Some(layout), Some(tr)) = (layout, nodes[i].trail) {
+                let inner = (rect.w - border[1] - border[3] - padding[1] - padding[3]).max(0.0);
+                let p = trailing::place(&layout, tr.size, Some(inner));
+                let m = nodes[c].margin;
+                let at = Point::new(
+                    rect.x + border[3] + padding[3] + p.at.x + m.left,
+                    rect.y + border[0] + padding[0] + p.at.y + m.top,
+                );
+                let held = trails
+                    .tree
+                    .layout(trails.ids[c])
+                    .expect("the element was placed");
+                let from = Point::new(at.x - held.location.x, at.y - held.location.y);
+                collect(
+                    &trails.tree,
+                    nodes,
+                    caches,
+                    fonts,
+                    stats,
+                    mono,
+                    c,
+                    from,
+                    None,
+                    &trails.ids,
+                    None,
+                    trails,
+                );
+            }
+        }
         for c in kids {
             let link = links.next().unwrap_or(rich::LinkGeometry {
                 frags: Vec::new(),
@@ -2934,6 +3257,7 @@ fn collect<S>(
             about,
             ids,
             touched,
+            trails,
         );
     }
 }

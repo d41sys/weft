@@ -128,7 +128,28 @@ pub(crate) fn layout(
     }
 
     let attr = CFMutableAttributedString::new(None, 0).expect("CFAttributedStringCreateMutable");
-    let cf_text = CFString::from_str(text);
+    // A run that is kept whole has no-break spaces for its spaces: the same length in UTF-16, so
+    // everything that is counted in it is where it was, and the typesetter finds no place to
+    // break inside it.
+    let kept_whole;
+    let typeset: &str = if runs.iter().any(|r| {
+        r.style.no_break
+            && text[r.range.start.min(text.len())..r.range.end.min(text.len())].contains(' ')
+    }) {
+        kept_whole = text
+            .char_indices()
+            .map(|(i, c)| {
+                let inside = runs
+                    .iter()
+                    .any(|r| r.style.no_break && r.range.contains(&i));
+                if c == ' ' && inside { '\u{a0}' } else { c }
+            })
+            .collect::<String>();
+        &kept_whole
+    } else {
+        text
+    };
+    let cf_text = CFString::from_str(typeset);
     unsafe {
         CFMutableAttributedString::replace_string(
             Some(&attr),
@@ -440,7 +461,8 @@ impl Shaper<'_> {
                 if limit.is_some_and(|l| pieces.len() + 1 >= l) && more {
                     truncated = true;
                     if opts.ellipsis {
-                        self.ellipsize_tail(&mut piece, he, mw, wrapping);
+                        let kept = mw.map(|m| (m - f64::from(opts.end_reserve)).max(0.0));
+                        self.ellipsize_tail(&mut piece, he, kept, wrapping);
                     }
                     pieces.push(piece);
                     break 'outer;

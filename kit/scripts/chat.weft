@@ -1,0 +1,105 @@
+# The Chat page: a long conversation to find in (Cmd+F opens the find field, a query without
+# accents finds the accented word and the full-width one, the current match is brought to the
+# middle of the list), messages that end with their time, and a composer whose list of
+# suggestions comes up at the caret for @ and / and is walked with the keys.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/chat.weft
+size 1100 1000
+press nav-chat
+settle
+a11y on
+expect page-chat w > 500
+expect-missing chat-findbar
+snapshot chat-light
+dark on
+settle
+snapshot chat-dark
+dark off
+settle
+
+# Find: Cmd+F, then the letters without their accents.
+key f cmd
+settle
+expect chat-find focused = true
+type cafe
+settle
+expect-match-count 30
+expect-match-current 1
+expect chat-find-count text = 1 of 30
+snapshot chat-find-light
+dark on
+settle
+snapshot chat-find-dark
+dark off
+settle
+key Enter
+settle
+expect-match-current 2
+expect chat-find-count text = 2 of 30
+find-prev
+find-prev
+settle
+expect-match-current 30
+find-next
+settle
+expect-match-current 1
+# A query that nothing has.
+type zzz
+settle
+expect-match-count 0
+expect chat-find-count text = No matches
+key Escape
+settle
+expect-missing chat-findbar
+expect composer:field focused = true
+
+# Suggestions: the letters after @ narrow the list, the keys walk it, Enter takes the row.
+type hi @ab
+settle
+expect composer:field:suggest:popup overlay = true
+expect-a11y composer:field:suggest:0 role = list-box-option
+expect-a11y composer:field:suggest:0 name = Abel Tasman, Design
+expect-a11y composer:field:suggest:1 name = Cabal Ops, Bot
+snapshot chat-suggest-light
+dark on
+settle
+snapshot chat-suggest-dark
+dark off
+settle
+key ArrowDown
+settle
+expect-a11y composer:field:suggest:1 states contains selected
+key Enter
+settle
+expect-missing composer:field:suggest:popup
+expect composer:field value = hi @Cabal Ops
+expect composer:field focused = true
+snapshot chat-mention-light
+dark on
+settle
+snapshot chat-mention-dark
+dark off
+settle
+
+# The mention is one unit: Backspace takes all of it.
+key Backspace
+settle
+expect composer:field value = "hi "
+
+# A command goes in as words, and a message is sent with Enter.
+type /sum
+settle
+expect-missing composer:field:suggest:popup
+key a cmd
+key Backspace
+type /sum
+settle
+expect composer:field:suggest:popup overlay = true
+key Tab
+settle
+expect composer:field value = "/summarize "
+type the thread
+key Enter
+settle
+expect chat-readout text contains 81 messages
+expect composer:field value = ""

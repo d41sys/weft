@@ -2,6 +2,7 @@
 # text cut to a number of lines, and mixed scripts.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/rich.weft
+size 1100 1000
 press nav-rich
 settle
 expect page-rich w = 856
@@ -21,6 +22,16 @@ expect clamp-rich h = 32
 expect clamp-plain h = 32
 expect clamp-plain text contains tool that reads it.
 expect nowrap h = 16
+# The time of a message sits on its last line when it fits (18 px, one line), and under it,
+# at the end, when it does not (a line and the time); a paragraph cut to two lines keeps it.
+coretext: expect end-fits h = 18
+portable: expect end-fits h = 19
+coretext: expect end-wraps h = 31
+portable: expect end-wraps h = 33
+coretext: expect end-clamped h = 36
+portable: expect end-clamped h = 38
+coretext: expect end-inline h = 66
+portable: expect end-inline h = 67
 
 snapshot rich-light
 

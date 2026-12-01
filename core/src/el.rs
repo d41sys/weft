@@ -516,6 +516,8 @@ pub(crate) struct Props<S> {
     /// Set on the element a link of a rich paragraph is.
     pub link: Option<Link>,
     pub on_link: Option<LinkHandler<S>>,
+    /// A text whose last child is the element at the end of its last line (see `El::trailing`).
+    pub trailing: bool,
     pub scroll: ScrollProps,
     pub on_scroll: Option<ScrollHandler<S>>,
     /// Stands for the kept node it matches, as it is (a row of a list that is already built).
@@ -658,6 +660,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             para: Para::default(),
             link: None,
             on_link: None,
+            trailing: false,
             scroll: ScrollProps::default(),
             on_scroll: None,
             reuse: false,

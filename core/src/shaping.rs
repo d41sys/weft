@@ -137,7 +137,8 @@ impl TextCache {
         if options.wrap == TextWrap::Word {
             options.wrap = TextWrap::WordsOnly;
         }
-        let l = fonts.layout(spec.text, &spec.runs(), &options);
+        let runs = spec.runs_fitted(fonts);
+        let l = fonts.layout(spec.text, &runs, &options);
         self.narrowest = Some(Arc::clone(&l));
         l
     }
@@ -149,6 +150,7 @@ impl TextCache {
         max_width: Option<f32>,
     ) -> Arc<TextLayout> {
         stats.texts_shaped += 1;
-        fonts.layout(spec.text, &spec.runs(), &spec.options(max_width))
+        let runs = spec.runs_fitted(fonts);
+        fonts.layout(spec.text, &runs, &spec.options(max_width))
     }
 }

@@ -81,6 +81,22 @@ impl<S: 'static> Runtime<S> {
                 .map(|&i| self.nodes[i].id);
             self.set_focus(focus, false);
         }
+        // A mark of a field that has a menu of its own for marks.
+        if let Some(fi) = path
+            .iter()
+            .rev()
+            .copied()
+            .find(|&i| self.nodes[i].field.is_some())
+            && let Some(h) = self.nodes[fi]
+                .props
+                .field
+                .as_deref()
+                .and_then(|f| f.on_mark_context.clone())
+            && let Some(mark) = self.mark_under(fi, p).cloned()
+        {
+            self.act(|s, a| h(s, a, &mark, p));
+            return true;
+        }
         let handler = path
             .iter()
             .rev()
