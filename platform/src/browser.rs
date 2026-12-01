@@ -142,12 +142,24 @@ pub(crate) const DARK_QUERY: &str = "(prefers-color-scheme: dark)";
 /// The query for the wish for less motion.
 pub(crate) const REDUCED_MOTION_QUERY: &str = "(prefers-reduced-motion: reduce)";
 
+/// The query for the wish for more contrast.
+pub(crate) const CONTRAST_QUERY: &str = "(prefers-contrast: more)";
+
+/// The query for the wish for less transparency.
+pub(crate) const TRANSPARENCY_QUERY: &str = "(prefers-reduced-transparency: reduce)";
+
+/// The query for a display that shows more than sRGB.
+pub(crate) const WIDE_GAMUT_QUERY: &str = "(color-gamut: p3)";
+
 /// What the page's media queries say of the person's settings.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Media {
     /// The colour scheme is dark. A browser that says nothing of it gets the light one.
     pub dark: bool,
     pub reduced_motion: bool,
+    pub more_contrast: bool,
+    pub reduce_transparency: bool,
+    pub wide_gamut: bool,
 }
 
 impl Media {
@@ -156,6 +168,27 @@ impl Media {
         Media {
             dark: matches(DARK_QUERY),
             reduced_motion: matches(REDUCED_MOTION_QUERY),
+            more_contrast: matches(CONTRAST_QUERY),
+            reduce_transparency: matches(TRANSPARENCY_QUERY),
+            wide_gamut: matches(WIDE_GAMUT_QUERY),
+        }
+    }
+
+    /// What the system settings are, from the queries, the root element's font size in px (a
+    /// person who sets a larger text size in the browser has a larger one; 16 is the usual) and
+    /// the accent colour as CSS says it.
+    pub(crate) fn settings(
+        self,
+        root_font_px: Option<f32>,
+        accent: Option<&str>,
+    ) -> crate::settings::SystemSettings {
+        crate::settings::SystemSettings {
+            text_scale: root_font_px.map_or(1.0, |px| px / 16.0),
+            more_contrast: self.more_contrast,
+            reduce_transparency: self.reduce_transparency,
+            accent: accent.and_then(crate::settings::parse_css_rgb),
+            wide_color: self.wide_gamut,
+            ..Default::default()
         }
     }
 }
@@ -397,25 +430,43 @@ mod tests {
             Media::read(holds(&[DARK_QUERY])),
             Media {
                 dark: true,
-                reduced_motion: false
+                ..Media::default()
             }
         );
         assert_eq!(
             Media::read(holds(&[REDUCED_MOTION_QUERY])),
             Media {
-                dark: false,
-                reduced_motion: true
+                reduced_motion: true,
+                ..Media::default()
             }
         );
         assert_eq!(
             Media::read(holds(&[DARK_QUERY, REDUCED_MOTION_QUERY])),
             Media {
                 dark: true,
-                reduced_motion: true
+                reduced_motion: true,
+                ..Media::default()
             }
         );
         // A browser that answers nothing is light and moves.
         assert_eq!(Media::read(|_| false), Media::default());
+    }
+
+    #[test]
+    fn media_queries_make_the_system_settings() {
+        let holds = |on: &'static [&'static str]| move |q: &str| on.contains(&q);
+        let all = Media::read(holds(&[
+            CONTRAST_QUERY,
+            TRANSPARENCY_QUERY,
+            WIDE_GAMUT_QUERY,
+        ]));
+        let s = all.settings(Some(24.0), Some("rgb(10, 132, 255)"));
+        assert!(s.more_contrast && s.reduce_transparency && s.wide_color);
+        assert_eq!(s.text_scale, 1.5);
+        assert_eq!(s.accent, Some([10, 132, 255]));
+        // Nothing asked for, and nothing said of the font or accent: the defaults.
+        let none = Media::default().settings(None, Some("AccentColor"));
+        assert_eq!(none, crate::settings::SystemSettings::default());
     }
 
     #[test]

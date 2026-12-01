@@ -19,6 +19,7 @@ pub(crate) const READ_SCALE: u8 = 2;
 pub(crate) const READ_REDUCED: u8 = 4;
 pub(crate) const READ_DRAG: u8 = 8;
 pub(crate) const READ_WINDOW: u8 = 16;
+pub(crate) const READ_SYSTEM: u8 = 32;
 
 /// Where the focus is, as keys: the focused element's own key, and the keys of the elements
 /// around it, innermost first.
@@ -108,6 +109,7 @@ pub struct Cx<'a> {
     formats: &'a Formats,
     direction: Option<Direction>,
     window: (weft_platform::WindowInfo, weft_platform::Inset),
+    system: weft_platform::SystemSettings,
 }
 
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
@@ -136,10 +138,57 @@ impl<'a> Cx<'a> {
             formats: &ENGLISH.1,
             direction: None,
             window: Default::default(),
+            system: Default::default(),
         }
     }
 
     /// What the system says the window is, and the room its buttons take.
+    pub(crate) fn with_system(mut self, system: weft_platform::SystemSettings) -> Cx<'a> {
+        self.system = system;
+        self
+    }
+
+    /// The accent colour of the system: the one the person chose in its settings, else the
+    /// theme's. A theme the app made itself keeps its own, and `theme().colors.accent` is
+    /// that one; this is the system's, for an app that wants to match it.
+    pub fn accent(&self) -> weft_base::Color {
+        self.mark(READ_SYSTEM);
+        self.system
+            .accent
+            .map_or(self.theme.colors.accent, |[r, g, b]| {
+                weft_base::Color::rgba8(r, g, b, 255)
+            })
+    }
+
+    /// The person asked for more contrast (the theme's text and lines are raised to a floor for
+    /// it already; this is for what a view draws on its own).
+    pub fn increased_contrast(&self) -> bool {
+        self.mark(READ_SYSTEM);
+        self.system.more_contrast
+    }
+
+    /// The person asked for less transparency: a view that draws a translucent fill of its own
+    /// draws an opaque one (boxes with a `material` or a backdrop blur are made opaque by the
+    /// toolkit).
+    pub fn reduce_transparency(&self) -> bool {
+        self.mark(READ_SYSTEM);
+        self.system.reduce_transparency
+    }
+
+    /// How much larger than usual the person asked text to be, 1 for the usual size. The theme's
+    /// text sizes are scaled by it already; this is for a view that sets sizes of its own.
+    pub fn text_scale(&self) -> f32 {
+        self.mark(READ_SYSTEM);
+        self.system.text_scale
+    }
+
+    /// The screen shows colours beyond sRGB (Display P3), where the system says. Drawing is in
+    /// sRGB; this is for an app that picks pictures by it.
+    pub fn wide_color(&self) -> bool {
+        self.mark(READ_SYSTEM);
+        self.system.wide_color
+    }
+
     pub(crate) fn with_window(
         mut self,
         info: &weft_platform::WindowInfo,

@@ -24,6 +24,7 @@ use crate::chrome::{self, Limits, MaterialRegion, WindowInfo};
 use crate::chrome_sys::{self, Materials};
 use crate::dock::{self, StatusItem};
 use crate::drive::{Drive, Turn};
+use crate::frames::{FrameClock, Pacing};
 use crate::front::{self, WindowState};
 use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
@@ -31,6 +32,7 @@ use crate::input;
 use crate::lifetime::{self, Life, Lifetime, QuitReason};
 use crate::menu::{self, Menu, MenuBar, Tray};
 use crate::panel::{self, WindowOptions};
+use crate::settings::{self, SystemSettings};
 use crate::system;
 #[cfg(target_family = "wasm")]
 use crate::web;
@@ -51,6 +53,29 @@ pub enum Cursor {
     ResizeX,
     /// Resizes along the y axis (a horizontal divider).
     ResizeY,
+}
+
+/// How far the wheel or trackpad scrolled, in the unit the device counts in.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum WheelDelta {
+    /// Logical px: a trackpad, which reports how far the fingers went.
+    Pixels(f32, f32),
+    /// Notches of a wheel that clicks, to the right and down (positive `y` is content moving
+    /// down, the way the wheel reports it).
+    Notches(f32, f32),
+}
+
+impl WheelDelta {
+    /// How many px a notch is when the scene does not say.
+    pub const NOTCH_PX: f32 = 120.0;
+
+    /// The distance in logical px, with a notch `notch` px.
+    pub fn px(self, notch: f32) -> (f32, f32) {
+        match self {
+            WheelDelta::Pixels(x, y) => (x, y),
+            WheelDelta::Notches(x, y) => (x * notch, y * notch),
+        }
+    }
 }
 
 /// Which modifier keys are held.
@@ -157,6 +182,31 @@ pub trait Scene {
 
     /// The wheel or trackpad scrolled by `(dx, dy)` logical px at `at`, as the system reports it.
     fn wheel(&mut self, at: Point, dx: f32, dy: f32);
+
+    /// The wheel or trackpad scrolled at `at` with `mods` held, in the unit the device counts in:
+    /// logical px for a trackpad, notches for a wheel that has them. A scene that does not tell
+    /// the two apart takes a notch as `WheelDelta::NOTCH_PX` px.
+    fn wheel_input(&mut self, at: Point, delta: WheelDelta, mods: Mods) {
+        let _ = mods;
+        let (dx, dy) = delta.px(WheelDelta::NOTCH_PX);
+        self.wheel(at, dx, dy);
+    }
+
+    /// The settings the person made in the system changed (also called once at the start):
+    /// larger text, more contrast, less transparency, the accent colour, the display's gamut.
+    fn set_system(&mut self, _settings: SystemSettings) {}
+
+    /// The most seconds between the presses of a double click, when the app has its own
+    /// (it asks each time a press comes, so a change takes effect at once). `None` follows the
+    /// system's.
+    fn double_click_seconds(&self) -> Option<f32> {
+        None
+    }
+
+    /// How frames are paced; asked again after each frame, so a change takes effect at once.
+    fn pacing(&self) -> Pacing {
+        Pacing::default()
+    }
 
     /// Files from another program are being dragged over the window, named by `paths`, and
     /// the pointer is at `at`. Called when they come in and again whenever the pointer has
@@ -486,6 +536,17 @@ struct Win {
     last_tick: Option<Instant>,
     /// The scene is animating only for a blink: when it is to be drawn next.
     wake_at: Option<Instant>,
+    /// Motion that goes on is held to the cap or to the display's refresh: when its next frame
+    /// is due.
+    frame_at: Option<Instant>,
+    /// The display's refresh, the cap and the input that lifts it.
+    clock: FrameClock,
+    /// How the scene asked frames to be paced, as the window was last given it.
+    pacing: Pacing,
+    /// The settings the scene was last told.
+    system: SystemSettings,
+    /// The window is hidden and has given its GPU memory back; the next frame draws whole.
+    released: bool,
     /// The last press of the primary button: when, where, and how many in a row.
     last_click: Option<(Instant, Point, u8)>,
     /// The primary button was pressed with Ctrl held, which is a secondary click on macOS: the
@@ -556,6 +617,9 @@ struct Host {
     /// The canvas of the page and the surface made for it, until the window takes them.
     #[cfg(target_family = "wasm")]
     canvas: Option<WebCanvas>,
+    /// A page said its device was lost.
+    #[cfg(target_family = "wasm")]
+    said_lost: bool,
 }
 
 /// What a page's one window is made on.
@@ -588,11 +652,6 @@ const MULTI_CLICK_SLOP: f32 = 4.0;
 /// The longest time one frame advances the scene: a stall (a dragged window, a sleeping
 /// machine) must not make a movement jump.
 const MAX_FRAME_SECONDS: f32 = 0.1;
-
-/// How many logical px one line of a wheel that counts in lines is, and how many lines a notch
-/// of it moves.
-const LINE_PX: f32 = 40.0;
-const LINES_PER_NOTCH: f32 = 3.0;
 
 fn icon(c: Cursor) -> CursorIcon {
     match c {
@@ -696,6 +755,7 @@ impl Win {
         self.scene.borrow_mut().set_dark(web::media::read().dark);
         self.surf.renderer.invalidate();
         self.sync_reduced_motion();
+        self.sync_system();
         self.surf.window.request_redraw();
     }
 
@@ -717,15 +777,39 @@ impl Win {
         self.surf.window.request_redraw();
     }
 
-    /// Reads the "reduce transparency" setting again and tells the scene if it changed.
-    fn sync_transparency(&mut self) {
-        let reduced = chrome_sys::reduce_transparency();
-        if reduced != self.transparency_reduced {
-            self.transparency_reduced = reduced;
-            self.scene
-                .borrow_mut()
-                .set_materials(chrome_sys::materials_supported(), reduced);
-            self.regions.clear();
+    /// Takes the pacing the scene asks for (and the environment's, for measuring), and the
+    /// refresh of the display the window is on.
+    fn sync_pacing(&mut self) {
+        let pacing = self.scene.borrow().pacing().with_env();
+        if pacing != self.pacing || self.info.is_none() {
+            self.pacing = pacing;
+            if self.surf.set_vsync(pacing.vsync) {
+                self.surf.renderer.invalidate();
+            }
+            self.clock.set_cap(pacing.unsteered_fps);
+        }
+        let mhz = self
+            .surf
+            .window
+            .current_monitor()
+            .and_then(|m| m.refresh_rate_millihertz());
+        self.clock.set_refresh(mhz);
+    }
+
+    /// Reads the settings the system keeps (larger text, contrast, transparency, accent colour)
+    /// and tells the scene when they changed.
+    fn sync_system(&mut self) {
+        let now = settings::read();
+        if now != self.system {
+            self.system = now;
+            let mut scene = self.scene.borrow_mut();
+            scene.set_system(now);
+            if now.reduce_transparency != self.transparency_reduced {
+                self.transparency_reduced = now.reduce_transparency;
+                scene.set_materials(chrome_sys::materials_supported(), now.reduce_transparency);
+                self.regions.clear();
+            }
+            drop(scene);
             self.surf.renderer.invalidate();
             self.surf.window.request_redraw();
         }
@@ -859,6 +943,8 @@ impl Win {
             self.scene.borrow_mut().advance(dt);
         }
         self.wake_at = None;
+        self.frame_at = None;
+        self.released = false;
         let (animating, delay) = {
             let mut scene = self.scene.borrow_mut();
             let (list, fonts) = scene.frame();
@@ -870,11 +956,24 @@ impl Win {
             self.last_tick = Some(now);
             match delay {
                 Some(delay) => self.wake_at = Some(now + Duration::from_secs_f32(delay)),
-                None => self.surf.window.request_redraw(),
+                None => {
+                    // The display paces the frames, or the loop does where the present does not
+                    // wait for it; motion nobody steers is held to the cap.
+                    let later = Instant::now();
+                    let due = self
+                        .clock
+                        .next_frame(now, later, self.surf.waits_at_present());
+                    if due <= later {
+                        self.surf.window.request_redraw();
+                    } else {
+                        self.frame_at = Some(due);
+                    }
+                }
             }
         } else {
             self.last_tick = None;
         }
+        self.sync_pacing();
         self.sync_ime(false);
         self.sync_a11y();
         self.sync_wake();
@@ -910,6 +1009,7 @@ impl Win {
     /// After input: the pointer shape follows the scene, and a frame is asked for only when
     /// the scene has something new to draw.
     fn after_input(&mut self) {
+        self.clock.steer(Instant::now());
         self.sync_appearance();
         let cursor = self.scene.borrow().cursor();
         if cursor != self.cursor {
@@ -990,9 +1090,15 @@ impl Win {
     /// How many presses in a row this one is.
     fn count_click(&mut self) -> u8 {
         let now = Instant::now();
+        let interval = self
+            .scene
+            .borrow()
+            .double_click_seconds()
+            .or(self.system.double_click_seconds)
+            .unwrap_or(MULTI_CLICK_SECONDS);
         let clicks = match self.last_click {
             Some((at, p, n))
-                if now.duration_since(at).as_secs_f32() <= MULTI_CLICK_SECONDS
+                if now.duration_since(at).as_secs_f32() <= interval
                     && (p.x - self.pointer.x).abs() <= MULTI_CLICK_SLOP
                     && (p.y - self.pointer.y).abs() <= MULTI_CLICK_SLOP =>
             {
@@ -1007,10 +1113,10 @@ impl Win {
     /// The earliest moment the window is to be woken for: its blink or what the scene waits for,
     /// or its idle trim.
     fn deadline(&self) -> Option<Instant> {
-        match (self.wake_at, self.trim.deadline()) {
-            (Some(a), Some(b)) => Some(a.min(b)),
-            (a, b) => a.or(b),
-        }
+        [self.wake_at, self.frame_at, self.trim.deadline()]
+            .into_iter()
+            .flatten()
+            .min()
     }
 }
 
@@ -1163,6 +1269,11 @@ impl Host {
             reduced,
             last_tick: None,
             wake_at: None,
+            frame_at: None,
+            clock: FrameClock::default(),
+            pacing: Pacing::default(),
+            system: SystemSettings::default(),
+            released: false,
             last_click: None,
             secondary: false,
             ime: None,
@@ -1174,7 +1285,7 @@ impl Host {
             options: options.clone(),
             materials: Materials::default(),
             regions: Vec::new(),
-            transparency_reduced: chrome_sys::reduce_transparency(),
+            transparency_reduced: settings::read().reduce_transparency,
             limits: Limits::default(),
             native_aspect: false,
             info: None,
@@ -1182,6 +1293,9 @@ impl Host {
         win.scene
             .borrow_mut()
             .set_materials(chrome_sys::materials_supported(), win.transparency_reduced);
+        win.system = settings::read();
+        win.scene.borrow_mut().set_system(win.system);
+        win.sync_pacing();
         win.sync_size();
         panel::prepare(&window, &options);
         chrome_sys::place_buttons(&window, &options);
@@ -1487,7 +1601,7 @@ impl Host {
         };
         if focused {
             win.sync_reduced_motion();
-            win.sync_transparency();
+            win.sync_system();
             self.key = Some(id);
         } else if self.key == Some(id) {
             self.key = None;
@@ -1544,8 +1658,52 @@ impl Host {
         }
     }
 
+    /// Makes the device again when the GPU took it away (a driver reset, a removed or switched
+    /// GPU): each window gets a new surface and renderer on it and is drawn again whole. What
+    /// the scenes hold is not touched, so the windows come back as they were. A device that
+    /// cannot be made again ends the run with that said.
+    #[cfg(not(target_family = "wasm"))]
+    fn recover_gpu(&mut self, el: &ActiveEventLoop) {
+        let Some(gpu) = self.gpu.as_mut() else {
+            return;
+        };
+        if !gpu.is_lost() {
+            return;
+        }
+        let probe = self
+            .wins
+            .values()
+            .next()
+            .and_then(|w| gpu.bare_surface(&w.surf.window).ok());
+        if let Err(e) = gpu.recover(probe.as_ref()) {
+            self.error = Some(format!("the GPU was lost and cannot be made again: {e}"));
+            el.exit();
+            return;
+        }
+        for win in self.wins.values_mut() {
+            if let Err(e) = win.surf.rebuild(gpu) {
+                self.error = Some(format!(
+                    "the GPU was lost and the window cannot be drawn on the new one: {e}"
+                ));
+                el.exit();
+                return;
+            }
+        }
+    }
+
+    /// A page cannot make its device again from inside an event (the browser answers with
+    /// `await`), so a lost device is the end of its drawing, which is said.
+    #[cfg(target_family = "wasm")]
+    fn recover_gpu(&mut self, _el: &ActiveEventLoop) {
+        if self.gpu.as_ref().is_some_and(|g| g.is_lost()) && !self.said_lost {
+            self.said_lost = true;
+            web::warn("weft: the GPU device was lost; reload the page to draw again");
+        }
+    }
+
     /// Draws the window and lets the self-drive know when it is the main window.
-    fn redraw(&mut self, winit_id: WinitId) {
+    fn redraw(&mut self, el: &ActiveEventLoop, winit_id: WinitId) {
+        self.recover_gpu(el);
         let Some(win) = self.wins.get_mut(&winit_id) else {
             return;
         };
@@ -1621,6 +1779,12 @@ impl ApplicationHandler<HostEvent> for Host {
             }
             HostEvent::Menu(id) => self.menu_item(id),
             HostEvent::Reopen => self.reopen_main(el),
+            HostEvent::Settings => {
+                for win in self.wins.values_mut() {
+                    win.sync_reduced_motion();
+                    win.sync_system();
+                }
+            }
             #[cfg(target_family = "wasm")]
             HostEvent::Page(event) => self.page_event(el, event),
         }
@@ -1634,7 +1798,9 @@ impl ApplicationHandler<HostEvent> for Host {
         } = cause
         {
             for win in self.wins.values() {
-                if win.wake_at.is_some_and(|at| at <= requested_resume) {
+                if win.wake_at.is_some_and(|at| at <= requested_resume)
+                    || win.frame_at.is_some_and(|at| at <= requested_resume)
+                {
                     win.surf.window.request_redraw();
                 }
             }
@@ -1646,6 +1812,7 @@ impl ApplicationHandler<HostEvent> for Host {
     /// windows is first.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
         self.apply_windows(el);
+        self.recover_gpu(el);
         self.sync_app();
         self.drive_turn(el);
         let mut polling = false;
@@ -1732,7 +1899,7 @@ impl ApplicationHandler<HostEvent> for Host {
                     win.keep_aspect();
                     chrome_sys::place_buttons(&win.surf.window, &win.options);
                     win.sync_info();
-                    self.redraw(id);
+                    self.redraw(el, id);
                 }
             }
             WindowEvent::Moved(_) => win.sync_info(),
@@ -1748,7 +1915,7 @@ impl ApplicationHandler<HostEvent> for Host {
             WindowEvent::Focused(focused) => self.focus_changed(el, id, focused),
             WindowEvent::ThemeChanged(theme) => {
                 win.sync_reduced_motion();
-                win.sync_transparency();
+                win.sync_system();
                 win.scene.borrow_mut().set_dark(dark(theme));
                 win.surf.renderer.invalidate();
                 win.surf.window.request_redraw();
@@ -1806,15 +1973,15 @@ impl ApplicationHandler<HostEvent> for Host {
                 win.after_input();
             }
             WindowEvent::MouseWheel { delta, .. } => {
-                let (dx, dy) = match delta {
-                    MouseScrollDelta::LineDelta(x, y) => {
-                        (x * LINE_PX * LINES_PER_NOTCH, y * LINE_PX * LINES_PER_NOTCH)
-                    }
+                let delta = match delta {
+                    MouseScrollDelta::LineDelta(x, y) => WheelDelta::Notches(x, y),
                     MouseScrollDelta::PixelDelta(p) => {
-                        (p.x as f32 / win.scale, p.y as f32 / win.scale)
+                        WheelDelta::Pixels(p.x as f32 / win.scale, p.y as f32 / win.scale)
                     }
                 };
-                win.scene.borrow_mut().wheel(win.pointer, dx, dy);
+                win.scene
+                    .borrow_mut()
+                    .wheel_input(win.pointer, delta, win.mods);
                 win.after_input();
             }
             WindowEvent::ModifiersChanged(m) => win.mods = mods(m.state()),
@@ -1852,9 +2019,16 @@ impl ApplicationHandler<HostEvent> for Host {
                 }
             }
             WindowEvent::DroppedFile(path) => win.dropped.push(path),
-            WindowEvent::RedrawRequested => self.redraw(id),
+            WindowEvent::RedrawRequested => self.redraw(el, id),
             WindowEvent::Occluded(hidden) => {
                 win.scene.borrow_mut().set_hidden(hidden);
+                if hidden {
+                    // Nothing is shown for it: its glyph pages, pictures and layers go back to
+                    // the GPU, and the first frame after it is drawn whole.
+                    win.surf.release();
+                    win.released = true;
+                    win.frame_at = None;
+                }
                 win.surf.window.request_redraw();
             }
             _ => {}
@@ -1908,6 +2082,13 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         }));
     }
     {
+        // The person changes what the system keeps (text size, contrast, accent colour).
+        let proxy = proxy.clone();
+        settings::watch(Arc::new(move || {
+            drop(proxy.send_event(HostEvent::Settings));
+        }));
+    }
+    {
         // The system asks the application to quit (macOS: the Quit item, a logout): the first
         // scene may say no.
         let main = Rc::clone(&scene);
@@ -1936,6 +2117,8 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         proxy,
         #[cfg(target_family = "wasm")]
         canvas: None,
+        #[cfg(target_family = "wasm")]
+        said_lost: false,
     };
     #[cfg(not(target_family = "wasm"))]
     {

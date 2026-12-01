@@ -30,6 +30,12 @@ pub(crate) enum Request {
     ScrollIntoView(Key),
     ScrollToEnd(Key),
     ScrollToRow(Key, usize, Align),
+    ScrollCentre(Key),
+    ScrollCentreRow(Key, usize),
+    StopScroll(Key),
+    Wheel(crate::scroll::WheelSettings),
+    DoubleClick(Option<f32>),
+    Pacing(weft_platform::Pacing),
     Copy(String),
     CopyRich(Box<ClipboardItem>),
     CopySelection { markdown: bool },
@@ -244,6 +250,45 @@ impl Act {
     pub fn scroll_to_row(&mut self, list: impl Into<Key>, index: usize, align: Align) {
         self.requests
             .push(Request::ScrollToRow(list.into(), index, align));
+    }
+
+    /// Glides the view around the element with this key until the element is in the middle of
+    /// it (along each axis the view scrolls). A view that is gliding keeps its speed. Under
+    /// reduced motion the view goes there at once. A scroll by the person, or `stop_scroll`,
+    /// ends the glide where it is.
+    pub fn scroll_center(&mut self, key: impl Into<Key>) {
+        self.requests.push(Request::ScrollCentre(key.into()));
+    }
+
+    /// `scroll_center` for row `index` of the list with this key: a row that is not built yet is
+    /// glided toward from where the list puts it, and the glide is aimed again as the rows on
+    /// the way are measured, until the row is built and in the middle.
+    pub fn scroll_center_row(&mut self, list: impl Into<Key>, index: usize) {
+        self.requests
+            .push(Request::ScrollCentreRow(list.into(), index));
+    }
+
+    /// Stops the glide of the view around the element with this key where it is.
+    pub fn stop_scroll(&mut self, key: impl Into<Key>) {
+        self.requests.push(Request::StopScroll(key.into()));
+    }
+
+    /// How the wheel scrolls in this window: how far a notch goes, and whether it glides.
+    pub fn set_wheel(&mut self, settings: crate::scroll::WheelSettings) {
+        self.requests.push(Request::Wheel(settings));
+    }
+
+    /// How this window paces its frames: whether they wait for the display (`Vsync`), and the
+    /// most frames a second for motion that nobody is steering (60 by default; `None` lets it
+    /// run at the display's rate).
+    pub fn set_pacing(&mut self, pacing: weft_platform::Pacing) {
+        self.requests.push(Request::Pacing(pacing));
+    }
+
+    /// The most seconds between the presses of a double click in this window; `None` follows
+    /// the system's.
+    pub fn set_double_click_interval(&mut self, seconds: Option<f32>) {
+        self.requests.push(Request::DoubleClick(seconds));
     }
 
     /// Puts `text` on the clipboard as plain text. In a window that is the system's

@@ -70,6 +70,8 @@ pub struct DragEvent {
 pub struct WheelEvent {
     pub dx: f32,
     pub dy: f32,
+    /// The modifier keys held.
+    pub mods: Mods,
 }
 
 /// A request for the context menu of an element: a secondary click (the right button, or Ctrl
@@ -490,6 +492,8 @@ pub(crate) struct Props<S> {
     pub on_hover: Option<HoverHandler<S>>,
     pub on_drag: Option<DragHandler<S>>,
     pub on_wheel: Option<WheelHandler<S>>,
+    /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
+    pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
     pub on_key: Option<KeyHandler<S>>,
     pub on_context_menu: Option<ContextHandler<S>>,
     pub hover_fill: Option<Color>,
@@ -640,6 +644,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             on_hover: None,
             on_drag: None,
             on_wheel: None,
+            wheel_claim: None,
             on_key: None,
             on_context_menu: None,
             hover_fill: None,
@@ -1299,6 +1304,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn on_wheel(self, handler: impl Fn(&mut S, WheelEvent) + 'static) -> Self {
         self.on_wheel_with(move |s, _, e| handler(s, e))
+    }
+
+    /// The element's `on_wheel` gets the wheel from whatever is inside it (a scroll view, a list)
+    /// when `when` is true of the modifier keys held, and only then: a zoom on Ctrl or Command
+    /// over a list that scrolls on the wheel alone, for instance. Without a claim `on_wheel`
+    /// takes every turn of the wheel that nothing deeper has a handler for.
+    #[track_caller]
+    pub fn claims_wheel(mut self, when: impl Fn(Mods) -> bool + 'static) -> Self {
+        self.p().wheel_claim = Some(Rc::new(when));
+        self
     }
 
     /// `on_wheel`, with the window to act on as the second argument.

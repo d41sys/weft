@@ -1,7 +1,9 @@
 //! The wgpu device and per-window surfaces.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::frames::{Vsync, present_mode, waits_at_present};
 use weft_gfx::{DisplayList, FrameStats, Renderer};
 use weft_text::FontSystem;
 use winit::window::Window;
@@ -14,6 +16,38 @@ pub struct Gpu {
     /// The instance the adapter came from, which every surface is made from.
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
     instance: wgpu::Instance,
+    /// Set when the device is lost (the driver reset, the GPU was removed, the system took it
+    /// back): everything made with it is gone, and `recover` makes it again.
+    lost: Arc<AtomicBool>,
+}
+
+/// Has `lost` set when `device` is lost, and keeps the device's errors from ending the process
+/// while it is: a device that is gone answers every call with an error, and the window is
+/// about to make a new one. Any other error ends the process as wgpu's own handler does.
+fn watch_loss(device: &wgpu::Device) -> Arc<AtomicBool> {
+    let lost = Arc::new(AtomicBool::new(false));
+    let flag = lost.clone();
+    device.set_device_lost_callback(move |reason, message| {
+        eprintln!("weft: the GPU device was lost ({reason:?}): {message}");
+        flag.store(true, Ordering::Release);
+    });
+    let flag = lost.clone();
+    device.on_uncaptured_error(Arc::new(move |error: wgpu::Error| {
+        if !flag.load(Ordering::Acquire) {
+            panic!("wgpu error: {error}");
+        }
+    }));
+    lost
+}
+
+impl Gpu {
+    /// Whether the device was lost since it was made (or last recovered). The loss is told by
+    /// the device when it is polled, so this polls it: a turn of the event loop is not a
+    /// reason to wait for the GPU.
+    pub fn is_lost(&self) -> bool {
+        let _ = self.device.poll(wgpu::PollType::Poll);
+        self.lost.load(Ordering::Acquire)
+    }
 }
 
 fn device_description(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
@@ -46,6 +80,7 @@ impl Gpu {
         let (device, queue) = request_device(&adapter)?;
         Ok((
             Gpu {
+                lost: watch_loss(&device),
                 adapter,
                 device,
                 queue,
@@ -59,14 +94,43 @@ impl Gpu {
     /// adapter are the ones every window of the process shares. `Err` when the adapter cannot
     /// present to it.
     pub fn surface(&self, window: &Arc<Window>) -> Result<wgpu::Surface<'static>, String> {
-        let surface = self
-            .instance
-            .create_surface(window.clone())
-            .map_err(|e| format!("cannot create the surface: {e}"))?;
+        let surface = self.bare_surface(window)?;
         if !self.adapter.is_surface_supported(&surface) {
             return Err("the GPU cannot present to the window".to_string());
         }
         Ok(surface)
+    }
+
+    /// Makes the device again after it was lost: from the same adapter when that still gives
+    /// one, else from a new adapter (`compatible` is a surface it is to present to). Whatever
+    /// was made with the old device (surfaces configured with it, renderers, textures) is to be
+    /// made again by their owners (`Surf::rebuild`).
+    pub fn recover(&mut self, compatible: Option<&wgpu::Surface<'_>>) -> Result<(), String> {
+        let (device, queue) = match request_device(&self.adapter) {
+            Ok(made) => made,
+            Err(_) => {
+                self.adapter = pollster::block_on(self.instance.request_adapter(
+                    &wgpu::RequestAdapterOptions {
+                        power_preference: wgpu::PowerPreference::HighPerformance,
+                        compatible_surface: compatible,
+                        ..Default::default()
+                    },
+                ))
+                .map_err(|e| format!("no GPU adapter: {e}"))?;
+                request_device(&self.adapter)?
+            }
+        };
+        self.lost = watch_loss(&device);
+        self.device = device;
+        self.queue = queue;
+        Ok(())
+    }
+
+    /// A surface for `window` that nothing has asked the adapter about.
+    pub fn bare_surface(&self, window: &Arc<Window>) -> Result<wgpu::Surface<'static>, String> {
+        self.instance
+            .create_surface(window.clone())
+            .map_err(|e| format!("cannot create the surface: {e}"))
     }
 
     /// A device without any surface, for offscreen rendering.
@@ -79,6 +143,7 @@ impl Gpu {
         .map_err(|e| format!("no GPU adapter: {e}"))?;
         let (device, queue) = request_device(&adapter)?;
         Ok(Gpu {
+            lost: watch_loss(&device),
             adapter,
             device,
             queue,
@@ -142,6 +207,7 @@ impl Gpu {
             .map_err(|e| format!("cannot create the surface: {e}"))?;
         Ok((
             Gpu {
+                lost: watch_loss(&device),
                 adapter,
                 device,
                 queue,
@@ -162,6 +228,7 @@ impl Gpu {
         let (adapter, device, queue) = Gpu::request(&instance, Some(&surface)).await?;
         Ok((
             Gpu {
+                lost: watch_loss(&device),
                 adapter,
                 device,
                 queue,
@@ -182,6 +249,9 @@ pub struct Surf {
     pub renderer: Renderer,
     /// The ways the surface can be composited with what is behind the window.
     alpha_modes: Vec<wgpu::CompositeAlphaMode>,
+    /// The ways it can present, and the choice of vsync the present mode is made from.
+    present_modes: Vec<wgpu::PresentMode>,
+    vsync: Vsync,
 }
 
 impl Surf {
@@ -226,7 +296,57 @@ impl Surf {
             queue: gpu.queue.clone(),
             renderer,
             alpha_modes: caps.alpha_modes,
+            present_modes: caps.present_modes,
+            vsync: Vsync::On,
         })
+    }
+
+    /// Presents in the way `vsync` asks for, among the ways the surface has. True when the
+    /// present mode changed.
+    pub fn set_vsync(&mut self, vsync: Vsync) -> bool {
+        self.vsync = vsync;
+        let mode = present_mode(vsync, &self.present_modes);
+        if self.config.present_mode == mode {
+            return false;
+        }
+        self.config.present_mode = mode;
+        self.surface.configure(&self.device, &self.config);
+        true
+    }
+
+    /// Whether a present waits for the display's next refresh, which then paces the frames.
+    pub fn waits_at_present(&self) -> bool {
+        waits_at_present(self.config.present_mode)
+    }
+
+    /// Makes the surface, the renderer and what they hold again with the device `gpu` made
+    /// after the old one was lost. The next frame is drawn whole.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn rebuild(&mut self, gpu: &Gpu) -> Result<(), String> {
+        let surface = gpu.surface(&self.window)?;
+        let caps = surface.get_capabilities(&gpu.adapter);
+        if !caps.formats.contains(&self.config.format) {
+            return Err("the new device presents in another format".to_string());
+        }
+        self.alpha_modes = caps.alpha_modes;
+        self.present_modes = caps.present_modes;
+        if !self.alpha_modes.contains(&self.config.alpha_mode) {
+            self.config.alpha_mode = self.alpha_modes.first().copied().unwrap_or_default();
+        }
+        self.config.present_mode = present_mode(self.vsync, &self.present_modes);
+        surface.configure(&gpu.device, &self.config);
+        self.surface = surface;
+        self.device = gpu.device.clone();
+        self.queue = gpu.queue.clone();
+        self.renderer = Renderer::new(&gpu.device, &gpu.queue, self.config.format);
+        self.window.request_redraw();
+        Ok(())
+    }
+
+    /// Gives back everything the window holds on the GPU that can be made again, for a window
+    /// that is hidden or minimised (see `Renderer::release`).
+    pub fn release(&mut self) {
+        self.renderer.release();
     }
 
     /// Lets what is behind the window show through the parts of the picture that are
@@ -311,5 +431,49 @@ impl Surf {
         self.window.pre_present_notify();
         self.queue.present(frame);
         Some(stats)
+    }
+}
+
+#[cfg(all(test, not(target_family = "wasm")))]
+mod tests {
+    use weft_base::{Color, Radii, Rect, Size};
+    use weft_gfx::{Cmd, DisplayList, Paint};
+
+    use super::*;
+
+    fn picture() -> DisplayList {
+        DisplayList {
+            cmds: vec![Cmd::Rect {
+                rect: Rect::new(10.0, 10.0, 60.0, 40.0),
+                radii: Radii::all(6.0),
+                paint: Paint::Solid(Color::new(0.8, 0.3, 0.2, 1.0)),
+            }],
+            clear: Color::WHITE,
+            size: Size::new(96.0, 64.0),
+            scale: 1.0,
+        }
+    }
+
+    /// A lost device is noticed, a new one is made, and what is drawn with it is the picture the
+    /// old one drew.
+    #[test]
+    fn a_lost_device_is_made_again_and_draws_the_same_picture() {
+        let Ok(mut gpu) = Gpu::headless() else {
+            eprintln!("no GPU adapter: skipped");
+            return;
+        };
+        let mut fonts = FontSystem::new();
+        let format = wgpu::TextureFormat::Rgba8Unorm;
+        let mut renderer = Renderer::new(&gpu.device, &gpu.queue, format);
+        let before = renderer.render_to_image(&gpu.device, &gpu.queue, &mut fonts, &picture());
+        assert!(!gpu.is_lost());
+        // The system takes the device away.
+        gpu.device.destroy();
+        assert!(gpu.is_lost(), "the loss was not reported");
+        gpu.recover(None).expect("a new device");
+        assert!(!gpu.is_lost(), "the new device is not lost");
+        let mut renderer = Renderer::new(&gpu.device, &gpu.queue, format);
+        let after = renderer.render_to_image(&gpu.device, &gpu.queue, &mut fonts, &picture());
+        assert_eq!(before, after);
     }
 }

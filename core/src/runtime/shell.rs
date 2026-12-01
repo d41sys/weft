@@ -616,6 +616,7 @@ impl<S: 'static> Runtime<S> {
         crate::paint::Backdrop {
             system: self.shell.materials && !self.shell.transparency_reduced,
             window: self.app.options.material,
+            opaque: self.shell.transparency_reduced,
         }
     }
 

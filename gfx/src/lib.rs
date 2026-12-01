@@ -176,8 +176,10 @@ pub struct FrameStats {
     pub backdrops: u32,
     pub glyphs: u32,
     pub atlas_pages: u32,
-    /// Logical rect redrawn this frame; `None` = nothing changed.
+    /// The logical rect that holds everything redrawn this frame; `None` = nothing changed.
     pub damage: Option<Rect>,
+    /// How many rectangles it was redrawn in: changes that are far apart are redrawn apart.
+    pub damage_rects: u32,
     /// CPU time spent in `render`, ms.
     pub cpu_ms: f32,
 }
@@ -301,39 +303,59 @@ impl Renderer {
         };
         let dmg = self.plan_damage(list, recreated, viewport);
 
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-            label: Some("weft frame"),
-        });
         let mut draw_calls = 0;
         let mut damage = None;
-        if let Some((d, full)) = dmg {
+        let mut damage_rects = 0;
+        if let Some((rects, full)) = &dmg {
             let (root, ..) = self.retained.expect("retained frame");
             self.set_layers(list);
-            draw_calls += self.draw_frame(
-                device,
-                queue,
-                fonts,
-                list,
-                root,
-                width,
-                height,
-                d,
-                full,
-                &mut encoder,
-            );
             let s = 1.0 / list.scale.max(f32::EPSILON);
-            damage = Some(Rect::new(
-                d.x0 as f32 * s,
-                d.y0 as f32 * s,
-                (d.x1 - d.x0) as f32 * s,
-                (d.y1 - d.y0) as f32 * s,
-            ));
+            let mut bound: Option<IRect> = None;
+            // Each rectangle has a pass of its own, submitted before the next is planned: what a
+            // plan uploads (the instances, the clips) is in the queue ahead of its own commands
+            // only, and the next plan overwrites it.
+            for &d in rects {
+                let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                    label: Some("weft frame"),
+                });
+                draw_calls += self.draw_frame(
+                    device,
+                    queue,
+                    fonts,
+                    list,
+                    root,
+                    width,
+                    height,
+                    d,
+                    *full,
+                    &mut encoder,
+                );
+                queue.submit(Some(encoder.finish()));
+                bound = Some(bound.map_or(d, |b| IRect {
+                    x0: b.x0.min(d.x0),
+                    y0: b.y0.min(d.y0),
+                    x1: b.x1.max(d.x1),
+                    y1: b.y1.max(d.y1),
+                }));
+            }
+            damage_rects = rects.len() as u32;
+            damage = bound.map(|d| {
+                Rect::new(
+                    d.x0 as f32 * s,
+                    d.y0 as f32 * s,
+                    (d.x1 - d.x0) as f32 * s,
+                    (d.y1 - d.y0) as f32 * s,
+                )
+            });
         }
         let glyphs = if dmg.is_some() {
             self.scratch.glyphs
         } else {
             0
         };
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("weft blit"),
+        });
         self.blit(&mut encoder, target);
         draw_calls += 1;
         queue.submit(Some(encoder.finish()));
@@ -349,6 +371,7 @@ impl Renderer {
             glyphs,
             atlas_pages: self.atlas.pages.len() as u32,
             damage,
+            damage_rects,
             cpu_ms: t0.elapsed().as_secs_f32() * 1000.0,
         };
         self.stats
@@ -462,6 +485,7 @@ impl Renderer {
             glyphs: self.scratch.glyphs,
             atlas_pages: self.atlas.pages.len() as u32,
             damage: Some(Rect::new(0.0, 0.0, list.size.w, list.size.h)),
+            damage_rects: 1,
             cpu_ms: t0.elapsed().as_secs_f32() * 1000.0,
         };
         RgbaImage {
@@ -484,6 +508,21 @@ impl Renderer {
     pub fn trim_idle(&mut self) {
         self.pool.trim_idle();
         self.scratch.release();
+    }
+
+    /// Gives back everything the renderer holds on the GPU that it can make again: the glyph
+    /// pages, the uploaded pictures, every layer texture and the retained frame (so the next
+    /// frame is drawn whole). A window that is hidden or minimised calls this, since nothing
+    /// is shown for it; the first frame after it costs what a first frame costs.
+    pub fn release(&mut self) {
+        self.atlas = Atlas::new();
+        self.images = Images::new();
+        self.pool = Pool::new();
+        self.scratch.release();
+        self.bg0 = None;
+        self.retained = None;
+        self.prev = None;
+        self.layers.clear();
     }
 
     /// What the renderer holds on the GPU now.
@@ -522,13 +561,14 @@ impl Renderer {
         true
     }
 
-    /// What to redraw: `None` = nothing changed; else the pixel region and whether it is the whole frame.
+    /// What to redraw: `None` = nothing changed; else the pixel regions (apart from each other)
+    /// and whether it is the whole frame.
     fn plan_damage(
         &self,
         list: &DisplayList,
         recreated: bool,
         viewport: IRect,
-    ) -> Option<(IRect, bool)> {
+    ) -> Option<(Vec<IRect>, bool)> {
         let prev = match &self.prev {
             Some(p)
                 if !recreated
@@ -538,22 +578,38 @@ impl Renderer {
             {
                 p
             }
-            _ => return Some((viewport, true)),
+            _ => return Some((vec![viewport], true)),
         };
         if damage::lists_equal(prev, list) {
             return None;
         }
-        let d = damage::damage(prev, list);
-        if d.is_empty() {
-            return None;
+        // Rectangles that are made whole pixels may meet: they are merged again.
+        let mut px: Vec<IRect> = Vec::new();
+        for d in damage::damage_rects(prev, list) {
+            let r = IRect::round_out(&d.scale(list.scale))
+                .outset(1)
+                .intersect(&viewport);
+            if r.is_empty() {
+                continue;
+            }
+            let mut r = r;
+            while let Some(k) = px.iter().position(|o| !o.intersect(&r).is_empty()) {
+                let o = px.swap_remove(k);
+                r = IRect {
+                    x0: r.x0.min(o.x0),
+                    y0: r.y0.min(o.y0),
+                    x1: r.x1.max(o.x1),
+                    y1: r.y1.max(o.y1),
+                };
+            }
+            px.push(r);
         }
-        let px = IRect::round_out(&d.scale(list.scale))
-            .outset(1)
-            .intersect(&viewport);
         if px.is_empty() {
             return None;
         }
-        Some((px, px == viewport))
+        let whole = px.len() == 1 && px[0] == viewport;
+        px.sort_by_key(|r| (r.y0, r.x0));
+        Some((px, whole))
     }
 
     /// Plans `list` onto pool texture `root` and records the passes into `encoder`. Returns the draw call count.

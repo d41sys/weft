@@ -113,6 +113,9 @@ struct Ctx<'a> {
     scale: f32,
     /// The system draws the materials under the boxes that are one.
     system_materials: bool,
+    /// The person asked for less transparency: a box that blurs what is behind it is an opaque
+    /// colour instead.
+    opaque: bool,
 }
 
 /// What is behind the window: the system's materials, and the one under all of it.
@@ -123,6 +126,9 @@ pub(crate) struct Backdrop {
     pub system: bool,
     /// A material under the whole window.
     pub window: Option<weft_platform::Material>,
+    /// Less transparency was asked for: no blur behind boxes, and the fill of a box that blurs is
+    /// made opaque.
+    pub opaque: bool,
 }
 
 /// The colour a material is when the system draws none.
@@ -153,6 +159,7 @@ pub(crate) fn display_list<S>(
         focus,
         scale,
         system_materials: backdrop.system,
+        opaque: backdrop.opaque,
     };
     let mut cmds = Vec::new();
     let mut clear = paper(dark);
@@ -407,7 +414,7 @@ fn node<S>(
             });
         }
     }
-    if p.backdrop_blur > 0.0 && look.opacity > 0.0 {
+    if p.backdrop_blur > 0.0 && look.opacity > 0.0 && !ctx.opaque {
         // The blurred copy of what is behind the box goes in before the box, shadow and all:
         // a layer of the box's own size that holds no commands.
         cmds.push(Cmd::PushLayer(Layer {
@@ -447,6 +454,12 @@ fn node<S>(
         });
     }
     if let Some(color) = look.fill {
+        // A fill that was meant to be seen through is laid on the page.
+        let color = if ctx.opaque && p.backdrop_blur > 0.0 && color.a < 1.0 {
+            ctx.theme.colors.page.lerp(color.with_alpha(1.0), color.a)
+        } else {
+            color
+        };
         cmds.push(Cmd::Rect {
             rect,
             radii,

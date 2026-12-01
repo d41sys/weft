@@ -1,0 +1,448 @@
+//! Lists and scroll views that tell which rows are built, sticky section headers in a list of ten
+//! thousand rows, bringing an element or a row to the middle of its view on a glide, and what the
+//! wheel does with notches, modifiers and a view inside a view.
+
+use weft::{Align, Cx, El, Mods, Runtime, WheelSettings, col, el, list, text};
+use weft_base::{Color, Point};
+use weft_platform::WheelDelta;
+
+const ROW: f32 = 40.0;
+const VIEW: f32 = 400.0;
+const FRAME: f32 = 1.0 / 60.0;
+
+#[derive(Default)]
+struct Ui {
+    count: usize,
+    /// Every range `on_visible_rows` told.
+    told: Vec<(usize, usize)>,
+}
+
+fn sections(count: usize) -> usize {
+    count.div_ceil(50)
+}
+
+fn view(s: &Ui, _: &Cx) -> El<Ui> {
+    let n = s.count;
+    let rows = list(
+        "l",
+        n,
+        |i| format!("r{i}"),
+        |_: &Ui, _: &Cx, i| {
+            let header = i % 50 == 0;
+            let mut r = col().h(ROW).child(text(format!("row {i}")));
+            if header {
+                // A header covers what passes under it.
+                r = r.fill(Color::rgba8(240, 240, 120, 255));
+            }
+            r
+        },
+    )
+    .on_visible_rows(|s: &mut Ui, r| s.told.push((r.start, r.end)))
+    .sticky_header_rows(sections(n), |k| k * 50);
+    col()
+        .child(col().key("sc").size(300.0, VIEW).scroll_y().child(rows))
+        .child(
+            el().key("to 5000")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_row("l", 5000)),
+        )
+        .child(
+            el().key("to 5000 start")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_to_row("l", 5025, Align::Start)),
+        )
+        .child(
+            el().key("to 7000")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center_row("l", 7000)),
+        )
+        .child(
+            el().key("stop")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.stop_scroll("sc")),
+        )
+}
+
+fn runtime(count: usize) -> Runtime<Ui> {
+    let mut rt = Runtime::new(
+        Ui {
+            count,
+            ..Ui::default()
+        },
+        view,
+        (400.0, 600.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    rt
+}
+
+fn glide_to_rest(rt: &mut Runtime<Ui>) -> usize {
+    let mut frames = 0;
+    while rt.is_animating() && frames < 600 {
+        rt.advance(FRAME);
+        rt.frame();
+        frames += 1;
+    }
+    frames
+}
+
+fn offset(rt: &mut Runtime<Ui>) -> f32 {
+    rt.scroll_offset("sc").unwrap().1
+}
+
+// ---- on_visible_rows ----
+
+#[test]
+fn the_list_tells_which_rows_are_built_and_again_when_they_change() {
+    let mut rt = runtime(10_000);
+    let first = *rt.state().told.first().expect("told once rows were built");
+    assert_eq!(first.0, 0);
+    assert!(
+        first.1 >= (VIEW / ROW) as usize && first.1 < 40,
+        "the view and its overscan, not the list: {first:?}"
+    );
+    let n = rt.state().told.len();
+    rt.frame();
+    rt.frame();
+    assert_eq!(
+        rt.state().told.len(),
+        n,
+        "a frame that changed nothing says nothing"
+    );
+    rt.wheel(150.0, 200.0, 0.0, -4000.0);
+    rt.frame();
+    let last = *rt.state().told.last().unwrap();
+    assert!(
+        last.0 <= 100 && 100 < last.1,
+        "the rows 4000 px down are built: {last:?}"
+    );
+    assert!(rt.state().told.len() > n);
+}
+
+#[test]
+fn a_list_with_no_rows_is_told_as_empty_and_one_that_grows_is_told_again() {
+    let mut rt = runtime(0);
+    assert_eq!(rt.state().told.last(), Some(&(0, 0)));
+    rt.update(|s, _| s.count = 3);
+    rt.frame();
+    assert_eq!(rt.state().told.last(), Some(&(0, 3)));
+}
+
+// ---- sticky headers ----
+
+#[test]
+fn a_header_far_above_the_view_stays_built_and_at_the_top_in_a_list_of_ten_thousand() {
+    let mut rt = runtime(10_000);
+    assert!(rt.press_key("to 5000 start"));
+    rt.frame();
+    // The row at the top is 5025, in the section of header 5000: that row is built although
+    // its place is 25 rows (1000 px) above the view, and is at the top of the view.
+    let top = rt
+        .rect_of("r5000")
+        .expect("the header of the section is built");
+    let sc = rt.rect_of("sc").unwrap();
+    assert!(
+        (top.y - sc.y).abs() < 0.5,
+        "the header is at the top of the view: {top:?} in {sc:?}"
+    );
+    assert!(rt.stats().elements_alive < 300, "{:?}", rt.stats());
+    // Scrolling on in the section keeps the same header there.
+    rt.wheel(150.0, 200.0, 0.0, -ROW * 10.0);
+    rt.frame();
+    let top = rt
+        .rect_of("r5000")
+        .expect("still the header of the section");
+    assert!((top.y - sc.y).abs() < 0.5, "{top:?}");
+    // The header of the section before is not kept.
+    assert!(rt.rect_of("r4950").is_none());
+}
+
+#[test]
+fn the_next_header_pushes_the_one_at_the_top_up_and_takes_its_place() {
+    let mut rt = runtime(10_000);
+    assert!(rt.press_key("to 5000 start"));
+    rt.frame();
+    let sc = rt.rect_of("sc").unwrap();
+    // Row 5025 is at the top. Scrolled on by 24 rows and 20 px, the next header, 5050, is 20 px
+    // from the top: under the header of 5000, which it pushes up by what they overlap.
+    rt.wheel(150.0, 200.0, 0.0, -(24.0 * ROW + 20.0));
+    rt.frame();
+    let pushed = rt.rect_of("r5000").expect("the old header is still built");
+    assert!(
+        pushed.y < sc.y - 1.0 && pushed.y + pushed.h > sc.y - 0.01,
+        "the old header leaves through the top: {pushed:?} from {sc:?}"
+    );
+    let next = rt.rect_of("r5050").expect("the next header is built");
+    assert!(
+        (next.y - (pushed.y + pushed.h)).abs() < 0.6,
+        "it takes the place under it: {next:?} under {pushed:?}"
+    );
+    // Further on, the new header is the one at the top.
+    rt.wheel(150.0, 200.0, 0.0, -ROW * 3.0);
+    rt.frame();
+    let top = rt.rect_of("r5050").unwrap();
+    assert!((top.y - sc.y).abs() < 0.5, "{top:?}");
+}
+
+// ---- Centring ----
+
+#[test]
+fn a_row_that_is_not_built_is_glided_to_and_ends_in_the_middle_of_the_view() {
+    let mut rt = runtime(10_000);
+    assert!(rt.press_key("to 5000"));
+    rt.frame();
+    assert!(rt.is_animating(), "it glides, it does not jump");
+    assert!(offset(&mut rt) < 5000.0 * ROW / 2.0 || offset(&mut rt) == 0.0);
+    let frames = glide_to_rest(&mut rt);
+    assert!(frames > 5 && frames < 400, "{frames} frames");
+    let r = rt.rect_of("r5000").expect("the row is built where it ends");
+    let sc = rt.rect_of("sc").unwrap();
+    let middle = r.y + r.h / 2.0 - sc.y;
+    assert!((middle - VIEW / 2.0).abs() < 1.0, "{r:?} in {sc:?}");
+    assert!(!rt.is_animating());
+}
+
+#[test]
+fn the_glide_goes_toward_the_row_without_going_past_it_and_keeps_its_speed_when_aimed_again() {
+    let mut rt = runtime(10_000);
+    assert!(rt.press_key("to 5000"));
+    let mut seen = Vec::new();
+    for _ in 0..12 {
+        rt.advance(FRAME);
+        rt.frame();
+        seen.push(offset(&mut rt));
+    }
+    assert!(
+        seen.windows(2).all(|w| w[1] > w[0]),
+        "it moves on every frame: {seen:?}"
+    );
+    let step = seen[11] - seen[10];
+    // Aimed at another row further on, it keeps going at the speed it had.
+    assert!(rt.press_key("to 7000"));
+    rt.advance(FRAME);
+    rt.frame();
+    let after = offset(&mut rt) - seen[11];
+    assert!(
+        after > step * 0.8,
+        "the speed carries over: {after} after {step}"
+    );
+    glide_to_rest(&mut rt);
+    let r = rt
+        .rect_of("r7000")
+        .expect("it ends at the row it was last aimed at");
+    let sc = rt.rect_of("sc").unwrap();
+    assert!((r.y + r.h / 2.0 - sc.y - VIEW / 2.0).abs() < 1.0);
+}
+
+#[test]
+fn stopping_a_glide_leaves_the_view_where_it_is() {
+    let mut rt = runtime(10_000);
+    assert!(rt.press_key("to 5000"));
+    for _ in 0..10 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    let at = offset(&mut rt);
+    assert!(at > 0.0 && rt.is_animating());
+    assert!(rt.press_key("stop"));
+    for _ in 0..30 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    assert_eq!(offset(&mut rt), at);
+}
+
+#[test]
+fn the_person_scrolling_takes_the_view_from_a_glide() {
+    let mut rt = runtime(10_000);
+    assert!(rt.press_key("to 5000"));
+    for _ in 0..10 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    let at = offset(&mut rt);
+    rt.wheel(150.0, 200.0, 0.0, -10.0);
+    for _ in 0..30 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    assert!(
+        (offset(&mut rt) - (at + 10.0)).abs() < 0.01,
+        "the wheel's 10 px and no more"
+    );
+}
+
+#[test]
+fn reduced_motion_takes_the_row_to_the_middle_at_once() {
+    let mut rt = runtime(10_000);
+    rt.set_reduced_motion(true);
+    assert!(rt.press_key("to 5000"));
+    rt.frame();
+    rt.advance(FRAME);
+    let r = rt.rect_of("r5000").unwrap();
+    let sc = rt.rect_of("sc").unwrap();
+    assert!((r.y + r.h / 2.0 - sc.y - VIEW / 2.0).abs() < 1.0, "{r:?}");
+}
+
+// ---- Wheel ----
+
+struct Plain {
+    zooms: Vec<(f32, bool)>,
+}
+
+fn wheel_view(_: &Plain, _: &Cx) -> El<Plain> {
+    // A scroll view inside one that claims the wheel for Command, and a view inside a view.
+    col()
+        .key("zoom")
+        .size(300.0, 300.0)
+        .on_wheel(|s: &mut Plain, e| s.zooms.push((e.dy, e.mods.cmd)))
+        .claims_wheel(|m| m.cmd)
+        .child(
+            col().key("outer").size(300.0, 300.0).scroll_y().child(
+                col().h(900.0).child(
+                    col()
+                        .key("inner")
+                        .size(200.0, 200.0)
+                        .scroll_y()
+                        .child(col().h(600.0)),
+                ),
+            ),
+        )
+}
+
+fn plain() -> Runtime<Plain> {
+    let mut rt = Runtime::new(
+        Plain { zooms: Vec::new() },
+        wheel_view,
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    rt
+}
+
+const AT: Point = Point { x: 50.0, y: 50.0 };
+
+#[test]
+fn a_claim_takes_the_wheel_from_the_scroll_view_inside_only_with_the_modifier() {
+    let mut rt = plain();
+    // No modifier: the scroll view inside scrolls, the claimer is not asked.
+    assert!(rt.wheel_with(AT, WheelDelta::Pixels(0.0, -30.0), Mods::default()));
+    assert!(rt.state().zooms.is_empty());
+    assert_eq!(rt.scroll_offset("inner").unwrap().1, 30.0);
+    // With Command: the claimer gets it, and nothing scrolls.
+    let cmd = Mods {
+        cmd: true,
+        ..Mods::default()
+    };
+    assert!(rt.wheel_with(AT, WheelDelta::Pixels(0.0, -30.0), cmd));
+    assert_eq!(rt.state().zooms, [(-30.0, true)]);
+    assert_eq!(rt.scroll_offset("inner").unwrap().1, 30.0);
+    assert_eq!(rt.scroll_offset("outer").unwrap().1, 0.0);
+}
+
+#[test]
+fn a_view_that_cannot_move_gives_the_wheel_to_the_view_around_it() {
+    let mut rt = plain();
+    // The inner view is 400 px from its end: 500 px takes it there, the rest goes outside.
+    rt.wheel_with(AT, WheelDelta::Pixels(0.0, -400.0), Mods::default());
+    assert_eq!(rt.scroll_offset("inner").unwrap().1, 400.0);
+    assert!(rt.wheel_with(AT, WheelDelta::Pixels(0.0, -100.0), Mods::default()));
+    assert_eq!(rt.scroll_offset("inner").unwrap().1, 400.0);
+    assert_eq!(rt.scroll_offset("outer").unwrap().1, 100.0);
+}
+
+#[test]
+fn a_notch_is_as_far_as_the_app_or_else_the_system_says_and_a_trackpad_is_not_a_notch() {
+    let mut rt = plain();
+    let notch = |rt: &mut Runtime<Plain>| {
+        let before = rt.scroll_offset("inner").unwrap().1;
+        rt.wheel_with(AT, WheelDelta::Notches(0.0, -1.0), Mods::default());
+        rt.scroll_offset("inner").unwrap().1 - before
+    };
+    assert_eq!(notch(&mut rt), 120.0, "120 px when nothing says");
+    // The system says 5 lines of 40 px.
+    rt.set_system(weft::SystemSettings {
+        wheel_lines: Some(5.0),
+        ..Default::default()
+    });
+    assert_eq!(notch(&mut rt), 200.0);
+    // The app's own setting wins over the system's.
+    rt.set_wheel(WheelSettings {
+        notch: Some(50.0),
+        glide: false,
+    });
+    assert_eq!(notch(&mut rt), 50.0);
+    // Pixels are pixels.
+    let before = rt.scroll_offset("inner").unwrap().1;
+    rt.wheel_with(AT, WheelDelta::Pixels(0.0, -7.0), Mods::default());
+    assert_eq!(rt.scroll_offset("inner").unwrap().1 - before, 7.0);
+}
+
+#[test]
+fn with_glide_on_notches_add_up_and_the_view_eases_to_where_they_end_but_a_trackpad_does_not() {
+    let mut rt = plain();
+    rt.set_wheel(WheelSettings {
+        notch: Some(100.0),
+        glide: true,
+    });
+    rt.wheel_with(AT, WheelDelta::Notches(0.0, -1.0), Mods::default());
+    rt.wheel_with(AT, WheelDelta::Notches(0.0, -1.0), Mods::default());
+    assert_eq!(rt.scroll_offset("inner").unwrap().1, 0.0, "not there yet");
+    assert!(rt.is_animating());
+    let mut last = 0.0;
+    for _ in 0..300 {
+        if !rt.is_animating() {
+            break;
+        }
+        rt.advance(FRAME);
+        rt.frame();
+        let at = rt.scroll_offset("inner").unwrap().1;
+        assert!(at >= last && at <= 200.0 + 0.01, "no overshoot: {at}");
+        last = at;
+    }
+    assert_eq!(last, 200.0, "two notches of 100 px, together");
+    // A trackpad is moved at once.
+    rt.wheel_with(AT, WheelDelta::Pixels(0.0, -50.0), Mods::default());
+    assert_eq!(rt.scroll_offset("inner").unwrap().1, 250.0);
+}
+
+// ---- An element in a view that is not a list ----
+
+struct Stack;
+
+fn stack(_: &Stack, _: &Cx) -> El<Stack> {
+    col()
+        .child(
+            col()
+                .key("v")
+                .size(200.0, 200.0)
+                .scroll_y()
+                .children((0..30).map(|i| el().key(format!("i{i}")).h(50.0))),
+        )
+        .child(
+            el().key("go")
+                .size(10.0, 10.0)
+                .on_press_with(|_, a| a.scroll_center("i20")),
+        )
+}
+
+#[test]
+fn an_element_is_glided_to_the_middle_of_its_view() {
+    let mut rt = Runtime::new(Stack, stack, (300.0, 400.0), 1.0, false);
+    rt.frame();
+    assert!(rt.press_key("go"));
+    for _ in 0..400 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    let r = rt.rect_of("i20").unwrap();
+    let v = rt.rect_of("v").unwrap();
+    assert!(
+        (r.y + r.h / 2.0 - v.y - 100.0).abs() < 0.5,
+        "{r:?} is in the middle of {v:?}"
+    );
+}

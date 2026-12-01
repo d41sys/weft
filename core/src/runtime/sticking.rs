@@ -11,7 +11,10 @@ impl<S: 'static> Runtime<S> {
     pub(super) fn update_sticky(&mut self) -> bool {
         let count = self.nodes.len();
         let mut sticky = Vec::new();
-        for n in &self.nodes {
+        for (li, n) in self.nodes.iter().enumerate() {
+            if let Some(id) = self.section_header(li) {
+                sticky.push(id);
+            }
             if n.leaving {
                 continue;
             }
@@ -46,6 +49,21 @@ impl<S: 'static> Runtime<S> {
         moved
     }
 
+    /// The node of the section header of the list `li` that governs the top of its view, when the
+    /// list has headers (`sticky_header_rows`) and the row is built.
+    fn section_header(&self, li: usize) -> Option<crate::keep::NodeId> {
+        let n = &self.nodes[li];
+        if n.leaving {
+            return None;
+        }
+        let headers = n.props.list.as_ref()?.headers.as_deref()?;
+        let st = n.list.as_deref()?;
+        let (v0, _) = self.view_span(li);
+        let row = headers.row_of(headers.governing(st.heights.row_at(v0))?);
+        let k = st.child_of(row)?;
+        Some(self.nodes[*n.children.get(k)?].id)
+    }
+
     /// How far down from its place the node `i` is kept: as far as the scrolling has taken
     /// its place above the top of the view, and no further than the bottom of its parent.
     fn sticky_nudge(&self, i: usize) -> f32 {
@@ -75,6 +93,24 @@ impl<S: 'static> Runtime<S> {
             let p = &self.nodes[parent];
             let end = f64::from(p.rect.y + p.rect.h - p.border[2]) + shifts - p.shift.1 - top;
             nudge = nudge.min((end - (node_top + f64::from(n.rect.h))).max(0.0));
+        }
+        // A section header does not go past the next one: it is pushed up as that comes.
+        let list = &self.nodes[parent];
+        if let (Some(l), Some(headers)) = (
+            list.list.as_deref(),
+            list.props.list.as_ref().and_then(|s| s.headers.as_deref()),
+        ) && let Some(&row) = list
+            .children
+            .iter()
+            .position(|&c| c == i)
+            .and_then(|k| l.idx.get(k))
+            && let Some(at) = headers.governing(row)
+            && headers.row_of(at) == row
+            && at + 1 < headers.count
+        {
+            let next = headers.row_of(at + 1).min(l.heights.len());
+            let room = l.heights.offset(next) - l.heights.offset(row) - f64::from(n.rect.h);
+            nudge = nudge.min(room.max(0.0));
         }
         nudge as f32
     }

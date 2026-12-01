@@ -586,6 +586,38 @@ fn hover_of(accent: Color, on_accent: Color) -> Color {
     accent.mix(away, 0.12)
 }
 
+/// `color` moved toward black or white (the one the surfaces are further from) until it has
+/// contrast `floor` against every one of `surfaces`, as little as that takes. Alpha is left.
+fn raise(color: Color, surfaces: &[Color], floor: f32) -> Color {
+    let worst = |c: Color| {
+        surfaces
+            .iter()
+            .map(|s| c.contrast(*s))
+            .fold(f32::INFINITY, f32::min)
+    };
+    if worst(color) >= floor {
+        return color;
+    }
+    let light = surfaces.iter().map(ColorExt::luminance).sum::<f32>() / surfaces.len() as f32;
+    let end = if light > 0.18 {
+        Color::rgba8(0, 0, 0, 255)
+    } else {
+        Color::rgba8(255, 255, 255, 255)
+    };
+    let alpha = color.a;
+    // The contrast grows along the way to the end: the least step that gets there.
+    let (mut lo, mut hi) = (0.0_f32, 1.0_f32);
+    for _ in 0..24 {
+        let mid = (lo + hi) / 2.0;
+        if worst(color.with_alpha(1.0).mix(end, mid)) >= floor {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    color.with_alpha(1.0).mix(end, hi).with_alpha(alpha)
+}
+
 impl Theme {
     pub fn light() -> Theme {
         let hex = Color::hex;
@@ -723,6 +755,58 @@ impl Theme {
         c.accent_hover = hover_of(accent, c.on_accent);
         c.focus_ring = accent.with_alpha(c.focus_ring.a);
         c.selection = accent.with_alpha(c.selection.a);
+        self
+    }
+
+    /// The same theme with every size of text, and the height of its lines, `scale` times what
+    /// it is: for a person who asked the system for larger (or smaller) text. Lengths that are not
+    /// text (spacing, radii) stay.
+    pub fn with_text_scale(mut self, scale: f32) -> Theme {
+        let by = |t: &mut TextSize| {
+            t.size *= scale;
+            t.line *= scale;
+        };
+        let ty = &mut self.text;
+        for t in [&mut ty.xs, &mut ty.sm, &mut ty.md, &mut ty.lg, &mut ty.xl] {
+            by(t);
+        }
+        ty.menu *= scale;
+        ty.select *= scale;
+        ty.tooltip *= scale;
+        let p = &mut self.prose;
+        for t in [
+            &mut p.h1, &mut p.h2, &mut p.h3, &mut p.h4, &mut p.h5, &mut p.h6,
+        ] {
+            by(t);
+        }
+        if let Some(t) = p.cell_text.as_mut() {
+            by(t);
+        }
+        self
+    }
+
+    /// The same theme with its text and its lines raised to a floor of contrast against the
+    /// surfaces they are on: text to 7 (the AAA level), lines to 4.5, the ring of the focus to
+    /// 3. A colour moves toward black or white, whichever the surfaces are further from, and no
+    /// further than it has to; a colour that is above its floor is left as it is.
+    pub fn more_contrast(mut self) -> Theme {
+        let c = &mut self.colors;
+        let surfaces = [c.page, c.raised, c.sunken, c.overlay];
+        for t in [
+            &mut c.text_strong,
+            &mut c.text_body,
+            &mut c.text_muted,
+            &mut c.text_faint,
+        ] {
+            *t = raise(*t, &surfaces, 7.0);
+        }
+        for l in [&mut c.line, &mut c.line_strong] {
+            let a = l.a;
+            *l = raise(l.with_alpha(1.0), &surfaces, 4.5).with_alpha(a.max(0.9));
+        }
+        let ring = c.focus_ring.a;
+        c.focus_ring =
+            raise(c.focus_ring.with_alpha(1.0), &surfaces, 3.0).with_alpha(ring.max(0.8));
         self
     }
 

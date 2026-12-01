@@ -15,8 +15,10 @@
 //! layout, where `f32` would blur it.
 
 use std::collections::HashSet;
+use std::ops::Range;
 use std::rc::Rc;
 
+use crate::act::Act;
 use crate::cx::Cx;
 use crate::el::{El, Key, Role, col};
 use crate::keep::NodeId;
@@ -82,6 +84,38 @@ impl RowBudget {
 /// How far past the view rows are built, in px, unless the list says otherwise.
 pub(crate) const OVERSCAN: f32 = 240.0;
 
+/// Told which rows of a list are built (`El::on_visible_rows`).
+pub(crate) type RowsHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Range<usize>)>;
+
+/// The rows of a list that are section headers (`El::sticky_header_rows`): how many there are,
+/// and the row of each, in the order of the list.
+pub(crate) struct Headers {
+    pub count: usize,
+    pub row: Rc<dyn Fn(usize) -> usize>,
+}
+
+impl Headers {
+    /// The header (counted from 0) that governs `row`: the last one at or before it. `None`
+    /// for the rows before the first header. Asks `O(log count)` rows of the app.
+    pub fn governing(&self, row: usize) -> Option<usize> {
+        let (mut lo, mut hi) = (0, self.count);
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            if (self.row)(mid) <= row {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        lo.checked_sub(1)
+    }
+
+    /// The row of header `k`.
+    pub fn row_of(&self, k: usize) -> usize {
+        (self.row)(k)
+    }
+}
+
 /// What a `list` element asks for.
 pub(crate) struct ListSpec<S> {
     pub count: usize,
@@ -94,6 +128,10 @@ pub(crate) struct ListSpec<S> {
     /// For assistive tools: how many of the rows are items, and which item (counted from 0)
     /// row `i` is, `None` for a row that is not one (a heading, a day's divider).
     pub items: Option<(usize, Rc<dyn Fn(usize) -> Option<usize>>)>,
+    /// Told the range of rows that are built, when it changes.
+    pub on_rows: Option<RowsHandler<S>>,
+    /// The rows that stay at the top of the view while their section goes by.
+    pub headers: Option<Rc<Headers>>,
 }
 
 impl<S> Clone for ListSpec<S> {
@@ -106,6 +144,8 @@ impl<S> Clone for ListSpec<S> {
             overscan: self.overscan,
             row_text: self.row_text.clone(),
             items: self.items.clone(),
+            on_rows: self.on_rows.clone(),
+            headers: self.headers.clone(),
         }
     }
 }
@@ -162,6 +202,8 @@ pub fn list<S, K: Into<Key>>(
         overscan: OVERSCAN,
         row_text: None,
         items: None,
+        on_rows: None,
+        headers: None,
     });
     e
 }
@@ -209,12 +251,54 @@ impl<S> El<S> {
         self
     }
 
+    /// Runs with the range of rows a `list` has built (the rows in view and the overscan around
+    /// them, `first..last`), when it is not the range it was last told: once the list has rows,
+    /// and after each frame that moved them, by scrolling, a jump or rows coming and going. For
+    /// a search that follows the conversation, a "jump to latest" button that hides when the
+    /// last row is built, a count of what is read. The range is of rows, not of items
+    /// (`a11y_items`); it is empty for a list with no rows.
+    #[track_caller]
+    pub fn on_visible_rows(self, handler: impl Fn(&mut S, Range<usize>) + 'static) -> Self {
+        self.on_visible_rows_with(move |s, _, r| handler(s, r))
+    }
+
+    /// `on_visible_rows`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_visible_rows_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, Range<usize>) + 'static,
+    ) -> Self {
+        self.list_spec().on_rows = Some(Rc::new(handler));
+        self
+    }
+
+    /// Rows of a `list` that are section headers: `count` of them, `row(k)` the row of header
+    /// `k`, rising with `k`. The header of the section at the top of the view stays at the top
+    /// of the scroll view while the rows of its section go by, until the next header comes up
+    /// and takes its place, the way `sticky_top` does for a header in a column that is built
+    /// whole. The header is kept built when its row is far above the view (the list builds only
+    /// the rows near it), so it stays in a list of any length. The row needs a fill of its own
+    /// to hide what passes under it. `row` is asked `O(log count)` times a frame, so it must be
+    /// cheap.
+    #[track_caller]
+    pub fn sticky_header_rows(
+        mut self,
+        count: usize,
+        row: impl Fn(usize) -> usize + 'static,
+    ) -> Self {
+        self.list_spec().headers = Some(Rc::new(Headers {
+            count,
+            row: Rc::new(row),
+        }));
+        self
+    }
+
     #[track_caller]
     fn list_spec(&mut self) -> &mut ListSpec<S> {
         self.p()
             .list
             .as_mut()
-            .expect("`estimate`, `overscan`, `row_text` and `a11y_items` are for the element `list(..)` made")
+            .expect("`estimate`, `overscan`, `row_text`, `a11y_items`, `on_visible_rows` and `sticky_header_rows` are for the element `list(..)` made")
     }
 }
 
@@ -500,6 +584,12 @@ pub(crate) struct ListState {
     /// A row outside the run that is built because it has the focus.
     pub pinned: Option<usize>,
     pub pinned_id: Option<NodeId>,
+    /// The section header kept built above the run, so that it can stay at the top of the view
+    /// (`sticky_header_rows`), and its node.
+    pub header: Option<usize>,
+    pub header_id: Option<NodeId>,
+    /// The range of rows `on_visible_rows` was last told.
+    pub told: Option<(usize, usize)>,
     /// The row of each child of the node, in order.
     pub idx: Vec<usize>,
     /// The rows among `idx` that are placeholders: they take the height the list guesses for them

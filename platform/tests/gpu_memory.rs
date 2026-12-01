@@ -12,6 +12,7 @@ const SIZE: (u32, u32) = (320, 240);
 struct Rig {
     device: wgpu::Device,
     queue: wgpu::Queue,
+    texture: wgpu::Texture,
     target: wgpu::TextureView,
     fonts: FontSystem,
     renderer: Renderer,
@@ -26,26 +27,26 @@ fn rig() -> Option<Rig> {
     let (device, queue) =
         pollster::block_on(adapter.request_device(&Default::default())).expect("a device");
     let format = wgpu::TextureFormat::Rgba8Unorm;
-    let target = device
-        .create_texture(&wgpu::TextureDescriptor {
-            label: Some("test target"),
-            size: wgpu::Extent3d {
-                width: SIZE.0,
-                height: SIZE.1,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            view_formats: &[],
-        })
-        .create_view(&Default::default());
+    let texture = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("test target"),
+        size: wgpu::Extent3d {
+            width: SIZE.0,
+            height: SIZE.1,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        view_formats: &[],
+    });
+    let target = texture.create_view(&Default::default());
     let renderer = Renderer::new(&device, &queue, format);
     Some(Rig {
         device,
         queue,
+        texture,
         target,
         fonts: FontSystem::new(),
         renderer,
@@ -106,6 +107,53 @@ impl Rig {
         )
     }
 
+    /// The pixels of the target as the frames so far left them.
+    fn shown(&self) -> Vec<u8> {
+        let row = SIZE.0 * 4;
+        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("test readback"),
+            size: u64::from(row * SIZE.1),
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+        encoder.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture: &self.texture,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(row),
+                    rows_per_image: Some(SIZE.1),
+                },
+            },
+            wgpu::Extent3d {
+                width: SIZE.0,
+                height: SIZE.1,
+                depth_or_array_layers: 1,
+            },
+        );
+        self.queue.submit(Some(encoder.finish()));
+        buffer.slice(..).map_async(wgpu::MapMode::Read, |_| {});
+        self.device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("poll");
+        let data = buffer
+            .slice(..)
+            .get_mapped_range()
+            .expect("mapped")
+            .to_vec();
+        buffer.unmap();
+        data
+    }
+
     fn picture(&mut self, l: &DisplayList) -> Vec<u8> {
         self.renderer
             .render_to_image(&self.device, &self.queue, &mut self.fonts, l)
@@ -150,4 +198,61 @@ fn a_trim_before_any_frame_and_twice_in_a_row_is_harmless() {
     rig.renderer.trim_idle();
     assert_eq!(rig.renderer.usage().pool_textures, 1);
     rig.draw(&flat(50.0));
+}
+
+/// Squares in the corners, each in `colors`.
+fn corners(colors: [Color; 3]) -> DisplayList {
+    let square = |x: f32, y: f32, color: Color| Cmd::Rect {
+        rect: Rect::new(x, y, 30.0, 30.0),
+        radii: Radii::ZERO,
+        paint: Paint::Solid(color),
+    };
+    list(vec![
+        square(10.0, 10.0, colors[0]),
+        square(280.0, 10.0, colors[1]),
+        square(140.0, 200.0, colors[2]),
+    ])
+}
+
+#[test]
+fn changes_far_apart_are_drawn_in_their_own_rectangles_and_leave_the_picture_whole() {
+    let Some(mut rig) = rig() else { return };
+    let (a, b) = (
+        Color::new(0.2, 0.4, 0.8, 1.0),
+        Color::new(0.9, 0.5, 0.1, 1.0),
+    );
+    rig.draw(&corners([a, a, a]));
+    // The first and the last change; the one between does not.
+    let next = corners([b, a, b]);
+    let stats = rig.draw(&next);
+    assert_eq!(stats.damage_rects, 2, "{stats:?}");
+    let damage = stats.damage.expect("something was drawn");
+    assert!(
+        damage.w > 100.0 && damage.h > 150.0,
+        "bound together they reach across the window: {damage:?}"
+    );
+    // What the two passes left is what a whole frame draws.
+    assert_eq!(rig.shown(), rig.picture(&next));
+    // And a change in one place is one rectangle.
+    let stats = rig.draw(&corners([a, a, b]));
+    assert_eq!(stats.damage_rects, 1, "{stats:?}");
+    assert_eq!(rig.shown(), rig.picture(&corners([a, a, b])));
+}
+
+#[test]
+fn giving_back_everything_a_hidden_window_holds_leaves_nothing_and_the_frame_after_is_whole() {
+    let Some(mut rig) = rig() else { return };
+    rig.draw(&layered(10.0));
+    assert!(rig.renderer.usage().pool_textures >= 2);
+    rig.renderer.release();
+    assert_eq!(
+        rig.renderer.usage(),
+        weft_gfx::GpuUse::default(),
+        "no texture is held"
+    );
+    // The window is shown again: the first frame is the whole picture, as a first frame is.
+    let want = rig.picture(&layered(40.0));
+    let stats = rig.draw(&layered(40.0));
+    assert_eq!(stats.damage_rects, 1);
+    assert_eq!(rig.shown(), want);
 }

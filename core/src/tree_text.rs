@@ -195,13 +195,17 @@ fn write_node(node: &Map<String, Value>, depth: usize, out: &mut String) {
         }
     }
     if let Some(l) = node.get("list") {
-        match numbers(l, &["count", "first", "last"], &["pinned"]) {
+        match numbers(l, &["count", "first", "last"], &["pinned", "header"]) {
             Some(n) => {
                 out.push_str(" ls=");
                 out.push_str(&n);
                 if let Some(p) = l.get("pinned") {
                     out.push_str(" pin=");
                     out.push_str(&p.to_string());
+                }
+                if let Some(h) = l.get("header") {
+                    out.push_str(" hdr=");
+                    out.push_str(&h.to_string());
                 }
             }
             None => rest.push("list"),
@@ -413,6 +417,14 @@ fn read_node(body: &str) -> Result<Map<String, Value>, String> {
                             l.insert("pinned".into(), value);
                         }
                     }
+                    "hdr" => {
+                        let list = node
+                            .entry("list")
+                            .or_insert_with(|| Value::Object(Map::new()));
+                        if let Value::Object(l) = list {
+                            l.insert("header".into(), value);
+                        }
+                    }
                     _ => {
                         node.insert(long(name).to_string(), value);
                     }
@@ -455,7 +467,7 @@ mod tests {
     use serde_json::json;
 
     /// Short names that mean something besides a field of [`FIELDS`].
-    const RESERVED: &[&str] = &["sc", "end", "ls", "pin"];
+    const RESERVED: &[&str] = &["sc", "end", "ls", "pin", "hdr"];
 
     fn sample() -> Value {
         json!({
