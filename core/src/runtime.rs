@@ -62,6 +62,7 @@ mod system;
 mod timing;
 mod tips;
 mod windowing;
+mod zooming;
 
 use app::App;
 pub use app::AppRequest;
@@ -96,6 +97,8 @@ struct Press {
     pick: Option<dragging::Pick>,
     /// The handle of a resizable area the button went down on.
     grip: Option<dragging::Grip>,
+    /// The `picture_view` the button went down on, which a move of the pointer drags.
+    pan: Option<dragging::Pan>,
     /// The keys held when it went down.
     mods: Mods,
 }
@@ -237,6 +240,8 @@ pub struct Runtime<S> {
     typed: (String, f64),
     /// Files being dragged over the window.
     file_drag: Option<filing::FileDrag>,
+    /// The element a pinch or a rotation that is going began on.
+    gesturing: Option<NodeId>,
     /// Where the answer of a file panel goes.
     file_handler: Option<Rc<dyn Fn(&mut S, &mut Act, &FileChoice)>>,
     /// The answers of file panels on their way in.
@@ -370,6 +375,7 @@ impl<S: 'static> Runtime<S> {
             tip: None,
             typed: (String::new(), 0.0),
             file_drag: None,
+            gesturing: None,
             file_handler: None,
             choices: Arc::new(Choices::new()),
             panels: Vec::new(),
@@ -644,6 +650,8 @@ impl<S: 'static> Runtime<S> {
         if self.scale != scale {
             self.scale = scale;
             self.view_stale |= self.view_reads & READ_SCALE != 0;
+            // The pictures drawn are wanted at more (or fewer) pixels, with no layout to say so.
+            self.fit_pictures();
         }
         self.list = None;
     }
@@ -952,6 +960,7 @@ impl<S: 'static> Runtime<S> {
         self.follow(&path);
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
+        self.zoom_drag(p);
         self.grip_drag(p);
         self.field_drag(p);
         self.select_drag(p);
@@ -1072,6 +1081,7 @@ impl<S: 'static> Runtime<S> {
             clicks,
             mods,
             double: double.map(|i| self.nodes[i].id),
+            pan: self.zoom_press(&path, p),
             pick: pick.and_then(|i| {
                 Some(dragging::Pick {
                     id: self.nodes[i].id,
@@ -1141,6 +1151,14 @@ impl<S: 'static> Runtime<S> {
             self.click_count = clicks;
             self.act(|s, a| h(s, a));
             self.click_count = 1;
+            ran = true;
+        }
+        // A double click on a `picture_view` zooms in or out.
+        if clicks == 2
+            && let Some(pan) = press.pan
+            && path.iter().any(|&i| self.nodes[i].id == pan.id)
+        {
+            self.zoom_double(pan.id, p);
             ran = true;
         }
         ran
@@ -1274,6 +1292,12 @@ impl<S: 'static> Runtime<S> {
         if context::is_context_key(ev) {
             return self.context_key(focus);
         }
+        if let Some(i) = focus
+            && !self.nodes[i].props.disabled
+            && self.zoom_key(i, ev)
+        {
+            return true;
+        }
         if ev.mods.cmd && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.shift {
             match ev.key.to_ascii_lowercase().as_str() {
                 "c" => return self.copy_selected(false),
@@ -1401,6 +1425,10 @@ impl<S: 'static> Runtime<S> {
                 Request::Pacing(p) => self.set_pacing(p),
                 Request::Copy(text) => self.copy(text),
                 Request::CopyRich(item) => self.copy_item(*item),
+                Request::CopyPicture(picture) => {
+                    self.copy_picture(&picture);
+                }
+                Request::Zoom(key, scale) => self.zoom_request(key, scale),
                 Request::CopySelection { markdown } => {
                     self.copy_selected(markdown);
                 }
@@ -2095,6 +2123,14 @@ impl<S: 'static> Runtime<S> {
         {
             obj.insert("drop_over".into(), json!(true));
         }
+        if p.zoom.is_some() {
+            let z = self.drawn_zoom(i);
+            obj.insert("zoom".into(), json!(z.scale));
+            if z.x != 0.0 || z.y != 0.0 {
+                obj.insert("pan_x".into(), json!(z.x));
+                obj.insert("pan_y".into(), json!(z.y));
+            }
+        }
         let r = if to_window.is_identity() {
             rect
         } else {
@@ -2269,6 +2305,7 @@ impl<S: 'static> Runtime<S> {
                 self.sync_pictures();
                 self.stamp_lists();
                 self.layout();
+                self.fit_pictures();
                 self.layout_stale = false;
                 self.targets_stale = true;
                 self.list = None;

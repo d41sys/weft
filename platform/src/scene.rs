@@ -27,6 +27,7 @@ use crate::dock::{self, StatusItem};
 use crate::drive::{Drive, Turn};
 use crate::frames::{FrameClock, Pacing};
 use crate::front::{self, WindowState};
+use crate::gesture::{self, GestureEvent, Touches};
 use crate::gpu::{Gpu, Surf};
 use crate::idle::IdleTrim;
 use crate::input;
@@ -207,6 +208,13 @@ pub trait Scene {
     /// How frames are paced; asked again after each frame, so a change takes effect at once.
     fn pacing(&self) -> Pacing {
         Pacing::default()
+    }
+
+    /// A step of a pinch, a rotation or a smart zoom at `event.at` (see `GestureEvent`). True
+    /// when an element took it, which a window that scrolls for a pinch (a page) takes as the
+    /// word that the pinch was used.
+    fn gesture(&mut self, _event: &GestureEvent) -> bool {
+        false
     }
 
     /// Files from another program are being dragged over the window, named by `paths`, and
@@ -554,6 +562,8 @@ struct Win {
     /// scene was told of a context click, and the release that follows is not a release of the
     /// primary button.
     secondary: bool,
+    /// The fingers on a touch screen, which two of make a pinch and a rotation.
+    touches: Touches,
     /// Where an input method was last told text goes; `None` while it is off.
     ime: Option<Rect>,
     /// When the window next gives back its spare GPU memory.
@@ -1284,6 +1294,7 @@ impl Host {
             released: false,
             last_click: None,
             secondary: false,
+            touches: Touches::default(),
             ime: None,
             trim: IdleTrim::default(),
             marked: false,
@@ -1991,6 +2002,39 @@ impl ApplicationHandler<HostEvent> for Host {
                     .borrow_mut()
                     .wheel_input(win.pointer, delta, win.mods);
                 win.after_input();
+            }
+            // The Mac's trackpad. The window library moves the pointer first, so `win.pointer`
+            // is where the fingers are.
+            WindowEvent::PinchGesture { delta, phase, .. } => {
+                if let Some(ev) = gesture::trackpad_pinch(delta, phase, win.pointer) {
+                    win.scene.borrow_mut().gesture(&ev);
+                    win.after_input();
+                }
+            }
+            WindowEvent::RotationGesture { delta, phase, .. } => {
+                if let Some(ev) = gesture::trackpad_rotation(delta, phase, win.pointer) {
+                    win.scene.borrow_mut().gesture(&ev);
+                    win.after_input();
+                }
+            }
+            WindowEvent::DoubleTapGesture { .. } => {
+                let ev = GestureEvent::smart_zoom(win.pointer);
+                win.scene.borrow_mut().gesture(&ev);
+                win.after_input();
+            }
+            // Fingers on a touch screen (or a page): two of them are a pinch and a rotation.
+            WindowEvent::Touch(touch) => {
+                let at = Point::new(
+                    touch.location.x as f32 / win.scale,
+                    touch.location.y as f32 / win.scale,
+                );
+                let events = win.touches.touch(touch.id, touch.phase, at);
+                if !events.is_empty() {
+                    for ev in &events {
+                        win.scene.borrow_mut().gesture(ev);
+                    }
+                    win.after_input();
+                }
             }
             WindowEvent::ModifiersChanged(m) => win.mods = mods(m.state()),
             WindowEvent::KeyboardInput { event, .. } => {

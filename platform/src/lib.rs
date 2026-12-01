@@ -69,6 +69,7 @@ mod drive;
 mod files;
 mod frames;
 mod front;
+mod gesture;
 mod gpu;
 mod hotkey;
 mod idle;
@@ -108,6 +109,7 @@ pub use files::{
 };
 pub use frames::{Pacing, Vsync};
 pub use front::{Step, WindowState, steps};
+pub use gesture::{GestureEvent, GestureKind, GesturePhase};
 pub use hotkey::{HotKey, register_hotkey};
 pub use lifetime::{Lifetime, QuitReason};
 pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};

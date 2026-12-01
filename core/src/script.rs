@@ -79,6 +79,12 @@
 //! replace-word bio teh the  # puts `the` in the place of the marked word `teh`, as one change
 //! expect-clipboard Hello    # what Act::copy put on the (in-memory) clipboard; `\n`, `\t` and
 //!                           # `\\` in the text stand for a new line, a tab and a backslash
+//! expect-clipboard-image 2000 1500   # what a copy put on the clipboard is a picture this size
+//! pinch 200 150 1.5         # a pinch at that place that grows by that factor (`0.5` is a
+//!                           # pinch in), from its first finger down to its last up; fails when no
+//!                           # `picture_view` or `on_gesture` element is there
+//! rotate 200 150 30         # a rotation by that many degrees, clockwise
+//! smart-zoom 200 150        # the two-finger double tap of a Mac's trackpad
 //! expect-clipboard-html <ul>  # the HTML that a copy put on the clipboard has this in it
 //! expect-missing dialog     # no element has this key
 //! expect-idle               # nothing asks for a frame: nothing changed and nothing moves, so a
@@ -136,7 +142,8 @@
 //! `expect <key> <field> <op> <value>`: `field` is one of `text label role checked focused hovered
 //! disabled x y w h`, for an overlay `overlay` (a flag) and `side` (the side of its anchor it is
 //! on: `bottom top right left`; text), for an element with `on_drop` `drop_over` (a flag: files
-//! are dragged over it), `tooltip` (the text the element shows after a wait), or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
+//! are dragged over it), for a `picture_view` `zoom` (a number: 1 is the fit) and `pan_x pan_y`
+//! (how far its picture is from the middle), `tooltip` (the text the element shows after a wait), or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
 //! far it can go) and `at_end` (a flag), or, for a text field, `value placeholder preedit`
 //! (text), `selection` (the two positions it is between, as `2,5`), `caret` (a number: where it
 //! is) and `read_only multiline masked` (flags); positions count graphemes. A masked field has
@@ -195,7 +202,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use weft_gfx::{RgbaImage, encode_png};
 
-use crate::{KeyEvent, Mods, Runtime, SchemeChoice, tree_text};
+use crate::{GestureEvent, GesturePhase, KeyEvent, Mods, Runtime, SchemeChoice, tree_text};
 
 mod shell_steps;
 
@@ -372,6 +379,9 @@ enum Field {
     Tooltip,
     Overlay,
     DropOver,
+    Zoom,
+    PanX,
+    PanY,
 }
 
 impl Field {
@@ -407,6 +417,9 @@ impl Field {
             "tooltip" => Field::Tooltip,
             "overlay" => Field::Overlay,
             "drop_over" => Field::DropOver,
+            "zoom" => Field::Zoom,
+            "pan_x" => Field::PanX,
+            "pan_y" => Field::PanY,
             _ => return None,
         })
     }
@@ -483,6 +496,10 @@ enum Cmd {
     Up(f32, f32),
     Drag(f32, f32, f32, f32),
     Wheel(f32, f32, f32, f32),
+    Pinch(f32, f32, f32),
+    Rotate(f32, f32, f32),
+    SmartZoom(f32, f32),
+    ExpectClipboardImage(u32, u32),
     Scroll(String, f32, f32),
     ScrollToEnd(String),
     Key(KeyEvent),
@@ -762,6 +779,27 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
         }
         "wheel" => {
             let c = Cmd::Wheel(w.num("x")?, w.num("y")?, w.num("dx")?, w.num("dy")?);
+            w.end()?;
+            c
+        }
+        "pinch" | "rotate" => {
+            let (x, y, v) = (w.num("x")?, w.num("y")?, w.num("a factor or degrees")?);
+            w.end()?;
+            if name == "pinch" {
+                Cmd::Pinch(x, y, v)
+            } else {
+                Cmd::Rotate(x, y, v)
+            }
+        }
+        "smart-zoom" => {
+            let c = Cmd::SmartZoom(w.num("x")?, w.num("y")?);
+            w.end()?;
+            c
+        }
+        "expect-clipboard-image" => {
+            let size =
+                |w: &mut Words, what: &str| -> Result<u32, String> { Ok(w.index(what)? as u32) };
+            let c = Cmd::ExpectClipboardImage(size(&mut w, "a width")?, size(&mut w, "a height")?);
             w.end()?;
             c
         }
@@ -1175,7 +1213,10 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::MaxX
         | Field::MaxY
         | Field::Caret
-        | Field::Length => Want::Num(
+        | Field::Length
+        | Field::Zoom
+        | Field::PanX
+        | Field::PanY => Want::Num(
             value
                 .parse::<f32>()
                 .ok()
@@ -1324,6 +1365,46 @@ fn execute<S: 'static>(
         }
         Cmd::Wheel(x, y, dx, dy) => {
             rt.wheel(*x, *y, *dx, *dy);
+        }
+        Cmd::Pinch(x, y, factor) => {
+            let at = weft_base::Point::new(*x, *y);
+            let begin = GestureEvent::pinch(GesturePhase::Begin, at, 1.0);
+            let step = GestureEvent::pinch(GesturePhase::Update, at, *factor);
+            let end = GestureEvent::pinch(GesturePhase::End, at, 1.0);
+            let took = rt.gesture(&begin);
+            rt.gesture(&step);
+            rt.gesture(&end);
+            if !took {
+                return Err(format!("nothing at {x} {y} takes a pinch"));
+            }
+        }
+        Cmd::Rotate(x, y, degrees) => {
+            let at = weft_base::Point::new(*x, *y);
+            let took = rt.gesture(&GestureEvent::rotate(GesturePhase::Begin, at, 0.0));
+            rt.gesture(&GestureEvent::rotate(GesturePhase::Update, at, *degrees));
+            rt.gesture(&GestureEvent::rotate(GesturePhase::End, at, 0.0));
+            if !took {
+                return Err(format!("nothing at {x} {y} takes a rotation"));
+            }
+        }
+        Cmd::SmartZoom(x, y) => {
+            if !rt.gesture(&GestureEvent::smart_zoom(weft_base::Point::new(*x, *y))) {
+                return Err(format!("nothing at {x} {y} takes a smart zoom"));
+            }
+        }
+        Cmd::ExpectClipboardImage(w, h) => {
+            let have = rt.clipboard_item().image.and_then(|i| {
+                // The size is in the header of a PNG: after its signature and the chunk's name.
+                let d = i.data.get(16..24)?;
+                let n = |b: &[u8]| u32::from_be_bytes([b[0], b[1], b[2], b[3]]);
+                Some((n(&d[..4]), n(&d[4..])))
+            });
+            if have != Some((*w, *h)) {
+                return Err(format!(
+                    "expected the clipboard to hold a {w}x{h} picture, but it holds {}",
+                    have.map_or("none".to_string(), |(a, b)| format!("one {a}x{b}"))
+                ));
+            }
         }
         Cmd::Scroll(key, dx, dy) => {
             if rt.scroll_offset(key).is_none() {
@@ -1790,6 +1871,9 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::MaxX => scroll("max_x"),
                 Field::Caret => node["caret"].as_f64().unwrap_or(f64::NAN) as f32,
                 Field::Length => node["length"].as_f64().unwrap_or(f64::NAN) as f32,
+                Field::Zoom => node["zoom"].as_f64().unwrap_or(f64::NAN) as f32,
+                Field::PanX => node["pan_x"].as_f64().unwrap_or(0.0) as f32,
+                Field::PanY => node["pan_y"].as_f64().unwrap_or(0.0) as f32,
                 _ => scroll("max_y"),
             };
             let ok = match op {

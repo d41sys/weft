@@ -11,6 +11,14 @@
 //! near that size. A GIF or WebP that moves plays while a view shows it, except while the window
 //! is hidden, and holds its first frame under reduced motion.
 //!
+//! A picture is decoded at the size it is drawn at, not whole: the pixels are reduced by a whole
+//! factor as they come, to no fewer than the picture is drawn with (device px), and what a window
+//! has of a photograph drawn as a thumbnail is a thumbnail's worth. A view that draws it larger
+//! later (a bigger box, a window on a sharper screen, a zoom) has it decoded again at that size,
+//! and the old pixels are drawn until the new ones are there. The levels no drawing uses are
+//! dropped. A picture's own size (`PictureState::Ready`, the size an `image` has with no
+//! size given) is the size of the picture, not of the pixels kept.
+//!
 //! The decoded pixels are kept while a view shows the picture. When none does they stay, the
 //! longest unshown first to go, until all the pixels kept are over what the runtime allows
 //! (`Runtime::set_picture_cache_limit`); a picture a view shows is never dropped. A picture that
@@ -22,6 +30,7 @@
 
 mod decode;
 mod decoded;
+mod encode;
 mod heic;
 mod icc;
 
@@ -37,6 +46,9 @@ use weft_platform::Waker;
 use crate::el::{El, Role, el};
 
 pub(crate) use decoded::Decoded;
+
+/// The size a picture is wanted at, in device px: the box that is the most it is drawn in.
+pub(crate) type Want = (f32, f32);
 
 /// What the decoded pixels of the pictures a runtime keeps may come to, in bytes, until it is
 /// told otherwise.
@@ -127,6 +139,24 @@ impl Picture {
 
     pub(crate) fn key(&self) -> &PictureKey {
         &self.key
+    }
+
+    /// The picture as the bytes of a PNG: its own file when that is one, else the picture
+    /// decoded at its full size and written. Reads and decodes on the calling thread, which
+    /// is for what a person asked for (a copy).
+    pub(crate) fn png(&self) -> Result<Vec<u8>, String> {
+        let bytes: Arc<[u8]> = match &self.source {
+            Source::Bytes(b) => Arc::clone(b),
+            Source::File(p) => weft_platform::read_file(p)
+                .map_err(|e| format!("cannot read {}: {e}", p.display()))?
+                .into(),
+        };
+        if bytes.starts_with(b"\x89PNG") {
+            return Ok(bytes.to_vec());
+        }
+        let decoded = decode::decode(&bytes, u32::MAX)?;
+        let first = &decoded.frames[0].levels[0];
+        encode::png(first.width, first.height, &first.rgba)
     }
 }
 
@@ -231,9 +261,15 @@ struct Entry {
     slot: Slot,
     /// The `show` that last had a view show this picture.
     used: u64,
+    source: Source,
+    /// The longest side, in px, a decode that is under way was asked to keep at least; `None`
+    /// when none is.
+    inflight: Option<u32>,
+    /// A decode at a larger size failed: the pixels there are stay.
+    stuck: bool,
 }
 
-type Done = (PictureKey, Result<Decoded, String>);
+type Done = (PictureKey, u32, Result<Decoded, String>);
 
 /// What the workers and the runtime share.
 struct Shared {
@@ -244,7 +280,7 @@ struct Shared {
 
 #[derive(Default)]
 struct Todo {
-    queue: VecDeque<(PictureKey, Source)>,
+    queue: VecDeque<(PictureKey, Source, u32)>,
     workers: usize,
 }
 
@@ -306,17 +342,20 @@ impl Pictures {
         !lock(&self.shared.done).is_empty()
     }
 
-    /// Pictures are being decoded.
+    /// Pictures are being decoded, or decoded again larger.
     pub(crate) fn loading(&self) -> bool {
-        self.slots.values().any(|e| matches!(e.slot, Slot::Loading))
+        self.slots
+            .values()
+            .any(|e| matches!(e.slot, Slot::Loading) || e.inflight.is_some())
     }
 
-    /// Makes `shown` the pictures that are in use: the ones not in the cache are sent to be
-    /// decoded. A picture that was shown and is not now stays until the cache is over its limit;
-    /// one that was loading, or could not be decoded, is dropped.
-    pub(crate) fn show<'a>(&mut self, shown: impl Iterator<Item = &'a Picture>) {
+    /// Makes `shown` the pictures that are in use, each with the longest side in device px it is
+    /// first wanted at: the ones not in the cache are sent to be decoded. A picture that was shown
+    /// and is not now stays until the cache is over its limit; one that was loading, or could not
+    /// be decoded, is dropped.
+    pub(crate) fn show<'a>(&mut self, shown: impl Iterator<Item = (&'a Picture, u32)>) {
         self.tick += 1;
-        for p in shown {
+        for (p, want) in shown {
             match self.slots.get_mut(&p.key) {
                 Some(e) => e.used = self.tick,
                 None => {
@@ -325,9 +364,12 @@ impl Pictures {
                         Entry {
                             slot: Slot::Loading,
                             used: self.tick,
+                            source: p.source.clone(),
+                            inflight: Some(want),
+                            stuck: false,
                         },
                     );
-                    self.submit(p.key.clone(), p.source.clone());
+                    self.submit(p.key.clone(), p.source.clone(), want);
                 }
             }
         }
@@ -335,6 +377,38 @@ impl Pictures {
         self.slots
             .retain(|_, e| e.used == tick || matches!(e.slot, Slot::Ready(_)));
         self.evict();
+    }
+
+    /// Tells the cache how large each picture is drawn now (`wants`: the box in device px that is
+    /// the most of any view of it). A picture drawn larger than the pixels it has is decoded again
+    /// at the size it is drawn at, and the pixels of levels larger than any drawing uses are let
+    /// go. True when pixels were let go, which the nodes that show the picture are to be told.
+    pub(crate) fn fit(&mut self, wants: &HashMap<PictureKey, Want>) -> bool {
+        let mut changed = false;
+        for (key, &(w, h)) in wants {
+            let Some(e) = self.slots.get_mut(key) else {
+                continue;
+            };
+            let Slot::Ready(p) = &mut e.slot else {
+                continue;
+            };
+            if !p.decoded.covers(w, h) && !p.decoded.is_whole() {
+                // Sizes in steps of two, so that a pinch asks for a decode at each of a few sizes
+                // and not each of a hundred.
+                let side = (w.max(h).ceil() as u32)
+                    .next_power_of_two()
+                    .min(decode::MAX_SIDE);
+                if !e.stuck && e.inflight.is_none_or(|asked| asked < side) {
+                    e.inflight = Some(side);
+                    let (key, source) = (key.clone(), e.source.clone());
+                    self.submit(key, source, side);
+                }
+            } else if let Some(smaller) = p.decoded.trimmed(w, h) {
+                p.decoded = Arc::new(smaller);
+                changed = true;
+            }
+        }
+        changed
     }
 
     /// Drops the pictures that were shown longest ago, none a view shows, until what is kept is
@@ -359,9 +433,9 @@ impl Pictures {
         }
     }
 
-    fn submit(&self, key: PictureKey, source: Source) {
+    fn submit(&self, key: PictureKey, source: Source, want: u32) {
         let mut todo = lock(&self.shared.todo);
-        todo.queue.push_back((key, source));
+        todo.queue.push_back((key, source, want));
         if todo.workers < WORKERS {
             todo.workers += 1;
             let shared = Arc::clone(&self.shared);
@@ -382,20 +456,34 @@ impl Pictures {
     pub(crate) fn take(&mut self) -> bool {
         let done = std::mem::take(&mut *lock(&self.shared.done));
         let mut changed = false;
-        for (key, result) in done {
+        for (key, want, result) in done {
             // A picture nothing shows any more is not kept.
-            if let Some(e) = self.slots.get_mut(&key) {
-                e.slot = match result {
-                    Ok(d) => Slot::Ready(Playing {
-                        decoded: Arc::new(d),
-                        t: 0.0,
-                        frame: 0,
-                        done: false,
-                    }),
-                    Err(m) => Slot::Failed(m),
-                };
-                changed = true;
+            let Some(e) = self.slots.get_mut(&key) else {
+                continue;
+            };
+            if e.inflight.is_some_and(|asked| asked <= want) {
+                e.inflight = None;
             }
+            e.slot = match (result, std::mem::replace(&mut e.slot, Slot::Loading)) {
+                // Larger pixels of a picture that is shown: it goes on where it was.
+                (Ok(d), Slot::Ready(was)) => Slot::Ready(Playing {
+                    decoded: Arc::new(d),
+                    ..was
+                }),
+                (Ok(d), _) => Slot::Ready(Playing {
+                    decoded: Arc::new(d),
+                    t: 0.0,
+                    frame: 0,
+                    done: false,
+                }),
+                // The pixels it has stay, and are not asked for again.
+                (Err(_), Slot::Ready(was)) => {
+                    e.stuck = true;
+                    Slot::Ready(was)
+                }
+                (Err(m), _) => Slot::Failed(m),
+            };
+            changed = true;
         }
         changed
     }
@@ -501,14 +589,14 @@ fn work(shared: &Shared) {
                 }
             }
         };
-        let (key, source) = job;
+        let (key, source, want) = job;
         let result = match &source {
-            Source::Bytes(b) => decode::decode(b),
+            Source::Bytes(b) => decode::decode(b, want),
             Source::File(p) => weft_platform::read_file(p)
                 .map_err(|e| format!("cannot read {}: {e}", p.display()))
-                .and_then(|b| decode::decode(&b)),
+                .and_then(|b| decode::decode(&b, want)),
         };
-        lock(&shared.done).push((key, result));
+        lock(&shared.done).push((key, want, result));
         let waker = lock(&shared.waker).clone();
         if let Some(wake) = waker {
             wake();

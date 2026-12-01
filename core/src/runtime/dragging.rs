@@ -248,3 +248,9 @@ impl<S: 'static> Runtime<S> {
         }
     }
 }
+
+/// The button went down on a `picture_view`; the picture follows the pointer from `last`.
+pub(super) struct Pan {
+    pub id: NodeId,
+    pub last: Point,
+}

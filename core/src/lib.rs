@@ -141,6 +141,7 @@ mod trace;
 mod trailing;
 mod tree_text;
 mod window;
+mod zoom;
 
 pub use a11y::{Adjust, Autocomplete, Live, Popup, announced};
 pub use act::Act;
@@ -193,7 +194,9 @@ pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Lifetime, Pacing,
     SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions, WindowPlace,
 };
+pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
 pub use window::Window;
+pub use zoom::{ZoomView, picture_view};
 
 use weft_platform::Scene;
 use weft_text::FontSystem;
@@ -257,6 +260,10 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn key_down(&mut self, key: &KeyEvent) {
         Runtime::key_down(self, key);
+    }
+
+    fn gesture(&mut self, event: &GestureEvent) -> bool {
+        Runtime::gesture(self, event)
     }
 
     fn cursor(&self) -> Cursor {

@@ -90,6 +90,8 @@ pub(crate) struct Node<S> {
     pub nudge: f32,
     /// The decoded picture an `image` shows, once there is one.
     pub picture: Option<crate::image::Shown>,
+    /// Where a `picture_view`'s picture is zoomed and moved to.
+    pub zoom: crate::zoom::ZoomView,
     /// The bytes of this text that the selection covers, when it is selectable text.
     pub selected: Option<std::ops::Range<usize>>,
     /// Where an overlay went, and what it was placed against.
@@ -143,6 +145,7 @@ impl<S> Node<S> {
             lift: None,
             nudge: 0.0,
             picture: None,
+            zoom: crate::zoom::ZoomView::FIT,
             selected: None,
             placed: None,
             relayout: true,

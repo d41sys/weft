@@ -131,6 +131,28 @@ pub(crate) fn space_name(text: Option<&str>) -> String {
     }
 }
 
+// ---- Gestures ----
+
+/// The factor a pinch on a trackpad makes through the page: browsers other than Safari send it
+/// as a wheel with Control held, and `delta_y` that is negative when the fingers spread. A line
+/// or page delta (`delta_mode` 1 or 2) is made pixels first.
+pub(crate) fn pinch_of_wheel(delta_y: f64, delta_mode: u32) -> f32 {
+    let px = match delta_mode {
+        1 => delta_y * 16.0,
+        2 => delta_y * 400.0,
+        _ => delta_y,
+    };
+    // What the browsers themselves do with it for the zoom of a page.
+    ((-px * 0.01).exp() as f32).clamp(0.2, 5.0)
+}
+
+/// The steps of Safari's gesture events, which say where the gesture is since it began (`scale`
+/// from 1, `rotation` in degrees clockwise): what changed since the one before.
+pub(crate) fn gesture_step(last: (f32, f32), now: (f32, f32)) -> (f32, f32) {
+    let ratio = if last.0 > 0.0 { now.0 / last.0 } else { 1.0 };
+    (ratio.clamp(0.2, 5.0), now.1 - last.1)
+}
+
 /// Whether the chord is a paste. The page's clipboard is read for it before the scene hears it
 /// (see `web::clipboard`).
 pub(crate) fn is_paste(key: &KeyEvent) -> bool {
@@ -421,6 +443,27 @@ mod tests {
             ..DomKey::default()
         };
         assert_eq!(key_event(&k, false).unwrap().key, "z");
+    }
+
+    #[test]
+    fn a_pinch_through_a_wheel_event_grows_when_the_fingers_spread() {
+        assert!(pinch_of_wheel(-10.0, 0) > 1.0);
+        assert!(pinch_of_wheel(10.0, 0) < 1.0);
+        assert_eq!(pinch_of_wheel(0.0, 0), 1.0);
+        // The step of a spread and the step of the same pinch closed multiply to nothing.
+        let up = pinch_of_wheel(-30.0, 0) * pinch_of_wheel(30.0, 0);
+        assert!((up - 1.0).abs() < 1e-5);
+        // A line is 16 px, and no one event is more than a few times the size.
+        assert!((pinch_of_wheel(-1.0, 1) - pinch_of_wheel(-16.0, 0)).abs() < 1e-6);
+        assert_eq!(pinch_of_wheel(-100000.0, 0), 5.0);
+    }
+
+    #[test]
+    fn safaris_gesture_events_are_turned_into_steps() {
+        assert_eq!(gesture_step((1.0, 0.0), (1.5, 10.0)), (1.5, 10.0));
+        let (ratio, turn) = gesture_step((1.5, 10.0), (3.0, 4.0));
+        assert!((ratio - 2.0).abs() < 1e-6 && (turn + 6.0).abs() < 1e-6);
+        assert_eq!(gesture_step((0.0, 0.0), (2.0, 0.0)).0, 1.0);
     }
 
     #[test]

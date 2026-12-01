@@ -14,6 +14,7 @@
 mod a11y;
 pub(crate) mod clipboard;
 pub(crate) mod files;
+mod gestures;
 mod listener;
 pub(crate) mod media;
 mod text;
@@ -272,6 +273,7 @@ impl Page {
             let proxy = proxy.clone();
             Rc::new(move || drop(proxy.send_event(HostEvent::Page(PageEvent::Media))))
         }));
+        listeners.extend(gestures::watch(&canvas, scene, Rc::clone(&wake)));
         listeners.extend(files::watch(&canvas, {
             let proxy = proxy.clone();
             Rc::new(move |drag| drop(proxy.send_event(HostEvent::Page(PageEvent::Files(drag)))))

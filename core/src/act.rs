@@ -6,6 +6,7 @@ use crate::a11y::Live;
 use crate::el::{Align, Key};
 use crate::files::{OpenOptions, SaveOptions};
 use crate::formats::Formats;
+use crate::image::Picture;
 use crate::keep::NodeId;
 use crate::shell::{CredentialCall, CredentialKind, Notification, WindowRequest};
 use crate::strings::Strings;
@@ -38,6 +39,8 @@ pub(crate) enum Request {
     Pacing(weft_platform::Pacing),
     Copy(String),
     CopyRich(Box<ClipboardItem>),
+    CopyPicture(Picture),
+    Zoom(Key, Option<f32>),
     CopySelection { markdown: bool },
     ReplaceWord(Key, Range<usize>, String),
     Select(Key, usize, usize),
@@ -302,6 +305,23 @@ impl Act {
     /// the text.
     pub fn copy_rich(&mut self, item: ClipboardItem) {
         self.requests.push(Request::CopyRich(Box::new(item)));
+    }
+
+    /// Puts `picture` on the clipboard as a picture, at its full size (not at the size it is
+    /// shown): a program that pastes takes it as a PNG. Nothing is copied when the picture cannot
+    /// be read or decoded. A `picture_view` copies its own with Cmd+C (Ctrl+C elsewhere).
+    pub fn copy_picture(&mut self, picture: &Picture) {
+        self.requests.push(Request::CopyPicture(picture.clone()));
+    }
+
+    /// Zooms the `picture_view` with this key to `scale` times the fit, about its middle.
+    pub fn set_zoom(&mut self, key: impl Into<Key>, scale: f32) {
+        self.requests.push(Request::Zoom(key.into(), Some(scale)));
+    }
+
+    /// Puts the `picture_view` with this key back to the fit.
+    pub fn reset_zoom(&mut self, key: impl Into<Key>) {
+        self.requests.push(Request::Zoom(key.into(), None));
     }
 
     /// Copies the text the person has selected in the window (not in a field) to the clipboard

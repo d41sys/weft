@@ -2,9 +2,12 @@
 //! (`heic`). What a file says it is is told from its first bytes, not its name.
 //!
 //! Every decoder reads the size first, and a picture of more pixels than `MAX_PIXELS` fails
-//! before any is decoded. What is decoded is reduced to no more than `MAX_SIDE` on its longest
-//! side, turned upright, brought to sRGB from the profile it carries, and premultiplied; the
-//! mip levels are made last (`Decoded`).
+//! before any is decoded. What is decoded is reduced by a whole factor to no fewer pixels than
+//! the longest side it is wanted at (`want`, in device px; `MAX_SIDE` at most), turned upright,
+//! brought to sRGB from the profile it carries, and premultiplied; the mip levels are made last
+//! (`Decoded`). A picture drawn small is so decoded small: the reduction is done on the pixels as
+//! they come, and the whole picture is not kept. A picture that is then drawn larger is decoded
+//! again (see `Pictures`).
 
 use std::io::Cursor;
 
@@ -48,35 +51,42 @@ pub(crate) fn check_size(w: u32, h: u32) -> Result<(), String> {
     Ok(())
 }
 
-/// The picture in the bytes of a file.
-pub(crate) fn decode(bytes: &[u8]) -> Result<Decoded, String> {
-    decode_within(bytes, MAX_ANIMATION_PIXELS)
+/// The picture in the bytes of a file, with at least `want` px on its longest side (or all of
+/// them when it has fewer; `u32::MAX` for as many as `MAX_SIDE` allows).
+pub(crate) fn decode(bytes: &[u8], want: u32) -> Result<Decoded, String> {
+    decode_within(bytes, want, MAX_ANIMATION_PIXELS)
 }
 
 /// `decode`, with an animation of more than `animation` pixels in all its frames kept as its first.
-fn decode_within(bytes: &[u8], animation: u64) -> Result<Decoded, String> {
+fn decode_within(bytes: &[u8], want: u32, animation: u64) -> Result<Decoded, String> {
     if bytes.starts_with(b"\x89PNG") {
-        ready(decode_png(bytes)?)
+        ready(decode_png(bytes)?, want)
     } else if bytes.starts_with(&[0xFF, 0xD8]) {
-        ready(decode_jpeg(bytes)?)
+        ready(decode_jpeg(bytes)?, want)
     } else if bytes.starts_with(b"GIF8") {
-        decode_gif(bytes, animation)
+        decode_gif(bytes, want, animation)
     } else if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
-        decode_webp(bytes, animation)
+        decode_webp(bytes, want, animation)
     } else if heic::is_heic(bytes) {
-        heic::decode(bytes)
+        heic::decode(bytes, want)
     } else {
         Err("not a PNG, JPEG, GIF, WebP or HEIC picture".into())
     }
 }
 
 /// A still from a frame as it came: reduced, upright, in sRGB, premultiplied.
-fn ready(raw: Raw) -> Result<Decoded, String> {
-    let (w, h, rgba) = finish(raw);
-    Ok(Decoded::still(w, h, rgba))
+fn ready(raw: Raw, want: u32) -> Result<Decoded, String> {
+    let size = upright(raw.width, raw.height, raw.turn);
+    let (w, h, rgba) = finish(raw, want);
+    Ok(Decoded::still(size, (w, h), rgba))
 }
 
-fn finish(raw: Raw) -> (u32, u32, Vec<u8>) {
+/// The size of a picture of `w` x `h` px that is turned by `turn`.
+fn upright(w: u32, h: u32, turn: u16) -> (u32, u32) {
+    if turn >= 5 { (h, w) } else { (w, h) }
+}
+
+fn finish(raw: Raw, want: u32) -> (u32, u32, Vec<u8>) {
     let Raw {
         width,
         height,
@@ -84,7 +94,7 @@ fn finish(raw: Raw) -> (u32, u32, Vec<u8>) {
         profile,
         turn,
     } = raw;
-    let (w, h, rgba) = reduce(width, height, rgba);
+    let (w, h, rgba) = reduce(width, height, rgba, want);
     let (w, h, mut rgba) = orient(w, h, rgba, turn);
     if let Some(convert) = profile.as_deref().and_then(icc::ToSrgb::new) {
         convert.apply(&mut rgba);
@@ -169,7 +179,7 @@ fn decode_jpeg(bytes: &[u8]) -> Result<Raw, String> {
     })
 }
 
-fn decode_webp(bytes: &[u8], budget: u64) -> Result<Decoded, String> {
+fn decode_webp(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
     use image_webp::WebPDecoder;
 
     let e = |e: image_webp::DecodingError| e.to_string();
@@ -208,20 +218,23 @@ fn decode_webp(bytes: &[u8], budget: u64) -> Result<Decoded, String> {
                 .flatten()
                 .map_or(1, |x| exif_orientation(&x))
         };
-        return ready(Raw {
-            width: w,
-            height: h,
-            rgba: expand(buf),
-            profile,
-            turn,
-        });
+        return ready(
+            Raw {
+                width: w,
+                height: h,
+                rgba: expand(buf),
+                profile,
+                turn,
+            },
+            want,
+        );
     }
     let convert = profile.as_deref().and_then(icc::ToSrgb::new);
     let mut out = Vec::new();
     for _ in 0..frames {
         let mut buf = vec![0u8; size];
         let ms = decoder.read_frame(&mut buf).map_err(e)?;
-        let (_, _, mut rgba) = reduce(w, h, expand(buf));
+        let (_, _, mut rgba) = reduce(w, h, expand(buf), want);
         if let Some(c) = &convert {
             c.apply(&mut rgba);
         }
@@ -232,11 +245,10 @@ fn decode_webp(bytes: &[u8], budget: u64) -> Result<Decoded, String> {
         image_webp::LoopCount::Forever => Loops::Forever,
         image_webp::LoopCount::Times(n) => Loops::Times(u32::from(n.get())),
     };
-    let (rw, rh) = reduced(w, h);
-    Ok(Decoded::build(rw, rh, out, loops))
+    Ok(Decoded::build((w, h), reduced(w, h, want), out, loops))
 }
 
-fn decode_gif(bytes: &[u8], budget: u64) -> Result<Decoded, String> {
+fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
     let e = |e: gif::DecodingError| e.to_string();
     let mut options = gif::DecodeOptions::new();
     options.set_color_output(gif::ColorOutput::RGBA);
@@ -298,13 +310,12 @@ fn decode_gif(bytes: &[u8], budget: u64) -> Result<Decoded, String> {
     let frames: Vec<(Vec<u8>, u32)> = frames
         .into_iter()
         .map(|(rgba, ms)| {
-            let (_, _, mut rgba) = reduce(w, h, rgba);
+            let (_, _, mut rgba) = reduce(w, h, rgba, want);
             premultiply(&mut rgba);
             (rgba, ms)
         })
         .collect();
-    let (rw, rh) = reduced(w, h);
-    Ok(Decoded::build(rw, rh, frames, loops))
+    Ok(Decoded::build((w, h), reduced(w, h, want), frames, loops))
 }
 
 /// The orientation (1 to 8) a camera wrote in the EXIF data, which starts at the TIFF header;
@@ -374,16 +385,25 @@ pub(crate) fn orient(w: u32, h: u32, rgba: Vec<u8>, turn: u16) -> (u32, u32, Vec
     (nw as u32, nh as u32, out)
 }
 
+/// The whole number of pixels that make one of the reduced picture: the most that leaves the
+/// longest side at `want` px or more, and no side above `MAX_SIDE`.
+fn factor(w: u32, h: u32, want: u32) -> u32 {
+    let longest = w.max(h);
+    (longest / want.max(1))
+        .max(longest.div_ceil(MAX_SIDE))
+        .max(1)
+}
+
 /// The size `reduce` makes of a picture of `w` x `h`.
-fn reduced(w: u32, h: u32) -> (u32, u32) {
-    let factor = w.max(h).div_ceil(MAX_SIDE).max(1);
+fn reduced(w: u32, h: u32, want: u32) -> (u32, u32) {
+    let factor = factor(w, h, want);
     (w.div_ceil(factor), h.div_ceil(factor))
 }
 
-/// The picture reduced by a whole factor, by the mean of the pixels it covers, until its longest
-/// side is no more than `MAX_SIDE`.
-pub(crate) fn reduce(w: u32, h: u32, rgba: Vec<u8>) -> (u32, u32, Vec<u8>) {
-    let factor = w.max(h).div_ceil(MAX_SIDE);
+/// The picture reduced by a whole factor, by the mean of the pixels it covers, as far as leaves
+/// its longest side at `want` px or more (`MAX_SIDE` at the most).
+pub(crate) fn reduce(w: u32, h: u32, rgba: Vec<u8>, want: u32) -> (u32, u32, Vec<u8>) {
+    let factor = factor(w, h, want);
     if factor <= 1 {
         return (w, h, rgba);
     }
@@ -444,16 +464,16 @@ mod tests {
     #[test]
     fn an_animation_over_the_pixel_budget_is_its_first_frame() {
         // Three frames of 16 px.
-        let d = decode_within(&gif(3), 48).unwrap();
+        let d = decode_within(&gif(3), u32::MAX, 48).unwrap();
         assert!(d.animated());
-        let d = decode_within(&gif(3), 47).unwrap();
+        let d = decode_within(&gif(3), u32::MAX, 47).unwrap();
         assert!(!d.animated());
         assert_eq!(d.frames[0].levels[0].rgba[..4], [255, 0, 0, 255]);
 
         // The same for WebP: three frames of 64 px.
         let webp = include_bytes!("../../tests/fixtures/anim.webp");
-        assert!(decode_within(webp, 192).unwrap().animated());
-        let d = decode_within(webp, 191).unwrap();
+        assert!(decode_within(webp, u32::MAX, 192).unwrap().animated());
+        let d = decode_within(webp, u32::MAX, 191).unwrap();
         assert!(!d.animated());
         assert_eq!((d.width, d.height), (8, 8));
     }

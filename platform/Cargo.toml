@@ -53,7 +53,7 @@ web-sys = { workspace = true, features = [
     "DataTransferItem", "DragEvent", "File", "FileList", "Blob", "BlobPropertyBag",
     "MediaQueryList", "MediaQueryListEvent", "CssStyleDeclaration", "Navigator", "Location",
     "FocusEvent", "FocusOptions", "Clipboard", "ClipboardItem", "Response", "console",
-    "KeyboardEventInit", "Text",
+    "KeyboardEventInit", "Text", "WheelEvent",
     "Notification", "NotificationOptions", "NotificationPermission",
 ] }
 
