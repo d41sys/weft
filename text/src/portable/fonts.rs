@@ -211,7 +211,7 @@ struct FallbackKey {
 
 pub(crate) struct Fonts {
     registered: Catalog,
-    system: OnceLock<Catalog>,
+    system: Arc<OnceLock<Catalog>>,
     bundled: Catalog,
     /// Only the bundled font and registered ones: the same on every machine.
     bundled_only: bool,
@@ -221,6 +221,13 @@ pub(crate) struct Fonts {
     files: HashMap<PathBuf, Data>,
     resolved: HashMap<ResolveKey, Arc<Vec<u32>>>,
     fallbacks: HashMap<FallbackKey, Option<u32>>,
+}
+
+/// The font files installed on the system.
+fn load_system() -> Catalog {
+    let mut db = Database::new();
+    db.load_system_fonts();
+    Catalog::new(db)
 }
 
 fn normalize(name: &str) -> String {
@@ -234,9 +241,21 @@ impl Fonts {
     pub(crate) fn new(bundled_only: bool) -> Fonts {
         let mut db = Database::new();
         db.load_font_data(BUNDLED.to_vec());
+        let system = Arc::new(OnceLock::new());
+        if !bundled_only {
+            // Finding the installed fonts reads their files' headers (tens to hundreds of ms),
+            // which would be in the first frame: it is done on another thread while the app
+            // makes its window, and a frame that comes first waits for it, as it did.
+            let found = Arc::clone(&system);
+            let _ = std::thread::Builder::new()
+                .name("weft-text-fonts".into())
+                .spawn(move || {
+                    found.get_or_init(load_system);
+                });
+        }
         Fonts {
             registered: Catalog::empty(),
-            system: OnceLock::new(),
+            system,
             bundled: Catalog::new(db),
             bundled_only,
             faces: Vec::new(),
@@ -249,12 +268,13 @@ impl Fonts {
 
     /// The installed fonts, found the first time they are asked for.
     fn system(&self) -> &Catalog {
+        let bundled_only = self.bundled_only;
         self.system.get_or_init(|| {
-            let mut db = Database::new();
-            if !self.bundled_only {
-                db.load_system_fonts();
+            if bundled_only {
+                Catalog::empty()
+            } else {
+                load_system()
             }
-            Catalog::new(db)
         })
     }
 

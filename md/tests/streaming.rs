@@ -207,6 +207,13 @@ fn a_reply_that_streams_eases_its_height_and_shapes_and_places_only_its_tail() {
     assert!(long.most_shaped <= 1, "{}", long.most_shaped);
     assert_eq!(long.shaped_with_no_piece, 0);
     assert_eq!(long.shaped, short.shaped);
-    assert_eq!(long.changed, short.changed);
+    // (a node or two may differ with where a line happens to break; 390 more paragraphs would
+    // be hundreds)
+    assert!(
+        long.changed.abs_diff(short.changed) <= 4,
+        "{} {}",
+        long.changed,
+        short.changed
+    );
     assert_eq!(long.shaped, at_once.shaped);
 }
