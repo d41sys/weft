@@ -1,0 +1,88 @@
+generic @0,0,1100,760
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,69.29,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,55.96,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,35
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-fields @232,12,856,736
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Text fields"
+   text @240,50,840,18 t="Fields of one line and of many, a placeholder, read-only and disabled, a message box."
+  generic @240,84,840,496
+   generic @240,84,412,496
+    generic @240,84,412,340
+     heading @257,101,378,18 t="One line"
+     generic @257,131,378,276
+      generic @257,131,378,53
+       textbox #name @257,131,378,36 v="" ph="Your name" tab sc=0,0,0,0 end
+       text @257,171,378,13 t="text_field with a placeholder; Enter submits"
+      text #greeting @257,196,378,16 t="Press Enter to say hello."
+      generic @257,224,378,53
+       textbox #read-only @257,224,378,36 v="tiếng Việt, 日本語 and 👍🏽" sel=[21,21] caret=21 ro tab sc=0,0,0,0 end
+       text @257,264,378,13 t="read_only: selects and copies"
+      generic @257,289,378,53
+       textbox #off @257,289,378,36 v="Not for editing" sel=[15,15] caret=15 dis sc=0,0,0,0 end
+       text @257,329,378,13 t="disabled"
+      generic @257,354,378,53
+       textbox #short @257,354,378,36 v="" ph="At most twelve" tab sc=0,0,0,0 end
+       text @257,394,378,13 t="max_len(12), counted in graphemes"
+    generic @240,440,412,140
+     heading @257,457,378,18 t="A secret"
+     generic @257,487,378,76
+      generic @257,487,378,36
+       password #password @257,487,301.39,36 mask len=0 ph="Password" tab sc=0,0,0,0 end
+       button #show-password @566.39,487,68.61,36 lb="Show" tab
+        text @583.39,497,34.61,16 t="Show"
+      text @257,531,378,32 t="masked: dots, no copy or cut, no input method. The app drives the toggle."
+   generic @668,84,412,331
+    generic @668,84,412,159
+     heading @685,101,378,18 t="Many lines"
+     generic @685,131,378,95
+      generic @685,131,378,71
+       textbox #bio @685,131,378,54 v="Writes small tools.\nLikes plain text." ph="A few words about you" sel=[37,37] caret=37 multi tab sc=0,0,0,0 end
+       text @685,189,378,13 t="text_area: two rows to five, then it scrolls"
+      text @685,210,378,16 t="Enter starts a line; Cmd+Enter submits. Undo is Cmd+Z."
+    generic @668,259,412,156
+     heading @685,276,378,18 t="A message box"
+     generic @685,306,378,92
+      generic @685,306,378,36
+       textbox #message @685,306,305.8,36 v="" ph="Write a message" multi tab sc=0,0,0,0 end
+       button #send @998.8,306,64.2,36 lb="Send" dis
+        text @1014.8,316,32.2,16 t="Send" dis
+      text @685,354,378,16 t="Enter sends; Shift+Enter starts a new line."
+      text #sent-log @685,382,378,16 t="Nothing sent yet."

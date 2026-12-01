@@ -1,0 +1,120 @@
+generic @0,0,1100,760
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,28.51,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,55.96,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,35
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-text @232,12,856,736
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Text"
+   text @240,50,840,18 t="Sizes, weights, wrapping and colours from the type tokens."
+  generic @240,84,840,586
+   generic @240,84,524,586
+    generic @240,84,524,194
+     heading @257,101,490,18 t="Sizes"
+     generic @257,131,490,130
+      generic @257,131,490,13
+       text @257,131,78,13 t="xs  11/16"
+       text @347,131,140.6,13 t="The quick brown fox jumps"
+      generic @257,152,490,16
+       text @257,153.5,78,13 t="sm  13/18"
+       text @347,152,162.35,16 t="The quick brown fox jumps"
+      generic @257,176,490,18
+       text @257,178.5,78,13 t="md  15/22"
+       text @347,176,183.67,18 t="The quick brown fox jumps"
+      generic @257,202,490,21
+       text @257,206,78,13 t="lg  18/26"
+       text @347,202,224.46,21 t="The quick brown fox jumps"
+      generic @257,231,490,30
+       text @257,239.5,78,13 t="xl  26/34"
+       text @347,231,322.47,30 t="The quick brown fox jumps"
+    generic @240,294,524,109
+     heading @257,311,490,18 t="Weights"
+     generic @257,341,490,45
+      generic @257,341,69.23,45
+       text @257,341,69.23,30 t="Aa Gg"
+       text @257,373,69.23,13 t="regular 400"
+      generic @350.23,341,70.65,45
+       text @350.23,341,70.65,30 t="Aa Gg"
+       text @350.23,373,70.65,13 t="medium 500"
+      generic @444.89,341,71.85,45
+       text @444.89,341,71.85,30 t="Aa Gg"
+       text @444.89,373,71.85,13 t="semibold 600"
+      generic @540.74,341,73.11,45
+       text @540.74,341,73.11,30 t="Aa Gg"
+       text @540.74,373,73.11,13 t="bold 700"
+    generic @240,419,524,251
+     heading @257,436,490,18 t="Wrapping"
+     generic @257,466,490,187
+      generic @257,466,220,139
+       generic #wrap-220 @257,466,220,122
+        text @270,479,194,96 t="Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
+       text @257,592,220,13 t="220 px wide"
+      generic @489,466,150,187
+       generic #wrap-150 @489,466,150,170
+        text @502,479,124,144 t="Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
+       text @489,640,150,13 t="150 px wide"
+   generic @780,84,300,304
+    generic @780,84,300,304
+     heading @797,101,266,18 t="Colours"
+     generic @797,131,266,240
+      generic @797,131,266,18
+       text @797,133.5,78,13 t="strong"
+       text @887,131,135.84,18 t="Words in this colour"
+      generic @797,157,266,18
+       text @797,159.5,78,13 t="body"
+       text @887,157,135.84,18 t="Words in this colour"
+      generic @797,183,266,18
+       text @797,185.5,78,13 t="muted"
+       text @887,183,135.84,18 t="Words in this colour"
+      generic @797,209,266,18
+       text @797,211.5,78,13 t="faint"
+       text @887,209,135.84,18 t="Words in this colour"
+      generic @797,235,266,18
+       text @797,237.5,78,13 t="accent"
+       text @887,235,135.84,18 t="Words in this colour"
+      generic @797,261,266,18
+       text @797,263.5,78,13 t="danger"
+       text @887,261,135.84,18 t="Words in this colour"
+      generic @797,287,266,18
+       text @797,289.5,78,13 t="warning"
+       text @887,287,135.84,18 t="Words in this colour"
+      generic @797,313,266,18
+       text @797,315.5,78,13 t="success"
+       text @887,313,135.84,18 t="Words in this colour"
+      text @797,339,266,32 t="Muted and faint are for what can be skipped."

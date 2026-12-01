@@ -1,0 +1,200 @@
+generic @0,0,1100,760 hov
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,59.19,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,65.84,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,55.96,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,35
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-scrolling @232,12,856,736 hov
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Scrolling"
+   text @240,50,840,18 t="Nested scrollers, a log that sticks to its end, a strip that goes sideways."
+  generic @240,84,840,656 hov
+   generic @240,84,429,656
+    heading @257,101,395,18 t="Nested"
+    generic @257,131,395,592
+     generic #outer @257,131,395,571 tab sc=0,0,0,261
+      text @270,144,369,32 t="A scroll view clips what is in it and moves it by an offset that the view keeps."
+      text @270,188,369,32 t="The wheel moves the innermost view that can still move; at its limit the next one out takes over."
+      text @270,232,369,32 t="Bars float over the content: they show while it scrolls or the pointer is over the view, and fade after."
+      generic #inner @270,276,369,150 sc=0,632,0,632 end
+       generic @279,-347,351,28
+        text @291,-341,40.18,16 t="Inner 1"
+       generic @279,-315,351,28
+        text @291,-309,42,16 t="Inner 2"
+       generic @279,-283,351,28
+        text @291,-277,42.3,16 t="Inner 3"
+       generic @279,-251,351,28
+        text @291,-245,42.52,16 t="Inner 4"
+       generic @279,-219,351,28
+        text @291,-213,42.19,16 t="Inner 5"
+       generic @279,-187,351,28
+        text @291,-181,42.43,16 t="Inner 6"
+       generic @279,-155,351,28
+        text @291,-149,41.55,16 t="Inner 7"
+       generic @279,-123,351,28
+        text @291,-117,42.45,16 t="Inner 8"
+       generic @279,-91,351,28
+        text @291,-85,42.43,16 t="Inner 9"
+       generic @279,-59,351,28
+        text @291,-53,48.29,16 t="Inner 10"
+       generic @279,-27,351,28
+        text @291,-21,46.13,16 t="Inner 11"
+       generic @279,5,351,28
+        text @291,11,47.95,16 t="Inner 12"
+       generic @279,37,351,28
+        text @291,43,48.25,16 t="Inner 13"
+       generic @279,69,351,28
+        text @291,75,48.47,16 t="Inner 14"
+       generic @279,101,351,28
+        text @291,107,48.14,16 t="Inner 15"
+       generic @279,133,351,28
+        text @291,139,48.38,16 t="Inner 16"
+       generic @279,165,351,28
+        text @291,171,47.51,16 t="Inner 17"
+       generic @279,197,351,28
+        text @291,203,48.41,16 t="Inner 18"
+       generic @279,229,351,28
+        text @291,235,48.38,16 t="Inner 19"
+       generic @279,261,351,28
+        text @291,267,50.11,16 t="Inner 20"
+       generic @279,293,351,28
+        text @291,299,47.95,16 t="Inner 21"
+       generic @279,325,351,28
+        text @291,331,49.77,16 t="Inner 22"
+       generic @279,357,351,28
+        text @291,363,50.07,16 t="Inner 23"
+       generic @279,389,351,28
+        text @291,395,50.1,16 t="Inner 24"
+      text @270,438,369,32 t="The thumb can be dragged, and a press on the track pages toward it."
+      text @270,482,369,32 t="The arrow keys, Page Up and Down, Home, End and Space scroll the view the focus is in."
+      text @270,526,369,32 t="Focus moved by the keyboard brings its element into view with a little margin."
+      text @270,570,369,32 t="What is being read stays where it is while something above it changes height."
+      text @270,614,369,32 t="A log that sticks to its end follows what is added, and lets go when you scroll away."
+      generic @270,658,369,64
+       text @435.42,683.5,38.16,13 t="Block 1"
+      generic @270,734,369,64
+       text @434.67,759.5,39.67,13 t="Block 2"
+      generic @270,810,369,64
+       text @434.53,835.5,39.93,13 t="Block 3"
+      generic @270,886,369,64
+       text @434.44,911.5,40.12,13 t="Block 4"
+     text @257,710,395,13 t="Wheel over the inner list: it goes first, then the page."
+   generic @685,84,395,656 hov
+    generic @685,84,395,459 hov
+     heading @702,101,361,18 t="Stick to the end"
+     generic @702,131,361,395 hov
+      generic #feed @702,131,361,347 foc hov tab sc=0,123,0,243
+       generic #line-1 @711,17,343,26
+        text @719,22,34.84,16 t="Line 1"
+       generic #line-2 @711,43,343,26
+        text @719,48,36.65,16 t="Line 2"
+       generic #line-3 @711,69,343,26
+        text @719,74,36.96,16 t="Line 3"
+       generic #line-4 @711,95,343,26
+        text @719,100,37.17,16 t="Line 4"
+       generic #line-5 @711,121,343,26
+        text @719,126,36.84,16 t="Line 5"
+       generic #line-6 @711,147,343,26
+        text @719,152,37.08,16 t="Line 6"
+       generic #line-7 @711,173,343,26
+        text @719,178,36.21,16 t="Line 7"
+       generic #line-8 @711,199,343,26
+        text @719,204,37.11,16 t="Line 8"
+       generic #line-9 @711,225,343,26
+        text @719,230,37.08,16 t="Line 9"
+       generic #line-10 @711,251,343,26
+        text @719,256,42.95,16 t="Line 10"
+       generic #line-11 @711,277,343,26
+        text @719,282,40.79,16 t="Line 11"
+       generic #line-12 @711,303,343,26
+        text @719,308,42.61,16 t="Line 12"
+       generic #line-13 @711,329,343,26
+        text @719,334,42.91,16 t="Line 13"
+       generic #line-14 @711,355,343,26
+        text @719,360,43.13,16 t="Line 14"
+       generic #line-15 @711,381,343,26
+        text @719,386,42.8,16 t="Line 15"
+       generic #line-16 @711,407,343,26
+        text @719,412,43.04,16 t="Line 16"
+       generic #line-17 @711,433,343,26
+        text @719,438,42.16,16 t="Line 17"
+       generic #line-18 @711,459,343,26
+        text @719,464,43.06,16 t="Line 18"
+       generic #line-19 @711,485,343,26
+        text @719,490,43.04,16 t="Line 19"
+       generic #line-20 @711,511,343,26
+        text @719,516,44.76,16 t="Line 20"
+       generic #line-21 @711,537,343,26
+        text @719,542,42.61,16 t="Line 21"
+       generic #line-22 @711,563,343,26
+        text @719,568,44.42,16 t="Line 22"
+      generic @702,490,361,36
+       button #add-line @702,490,93.88,36 lb="Add a line" tab
+        text @718,500,61.88,16 t="Add a line"
+       button #to-end @807.88,490,100.02,36 lb="To the end" tab
+        text @824.88,500,66.02,16 t="To the end"
+       text #line-count @919.91,500,47.06,16 t="22 lines"
+    generic @685,559,395,181
+     heading @702,576,361,18 t="Sideways"
+     generic @702,606,361,117
+      generic #strip @702,606,361,96 sc=1185,0,1185,0 end
+       generic @-474,615,120,78
+        text @-427.94,647.5,27.89,13 t="Tile 1"
+       generic @-346,615,120,78
+        text @-300.69,647.5,29.39,13 t="Tile 2"
+       generic @-218,615,120,78
+        text @-172.83,647.5,29.66,13 t="Tile 3"
+       generic @-90,615,120,78
+        text @-44.92,647.5,29.85,13 t="Tile 4"
+       generic @38,615,120,78
+        text @83.21,647.5,29.57,13 t="Tile 5"
+       generic @166,615,120,78
+        text @211.11,647.5,29.78,13 t="Tile 6"
+       generic @294,615,120,78
+        text @339.5,647.5,29,13 t="Tile 7"
+       generic @422,615,120,78
+        text @467.08,647.5,29.84,13 t="Tile 8"
+       generic @550,615,120,78
+        text @595.11,647.5,29.78,13 t="Tile 9"
+       generic @678,615,120,78
+        text @720.45,647.5,35.1,13 t="Tile 10"
+       generic @806,615,120,78
+        text @849.38,647.5,33.25,13 t="Tile 11"
+       generic @934,615,120,78
+        text @976.63,647.5,34.75,13 t="Tile 12"
+      text @702,710,361,13 t="A trackpad or a shift-wheel moves it; the bar is along the bottom."

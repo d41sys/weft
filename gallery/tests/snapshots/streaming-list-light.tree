@@ -1,0 +1,70 @@
+generic @0,0,1100,800
+ list #sidebar @12,12,208,776 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  listitem #nav-layout @21,95,190,32 lb="Layout" tab
+   text @33,102.5,43.35,17 t="Layout"
+  listitem #nav-text @21,129,190,32 lb="Text" tab
+   text @33,136.5,27.06,17 t="Text"
+  listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+   text @33,170.5,57.37,17 t="Surfaces"
+  listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+   text @33,204.5,121.25,17 t="Buttons and states"
+  listitem #nav-motion @21,231,190,32 lb="Motion" tab
+   text @33,238.5,44.59,17 t="Motion"
+  listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+   text @33,272.5,56.04,17 t="Scrolling"
+  listitem #nav-long @21,299,190,32 lb="Long list" tab
+   text @33,306.5,54.51,17 t="Long list"
+  listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+   text @33,340.5,45.63,17 t="Tokens"
+  listitem #nav-icons @21,367,190,32 lb="Icons" tab
+   text @33,374.5,34.6,17 t="Icons"
+  listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+   text @33,408.5,56.4,17 t="Rich text"
+  listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+   text @33,442.5,66.96,17 t="Markdown"
+  listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+   text @33,476.5,69.33,17 t="Streaming"
+  listitem #nav-selection @21,503,190,32 lb="Selection" tab
+   text @33,510.5,60.06,17 t="Selection"
+  listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+   text @33,544.5,65.93,17 t="Text fields"
+  listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+   text @33,578.5,51.5,17 t="Spelling"
+  listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+   text @33,612.5,55.96,17 t="Overlays"
+  listitem #nav-files @21,639,190,32 lb="Files" tab
+   text @33,646.5,29.59,17 t="Files"
+  generic @21,673,190,75
+  text @21,750,190,29 t="Tab, then the arrow keys"
+ generic #page-streaming @232,12,856,776
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Streaming"
+   text @240,50,840,18 t="A reply that arrives in pieces: only its last block is parsed and shaped again."
+  generic @240,84,840,223
+   heading @257,101,806,18 t="A reply"
+   generic @257,131,806,159
+    generic @257,131,806,36
+     button #stream-send @257,131,132.66,36 lb="Send next piece" tab
+      text @273,141,100.66,16 t="Send next piece"
+     button #stream-reset @397.66,131,101.18,36 lb="Start again" tab
+      text @413.66,141,69.18,16 t="Start again"
+     text #stream-stats @506.84,141,284.09,16 t="Pieces 4/13 · blocks parsed 5 · lines coloured 0"
+    generic #reply @257,179,806,83
+     text #reply/b1 @257,179,806,22 t="Here is a short answer with a list:"
+     list #reply/b2 @257,213,806,49
+      generic @257,213,8,49
+      generic #reply/b2/items @265,213,798,49
+       listitem #reply/b2/i0 @265,213,798,22
+        generic @265,213,22,22
+         text #reply/b2/i0/m @265,213,22,22 t="•"
+        generic #reply/b2/i0/body @295,213,768,22
+         text #reply/b2/i0/0 @295,213,768,22 t="first item"
+       listitem #reply/b2/i1 @265,239,798,23
+        generic @265,239,22,23
+         text #reply/b2/i1/m @265,239,22,22 t="•"
+        generic #reply/b2/i1/body @295,239,768,23
+         text #reply/b2/i1/0 @295,239,768,23 t="second item with co"
+    text @257,274,806,16 t="Only the last block is parsed again for each piece, and only its text is shaped again."
