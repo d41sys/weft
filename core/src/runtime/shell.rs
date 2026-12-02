@@ -43,6 +43,8 @@ pub(crate) struct Shell<S> {
     on_forward: Option<CloseHandler<S>>,
     on_quit: Option<QuitHandler<S>>,
     pub on_power: Option<PowerHandler<S>>,
+    pub(super) clipboard_handler: Option<crate::el::Handler<S>>,
+    pub(super) clipboard_watch: Option<weft_platform::ClipboardWatch>,
     on_notification: Option<ClickHandler<S>>,
     on_notification_event: Option<EventHandler<S>>,
     on_permission: Option<PermissionHandler<S>>,
@@ -85,6 +87,8 @@ impl<S> Shell<S> {
             on_forward: None,
             on_quit: None,
             on_power: None,
+            clipboard_handler: None,
+            clipboard_watch: None,
             on_notification: None,
             on_notification_event: None,
             on_permission: None,
@@ -732,6 +736,11 @@ impl<S: 'static> Runtime<S> {
                 Event::Power(power) => {
                     if let Some(handler) = self.shell.on_power.clone() {
                         self.act(|s, a| handler(s, a, power));
+                    }
+                }
+                Event::ClipboardChanged => {
+                    if let Some(handler) = self.shell.clipboard_handler.clone() {
+                        self.act(|s, a| handler(s, a));
                     }
                 }
                 Event::Credential(answer) => {

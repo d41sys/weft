@@ -133,3 +133,22 @@ fn a_runtime_clipboard_counts_each_change() {
     rt.set_clipboard_item(weft::ClipboardItem::text("first"));
     assert_eq!(rt.clipboard_change_count(), Some(2));
 }
+
+#[test]
+fn clipboard_changes_reach_the_window_without_a_tick() {
+    let mut rt = Runtime::new(Page::default(), view, (400.0, 300.0), 1.0, false);
+    rt.on_clipboard_change(|s, _| s.changes += 1).unwrap();
+    assert_eq!(rt.run_proxied(), 0, "no initial clipboard change");
+    rt.set_clipboard_item(weft::ClipboardItem::text("copied elsewhere"));
+    assert_eq!(rt.state().changes, 0, "delivery waits for the runtime");
+    let tree = rt.tree();
+    let changes = tree["children"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|node| node["key"] == "changes")
+        .unwrap();
+    assert_eq!(changes["text"], "1");
+    assert_eq!(rt.clipboard().as_deref(), Some("copied elsewhere"));
+    assert_eq!(rt.run_proxied(), 0, "the notice was delivered once");
+}

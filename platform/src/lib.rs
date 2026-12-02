@@ -59,6 +59,7 @@ mod browser;
 mod chrome;
 mod chrome_sys;
 mod clipboard;
+mod clipboard_watch;
 pub mod credentials;
 #[cfg(target_os = "macos")]
 mod delegate;
@@ -177,6 +178,7 @@ pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
     rtf_to_text,
 };
+pub use clipboard_watch::{ClipboardWatch, ClipboardWatchError, watch_clipboard_changes};
 #[cfg(not(target_family = "wasm"))]
 pub use drag::materialize;
 pub use drag::{DragItem, DragOut, Dragged, DropAction};

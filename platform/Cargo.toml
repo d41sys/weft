@@ -59,7 +59,7 @@ ndk-context.workspace = true
 wgpu = { workspace = true, features = ["dx12", "vulkan"] }
 muda.workspace = true
 windows-core.workspace = true
-windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader", "Win32_Globalization"] }
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader", "Win32_System_DataExchange", "Win32_UI_Shell", "Win32_Globalization"] }
 windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections", "Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging", "Win32_Media_MediaFoundation", "Win32_Media_Audio", "Win32_System_Com_StructuredStorage", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D10", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
 
 [target.'cfg(not(any(target_os = "macos", target_os = "windows", target_os = "ios", target_os = "android", target_family = "wasm")))'.dependencies]
@@ -67,6 +67,9 @@ wgpu = { workspace = true, features = ["vulkan", "gles"] }
 arboard = { workspace = true, features = ["wayland-data-control"] }
 accesskit_winit = { workspace = true, features = ["accesskit_unix", "async-io"] }
 zbus.workspace = true
+rustix = { version = "1", features = ["event"] }
+wl-clipboard-rs = "0.9.5"
+x11rb = { version = "0.13", features = ["xfixes"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 wgpu = { workspace = true, features = ["webgpu", "webgl"] }

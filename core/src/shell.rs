@@ -107,6 +107,7 @@ pub(crate) enum Event {
     Notification(NotificationEvent),
     Permission(NotificationPermission),
     Power(Power),
+    ClipboardChanged,
     Credential(CredentialAnswer),
     /// The person answered the system's question about the microphone.
     Microphone(crate::media::MicrophonePermission),

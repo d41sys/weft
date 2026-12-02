@@ -211,9 +211,9 @@ pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::Dragged;
 pub use weft_platform::{
-    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
-    Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions,
-    WindowPlace,
+    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ClipboardWatchError, HotKeyEvent,
+    ImageFormat, Insets, Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId,
+    WindowLevel, WindowOptions, WindowPlace,
 };
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
 pub use weft_text::{FontFeatures, Ligatures, SmallCaps};

@@ -1090,6 +1090,31 @@ impl<S: 'static> Runtime<S> {
         }
     }
 
+    /// Runs `handler` on the runtime's thread when the clipboard changes. This does not read
+    /// its contents or report the initial clipboard. A second call replaces the handler.
+    /// Register from `run_with` setup to use the system signal; hosts without one return
+    /// `Err(Unsupported)`. In a runtime with its own clipboard, writes signal changes too.
+    pub fn on_clipboard_change(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Result<(), weft_platform::ClipboardWatchError> {
+        if matches!(self.clipboard, Clipboard::System) {
+            self.watch_system_clipboard()?;
+        }
+        self.shell.clipboard_handler = Some(Rc::new(handler));
+        Ok(())
+    }
+
+    fn watch_system_clipboard(&mut self) -> Result<(), weft_platform::ClipboardWatchError> {
+        if self.shell.clipboard_watch.is_none() {
+            let events = Arc::clone(&self.shell.events);
+            self.shell.clipboard_watch = Some(weft_platform::watch_clipboard_changes(Arc::new(
+                move || events.send(crate::shell::Event::ClipboardChanged),
+            ))?);
+        }
+        Ok(())
+    }
+
     /// Every form of what the clipboard holds (text, HTML, a picture, files): what the last
     /// copy put on the clipboard of a runtime with no window, or the system's pasteboard in a
     /// window. This is what a paste reads.
@@ -1120,6 +1145,11 @@ impl<S: 'static> Runtime<S> {
     /// system's; `run` switches a window over.
     pub fn use_system_clipboard(&mut self) {
         self.clipboard = Clipboard::System;
+        if self.shell.clipboard_handler.is_some()
+            && let Err(error) = self.watch_system_clipboard()
+        {
+            eprintln!("weft: {error}");
+        }
     }
 
     /// Runs the view if the state changed, places the elements, shapes the text and
@@ -1854,7 +1884,14 @@ impl<S: 'static> Runtime<S> {
     fn copy_item(&mut self, item: ClipboardItem) {
         self.clipboard_changes = self.clipboard_changes.wrapping_add(1);
         match &mut self.clipboard {
-            Clipboard::Memory(slot) => *slot = Some(item),
+            Clipboard::Memory(slot) => {
+                *slot = Some(item);
+                if self.shell.clipboard_handler.is_some() {
+                    self.shell
+                        .events
+                        .send(crate::shell::Event::ClipboardChanged);
+                }
+            }
             Clipboard::System => weft_platform::clipboard_write(&item),
         }
     }

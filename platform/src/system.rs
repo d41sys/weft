@@ -237,15 +237,17 @@ mod imp {
     pub fn clipboard_change_count() -> Option<u64> {
         #[cfg(target_os = "windows")]
         {
-            #[link(name = "user32")]
-            unsafe extern "system" {
-                fn GetClipboardSequenceNumber() -> u32;
-            }
+            use windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber;
             // SAFETY: reads the system's clipboard sequence number; zero means unavailable.
             let n = unsafe { GetClipboardSequenceNumber() };
             (n != 0).then_some(u64::from(n))
         }
-        #[cfg(not(target_os = "windows"))]
+        #[cfg(target_os = "ios")]
+        {
+            // SAFETY: UIKit allows reading the general pasteboard's count on any thread.
+            Some(unsafe { objc2_ui_kit::UIPasteboard::generalPasteboard().changeCount() } as u64)
+        }
+        #[cfg(not(any(target_os = "windows", target_os = "ios")))]
         {
             None
         }

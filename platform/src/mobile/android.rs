@@ -60,7 +60,7 @@ pub(crate) fn app() -> Option<&'static AndroidApp> {
 
 /// Runs `f` with the Java environment of this thread (attached if it was not) and the activity.
 /// `None` when the activity is not there or `f` fails; a Java exception that `f` left is cleared.
-fn with_activity<R>(
+pub(crate) fn with_activity<R>(
     f: impl FnOnce(&mut JNIEnv<'_>, &JObject<'_>) -> jni::errors::Result<R>,
 ) -> Option<R> {
     let context = ndk_context::android_context();
