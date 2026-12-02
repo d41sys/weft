@@ -1,7 +1,7 @@
 # The Right to left page: the same box laid out both ways, paragraphs from their first strong
-# letter, a field whose arrows follow what is seen, and a window turned around with Arabic words
-# and digits. The goldens are gallery/tests/snapshots/rtl-*; WEFT_UPDATE_SNAPSHOTS=1 writes them
-# again.
+# letter, a field whose arrows follow what is seen, and a window given a language (English,
+# Vietnamese or Arabic: its words from a catalog, its digits, dates and lists, its direction). The
+# goldens are gallery/tests/snapshots/rtl-*; WEFT_UPDATE_SNAPSHOTS=1 writes them again.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/rtl.weft
 size 1100 1300
@@ -53,17 +53,55 @@ expect rtl-field caret = 30
 coretext: snapshot rtl-field-light
 portable: snapshot rtl-field-light
 
-# The window turns around: the sidebar is on the right and the page on the left, the box that
-# says Ltr stays as it was, and the number is written in Arabic digits.
-expect rtl-number text = 1234.5
+# A window the host told no language says the first language's words and writes plain digits.
+expect rtl-greeting text = Hello, weft
+expect rtl-number text = 1234567.5
+expect rtl-percent text = 26%
+expect rtl-date text = 2026-03-09
+expect rtl-list text = apples, pears, and oranges
 expect rtl-files text = 1 file
+
+# The system's languages are the window's until the app chooses: the words are those of the first
+# language that has a catalog (Vietnamese), and numbers, dates and lists are written as it does.
+locale vi-VN,en
+expect rtl-greeting text = Xin chào, weft
+expect rtl-number text = 1.234.567,5
+expect rtl-date text = 9 tháng 3, 2026
+expect rtl-list text = táo, lê và cam
+expect rtl-files text = 1 tệp
+# A language there is no catalog for still sets how numbers are written; the words are the first's.
+locale de-DE,en
+expect rtl-greeting text = Hello, weft
+expect rtl-number text = 1.234.567,5
+expect rtl-date text = 9. März 2026
+locale none
+expect rtl-greeting text = Hello, weft
+
+# The app chooses Vietnamese: every diacritic of its letters is drawn.
+press window-vi
+settle
+expect rtl-greeting text = Xin chào, weft
+expect rtl-percent text = 26%
+coretext: snapshot rtl-vi-light
+portable: snapshot rtl-vi-light
+# The system changing under the app's choice changes nothing.
+locale en
+expect rtl-greeting text = Xin chào, weft
+locale none
+
+# The window turns around: the sidebar is on the right and the page on the left, the box that
+# says Ltr stays as it was, and the numbers are written in Arabic digits.
 press window-rtl
 settle
 expect sidebar x = 880
 expect page-rtl x = 12
 expect ltr-tile-1 x = 483
 expect rtl-tile-1 x = 341
-expect rtl-number text = ١٢٣٤٫٥
+expect rtl-greeting text = مرحبا، weft
+expect rtl-number text = ١٬٢٣٤٬٥٦٧٫٥
+expect rtl-percent text = ٢٦٪؜
+expect rtl-date text = ٩ مارس ٢٠٢٦
+expect rtl-list text = التفاح، الكمثرى، والبرتقال
 expect rtl-files text = ملف واحد
 press files-0
 expect rtl-files text = لا ملفات
@@ -95,7 +133,9 @@ key Escape
 press window-ltr
 settle
 expect sidebar x = 12
-expect rtl-number text = 1234.5
+expect rtl-number text = 1,234,567.5
+expect rtl-date text = March 9, 2026
+expect rtl-list text = apples, pears, and oranges
 expect rtl-files text = 1 file
 
 # Clicks, with the window back as it was. A click lands on the half of the letter it is on, as the letter is drawn: the Arabic reads

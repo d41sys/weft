@@ -2,7 +2,8 @@
 //! Explorer, the task bar and the title bar show the icon and the system draws the window with
 //! per-monitor DPI and without the old compatibility scaling. The resource file is written
 //! here, by hand, and handed to the linker: no tool of the Windows SDK and no crate is needed.
-//! On every other system this does nothing.
+//! On every other system this does nothing of that. It also checks the catalogs of the words of
+//! the pages (`locales/*.json`), and embeds them.
 
 use std::path::PathBuf;
 
@@ -75,6 +76,9 @@ fn icons(out: &mut Vec<u8>, ico: &[u8]) {
 }
 
 fn main() {
+    // The words of the gallery, one JSON file for each language: a key a language lacks, a name in
+    // a `{..}` that is not the same, or a key nothing says stops the build.
+    weft_catalog::build::check("locales", &["src"]);
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=assets/icon/weft.ico");
     let windows = std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "windows");

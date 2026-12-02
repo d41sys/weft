@@ -36,7 +36,7 @@ pub use motion::motion;
 pub use overlays::overlays;
 pub use paths::{clips, shapes, trims};
 pub use rich::rich_text;
-pub use rtl::{english_words, rtl};
+pub use rtl::{catalogs, rtl};
 pub use scrolling::scrolling;
 pub use selection::{CHAT_REPLY, selection};
 pub use settings::settings;
