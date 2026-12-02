@@ -1,9 +1,9 @@
-generic @0,0,1100,1100
- list #sidebar @12,12,208,1076 lb="Pages"
+generic @0,0,1100,880
+ list #sidebar @12,12,208,856 lb="Pages"
   generic @21,21,190,72
    text @33,33,166,30 t="weft"
    text @33,65,166,16 t="gallery"
-  generic #pages @21,95,190,953 sc=0,0,0,0 end
+  generic #pages @21,95,190,733 sc=0,0,0,0 end
    listitem #nav-layout @21,95,190,32 lb="Layout" tab
     text @33,102.5,43.35,17 t="Layout"
    listitem #nav-text @21,129,190,32 lb="Text" tab
@@ -44,8 +44,8 @@ generic @0,0,1100,1100
     text @33,714.5,75.33,17 t="Right to left"
    listitem #nav-settings @21,741,190,32 lb="System settings" tab
     text @33,748.5,103.41,17 t="System settings"
-  text @21,1050,190,29 t="Tab, then the arrow keys"
- generic #page-media @232,12,856,1076
+  text @21,830,190,29 t="Tab, then the arrow keys"
+ generic #page-media @232,12,856,856
   generic @240,20,840,48
    heading @240,20,840,30 t="Video and sound"
    text @240,50,840,18 t="A video drawn as textures, a short sound, and the microphone with a level meter and its permission."

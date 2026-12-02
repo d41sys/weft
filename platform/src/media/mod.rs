@@ -322,7 +322,7 @@ mod tests {
         assert_eq!(u32::from_le_bytes(w[24..28].try_into().unwrap()), 16_000);
         assert_eq!(u32::from_le_bytes(w[40..44].try_into().unwrap()), 8);
         assert_eq!(w.len(), 44 + 8);
-        assert_eq!(i16::from_le_bytes(w[50..52].try_into().unwrap()), -1);
+        assert_eq!(i16::from_le_bytes(w[48..50].try_into().unwrap()), -1);
     }
 
     #[test]
