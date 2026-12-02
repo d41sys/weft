@@ -1,7 +1,7 @@
-//! What the person set in the system: the accent, more contrast, less transparency and larger
-//! text. Each section shows what the view reads of the setting and what the toolkit did with it;
-//! `accent`, `contrast`, `transparency` and `text-scale` in a script (or the system's own
-//! settings, in a window) change them.
+//! What the person set in the system: the accent, more contrast, less transparency, larger
+//! text and a screen that shows more colour. Each section shows what the view reads of the
+//! setting and what the toolkit did with it; `accent`, `contrast`, `transparency`, `text-scale`
+//! and `wide-color` in a script (or the system's own settings, in a window) change them.
 
 use weft::{Align, Color, ColorExt, Cx, Role, Theme, col, el, row, text};
 
@@ -227,6 +227,59 @@ fn text_size(cx: &Cx) -> View {
     )
 }
 
+/// Three colours that sRGB cannot show, each beside the nearest it can: the same on a screen of
+/// sRGB, and a more vivid one on a screen of Display P3.
+fn wide_colour(cx: &Cx) -> View {
+    let t = cx.theme();
+    let pair = |name: &str, wide: Color| {
+        col()
+            .gap(t.spacing.s1)
+            .child(
+                row()
+                    .gap(t.spacing.s1)
+                    .child(
+                        el().key(format!("wide-{name}-srgb"))
+                            .size(52.0, 44.0)
+                            .radius(t.radii.small)
+                            .fill(wide.clamped()),
+                    )
+                    .child(
+                        el().key(format!("wide-{name}-p3"))
+                            .size(52.0, 44.0)
+                            .radius(t.radii.small)
+                            .fill(wide),
+                    ),
+            )
+            .child(tag(t, name.to_string()))
+    };
+    section(
+        t,
+        "Wide colour",
+        col()
+            .gap(t.spacing.s3)
+            .child(
+                row()
+                    .gap(t.spacing.s4)
+                    .child(pair("green", Color::display_p3(0.0, 0.95, 0.3, 1.0)))
+                    .child(pair("red", Color::display_p3(1.0, 0.1, 0.05, 1.0)))
+                    .child(pair("blue", Color::display_p3(0.1, 0.25, 1.0, 1.0))),
+            )
+            .child(state(
+                t,
+                "wide-state",
+                format!(
+                    "Wide colour is {}",
+                    if cx.wide_color() { "on" } else { "off" }
+                ),
+            ))
+            .child(caption(
+                t,
+                "Each pair is a Display P3 colour (`Color::display_p3`): the nearest sRGB has, then the \
+                 colour itself, more vivid on a screen of Display P3, where the window is drawn in it.",
+            )),
+    )
+}
+
 pub fn settings(cx: &Cx) -> View {
     let t = cx.theme();
     row()
@@ -239,7 +292,8 @@ pub fn settings(cx: &Cx) -> View {
                 .grow(1.0)
                 .gap(t.spacing.s4)
                 .child(accent(cx))
-                .child(contrast(cx)),
+                .child(contrast(cx))
+                .child(wide_colour(cx)),
         )
         .child(
             col()

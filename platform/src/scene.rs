@@ -575,13 +575,18 @@ pub trait Scene {
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem);
 }
 
-/// Draws `list` offscreen at `list.size × list.scale` and reads it back, with no window.
-/// `Err` when the machine has no GPU to draw with, and on the web, where there is nothing to wait
-/// on while the GPU finishes.
-pub fn render_image(fonts: &mut FontSystem, list: &DisplayList) -> Result<RgbaImage, String> {
+/// Draws `list` offscreen at `list.size × list.scale` and reads it back, with no window, in the
+/// colour space `space` (a picture for a screen that shows more than sRGB is drawn in Display
+/// P3). `Err` when the machine has no GPU to draw with, and on the web, where there is nothing to
+/// wait on while the GPU finishes.
+pub fn render_image(
+    fonts: &mut FontSystem,
+    list: &DisplayList,
+    space: weft_gfx::OutputSpace,
+) -> Result<RgbaImage, String> {
     #[cfg(target_family = "wasm")]
     {
-        let _ = (fonts, list);
+        let _ = (fonts, list, space);
         Err("a page cannot draw a picture and wait for it".to_string())
     }
     #[cfg(not(target_family = "wasm"))]
@@ -589,6 +594,7 @@ pub fn render_image(fonts: &mut FontSystem, list: &DisplayList) -> Result<RgbaIm
         let gpu = Gpu::shared_headless()?;
         let mut renderer =
             weft_gfx::Renderer::new(&gpu.device, &gpu.queue, wgpu::TextureFormat::Rgba8Unorm);
+        renderer.set_output_space(space);
         Ok(renderer.render_to_image(&gpu.device, &gpu.queue, fonts, list))
     }
 }
@@ -957,6 +963,8 @@ impl Win {
                 self.regions.clear();
             }
             drop(scene);
+            // A screen that shows Display P3 is drawn for in it.
+            self.surf.set_wide_color(now.wide_color);
             self.surf.renderer.invalidate();
             self.surf.window.request_redraw();
         }
@@ -1550,6 +1558,7 @@ impl Host {
             .borrow_mut()
             .set_materials(chrome_sys::materials_supported(), win.transparency_reduced);
         win.system = settings::read();
+        win.surf.set_wide_color(win.system.wide_color);
         win.scene.borrow_mut().set_system(win.system);
         win.sync_pacing();
         win.sync_size();

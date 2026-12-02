@@ -176,6 +176,7 @@ mod tests {
                 1, 1, 1, 255, 2, 2, 2, 255, //
                 3, 3, 3, 255, 4, 4, 4, 255,
             ],
+            space: Default::default(),
         };
         let bigger = fit(&image, (3, 2));
         assert_eq!(&bigger[..8], &[1, 1, 1, 255, 2, 2, 2, 255]);

@@ -1125,10 +1125,17 @@ impl<S: 'static> Runtime<S> {
         root
     }
 
-    /// The window drawn offscreen at `size × scale`. `Err` when there is no GPU to draw with.
+    /// The window drawn offscreen at `size × scale`, in Display P3 when the system says the
+    /// screen shows it (`SystemSettings::wide_color`), else in sRGB. `Err` when there is no GPU
+    /// to draw with.
     pub fn snapshot(&mut self) -> Result<RgbaImage, String> {
+        let space = if self.sys.settings.wide_color {
+            weft_gfx::OutputSpace::DisplayP3
+        } else {
+            weft_gfx::OutputSpace::Srgb
+        };
         let (list, fonts) = self.parts();
-        weft_platform::render_image(fonts, list)
+        weft_platform::render_image(fonts, list, space)
     }
 
     // ---- Pointer ----

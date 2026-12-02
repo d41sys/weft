@@ -1,12 +1,14 @@
 //! weft-base: the value types every weft crate shares.
 //!
 //! All geometry is in logical pixels (points) unless a name says `physical`.
-//! Colours are straight-alpha sRGB with components in 0..=1.
+//! Colours are straight-alpha sRGB; a component outside 0..=1 is a colour beyond sRGB (see
+//! `Color::display_p3`).
 
 use std::ops::{Add, Mul, Sub};
 
 mod count;
 pub mod dev;
+mod gamut;
 
 pub use count::{CountingAlloc, HeapUse, heap_use};
 

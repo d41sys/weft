@@ -46,6 +46,7 @@ fn png_bytes() -> Vec<u8> {
         width: w,
         height: h,
         data,
+        space: Default::default(),
     })
 }
 

@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::frames::{Vsync, present_mode, waits_at_present};
-use weft_gfx::{DisplayList, FrameStats, Renderer};
+use weft_gfx::{DisplayList, FrameStats, OutputSpace, Renderer};
 use weft_text::FontSystem;
 use winit::window::Window;
 
@@ -284,6 +284,8 @@ pub struct Surf {
     /// The ways it can present, and the choice of vsync the present mode is made from.
     present_modes: Vec<wgpu::PresentMode>,
     vsync: Vsync,
+    /// The surface can present in Display P3 in the format it has.
+    p3: bool,
 }
 
 impl Surf {
@@ -302,6 +304,9 @@ impl Surf {
             .or_else(|| caps.formats.iter().copied().find(|f| !f.is_srgb()))
             .or_else(|| caps.formats.first().copied())
             .ok_or("the surface offers no texture format")?;
+        let p3 = caps
+            .color_spaces(format)
+            .contains(wgpu::SurfaceColorSpaces::DISPLAY_P3);
         let size = surface_size(&window);
         let config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
@@ -330,7 +335,30 @@ impl Surf {
             alpha_modes: caps.alpha_modes,
             present_modes: caps.present_modes,
             vsync: Vsync::On,
+            p3,
         })
+    }
+
+    /// Draws in Display P3 (`wide`) or in sRGB, as far as the surface can present it: the
+    /// colour space is the system's own for the format, and a screen or an API with no Display
+    /// P3 stays in sRGB. True when what the window draws in changed, so that it has to be drawn
+    /// again whole.
+    pub fn set_wide_color(&mut self, wide: bool) -> bool {
+        let space = if wide && self.p3 {
+            OutputSpace::DisplayP3
+        } else {
+            OutputSpace::Srgb
+        };
+        if self.renderer.output_space() == space {
+            return false;
+        }
+        self.config.color_space = match space {
+            OutputSpace::DisplayP3 => space.surface(),
+            OutputSpace::Srgb => wgpu::SurfaceColorSpace::Auto,
+        };
+        self.surface.configure(&self.device, &self.config);
+        self.renderer.set_output_space(space);
+        true
     }
 
     /// Presents in the way `vsync` asks for, among the ways the surface has. True when the
@@ -360,17 +388,27 @@ impl Surf {
         if !caps.formats.contains(&self.config.format) {
             return Err("the new device presents in another format".to_string());
         }
+        let p3 = caps
+            .color_spaces(self.config.format)
+            .contains(wgpu::SurfaceColorSpaces::DISPLAY_P3);
         self.alpha_modes = caps.alpha_modes;
         self.present_modes = caps.present_modes;
         if !self.alpha_modes.contains(&self.config.alpha_mode) {
             self.config.alpha_mode = self.alpha_modes.first().copied().unwrap_or_default();
         }
         self.config.present_mode = present_mode(self.vsync, &self.present_modes);
+        self.p3 = p3;
+        if !p3 {
+            self.config.color_space = wgpu::SurfaceColorSpace::Auto;
+        }
         surface.configure(&gpu.device, &self.config);
         self.surface = surface;
         self.device = gpu.device.clone();
         self.queue = gpu.queue.clone();
         self.renderer = Renderer::new(&gpu.device, &gpu.queue, self.config.format);
+        if self.config.color_space == wgpu::SurfaceColorSpace::DisplayP3 {
+            self.renderer.set_output_space(OutputSpace::DisplayP3);
+        }
         self.window.request_redraw();
         Ok(())
     }

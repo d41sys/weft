@@ -180,7 +180,24 @@ pub(crate) fn settings() -> SystemSettings {
     SystemSettings {
         more_contrast: contrast,
         reduce_transparency: transparency,
+        wide_color: wide_gamut(),
         ..SystemSettings::default()
+    }
+}
+
+/// Whether the main screen shows Display P3 (`UITraitCollection.displayGamut`); false when asked
+/// off the main thread, where UIKit may not be.
+fn wide_gamut() -> bool {
+    let Some(mtm) = MainThreadMarker::new() else {
+        return false;
+    };
+    // SAFETY: on the main thread; plain getters of the screen and its trait collection.
+    // `UIDisplayGamutP3` is 1 (`UIDisplayGamutSRGB` is 0).
+    unsafe {
+        let screen = UIScreen::mainScreen(mtm);
+        let traits: Retained<AnyObject> = msg_send_id![&screen, traitCollection];
+        let gamut: isize = msg_send![&traits, displayGamut];
+        gamut == 1
     }
 }
 

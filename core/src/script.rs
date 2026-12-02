@@ -13,6 +13,8 @@
 //! contrast on               # the system's increased contrast: on | off
 //! transparency on           # the system's reduced transparency: on | off
 //! text-scale 1.5            # the system's text size, 1 for the usual (0.5 to 3)
+//! wide-color on             # the screen shows Display P3: on | off (pictures of the window are
+//!                           # drawn in Display P3, and its PNG says so)
 //! theme-file look.theme     # the tokens and values of a theme file are applied (`Runtime::
 //!                           # set_theme_source`); a file with an error fails the line
 //! budget 16                 # from here on, a frame that takes more than 16 ms fails the line
@@ -235,7 +237,7 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use weft_gfx::{RgbaImage, encode_png};
+use weft_gfx::{OutputSpace, RgbaImage, encode_png};
 
 use weft_platform::Dragged;
 
@@ -560,6 +562,7 @@ enum Cmd {
     Contrast(bool),
     Transparency(bool),
     TextScale(f32),
+    WideColor(bool),
     ThemeFile(PathBuf),
     Budget(Option<f64>),
     Press(String),
@@ -836,6 +839,11 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let v = on_off(&mut w, "transparency")?;
             w.end()?;
             Cmd::Transparency(v)
+        }
+        "wide-color" => {
+            let v = on_off(&mut w, "wide-color")?;
+            w.end()?;
+            Cmd::WideColor(v)
         }
         "text-scale" => {
             let v = w.num("a scale")?;
@@ -1552,6 +1560,10 @@ fn execute<S: 'static>(
             reduce_transparency: *on,
             ..rt.system()
         }),
+        Cmd::WideColor(on) => rt.set_system(weft_platform::SystemSettings {
+            wide_color: *on,
+            ..rt.system()
+        }),
         Cmd::TextScale(scale) => rt.set_system(weft_platform::SystemSettings {
             text_scale: *scale,
             ..rt.system()
@@ -2220,10 +2232,16 @@ fn decode_png(bytes: &[u8]) -> Result<RgbaImage, String> {
         ));
     }
     data.truncate(info.buffer_size());
+    // The `cICP` chunk of a picture drawn in Display P3 (primaries 12, the sRGB curve 13).
+    let space = match reader.info().coding_independent_code_points {
+        Some(c) if c.color_primaries == 12 && c.transfer_function == 13 => OutputSpace::DisplayP3,
+        _ => OutputSpace::Srgb,
+    };
     Ok(RgbaImage {
         width: info.width,
         height: info.height,
         data,
+        space,
     })
 }
 
@@ -2366,6 +2384,12 @@ fn snapshot<S: 'static>(
             decode_png(&b).map_err(|e| format!("cannot read {}: {e}", png_path.display()))
         })?;
         let bad = match compare_pictures(&golden, image) {
+            _ if golden.space != image.space => Some(format!(
+                "the picture is in {:?} and the golden {} in {:?}",
+                image.space,
+                png_path.display(),
+                golden.space
+            )),
             None => Some(format!(
                 "the picture is {}x{} px, the golden {} is {}x{}",
                 image.width,
@@ -2502,6 +2526,7 @@ mod tests {
             width: w,
             height: h,
             data: rgba.repeat((w * h) as usize),
+            space: OutputSpace::Srgb,
         }
     }
 
@@ -2531,5 +2556,21 @@ mod tests {
     fn a_picture_survives_the_round_trip_through_png() {
         let a = picture(3, 2, [1, 2, 3, 255]);
         assert_eq!(decode_png(&encode_png(&a)).unwrap().data, a.data);
+    }
+
+    #[test]
+    fn a_picture_in_display_p3_says_so_in_its_file_and_is_not_an_srgb_one() {
+        let srgb = picture(3, 2, [1, 2, 3, 255]);
+        let p3 = RgbaImage {
+            space: OutputSpace::DisplayP3,
+            ..srgb.clone()
+        };
+        assert_eq!(
+            decode_png(&encode_png(&srgb)).unwrap().space,
+            OutputSpace::Srgb
+        );
+        let back = decode_png(&encode_png(&p3)).unwrap();
+        assert_eq!(back.space, OutputSpace::DisplayP3);
+        assert_eq!(back.data, p3.data);
     }
 }

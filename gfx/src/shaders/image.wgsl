@@ -51,6 +51,8 @@ struct IO {
     }
     if (in.mt.y & 1u) != 0u {
         c = vec4<f32>(in.tint.rgb * c.a, c.a) * in.tint.a;
+    } else {
+        c = to_frame_space(c);
     }
     return c * (cov * in.params.x * clip_cov(p, in.mt.x));
 }

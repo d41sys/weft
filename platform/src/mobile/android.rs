@@ -438,9 +438,35 @@ fn font_scale() -> Option<f32> {
     })
 }
 
+/// Whether the screen shows more than sRGB (`Configuration.isScreenWideColorGamut`, level 26).
+fn wide_gamut() -> bool {
+    with_activity(|env, activity| {
+        let resources = env
+            .call_method(
+                activity,
+                "getResources",
+                "()Landroid/content/res/Resources;",
+                &[],
+            )?
+            .l()?;
+        let config = env
+            .call_method(
+                &resources,
+                "getConfiguration",
+                "()Landroid/content/res/Configuration;",
+                &[],
+            )?
+            .l()?;
+        env.call_method(&config, "isScreenWideColorGamut", "()Z", &[])?
+            .z()
+    })
+    .unwrap_or(false)
+}
+
 pub(crate) fn settings() -> SystemSettings {
     SystemSettings {
         text_scale: font_scale().unwrap_or(1.0),
+        wide_color: wide_gamut(),
         ..SystemSettings::default()
     }
     .sanitised()

@@ -180,7 +180,7 @@ impl Page {
                 "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, words and digits a window can swap."
             }
             Page::Settings => {
-                "What the person set in the system: the accent, more contrast, less transparency, larger text."
+                "What the person set in the system: the accent, more contrast, less transparency, larger text, wide colour."
             }
         }
     }

@@ -299,7 +299,12 @@ fn rect4(r: &Rect) -> [f32; 4] {
     [r.x, r.y, r.w, r.h]
 }
 
-fn col4(c: &Color) -> [f32; 4] {
+/// A colour as the shaders take it, straight alpha, in the space the frame is drawn in: a colour
+/// beyond sRGB is held to what the space has, and in Display P3 every colour has its numbers
+/// converted.
+fn shader_color(c: &Color, wide: bool) -> [f32; 4] {
+    let c = if wide { c.to_display_p3() } else { *c };
+    let c = c.clamped();
     [c.r, c.g, c.b, c.a]
 }
 
@@ -365,11 +370,24 @@ pub(crate) struct Planner<'a> {
     pub s: &'a mut Scratch,
     pub frame: u64,
     pub list: &'a DisplayList,
+    /// Colours are converted to Display P3 (see `OutputSpace`).
+    wide: bool,
     frames: Vec<Frame>,
     kinds: Vec<LayerKind>,
 }
 
 impl<'a> Planner<'a> {
+    /// `c` as the shaders take it (straight alpha).
+    fn col4(&self, c: &Color) -> [f32; 4] {
+        shader_color(c, self.wide)
+    }
+
+    /// `c` as the shaders take it, premultiplied.
+    fn premul(&self, c: &Color) -> [f32; 4] {
+        let [r, g, b, a] = self.col4(c);
+        [r * a, g * a, b * a, a]
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         device: &'a wgpu::Device,
@@ -383,6 +401,7 @@ impl<'a> Planner<'a> {
         s: &'a mut Scratch,
         frame: u64,
         list: &'a DisplayList,
+        wide: bool,
     ) -> Planner<'a> {
         Planner {
             device,
@@ -396,6 +415,7 @@ impl<'a> Planner<'a> {
             s,
             frame,
             list,
+            wide,
             frames: Vec::new(),
             kinds: Vec::new(),
         }
@@ -405,7 +425,7 @@ impl<'a> Planner<'a> {
     /// otherwise only `damage` is cleared to the list's background and redrawn.
     pub fn run(&mut self, root: usize, w: u32, h: u32, damage: IRect, full: bool) {
         let list = self.list;
-        let [r, g, b, a] = list.clear.premul();
+        let [r, g, b, a] = self.premul(&list.clear);
         let mut f = Frame::new(root, w, h, Point::ZERO, list.scale, damage);
         if full {
             f.clear = Some([r as f64, g as f64, b as f64, a as f64]);
@@ -414,7 +434,7 @@ impl<'a> Planner<'a> {
             let mut inst = PrimInst::zeroed();
             inst.quad = rect4(&rect);
             inst.rect = inst.quad;
-            inst.p[0] = col4(&list.clear);
+            inst.p[0] = self.col4(&list.clear);
             push_draw(
                 &mut self.s.bytes,
                 &mut f.draws,
@@ -611,7 +631,8 @@ impl<'a> Planner<'a> {
                 first = o;
             }
             prev = o;
-            self.s.stops.push(st.color.premul());
+            let premul = self.premul(&st.color);
+            self.s.stops.push(premul);
             self.s.stops.push([o, 0.0, 0.0, 0.0]);
         }
         (base, stops.len() as u32, first, prev)
@@ -647,7 +668,7 @@ impl<'a> Planner<'a> {
                 if c.a <= 0.0 {
                     return false;
                 }
-                inst.p[0] = col4(c);
+                inst.p[0] = self.col4(c);
                 inst.meta = [0, clip, 0, 0];
             }
             Paint::Linear {
@@ -716,7 +737,7 @@ impl<'a> Planner<'a> {
     }
 
     fn solid_stop(&self, inst: &mut PrimInst, stop: &GradientStop, clip: u32) {
-        inst.p[0] = col4(&stop.color);
+        inst.p[0] = self.col4(&stop.color);
         inst.meta = [0, clip, 0, 0];
     }
 
@@ -762,10 +783,10 @@ impl<'a> Planner<'a> {
         inst.rect = inst.quad;
         inst.radii = radii_arr(&rr);
         inst.p[0] = [t, rt, b, l];
-        inst.p[1] = col4(&colors.top);
-        inst.p[2] = col4(&colors.right);
-        inst.p[3] = col4(&colors.bottom);
-        inst.p[4] = col4(&colors.left);
+        inst.p[1] = self.col4(&colors.top);
+        inst.p[2] = self.col4(&colors.right);
+        inst.p[3] = self.col4(&colors.bottom);
+        inst.p[4] = self.col4(&colors.left);
         inst.p[5] = radii_arr(&inner);
         let dash = match kind {
             BorderKind::Solid => 0,
@@ -799,7 +820,7 @@ impl<'a> Planner<'a> {
         }
         let el_radii = radii_px(scale, radii, rect, &el);
         let mut inst = PrimInst::zeroed();
-        inst.p[0] = col4(color);
+        inst.p[0] = self.col4(color);
         inst.p[2] = rect4(&el);
         inst.p[3] = radii_arr(&el_radii);
         inst.p[1] = [sigma, if inset { 1.0 } else { 0.0 }, 0.0, 0.0];
@@ -896,7 +917,7 @@ impl<'a> Planner<'a> {
             }
             let inst = GlyphInst {
                 pos: [x as f32, y as f32, e.w as f32, e.h as f32],
-                color: col4(&color),
+                color: self.col4(&color),
                 meta: [e.x, e.y, clip, 0],
             };
             let pipe = if self.atlas.pages[e.page].color {
@@ -941,7 +962,7 @@ impl<'a> Planner<'a> {
             rect: rect4(&r),
             radii: radii_arr(&rr),
             params: [opacity.min(1.0), 0.0, 0.0, 0.0],
-            tint: tint.map_or([0.0; 4], col4),
+            tint: tint.map_or([0.0; 4], |c| self.col4(c)),
             meta: [self.clip_set(), mode, 0, 0],
         };
         self.emit(Pipe::Image, Bind::Image(image.slot()), &inst);

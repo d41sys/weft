@@ -15,7 +15,9 @@
 //! ```
 //!
 //! A colour is `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)` or `rgba(r, g, b, a)` (`a` from 0
-//! to 1). A number is what Rust reads as an `f32`. The names of the tokens are the fields of
+//! to 1), or one of the wide gamut of Display P3 screens, `color(display-p3 r g b)` or
+//! `color(display-p3 r g b / a)` (each from 0 to 1; one sRGB cannot show is drawn as the nearest
+//! it can). A number is what Rust reads as an `f32`. The names of the tokens are the fields of
 //! [`Theme`], with a dot between a group and its field: `colors.page`, `spacing.s1` to `s8`,
 //! `radii.small`, `text.xs.size` and `.line` (`xs sm md lg xl`), `text.menu`, `motion.fast`,
 //! `shadows.low.blur`, `scrollbar.width`, `prose.gap`, `prose.h1.size`, `code.keyword`; a token
@@ -189,8 +191,40 @@ fn number(value: &str) -> Result<f32, String> {
 }
 
 pub(crate) fn color(value: &str) -> Result<Color, String> {
-    let bad =
-        || format!("`{value}` is not a colour (`#rrggbb`, `#rrggbbaa`, `rgb(…)` or `rgba(…)`)");
+    let bad = || {
+        format!(
+            "`{value}` is not a colour (`#rrggbb`, `#rrggbbaa`, `rgb(…)`, `rgba(…)` or \
+             `color(display-p3 r g b)`)"
+        )
+    };
+    if let Some(inner) = value
+        .strip_prefix("color(display-p3")
+        .and_then(|i| i.strip_suffix(')'))
+        .filter(|i| i.starts_with(char::is_whitespace))
+    {
+        let (parts, alpha) = match inner.split_once('/') {
+            Some((p, a)) => (p, Some(a)),
+            None => (inner, None),
+        };
+        let n: Vec<f32> = parts
+            .split_whitespace()
+            .map(|p| p.parse::<f32>().ok().filter(|n| (0.0..=1.0).contains(n)))
+            .collect::<Option<_>>()
+            .ok_or_else(bad)?;
+        let alpha = match alpha {
+            Some(a) => a
+                .trim()
+                .parse::<f32>()
+                .ok()
+                .filter(|a| (0.0..=1.0).contains(a))
+                .ok_or_else(bad)?,
+            None => 1.0,
+        };
+        return match n[..] {
+            [r, g, b] => Ok(Color::display_p3(r, g, b, alpha)),
+            _ => Err(bad()),
+        };
+    }
     if let Some(hex) = value.strip_prefix('#') {
         let digit = |c: char| c.to_digit(16).map(|d| d as u8);
         let digits: Option<Vec<u8>> = hex.chars().map(digit).collect();
@@ -435,12 +469,24 @@ mod tests {
             color("rgba(0, 0, 0, 0.5)"),
             Ok(Color::rgba8(0, 0, 0, 255).with_alpha(0.5))
         );
+        assert_eq!(
+            color("color(display-p3 0 1 0 / 0.5)"),
+            Ok(Color::display_p3(0.0, 1.0, 0.0, 0.5))
+        );
+        assert!(!color("color(display-p3 0 1 0)").unwrap().in_srgb());
+        // Grey is the same grey in both gamuts.
+        let grey = color("color(display-p3 0.5 0.5 0.5)").unwrap();
+        assert!((grey.r - 0.5).abs() < 2e-3 && (grey.g - 0.5).abs() < 2e-3);
         for bad in [
             "#ff",
             "#gggggg",
             "rgb(1, 2)",
             "rgb(300, 0, 0)",
             "rgba(0,0,0,2)",
+            "color(display-p3 1 0)",
+            "color(display-p3 2 0 0)",
+            "color(display-p3 1 0 0 / 3)",
+            "color(display-p3)",
             "red",
         ] {
             assert!(color(bad).is_err(), "{bad}");
