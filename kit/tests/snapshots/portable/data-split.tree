@@ -2,18 +2,20 @@ generic @0,0,1100,1500
  list #sidebar @12,12,200,1476 lb="Pages"
   generic @21,21,182,55
    text @33,33,158,31 t="weft kit"
-  listitem #nav-controls @21,78,182,32 lb="Form controls" tab
-   text @33,84.5,97.77,19 t="Form controls"
-  listitem #nav-feedback @21,112,182,32 lb="Feedback" tab
-   text @33,118.5,69.49,19 t="Feedback"
-  listitem #nav-shell @21,146,182,32 lb="Containers and shell" tab
-   text @33,152.5,144.73,19 t="Containers and shell"
-  listitem #nav-chat @21,180,182,32 lb="Chat" tab
-   text @33,186.5,33.16,19 t="Chat"
-  listitem #nav-media @21,214,182,32 lb="Video and sound" tab
-   text @33,220.5,119.64,19 t="Video and sound"
-  listitem #nav-data @21,248,182,32 lb="Data" tab
-   text @33,254.5,33.43,19 t="Data"
+  listitem #nav-actions @21,78,182,32 lb="Buttons and menus" tab
+   text @33,84.5,136.57,19 t="Buttons and menus"
+  listitem #nav-controls @21,112,182,32 lb="Form controls" tab
+   text @33,118.5,97.77,19 t="Form controls"
+  listitem #nav-feedback @21,146,182,32 lb="Feedback" tab
+   text @33,152.5,69.49,19 t="Feedback"
+  listitem #nav-shell @21,180,182,32 lb="Containers and shell" tab
+   text @33,186.5,144.73,19 t="Containers and shell"
+  listitem #nav-chat @21,214,182,32 lb="Chat" tab
+   text @33,220.5,33.16,19 t="Chat"
+  listitem #nav-media @21,248,182,32 lb="Video and sound" tab
+   text @33,254.5,119.64,19 t="Video and sound"
+  listitem #nav-data @21,282,182,32 lb="Data" tab
+   text @33,288.5,33.43,19 t="Data"
  generic #page-data @224,12,864,1476
   generic @232,20,848,69
    heading @232,20,848,31 t="Data"
