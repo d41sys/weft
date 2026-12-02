@@ -344,8 +344,6 @@ fn participants_are_made_by_what_is_said_and_autonumber_numbers_it() {
 #[test]
 fn text_that_is_not_read_stays_the_code_block() {
     for src in [
-        "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85",
-        "gantt\n  title A",
         "flowchart TD\n  A --> B\n  this is not a statement",
         "flowchart TD\n  A@{ shape: rect } --> B",
         "flowchart XX\n  A --> B",
@@ -551,4 +549,46 @@ fn a_chain_of_a_hundred_nodes_and_a_wide_fan_are_laid_out() {
     let t = tree_of(&format!("flowchart TD\n{fan}"));
     let (first, last) = (el(&t, "md/b1/n1"), el(&t, "md/b1/n60"));
     assert!((first.1 - last.1).abs() < 0.5 && last.0 > first.0 + 60.0 * 40.0);
+}
+
+#[test]
+fn five_more_diagram_families_parse_and_place_native_elements() {
+    for (src, label) in [
+        (
+            "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Busy: start",
+            "Idle",
+        ),
+        (
+            "classDiagram\n  class Animal {\n    +name: String\n  }\n  Animal <|-- Dog",
+            "Animal",
+        ),
+        ("erDiagram\n  CUSTOMER ||--o{ ORDER : places", "CUSTOMER"),
+        ("pie\n  title Pets\n  \"Dogs\" : 4\n  \"Cats\" : 2", "Dogs"),
+        (
+            "gantt\n  title Work\n  dateFormat YYYY-MM-DD\n  section Build\n  Task: 2026-01-01, 3d",
+            "Task",
+        ),
+        ("timeline\n  title History\n  2026 : Released", "2026"),
+    ] {
+        let t = tree_of(src);
+        assert!(!has(&t, "md/b1/code"), "{src}: {t}");
+        assert_eq!(said(&t, "md/b1/label0"), label);
+        let b = el(&t, "md/b1/entry0");
+        assert!(b.2 > 0.0 && b.3 > 0.0, "{src}: {b:?}");
+    }
+}
+
+#[test]
+fn unsupported_or_incomplete_new_diagrams_remain_code() {
+    for src in [
+        "stateDiagram-v2\n  Idle -->",
+        "classDiagram\n  class A {",
+        "erDiagram\n  A ??? B : unknown",
+        "pie\n  \"A\" : -1",
+        "gantt\n  Task:",
+        "timeline\n  2026 :",
+    ] {
+        let t = tree_of(src);
+        assert!(has(&t, "md/b1/code"), "{src}: {t}");
+    }
 }

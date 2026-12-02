@@ -69,12 +69,18 @@ pub mod key {
     /// What a picture that has no description is called, and with one (`{alt}`).
     pub const IMAGE: &str = "markdown.image";
     pub const IMAGE_ALT: &str = "markdown.image_alt";
+    /// The names of the callouts a quote can be (`> [!NOTE]`), written in their title.
+    pub const CALLOUT_NOTE: &str = "markdown.note";
+    pub const CALLOUT_TIP: &str = "markdown.tip";
+    pub const CALLOUT_IMPORTANT: &str = "markdown.important";
+    pub const CALLOUT_WARNING: &str = "markdown.warning";
+    pub const CALLOUT_CAUTION: &str = "markdown.caution";
     /// A label and its state read together: `{label}` and `{status}`.
     pub const LABEL_STATUS: &str = "kit.label_status";
 }
 
 /// Every key the toolkit says, so that a catalog of the app can be checked against them.
-pub const ALL_KEYS: [&str; 24] = [
+pub const ALL_KEYS: [&str; 29] = [
     key::EDIT_CUT,
     key::EDIT_COPY,
     key::EDIT_PASTE,
@@ -98,6 +104,11 @@ pub const ALL_KEYS: [&str; 24] = [
     key::CODE,
     key::IMAGE,
     key::IMAGE_ALT,
+    key::CALLOUT_NOTE,
+    key::CALLOUT_TIP,
+    key::CALLOUT_IMPORTANT,
+    key::CALLOUT_WARNING,
+    key::CALLOUT_CAUTION,
     key::LABEL_STATUS,
 ];
 

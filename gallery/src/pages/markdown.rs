@@ -94,6 +94,17 @@ A language that is not known stays plain.
     Indented text is code too.
 
 ###### The smallest heading
+
+A note appears here[^note].
+
+[^note]: A short footnote with its own text.
+
+> [!NOTE]
+> A callout can hold **formatted** text.
+
+> [!WARNING]
+> Check the result before continuing.
+
 "#;
 
 /// Code in languages that came after the first eighteen: one short sample each.
@@ -203,8 +214,50 @@ sequenceDiagram
 ```
 
 ```mermaid
-pie title Not read, so it stays code
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Busy: start
+    Busy --> Idle: finish
+```
+
+```mermaid
+classDiagram
+    class Animal {
+      +name: String
+    }
+    Animal <|-- Dog
+```
+
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+```
+
+```mermaid
+pie
+    title Pets
     "Dogs" : 4
+    "Cats" : 2
+```
+
+```mermaid
+gantt
+    title Build
+    dateFormat YYYY-MM-DD
+    section Work
+    Draft: 2026-01-01, 3d
+```
+
+```mermaid
+timeline
+    title Releases
+    2025 : First release
+    2026 : Next release
+```
+
+```mermaid
+pie
+    "Invalid" : -1
 ```
 "#;
 
@@ -375,7 +428,7 @@ pub fn markdown(s: &Gallery, cx: &weft::Cx) -> View {
             caption(t, "$$ ... $$ is typeset from boxes and small pictures; $ ... $ is text of the line."),
         )))
         .child(section(t, "Diagrams", col().gap(t.spacing.s3).child(s.tail[2].view(cx)).child(
-            caption(t, "A closed mermaid fence is drawn as elements when it is a flowchart or a sequence diagram."),
+            caption(t, "Closed supported diagrams are drawn as elements; invalid input stays code."),
         )))
         .child(section(
             t,

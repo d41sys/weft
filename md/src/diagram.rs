@@ -1,4 +1,4 @@
-//! Diagrams: a fenced `mermaid` block that holds a flowchart or a sequence diagram is drawn as
+//! Diagrams: a supported fenced diagram is drawn as
 //! elements, and any other text in such a fence stays the code block it was.
 //!
 //! What is read is a subset of the notation that is common in replies:
@@ -51,6 +51,7 @@ const MAX_GROUPS: usize = 40;
 pub(crate) enum Diagram {
     Flow(Flow),
     Sequence(Sequence),
+    Extra(crate::diagram_extra::Extra),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -217,6 +218,9 @@ pub(crate) fn parse(src: &str) -> Option<Diagram> {
             flow(dir, &rest).map(Diagram::Flow)
         }
         "sequenceDiagram" if words.next().is_none() => sequence(&rest).map(Diagram::Sequence),
+        other if words.next().is_none() => {
+            crate::diagram_extra::parse(other, &rest).map(Diagram::Extra)
+        }
         _ => None,
     }
 }
@@ -2520,6 +2524,7 @@ pub(crate) fn view<S: 'static>(d: &Diagram, source: &str, key: String, cx: &Ctx<
     let scene = match d {
         Diagram::Flow(f) => flow_scene(f, m),
         Diagram::Sequence(s) => sequence_scene(s, m),
+        Diagram::Extra(e) => return crate::diagram_extra::view(e, source, key, cx),
     };
     let (canvas, _, h) = emit::<S>(&scene, t, m, &key);
     let body = row()

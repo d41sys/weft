@@ -71,7 +71,7 @@ press doc/b11/copy
 expect-clipboard { "name": "weft", "version": "0.1.0", "private": true, "tags": ["gpu", "ui"] }
 
 # The pointer over the soft copy's code shows the strip that was not there.
-move 800 2165
+move 800 2410
 settle
 expect soft/b2 hovered = true
 snapshot markdown-hover-light

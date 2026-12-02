@@ -1,7 +1,7 @@
 # The Markdown page below its document: more languages, formulas, diagrams and a long reply.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/markdown_tail.weft
-size 1100 6000
+size 1100 8000
 press nav-markdown
 settle
 
@@ -22,15 +22,19 @@ expect maths/b2 role = image
 expect maths/b2/set h > 40
 expect maths/b6 text = Prices are not formulas: it costs $5 and then $6 more.
 
-# Diagrams: a flowchart, one with subgraphs, a sequence diagram; and text that is not read stays
-# the code it is.
+# Diagrams: the supported forms are native; invalid input stays code.
 expect diagrams/b1/n0/t/l0 text = Start
 expect diagrams/b1/n1 w > 100
 expect diagrams/b2/g0 w > 100
 expect diagrams/b3/p0 w > 40
 expect diagrams/b3/m0/label/l0 text contains Hello
-expect diagrams/b4/label text = mermaid
-expect-missing diagrams/b4/n0
+expect diagrams/b4/label0 text = Idle
+expect diagrams/b5/label0 text = Animal
+expect diagrams/b6/label0 text = CUSTOMER
+expect diagrams/b7/label0 text = Dogs
+expect diagrams/b8/label0 text = Draft
+expect diagrams/b9/label0 text = 2025
+expect diagrams/b10/label text = mermaid
 
 # A long reply: prose is held to 520 px, the table is wider, a long word breaks, and the line
 # breaks are the ones that were typed.
@@ -48,10 +52,10 @@ expect long/b3/i1/m checked = false
 
 # The pointer over a link reports it, and leaving takes it back.
 expect md-hover-log text = The pointer is over no link.
-move 320 5775
+move 320 6653
 settle
 expect md-hover-log text = Over https://example.org/hover
-move 700 5700
+move 700 6550
 settle
 expect md-hover-log text = The pointer is over no link.
 
