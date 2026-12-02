@@ -126,6 +126,75 @@ fn a_hundred_thousand_rows_build_only_the_rows_in_view() {
     assert!(rt.stats().elements_alive < 600);
 }
 
+#[test]
+fn wide_tables_build_only_nearby_columns_and_preserve_grid_positions_in_both_directions() {
+    struct Wide {
+        model: TableModel,
+        columns: Vec<Column>,
+        built: std::cell::Cell<usize>,
+    }
+
+    for rtl in [false, true] {
+        let columns: Vec<_> = (0..1000)
+            .map(|i| Column::new(i.to_string(), format!("Column {i}")).width(100.0))
+            .collect();
+        let mut rt = Runtime::new(
+            Wide {
+                model: TableModel::new(&columns, false),
+                columns,
+                built: std::cell::Cell::new(0),
+            },
+            |s, cx| {
+                let table = Table::new(
+                    "wide",
+                    "Wide table",
+                    &s.columns,
+                    100_000,
+                    |row| row as u64,
+                    |s: &Wide, _, row, col| {
+                        s.built.set(s.built.get() + 1);
+                        text(format!("{row}:{col}"))
+                    },
+                    &s.model,
+                    |s| &s.model,
+                    |s| &mut s.model,
+                )
+                .height(300.0)
+                .build(cx);
+                col().child(table)
+            },
+            (340.0, 400.0),
+            1.0,
+            false,
+        );
+        if rtl {
+            rt.set_direction(weft::Direction::Rtl);
+        }
+        rt.finish_rows();
+        let scroll = rt.scroll_state("wide").unwrap();
+        assert!(rt.rect_of("wide:h:0").is_some(), "rtl={rtl}: {scroll:?}");
+        assert!(rt.rect_of("wide:h:500").is_none());
+        assert!(rt.state().built.get() < 500);
+        assert_eq!(scroll.content.w, 100_000.0);
+        assert!(rt.scroll_by("wide", if rtl { -50_000.0 } else { 50_000.0 }, 0.0));
+        rt.finish_rows();
+        assert!(rt.rect_of("wide:h:0").is_none());
+        assert!((0.0..340.0).contains(&rt.rect_of("wide:h:501").unwrap().x));
+        let tree = a11y(&mut rt);
+        assert_eq!(find(&tree, "wide").unwrap()["column_count"], 1000);
+        assert_eq!(find(&tree, "wide:h:501").unwrap()["column_index"], 502);
+        let row = find(&tree, "wide:r0").unwrap();
+        assert!(
+            row["children"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|cell| cell["column_index"] == 502)
+        );
+        assert!(rt.state().built.get() < 1000);
+    }
+}
+
 fn chosen(rt: &Runtime<Ui>) -> Vec<u64> {
     rt.state().table.selection().iter().copied().collect()
 }
@@ -418,7 +487,7 @@ struct Ed {
 fn ed_columns() -> Vec<Column> {
     vec![
         Column::new("n", "Name").width(200.0).editable(true),
-        Column::new("v", "Value").width(100.0),
+        Column::new("v", "Value").width(100.0).editable(true),
     ]
 }
 
@@ -480,6 +549,23 @@ fn f2_edits_the_cell_everywhere_and_escape_gives_the_keys_back() {
     assert_eq!(rt.state().table.editing(), None);
     assert_eq!(focused(&rt), "e", "the table has them again");
     assert!(rt.rect_of("e:edit").is_none());
+}
+
+#[test]
+fn keyboard_reveals_and_edits_a_column_beyond_the_viewport() {
+    let mut rt = ed_runtime();
+    rt.resize((175.0, 400.0), 1.0);
+    rt.finish_rows();
+    rt.focus("e");
+    key(&mut rt, "ArrowDown");
+    assert_eq!(rt.scroll_state("e").unwrap().offset.x, 0.0);
+    assert!(key(&mut rt, "ArrowRight"));
+    rt.finish_rows();
+    assert!(rt.scroll_state("e").unwrap().offset.x > 0.0);
+    assert!(key(&mut rt, "F2"));
+    rt.finish_rows();
+    assert_eq!(rt.state().table.editing(), Some((0, 1)));
+    assert_eq!(focused(&rt), "e:edit");
 }
 
 #[test]
