@@ -38,10 +38,12 @@ generic @0,0,1100,1300 hov
     text @1008.74,613.5,58.26,17 t="Overlays"
    listitem #nav-files @889,640,190,32 lb="Files" tab
     text @1036.4,647.5,30.6,17 t="Files"
-   listitem #nav-rtl @889,674,190,32 lb="Right to left" tab
-    text @989.75,681.5,77.25,17 t="Right to left"
-   listitem #nav-settings @889,708,190,32 lb="System settings" tab
-    text @961.6,715.5,105.4,17 t="System settings"
+   listitem #nav-media @889,674,190,32 lb="Video and sound" tab
+    text @955.33,681.5,111.67,17 t="Video and sound"
+   listitem #nav-rtl @889,708,190,32 lb="Right to left" tab
+    text @989.75,715.5,77.25,17 t="Right to left"
+   listitem #nav-settings @889,742,190,32 lb="System settings" tab
+    text @961.6,749.5,105.4,17 t="System settings"
   text @889,1249,190,30 t="Tab, then the arrow keys"
  generic #page-rtl @12,12,856,1276
   generic @20,20,840,69

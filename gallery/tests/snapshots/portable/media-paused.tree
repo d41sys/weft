@@ -1,0 +1,111 @@
+generic @0,0,1100,880
+ list #sidebar @12,12,208,856 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  generic #pages @21,96,190,731 sc=0,0,0,0 end
+   listitem #nav-layout @21,96,190,32 lb="Layout" tab
+    text @33,103.5,44.42,17 t="Layout"
+   listitem #nav-text @21,130,190,32 lb="Text" tab
+    text @33,137.5,28.29,17 t="Text"
+   listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+    text @33,171.5,59.12,17 t="Surfaces"
+   listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+    text @33,205.5,122.99,17 t="Buttons and states"
+   listitem #nav-motion @21,232,190,32 lb="Motion" tab
+    text @33,239.5,45.68,17 t="Motion"
+   listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+    text @33,273.5,57.44,17 t="Scrolling"
+   listitem #nav-long @21,300,190,32 lb="Long list" tab
+    text @33,307.5,55.86,17 t="Long list"
+   listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+    text @33,341.5,47.53,17 t="Tokens"
+   listitem #nav-icons @21,368,190,32 lb="Icons" tab
+    text @33,375.5,35.81,17 t="Icons"
+   listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+    text @33,409.5,57.4,17 t="Rich text"
+   listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+    text @33,443.5,69.81,17 t="Markdown"
+   listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+    text @33,477.5,67.27,17 t="Streaming"
+   listitem #nav-selection @21,504,190,32 lb="Selection" tab
+    text @33,511.5,61.33,17 t="Selection"
+   listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+    text @33,545.5,68.31,17 t="Text fields"
+   listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+    text @33,579.5,52.75,17 t="Spelling"
+   listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+    text @33,613.5,58.26,17 t="Overlays"
+   listitem #nav-files @21,640,190,32 lb="Files" tab
+    text @33,647.5,30.6,17 t="Files"
+   listitem #nav-media @21,674,190,32 lb="Video and sound" tab
+    text @33,681.5,113.87,17 t="Video and sound"
+   listitem #nav-rtl @21,708,190,32 lb="Right to left" tab
+    text @33,715.5,75.39,17 t="Right to left"
+   listitem #nav-settings @21,742,190,32 lb="System settings" tab
+    text @33,749.5,105.4,17 t="System settings"
+  text @21,829,190,30 t="Tab, then the arrow keys"
+ generic #page-media @232,12,856,856
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Video and sound"
+   text @240,51,840,19 t="A video drawn as textures, a short sound, and the microphone with a level meter and its permission."
+  generic @240,86,840,789
+   generic @240,86,840,451
+    heading @257,103,806,19 t="Video"
+    generic @257,134,806,386
+     generic @257,134,346,386
+      generic @270,147,320,360
+       video #clip-video @270,147,320,180 lb="A short clip of generated frames"
+       generic @270,335,320,172
+        generic @270,335,152,172
+         video #clip-contain @270,335,152,152 lb="A short clip of generated frames"
+         text @270,491,152,16 t="Contain"
+        generic @434,335,152,172
+         video #clip-cover @434,335,152,152 lb="A short clip of generated frames"
+         text @434,491,152,16 t="Cover"
+     generic @627,134,436,386
+      text #clip-state @627,134,436,16 t="Paused 0:00 / 0:01"
+      generic @627,162,436,36
+       button #clip-play @627,162,58.69,36 lb="Play" tab
+        text @643,172,26.69,16 t="Play"
+       button #clip-restart @693.69,162,79.25,36 lb="Restart" tab
+        text @710.69,172,45.25,16 t="Restart"
+       button #clip-back @780.93,162,84.2,36 lb="Back 1 s" tab
+        text @797.93,172,50.2,16 t="Back 1 s"
+      generic @627,210,436,28
+       switch #clip-loop @627,210,46,28 lb="Loop" ck=false tab
+        generic #clip-loop-knob @630,213,22,22
+       text @685,216,30.9,16 t="Loop"
+       switch #clip-mute @727.9,210,46,28 lb="Mute" ck=false tab
+        generic #clip-mute-knob @730.9,213,22,22
+       text @785.9,216,31.14,16 t="Mute"
+      generic @627,250,436,36
+       button #clip-caption-off @627,250,108.92,36 lb="Captions off" tab
+        text @643,260,76.92,16 t="Captions off"
+       button #clip-caption-0 @743.92,250,79.86,36 lb="English" tab
+        text @760.92,260,45.86,16 t="English"
+       button #clip-caption-1 @831.78,250,98.17,36 lb="Tiếng Việt" tab
+        text @848.78,260,64.17,16 t="Tiếng Việt"
+      text @627,298,436,32 t="Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself."
+   generic @240,553,840,129
+    heading @257,570,806,19 t="Sounds"
+    generic @257,601,806,64
+     text @257,601,806,16 t="A short tone, opened ahead of time so that playing it has no wait: what an interface plays for a tap."
+     generic @257,629,806,36
+      button #tone-play @257,629,55.21,36 lb="Tap" tab
+       text @273,639,23.21,16 t="Tap"
+      button #tone-stop @320.21,629,62.95,36 lb="Stop" tab
+       text @337.21,639,28.95,16 t="Stop"
+      text #tone-state @391.15,639,34.83,16 t="Silent"
+   generic @240,698,840,177
+    heading @257,715,806,19 t="Microphone"
+    generic @257,746,806,112
+     text @257,746,806,16 t="The first recording asks for leave; a no is told and nothing is recorded."
+     generic @257,774,806,36
+      button #mic-record @257,774,76.48,36 lb="Record" tab
+       text @273,784,44.48,16 t="Record"
+      text #mic-state @341.48,784,266.8,16 t="Not recording (microphone: undetermined)"
+     progressbar #mic-meter @257,822,240,8 lb="Level"
+      generic #mic-level @257,822,0,8
+      generic @257,822,240,8
+     text #mic-note @257,842,806,16 t="Nothing recorded yet"
