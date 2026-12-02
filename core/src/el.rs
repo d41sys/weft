@@ -144,6 +144,8 @@ pub enum Role {
     Checkbox,
     Link,
     Image,
+    /// A video: the frames of a `video` element.
+    Video,
     List,
     ListItem,
     Textbox,
@@ -230,6 +232,7 @@ impl Role {
             Role::Checkbox => "checkbox",
             Role::Link => "link",
             Role::Image => "image",
+            Role::Video => "video",
             Role::List => "list",
             Role::ListItem => "listitem",
             Role::Textbox => "textbox",
@@ -582,6 +585,8 @@ pub(crate) struct Props<S> {
     pub sticky_rows: usize,
     /// `Some` for an element made by `image`.
     pub image: Option<Box<ImageSpec>>,
+    /// `Some` for an element made by `video`.
+    pub video: Option<Box<crate::media::VideoSpec>>,
     /// Runs every this many seconds of the runtime's clock while the element is in the view.
     pub interval: Option<(f32, Handler<S>)>,
     /// Runs when the focus comes into the element or something in it, and when it leaves.
@@ -715,6 +720,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             sticky: false,
             sticky_rows: 0,
             image: None,
+            video: None,
             interval: None,
             on_focus: None,
             on_adjust: None,

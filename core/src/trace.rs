@@ -110,9 +110,11 @@ pub(crate) enum Awake {
     Pictures = 1 << 5,
     /// Something sent from another thread waits to be taken.
     Pending = 1 << 6,
+    /// A video plays or is being opened, or the microphone is read.
+    Media = 1 << 7,
 }
 
-const AWAKE: [(&str, Awake); 7] = [
+const AWAKE: [(&str, Awake); 8] = [
     ("motion", Awake::Motion),
     ("placing", Awake::Placing),
     ("blink", Awake::Blink),
@@ -120,6 +122,7 @@ const AWAKE: [(&str, Awake); 7] = [
     ("glide", Awake::Glide),
     ("pictures", Awake::Pictures),
     ("pending", Awake::Pending),
+    ("media", Awake::Media),
 ];
 
 /// What one frame cost and did.

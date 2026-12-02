@@ -1,0 +1,117 @@
+# The Video and sound page: a clip that plays on the script's clock through the stand-in player
+# (a window plays it through the system's), captions chosen from the tracks it has, a short sound,
+# and the microphone with its permission and level.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/media.weft
+size 1100 880
+media-clip 1.5 192x108 8 captions
+press nav-media
+settle
+expect page-media w = 856
+
+# The clip is opened by the view that shows it, paused on its first frame, in the shape it has.
+expect clip-state text = "Paused 0:00 / 0:01"
+expect clip-video w = 320
+expect clip-video h = 180
+expect clip-contain w = 152
+expect clip-cover h = 152
+expect clip-caption-0 label = English
+expect clip-caption-1 label = "Tiếng Việt"
+expect-idle
+snapshot media-paused
+
+# Playing: frames come, the window keeps drawing, and the caption of the chosen track is drawn.
+press clip-caption-0
+press clip-play
+expect-media video-play
+tick 300
+expect clip-state text contains Playing
+expect clip-play label = Pause
+expect-busy
+snapshot media-playing
+press clip-play
+expect-media video-pause
+settle
+expect clip-state text contains Paused
+expect clip-play label = Play
+expect-idle
+
+# The other track is the app's own: Vietnamese from a WebVTT text.
+press clip-caption-1
+press clip-restart
+tick 200
+expect clip-state text contains Playing
+press clip-caption-off
+press clip-play
+settle
+
+# The end: the clip stops, and Play starts it over.
+press clip-play
+tick 2000
+expect clip-state text contains Ended
+expect-idle
+press clip-play
+tick 200
+expect clip-state text contains Playing
+press clip-play
+settle
+
+# Seeking back, looping and muting.
+press clip-back
+settle
+expect clip-state text contains Paused
+press clip-loop
+expect clip-loop checked = true
+press clip-play
+tick 3000
+expect clip-state text contains Playing
+press clip-loop
+press clip-play
+settle
+press clip-mute
+expect clip-mute checked = true
+expect-media "video-muted true"
+press clip-mute
+expect clip-mute checked = false
+
+# A short sound: the player is asked, the page says it sounds, and it is silent again when it ends.
+expect tone-state text = Silent
+press tone-play
+expect-media audio-play
+expect tone-state text = Sounding
+tick 600
+expect tone-state text = Silent
+press tone-play
+press tone-stop
+expect-media audio-stop
+expect tone-state text = Silent
+
+# The microphone, refused: nothing is recorded, and the page says why.
+media-permission undetermined
+media-answer denied
+press mic-record
+settle
+expect mic-note text contains "Not recorded"
+expect mic-state text contains denied
+expect-no-media record
+
+# Allowed: the level is a bar that follows the microphone, and stopping gives the recording.
+media-permission undetermined
+media-answer granted
+press mic-record
+settle
+expect mic-state text contains Recording
+expect mic-record label = Stop
+media-level 0.6
+tick 300
+expect mic-level w > 100
+snapshot media-recording
+press mic-record
+settle
+expect mic-note text contains Recorded
+expect mic-record label = Record
+expect-media record-finish
+snapshot media-recorded
+dark on
+settle
+snapshot media-dark

@@ -90,6 +90,7 @@ pub mod instance;
 pub mod launch;
 mod lifetime;
 pub mod login;
+pub mod media;
 mod menu;
 /// The entry point of an app on a phone, for a crate that builds as a library (`crate-type =
 /// ["cdylib", "rlib"]`): on Android the activity starts `android_main`, which this defines, hands

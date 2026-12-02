@@ -726,7 +726,7 @@ impl<S: 'static> Runtime<S> {
     /// Seconds to the next change on the screen when that is all that moves at set times: the
     /// caret's blink, the next frame of an animated picture. A window can sleep until then.
     pub fn frame_delay(&self) -> Option<f32> {
-        if self.is_moving() || self.is_autoscrolling() {
+        if self.is_moving() || self.is_autoscrolling() || self.media_busy() {
             return None;
         }
         [self.blink_delay(), self.picture_delay()]

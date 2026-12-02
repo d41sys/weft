@@ -35,7 +35,7 @@ macro_rules! scripts {
     };
 }
 
-scripts!(controls, feedback, shell, chat);
+scripts!(controls, feedback, shell, chat, media);
 
 #[test]
 fn every_script_in_the_folder_is_run_by_a_test() {

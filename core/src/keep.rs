@@ -90,6 +90,8 @@ pub(crate) struct Node<S> {
     pub nudge: f32,
     /// The decoded picture an `image` shows, once there is one.
     pub picture: Option<crate::image::Shown>,
+    /// What a `video` shows: the frame to draw, and the size of the video.
+    pub video: Option<crate::media::Shown>,
     /// Where a `picture_view`'s picture is zoomed and moved to.
     pub zoom: crate::zoom::ZoomView,
     /// The bytes of this text that the selection covers, when it is selectable text.
@@ -145,6 +147,7 @@ impl<S> Node<S> {
             lift: None,
             nudge: 0.0,
             picture: None,
+            video: None,
             zoom: crate::zoom::ZoomView::FIT,
             selected: None,
             placed: None,
@@ -297,6 +300,7 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         }
         && a.part == b.part
         && a.image == b.image
+        && a.video == b.video
         && match (&a.overlay, &b.overlay) {
             (None, None) => true,
             (Some(a), Some(b)) => a.layout_eq(b),

@@ -224,6 +224,7 @@ impl<S: 'static> Walk<'_, S> {
             Role::Link => AkRole::Link,
             Role::Heading => AkRole::Heading,
             Role::Image => AkRole::Image,
+            Role::Video => AkRole::Video,
             Role::List => AkRole::List,
             Role::ListItem => AkRole::ListItem,
             Role::Group => AkRole::Group,

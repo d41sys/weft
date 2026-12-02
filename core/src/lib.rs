@@ -118,6 +118,7 @@ mod image;
 mod ime;
 mod keep;
 mod list;
+pub mod media;
 mod menubar;
 pub mod motion;
 mod nav;
@@ -168,6 +169,10 @@ pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use image::{ImageFit, Picture, PictureState, image};
 pub use list::list;
+pub use media::{
+    Phase as VideoPhase, RecorderState, RecordingEvent, Sound, SoundPhase, SoundState, Video,
+    VideoState, format_time, video,
+};
 pub use menubar::{Command, EditCommand, Menu, MenuBar, MenuEntry, Standard, Tray};
 pub use motion::{Repeat, Transition};
 pub use nav::Nav;
@@ -389,6 +394,7 @@ impl<S: 'static> Scene for Runtime<S> {
             Runtime::spell_delay(self),
             Runtime::tip_delay(self),
             Runtime::timer_delay(self),
+            Runtime::media_delay(self),
         ]
         .into_iter()
         .flatten()

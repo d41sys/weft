@@ -6,6 +6,7 @@ mod icons;
 mod layout;
 mod long_list;
 mod markdown;
+mod media;
 mod motion;
 mod overlays;
 mod paths;
@@ -30,6 +31,7 @@ pub use long_list::long_list;
 pub use markdown::{
     DIAGRAMS, LANGUAGES, LONG, MATHS, PROSE, SAMPLE, SOFT, STYLED, markdown, spaced_prose,
 };
+pub use media::{VIETNAMESE_CAPTIONS, media};
 pub use motion::motion;
 pub use overlays::overlays;
 pub use paths::{clips, shapes, trims};

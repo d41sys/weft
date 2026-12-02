@@ -10,6 +10,8 @@ generic @0,0,1100,1200 hov
    text @33,152.5,148.37,19 t="Containers and shell"
   listitem #nav-chat @21,180,182,32 lb="Chat" tab
    text @33,186.5,33.16,19 t="Chat"
+  listitem #nav-media @21,214,182,32 lb="Video and sound" tab
+   text @33,220.5,119.64,19 t="Video and sound"
  generic #page-shell @224,12,864,1176 hov
   generic @232,20,848,50
    heading @232,20,848,31 t="Containers and shell"

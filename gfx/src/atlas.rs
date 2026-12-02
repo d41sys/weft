@@ -273,15 +273,44 @@ struct ImgTex {
     last_used: u64,
     /// Bytes of the texture.
     bytes: u64,
+    /// The `ImageData::id` whose pixels the texture holds now.
+    id: u64,
+    /// The texture, when it is ours to write into (a copied frame of a stream); imported
+    /// textures belong to the decoder's memory and are replaced, never written.
+    own: Option<wgpu::Texture>,
+    size: (u32, u32),
+    bgra: bool,
 }
 
-/// Image textures by `ImageData::id`.
+/// Image textures by `ImageData::slot`.
 pub(crate) struct Images {
     map: HashMap<u64, ImgTex>,
 }
 
 /// Textures unused for this many frames are dropped.
 const IMAGE_IDLE_FRAMES: u64 = 120;
+
+fn write_pixels(queue: &wgpu::Queue, texture: &wgpu::Texture, w: u32, h: u32, bytes: &[u8]) {
+    queue.write_texture(
+        wgpu::TexelCopyTextureInfo {
+            texture,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        &bytes[..(w as usize) * (h as usize) * 4],
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(w * 4),
+            rows_per_image: Some(h),
+        },
+        wgpu::Extent3d {
+            width: w,
+            height: h,
+            depth_or_array_layers: 1,
+        },
+    );
+}
 
 impl Images {
     pub fn new() -> Images {
@@ -295,7 +324,8 @@ impl Images {
         (self.map.len(), self.map.values().map(|t| t.bytes).sum())
     }
 
-    /// Uploads `img` if it is not cached; false when the image has no usable pixels.
+    /// Uploads `img` if it is not cached (or, for a frame of a stream, replaces what the stream
+    /// held); false when the image has no usable pixels.
     pub fn ensure(
         &mut self,
         device: &wgpu::Device,
@@ -304,67 +334,90 @@ impl Images {
         img: &ImageData,
         frame: u64,
     ) -> bool {
-        if let Some(t) = self.map.get_mut(&img.id) {
-            t.last_used = frame;
-            return true;
-        }
+        let slot = img.slot();
         let (w, h) = (img.width, img.height);
-        if w == 0
-            || h == 0
-            || w > gpu.max_dim
-            || h > gpu.max_dim
-            || img.rgba.len() < (w as usize) * (h as usize) * 4
-        {
+        if let Some(t) = self.map.get_mut(&slot) {
+            t.last_used = frame;
+            if t.id == img.id {
+                return true;
+            }
+            // A new frame of a stream, the size of the last: its pixels go into the same texture.
+            if let Some(texture) = &t.own
+                && img.native.is_none()
+                && t.size == (w, h)
+                && t.bgra == img.bgra
+                && img.rgba.len() >= (w as usize) * (h as usize) * 4
+            {
+                write_pixels(queue, texture, w, h, &img.rgba);
+                t.id = img.id;
+                return true;
+            }
+        }
+        if w == 0 || h == 0 || w > gpu.max_dim || h > gpu.max_dim {
             return false;
         }
-        let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("weft image"),
-            size: wgpu::Extent3d {
-                width: w,
-                height: h,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8Unorm,
-            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-            view_formats: &[],
-        });
-        queue.write_texture(
-            wgpu::TexelCopyTextureInfo {
-                texture: &texture,
-                mip_level: 0,
-                origin: wgpu::Origin3d::ZERO,
-                aspect: wgpu::TextureAspect::All,
-            },
-            &img.rgba[..(w as usize) * (h as usize) * 4],
-            wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(w * 4),
-                rows_per_image: Some(h),
-            },
-            wgpu::Extent3d {
-                width: w,
-                height: h,
-                depth_or_array_layers: 1,
-            },
-        );
+        let imported = img.native.as_ref().and_then(|n| n.import(device, queue));
+        let (texture, own, bgra) = if let Some(t) = imported {
+            (t, false, false)
+        } else {
+            // Pixels in memory: the image's own, or a frame the system could not hand over as
+            // a texture, copied.
+            let copied;
+            let (bytes, bgra) = match &img.native {
+                Some(n) => {
+                    copied = match n.copy() {
+                        Some(c) => c,
+                        None => return false,
+                    };
+                    (&copied[..], true)
+                }
+                None => (&img.rgba[..], img.bgra),
+            };
+            if bytes.len() < (w as usize) * (h as usize) * 4 {
+                return false;
+            }
+            let texture = device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("weft image"),
+                size: wgpu::Extent3d {
+                    width: w,
+                    height: h,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: if bgra {
+                    wgpu::TextureFormat::Bgra8Unorm
+                } else {
+                    wgpu::TextureFormat::Rgba8Unorm
+                },
+                usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                view_formats: &[],
+            });
+            write_pixels(queue, &texture, w, h, bytes);
+            (texture, true, bgra)
+        };
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         let bind = gpu.tex_bind(device, &view);
         self.map.insert(
-            img.id,
+            slot,
             ImgTex {
                 bind,
                 last_used: frame,
                 bytes: u64::from(w) * u64::from(h) * 4,
+                id: img.id,
+                // A copied frame of a stream is written into by the frames after it, if they
+                // are copied too.
+                own: (own && img.stream != 0 && img.native.is_none()).then_some(texture),
+                size: (w, h),
+                bgra,
             },
         );
         true
     }
 
-    pub fn bind(&self, id: u64) -> Option<&wgpu::BindGroup> {
-        self.map.get(&id).map(|t| &t.bind)
+    pub fn bind(&self, slot: u64) -> Option<&wgpu::BindGroup> {
+        self.map.get(&slot).map(|t| &t.bind)
     }
 
     pub fn evict(&mut self, frame: u64) {

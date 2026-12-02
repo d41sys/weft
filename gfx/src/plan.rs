@@ -944,7 +944,7 @@ impl<'a> Planner<'a> {
             tint: tint.map_or([0.0; 4], col4),
             meta: [self.clip_set(), mode, 0, 0],
         };
-        self.emit(Pipe::Image, Bind::Image(image.id), &inst);
+        self.emit(Pipe::Image, Bind::Image(image.slot()), &inst);
     }
 
     // ---- paths -------------------------------------------------------------------------------

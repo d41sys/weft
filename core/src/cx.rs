@@ -7,6 +7,7 @@ use crate::el::Key;
 use crate::field::FieldSelection;
 use crate::formats::{Date, Formats};
 use crate::image::{Picture, PictureKey, PictureState};
+use crate::media::{RecorderState, Sound, SoundState, Video, VideoState};
 use crate::scroll::ScrollState;
 use crate::strings::Strings;
 use crate::theme::{Scheme, Theme};
@@ -71,6 +72,23 @@ pub(crate) struct PictureAsk {
     pub answer: PictureState,
 }
 
+/// What the runtime knows of the videos, the sounds and the microphone, for a view to ask about.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct MediaView {
+    pub videos: Vec<(u64, VideoState)>,
+    pub sounds: Vec<(u64, SoundState)>,
+    pub recorder: RecorderState,
+}
+
+/// A question a view asked about media, and what it was told.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum MediaAsk {
+    Video(u64, VideoState),
+    Caption(u64, Option<String>),
+    Sound(u64, SoundState),
+    Recorder(RecorderState),
+}
+
 /// A question a view asked about a scroll view, and what it was told.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ScrollAsk {
@@ -105,6 +123,8 @@ pub struct Cx<'a> {
     selection_asked: RefCell<Vec<SelectionAsk>>,
     pictures: &'a [(PictureKey, PictureState)],
     picture_asked: RefCell<Vec<PictureAsk>>,
+    media: Option<&'a MediaView>,
+    media_asked: RefCell<Vec<MediaAsk>>,
     clock: f64,
     phased: RefCell<Vec<(f32, u64)>>,
     strings: &'a Strings,
@@ -135,6 +155,8 @@ impl<'a> Cx<'a> {
             selection_asked: RefCell::new(Vec::new()),
             pictures: &[],
             picture_asked: RefCell::new(Vec::new()),
+            media: None,
+            media_asked: RefCell::new(Vec::new()),
             clock: 0.0,
             phased: RefCell::new(Vec::new()),
             strings: &ENGLISH.0,
@@ -439,6 +461,98 @@ impl<'a> Cx<'a> {
     /// What the view asked about pictures, and was told.
     pub(crate) fn take_picture_asked(&self) -> Vec<PictureAsk> {
         std::mem::take(&mut *self.picture_asked.borrow_mut())
+    }
+
+    /// What the runtime knows of the videos, sounds and microphone.
+    pub(crate) fn with_media(mut self, media: &'a MediaView) -> Cx<'a> {
+        self.media = Some(media);
+        self
+    }
+
+    /// Where `video` is: loading, paused, playing, ended or failed, its position and length, its
+    /// volume and its caption tracks. A video no view has shown, and none the app has played, is
+    /// `Loading`. The view runs again when the answer changes, a position by a thirtieth of a
+    /// second or more, so a scrubber and a clock follow a video as it plays; a view that only
+    /// shows the video and does not ask is not run again for it.
+    pub fn video(&self, video: &Video) -> VideoState {
+        let mut asked = self.media_asked.borrow_mut();
+        if let Some(MediaAsk::Video(_, a)) = asked
+            .iter()
+            .find(|a| matches!(a, MediaAsk::Video(id, _) if *id == video.id))
+        {
+            return a.clone();
+        }
+        let answer = self
+            .media
+            .and_then(|m| m.videos.iter().find(|(id, _)| *id == video.id))
+            .map_or_else(|| VideoState::loading(video), |(_, s)| s.clone());
+        asked.push(MediaAsk::Video(video.id, answer.clone()));
+        answer
+    }
+
+    /// The words of the caption `video` shows now, `None` between captions or while no track is
+    /// chosen. The view runs again when they change, not for each frame.
+    pub fn video_caption(&self, video: &Video) -> Option<String> {
+        let mut asked = self.media_asked.borrow_mut();
+        if let Some(MediaAsk::Caption(_, a)) = asked
+            .iter()
+            .find(|a| matches!(a, MediaAsk::Caption(id, _) if *id == video.id))
+        {
+            return a.clone();
+        }
+        let answer = self
+            .media
+            .and_then(|m| m.videos.iter().find(|(id, _)| *id == video.id))
+            .and_then(|(_, s)| s.caption_text.clone());
+        asked.push(MediaAsk::Caption(video.id, answer.clone()));
+        answer
+    }
+
+    /// What `sound` is doing. The view runs again when it starts, stops or ends.
+    pub fn sound(&self, sound: &Sound) -> SoundState {
+        let mut asked = self.media_asked.borrow_mut();
+        if let Some(MediaAsk::Sound(_, a)) = asked
+            .iter()
+            .find(|a| matches!(a, MediaAsk::Sound(id, _) if *id == sound.id))
+        {
+            return a.clone();
+        }
+        let answer = self
+            .media
+            .and_then(|m| m.sounds.iter().find(|(id, _)| *id == sound.id))
+            .map_or_else(
+                || SoundState {
+                    phase: crate::media::SoundPhase::Idle,
+                    position: 0.0,
+                    duration: None,
+                    volume: 1.0,
+                    looping: false,
+                    error: None,
+                },
+                |(_, s)| s.clone(),
+            );
+        asked.push(MediaAsk::Sound(sound.id, answer.clone()));
+        answer
+    }
+
+    /// The microphone: whether the person allowed it, whether a recording runs, how loud it is
+    /// (0 to 1) and for how long it has run. The view runs again as the level and the time move
+    /// while a recording runs.
+    pub fn recorder(&self) -> RecorderState {
+        let mut asked = self.media_asked.borrow_mut();
+        if let Some(MediaAsk::Recorder(a)) =
+            asked.iter().find(|a| matches!(a, MediaAsk::Recorder(_)))
+        {
+            return a.clone();
+        }
+        let answer = self.media.map(|m| m.recorder.clone()).unwrap_or_default();
+        asked.push(MediaAsk::Recorder(answer.clone()));
+        answer
+    }
+
+    /// What the view asked about media, and was told.
+    pub(crate) fn take_media_asked(&self) -> Vec<MediaAsk> {
+        std::mem::take(&mut *self.media_asked.borrow_mut())
     }
 
     /// The chord of the shortcut named `id` in the app's `Shortcuts` (`Runtime::set_shortcuts`),

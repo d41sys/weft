@@ -1,0 +1,58 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,54
+   text @33,33,158,30 t="weft kit"
+  listitem #nav-controls @21,77,182,32 lb="Form controls" tab
+   text @33,84,94.99,18 t="Form controls"
+  listitem #nav-feedback @21,111,182,32 lb="Feedback" tab
+   text @33,118,67.09,18 t="Feedback"
+  listitem #nav-shell @21,145,182,32 lb="Containers and shell" tab
+   text @33,152,139.35,18 t="Containers and shell"
+  listitem #nav-chat @21,179,182,32 lb="Chat" tab
+   text @33,186,32.35,18 t="Chat"
+  listitem #nav-media @21,213,182,32 lb="Video and sound" tab
+   text @33,220,119.34,18 t="Video and sound"
+ generic #page-media @224,12,864,876
+  generic @232,20,848,48
+   heading @232,20,848,30 t="Video and sound"
+   text @232,50,848,18 t="The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
+  generic @232,84,848,442
+   generic @232,84,520,442
+    heading @249,101,486,18 t="Player"
+    generic @249,131,486,378
+     generic #player:player @249,131,486,306
+      video #player:stage @249,131,480,270 lb="Sample clip" tab
+      toolbar #player:bar @249,401,486,36
+       button #player:play @261,405,28,28 lb="Play" tab
+        image @267,411,16,16 deco
+       text #player:time @297,411,36,16 t="0:00"
+       generic @341,405,162,28
+        generic @341,417,162,4
+        generic #player:seek:fill @341,417,0,4
+        slider #player:seek @341,409,20,20 lb="Position" tab
+        generic @361,419,142,0
+       text #player:length @511,411,36,16 t="0:08"
+       button #player:mute @555,405,28,28 lb="Mute" tab
+        image @561,411,16,16 deco
+       generic @591,405,96,28
+        generic @591,417,96,4
+        generic #player:volume:fill @591,417,72.2,4
+        slider #player:volume @663.2,409,20,20 lb="Volume" tab
+        generic @683.2,419,3.8,0
+       button #player:full @695,405,28,28 lb="Fill the window" tab
+        image @701,411,16,16 deco
+     text #media-note @249,449,486,16 t="FullWindow(false)"
+     text @249,477,486,32 t="Space or K plays, the arrows seek and set the volume, M mutes, F fills the window."
+   generic @768,84,312,442
+    generic @768,84,270,148
+     heading @785,101,236,18 t="Microphone"
+     generic @785,131,236,84
+      generic @785,131,236,36
+       image @785,140,18,18 deco
+       button #record @811,131,75.91,36 lb="Record" tab
+        text @824,140,49.91,18 t="Record"
+      progressbar #level @785,179,236,8 lb="Input level"
+       generic #level:fill @785,179,0,8
+       generic @785,179,236,8
+      text #mic-note @785,199,236,16 t="Recorded 0:00"
+ group #toasts @1084,884,0,0 lb="Notifications"

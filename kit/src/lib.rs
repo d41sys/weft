@@ -29,6 +29,7 @@ mod dialog;
 mod field;
 mod hover;
 mod look;
+mod media;
 mod number;
 mod progress;
 mod segmented;
@@ -51,6 +52,7 @@ pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing}
 pub use dialog::{Dialog, Edge, Sheet};
 pub use field::Field;
 pub use hover::{HoverCard, HoverModel};
+pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use number::{NumberEvent, NumberModel, Stepper};
 pub use progress::{ProgressBar, Spinner};
 pub use segmented::Segmented;

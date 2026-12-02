@@ -58,6 +58,7 @@ scripts!(
     system,
     menus,
     a11y,
+    media,
     rtl,
     settings
 );

@@ -9,6 +9,7 @@ use crate::files::{FileAction, OpenOptions, SaveOptions};
 use crate::formats::Formats;
 use crate::image::Picture;
 use crate::keep::NodeId;
+use crate::media::{RecordCmd, Sound, SoundCall, SoundCmd, Video, VideoCall, VideoCmd};
 use crate::shell::{CredentialCall, CredentialKind, Notification, WindowRequest};
 use crate::strings::Strings;
 use crate::theme::{SchemeChoice, Theme};
@@ -64,6 +65,10 @@ pub(crate) enum Request {
     Badge(Option<String>),
     Announce(String, Live),
     Notify(Box<Notification>),
+    Video(Box<crate::media::VideoCall>),
+    Sound(Box<crate::media::SoundCall>),
+    StopSounds,
+    Record(crate::media::RecordCmd),
     NotificationPermission { request: bool },
     Credential(Box<CredentialCall>),
     LaunchAtLogin(bool),
@@ -561,6 +566,131 @@ impl Act {
     pub fn request_notification_permission(&mut self) {
         self.requests
             .push(Request::NotificationPermission { request: true });
+    }
+
+    fn video_call(&mut self, video: &Video, cmd: VideoCmd) {
+        self.requests.push(Request::Video(Box::new(VideoCall {
+            video: video.clone(),
+            cmd,
+        })));
+    }
+
+    /// Plays `video` (opening it if no view has yet). One that had ended starts from the
+    /// beginning.
+    pub fn video_play(&mut self, video: &Video) {
+        self.video_call(video, VideoCmd::Play);
+    }
+
+    /// Pauses `video` where it is.
+    pub fn video_pause(&mut self, video: &Video) {
+        self.video_call(video, VideoCmd::Pause);
+    }
+
+    /// Plays `video` if it is not playing, pauses it if it is.
+    pub fn video_toggle(&mut self, video: &Video) {
+        self.video_call(video, VideoCmd::Toggle);
+    }
+
+    /// Moves `video` to `seconds` from its start, kept within it. One that was playing plays on
+    /// from there; one that had ended stays paused there.
+    pub fn video_seek(&mut self, video: &Video, seconds: f64) {
+        self.video_call(video, VideoCmd::Seek(seconds));
+    }
+
+    /// Moves `video` by `seconds` (negative goes back) from where it is.
+    pub fn video_seek_by(&mut self, video: &Video, seconds: f64) {
+        self.video_call(video, VideoCmd::SeekBy(seconds));
+    }
+
+    /// Plays `video` again from the start whenever it ends, or does not.
+    pub fn video_set_loop(&mut self, video: &Video, looping: bool) {
+        self.video_call(video, VideoCmd::Looping(looping));
+    }
+
+    /// The volume of `video`, 0 to 1. Muting is apart: the volume is what the sound returns to.
+    pub fn video_set_volume(&mut self, video: &Video, volume: f32) {
+        self.video_call(video, VideoCmd::Volume(volume));
+    }
+
+    pub fn video_set_muted(&mut self, video: &Video, muted: bool) {
+        self.video_call(video, VideoCmd::Muted(muted));
+    }
+
+    pub fn video_toggle_muted(&mut self, video: &Video) {
+        self.video_call(video, VideoCmd::ToggleMuted);
+    }
+
+    /// Chooses the caption track of `video` (an index into `VideoState::captions`), or none.
+    pub fn video_caption(&mut self, video: &Video, track: Option<usize>) {
+        self.video_call(video, VideoCmd::Caption(track));
+    }
+
+    /// Closes `video`: it stops and its decoder is let go. A view that shows it opens it again,
+    /// at the start.
+    pub fn video_close(&mut self, video: &Video) {
+        self.video_call(video, VideoCmd::Close);
+    }
+
+    fn sound_call(&mut self, sound: &Sound, cmd: SoundCmd) {
+        self.requests.push(Request::Sound(Box::new(SoundCall {
+            sound: sound.clone(),
+            cmd,
+        })));
+    }
+
+    /// Opens `sound` and gets it ready, so that `sound_play` starts it with no wait: for the
+    /// sounds of an interface, done when the app starts.
+    pub fn sound_preload(&mut self, sound: &Sound) {
+        self.sound_call(sound, SoundCmd::Preload);
+    }
+
+    /// Plays `sound` from its start; one that is sounding starts over. The first play opens it.
+    pub fn sound_play(&mut self, sound: &Sound) {
+        self.sound_call(sound, SoundCmd::Play);
+    }
+
+    /// Stops `sound` and goes back to its start.
+    pub fn sound_stop(&mut self, sound: &Sound) {
+        self.sound_call(sound, SoundCmd::Stop);
+    }
+
+    /// Stops every sound that sounds.
+    pub fn sound_stop_all(&mut self) {
+        self.requests.push(Request::StopSounds);
+    }
+
+    /// The volume of `sound`, 0 to 1, for what it plays from now on and what it plays now.
+    pub fn sound_set_volume(&mut self, sound: &Sound, volume: f32) {
+        self.sound_call(sound, SoundCmd::Volume(volume));
+    }
+
+    /// `sound` plays again from the start when it ends, until it is stopped.
+    pub fn sound_set_loop(&mut self, sound: &Sound, looping: bool) {
+        self.sound_call(sound, SoundCmd::Looping(looping));
+    }
+
+    /// Lets go of `sound`: it stops, and the system's player for it is closed.
+    pub fn sound_release(&mut self, sound: &Sound) {
+        self.sound_call(sound, SoundCmd::Release);
+    }
+
+    /// Reads what the person has allowed of the microphone and tells it as
+    /// `RecordingEvent::Permission` to `Runtime::on_recording`; asks them if they were not asked
+    /// (the system asks once). `record_start` asks by itself when it has to.
+    pub fn request_microphone(&mut self) {
+        self.requests.push(Request::Record(RecordCmd::Permission));
+    }
+
+    /// Records from the microphone, asking for the person's leave first if they were not asked.
+    /// `Runtime::on_recording` hears `Started`, or `Failed` with `MediaError::Denied` when the
+    /// answer was no; `Cx::recorder` has the level for a meter while it runs.
+    pub fn record_start(&mut self) {
+        self.requests.push(Request::Record(RecordCmd::Start));
+    }
+
+    /// Ends the recording: `RecordingEvent::Finished` brings it as the bytes of a file.
+    pub fn record_stop(&mut self) {
+        self.requests.push(Request::Record(RecordCmd::Stop));
     }
 
     /// Keeps `secret` in the system's credential store under `service` and `account` (the

@@ -90,26 +90,109 @@ pub enum BorderKind {
     Dotted,
 }
 
+/// A frame that already lives in memory the GPU can read, handed over by the system that decoded
+/// it (a video frame on a surface of the decoder, a page's video element): `import` makes a
+/// texture of it on `device`, with `queue` for an API that copies on the GPU's own timeline,
+/// without copying the pixels through memory where the API allows. The texture holds what keeps the frame's
+/// memory alive until the GPU is done with it.
+pub trait NativeTexture: std::fmt::Debug + Send + Sync {
+    /// The frame as a texture that can be sampled, or `None` when this device cannot take it.
+    fn import(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> Option<wgpu::Texture>;
+
+    /// The frame copied to memory as blue, green, red, alpha, rows packed: what the renderer
+    /// draws when `import` cannot make a texture.
+    fn copy(&self) -> Option<Vec<u8>> {
+        None
+    }
+}
+
 /// Decoded pixels. `id` is unique per `ImageData::new` call; the renderer
 /// caches the GPU texture by it and drops it when unused for a while.
-#[derive(Debug, PartialEq)]
+#[derive(Debug)]
 pub struct ImageData {
     pub id: u64,
     pub width: u32,
     pub height: u32,
-    /// RGBA8, sRGB, premultiplied alpha, rows packed.
+    /// RGBA8, sRGB, premultiplied alpha, rows packed (BGRA8 when `bgra`). Empty for a frame
+    /// that is `native`.
     pub rgba: Vec<u8>,
+    /// The bytes are in the order blue, green, red, alpha, which the GPU reads as they are.
+    pub bgra: bool,
+    /// The frames of one video share a stream: the renderer keeps one texture for it and
+    /// replaces its pixels with each new frame, where an ordinary image has a texture of its own
+    /// until it is not drawn for a while. 0 for an ordinary image.
+    pub stream: u64,
+    /// The frame's pixels where the decoder made them, when they are not in `rgba`.
+    pub native: Option<Arc<dyn NativeTexture>>,
 }
+
+impl PartialEq for ImageData {
+    /// An id is made for each image, so two images are the same when they have the same id.
+    fn eq(&self, o: &ImageData) -> bool {
+        self.id == o.id
+    }
+}
+
+static NEXT_IMAGE: AtomicU64 = AtomicU64::new(1);
 
 impl ImageData {
     pub fn new(width: u32, height: u32, rgba: Vec<u8>) -> Arc<ImageData> {
-        static NEXT: AtomicU64 = AtomicU64::new(1);
         Arc::new(ImageData {
-            id: NEXT.fetch_add(1, Ordering::Relaxed),
+            id: NEXT_IMAGE.fetch_add(1, Ordering::Relaxed),
             width,
             height,
             rgba,
+            bgra: false,
+            stream: 0,
+            native: None,
         })
+    }
+
+    /// A frame of the video `stream`, as bytes the decoder wrote in the order blue, green, red,
+    /// alpha (`bgra`) or red, green, blue, alpha, opaque or premultiplied, rows packed.
+    pub fn frame(
+        stream: u64,
+        width: u32,
+        height: u32,
+        bgra: bool,
+        pixels: Vec<u8>,
+    ) -> Arc<ImageData> {
+        Arc::new(ImageData {
+            id: NEXT_IMAGE.fetch_add(1, Ordering::Relaxed),
+            width,
+            height,
+            rgba: pixels,
+            bgra,
+            stream,
+            native: None,
+        })
+    }
+
+    /// A frame of the video `stream` that stays where the decoder made it.
+    pub fn native_frame(
+        stream: u64,
+        width: u32,
+        height: u32,
+        native: Arc<dyn NativeTexture>,
+    ) -> Arc<ImageData> {
+        Arc::new(ImageData {
+            id: NEXT_IMAGE.fetch_add(1, Ordering::Relaxed),
+            width,
+            height,
+            rgba: Vec::new(),
+            bgra: false,
+            stream,
+            native: Some(native),
+        })
+    }
+
+    /// The key the renderer keeps the texture under: the stream, or the image's own id.
+    pub(crate) fn slot(&self) -> u64 {
+        if self.stream == 0 {
+            self.id
+        } else {
+            self.stream | (1 << 63)
+        }
     }
 }
 

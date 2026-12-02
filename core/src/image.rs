@@ -224,13 +224,19 @@ pub fn image<S>(picture: &Picture) -> El<S> {
 }
 
 impl<S> El<S> {
-    /// For an `image`: what the picture does in a box that is not its shape (`Contain` unless
-    /// said).
+    /// For an `image` or a `video`: what the picture does in a box that is not its shape
+    /// (`Contain` unless said).
     #[track_caller]
     pub fn fit(mut self, fit: ImageFit) -> Self {
-        match self.p().image.as_deref_mut() {
-            Some(spec) => spec.fit = fit,
-            None => panic!("`fit` is for an `image`"),
+        let p = self.p();
+        if p.image.is_none() && p.video.is_none() {
+            panic!("`fit` is for an `image` or a `video`");
+        }
+        if let Some(spec) = p.image.as_deref_mut() {
+            spec.fit = fit;
+        }
+        if let Some(spec) = p.video.as_deref_mut() {
+            spec.fit = fit;
         }
         self
     }
