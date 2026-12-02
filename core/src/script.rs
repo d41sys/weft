@@ -117,6 +117,8 @@
 //!                           # (a save panel takes the first); `panel-cancel` cancels it
 //! expect-opened https://example.com   # `Act::open_url` was asked to open this link; the system
 //!                           # does not open it in a script
+//! expect-shared "a note"   # `Act::share` was asked to share this text: the share sheet of a
+//!                           # phone does not open in a script
 //! menu "File/New Note"      # chooses an item of the menu bar, by the titles on the way to it
 //!                           # (`Edit/Copy` goes to the field in focus); fails when there is none,
 //!                           # or it is disabled
@@ -150,6 +152,11 @@
 //!                           # `expect-titlebar 40 12 yes` (or `no`) only asks
 //! expect-inset 78 28        # `Cx::titlebar_inset`: the leading room the window's buttons take,
 //!                           # and the title bar's height
+//! insets 47 0 34 0          # a phone's safe area, top left bottom right, logical px
+//!                           # (`Cx::safe_area`); `keyboard 291` the soft keyboard's height
+//!                           # (`Cx::keyboard`); `keyboard 0` hides it
+//! back                      # the back button of a phone: an open menu or dialog closes, else
+//!                           # `on_back` decides; `back handled` (or `unhandled`) says which
 //! dock "New Window"         # chooses an item of the Dock menu; `expect-dock "New Window" present`
 //!                           # (or `missing`)
 //! launch-at-login on        # `Act::set_launch_at_login`; `expect-launch-at-login on`
@@ -618,6 +625,7 @@ enum Cmd {
     ExpectPanel(String, Option<String>),
     PanelPick(Vec<PathBuf>),
     ExpectOpened(String),
+    ExpectShared(String),
     Menu(Vec<String>),
     ExpectMenu(Vec<String>, MenuState),
     ExpectMenuChord(Vec<String>, String),
@@ -1208,6 +1216,11 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let url = w.word("a link")?.to_string();
             w.end()?;
             Cmd::ExpectOpened(url)
+        }
+        "expect-shared" => {
+            let text = w.text("the text")?;
+            w.end()?;
+            Cmd::ExpectShared(text)
         }
         "menu" => {
             let path = w.text("a menu path")?;
@@ -1959,6 +1972,11 @@ fn execute<S: 'static>(
         Cmd::ExpectOpened(url) => {
             if !rt.opened_urls().iter().any(|u| u == url) {
                 return Err(format!("`{url}` was not opened"));
+            }
+        }
+        Cmd::ExpectShared(text) => {
+            if !rt.shared_texts().iter().any(|t| t == text) {
+                return Err(format!("`{text}` was not shared"));
             }
         }
         Cmd::Menu(path) => {

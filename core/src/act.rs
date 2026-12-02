@@ -55,6 +55,7 @@ pub(crate) enum Request {
     OpenPanel(String, OpenOptions),
     SavePanel(String, SaveOptions),
     OpenUrl(String),
+    Share(String),
     OpenWindow(Opening),
     CloseWindow(Option<WindowId>),
     Quit,
@@ -459,6 +460,12 @@ impl Act {
     /// address is dropped, as is one the system finds nothing to open with; nothing says so.
     pub fn open_url(&mut self, url: impl Into<String>) {
         self.requests.push(Request::OpenUrl(url.into()));
+    }
+
+    /// Shows the system's share sheet for `text` (on a phone; the person picks where it goes).
+    /// Nothing happens on a system that has none.
+    pub fn share(&mut self, text: impl Into<String>) {
+        self.requests.push(Request::Share(text.into()));
     }
 
     /// Opens `window`: it appears on the event loop of the app with its own state and view. A

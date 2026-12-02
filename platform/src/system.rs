@@ -7,13 +7,26 @@ use crate::clipboard::ClipboardItem;
 /// can be told from the others; elsewhere the window library takes the thread it is given (a page
 /// has one thread).
 pub fn on_main_thread() -> bool {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     {
         objc2_foundation::MainThreadMarker::new().is_some()
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
     {
         true
+    }
+}
+
+/// The system's own setting for dark mode, for a system whose window library does not report one
+/// (Android's); light elsewhere, where the window library says.
+pub(crate) fn dark_fallback() -> bool {
+    #[cfg(target_os = "android")]
+    {
+        crate::mobile::android::dark_mode()
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        false
     }
 }
 
@@ -199,7 +212,7 @@ mod imp {
 #[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod imp {
     use super::ClipboardItem;
-    use crate::desktop::{clipboard, motion};
+    use crate::host::{clipboard, motion};
 
     pub fn reduce_motion() -> bool {
         motion::reduce_motion()

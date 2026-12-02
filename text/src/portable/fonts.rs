@@ -223,10 +223,26 @@ pub(crate) struct Fonts {
     fallbacks: HashMap<FallbackKey, Option<u32>>,
 }
 
+/// Where Android keeps its font files: the system's, and the ones a vendor or an update adds.
+#[cfg(target_os = "android")]
+const ANDROID_FONT_DIRS: &[&str] = &[
+    "/system/fonts",
+    "/system/product/fonts",
+    "/system_ext/fonts",
+    "/product/fonts",
+    "/vendor/fonts",
+    "/data/fonts/files",
+];
+
 /// The font files installed on the system.
 fn load_system() -> Catalog {
     let mut db = Database::new();
     db.load_system_fonts();
+    // The window library's database knows no Android: the system's font files are these.
+    #[cfg(target_os = "android")]
+    for dir in ANDROID_FONT_DIRS {
+        db.load_fonts_dir(dir);
+    }
     Catalog::new(db)
 }
 

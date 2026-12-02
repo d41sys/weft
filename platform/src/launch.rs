@@ -119,10 +119,7 @@ pub fn claim_scheme(id: &str, scheme: &str, exe: &std::path::Path) -> Result<(),
 }
 
 /// The text of the desktop entry that claims `schemes` for `exe`.
-#[cfg(any(
-    not(any(target_os = "macos", target_os = "windows", target_family = "wasm")),
-    test
-))]
+#[cfg(any(desktop_unix, test))]
 pub(crate) fn desktop_entry(name: &str, exe: &std::path::Path, schemes: &[&str]) -> String {
     let mimes: String = schemes
         .iter()
@@ -246,7 +243,7 @@ mod imp {
     }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(desktop_unix)]
 mod imp {
     pub(super) fn install() {}
 
@@ -277,6 +274,15 @@ mod imp {
         } else {
             Err(format!("xdg-mime default exited with {status}"))
         }
+    }
+}
+
+#[cfg(mobile)]
+mod imp {
+    pub(super) fn install() {}
+
+    pub(super) fn claim_scheme(_: &str, _: &str, _: &std::path::Path) -> Result<(), String> {
+        Err("a phone's app claims its link schemes in its manifest, not at run time".into())
     }
 }
 

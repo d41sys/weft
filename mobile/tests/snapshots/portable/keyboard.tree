@@ -1,0 +1,14 @@
+generic #page @0,0,390,844 hov
+ generic #body @16,59,358,482 hov sc=0,0,0,125
+  heading @16,59,358,34 t="Market 1"
+  text @16,105,358,34 t="Pinch the photograph to zoom it, drag it to move it once it is larger than the frame."
+  image #photo @16,151,358,220 lb="Market 1" hov tab zoom=1
+  textbox #note @16,383,358,43 v="A walk by the water" ph="A note" sel=[19,19] caret=19 foc tab sc=0,0,0,0 end
+  button #share @16,438,358,48 lb="Share" tab
+   text @175.15,453.5,39.71,17 t="Share"
+  button #copy @16,498,358,48 lb="Copy the note" tab
+   text @147.29,513.5,95.42,17 t="Copy the note"
+  button #link @16,558,358,48 lb="Open the link" tab
+   text @150.03,573.5,89.94,17 t="Open the link"
+  button #back @16,618,358,48 lb="Back" tab
+   text @178.13,633.5,33.75,17 t="Back"

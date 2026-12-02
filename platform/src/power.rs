@@ -182,7 +182,7 @@ mod imp {
     }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(desktop_unix)]
 mod imp {
     use zbus::blocking::{Connection, Proxy};
 
@@ -217,7 +217,7 @@ mod imp {
     }
 }
 
-#[cfg(target_family = "wasm")]
+#[cfg(any(target_family = "wasm", mobile))]
 mod imp {
     use super::Call;
 

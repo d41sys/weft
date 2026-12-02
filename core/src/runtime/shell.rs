@@ -39,6 +39,7 @@ pub(crate) struct Shell<S> {
     pub system: bool,
     on_open: Option<OpenHandler<S>>,
     on_close_request: Option<CloseHandler<S>>,
+    on_back: Option<CloseHandler<S>>,
     on_quit: Option<QuitHandler<S>>,
     pub on_power: Option<PowerHandler<S>>,
     on_notification: Option<ClickHandler<S>>,
@@ -79,6 +80,7 @@ impl<S> Shell<S> {
             system: false,
             on_open: None,
             on_close_request: None,
+            on_back: None,
             on_quit: None,
             on_power: None,
             on_notification: None,
@@ -121,6 +123,26 @@ impl<S: 'static> Runtime<S> {
     /// is not asked.
     pub fn on_close_request(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
         self.shell.on_close_request = Some(Rc::new(handler));
+    }
+
+    /// Sets what the back button of a phone (Android's button or gesture) does when no menu or
+    /// dialog was open for it to close: the handler goes back a screen and returns `true`, or
+    /// returns `false` with nothing to go back to, and the system moves the app to the
+    /// background.
+    pub fn on_back(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
+        self.shell.on_back = Some(Rc::new(handler));
+    }
+
+    /// The back button was used: the overlay on top is dismissed, else the handler of `on_back`
+    /// decides. True when something took it.
+    pub fn back_pressed(&mut self) -> bool {
+        if self.dnd_cancel() || self.dismiss_top() {
+            return true;
+        }
+        match self.shell.on_back.clone() {
+            Some(handler) => self.act(|s, a| handler(s, a)),
+            None => false,
+        }
     }
 
     /// Sets what decides whether the application may quit, and is told why: the person quit

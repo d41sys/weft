@@ -537,7 +537,7 @@ mod imp {
 
 // ---- Linux and the other desktops: the Secret Service ----
 
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(desktop_unix)]
 mod imp {
     use std::collections::HashMap;
 
@@ -725,9 +725,9 @@ mod imp {
     }
 }
 
-// ---- A page ----
+// ---- A page, and a phone ----
 
-#[cfg(target_family = "wasm")]
+#[cfg(any(target_family = "wasm", mobile))]
 mod imp {
     use super::{CredentialError, Options, Secret};
 

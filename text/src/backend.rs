@@ -31,28 +31,28 @@ pub(crate) trait Backend: Send {
     fn font_family(&self, key: FontKey) -> Option<&str>;
 }
 
-#[cfg(all(target_os = "macos", not(feature = "portable")))]
+#[cfg(all(coretext, not(feature = "portable")))]
 pub(crate) type Engine = crate::coretext::Engine;
 
-#[cfg(any(not(target_os = "macos"), feature = "portable"))]
+#[cfg(any(not(coretext), feature = "portable"))]
 pub(crate) type Engine = crate::portable::Engine;
 
 /// Whether the fonts installed on the system are in use. False when the environment asks for the
 /// bundled font alone (`WEFT_FONTS=bundled`, portable engine), which makes text the same on every
 /// system: what tests that compare layouts against goldens run with.
 pub fn system_fonts() -> bool {
-    #[cfg(any(not(target_os = "macos"), feature = "portable"))]
+    #[cfg(any(not(coretext), feature = "portable"))]
     {
         !crate::portable::bundled_only()
     }
-    #[cfg(all(target_os = "macos", not(feature = "portable")))]
+    #[cfg(all(coretext, not(feature = "portable")))]
     {
         true
     }
 }
 
 /// Which engine this build uses, for diagnostics.
-pub const ENGINE: &str = if cfg!(all(target_os = "macos", not(feature = "portable"))) {
+pub const ENGINE: &str = if cfg!(all(coretext, not(feature = "portable"))) {
     "coretext"
 } else {
     "portable"

@@ -1,0 +1,16 @@
+[package]
+name = "weft-mobile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A small app for a phone: safe areas, a keyboard, touch, the back button and the share sheet."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+weft.workspace = true
+weft-platform.workspace = true
+
+[lints]
+workspace = true

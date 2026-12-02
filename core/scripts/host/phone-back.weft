@@ -1,0 +1,16 @@
+# The back button of a phone: an open menu or dialog takes it first, then the app's own `on_back`
+# goes up a screen, and with nothing to go back to it is not taken, which is when the system moves
+# the app to the background.
+size 400 300
+expect depth text = depth 0
+back unhandled
+expect depth text = depth 0
+
+press push
+press push
+expect depth text = depth 2
+back handled
+expect depth text = depth 1
+back handled
+expect depth text = depth 0
+back unhandled

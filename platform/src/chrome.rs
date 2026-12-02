@@ -98,6 +98,12 @@ pub struct WindowInfo {
     pub zoomed: bool,
     pub minimised: bool,
     pub inset: Inset,
+    /// On a phone: the room the status bar, the cutout, the rounded corners and the gesture bar
+    /// take at the window's edges, logical px. Nothing on a desktop.
+    pub safe_area: crate::insets::Insets,
+    /// On a phone: the height of the soft keyboard over the window's bottom, logical px; 0 when
+    /// it is not shown.
+    pub keyboard: f32,
     /// The content's logical size.
     pub size: Size,
     /// The window's top left corner, in logical px from the top left of the display it is on;

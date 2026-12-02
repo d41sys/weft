@@ -62,8 +62,14 @@ mod clipboard;
 pub mod credentials;
 #[cfg(target_os = "macos")]
 mod delegate;
-#[cfg(not(any(target_os = "macos", target_family = "wasm")))]
+#[cfg(not(any(target_os = "macos", target_family = "wasm", mobile)))]
 mod desktop;
+// What the window library does not give, for the systems that are neither macOS nor a page: the
+// desktop's (`desktop`) or the phone's (`mobile`). `system`, `files` and `panel` ask it.
+#[cfg(not(any(target_os = "macos", target_family = "wasm", mobile)))]
+use desktop as host;
+#[cfg(mobile)]
+use mobile as host;
 mod dock;
 mod drag;
 mod dragout;
@@ -76,11 +82,40 @@ mod gpu;
 mod hotkey;
 mod idle;
 mod input;
+// Plain Rust that only a phone's host uses (Android maps its insets, iOS its rectangle); built,
+// and tested, everywhere.
+#[allow(dead_code)]
+mod insets;
 pub mod instance;
 pub mod launch;
 mod lifetime;
 pub mod login;
 mod menu;
+/// The entry point of an app on a phone, for a crate that builds as a library (`crate-type =
+/// ["cdylib", "rlib"]`): on Android the activity starts `android_main`, which this defines, hands
+/// the activity over to the host and runs `$run` (a `fn() -> Result<(), String>` that ends in
+/// `run_scene` or `Args::launch`). Elsewhere it defines nothing, and the program's `main` calls
+/// `$run`, as on a desktop (iOS starts `main` too).
+///
+/// ```ignore
+/// weft_platform::mobile_main!(run);
+/// ```
+#[macro_export]
+macro_rules! mobile_main {
+    ($run:path) => {
+        #[cfg(target_os = "android")]
+        #[unsafe(no_mangle)]
+        pub fn android_main(app: $crate::mobile::android::AndroidApp) {
+            $crate::mobile::android::set_app(app);
+            if let Err(e) = $run() {
+                $crate::mobile::android::log(&e);
+            }
+        }
+    };
+}
+
+#[cfg(mobile)]
+pub mod mobile;
 // Read by the web target; built, and tested, everywhere.
 #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod mirror;
@@ -91,8 +126,15 @@ pub mod power;
 mod registry;
 mod scene;
 pub mod settings;
+// Plain Rust that only a phone's host uses (the link between a keyboard's document and the
+// field's is Android's, the document is iOS's too); built, and tested, everywhere.
+#[allow(dead_code)]
+mod softkeys;
 mod spell;
 mod system;
+// Plain Rust that only a phone's host uses; built, and tested, everywhere.
+#[cfg_attr(not(mobile), allow(dead_code))]
+mod touch;
 #[cfg(target_family = "wasm")]
 mod web;
 mod windows;
@@ -124,12 +166,13 @@ pub use drag::materialize;
 pub use drag::{DragItem, DragOut, Dragged, DropAction};
 pub use files::{
     OpenOptions, SaveOptions, file_icon, open_folder, open_panel, open_url, preview_file,
-    read_file, reveal_in_file_manager, save_panel, url_is_openable,
+    read_file, reveal_in_file_manager, save_panel, share_text, url_is_openable,
 };
 pub use frames::{Pacing, Vsync};
 pub use front::{Step, WindowState, steps};
 pub use gesture::{GestureEvent, GestureKind, GesturePhase};
 pub use hotkey::{HotKey, register_hotkey};
+pub use insets::{AndroidInsets, Insets};
 pub use lifetime::{Lifetime, QuitReason};
 pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};
 pub use panel::{

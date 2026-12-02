@@ -28,6 +28,10 @@ pub(crate) enum HostEvent {
     Reopen,
     /// The person changed a setting of the system that the windows follow (`settings::watch`).
     Settings,
+    /// The room at the edges of a phone's screen changed (iOS: the keyboard came or went;
+    /// Android's is read after each turn of the loop).
+    #[cfg(target_os = "ios")]
+    Insets,
     /// The page says something the window library does not (the web).
     #[cfg(target_family = "wasm")]
     Page(crate::web::PageEvent),

@@ -202,6 +202,14 @@ impl<T: 'static> Window<T> {
         self
     }
 
+    /// What the back button of a phone does once nothing open (a menu, a dialog) took it: the
+    /// handler goes back a screen and returns `true`, or returns `false` to let the app go to
+    /// the background.
+    pub fn on_back(self, handler: impl Fn(&mut T, &mut Act) -> bool + 'static) -> Window<T> {
+        self.runtime.borrow_mut().on_back(handler);
+        self
+    }
+
     /// What runs, with the window's state and an `Act`, when it loses the keys.
     pub fn on_focus_lost(self, handler: impl Fn(&mut T, &mut Act) + 'static) -> Window<T> {
         self.runtime.borrow_mut().on_focus_lost(handler);

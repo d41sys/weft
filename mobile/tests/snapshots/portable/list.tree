@@ -1,0 +1,76 @@
+generic #page @0,0,390,844
+ generic @16,59,358,739
+  heading @16,59,358,34 t="Places"
+  text #said @16,105,358,17 t="Hold a row for its menu"
+  text #safe @16,134,358,16 t="safe area 47 0 34 0, keyboard 0"
+  generic #scroller @16,162,358,636 sc=0,0,0,4476
+   list #rows @16,162,358,5112 ls=80,0,22
+    button #row-0 @16,162,358,56 lb="Harbour 1" i=0
+     text @28,181.5,63.9,17 t="Harbour 1"
+     text @362,181.5,0,17 t=""
+    button #row-1 @16,226,358,56 lb="Orchard 1" i=1
+     text @28,245.5,63.12,17 t="Orchard 1"
+     text @362,245.5,0,17 t=""
+    button #row-2 @16,290,358,56 lb="Quarry 1" i=2
+     text @28,309.5,55.32,17 t="Quarry 1"
+     text @362,309.5,0,17 t=""
+    button #row-3 @16,354,358,56 lb="Meadow 1" i=3
+     text @28,373.5,66.61,17 t="Meadow 1"
+     text @362,373.5,0,17 t=""
+    button #row-4 @16,418,358,56 lb="Lighthouse 1" i=4
+     text @28,437.5,82.89,17 t="Lighthouse 1"
+     text @362,437.5,0,17 t=""
+    button #row-5 @16,482,358,56 lb="Market 1" i=5
+     text @28,501.5,55.74,17 t="Market 1"
+     text @362,501.5,0,17 t=""
+    button #row-6 @16,546,358,56 lb="Ridge 1" i=6
+     text @28,565.5,47.35,17 t="Ridge 1"
+     text @362,565.5,0,17 t=""
+    button #row-7 @16,610,358,56 lb="Station 1" i=7
+     text @28,629.5,55.76,17 t="Station 1"
+     text @362,629.5,0,17 t=""
+    button #row-8 @16,674,358,56 lb="Harbour 2" i=8
+     text @28,693.5,66.75,17 t="Harbour 2"
+     text @362,693.5,0,17 t=""
+    button #row-9 @16,738,358,56 lb="Orchard 2" i=9
+     text @28,757.5,65.97,17 t="Orchard 2"
+     text @362,757.5,0,17 t=""
+    button #row-10 @16,802,358,56 lb="Quarry 2" i=10
+     text @28,821.5,58.17,17 t="Quarry 2"
+     text @362,821.5,0,17 t=""
+    button #row-11 @16,866,358,56 lb="Meadow 2" i=11
+     text @28,885.5,69.45,17 t="Meadow 2"
+     text @362,885.5,0,17 t=""
+    button #row-12 @16,930,358,56 lb="Lighthouse 2" i=12
+     text @28,949.5,85.73,17 t="Lighthouse 2"
+     text @362,949.5,0,17 t=""
+    button #row-13 @16,994,358,56 lb="Market 2" i=13
+     text @28,1013.5,58.58,17 t="Market 2"
+     text @362,1013.5,0,17 t=""
+    button #row-14 @16,1058,358,56 lb="Ridge 2" i=14
+     text @28,1077.5,50.2,17 t="Ridge 2"
+     text @362,1077.5,0,17 t=""
+    button #row-15 @16,1122,358,56 lb="Station 2" i=15
+     text @28,1141.5,58.6,17 t="Station 2"
+     text @362,1141.5,0,17 t=""
+    button #row-16 @16,1186,358,56 lb="Harbour 3" i=16
+     text @28,1205.5,66.86,17 t="Harbour 3"
+     text @362,1205.5,0,17 t=""
+    button #row-17 @16,1250,358,56 lb="Orchard 3" i=17
+     text @28,1269.5,66.08,17 t="Orchard 3"
+     text @362,1269.5,0,17 t=""
+    button #row-18 @16,1314,358,56 lb="Quarry 3" i=18
+     text @28,1333.5,58.28,17 t="Quarry 3"
+     text @362,1333.5,0,17 t=""
+    button #row-19 @16,1378,358,56 lb="Meadow 3" i=19
+     text @28,1397.5,69.56,17 t="Meadow 3"
+     text @362,1397.5,0,17 t=""
+    button #row-20 @16,1442,358,56 lb="Lighthouse 3" i=20
+     text @28,1461.5,85.84,17 t="Lighthouse 3"
+     text @362,1461.5,0,17 t=""
+    button #row-21 @16,1506,358,56 lb="Market 3" i=21
+     text @28,1525.5,58.69,17 t="Market 3"
+     text @362,1525.5,0,17 t=""
+    button #row-22 @16,1570,358,56 lb="Ridge 3" i=22
+     text @28,1589.5,50.31,17 t="Ridge 3"
+     text @362,1589.5,0,17 t=""

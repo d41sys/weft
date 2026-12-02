@@ -142,7 +142,8 @@ pub fn on_response(handler: impl Fn(Event) + Send + Sync + 'static) {
     imp::listen();
 }
 
-/// Hands a response to what `on_response` set.
+/// Hands a response to what `on_response` set (a phone has no responses to hand).
+#[cfg_attr(mobile, allow(dead_code))]
 pub(crate) fn dispatch(event: Event) {
     let handler = HANDLER.lock().unwrap_or_else(|e| e.into_inner()).clone();
     if let Some(handler) = handler {
@@ -675,7 +676,7 @@ mod imp {
 
 // ---- Other desktops: the Notifications service of the session bus ----
 
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(desktop_unix)]
 mod imp {
     use std::collections::HashMap;
     use std::sync::{LazyLock, Mutex, Once};
@@ -867,6 +868,27 @@ mod imp {
         if let Err(e) = spawned {
             eprintln!("weft: cannot listen for notification responses: {e}");
         }
+    }
+}
+
+// ---- A phone: not yet ----
+
+#[cfg(mobile)]
+mod imp {
+    use super::{Done, Notification, Permission};
+
+    pub(super) fn listen() {}
+
+    pub(super) fn permission(done: Done<Permission>) {
+        done(Permission::Unsupported);
+    }
+
+    pub(super) fn request(done: Done<Permission>) {
+        done(Permission::Unsupported);
+    }
+
+    pub(super) fn post(_: Notification, done: Done<Result<(), String>>) {
+        done(Err("notifications are not shown on a phone yet".to_string()));
     }
 }
 

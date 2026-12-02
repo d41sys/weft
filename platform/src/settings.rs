@@ -253,7 +253,7 @@ mod imp {
     }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(desktop_unix)]
 mod imp {
     use std::sync::Mutex;
 
@@ -343,6 +343,19 @@ mod imp {
                     publish(take(&proxy));
                 }
             });
+    }
+}
+
+#[cfg(mobile)]
+mod imp {
+    use super::{Changed, SystemSettings};
+
+    pub(super) fn read() -> SystemSettings {
+        crate::mobile::settings::read()
+    }
+
+    pub(super) fn watch(changed: Changed) {
+        crate::mobile::settings::watch(changed);
     }
 }
 

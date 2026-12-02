@@ -131,6 +131,22 @@ impl<S: 'static> Runtime<S> {
         }
     }
 
+    /// The texts this runtime was asked to share, in order, when it does not use the system's.
+    pub fn shared_texts(&self) -> &[String] {
+        &self.shared
+    }
+
+    pub(super) fn share_text(&mut self, text: String) {
+        if text.is_empty() {
+            return;
+        }
+        if self.system_files {
+            weft_platform::share_text(&text);
+        } else {
+            self.shared.push(text);
+        }
+    }
+
     pub(super) fn open_link(&mut self, url: String) {
         if !weft_platform::url_is_openable(&url) {
             return;

@@ -11,6 +11,7 @@ members = [
     "md",
     "kit",
     "gallery",
+    "mobile",
 ]
 
 [workspace.package]
@@ -54,6 +55,9 @@ objc2 = "0.5"
 objc2-app-kit = { version = "0.2", default-features = false }
 objc2-foundation = { version = "0.2", default-features = false }
 objc2-core-foundation = "0.3"
+objc2-ui-kit = { version = "0.2", default-features = false }
+jni = "0.21"
+ndk-context = "0.1"
 objc2-user-notifications = { version = "0.2", default-features = false }
 objc2-core-graphics = "0.3"
 objc2-image-io = { version = "0.3", default-features = false }

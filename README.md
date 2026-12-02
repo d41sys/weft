@@ -1,6 +1,6 @@
 # weft
 
-A small engine that draws a native app on the GPU, on macOS, Windows and Linux (X11 and Wayland). A screen is Rust code: a function from the app's state to a tree of elements, styled by the tokens of a theme.
+A small engine that draws a native app on the GPU, on macOS, Windows, Linux (X11 and Wayland), in a browser, and on Android and iOS. A screen is Rust code: a function from the app's state to a tree of elements, styled by the tokens of a theme.
 
 ```mermaid
 flowchart TB
@@ -24,6 +24,7 @@ flowchart TB
 | `weft` | Elements, the view, the runtime, the theme, motion and scripts |
 | `weft-md` | Markdown as elements: finished blocks kept, the open one repaired, tables, coloured code |
 | `weft-gallery` | A page for each thing `weft` can do, with a script for each |
+| `weft-mobile` | A small app for a phone (safe areas, a keyboard, touch, the back button, the share sheet); the library Android loads and the program of iOS |
 
 ## Run
 
@@ -167,58 +168,66 @@ A window that has drawn nothing for two seconds gives back the layer textures a 
 
 ## Systems
 
-macOS is the reference. Windows, Linux and the web use the same engine, runtime and renderer; what the window library gives (windows, resize, display scale, drag and drop, input methods, accessibility) works on all of them, and what only macOS has is marked. "No" answers with nothing (`None`, `false`, an empty list) or an `Err` that says why. Hazards and what a new host must answer: [PORTING.md](PORTING.md).
+macOS is the reference. Windows, Linux, the web, Android and iOS use the same engine, runtime and renderer; what the window library gives (windows, resize, display scale, drag and drop, input methods, accessibility) works on all of them, and what only macOS has is marked. "No" answers with nothing (`None`, `false`, an empty list) or an `Err` that says why. Hazards and what a new host must answer: [PORTING.md](PORTING.md).
 
-| | macOS | Windows | Linux (X11 / Wayland) | Web |
-|---|---|---|---|---|
-| GPU | Metal | DX12 (Vulkan) | Vulkan (GLES) | WebGPU, else WebGL2 |
-| Text engine | CoreText | portable | portable | portable, with the bundled font and the fonts the page names (no system fonts) |
-| Window, frame, resize, display scale | yes | yes | yes (Wayland: fractional scale as the compositor gives it) | one window: the canvas, as the page sizes it; the page's pixel ratio, changes included |
-| Input methods | full (marked text, replacement ranges) | preedit and commit from `Ime` events; no replacement ranges | as Windows | marked text and commit through a hidden text input; no replacement ranges |
-| Shortcut key | Command | Control | Control | Command on Apple systems, else Control |
-| Accessibility | yes | yes (UI Automation) | yes (AT-SPI) | the tree as hidden elements of the page, turned on by the button a screen reader finds first (`data-a11y="on"` on the canvas keeps it on, `"off"` leaves it out) |
-| Clipboard text, HTML | yes | yes | yes (Wayland: needs the data-control protocol, else XWayland) | yes, through the page's clipboard API, which asks the person's leave; a paste outside the app's own keys may need a second try |
-| Clipboard picture, files | yes | yes (one form, with its text) | yes (as Windows) | picture yes; files no |
-| Clipboard RTF | read | no | no | no |
-| File dialogs | sheet | common dialogs, not tied to the window | desktop portal, not tied to the window | open: the browser's file chooser; save: no (cancelled at once) |
-| Files dropped on the window | yes | yes | X11 yes; Wayland no (not in the window library) | yes (held in memory; read with `weft_platform::read_file`) |
-| Pointer during an outside drag | yes | yes | no (the last known place) | yes |
-| Typed drops (`DropPayload`: files, text, an address, a picture) and refusing a drag (`accepts_drop`, `drop_rejected`) | files only: the window library takes file names; text, addresses and pictures from other programs are not delivered | as macOS | as macOS | files, text and addresses; a dropped picture arrives as a file |
-| Drag a file or a picture out of the window (`draggable_file`, `draggable_image`) | yes (a dragging session; a picture goes as a PNG file; copy or link) | yes (the shell's drag; a picture goes as a PNG file) | no (`Unsupported`: the window library has no data offer) | yes (`DownloadURL`, `text/uri-list`, `text/plain`) |
-| Show a file in the file manager, open a folder (`Act::reveal_in_file_manager`, `open_folder`) | Finder | Explorer | the file manager's D-Bus interface, else the folder is opened | no (`false`) |
-| Preview of a file (`Act::preview_file`) | Quick Look (`qlmanage`) | no | Sushi, when it is installed | no |
-| File icon (`Picture::file_icon`) | the icon Finder shows | the shell's large icon (32 px) | no (the picture fails) | no (the picture fails) |
-| Panels off the recent-files list (`OpenOptions::recent(false)`) | the panel opens in the start folder or the home folder; its sidebar entry stays | a choice is not added to the list (`FOS_DONTADDTORECENT`) | no list to turn off | no list to turn off |
-| Pictures | PNG, JPEG, GIF, WebP, and HEIC (macOS only) | PNG, JPEG, GIF, WebP; no HEIC | as Windows | as Windows; no HEIC; decoded at the size they are drawn, as on every system |
-| Pinch, rotate, smart zoom (`on_gesture`, `picture_view`) | trackpad | touch screen (two fingers); a precision touchpad is not told | no (the window library has no gesture events) | Ctrl + wheel and the browser's gesture events (Safari) |
-| Open a link | yes | yes | yes (`xdg-open`) | a new tab |
-| Reduce motion | yes | yes | GNOME setting (`gsettings`) | the page's media query |
-| Larger text, more contrast, less transparency, accent colour, wide colour (`SystemSettings`, followed live) | yes (workspace settings, `controlAccentColor`, the screen's colour space) | yes (`UISettings`, `AccessibilitySettings`); wide colour: no | desktop portal (`org.freedesktop.appearance`); wide colour: no | the page's media queries; text size from the root font; accent from `AccentColor`; wide colour from `(color-gamut: p3)`. Reported only: nothing is drawn in a wide colour space yet |
-| Double-click time, wheel lines | yes | yes | no (0.5 s, 120 px a notch) | no (0.5 s, 120 px a notch) |
-| Vsync choice and 60 fps cap for motion nothing steers (`Pacing`, `WEFT_VSYNC`, `WEFT_FRAME_CAP`, the variables read by debug builds only) | yes | yes | yes | the display decides (`requestAnimationFrame`): the choice is ignored |
-| Device loss: the device is made again and the frame is redrawn | yes | yes | yes | no (`Unsupported`: the loss is logged) |
-| GPU memory given back while the window is hidden | yes | yes | yes | no |
-| Menu bar | native | native window menu; chords handled by the host | none; chords handled by the host | none; chords handled by the host |
-| Window level, borderless, placement | yes | always-on-top, borderless, placement | X11 yes; Wayland: the compositor places and stacks | no |
-| Window that does not take the keys | yes (panel) | no: only not activated when opened | no: as Windows | no |
-| Status item, Dock badge | yes | no | no | no |
-| System-wide hot keys | yes | no (`Err`) | no (`Err`) | no (`Err`) |
-| Spell checking | yes | no | no | no |
-| Notifications that answer (click, buttons, reply, permission) | yes (needs an app bundle) | toasts under the app id (click, buttons, reply) | desktop notifications over D-Bus (click and buttons; a reply where the server has one) | the page's `Notification`, with the page's permission; click yes, buttons and reply no |
-| Credentials (`weft::credentials`) | Keychain | Credential Manager | Secret Service (D-Bus) | no (`Unsupported`) |
-| Single instance | yes | yes | yes | no (`Err`: a page is one copy) |
-| Link scheme and files opened with the app | files and links of the bundle's `Info.plist`; claiming a scheme at run time is `Err` | yes (registry; files from the command line) | yes (desktop entry; files from the command line) | no (`Err`) |
-| Close request that can be refused | yes | yes | yes | no |
-| Quit reason (person, logout, shutdown, restart) | yes | `User` only | `User` only | no |
-| Sleep and wake | yes | yes | yes (logind) | no |
-| Launch at login | yes (a LaunchAgent) | yes (registry) | yes (autostart entry) | no (`Err`) |
-| Dock menu, Window menu of the app's windows | yes | no | no | no |
-| System material under the window, "reduce transparency" | yes | no (theme colour) | no (theme colour) | no (theme colour) |
-| Full-size content, traffic lights | yes | no (the frame is kept; the inset is 0) | no (as Windows) | no |
-| Title-bar region (drag, double-click zoom) | yes | yes | yes (Wayland: moved by the compositor) | no |
-| Centre at creation, least and greatest size at run time, aspect | yes (aspect native) | yes (aspect on resize) | yes (aspect on resize) | no |
-| Remembered place with its display, full-screen and zoomed state | yes | yes | yes (Wayland: no position) | no |
-| Self-drive (`WEFT_SELF_DRIVE`) | yes | refused | refused | refused |
+| | macOS | Windows | Linux (X11 / Wayland) | Web | Android | iOS |
+|---|---|---|---|---|---|---|
+| GPU | Metal | DX12 (Vulkan) | Vulkan (GLES) | WebGPU, else WebGL2 | Vulkan (GLES) | Metal |
+| Text engine | CoreText | portable | portable | portable, with the bundled font and the fonts the page names (no system fonts) | portable, with the system's font files (`/system/fonts`) and the bundled font | CoreText |
+| Window, frame, resize, display scale | yes | yes | yes (Wayland: fractional scale as the compositor gives it) | one window: the canvas, as the page sizes it; the page's pixel ratio, changes included | one window, the whole screen, as the activity gives it; the density as the system says; a turn is a resize | one window, the whole screen (the surface is the screen, not the part the window library calls the window); the scale as the system says |
+| Input methods | full (marked text, replacement ranges) | preedit and commit from `Ime` events; no replacement ranges | as Windows | marked text and commit through a hidden text input; no replacement ranges | the soft keyboard: marked text and replacement ranges, read from `GameActivity`'s text state after each turn of the loop; not run on a device | the soft keyboard: marked text and replacement ranges, through a view of the program's own that answers `UITextInput`; not run on a device |
+| Shortcut key | Command | Control | Control | Command on Apple systems, else Control | Control (a hardware keyboard) | Command (a hardware keyboard reaches a field as text only) |
+| Accessibility | yes | yes (UI Automation) | yes (AT-SPI) | the tree as hidden elements of the page, turned on by the button a screen reader finds first (`data-a11y="on"` on the canvas keeps it on, `"off"` leaves it out) | the adapter of `accesskit_winit` for Android (needs `GameActivity`); not heard with TalkBack | the adapter of `accesskit_winit` for iOS; not heard with VoiceOver |
+| Clipboard text, HTML | yes | yes | yes (Wayland: needs the data-control protocol, else XWayland) | yes, through the page's clipboard API, which asks the person's leave; a paste outside the app's own keys may need a second try | text; HTML is written beside the text and read back as text | text; HTML is written beside the text, not read |
+| Clipboard picture, files | yes | yes (one form, with its text) | yes (as Windows) | picture yes; files no | no | no |
+| Clipboard RTF | read | no | no | no | no | no |
+| File dialogs | sheet | common dialogs, not tied to the window | desktop portal, not tied to the window | open: the browser's file chooser; save: no (cancelled at once) | no (cancelled at once) | no (cancelled at once) |
+| Files dropped on the window | yes | yes | X11 yes; Wayland no (not in the window library) | yes (held in memory; read with `weft_platform::read_file`) | no | no |
+| Pointer during an outside drag | yes | yes | no (the last known place) | yes | no | no |
+| Typed drops (`DropPayload`: files, text, an address, a picture) and refusing a drag (`accepts_drop`, `drop_rejected`) | files only: the window library takes file names; text, addresses and pictures from other programs are not delivered | as macOS | as macOS | files, text and addresses; a dropped picture arrives as a file | no | no |
+| Drag a file or a picture out of the window (`draggable_file`, `draggable_image`) | yes (a dragging session; a picture goes as a PNG file; copy or link) | yes (the shell's drag; a picture goes as a PNG file) | no (`Unsupported`: the window library has no data offer) | yes (`DownloadURL`, `text/uri-list`, `text/plain`) | no (`Unsupported`) | no (`Unsupported`) |
+| Show a file in the file manager, open a folder (`Act::reveal_in_file_manager`, `open_folder`) | Finder | Explorer | the file manager's D-Bus interface, else the folder is opened | no (`false`) | no (`false`) | no (`false`) |
+| Preview of a file (`Act::preview_file`) | Quick Look (`qlmanage`) | no | Sushi, when it is installed | no | no | no |
+| File icon (`Picture::file_icon`) | the icon Finder shows | the shell's large icon (32 px) | no (the picture fails) | no (the picture fails) | no (the picture fails) | no (the picture fails) |
+| Panels off the recent-files list (`OpenOptions::recent(false)`) | the panel opens in the start folder or the home folder; its sidebar entry stays | a choice is not added to the list (`FOS_DONTADDTORECENT`) | no list to turn off | no list to turn off | no panels | no panels |
+| Pictures | PNG, JPEG, GIF, WebP, and HEIC (macOS only) | PNG, JPEG, GIF, WebP; no HEIC | as Windows | as Windows; no HEIC; decoded at the size they are drawn, as on every system | PNG, JPEG, GIF, WebP; no HEIC | PNG, JPEG, GIF, WebP; no HEIC |
+| Pinch, rotate, smart zoom (`on_gesture`, `picture_view`) | trackpad | touch screen (two fingers); a precision touchpad is not told | no (the window library has no gesture events) | Ctrl + wheel and the browser's gesture events (Safari) | two fingers; no smart zoom | two fingers; no smart zoom |
+| Open a link | yes | yes | yes (`xdg-open`) | a new tab | yes (`ACTION_VIEW`) | yes (`UIApplication`) |
+| Reduce motion | yes | yes | GNOME setting (`gsettings`) | the page's media query | yes (the animation scale is 0) | yes (the accessibility setting) |
+| Larger text, more contrast, less transparency, accent colour, wide colour (`SystemSettings`, followed live) | yes (workspace settings, `controlAccentColor`, the screen's colour space) | yes (`UISettings`, `AccessibilitySettings`); wide colour: no | desktop portal (`org.freedesktop.appearance`); wide colour: no | the page's media queries; text size from the root font; accent from `AccentColor`; wide colour from `(color-gamut: p3)`. Reported only: nothing is drawn in a wide colour space yet | larger text (`fontScale`); the rest no | more contrast and less transparency; the rest no |
+| Double-click time, wheel lines | yes | yes | no (0.5 s, 120 px a notch) | no (0.5 s, 120 px a notch) | no (0.5 s) | no (0.5 s) |
+| Vsync choice and 60 fps cap for motion nothing steers (`Pacing`, `WEFT_VSYNC`, `WEFT_FRAME_CAP`, the variables read by debug builds only) | yes | yes | yes | the display decides (`requestAnimationFrame`): the choice is ignored | yes | yes |
+| Device loss: the device is made again and the frame is redrawn | yes | yes | yes | no (`Unsupported`: the loss is logged) | yes | yes |
+| GPU memory given back while the window is hidden | yes | yes | yes | no | Vulkan (GLES) | Metal |
+| Menu bar | native | native window menu; chords handled by the host | none; chords handled by the host | none; chords handled by the host | none (`Unsupported`) | none (`Unsupported`) |
+| Window level, borderless, placement | yes | always-on-top, borderless, placement | X11 yes; Wayland: the compositor places and stacks | no | no | no |
+| Window that does not take the keys | yes (panel) | no: only not activated when opened | no: as Windows | no | no | no |
+| Status item, Dock badge | yes | no | no | no | no | no |
+| System-wide hot keys | yes | no (`Err`) | no (`Err`) | no (`Err`) | no (`Err`) | no (`Err`) |
+| Spell checking | yes | no | no | no | no | no |
+| Notifications that answer (click, buttons, reply, permission) | yes (needs an app bundle) | toasts under the app id (click, buttons, reply) | desktop notifications over D-Bus (click and buttons; a reply where the server has one) | the page's `Notification`, with the page's permission; click yes, buttons and reply no | no (`Unsupported`) | no (`Unsupported`) |
+| Credentials (`weft::credentials`) | Keychain | Credential Manager | Secret Service (D-Bus) | no (`Unsupported`) | no (`Unsupported`) | no (`Unsupported`) |
+| Single instance | yes | yes | yes | no (`Err`: a page is one copy) | no (`Err`: the system keeps one activity) | no (`Err`) |
+| Link scheme and files opened with the app | files and links of the bundle's `Info.plist`; claiming a scheme at run time is `Err` | yes (registry; files from the command line) | yes (desktop entry; files from the command line) | no (`Err`) | no (`Err`; the manifest names them) | no (`Err`; `Info.plist` names them) |
+| Close request that can be refused | yes | yes | yes | no | no (the system ends the activity) | no (the system ends the app) |
+| Quit reason (person, logout, shutdown, restart) | yes | `User` only | `User` only | no | no | no |
+| Sleep and wake | yes | yes | yes (logind) | no | no | no |
+| Launch at login | yes (a LaunchAgent) | yes (registry) | yes (autostart entry) | no (`Err`) | no (`Err`) | no (`Err`) |
+| Dock menu, Window menu of the app's windows | yes | no | no | no | no | no |
+| System material under the window, "reduce transparency" | yes | no (theme colour) | no (theme colour) | no (theme colour) | no (theme colour) | no (theme colour) |
+| Full-size content, traffic lights | yes | no (the frame is kept; the inset is 0) | no (as Windows) | no | no (the window is the whole screen: see the safe area) | no (as Android) |
+| Title-bar region (drag, double-click zoom) | yes | yes | yes (Wayland: moved by the compositor) | no | no | no |
+| Centre at creation, least and greatest size at run time, aspect | yes (aspect native) | yes (aspect on resize) | yes (aspect on resize) | no | no | no |
+| Remembered place with its display, full-screen and zoomed state | yes | yes | yes (Wayland: no position) | no | no | no |
+| Self-drive (`WEFT_SELF_DRIVE`) | yes | refused | refused | refused | refused | refused |
+| Touch: tap, double tap, long press (a context menu), scroll that goes on after the finger lifts, pinch and rotate | the mouse and the wheel (the pinch row above) | as macOS | as macOS | as macOS | yes (`touch`) | yes (`touch`) |
+| Safe area and soft keyboard height (`Cx::safe_area`, `Cx::keyboard`) | none (0) | none (0) | none (0) | none (0) | yes (`WindowInsets`: bars, cutout, keyboard) | yes (the window library's safe rectangle; the keyboard's frame) |
+| Back button (`Window::on_back`) | none | none | none | none | yes (the key; unhandled it puts the app in the background) | none |
+| Share sheet (`Act::share`) | no (nothing happens) | no | no | no | yes (`ACTION_SEND`, text) | yes (the activity view, text) |
+| Haptic tick for a long press | no | no | no | no | yes | yes |
+| Colour scheme | follows the system | follows the system | follows the system | the page's media query | follows the system (read when the app gets the focus again) | follows the system |
+
+**Android and iOS were built, and never run on a phone, an emulator or a simulator.** The touch mapping, the safe-area mapping and the keyboard's composition model are plain Rust with headless tests (`platform/src/touch.rs`, `insets.rs`, `softkeys.rs`, and the scripts `core/scripts/host/phone-*.weft`); the JNI and UIKit calls, `GameActivity`'s text state and the `UITextInput` view were written from the platforms' documentation and the window library's sources and have not met a device. On a phone no menu bar, status item, hot key, second window, file drag-out, notification, credential store, file panel or spell checker exists: the calls answer as the table says. PORTING.md lists what to check on a device first.
 
 Not run on real Windows or Linux sessions yet: the window-library and system paths in this table beyond what builds and the headless tests cover; see PORTING.md. The web column was run in a headless browser, by hand, with each of the two GPU APIs; CI builds it and does not start a browser.
 

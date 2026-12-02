@@ -8,6 +8,20 @@ use weft_gfx::{DisplayList, FrameStats, Renderer};
 use weft_text::FontSystem;
 use winit::window::Window;
 
+/// The size, in physical px, of what a window draws on. It is the window's inner size, except on
+/// iOS, where the window library says the part the system keeps free (the safe area) and the
+/// view that is drawn on is the whole screen.
+pub(crate) fn surface_size(window: &Window) -> winit::dpi::PhysicalSize<u32> {
+    #[cfg(target_os = "ios")]
+    {
+        window.outer_size()
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        window.inner_size()
+    }
+}
+
 /// One adapter and device shared by every window of the process.
 pub struct Gpu {
     pub adapter: wgpu::Adapter,
@@ -288,7 +302,7 @@ impl Surf {
             .or_else(|| caps.formats.iter().copied().find(|f| !f.is_srgb()))
             .or_else(|| caps.formats.first().copied())
             .ok_or("the surface offers no texture format")?;
-        let size = window.inner_size();
+        let size = surface_size(&window);
         let config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format,

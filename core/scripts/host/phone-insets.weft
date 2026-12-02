@@ -1,0 +1,34 @@
+# A phone's window is the whole screen: the system says how much of its edges the status bar, the
+# notch and the gesture bar take (`insets`, logical px: top left bottom right) and how high the soft
+# keyboard is. A view that reads them runs again when they change, and a turn of the phone is one
+# change of them.
+size 400 300
+expect safe text = safe 0 0 0 0
+expect keyboard text = keyboard 0
+settle
+
+insets 47 0 34 0
+expect safe text = safe 47 0 34 0
+expect-busy
+tick 16
+expect-idle
+
+# The keyboard comes up over the gesture bar; the safe area is what it was.
+keyboard 291
+expect keyboard text = keyboard 291
+expect safe text = safe 47 0 34 0
+
+# A turn to landscape: the notch is at a side now.
+insets 0 47 21 47
+expect safe text = safe 0 47 21 47
+keyboard 0
+expect keyboard text = keyboard 0
+
+# The same again is no change.
+settle
+insets 0 47 21 47
+expect-idle
+
+# Said nonsense is no room: a negative inset is none.
+insets -5 0 0 0
+expect safe text = safe 0 0 0 0

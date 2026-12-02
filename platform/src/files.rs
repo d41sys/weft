@@ -172,6 +172,20 @@ pub fn open_url(url: &str) -> bool {
     url_is_openable(url) && imp::open_url(url)
 }
 
+/// Shows the system's share sheet for `text` (a phone's: the person picks where it goes). False
+/// where there is none (a desktop, a page), or the system could not show it.
+pub fn share_text(text: &str) -> bool {
+    #[cfg(mobile)]
+    {
+        crate::mobile::share(&crate::mobile::Share::text(text))
+    }
+    #[cfg(not(mobile))]
+    {
+        let _ = text;
+        false
+    }
+}
+
 /// Shows the file or folder at `path` in the system's file manager, selected in the folder that
 /// holds it. False when the system has no file manager to ask (a page) or it could not be started.
 pub fn reveal_in_file_manager(path: &Path) -> bool {
@@ -477,7 +491,7 @@ mod imp {
     use weft_base::Point;
     use winit::window::Window;
 
-    use crate::desktop::{files, screens};
+    use crate::host::{files, screens};
 
     pub(super) use files::{
         file_icon, open_folder, open_panel, open_url, preview_file, reveal_in_file_manager,

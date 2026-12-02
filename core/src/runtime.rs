@@ -266,6 +266,8 @@ pub struct Runtime<S> {
     system_files: bool,
     /// The links a runtime with no window was asked to open.
     opened: Vec<String>,
+    /// The texts a runtime with no window was asked to share.
+    shared: Vec<String>,
     /// What it was asked to do with paths in the file manager, when it does not use the system's.
     file_actions: Vec<(crate::files::FileAction, std::path::PathBuf)>,
     /// The app's shortcuts, and their chords as a view reads them.
@@ -407,6 +409,7 @@ impl<S: 'static> Runtime<S> {
             panels: Vec::new(),
             system_files: false,
             opened: Vec::new(),
+            shared: Vec::new(),
             file_actions: Vec::new(),
             shortcuts: None,
             shortcut_labels: Vec::new(),
@@ -1642,6 +1645,7 @@ impl<S: 'static> Runtime<S> {
                     });
                 }
                 Request::OpenUrl(url) => self.open_link(url),
+                Request::Share(text) => self.share_text(text),
                 Request::OpenWindow(opening) => self.open_asked(opening),
                 Request::CloseWindow(id) => self.close_asked(id),
                 Request::Quit => self.ask_app(AppRequest::Quit),
