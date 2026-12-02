@@ -31,14 +31,17 @@ impl<S: 'static> Runtime<S> {
         if root.memo.is_some() || root.props.text.is_some() {
             return;
         }
-        for (n, mut el) in overlay::lift(root).into_iter().enumerate() {
+        let open = |k: &Key| self.is_sub_open(k);
+        for (n, mut el) in overlay::lift(root, &open).into_iter().enumerate() {
             if el.props.key.is_none() {
                 el.props.key = Some(Key::from(format!("overlay#{n}")));
             }
             root.children.push(el);
         }
-        if let Some(menu) = self.field_menu_el() {
+        if let Some(mut menu) = self.auto_menu_el() {
+            let subs = overlay::lift(&mut menu, &open);
             root.children.push(menu);
+            root.children.extend(subs);
         }
         if let Some(tip) = self.tip_el() {
             root.children.push(tip);
@@ -70,6 +73,37 @@ impl<S: 'static> Runtime<S> {
         };
         self.act(|s, a| h(s, a));
         true
+    }
+
+    /// Whether a path is in the overlay `top`, or in a submenu of the menu that it is.
+    pub(super) fn in_top(&self, path: &[usize], top: usize) -> bool {
+        path.contains(&top)
+            || path.iter().any(|&i| {
+                self.nodes[i]
+                    .props
+                    .overlay
+                    .as_deref()
+                    .is_some_and(|o| o.submenu.is_some())
+            })
+    }
+
+    /// A press at `p` is outside the overlay on top: closes it. True when the press then goes on
+    /// to what is under the overlay: the overlay lets it through (`press_through`) and it is not
+    /// on the element the overlay opens from, which it only closes.
+    pub(super) fn dismiss_outside(&mut self, p: weft_base::Point) -> bool {
+        let Some(o) = self.top_overlay() else {
+            return false;
+        };
+        let through = self.nodes[o].props.overlay.as_deref().is_some_and(|spec| {
+            let on_anchor = match &spec.anchor {
+                Anchor::Key(k) => self
+                    .find_key(k.as_str())
+                    .is_some_and(|a| self.path_through(p).contains(&a)),
+                _ => false,
+            };
+            spec.press_through && !on_anchor
+        });
+        self.dismiss_top() && through
     }
 
     /// The overlays that answer the pointer and leave the focus where it is (`no_focus`), the

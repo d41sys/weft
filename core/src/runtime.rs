@@ -49,6 +49,7 @@ mod gliding;
 mod ime;
 mod mediating;
 mod memory;
+mod menus;
 mod navigating;
 mod overlays;
 mod paste;
@@ -294,8 +295,15 @@ pub struct Runtime<S> {
     pictures: crate::image::Pictures,
     /// The videos, sounds and the microphone, and what the views asked about them.
     media: mediating::Media<S>,
-    /// The menu of a text field that is open (see `context`).
-    field_menu: Option<context::FieldMenu>,
+    /// The menu the runtime opened for a text field, a link, a picture or selected text, while it is open (see `context`).
+    auto_menu: Option<context::AutoMenu<S>>,
+    /// The submenus that are open and the pointer's way to them (see `menus`).
+    subs: menus::Subs,
+    /// The pictures waiting for a save panel, by the tag the panel was asked with.
+    saving: Vec<(String, crate::image::Picture)>,
+    saving_next: u32,
+    /// The words this runtime was asked to look up, when it does not use the system's.
+    looked_up: Vec<String>,
     /// The flex layout, kept from frame to frame.
     placing: placing::Placing,
     /// What the menu of a field chose, to be done once the view has run.
@@ -433,7 +441,11 @@ impl<S: 'static> Runtime<S> {
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
             media: mediating::Media::new(),
-            field_menu: None,
+            auto_menu: None,
+            subs: menus::Subs::default(),
+            saving: Vec::new(),
+            saving_next: 0,
+            looked_up: Vec::new(),
             placing: placing::Placing::new(),
             pending_edits: Vec::new(),
             trace: Trace::from_env(Stats::default()),
@@ -694,6 +706,7 @@ impl<S: 'static> Runtime<S> {
         self.clock += f64::from(seconds);
         self.timers_tick(before);
         self.tip_tick();
+        self.subs_tick();
         self.a11y_tick();
         self.spell_tick();
         self.step_blink(seconds);
@@ -1122,9 +1135,10 @@ impl<S: 'static> Runtime<S> {
             // The field whose menu is open still shows its selection and caret, though the
             // menu has the focus.
             let shown = self
-                .field_menu
+                .auto_menu
                 .as_ref()
-                .and_then(|m| self.index_of(m.field))
+                .and_then(|m| m.field())
+                .and_then(|id| self.index_of(id))
                 .or(focus);
             let list = paint::display_list(
                 &self.nodes,
@@ -1228,6 +1242,7 @@ impl<S: 'static> Runtime<S> {
         self.note(Why::Input);
         self.ensure_layout();
         let p = Point::new(x, y);
+        self.subs.prev = self.pointer;
         self.pointer = Some(p);
         self.dnd_move(p);
         self.out_move(p);
@@ -1274,17 +1289,27 @@ impl<S: 'static> Runtime<S> {
         self.ensure_layout();
         let p = Point::new(x, y);
         self.pointer = Some(p);
-        let path = self.path_at(p);
+        let mut path = self.path_at(p);
         self.set_hover(&path);
         self.tip_hide();
         if let Some(o) = self.top_overlay()
-            && !path.contains(&o)
+            && !self.in_top(&path, o)
         {
-            // A press outside an open overlay closes it and goes no further.
+            // A press outside an open overlay closes it, and goes on to what is under it only
+            // when the overlay says so.
             self.keyboard = false;
             self.press = None;
-            self.dismiss_top();
-            return;
+            if !self.dismiss_outside(p) {
+                return;
+            }
+            self.ensure_layout();
+            path = self.path_at(p);
+            self.set_hover(&path);
+            if let Some(o) = self.top_overlay()
+                && !self.in_top(&path, o)
+            {
+                return;
+            }
         }
         self.keyboard = false;
         self.press = None;
@@ -1769,7 +1794,12 @@ impl<S: 'static> Runtime<S> {
                     self.app.options.limits.max = size.map(|(w, h)| Size::new(w, h));
                 }
                 Request::Aspect(aspect) => self.app.options.limits.aspect = aspect,
-                Request::CloseFieldMenu => self.close_field_menu(),
+                Request::CloseContextMenu => self.close_auto_menu(),
+                Request::LookUp(text) => self.look_up(text),
+                Request::SavePicture(picture) => self.save_picture(picture),
+                Request::MenuHover(key, has_sub) => self.menu_hover(key, has_sub),
+                Request::MenuOpen(key, first) => self.menu_open(key, first),
+                Request::MenuClose(key, back) => self.menu_close(key, back),
                 Request::FieldEdit(id, command) => self.pending_edits.push((id, command)),
             }
         }
@@ -1911,6 +1941,19 @@ impl<S: 'static> Runtime<S> {
     /// The nodes from the root down to the deepest one the point is on, which is on top.
     /// Empty when the point is on none.
     fn path_at(&self, p: Point) -> Vec<usize> {
+        let mut path = self.path_through(p);
+        // What is under an open overlay does not answer: only the window is where the pointer is.
+        if let Some(o) = self.top_overlay()
+            && !self.in_top(&path, o)
+        {
+            path.truncate(1);
+        }
+        path
+    }
+
+    /// The nodes from the root down to the deepest one the point is on, as if no overlay held
+    /// the pointer.
+    fn path_through(&self, p: Point) -> Vec<usize> {
         let mut path = Vec::new();
         if !self.nodes.is_empty() {
             // The overlays are above what they were written in, the last in the tree on top;
@@ -1930,12 +1973,6 @@ impl<S: 'static> Runtime<S> {
             if !hit {
                 self.descend(0, p, &mut path);
             }
-        }
-        // What is under an open overlay does not answer: only the window is where the pointer is.
-        if let Some(o) = self.top_overlay()
-            && !path.contains(&o)
-        {
-            path.truncate(1);
         }
         path
     }
@@ -2123,6 +2160,7 @@ impl<S: 'static> Runtime<S> {
             if old != id {
                 self.field_focus_changed(old, id);
                 self.focus_moved();
+                self.subs_focus_moved();
                 self.focus_handlers(old, id);
             }
         }
@@ -2185,7 +2223,7 @@ impl<S: 'static> Runtime<S> {
 
     /// Nodes in the subtree of `from` that can take the focus, in tree order.
     fn focus_order_from(&self, from: usize) -> Vec<usize> {
-        fn walk<S>(nodes: &[Node<S>], i: usize, out: &mut Vec<usize>) {
+        fn walk<S>(nodes: &[Node<S>], from: usize, i: usize, out: &mut Vec<usize>) {
             let n = &nodes[i];
             if n.leaving || (n.props.link.is_some() && n.frags.is_empty()) {
                 return;
@@ -2197,20 +2235,21 @@ impl<S: 'static> Runtime<S> {
                 }
                 return;
             }
-            // The suggestions under a field are not in the order Tab goes through.
-            if n.props.overlay.as_deref().is_some_and(|o| o.keep_focus) {
+            // The suggestions under a field and the submenus of a menu are not in the order Tab
+            // goes through; the keys of a group made of one are the group's own.
+            if i != from && n.props.overlay.as_deref().is_some_and(|o| o.keep_focus) {
                 return;
             }
             if n.props.focusable {
                 out.push(i);
             }
             for &c in &n.children {
-                walk(nodes, c, out);
+                walk(nodes, from, c, out);
             }
         }
         let mut out = Vec::new();
         if !self.nodes.is_empty() {
-            walk(&self.nodes, from, &mut out);
+            walk(&self.nodes, from, from, &mut out);
         }
         out
     }
@@ -2578,7 +2617,8 @@ impl<S: 'static> Runtime<S> {
             self.layout_stale |= changed;
             self.list = None;
             self.prune();
-            self.prune_field_menu();
+            self.prune_auto_menu();
+            self.prune_subs();
             self.sync_layers(false);
             self.sel_stale = true;
             self.find_layout_changed();

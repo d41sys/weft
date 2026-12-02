@@ -43,6 +43,19 @@ pub mod key {
     pub const EDIT_SELECT_ALL: &str = "edit.select_all";
     /// The name of the menu a text field opens on a secondary click.
     pub const FIELD_MENU: &str = "edit.menu";
+    /// The names of the menus the runtime opens on a link, on selected text, and (`IMAGE`, below) on
+    /// a picture.
+    pub const LINK_MENU: &str = "menu.link";
+    pub const TEXT_MENU: &str = "menu.text";
+    /// The items of those menus. `LOOK_UP` has the words it is for in `{text}`.
+    pub const OPEN_LINK: &str = "menu.open_link";
+    pub const COPY_LINK: &str = "menu.copy_link";
+    pub const COPY_IMAGE: &str = "menu.copy_image";
+    pub const SAVE_IMAGE: &str = "menu.save_image";
+    pub const LOOK_UP: &str = "menu.look_up";
+    pub const SHARE: &str = "menu.share";
+    /// What a field's menu says when the checker has nothing to suggest for a misspelled word.
+    pub const SPELL_NONE: &str = "menu.no_guesses";
     /// The titles of the menus `Menu::file`, `Menu::edit`, `Menu::view` and `Menu::window` make.
     pub const MENU_FILE: &str = "menu.file";
     pub const MENU_EDIT: &str = "menu.edit";
@@ -61,12 +74,21 @@ pub mod key {
 }
 
 /// Every key the toolkit says, so that a catalog of the app can be checked against them.
-pub const ALL_KEYS: [&str; 15] = [
+pub const ALL_KEYS: [&str; 24] = [
     key::EDIT_CUT,
     key::EDIT_COPY,
     key::EDIT_PASTE,
     key::EDIT_SELECT_ALL,
     key::FIELD_MENU,
+    key::LINK_MENU,
+    key::TEXT_MENU,
+    key::OPEN_LINK,
+    key::COPY_LINK,
+    key::COPY_IMAGE,
+    key::SAVE_IMAGE,
+    key::LOOK_UP,
+    key::SHARE,
+    key::SPELL_NONE,
     key::MENU_FILE,
     key::MENU_EDIT,
     key::MENU_VIEW,

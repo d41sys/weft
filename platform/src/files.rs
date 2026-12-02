@@ -186,6 +186,40 @@ pub fn share_text(text: &str) -> bool {
     }
 }
 
+/// Whether `share_text` has a share sheet to show: a phone has one.
+pub fn can_share() -> bool {
+    cfg!(mobile)
+}
+
+/// Looks `text` up in the system's dictionary: on macOS the Dictionary program opens on it. False
+/// where there is none (`can_look_up`), or the system could not show it.
+pub fn look_up(text: &str) -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        let word: String = text
+            .trim()
+            .bytes()
+            .map(|b| match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                    char::from(b).to_string()
+                }
+                _ => format!("%{b:02X}"),
+            })
+            .collect();
+        !word.is_empty() && open_url(&format!("dict://{word}"))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = text;
+        false
+    }
+}
+
+/// Whether `look_up` has a dictionary to ask: macOS has one.
+pub fn can_look_up() -> bool {
+    cfg!(target_os = "macos")
+}
+
 /// Shows the file or folder at `path` in the system's file manager, selected in the folder that
 /// holds it. False when the system has no file manager to ask (a page) or it could not be started.
 pub fn reveal_in_file_manager(path: &Path) -> bool {

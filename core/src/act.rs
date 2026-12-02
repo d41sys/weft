@@ -77,8 +77,13 @@ pub(crate) enum Request {
     MinSize(Option<(f32, f32)>),
     MaxSize(Option<(f32, f32)>),
     Aspect(Option<f32>),
-    CloseFieldMenu,
+    CloseContextMenu,
     FieldEdit(NodeId, EditCommand),
+    LookUp(String),
+    SavePicture(Picture),
+    MenuHover(Key, bool),
+    MenuOpen(Key, Option<Key>),
+    MenuClose(Key, bool),
     Frame,
 }
 
@@ -480,6 +485,20 @@ impl Act {
         self.requests.push(Request::Share(text.into()));
     }
 
+    /// Looks `text` up in the system's dictionary, where the system has one (a Mac's Dictionary
+    /// opens on it); nothing happens where there is none.
+    pub fn look_up(&mut self, text: impl Into<String>) {
+        self.requests.push(Request::LookUp(text.into()));
+    }
+
+    /// Shows the system's save panel for `picture`, and writes it as a PNG to the place the
+    /// person chooses; the panel starts with the picture's own name. The runtime does it: the
+    /// app hears nothing, and nothing is written when the person cancels or the picture cannot be
+    /// read.
+    pub fn save_picture(&mut self, picture: &Picture) {
+        self.requests.push(Request::SavePicture(picture.clone()));
+    }
+
     /// Opens `window`: it appears on the event loop of the app with its own state and view. A
     /// window that is open already is left as it is.
     pub fn open_window<T: 'static>(&mut self, window: &Window<T>) {
@@ -805,9 +824,31 @@ impl Act {
         self.requests.push(Request::Aspect(aspect));
     }
 
-    /// Closes the menu of a text field the runtime opened (the menu's own items use it).
-    pub(crate) fn close_field_menu(&mut self) {
-        self.requests.push(Request::CloseFieldMenu);
+    /// Closes the menu the runtime opened for a text field, a link, a picture or selected text
+    /// (the menu's own items use it).
+    pub(crate) fn close_context_menu(&mut self) {
+        self.requests.push(Request::CloseContextMenu);
+    }
+
+    /// The pointer is on the item of a menu with this key, which has a submenu or not: the item
+    /// takes the focus, the submenu of another item is closed, and the submenu of this one opens
+    /// when the pointer has rested (see `Motion::submenu_delay`); an open submenu the pointer is
+    /// on its way to is not left for another item.
+    pub(crate) fn menu_hover(&mut self, item: impl Into<Key>, has_submenu: bool) {
+        self.requests
+            .push(Request::MenuHover(item.into(), has_submenu));
+    }
+
+    /// Opens the submenu of the menu item with this key; from the keyboard (Right, Enter) the
+    /// focus goes to `first`, the first item in it.
+    pub(crate) fn menu_open(&mut self, item: impl Into<Key>, first: Option<Key>) {
+        self.requests.push(Request::MenuOpen(item.into(), first));
+    }
+
+    /// Closes the submenu of the menu item with this key, and those inside it; with `back` the
+    /// focus goes to the item.
+    pub(crate) fn menu_close(&mut self, item: impl Into<Key>, back: bool) {
+        self.requests.push(Request::MenuClose(item.into(), back));
     }
 
     /// Does an edit command to the text field with this node id (the menu's own items use it).

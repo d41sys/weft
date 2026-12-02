@@ -191,15 +191,16 @@ fn a_menu_from_a_row_is_over_the_rows_below_it_and_is_not_cut_by_the_view() {
 }
 
 #[test]
-fn a_press_outside_a_menu_from_a_row_closes_it_and_goes_no_further() {
+fn a_press_outside_a_menu_from_a_row_closes_it_and_reaches_what_is_under_it() {
     let mut rt = app();
     open_row(&mut rt, 1);
     let below = rt.rect_of("below").unwrap();
     rt.press_at(below.x + 2.0, below.y + 2.0);
     assert!(!present(&mut rt, "menu-1"));
-    assert!(
-        rt.update(|s, _| s.log.is_empty()),
-        "the button under did not take it"
+    assert_eq!(
+        rt.update(|s, _| s.log.clone()),
+        ["below"],
+        "the button under took it"
     );
     assert_eq!(rt.update(|s, _| s.open), None);
 

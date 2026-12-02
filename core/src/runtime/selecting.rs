@@ -886,7 +886,7 @@ impl<S: 'static> Runtime<S> {
 
     /// The selected text: plain, or as Markdown. `None` when nothing is selected. Works on the
     /// tree as it is, without bringing it up to date.
-    fn selection_string(&self, markdown: bool) -> Option<String> {
+    pub(super) fn selection_string(&self, markdown: bool) -> Option<String> {
         let (items, flags) = self.selection_items()?;
         Some(if markdown {
             self.markdown_text(&items, &flags)
@@ -1078,7 +1078,7 @@ impl<S: 'static> Runtime<S> {
     // ---- Pointer ----
 
     /// The offset in the text of node `i` that the window point `p` is nearest, in bytes.
-    fn offset_in(&self, i: usize, p: Point) -> usize {
+    pub(super) fn offset_in(&self, i: usize, p: Point) -> usize {
         let n = &self.nodes[i];
         let (Some(layout), Some(text)) = (n.text.as_ref(), n.props.text.as_deref()) else {
             return 0;

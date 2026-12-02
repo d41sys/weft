@@ -19,6 +19,8 @@ struct App {
     frozen: String,
     secret: String,
     custom_field: String,
+    /// The app's menu does not let a press outside it through.
+    swallow: bool,
 }
 
 fn view(s: &App, cx: &Cx) -> El<App> {
@@ -90,16 +92,19 @@ fn view(s: &App, cx: &Cx) -> El<App> {
                 .on_context_menu(|s: &mut App, ev| s.heard.push(("custom", ev))),
         );
     if let Some(at) = s.menu {
-        root = root.child(context_menu(
-            cx,
-            "ctx",
-            at,
-            vec![
-                MenuItem::new("Reply").on_press(|s: &mut App| s.picked.push("reply")),
-                MenuItem::new("Delete").on_press(|s: &mut App| s.picked.push("delete")),
-            ],
-            |s: &mut App| s.menu = None,
-        ));
+        root = root.child(
+            context_menu(
+                cx,
+                "ctx",
+                at,
+                vec![
+                    MenuItem::new("Reply").on_press(|s: &mut App| s.picked.push("reply")),
+                    MenuItem::new("Delete").on_press(|s: &mut App| s.picked.push("delete")),
+                ],
+                |s: &mut App| s.menu = None,
+            )
+            .press_through(!s.swallow),
+        );
     }
     root
 }
@@ -183,13 +188,42 @@ fn a_press_outside_the_menu_closes_it_and_a_secondary_click_outside_does_too() {
     let at = Point::new(bar.right() - 5.0, bar.center().y);
     rt.context_click(at.x, at.y);
     assert!(rt.rect_of("ctx").is_none(), "closed by the secondary click");
-    assert!(rt.state().heard.len() == 1, "which went no further");
+    assert!(rt.state().heard.len() == 1, "nothing under it hears a menu");
     rt.context_click(120.0, 30.0);
     rt.press_at(at.x, at.y);
     assert!(rt.rect_of("ctx").is_none());
-    assert!(
-        rt.state().pressed.is_empty(),
-        "the press that closed it went no further"
+    assert_eq!(
+        rt.state().pressed,
+        ["plain"],
+        "the press that closed it reached the bar under the point"
+    );
+}
+
+#[test]
+fn a_press_outside_a_menu_that_swallows_it_only_closes_it() {
+    let mut rt = rt();
+    rt.update(|s, _| s.swallow = true);
+    rt.context_click(120.0, 30.0);
+    rt.frame();
+    let bar = rt.rect_of("plain").unwrap();
+    rt.press_at(bar.right() - 5.0, bar.center().y);
+    assert!(rt.rect_of("ctx").is_none());
+    assert!(rt.state().pressed.is_empty(), "it went no further");
+}
+
+#[test]
+fn a_secondary_click_outside_a_menu_opens_the_menu_of_what_is_under_it() {
+    let mut rt = rt();
+    rt.context_click(120.0, 30.0);
+    rt.frame();
+    assert!(rt.rect_of("ctx").is_some());
+    let outer = rt.rect_of("outer").unwrap();
+    rt.context_click(outer.x + 4.0, outer.y + 4.0);
+    assert!(rt.rect_of("ctx").is_none(), "the first menu closed");
+    assert_eq!(
+        rt.state().heard.last().map(|h| h.0),
+        Some("nested"),
+        "and the click was heard by the element under it"
     );
 }
 
@@ -366,7 +400,11 @@ fn escape_and_a_press_outside_close_the_menu_of_a_field_without_changing_it() {
     rt.press_at(bar.right() - 5.0, bar.center().y);
     rt.frame();
     assert!(!rt.field_menu_open());
-    assert!(rt.state().pressed.is_empty());
+    assert_eq!(
+        rt.state().pressed,
+        ["plain"],
+        "the press that closed it reached the bar under it"
+    );
     assert_eq!(rt.state().name, "hello");
 }
 
