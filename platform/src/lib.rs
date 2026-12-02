@@ -118,6 +118,7 @@ macro_rules! mobile_main {
 #[cfg(mobile)]
 pub mod mobile;
 // Read by the web target; built, and tested, everywhere.
+pub mod locale;
 #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod mirror;
 pub mod notify;

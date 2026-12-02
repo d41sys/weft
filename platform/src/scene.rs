@@ -222,6 +222,11 @@ pub trait Scene {
     /// larger text, more contrast, less transparency, the accent colour, the display's gamut.
     fn set_system(&mut self, _settings: SystemSettings) {}
 
+    /// The languages the person prefers, most wanted first, as BCP 47 tags (also called once at
+    /// the start, and when they change: see `locale`). The window says the words of the language
+    /// it has a catalog for and writes numbers and dates as the first does.
+    fn set_locales(&mut self, _locales: &[String]) {}
+
     /// The most seconds between the presses of a double click, when the app has its own
     /// (it asks each time a press comes, so a change takes effect at once). `None` follows the
     /// system's.
@@ -637,6 +642,8 @@ struct Win {
     pacing: Pacing,
     /// The settings the scene was last told.
     system: SystemSettings,
+    /// The languages the scene was last told the person prefers.
+    locales: Vec<String>,
     /// The window is hidden and has given its GPU memory back; the next frame draws whole.
     released: bool,
     /// The last press of the primary button: when, where, and how many in a row.
@@ -949,9 +956,22 @@ impl Win {
         self.clock.set_refresh(mhz);
     }
 
+    /// Tells the scene the languages the person prefers when they are not the ones it was last
+    /// told.
+    fn sync_locales(&mut self) {
+        let now = crate::locale::preferred();
+        if now != self.locales {
+            self.scene.borrow_mut().set_locales(&now);
+            self.locales = now;
+            self.surf.renderer.invalidate();
+            self.surf.window.request_redraw();
+        }
+    }
+
     /// Reads the settings the system keeps (larger text, contrast, transparency, accent colour)
     /// and tells the scene when they changed.
     fn sync_system(&mut self) {
+        self.sync_locales();
         let now = settings::read();
         if now != self.system {
             self.system = now;
@@ -1526,6 +1546,7 @@ impl Host {
             clock: FrameClock::default(),
             pacing: Pacing::default(),
             system: SystemSettings::default(),
+            locales: Vec::new(),
             released: false,
             last_click: None,
             secondary: false,
@@ -1560,6 +1581,7 @@ impl Host {
         win.system = settings::read();
         win.surf.set_wide_color(win.system.wide_color);
         win.scene.borrow_mut().set_system(win.system);
+        win.sync_locales();
         win.sync_pacing();
         win.sync_size();
         panel::prepare(&window, &options);

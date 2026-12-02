@@ -307,6 +307,14 @@ pub struct Runtime<S> {
     /// The words the toolkit says, and how it writes numbers and dates.
     strings: crate::strings::Strings,
     formats: crate::formats::Formats,
+    /// The catalogs the words come from, when they do (`set_catalogs`).
+    catalogs: Option<crate::locale::Catalogs>,
+    /// The words and the formats were set by hand, so a change of language leaves them be.
+    strings_own: bool,
+    formats_own: bool,
+    /// The languages the system prefers, and the ones the app chose over them.
+    system_locales: Vec<String>,
+    locale_override: Option<Vec<String>>,
     /// How the wheel scrolls (`set_wheel`).
     wheel_settings: crate::scroll::WheelSettings,
     /// Some view is gliding.
@@ -432,6 +440,11 @@ impl<S: 'static> Runtime<S> {
             direction: None,
             strings: Default::default(),
             formats: Default::default(),
+            catalogs: None,
+            strings_own: false,
+            formats_own: false,
+            system_locales: Vec::new(),
+            locale_override: None,
             wheel_settings: Default::default(),
             glides: false,
             gliding: false,
@@ -754,11 +767,71 @@ impl<S: 'static> Runtime<S> {
 
     /// Replaces the words the toolkit says (the names in a text field's menu, of the scroll
     /// bars, ...) and the app's own that it reads with `Cx::text`. The view runs again.
+    ///
+    /// Words set by hand are not changed again by the catalogs or the language: that is for
+    /// `set_catalogs`.
     pub fn set_strings(&mut self, strings: crate::strings::Strings) {
+        self.strings_own = true;
+        self.install_strings(strings);
+    }
+
+    fn install_strings(&mut self, strings: crate::strings::Strings) {
         if self.strings != strings {
             self.strings = strings;
             self.view_stale = true;
             self.list = None;
+        }
+    }
+
+    /// The app's words as the catalogs say them (see `locale::Catalogs`): the window says those
+    /// of the language that best answers the ones it is in (`locales`), and says another's when
+    /// they change. The first language's words stand in for a key another language lacks.
+    pub fn set_catalogs(&mut self, catalogs: crate::locale::Catalogs) {
+        self.strings_own = false;
+        self.catalogs = Some(catalogs);
+        self.apply_locales();
+    }
+
+    /// The languages the system prefers, most wanted first (BCP 47 tags). The host calls this
+    /// when the window opens and again when the person changes them. Until it is called, and for
+    /// a runtime with no host, the list is empty: the words are the first language's and the
+    /// numbers and dates are written plainly.
+    pub fn set_system_locales(&mut self, locales: Vec<String>) {
+        if self.system_locales != locales {
+            self.system_locales = locales;
+            self.apply_locales();
+        }
+    }
+
+    /// The languages the app chose over the system's (a language picker), or `None` to follow the
+    /// system.
+    pub fn set_locale_override(&mut self, locales: Option<Vec<String>>) {
+        if self.locale_override != locales {
+            self.locale_override = locales;
+            self.apply_locales();
+        }
+    }
+
+    /// The languages the window is in: the app's choice, else the system's.
+    pub fn locales(&self) -> &[String] {
+        self.locale_override
+            .as_deref()
+            .unwrap_or(&self.system_locales)
+    }
+
+    /// Says the words of the catalogs and writes the numbers as the languages in `locales` do,
+    /// for what was not set by hand.
+    fn apply_locales(&mut self) {
+        let locales = self.locales().to_vec();
+        if !self.strings_own {
+            if let Some(catalogs) = &self.catalogs {
+                let strings = catalogs.strings_for(&locales);
+                self.install_strings(strings);
+            }
+        }
+        if !self.formats_own {
+            let formats = crate::formats::Formats::for_locales(&locales);
+            self.install_formats(formats);
         }
     }
 
@@ -768,7 +841,15 @@ impl<S: 'static> Runtime<S> {
 
     /// Replaces the functions that write the numbers and dates the toolkit shows and the view
     /// reads with `Cx::number` and `Cx::date`. The view runs again.
+    ///
+    /// Formats set by hand are kept when the language changes; without them the numbers, dates
+    /// and lists are written as the first language that has data (`Formats::for_locale`) does.
     pub fn set_formats(&mut self, formats: crate::formats::Formats) {
+        self.formats_own = true;
+        self.install_formats(formats);
+    }
+
+    fn install_formats(&mut self, formats: crate::formats::Formats) {
         if self.formats != formats {
             self.formats = formats;
             self.view_stale = true;
@@ -1604,6 +1685,7 @@ impl<S: 'static> Runtime<S> {
                 Request::Direction(d) => self.set_direction(d),
                 Request::Strings(t) => self.set_strings(*t),
                 Request::Formats(f) => self.set_formats(*f),
+                Request::Locales(l) => self.set_locale_override(l),
                 Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),

@@ -31,6 +31,7 @@ pub(crate) enum Request {
     Direction(Direction),
     Strings(Box<Strings>),
     Formats(Box<Formats>),
+    Locales(Option<Vec<String>>),
     ScrollIntoView(Key),
     ScrollToEnd(Key),
     ScrollToRow(Key, usize, Align),
@@ -233,6 +234,12 @@ impl Act {
     /// Replaces the words the toolkit says (see `Runtime::set_strings`).
     pub fn set_strings(&mut self, strings: Strings) {
         self.requests.push(Request::Strings(Box::new(strings)));
+    }
+
+    /// Chooses the languages the window is in, most wanted first, over the system's (see
+    /// `Runtime::set_locale_override`); `None` follows the system again.
+    pub fn set_locales(&mut self, locales: Option<Vec<String>>) {
+        self.requests.push(Request::Locales(locales));
     }
 
     /// Replaces the functions that write numbers and dates (see `Runtime::set_formats`).

@@ -21,16 +21,6 @@ block2.workspace = true
 objc2.workspace = true
 objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSApplication", "NSButton", "NSCell", "NSControl", "NSDockTile", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSScreen", "NSSpellChecker", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace", "NSColor", "NSColorSpace", "NSGraphics"] }
 objc2-foundation = { workspace = true, features = ["NSString", "NSRange", "NSGeometry", "NSArray", "NSData", "NSBundle", "NSDictionary", "NSError", "NSSet", "NSURL", "NSNotification", "NSObject", "NSEnumerator", "NSValue", "NSDate", "NSOperation", "NSThread"] }
-objc6.workspace = true
-block6 = { package = "block2", version = "0.6" }
-foundation6 = { workspace = true, features = ["std", "NSString", "NSURL", "NSArray", "NSData", "NSDictionary", "NSValue", "NSObject", "NSError", "NSAttributedString", "NSLocale"] }
-metal6 = { workspace = true, features = ["std", "MTLDevice", "MTLTexture", "MTLPixelFormat", "MTLResource"] }
-objc2-av-foundation = { workspace = true, features = ["std", "AVAsset", "AVMediaFormat", "AVMediaSelection", "AVMediaSelectionGroup", "AVPlayer", "AVPlayerItem", "AVPlayerItemOutput", "AVCaptureDevice", "block2", "dispatch2", "objc2-core-media", "objc2-core-video", "objc2-core-foundation"] }
-objc2-avf-audio = { workspace = true, features = ["std", "AVAudioPlayer", "AVAudioRecorder", "AVAudioSettings"] }
-objc2-core-media = { workspace = true, features = ["std", "CMTime"] }
-objc2-core-video = { workspace = true, features = ["std", "CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVMetalTexture", "CVMetalTextureCache", "CVReturn", "objc2", "objc2-metal"] }
-dispatch2.workspace = true
-objc2-core-foundation.workspace = true
 objc2-user-notifications = { workspace = true, features = ["std", "block2", "UNUserNotificationCenter", "UNNotificationContent", "UNNotificationRequest", "UNNotificationAction", "UNNotificationCategory", "UNNotificationResponse", "UNNotificationSettings", "UNNotificationSound", "UNNotification", "UNNotificationTrigger", "UNError"] }
 
 [target.'cfg(not(any(target_os = "macos", target_family = "wasm")))'.dependencies]
@@ -58,9 +48,8 @@ ndk-context.workspace = true
 [target.'cfg(target_os = "windows")'.dependencies]
 wgpu = { workspace = true, features = ["dx12", "vulkan"] }
 muda.workspace = true
-windows-core.workspace = true
-windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader"] }
-windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections", "Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging", "Win32_Media_MediaFoundation", "Win32_Media_Audio", "Win32_System_Com_StructuredStorage", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D10", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_Security_Credentials", "Win32_System_LibraryLoader", "Win32_Globalization"] }
+windows = { workspace = true, features = ["std", "UI_Notifications", "UI_ViewManagement", "Data_Xml_Dom", "Foundation", "Foundation_Collections", "Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(not(any(target_os = "macos", target_os = "windows", target_os = "ios", target_os = "android", target_family = "wasm")))'.dependencies]
 wgpu = { workspace = true, features = ["vulkan", "gles"] }
@@ -82,17 +71,7 @@ web-sys = { workspace = true, features = [
     "FocusEvent", "FocusOptions", "Clipboard", "ClipboardItem", "Response", "console",
     "KeyboardEventInit", "Text", "WheelEvent",
     "Notification", "NotificationOptions", "NotificationPermission",
-    "HtmlMediaElement", "HtmlVideoElement", "HtmlAudioElement", "MediaError", "Url",
-    "TextTrack", "TextTrackList", "TextTrackCue", "TextTrackCueList", "TextTrackMode", "VttCue",
-    "MediaDevices", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack",
-    "MediaStreamAudioSourceNode", "AudioContext", "AudioNode", "AudioDestinationNode",
-    "ScriptProcessorNode", "AudioProcessingEvent", "AudioBuffer", "DomException",
-    "CanvasRenderingContext2d", "ImageData",
 ] }
-
-[[test]]
-name = "media_mac"
-harness = false
 
 [lints]
 workspace = true

@@ -1,0 +1,12 @@
+[package]
+name = "weft-catalog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Message catalogs in JSON: reading them, and checking them when an app is built."
+
+[dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

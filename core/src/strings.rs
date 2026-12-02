@@ -4,8 +4,13 @@
 //! field's menu, the Copy of a code block, the words of the image
 //! description of a Markdown picture, ...) is looked up here by a key, and the table the
 //! window has (`Runtime::set_strings`) is what is looked in. A table that was not set says
-//! English. The app's own words may live in it too, under keys of its own, to be read with
-//! `Cx::text` and `Cx::plural`.
+//! English, from a catalog the toolkit carries (`weft_catalog::ENGINE_ENGLISH`), so the words of
+//! the toolkit are data like the app's own and not constants of the code. The app's own words
+//! may live in the table too, under keys of its own, to be read with `Cx::text` and
+//! `Cx::plural`.
+//!
+//! An app with more than one language keeps a JSON catalog for each (see [`Catalogs`]); the
+//! window picks one from the languages the person prefers, and a build script checks them.
 //!
 //! ```
 //! use weft::{Plural, Strings};
@@ -23,7 +28,11 @@
 
 use std::collections::HashMap;
 use std::fmt::Display;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
+
+use weft_catalog::{Catalog, ENGINE_ENGLISH, Message as CatalogMessage};
+
+pub use weft_catalog::{Plural, plural_of};
 
 /// The keys of what the toolkit says, and what it says when the table has nothing for one.
 pub mod key {
@@ -51,125 +60,37 @@ pub mod key {
     pub const LABEL_STATUS: &str = "kit.label_status";
 }
 
-/// What the toolkit says when the table is not told otherwise.
-const ENGLISH: &[(&str, &str)] = &[
-    (key::EDIT_CUT, "Cut"),
-    (key::EDIT_COPY, "Copy"),
-    (key::EDIT_PASTE, "Paste"),
-    (key::EDIT_SELECT_ALL, "Select All"),
-    (key::FIELD_MENU, "Edit"),
-    (key::MENU_FILE, "File"),
-    (key::MENU_EDIT, "Edit"),
-    (key::MENU_VIEW, "View"),
-    (key::MENU_WINDOW, "Window"),
-    (key::CODE_COPY, "Copy"),
-    (key::CODE_COPY_NAME, "Copy code"),
-    (key::CODE, "code"),
-    (key::IMAGE, "Image"),
-    (key::IMAGE_ALT, "Image: {alt}"),
-    (key::LABEL_STATUS, "{label}, {status}"),
+/// Every key the toolkit says, so that a catalog of the app can be checked against them.
+pub const ALL_KEYS: [&str; 15] = [
+    key::EDIT_CUT,
+    key::EDIT_COPY,
+    key::EDIT_PASTE,
+    key::EDIT_SELECT_ALL,
+    key::FIELD_MENU,
+    key::MENU_FILE,
+    key::MENU_EDIT,
+    key::MENU_VIEW,
+    key::MENU_WINDOW,
+    key::CODE_COPY,
+    key::CODE_COPY_NAME,
+    key::CODE,
+    key::IMAGE,
+    key::IMAGE_ALT,
+    key::LABEL_STATUS,
 ];
 
-/// The form of a phrase a count takes, by the rules of a language (CLDR's plural categories).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Plural {
-    Zero,
-    One,
-    Two,
-    Few,
-    Many,
-    Other,
-}
-
-/// The form `count` takes in `language` (a BCP 47 tag; only its primary subtag counts). A
-/// language this does not know is taken to count as English does.
-pub fn plural_of(language: &str, count: f64) -> Plural {
-    let lang = language
-        .split(['-', '_'])
-        .next()
-        .unwrap_or("")
-        .to_ascii_lowercase();
-    let whole = count.fract() == 0.0;
-    let n = count.abs();
-    let i = n as u64;
-    let (m10, m100) = (i % 10, i % 100);
-    match lang.as_str() {
-        "ja" | "zh" | "ko" | "vi" | "th" | "id" | "ms" | "lo" | "my" | "km" => Plural::Other,
-        "fr" | "hy" | "kab" => {
-            if n < 2.0 {
-                Plural::One
-            } else {
-                Plural::Other
-            }
-        }
-        "ar" => {
-            if !whole {
-                Plural::Other
-            } else if i == 0 {
-                Plural::Zero
-            } else if i == 1 {
-                Plural::One
-            } else if i == 2 {
-                Plural::Two
-            } else if (3..=10).contains(&m100) {
-                Plural::Few
-            } else if (11..=99).contains(&m100) {
-                Plural::Many
-            } else {
-                Plural::Other
-            }
-        }
-        "he" | "iw" => {
-            if n == 1.0 {
-                Plural::One
-            } else if n == 2.0 {
-                Plural::Two
-            } else {
-                Plural::Other
-            }
-        }
-        "ru" | "uk" | "be" => {
-            if !whole {
-                Plural::Other
-            } else if m10 == 1 && m100 != 11 {
-                Plural::One
-            } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
-                Plural::Few
-            } else {
-                Plural::Many
-            }
-        }
-        "pl" => {
-            if !whole {
-                Plural::Other
-            } else if i == 1 {
-                Plural::One
-            } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
-                Plural::Few
-            } else {
-                Plural::Many
-            }
-        }
-        "cs" | "sk" => {
-            if !whole {
-                Plural::Many
-            } else if i == 1 {
-                Plural::One
-            } else if (2..=4).contains(&i) {
-                Plural::Few
-            } else {
-                Plural::Other
-            }
-        }
-        _ => {
-            if n == 1.0 {
-                Plural::One
-            } else {
-                Plural::Other
-            }
-        }
-    }
-}
+/// What the toolkit says when the table is not told otherwise: its English catalog.
+static ENGLISH: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
+    Catalog::parse("en", ENGINE_ENGLISH)
+        .expect("the toolkit's catalog is JSON that `weft-catalog` tests")
+        .messages
+        .into_iter()
+        .filter_map(|(k, m)| match m {
+            CatalogMessage::Text(t) => Some((k, t)),
+            CatalogMessage::Forms(_) => None,
+        })
+        .collect()
+});
 
 #[derive(Clone, Debug, PartialEq)]
 enum Message {
@@ -218,6 +139,26 @@ impl Strings {
             rule: None,
             table: HashMap::new(),
         }
+    }
+
+    /// The words of `catalog`, over English, in the language it is in.
+    pub fn from_catalog(catalog: &Catalog) -> Strings {
+        Strings::new().with_catalog(catalog)
+    }
+
+    /// Says what `catalog` says, over what is said already, and takes its language.
+    pub fn with_catalog(mut self, catalog: &Catalog) -> Strings {
+        self.language = catalog.language.clone();
+        for (key, m) in &catalog.messages {
+            self.table.insert(
+                key.clone(),
+                match m {
+                    CatalogMessage::Text(t) => Message::Text(t.clone()),
+                    CatalogMessage::Forms(f) => Message::Forms(f.clone()),
+                },
+            );
+        }
+        self
     }
 
     /// The language of the words (a BCP 47 tag), which picks the plural rule.
@@ -270,10 +211,7 @@ impl Strings {
         match self.table.get(key) {
             Some(Message::Text(t)) => t,
             Some(Message::Forms(forms)) => pick(forms, Plural::Other),
-            None => ENGLISH
-                .iter()
-                .find(|(k, _)| *k == key)
-                .map_or(key, |&(_, t)| t),
+            None => ENGLISH.get(key).map_or(key, String::as_str),
         }
     }
 
@@ -368,20 +306,33 @@ mod tests {
     }
 
     #[test]
-    fn languages_pick_their_forms() {
-        use Plural::*;
-        assert_eq!(plural_of("en", 1.0), One);
-        assert_eq!(plural_of("en", 0.0), Other);
-        assert_eq!(plural_of("fr", 0.0), One);
-        assert_eq!(plural_of("vi", 1.0), Other);
-        assert_eq!(plural_of("ru", 21.0), One);
-        assert_eq!(plural_of("ru", 22.0), Few);
-        assert_eq!(plural_of("ru", 11.0), Many);
-        assert_eq!(plural_of("ar", 0.0), Zero);
-        assert_eq!(plural_of("ar", 2.0), Two);
-        assert_eq!(plural_of("ar-EG", 5.0), Few);
-        assert_eq!(plural_of("ar", 11.0), Many);
-        assert_eq!(plural_of("ar", 100.0), Other);
-        assert_eq!(plural_of("he", 2.0), Two);
+    fn the_keys_of_the_toolkit_are_the_keys_of_its_catalog() {
+        let json: std::collections::BTreeSet<String> = Catalog::parse("en", ENGINE_ENGLISH)
+            .unwrap()
+            .messages
+            .into_keys()
+            .collect();
+        let code: std::collections::BTreeSet<String> =
+            ALL_KEYS.iter().map(|k| k.to_string()).collect();
+        assert_eq!(json, code);
+        // Every one has words, so none is shown as its key.
+        for k in ALL_KEYS {
+            assert_ne!(Strings::new().get(k), k);
+        }
+    }
+
+    #[test]
+    fn a_catalog_says_its_words_over_english_and_a_missing_one_is_english() {
+        let fr = Catalog::parse(
+            "fr",
+            r#"{"edit.copy": "Copier", "n": {"one": "{count} fichier", "many": "{count} de fichiers", "other": "{count} fichiers"}}"#,
+        )
+        .unwrap();
+        let s = Strings::from_catalog(&fr);
+        assert_eq!(s.language(), "fr");
+        assert_eq!(s.get("edit.copy"), "Copier");
+        assert_eq!(s.get("edit.paste"), "Paste");
+        assert_eq!(s.plural("n", 1.0, &[]), "1 fichier");
+        assert_eq!(s.plural("n", 1_000_000.0, &[]), "1000000 de fichiers");
     }
 }

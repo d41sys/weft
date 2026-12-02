@@ -463,6 +463,38 @@ fn wide_gamut() -> bool {
     .unwrap_or(false)
 }
 
+/// The languages the person prefers, most wanted first (`Configuration.getLocales`, level 24).
+pub(crate) fn locales() -> Vec<String> {
+    with_activity(|env, activity| {
+        let resources = env
+            .call_method(
+                activity,
+                "getResources",
+                "()Landroid/content/res/Resources;",
+                &[],
+            )?
+            .l()?;
+        let config = env
+            .call_method(
+                &resources,
+                "getConfiguration",
+                "()Landroid/content/res/Configuration;",
+                &[],
+            )?
+            .l()?;
+        let list = env
+            .call_method(&config, "getLocales", "()Landroid/os/LocaleList;", &[])?
+            .l()?;
+        let tags = env
+            .call_method(&list, "toLanguageTags", "()Ljava/lang/String;", &[])?
+            .l()?;
+        let tags: String = env.get_string(&JString::from(tags))?.into();
+        Ok(tags)
+    })
+    .map(|tags| tags.split(',').map(str::to_string).collect())
+    .unwrap_or_default()
+}
+
 pub(crate) fn settings() -> SystemSettings {
     SystemSettings {
         text_scale: font_scale().unwrap_or(1.0),

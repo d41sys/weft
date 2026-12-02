@@ -16,6 +16,7 @@ fn png() -> Vec<u8> {
         width: 40,
         height: 20,
         data: [30, 120, 200, 255].repeat(40 * 20),
+        space: Default::default(),
     })
 }
 

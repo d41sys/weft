@@ -15,6 +15,12 @@
 //! text-scale 1.5            # the system's text size, 1 for the usual (0.5 to 3)
 //! wide-color on             # the screen shows Display P3: on | off (pictures of the window are
 //!                           # drawn in Display P3, and its PNG says so)
+//! locale vi-VN,en           # the languages the system prefers, most wanted first, as the host
+//!                           # tells the window (`none`: the system says nothing): the window's
+//!                           # words come from the catalogs of the first it has one for, and
+//!                           # numbers, dates and lists are written as the first does
+//! language ar               # the languages the app chose over the system's, as above
+//!                           # (`system`: follow the system again)
 //! theme-file look.theme     # the tokens and values of a theme file are applied (`Runtime::
 //!                           # set_theme_source`); a file with an error fails the line
 //! budget 16                 # from here on, a frame that takes more than 16 ms fails the line
@@ -563,6 +569,8 @@ enum Cmd {
     Transparency(bool),
     TextScale(f32),
     WideColor(bool),
+    Locale(Vec<String>),
+    Language(Option<Vec<String>>),
     ThemeFile(PathBuf),
     Budget(Option<f64>),
     Press(String),
@@ -844,6 +852,20 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let v = on_off(&mut w, "wide-color")?;
             w.end()?;
             Cmd::WideColor(v)
+        }
+        "locale" | "language" => {
+            let v = w.word("the languages, comma separated (vi-VN,en)")?;
+            w.end()?;
+            let tags: Vec<String> = v
+                .split(',')
+                .filter(|t| !t.is_empty())
+                .map(str::to_string)
+                .collect();
+            if name == "locale" {
+                Cmd::Locale(if v == "none" { Vec::new() } else { tags })
+            } else {
+                Cmd::Language((v != "system").then_some(tags))
+            }
         }
         "text-scale" => {
             let v = w.num("a scale")?;
@@ -1564,6 +1586,8 @@ fn execute<S: 'static>(
             wide_color: *on,
             ..rt.system()
         }),
+        Cmd::Locale(tags) => rt.set_system_locales(tags.clone()),
+        Cmd::Language(tags) => rt.set_locale_override(tags.clone()),
         Cmd::TextScale(scale) => rt.set_system(weft_platform::SystemSettings {
             text_scale: *scale,
             ..rt.system()

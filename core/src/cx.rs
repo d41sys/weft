@@ -308,6 +308,11 @@ impl<'a> Cx<'a> {
         self.strings
     }
 
+    /// The language of the window's words (a BCP 47 tag; `Strings::language`).
+    pub fn language(&self) -> &str {
+        self.strings.language()
+    }
+
     /// The functions that write numbers and dates (`Runtime::set_formats`).
     pub fn formats(&self) -> &Formats {
         self.formats
@@ -342,6 +347,21 @@ impl<'a> Cx<'a> {
     /// `date`, written as the window's date format says.
     pub fn date(&self, date: Date) -> String {
         self.formats.date(date)
+    }
+
+    /// `date` with the name of the month, as the window's language writes it.
+    pub fn date_long(&self, date: Date) -> String {
+        self.formats.date_long(date)
+    }
+
+    /// `fraction` as a percentage (0.5 is 50%), as the window's language writes it.
+    pub fn percent(&self, fraction: f64, decimals: usize) -> String {
+        self.formats.percent(fraction, decimals)
+    }
+
+    /// The items joined as the window's language does: "a, b, and c".
+    pub fn list<S: AsRef<str>>(&self, items: &[S], kind: crate::ListKind) -> String {
+        self.formats.list(items, kind)
     }
 
     /// The direction the app set for the window (`Runtime::set_direction`); `None` when it did

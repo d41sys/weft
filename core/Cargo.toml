@@ -11,6 +11,7 @@ name = "weft"
 [dependencies]
 accesskit.workspace = true
 weft-base.workspace = true
+weft-catalog.workspace = true
 weft-anim.workspace = true
 weft-text.workspace = true
 weft-edit.workspace = true

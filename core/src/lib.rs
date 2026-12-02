@@ -118,7 +118,7 @@ mod image;
 mod ime;
 mod keep;
 mod list;
-pub mod media;
+pub mod locale;
 mod menubar;
 pub mod motion;
 mod nav;
@@ -164,15 +164,11 @@ pub use files::{
     FileAction, FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions,
 };
 pub use find::FindOptions;
-pub use formats::{Date, Formats};
+pub use formats::{Date, Formats, ListKind};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use image::{ImageFit, Picture, PictureState, image};
 pub use list::list;
-pub use media::{
-    Phase as VideoPhase, RecorderState, RecordingEvent, Sound, SoundPhase, SoundState, Video,
-    VideoState, format_time, video,
-};
 pub use menubar::{Command, EditCommand, Menu, MenuBar, MenuEntry, Standard, Tray};
 pub use motion::{Repeat, Transition};
 pub use nav::Nav;
@@ -231,6 +227,10 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn set_reduced_motion(&mut self, reduced: bool) {
         Runtime::set_reduced_motion(self, reduced);
+    }
+
+    fn set_locales(&mut self, locales: &[String]) {
+        Runtime::set_system_locales(self, locales.to_vec());
     }
 
     fn set_hidden(&mut self, hidden: bool) {
@@ -394,7 +394,6 @@ impl<S: 'static> Scene for Runtime<S> {
             Runtime::spell_delay(self),
             Runtime::tip_delay(self),
             Runtime::timer_delay(self),
-            Runtime::media_delay(self),
         ]
         .into_iter()
         .flatten()

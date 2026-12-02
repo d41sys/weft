@@ -1,0 +1,17 @@
+{
+  "edit.cut": "Cut",
+  "edit.copy": "Copy",
+  "edit.paste": "Paste",
+  "edit.select_all": "Select All",
+  "edit.menu": "Edit",
+  "menu.file": "File",
+  "menu.edit": "Edit",
+  "menu.view": "View",
+  "menu.window": "Window",
+  "markdown.copy": "Copy",
+  "markdown.copy_code": "Copy code",
+  "markdown.code": "code",
+  "markdown.image": "Image",
+  "markdown.image_alt": "Image: {alt}",
+  "kit.label_status": "{label}, {status}"
+}

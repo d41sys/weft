@@ -3393,6 +3393,7 @@ dependencies = [
  "unicode-segmentation",
  "weft-anim",
  "weft-base",
+ "weft-catalog",
  "weft-edit",
  "weft-gfx",
  "weft-platform",
@@ -3410,6 +3411,13 @@ dependencies = [
 [[package]]
 name = "weft-base"
 version = "0.1.0"
+
+[[package]]
+name = "weft-catalog"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "weft-edit"
