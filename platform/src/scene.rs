@@ -2386,6 +2386,12 @@ impl ApplicationHandler<HostEvent> for Host {
                 }
             }
             WindowEvent::KeyboardInput { event, .. } => {
+                // What the soft keyboard did to its document before this key came is the field's
+                // first, so that the key is applied to the text the person sees.
+                #[cfg(target_os = "android")]
+                if let Some(view) = win.view {
+                    input::sync(view);
+                }
                 if event.state == ElementState::Pressed
                     && let Some(key) = key_event(&event, win.mods)
                 {
