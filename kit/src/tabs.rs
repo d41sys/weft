@@ -271,27 +271,25 @@ impl<S: 'static> Tabs<S> {
                     })
                     .color(ink),
             );
-            if can_close {
-                if let Some((label, close)) = &self.on_close {
-                    let close = Rc::clone(close);
-                    head = head.child(
-                        row()
-                            .key(format!("{name}:close"))
-                            .role(Role::Button)
-                            .label(label(&tab.label))
-                            .size(18.0, 18.0)
-                            .shrink(0.0)
-                            .margin_end(t.spacing.s2)
-                            .radius(t.radii.small)
-                            .hover_fill(hover(t))
-                            .pressed_fill(crate::look::held(t))
-                            .animate(quick(t))
-                            .cursor(weft::Cursor::Pointer)
-                            .center()
-                            .child(icon(Builtin::Close).size(12.0).color(ink).el())
-                            .on_press_with(move |s, a| close(s, a, i)),
-                    );
-                }
+            if can_close && let Some((label, close)) = &self.on_close {
+                let close = Rc::clone(close);
+                head = head.child(
+                    row()
+                        .key(format!("{name}:close"))
+                        .role(Role::Button)
+                        .label(label(&tab.label))
+                        .size(18.0, 18.0)
+                        .shrink(0.0)
+                        .margin_end(t.spacing.s2)
+                        .radius(t.radii.small)
+                        .hover_fill(hover(t))
+                        .pressed_fill(crate::look::held(t))
+                        .animate(quick(t))
+                        .cursor(weft::Cursor::Pointer)
+                        .center()
+                        .child(icon(Builtin::Close).size(12.0).color(ink).el())
+                        .on_press_with(move |s, a| close(s, a, i)),
+                );
             }
             let mut item = col()
                 .role(Role::Tab)
@@ -314,10 +312,10 @@ impl<S: 'static> Tabs<S> {
                         .fill(if on { c.accent } else { Color::TRANSPARENT })
                         .animate(quick(t)),
                 );
-            if tab.pinned {
-                if let Some(words) = &self.pinned_label {
-                    item = item.describe(words.clone());
-                }
+            if tab.pinned
+                && let Some(words) = &self.pinned_label
+            {
+                item = item.describe(words.clone());
             }
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);

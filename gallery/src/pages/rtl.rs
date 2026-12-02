@@ -189,7 +189,7 @@ fn window(s: &Gallery, t: &Theme, cx: &Cx) -> View {
     let count = cx.plural("rtl.files", f64::from(s.files), &[]);
     let plural = |k: &str, n: i32| {
         button(
-            t,
+            cx,
             k,
             &format!("{n}"),
             Kind::Secondary,
@@ -200,7 +200,7 @@ fn window(s: &Gallery, t: &Theme, cx: &Cx) -> View {
     // A language the app chose over the system's, with the direction its script reads in.
     let language = |key: &str, label: &str, tag: &'static str, dir: Direction| {
         button(
-            t,
+            cx,
             key,
             label,
             if s.language == tag {

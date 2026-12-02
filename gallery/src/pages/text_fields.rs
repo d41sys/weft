@@ -1,7 +1,7 @@
 //! Fields of one line and of many: placeholder, a field that cannot be changed and one that is
 //! off, an area that grows with its text, and a message box that sends on Enter.
 
-use weft::{Align, Theme, col, row, text, text_area, text_field};
+use weft::{Align, Cx, Theme, col, row, text, text_area, text_field};
 
 use crate::kit::{Kind, View, button, caption, input, section, tag};
 use crate::{Gallery, Page};
@@ -11,7 +11,8 @@ fn labelled(t: &Theme, name: &str, field: View) -> View {
     col().gap(t.spacing.s1).child(field).child(tag(t, name))
 }
 
-fn lines(s: &Gallery, t: &Theme) -> View {
+fn lines(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let hello = match &s.greeting {
         Some(name) if !name.is_empty() => format!("Hello, {name}."),
         Some(_) => "Nobody to greet yet.".to_string(),
@@ -68,7 +69,7 @@ fn lines(s: &Gallery, t: &Theme) -> View {
                 row()
                     .gap(t.spacing.s2)
                     .child(button(
-                        t,
+                        cx,
                         "fill-end",
                         "Fill, caret at the end",
                         Kind::Secondary,
@@ -79,7 +80,7 @@ fn lines(s: &Gallery, t: &Theme) -> View {
                         },
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "fill-surname",
                         "Fill, select the surname",
                         Kind::Secondary,
@@ -99,7 +100,8 @@ fn lines(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-fn password(s: &Gallery, t: &Theme) -> View {
+fn password(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let shown = s.show_password;
     section(
         t,
@@ -121,7 +123,7 @@ fn password(s: &Gallery, t: &Theme) -> View {
                             .on_change(|s: &mut Gallery, _, v| s.password = v.to_string()),
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "show-password",
                         if shown { "Hide" } else { "Show" },
                         Kind::Secondary,
@@ -162,7 +164,8 @@ fn grows(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-fn message(s: &Gallery, t: &Theme) -> View {
+fn message(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let sent = if s.messages.is_empty() {
         caption(t, "Nothing sent yet.").key("sent-log")
@@ -200,7 +203,7 @@ fn message(s: &Gallery, t: &Theme) -> View {
                             .on_submit(|s: &mut Gallery, a| s.send(a)),
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "send",
                         "Send",
                         Kind::Primary,
@@ -283,7 +286,8 @@ fn marks(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-pub fn text_fields(s: &Gallery, t: &Theme) -> View {
+pub fn text_fields(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     debug_assert_eq!(s.page, Page::TextFields);
     // Two columns, each taking half of what the page has.
     let half = || col().w(0.0).grow(1.0).gap(t.spacing.s4);
@@ -292,14 +296,14 @@ pub fn text_fields(s: &Gallery, t: &Theme) -> View {
         .align(Align::Start)
         .child(
             half()
-                .child(lines(s, t))
-                .child(password(s, t))
+                .child(lines(s, cx))
+                .child(password(s, cx))
                 .child(marks(s, t)),
         )
         .child(
             half()
                 .child(grows(s, t))
-                .child(message(s, t))
+                .child(message(s, cx))
                 .child(inspected(s, t)),
         )
 }

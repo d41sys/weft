@@ -4,8 +4,8 @@
 
 use weft::{Builtin, Cx, El, MenuItem, col, menu, move_item, row, text, wrap_row};
 use weft_kit::{
-    Button, ButtonSize, ButtonVariant, IconButton, Page, Popover, Select, TabItem, Tabs, Tone,
-    Badge,
+    Badge, Button, ButtonSize, ButtonVariant, IconButton, Page, Popover, Select, TabItem, Tabs,
+    Tone,
 };
 
 use super::{readout, specimen};
@@ -73,9 +73,17 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
             row()
                 .gap(t.spacing.s2)
                 .align(weft::Align::Center)
-                .child(Button::new("btn-small", "Small").size(ButtonSize::Small).build(cx))
+                .child(
+                    Button::new("btn-small", "Small")
+                        .size(ButtonSize::Small)
+                        .build(cx),
+                )
                 .child(Button::new("btn-medium", "Medium").build(cx))
-                .child(Button::new("btn-large", "Large").size(ButtonSize::Large).build(cx)),
+                .child(
+                    Button::new("btn-large", "Large")
+                        .size(ButtonSize::Large)
+                        .build(cx),
+                ),
         )
         .child(
             row()
@@ -162,35 +170,48 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
                     .checked(s.wrap)
                     .on_press(|s: &mut Kit| s.wrap = !s.wrap),
                 MenuItem::separator(),
-                MenuItem::new("Copy").icon(Builtin::Copy).hint("Ctrl C").on_press(said("Copy")),
-                MenuItem::new("Rename").icon(Builtin::Pencil).on_press(said("Rename")),
-                MenuItem::new("Share")
-                    .icon(Builtin::Send)
-                    .submenu(vec![
-                        MenuItem::new("Mail").on_press(said("Mail")),
-                        MenuItem::new("Messages").badge("New").on_press(said("Messages")),
-                        MenuItem::new("Copy Link").icon(Builtin::Copy).on_press(said("Copy Link")),
-                    ]),
-                MenuItem::new("Upgrade").badge("Pro").on_press(said("Upgrade")),
+                MenuItem::new("Copy")
+                    .icon(Builtin::Copy)
+                    .hint("Ctrl C")
+                    .on_press(said("Copy")),
+                MenuItem::new("Rename")
+                    .icon(Builtin::Pencil)
+                    .on_press(said("Rename")),
+                MenuItem::new("Share").icon(Builtin::Send).submenu(vec![
+                    MenuItem::new("Mail").on_press(said("Mail")),
+                    MenuItem::new("Messages")
+                        .badge("New")
+                        .on_press(said("Messages")),
+                    MenuItem::new("Copy Link")
+                        .icon(Builtin::Copy)
+                        .on_press(said("Copy Link")),
+                ]),
+                MenuItem::new("Upgrade")
+                    .badge("Pro")
+                    .on_press(said("Upgrade")),
                 MenuItem::separator(),
-                MenuItem::new("Delete").icon(Builtin::Trash).danger(true).on_press(said("Delete")),
+                MenuItem::new("Delete")
+                    .icon(Builtin::Trash)
+                    .danger(true)
+                    .on_press(said("Delete")),
             ],
             |s: &mut Kit| s.menu_open = false,
         ));
     }
-    let menus = col()
-        .gap(t.spacing.s3)
-        .child(opener)
-        .child(readout(
-            t,
-            "menu-readout",
-            format!(
-                "{} · lines {} · wrap {}",
-                if s.acted.is_empty() { "Nothing yet" } else { &s.acted },
-                if s.lines { "on" } else { "off" },
-                if s.wrap { "on" } else { "off" },
-            ),
-        ));
+    let menus = col().gap(t.spacing.s3).child(opener).child(readout(
+        t,
+        "menu-readout",
+        format!(
+            "{} · lines {} · wrap {}",
+            if s.acted.is_empty() {
+                "Nothing yet"
+            } else {
+                &s.acted
+            },
+            if s.lines { "on" } else { "off" },
+            if s.wrap { "on" } else { "off" },
+        ),
+    ));
 
     // ---- Popover ----
     let mut share = row().child(
@@ -240,11 +261,18 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
     if s.region.is_none() {
         region = region.selected(None);
     }
-    let selecting = col().gap(t.spacing.s3).w(220.0).child(region.build(cx)).child(readout(
-        t,
-        "region-readout",
-        format!("Region {}", s.region.map_or("none".into(), |i| i.to_string())),
-    ));
+    let selecting = col()
+        .gap(t.spacing.s3)
+        .w(220.0)
+        .child(region.build(cx))
+        .child(readout(
+            t,
+            "region-readout",
+            format!(
+                "Region {}",
+                s.region.map_or("none".into(), |i| i.to_string())
+            ),
+        ));
 
     // ---- Tabs that close, pin and overflow ----
     let items: Vec<TabItem> = s
@@ -284,10 +312,11 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
         .bind(&s.file_tabs, |s: &mut Kit| &mut s.file_tabs)
         .build(cx);
     let open = s.files.get(s.file).map(|f| f.1.clone()).unwrap_or_default();
-    let tabs = col()
-        .gap(t.spacing.s3)
-        .child(strip)
-        .child(readout(t, "files-readout", format!("Open: {open} · {} tabs", s.files.len())));
+    let tabs = col().gap(t.spacing.s3).child(strip).child(readout(
+        t,
+        "files-readout",
+        format!("Open: {open} · {} tabs", s.files.len()),
+    ));
 
     // ---- Page ----
     let page = Page::new("demo-page", "Projects")
@@ -309,7 +338,11 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
                 .pad(t.spacing.s3)
                 .fill(c.sunken)
                 .radius(t.radii.medium)
-                .child(text(format!("Project {i}")).font_size(t.text.md.size).color(c.text_strong))
+                .child(
+                    text(format!("Project {i}"))
+                        .font_size(t.text.md.size)
+                        .color(c.text_strong),
+                )
         }))
         .build(cx);
     let page = col()

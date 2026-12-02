@@ -52,6 +52,8 @@ expect menu:2 focused = true
 key ArrowDown
 expect menu:5 focused = true
 key ArrowDown
+expect menu:6 focused = true
+key ArrowDown
 expect menu:0 focused = true
 snapshot overlays-menu-light
 
@@ -63,6 +65,44 @@ settle
 expect-missing menu
 expect last text = "Last: Quit"
 expect menu-open focused = true
+
+# A submenu: Right opens it and goes in, Left comes back, Escape closes the menu from there.
+key Enter
+settle
+key End
+expect menu:6 focused = true
+expect-missing menu:6:sub
+key ArrowRight
+settle
+expect menu:6:sub role = menu
+expect menu:6:sub:0 focused = true
+snapshot overlays-submenu-light
+key ArrowLeft
+settle
+expect-missing menu:6:sub
+expect menu:6 focused = true
+key ArrowRight
+settle
+key ArrowDown
+key Enter
+settle
+expect-missing menu
+expect last text = "Last: Messages"
+
+# The pointer opens it after resting on the item, and an item of it is pressed there.
+focus menu-open
+key Enter
+settle
+hover menu:6
+tick 100
+expect-missing menu:6:sub
+tick 300
+expect menu:6:sub role = menu
+hover menu:6:sub:2
+press menu:6:sub:2
+settle
+expect-missing menu
+expect last text = "Last: Copy Link"
 
 # The same action by its shortcut, with the menu closed.
 key n cmd

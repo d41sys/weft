@@ -35,9 +35,9 @@ impl ButtonSize {
     /// The height of the button, which is also the width of an icon button.
     pub fn height(self) -> f32 {
         match self {
-            ButtonSize::Small => 24.0,
-            ButtonSize::Medium => 32.0,
-            ButtonSize::Large => 40.0,
+            ButtonSize::Small => 28.0,
+            ButtonSize::Medium => 36.0,
+            ButtonSize::Large => 44.0,
         }
     }
 
@@ -51,15 +51,15 @@ impl ButtonSize {
 
     fn text(self, t: &Theme) -> f32 {
         match self {
-            ButtonSize::Small => t.text.sm.size,
-            ButtonSize::Medium | ButtonSize::Large => t.text.md.size,
+            ButtonSize::Small | ButtonSize::Medium => t.text.sm.size,
+            ButtonSize::Large => t.text.md.size,
         }
     }
 
     fn pad(self, t: &Theme) -> f32 {
         match self {
-            ButtonSize::Small => t.spacing.s2,
-            ButtonSize::Medium => t.spacing.s3,
+            ButtonSize::Small => t.spacing.s3,
+            ButtonSize::Medium => t.spacing.s4,
             ButtonSize::Large => t.spacing.s5,
         }
     }
@@ -250,7 +250,7 @@ impl<S: 'static> Button<S> {
         b.child(
             text(self.parts.label.clone())
                 .font_size(size.text(t))
-                .weight(t.text.weight.medium)
+                .weight(t.text.weight.semibold)
                 .color(skin.ink),
         )
     }

@@ -2,16 +2,18 @@ generic @0,0,1100,1200 hov
  list #sidebar @12,12,200,1176 lb="Pages"
   generic @21,21,182,54
    text @33,33,158,30 t="weft kit"
-  listitem #nav-controls @21,77,182,32 lb="Form controls" tab
-   text @33,84,94.99,18 t="Form controls"
-  listitem #nav-feedback @21,111,182,32 lb="Feedback" tab
-   text @33,118,67.09,18 t="Feedback"
-  listitem #nav-shell @21,145,182,32 lb="Containers and shell" tab
-   text @33,152,145.67,18 t="Containers and shell"
-  listitem #nav-chat @21,179,182,32 lb="Chat" tab
-   text @33,186,32.35,18 t="Chat"
-  listitem #nav-media @21,213,182,32 lb="Video and sound" tab
-   text @33,220,115.06,18 t="Video and sound"
+  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
+   text @33,84,132.54,18 t="Buttons and menus"
+  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
+   text @33,118,94.99,18 t="Form controls"
+  listitem #nav-feedback @21,145,182,32 lb="Feedback" tab
+   text @33,152,67.09,18 t="Feedback"
+  listitem #nav-shell @21,179,182,32 lb="Containers and shell" tab
+   text @33,186,145.67,18 t="Containers and shell"
+  listitem #nav-chat @21,213,182,32 lb="Chat" tab
+   text @33,220,32.35,18 t="Chat"
+  listitem #nav-media @21,247,182,32 lb="Video and sound" tab
+   text @33,254,115.06,18 t="Video and sound"
  generic #page-shell @224,12,864,1176
   generic @232,20,848,48
    heading @232,20,848,30 t="Containers and shell"
@@ -43,13 +45,16 @@ generic @0,0,1100,1200 hov
       generic @249,255,522,37
        tablist #tabs @249,255,522,36 lb="Sections"
         tab #tabs:overview @249,255,90.91,36 lb="Overview" tab
-         text @249,255,90.91,34 t="Overview"
+         generic @249,255,90.91,34
+          text @249,255,90.91,34 t="Overview"
          generic @249,289,90.91,2
         tab #tabs:activity @343.91,255,76.87,36 lb="Activity" tab
-         text @343.91,255,76.87,34 t="Activity"
+         generic @343.91,255,76.87,34
+          text @343.91,255,76.87,34 t="Activity"
          generic @343.91,289,76.87,2
         tab #tabs:settings @424.78,255,82.44,36 lb="Settings" tab
-         text @424.78,255,82.44,34 t="Settings"
+         generic @424.78,255,82.44,34
+          text @424.78,255,82.44,34 t="Settings"
          generic @424.78,289,82.44,2
        generic @249,291,522,1
       tabpanel #tabs:panel @249,304,522,18 lb="Overview"
@@ -87,12 +92,12 @@ generic @0,0,1100,1200 hov
     generic @232,511,556,100
      heading @249,528,522,18 t="Dialog and sheet"
      generic @249,558,522,36
-      button #open-dialog @249,558,70.4,36 lb="Dialog" tab
-       text @262,567,44.4,18 t="Dialog"
-      button #open-sheet @327.4,558,66.84,36 lb="Sheet" tab
-       text @340.4,567,40.84,18 t="Sheet"
-      button #open-bottom @402.25,558,120.49,36 lb="Bottom sheet" tab
-       text @415.25,567,94.49,18 t="Bottom sheet"
+      button #open-dialog @249,558,73.95,36 lb="Dialog" tab
+       text @266,568,39.95,16 t="Dialog"
+      button #open-sheet @330.95,558,70.69,36 lb="Sheet" tab
+       text @347.95,568,36.69,16 t="Sheet"
+      button #open-bottom @409.65,558,118.92,36 lb="Bottom sheet" tab
+       text @426.65,568,84.92,16 t="Bottom sheet"
     generic @232,627,556,394
      heading @249,644,522,18 t="Split view"
      generic @249,674,522,160
@@ -159,7 +164,7 @@ generic @0,0,1100,1200 hov
      image @716,545,14,14 deco
    text @365,576,370,36 t="The files stay on disk. The project can be added again later."
    generic @365,624,370,36
-    button #dialog-cancel @581.29,624,74.25,36 lb="Cancel" tab
-     text @594.29,633,48.25,18 t="Cancel"
-    button #dialog-confirm @663.54,624,71.46,36 lb="Delete" tab
-     text @676.54,633,45.46,18 t="Delete"
+    button #dialog-cancel @574.84,624,77.29,36 lb="Cancel" tab
+     text @591.84,634,43.29,16 t="Cancel"
+    button #dialog-confirm @660.13,624,74.87,36 lb="Delete" tab
+     text @677.13,634,40.87,16 t="Delete"

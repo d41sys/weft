@@ -1,7 +1,7 @@
 //! A list of ten thousand rows of wrapped text. Only the rows in and around the view are built;
 //! the buttons jump about it and add rows at either end.
 
-use weft::{Align, Cx, Theme, col, el, list, row, text};
+use weft::{Align, Cx, col, el, list, row, text};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section};
@@ -28,7 +28,8 @@ fn say(id: i64) -> String {
         .join(" ")
 }
 
-pub fn long_list(s: &Gallery, t: &Theme) -> View {
+pub fn long_list(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let origin = s.list_origin;
     let rows = list(
@@ -71,7 +72,7 @@ pub fn long_list(s: &Gallery, t: &Theme) -> View {
         .scroll_y()
         .child(rows);
     let jump = |key: &'static str, label: &'static str, kind| {
-        button(t, key, label, kind, false, move |s, a| match key {
+        button(cx, key, label, kind, false, move |s, a| match key {
             "jump-top" => a.scroll_to_row("rows", 0, Align::Stretch),
             "jump-middle" => a.scroll_to_row("rows", s.list_count / 2, Align::Stretch),
             "jump-7000" => a.scroll_to_row("rows", 7000.min(s.list_count - 1), Align::Stretch),
@@ -80,7 +81,7 @@ pub fn long_list(s: &Gallery, t: &Theme) -> View {
     };
     // Row 5000 put at the start, the middle or the end of the view.
     let place = |key: &'static str, label: &'static str, align: Align| {
-        button(t, key, label, Kind::Secondary, false, move |s, a| {
+        button(cx, key, label, Kind::Secondary, false, move |s, a| {
             a.scroll_to_row("rows", 5000.min(s.list_count - 1), align)
         })
     };
@@ -104,11 +105,11 @@ pub fn long_list(s: &Gallery, t: &Theme) -> View {
                         .child(jump("jump-middle", "Middle", Kind::Secondary))
                         .child(jump("jump-7000", "Row 7000", Kind::Secondary))
                         .child(jump("jump-end", "End", Kind::Secondary))
-                        .child(button(t, "add-above", "Add 50 above", Kind::Quiet, false, |s, _| {
+                        .child(button(cx, "add-above", "Add 50 above", Kind::Quiet, false, |s, _| {
                             s.list_count += 50;
                             s.list_origin -= 50;
                         }))
-                        .child(button(t, "add-below", "Add at the end", Kind::Quiet, false, |s, _| {
+                        .child(button(cx, "add-below", "Add at the end", Kind::Quiet, false, |s, _| {
                             s.list_count += 1
                         }))
                         .child(

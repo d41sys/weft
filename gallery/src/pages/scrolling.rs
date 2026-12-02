@@ -129,7 +129,7 @@ fn feed(s: &Gallery, cx: &Cx) -> View {
                 .gap(t.spacing.s3)
                 .align(Align::Center)
                 .child(button(
-                    t,
+                    cx,
                     "add-line",
                     "Add a line",
                     Kind::Primary,
@@ -137,7 +137,7 @@ fn feed(s: &Gallery, cx: &Cx) -> View {
                     |s, _| s.lines += 1,
                 ))
                 .child(button(
-                    t,
+                    cx,
                     "to-end",
                     "To the end",
                     Kind::Secondary,

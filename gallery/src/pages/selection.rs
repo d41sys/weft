@@ -47,7 +47,7 @@ pub fn selection(s: &Gallery, cx: &Cx) -> View {
         .gap(t.spacing.s2)
         .align(Align::Center)
         .child(button(
-            t,
+            cx,
             "sel-copy",
             "Copy",
             Kind::Secondary,
@@ -55,7 +55,7 @@ pub fn selection(s: &Gallery, cx: &Cx) -> View {
             |_: &mut Gallery, a| a.copy_selection(),
         ))
         .child(button(
-            t,
+            cx,
             "sel-copy-md",
             "Copy as Markdown",
             Kind::Secondary,

@@ -43,7 +43,8 @@ fn track(t: &Theme, id: &str, name: &str, far: bool, motion: Option<Motion>) -> 
         )
 }
 
-fn curves(s: &Gallery, t: &Theme, reduced: bool) -> View {
+fn curves(s: &Gallery, cx: &Cx, reduced: bool) -> View {
+    let t = cx.theme();
     let m = &t.motion;
     let go = |m: Motion| (!reduced).then_some(m);
     section(
@@ -77,7 +78,7 @@ fn curves(s: &Gallery, t: &Theme, reduced: bool) -> View {
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
-                        t,
+                        cx,
                         "move",
                         if s.far { "Move back" } else { "Move" },
                         Kind::Primary,
@@ -94,7 +95,8 @@ fn curves(s: &Gallery, t: &Theme, reduced: bool) -> View {
 
 /// A dot that breathes while it waits: it grows and dims, and goes back, until told to stop.
 /// With less motion wanted it holds the middle of the two, and is still.
-fn breathing(s: &Gallery, t: &Theme) -> View {
+fn breathing(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let (scale, opacity, motion) = match (s.busy, s.reduce) {
         (false, _) => (1.0, 1.0, Motion::ease(t.motion.normal)),
@@ -124,8 +126,7 @@ fn breathing(s: &Gallery, t: &Theme) -> View {
                             .animate(motion),
                     ),
             )
-            .child(button(
-                t,
+            .child(button(cx,
                 "think",
                 if s.busy { "Stop" } else { "Think" },
                 Kind::Primary,
@@ -153,7 +154,7 @@ fn reduced_motion(s: &Gallery, cx: &Cx, reduced: bool) -> View {
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(switch(
-                        t,
+                        cx,
                         "reduce",
                         "Reduce motion",
                         s.reduce,
@@ -186,7 +187,8 @@ fn reduced_motion(s: &Gallery, cx: &Cx, reduced: bool) -> View {
     )
 }
 
-fn item(t: &Theme, id: u32, reduced: bool) -> View {
+fn item(cx: &Cx, id: u32, reduced: bool) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let m = &t.motion;
     let (enter, exit) = if reduced {
@@ -220,7 +222,7 @@ fn item(t: &Theme, id: u32, reduced: bool) -> View {
         )
         .child(
             button(
-                t,
+                cx,
                 &format!("remove-{id}"),
                 "Remove",
                 Kind::Quiet,
@@ -236,7 +238,8 @@ fn item(t: &Theme, id: u32, reduced: bool) -> View {
     }
 }
 
-fn list(s: &Gallery, t: &Theme, reduced: bool) -> View {
+fn list(s: &Gallery, cx: &Cx, reduced: bool) -> View {
+    let t = cx.theme();
     let full = s.rows.len() >= MAX_ROWS;
     section(
         t,
@@ -250,14 +253,14 @@ fn list(s: &Gallery, t: &Theme, reduced: bool) -> View {
                     .label("Items")
                     .h(MAX_ROWS as f32 * ROW_H + (MAX_ROWS - 1) as f32 * t.spacing.s2)
                     .gap(t.spacing.s2)
-                    .children(s.rows.iter().map(|&id| item(t, id, reduced))),
+                    .children(s.rows.iter().map(|&id| item(cx, id, reduced))),
             )
             .child(
                 row()
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
-                        t,
+                        cx,
                         "add",
                         "Add an item",
                         Kind::Primary,
@@ -283,10 +286,10 @@ pub fn motion(s: &Gallery, cx: &Cx) -> View {
                 .w(0.0)
                 .grow(1.0)
                 .gap(t.spacing.s4)
-                .child(curves(s, t, reduced))
-                .child(breathing(s, t))
+                .child(curves(s, cx, reduced))
+                .child(breathing(s, cx))
                 .child(reduced_motion(s, cx, reduced))
-                .child(pages::trims(s, t)),
+                .child(pages::trims(s, cx)),
         )
-        .child(col().w(340.0).shrink(0.0).child(list(s, t, reduced)))
+        .child(col().w(340.0).shrink(0.0).child(list(s, cx, reduced)))
 }

@@ -2,7 +2,7 @@
 //! mixed scripts.
 
 use weft::{
-    Align, ColorExt, TextAlign, Theme, col, inline_box, inline_image, rich, row, span, text,
+    Align, ColorExt, Cx, TextAlign, Theme, col, inline_box, inline_image, rich, row, span, text,
     text_field, wrap_row,
 };
 
@@ -348,7 +348,8 @@ fn ends(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-pub fn rich_text(s: &Gallery, t: &Theme) -> View {
+pub fn rich_text(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     row()
         .gap(t.spacing.s4)
         .align(Align::Start)

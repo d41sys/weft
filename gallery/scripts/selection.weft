@@ -17,6 +17,19 @@ snapshot selection-drag-light
 copy
 expect-clipboard "on keep its place while rows come and go?\n\nSure. A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the anchor is where the press "
 
+# A secondary click on the selection opens a menu of what can be done with the words: copy them,
+# look them up, share them. A click elsewhere in the text has none of it.
+secondary-press-at 830 195
+settle
+expect weft-context-menu role = menu
+expect weft-context-menu:0 label = Copy
+expect weft-context-menu:0 focused = true
+snapshot selection-menu-light
+press weft-context-menu:3
+settle
+expect-shared "on keep its place while rows come and go?\n\nSure. A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the anchor is where the press "
+expect-missing weft-context-menu
+
 # Pressing a button does not take the selection away, and the Markdown copy gives the source
 # of the blocks it reaches (whole lines of the ones it only reaches into).
 press sel-copy-md

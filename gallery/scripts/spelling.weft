@@ -25,6 +25,20 @@ tick 500
 expect-misspelled spell-vi tiêng
 snapshot spelling-light
 
+# A secondary click on a misspelled word opens the menu of the field with the checker's ideas
+# first; choosing one puts it in the word's place. The words under the pointer are the word.
+secondary-press-at 270 150
+settle
+expect weft-field-menu role = menu
+expect weft-field-menu:0 label = The
+expect weft-field-menu:0 focused = true
+snapshot spelling-menu-light
+press weft-field-menu:0
+settle
+expect note value = "The quick brown fox jumpd over the lazy dog."
+key z cmd
+expect note value = "Teh quick brown fox jumpd over the lazy dog."
+
 # The word being typed is not marked until the caret leaves it.
 focus note
 key End cmd

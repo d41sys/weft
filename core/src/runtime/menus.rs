@@ -72,13 +72,13 @@ impl<S: 'static> Runtime<S> {
             .open
             .iter()
             .find(|e| !under(key.as_str(), e.as_str()));
-        if let Some(e) = stale.cloned() {
-            if self.heading_to(&e) {
-                if self.subs.deferred.as_ref().is_none_or(|d| d.0 != key) {
-                    self.subs.deferred = Some((key, has_sub, self.clock));
-                }
-                return;
+        if let Some(e) = stale.cloned()
+            && self.heading_to(&e)
+        {
+            if self.subs.deferred.as_ref().is_none_or(|d| d.0 != key) {
+                self.subs.deferred = Some((key, has_sub, self.clock));
             }
+            return;
         }
         self.menu_enter(key, has_sub);
     }
@@ -93,7 +93,8 @@ impl<S: 'static> Runtime<S> {
             self.view_asked();
         }
         self.try_focus(key.as_str());
-        self.subs.pending = (has_sub && !self.subs.open.contains(&key)).then(|| (key, self.clock));
+        self.subs.pending =
+            (has_sub && !self.subs.open.contains(&key)).then_some((key, self.clock));
     }
 
     /// Whether the pointer, which was at `prev` a move ago and is at `pointer` now, is going for

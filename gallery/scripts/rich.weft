@@ -58,6 +58,26 @@ focus nav-settings
 key Tab
 expect links/link-0 focused = true
 snapshot rich-focus-light
+
+# The Menu key on a link opens its menu, at the link: Copy Link puts the address on the clipboard
+# and Open Link follows it, as a press on it does.
+key ContextMenu
+settle
+expect weft-context-menu role = menu
+expect weft-context-menu:0 focused = true
+snapshot rich-link-menu-light
+key ArrowDown
+key Enter
+settle
+expect-clipboard https://example.org/docs
+expect link-log text = No link pressed yet.
+expect links/link-0 focused = true
+key ContextMenu
+settle
+key Enter
+settle
+expect link-log text = Last link pressed: https://example.org/docs
+expect-missing weft-context-menu
 key Enter
 expect link-log text = Last link pressed: https://example.org/docs
 key Tab

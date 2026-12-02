@@ -104,24 +104,25 @@ generic @0,0,1100,760 hov
       listitem #Retire @257,973,430,32 tab
        text @270,980.5,37.71,17 t="Retire"
       text @257,1013,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
-   generic @720,84,360,237
-    generic @720,84,360,92
+   generic @720,84,360,233
+    generic @720,84,360,88
      heading @737,101,326,18 t="Switch"
-     generic @737,131,326,28
-      switch #notify @737,131,46,28 lb="Notifications are on" ck tab
-       generic #notify-knob @758,134,22,22
-      text #notify-state @795,136,133.28,18 t="Notifications are on"
-    generic @720,192,360,100
-     heading @737,209,326,18 t="Counter"
-     generic @737,239,326,36
-      button #minus @737,239,62.84,36 lb="Less" tab
-       text @754,249,28.84,16 t="Less"
-      generic @807.84,242,56,30
-       text #count @829.64,242,12.41,30 t="1"
-      button #plus @871.84,239,64.14,36 lb="More" tab
-       text @887.84,249,32.14,16 t="More"
-      generic @943.98,239,119.02,36
-       button #reset @995.13,239,67.87,36 lb="Reset" tab
-        text @1011.13,249,35.87,16 t="Reset"
-    generic @720,308,360,13
-     text @720,308,360,13 t="Presses on the buttons at the left add to the counter."
+     generic @737,131,326,24
+      switch #notify @737,131,40,24 lb="Notifications are on" ck tab
+       generic @737,131,40,24
+        generic #notify:knob @755,133,20,20
+      text #notify-state @789,134,133.28,18 t="Notifications are on"
+    generic @720,188,360,100
+     heading @737,205,326,18 t="Counter"
+     generic @737,235,326,36
+      button #minus @737,235,62.84,36 lb="Less" tab
+       text @754,245,28.84,16 t="Less"
+      generic @807.84,238,56,30
+       text #count @829.64,238,12.41,30 t="1"
+      button #plus @871.84,235,64.14,36 lb="More" tab
+       text @887.84,245,32.14,16 t="More"
+      generic @943.98,235,119.02,36
+       button #reset @995.13,235,67.87,36 lb="Reset" tab
+        text @1011.13,245,35.87,16 t="Reset"
+    generic @720,304,360,13
+     text @720,304,360,13 t="Presses on the buttons at the left add to the counter."

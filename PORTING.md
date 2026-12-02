@@ -35,7 +35,8 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Safe area, soft keyboard height | `WindowInfo::safe_area`, `keyboard` (`Cx::safe_area`, `Cx::keyboard`) | zero |
 | Back button | `Scene::back` (`Window::on_back`) | `false`: not taken |
 | Which touches drag | `Scene::touch_drags` | `false`: a touch scrolls or taps |
-| Share sheet | `files::share_text` (`Act::share`) | `false` |
+| Share sheet | `files::share_text` (`Act::share`); `files::can_share` says whether there is one | `false` |
+| Look Up | `files::look_up` (`Act::look_up`); `files::can_look_up` says whether there is one | `false`: the menu of selected text does not offer it |
 
 ## Scripts a host runs
 

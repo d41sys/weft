@@ -49,8 +49,8 @@ generic @0,0,1100,760
   generic @240,20,840,48
    heading @240,20,840,30 t="Motion"
    text @240,50,840,18 t="Easing against springs, a dot that breathes, a list item that comes and goes, reduced motion."
-  generic @240,84,840,736
-   generic @240,84,484,736
+  generic @240,84,840,732
+   generic @240,84,484,732
     generic @240,84,484,268
      heading @257,101,450,18 t="Easing and springs"
      generic @257,131,450,204
@@ -79,26 +79,27 @@ generic @0,0,1100,760
        text @337,431,29.51,16 t="Stop"
       generic @398.51,423,308.49,32
        text @398.51,423,308.49,32 t="Out and back for as long as the page waits; the system's wish for less motion stops it where it is."
-    generic @240,496,484,148
+    generic @240,496,484,144
      heading @257,513,450,18 t="Reduced motion"
-     generic @257,543,450,84
-      generic @257,543,450,28
-       switch #reduce @257,543,46,28 lb="Reduce motion" ck tab
-        generic #reduce-knob @278,546,22,22
-       text @315,548,102.93,18 t="Reduce motion"
-      text #motion-state @257,583,450,16 t="Reduced: things move at once and only fade, briefly."
-      text @257,611,450,16 t="The system has no wish for less motion."
-    generic @240,660,484,160
-     heading @257,677,450,18 t="Trim"
-     generic @257,707,450,96
-      generic @257,723,64,64
-       image #trim-ring @257,723,64,64 deco trim_end=0 trim_start=0
-      generic @337,723,64,64
-       image #trim-tick @337,723,64,64 deco trim_end=0 trim_start=0
-      button #trim-draw @417,737,64.52,36 lb="Draw" tab
-       text @433,747,32.52,16 t="Draw"
-      generic @497.52,707,209.48,96
-       text @497.52,707,209.48,96 t="trim(start, end) draws a part of the line's length. With animate the two move to their new values: the ring is a circle whose end is the progress, and the tick draws itself from nothing."
+     generic @257,543,450,80
+      generic @257,543,450,24
+       switch #reduce @257,543,40,24 lb="Reduce motion" ck tab
+        generic @257,543,40,24
+         generic #reduce:knob @275,545,20,20
+       text @309,546,102.93,18 t="Reduce motion"
+      text #motion-state @257,579,450,16 t="Reduced: things move at once and only fade, briefly."
+      text @257,607,450,16 t="The system has no wish for less motion."
+    generic @240,656,484,160
+     heading @257,673,450,18 t="Trim"
+     generic @257,703,450,96
+      generic @257,719,64,64
+       image #trim-ring @257,719,64,64 deco trim_end=0 trim_start=0
+      generic @337,719,64,64
+       image #trim-tick @337,719,64,64 deco trim_end=0 trim_start=0
+      button #trim-draw @417,733,64.52,36 lb="Draw" tab
+       text @433,743,32.52,16 t="Draw"
+      generic @497.52,703,209.48,96
+       text @497.52,703,209.48,96 t="trim(start, end) draws a part of the line's length. With animate the two move to their new values: the ring is a circle whose end is the progress, and the tick draws itself from nothing."
    generic @740,84,340,364
     generic @740,84,340,364
      heading @757,101,306,18 t="A list item that comes and goes"

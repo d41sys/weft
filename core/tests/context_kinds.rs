@@ -371,7 +371,7 @@ fn a_word_that_is_right_has_no_suggestions_and_a_word_with_none_says_so() {
     struct Mute;
     impl Speller for Mute {
         fn check(&self, text: &str, _: &str) -> Vec<Range<usize>> {
-            vec![0..text.len().min(3)]
+            std::iter::once(0..text.len().min(3)).collect()
         }
         fn suggest(&self, _: &str, _: &str) -> Vec<String> {
             Vec::new()

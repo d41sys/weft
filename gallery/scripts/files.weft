@@ -114,6 +114,24 @@ smart-zoom 377 1254
 settle
 expect zoom-view zoom = 1
 expect zoom-state text = "Zoom 100%"
+
+# A secondary click on a picture: Copy Image puts it on the clipboard and Save Image asks the
+# system for a place to write it.
+secondary-press-at 377 1254
+settle
+expect weft-context-menu role = menu
+expect weft-context-menu:0 focused = true
+snapshot files-picture-menu-light
+press weft-context-menu:0
+settle
+expect-missing weft-context-menu
+expect-clipboard-image 96 48
+secondary-press-at 377 1254
+settle
+press weft-context-menu:1
+settle
+expect-panel save
+panel-cancel
 pinch 377 1254 50
 expect zoom-view zoom = 8
 dark on

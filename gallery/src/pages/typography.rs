@@ -1,6 +1,6 @@
 //! Sizes, weights, wrapping and colours from the type tokens.
 
-use weft::{Align, Family, Line, Theme, col, rich, row, span, text};
+use weft::{Align, Cx, Family, Line, Theme, col, rich, row, span, text};
 
 use crate::kit::{View, caption, section, tag, well};
 
@@ -314,7 +314,8 @@ fn lines(t: &Theme) -> View {
     )
 }
 
-pub fn typography(t: &Theme) -> View {
+pub fn typography(cx: &Cx) -> View {
+    let t = cx.theme();
     row()
         .gap(t.spacing.s4)
         .align(Align::Start)

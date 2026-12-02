@@ -20,8 +20,8 @@
 //! the app writes the binding once and the part does the rest.
 
 mod badge;
-mod button;
 mod breadcrumb;
+mod button;
 mod check;
 mod choice;
 mod combo;
@@ -48,8 +48,8 @@ mod toast;
 mod toolbar;
 
 pub use badge::{Avatar, Badge};
-pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
 pub use breadcrumb::{Breadcrumb, Crumb};
+pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
 pub use check::{Check, Checkbox, RadioGroup, Switch};
 pub use choice::{Choice, Tone};
 pub use combo::{ComboEvent, ComboModel, Combobox};

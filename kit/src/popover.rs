@@ -30,7 +30,11 @@ pub struct Popover<S> {
 }
 
 impl<S: 'static> Popover<S> {
-    pub fn new(key: impl Into<Key>, anchor: impl Into<Key>, title: impl Into<String>) -> Popover<S> {
+    pub fn new(
+        key: impl Into<Key>,
+        anchor: impl Into<Key>,
+        title: impl Into<String>,
+    ) -> Popover<S> {
         Popover {
             key: key.into(),
             anchor: anchor.into(),
@@ -127,7 +131,12 @@ impl<S: 'static> Popover<S> {
             .role(Role::Dialog)
             .label(self.title)
             .anchor(self.anchor)
-            .placement(Placement::default().side(self.side).cross(self.cross).gap(6.0))
+            .placement(
+                Placement::default()
+                    .side(self.side)
+                    .cross(self.cross)
+                    .gap(6.0),
+            )
             .press_through(true)
             .w(self.width)
             .pad(t.spacing.s4)
