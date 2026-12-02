@@ -1,0 +1,132 @@
+generic @0,0,1100,800 sel={"anchor":{"offset":18,"path":"page-selection > #1 > #1 > talk > #0 > #0 > talk-q1"},"focus":{"offset":30,"path":"page-selection > #1 > #1 > talk > chat > chat/b2 > chat/b2/items > chat/b2/i0 > chat/b2/i0/body > chat/b2/i0/0"}} hov
+ list #sidebar @12,12,208,776 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  generic #pages @21,96,190,651 sc=0,0,0,27
+   listitem #nav-layout @21,96,190,32 lb="Layout" tab
+    text @33,103.5,44.42,17 t="Layout"
+   listitem #nav-text @21,130,190,32 lb="Text" tab
+    text @33,137.5,28.29,17 t="Text"
+   listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+    text @33,171.5,59.12,17 t="Surfaces"
+   listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+    text @33,205.5,122.99,17 t="Buttons and states"
+   listitem #nav-motion @21,232,190,32 lb="Motion" tab
+    text @33,239.5,45.68,17 t="Motion"
+   listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+    text @33,273.5,57.44,17 t="Scrolling"
+   listitem #nav-long @21,300,190,32 lb="Long list" tab
+    text @33,307.5,55.86,17 t="Long list"
+   listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+    text @33,341.5,47.53,17 t="Tokens"
+   listitem #nav-icons @21,368,190,32 lb="Icons" tab
+    text @33,375.5,35.81,17 t="Icons"
+   listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+    text @33,409.5,57.4,17 t="Rich text"
+   listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+    text @33,443.5,69.81,17 t="Markdown"
+   listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+    text @33,477.5,67.27,17 t="Streaming"
+   listitem #nav-selection @21,504,190,32 lb="Selection" tab
+    text @33,511.5,63.18,17 t="Selection"
+   listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+    text @33,545.5,68.31,17 t="Text fields"
+   listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+    text @33,579.5,52.75,17 t="Spelling"
+   listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+    text @33,613.5,58.26,17 t="Overlays"
+   listitem #nav-files @21,640,190,32 lb="Files" tab
+    text @33,647.5,30.6,17 t="Files"
+   listitem #nav-media @21,674,190,32 lb="Video and sound" tab
+    text @33,681.5,111.67,17 t="Video and sound"
+   listitem #nav-rtl @21,708,190,32 lb="Right to left" tab
+    text @33,715.5,75.39,17 t="Right to left"
+   listitem #nav-settings @21,742,190,32 lb="System settings" tab
+    text @33,749.5,105.4,17 t="System settings"
+  text @21,749,190,30 t="Tab, then the arrow keys"
+ generic #page-selection @232,12,856,776
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Selection"
+   text @240,51,840,19 t="Drag over a conversation, double-click a word, copy as text or as Markdown."
+  generic @240,86,840,654
+   heading @257,103,806,19 t="A conversation"
+   generic @257,134,806,589
+    generic @257,134,806,36
+     button #sel-copy @257,134,67.01,36 lb="Copy" tab
+      text @274,144,33.01,16 t="Copy"
+     button #sel-copy-md @332.01,134,154.8,36 lb="Copy as Markdown" tab
+      text @349.01,144,120.8,16 t="Copy as Markdown"
+    generic #talk @257,182,806,513
+     generic @257,182,806,50
+      generic @663,182,400,50
+       text #talk-q1 @675,190,376,34 t="How does a selection keep its place while rows come and go?"
+     generic #chat @257,248,806,398
+      text #chat/b1 @257,248,806,22 t="Sure. A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:"
+      list #chat/b2 @257,282,806,100
+       generic @257,282,8,100
+       generic #chat/b2/items @265,282,798,100
+        listitem #chat/b2/i0 @265,282,798,22
+         generic @265,282,22,22
+          text #chat/b2/i0/m @265,282,22,22 t="•"
+         generic #chat/b2/i0/body @295,282,768,22
+          text #chat/b2/i0/0 @295,282,768,22 t="the anchor is where the press began"
+        listitem #chat/b2/i1 @265,308,798,74
+         generic @265,308,22,74
+          text #chat/b2/i1/m @265,308,22,22 t="•"
+         generic #chat/b2/i1/body @295,308,768,74
+          text #chat/b2/i1/0 @295,308,768,22 t="the focus is where the pointer is now"
+          list #chat/b2/i1/1 @295,334,768,48
+           generic @295,334,8,48
+           generic #chat/b2/i1/1/items @303,334,760,48
+            listitem #chat/b2/i1/1/i0 @303,334,760,22
+             generic @303,334,22,22
+              text #chat/b2/i1/1/i0/m @303,334,22,22 t="◦"
+             generic #chat/b2/i1/1/i0/body @333,334,730,22
+              text #chat/b2/i1/1/i0/0 @333,334,730,22 t="it moves when you drag"
+            listitem #chat/b2/i1/1/i1 @303,360,760,22
+             generic @303,360,22,22
+              text #chat/b2/i1/1/i1/m @303,360,22,22 t="◦"
+             generic #chat/b2/i1/1/i1/body @333,360,730,22
+              text #chat/b2/i1/1/i1/0 @333,360,730,22 t="or when you press Shift and click"
+      generic #chat/b3 @257,394,806,94 sc=0,0,0,0 end
+       generic @257,394,806,94
+        generic #chat/b3/box @257,394,208.27,94
+         generic #chat/b3/grid @258,395,206.27,92
+          generic #chat/b3/r0c0 @258,395,62.78,30
+           text #chat/b3/r0c0/t @268,401,42.78,18 t="Part"
+          generic #chat/b3/r0c1 @321.78,395,142.48,30
+           text #chat/b3/r0c1/t @331.78,401,122.48,18 t="Kept as"
+          generic #chat/b3/r1c0 @258,426,62.78,30
+           text #chat/b3/r1c0/t @268,432,42.78,18 t="anchor"
+          generic #chat/b3/r1c1 @321.78,426,142.48,30
+           text #chat/b3/r1c1/t @331.78,432,122.48,18 t="a path and an offset"
+          generic #chat/b3/r2c0 @258,457,62.78,30
+           text #chat/b3/r2c0/t @268,463,42.78,18 t="focus"
+          generic #chat/b3/r2c1 @321.78,457,142.48,30
+           text #chat/b3/r2c1/t @331.78,463,122.48,18 t="the same"
+      text #chat/b4 @257,500,806,22 t="Copying gives the words, and the Markdown copy gives the source:"
+      generic #chat/b5 @257,534,806,78
+       generic #chat/b5/strip @258,535,804,32
+        text #chat/b5/label @270,544,20.54,14 t="rust"
+        button #chat/b5/copy @989.37,539,60.63,24 lb="Copy code" tab
+         image @997.37,544.5,13,13 deco
+         text @1014.37,544,27.63,14 t="Copy"
+       generic #chat/b5/body @258,567,804,44 sc=0,0,0,0 end
+        text #chat/b5/code @270,579,179.96,20 t="let words = rt.selected_text();"
+      text #chat/b6 @257,624,806,22 t="More in the docs."
+       link #chat/b6/link-0 @314.62,625,61.41,19 ~314.62,625,61.41,19 lb="the docs" url="https://example.org/selection" tab
+     generic @257,662,806,33
+      generic @663,662,400,33
+       text #talk-q2 @675,670,376,17 t="Thanks, that is what I needed to know."
+    text @257,707,806,16 t="Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy."
+ menu #weft-context-menu @830,195,253.93,115 lb="Text" hov ovl side="bottom"
+  generic @830,195,253.93,115 hov
+   menuitem #weft-context-menu:0 @835,200,243.93,32 lb="Copy" foc tab
+    text @847,208,219.93,16 t="Copy"
+   generic @835,232,243.93,9
+    generic @835,236,243.93,1
+   menuitem #weft-context-menu:2 @835,241,243.93,32 lb="Look Up “on keep its place while …”" tab
+    text @847,249,219.93,16 t="Look Up “on keep its place while …”"
+   menuitem #weft-context-menu:3 @835,273,243.93,32 lb="Share…" tab
+    text @847,281,219.93,16 t="Share…"

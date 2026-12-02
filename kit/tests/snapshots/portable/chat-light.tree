@@ -2,21 +2,23 @@ generic @0,0,1100,1000
  list #sidebar @12,12,200,976 lb="Pages"
   generic @21,21,182,55
    text @33,33,158,31 t="weft kit"
-  listitem #nav-controls @21,78,182,32 lb="Form controls" tab
-   text @33,84.5,97.77,19 t="Form controls"
-  listitem #nav-feedback @21,112,182,32 lb="Feedback" tab
-   text @33,118.5,69.49,19 t="Feedback"
-  listitem #nav-shell @21,146,182,32 lb="Containers and shell" tab
-   text @33,152.5,144.73,19 t="Containers and shell"
-  listitem #nav-chat @21,180,182,32 lb="Chat" tab
-   text @33,186.5,34.15,19 t="Chat"
-  listitem #nav-media @21,214,182,32 lb="Video and sound" tab
-   text @33,220.5,119.64,19 t="Video and sound"
+  listitem #nav-actions @21,78,182,32 lb="Buttons and menus" tab
+   text @33,84.5,136.57,19 t="Buttons and menus"
+  listitem #nav-controls @21,112,182,32 lb="Form controls" tab
+   text @33,118.5,97.77,19 t="Form controls"
+  listitem #nav-feedback @21,146,182,32 lb="Feedback" tab
+   text @33,152.5,69.49,19 t="Feedback"
+  listitem #nav-shell @21,180,182,32 lb="Containers and shell" tab
+   text @33,186.5,144.73,19 t="Containers and shell"
+  listitem #nav-chat @21,214,182,32 lb="Chat" tab
+   text @33,220.5,34.15,19 t="Chat"
+  listitem #nav-media @21,248,182,32 lb="Video and sound" tab
+   text @33,254.5,119.64,19 t="Video and sound"
  generic #page-chat @224,12,864,976
   generic @232,20,848,69
    heading @232,20,848,31 t="Chat"
    text @232,51,848,38 t="A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
-  generic @232,105,560,507
+  generic @232,105,560,506
    generic @232,105,560,400
     generic #chat-scroll @233,106,558,398 sc=0,0,0,4573
      list #chat-list @233,106,554.31,4971 ls=80,0,19
@@ -102,8 +104,8 @@ generic @0,0,1100,1000
         text @744.76,1213,30.55,16 t="10:13"
    group #composer @232,517,560,46 lb="Message"
     textbox #composer:field @233,518,558,44 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
-   generic @232,575,560,37
-    button #chat-attach @232,575,111.36,37 lb="Attach a file" tab
-     text @245,584,85.36,19 t="Attach a file"
-    text #chat-readout @355.36,585.5,157.14,16 t="80 messages, 0 files sent"
+   generic @232,575,560,36
+    button #chat-attach @232,575,108.93,36 lb="Attach a file" tab
+     text @249,585,74.93,16 t="Attach a file"
+    text #chat-readout @352.93,585,157.14,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"

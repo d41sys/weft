@@ -25,6 +25,7 @@ fn red() -> Vec<u8> {
         width: 4,
         height: 4,
         data: [255u8, 0, 0, 255].repeat(16),
+        space: Default::default(),
     })
 }
 

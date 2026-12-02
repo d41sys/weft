@@ -1,4 +1,4 @@
-generic @0,0,1100,760
+generic @0,0,1100,760 hov
  list #sidebar @12,12,208,736 lb="Pages"
   generic @21,21,190,73
    text @33,33,166,31 t="weft"
@@ -45,15 +45,15 @@ generic @0,0,1100,760
    listitem #nav-settings @21,742,190,32 lb="System settings" tab
     text @33,749.5,105.4,17 t="System settings"
   text @21,709,190,30 t="Tab, then the arrow keys"
- generic #page-spelling @232,12,856,736
+ generic #page-spelling @232,12,856,736 hov
   generic @240,20,840,50
    heading @240,20,840,31 t="Spelling"
    text @240,51,840,19 t="Wavy dotted lines under misspelled words, checked off the main thread once typing pauses."
-  generic @240,86,840,406
+  generic @240,86,840,406 hov
    heading @257,103,806,19 t="Checked as you type"
-   generic @257,134,806,341
-    generic @257,134,806,93
-     textbox #note @257,134,806,75 v="Teh quick brown fox jumpd over the lazy dog. and typd " sel=[54,54] caret=54 multi tab sc=0,0,0,0 end
+   generic @257,134,806,341 hov
+    generic @257,134,806,93 hov
+     textbox #note @257,134,806,75 v="Teh quick brown fox jumpd over the lazy dog. and typd " sel=[54,54] caret=54 multi hov tab sc=0,0,0,0 end
      text @257,213,806,14 t="text_area: checked by default, in English"
     text @257,239,806,16 t="A word is marked 0.4 s after typing stops, and not while the caret is in it."
     generic @257,267,806,55

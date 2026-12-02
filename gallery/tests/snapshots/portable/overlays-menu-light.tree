@@ -154,8 +154,8 @@ generic @0,0,1100,760 hov
     button #pop-bottom @240,716,72.32,36 lb="Above" tab
      text @256,726,40.32,16 t="Above"
     text @324.32,716,145.9,36 t="at the bottom of the window"
- menu #menu @257,319,160,179 ovl side="bottom"
-  generic @257,319,160,179
+ menu #menu @257,319,160,211 ovl side="bottom"
+  generic @257,319,160,211
    menuitem #menu:0 @262,324,150,32 lb="New" foc tab
     text @274,332,99.67,16 t="New"
     text @381.67,332,18.33,16 t="⌘N"
@@ -171,3 +171,6 @@ generic @0,0,1100,760 hov
     text @274,437,126,16 t="Delete" dis
    menuitem #menu:5 @262,461,150,32 lb="Quit" tab
     text @274,469,126,16 t="Quit"
+   menuitem #menu:6 @262,493,150,32 lb="Share" tab
+    text @274,501,106,16 t="Share"
+    image @388,503,12,12 deco
