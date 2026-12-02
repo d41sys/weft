@@ -153,7 +153,11 @@ fn wide_tables_build_only_nearby_columns_and_preserve_grid_positions_in_both_dir
                     |row| row as u64,
                     |s: &Wide, _, row, col| {
                         s.built.set(s.built.get() + 1);
-                        text(format!("{row}:{col}"))
+                        if row == 0 && col == 3 {
+                            text_field("wide-field")
+                        } else {
+                            text(format!("{row}:{col}"))
+                        }
                     },
                     &s.model,
                     |s| &s.model,
@@ -163,7 +167,7 @@ fn wide_tables_build_only_nearby_columns_and_preserve_grid_positions_in_both_dir
                 .build(cx);
                 col().child(table)
             },
-            (340.0, 400.0),
+            (440.0, 400.0),
             1.0,
             false,
         );
@@ -176,6 +180,19 @@ fn wide_tables_build_only_nearby_columns_and_preserve_grid_positions_in_both_dir
         assert!(rt.rect_of("wide:h:500").is_none());
         assert!(rt.state().built.get() < 500);
         assert_eq!(scroll.content.w, 100_000.0);
+        if !rtl {
+            rt.focus("wide-field");
+            assert_eq!(focused(&rt), "wide-field");
+            assert!(rt.type_text("kept"));
+            assert!(rt.scroll_by("wide", 300.0, 0.0));
+            rt.finish_rows();
+            assert!(rt.rect_of("wide-field").is_some());
+            assert!((0.0..340.0).contains(&rt.rect_of("wide-field").unwrap().x));
+            assert_eq!(focused(&rt), "wide-field");
+            assert_eq!(find(&rt.tree(), "wide-field").unwrap()["value"], "kept");
+            assert!(rt.scroll_by("wide", -300.0, 0.0));
+            rt.finish_rows();
+        }
         assert!(rt.scroll_by("wide", if rtl { -50_000.0 } else { 50_000.0 }, 0.0));
         rt.finish_rows();
         assert!(rt.rect_of("wide:h:0").is_none());

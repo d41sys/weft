@@ -762,7 +762,12 @@ impl<S: 'static> Shared<S> {
                 .item(cx, d, format!("{key}:h:{}", column.id), label)
                 .role(Role::ColumnHeader)
                 .focus_ring(c.focus_ring);
-            let mut cell = row().w(width).shrink(0.0).h_full().child(item);
+            let mut cell = row()
+                .key(format!("{key}:head-cell:{}", column.id))
+                .w(width)
+                .shrink(0.0)
+                .h_full()
+                .child(item);
             if column.resizable {
                 cell = cell.child(self.resizer(cx, m, ci, column));
                 let (get_mut, rtl_step) = (self.get_mut, 16.0f32);
@@ -904,6 +909,7 @@ impl<S: 'static> Shared<S> {
             };
             inner = inner.min_w(0.0);
             let mut cell = row()
+                .key(format!("{}:r{id}:cell:{}", self.key, column.id))
                 .role(Role::Cell)
                 .a11y_column_index(d)
                 .w(m.widths[ci])
