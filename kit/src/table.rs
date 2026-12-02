@@ -1,6 +1,6 @@
 //! A table of data: columns that sort, resize and reorder, a header that stays, rows that are
-//! chosen with the pointer and the keys, a cell that is edited in place, and as many rows as the
-//! app has, of which only those in view are built.
+//! chosen with the pointer and the keys, and a cell that is edited in place. Only rows and
+//! columns near the viewport are built.
 //!
 //! The rows are the rows of a `list`, with the header as its first, sticky row, so a table of a
 //! hundred thousand rows costs a few dozen elements. The table does not hold the data: the app
@@ -113,6 +113,8 @@ pub struct TableModel {
     maxs: Vec<f32>,
     /// The column shown at each place.
     order: Vec<usize>,
+    /// Leading-edge positions in display order, followed by the total width.
+    edges: Vec<f32>,
     sort: Option<(usize, SortOrder)>,
     selection: Selection<u64>,
     /// The row the keys are on: its place when it was last seen and its id.
@@ -159,12 +161,13 @@ impl TableModel {
     /// A model for these columns, in this order, one choice at a time (`multi` lets the person
     /// choose many rows).
     pub fn new(columns: &[Column], multi: bool) -> TableModel {
-        TableModel {
+        let mut model = TableModel {
             widths: columns.iter().map(Column::start_width).collect(),
             starts: columns.iter().map(Column::start_width).collect(),
             mins: columns.iter().map(|c| c.min).collect(),
             maxs: columns.iter().map(|c| c.max).collect(),
             order: (0..columns.len()).collect(),
+            edges: Vec::with_capacity(columns.len() + 1),
             sort: None,
             selection: Selection::new(multi),
             active: None,
@@ -172,6 +175,18 @@ impl TableModel {
             editing: None,
             grab: None,
             revision: 0,
+        };
+        model.update_edges();
+        model
+    }
+
+    fn update_edges(&mut self) {
+        self.edges.clear();
+        self.edges.push(0.0);
+        let mut x = 0.0;
+        for &c in &self.order {
+            x += self.widths[c];
+            self.edges.push(x);
         }
     }
 
@@ -188,6 +203,7 @@ impl TableModel {
     pub fn set_width(&mut self, col: usize, px: f32) {
         if col < self.widths.len() && px.is_finite() {
             self.widths[col] = px.clamp(self.mins[col], self.maxs[col]);
+            self.update_edges();
         }
     }
 
@@ -195,6 +211,7 @@ impl TableModel {
     pub fn reset_width(&mut self, col: usize) {
         if col < self.widths.len() {
             self.widths[col] = self.starts[col];
+            self.update_edges();
         }
     }
 
@@ -205,7 +222,11 @@ impl TableModel {
 
     /// Moves the column shown at place `from` to place `to`. False when nothing moved.
     pub fn move_column(&mut self, from: usize, to: usize) -> bool {
-        weft::move_item(&mut self.order, from, to)
+        if !weft::move_item(&mut self.order, from, to) {
+            return false;
+        }
+        self.update_edges();
+        true
     }
 
     /// The column the rows are sorted by, and how.
@@ -416,11 +437,50 @@ struct Shared<S> {
     on_edit: Option<Handler<S, TableEdit>>,
     resize_label: Option<String>,
     page: usize,
+    viewport: (f32, f32),
 }
 
 impl<S: 'static> Shared<S> {
     fn row_key(&self, id: u64) -> String {
         format!("{}:r{id}", self.key)
+    }
+
+    fn header_key(&self, col: usize) -> String {
+        format!("{}:h:{}", self.key, self.columns[col].id)
+    }
+
+    fn column_slots(
+        &self,
+        m: &TableModel,
+        retain: Option<usize>,
+    ) -> impl Iterator<Item = (usize, usize)> + use<S> {
+        let (offset, width) = self.viewport;
+        let total = *m.edges.last().unwrap();
+        let offset = offset.min((total - width).max(0.0));
+        let n = m.order.len();
+        let start = m.edges[1..]
+            .partition_point(|&x| x <= offset)
+            .saturating_sub(1);
+        let end = (m.edges[..n].partition_point(|&x| x < offset + width) + 1).min(n);
+        let extra = retain.and_then(|col| m.order.iter().position(|&i| i == col));
+        extra
+            .filter(|&d| d < start)
+            .into_iter()
+            .chain(start..end)
+            .chain(extra.filter(|&d| d >= end))
+            .scan(0, |prev, d| {
+                let gap_from = *prev;
+                *prev = d + 1;
+                Some((d, gap_from))
+            })
+    }
+
+    fn spacer(line: El<S>, width: f32) -> El<S> {
+        if width > 0.0 {
+            line.child(el().w(width).shrink(0.0).a11y_hidden(true))
+        } else {
+            line
+        }
     }
 
     fn edit_key(&self) -> String {
@@ -463,6 +523,7 @@ impl<S: 'static> Shared<S> {
             );
         }
         a.focus(self.edit_key());
+        a.scroll_into_view(self.header_key(col));
     }
 
     fn scroll_to(&self, a: &mut Act, pos: usize) {
@@ -530,6 +591,9 @@ impl<S: 'static> Shared<S> {
             "ArrowLeft" | "ArrowRight" if self.editor.is_some() && !m.alt && !m.cmd => {
                 let forward = (ev.key == "ArrowRight") != a.rtl();
                 let model = (self.get_mut)(s);
+                if model.order.is_empty() {
+                    return false;
+                }
                 let place = model
                     .order
                     .iter()
@@ -544,6 +608,7 @@ impl<S: 'static> Shared<S> {
                 if model.active.is_none() {
                     model.pick(rows, 0, Pick::Move);
                 }
+                a.scroll_into_view(self.header_key(model.active_col));
                 true
             }
             "Space" | " " if !m.alt => {
@@ -611,7 +676,6 @@ impl<S: 'static> Shared<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str();
-        let total: f32 = m.widths.iter().sum();
         let cols = Reorder::new(format!("{key}:cols"), self.columns.len(), {
             let get_mut = self.get_mut;
             move |s: &mut S, from, to| {
@@ -623,10 +687,18 @@ impl<S: 'static> Shared<S> {
             .key(format!("{key}:head"))
             .role(Role::Row)
             .h(self.row_h)
-            .min_w(total)
+            .min_w(*m.edges.last().unwrap())
             .fill(c.raised)
             .align(Align::Center);
-        for (d, &ci) in m.order.iter().enumerate() {
+        let keep = m
+            .editing
+            .map(|(_, c)| c)
+            .or_else(|| self.editor.as_ref().map(|_| m.active_col));
+        let mut end = 0;
+        for (d, gap_from) in self.column_slots(m, keep) {
+            head = Self::spacer(head, m.edges[d] - m.edges[gap_from]);
+            end = d + 1;
+            let ci = m.order[d];
             let column = &self.columns[ci];
             let width = m.widths[ci];
             let sorted = m.sort.filter(|(sc, _)| *sc == ci).map(|(_, o)| o);
@@ -690,7 +762,12 @@ impl<S: 'static> Shared<S> {
                 .item(cx, d, format!("{key}:h:{}", column.id), label)
                 .role(Role::ColumnHeader)
                 .focus_ring(c.focus_ring);
-            let mut cell = row().w(width).shrink(0.0).h_full().child(item);
+            let mut cell = row()
+                .key(format!("{key}:head-cell:{}", column.id))
+                .w(width)
+                .shrink(0.0)
+                .h_full()
+                .child(item);
             if column.resizable {
                 cell = cell.child(self.resizer(cx, m, ci, column));
                 let (get_mut, rtl_step) = (self.get_mut, 16.0f32);
@@ -711,6 +788,7 @@ impl<S: 'static> Shared<S> {
             }
             head = head.child(cell);
         }
+        head = Self::spacer(head, m.edges[m.order.len()] - m.edges[end]);
         // The line under the header, which the rows pass under.
         head.child(
             el().absolute()
@@ -794,21 +872,27 @@ impl<S: 'static> Shared<S> {
         let id = (self.rows.id)(pos);
         let chosen = m.selection.contains(&id);
         let on = m.active.is_some_and(|(_, a)| a == id);
-        let total: f32 = m.widths.iter().sum();
         let editing = m.editing.filter(|(r, _)| *r == id);
         let cells = self.editor.is_some();
         let mut line = row()
             .key(self.row_key(id))
             .role(Role::Row)
             .h(self.row_h)
-            .min_w(total)
+            .min_w(*m.edges.last().unwrap())
             .align(Align::Center)
             .selected(chosen)
             .hover_fill(if chosen { Color::TRANSPARENT } else { hover(t) });
         if chosen {
             line = line.fill(c.accent.with_alpha(0.16));
         }
-        for (d, &ci) in m.order.iter().enumerate() {
+        let keep = editing
+            .map(|(_, c)| c)
+            .or_else(|| (cells && on).then(|| m.active_column()));
+        let mut end = 0;
+        for (d, gap_from) in self.column_slots(m, keep) {
+            line = Self::spacer(line, m.edges[d] - m.edges[gap_from]);
+            end = d + 1;
+            let ci = m.order[d];
             let column = &self.columns[ci];
             let mut inner = match (&self.editor, editing) {
                 (Some(editor), Some((_, ec))) if ec == ci => editor(
@@ -825,6 +909,7 @@ impl<S: 'static> Shared<S> {
             };
             inner = inner.min_w(0.0);
             let mut cell = row()
+                .key(format!("{}:r{id}:cell:{}", self.key, column.id))
                 .role(Role::Cell)
                 .a11y_column_index(d)
                 .w(m.widths[ci])
@@ -842,6 +927,7 @@ impl<S: 'static> Shared<S> {
             }
             line = line.child(cell);
         }
+        line = Self::spacer(line, m.edges[m.order.len()] - m.edges[end]);
         if on && !cells && cx.is_focused(&self.key) {
             line = line.child(Self::ring(c.focus_ring, 0.0));
         }
@@ -877,7 +963,7 @@ impl<S: 'static> Shared<S> {
 
 /// A table of rows and columns. The cells are the app's: `cell(state, cx, row, column)` makes
 /// what row `row` (its place in the order the app shows) has in column `column` (its place in
-/// the slice of [`Column`]s), and is asked only for the rows in view.
+/// the slice of [`Column`]s), and is asked only for rows and columns near the viewport.
 ///
 /// The table is one element that takes the focus. The arrow keys, Page Up and Page Down, Home and
 /// End move the row the keys are on and choose it (Shift grows the choice from where it began;
@@ -1040,6 +1126,9 @@ impl<S: 'static> Table<S> {
             on_edit: self.on_edit,
             resize_label: self.resize_label,
             page,
+            viewport: cx
+                .horizontal_viewport(&key)
+                .unwrap_or_else(|| (0.0, cx.size().0)),
         });
         let (rows_shared, key_shared) = (Rc::clone(&shared), Rc::clone(&shared));
         let ids = Rc::clone(&self.row_id);

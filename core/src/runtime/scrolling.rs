@@ -265,14 +265,14 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// What the keyed scroll views show now, for a view to ask about (`Cx::scroll`).
-    pub(super) fn scroll_snapshot(&self) -> Vec<(Key, ScrollState)> {
+    pub(super) fn scroll_snapshot(&self) -> Vec<(Key, ScrollState, bool)> {
         self.nodes
             .iter()
             .filter(|n| !n.leaving)
             .filter_map(|n| {
                 let key = n.props.key.clone()?;
                 let sc = n.scroll.as_deref()?;
-                Some((key, sc.state(n.props.scroll)))
+                Some((key, sc.state(n.props.scroll), n.rtl))
             })
             .collect()
     }
@@ -303,11 +303,8 @@ impl<S: 'static> Runtime<S> {
         if !self.scroll_asks.is_empty() {
             let now = self.scroll_snapshot();
             let moved = self.scroll_asks.iter().any(|a| {
-                let have = now
-                    .iter()
-                    .find(|(k, _)| k.as_str() == a.key)
-                    .map(|(_, s)| *s);
-                have != a.answer
+                let found = now.iter().find(|(k, ..)| k.as_str() == a.key);
+                a.answer.read(found) != a.answer
             });
             if moved {
                 self.view_asked();

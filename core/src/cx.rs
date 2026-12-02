@@ -93,7 +93,33 @@ pub(crate) enum MediaAsk {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ScrollAsk {
     pub key: String,
-    pub answer: Option<ScrollState>,
+    pub answer: ScrollAnswer,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum ScrollAnswer {
+    Full(Option<ScrollState>),
+    Horizontal(Option<(f32, f32)>),
+}
+
+impl ScrollAnswer {
+    pub(crate) fn read(self, found: Option<&(Key, ScrollState, bool)>) -> Self {
+        match self {
+            Self::Full(_) => Self::Full(found.map(|(_, state, _)| *state)),
+            Self::Horizontal(_) => Self::Horizontal(found.map(|(_, state, rtl)| {
+                let offset = if *rtl {
+                    (state.content.w - state.viewport.w - state.offset.x).max(0.0)
+                } else {
+                    state.offset.x
+                };
+                (offset, state.viewport.w)
+            })),
+        }
+    }
+
+    fn same_kind(self, other: Self) -> bool {
+        std::mem::discriminant(&self) == std::mem::discriminant(&other)
+    }
 }
 
 /// The window as a view finds it: the theme that follows the system appearance, the size,
@@ -115,7 +141,7 @@ pub struct Cx<'a> {
     read: Cell<u8>,
     focus: FocusPath,
     asked: RefCell<Vec<Ask>>,
-    scrolls: &'a [(Key, ScrollState)],
+    scrolls: &'a [(Key, ScrollState, bool)],
     scroll_asked: RefCell<Vec<ScrollAsk>>,
     shortcuts: &'a [(String, String)],
     drag: Option<DragView>,
@@ -586,7 +612,7 @@ impl<'a> Cx<'a> {
     }
 
     /// What the scroll views of the last frame showed, by key.
-    pub(crate) fn with_scrolls(mut self, scrolls: &'a [(Key, ScrollState)]) -> Cx<'a> {
+    pub(crate) fn with_scrolls(mut self, scrolls: &'a [(Key, ScrollState, bool)]) -> Cx<'a> {
         self.scrolls = scrolls;
         self
     }
@@ -644,15 +670,30 @@ impl<'a> Cx<'a> {
     /// scroll view has the key (yet: the first run of a view sees none of its own). The view
     /// runs again when the answer changes, so what it builds from it follows the scrolling.
     pub fn scroll(&self, key: &str) -> Option<ScrollState> {
+        match self.ask_scroll(key, ScrollAnswer::Full(None)) {
+            ScrollAnswer::Full(state) => state,
+            _ => unreachable!(),
+        }
+    }
+
+    /// The horizontal offset from the leading edge and the viewport width, in logical pixels.
+    /// Unlike `scroll`, this only rebuilds the view when these horizontal values change.
+    pub fn horizontal_viewport(&self, key: &str) -> Option<(f32, f32)> {
+        match self.ask_scroll(key, ScrollAnswer::Horizontal(None)) {
+            ScrollAnswer::Horizontal(viewport) => viewport,
+            _ => unreachable!(),
+        }
+    }
+
+    fn ask_scroll(&self, key: &str, kind: ScrollAnswer) -> ScrollAnswer {
         let mut asked = self.scroll_asked.borrow_mut();
-        if let Some(a) = asked.iter().find(|a| a.key == key) {
+        if let Some(a) = asked
+            .iter()
+            .find(|a| a.key == key && a.answer.same_kind(kind))
+        {
             return a.answer;
         }
-        let answer = self
-            .scrolls
-            .iter()
-            .find(|(k, _)| k.as_str() == key)
-            .map(|(_, s)| *s);
+        let answer = kind.read(self.scrolls.iter().find(|(k, ..)| k.as_str() == key));
         asked.push(ScrollAsk {
             key: key.to_string(),
             answer,

@@ -26,153 +26,153 @@ generic @0,0,1100,1500
     generic @249,161,814,356
      grid #files-table @249,161,814,300 lb="Files" tab sc=0,0,0,3799738 ls=100001,0,14
       row #files-table:head @249,161,814,38 i=0
-       generic @249,161,240,38
+       generic #files-table:head-cell:name @249,161,240,38
         columnheader #files-table:h:name @249,161,233,38 lb="Name" tab
          text @257,172,36.73,16 t="Name"
         splitter #files-table:h:name:resize @482,161,7,38 lb="Resize Name"
          generic @485,167,1,26
-       generic @489,161,120,38
+       generic #files-table:head-cell:kind @489,161,120,38
         columnheader #files-table:h:kind @489,161,113,38 lb="Kind" tab
          text @497,172,28.74,16 t="Kind"
         splitter #files-table:h:kind:resize @602,161,7,38 lb="Resize Kind"
          generic @605,167,1,26
-       generic @609,161,110,38
+       generic #files-table:head-cell:size @609,161,110,38
         columnheader #files-table:h:size @609,161,103,38 lb="Size" tab
          text @677.33,172,26.67,16 t="Size"
         splitter #files-table:h:size:resize @712,161,7,38 lb="Resize Size"
          generic @715,167,1,26
-       generic @719,161,130,38
+       generic #files-table:head-cell:modified @719,161,130,38
         columnheader #files-table:h:modified @719,161,123,38 lb="Modified" tab
          text @727,172,55.75,16 t="Modified"
         splitter #files-table:h:modified:resize @842,161,7,38 lb="Resize Modified"
          generic @845,167,1,26
        generic @249,198,814,1
       row #files-table:r0 @249,199,814,38 i=1
-       cell @249,199,240,38
+       cell #files-table:r0:cell:name @249,199,240,38
         text @257,209.5,24.26,17 t="zed"
         generic @249,199,240,38
-       cell @489,199,120,38
+       cell #files-table:r0:cell:kind @489,199,120,38
         text @497,209.5,68.05,17 t="Document"
-       cell @609,199,110,38
+       cell #files-table:r0:cell:size @609,199,110,38
         text @682.8,209.5,28.2,17 t="1 KB"
-       cell @719,199,130,38
+       cell #files-table:r0:cell:modified @719,199,130,38
         text @727,209.5,76.67,17 t="2024-01-01"
       row #files-table:r1 @249,237,814,38 i=2
-       cell @249,237,240,38
+       cell #files-table:r1:cell:name @249,237,240,38
         text @257,247.5,93.35,17 t="lantern-00001"
-       cell @489,237,120,38
+       cell #files-table:r1:cell:kind @489,237,120,38
         text @497,247.5,40.63,17 t="Image"
-       cell @609,237,110,38
+       cell #files-table:r1:cell:size @609,237,110,38
         text @664.67,247.5,46.33,17 t="6.8 MB"
-       cell @719,237,130,38
+       cell #files-table:r1:cell:modified @719,237,130,38
         text @727,247.5,83,17 t="2024-04-09"
       row #files-table:r2 @249,275,814,38 i=3
-       cell @249,275,240,38
+       cell #files-table:r2:cell:name @249,275,240,38
         text @257,285.5,91.15,17 t="kernel-00002"
-       cell @489,275,120,38
+       cell #files-table:r2:cell:kind @489,275,120,38
         text @497,285.5,35.36,17 t="Code"
-       cell @609,275,110,38
+       cell #files-table:r2:cell:size @609,275,110,38
         text @664.93,285.5,46.07,17 t="4.7 MB"
-       cell @719,275,130,38
+       cell #files-table:r2:cell:modified @719,275,130,38
         text @727,285.5,77.71,17 t="2024-07-17"
       row #files-table:r3 @249,313,814,38 i=4
-       cell @249,313,240,38
+       cell #files-table:r3:cell:name @249,313,240,38
         text @257,323.5,97.53,17 t="canvas-00003"
-       cell @489,313,120,38
+       cell #files-table:r3:cell:kind @489,313,120,38
         text @497,323.5,68.05,17 t="Document"
-       cell @609,313,110,38
+       cell #files-table:r3:cell:size @609,313,110,38
         text @667.42,323.5,43.58,17 t="1.5 MB"
-       cell @719,313,130,38
+       cell #files-table:r3:cell:modified @719,313,130,38
         text @727,323.5,78.2,17 t="2025-08-17"
       row #files-table:r4 @249,351,814,38 i=5
-       cell @249,351,240,38
+       cell #files-table:r4:cell:name @249,351,240,38
         text @257,361.5,93.5,17 t="bridge-00004"
-       cell @489,351,120,38
+       cell #files-table:r4:cell:kind @489,351,120,38
         text @497,361.5,50.12,17 t="Archive"
-       cell @609,351,110,38
+       cell #files-table:r4:cell:size @609,351,110,38
         text @664.6,361.5,46.4,17 t="8.3 MB"
-       cell @719,351,130,38
+       cell #files-table:r4:cell:modified @719,351,130,38
         text @727,361.5,75.37,17 t="2025-11-24"
       row #files-table:r5 @249,389,814,38 i=6
-       cell @249,389,240,38
+       cell #files-table:r5:cell:name @249,389,240,38
         text @257,399.5,88.14,17 t="forest-00005"
-       cell @489,389,120,38
+       cell #files-table:r5:cell:kind @489,389,120,38
         text @497,399.5,50.12,17 t="Archive"
-       cell @609,389,110,38
+       cell #files-table:r5:cell:size @609,389,110,38
         text @668.81,399.5,42.19,17 t="5.1 MB"
-       cell @719,389,130,38
+       cell #files-table:r5:cell:modified @719,389,130,38
         text @727,399.5,78.51,17 t="2025-01-24"
       row #files-table:r6 @249,427,814,38 i=7
-       cell @249,427,240,38
+       cell #files-table:r6:cell:name @249,427,240,38
         text @257,437.5,92.33,17 t="ember-00006"
-       cell @489,427,120,38
+       cell #files-table:r6:cell:kind @489,427,120,38
         text @497,437.5,68.05,17 t="Document"
-       cell @609,427,110,38
+       cell #files-table:r6:cell:size @609,427,110,38
         text @664.41,437.5,46.59,17 t="3.0 MB"
-       cell @719,427,130,38
+       cell #files-table:r6:cell:modified @719,427,130,38
         text @727,437.5,81.71,17 t="2025-05-03"
       row #files-table:r7 @249,465,814,38 i=8
-       cell @249,465,240,38
+       cell #files-table:r7:cell:name @249,465,240,38
         text @257,475.5,82.26,17 t="delta-00007"
-       cell @489,465,120,38
+       cell #files-table:r7:cell:kind @489,465,120,38
         text @497,475.5,50.12,17 t="Archive"
-       cell @609,465,110,38
+       cell #files-table:r7:cell:size @609,465,110,38
         text @665.31,475.5,45.69,17 t="801 KB"
-       cell @719,465,130,38
+       cell #files-table:r7:cell:modified @719,465,130,38
         text @727,475.5,79.11,17 t="2025-08-10"
       row #files-table:r8 @249,503,814,38 i=9
-       cell @249,503,240,38
+       cell #files-table:r8:cell:name @249,503,240,38
         text @257,513.5,93.74,17 t="harbor-00008"
-       cell @489,503,120,38
+       cell #files-table:r8:cell:kind @489,503,120,38
         text @497,513.5,50.12,17 t="Archive"
-       cell @609,503,110,38
+       cell #files-table:r8:cell:size @609,503,110,38
         text @664.69,513.5,46.31,17 t="6.6 MB"
-       cell @719,503,130,38
+       cell #files-table:r8:cell:modified @719,503,130,38
         text @727,513.5,76.67,17 t="2024-10-10"
       row #files-table:r9 @249,541,814,38 i=10
-       cell @249,541,240,38
+       cell #files-table:r9:cell:name @249,541,240,38
         text @257,551.5,96.94,17 t="garden-00009"
-       cell @489,541,120,38
+       cell #files-table:r9:cell:kind @489,541,120,38
         text @497,551.5,68.05,17 t="Document"
-       cell @609,541,110,38
+       cell #files-table:r9:cell:size @609,541,110,38
         text @664.54,551.5,46.46,17 t="4.5 MB"
-       cell @719,541,130,38
+       cell #files-table:r9:cell:modified @719,541,130,38
         text @727,551.5,75.24,17 t="2025-01-17"
       row #files-table:r10 @249,579,814,38 i=11
-       cell @249,579,240,38
+       cell #files-table:r10:cell:name @249,579,240,38
         text @257,589.5,88.31,17 t="kernel-00010"
-       cell @489,579,120,38
+       cell #files-table:r10:cell:kind @489,579,120,38
         text @497,589.5,68.05,17 t="Document"
-       cell @609,579,110,38
+       cell #files-table:r10:cell:size @609,579,110,38
         text @667.26,589.5,43.74,17 t="1.3 MB"
-       cell @719,579,130,38
+       cell #files-table:r10:cell:modified @719,579,130,38
         text @727,589.5,79.47,17 t="2024-03-19"
       row #files-table:r11 @249,617,814,38 i=12
-       cell @249,617,240,38
+       cell #files-table:r11:cell:name @249,617,240,38
         text @257,627.5,84.4,17 t="jungle-00011"
-       cell @489,617,120,38
+       cell #files-table:r11:cell:kind @489,617,120,38
         text @497,627.5,50.12,17 t="Archive"
-       cell @609,617,110,38
+       cell #files-table:r11:cell:size @609,617,110,38
         text @668.39,627.5,42.61,17 t="8.1 MB"
-       cell @719,617,130,38
+       cell #files-table:r11:cell:modified @719,617,130,38
         text @727,627.5,81.87,17 t="2024-06-26"
       row #files-table:r12 @249,655,814,38 i=13
-       cell @249,655,240,38
+       cell #files-table:r12:cell:name @249,655,240,38
         text @257,665.5,89.86,17 t="bridge-00012"
-       cell @489,655,120,38
+       cell #files-table:r12:cell:kind @489,655,120,38
         text @497,665.5,35.36,17 t="Code"
-       cell @609,655,110,38
+       cell #files-table:r12:cell:size @609,655,110,38
         text @664.06,665.5,46.94,17 t="4.9 MB"
-       cell @719,655,130,38
+       cell #files-table:r12:cell:modified @719,655,130,38
         text @727,665.5,79.56,17 t="2025-07-27"
       row #files-table:r13 @249,693,814,38 i=14
-       cell @249,693,240,38
+       cell #files-table:r13:cell:name @249,693,240,38
         text @257,703.5,83.24,17 t="alpha-00013"
-       cell @489,693,120,38
+       cell #files-table:r13:cell:kind @489,693,120,38
         text @497,703.5,40.63,17 t="Image"
-       cell @609,693,110,38
+       cell #files-table:r13:cell:size @609,693,110,38
         text @664.34,703.5,46.66,17 t="2.8 MB"
-       cell @719,693,130,38
+       cell #files-table:r13:cell:modified @719,693,130,38
         text @727,703.5,75.96,17 t="2025-11-03"
      text #table-note @249,473,814,16 t="Renamed to zed"
      text @249,501,814,16 t="Click a title to sort, drag its edge to resize it and the title itself to move it. Shift and Cmd or Ctrl choose more rows; F2 edits the name."
