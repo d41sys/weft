@@ -49,8 +49,8 @@ generic @0,0,1100,1000 hov
   generic @240,20,840,50
    heading @240,20,840,31 t="Rich text"
    text @240,51,840,19 t="Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
-  generic @240,86,840,924 hov
-   generic @240,86,524,924 hov
+  generic @240,86,840,1464 hov
+   generic @240,86,524,1464 hov
     generic @240,86,524,154
      heading @257,103,490,19 t="Runs"
      text #runs @257,134,490,89 t="One paragraph keeps its runs together: bold, italic, code, struck, underlined, highlighted, larger and coloured. They wrap as one text, so a highlight that reaches the end of a line continues on the next line as a second box."
@@ -100,6 +100,33 @@ generic @0,0,1100,1000 hov
         text #end-inline @270,895,454,67 t="Assigned to ￼ with the ￼ colour, due Friday 14 March, 17:30, and a long sentence after it so that the line breaks somewhere."
          image #end-inline/inline-0 @474.86,896,16,16
        text @257,979,490,14 t="inline box, picture and a run kept on one line"
+    generic @240,1026,524,524
+     heading @257,1043,490,19 t="Diacritics"
+     generic @257,1074,490,459
+      text @257,1074,490,64 t="Marks stacked on a letter keep to it: Vietnamese with its marks together or apart is the same picture, a caret or a delete takes a letter with all its marks, and at the theme's line height the marks of a capital stay inside a box that clips to one line."
+      generic @257,1146,490,38
+       text @257,1146,490,14 t="Vietnamese, marks together"
+       text #diac-vi @257,1162,490,22 t="Tiếng Việt: Ẳ Ế Ể Ễ Ệ Ặ Ậ Ỗ Ử Ự Ỹ, Đ đ"
+      generic @257,1192,490,38
+       text @257,1192,490,14 t="Vietnamese, marks apart (the same letters)"
+       text #diac-vi-apart @257,1208,490,22 t="Tiếng Việt: Ặ Ế Ể Ỗ Ự"
+      generic @257,1238,490,38
+       text @257,1238,490,14 t="Thai"
+       text #diac-th @257,1254,490,22 t="ก้ำ ผู้ ปี่ ภาษาไทย ที่นี่ เก๋ไก๋"
+      generic @257,1284,490,38
+       text @257,1284,490,14 t="Devanagari"
+       text #diac-hi @257,1300,490,22 t="हिन्दी कर्मा क्षत्रिय श्रीमान् दुर्गा"
+      generic @257,1330,490,38
+       text @257,1330,490,14 t="Arabic with its vowel marks"
+       text #diac-ar @257,1346,490,22 t="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+      generic @257,1376,490,38
+       text @257,1376,490,14 t="Hebrew with points"
+       text #diac-he @257,1392,490,22 t="שָׁלוֹם עוֹלָם בְּרֵאשִׁית"
+      text @257,1422,490,14 t="In a box one line high that clips"
+      generic #diac-clip @257,1444,490,22
+       text @257,1444,490,22 t="ẾỂỄỆẶẬ Ếng Ệ Ỹ"
+      text @257,1474,490,14 t="text_field"
+      textbox #diac-field @257,1496,490,37 v="Tiếng Việt" sel=[10,10] caret=10 tab sc=0,0,0,0 end
    generic @780,86,300,498
     generic @780,86,300,291
      heading @797,103,266,19 t="Alignment and line height"

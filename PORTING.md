@@ -12,6 +12,8 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Resize | `Scene::resize`, `Surf::resize` | |
 | Display scale change | `Scene::resize` (scale), `ScaleFactorChanged` | |
 | Clipboard | `system::clipboard_read/write` | empty item |
+| Preferred languages | `locale::preferred` (read when a window opens and on each `Settings` event), `Scene::set_locales` | an empty list: the app's first language and plain digits |
+| Wide colour | `SystemSettings::wide_color`, `Surf::set_wide_color` (the surface's `DisplayP3` colour space) | the surface stays sRGB |
 | Drag | `Scene::files_dropped`, `files_left`, `files::pointer_in` | `None`: the last known place |
 | Tray | `menu::Tray`, `dock::StatusItem` | not shown |
 | Notifications | `notify::post`, `request_permission`, `on_response` | `Err(Unsupported)`; the badge still works |

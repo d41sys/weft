@@ -46,69 +46,90 @@ generic @0,0,1100,760
     text @33,678.5,133.91,21 t="System settings"
   text @21,707,190,32 t="Tab, then the arrow keys"
  generic #page-settings @232,12,856,736
-  generic @240,20,840,62
+  generic @240,20,840,85
    heading @240,20,840,39 t="System settings"
-   text @240,59,840,23 t="What the person set in the system: the accent, more contrast, less transparency, larger text."
-  group @240,98,840,536
-   generic @240,98,412,519
-    generic @240,98,412,229
-     heading @257,115,378,23 t="Accent"
-     generic @257,150,378,160
-      generic @257,150,378,36
-       generic #accent-swatch @257,152,56,32
-       button #accent-button @325,150,93.52,36 lb="Primary" tab
-        text @341,158,61.52,20 t="Primary"
-       button #accent-quiet @430.52,150,74.11,36 lb="Quiet" tab
-        text @446.52,158,42.11,20 t="Quiet"
-      text #accent-state @257,198,378,20 t="Accent #F97316"
-      text @257,230,378,80 t="The colour chosen in the system. The theme's accent follows it, with the text on it, the hover colour and the ring, until the app sets colours of its own."
-    generic @240,343,412,274
-     heading @257,360,378,23 t="Contrast"
-     generic @257,395,378,205
-      generic @257,395,378,23
-       text #contrast-body @257,395,260,23 t="Body, a line of text"
-       text @529,398.5,44.05,16 t="10.4 : 1"
-      generic @257,426,378,23
-       text #contrast-muted @257,426,260,23 t="Muted, a line of text"
-       text @529,429.5,37.77,16 t="8.0 : 1"
-      generic @257,457,378,23
-       text #contrast-faint @257,457,260,23 t="Faint, a line of text"
-       text @529,460.5,37.77,16 t="8.0 : 1"
-      generic @257,488,378,16
-       generic #contrast-line @257,495,260,2
-       text @529,488,33.44,16 t="5.1 : 1"
-      text #contrast-state @257,512,378,20 t="Increased contrast is on"
-      text @257,540,378,60 t="On, text is raised to 7 : 1 against its surface, and lines to 4.5. A colour that is above that is left alone."
-   generic @668,98,412,536
-    generic @668,98,412,269
-     heading @685,115,378,23 t="Transparency"
-     generic @685,150,378,200
-      generic #backdrop @685,150,300,96
-       generic @685,150,300,96
-        generic @685,150,36,96
-        generic @721,150,36,96
-        generic @757,150,36,96
-        generic @793,150,36,96
-        generic @829,150,36,96
-        generic @865,150,36,96
-        generic @901,150,36,96
-        generic @937,150,36,96
-       generic #glass @725,172,220,52
-        text @774.36,186.5,121.29,23 t="Frosted glass"
-      text #transparency-state @685,258,378,20 t="Reduced transparency is on"
-      text @685,290,378,60 t="Reduced, a box with a material or a blur behind it takes an opaque fill. A view with a translucent fill of its own reads `Cx::reduce_transparency`."
-    generic @668,383,412,251
-     heading @685,400,378,23 t="Text size"
-     generic @685,435,378,182
-      generic @685,435,378,78
-       generic @685,435,378,20
-        text @685,437,120,16 t="sm  16.2/22.5"
-        text @817,435,125.25,20 t="Quick brown fox"
-       generic @685,459,378,23
-        text @685,462.5,120,16 t="md  18.8/27.5"
-        text @817,459,144.52,23 t="Quick brown fox"
-       generic @685,486,378,27
-        text @685,491.5,120,16 t="lg  22.5/32.5"
-        text @817,486,173.42,27 t="Quick brown fox"
-      text #scale-state @685,525,378,20 t="Text is 125% of the usual size"
-      text @685,557,378,60 t="Sizes of text and the height of its lines are the theme's times the scale; other lengths keep theirs."
+   text @240,59,840,46 t="What the person set in the system: the accent, more contrast, less transparency, larger text, wide colour."
+  group @240,121,840,792
+   generic @240,121,412,792
+    generic @240,121,412,229
+     heading @257,138,378,23 t="Accent"
+     generic @257,173,378,160
+      generic @257,173,378,36
+       generic #accent-swatch @257,175,56,32
+       button #accent-button @325,173,93.52,36 lb="Primary" tab
+        text @341,181,61.52,20 t="Primary"
+       button #accent-quiet @430.52,173,74.11,36 lb="Quiet" tab
+        text @446.52,181,42.11,20 t="Quiet"
+      text #accent-state @257,221,378,20 t="Accent #F97316"
+      text @257,253,378,80 t="The colour chosen in the system. The theme's accent follows it, with the text on it, the hover colour and the ring, until the app sets colours of its own."
+    generic @240,366,412,274
+     heading @257,383,378,23 t="Contrast"
+     generic @257,418,378,205
+      generic @257,418,378,23
+       text #contrast-body @257,418,260,23 t="Body, a line of text"
+       text @529,421.5,44.05,16 t="10.4 : 1"
+      generic @257,449,378,23
+       text #contrast-muted @257,449,260,23 t="Muted, a line of text"
+       text @529,452.5,37.77,16 t="8.0 : 1"
+      generic @257,480,378,23
+       text #contrast-faint @257,480,260,23 t="Faint, a line of text"
+       text @529,483.5,37.77,16 t="8.0 : 1"
+      generic @257,511,378,16
+       generic #contrast-line @257,518,260,2
+       text @529,511,33.44,16 t="5.1 : 1"
+      text #contrast-state @257,535,378,20 t="Increased contrast is on"
+      text @257,563,378,60 t="On, text is raised to 7 : 1 against its surface, and lines to 4.5. A colour that is above that is left alone."
+    generic @240,656,412,257
+     heading @257,673,378,23 t="Wide colour"
+     generic @257,708,378,188
+      generic @257,708,378,64
+       generic @257,708,108,64
+        generic @257,708,108,44
+         generic #wide-green-srgb @257,708,52,44
+         generic #wide-green-p3 @313,708,52,44
+        text @257,756,108,16 t="green"
+       generic @381,708,108,64
+        generic @381,708,108,44
+         generic #wide-red-srgb @381,708,52,44
+         generic #wide-red-p3 @437,708,52,44
+        text @381,756,108,16 t="red"
+       generic @505,708,108,64
+        generic @505,708,108,44
+         generic #wide-blue-srgb @505,708,52,44
+         generic #wide-blue-p3 @561,708,52,44
+        text @505,756,108,16 t="blue"
+      text #wide-state @257,784,378,20 t="Wide colour is off"
+      text @257,816,378,80 t="Each pair is a Display P3 colour (`Color::display_p3`): the nearest sRGB has, then the colour itself, more vivid on a screen of Display P3, where the window is drawn in it."
+   generic @668,121,412,536
+    generic @668,121,412,269
+     heading @685,138,378,23 t="Transparency"
+     generic @685,173,378,200
+      generic #backdrop @685,173,300,96
+       generic @685,173,300,96
+        generic @685,173,36,96
+        generic @721,173,36,96
+        generic @757,173,36,96
+        generic @793,173,36,96
+        generic @829,173,36,96
+        generic @865,173,36,96
+        generic @901,173,36,96
+        generic @937,173,36,96
+       generic #glass @725,195,220,52
+        text @774.36,209.5,121.29,23 t="Frosted glass"
+      text #transparency-state @685,281,378,20 t="Reduced transparency is on"
+      text @685,313,378,60 t="Reduced, a box with a material or a blur behind it takes an opaque fill. A view with a translucent fill of its own reads `Cx::reduce_transparency`."
+    generic @668,406,412,251
+     heading @685,423,378,23 t="Text size"
+     generic @685,458,378,182
+      generic @685,458,378,78
+       generic @685,458,378,20
+        text @685,460,120,16 t="sm  16.2/22.5"
+        text @817,458,125.25,20 t="Quick brown fox"
+       generic @685,482,378,23
+        text @685,485.5,120,16 t="md  18.8/27.5"
+        text @817,482,144.52,23 t="Quick brown fox"
+       generic @685,509,378,27
+        text @685,514.5,120,16 t="lg  22.5/32.5"
+        text @817,509,173.42,27 t="Quick brown fox"
+      text #scale-state @685,548,378,20 t="Text is 125% of the usual size"
+      text @685,580,378,60 t="Sizes of text and the height of its lines are the theme's times the scale; other lengths keep theirs."
