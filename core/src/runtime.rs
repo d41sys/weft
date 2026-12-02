@@ -287,6 +287,10 @@ pub struct Runtime<S> {
     drag_seen: Option<DragView>,
     /// How many presses in a row the click that is running handlers is.
     click_count: u8,
+    /// The keys held when the click that is running handlers began.
+    click_mods: Mods,
+    /// The keys follow Apple's habits (`set_apple_keys`).
+    apple_keys: bool,
     /// What the view asked about the selection of fields, and was told (`Cx::selection`).
     selection_asks: Vec<SelectionAsk>,
     /// What the view asked about pictures, and was told (`Cx::picture`).
@@ -437,6 +441,8 @@ impl<S: 'static> Runtime<S> {
             carry: None,
             drag_seen: None,
             click_count: 1,
+            click_mods: Mods::default(),
+            apple_keys: false,
             selection_asks: Vec::new(),
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
@@ -1190,6 +1196,15 @@ impl<S: 'static> Runtime<S> {
         ran
     }
 
+    /// `press_key`, as a click with the modifier keys held does it: `Act::mods` tells the
+    /// handler which.
+    pub fn press_key_with(&mut self, key: &str, mods: Mods) -> bool {
+        self.click_mods = mods;
+        let ran = self.press_key(key);
+        self.click_mods = Mods::default();
+        ran
+    }
+
     /// Where the element with this key is drawn, in window space: with its motion and its
     /// transforms, so while it moves this is where it is now. An element that is leaving is
     /// found too.
@@ -1442,8 +1457,10 @@ impl<S: 'static> Runtime<S> {
             self.set_pressed(i, false);
             if path.contains(&i) && !self.is_disabled(i) {
                 self.click_count = clicks;
+                self.click_mods = press.mods;
                 ran = self.press(i);
                 self.click_count = 1;
+                self.click_mods = Mods::default();
             }
         }
         // The second press of a double click, let go where it began.
@@ -1453,8 +1470,10 @@ impl<S: 'static> Runtime<S> {
             && let Some(h) = self.nodes[i].props.on_double_click.clone()
         {
             self.click_count = clicks;
+            self.click_mods = press.mods;
             self.act(|s, a| h(s, a));
             self.click_count = 1;
+            self.click_mods = Mods::default();
             ran = true;
         }
         // A double click on a `picture_view` zooms in or out.
@@ -1548,6 +1567,7 @@ impl<S: 'static> Runtime<S> {
         // With nothing focused a key goes to the root, as if it held the focus.
         let mut at = focus.or((!self.nodes.is_empty()).then_some(0));
         let mut act = Act::new();
+        act.set_context(Mods::default(), self.apple_keys);
         while let Some(i) = at {
             // A disabled element the focus can still reach (`focus_when_disabled`) hears no key.
             let off = self.nodes[i].props.disabled;
@@ -1675,6 +1695,7 @@ impl<S: 'static> Runtime<S> {
     fn act<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
         self.note(Why::State);
         let mut act = Act::clicked(self.click_count);
+        act.set_context(self.click_mods, self.apple_keys);
         let r = f(&mut self.state, &mut act);
         self.state_changed();
         self.apply(act);

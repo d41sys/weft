@@ -1,0 +1,173 @@
+# The Data page: a table of a hundred thousand rows that builds only the rows in view, two trees
+# (one that asks for a branch when it is opened), and a diff with folds and comments.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/data.weft
+size 1100 1500
+press nav-data
+settle
+a11y on
+expect page-data w > 800
+
+# Table: a grid that knows its size, with the header as its first row; the rows far down are not built.
+expect-a11y files-table role = grid
+expect-a11y files-table name = Files
+expect-a11y files-table row_count = 100001
+expect-a11y files-table column_count = 4
+expect-a11y files-table:head row_index = 1
+expect-a11y files-table:r0 row_index = 2
+expect-a11y files-table:h:size column_index = 3
+expect-missing files-table:r500
+expect-missing files-table:r99999
+snapshot data-light
+dark on
+settle
+snapshot data-dark
+dark off
+settle
+
+# A press on a title sorts: up, down, then the order of the data again.
+press files-table:h:size
+settle
+expect-a11y files-table:h:size sort = ascending
+press files-table:h:size
+settle
+expect-a11y files-table:h:size sort = descending
+press files-table:h:size
+settle
+expect-a11y files-table:h:size sort != descending
+expect-a11y files-table:h:size sort != ascending
+
+# The keys walk the rows, and the view follows them past the sticky header.
+focus files-table
+key ArrowDown
+key ArrowDown
+expect-a11y files-table active = files-table:r1
+key ArrowDown shift
+settle
+expect-a11y files-table:r1 states contains selected
+expect-a11y files-table:r2 states contains selected
+expect table-note text = 2 chosen
+key End
+settle
+expect-a11y files-table active = files-table:r99999
+expect-missing files-table:r0
+expect-a11y files-table:r99999 row_index = 100001
+key Home
+settle
+expect-a11y files-table active = files-table:r0
+
+# F2 edits the name; Enter keeps it and the keys go back to the table.
+key F2
+settle
+expect files-table:edit focused = true
+key a cmd
+type zed
+key Enter
+settle
+expect table-note text = Renamed to zed
+expect files-table focused = true
+
+# Tree: levels, places among the items beside each, and which are open.
+expect-a11y outline role = tree
+expect-a11y outline:parts level = 1
+expect-a11y outline:parts states contains expanded
+expect-a11y outline:intro states contains collapsed
+expect-a11y outline:parts/one level = 2
+expect-a11y outline:parts/one position = 1
+expect-a11y outline:parts/one set_size = 3
+expect-a11y outline:index level = 1
+
+# A branch that was never opened is asked for when it is: a spinner shows until it comes.
+press outline:later
+key ArrowRight
+settle
+expect-a11y outline:later:loading role = progress-indicator
+expect-a11y outline:later:loading name = Loading
+expect-missing outline:later/a
+tick 700
+settle
+expect-missing outline:later:loading
+expect-a11y outline:later states contains expanded
+expect-a11y outline:later/a level = 2
+expect-a11y outline:later/c position = 3
+snapshot data-lazy
+
+# The keys of a tree: Right goes in, Left goes out and shuts; Enter opens and shuts.
+key ArrowLeft
+expect-a11y outline:later states contains collapsed
+press outline:parts
+settle
+key ArrowDown
+settle
+expect-a11y outline active = outline:parts/one
+key Enter
+settle
+expect-a11y outline:parts/one states contains expanded
+expect-a11y outline:parts/one/a level = 3
+key ArrowLeft
+settle
+expect-a11y outline:parts/one states contains collapsed
+key ArrowLeft
+settle
+expect-a11y outline active = outline:parts
+key ArrowLeft
+settle
+expect-a11y outline:parts states contains collapsed
+
+# Windows, Linux and the web: * opens everything under the item. Apple's systems have Option and Right.
+press files-tree:src
+key *
+settle
+expect-a11y files-tree:src/ui states contains expanded
+expect-a11y files-tree:src/ui/table.rs level = 3
+key -
+settle
+expect-a11y files-tree:src states contains collapsed
+key +
+settle
+expect-a11y files-tree:src states contains expanded
+keys apple
+key ArrowLeft alt
+settle
+expect-a11y files-tree:src states contains collapsed
+expect-missing files-tree:src/ui
+key ArrowRight alt
+settle
+expect-a11y files-tree:src states contains expanded
+expect-a11y files-tree:src/ui states contains expanded
+keys pc
+
+# Alt and the arrows move an item the way a drag does.
+press files-tree:src/main.rs
+key ArrowUp alt
+settle
+expect tree-note text = Moved src/main.rs
+expect-a11y files-tree:src/main.rs position = 3
+
+# Diff: lines taken out and put in are named for tools, the unchanged stretches are folded.
+expect-a11y diff role = list
+expect-a11y diff:2.- name contains Removed 3:
+expect-a11y diff:-.2 name contains Added 3:
+expect diff-counts text = +10 -2
+expect-a11y diff:fold20 role = button
+expect-a11y diff:fold20 name = 6 unchanged lines
+press diff:fold20
+settle
+expect-missing diff:fold20
+expect-a11y diff:16.18 role = list-item
+press diff:-.43:n
+settle
+expect diff-note text = Comment 2 on New line 44
+scroll-to-end diff
+settle
+expect-a11y diff:note2 name = You: Looks right to me.
+snapshot data-diff
+
+# Two columns: a changed line is set against its change, and the comment keeps to its side.
+press diff-mode:1
+settle
+scroll diff -5000
+settle
+expect-a11y diff:2.2 name contains Added 3:
+expect-a11y diff:note1 role = list-item
+snapshot data-split

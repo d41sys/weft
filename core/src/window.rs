@@ -89,6 +89,7 @@ impl<T: 'static> Window<T> {
         let open = Rc::new(Cell::new(false));
         let mut runtime = Runtime::new(state, view, size, 1.0, false);
         runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
+        runtime.set_apple_keys(weft_platform::apple_keys());
         runtime.belong_to(id, Rc::clone(&open));
         Window {
             id,

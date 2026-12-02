@@ -14,6 +14,11 @@
 //! - words that the app gives: a label, a close button's name, "no matches". The kit has no
 //!   text of its own.
 //!
+//! The data views are `Table` (virtual rows, sortable, resizable and movable columns, a header that
+//! stays, cell editing), `Tree` and `FileTree` (lazy children, moving by dragging, the keys of each
+//! platform) and `Diff` (one column or two, changed words, folds, comments on lines); the rows of
+//! each are those of a `list`, so only the rows in view are built.
+//!
 //! What a part must remember between frames beyond the app's own values lives in a small model
 //! the app keeps in its state ([`SliderModel`], [`Toasts`], [`SplitModel`], ...), and a part
 //! is bound to it with a function from the state to the model (`fn(&mut S) -> &mut Model`), so
@@ -27,7 +32,10 @@ mod choice;
 mod combo;
 mod composer;
 mod dialog;
+mod diff;
+mod diff_view;
 mod field;
+mod file_kind;
 mod hover;
 mod look;
 mod media;
@@ -37,15 +45,18 @@ mod popover;
 mod progress;
 mod segmented;
 mod select;
+mod selection;
 mod shortcut;
 mod sidebar;
 mod slider;
 mod split;
 mod suggest;
 mod surface;
+mod table;
 mod tabs;
 mod toast;
 mod toolbar;
+mod tree;
 
 pub use badge::{Avatar, Badge};
 pub use breadcrumb::{Breadcrumb, Crumb};
@@ -55,7 +66,10 @@ pub use choice::{Choice, Tone};
 pub use combo::{ComboEvent, ComboModel, Combobox};
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
 pub use dialog::{Dialog, Edge, Sheet};
+pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
+pub use diff_view::{Diff, DiffLabels};
 pub use field::Field;
+pub use file_kind::FileKind;
 pub use hover::{HoverCard, HoverModel};
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use number::{NumberEvent, NumberModel, Stepper};
@@ -64,12 +78,15 @@ pub use popover::Popover;
 pub use progress::{ProgressBar, Spinner};
 pub use segmented::Segmented;
 pub use select::Select;
+pub use selection::Selection;
 pub use shortcut::Shortcut;
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use slider::{Slider, SliderEvent, SliderModel};
 pub use split::{Split, SplitModel};
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, Card, EmptyState};
+pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel};
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
 pub use toolbar::{Toolbar, ToolbarItem};
+pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};

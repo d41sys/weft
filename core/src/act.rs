@@ -15,7 +15,7 @@ use crate::strings::Strings;
 use crate::theme::{SchemeChoice, Theme};
 use crate::window::{Opening, Window};
 use weft_base::Direction;
-use weft_platform::{ClipboardItem, EditCommand, WindowId};
+use weft_platform::{ClipboardItem, EditCommand, Mods, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
 #[derive(Clone, Debug, PartialEq)]
@@ -118,6 +118,8 @@ pub struct Act {
     clicks: u8,
     elapsed: f32,
     rtl: bool,
+    mods: Mods,
+    apple: bool,
 }
 
 impl Default for Act {
@@ -133,6 +135,8 @@ impl Act {
             clicks: 1,
             elapsed: 0.0,
             rtl: false,
+            mods: Mods::default(),
+            apple: false,
         }
     }
 
@@ -168,6 +172,25 @@ impl Act {
     /// `on_double_click` for the second only.
     pub fn clicks(&self) -> u8 {
         self.clicks
+    }
+
+    /// The keys held when the click that ran this handler began (Shift and the shortcut key
+    /// choose more rows of a table); none for a handler that was not run by the pointer.
+    pub fn mods(&self) -> Mods {
+        self.mods
+    }
+
+    /// Whether the keys follow Apple's habits here (macOS, iOS, a page on an Apple system): Enter
+    /// renames where other systems press F2, Option and the arrows go through a tree where they
+    /// have `*` and `+`. A runtime says so with `Runtime::set_apple_keys`; the default is no.
+    pub fn apple_keys(&self) -> bool {
+        self.apple
+    }
+
+    /// Notes what a handler is run with.
+    pub(crate) fn set_context(&mut self, mods: Mods, apple: bool) {
+        self.mods = mods;
+        self.apple = apple;
     }
 
     /// In a key handler: the element the handler is on is laid out right to left, so that the

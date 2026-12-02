@@ -25,16 +25,18 @@ pub enum Page {
     Shell,
     Chat,
     Media,
+    Data,
 }
 
 impl Page {
-    pub const ALL: [Page; 6] = [
+    pub const ALL: [Page; 7] = [
         Page::Actions,
         Page::Controls,
         Page::Feedback,
         Page::Shell,
         Page::Chat,
         Page::Media,
+        Page::Data,
     ];
 
     pub fn name(self) -> &'static str {
@@ -45,6 +47,7 @@ impl Page {
             Page::Shell => "Containers and shell",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
+            Page::Data => "Data",
         }
     }
 
@@ -58,6 +61,7 @@ impl Page {
             Page::Shell => "shell",
             Page::Chat => "chat",
             Page::Media => "media",
+            Page::Data => "data",
         }
     }
 
@@ -77,6 +81,9 @@ impl Page {
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
+            }
+            Page::Data => {
+                "A table of a hundred thousand rows, a tree that loads a branch when it is opened, a tree of files, and a diff with comments."
             }
             Page::Chat => {
                 "A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
@@ -142,6 +149,8 @@ pub struct Kit {
     pub media: weft_kit::MediaModel,
     pub media_note: String,
     pub mic_note: String,
+    // Data
+    pub data: pages::DataState,
 }
 
 impl Kit {
@@ -213,6 +222,7 @@ impl Kit {
             media: weft_kit::MediaModel::new(),
             media_note: "Nothing pressed yet".into(),
             mic_note: "Nothing recorded yet".into(),
+            data: pages::DataState::new(),
         }
     }
 
@@ -326,6 +336,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Shell => pages::shell(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
+        Page::Data => pages::data(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))

@@ -559,17 +559,29 @@ impl<S: 'static> Runtime<S> {
         );
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let margin = f64::from(self.theme.spacing.s2);
-        let view = f64::from(sc.view.1);
+        // The header that stays at the top of the view covers the first rows it shows: a row that
+        // is brought in must clear it, so the view is what is left under it.
+        let cover = self.nodes[li]
+            .props
+            .list
+            .as_ref()
+            .and_then(|spec| spec.headers.as_deref())
+            .filter(|hs| hs.governing(row).is_some_and(|k| hs.row_of(k) != row))
+            .and_then(|hs| hs.governing(row).map(|k| st.heights.height(hs.row_of(k))))
+            .unwrap_or(0.0);
+        let view = f64::from(sc.view.1) - cover;
         // A row that is not built is far from the view: it comes in at the top, with the rows after
         // it to read. One that is built comes in by the least movement, as any element does. When
         // the place is named, the row goes there, from what its height is now: the step is made
         // again once it is built and measured.
         let y = match align {
-            Align::Start => top,
-            Align::Center => top + h / 2.0 - view / 2.0,
-            Align::End => top + h - view,
-            Align::Stretch if built.is_some() => into_view(sc.y, view, top, h, margin),
-            Align::Stretch => top - margin,
+            Align::Start => top - cover,
+            Align::Center => top + h / 2.0 - view / 2.0 - cover,
+            Align::End => top + h - view - cover,
+            Align::Stretch if built.is_some() => {
+                into_view(sc.y + cover, view, top, h, margin) - cover
+            }
+            Align::Stretch => top - margin - cover,
         };
         let x = sc.x;
         self.set_offset(si, x, y);

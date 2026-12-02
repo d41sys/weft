@@ -1,0 +1,1149 @@
+//! A table of data: columns that sort, resize and reorder, a header that stays, rows that are
+//! chosen with the pointer and the keys, a cell that is edited in place, and as many rows as the
+//! app has, of which only those in view are built.
+//!
+//! The rows are the rows of a `list`, with the header as its first, sticky row, so a table of a
+//! hundred thousand rows costs a few dozen elements. The table does not hold the data: the app
+//! says how many rows there are, which id row `i` has and what its cell shows, and keeps a
+//! [`TableModel`] for what the person changes (the widths, the order of the columns, the sort,
+//! the choice, the row the keys are on, the cell being edited). Sorting is the app's too: the
+//! model says by which column and which way, and [`sort_rows`] orders a list of row numbers by
+//! it, keeping equal rows in the order they had in the data.
+
+use std::cmp::Ordering;
+use std::rc::Rc;
+
+use weft::{
+    Act, Adjust, Align, Builtin, Color, Cursor, Cx, DragPhase, El, Key, KeyEvent, Mods, Reorder,
+    Role, SortOrder, el, icon, list, row, text,
+};
+
+use crate::look::{Handler, hover, quick};
+use crate::selection::Selection;
+
+/// A column: what it is called and how wide it may be.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Column {
+    id: String,
+    title: String,
+    width: f32,
+    min: f32,
+    max: f32,
+    sortable: bool,
+    resizable: bool,
+    editable: bool,
+    numeric: bool,
+}
+
+impl Column {
+    /// A column named `title` (the app's words), told apart by `id` (which is what its header is
+    /// named by, so it stays with the column when the columns are reordered).
+    pub fn new(id: impl Into<String>, title: impl Into<String>) -> Column {
+        Column {
+            id: id.into(),
+            title: title.into(),
+            width: 140.0,
+            min: 48.0,
+            max: 1200.0,
+            sortable: true,
+            resizable: true,
+            editable: false,
+            numeric: false,
+        }
+    }
+
+    /// The width it starts with, and goes back to when its edge is pressed twice, in px.
+    pub fn width(mut self, px: f32) -> Column {
+        self.width = px;
+        self
+    }
+
+    /// The least and most the person can make it, in px.
+    pub fn range(mut self, min: f32, max: f32) -> Column {
+        self.min = min;
+        self.max = max.max(min);
+        self
+    }
+
+    /// Whether a press on the header sorts by it (it does by default).
+    pub fn sortable(mut self, on: bool) -> Column {
+        self.sortable = on;
+        self
+    }
+
+    /// Whether its edge can be dragged (it can by default).
+    pub fn resizable(mut self, on: bool) -> Column {
+        self.resizable = on;
+        self
+    }
+
+    /// Whether its cells can be edited (see [`Table::editor`]).
+    pub fn editable(mut self, on: bool) -> Column {
+        self.editable = on;
+        self
+    }
+
+    /// Numbers: the cells and the title are set at the end.
+    pub fn numeric(mut self) -> Column {
+        self.numeric = true;
+        self
+    }
+
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+
+    fn start_width(&self) -> f32 {
+        self.width.clamp(self.min, self.max)
+    }
+}
+
+/// What the table needs the app to keep. Keep one in the state and bind the table to it
+/// ([`Table::bind`]). Columns are told apart by their place in the slice the model was made from
+/// (`0..n`), whatever order they are shown in.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TableModel {
+    widths: Vec<f32>,
+    starts: Vec<f32>,
+    mins: Vec<f32>,
+    maxs: Vec<f32>,
+    /// The column shown at each place.
+    order: Vec<usize>,
+    sort: Option<(usize, SortOrder)>,
+    selection: Selection<u64>,
+    /// The row the keys are on: its place when it was last seen and its id.
+    active: Option<(usize, u64)>,
+    active_col: usize,
+    editing: Option<(u64, usize)>,
+    /// A drag of a column's edge: the column and how far along it the pointer took hold.
+    grab: Option<(usize, f32)>,
+    /// Counts the changes of the choice, so that a hook can tell whether one happened.
+    revision: u64,
+}
+
+/// What a press or a key does to the choice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Pick {
+    /// Choose this row alone.
+    Replace,
+    /// Choose the rows from the anchor to this one.
+    Extend,
+    /// Add this row, or take it away.
+    Toggle,
+    /// Move the keys to this row and change nothing chosen.
+    Move,
+}
+
+/// The rows of the table as the keys and the pointer need them.
+#[derive(Clone)]
+struct Rows {
+    count: usize,
+    id: Rc<dyn Fn(usize) -> u64>,
+}
+
+impl Rows {
+    /// Where the row with this id is now, trying `hint` first.
+    fn find(&self, id: u64, hint: usize) -> Option<usize> {
+        if hint < self.count && (self.id)(hint) == id {
+            return Some(hint);
+        }
+        (0..self.count).find(|&p| (self.id)(p) == id)
+    }
+}
+
+impl TableModel {
+    /// A model for these columns, in this order, one choice at a time (`multi` lets the person
+    /// choose many rows).
+    pub fn new(columns: &[Column], multi: bool) -> TableModel {
+        TableModel {
+            widths: columns.iter().map(Column::start_width).collect(),
+            starts: columns.iter().map(Column::start_width).collect(),
+            mins: columns.iter().map(|c| c.min).collect(),
+            maxs: columns.iter().map(|c| c.max).collect(),
+            order: (0..columns.len()).collect(),
+            sort: None,
+            selection: Selection::new(multi),
+            active: None,
+            active_col: 0,
+            editing: None,
+            grab: None,
+            revision: 0,
+        }
+    }
+
+    pub fn columns(&self) -> usize {
+        self.widths.len()
+    }
+
+    /// The width of column `col`, px.
+    pub fn width(&self, col: usize) -> f32 {
+        self.widths[col]
+    }
+
+    /// Sets a width, kept between the column's least and most.
+    pub fn set_width(&mut self, col: usize, px: f32) {
+        if col < self.widths.len() && px.is_finite() {
+            self.widths[col] = px.clamp(self.mins[col], self.maxs[col]);
+        }
+    }
+
+    /// Gives a column the width it started with.
+    pub fn reset_width(&mut self, col: usize) {
+        if col < self.widths.len() {
+            self.widths[col] = self.starts[col];
+        }
+    }
+
+    /// The columns in the order they are shown.
+    pub fn order(&self) -> &[usize] {
+        &self.order
+    }
+
+    /// Moves the column shown at place `from` to place `to`. False when nothing moved.
+    pub fn move_column(&mut self, from: usize, to: usize) -> bool {
+        weft::move_item(&mut self.order, from, to)
+    }
+
+    /// The column the rows are sorted by, and how.
+    pub fn sort(&self) -> Option<(usize, SortOrder)> {
+        self.sort
+    }
+
+    /// Sorts by `col`, or by none.
+    pub fn set_sort(&mut self, sort: Option<(usize, SortOrder)>) {
+        self.sort = sort;
+    }
+
+    /// What a press on the header of `col` does: ascending, then descending, then none; a
+    /// press on another column starts it ascending. Returns the new sort.
+    pub fn toggle_sort(&mut self, col: usize) -> Option<(usize, SortOrder)> {
+        self.sort = match self.sort {
+            Some((c, SortOrder::Ascending)) if c == col => Some((col, SortOrder::Descending)),
+            Some((c, SortOrder::Descending)) if c == col => None,
+            _ => Some((col, SortOrder::Ascending)),
+        };
+        self.sort
+    }
+
+    /// The rows chosen, by id.
+    pub fn selection(&self) -> &Selection<u64> {
+        &self.selection
+    }
+
+    /// Changes the choice (a delete takes a row out of it).
+    pub fn selection_mut(&mut self) -> &mut Selection<u64> {
+        self.revision += 1;
+        &mut self.selection
+    }
+
+    /// The row the keys are on.
+    pub fn active(&self) -> Option<u64> {
+        self.active.map(|(_, id)| id)
+    }
+
+    /// The column the keys are on, for a table whose cells are walked (see [`Table::editor`]).
+    pub fn active_column(&self) -> usize {
+        self.active_col.min(self.widths.len().saturating_sub(1))
+    }
+
+    /// The cell being edited: its row's id and its column.
+    pub fn editing(&self) -> Option<(u64, usize)> {
+        self.editing
+    }
+
+    /// Puts the cell into editing. The app does it to start an edit its own way; F2 and a double
+    /// press do it for the table.
+    pub fn begin_edit(&mut self, row: u64, col: usize) {
+        self.editing = Some((row, col));
+    }
+
+    /// Ends the edit, whether it was kept or not. The app calls it when the person has
+    /// answered (and gives the focus back to the table).
+    pub fn end_edit(&mut self) -> Option<(u64, usize)> {
+        self.editing.take()
+    }
+
+    /// Whether a column's edge is held.
+    pub fn is_resizing(&self) -> bool {
+        self.grab.is_some()
+    }
+
+    /// The model keeps the row it was on when the rows change under it; the app calls this
+    /// when it deletes the row, so the keys do not stay on what is not there.
+    pub fn forget_row(&mut self, id: u64) {
+        if self.active() == Some(id) {
+            self.active = None;
+        }
+        self.selection.forget(&id);
+        self.revision += 1;
+    }
+
+    fn resize(&mut self, col: usize, phase: DragPhase, at: f32) {
+        match phase {
+            DragPhase::Start => self.grab = Some((col, at)),
+            DragPhase::Move => {
+                if let Some((c, grab)) = self.grab {
+                    // The edge is where the column ends, so how far the pointer is from where it
+                    // took hold is how far the edge is to move.
+                    self.set_width(c, self.widths[c] + at - grab);
+                }
+            }
+            DragPhase::End => self.grab = None,
+        }
+    }
+
+    fn activate_row(&mut self, rows: &Rows, pos: usize) {
+        self.active = Some((pos, (rows.id)(pos)));
+    }
+
+    /// The key or the press `how` takes the keys to row `pos`.
+    fn pick(&mut self, rows: &Rows, pos: usize, how: Pick) {
+        if pos >= rows.count {
+            return;
+        }
+        let id = (rows.id)(pos);
+        let before = self.active;
+        self.activate_row(rows, pos);
+        match how {
+            Pick::Move => return,
+            Pick::Replace => self.selection.select_only(id),
+            Pick::Toggle => self.selection.toggle(id),
+            Pick::Extend => {
+                let from = self
+                    .selection
+                    .anchor()
+                    .and_then(|a| rows.find(*a, 0))
+                    .or_else(|| before.and_then(|(h, a)| rows.find(a, h)))
+                    .unwrap_or(pos);
+                if self.selection.anchor().is_none() {
+                    self.selection.set_anchor(Some((rows.id)(from)));
+                }
+                let (lo, hi) = (from.min(pos), from.max(pos));
+                self.selection.set_range((lo..=hi).map(|p| (rows.id)(p)));
+            }
+        }
+        self.revision += 1;
+    }
+
+    /// A press on row `pos` with these keys held.
+    fn click(&mut self, rows: &Rows, pos: usize, mods: Mods) {
+        let how = if mods.shift {
+            Pick::Extend
+        } else if mods.cmd || mods.ctrl {
+            Pick::Toggle
+        } else {
+            Pick::Replace
+        };
+        self.pick(rows, pos, how);
+    }
+}
+
+/// Orders `order`, the numbers of the rows as the table shows them, by the sort the model has:
+/// `cmp(a, b, column)` compares rows `a` and `b` (numbers in the data) in a column. Rows that
+/// compare equal stay in the order they have in the data, whichever way the sort goes and whatever
+/// order the rows were in before, so sorting by another column and back gives the same rows. With
+/// no sort the rows go back to the order of the data.
+///
+/// ```
+/// use std::cmp::Ordering;
+/// use weft::SortOrder;
+/// use weft_kit::sort_rows;
+///
+/// let ages = [30, 25, 30, 41];
+/// let mut order: Vec<usize> = (0..ages.len()).collect();
+/// sort_rows(&mut order, Some((0, SortOrder::Descending)), |a, b, _| ages[a].cmp(&ages[b]));
+/// assert_eq!(order, [3, 0, 2, 1]);
+/// ```
+pub fn sort_rows(
+    order: &mut [usize],
+    sort: Option<(usize, SortOrder)>,
+    mut cmp: impl FnMut(usize, usize, usize) -> Ordering,
+) {
+    order.sort_unstable();
+    let Some((col, how)) = sort else {
+        return;
+    };
+    // `sort_by` keeps equal rows where they are, and they are in the order of the data.
+    order.sort_by(|&a, &b| {
+        let o = cmp(a, b, col);
+        if how == SortOrder::Descending {
+            o.reverse()
+        } else {
+            o
+        }
+    });
+}
+
+/// What the person did to a cell being edited.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TableEdit {
+    /// An edit began (F2, Enter on Apple systems, a double press): `row` is the row's id.
+    Begin { row: u64, column: usize },
+    /// Escape: the edit is dropped. The table has ended it and put the focus back.
+    Cancel { row: u64, column: usize },
+}
+
+/// The cell an editor is asked for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CellEdit {
+    /// The row's place as the table shows it, and its id.
+    pub row: usize,
+    pub id: u64,
+    /// The column, as its place in the slice of columns.
+    pub column: usize,
+}
+
+type CellFn<S> = Rc<dyn Fn(&S, &Cx, usize, usize) -> El<S>>;
+type EditorFn<S> = Rc<dyn Fn(&S, &Cx, CellEdit) -> El<S>>;
+
+/// What the closures that build a row share.
+struct Shared<S> {
+    key: String,
+    rows: Rows,
+    columns: Vec<Column>,
+    row_h: f32,
+    cell: CellFn<S>,
+    editor: Option<EditorFn<S>>,
+    get: fn(&S) -> &TableModel,
+    get_mut: fn(&mut S) -> &mut TableModel,
+    on_sort: Option<Handler<S, (usize, Option<SortOrder>)>>,
+    on_select: Option<Rc<dyn Fn(&mut S, &mut Act)>>,
+    on_activate: Option<Handler<S, u64>>,
+    on_edit: Option<Handler<S, TableEdit>>,
+    resize_label: Option<String>,
+    page: usize,
+}
+
+impl<S: 'static> Shared<S> {
+    fn row_key(&self, id: u64) -> String {
+        format!("{}:r{id}", self.key)
+    }
+
+    fn edit_key(&self) -> String {
+        format!("{}:edit", self.key)
+    }
+
+    /// The column the keys are on, or the first that can be edited.
+    fn editable_column(&self, m: &TableModel) -> Option<usize> {
+        let c = m.active_column();
+        if self.columns.get(c).is_some_and(|c| c.editable) {
+            Some(c)
+        } else {
+            self.columns.iter().position(|c| c.editable)
+        }
+    }
+
+    fn selection_changed(&self, s: &mut S, a: &mut Act, before: u64) {
+        if (self.get)(s).revision != before
+            && let Some(h) = &self.on_select
+        {
+            h(s, a);
+        }
+    }
+
+    /// Begins an edit of the cell in column `col` of the row with this id.
+    fn begin_edit(&self, s: &mut S, a: &mut Act, id: u64, col: usize) {
+        if self.editor.is_none() {
+            return;
+        }
+        let m = (self.get_mut)(s);
+        m.begin_edit(id, col);
+        if let Some(h) = &self.on_edit {
+            h(
+                s,
+                a,
+                TableEdit::Begin {
+                    row: id,
+                    column: col,
+                },
+            );
+        }
+        a.focus(self.edit_key());
+    }
+
+    fn scroll_to(&self, a: &mut Act, pos: usize) {
+        // The header is the list's first row.
+        a.scroll_to_row(self.key.as_str(), pos + 1, Align::Stretch);
+    }
+
+    /// A key on the table. True when it was one the table has a use for.
+    fn key(&self, s: &mut S, a: &mut Act, ev: &KeyEvent) -> bool {
+        let m = ev.mods;
+        let rows = &self.rows;
+        if (self.get)(s).editing.is_some() {
+            // The editor has the keys; Escape that it did not take ends the edit.
+            if ev.key == "Escape" && !m.shift && !m.cmd && !m.alt && !m.ctrl {
+                let model = (self.get_mut)(s);
+                if let Some((row, column)) = model.end_edit() {
+                    if let Some(h) = &self.on_edit {
+                        h(s, a, TableEdit::Cancel { row, column });
+                    }
+                    a.focus(self.key.as_str());
+                    return true;
+                }
+            }
+            return false;
+        }
+        if rows.count == 0 {
+            return false;
+        }
+        let apple = a.apple_keys();
+        let before = (self.get)(s).revision;
+        let last = rows.count - 1;
+        let model = (self.get)(s);
+        let at = model.active.and_then(|(hint, id)| rows.find(id, hint));
+        let multi = model.selection.is_multi();
+        // Moving with the shortcut key held moves the keys and chooses nothing (Windows, Linux);
+        // Shift grows the choice from the anchor.
+        let how = if m.shift && multi {
+            Pick::Extend
+        } else if m.cmd && !apple {
+            Pick::Move
+        } else {
+            Pick::Replace
+        };
+        let target = match ev.key.as_str() {
+            "ArrowDown" if m.cmd && apple => Some(last),
+            "ArrowUp" if m.cmd && apple => Some(0),
+            "ArrowDown" => Some(at.map_or(0, |p| (p + 1).min(last))),
+            "ArrowUp" => Some(at.map_or(0, |p| p.saturating_sub(1))),
+            "PageDown" => Some(at.map_or(0, |p| (p + self.page).min(last))),
+            "PageUp" => Some(at.map_or(0, |p| p.saturating_sub(self.page))),
+            "Home" => Some(0),
+            "End" => Some(last),
+            _ => None,
+        };
+        if let Some(to) = target {
+            if m.alt {
+                return false;
+            }
+            (self.get_mut)(s).pick(rows, to, how);
+            self.scroll_to(a, to);
+            self.selection_changed(s, a, before);
+            return true;
+        }
+        match ev.key.as_str() {
+            "ArrowLeft" | "ArrowRight" if self.editor.is_some() && !m.alt && !m.cmd => {
+                let forward = (ev.key == "ArrowRight") != a.rtl();
+                let model = (self.get_mut)(s);
+                let place = model
+                    .order
+                    .iter()
+                    .position(|&c| c == model.active_col)
+                    .unwrap_or(0);
+                let to = if forward {
+                    (place + 1).min(model.order.len().saturating_sub(1))
+                } else {
+                    place.saturating_sub(1)
+                };
+                model.active_col = model.order[to];
+                if model.active.is_none() {
+                    model.pick(rows, 0, Pick::Move);
+                }
+                true
+            }
+            "Space" | " " if !m.alt => {
+                let Some(p) = at else {
+                    return false;
+                };
+                let how = if m.cmd {
+                    Pick::Toggle
+                } else if m.shift {
+                    Pick::Extend
+                } else {
+                    Pick::Replace
+                };
+                (self.get_mut)(s).pick(rows, p, how);
+                self.selection_changed(s, a, before);
+                true
+            }
+            "a" | "A" if m.cmd && !m.alt && !m.shift => {
+                let model = (self.get_mut)(s);
+                if !model.selection.is_multi() {
+                    return false;
+                }
+                model
+                    .selection
+                    .select_all((0..rows.count).map(|p| (rows.id)(p)));
+                model.revision += 1;
+                self.selection_changed(s, a, before);
+                true
+            }
+            "F2" => {
+                let Some(p) = at else {
+                    return false;
+                };
+                match self.editable_column((self.get)(s)) {
+                    Some(c) => {
+                        self.begin_edit(s, a, (rows.id)(p), c);
+                        true
+                    }
+                    None => false,
+                }
+            }
+            "Enter" if !m.shift && !m.alt && !m.cmd => {
+                let Some(p) = at else {
+                    return false;
+                };
+                let id = (rows.id)(p);
+                // Enter renames on Apple systems, where it is the way to; elsewhere it opens.
+                if apple && let Some(c) = self.editable_column((self.get)(s)) {
+                    self.begin_edit(s, a, id, c);
+                    return true;
+                }
+                match &self.on_activate {
+                    Some(h) => {
+                        h(s, a, id);
+                        true
+                    }
+                    None => false,
+                }
+            }
+            _ => false,
+        }
+    }
+
+    fn header(&self, cx: &Cx, m: &TableModel) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str();
+        let total: f32 = m.widths.iter().sum();
+        let cols = Reorder::new(format!("{key}:cols"), self.columns.len(), {
+            let get_mut = self.get_mut;
+            move |s: &mut S, from, to| {
+                get_mut(s).move_column(from, to);
+            }
+        })
+        .horizontal();
+        let mut head = row()
+            .key(format!("{key}:head"))
+            .role(Role::Row)
+            .h(self.row_h)
+            .min_w(total)
+            .fill(c.raised)
+            .align(Align::Center);
+        for (d, &ci) in m.order.iter().enumerate() {
+            let column = &self.columns[ci];
+            let width = m.widths[ci];
+            let sorted = m.sort.filter(|(sc, _)| *sc == ci).map(|(_, o)| o);
+            let mut label = row()
+                .gap(t.spacing.s1)
+                .align(Align::Center)
+                .pad_xy(t.spacing.s2, 0.0)
+                .grow(1.0)
+                .min_w(0.0)
+                .h_full()
+                .child(
+                    text(column.title.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(if sorted.is_some() {
+                            c.text_strong
+                        } else {
+                            c.text_muted
+                        })
+                        .max_lines(1)
+                        .shrink(1.0),
+                );
+            if column.numeric {
+                label = label.justify(weft::Justify::End);
+            }
+            if let Some(order) = sorted {
+                label = label.child(
+                    icon(if order == SortOrder::Ascending {
+                        Builtin::ArrowUp
+                    } else {
+                        Builtin::ArrowDown
+                    })
+                    .size(12.0)
+                    .color(c.text_strong)
+                    .el()
+                    .shrink(0.0),
+                );
+            }
+            label = label
+                .role(Role::ColumnHeader)
+                .label(column.title.clone())
+                .a11y_column_index(d)
+                .radius(t.radii.small)
+                .animate(quick(t));
+            if let Some(order) = sorted {
+                label = label.sort_order(order);
+            }
+            if column.sortable {
+                let (get_mut, on_sort) = (self.get_mut, self.on_sort.clone());
+                label = label
+                    .hover_fill(hover(t))
+                    .cursor(Cursor::Pointer)
+                    .on_press_with(move |s, a| {
+                        let now = get_mut(s).toggle_sort(ci);
+                        if let Some(h) = &on_sort {
+                            h(s, a, (ci, now.map(|(_, o)| o)));
+                        }
+                    });
+            }
+            let item = cols
+                .item(cx, d, format!("{key}:h:{}", column.id), label)
+                .role(Role::ColumnHeader)
+                .focus_ring(c.focus_ring);
+            let mut cell = row().w(width).shrink(0.0).h_full().child(item);
+            if column.resizable {
+                cell = cell.child(self.resizer(cx, m, ci, column));
+                let (get_mut, rtl_step) = (self.get_mut, 16.0f32);
+                cell = cell.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                    let m = ev.mods;
+                    if !(m.alt && m.shift) || m.cmd || m.ctrl {
+                        return false;
+                    }
+                    let grow = (ev.key == "ArrowRight") != a.rtl();
+                    if ev.key != "ArrowLeft" && ev.key != "ArrowRight" {
+                        return false;
+                    }
+                    let model = get_mut(s);
+                    let to = model.width(ci) + if grow { rtl_step } else { -rtl_step };
+                    model.set_width(ci, to);
+                    true
+                });
+            }
+            head = head.child(cell);
+        }
+        // The line under the header, which the rows pass under.
+        head.child(
+            el().absolute()
+                .left(0.0)
+                .right(0.0)
+                .bottom(0.0)
+                .h(1.0)
+                .fill(c.line),
+        )
+    }
+
+    /// The edge of a column's header, which is dragged to resize it.
+    fn resizer(&self, cx: &Cx, m: &TableModel, ci: usize, column: &Column) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let name = match &self.resize_label {
+            Some(w) => format!("{w} {}", column.title),
+            None => column.title.clone(),
+        };
+        let (get_mut, min, max) = (self.get_mut, m.mins[ci], m.maxs[ci]);
+        let held = m.grab.is_some_and(|(g, _)| g == ci);
+        el().key(format!("{}:h:{}:resize", self.key, column.id))
+            .role(Role::Splitter)
+            .label(name)
+            .range(
+                f64::from(m.widths[ci]),
+                f64::from(min),
+                f64::from(max),
+                16.0,
+            )
+            .vertical(true)
+            .w(7.0)
+            .shrink(0.0)
+            .h_full()
+            .cursor(Cursor::ResizeX)
+            .hover_fill(c.accent.with_alpha(0.12))
+            .animate(quick(t))
+            .child(
+                el().absolute()
+                    .top(6.0)
+                    .bottom(6.0)
+                    .right(3.0)
+                    .w(1.0)
+                    .fill(if held { c.accent } else { c.line }),
+            )
+            .on_drag_with(move |s, _, ev| {
+                let at = if ev.rtl { -ev.at.x } else { ev.at.x };
+                get_mut(s).resize(ci, ev.phase, at);
+            })
+            .on_double_click_with(move |s, _| get_mut(s).reset_width(ci))
+            .on_adjust_with(move |s, _, adjust| {
+                let model = get_mut(s);
+                let now = model.width(ci);
+                model.set_width(
+                    ci,
+                    match adjust {
+                        Adjust::Increment => now + 16.0,
+                        Adjust::Decrement => now - 16.0,
+                        Adjust::Set(v) => v as f32,
+                    },
+                );
+            })
+    }
+
+    /// A ring inside a box, which marks where the keys are.
+    fn ring(c: Color, radius: f32) -> El<S> {
+        el().absolute()
+            .left(0.0)
+            .right(0.0)
+            .top(0.0)
+            .bottom(0.0)
+            .border(2.0, c)
+            .radius(radius)
+    }
+
+    /// The row at place `pos` of the data, as the table shows it.
+    fn body_row(self: &Rc<Self>, s: &S, cx: &Cx, pos: usize) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let m = (self.get)(s);
+        let id = (self.rows.id)(pos);
+        let chosen = m.selection.contains(&id);
+        let on = m.active.is_some_and(|(_, a)| a == id);
+        let total: f32 = m.widths.iter().sum();
+        let editing = m.editing.filter(|(r, _)| *r == id);
+        let cells = self.editor.is_some();
+        let mut line = row()
+            .key(self.row_key(id))
+            .role(Role::Row)
+            .h(self.row_h)
+            .min_w(total)
+            .align(Align::Center)
+            .selected(chosen)
+            .hover_fill(if chosen { Color::TRANSPARENT } else { hover(t) });
+        if chosen {
+            line = line.fill(c.accent.with_alpha(0.16));
+        }
+        for (d, &ci) in m.order.iter().enumerate() {
+            let column = &self.columns[ci];
+            let mut inner = match (&self.editor, editing) {
+                (Some(editor), Some((_, ec))) if ec == ci => editor(
+                    s,
+                    cx,
+                    CellEdit {
+                        row: pos,
+                        id,
+                        column: ci,
+                    },
+                )
+                .key(self.edit_key()),
+                _ => (self.cell)(s, cx, pos, ci),
+            };
+            inner = inner.min_w(0.0);
+            let mut cell = row()
+                .role(Role::Cell)
+                .a11y_column_index(d)
+                .w(m.widths[ci])
+                .shrink(0.0)
+                .h_full()
+                .pad_xy(t.spacing.s2, 0.0)
+                .align(Align::Center)
+                .clip()
+                .child(inner);
+            if column.numeric {
+                cell = cell.justify(weft::Justify::End);
+            }
+            if cells && on && ci == m.active_column() && editing.is_none() {
+                cell = cell.child(Self::ring(c.focus_ring, t.radii.small));
+            }
+            line = line.child(cell);
+        }
+        if on && !cells && cx.is_focused(&self.key) {
+            line = line.child(Self::ring(c.focus_ring, 0.0));
+        }
+        let this = Rc::clone(self);
+        let double = Rc::clone(self);
+        line.on_press_with(move |s, a| {
+            let before = (this.get)(s).revision;
+            let mods = a.mods();
+            // A cell being edited keeps the focus; any other press brings it to the table.
+            if (this.get)(s).editing.is_none() {
+                a.focus(this.key.as_str());
+            }
+            (this.get_mut)(s).click(&this.rows, pos, mods);
+            this.selection_changed(s, a, before);
+        })
+        .on_double_click_with(move |s, a| {
+            let this = &double;
+            if (this.get)(s).editing.is_some() {
+                return;
+            }
+            // The second press of a double click chose the row already.
+            match this.editable_column((this.get)(s)) {
+                Some(c) if this.editor.is_some() => this.begin_edit(s, a, id, c),
+                _ => {
+                    if let Some(h) = &this.on_activate {
+                        h(s, a, id);
+                    }
+                }
+            }
+        })
+    }
+}
+
+/// A table of rows and columns. The cells are the app's: `cell(state, cx, row, column)` makes
+/// what row `row` (its place in the order the app shows) has in column `column` (its place in
+/// the slice of [`Column`]s), and is asked only for the rows in view.
+///
+/// The table is one element that takes the focus. The arrow keys, Page Up and Page Down, Home and
+/// End move the row the keys are on and choose it (Shift grows the choice from where it began;
+/// the shortcut key with the arrows or Home and End moves without choosing, and on Apple systems
+/// Command with Up and Down goes to the first or the last row); Space chooses the row, with the
+/// shortcut key it adds or removes it; the shortcut key with A chooses all (a multiple choice).
+/// Enter opens the row (`on_activate`) and F2 edits the cell (on Apple systems Enter does). A
+/// press chooses a row, with Shift the range from the last one, with the shortcut key one more;
+/// a double press opens the row, or edits the cell when there is an editor.
+///
+/// For tools it is a grid with a row for the header and one for each row of data, however many are
+/// built, and each cell knows its column.
+pub struct Table<S> {
+    key: Key,
+    label: String,
+    columns: Vec<Column>,
+    rows: usize,
+    row_id: Rc<dyn Fn(usize) -> u64>,
+    cell: CellFn<S>,
+    /// What the model said when the view ran: whether many rows can be chosen, and the row the
+    /// keys are on.
+    multi: bool,
+    active: Option<u64>,
+    get: fn(&S) -> &TableModel,
+    get_mut: fn(&mut S) -> &mut TableModel,
+    row_h: Option<f32>,
+    height: Option<f32>,
+    editor: Option<EditorFn<S>>,
+    on_sort: Option<Handler<S, (usize, Option<SortOrder>)>>,
+    on_select: Option<Rc<dyn Fn(&mut S, &mut Act)>>,
+    on_activate: Option<Handler<S, u64>>,
+    on_edit: Option<Handler<S, TableEdit>>,
+    resize_label: Option<String>,
+}
+
+impl<S: 'static> Table<S> {
+    /// A table named `label` (for tools) of `rows` rows. `row_id(i)` is a number that stays with
+    /// the row it belongs to when the rows are sorted: what the choice and the keys remember it
+    /// by (the row's number in the data will do). `model` is the app's [`TableModel`] as it is now,
+    /// and `get` and `get_mut` find it in the state.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        columns: &[Column],
+        rows: usize,
+        row_id: impl Fn(usize) -> u64 + 'static,
+        cell: impl Fn(&S, &Cx, usize, usize) -> El<S> + 'static,
+        model: &TableModel,
+        get: fn(&S) -> &TableModel,
+        get_mut: fn(&mut S) -> &mut TableModel,
+    ) -> Table<S> {
+        Table {
+            key: key.into(),
+            label: label.into(),
+            columns: columns.to_vec(),
+            rows,
+            row_id: Rc::new(row_id),
+            cell: Rc::new(cell),
+            multi: model.selection.is_multi(),
+            active: model.active(),
+            get,
+            get_mut,
+            row_h: None,
+            height: None,
+            editor: None,
+            on_sort: None,
+            on_select: None,
+            on_activate: None,
+            on_edit: None,
+            resize_label: None,
+        }
+    }
+
+    /// The height of a row and of the header, px (the theme's body line and a little air by
+    /// default). Rows are all this tall, which is what lets the table know the length of the
+    /// whole without building it.
+    pub fn row_height(mut self, px: f32) -> Self {
+        self.row_h = Some(px.max(16.0));
+        self
+    }
+
+    /// The height of the table, px. Without it the table takes the room it is given; the keys
+    /// move a page by what the window holds.
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = Some(px);
+        self
+    }
+
+    /// Edits in place: while a cell is being edited (the model says which) this makes what is
+    /// shown in it, a field usually, which the table gives the focus. The table ends an edit that
+    /// Escape cancels; the app ends one it has the answer to with
+    /// [`TableModel::end_edit`] and gives the focus back (`Act::focus` with the table's key).
+    /// The arrow keys then also walk the cells.
+    pub fn editor(mut self, editor: impl Fn(&S, &Cx, CellEdit) -> El<S> + 'static) -> Self {
+        self.editor = Some(Rc::new(editor));
+        self
+    }
+
+    /// Runs after the sort changed, with the column and how it is now sorted (`None`: not). The
+    /// app orders its rows (see [`sort_rows`]).
+    pub fn on_sort(
+        mut self,
+        f: impl Fn(&mut S, &mut Act, usize, Option<SortOrder>) + 'static,
+    ) -> Self {
+        self.on_sort = Some(Rc::new(move |s, a, (c, o)| f(s, a, c, o)));
+        self
+    }
+
+    /// Runs after the choice changed.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs with the id of a row that Enter or a double press opens.
+    pub fn on_activate(mut self, f: impl Fn(&mut S, &mut Act, u64) + 'static) -> Self {
+        self.on_activate = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs when an edit begins and when Escape drops it.
+    pub fn on_edit(mut self, f: impl Fn(&mut S, &mut Act, TableEdit) + 'static) -> Self {
+        self.on_edit = Some(Rc::new(f));
+        self
+    }
+
+    /// The word before a column's title in the name of its edge for tools ("Resize Name").
+    pub fn resize_label(mut self, word: impl Into<String>) -> Self {
+        self.resize_label = Some(word.into());
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let row_h = self
+            .row_h
+            .unwrap_or_else(|| (t.text.md.line + t.spacing.s2 * 2.0).round());
+        let page = {
+            let room = self.height.unwrap_or(cx.size().1 * 0.6);
+            ((room / row_h) as usize).saturating_sub(1).max(1)
+        };
+        let key = self.key.as_str().to_string();
+        let ncols = self.columns.len();
+        let rows = self.rows;
+        let shared = Rc::new(Shared {
+            key: key.clone(),
+            rows: Rows {
+                count: rows,
+                id: Rc::clone(&self.row_id),
+            },
+            columns: self.columns,
+            row_h,
+            cell: self.cell,
+            editor: self.editor,
+            get: self.get,
+            get_mut: self.get_mut,
+            on_sort: self.on_sort,
+            on_select: self.on_select,
+            on_activate: self.on_activate,
+            on_edit: self.on_edit,
+            resize_label: self.resize_label,
+            page,
+        });
+        let (rows_shared, key_shared) = (Rc::clone(&shared), Rc::clone(&shared));
+        let ids = Rc::clone(&self.row_id);
+        let head_key = format!("{key}:head");
+        let key_of = key.clone();
+        let mut grid = list(
+            key.clone(),
+            rows + 1,
+            move |i| {
+                if i == 0 {
+                    head_key.clone()
+                } else {
+                    format!("{key_of}:r{}", ids(i - 1))
+                }
+            },
+            move |s: &S, cx: &Cx, i| {
+                if i == 0 {
+                    rows_shared.header(cx, (rows_shared.get)(s))
+                } else {
+                    rows_shared.body_row(s, cx, i - 1)
+                }
+            },
+        )
+        .role(Role::Grid)
+        .label(self.label)
+        .a11y_grid(rows + 1, ncols)
+        .estimate(move |_| row_h)
+        .sticky_header_rows(1, |_| 0)
+        .scroll()
+        .focusable()
+        .focus_ring(t.colors.focus_ring)
+        .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| key_shared.key(s, a, ev));
+        if self.multi {
+            grid = grid.multiselectable();
+        }
+        if let Some(id) = self.active {
+            grid = grid.active_descendant(format!("{key}:r{id}"));
+        }
+        if let Some(h) = self.height {
+            grid = grid.h(h);
+        }
+        grid
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn columns() -> Vec<Column> {
+        vec![
+            Column::new("a", "A").width(100.0).range(60.0, 200.0),
+            Column::new("b", "B"),
+            Column::new("c", "C"),
+        ]
+    }
+
+    #[test]
+    fn a_width_stays_between_the_least_and_the_most() {
+        let mut m = TableModel::new(&columns(), false);
+        m.set_width(0, 10.0);
+        assert_eq!(m.width(0), 60.0);
+        m.set_width(0, 5000.0);
+        assert_eq!(m.width(0), 200.0);
+        m.resize(0, DragPhase::Start, 4.0);
+        m.resize(0, DragPhase::Move, -400.0);
+        assert_eq!(
+            m.width(0),
+            60.0,
+            "a drag far to the left stops at the least"
+        );
+        m.resize(0, DragPhase::End, 0.0);
+        m.reset_width(0);
+        assert_eq!(m.width(0), 100.0);
+    }
+
+    #[test]
+    fn a_sort_goes_ascending_then_descending_then_none() {
+        let mut m = TableModel::new(&columns(), false);
+        assert_eq!(m.toggle_sort(1), Some((1, SortOrder::Ascending)));
+        assert_eq!(m.toggle_sort(1), Some((1, SortOrder::Descending)));
+        assert_eq!(m.toggle_sort(1), None);
+        m.toggle_sort(1);
+        assert_eq!(m.toggle_sort(2), Some((2, SortOrder::Ascending)));
+    }
+
+    #[test]
+    fn equal_rows_keep_the_order_of_the_data_whichever_way_the_sort_goes() {
+        let key = [2, 1, 2, 1, 2];
+        let mut order: Vec<usize> = (0..key.len()).collect();
+        let by = |a: usize, b: usize, _| key[a].cmp(&key[b]);
+        sort_rows(&mut order, Some((0, SortOrder::Ascending)), by);
+        assert_eq!(order, [1, 3, 0, 2, 4]);
+        sort_rows(&mut order, Some((0, SortOrder::Descending)), by);
+        assert_eq!(order, [0, 2, 4, 1, 3], "ties are not turned round");
+        sort_rows(&mut order, None, by);
+        assert_eq!(order, [0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn columns_move_by_place() {
+        let mut m = TableModel::new(&columns(), false);
+        assert!(m.move_column(0, 2));
+        assert_eq!(m.order(), [1, 2, 0]);
+        assert!(!m.move_column(1, 1));
+    }
+}
