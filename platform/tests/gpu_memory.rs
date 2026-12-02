@@ -3,6 +3,8 @@
 //!
 //! These draw with the machine's GPU; on one with none they say so and pass.
 
+#![cfg(not(target_family = "wasm"))]
+
 use weft_base::{BlendMode, Color, Radii, Rect, Size, Transform};
 use weft_gfx::{Cmd, DisplayList, Layer, Paint, Renderer};
 use weft_text::FontSystem;
@@ -10,8 +12,8 @@ use weft_text::FontSystem;
 const SIZE: (u32, u32) = (320, 240);
 
 struct Rig {
-    device: wgpu::Device,
-    queue: wgpu::Queue,
+    device: &'static wgpu::Device,
+    queue: &'static wgpu::Queue,
     texture: wgpu::Texture,
     target: wgpu::TextureView,
     fonts: FontSystem,
@@ -19,13 +21,14 @@ struct Rig {
 }
 
 fn rig() -> Option<Rig> {
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-    let Ok(adapter) = pollster::block_on(instance.request_adapter(&Default::default())) else {
-        eprintln!("no GPU adapter: skipped");
-        return None;
+    let (device, queue) = match weft_platform::shared_headless_device() {
+        Ok(parts) => parts,
+        Err(reason) if reason.starts_with("no GPU adapter:") => {
+            eprintln!("{reason}: skipped");
+            return None;
+        }
+        Err(reason) => panic!("could not create the test device: {reason}"),
     };
-    let (device, queue) =
-        pollster::block_on(adapter.request_device(&Default::default())).expect("a device");
     let format = wgpu::TextureFormat::Rgba8Unorm;
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("test target"),
@@ -42,7 +45,7 @@ fn rig() -> Option<Rig> {
         view_formats: &[],
     });
     let target = texture.create_view(&Default::default());
-    let renderer = Renderer::new(&device, &queue, format);
+    let renderer = Renderer::new(device, queue, format);
     Some(Rig {
         device,
         queue,
@@ -97,8 +100,8 @@ fn layered(x: f32) -> DisplayList {
 impl Rig {
     fn draw(&mut self, l: &DisplayList) -> weft_gfx::FrameStats {
         self.renderer.render(
-            &self.device,
-            &self.queue,
+            self.device,
+            self.queue,
             &mut self.fonts,
             l,
             &self.target,
@@ -156,7 +159,7 @@ impl Rig {
 
     fn picture(&mut self, l: &DisplayList) -> Vec<u8> {
         self.renderer
-            .render_to_image(&self.device, &self.queue, &mut self.fonts, l)
+            .render_to_image(self.device, self.queue, &mut self.fonts, l)
             .data
     }
 }
