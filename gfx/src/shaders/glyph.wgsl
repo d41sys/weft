@@ -44,5 +44,5 @@ fn atlas_texel(in: GO) -> vec4<f32> {
 
 // Colour glyphs (emoji): premultiplied RGBA, only the opacity applies.
 @fragment fn fs_color(in: GO) -> @location(0) vec4<f32> {
-    return atlas_texel(in) * (in.color.a * clip_cov(in.pos.xy, in.mt.z));
+    return to_frame_space(atlas_texel(in)) * (in.color.a * clip_cov(in.pos.xy, in.mt.z));
 }

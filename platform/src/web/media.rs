@@ -36,7 +36,27 @@ pub(crate) fn watch(changed: Rc<dyn Fn()>) -> Vec<Listener> {
         let changed = Rc::clone(&changed);
         Listener::new(&list.into(), "change", false, move |_: Event| changed())
     })
+    // The person changed the languages of the browser.
+    .chain(std::iter::once({
+        let changed = Rc::clone(&changed);
+        Listener::new(
+            &window().into(),
+            "languagechange",
+            false,
+            move |_: Event| changed(),
+        )
+    }))
     .collect()
+}
+
+/// The languages the browser says the person prefers (`navigator.languages`), most wanted first.
+pub(crate) fn languages() -> Vec<String> {
+    window()
+        .navigator()
+        .languages()
+        .iter()
+        .filter_map(|l| l.as_string())
+        .collect()
 }
 
 /// The accent colour the browser says (`AccentColor`, which the page's own colours cannot

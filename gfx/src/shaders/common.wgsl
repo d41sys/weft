@@ -3,7 +3,9 @@
 
 struct PassU {
     size: vec2<f32>,
-    pad: vec2<f32>,
+    // x: 1 when the frame is in Display P3 and what is sampled from sRGB pictures is converted.
+    wide: f32,
+    pad: f32,
 };
 
 // The clip sets and the gradient stops are in textures of 4 x 32 bits per texel, DATA_W texels
@@ -82,4 +84,26 @@ fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
     let lo = c / 12.92;
     let hi = pow((c + vec3<f32>(0.055)) / 1.055, vec3<f32>(2.4));
     return select(hi, lo, c <= vec3<f32>(0.04045));
+}
+
+fn linear_to_srgb(c: vec3<f32>) -> vec3<f32> {
+    let lo = c * 12.92;
+    let hi = 1.055 * pow(c, vec3<f32>(1.0 / 2.4)) - vec3<f32>(0.055);
+    return select(hi, lo, c <= vec3<f32>(0.0031308));
+}
+
+// A premultiplied sRGB colour as the frame holds it: unchanged for an sRGB frame, in Display P3
+// for a wide one.
+fn to_frame_space(c: vec4<f32>) -> vec4<f32> {
+    if gu.wide == 0.0 || c.a <= 0.0 {
+        return c;
+    }
+    let straight = clamp(c.rgb / c.a, vec3<f32>(0.0), vec3<f32>(1.0));
+    let lin = srgb_to_linear(straight);
+    let p3 = vec3<f32>(
+        dot(lin, vec3<f32>(0.8224621, 0.1775380, 0.0)),
+        dot(lin, vec3<f32>(0.0331941, 0.9668058, 0.0)),
+        dot(lin, vec3<f32>(0.0170827, 0.0723974, 0.9105199)),
+    );
+    return vec4<f32>(linear_to_srgb(clamp(p3, vec3<f32>(0.0), vec3<f32>(1.0))) * c.a, c.a);
 }

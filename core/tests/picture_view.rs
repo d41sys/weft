@@ -48,6 +48,7 @@ fn halves(w: u32, h: u32) -> Vec<u8> {
         width: w,
         height: h,
         data,
+        space: Default::default(),
     })
 }
 

@@ -1,0 +1,24 @@
+{
+  "rtl.greeting": "Xin chào, {name}",
+  "rtl.files": {
+    "other": "{count} tệp"
+  },
+  "rtl.item.apples": "táo",
+  "rtl.item.pears": "lê",
+  "rtl.item.oranges": "cam",
+  "edit.cut": "Cắt",
+  "edit.copy": "Sao chép",
+  "edit.paste": "Dán",
+  "edit.select_all": "Chọn tất cả",
+  "edit.menu": "Chỉnh sửa",
+  "menu.file": "Tệp",
+  "menu.edit": "Chỉnh sửa",
+  "menu.view": "Xem",
+  "menu.window": "Cửa sổ",
+  "markdown.copy": "Sao chép",
+  "markdown.copy_code": "Sao chép mã",
+  "markdown.code": "mã",
+  "markdown.image": "Ảnh",
+  "markdown.image_alt": "Ảnh: {alt}",
+  "kit.label_status": "{label}, {status}"
+}

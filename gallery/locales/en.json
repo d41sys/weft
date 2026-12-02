@@ -1,0 +1,10 @@
+{
+  "rtl.greeting": "Hello, {name}",
+  "rtl.files": {
+    "one": "{count} file",
+    "other": "{count} files"
+  },
+  "rtl.item.apples": "apples",
+  "rtl.item.pears": "pears",
+  "rtl.item.oranges": "oranges"
+}

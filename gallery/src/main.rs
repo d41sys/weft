@@ -177,10 +177,10 @@ impl Page {
                 "A video drawn as textures, a short sound, and the microphone with a level meter and its permission."
             }
             Page::Rtl => {
-                "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, words and digits a window can swap."
+                "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
             }
             Page::Settings => {
-                "What the person set in the system: the accent, more contrast, less transparency, larger text."
+                "What the person set in the system: the accent, more contrast, less transparency, larger text, wide colour."
             }
         }
     }
@@ -307,7 +307,10 @@ pub struct Gallery {
     /// Right to left: the field with Arabic in it, whether the window was turned around, and
     /// the count the plural phrase is read for.
     pub arabic_field: String,
-    pub arabic: bool,
+    /// Rich text: the field with Vietnamese letters whose marks are apart.
+    pub marks_field: String,
+    /// The language the Right to left page chose for the window: `en`, `vi` or `ar`.
+    pub language: &'static str,
     pub files: i32,
     /// Files: what the last notification response said, and what the person allowed.
     pub inbox: String,
@@ -481,7 +484,8 @@ impl Gallery {
             typed: String::new(),
             zoomed: "Zoom 100%".into(),
             arabic_field: "مرحبا بالعالم, hello world 123".into(),
-            arabic: false,
+            marks_field: "Tie\u{302}\u{301}ng Vie\u{323}\u{302}t".into(),
+            language: "en",
             files: 1,
             inbox: "No notification answered yet".into(),
             permission: "not asked".into(),
@@ -741,7 +745,7 @@ fn setup(rt: &mut weft::Runtime<Gallery>) {
     rt.set_menu_bar(menu_bar);
     rt.set_dock_menu(dock_menu);
     system(rt);
-    rt.set_strings(pages::english_words());
+    rt.set_catalogs(pages::catalogs());
     rt.on_recording(|s: &mut Gallery, _, ev| {
         s.mic_note = match ev {
             weft::RecordingEvent::Permission(p) => format!("Microphone: {p:?}"),

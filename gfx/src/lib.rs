@@ -332,25 +332,60 @@ pub struct GpuUse {
     pub buffer_bytes: u64,
 }
 
-/// Pixels read back from the GPU: RGBA8, sRGB, straight alpha, rows packed.
+/// The colour space the pixels of a frame are in: what the surface (or the picture read back) is
+/// told its numbers mean.
+///
+/// Colours in a `DisplayList` are extended sRGB (`Color::display_p3` makes one beyond sRGB). In
+/// `Srgb` they are drawn as they are, a component outside 0..=1 held to it; in `DisplayP3` each
+/// colour, gradient stop and picture is converted to Display P3 first, so that a colour sRGB has
+/// looks the same and one it has not is drawn.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum OutputSpace {
+    #[default]
+    Srgb,
+    DisplayP3,
+}
+
+impl OutputSpace {
+    /// The surface colour space that shows this one's numbers as they are.
+    pub fn surface(self) -> wgpu::SurfaceColorSpace {
+        match self {
+            OutputSpace::Srgb => wgpu::SurfaceColorSpace::Srgb,
+            OutputSpace::DisplayP3 => wgpu::SurfaceColorSpace::DisplayP3,
+        }
+    }
+}
+
+/// Pixels read back from the GPU: RGBA8, straight alpha, rows packed, in the colour space the
+/// renderer drew them in (a PNG made of one says which).
 #[derive(Clone, Debug, PartialEq)]
 pub struct RgbaImage {
     pub width: u32,
     pub height: u32,
     pub data: Vec<u8>,
+    pub space: OutputSpace,
 }
 
-/// Encodes a PNG file.
+/// Encodes a PNG file; a picture in Display P3 carries the `cICP` chunk that says so (an sRGB
+/// one says it with `sRGB`), so a viewer shows its colours as drawn.
 pub fn encode_png(img: &RgbaImage) -> Vec<u8> {
     let mut out = Vec::new();
     {
         let mut enc = png::Encoder::new(&mut out, img.width, img.height);
         enc.set_color(png::ColorType::Rgba);
         enc.set_depth(png::BitDepth::Eight);
-        enc.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
+        if img.space == OutputSpace::Srgb {
+            enc.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
+        }
         let mut writer = enc
             .write_header()
             .expect("png header for a valid RgbaImage");
+        if img.space == OutputSpace::DisplayP3 {
+            // Primaries of Display P3 (12), the sRGB curve (13), RGB (0), full range (1).
+            writer
+                .write_chunk(png::chunk::cICP, &[12, 13, 0, 1])
+                .expect("png colour chunk");
+        }
         writer
             .write_image_data(&img.data)
             .expect("png data matches width * height * 4");
@@ -383,6 +418,7 @@ pub struct Renderer {
     stats: FrameStats,
     layers: Vec<(u64, Rect, bool)>,
     frame: u64,
+    space: OutputSpace,
 }
 
 impl Renderer {
@@ -411,7 +447,22 @@ impl Renderer {
             stats: FrameStats::default(),
             layers: Vec::new(),
             frame: 0,
+            space: OutputSpace::Srgb,
         }
+    }
+
+    /// The colour space frames are drawn in from now on (`OutputSpace`). A change redraws the
+    /// whole frame next time; a target in `DisplayP3` has to be a surface configured for it.
+    pub fn set_output_space(&mut self, space: OutputSpace) {
+        if self.space != space {
+            self.space = space;
+            self.prev = None;
+        }
+    }
+
+    /// The colour space frames are drawn in.
+    pub fn output_space(&self) -> OutputSpace {
+        self.space
     }
 
     /// Draws `list` into `target` (`width`×`height` physical px, the `format`
@@ -636,6 +687,7 @@ impl Renderer {
             width: w,
             height: h,
             data,
+            space: self.space,
         }
     }
 
@@ -796,6 +848,7 @@ impl Renderer {
                 &mut self.scratch,
                 self.frame,
                 list,
+                self.space == OutputSpace::DisplayP3,
             );
             planner.run(root, w, h, damage, full);
         }
@@ -816,8 +869,10 @@ impl Renderer {
                 let t = self.pool.get(*target);
                 let start = self.pass_bytes.len();
                 self.pass_bytes.resize(start + stride, 0);
-                self.pass_bytes[start..start + 8]
-                    .copy_from_slice(bytemuck::cast_slice(&[t.w as f32, t.h as f32]));
+                // The size, then whether the picture shaders convert to Display P3.
+                let wide = f32::from(self.space == OutputSpace::DisplayP3);
+                self.pass_bytes[start..start + 12]
+                    .copy_from_slice(bytemuck::cast_slice(&[t.w as f32, t.h as f32, wide]));
             }
         }
         self.inst_buf.upload(device, queue, &self.scratch.bytes);

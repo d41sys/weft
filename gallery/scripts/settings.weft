@@ -46,6 +46,17 @@ text-scale 1
 settle
 expect scale-state text = Text is 100% of the usual size
 
+# A screen that shows Display P3: the window is drawn in it, the picture is a Display P3 one
+# (its file says so), and the swatches on the right are the colours themselves.
+expect wide-state text = Wide colour is off
+wide-color on
+settle
+expect wide-state text = Wide colour is on
+snapshot settings-wide-color
+wide-color off
+settle
+expect wide-state text = Wide colour is off
+
 # Everything at once, in dark.
 dark on
 accent #F97316

@@ -48,8 +48,8 @@ generic @0,0,1100,1300
  generic #page-rtl @232,12,856,1276
   generic @240,20,840,66
    heading @240,20,840,30 t="Right to left"
-   text @240,50,840,36 t="Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, words and digits a window can swap."
-  generic @240,102,840,1055
+   text @240,50,840,36 t="Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
+  generic @240,102,840,1191
    generic @240,102,840,329
     heading @257,119,806,18 t="Mirrored layout"
     generic @257,149,806,265
@@ -111,25 +111,31 @@ generic @0,0,1100,1300
      text @257,801,806,32 t="The arrow keys go the way they point on the screen: in the Arabic the left arrow moves on through the letters, and across a run of English the caret follows what is seen."
      textbox #rtl-field @257,841,806,37 v="مرحبا بالعالم, hello world 123" sel=[30,30] caret=30 foc tab sc=0,0,0,0 end
      text @257,886,806,13 t="text_field"
-   generic @240,932,840,225
+   generic @240,932,840,361
     heading @257,949,806,18 t="The whole window"
-    generic @257,979,806,161
-     text @257,979,806,32 t="One call turns the window around, replaces the words the toolkit says (open the menu of a field with a secondary click), and writes numbers with Arabic digits."
-     generic @257,1023,806,36
-      button #window-rtl @257,1023,67.91,36 lb="العربية" tab
-       text @273,1033,35.91,16 t="العربية"
-      button #window-ltr @332.91,1023,79.93,36 lb="English" dis
-       text @349.91,1033,45.93,16 t="English" dis
-     text #rtl-number @257,1071,806,21 t="1234.5"
-     generic @257,1104,806,36
-      button #files-0 @257,1104,42.56,36 lb="0" tab
-       text @274,1114,8.56,16 t="0"
-      button #files-1 @307.56,1104,40.35,36 lb="1" tab
-       text @324.56,1114,6.35,16 t="1"
-      button #files-2 @355.91,1104,42.1,36 lb="2" tab
-       text @372.91,1114,8.1,16 t="2"
-      button #files-5 @406.01,1104,42.33,36 lb="5" tab
-       text @423.01,1114,8.33,16 t="5"
-      button #files-11 @456.34,1104,46.7,36 lb="11" tab
-       text @473.34,1114,12.7,16 t="11"
-      text #rtl-files @511.03,1113,31.27,18 t="1 file"
+    generic @257,979,806,297
+     text @257,979,806,48 t="One call chooses the language of the window (the system's, until the app says): the words come from that language's catalog (open the menu of a field with a secondary click), and numbers, dates and lists are written as its speakers write them. The direction is the app's to set."
+     generic @257,1039,806,36
+      button #window-ltr @257,1039,77.93,36 lb="English" tab
+       text @273,1049,45.93,16 t="English"
+      button #window-vi @342.93,1039,97.89,36 lb="Tiếng Việt" tab
+       text @359.93,1049,63.89,16 t="Tiếng Việt"
+      button #window-rtl @448.83,1039,69.91,36 lb="العربية" tab
+       text @465.83,1049,35.91,16 t="العربية"
+     text #rtl-greeting @257,1087,806,21 t="Hello, weft"
+     text #rtl-number @257,1120,806,18 t="1234567.5"
+     text #rtl-percent @257,1150,806,18 t="26%"
+     text #rtl-date @257,1180,806,18 t="2026-03-09"
+     text #rtl-list @257,1210,806,18 t="apples, pears, and oranges"
+     generic @257,1240,806,36
+      button #files-0 @257,1240,42.56,36 lb="0" tab
+       text @274,1250,8.56,16 t="0"
+      button #files-1 @307.56,1240,40.35,36 lb="1" tab
+       text @324.56,1250,6.35,16 t="1"
+      button #files-2 @355.91,1240,42.1,36 lb="2" tab
+       text @372.91,1250,8.1,16 t="2"
+      button #files-5 @406.01,1240,42.33,36 lb="5" tab
+       text @423.01,1250,8.33,16 t="5"
+      button #files-11 @456.34,1240,46.7,36 lb="11" tab
+       text @473.34,1250,12.7,16 t="11"
+      text #rtl-files @511.03,1249,31.27,18 t="1 file"

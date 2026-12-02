@@ -1,0 +1,29 @@
+{
+  "rtl.greeting": "مرحبا، {name}",
+  "rtl.files": {
+    "zero": "لا ملفات",
+    "one": "ملف واحد",
+    "two": "ملفان",
+    "few": "{count} ملفات",
+    "many": "{count} ملفا",
+    "other": "{count} ملف"
+  },
+  "rtl.item.apples": "التفاح",
+  "rtl.item.pears": "الكمثرى",
+  "rtl.item.oranges": "البرتقال",
+  "edit.cut": "قص",
+  "edit.copy": "نسخ",
+  "edit.paste": "لصق",
+  "edit.select_all": "تحديد الكل",
+  "edit.menu": "تحرير",
+  "menu.file": "ملف",
+  "menu.edit": "تحرير",
+  "menu.view": "عرض",
+  "menu.window": "نافذة",
+  "markdown.copy": "نسخ",
+  "markdown.copy_code": "نسخ الشيفرة",
+  "markdown.code": "شيفرة",
+  "markdown.image": "صورة",
+  "markdown.image_alt": "صورة: {alt}",
+  "kit.label_status": "{label}، {status}"
+}

@@ -118,6 +118,7 @@ mod image;
 mod ime;
 mod keep;
 mod list;
+pub mod locale;
 pub mod media;
 mod menubar;
 pub mod motion;
@@ -164,7 +165,7 @@ pub use files::{
     FileAction, FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions,
 };
 pub use find::FindOptions;
-pub use formats::{Date, Formats};
+pub use formats::{Date, Formats, ListKind};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
 pub use image::{ImageFit, Picture, PictureState, image};
@@ -231,6 +232,10 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn set_reduced_motion(&mut self, reduced: bool) {
         Runtime::set_reduced_motion(self, reduced);
+    }
+
+    fn set_locales(&mut self, locales: &[String]) {
+        Runtime::set_system_locales(self, locales.to_vec());
     }
 
     fn set_hidden(&mut self, hidden: bool) {

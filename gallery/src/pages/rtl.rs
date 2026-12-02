@@ -2,9 +2,9 @@
 //! field whose arrows follow what is seen, a scroll view with its bar at the left, and the whole
 //! window given Arabic words, digits and direction.
 
+use weft::locale::Catalogs;
 use weft::{
-    Act, Align, Builtin, Cx, Direction, Formats, Plural, Strings, Theme, col, el, icon, row, text,
-    text_field,
+    Act, Align, Builtin, Cx, Date, Direction, ListKind, Theme, col, el, icon, row, text, text_field,
 };
 
 use crate::Gallery;
@@ -17,52 +17,12 @@ const HEBREW: &str = "שלום עולם, זו פסקה שנכתבת מימין �
 const ENGLISH: &str = "A paragraph in English that mentions مرحبا and שלום in the middle of it.";
 const NUMBERS_FIRST: &str = "2026 — العنوان يبدأ بعدد";
 
-/// The words the window says in English: the toolkit's own, and the page's phrase for a count.
-pub fn english_words() -> Strings {
-    Strings::new().with_plural(
-        "rtl.files",
-        &[
-            (Plural::One, "{count} file"),
-            (Plural::Other, "{count} files"),
-        ],
-    )
-}
+// The catalogs in `gallery/locales`, checked when the gallery is built.
+weft::include_catalogs!();
 
-/// The words the window says in Arabic when the page turns it around.
-fn arabic_words() -> Strings {
-    use weft::strings::key;
-    Strings::new()
-        .with_language("ar")
-        .with(key::EDIT_CUT, "قص")
-        .with(key::EDIT_COPY, "نسخ")
-        .with(key::EDIT_PASTE, "لصق")
-        .with(key::EDIT_SELECT_ALL, "تحديد الكل")
-        .with(key::FIELD_MENU, "تحرير")
-        .with_plural(
-            "rtl.files",
-            &[
-                (Plural::Zero, "لا ملفات"),
-                (Plural::One, "ملف واحد"),
-                (Plural::Two, "ملفان"),
-                (Plural::Few, "{count} ملفات"),
-                (Plural::Many, "{count} ملفا"),
-                (Plural::Other, "{count} ملف"),
-            ],
-        )
-}
-
-/// Arabic-Indic digits and the Arabic decimal separator.
-fn arabic_formats() -> Formats {
-    Formats::new().with_number(|v, decimals| {
-        format!("{v:.decimals$}")
-            .chars()
-            .map(|c| match c {
-                '0'..='9' => char::from_u32(0x660 + (c as u32 - '0' as u32)).unwrap_or(c),
-                '.' => '\u{66b}',
-                c => c,
-            })
-            .collect()
-    })
+/// The words of the pages, in each language there is a catalog for.
+pub fn catalogs() -> Catalogs {
+    Catalogs::parse(CATALOGS, "en").expect("the catalogs were checked when the gallery was built")
 }
 
 /// One box that is the same in either direction: the code that makes it does not say which.
@@ -227,7 +187,6 @@ fn fields(s: &Gallery, t: &Theme) -> View {
 
 fn window(s: &Gallery, t: &Theme, cx: &Cx) -> View {
     let count = cx.plural("rtl.files", f64::from(s.files), &[]);
-    let number = cx.number(1234.5, 1);
     let plural = |k: &str, n: i32| {
         button(
             t,
@@ -238,6 +197,36 @@ fn window(s: &Gallery, t: &Theme, cx: &Cx) -> View {
             move |s: &mut Gallery, _| s.files = n,
         )
     };
+    // A language the app chose over the system's, with the direction its script reads in.
+    let language = |key: &str, label: &str, tag: &'static str, dir: Direction| {
+        button(
+            t,
+            key,
+            label,
+            if s.language == tag {
+                Kind::Primary
+            } else {
+                Kind::Secondary
+            },
+            false,
+            move |s: &mut Gallery, a: &mut Act| {
+                s.language = tag;
+                a.set_direction(dir);
+                a.set_locales(Some(vec![tag.to_string()]));
+            },
+        )
+    };
+    let fruit = [
+        cx.text("rtl.item.apples"),
+        cx.text("rtl.item.pears"),
+        cx.text("rtl.item.oranges"),
+    ];
+    let line = |key: &str, shown: String| {
+        text(shown)
+            .key(key)
+            .font_size(t.text.md.size)
+            .color(t.colors.text_body)
+    };
     section(
         t,
         "The whole window",
@@ -245,25 +234,25 @@ fn window(s: &Gallery, t: &Theme, cx: &Cx) -> View {
             .gap(t.spacing.s3)
             .child(caption(
                 t,
-                "One call turns the window around, replaces the words the toolkit says (open the menu of a field with a secondary click), and writes numbers with Arabic digits.",
+                "One call chooses the language of the window (the system's, until the app says): the words come from that language's catalog (open the menu of a field with a secondary click), and numbers, dates and lists are written as its speakers write them. The direction is the app's to set.",
             ))
             .child(
                 row()
                     .gap(t.spacing.s2)
-                    .child(button(t, "window-rtl", "العربية", Kind::Primary, false, |s: &mut Gallery, a: &mut Act| {
-                        s.arabic = true;
-                        a.set_direction(Direction::Rtl);
-                        a.set_strings(arabic_words());
-                        a.set_formats(arabic_formats());
-                    }))
-                    .child(button(t, "window-ltr", "English", Kind::Secondary, !s.arabic, |s: &mut Gallery, a: &mut Act| {
-                        s.arabic = false;
-                        a.set_direction(Direction::Ltr);
-                        a.set_strings(english_words());
-                        a.set_formats(Formats::new());
-                    })),
+                    .child(language("window-ltr", "English", "en", Direction::Ltr))
+                    .child(language("window-vi", "Tiếng Việt", "vi", Direction::Ltr))
+                    .child(language("window-rtl", "العربية", "ar", Direction::Rtl)),
             )
-            .child(text(number).key("rtl-number").font_size(t.text.lg.size).color(t.colors.text_strong))
+            .child(
+                text(cx.format("rtl.greeting", &[("name", &"weft")]))
+                    .key("rtl-greeting")
+                    .font_size(t.text.lg.size)
+                    .color(t.colors.text_strong),
+            )
+            .child(line("rtl-number", cx.number(1234567.5, 1)))
+            .child(line("rtl-percent", cx.percent(0.256, 0)))
+            .child(line("rtl-date", cx.date_long(Date::new(2026, 3, 9))))
+            .child(line("rtl-list", cx.list(&fruit, ListKind::And)))
             .child(
                 row()
                     .gap(t.spacing.s2)

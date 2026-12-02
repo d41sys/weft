@@ -67,6 +67,7 @@ fn png() -> Vec<u8> {
         width: 3,
         height: 2,
         data: vec![200; 3 * 2 * 4],
+        space: Default::default(),
     })
 }
 

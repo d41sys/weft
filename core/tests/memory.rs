@@ -64,6 +64,7 @@ fn png(w: u32, h: u32) -> Vec<u8> {
         width: w,
         height: h,
         data: vec![200; (w * h * 4) as usize],
+        space: Default::default(),
     })
 }
 

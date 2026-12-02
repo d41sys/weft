@@ -48,9 +48,9 @@ generic @0,0,1100,760
  generic #page-settings @232,12,856,736
   generic @240,20,840,50
    heading @240,20,840,31 t="System settings"
-   text @240,51,840,19 t="What the person set in the system: the accent, more contrast, less transparency, larger text."
-  group @240,86,840,466
-   generic @240,86,412,429
+   text @240,51,840,19 t="What the person set in the system: the accent, more contrast, less transparency, larger text, wide colour."
+  group @240,86,840,660
+   generic @240,86,412,660
     generic @240,86,412,189
      heading @257,103,378,19 t="Accent"
      generic @257,134,378,124
@@ -79,6 +79,27 @@ generic @0,0,1100,760
        text @529,420,30.34,14 t="5.4 : 1"
       text #contrast-state @257,442,378,16 t="Increased contrast is on"
       text @257,466,378,32 t="On, text is raised to 7 : 1 against its surface, and lines to 4.5. A colour that is above that is left alone."
+    generic @240,531,412,215
+     heading @257,548,378,19 t="Wide colour"
+     generic @257,579,378,150
+      generic @257,579,378,62
+       generic @257,579,108,62
+        generic @257,579,108,44
+         generic #wide-green-srgb @257,579,52,44
+         generic #wide-green-p3 @313,579,52,44
+        text @257,627,108,14 t="green"
+       generic @381,579,108,62
+        generic @381,579,108,44
+         generic #wide-red-srgb @381,579,52,44
+         generic #wide-red-p3 @437,579,52,44
+        text @381,627,108,14 t="red"
+       generic @505,579,108,62
+        generic @505,579,108,44
+         generic #wide-blue-srgb @505,579,52,44
+         generic #wide-blue-p3 @561,579,52,44
+        text @505,627,108,14 t="blue"
+      text #wide-state @257,653,378,16 t="Wide colour is off"
+      text @257,681,378,48 t="Each pair is a Display P3 colour (`Color::display_p3`): the nearest sRGB has, then the colour itself, more vivid on a screen of Display P3, where the window is drawn in it."
    generic @668,86,412,466
     generic @668,86,412,249
      heading @685,103,378,19 t="Transparency"

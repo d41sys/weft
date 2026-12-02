@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "base",
+    "catalog",
     "text",
     "gfx",
     "anim",
@@ -30,6 +31,7 @@ neg_cmp_op_on_partial_ord = "allow"
 
 [workspace.dependencies]
 weft-base = { path = "base" }
+weft-catalog = { path = "catalog" }
 weft-text = { path = "text" }
 weft-gfx = { path = "gfx" }
 weft-anim = { path = "anim" }
