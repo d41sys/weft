@@ -572,8 +572,11 @@ fn five_more_diagram_families_parse_and_place_native_elements() {
     ] {
         let t = tree_of(src);
         assert!(!has(&t, "md/b1/code"), "{src}: {t}");
-        assert_eq!(said(&t, "md/b1/label0"), label);
-        let b = el(&t, "md/b1/entry0");
+        assert!(
+            texts(find(&t, "md/b1").unwrap()).join(" ").contains(label),
+            "{src}: {t}"
+        );
+        let b = el(&t, "md/b1");
         assert!(b.2 > 0.0 && b.3 > 0.0, "{src}: {b:?}");
     }
 }
@@ -591,4 +594,22 @@ fn unsupported_or_incomplete_new_diagrams_remain_code() {
         let t = tree_of(src);
         assert!(has(&t, "md/b1/code"), "{src}: {t}");
     }
+}
+
+#[test]
+fn extra_diagram_geometry_uses_values_dates_and_sequence() {
+    let t =
+        tree_of("gantt\n  dateFormat YYYY-MM-DD\n  Short: 2026-01-01, 2d\n  Later: 2026-01-05, 5d");
+    let a = el(&t, "md/b1/bar0");
+    let b = el(&t, "md/b1/bar1");
+    assert!(
+        b.0 > right(a) && b.2 > a.2,
+        "date offset and duration: {a:?} {b:?}"
+    );
+    let t = tree_of("pie\n  A: 1\n  B: 3");
+    assert!(has(&t, "md/b1/slice0") && has(&t, "md/b1/slice1"));
+    let t = tree_of("timeline\n  2025: First\n  2026: Second");
+    assert!(el(&t, "md/b1/marker1").0 > el(&t, "md/b1/marker0").0);
+    let t = tree_of("stateDiagram-v2\n  A --> B: go");
+    assert!(el(&t, "md/b1/node1").0 > el(&t, "md/b1/node0").0);
 }

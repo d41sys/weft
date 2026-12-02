@@ -13,13 +13,13 @@ fn callouts_and_footnotes_have_their_own_elements() {
 
 #[test]
 fn each_prefix_of_new_diagrams_draws_without_panicking_and_only_closed_fences_are_native() {
-    for body in [
-        "stateDiagram-v2\n  A --> B",
-        "classDiagram\n  class A\n  class B",
-        "erDiagram\n  A ||--o{ B : has",
-        "pie\n  \"A\" : 1",
-        "gantt\n  Task: 2026-01-01, 2d",
-        "timeline\n  2026 : Done",
+    for (body, shape) in [
+        ("stateDiagram-v2\n  A --> B", "md/b1/node1"),
+        ("classDiagram\n  class A\n  class B", "md/b1/node1"),
+        ("erDiagram\n  A ||--o{ B : has", "md/b1/node1"),
+        ("pie\n  \"A\" : 1", "md/b1/slice0"),
+        ("gantt\n  Task: 2026-01-01, 2d", "md/b1/bar0"),
+        ("timeline\n  2026 : Done", "md/b1/marker0"),
     ] {
         let source = format!("```mermaid\n{body}\n```\n");
         let close = source.rfind("```").unwrap();
@@ -29,12 +29,12 @@ fn each_prefix_of_new_diagrams_draws_without_panicking_and_only_closed_fences_ar
             }
             let t = from_text(&source[..cut], 500.0).tree();
             assert!(
-                find(&t, "md/b1/entry0").is_none(),
+                find(&t, shape).is_none(),
                 "native before close: {cut} {body}"
             );
         }
         let t = from_text(&source, 500.0).tree();
-        assert!(find(&t, "md/b1/entry0").is_some(), "{body}");
+        assert!(find(&t, shape).is_some(), "{body}");
     }
 }
 

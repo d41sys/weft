@@ -49,7 +49,7 @@ generic @0,0,1100,3300
   generic @240,20,840,50
    heading @240,20,840,31 t="Markdown"
    text @240,51,840,19 t="Headings, lists, quotes, tables, coloured code, images and links, from text, in a few styles."
-  generic @240,86,840,6660.34
+  generic @240,86,840,7123.34
    generic @240,86,840,2186
     heading @257,103,806,19 t="A document"
     generic @257,134,806,2121
@@ -740,10 +740,10 @@ generic @0,0,1100,3300
         generic @779.13,4214.04,283.87,56.3
       text #maths/b6 @257,4288.34,806,22 t="Prices are not formulas: it costs $5 and then $6 more."
      text @257,4322.34,806,16 t="$$ ... $$ is typeset from boxes and small pictures; $ ... $ is text of the line."
-   generic @240,4371.34,840,1903
+   generic @240,4371.34,840,2366
     heading @257,4388.34,806,19 t="Diagrams"
-    generic @257,4419.34,806,1838
-     generic #diagrams @257,4419.34,806,1810
+    generic @257,4419.34,806,2301
+     generic #diagrams @257,4419.34,806,2273
       image #diagrams/b1 @257,4419.34,806,372 lb="flowchart TD\n    A[Start] --> B{Is it working?}\n    B -->|Yes| C[Ship it]\n    B -->|No| D[Debug]\n    D --> E([Fix the bug])\n    E --> B\n    C --> F((Done))" sc=0,0,0,0 end
        generic @270,4432.34,780,346
         generic @270,4432.34,269,346
@@ -1081,112 +1081,124 @@ generic @0,0,1100,3300
          generic #diagrams/b3/q1/t @718.58,5432.34,64,34
           text #diagrams/b3/q1/t/l0 @738.28,5440.34,24.6,18 t="Bob"
         generic @793,5014.34,257,462
-      image #diagrams/b4 @257,5501.34,806,118 lb="stateDiagram-v2\n    [*] --> Idle\n    Idle --> Busy: start\n    Busy --> Idle: finish"
-       text #diagrams/b4/title @270,5514.34,780,17 t="State"
-       generic #diagrams/b4/entry0 @270,5539.34,780,17
-        text #diagrams/b4/label0 @270,5539.34,23.88,17 t="Idle"
-        text #diagrams/b4/detail0 @301.88,5539.34,41.18,17 t="→ Idle"
-       generic #diagrams/b4/entry1 @270,5564.34,780,17
-        text #diagrams/b4/label1 @270,5564.34,23.88,17 t="Idle"
-        text #diagrams/b4/detail1 @301.88,5564.34,83.9,17 t="→ Busy start"
-       generic #diagrams/b4/entry2 @270,5589.34,780,17
-        text #diagrams/b4/label2 @270,5589.34,32.7,17 t="Busy"
-        text #diagrams/b4/detail2 @310.7,5589.34,81.02,17 t="→ Idle finish"
-      image #diagrams/b5 @257,5631.34,806,118 lb="classDiagram\n    class Animal {\n      +name: String\n    }\n    Animal <|-- Dog"
-       text #diagrams/b5/title @270,5644.34,780,17 t="Class"
-       generic #diagrams/b5/entry0 @270,5669.34,780,17
-        text #diagrams/b5/label0 @270,5669.34,44.84,17 t="Animal"
-       generic #diagrams/b5/entry1 @270,5694.34,780,17
-        text #diagrams/b5/label1 @270,5694.34,44.84,17 t="Animal"
-        text #diagrams/b5/detail1 @322.84,5694.34,93.01,17 t="+name: String"
-       generic #diagrams/b5/entry2 @270,5719.34,780,17
-        text #diagrams/b5/label2 @270,5719.34,44.84,17 t="Animal"
-        text #diagrams/b5/detail2 @322.84,5719.34,57.82,17 t="<|-- Dog"
-      image #diagrams/b6 @257,5761.34,806,68 lb="erDiagram\n    CUSTOMER ||--o{ ORDER : places"
-       text #diagrams/b6/title @270,5774.34,780,17 t="Relationship"
-       generic #diagrams/b6/entry0 @270,5799.34,780,17
-        text #diagrams/b6/label0 @270,5799.34,78.96,17 t="CUSTOMER"
-        text #diagrams/b6/detail0 @356.96,5799.34,139.08,17 t="||--o{ ORDER: places"
-      image #diagrams/b7 @257,5841.34,806,93 lb="pie\n    title Pets\n    \"Dogs\" : 4\n    \"Cats\" : 2"
-       text #diagrams/b7/title @270,5854.34,780,17 t="Pets"
-       generic #diagrams/b7/entry0 @270,5879.34,780,17
-        text #diagrams/b7/label0 @270,5879.34,34.47,17 t="Dogs"
-        generic #diagrams/b7/slice0 @312.47,5881.84,120,12
-        text @440.47,5879.34,30.35,17 t="67%"
-       generic #diagrams/b7/entry1 @270,5904.34,780,17
-        text #diagrams/b7/label1 @270,5904.34,29.92,17 t="Cats"
-        generic #diagrams/b7/slice1 @307.92,5906.84,60,12
-        text @375.92,5904.34,31.04,17 t="33%"
-      image #diagrams/b8 @257,5946.34,806,68 lb="gantt\n    title Build\n    dateFormat YYYY-MM-DD\n    section Work\n    Draft: 2026-01-01, 3d"
-       text #diagrams/b8/title @270,5959.34,780,17 t="Build"
-       generic #diagrams/b8/entry0 @270,5984.34,780,17
-        text #diagrams/b8/label0 @270,5984.34,32.52,17 t="Draft"
-        text #diagrams/b8/detail0 @310.52,5984.34,140.3,17 t="Work 2026-01-01, 3d"
-        generic #diagrams/b8/bar0 @458.82,5986.84,90,12
-      image #diagrams/b9 @257,6026.34,806,93 lb="timeline\n    title Releases\n    2025 : First release\n    2026 : Next release"
-       text #diagrams/b9/title @270,6039.34,780,17 t="Releases"
-       generic #diagrams/b9/entry0 @270,6064.34,780,17
-        text #diagrams/b9/label0 @270,6064.34,34.21,17 t="2025"
-        text #diagrams/b9/detail0 @312.21,6064.34,81.14,17 t="First release"
-       generic #diagrams/b9/entry1 @270,6089.34,780,17
-        text #diagrams/b9/label1 @270,6089.34,34.59,17 t="2026"
-        text #diagrams/b9/detail1 @312.59,6089.34,83.13,17 t="Next release"
-      generic #diagrams/b10 @257,6131.34,806,98
-       generic #diagrams/b10/strip @258,6132.34,804,32
-        text #diagrams/b10/label @270,6141.34,46.21,14 t="mermaid"
-        button #diagrams/b10/copy @989.37,6136.34,60.63,24 lb="Copy code" tab
-         image @997.37,6141.84,13,13 deco
-         text @1014.37,6141.34,27.63,14 t="Copy"
-       generic #diagrams/b10/body @258,6164.34,804,64 sc=0,0,0,0 end
-        text #diagrams/b10/code @270,6176.34,88.84,40 t="pie\n    \"Invalid\" : -1"
-     text @257,6241.34,806,16 t="Closed supported diagrams are drawn as elements; invalid input stays code."
-   generic @240,6290.34,840,456
-    heading @257,6307.34,806,19 t="Long replies"
-    generic @257,6338.34,806,391
-     generic #long @257,6338.34,806,335
-      text #long/b1 @257,6338.34,520,110 t="A reply that runs on for a good many words keeps to a line that is easy to read, however wide the window it sits in is, and the table and the code under it still have all of it.\nLines typed one under another stay\none under another."
-      text #long/b2 @257,6460.34,520,44 t="Averyveryveryverylongwordthatwouldnotfitonalineatallwithoutbeingbrokenupsomewhereinthemiddle"
-      list #long/b3 @257,6516.34,520,48
-       generic @257,6516.34,8,48
-       generic #long/b3/items @265,6516.34,512,48
-        listitem #long/b3/i0 @265,6516.34,512,22 lb="done"
-         generic @265,6516.34,22,22
-          generic @265,6516.34,22,22
-           checkbox #long/b3/i0/m @268,6519.34,16,16 lb="done" ck tab
-            image @270,6521.34,12,12 deco
-         generic #long/b3/i0/body @295,6516.34,482,22
-          text #long/b3/i0/0 @295,6516.34,482,22 t="Prose is capped"
-        listitem #long/b3/i1 @265,6542.34,512,22
-         generic @265,6542.34,22,22
-          generic @265,6542.34,22,22
-           checkbox #long/b3/i1/m @268,6545.34,16,16 lb="to do" ck=false tab
-         generic #long/b3/i1/body @295,6542.34,482,22
-          text #long/b3/i1/0 @295,6542.34,482,22 t="Tick this box: it is a control"
-      generic #long/b4 @257,6576.34,806,63 sc=0,0,0,0 end
-       generic @257,6576.34,806,63
-        generic #long/b4/box @257,6576.34,657.4,63
-         generic #long/b4/grid @258,6577.34,655.4,61
-          generic #long/b4/r0c0 @258,6577.34,68.52,30
-           text #long/b4/r0c0/t @268,6583.34,48.52,18 t="Column"
-          generic #long/b4/r0c1 @327.52,6577.34,102.35,30
-           text #long/b4/r0c1/t @337.52,6583.34,82.35,18 t="What it holds"
-          generic #long/b4/r0c2 @430.86,6577.34,252.18,30
-           text #long/b4/r0c2/t @440.86,6583.34,232.18,18 t="A longer description that wants room"
-          generic #long/b4/r0c3 @684.05,6577.34,70.75,30
-           text #long/b4/r0c3/t @694.05,6583.34,50.75,18 t="Another"
-          generic #long/b4/r0c4 @755.8,6577.34,157.6,30
-           text #long/b4/r0c4/t @765.8,6583.34,137.6,18 t="And one more column"
-          generic #long/b4/r1c0 @258,6608.34,68.52,30
-           text #long/b4/r1c0/t @268,6614.34,48.52,18 t="one"
-          generic #long/b4/r1c1 @327.52,6608.34,102.35,30
-           text #long/b4/r1c1/t @337.52,6614.34,82.35,18 t="the first"
-          generic #long/b4/r1c2 @430.86,6608.34,252.18,30
-           text #long/b4/r1c2/t @440.86,6614.34,232.18,18 t="a cell with a good deal to say for itself"
-          generic #long/b4/r1c3 @684.05,6608.34,70.75,30
-           text #long/b4/r1c3/t @694.05,6614.34,50.75,18 t="x"
-          generic #long/b4/r1c4 @755.8,6608.34,157.6,30
-           text #long/b4/r1c4/t @765.8,6614.34,137.6,18 t="y"
-      text #long/b5 @257,6651.34,520,22 t="Hover a link to see where it is."
-       link #long/b5/link-0 @316.24,6652.34,24.36,19 ~316.24,6652.34,24.36,19 lb="link" url="https://example.org/hover" tab
-     text #md-hover-log @257,6685.34,806,16 t="The pointer is over no link."
-     text @257,6713.34,806,16 t="readable_width, soft_breaks, break_words, on_task and on_link_hover."
+      image #diagrams/b4 @257,5501.34,806,161 lb="stateDiagram-v2\n    [*] --> Idle\n    Idle --> Busy: start\n    Busy --> Idle: finish" sc=0,0,40,0 end
+       generic @270,5514.34,820,135
+        text @280,5514.34,34.1,17 t="State"
+        generic #diagrams/b4/node0 @290,5549.34,180,36
+        text @300,5557.34,17.23,17 t="[*]"
+        generic #diagrams/b4/node1 @550,5549.34,180,36
+        text @560,5557.34,23.88,17 t="Idle"
+        generic #diagrams/b4/node2 @810,5549.34,180,36
+        text @820,5557.34,32.7,17 t="Busy"
+        generic @470,5567.34,80,2
+        generic @544,5561.34,12,12
+        text @474,5549.34,18.77,17 t="-->"
+        generic @730,5567.34,80,2
+        generic @804,5561.34,12,12
+        text @734,5533.34,52.68,17 t="--> start"
+        generic @730,5567.34,80,2
+        generic @724,5561.34,12,12
+        text @734,5549.34,58.61,17 t="--> finish"
+      image #diagrams/b5 @257,5674.34,806,181 lb="classDiagram\n    class Animal {\n      +name: String\n    }\n    Animal <|-- Dog" sc=0,0,0,0 end
+       generic @270,5687.34,560,155
+        text @280,5687.34,36.26,17 t="Class"
+        generic #diagrams/b5/node0 @290,5722.34,180,56
+        text @300,5730.34,44.84,17 t="Animal"
+        generic @290,5756.34,180,1
+        text @300,5760.34,93.01,17 t="+name: String"
+        generic #diagrams/b5/node1 @550,5722.34,180,36
+        text @560,5730.34,27.08,17 t="Dog"
+        generic @470,5740.34,80,2
+        generic @544,5734.34,12,12
+        text @474,5722.34,26.8,17 t="<|--"
+      image #diagrams/b6 @257,5867.34,806,161 lb="erDiagram\n    CUSTOMER ||--o{ ORDER : places" sc=0,0,0,0 end
+       generic @270,5880.34,560,135
+        text @280,5880.34,37.38,17 t="Entity"
+        generic #diagrams/b6/node0 @290,5915.34,180,36
+        text @300,5923.34,78.96,17 t="CUSTOMER"
+        generic #diagrams/b6/node1 @550,5915.34,180,36
+        text @560,5923.34,47.24,17 t="ORDER"
+        generic @470,5933.34,80,2
+        generic @544,5927.34,12,12
+        text @474,5915.34,83.86,17 t="||--o{ places"
+      image #diagrams/b7 @257,6040.34,806,266 lb="pie\n    title Pets\n    \"Dogs\" : 4\n    \"Cats\" : 2" sc=0,0,0,0 end
+       generic @270,6053.34,500,240
+        text @280,6053.34,28.86,17 t="Pets"
+        image #diagrams/b7/slice0 @270,6053.34,210,240 deco trim_end=1 trim_start=0
+        text @490,6098.34,95.99,17 t="Dogs: 4 (67%)"
+        image #diagrams/b7/slice1 @270,6053.34,210,240 deco trim_end=1 trim_start=0
+        text @490,6123.34,91.62,17 t="Cats: 2 (33%)"
+      image #diagrams/b8 @257,6318.34,806,101 lb="gantt\n    title Build\n    dateFormat YYYY-MM-DD\n    section Work\n    Draft: 2026-01-01, 3d" sc=0,0,0,0 end
+       generic @270,6331.34,680,75
+        text @280,6331.34,32.79,17 t="Build"
+        text @280,6366.34,79.08,17 t="Work · Draft"
+        generic #diagrams/b8/bar0 @490,6368.34,96,16
+      image #diagrams/b9 @257,6431.34,806,151 lb="timeline\n    title Releases\n    2025 : First release\n    2026 : Next release" sc=0,0,0,0 end
+       generic @270,6444.34,425,125
+        text @280,6444.34,59.46,17 t="Releases"
+        generic @325,6499.34,190,2
+        generic #diagrams/b9/marker0 @319,6493.34,12,12
+        text @300,6517.34,34.21,17 t="2025"
+        text @300,6541.34,81.14,17 t="First release"
+        generic #diagrams/b9/marker1 @509,6493.34,12,12
+        text @490,6517.34,34.59,17 t="2026"
+        text @490,6541.34,83.13,17 t="Next release"
+      generic #diagrams/b10 @257,6594.34,806,98
+       generic #diagrams/b10/strip @258,6595.34,804,32
+        text #diagrams/b10/label @270,6604.34,46.21,14 t="mermaid"
+        button #diagrams/b10/copy @989.37,6599.34,60.63,24 lb="Copy code" tab
+         image @997.37,6604.84,13,13 deco
+         text @1014.37,6604.34,27.63,14 t="Copy"
+       generic #diagrams/b10/body @258,6627.34,804,64 sc=0,0,0,0 end
+        text #diagrams/b10/code @270,6639.34,88.84,40 t="pie\n    \"Invalid\" : -1"
+     text @257,6704.34,806,16 t="Closed supported diagrams are drawn as elements; invalid input stays code."
+   generic @240,6753.34,840,456
+    heading @257,6770.34,806,19 t="Long replies"
+    generic @257,6801.34,806,391
+     generic #long @257,6801.34,806,335
+      text #long/b1 @257,6801.34,520,110 t="A reply that runs on for a good many words keeps to a line that is easy to read, however wide the window it sits in is, and the table and the code under it still have all of it.\nLines typed one under another stay\none under another."
+      text #long/b2 @257,6923.34,520,44 t="Averyveryveryverylongwordthatwouldnotfitonalineatallwithoutbeingbrokenupsomewhereinthemiddle"
+      list #long/b3 @257,6979.34,520,48
+       generic @257,6979.34,8,48
+       generic #long/b3/items @265,6979.34,512,48
+        listitem #long/b3/i0 @265,6979.34,512,22 lb="done"
+         generic @265,6979.34,22,22
+          generic @265,6979.34,22,22
+           checkbox #long/b3/i0/m @268,6982.34,16,16 lb="done" ck tab
+            image @270,6984.34,12,12 deco
+         generic #long/b3/i0/body @295,6979.34,482,22
+          text #long/b3/i0/0 @295,6979.34,482,22 t="Prose is capped"
+        listitem #long/b3/i1 @265,7005.34,512,22
+         generic @265,7005.34,22,22
+          generic @265,7005.34,22,22
+           checkbox #long/b3/i1/m @268,7008.34,16,16 lb="to do" ck=false tab
+         generic #long/b3/i1/body @295,7005.34,482,22
+          text #long/b3/i1/0 @295,7005.34,482,22 t="Tick this box: it is a control"
+      generic #long/b4 @257,7039.34,806,63 sc=0,0,0,0 end
+       generic @257,7039.34,806,63
+        generic #long/b4/box @257,7039.34,657.4,63
+         generic #long/b4/grid @258,7040.34,655.4,61
+          generic #long/b4/r0c0 @258,7040.34,68.52,30
+           text #long/b4/r0c0/t @268,7046.34,48.52,18 t="Column"
+          generic #long/b4/r0c1 @327.52,7040.34,102.35,30
+           text #long/b4/r0c1/t @337.52,7046.34,82.35,18 t="What it holds"
+          generic #long/b4/r0c2 @430.86,7040.34,252.18,30
+           text #long/b4/r0c2/t @440.86,7046.34,232.18,18 t="A longer description that wants room"
+          generic #long/b4/r0c3 @684.05,7040.34,70.75,30
+           text #long/b4/r0c3/t @694.05,7046.34,50.75,18 t="Another"
+          generic #long/b4/r0c4 @755.8,7040.34,157.6,30
+           text #long/b4/r0c4/t @765.8,7046.34,137.6,18 t="And one more column"
+          generic #long/b4/r1c0 @258,7071.34,68.52,30
+           text #long/b4/r1c0/t @268,7077.34,48.52,18 t="one"
+          generic #long/b4/r1c1 @327.52,7071.34,102.35,30
+           text #long/b4/r1c1/t @337.52,7077.34,82.35,18 t="the first"
+          generic #long/b4/r1c2 @430.86,7071.34,252.18,30
+           text #long/b4/r1c2/t @440.86,7077.34,232.18,18 t="a cell with a good deal to say for itself"
+          generic #long/b4/r1c3 @684.05,7071.34,70.75,30
+           text #long/b4/r1c3/t @694.05,7077.34,50.75,18 t="x"
+          generic #long/b4/r1c4 @755.8,7071.34,157.6,30
+           text #long/b4/r1c4/t @765.8,7077.34,137.6,18 t="y"
+      text #long/b5 @257,7114.34,520,22 t="Hover a link to see where it is."
+       link #long/b5/link-0 @316.24,7115.34,24.36,19 ~316.24,7115.34,24.36,19 lb="link" url="https://example.org/hover" tab
+     text #md-hover-log @257,7148.34,806,16 t="The pointer is over no link."
+     text @257,7176.34,806,16 t="readable_width, soft_breaks, break_words, on_task and on_link_hover."

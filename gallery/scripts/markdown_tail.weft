@@ -28,12 +28,12 @@ expect diagrams/b1/n1 w > 100
 expect diagrams/b2/g0 w > 100
 expect diagrams/b3/p0 w > 40
 expect diagrams/b3/m0/label/l0 text contains Hello
-expect diagrams/b4/label0 text = Idle
-expect diagrams/b5/label0 text = Animal
-expect diagrams/b6/label0 text = CUSTOMER
-expect diagrams/b7/label0 text = Dogs
-expect diagrams/b8/label0 text = Draft
-expect diagrams/b9/label0 text = 2025
+expect diagrams/b4/node1 w > 100
+expect diagrams/b5/node0 h > 36
+expect diagrams/b6/node1 w > 100
+expect diagrams/b7/slice1 w > 100
+expect diagrams/b8/bar0 w > 0
+expect diagrams/b9/marker1 w > 0
 expect diagrams/b10/label text = mermaid
 
 # A long reply: prose is held to 520 px, the table is wider, a long word breaks, and the line
@@ -52,10 +52,10 @@ expect long/b3/i1/m checked = false
 
 # The pointer over a link reports it, and leaving takes it back.
 expect md-hover-log text = The pointer is over no link.
-move 320 6653
+hover long/b5/link-0
 settle
 expect md-hover-log text = Over https://example.org/hover
-move 700 6550
+hover nav-markdown
 settle
 expect md-hover-log text = The pointer is over no link.
 
