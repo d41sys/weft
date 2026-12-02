@@ -1,0 +1,236 @@
+generic @0,0,1100,1120
+ list #sidebar @12,12,200,1096 lb="Pages"
+  generic @21,21,182,54
+   text @33,33,158,30 t="weft kit"
+  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
+   text @33,84,138.2,18 t="Buttons and menus"
+  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
+   text @33,118,94.99,18 t="Form controls"
+  listitem #nav-feedback @21,145,182,32 lb="Feedback" tab
+   text @33,152,67.09,18 t="Feedback"
+  listitem #nav-shell @21,179,182,32 lb="Containers and shell" tab
+   text @33,186,139.35,18 t="Containers and shell"
+  listitem #nav-chat @21,213,182,32 lb="Chat" tab
+   text @33,220,32.35,18 t="Chat"
+  listitem #nav-media @21,247,182,32 lb="Video and sound" tab
+   text @33,254,115.06,18 t="Video and sound"
+ generic #page-actions @224,12,864,1096
+  generic @232,20,848,66
+   heading @232,20,848,30 t="Buttons and menus"
+   text @232,50,848,36 t="Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
+  generic @232,102,848,973
+   generic @232,102,848,973
+    generic @232,102,430,256
+     heading @249,119,396,18 t="Variants, danger and disabled"
+     generic @249,149,396,192
+      generic @249,149,396,36
+       button #btn-primary @249,149,81.29,36 lb="Primary" tab
+        text @265,159,49.29,16 t="Primary"
+       button #btn-primary-danger @338.29,149,96.87,36 lb="Delete" tab
+        image @354.29,159,16,16 deco
+        text @378.29,159,40.87,16 t="Delete"
+       button #btn-primary-off @443.16,149,52.13,36 lb="Off" dis
+        text @459.16,159,20.13,16 t="Off" dis
+      generic @249,193,396,36
+       button #btn-secondary @249,193,101.73,36 lb="Secondary" tab
+        text @266,203,67.73,16 t="Secondary"
+       button #btn-secondary-danger @358.73,193,98.87,36 lb="Delete" tab
+        image @375.73,203,16,16 deco
+        text @399.73,203,40.87,16 t="Delete"
+       button #btn-secondary-off @465.59,193,54.13,36 lb="Off" dis
+        text @482.59,203,20.13,16 t="Off" dis
+      generic @249,237,396,36
+       button #btn-outline @249,237,79.48,36 lb="Outline" tab
+        text @266,247,45.48,16 t="Outline"
+       button #btn-outline-danger @336.48,237,98.87,36 lb="Delete" tab
+        image @353.48,247,16,16 deco
+        text @377.48,247,40.87,16 t="Delete"
+       button #btn-outline-off @443.35,237,54.13,36 lb="Off" dis
+        text @460.35,247,20.13,16 t="Off" dis
+      generic @249,281,396,36
+       button #btn-ghost @249,281,69.61,36 lb="Ghost" tab
+        text @265,291,37.61,16 t="Ghost"
+       button #btn-ghost-danger @326.61,281,96.87,36 lb="Delete" tab
+        image @342.61,291,16,16 deco
+        text @366.61,291,40.87,16 t="Delete"
+       button #btn-ghost-off @431.47,281,52.13,36 lb="Off" dis
+        text @447.47,291,20.13,16 t="Off" dis
+      text #acted @249,325,396,16 t="Pressed outline"
+    generic @678,102,270,256
+     heading @695,119,236,18 t="Sizes and icon buttons"
+     generic @695,149,236,100
+      generic @695,149,236,44
+       button #btn-small @695,157,58.79,28 lb="Small" tab
+        text @707,163,34.79,16 t="Small"
+       button #btn-medium @761.79,153,82.44,36 lb="Medium" tab
+        text @777.79,163,50.44,16 t="Medium"
+       button #btn-large @852.23,149,88.6,44 lb="Large" tab
+        text @876.23,162,40.6,18 t="Large"
+      generic @695,205,236,44
+       button #ib-small @695,213,28,28 lb="Search" tab
+        image @702,220,14,14 deco
+       button #ib-medium @731,209,36,36 lb="Settings" tab
+        image @741,219,16,16 deco
+       button #ib-large @775,205,44,44 lb="Add" tab
+        image @787,217,20,20 deco
+       button #ib-danger @827,209,36,36 lb="Delete" tab
+        image @837,219,16,16 deco
+    generic @232,374,270,176
+     heading @249,391,236,18 t="Loading"
+     generic @249,421,236,112
+      generic @249,421,236,36
+       button #btn-save @249,421,98.43,36 lb="Saving" foc tab
+        progressbar #btn-save:busy @265,431,16,16 lb=""
+         generic @271.4,431,3.2,3.2
+         generic @275.93,432.87,3.2,3.2
+         generic @277.8,437.4,3.2,3.2
+         generic @275.93,441.93,3.2,3.2
+         generic @271.4,443.8,3.2,3.2
+         generic @266.87,441.93,3.2,3.2
+         generic @265,437.4,3.2,3.2
+         generic @266.87,432.87,3.2,3.2
+        text @289,431,42.43,16 t="Saving"
+       button #btn-save-quiet @355.43,421,89.24,36 lb="Sync" tab
+        progressbar #btn-save-quiet:busy @372.43,431,16,16 lb=""
+         generic @378.83,431,3.2,3.2
+         generic @383.36,432.87,3.2,3.2
+         generic @385.23,437.4,3.2,3.2
+         generic @383.36,441.93,3.2,3.2
+         generic @378.83,443.8,3.2,3.2
+         generic @374.31,441.93,3.2,3.2
+         generic @372.43,437.4,3.2,3.2
+         generic @374.31,432.87,3.2,3.2
+        text @396.43,431,31.24,16 t="Sync"
+       button #ib-busy @452.68,421,36,36 lb="Refresh" tab
+        progressbar #ib-busy:busy @462.68,431,16,16 lb=""
+         generic @469.08,431,3.2,3.2
+         generic @473.6,432.87,3.2,3.2
+         generic @475.48,437.4,3.2,3.2
+         generic @473.6,441.93,3.2,3.2
+         generic @469.08,443.8,3.2,3.2
+         generic @464.55,441.93,3.2,3.2
+         generic @462.68,437.4,3.2,3.2
+         generic @464.55,432.87,3.2,3.2
+      button #btn-done @249,469,236,36 lb="Finish" tab
+       text @348.31,479,37.38,16 t="Finish"
+      text #saves @249,517,236,16 t="Saved 1 times"
+    generic @518,374,270,176
+     heading @535,391,236,18 t="Menu"
+     generic @535,421,236,64
+      generic @535,421,236,36
+       button #menu-open @535,421,82.62,36 lb="Edit" tab
+        image @552,431,16,16 deco
+        text @576,431,24.62,16 t="Edit"
+      text #menu-readout @535,469,236,16 t="Pressed outline · lines on · wrap off"
+    generic @804,374,270,176
+     heading @821,391,236,18 t="Popover"
+     generic @821,421,236,36
+      generic @821,421,236,36
+       button #popover-open @821,421,94.6,36 lb="Share" tab
+        image @838,431,16,16 deco
+        text @862,431,36.6,16 t="Share"
+    generic @232,566,270,129
+     heading @249,583,236,18 t="Grouped select"
+     generic @249,613,220,62
+      combobox #region @249,613,220,34 lb="Choose a region" tab
+       text @262,622,172,16 t="Choose a region"
+       image @442,623,14,14 deco
+      text #region-readout @249,659,220,16 t="Region none"
+    generic @518,566,556,129
+     heading @535,583,522,18 t="Tabs: close, pin, overflow"
+     generic @535,613,522,65
+      generic @535,613,522,37
+       generic @535,613,522,36
+        tablist #files @535,613,490,36 lb="Open files" sc=0,0,324.05,0 end
+         tab #files:readme @535,613,91.51,36 lb="README" tab
+          generic @535,613,91.51,34
+           generic @543,627,6,6
+           text @549,613,77.51,34 t="README"
+          generic @535,647,91.51,2
+         tab #files:main @630.51,613,81.83,36 lb="main.rs" tab
+          generic @630.51,613,81.83,34
+           generic @638.51,627,6,6
+           text @644.51,613,67.83,34 t="main.rs"
+          generic @630.51,647,81.83,2
+         tab #files:lib @716.34,613,77.5,36 lb="lib.rs" tab
+          generic @716.34,613,77.5,34
+           text @716.34,613,51.5,34 t="lib.rs"
+           button #files:lib:close @767.84,621,18,18 lb="Close lib.rs"
+            image @770.84,624,12,12 deco
+          generic @716.34,647,77.5,2
+         tab #files:theme @797.84,613,104.44,36 lb="theme.rs" tab
+          generic @797.84,613,104.44,34
+           text @797.84,613,78.44,34 t="theme.rs"
+           button #files:theme:close @876.28,621,18,18 lb="Close theme.rs"
+            image @879.28,624,12,12 deco
+          generic @797.84,647,104.44,2
+         tab #files:runtime @906.28,613,114.1,36 lb="runtime.rs" tab
+          generic @906.28,613,114.1,34
+           text @906.28,613,88.1,34 t="runtime.rs"
+           button #files:runtime:close @994.37,621,18,18 lb="Close runtime.rs"
+            image @997.37,624,12,12 deco
+          generic @906.28,647,114.1,2
+         tab #files:overlay @1024.37,613,109.45,36 lb="overlay.rs" tab
+          generic @1024.37,613,109.45,34
+           text @1024.37,613,83.45,34 t="overlay.rs"
+           button #files:overlay:close @1107.82,621,18,18 lb="Close overlay.rs"
+            image @1110.82,624,12,12 deco
+          generic @1024.37,647,109.45,2
+         tab #files:popup @1137.82,613,104.71,36 lb="popup.rs" tab
+          generic @1137.82,613,104.71,34
+           text @1137.82,613,78.71,34 t="popup.rs"
+           button #files:popup:close @1216.53,621,18,18 lb="Close popup.rs"
+            image @1219.53,624,12,12 deco
+          generic @1137.82,647,104.71,2
+         tab #files:select @1246.53,613,102.53,36 lb="select.rs" tab
+          generic @1246.53,613,102.53,34
+           text @1246.53,613,76.53,34 t="select.rs"
+           button #files:select:close @1323.05,621,18,18 lb="Close select.rs"
+            image @1326.05,624,12,12 deco
+          generic @1246.53,647,102.53,2
+        button #files:more @1029,617,28,28 lb="All files" tab
+         image @1036,624,14,14 deco
+       generic @535,649,522,1
+      text #files-readout @535,662,522,16 t="Open: lib.rs · 8 tabs"
+    generic @232,711,556,364
+     heading @249,728,522,18 t="Page"
+     generic @249,758,522,300
+      region #demo-page @250,759,520,298 lb="Projects"
+       generic @250,759,520,84
+        generic @274,775,289.95,52
+         heading #demo-page:title @274,775,289.95,30 t="Projects"
+         text #demo-page:description @274,809,289.95,18 t="Everything you are working on."
+        toolbar #demo-page:tools @579.95,783,166.05,36 lb="Projects"
+         button #page-search @579.95,783,36,36 lb="Search" tab
+          image @589.95,793,16,16 deco
+         button #page-new @623.95,787,122.05,28 lb="New project" tab
+          image @635.95,794,14,14 deco
+          text @657.95,793,76.05,16 t="New project"
+       generic @250,843,520,0.23
+       generic #demo-page:content @250,843.23,520,213.77 sc=0,0,0,548.23
+        text @274,867.23,472,18 t="The content of a page scrolls when it is taller than the room it has."
+        generic @274,901.23,472,42
+         text @286,913.23,59.21,18 t="Project 1"
+        generic @274,959.23,472,42
+         text @286,971.23,61.3,18 t="Project 2"
+        generic @274,1017.23,472,42
+         text @286,1029.23,61.66,18 t="Project 3"
+        generic @274,1075.23,472,42
+         text @286,1087.23,61.9,18 t="Project 4"
+        generic @274,1133.23,472,42
+         text @286,1145.23,61.52,18 t="Project 5"
+        generic @274,1191.23,472,42
+         text @286,1203.23,61.8,18 t="Project 6"
+        generic @274,1249.23,472,42
+         text @286,1261.23,60.79,18 t="Project 7"
+        generic @274,1307.23,472,42
+         text @286,1319.23,61.83,18 t="Project 8"
+        generic @274,1365.23,472,42
+         text @286,1377.23,61.8,18 t="Project 9"
+        generic @274,1423.23,472,42
+         text @286,1435.23,68.42,18 t="Project 10"
+        generic @274,1481.23,472,42
+         text @286,1493.23,65.93,18 t="Project 11"
+        generic @274,1539.23,472,42
+         text @286,1551.23,68.03,18 t="Project 12"
+ group #toasts @1084,1104,0,0 lb="Notifications"

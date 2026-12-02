@@ -35,16 +35,14 @@ fn accent(cx: &Cx) -> View {
                             .fill(cx.accent())
                             .border(1.0, c.line_strong),
                     )
-                    .child(button(
-                        t,
+                    .child(button(cx,
                         "accent-button",
                         "Primary",
                         Kind::Primary,
                         false,
                         |_, _| {},
                     ))
-                    .child(button(
-                        t,
+                    .child(button(cx,
                         "accent-quiet",
                         "Quiet",
                         Kind::Quiet,

@@ -1,6 +1,6 @@
 //! The theme's colours, type, spacing, radii and shadows as swatches.
 
-use weft::{Act, Align, Color, Role, Scheme, SchemeChoice, Theme, col, el, row, text};
+use weft::{Act, Align, Color, Cx, Role, Scheme, SchemeChoice, Theme, col, el, row, text};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, tag};
@@ -151,7 +151,8 @@ fn radii_and_shadows(t: &Theme) -> View {
 
 /// A button that asks for the other scheme, and one that goes back to the system's. The
 /// app's choice holds when the system's appearance changes, until the second is pressed.
-fn scheme_switch(t: &Theme) -> View {
+fn scheme_switch(cx: &Cx) -> View {
+    let t = cx.theme();
     let (to, name) = match t.scheme {
         Scheme::Light => (Scheme::Dark, "Switch to dark"),
         Scheme::Dark => (Scheme::Light, "Switch to light"),
@@ -173,7 +174,7 @@ fn scheme_switch(t: &Theme) -> View {
                 .color(c.text_strong),
         )
         .child(button(
-            t,
+            cx,
             "scheme",
             name,
             Kind::Primary,
@@ -181,7 +182,7 @@ fn scheme_switch(t: &Theme) -> View {
             move |_: &mut Gallery, a: &mut Act| a.set_scheme(to),
         ))
         .child(button(
-            t,
+            cx,
             "scheme-system",
             "Follow the system",
             Kind::Secondary,
@@ -201,10 +202,11 @@ fn scheme_switch(t: &Theme) -> View {
         )
 }
 
-pub fn tokens(t: &Theme) -> View {
+pub fn tokens(cx: &Cx) -> View {
+    let t = cx.theme();
     col()
         .gap(t.spacing.s4)
-        .child(scheme_switch(t))
+        .child(scheme_switch(cx))
         .child(palette(t))
 }
 

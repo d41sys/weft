@@ -11,7 +11,7 @@ use weft_platform::{Dragged, KeyEvent};
 use super::Runtime;
 use crate::act::Act;
 use crate::drops::{DropAction, DropEvent, DropPayload, DropPhase};
-use crate::files::{FileAction, FileChoice, PanelOptions, PanelRequest};
+use crate::files::{FileAction, FileChoice, PanelOptions, PanelRequest, SaveOptions};
 use crate::keep::NodeId;
 use crate::shortcuts::Shortcuts;
 use crate::trace::Why;
@@ -108,6 +108,14 @@ impl<S: 'static> Runtime<S> {
     }
 
     pub(super) fn deliver_choice(&mut self, choice: FileChoice) {
+        // The place a picture was to be saved at is for the runtime, not the app.
+        if let Some(at) = self.saving.iter().position(|(tag, _)| *tag == choice.tag) {
+            let (_, picture) = self.saving.remove(at);
+            if let (Some(path), Ok(png)) = (choice.paths.first(), picture.png()) {
+                let _ = std::fs::write(path, png);
+            }
+            return;
+        }
         if let Some(h) = self.file_handler.clone() {
             self.act(|s, a| h(s, a, &choice));
         }
@@ -144,6 +152,36 @@ impl<S: 'static> Runtime<S> {
             weft_platform::share_text(&text);
         } else {
             self.shared.push(text);
+        }
+    }
+
+    /// Asks where `picture` is to be saved; the runtime writes it there as a PNG.
+    pub(super) fn save_picture(&mut self, picture: crate::image::Picture) {
+        self.saving_next += 1;
+        let tag = format!("weft-save-picture:{}", self.saving_next);
+        let options = SaveOptions::new()
+            .name(picture.file_name())
+            .extensions(["png"]);
+        self.saving.push((tag.clone(), picture));
+        self.show_panel(PanelRequest {
+            tag,
+            options: PanelOptions::Save(options),
+        });
+    }
+
+    /// The words this runtime was asked to look up, in order, when it does not use the system's.
+    pub fn looked_up(&self) -> &[String] {
+        &self.looked_up
+    }
+
+    pub(super) fn look_up(&mut self, text: String) {
+        if text.trim().is_empty() {
+            return;
+        }
+        if self.system_files {
+            weft_platform::look_up(&text);
+        } else {
+            self.looked_up.push(text);
         }
     }
 

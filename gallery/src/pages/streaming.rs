@@ -40,7 +40,7 @@ pub fn streaming(s: &Gallery, cx: &Cx) -> View {
         .gap(t.spacing.s2)
         .align(Align::Center)
         .child(button(
-            t,
+            cx,
             "stream-send",
             if done { "Sent" } else { "Send next piece" },
             Kind::Primary,
@@ -53,7 +53,7 @@ pub fn streaming(s: &Gallery, cx: &Cx) -> View {
             },
         ))
         .child(button(
-            t,
+            cx,
             "stream-reset",
             "Start again",
             Kind::Quiet,

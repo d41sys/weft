@@ -74,7 +74,7 @@ fn clip(s: &Gallery, cx: &Cx) -> View {
     }
 
     let mut captions = row().gap(t.spacing.s2).child(button(
-        t,
+        cx,
         "clip-caption-off",
         "Captions off",
         if st.caption.is_none() {
@@ -87,7 +87,7 @@ fn clip(s: &Gallery, cx: &Cx) -> View {
     ));
     for (i, track) in st.captions.iter().enumerate() {
         captions = captions.child(button(
-            t,
+            cx,
             &format!("clip-caption-{i}"),
             &track.label,
             if st.caption == Some(i) {
@@ -106,16 +106,14 @@ fn clip(s: &Gallery, cx: &Cx) -> View {
         .child(
             row()
                 .gap(t.spacing.s2)
-                .child(button(
-                    t,
+                .child(button(cx,
                     "clip-play",
                     if playing { "Pause" } else { "Play" },
                     Kind::Primary,
                     failed,
                     |s, a| a.video_toggle(&s.clip),
                 ))
-                .child(button(
-                    t,
+                .child(button(cx,
                     "clip-restart",
                     "Restart",
                     Kind::Secondary,
@@ -125,8 +123,7 @@ fn clip(s: &Gallery, cx: &Cx) -> View {
                         a.video_play(&s.clip);
                     },
                 ))
-                .child(button(
-                    t,
+                .child(button(cx,
                     "clip-back",
                     "Back 1 s",
                     Kind::Secondary,
@@ -138,11 +135,11 @@ fn clip(s: &Gallery, cx: &Cx) -> View {
             row()
                 .gap(t.spacing.s3)
                 .align(Align::Center)
-                .child(switch(t, "clip-loop", "Loop", looping, move |s, a| {
+                .child(switch(cx, "clip-loop", "Loop", looping, move |s, a| {
                     a.video_set_loop(&s.clip, !looping);
                 }))
                 .child(caption(t, "Loop"))
-                .child(switch(t, "clip-mute", "Mute", st.muted, |s, a| {
+                .child(switch(cx, "clip-mute", "Mute", st.muted, |s, a| {
                     a.video_toggle_muted(&s.clip)
                 }))
                 .child(caption(t, "Mute")),
@@ -184,15 +181,14 @@ fn sound(s: &Gallery, cx: &Cx) -> View {
                 row()
                     .gap(t.spacing.s2)
                     .align(Align::Center)
-                    .child(button(
-                        t,
+                    .child(button(cx,
                         "tone-play",
                         "Tap",
                         Kind::Primary,
                         st.phase == SoundPhase::Failed,
                         |s, a| a.sound_play(&s.tone),
                     ))
-                    .child(button(t, "tone-stop", "Stop", Kind::Secondary, false, |s, a| {
+                    .child(button(cx, "tone-stop", "Stop", Kind::Secondary, false, |s, a| {
                         a.sound_stop(&s.tone)
                     }))
                     .child(state_line(cx, "tone-state", line)),
@@ -250,7 +246,7 @@ fn microphone(s: &Gallery, cx: &Cx) -> View {
                     .gap(t.spacing.s2)
                     .align(Align::Center)
                     .child(button(
-                        t,
+                        cx,
                         "mic-record",
                         if active { "Stop" } else { "Record" },
                         if active {

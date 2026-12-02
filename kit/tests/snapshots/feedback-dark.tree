@@ -2,16 +2,18 @@ generic @0,0,1100,1000
  list #sidebar @12,12,200,976 lb="Pages"
   generic @21,21,182,54
    text @33,33,158,30 t="weft kit"
-  listitem #nav-controls @21,77,182,32 lb="Form controls" tab
-   text @33,84,94.99,18 t="Form controls"
-  listitem #nav-feedback @21,111,182,32 lb="Feedback" tab
-   text @33,118,69.77,18 t="Feedback"
-  listitem #nav-shell @21,145,182,32 lb="Containers and shell" tab
-   text @33,152,139.35,18 t="Containers and shell"
-  listitem #nav-chat @21,179,182,32 lb="Chat" tab
-   text @33,186,32.35,18 t="Chat"
-  listitem #nav-media @21,213,182,32 lb="Video and sound" tab
-   text @33,220,115.06,18 t="Video and sound"
+  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
+   text @33,84,132.54,18 t="Buttons and menus"
+  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
+   text @33,118,94.99,18 t="Form controls"
+  listitem #nav-feedback @21,145,182,32 lb="Feedback" tab
+   text @33,152,69.77,18 t="Feedback"
+  listitem #nav-shell @21,179,182,32 lb="Containers and shell" tab
+   text @33,186,139.35,18 t="Containers and shell"
+  listitem #nav-chat @21,213,182,32 lb="Chat" tab
+   text @33,220,32.35,18 t="Chat"
+  listitem #nav-media @21,247,182,32 lb="Video and sound" tab
+   text @33,254,115.06,18 t="Video and sound"
  generic #page-feedback @224,12,864,976
   generic @232,20,848,48
    heading @232,20,848,30 t="Feedback"
@@ -47,8 +49,8 @@ generic @0,0,1100,1000
        generic #failed:fill @249,375,70.8,6
        generic @319.8,375,165.2,6
       generic @249,393,236,36
-       button #progress-more @249,393,61.91,36 lb="More" tab
-        text @262,402,35.91,18 t="More"
+       button #progress-more @249,393,66.14,36 lb="More" tab
+        text @266,403,32.14,16 t="More"
     generic @518,292,270,154
      heading @535,309,236,18 t="Spinner"
      generic @535,339,236,36
@@ -116,15 +118,15 @@ generic @0,0,1100,1000
      heading @535,479,236,18 t="Toast"
      generic @535,509,236,104
       generic @535,509,236,36
-       button #toast-saved @535,509,68.97,36 lb="Saved" tab
-        text @548,518,42.97,18 t="Saved"
-       button #toast-error @611.97,509,60.87,36 lb="Error" tab
-        text @624.97,518,34.87,18 t="Error"
+       button #toast-saved @535,509,72.49,36 lb="Saved" tab
+        text @552,519,38.49,16 t="Saved"
+       button #toast-error @615.49,509,65.6,36 lb="Error" tab
+        text @632.49,519,31.6,16 t="Error"
       generic @535,553,236,36
-       button #toast-many @535,553,54.49,36 lb="Five" tab
-        text @548,562,28.49,18 t="Five"
-       button #toast-clear @597.49,553,62.96,36 lb="Clear" tab
-        text @610.49,562,36.96,18 t="Clear"
+       button #toast-many @535,553,59.66,36 lb="Five" tab
+        text @552,563,25.66,16 t="Five"
+       button #toast-clear @602.66,553,67.32,36 lb="Clear" tab
+        text @619.66,563,33.32,16 t="Clear"
       text #toast-readout @535,597,236,16 t="0 waiting, 0 shown, 0 undone"
     generic @804,462,270,301
      heading @821,479,236,18 t="Empty state"

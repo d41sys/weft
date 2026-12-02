@@ -49,7 +49,7 @@ generic @0,0,1100,900
   generic @240,20,840,48
    heading @240,20,840,30 t="Files"
    text @240,50,840,18 t="Dropped files, panels, links, shortcuts, windows, notifications, secrets, quitting and chrome."
-  generic @240,84,840,2717
+  generic @240,84,840,2709
    generic @240,84,840,212
     heading @257,101,806,18 t="Dropped files"
     generic @257,131,806,148
@@ -182,41 +182,43 @@ generic @0,0,1100,900
        text @460.38,2040,41.35,16 t="Forget"
      text #secret-note @257,2078,806,16 t="Nothing kept yet"
      text @257,2106,806,32 t="The keychain, the Credential Manager or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
-   generic @240,2171,840,288
+   generic @240,2171,840,280
     heading @257,2188,806,18 t="Starting and ending"
-    generic @257,2218,806,224
-     generic @257,2218,806,28
-      switch #unsaved @257,2218,46,28 lb="Unsaved work" ck=false tab
-       generic #unsaved-knob @260,2221,22,22
-      text @315,2224,85.34,16 t="Unsaved work"
-     text @257,2258,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
-     text #lifecycle-note @257,2302,806,16 t="Nothing refused yet"
-     text #opened @257,2330,806,16 t="Nothing opened with the app yet"
-     text #power-note @257,2358,806,16 t="No sleep or wake yet"
-     generic @257,2386,806,28
-      switch #login @257,2386,46,28 lb="Launch at login" ck=false tab
-       generic #login-knob @260,2389,22,22
-      text @315,2392,92.4,16 t="Launch at login"
-     text #dock-note @257,2426,806,16 t="Dock menu: New Note"
-   generic @240,2475,840,326
-    heading @257,2492,806,18 t="Window chrome"
-    generic @257,2522,806,262
-     group #chrome-preview @257,2522,520,170 lb="A window whose content runs under the title bar"
-      generic #chrome-sidebar @258,2523,150,168
-       generic #chrome-lights @270,2523,126,28
-        generic @270,2531,12,12
-        generic @290,2531,12,12
-        generic @310,2531,12,12
-       text @270,2559,126,16 t="Inbox"
-       text @270,2583,126,16 t="Drafts"
-       text @270,2607,126,16 t="Sent"
-      generic @408,2523,368,168
-       generic #chrome-titlebar @408,2523,368,28
-        text @424,2529,202.39,16 t="Drag here, double-click to zoom"
-       generic @408,2551,368,48
-        text #chrome-inset @424,2567,336,16 t="The room the buttons take: 78 wide, 28 high"
-     generic @257,2704,806,36
-      button #open-chrome @257,2704,143.35,36 lb="Open the window" tab
-       text @274,2714,109.35,16 t="Open the window"
-      text #window-state @412.35,2714,97.42,16 t="Window: normal"
-     text @257,2752,806,32 t="The real window (the button) puts the sidebar over the system's material, leaves room for the traffic lights, moves by its title bar, remembers where it was and keeps a least size. The picture draws the buttons where the system would."
+    generic @257,2218,806,216
+     generic @257,2218,806,24
+      switch #unsaved @257,2218,40,24 lb="Unsaved work" ck=false tab
+       generic @257,2218,40,24
+        generic #unsaved:knob @259,2220,20,20
+      text @309,2222,85.34,16 t="Unsaved work"
+     text @257,2254,806,32 t="With unsaved work the window keeps itself open when it is closed, and the app does not quit when the person quits it; a logout or a shutdown is not asked."
+     text #lifecycle-note @257,2298,806,16 t="Nothing refused yet"
+     text #opened @257,2326,806,16 t="Nothing opened with the app yet"
+     text #power-note @257,2354,806,16 t="No sleep or wake yet"
+     generic @257,2382,806,24
+      switch #login @257,2382,40,24 lb="Launch at login" ck=false tab
+       generic @257,2382,40,24
+        generic #login:knob @259,2384,20,20
+      text @309,2386,92.4,16 t="Launch at login"
+     text #dock-note @257,2418,806,16 t="Dock menu: New Note"
+   generic @240,2467,840,326
+    heading @257,2484,806,18 t="Window chrome"
+    generic @257,2514,806,262
+     group #chrome-preview @257,2514,520,170 lb="A window whose content runs under the title bar"
+      generic #chrome-sidebar @258,2515,150,168
+       generic #chrome-lights @270,2515,126,28
+        generic @270,2523,12,12
+        generic @290,2523,12,12
+        generic @310,2523,12,12
+       text @270,2551,126,16 t="Inbox"
+       text @270,2575,126,16 t="Drafts"
+       text @270,2599,126,16 t="Sent"
+      generic @408,2515,368,168
+       generic #chrome-titlebar @408,2515,368,28
+        text @424,2521,202.39,16 t="Drag here, double-click to zoom"
+       generic @408,2543,368,48
+        text #chrome-inset @424,2559,336,16 t="The room the buttons take: 78 wide, 28 high"
+     generic @257,2696,806,36
+      button #open-chrome @257,2696,143.35,36 lb="Open the window" tab
+       text @274,2706,109.35,16 t="Open the window"
+      text #window-state @412.35,2706,97.42,16 t="Window: normal"
+     text @257,2744,806,32 t="The real window (the button) puts the sidebar over the system's material, leaves room for the traffic lights, moves by its title bar, remembers where it was and keeps a least size. The picture draws the buttons where the system would."

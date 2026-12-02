@@ -1,11 +1,51 @@
-//! Tabs: a strip of names, of which one is open, over the panel it opens.
+//! Tabs: a strip of names, of which one is open, over the panel it opens. A tab can be closed or
+//! pinned, and a strip that is too narrow for its tabs has a menu of them all.
 
 use std::rc::Rc;
 
-use weft::{Act, Color, Cx, El, Key, KeyEvent, Reorder, Role, col, el, row, text};
+use weft::{
+    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, MenuItem, Popup, Reorder, Role, ScrollState,
+    col, el, icon, menu, row, text,
+};
 
+use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{Handler, hover, quick};
+
+/// What a strip of tabs keeps for the app: whether its tabs are wider than the strip, and whether
+/// the menu of them is open. Keep one in the state and bind the strip to it ([`Tabs::bind`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TabsModel {
+    overflowing: bool,
+    open: bool,
+}
+
+impl TabsModel {
+    pub fn new() -> TabsModel {
+        TabsModel::default()
+    }
+
+    /// The tabs are wider than the strip, so the menu button is shown.
+    pub fn is_overflowing(&self) -> bool {
+        self.overflowing
+    }
+
+    /// The menu of the tabs is open.
+    pub fn is_menu_open(&self) -> bool {
+        self.open
+    }
+
+    pub fn close_menu(&mut self) {
+        self.open = false;
+    }
+
+    fn seen(&mut self, view: ScrollState) {
+        self.overflowing = view.content.w > view.viewport.w + 0.5;
+        if !self.overflowing {
+            self.open = false;
+        }
+    }
+}
 
 /// One tab: its name, which the app gives, whether it can be opened, and, for a strip that
 /// reorders, a name for the tab that stays with it when it moves.
@@ -14,6 +54,11 @@ pub struct TabItem {
     pub label: String,
     pub disabled: bool,
     pub id: Option<String>,
+    /// The tab has a close button, and Delete closes it (when the strip has
+    /// [`Tabs::on_close`]).
+    pub closable: bool,
+    /// The tab is kept: it is marked, has no close button, and is to be put before the others.
+    pub pinned: bool,
 }
 
 impl TabItem {
@@ -22,7 +67,22 @@ impl TabItem {
             label: label.into(),
             disabled: false,
             id: None,
+            closable: false,
+            pinned: false,
         }
+    }
+
+    /// A close button on the tab, and Delete on it: for a strip that has [`Tabs::on_close`].
+    pub fn closable(mut self, closable: bool) -> Self {
+        self.closable = closable;
+        self
+    }
+
+    /// A kept tab: a dot marks it, it has no close button, and it is closer. The app puts the
+    /// pinned tabs first.
+    pub fn pinned(mut self, pinned: bool) -> Self {
+        self.pinned = pinned;
+        self
     }
 
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -61,7 +121,15 @@ pub struct Tabs<S> {
     selected: usize,
     on_select: Option<Handler<S, usize>>,
     on_move: Option<Rc<dyn Fn(&mut S, usize, usize)>>,
+    on_close: Option<(CloseLabel, Handler<S, usize>)>,
+    pinned_label: Option<String>,
+    overflow_label: Option<String>,
+    model: TabsModel,
+    get: Option<fn(&mut S) -> &mut TabsModel>,
 }
+
+/// The name of the close button of the tab with a name.
+type CloseLabel = Rc<dyn Fn(&str) -> String>;
 
 impl<S: 'static> Tabs<S> {
     pub fn new<T: Into<TabItem>>(
@@ -76,7 +144,45 @@ impl<S: 'static> Tabs<S> {
             selected: 0,
             on_select: None,
             on_move: None,
+            on_close: None,
+            pinned_label: None,
+            overflow_label: None,
+            model: TabsModel::default(),
+            get: None,
         }
+    }
+
+    /// Lets the closable tabs be closed: `name` gives the name of the close button of the tab
+    /// with the name it is given ("Close Inbox"), `f` runs with the place of the tab to close.
+    /// The app removes it, and takes care of what is open then.
+    pub fn on_close(
+        mut self,
+        name: impl Fn(&str) -> String + 'static,
+        f: impl Fn(&mut S, &mut Act, usize) + 'static,
+    ) -> Self {
+        self.on_close = Some((Rc::new(name), Rc::new(f)));
+        self
+    }
+
+    /// What tools are told of a pinned tab, besides its name ("Pinned").
+    pub fn pinned_label(mut self, words: impl Into<String>) -> Self {
+        self.pinned_label = Some(words.into());
+        self
+    }
+
+    /// The name of the button that opens the menu of the tabs, which shows when they do not
+    /// fit; needs [`Tabs::bind`].
+    pub fn overflow_label(mut self, words: impl Into<String>) -> Self {
+        self.overflow_label = Some(words.into());
+        self
+    }
+
+    /// The strip scrolls sideways when its tabs do not fit, and shows a menu of all of them
+    /// (the open one checked) by `model`, which `get` finds in the state.
+    pub fn bind(mut self, model: &TabsModel, get: fn(&mut S) -> &mut TabsModel) -> Self {
+        self.model = *model;
+        self.get = Some(get);
+        self
     }
 
     pub fn selected(mut self, selected: usize) -> Self {
@@ -131,6 +237,60 @@ impl<S: 'static> Tabs<S> {
         for (i, tab) in self.tabs.iter().enumerate() {
             let on = i == selected;
             let name = self.name(i);
+            let can_close = tab.closable && !tab.pinned && !tab.disabled && self.on_close.is_some();
+            let ink = if on { c.text_strong } else { c.text_muted };
+            let mut head = row().align(Align::Center);
+            if tab.pinned {
+                head = head.child(
+                    el().w(6.0)
+                        .h(6.0)
+                        .shrink(0.0)
+                        .radius(3.0)
+                        .fill(if on { c.accent } else { c.text_faint })
+                        .margin_start(t.spacing.s2),
+                );
+            }
+            let mut label = text(tab.label.clone()).pad_xy(
+                if tab.pinned {
+                    t.spacing.s2
+                } else {
+                    t.spacing.s3
+                },
+                t.spacing.s2,
+            );
+            if can_close {
+                label = label.pad_end(t.spacing.s1);
+            }
+            head = head.child(
+                label
+                    .font_size(t.text.md.size)
+                    .weight(if on {
+                        t.text.weight.semibold
+                    } else {
+                        t.text.weight.medium
+                    })
+                    .color(ink),
+            );
+            if can_close && let Some((label, close)) = &self.on_close {
+                let close = Rc::clone(close);
+                head = head.child(
+                    row()
+                        .key(format!("{name}:close"))
+                        .role(Role::Button)
+                        .label(label(&tab.label))
+                        .size(18.0, 18.0)
+                        .shrink(0.0)
+                        .margin_end(t.spacing.s2)
+                        .radius(t.radii.small)
+                        .hover_fill(hover(t))
+                        .pressed_fill(crate::look::held(t))
+                        .animate(quick(t))
+                        .cursor(weft::Cursor::Pointer)
+                        .center()
+                        .child(icon(Builtin::Close).size(12.0).color(ink).el())
+                        .on_press_with(move |s, a| close(s, a, i)),
+                );
+            }
             let mut item = col()
                 .role(Role::Tab)
                 .label(tab.label.clone())
@@ -145,23 +305,18 @@ impl<S: 'static> Tabs<S> {
                 })
                 .disabled(tab.disabled)
                 .opacity(if tab.disabled { 0.45 } else { 1.0 })
-                .child(
-                    text(tab.label.clone())
-                        .pad_xy(t.spacing.s3, t.spacing.s2)
-                        .font_size(t.text.md.size)
-                        .weight(if on {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if on { c.text_strong } else { c.text_muted }),
-                )
+                .child(head)
                 .child(
                     el().h(2.0)
                         .radius(1.0)
                         .fill(if on { c.accent } else { Color::TRANSPARENT })
                         .animate(quick(t)),
                 );
+            if tab.pinned
+                && let Some(words) = &self.pinned_label
+            {
+                item = item.describe(words.clone());
+            }
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
                 item = item.on_press_with(move |s, a| h(s, a, i));
@@ -184,7 +339,8 @@ impl<S: 'static> Tabs<S> {
             strip = strip.child(item);
         }
         let names: Vec<String> = (0..self.tabs.len()).map(|i| self.name(i)).collect();
-        if let Some(h) = self.on_select {
+        let scrolls = self.get.is_some();
+        if let Some(h) = self.on_select.clone() {
             let choices: Vec<Choice> = self
                 .tabs
                 .iter()
@@ -193,7 +349,31 @@ impl<S: 'static> Tabs<S> {
             let from = (0..names.len())
                 .find(|&i| cx.is_focused(&names[i]))
                 .unwrap_or(selected);
+            let closing: Vec<bool> = self
+                .tabs
+                .iter()
+                .map(|t| t.closable && !t.pinned && !t.disabled)
+                .collect();
+            let close = self.on_close.as_ref().map(|(_, f)| Rc::clone(f));
+            let named = self.tabs.iter().all(|t| t.id.is_some());
+            let names = names.clone();
             strip = strip.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                if ev.key == "Delete" && !ev.mods.alt && !ev.mods.ctrl && !ev.mods.cmd {
+                    let (Some(close), true) = (&close, closing.get(from) == Some(&true)) else {
+                        return false;
+                    };
+                    close(s, a, from);
+                    // The focus goes to the next tab, or to the one before the last.
+                    let next = if from + 1 < names.len() {
+                        Some(if named { from + 1 } else { from })
+                    } else {
+                        from.checked_sub(1)
+                    };
+                    if let Some(n) = next {
+                        a.focus(names[n].clone());
+                    }
+                    return true;
+                }
                 let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
                     return false;
                 };
@@ -202,9 +382,63 @@ impl<S: 'static> Tabs<S> {
                 };
                 h(s, a, to);
                 a.focus(names[to].clone());
+                if scrolls {
+                    a.scroll_into_view(names[to].clone());
+                }
                 true
             });
         }
-        col().gap(0.0).child(strip).child(el().h(1.0).fill(c.line))
+        let Some(get) = self.get else {
+            return col().gap(0.0).child(strip).child(el().h(1.0).fill(c.line));
+        };
+        // The strip scrolls sideways, and tells the model when its tabs are wider than it.
+        let strip = strip
+            .grow(1.0)
+            .min_w(0.0)
+            .scroll_x()
+            .on_scroll(move |s, view| get(s).seen(view));
+        let mut bar = row().align(Align::Center).gap(t.spacing.s1).child(strip);
+        if self.model.overflowing {
+            let more = format!("{}:more", self.key.as_str());
+            let list = format!("{}:menu", self.key.as_str());
+            let mut button = IconButton::<S>::new(
+                more.as_str(),
+                self.overflow_label.clone().unwrap_or_default(),
+                Builtin::ChevronDown,
+            )
+            .variant(ButtonVariant::Ghost)
+            .size(ButtonSize::Small)
+            .on_press(move |s, _| {
+                let m = get(s);
+                m.open = !m.open;
+            })
+            .build(cx)
+            .has_popup(Popup::Menu)
+            .expanded(self.model.open);
+            if self.model.open {
+                let items = self
+                    .tabs
+                    .iter()
+                    .enumerate()
+                    .map(|(i, tab)| {
+                        let mut item = MenuItem::new(tab.label.clone())
+                            .checked(i == selected)
+                            .disabled(tab.disabled);
+                        if let Some(h) = &self.on_select {
+                            let h = Rc::clone(h);
+                            let to = names[i].clone();
+                            item = item.on_press_with(move |s, a| {
+                                h(s, a, i);
+                                a.scroll_into_view(to.clone());
+                            });
+                        }
+                        item
+                    })
+                    .collect();
+                button = button.child(menu(cx, list, more, items, move |s| get(s).open = false));
+            }
+            bar = bar.child(button);
+        }
+        col().gap(0.0).child(bar).child(el().h(1.0).fill(c.line))
     }
 }

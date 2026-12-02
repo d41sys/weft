@@ -62,7 +62,8 @@ fn drop_zone(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-fn panels(s: &Gallery, t: &Theme) -> View {
+fn panels(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     section(
         t,
         "Open and save panels",
@@ -72,7 +73,7 @@ fn panels(s: &Gallery, t: &Theme) -> View {
                 row()
                     .gap(t.spacing.s3)
                     .child(button(
-                        t,
+                        cx,
                         "open-panel",
                         "Choose an image…",
                         Kind::Primary,
@@ -80,7 +81,7 @@ fn panels(s: &Gallery, t: &Theme) -> View {
                         |_, a| a.open_panel("image", OpenOptions::new().extensions(["png", "jpg"])),
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "save-panel",
                         "Save as…",
                         Kind::Secondary,
@@ -106,7 +107,8 @@ fn panels(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-fn links(t: &Theme) -> View {
+fn links(cx: &Cx) -> View {
+    let t = cx.theme();
     section(
         t,
         "Links",
@@ -114,7 +116,7 @@ fn links(t: &Theme) -> View {
             .gap(t.spacing.s3)
             .align(Align::Center)
             .child(button(
-                t,
+                cx,
                 "open-link",
                 "Open the website",
                 Kind::Secondary,
@@ -126,7 +128,8 @@ fn links(t: &Theme) -> View {
 }
 
 /// A second window with its own state, and a chord that works in any program.
-fn windows(s: &Gallery, t: &Theme) -> View {
+fn windows(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let open = s.notes.is_open();
     let hotkey = match &s.hotkey {
         Some(chord) => format!(
@@ -146,7 +149,7 @@ fn windows(s: &Gallery, t: &Theme) -> View {
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
-                        t,
+                        cx,
                         "open-notes",
                         "Open notes",
                         Kind::Secondary,
@@ -154,7 +157,7 @@ fn windows(s: &Gallery, t: &Theme) -> View {
                         |s, a| a.open_window(&s.notes),
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "close-notes",
                         "Close it",
                         Kind::Quiet,
@@ -328,7 +331,8 @@ fn typed_drop(s: &Gallery, t: &Theme) -> View {
 }
 
 /// Taking a picture out of the window, showing a file in the file manager, and the file icon.
-fn taking_out(s: &Gallery, t: &Theme) -> View {
+fn taking_out(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let chip = |key: &str, label: &str| {
         row()
             .key(key.to_string())
@@ -354,13 +358,13 @@ fn taking_out(s: &Gallery, t: &Theme) -> View {
             .child(
                 row()
                     .gap(t.spacing.s3)
-                    .child(button(t, "reveal", "Show in the file manager", Kind::Secondary, false, |_, a| {
+                    .child(button(cx, "reveal", "Show in the file manager", Kind::Secondary, false, |_, a| {
                         a.reveal_in_file_manager("/tmp/notes.txt")
                     }))
-                    .child(button(t, "open-folder", "Open the folder", Kind::Secondary, false, |_, a| {
+                    .child(button(cx, "open-folder", "Open the folder", Kind::Secondary, false, |_, a| {
                         a.open_folder("/tmp")
                     }))
-                    .child(button(t, "preview", "Preview", Kind::Secondary, false, |_, a| {
+                    .child(button(cx, "preview", "Preview", Kind::Secondary, false, |_, a| {
                         a.preview_file("/tmp/notes.txt")
                     })),
             )
@@ -373,7 +377,8 @@ fn taking_out(s: &Gallery, t: &Theme) -> View {
 }
 
 /// A picture that pinch, smart zoom, a double click, the wheel, the arrow keys and these buttons zoom.
-fn zooming(s: &Gallery, t: &Theme) -> View {
+fn zooming(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     section(
         t,
         "Picture view",
@@ -392,7 +397,7 @@ fn zooming(s: &Gallery, t: &Theme) -> View {
                 row()
                     .gap(t.spacing.s3)
                     .child(button(
-                        t,
+                        cx,
                         "zoom-in",
                         "Zoom in",
                         Kind::Secondary,
@@ -400,7 +405,7 @@ fn zooming(s: &Gallery, t: &Theme) -> View {
                         |_, a| a.set_zoom("zoom-view", 2.0),
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "zoom-reset",
                         "Fit",
                         Kind::Secondary,
@@ -408,7 +413,7 @@ fn zooming(s: &Gallery, t: &Theme) -> View {
                         |_, a| a.reset_zoom("zoom-view"),
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "copy-picture",
                         "Copy picture",
                         Kind::Secondary,
@@ -425,11 +430,11 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
     col()
         .gap(t.spacing.s4)
         .child(drop_zone(s, t))
-        .child(panels(s, t))
+        .child(panels(s, cx))
         .child(preview(s, cx))
         .child(typed_drop(s, t))
-        .child(taking_out(s, t))
-        .child(zooming(s, t))
+        .child(taking_out(s, cx))
+        .child(zooming(s, cx))
         .child(
             row()
                 .gap(t.spacing.s4)
@@ -438,13 +443,13 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
                         .grow(1.0)
                         .w(0.0)
                         .gap(t.spacing.s4)
-                        .child(links(t))
-                        .child(windows(s, t)),
+                        .child(links(cx))
+                        .child(windows(s, cx)),
                 )
                 .child(col().grow(1.0).w(0.0).child(shortcuts(s, cx))),
         )
-        .child(super::notifications(s, t))
-        .child(super::secrets(s, t))
-        .child(super::lifecycle(s, t))
+        .child(super::notifications(s, cx))
+        .child(super::secrets(s, cx))
+        .child(super::lifecycle(s, cx))
         .child(super::chrome(s, cx))
 }

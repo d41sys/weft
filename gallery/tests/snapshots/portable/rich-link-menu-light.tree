@@ -1,0 +1,154 @@
+generic @0,0,1100,1000 hov
+ list #sidebar @12,12,208,976 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  generic #pages @21,96,190,851 sc=0,0,0,0 end
+   listitem #nav-layout @21,96,190,32 lb="Layout" tab
+    text @33,103.5,44.42,17 t="Layout"
+   listitem #nav-text @21,130,190,32 lb="Text" tab
+    text @33,137.5,28.29,17 t="Text"
+   listitem #nav-surfaces @21,164,190,32 lb="Surfaces" tab
+    text @33,171.5,59.12,17 t="Surfaces"
+   listitem #nav-buttons @21,198,190,32 lb="Buttons and states" tab
+    text @33,205.5,122.99,17 t="Buttons and states"
+   listitem #nav-motion @21,232,190,32 lb="Motion" tab
+    text @33,239.5,45.68,17 t="Motion"
+   listitem #nav-scrolling @21,266,190,32 lb="Scrolling" tab
+    text @33,273.5,57.44,17 t="Scrolling"
+   listitem #nav-long @21,300,190,32 lb="Long list" tab
+    text @33,307.5,55.86,17 t="Long list"
+   listitem #nav-tokens @21,334,190,32 lb="Tokens" tab
+    text @33,341.5,47.53,17 t="Tokens"
+   listitem #nav-icons @21,368,190,32 lb="Icons" tab
+    text @33,375.5,35.81,17 t="Icons"
+   listitem #nav-rich @21,402,190,32 lb="Rich text" tab
+    text @33,409.5,58.97,17 t="Rich text"
+   listitem #nav-markdown @21,436,190,32 lb="Markdown" tab
+    text @33,443.5,69.81,17 t="Markdown"
+   listitem #nav-streaming @21,470,190,32 lb="Streaming" tab
+    text @33,477.5,67.27,17 t="Streaming"
+   listitem #nav-selection @21,504,190,32 lb="Selection" tab
+    text @33,511.5,61.33,17 t="Selection"
+   listitem #nav-fields @21,538,190,32 lb="Text fields" tab
+    text @33,545.5,68.31,17 t="Text fields"
+   listitem #nav-spelling @21,572,190,32 lb="Spelling" tab
+    text @33,579.5,52.75,17 t="Spelling"
+   listitem #nav-overlays @21,606,190,32 lb="Overlays" tab
+    text @33,613.5,58.26,17 t="Overlays"
+   listitem #nav-files @21,640,190,32 lb="Files" tab
+    text @33,647.5,30.6,17 t="Files"
+   listitem #nav-media @21,674,190,32 lb="Video and sound" tab
+    text @33,681.5,111.67,17 t="Video and sound"
+   listitem #nav-rtl @21,708,190,32 lb="Right to left" tab
+    text @33,715.5,75.39,17 t="Right to left"
+   listitem #nav-settings @21,742,190,32 lb="System settings" tab
+    text @33,749.5,105.4,17 t="System settings"
+  text @21,949,190,30 t="Tab, then the arrow keys"
+ generic #page-rich @232,12,856,976
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Rich text"
+   text @240,51,840,19 t="Runs of weight, slant, colour and code, links, clamping, alignment, mixed scripts."
+  generic @240,86,840,1464
+   generic @240,86,524,1464
+    generic @240,86,524,154
+     heading @257,103,490,19 t="Runs"
+     text #runs @257,134,490,89 t="One paragraph keeps its runs together: bold, italic, code, struck, underlined, highlighted, larger and coloured. They wrap as one text, so a highlight that reaches the end of a line continues on the next line as a second box."
+    generic @240,256,524,155
+     heading @257,273,490,19 t="Links"
+     generic @257,304,490,90
+      text #links @257,304,490,66 t="A link is hit where its letters are, even across a line break: read the long documentation page about links or the changelog. Tab reaches each in turn; Enter follows it."
+       link #links/link-0 @257,327,262.08,19 ~257,327,262.08,19 lb="long documentation page about links" url="https://example.org/docs" tab
+       link #links/link-1 @568.9,327,74.49,19 ~568.9,327,74.49,19 lb="changelog" url="https://example.org/changelog" tab
+      text #link-log @257,378,490,16 t="No link pressed yet."
+    generic @240,427,524,141
+     heading @257,444,490,19 t="Clamp and wrap"
+     generic @257,475,490,76
+      generic @257,475,160,76
+       generic @257,475,160,58
+        text #clamp-rich @270,488,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+       text @257,537,160,14 t="max_lines(2), rich"
+      generic @425,475,160,76
+       generic @425,475,160,58
+        text #clamp-plain @438,488,134,32 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+       text @425,537,160,14 t="max_lines(2), plain"
+      generic @593,475,160,60
+       generic @593,475,160,42
+        text #nowrap @606,488,134,16 t="Text can be cut to a number of lines and end in an ellipsis; the tree still holds all of it, so nothing is lost to a tool that reads it."
+       text @593,521,160,14 t="no wrap, 1 line"
+    generic @240,584,524,426
+     heading @257,601,490,19 t="At the end of a paragraph"
+     generic @257,632,490,361
+      generic @257,632,490,238
+       generic @257,632,440,63
+        generic @257,632,440,45
+         text #end-fits @270,645,414,19 t="Sent it this morning, so it should be there by now."
+          text @662.64,650,21.36,14 t="9:41"
+        text @257,681,440,14 t="trailing, 440 px"
+       generic @257,703,380,77
+        generic @257,703,380,59
+         text #end-wraps @270,716,354,33 t="Sent it this morning, so it should be there by now."
+          text @602.64,735,21.36,14 t="9:41"
+        text @257,766,380,14 t="trailing, 380 px"
+       generic @257,788,180,82
+        generic @257,788,180,64
+         text #end-clamped @270,801,154,38 t="Sent it this morning, so it should be there by now. Sent it this morning, so it should be there by now."
+          text @402.64,825,21.36,14 t="9:41"
+        text @257,856,180,14 t="max_lines(2)"
+      generic @257,882,490,111
+       generic @257,882,480,93
+        text #end-inline @270,895,454,67 t="Assigned to ￼ with the ￼ colour, due Friday 14 March, 17:30, and a long sentence after it so that the line breaks somewhere."
+         image #end-inline/inline-0 @474.86,896,16,16
+       text @257,979,490,14 t="inline box, picture and a run kept on one line"
+    generic @240,1026,524,524
+     heading @257,1043,490,19 t="Diacritics"
+     generic @257,1074,490,459
+      text @257,1074,490,64 t="Marks stacked on a letter keep to it: Vietnamese with its marks together or apart is the same picture, a caret or a delete takes a letter with all its marks, and at the theme's line height the marks of a capital stay inside a box that clips to one line."
+      generic @257,1146,490,38
+       text @257,1146,490,14 t="Vietnamese, marks together"
+       text #diac-vi @257,1162,490,22 t="Tiếng Việt: Ẳ Ế Ể Ễ Ệ Ặ Ậ Ỗ Ử Ự Ỹ, Đ đ"
+      generic @257,1192,490,38
+       text @257,1192,490,14 t="Vietnamese, marks apart (the same letters)"
+       text #diac-vi-apart @257,1208,490,22 t="Tiếng Việt: Ặ Ế Ể Ỗ Ự"
+      generic @257,1238,490,38
+       text @257,1238,490,14 t="Thai"
+       text #diac-th @257,1254,490,22 t="ก้ำ ผู้ ปี่ ภาษาไทย ที่นี่ เก๋ไก๋"
+      generic @257,1284,490,38
+       text @257,1284,490,14 t="Devanagari"
+       text #diac-hi @257,1300,490,22 t="हिन्दी कर्मा क्षत्रिय श्रीमान् दुर्गा"
+      generic @257,1330,490,38
+       text @257,1330,490,14 t="Arabic with its vowel marks"
+       text #diac-ar @257,1346,490,22 t="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+      generic @257,1376,490,38
+       text @257,1376,490,14 t="Hebrew with points"
+       text #diac-he @257,1392,490,22 t="שָׁלוֹם עוֹלָם בְּרֵאשִׁית"
+      text @257,1422,490,14 t="In a box one line high that clips"
+      generic #diac-clip @257,1444,490,22
+       text @257,1444,490,22 t="ẾỂỄỆẶẬ Ếng Ệ Ỹ"
+      text @257,1474,490,14 t="text_field"
+      textbox #diac-field @257,1496,490,37 v="Tiếng Việt" sel=[10,10] caret=10 tab sc=0,0,0,0 end
+   generic @780,86,300,498
+    generic @780,86,300,291
+     heading @797,103,266,19 t="Alignment and line height"
+     generic @797,134,266,226
+      generic @797,134,266,70
+       generic @797,134,266,70
+        text #align-start @810,147,240,44 t="Lines sit at the start of the width they are given."
+      generic @797,212,266,70
+       generic @797,212,266,70
+        text #align-center @810,225,240,44 t="Lines sit at the center of the width they are given."
+      generic @797,290,266,70
+       generic @797,290,266,70
+        text #align-end @810,303,240,44 t="Lines sit at the end of the width they are given."
+    generic @780,393,300,191
+     heading @797,410,266,19 t="Mixed scripts"
+     generic @797,441,266,126
+      text #mixed-latin @797,441,266,44 t="Latin, tiếng Việt and tiếng Việt (the same, with marks apart)"
+      text #mixed-cjk @797,493,266,22 t="日本語の文章, 中文, 한국어, and العربية"
+      text #mixed-emoji @797,523,266,44 t="Emoji stay in colour: 😀 🚀 👍🏽 🇻🇳 next to monospace 🦀"
+ menu #weft-context-menu @257,346,160,74 lb="Link" ovl side="bottom"
+  generic @257,346,160,74
+   menuitem #weft-context-menu:0 @262,351,150,32 lb="Open Link" foc tab
+    text @274,359,126,16 t="Open Link"
+   menuitem #weft-context-menu:1 @262,383,150,32 lb="Copy Link" tab
+    text @274,391,126,16 t="Copy Link"

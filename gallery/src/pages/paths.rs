@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Align, Cap, Color, FillRule, Gradient, GradientStop, Join, Path, Point, Rect, Theme, col,
-    el, path, row, text,
+    Act, Align, Cap, Color, Cx, FillRule, Gradient, GradientStop, Join, Path, Point, Rect, Theme,
+    col, el, path, row, text,
 };
 
 use crate::Gallery;
@@ -194,7 +194,8 @@ fn zigzag_el(color: Color, join: Join) -> View {
 }
 
 /// A ring that fills and a tick that draws itself, by a trim that moves with `animate`.
-pub fn trims(s: &Gallery, t: &Theme) -> View {
+pub fn trims(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let motion = Motion::ease(0.6);
     let (end_ring, end_tick) = if s.drawn { (0.75, 1.0) } else { (0.0, 0.0) };
@@ -238,7 +239,7 @@ pub fn trims(s: &Gallery, t: &Theme) -> View {
                 ),
             )
             .child(button(
-                t,
+                cx,
                 "trim-draw",
                 if s.drawn { "Erase" } else { "Draw" },
                 Kind::Primary,

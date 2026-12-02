@@ -2,8 +2,8 @@
 //! shortcuts in the right column, a select, and tooltips that wait for the pointer.
 
 use weft::{
-    Cross, Cx, MenuItem, Placement, Role, Side, Theme, col, context_menu, el, list, menu, overlay,
-    row, select, text, text_field,
+    Cross, Cx, MenuItem, Placement, Role, Side, col, context_menu, el, list, menu, overlay, row,
+    select, text, text_field,
 };
 
 use crate::Gallery;
@@ -14,7 +14,8 @@ const FRUIT: [&str; 5] = ["Apple", "Banana", "Cherry", "Damson", "Elderberry"];
 
 /// The popover of the page: a short dialog against the button `anchor`, closed by Escape, a
 /// press outside, or its own button.
-fn popover(t: &Theme, anchor: &str, title: &str) -> View {
+fn popover(cx: &Cx, anchor: &str, title: &str) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     overlay()
         .key("popover")
@@ -42,7 +43,7 @@ fn popover(t: &Theme, anchor: &str, title: &str) -> View {
                 .color(c.text_body),
         )
         .child(button(
-            t,
+            cx,
             "popover-close",
             "Close",
             Kind::Secondary,
@@ -51,12 +52,13 @@ fn popover(t: &Theme, anchor: &str, title: &str) -> View {
         ))
 }
 
-fn popovers(s: &Gallery, t: &Theme) -> View {
-    let mut below = button(t, "pop-top", "Below", Kind::Primary, false, |s, _| {
+fn popovers(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let mut below = button(cx, "pop-top", "Below", Kind::Primary, false, |s, _| {
         s.popover = Some("pop-top");
     });
     if s.popover == Some("pop-top") {
-        below = below.child(popover(t, "pop-top", "Placed below"));
+        below = below.child(popover(cx, "pop-top", "Placed below"));
     }
     section(
         t,
@@ -82,9 +84,16 @@ fn popovers(s: &Gallery, t: &Theme) -> View {
 
 fn menus(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
-    let mut actions = button(t, "menu-open", "Actions", Kind::Secondary, false, |s, _| {
-        s.menu_open = true;
-    })
+    let mut actions = button(
+        cx,
+        "menu-open",
+        "Actions",
+        Kind::Secondary,
+        false,
+        |s, _| {
+            s.menu_open = true;
+        },
+    )
     .expanded(s.menu_open);
     if s.menu_open {
         let say = |what: &'static str| move |s: &mut Gallery| s.last = what.to_string();
@@ -106,6 +115,11 @@ fn menus(s: &Gallery, cx: &Cx) -> View {
                 MenuItem::separator(),
                 MenuItem::new("Delete").disabled(true),
                 MenuItem::new("Quit").on_press(say("Quit")),
+                MenuItem::new("Share").submenu(vec![
+                    MenuItem::new("Mail").on_press(say("Mail")),
+                    MenuItem::new("Messages").on_press(say("Messages")),
+                    MenuItem::new("Copy Link").on_press(say("Copy Link")),
+                ]),
             ],
             |s: &mut Gallery| s.menu_open = false,
         ));
@@ -226,8 +240,9 @@ fn context(s: &Gallery, cx: &Cx) -> View {
     )
 }
 
-fn tooltips(t: &Theme) -> View {
-    let quiet = |key: &str, label: &str| button(t, key, label, Kind::Quiet, false, |_, _| {});
+fn tooltips(cx: &Cx) -> View {
+    let t = cx.theme();
+    let quiet = |key: &str, label: &str| button(cx, key, label, Kind::Quiet, false, |_, _| {});
     section(
         t,
         "Tooltips",
@@ -239,7 +254,7 @@ fn tooltips(t: &Theme) -> View {
                     .child(quiet("tip-save", "Save").tooltip("Saves the document"))
                     .child(quiet("tip-share", "Share").tooltip("Sends a link to the document"))
                     .child(
-                        button(t, "tip-off", "Publish", Kind::Quiet, true, |_, _| {})
+                        button(cx, "tip-off", "Publish", Kind::Quiet, true, |_, _| {})
                             .tooltip("Publishing is off until the document has a title."),
                     ),
             )
@@ -284,7 +299,7 @@ fn in_a_list(cx: &Cx) -> View {
                             let t = cx.theme();
                             let key = format!("row-more-{i}");
                             let mut more =
-                                button(t, &key, "...", Kind::Quiet, false, move |s, _| {
+                                button(cx, &key, "...", Kind::Quiet, false, move |s, _| {
                                     s.row_menu = Some(i);
                                 })
                                 .tooltip("More");
@@ -323,16 +338,16 @@ fn in_a_list(cx: &Cx) -> View {
 
 pub fn overlays(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
-    let mut bottom = button(t, "pop-bottom", "Above", Kind::Primary, false, |s, _| {
+    let mut bottom = button(cx, "pop-bottom", "Above", Kind::Primary, false, |s, _| {
         s.popover = Some("pop-bottom");
     });
     if s.popover == Some("pop-bottom") {
-        bottom = bottom.child(popover(t, "pop-bottom", "Placed above"));
+        bottom = bottom.child(popover(cx, "pop-bottom", "Placed above"));
     }
     col()
         .grow(1.0)
         .gap(t.spacing.s4)
-        .child(popovers(s, t))
+        .child(popovers(s, cx))
         .child(
             row()
                 .gap(t.spacing.s4)
@@ -343,7 +358,7 @@ pub fn overlays(s: &Gallery, cx: &Cx) -> View {
         .child(
             row()
                 .gap(t.spacing.s4)
-                .child(tooltips(t).grow(1.0))
+                .child(tooltips(cx).grow(1.0))
                 .child(in_a_list(cx).grow(1.0)),
         )
         .child(el().grow(1.0))

@@ -108,24 +108,25 @@ generic @0,0,1100,1500 hov
       listitem #Retire @257,1048,430,32 tab
        text @270,1055.5,38.14,17 t="Retire"
       text @257,1088,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
-   generic @720,86,360,240
-    generic @720,86,360,93
+   generic @720,86,360,236
+    generic @720,86,360,89
      heading @737,103,326,19 t="Switch"
-     generic @737,134,326,28
-      switch #notify @737,134,46,28 lb="Notifications are on" ck tab
-       generic #notify-knob @758,137,22,22
-      text #notify-state @795,138.5,138.33,19 t="Notifications are on"
-    generic @720,195,360,101
-     heading @737,212,326,19 t="Counter"
-     generic @737,243,326,36
-      button #minus @737,243,63.32,36 lb="Less" tab
-       text @754,253,29.32,16 t="Less"
-      generic @808.32,245.5,56,31
-       text #count @828.22,245.5,16.2,31 t="2"
-      button #plus @872.32,243,64.47,36 lb="More" tab
-       text @888.32,253,32.47,16 t="More"
-      generic @944.79,243,118.21,36
-       button #reset @995.58,243,67.42,36 lb="Reset" tab
-        text @1011.58,253,35.42,16 t="Reset"
-    generic @720,312,360,14
-     text @720,312,360,14 t="Presses on the buttons at the left add to the counter."
+     generic @737,134,326,24
+      switch #notify @737,134,40,24 lb="Notifications are on" ck tab
+       generic @737,134,40,24
+        generic #notify:knob @755,136,20,20
+      text #notify-state @789,136.5,138.33,19 t="Notifications are on"
+    generic @720,191,360,101
+     heading @737,208,326,19 t="Counter"
+     generic @737,239,326,36
+      button #minus @737,239,63.32,36 lb="Less" tab
+       text @754,249,29.32,16 t="Less"
+      generic @808.32,241.5,56,31
+       text #count @828.22,241.5,16.2,31 t="2"
+      button #plus @872.32,239,64.47,36 lb="More" tab
+       text @888.32,249,32.47,16 t="More"
+      generic @944.79,239,118.21,36
+       button #reset @995.58,239,67.42,36 lb="Reset" tab
+        text @1011.58,249,35.42,16 t="Reset"
+    generic @720,308,360,14
+     text @720,308,360,14 t="Presses on the buttons at the left add to the counter."

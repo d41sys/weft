@@ -61,6 +61,13 @@ pub(crate) struct OverlaySpec<S> {
     pub on_dismiss: Option<Handler<S>>,
     /// At least as wide as the anchor.
     pub match_width: bool,
+    /// A press outside it closes it (`on_dismiss`) and then goes on to what it is on, as if the
+    /// overlay had not been there; unless it is on the anchor, which closes it and goes no
+    /// further, so that the button that opened it does not open it again.
+    pub press_through: bool,
+    /// The overlay is the submenu of the menu item with this key: it is there only while the
+    /// runtime has that submenu open (see `menus`).
+    pub submenu: Option<Key>,
 }
 
 /// Where an overlay was put: the side of its anchor it is on, and where the anchor was.
@@ -123,6 +130,8 @@ pub fn overlay<S>() -> El<S> {
         focus: None,
         on_dismiss: None,
         match_width: false,
+        press_through: false,
+        submenu: None,
     }));
     e
 }
@@ -206,6 +215,28 @@ impl<S> El<S> {
         self
     }
 
+    /// A press outside the overlay closes it and then also reaches what is under it (`true`), or
+    /// closes it and goes no further (`false`, what an overlay does unless it is a menu). A press
+    /// on the anchor never goes through: it only closes the overlay, so that the button that
+    /// opens it with a press does not open it again at once. A press outside a menu that is
+    /// not wanted underneath is `.press_through(false)` on the `menu` it returns.
+    #[track_caller]
+    pub fn press_through(mut self, on: bool) -> Self {
+        self.spec().press_through = on;
+        self
+    }
+
+    /// The overlay is the submenu of the menu item with this key: the runtime draws it while it
+    /// has the submenu open and otherwise leaves it out, and it answers the pointer without taking
+    /// the focus away from the menu it hangs from.
+    #[track_caller]
+    pub(crate) fn submenu_of(mut self, item: impl Into<Key>) -> Self {
+        let s = self.spec();
+        s.submenu = Some(item.into());
+        s.keep_focus = true;
+        self
+    }
+
     /// The overlay is at least as wide as its anchor: the list of a select under its button.
     #[track_caller]
     pub fn match_anchor_width(mut self) -> Self {
@@ -265,26 +296,35 @@ impl<S> Props<S> {
 /// Takes the overlays out of where they were written, in the order they are met (one inside
 /// another comes after the ones that are not, so it is above them), and returns them. An
 /// overlay that is the root itself stays where it is.
-pub(crate) fn lift<S>(root: &mut El<S>) -> Vec<El<S>> {
+///
+/// A submenu is taken out only when `open` says its item has it open; its item is told so for
+/// tools (expanded or not), and a submenu that is not open is left out.
+pub(crate) fn lift<S>(root: &mut El<S>, open: &dyn Fn(&Key) -> bool) -> Vec<El<S>> {
     let mut done = Vec::new();
     let mut queue = std::collections::VecDeque::new();
-    queue.extend(extract(root));
+    queue.extend(extract(root, open));
     while let Some(mut el) = queue.pop_front() {
-        queue.extend(extract(&mut el));
+        queue.extend(extract(&mut el, open));
         done.push(el);
     }
     done
 }
 
 /// The overlays in the subtree under `top`, taken out of it, in tree order.
-fn extract<S>(top: &mut El<S>) -> Vec<El<S>> {
+fn extract<S>(top: &mut El<S>, open: &dyn Fn(&Key) -> bool) -> Vec<El<S>> {
     let mut found = Vec::new();
     let mut stack: Vec<&mut El<S>> = vec![top];
     while let Some(el) = stack.pop() {
         if el.children.iter().any(|c| c.props.overlay.is_some()) {
             let kids = std::mem::take(&mut el.children);
             for c in kids {
-                if c.props.overlay.is_some() {
+                if let Some(item) = c.props.overlay.as_deref().and_then(|o| o.submenu.as_ref()) {
+                    let on = open(item);
+                    el.props.a11y.expanded = Some(on);
+                    if on {
+                        found.push(c);
+                    }
+                } else if c.props.overlay.is_some() {
                     found.push(c);
                 } else {
                     el.children.push(c);

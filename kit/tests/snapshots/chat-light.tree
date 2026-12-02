@@ -2,16 +2,18 @@ generic @0,0,1100,1000
  list #sidebar @12,12,200,976 lb="Pages"
   generic @21,21,182,54
    text @33,33,158,30 t="weft kit"
-  listitem #nav-controls @21,77,182,32 lb="Form controls" tab
-   text @33,84,94.99,18 t="Form controls"
-  listitem #nav-feedback @21,111,182,32 lb="Feedback" tab
-   text @33,118,67.09,18 t="Feedback"
-  listitem #nav-shell @21,145,182,32 lb="Containers and shell" tab
-   text @33,152,139.35,18 t="Containers and shell"
-  listitem #nav-chat @21,179,182,32 lb="Chat" tab
-   text @33,186,33.84,18 t="Chat"
-  listitem #nav-media @21,213,182,32 lb="Video and sound" tab
-   text @33,220,115.06,18 t="Video and sound"
+  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
+   text @33,84,132.54,18 t="Buttons and menus"
+  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
+   text @33,118,94.99,18 t="Form controls"
+  listitem #nav-feedback @21,145,182,32 lb="Feedback" tab
+   text @33,152,67.09,18 t="Feedback"
+  listitem #nav-shell @21,179,182,32 lb="Containers and shell" tab
+   text @33,186,139.35,18 t="Containers and shell"
+  listitem #nav-chat @21,213,182,32 lb="Chat" tab
+   text @33,220,33.84,18 t="Chat"
+  listitem #nav-media @21,247,182,32 lb="Video and sound" tab
+   text @33,254,115.06,18 t="Video and sound"
  generic #page-chat @224,12,864,976
   generic @232,20,848,48
    heading @232,20,848,30 t="Chat"
@@ -103,7 +105,7 @@ generic @0,0,1100,1000
    group #composer @232,496,560,46 lb="Message"
     textbox #composer:field @233,497,558,44 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
    generic @232,554,560,36
-    button #chat-attach @232,554,109.54,36 lb="Attach a file" tab
-     text @245,563,83.54,18 t="Attach a file"
-    text #chat-readout @353.54,564,154.78,16 t="80 messages, 0 files sent"
+    button #chat-attach @232,554,109.51,36 lb="Attach a file" tab
+     text @249,564,75.51,16 t="Attach a file"
+    text #chat-readout @353.51,564,154.78,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"

@@ -72,21 +72,23 @@ generic @0,0,1100,880
         text @710.69,172,45.25,16 t="Restart"
        button #clip-back @780.93,162,84.2,36 lb="Back 1 s" tab
         text @797.93,172,50.2,16 t="Back 1 s"
-      generic @627,210,436,28
-       switch #clip-loop @627,210,46,28 lb="Loop" ck=false tab
-        generic #clip-loop-knob @630,213,22,22
-       text @685,216,30.9,16 t="Loop"
-       switch #clip-mute @727.9,210,46,28 lb="Mute" ck=false tab
-        generic #clip-mute-knob @730.9,213,22,22
-       text @785.9,216,31.14,16 t="Mute"
-      generic @627,250,436,36
-       button #clip-caption-off @627,250,108.92,36 lb="Captions off" tab
-        text @643,260,76.92,16 t="Captions off"
-       button #clip-caption-0 @743.92,250,79.86,36 lb="English" tab
-        text @760.92,260,45.86,16 t="English"
-       button #clip-caption-1 @831.78,250,98.17,36 lb="Tiếng Việt" tab
-        text @848.78,260,64.17,16 t="Tiếng Việt"
-      text @627,298,436,32 t="Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself."
+      generic @627,210,436,24
+       switch #clip-loop @627,210,40,24 lb="Loop" ck=false tab
+        generic @627,210,40,24
+         generic #clip-loop:knob @629,212,20,20
+       text @679,214,30.9,16 t="Loop"
+       switch #clip-mute @721.9,210,40,24 lb="Mute" ck=false tab
+        generic @721.9,210,40,24
+         generic #clip-mute:knob @723.9,212,20,20
+       text @773.9,214,31.14,16 t="Mute"
+      generic @627,246,436,36
+       button #clip-caption-off @627,246,108.92,36 lb="Captions off" tab
+        text @643,256,76.92,16 t="Captions off"
+       button #clip-caption-0 @743.92,246,79.86,36 lb="English" tab
+        text @760.92,256,45.86,16 t="English"
+       button #clip-caption-1 @831.78,246,98.17,36 lb="Tiếng Việt" tab
+        text @848.78,256,64.17,16 t="Tiếng Việt"
+      text @627,294,436,32 t="Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself."
    generic @240,553,840,129
     heading @257,570,806,19 t="Sounds"
     generic @257,601,806,64

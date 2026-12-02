@@ -3433,6 +3433,7 @@ dependencies = [
  "serde_json",
  "weft",
  "weft-catalog",
+ "weft-kit",
  "weft-md",
 ]
 
@@ -3455,6 +3456,7 @@ dependencies = [
  "accesskit",
  "serde_json",
  "weft",
+ "weft-gfx",
 ]
 
 [[package]]

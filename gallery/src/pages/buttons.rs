@@ -8,7 +8,8 @@ use weft::{
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch, tag};
 
-fn kinds(t: &Theme) -> View {
+fn kinds(cx: &Cx) -> View {
+    let t = cx.theme();
     let s = &t.spacing;
     let press = |s: &mut Gallery, _: &mut Act| s.count += 1;
     section(
@@ -19,16 +20,23 @@ fn kinds(t: &Theme) -> View {
             .child(
                 row()
                     .gap(s.s3)
-                    .child(button(t, "primary", "Primary", Kind::Primary, false, press))
                     .child(button(
-                        t,
+                        cx,
+                        "primary",
+                        "Primary",
+                        Kind::Primary,
+                        false,
+                        press,
+                    ))
+                    .child(button(
+                        cx,
                         "secondary",
                         "Secondary",
                         Kind::Secondary,
                         false,
                         press,
                     ))
-                    .child(button(t, "quiet", "Quiet", Kind::Quiet, false, press)),
+                    .child(button(cx, "quiet", "Quiet", Kind::Quiet, false, press)),
             )
             .child(caption(
                 t,
@@ -38,7 +46,8 @@ fn kinds(t: &Theme) -> View {
     )
 }
 
-fn disabled(t: &Theme) -> View {
+fn disabled(cx: &Cx) -> View {
+    let t = cx.theme();
     let s = &t.spacing;
     let press = |s: &mut Gallery, _: &mut Act| s.count += 1;
     section(
@@ -50,7 +59,7 @@ fn disabled(t: &Theme) -> View {
                 row()
                     .gap(s.s3)
                     .child(button(
-                        t,
+                        cx,
                         "primary-off",
                         "Primary",
                         Kind::Primary,
@@ -58,14 +67,14 @@ fn disabled(t: &Theme) -> View {
                         press,
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "secondary-off",
                         "Secondary",
                         Kind::Secondary,
                         true,
                         press,
                     ))
-                    .child(button(t, "quiet-off", "Quiet", Kind::Quiet, true, press)),
+                    .child(button(cx, "quiet-off", "Quiet", Kind::Quiet, true, press)),
             )
             .child(caption(
                 t,
@@ -86,7 +95,8 @@ fn focus(t: &Theme) -> View {
     )
 }
 
-fn switches(s: &Gallery, t: &Theme) -> View {
+fn switches(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let (on, off) = ("Notifications are on", "Notifications are off");
     section(
         t,
@@ -95,7 +105,7 @@ fn switches(s: &Gallery, t: &Theme) -> View {
             .gap(t.spacing.s3)
             .align(Align::Center)
             .child(switch(
-                t,
+                cx,
                 "notify",
                 if s.notify { on } else { off },
                 s.notify,
@@ -110,7 +120,8 @@ fn switches(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-fn counter(s: &Gallery, t: &Theme) -> View {
+fn counter(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     section(
         t,
@@ -119,7 +130,7 @@ fn counter(s: &Gallery, t: &Theme) -> View {
             .gap(t.spacing.s2)
             .align(Align::Center)
             .child(button(
-                t,
+                cx,
                 "minus",
                 "Less",
                 Kind::Secondary,
@@ -141,7 +152,7 @@ fn counter(s: &Gallery, t: &Theme) -> View {
                     ),
             )
             .child(button(
-                t,
+                cx,
                 "plus",
                 "More",
                 Kind::Primary,
@@ -149,7 +160,7 @@ fn counter(s: &Gallery, t: &Theme) -> View {
                 |s: &mut Gallery, _: &mut Act| s.count += 1,
             ))
             .child(row().grow(1.0).justify(Justify::End).child(button(
-                t,
+                cx,
                 "reset",
                 "Reset",
                 Kind::Quiet,
@@ -286,8 +297,8 @@ pub fn buttons(s: &Gallery, cx: &Cx) -> View {
                 .w(0.0)
                 .grow(1.0)
                 .gap(sp.s4)
-                .child(kinds(t))
-                .child(disabled(t))
+                .child(kinds(cx))
+                .child(disabled(cx))
                 .child(focus(t))
                 .child(clicks(s, cx))
                 .child(reorder(s, cx)),
@@ -297,8 +308,8 @@ pub fn buttons(s: &Gallery, cx: &Cx) -> View {
                 .w(360.0)
                 .shrink(0.0)
                 .gap(sp.s4)
-                .child(switches(s, t))
-                .child(counter(s, t))
+                .child(switches(s, cx))
+                .child(counter(s, cx))
                 .child(col().child(tag(
                     t,
                     "Presses on the buttons at the left add to the counter.",

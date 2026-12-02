@@ -2,16 +2,18 @@ generic @0,0,1100,900
  list #sidebar @12,12,200,876 lb="Pages"
   generic @21,21,182,55
    text @33,33,158,31 t="weft kit"
-  listitem #nav-controls @21,78,182,32 lb="Form controls" tab
-   text @33,84.5,97.77,19 t="Form controls"
-  listitem #nav-feedback @21,112,182,32 lb="Feedback" tab
-   text @33,118.5,69.49,19 t="Feedback"
-  listitem #nav-shell @21,146,182,32 lb="Containers and shell" tab
-   text @33,152.5,144.73,19 t="Containers and shell"
-  listitem #nav-chat @21,180,182,32 lb="Chat" tab
-   text @33,186.5,33.16,19 t="Chat"
-  listitem #nav-media @21,214,182,32 lb="Video and sound" tab
-   text @33,220.5,122.01,19 t="Video and sound"
+  listitem #nav-actions @21,78,182,32 lb="Buttons and menus" tab
+   text @33,84.5,136.57,19 t="Buttons and menus"
+  listitem #nav-controls @21,112,182,32 lb="Form controls" tab
+   text @33,118.5,97.77,19 t="Form controls"
+  listitem #nav-feedback @21,146,182,32 lb="Feedback" tab
+   text @33,152.5,69.49,19 t="Feedback"
+  listitem #nav-shell @21,180,182,32 lb="Containers and shell" tab
+   text @33,186.5,144.73,19 t="Containers and shell"
+  listitem #nav-chat @21,214,182,32 lb="Chat" tab
+   text @33,220.5,33.16,19 t="Chat"
+  listitem #nav-media @21,248,182,32 lb="Video and sound" tab
+   text @33,254.5,122.01,19 t="Video and sound"
  generic #page-media @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,31 t="Video and sound"
@@ -44,15 +46,15 @@ generic @0,0,1100,900
      text #media-note @249,452,486,16 t="FullWindow(false)"
      text @249,480,486,32 t="Space or K plays, the arrows seek and set the volume, M mutes, F fills the window."
    generic @768,86,312,443
-    generic @768,86,270,150
+    generic @768,86,270,149
      heading @785,103,236,19 t="Microphone"
-     generic @785,134,236,85
-      generic @785,134,236,37
-       image @785,143.5,18,18 deco
-       button #record @811,134,58.98,37 lb="Stop" tab
-        text @824,143,32.98,19 t="Stop"
-      progressbar #level @785,183,236,8 lb="Input level"
-       generic #level:fill @785,183,188.8,8
-       generic @973.8,183,47.2,8
-      text #mic-note @785,203,236,16 t="Recording"
+     generic @785,134,236,84
+      generic @785,134,236,36
+       image @785,143,18,18 deco
+       button #record @811,134,62.95,36 lb="Stop" tab
+        text @828,144,28.95,16 t="Stop"
+      progressbar #level @785,182,236,8 lb="Input level"
+       generic #level:fill @785,182,188.8,8
+       generic @973.8,182,47.2,8
+      text #mic-note @785,202,236,16 t="Recording"
  group #toasts @1084,884,0,0 lb="Notifications"

@@ -398,6 +398,7 @@ impl<S: 'static> Scene for Runtime<S> {
         [
             Runtime::spell_delay(self),
             Runtime::tip_delay(self),
+            Runtime::submenu_delay(self),
             Runtime::timer_delay(self),
             Runtime::media_delay(self),
         ]

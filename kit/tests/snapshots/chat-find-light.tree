@@ -2,30 +2,32 @@ generic @0,0,1100,1000
  list #sidebar @12,12,200,976 lb="Pages"
   generic @21,21,182,54
    text @33,33,158,30 t="weft kit"
-  listitem #nav-controls @21,77,182,32 lb="Form controls" tab
-   text @33,84,94.99,18 t="Form controls"
-  listitem #nav-feedback @21,111,182,32 lb="Feedback" tab
-   text @33,118,67.09,18 t="Feedback"
-  listitem #nav-shell @21,145,182,32 lb="Containers and shell" tab
-   text @33,152,139.35,18 t="Containers and shell"
-  listitem #nav-chat @21,179,182,32 lb="Chat" tab
-   text @33,186,33.84,18 t="Chat"
-  listitem #nav-media @21,213,182,32 lb="Video and sound" tab
-   text @33,220,115.06,18 t="Video and sound"
+  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
+   text @33,84,132.54,18 t="Buttons and menus"
+  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
+   text @33,118,94.99,18 t="Form controls"
+  listitem #nav-feedback @21,145,182,32 lb="Feedback" tab
+   text @33,152,67.09,18 t="Feedback"
+  listitem #nav-shell @21,179,182,32 lb="Containers and shell" tab
+   text @33,186,139.35,18 t="Containers and shell"
+  listitem #nav-chat @21,213,182,32 lb="Chat" tab
+   text @33,220,33.84,18 t="Chat"
+  listitem #nav-media @21,247,182,32 lb="Video and sound" tab
+   text @33,254,115.06,18 t="Video and sound"
  generic #page-chat @224,12,864,976
   generic @232,20,848,48
    heading @232,20,848,30 t="Chat"
    text @232,50,848,18 t="A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
   generic @232,84,560,572
    generic #chat-findbar @232,84,560,54
-    textbox #chat-find @241,94,257.63,34 lb="Find in conversation" v="cafe" ph="Find in conversation" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
-    text #chat-find-count @506.63,103,41.53,16 t="1 of 30"
-    button #chat-find-prev @556.16,93,86.61,36 lb="Previous" tab
-     text @569.16,102,60.61,18 t="Previous"
-    button #chat-find-next @650.77,93,58.66,36 lb="Next" tab
-     text @663.77,102,32.66,18 t="Next"
-    button #chat-find-close @717.43,93,65.57,36 lb="Close" tab
-     text @730.43,102,39.57,18 t="Close"
+    textbox #chat-find @241,94,246.95,34 lb="Find in conversation" v="cafe" ph="Find in conversation" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+    text #chat-find-count @495.95,103,41.53,16 t="1 of 30"
+    button #chat-find-prev @545.49,93,88.64,36 lb="Previous" tab
+     text @562.49,103,54.64,16 t="Previous"
+    button #chat-find-next @642.13,93,63.36,36 lb="Next" tab
+     text @659.13,103,29.36,16 t="Next"
+    button #chat-find-close @713.49,93,69.51,36 lb="Close" tab
+     text @730.49,103,35.51,16 t="Close"
    generic @232,150,560,400
     generic #chat-scroll @233,151,558,398 sc=0,0,0,4564
      list #chat-list @233,151,554.26,4962 ls=80,0,19
@@ -112,7 +114,7 @@ generic @0,0,1100,1000
    group #composer @232,562,560,46 lb="Message"
     textbox #composer:field @233,563,558,44 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
    generic @232,620,560,36
-    button #chat-attach @232,620,109.54,36 lb="Attach a file" tab
-     text @245,629,83.54,18 t="Attach a file"
-    text #chat-readout @353.54,630,154.78,16 t="80 messages, 0 files sent"
+    button #chat-attach @232,620,109.51,36 lb="Attach a file" tab
+     text @249,630,75.51,16 t="Attach a file"
+    text #chat-readout @353.51,630,154.78,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"

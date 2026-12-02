@@ -93,7 +93,7 @@ pub fn media(s: &Kit, cx: &Cx) -> El<Kit> {
                     )
                     .child(
                         button(
-                            t,
+                            cx,
                             "record",
                             if active { "Stop" } else { "Record" },
                             move |_| {},

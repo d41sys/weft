@@ -1,12 +1,13 @@
 //! The application and the system around its windows: notifications that answer, a secret in the
 //! credential store, how the app starts and ends, the Dock menu and the window's chrome.
 
-use weft::{Align, Cx, DEFAULT_INSET, Notification, Role, Theme, col, row, text, text_field};
+use weft::{Align, Cx, DEFAULT_INSET, Notification, Role, col, row, text, text_field};
 
 use crate::Gallery;
 use crate::kit::{Kind, View, button, caption, section, switch};
 
-pub fn notifications(s: &Gallery, t: &Theme) -> View {
+pub fn notifications(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     section(
         t,
         "Notifications",
@@ -17,7 +18,7 @@ pub fn notifications(s: &Gallery, t: &Theme) -> View {
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
-                        t,
+                        cx,
                         "notify",
                         "Post one",
                         Kind::Primary,
@@ -32,16 +33,21 @@ pub fn notifications(s: &Gallery, t: &Theme) -> View {
                         },
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "ask-permission",
                         "Ask to allow",
                         Kind::Secondary,
                         false,
                         |_, a| a.request_notification_permission(),
                     ))
-                    .child(button(t, "badge", "Badge 3", Kind::Quiet, false, |_, a| {
-                        a.set_badge("3")
-                    })),
+                    .child(button(
+                        cx,
+                        "badge",
+                        "Badge 3",
+                        Kind::Quiet,
+                        false,
+                        |_, a| a.set_badge("3"),
+                    )),
             )
             .child(
                 text(s.inbox.clone())
@@ -63,7 +69,8 @@ pub fn notifications(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-pub fn secrets(s: &Gallery, t: &Theme) -> View {
+pub fn secrets(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     section(
         t,
         "Secrets",
@@ -83,7 +90,7 @@ pub fn secrets(s: &Gallery, t: &Theme) -> View {
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
-                        t,
+                        cx,
                         "secret-keep",
                         "Keep",
                         Kind::Primary,
@@ -101,7 +108,7 @@ pub fn secrets(s: &Gallery, t: &Theme) -> View {
                         },
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "secret-read",
                         "Read back",
                         Kind::Secondary,
@@ -109,7 +116,7 @@ pub fn secrets(s: &Gallery, t: &Theme) -> View {
                         |_, a| a.credential_get("read", "weft-gallery", "demo"),
                     ))
                     .child(button(
-                        t,
+                        cx,
                         "secret-forget",
                         "Forget",
                         Kind::Quiet,
@@ -131,7 +138,8 @@ pub fn secrets(s: &Gallery, t: &Theme) -> View {
     )
 }
 
-pub fn lifecycle(s: &Gallery, t: &Theme) -> View {
+pub fn lifecycle(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
     section(
         t,
         "Starting and ending",
@@ -141,7 +149,7 @@ pub fn lifecycle(s: &Gallery, t: &Theme) -> View {
                 row()
                     .gap(t.spacing.s3)
                     .align(Align::Center)
-                    .child(switch(t, "unsaved", "Unsaved work", s.unsaved, |s, _| {
+                    .child(switch(cx, "unsaved", "Unsaved work", s.unsaved, |s, _| {
                         s.unsaved = !s.unsaved
                     }))
                     .child(
@@ -181,7 +189,7 @@ pub fn lifecycle(s: &Gallery, t: &Theme) -> View {
                 row()
                     .gap(t.spacing.s3)
                     .align(Align::Center)
-                    .child(switch(t, "login", "Launch at login", s.login, |s, a| {
+                    .child(switch(cx, "login", "Launch at login", s.login, |s, a| {
                         s.login = !s.login;
                         a.set_launch_at_login(s.login);
                     }))
@@ -222,7 +230,7 @@ pub fn chrome(s: &Gallery, cx: &Cx) -> View {
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
-                        t,
+                        cx,
                         "open-chrome",
                         if open { "Close it" } else { "Open the window" },
                         Kind::Secondary,

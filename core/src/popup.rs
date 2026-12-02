@@ -3,6 +3,7 @@
 
 use std::rc::Rc;
 
+use crate::a11y::Popup;
 use crate::act::Act;
 use crate::cx::Cx;
 use crate::el::{Align, El, Key, KeyEvent, Role, col, el, row, text};
@@ -10,17 +11,24 @@ use crate::icon::{Builtin, icon};
 use crate::nav::Nav;
 use crate::overlay::overlay;
 use crate::place::{Cross, Placement, Side};
+use crate::strings::key;
 use weft_base::{Color, Point, Rect};
 
 type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
 
-/// One line of a [`menu`].
+/// One line of a [`menu`]: a command, a choice that is on or off, a group's heading, a line
+/// between groups, or the door of a submenu.
 pub struct MenuItem<S> {
     label: String,
     shortcut: Option<String>,
     checked: Option<bool>,
     disabled: bool,
     separator: bool,
+    heading: bool,
+    icon: Option<Builtin>,
+    badge: Option<String>,
+    danger: bool,
+    submenu: Option<Vec<MenuItem<S>>>,
     on_press: Option<Action<S>>,
 }
 
@@ -32,6 +40,11 @@ impl<S> MenuItem<S> {
             checked: None,
             disabled: false,
             separator: false,
+            heading: false,
+            icon: None,
+            badge: None,
+            danger: false,
+            submenu: None,
             on_press: None,
         }
     }
@@ -41,6 +54,15 @@ impl<S> MenuItem<S> {
         MenuItem {
             separator: true,
             ..MenuItem::new("")
+        }
+    }
+
+    /// The name of the group of items that follows: quiet words that take no focus and do
+    /// nothing.
+    pub fn heading(label: impl Into<String>) -> MenuItem<S> {
+        MenuItem {
+            heading: true,
+            ..MenuItem::new(label)
         }
     }
 
@@ -63,6 +85,36 @@ impl<S> MenuItem<S> {
         self
     }
 
+    /// A picture before the words. Every item of the menu has the room for one when any has it,
+    /// so the words line up.
+    pub fn icon(mut self, glyph: Builtin) -> MenuItem<S> {
+        self.icon = Some(glyph);
+        self
+    }
+
+    /// A small count or tag after the words (`3`, `New`). Tools hear it after the label.
+    pub fn badge(mut self, text: impl Into<String>) -> MenuItem<S> {
+        self.badge = Some(text.into());
+        self
+    }
+
+    /// The item does something that cannot be taken back (delete, sign out): its words are in the
+    /// danger colour, and it is lit in it when it has the focus.
+    pub fn danger(mut self, danger: bool) -> MenuItem<S> {
+        self.danger = danger;
+        self
+    }
+
+    /// The item opens a submenu of `items`, beside the menu: with the pointer after it has rested
+    /// on the item for `Motion::submenu_delay`, and with Right (Left when laid out right to left),
+    /// Enter or Space. In the submenu Left and Escape close it, and the arrow keys go through its
+    /// items. A press on one of them closes the whole menu, as in the menu itself. The item's own
+    /// `on_press` is not used.
+    pub fn submenu(mut self, items: Vec<MenuItem<S>>) -> MenuItem<S> {
+        self.submenu = Some(items);
+        self
+    }
+
     /// A disabled item is shown dimmed, takes no focus and does nothing.
     pub fn disabled(mut self, disabled: bool) -> MenuItem<S> {
         self.disabled = disabled;
@@ -77,6 +129,11 @@ impl<S> MenuItem<S> {
     pub fn on_press_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> MenuItem<S> {
         self.on_press = Some(Rc::new(handler));
         self
+    }
+
+    /// Whether the item can take the focus.
+    fn focusable(&self) -> bool {
+        !self.separator && !self.heading && !self.disabled
     }
 }
 
@@ -174,11 +231,11 @@ pub(crate) fn menu_at<S: 'static>(
     items: Vec<MenuItem<S>>,
     close: Rc<dyn Fn(&mut S, &mut Act)>,
 ) -> El<S> {
-    let t = cx.theme();
     let list = overlay()
         .key(key.clone())
         .role(Role::Menu)
-        .arrow_nav(Nav::Vertical);
+        .arrow_nav(Nav::Vertical)
+        .press_through(true);
     let list = match opens {
         Opens::Under(anchor) => list
             .anchor(anchor)
@@ -192,12 +249,25 @@ pub(crate) fn menu_at<S: 'static>(
     };
     let shut = Rc::clone(&close);
     let list = list.on_dismiss_with(move |s, a| shut(s, a));
-    let mut panel = panel::<S>(cx);
-    let mut have_check = false;
+    list.child(menu_panel(cx, key.as_str(), items, &close))
+}
+
+/// The room a menu item's picture has, so that the words line up whether or not any item has
+/// one.
+const ICON_SLOT: f32 = 16.0;
+
+/// The panel of one level of a menu: the items of `items`, keyed `<prefix>:<n>`, with the
+/// submenus they open written inside them.
+fn menu_panel<S: 'static>(
+    cx: &Cx,
+    prefix: &str,
+    items: Vec<MenuItem<S>>,
+    close: &Rc<dyn Fn(&mut S, &mut Act)>,
+) -> El<S> {
+    let t = cx.theme();
+    let have_check = items.iter().any(|i| i.checked == Some(true));
+    let have_icon = items.iter().any(|i| i.icon.is_some());
     let mut shown = Vec::new();
-    for item in &items {
-        have_check |= item.checked == Some(true);
-    }
     for (i, item) in items.into_iter().enumerate() {
         if item.separator {
             shown.push(
@@ -207,13 +277,44 @@ pub(crate) fn menu_at<S: 'static>(
             );
             continue;
         }
-        let ikey = format!("{}:{i}", key.as_str());
-        let mut row = line::<S>(cx, &ikey, Role::MenuItem, &item.label).disabled(item.disabled);
-        let on = cx.is_focused(&ikey);
+        if item.heading {
+            shown.push(
+                text(item.label)
+                    .role(Role::Heading)
+                    .pad_xy(t.spacing.s3, t.spacing.s1)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.semibold)
+                    .color(t.colors.text_muted),
+            );
+            continue;
+        }
+        let ikey = format!("{prefix}:{i}");
+        let sub_key = format!("{ikey}:sub");
+        let has_sub = item.submenu.is_some();
+        let first = item.submenu.as_ref().and_then(|subs| {
+            subs.iter()
+                .position(MenuItem::focusable)
+                .map(|j| Key::from(format!("{sub_key}:{j}")))
+        });
+        let on = cx.is_focused(&ikey) || (has_sub && cx.focus_within(&sub_key));
+        let name = match &item.badge {
+            Some(b) => cx.format(key::LABEL_STATUS, &[("label", &item.label), ("status", b)]),
+            None => item.label.clone(),
+        };
+        let accent = if item.danger {
+            t.colors.danger
+        } else {
+            t.colors.accent
+        };
+        let mut row = line::<S>(cx, &ikey, Role::MenuItem, &name)
+            .disabled(item.disabled)
+            .fill(if on { accent } else { Color::TRANSPARENT });
         let ink = if on {
             t.colors.on_accent
         } else if item.disabled {
             t.colors.text_faint
+        } else if item.danger {
+            t.colors.danger
         } else {
             t.colors.text_strong
         };
@@ -225,12 +326,38 @@ pub(crate) fn menu_at<S: 'static>(
             };
             row = row.child(mark.w(CHECK_SLOT).h(CHECK_SLOT));
         }
+        if have_icon {
+            let glyph = match item.icon {
+                Some(g) => icon(g).size(ICON_SLOT - 2.0).color(ink).el(),
+                None => el(),
+            };
+            row = row.child(glyph.w(ICON_SLOT).h(ICON_SLOT));
+        }
         row = row.child(
             text(item.label.clone())
                 .font_size(t.text.menu)
                 .color(ink)
                 .grow(1.0),
         );
+        if let Some(badge) = item.badge {
+            row = row.child(
+                text(badge)
+                    .pad_xy(t.spacing.s2, 1.0)
+                    .radius(t.radii.pill)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.medium)
+                    .color(if on {
+                        t.colors.on_accent
+                    } else {
+                        t.colors.text_muted
+                    })
+                    .fill(if on {
+                        t.colors.on_accent.with_alpha(0.22)
+                    } else {
+                        t.colors.line
+                    }),
+            );
+        }
         if let Some(chord) = item.shortcut {
             row = row.child(text(chord).font_size(t.text.menu).color(if on {
                 t.colors.on_accent
@@ -238,37 +365,105 @@ pub(crate) fn menu_at<S: 'static>(
                 t.colors.text_muted
             }));
         }
+        if has_sub {
+            row = row.child(
+                icon(Builtin::ChevronRight)
+                    .size(12.0)
+                    .color(if on {
+                        t.colors.on_accent
+                    } else {
+                        t.colors.text_muted
+                    })
+                    .el(),
+            );
+        }
         if let Some(checked) = item.checked {
             row = row.role(Role::MenuItem).checked(checked);
         }
         if !item.disabled {
-            let hover_key = ikey.clone();
+            let hover_key = Key::from(ikey.clone());
             row = row.on_hover_with(move |_, a, over| {
                 if over {
-                    a.focus(hover_key.as_str());
+                    a.menu_hover(hover_key.clone(), has_sub);
                 }
             });
         }
-        let shut = Rc::clone(&close);
-        let action = item.on_press;
-        row = row.on_press_with(move |s, a| {
-            shut(s, a);
-            if let Some(h) = &action {
-                h(s, a);
-            }
-        });
+        if let Some(subs) = item.submenu {
+            let open_key = Key::from(ikey.clone());
+            let back = Key::from(ikey.clone());
+            let go = first.clone();
+            row = row
+                .has_popup(Popup::Menu)
+                .expanded(false)
+                .on_key_with(move |_, a, ev| {
+                    let m = ev.mods;
+                    let forward = if a.rtl() { "ArrowLeft" } else { "ArrowRight" };
+                    if ev.key != forward || m.shift || m.ctrl || m.alt || m.cmd {
+                        return false;
+                    }
+                    a.menu_open(open_key.clone(), go.clone());
+                    true
+                });
+            let go = first.clone();
+            let open_key = Key::from(ikey.clone());
+            row = row.on_press_with(move |_, a| a.menu_open(open_key.clone(), go.clone()));
+            let panel = menu_panel(cx, &sub_key, subs, close);
+            row = row.child(
+                overlay()
+                    .key(sub_key.as_str())
+                    .role(Role::Menu)
+                    .label(item.label)
+                    .submenu_of(ikey.as_str())
+                    .arrow_nav(Nav::Vertical)
+                    .anchor(ikey.as_str())
+                    .placement(
+                        Placement::default()
+                            .side(Side::End)
+                            .cross(Cross::Start)
+                            .gap(2.0),
+                    )
+                    .on_key_with(move |_, a, ev| {
+                        let m = ev.mods;
+                        let backward = if a.rtl() { "ArrowRight" } else { "ArrowLeft" };
+                        let plain = !(m.shift || m.ctrl || m.alt || m.cmd);
+                        if plain && (ev.key == backward || ev.key == "Escape") {
+                            a.menu_close(back.clone(), true);
+                            return true;
+                        }
+                        false
+                    })
+                    .child(panel),
+            );
+        } else {
+            let shut = Rc::clone(close);
+            let action = item.on_press;
+            row = row.on_press_with(move |s, a| {
+                shut(s, a);
+                if let Some(h) = &action {
+                    h(s, a);
+                }
+            });
+        }
         shown.push(row);
     }
-    panel = panel.children(shown);
-    list.child(panel)
+    panel::<S>(cx).children(shown)
 }
 
-/// One choice of a [`select`]: its text, and whether it can be chosen. A `&str` or a `String`
-/// stands for an option that can.
+/// One line of a [`select`]: an option, with its text and whether it can be chosen (a `&str` or a
+/// `String` stands for an option that can), or a group's heading or a separator, which are
+/// shown between the options and cannot be chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SelectOption {
     label: String,
     disabled: bool,
+    kind: SelectKind,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SelectKind {
+    Option,
+    Heading,
+    Separator,
 }
 
 impl SelectOption {
@@ -276,6 +471,24 @@ impl SelectOption {
         SelectOption {
             label: label.into(),
             disabled: false,
+            kind: SelectKind::Option,
+        }
+    }
+
+    /// The name of a group: a line of small words over the options that follow it. It takes no
+    /// focus and cannot be chosen, but it still counts as a place in the list.
+    pub fn heading(label: impl Into<String>) -> SelectOption {
+        SelectOption {
+            kind: SelectKind::Heading,
+            ..SelectOption::new(label)
+        }
+    }
+
+    /// A line between groups. Like a heading, it is a place in the list that cannot be chosen.
+    pub fn separator() -> SelectOption {
+        SelectOption {
+            kind: SelectKind::Separator,
+            ..SelectOption::new("")
         }
     }
 
@@ -390,6 +603,28 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
         }
         let mut rows = Vec::new();
         for (i, option) in options.iter().enumerate() {
+            match option.kind {
+                SelectKind::Separator => {
+                    rows.push(
+                        col()
+                            .pad_xy(0.0, t.spacing.s1)
+                            .child(el().role(Role::Separator).h(1.0).fill(t.colors.line)),
+                    );
+                    continue;
+                }
+                SelectKind::Heading => {
+                    rows.push(
+                        text(option.label.clone())
+                            .role(Role::Heading)
+                            .pad_xy(t.spacing.s3, t.spacing.s1)
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.semibold)
+                            .color(t.colors.text_muted),
+                    );
+                    continue;
+                }
+                SelectKind::Option => {}
+            }
             let okey = format!("{list_key}:{i}");
             let on = cx.is_focused(&okey);
             let ink = if on {

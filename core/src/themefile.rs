@@ -337,6 +337,7 @@ fn set(theme: &mut Theme, path: &str, value: &str) -> Result<(), String> {
         "motion.normal" => num!(t.motion.normal),
         "motion.slow" => num!(t.motion.slow),
         "motion.tooltip_delay" => num!(t.motion.tooltip_delay),
+        "motion.submenu_delay" => num!(t.motion.submenu_delay),
         "scrollbar.width" => num!(t.scrollbar.width),
         "scrollbar.width_active" => num!(t.scrollbar.width_active),
         "scrollbar.inset" => num!(t.scrollbar.inset),

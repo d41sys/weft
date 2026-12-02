@@ -1,18 +1,21 @@
 //! One function for each page of the gallery; each returns the body under the page's title.
 
+mod actions;
 mod chat;
 mod controls;
 mod feedback;
 mod media;
 mod shell;
 
+pub use actions::{actions, files};
 pub use chat::{Msg, chat, conversation, open_find};
 pub use controls::controls;
 pub use feedback::{feedback, toasts};
 pub use media::{full_window, media};
 pub use shell::{shell, shell_overlays};
 
-use weft::{Align, Color, Cursor, El, Role, Theme, col, row, text};
+use weft::{Color, Cx, El, Role, Theme, col, text};
+use weft_kit::{Button, ButtonVariant};
 
 use crate::Kit;
 
@@ -57,30 +60,12 @@ pub fn readout(t: &Theme, key: &str, words: String) -> El<Kit> {
         .color(t.colors.text_muted)
 }
 
-/// A plain button, as an app would draw its own: words on a raised box.
-pub fn button(t: &Theme, key: &str, label: &str, f: impl Fn(&mut Kit) + 'static) -> El<Kit> {
-    let c = &t.colors;
-    row()
-        .key(key)
-        .role(Role::Button)
-        .label(label)
-        .pad_xy(t.spacing.s3, t.spacing.s2)
-        .radius(t.radii.medium)
-        .fill(c.raised)
-        .border(1.0, c.line_strong)
-        .hover_fill(hover(t))
-        .pressed_fill(c.line)
-        .align(Align::Center)
-        .cursor(Cursor::Pointer)
-        .focusable()
-        .focus_ring(c.focus_ring)
-        .on_press(f)
-        .child(
-            text(label)
-                .font_size(t.text.md.size)
-                .weight(t.text.weight.medium)
-                .color(c.text_strong),
-        )
+/// A plain button: the kit's secondary button, pressed to run `f`.
+pub fn button(cx: &Cx, key: &str, label: &str, f: impl Fn(&mut Kit) + 'static) -> El<Kit> {
+    Button::new(key, label)
+        .variant(ButtonVariant::Secondary)
+        .on_press(move |s, _| f(s))
+        .build(cx)
 }
 
 /// A text field in the look of the page's inputs.
