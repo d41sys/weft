@@ -3,6 +3,8 @@
 //!
 //! These draw with the machine's GPU; on one with none they say so and pass.
 
+#![cfg(not(target_family = "wasm"))]
+
 use weft_base::{BlendMode, Color, Radii, Rect, Size, Transform};
 use weft_gfx::{Cmd, DisplayList, Layer, Paint, Renderer};
 use weft_text::FontSystem;
