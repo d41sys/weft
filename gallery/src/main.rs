@@ -43,12 +43,13 @@ pub enum Page {
     Spelling,
     Overlays,
     Files,
+    Media,
     Rtl,
     Settings,
 }
 
 impl Page {
-    pub const ALL: [Page; 19] = [
+    pub const ALL: [Page; 20] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -66,6 +67,7 @@ impl Page {
         Page::Spelling,
         Page::Overlays,
         Page::Files,
+        Page::Media,
         Page::Rtl,
         Page::Settings,
     ];
@@ -89,6 +91,7 @@ impl Page {
             Page::Spelling => "Spelling",
             Page::Overlays => "Overlays",
             Page::Files => "Files",
+            Page::Media => "Video and sound",
             Page::Rtl => "Right to left",
             Page::Settings => "System settings",
         }
@@ -115,6 +118,7 @@ impl Page {
             Page::Spelling => "spelling",
             Page::Overlays => "overlays",
             Page::Files => "files",
+            Page::Media => "media",
             Page::Rtl => "rtl",
             Page::Settings => "settings",
         }
@@ -168,6 +172,9 @@ impl Page {
             }
             Page::Files => {
                 "Dropped files, panels, links, shortcuts, windows, notifications, secrets, quitting and chrome."
+            }
+            Page::Media => {
+                "A video drawn as textures, a short sound, and the microphone with a level meter and its permission."
             }
             Page::Rtl => {
                 "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
@@ -319,6 +326,11 @@ pub struct Gallery {
     pub dock_note: String,
     /// Files: the chrome window.
     pub chrome: weft::Window<chrome::Chrome>,
+    /// Media: the clip and the tone, which are bundled with the gallery, and what the last
+    /// recording said.
+    pub clip: weft::Video,
+    pub tone: weft::Sound,
+    pub mic_note: String,
 }
 
 /// What a link in a document does: the page says which it was.
@@ -483,6 +495,10 @@ impl Gallery {
             login: false,
             dock_note: "Dock menu: New Note".into(),
             chrome: chrome::window(),
+            clip: weft::Video::from_bytes(include_bytes!("../assets/sample.mp4").to_vec(), "mp4")
+                .captions("Tiếng Việt", "vi", pages::VIETNAMESE_CAPTIONS),
+            tone: weft::Sound::from_bytes(include_bytes!("../assets/tone.wav").to_vec(), "wav"),
+            mic_note: "Nothing recorded yet".into(),
         }
     }
 
@@ -621,6 +637,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Spelling => pages::spelling(s, t),
         Page::Overlays => pages::overlays(s, cx),
         Page::Files => pages::files(s, cx),
+        Page::Media => pages::media(s, cx),
         Page::Rtl => pages::rtl(s, cx),
         Page::Settings => pages::settings(cx),
     };
@@ -726,6 +743,19 @@ fn setup(rt: &mut weft::Runtime<Gallery>) {
     rt.set_dock_menu(dock_menu);
     system(rt);
     rt.set_catalogs(pages::catalogs());
+    rt.on_recording(|s: &mut Gallery, _, ev| {
+        s.mic_note = match ev {
+            weft::RecordingEvent::Permission(p) => format!("Microphone: {p:?}"),
+            weft::RecordingEvent::Started => "Recording".to_string(),
+            weft::RecordingEvent::Finished(r) => format!(
+                "Recorded {} ({}, {} KB)",
+                weft::format_time(r.duration),
+                r.extension,
+                r.data.len().div_ceil(1024)
+            ),
+            weft::RecordingEvent::Failed(e) => format!("Not recorded: {e}"),
+        };
+    });
     rt.on_file_choice(|s: &mut Gallery, _, choice| {
         s.chosen = match choice.paths.first() {
             Some(path) => format!(

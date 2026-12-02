@@ -532,6 +532,7 @@ fn the_poster_is_drawn_until_the_first_frame_and_then_the_video() {
         width: 2,
         height: 2,
         data: [255, 0, 0, 255].repeat(4),
+        space: Default::default(),
     };
     let mut rt = started(Some(Picture::from_bytes(weft_gfx::encode_png(&red))));
     assert!(rt.wait_for_pictures(std::time::Duration::from_secs(10)));
