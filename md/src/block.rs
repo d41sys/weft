@@ -7,8 +7,8 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use pulldown_cmark::{
-    Alignment, BrokenLink, CodeBlockKind, CowStr, Event, HeadingLevel, LinkType, Options, Parser,
-    Tag, TagEnd,
+    Alignment, BlockQuoteKind, BrokenLink, CodeBlockKind, CowStr, Event, HeadingLevel, LinkType,
+    Options, Parser, Tag, TagEnd,
 };
 
 use crate::highlight::{Lang, Run as Colour};
@@ -25,6 +25,8 @@ pub const CODE: u8 = 8;
 pub const IMAGE: u8 = 16;
 /// A formula written in line (`$x^2$`): set in the serif, with the signs Unicode has.
 pub const MATH: u8 = 32;
+/// A footnote's mark: its label, small and raised, in the colour of a link and not a link.
+pub const FOOTNOTE: u8 = 64;
 
 /// Some text that looks one way.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -75,6 +77,11 @@ pub enum Block {
     Para(Vec<Run>),
     Heading(u8, Vec<Run>),
     Quote(Vec<Block>),
+    /// A quote that begins with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or
+    /// `[!CAUTION]`: a panel with a mark and a name, and the blocks of the quote.
+    Callout(Callout, Vec<Block>),
+    /// The text of a footnote (`[^1]: ...`), under the label it is named by.
+    Footnote(String, Vec<Block>),
     List {
         start: Option<u64>,
         tight: bool,
@@ -91,6 +98,41 @@ pub enum Block {
     Math(String),
     /// A fenced `mermaid` block that is a diagram this reads, with the text it was made from.
     Diagram(DiagramBlock),
+}
+
+/// The kinds of callout (also called an admonition).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Callout {
+    Note,
+    Tip,
+    Important,
+    Warning,
+    Caution,
+}
+
+impl Callout {
+    fn of(kind: BlockQuoteKind) -> Callout {
+        match kind {
+            BlockQuoteKind::Note => Callout::Note,
+            BlockQuoteKind::Tip => Callout::Tip,
+            BlockQuoteKind::Important => Callout::Important,
+            BlockQuoteKind::Warning => Callout::Warning,
+            BlockQuoteKind::Caution => Callout::Caution,
+        }
+    }
+}
+
+/// What a footnote's label is written as: a number in small raised digits, any other label in
+/// brackets.
+pub fn footnote_mark(label: &str) -> String {
+    if !label.is_empty() && label.chars().all(|c| c.is_ascii_digit()) {
+        label
+            .chars()
+            .map(|c| ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'][(c as u8 - b'0') as usize])
+            .collect()
+    } else {
+        format!("[{label}]")
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -145,7 +187,9 @@ pub fn parse(
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_STRIKETHROUGH
         | Options::ENABLE_TASKLISTS
-        | Options::ENABLE_MATH;
+        | Options::ENABLE_MATH
+        | Options::ENABLE_GFM
+        | Options::ENABLE_FOOTNOTES;
     let known = refs.0.clone();
     let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
     let mut b = Builder::new(colour, soft_breaks, src);
@@ -197,7 +241,9 @@ fn resolver<'a>(
 pub fn pictures(block: &Block, out: &mut Vec<Rc<str>>) {
     match block {
         Block::Image(i) => out.push(Rc::clone(&i.src)),
-        Block::Quote(blocks) => blocks.iter().for_each(|b| pictures(b, out)),
+        Block::Quote(blocks) | Block::Callout(_, blocks) | Block::Footnote(_, blocks) => {
+            blocks.iter().for_each(|b| pictures(b, out))
+        }
         Block::List { items, .. } => items
             .iter()
             .flat_map(|i| &i.blocks)
@@ -206,11 +252,41 @@ pub fn pictures(block: &Block, out: &mut Vec<Rc<str>>) {
     }
 }
 
+/// The addresses of the links in a block or in the blocks inside it, in the order they are read
+/// (an address may come more than once).
+pub fn links(block: &Block, out: &mut Vec<Rc<str>>) {
+    let runs = |runs: &[Run], out: &mut Vec<Rc<str>>| {
+        out.extend(
+            runs.iter()
+                .filter(|r| r.flags & IMAGE == 0)
+                .filter_map(|r| r.link.clone()),
+        );
+    };
+    match block {
+        Block::Para(r) | Block::Heading(_, r) => runs(r, out),
+        Block::Quote(blocks) | Block::Callout(_, blocks) | Block::Footnote(_, blocks) => {
+            blocks.iter().for_each(|b| links(b, out))
+        }
+        Block::List { items, .. } => items
+            .iter()
+            .flat_map(|i| &i.blocks)
+            .for_each(|b| links(b, out)),
+        Block::Table(t) => {
+            for cell in t.head.iter().chain(t.rows.iter().flatten()) {
+                runs(cell, out);
+            }
+        }
+        _ => {}
+    }
+}
+
 /// Moves the places that blocks inside this one name from the start of the text to the start of
 /// the block.
 fn rebase(block: &mut Block, start: usize) {
     match block {
-        Block::Quote(blocks) => blocks.iter_mut().for_each(|b| rebase(b, start)),
+        Block::Quote(blocks) | Block::Callout(_, blocks) | Block::Footnote(_, blocks) => {
+            blocks.iter_mut().for_each(|b| rebase(b, start))
+        }
         Block::List { items, .. } => {
             for item in items {
                 if let Some(at) = &mut item.task_at {
@@ -225,7 +301,8 @@ fn rebase(block: &mut Block, start: usize) {
 
 /// The blocks being made: each container is a frame until it ends.
 enum Frame {
-    Quote(Vec<Block>),
+    Quote(Option<Callout>, Vec<Block>),
+    Footnote(String, Vec<Block>),
     List {
         start: Option<u64>,
         loose: bool,
@@ -343,7 +420,9 @@ impl<'c, 'f> Builder<'c, 'f> {
     /// Puts a finished block where it goes: into the container being made, or the document.
     fn put(&mut self, block: Block) {
         match self.frames.last_mut() {
-            Some(Frame::Quote(blocks)) | Some(Frame::Item { blocks, .. }) => blocks.push(block),
+            Some(Frame::Quote(_, blocks))
+            | Some(Frame::Footnote(_, blocks))
+            | Some(Frame::Item { blocks, .. }) => blocks.push(block),
             Some(Frame::List { .. }) => {
                 // A block straight in a list, which only a flattened item leaves; it is an
                 // item of its own.
@@ -465,7 +544,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                     self.put(Block::Math(t.trim().to_string()));
                 }
             }
-            Event::FootnoteReference(t) => self.text(&t, 0),
+            Event::FootnoteReference(t) => self.text(&footnote_mark(&t), FOOTNOTE),
         }
     }
 
@@ -491,10 +570,11 @@ impl<'c, 'f> Builder<'c, 'f> {
                     HeadingLevel::H6 => 6,
                 });
             }
-            Tag::BlockQuote(_) => {
+            Tag::BlockQuote(kind) => {
                 self.flush();
                 if self.container() {
-                    self.frames.push(Frame::Quote(Vec::new()));
+                    self.frames
+                        .push(Frame::Quote(kind.map(Callout::of), Vec::new()));
                 }
             }
             Tag::CodeBlock(kind) => {
@@ -569,8 +649,14 @@ impl<'c, 'f> Builder<'c, 'f> {
             Tag::Image { dest_url, .. } => {
                 self.image = Some((String::new(), Rc::from(dest_url.as_ref())));
             }
-            Tag::FootnoteDefinition(_)
-            | Tag::DefinitionList
+            Tag::FootnoteDefinition(label) => {
+                self.flush();
+                if self.container() {
+                    self.frames
+                        .push(Frame::Footnote(label.to_string(), Vec::new()));
+                }
+            }
+            Tag::DefinitionList
             | Tag::DefinitionListTitle
             | Tag::DefinitionListDefinition
             | Tag::MetadataBlock(_)
@@ -625,8 +711,19 @@ impl<'c, 'f> Builder<'c, 'f> {
                 self.flush();
                 if self.flat > 0 {
                     self.flat -= 1;
-                } else if let Some(Frame::Quote(blocks)) = self.frames.pop() {
-                    self.put(Block::Quote(blocks));
+                } else if let Some(Frame::Quote(kind, blocks)) = self.frames.pop() {
+                    self.put(match kind {
+                        Some(kind) => Block::Callout(kind, blocks),
+                        None => Block::Quote(blocks),
+                    });
+                }
+            }
+            TagEnd::FootnoteDefinition => {
+                self.flush();
+                if self.flat > 0 {
+                    self.flat -= 1;
+                } else if let Some(Frame::Footnote(label, blocks)) = self.frames.pop() {
+                    self.put(Block::Footnote(label, blocks));
                 }
             }
             TagEnd::CodeBlock => {
@@ -747,8 +844,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                     }
                 }
             }
-            TagEnd::FootnoteDefinition
-            | TagEnd::DefinitionList
+            TagEnd::DefinitionList
             | TagEnd::DefinitionListTitle
             | TagEnd::DefinitionListDefinition
             | TagEnd::MetadataBlock(_)

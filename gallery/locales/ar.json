@@ -34,5 +34,10 @@
   "markdown.code": "شيفرة",
   "markdown.image": "صورة",
   "markdown.image_alt": "صورة: {alt}",
+  "markdown.note": "ملاحظة",
+  "markdown.tip": "نصيحة",
+  "markdown.important": "مهم",
+  "markdown.warning": "تحذير",
+  "markdown.caution": "احذر",
   "kit.label_status": "{label}، {status}"
 }

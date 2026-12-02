@@ -344,8 +344,6 @@ fn participants_are_made_by_what_is_said_and_autonumber_numbers_it() {
 #[test]
 fn text_that_is_not_read_stays_the_code_block() {
     for src in [
-        "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85",
-        "gantt\n  title A",
         "flowchart TD\n  A --> B\n  this is not a statement",
         "flowchart TD\n  A@{ shape: rect } --> B",
         "flowchart XX\n  A --> B",
@@ -551,4 +549,67 @@ fn a_chain_of_a_hundred_nodes_and_a_wide_fan_are_laid_out() {
     let t = tree_of(&format!("flowchart TD\n{fan}"));
     let (first, last) = (el(&t, "md/b1/n1"), el(&t, "md/b1/n60"));
     assert!((first.1 - last.1).abs() < 0.5 && last.0 > first.0 + 60.0 * 40.0);
+}
+
+#[test]
+fn five_more_diagram_families_parse_and_place_native_elements() {
+    for (src, label) in [
+        (
+            "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Busy: start",
+            "Idle",
+        ),
+        (
+            "classDiagram\n  class Animal {\n    +name: String\n  }\n  Animal <|-- Dog",
+            "Animal",
+        ),
+        ("erDiagram\n  CUSTOMER ||--o{ ORDER : places", "CUSTOMER"),
+        ("pie\n  title Pets\n  \"Dogs\" : 4\n  \"Cats\" : 2", "Dogs"),
+        (
+            "gantt\n  title Work\n  dateFormat YYYY-MM-DD\n  section Build\n  Task: 2026-01-01, 3d",
+            "Task",
+        ),
+        ("timeline\n  title History\n  2026 : Released", "2026"),
+    ] {
+        let t = tree_of(src);
+        assert!(!has(&t, "md/b1/code"), "{src}: {t}");
+        assert!(
+            texts(find(&t, "md/b1").unwrap()).join(" ").contains(label),
+            "{src}: {t}"
+        );
+        let b = el(&t, "md/b1");
+        assert!(b.2 > 0.0 && b.3 > 0.0, "{src}: {b:?}");
+    }
+}
+
+#[test]
+fn unsupported_or_incomplete_new_diagrams_remain_code() {
+    for src in [
+        "stateDiagram-v2\n  Idle -->",
+        "classDiagram\n  class A {",
+        "erDiagram\n  A ??? B : unknown",
+        "pie\n  \"A\" : -1",
+        "gantt\n  Task:",
+        "timeline\n  2026 :",
+    ] {
+        let t = tree_of(src);
+        assert!(has(&t, "md/b1/code"), "{src}: {t}");
+    }
+}
+
+#[test]
+fn extra_diagram_geometry_uses_values_dates_and_sequence() {
+    let t =
+        tree_of("gantt\n  dateFormat YYYY-MM-DD\n  Short: 2026-01-01, 2d\n  Later: 2026-01-05, 5d");
+    let a = el(&t, "md/b1/bar0");
+    let b = el(&t, "md/b1/bar1");
+    assert!(
+        b.0 > right(a) && b.2 > a.2,
+        "date offset and duration: {a:?} {b:?}"
+    );
+    let t = tree_of("pie\n  A: 1\n  B: 3");
+    assert!(has(&t, "md/b1/slice0") && has(&t, "md/b1/slice1"));
+    let t = tree_of("timeline\n  2025: First\n  2026: Second");
+    assert!(el(&t, "md/b1/marker1").0 > el(&t, "md/b1/marker0").0);
+    let t = tree_of("stateDiagram-v2\n  A --> B: go");
+    assert!(el(&t, "md/b1/node1").0 > el(&t, "md/b1/node0").0);
 }

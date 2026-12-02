@@ -7,12 +7,21 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, CopySep, Cursor, Edges, El, ImageFit, LinkHover, Margin, Picture,
-    PictureState, Role, Span, TextAlign, Theme, col, el, icon, image, rich, row, span, text,
+    PictureState, Role, Span, TextAlign, Theme, col, el, icon, image, inline_image, rich, row,
+    span, text,
 };
 
-use crate::block::{BOLD, Block, CODE, IMAGE, ITALIC, ImageBlock, Item, MATH, Run, STRIKE};
+use crate::block::{
+    BOLD, Block, CODE, Callout, FOOTNOTE, IMAGE, ITALIC, ImageBlock, Item, MATH, Run, STRIKE,
+};
 use crate::style::{MdStyle, Quote};
-use crate::{code, table};
+use crate::{callout, code, table};
+
+/// How wide and high the small picture before a link is, in px.
+const FAVICON: f32 = 14.0;
+
+/// The small pictures that are shown before links, by the address of the link.
+pub(crate) type Favicons = HashMap<Rc<str>, Picture>;
 
 /// What a message's options say, shared by every block of it.
 pub(crate) struct Opts<S> {
@@ -23,6 +32,8 @@ pub(crate) struct Opts<S> {
     pub on_task: Option<Rc<dyn Fn(&mut S, &mut Act, TaskToggle)>>,
     /// Turns the address of a picture into the picture to show, or says no.
     pub on_image: Option<Rc<dyn Fn(&str) -> Option<Picture>>>,
+    /// Turns the address of a link into the small picture shown before its text, or says no.
+    pub on_favicon: Option<Rc<dyn Fn(&str) -> Option<Picture>>>,
     pub image_max_height: Option<f32>,
     pub wrap_code: bool,
     pub code_max_height: Option<f32>,
@@ -52,6 +63,7 @@ impl<S> Clone for Opts<S> {
             on_link_hover: self.on_link_hover.clone(),
             on_task: self.on_task.clone(),
             on_image: self.on_image.clone(),
+            on_favicon: self.on_favicon.clone(),
             image_max_height: self.image_max_height,
             wrap_code: self.wrap_code,
             code_max_height: self.code_max_height,
@@ -70,6 +82,7 @@ pub(crate) struct Words {
     pub code: String,
     pub image: String,
     pub image_alt: String,
+    pub callouts: [String; 5],
     /// How the numbers of an ordered list are written.
     pub formats: weft::Formats,
 }
@@ -85,6 +98,14 @@ impl Words {
             code: strings.get(key::CODE).to_string(),
             image: strings.get(key::IMAGE).to_string(),
             image_alt: strings.get(key::IMAGE_ALT).to_string(),
+            callouts: [
+                key::CALLOUT_NOTE,
+                key::CALLOUT_TIP,
+                key::CALLOUT_IMPORTANT,
+                key::CALLOUT_WARNING,
+                key::CALLOUT_CAUTION,
+            ]
+            .map(|k| strings.get(k).to_string()),
         }
     }
 
@@ -96,6 +117,11 @@ impl Words {
         } else {
             self.image_alt.replace("{alt}", alt)
         }
+    }
+
+    /// What a kind of callout is named, as the table has it.
+    pub fn callout(&self, kind: Callout) -> &str {
+        &self.callouts[kind as usize]
     }
 }
 
@@ -115,6 +141,9 @@ pub(crate) struct Ctx<'a, S> {
     /// Where the block starts in the message's text.
     pub base: usize,
     pub pics: &'a Pictures,
+    /// The small pictures the app shows before links, by the address of the link, for the
+    /// links of the block whose picture is not known to have failed.
+    pub favicons: &'a Favicons,
 }
 
 impl<'a, S> Ctx<'a, S> {
@@ -124,6 +153,7 @@ impl<'a, S> Ctx<'a, S> {
         opts: &'a Opts<S>,
         base: usize,
         pics: &'a Pictures,
+        favicons: &'a Favicons,
     ) -> Ctx<'a, S> {
         Ctx {
             t,
@@ -133,10 +163,11 @@ impl<'a, S> Ctx<'a, S> {
             depth: 0,
             base,
             pics,
+            favicons,
         }
     }
 
-    fn nested(&self, ink: weft::Color) -> Ctx<'a, S> {
+    pub(crate) fn nested(&self, ink: weft::Color) -> Ctx<'a, S> {
         Ctx {
             t: self.t,
             w: self.w,
@@ -145,6 +176,7 @@ impl<'a, S> Ctx<'a, S> {
             depth: self.depth + 1,
             base: self.base,
             pics: self.pics,
+            favicons: self.favicons,
         }
     }
 }
@@ -152,40 +184,54 @@ impl<'a, S> Ctx<'a, S> {
 /// The spans of some runs at a text size.
 pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
     let t = cx.t;
-    runs.iter()
-        .map(|r| {
-            let mut s = span(r.text.as_str());
-            if r.flags & BOLD != 0 {
-                s = s.weight(t.text.weight.bold);
-            }
-            if r.flags & ITALIC != 0 {
-                s = s.italic();
-            }
-            if r.flags & STRIKE != 0 {
-                s = s.strikethrough();
-            }
-            if r.flags & MATH != 0 {
-                s = s.serif();
-            }
-            if r.flags & CODE != 0 {
-                s = s
-                    .mono()
-                    .size(size - 1.0)
-                    .color(t.code.plain)
-                    .background(t.code.surface);
-            }
-            if r.flags & IMAGE != 0 {
-                // The run holds the description; what stands for the picture is the table's.
-                s = span(cx.w.picture(&r.text))
-                    .color(t.colors.text_muted)
-                    .background(t.colors.sunken);
-            }
-            if let Some(url) = &r.link {
-                s = s.color(t.colors.accent).underline().link(url.as_ref());
-            }
-            s
-        })
-        .collect()
+    let mut out = Vec::with_capacity(runs.len());
+    let mut last: Option<&Rc<str>> = None;
+    for r in runs {
+        // The small picture of the site, before the first run of a link.
+        if let Some(url) = &r.link
+            && r.flags & IMAGE == 0
+            && last != Some(url)
+            && let Some(pic) = cx.favicons.get(url)
+        {
+            out.push(inline_image(pic, FAVICON, FAVICON).link(url.as_ref()));
+            out.push(span("\u{2009}"));
+        }
+        last = r.link.as_ref();
+        let mut s = span(r.text.as_str());
+        if r.flags & BOLD != 0 {
+            s = s.weight(t.text.weight.bold);
+        }
+        if r.flags & ITALIC != 0 {
+            s = s.italic();
+        }
+        if r.flags & STRIKE != 0 {
+            s = s.strikethrough();
+        }
+        if r.flags & MATH != 0 {
+            s = s.serif();
+        }
+        if r.flags & FOOTNOTE != 0 {
+            s = s.color(t.colors.accent);
+        }
+        if r.flags & CODE != 0 {
+            s = s
+                .mono()
+                .size(size - 1.0)
+                .color(t.code.plain)
+                .background(t.code.surface);
+        }
+        if r.flags & IMAGE != 0 {
+            // The run holds the description; what stands for the picture is the table's.
+            s = span(cx.w.picture(&r.text))
+                .color(t.colors.text_muted)
+                .background(t.colors.sunken);
+        }
+        if let Some(url) = &r.link {
+            s = s.color(t.colors.accent).underline().link(url.as_ref());
+        }
+        out.push(s);
+    }
+    out
 }
 
 fn has_link(runs: &[Run]) -> bool {
@@ -235,9 +281,14 @@ pub(crate) fn align_of(a: crate::block::Align) -> TextAlign {
 pub(crate) fn top<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
     let e = block(b, key, cx);
     match (cx.opts.readable_width, b) {
-        (Some(w), Block::Para(_) | Block::Heading(..) | Block::Quote(_) | Block::List { .. }) => {
-            e.max_w(w)
-        }
+        (
+            Some(w),
+            Block::Para(_)
+            | Block::Heading(..)
+            | Block::Quote(_)
+            | Block::Callout(..)
+            | Block::List { .. },
+        ) => e.max_w(w),
         _ => e,
     }
 }
@@ -256,6 +307,8 @@ pub(crate) fn block<S: 'static>(b: &Block, key: String, cx: &Ctx<S>) -> El<S> {
         }
         Block::Heading(level, runs) => heading(*level, runs, key, cx),
         Block::Quote(blocks) => quote(blocks, key, cx),
+        Block::Callout(kind, blocks) => callout::callout(*kind, blocks, key, cx),
+        Block::Footnote(label, blocks) => callout::footnote(label, blocks, key, cx),
         Block::List {
             start,
             tight,
@@ -413,7 +466,7 @@ fn quote_box<S: 'static>(body: El<S>, key: String, soft: bool, cx: &Ctx<S>) -> E
 }
 
 /// Blocks one under the other, named `<key>/<n>`. With `after`, a copy puts that between them.
-fn stack<S: 'static>(
+pub(crate) fn stack<S: 'static>(
     blocks: &[Block],
     key: &str,
     cx: &Ctx<S>,
@@ -469,7 +522,7 @@ fn list<S: 'static>(
 }
 
 /// The room a block's blocks take in a box that has them as its body: all that is left.
-fn as_body<S: 'static>(e: El<S>, key: &str) -> El<S> {
+pub(crate) fn as_body<S: 'static>(e: El<S>, key: &str) -> El<S> {
     e.key(format!("{key}/body")).w(0.0).grow(1.0)
 }
 

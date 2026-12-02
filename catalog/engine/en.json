@@ -22,5 +22,10 @@
   "markdown.code": "code",
   "markdown.image": "Image",
   "markdown.image_alt": "Image: {alt}",
+  "markdown.note": "Note",
+  "markdown.tip": "Tip",
+  "markdown.important": "Important",
+  "markdown.warning": "Warning",
+  "markdown.caution": "Caution",
   "kit.label_status": "{label}, {status}"
 }

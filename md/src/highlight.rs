@@ -86,6 +86,8 @@ enum Engine {
     Ini,
     Dockerfile,
     Makefile,
+    Latex,
+    Http,
 }
 
 /// One row of the table of languages.
@@ -175,6 +177,37 @@ languages! {
     MySql: "MySQL", ["mysql", "mariadb"], Engine::Code(&langs::MYSQL);
     TSql: "T-SQL", ["tsql", "t-sql", "mssql", "sqlserver"], Engine::Code(&langs::TSQL);
     PlSql: "PL/SQL", ["plsql", "oracle", "oraclesql"], Engine::Code(&langs::PLSQL);
+    Assembly: "Assembly", ["asm", "nasm", "x86asm", "assembly", "gas", "masm", "arm", "armasm"], Engine::Code(&langs::ASSEMBLY);
+    Groovy: "Groovy", ["groovy", "gradle", "gvy"], Engine::Code(&langs::GROOVY);
+    Lisp: "Lisp", ["lisp", "commonlisp", "cl", "elisp", "emacs-lisp", "el"], Engine::Code(&langs::LISP);
+    Scheme: "Scheme", ["scheme", "scm", "racket", "rkt"], Engine::Code(&langs::SCHEME);
+    Erlang: "Erlang", ["erlang", "erl", "hrl"], Engine::Code(&langs::ERLANG);
+    Elm: "Elm", ["elm"], Engine::Code(&langs::ELM);
+    Fortran: "Fortran", ["fortran", "f90", "f95", "f03", "f08"], Engine::Code(&langs::FORTRAN);
+    Pascal: "Pascal", ["pascal", "pas", "delphi", "freepascal"], Engine::Code(&langs::PASCAL);
+    VisualBasic: "Visual Basic", ["vb", "vbnet", "vb.net", "vba", "vbscript", "vbs", "visualbasic"], Engine::Code(&langs::VISUAL_BASIC);
+    Matlab: "MATLAB", ["matlab", "octave"], Engine::Code(&langs::MATLAB);
+    Verilog: "Verilog", ["verilog", "systemverilog", "sv", "vh"], Engine::Code(&langs::VERILOG);
+    Vhdl: "VHDL", ["vhdl", "vhd"], Engine::Code(&langs::VHDL);
+    CMake: "CMake", ["cmake", "cmakelists"], Engine::Code(&langs::CMAKE);
+    Nginx: "Nginx", ["nginx", "nginxconf"], Engine::Code(&langs::NGINX);
+    Batch: "Batch", ["batch", "bat", "cmd", "dos"], Engine::Code(&langs::BATCH);
+    Awk: "AWK", ["awk", "gawk"], Engine::Code(&langs::AWK);
+    Solidity: "Solidity", ["solidity", "sol"], Engine::Code(&langs::SOLIDITY);
+    Wat: "WebAssembly", ["wat", "wast", "wasm", "webassembly"], Engine::Code(&langs::WAT);
+    Latex: "LaTeX", ["latex", "tex", "sty"], Engine::Latex;
+    Crystal: "Crystal", ["crystal", "cr"], Engine::Code(&langs::CRYSTAL);
+    Nim: "Nim", ["nim", "nimrod"], Engine::Code(&langs::NIM);
+    DLang: "D", ["d", "dlang"], Engine::Code(&langs::DLANG);
+    CoffeeScript: "CoffeeScript", ["coffeescript", "coffee", "litcoffee"], Engine::Code(&langs::COFFEESCRIPT);
+    Glsl: "GLSL", ["glsl", "frag", "vert"], Engine::Code(&langs::GLSL);
+    Hlsl: "HLSL", ["hlsl", "fx"], Engine::Code(&langs::HLSL);
+    Wgsl: "WGSL", ["wgsl"], Engine::Code(&langs::WGSL);
+    Cuda: "CUDA", ["cuda", "cu", "cuh"], Engine::Code(&langs::CUDA);
+    Cypher: "Cypher", ["cypher", "neo4j"], Engine::Code(&langs::CYPHER);
+    Http: "HTTP", ["http", "https"], Engine::Http;
+    Starlark: "Starlark", ["starlark", "bzl", "bazel"], Engine::Code(&langs::STARLARK);
+    Template: "Template", ["jinja", "jinja2", "j2", "twig", "liquid", "handlebars", "hbs", "mustache", "njk", "nunjucks", "django", "erb", "ejs"], Engine::Html;
 }
 
 impl Lang {
@@ -262,6 +295,8 @@ pub fn tokenize(lang: Lang, line: &str, state: State) -> (Vec<Token>, State) {
         Engine::Ini => langs::ini(&mut lx, state),
         Engine::Dockerfile => langs::dockerfile(&mut lx, state),
         Engine::Makefile => langs::makefile(&mut lx, state),
+        Engine::Latex => langs::latex(&mut lx, state),
+        Engine::Http => langs::http(&mut lx, state),
     };
     (lx.out, end)
 }

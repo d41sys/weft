@@ -12,7 +12,9 @@ use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use std::rc::Rc;
 
-use weft::{Act, Cx, El, Key, LinkHover, Picture, PictureState, Prose, Theme, col, memo};
+use weft::{
+    Act, Cx, El, Key, LinkHover, Picture, PictureState, Prose, Side, Theme, col, memo, overlay,
+};
 
 use crate::block::{self, Block, Item, Refs};
 use crate::highlight::{Highlighter, Lang, Run};
@@ -78,6 +80,9 @@ pub struct Markdown<S> {
     /// The table's words the blocks were last built with.
     words: RefCell<Option<Rc<view::Words>>>,
     looks: Cell<u64>,
+    /// Builds the card that opens over a link the pointer rests on (`on_link_preview`).
+    #[allow(clippy::type_complexity)]
+    preview: Option<Rc<dyn Fn(&LinkHover) -> Option<El<S>>>>,
     /// The prose tokens this message is drawn with in place of the theme's own.
     prose: Option<Prose>,
     /// The message takes a new height over the theme's gentle spring (on, the default), or at
@@ -112,6 +117,7 @@ impl<S> Markdown<S> {
                 on_link_hover: None,
                 on_task: None,
                 on_image: None,
+                on_favicon: None,
                 image_max_height: None,
                 wrap_code: false,
                 code_max_height: None,
@@ -122,6 +128,7 @@ impl<S> Markdown<S> {
             theme: RefCell::new(None),
             words: RefCell::new(None),
             looks: Cell::new(0),
+            preview: None,
             prose: None,
             ease: true,
         }
@@ -236,6 +243,31 @@ impl<S> Markdown<S> {
             let text = self.src.to_string();
             self.reparse_with(&text);
         }
+    }
+
+    /// Shows a small picture before each link of the text (the site's icon): `f` gets the address
+    /// of a link as it is written and returns the [`Picture`] to show, or `None` for a link
+    /// that has none. Nothing is fetched by the message: the hook is where an address is
+    /// reduced to a host and the icon for it is looked up or loaded. As with `on_image`, `f`
+    /// is run each time the message is viewed, for each link in it, so it must give the same
+    /// `Picture` for the same address, and be quick. The picture is drawn 14 px high and wide in
+    /// the line, before the link's text, and is part of the link: pressing it follows it. One
+    /// that could not be read is not shown.
+    pub fn on_favicon(mut self, f: impl Fn(&str) -> Option<Picture> + 'static) -> Self {
+        self.opts.on_favicon = Some(Rc::new(f));
+        self.restyle();
+        self
+    }
+
+    /// Makes the card that [`Markdown::link_preview`] draws over a link the pointer rests on:
+    /// `f` gets the link (its address, its words and where it is drawn) and returns the content
+    /// of the card, or `None` for a link that has no preview. What the card holds (a title and
+    /// a description fetched for the address, an excerpt) is the app's. The message does not
+    /// know when the pointer is over a link: the app keeps what `on_link_hover` reports in its
+    /// state and passes it to `link_preview`.
+    pub fn on_link_preview(mut self, f: impl Fn(&LinkHover) -> Option<El<S>> + 'static) -> Self {
+        self.preview = Some(Rc::new(f));
+        self
     }
 
     /// Shows a picture that stands alone in a paragraph (`![alt](address)`) as a picture. The
@@ -525,7 +557,9 @@ impl<S> Markdown<S> {
 fn count_code(b: &Block) -> usize {
     match b {
         Block::Code(_) | Block::Diagram(_) => 1,
-        Block::Quote(blocks) => blocks.iter().map(count_code).sum(),
+        Block::Quote(blocks) | Block::Callout(_, blocks) | Block::Footnote(_, blocks) => {
+            blocks.iter().map(count_code).sum()
+        }
         Block::List { items, .. } => items
             .iter()
             .map(|i: &Item| i.blocks.iter().map(count_code).sum::<usize>())
@@ -544,28 +578,48 @@ impl<S: 'static> Markdown<S> {
         let gap = theme.prose.gap;
         let src = &self.src;
         // How far the pictures of a block have got: it is built again when that changes.
-        let pictures = |block: &Block| -> (view::Pictures, u64) {
+        let pictures = |block: &Block| -> (view::Pictures, view::Favicons, u64) {
             let mut srcs = Vec::new();
             block::pictures(block, &mut srcs);
             let mut said = view::Pictures::new();
             let mut bits = 0u64;
+            let mut read = |state: &PictureState| {
+                let n = match state {
+                    PictureState::Loading => 0,
+                    PictureState::Ready { .. } => 1,
+                    PictureState::Failed(_) => 2,
+                };
+                bits = bits.wrapping_mul(3).wrapping_add(n);
+            };
             for src in srcs {
                 let Some(pic) = opts.on_image.as_ref().and_then(|f| f(&src)) else {
                     continue;
                 };
                 let state = cx.picture(&pic);
-                bits = bits * 3
-                    + match state {
-                        PictureState::Loading => 0,
-                        PictureState::Ready { .. } => 1,
-                        PictureState::Failed(_) => 2,
-                    };
+                read(&state);
                 said.insert(src, (pic, state));
             }
-            (said, bits % 251)
+            // The small pictures before links; one that failed is left out.
+            let mut icons = view::Favicons::new();
+            if let Some(f) = &opts.on_favicon {
+                let mut urls = Vec::new();
+                block::links(block, &mut urls);
+                for url in urls {
+                    if icons.contains_key(&url) {
+                        continue;
+                    }
+                    let Some(pic) = f(&url) else { continue };
+                    let state = cx.picture(&pic);
+                    read(&state);
+                    if !matches!(state, PictureState::Failed(_)) {
+                        icons.insert(url, pic);
+                    }
+                }
+            }
+            (said, icons, bits % 251)
         };
         let make = |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
-            let (said, bits) = pictures(block);
+            let (said, icons, bits) = pictures(block);
             let version = version | bits << 32;
             let (theme, words, opts, block, k) = (
                 Rc::clone(&theme),
@@ -576,7 +630,7 @@ impl<S: 'static> Markdown<S> {
             );
             let (src, range) = (Rc::clone(src), range.clone());
             memo(key.clone(), version, move || {
-                let cx = Ctx::new(&theme, &words, &opts, range.start, &said);
+                let cx = Ctx::new(&theme, &words, &opts, range.start, &said, &icons);
                 view::top(&block, k.clone(), &cx).markdown_source(
                     Rc::clone(&src),
                     range.clone(),
@@ -605,5 +659,32 @@ impl<S: 'static> Markdown<S> {
             ));
         }
         root
+    }
+
+    /// The card of `on_link_preview` for the link the pointer is over, an overlay under the link
+    /// that the pointer goes through (it takes no press, key or focus). Put it in the app's view
+    /// while the app's state holds what `on_link_hover` last reported; `None` when there is no
+    /// link, no hook, or the hook has no card for this link.
+    pub fn link_preview(&self, cx: &Cx, hover: Option<&LinkHover>) -> Option<El<S>> {
+        let hover = hover?;
+        let card = self.preview.as_ref()?(hover)?;
+        let t = cx.theme();
+        Some(
+            overlay()
+                .key(format!("{}/preview", self.opts.key))
+                .anchor_rect(hover.rect)
+                .side(Side::Bottom)
+                .passive()
+                .child(
+                    col()
+                        .fill(t.colors.overlay)
+                        .border(1.0, t.colors.line)
+                        .radius(t.radii.medium)
+                        .shadow(t.shadows.high)
+                        .pad(t.spacing.s3)
+                        .max_w(360.0)
+                        .child(card),
+                ),
+        )
     }
 }

@@ -29,5 +29,10 @@
   "markdown.code": "mã",
   "markdown.image": "Ảnh",
   "markdown.image_alt": "Ảnh: {alt}",
+  "markdown.note": "Ghi chú",
+  "markdown.tip": "Mẹo",
+  "markdown.important": "Quan trọng",
+  "markdown.warning": "Cảnh báo",
+  "markdown.caution": "Thận trọng",
   "kit.label_status": "{label}, {status}"
 }
