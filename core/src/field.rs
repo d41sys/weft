@@ -735,6 +735,7 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
     tp.para.align = p.para.align;
     tp.para.family = p.para.family;
     tp.para.letter_spacing = p.para.letter_spacing;
+    tp.para.features = p.para.features;
     tp.para.no_wrap = !f.multiline;
     if placeholder && !f.multiline {
         tp.para.max_lines = Some(1);
@@ -786,6 +787,17 @@ pub(crate) struct Shown<'a> {
     masked: bool,
     /// The places of the text drawn as a label: the bytes they are and how long the label is.
     conceals: Vec<(Range<usize>, usize)>,
+}
+
+impl Shown<'static> {
+    /// Text that is drawn as it is, with nothing in it standing for other bytes.
+    pub(crate) fn plain(text: &str) -> Shown<'static> {
+        Shown {
+            real: Cow::Owned(text.to_string()),
+            masked: false,
+            conceals: Vec::new(),
+        }
+    }
 }
 
 impl Shown<'_> {
@@ -930,6 +942,17 @@ impl Lines {
             shown,
             page,
         }
+    }
+
+    /// Where the caret is across, at `offset`, from the left of the layout.
+    pub(crate) fn caret_x(&self, offset: usize) -> f32 {
+        self.layout.caret_rect(offset).x
+    }
+
+    /// The box of `line`, from the top left of the layout.
+    pub(crate) fn line_box(&self, line: usize) -> weft_base::Rect {
+        let l = &self.layout.lines[line.min(self.layout.lines.len().saturating_sub(1))];
+        weft_base::Rect::new(l.x, l.y, l.width, l.height)
     }
 
     fn is_wrapped(&self, line: usize) -> bool {

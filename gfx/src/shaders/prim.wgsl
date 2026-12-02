@@ -1,10 +1,16 @@
 // Instanced SDF primitives: solid/gradient fills, borders, box shadows.
 // Instance: quad (area to cover), rect (the shape), radii, six payload vec4s, mt.
-//   mt.x = kind (0 solid, 1 linear, 2 radial, 3 border, 4 shadow), mt.y = clip set,
+//   mt.x = kind (0 solid, 1 linear, 2 radial, 3 border, 4 shadow, 5 conic), mt.y = clip set,
 //   mt.z/w = gradient stop base/count (border: dash kind in z).
 //   solid:  p0 = straight colour.
 //   linear: p0 = (start.xy, dir/|dir|^2), p1 = (repeat, first, last, 0).
 //   radial: p0 = (centre.xy, 1/radius.xy), p1 as linear.
+//   conic:  p0 = (centre.xy, start angle, 0), p1 as linear.
+//   Gradients are dithered: noise of one level of 8 bits, triangular, so that a slow change of
+//   colour does not show steps.
+//   path (fs_path): quad = where the coverage mask is; the paint as above, times the mask.
+//   mask in (fs_mask_in): quad = the layer; rect = where the mask is; p0.x = 1 for the part the
+//   mask leaves instead of the part it covers.
 //   border: p0 = widths (t r b l), p1..p4 = colours (t r b l), p5 = inner radii.
 //   shadow: p0 = colour, p1 = (sigma, inset, 0, 0), p2 = element rect, p3 = element radii.
 
@@ -80,6 +86,43 @@ fn gradient(t_in: f32, base: u32, count: u32, rep: bool, first: f32, last: f32) 
         }
     }
     return stop_color(base, count - 1u);
+}
+
+fn hash_px(p: vec2<u32>) -> u32 {
+    var h = p.x * 374761393u + p.y * 668265263u;
+    h = (h ^ (h >> 13u)) * 1274126177u;
+    return h ^ (h >> 16u);
+}
+
+// A gradient colour with noise of triangular distribution and one level of 8 bits added to its
+// colour (the same for the three channels, and not to its alpha), so that what is stored in 8
+// bits has no steps. Premultiplied.
+fn dither(c: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
+    let h = hash_px(vec2<u32>(vec2<i32>(floor(p))));
+    let n = (f32(h & 0xffffu) + f32(h >> 16u)) / 65535.0 - 1.0;
+    let d = n / 255.0;
+    if c.a <= 0.0 {
+        return c;
+    }
+    return vec4<f32>(clamp(c.rgb + vec3<f32>(d), vec3<f32>(0.0), vec3<f32>(c.a)), c.a);
+}
+
+// The colour of a gradient (kind 1, 2 or 5) or a solid (0) at pixel `p`, premultiplied.
+fn paint_at(in: PO, p: vec2<f32>) -> vec4<f32> {
+    let kind = in.mt.x;
+    if kind == 0u {
+        return premul(in.p0);
+    }
+    var t = 0.0;
+    if kind == 1u {
+        t = dot(p - in.p0.xy, in.p0.zw);
+    } else if kind == 2u {
+        t = length((p - in.p0.xy) * in.p0.zw);
+    } else {
+        let d = p - in.p0.xy;
+        t = fract((atan2(d.x, -d.y) - in.p0.z) * 0.15915494);
+    }
+    return dither(gradient(t, in.mt.z, in.mt.w, in.p1.x > 0.5, in.p1.y, in.p1.z), p);
 }
 
 fn border_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32> {
@@ -208,16 +251,7 @@ fn shadow_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
         col = shadow_color(in, p, hs, ctr);
     } else {
         let cov = cov_of(sd_rrect(p - ctr, hs, in.radii));
-        var c = vec4<f32>(0.0);
-        if kind == 0u {
-            c = premul(in.p0);
-        } else if kind == 1u {
-            let t = dot(p - in.p0.xy, in.p0.zw);
-            c = gradient(t, in.mt.z, in.mt.w, in.p1.x > 0.5, in.p1.y, in.p1.z);
-        } else {
-            let t = length((p - in.p0.xy) * in.p0.zw);
-            c = gradient(t, in.mt.z, in.mt.w, in.p1.x > 0.5, in.p1.y, in.p1.z);
-        }
+        let c = paint_at(in, p);
         col = c * cov;
     }
     return col * clip_cov(p, in.mt.y);
@@ -226,4 +260,34 @@ fn shadow_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
 // Replaces the pixels (damage clear): the colour as given, no coverage, scissor-bound.
 @fragment fn fs_fill(in: PO) -> @location(0) vec4<f32> {
     return premul(in.p0);
+}
+
+@group(1) @binding(0) var mask_tex: texture_2d<f32>;
+
+fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
+    let dim = vec2<i32>(textureDimensions(mask_tex));
+    let t = vec2<i32>(floor(p - origin));
+    if t.x < 0 || t.y < 0 || t.x >= dim.x || t.y >= dim.y {
+        return 0.0;
+    }
+    return textureLoad(mask_tex, t, 0).r;
+}
+
+// A path: the paint where the mask says it is covered.
+@fragment fn fs_path(in: PO) -> @location(0) vec4<f32> {
+    let p = in.pos.xy;
+    let cov = mask_cov(in.rect.xy, p);
+    if cov <= 0.0 {
+        return vec4<f32>(0.0);
+    }
+    return paint_at(in, p) * (cov * clip_cov(p, in.mt.y));
+}
+
+// What a path leaves of a layer: the layer's pixels times the coverage (or what is not covered).
+@fragment fn fs_mask_in(in: PO) -> @location(0) vec4<f32> {
+    var cov = mask_cov(in.rect.xy, in.pos.xy);
+    if in.p0.x > 0.5 {
+        cov = 1.0 - cov;
+    }
+    return vec4<f32>(cov);
 }

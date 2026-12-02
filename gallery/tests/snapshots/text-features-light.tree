@@ -1,0 +1,182 @@
+generic @0,0,1100,1500
+ list #sidebar @12,12,208,1476 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  generic #pages @21,95,190,1353 sc=0,0,0,0 end
+   listitem #nav-layout @21,95,190,32 lb="Layout" tab
+    text @33,102.5,43.35,17 t="Layout"
+   listitem #nav-text @21,129,190,32 lb="Text" tab
+    text @33,136.5,28.51,17 t="Text"
+   listitem #nav-surfaces @21,163,190,32 lb="Surfaces" tab
+    text @33,170.5,57.37,17 t="Surfaces"
+   listitem #nav-buttons @21,197,190,32 lb="Buttons and states" tab
+    text @33,204.5,121.25,17 t="Buttons and states"
+   listitem #nav-motion @21,231,190,32 lb="Motion" tab
+    text @33,238.5,44.59,17 t="Motion"
+   listitem #nav-scrolling @21,265,190,32 lb="Scrolling" tab
+    text @33,272.5,56.04,17 t="Scrolling"
+   listitem #nav-long @21,299,190,32 lb="Long list" tab
+    text @33,306.5,54.51,17 t="Long list"
+   listitem #nav-tokens @21,333,190,32 lb="Tokens" tab
+    text @33,340.5,45.63,17 t="Tokens"
+   listitem #nav-icons @21,367,190,32 lb="Icons" tab
+    text @33,374.5,34.6,17 t="Icons"
+   listitem #nav-rich @21,401,190,32 lb="Rich text" tab
+    text @33,408.5,56.4,17 t="Rich text"
+   listitem #nav-markdown @21,435,190,32 lb="Markdown" tab
+    text @33,442.5,66.96,17 t="Markdown"
+   listitem #nav-streaming @21,469,190,32 lb="Streaming" tab
+    text @33,476.5,65.84,17 t="Streaming"
+   listitem #nav-selection @21,503,190,32 lb="Selection" tab
+    text @33,510.5,60.06,17 t="Selection"
+   listitem #nav-fields @21,537,190,32 lb="Text fields" tab
+    text @33,544.5,65.93,17 t="Text fields"
+   listitem #nav-spelling @21,571,190,32 lb="Spelling" tab
+    text @33,578.5,51.5,17 t="Spelling"
+   listitem #nav-overlays @21,605,190,32 lb="Overlays" tab
+    text @33,612.5,55.96,17 t="Overlays"
+   listitem #nav-files @21,639,190,32 lb="Files" tab
+    text @33,646.5,29.59,17 t="Files"
+   listitem #nav-rtl @21,673,190,32 lb="Right to left" tab
+    text @33,680.5,75.33,17 t="Right to left"
+   listitem #nav-settings @21,707,190,32 lb="System settings" tab
+    text @33,714.5,103.41,17 t="System settings"
+  text @21,1450,190,29 t="Tab, then the arrow keys"
+ generic #page-text @232,12,856,1476
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Text"
+   text @240,50,840,18 t="Sizes, weights, wrapping, letter spacing, the serif family and colours from the type tokens."
+  generic @240,84,840,927
+   generic @240,84,524,854
+    generic @240,84,524,194
+     heading @257,101,490,18 t="Sizes"
+     generic @257,131,490,130
+      generic @257,131,490,13
+       text @257,131,78,13 t="xs  11/16"
+       text @347,131,140.6,13 t="The quick brown fox jumps"
+      generic @257,152,490,16
+       text @257,153.5,78,13 t="sm  13/18"
+       text @347,152,162.35,16 t="The quick brown fox jumps"
+      generic @257,176,490,18
+       text @257,178.5,78,13 t="md  15/22"
+       text @347,176,183.67,18 t="The quick brown fox jumps"
+      generic @257,202,490,21
+       text @257,206,78,13 t="lg  18/26"
+       text @347,202,224.46,21 t="The quick brown fox jumps"
+      generic @257,231,490,30
+       text @257,239.5,78,13 t="xl  26/34"
+       text @347,231,322.47,30 t="The quick brown fox jumps"
+    generic @240,294,524,109
+     heading @257,311,490,18 t="Weights"
+     generic @257,341,490,45
+      generic @257,341,69.23,45
+       text @257,341,69.23,30 t="Aa Gg"
+       text @257,373,69.23,13 t="regular 400"
+      generic @350.23,341,70.65,45
+       text @350.23,341,70.65,30 t="Aa Gg"
+       text @350.23,373,70.65,13 t="medium 500"
+      generic @444.89,341,71.85,45
+       text @444.89,341,71.85,30 t="Aa Gg"
+       text @444.89,373,71.85,13 t="semibold 600"
+      generic @540.74,341,73.11,45
+       text @540.74,341,73.11,30 t="Aa Gg"
+       text @540.74,373,73.11,13 t="bold 700"
+    generic @240,419,524,251
+     heading @257,436,490,18 t="Wrapping"
+     generic @257,466,490,187
+      generic @257,466,220,139
+       generic #wrap-220 @257,466,220,122
+        text @270,479,194,96 t="Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
+       text @257,592,220,13 t="220 px wide"
+      generic @489,466,150,187
+       generic #wrap-150 @489,466,150,170
+        text @502,479,124,144 t="Text wraps to the width it is given. Layout asks for the height that width needs, so a paragraph never runs past its box and a narrower box only gets taller."
+       text @489,640,150,13 t="150 px wide"
+    generic @240,686,524,252
+     heading @257,703,490,18 t="Font features"
+     generic @257,733,490,188
+      generic @257,733,490,79
+       generic @257,733,64.01,79
+        generic #feat-prop @257,733,61.68,62
+         text @271.52,733,47.17,18 t="1,111.11"
+         text @257,755,61.68,18 t="9,090.90"
+         text @272.06,777,46.63,18 t="100.00"
+        text @257,799,64.01,13 t="proportional"
+       generic @353.01,733,71.26,79
+        generic #feat-tab @353.01,733,63.72,62
+         text @353.01,733,63.72,18 t="1,111.11"
+         text @353.01,755,63.72,18 t="9,090.90"
+         text @366.44,777,50.29,18 t="100.00"
+        text @353.01,799,71.26,13 t="tabular_nums"
+      generic @257,824,490,37
+       generic @257,824,122.86,37
+        text #feat-small @257,824,122.86,20 t="Small Capitals"
+        text @257,848,58.4,13 t="small_caps"
+       generic @411.86,824,76.47,37
+        text #feat-set @411.86,824,66.84,20 t="6 9 4 0 1"
+        text @411.86,848,76.47,13 t="stylistic_set(1)"
+       generic @520.33,824,154.5,37
+        text #feat-run @520.33,824,154.5,19 t="Total 1,111.11 of fifty"
+        text @520.33,847,121.37,13 t="in one run of a rich text"
+      text @257,873,490,48 t="tabular_nums, small_caps, no_ligatures, discretionary_ligatures and stylistic_set(n) on a text, or on one run: both text engines ask the font for them, and a face without the feature draws what it always did."
+   generic @780,84,300,927
+    generic @780,84,300,304
+     heading @797,101,266,18 t="Colours"
+     generic @797,131,266,240
+      generic @797,131,266,18
+       text @797,133.5,78,13 t="strong"
+       text @887,131,135.84,18 t="Words in this colour"
+      generic @797,157,266,18
+       text @797,159.5,78,13 t="body"
+       text @887,157,135.84,18 t="Words in this colour"
+      generic @797,183,266,18
+       text @797,185.5,78,13 t="muted"
+       text @887,183,135.84,18 t="Words in this colour"
+      generic @797,209,266,18
+       text @797,211.5,78,13 t="faint"
+       text @887,209,135.84,18 t="Words in this colour"
+      generic @797,235,266,18
+       text @797,237.5,78,13 t="accent"
+       text @887,235,135.84,18 t="Words in this colour"
+      generic @797,261,266,18
+       text @797,263.5,78,13 t="danger"
+       text @887,261,135.84,18 t="Words in this colour"
+      generic @797,287,266,18
+       text @797,289.5,78,13 t="warning"
+       text @887,287,135.84,18 t="Words in this colour"
+      generic @797,313,266,18
+       text @797,315.5,78,13 t="success"
+       text @887,313,135.84,18 t="Words in this colour"
+      text @797,339,266,32 t="Muted and faint are for what can be skipped."
+    generic @780,404,300,197
+     heading @797,421,266,18 t="Letter spacing"
+     generic @797,451,266,133
+      generic @797,451,266,13
+       text @797,451,34,13 t="+0"
+       text #track-0 @843,451,87.92,13 t="SECTION LABEL"
+      generic @797,472,266,13
+       text @797,472,34,13 t="+1"
+       text #track-1 @843,472,100.92,13 t="SECTION LABEL"
+      generic @797,493,266,13
+       text @797,493,34,13 t="+2"
+       text #track-2 @843,493,113.92,13 t="SECTION LABEL"
+      text #track-tight @797,514,266,30 t="Tight heading"
+      text @797,552,266,32 t="letter_spacing(px) on a text, or on one run of a rich text."
+    generic @780,617,300,184
+     heading @797,634,266,18 t="Serif"
+     generic @797,664,266,120
+      text #serif-sample @797,664,266,40 t="Aa Gg Rr"
+      text @797,712,266,32 t="A run in the serif family inside a line of the text family."
+      text @797,752,266,32 t="Family::Serif is the theme's family_serif: the system's."
+    generic @780,817,300,194
+     heading @797,834,266,18 t="Lines under and through"
+     generic @797,864,266,130
+      generic @797,864,266,18
+       text #line-solid @797,864,32.26,18 t="solid"
+       text #line-double @845.26,864,47,18 t="double"
+       text #line-dotted @908.26,864,45.24,18 t="dotted"
+       text #line-dashed @969.5,864,50.54,18 t="dashed"
+       text #line-wavy @1036.04,864,34.72,18 t="wavy"
+      text #line-mixed @797,890,266,32 t="A wavy red mistake, a thick dotted one, a dashed strike and a double one."
+      text @797,930,266,64 t="underline_with(Line) and strikethrough_with(Line): a style (solid, double, dotted, dashed, wavy), a colour and a thickness. A wavy line is a stroked path."

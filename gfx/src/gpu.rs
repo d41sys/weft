@@ -84,15 +84,21 @@ pub(crate) enum Pipe {
     Replace,
     Blur,
     Down,
+    /// A path's coverage mask, painted.
+    PathFill,
+    /// Multiplies what is there by a path's coverage mask (or by what the mask leaves).
+    MaskIn,
 }
 
-const PIPE_COUNT: usize = 14;
+const PIPE_COUNT: usize = 16;
 
 impl Pipe {
     /// Bytes per instance of this pipeline's vertex layout.
     pub fn stride(self) -> usize {
         match self {
-            Pipe::Prim | Pipe::Erase | Pipe::Fill => size_of::<PrimInst>(),
+            Pipe::Prim | Pipe::Erase | Pipe::Fill | Pipe::PathFill | Pipe::MaskIn => {
+                size_of::<PrimInst>()
+            }
             Pipe::GlyphMask | Pipe::GlyphColor => size_of::<GlyphInst>(),
             Pipe::Image => size_of::<ImageInst>(),
             Pipe::Normal | Pipe::Plus | Pipe::DstIn | Pipe::DstOut | Pipe::Adv | Pipe::Replace => {
@@ -339,6 +345,24 @@ impl Gpu {
                     instance_layout(160, &PRIM_ATTRS),
                     dest_out,
                 ),
+                Pipe::PathFill => make(
+                    "path fill",
+                    &layout_tex,
+                    &prim,
+                    "vs_prim",
+                    "fs_path",
+                    instance_layout(160, &PRIM_ATTRS),
+                    over,
+                ),
+                Pipe::MaskIn => make(
+                    "mask in",
+                    &layout_tex,
+                    &prim,
+                    "vs_prim",
+                    "fs_mask_in",
+                    instance_layout(160, &PRIM_ATTRS),
+                    dest_in,
+                ),
                 Pipe::Fill => make(
                     "fill",
                     &layout_prim,
@@ -464,6 +488,8 @@ impl Gpu {
             Pipe::Replace,
             Pipe::Blur,
             Pipe::Down,
+            Pipe::PathFill,
+            Pipe::MaskIn,
         ];
         debug_assert_eq!(order.len(), PIPE_COUNT);
         let pipes: Vec<wgpu::RenderPipeline> = order.iter().map(pl).collect();

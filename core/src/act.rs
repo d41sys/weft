@@ -26,6 +26,7 @@ pub(crate) enum Request {
     Scheme(SchemeChoice),
     Theme(Box<Theme>),
     ReducedMotion(bool),
+    CaretBrowsing(bool),
     Direction(Direction),
     Strings(Box<Strings>),
     Formats(Box<Formats>),
@@ -211,6 +212,11 @@ impl Act {
     /// setting is read when the window opens and when it changes; the last word is kept.
     pub fn set_reduced_motion(&mut self, reduced: bool) {
         self.requests.push(Request::ReducedMotion(reduced));
+    }
+
+    /// Turns caret browsing on or off (see `Runtime::set_caret_browsing`).
+    pub fn set_caret_browsing(&mut self, on: bool) {
+        self.requests.push(Request::CaretBrowsing(on));
     }
 
     /// Sets the direction the window is laid out in (see `Runtime::set_direction`).

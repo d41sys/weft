@@ -8,6 +8,7 @@ mod long_list;
 mod markdown;
 mod motion;
 mod overlays;
+mod paths;
 mod rich;
 mod rtl;
 mod scrolling;
@@ -31,6 +32,7 @@ pub use markdown::{
 };
 pub use motion::motion;
 pub use overlays::overlays;
+pub use paths::{clips, shapes, trims};
 pub use rich::rich_text;
 pub use rtl::{english_words, rtl};
 pub use scrolling::scrolling;

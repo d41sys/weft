@@ -38,7 +38,7 @@ fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
         r.style.italic.hash(&mut h);
         r.style.letter_spacing.to_bits().hash(&mut h);
         r.style.line_height.map(f32::to_bits).hash(&mut h);
-        r.style.tabular_nums.hash(&mut h);
+        r.style.features.hash(&mut h);
         r.style.no_break.hash(&mut h);
     }
     opts.max_width.map(f32::to_bits).hash(&mut h);

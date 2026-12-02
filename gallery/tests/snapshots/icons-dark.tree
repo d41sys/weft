@@ -47,7 +47,7 @@ generic @0,0,1100,1240
   generic @240,20,840,48
    heading @240,20,840,30 t="Icons"
    text @240,50,840,18 t="Vector icons drawn at the exact device size and tinted with the text colour."
-  generic @240,84,840,1078
+  generic @240,84,840,1396
    generic @240,84,840,267
     heading @257,101,806,18 t="The set"
     generic @257,131,806,203
@@ -241,3 +241,65 @@ generic @0,0,1100,1240
        image #ib-mode-icon @265,1089,20,20 deco
       text #ib-mode-text @305,1090,59.2,18 t="Sun, day"
      text @257,1129,806,16 t="The icon is as big as its box and takes the text colour of the button. A press on the round one swaps the glyph and eases its colour."
+   generic @240,1178,840,302
+    heading @257,1195,806,18 t="Paths"
+    generic @257,1225,806,238
+     generic @257,1225,806,91
+      generic @257,1225,74,91
+       generic @257,1225,74,74
+        image #path-nonzero @262,1230,64,64 deco trim_end=1 trim_start=0
+       text @270.24,1303,47.51,13 t="non-zero"
+      generic @343,1225,74,91
+       generic @343,1225,74,74
+        image #path-evenodd @348,1230,64,64 deco trim_end=1 trim_start=0
+       text @354.83,1303,50.34,13 t="even-odd"
+      generic @429,1225,74,91
+       generic @429,1225,74,74
+        image #path-heart @434,1230,64,64 deco trim_end=1 trim_start=0
+       text @432.66,1303,66.68,13 t="cubic curves"
+      generic @515,1225,74,91
+       generic @515,1225,74,74
+        image #path-wave @520,1230,64,64 deco trim_end=1 trim_start=0
+       text @527.17,1303,49.66,13 t="quadratic"
+      generic @601,1225,74,91
+       generic @601,1225,74,74
+        image #path-gauge @606,1230,64,64 deco trim_end=1 trim_start=0
+       text @629.78,1303,16.45,13 t="arc"
+      generic @687,1225,74,91
+       generic @687,1225,74,74
+        image #path-gradient @692,1230,64,64 deco trim_end=1 trim_start=0
+       text @702.17,1303,43.65,13 t="gradient"
+     generic @257,1328,806,91
+      generic @257,1328,74,91
+       generic @257,1328,74,74
+        image #path-dashed @262,1333,64,64 deco trim_end=1 trim_start=0
+       text @275.26,1406,37.48,13 t="dashes"
+      generic @343,1328,74,91
+       generic @343,1328,74,74
+        image #path-dotted @348,1333,64,64 deco trim_end=1 trim_start=0
+       text @368.42,1406,23.16,13 t="dots"
+      generic @429,1328,74,91
+       generic @429,1328,74,74
+        image #path-miter @434,1333,64,64 deco trim_end=1 trim_start=0
+       text @452.5,1406,27,13 t="miter"
+      generic @515,1328,74,91
+       generic @515,1328,74,74
+        image #path-round @520,1333,64,64 deco trim_end=1 trim_start=0
+       text @536.78,1406,30.44,13 t="round"
+      generic @601,1328,74,91
+       generic @601,1328,74,74
+        image #path-bevel @606,1333,64,64 deco trim_end=1 trim_start=0
+       text @623.97,1406,28.07,13 t="bevel"
+      generic @687,1328,74,91
+       generic @687,1328,74,74
+        image #path-butt @692,1333,64,64 deco trim_end=1 trim_start=0
+       text @713.29,1406,21.43,13 t="butt"
+      generic @773,1328,74,91
+       generic @773,1328,74,74
+        image #path-cap-round @778,1333,64,64 deco trim_end=1 trim_start=0
+       text @794.78,1406,30.44,13 t="round"
+      generic @859,1328,74,91
+       generic @859,1328,74,74
+        image #path-square @864,1333,64,64 deco trim_end=1 trim_start=0
+       text @878.18,1406,35.65,13 t="square"
+     text @257,1431,806,32 t="path(Path) is an element: filled with path_fill, drawn as a line with path_stroke, in the units of its view box fitted into its box, so a width is scaled with it. The two fills of the star differ where it crosses itself. A dash of no length with round caps is a dot."

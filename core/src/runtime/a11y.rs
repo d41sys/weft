@@ -46,6 +46,8 @@ struct Walk<'a, S> {
     rt: &'a Runtime<S>,
     scale: f64,
     built: Built,
+    /// Caret browsing: where the selection begins and ends, as a text and a byte in it.
+    caret: Option<((usize, usize), (usize, usize))>,
 }
 
 /// The box and the transforms of a node as the layout leaves it: motion that is on its way
@@ -419,6 +421,9 @@ impl<S: 'static> Walk<'_, S> {
         {
             self.bars(i, sc, r, &mut kids);
         }
+        if ak_role == AkRole::Label && rt.browse && kids.is_empty() {
+            kids = self.text_runs(i, r, &mut node);
+        }
         if !kids.is_empty() {
             node.set_children(kids);
         }
@@ -429,6 +434,67 @@ impl<S: 'static> Walk<'_, S> {
         self.built.exposed[i] = Some(id);
         self.built.nodes.push((id, node));
         vec![id]
+    }
+
+    /// The text runs of the text of node `i`, whose box in the window is `r`, for caret browsing:
+    /// a tool reads the text by line and finds the caret and the selection in them. The ends of
+    /// the selection are put on the node that holds the caret; one that is in another text is
+    /// at the edge of this one that is toward it.
+    fn text_runs(&mut self, i: usize, r: Rect, node: &mut Node) -> Vec<AkId> {
+        let rt = self.rt;
+        let n = &rt.nodes[i];
+        let Some(text) = n.props.text.as_deref() else {
+            return Vec::new();
+        };
+        let layout = n.text.clone();
+        let runs = a11y::runs(text, layout.as_deref());
+        let at = Point::new(
+            r.x + n.border[3] + n.padding[3],
+            r.y + n.border[0] + n.padding[0],
+        );
+        let s = self.scale as f32;
+        let mut ids = Vec::with_capacity(runs.len());
+        for (k, run) in runs.iter().enumerate() {
+            let rid = run_id(n.id, k);
+            let mut rn = Node::new(AkRole::TextRun);
+            rn.set_value(text[run.start..run.end].to_string());
+            rn.set_character_lengths(run.lengths.clone());
+            if !run.words.is_empty() {
+                rn.set_word_starts(run.words.clone());
+            }
+            match &run.geom {
+                Some(g) => {
+                    rn.set_bounds(self.bounds(Rect::new(at.x + g.x, at.y + g.y, g.w, g.h)));
+                    rn.set_character_positions(g.starts.iter().map(|v| v * s).collect::<Vec<_>>());
+                    rn.set_character_widths(g.widths.iter().map(|v| v * s).collect::<Vec<_>>());
+                }
+                None => rn.set_bounds(self.bounds(r)),
+            }
+            self.built.nodes.push((rid, rn));
+            ids.push(rid);
+        }
+        if let Some((anchor, focus)) = self.caret
+            && focus.0 == i
+            && !runs.is_empty()
+        {
+            let place = |(u, byte): (usize, usize)| {
+                let byte = match u.cmp(&i) {
+                    std::cmp::Ordering::Less => 0,
+                    std::cmp::Ordering::Equal => byte,
+                    std::cmp::Ordering::Greater => text.len(),
+                };
+                let (k, c) = a11y::locate(&runs, byte);
+                TextPosition {
+                    node: run_id(n.id, k),
+                    character_index: c,
+                }
+            };
+            node.set_text_selection(TextSelection {
+                anchor: place(anchor),
+                focus: place(focus),
+            });
+        }
+        ids
     }
 
     /// The node of a text field and its text runs.
@@ -769,6 +835,11 @@ impl<S: 'static> Runtime<S> {
                 lives: Vec::new(),
                 relations: Vec::new(),
             },
+            caret: if self.browse {
+                self.selection_ends()
+            } else {
+                None
+            },
         };
         let top = if self.nodes.is_empty() {
             Vec::new()
@@ -789,6 +860,12 @@ impl<S: 'static> Runtime<S> {
                 break;
             }
             at = self.nodes[i].parent;
+        }
+        // In caret browsing the focus is where the caret is, as the tool keeps to what it reads.
+        if let Some((_, (i, _))) = w.caret
+            && let Some(id) = w.built.exposed[i]
+        {
+            focus = id;
         }
         (w.built, focus)
     }

@@ -113,7 +113,11 @@ impl<S: 'static> Runtime<S> {
         for i in 0..n {
             let node = &self.nodes[i];
             let (inherited, away) = node.parent.map_or((false, false), |p| (ok[p], gone[p]));
-            ok[i] = node.props.selectable.unwrap_or(inherited);
+            // Caret browsing makes all of the window's text selectable.
+            ok[i] = node
+                .props
+                .selectable
+                .unwrap_or(inherited || (self.browse && node.parent.is_none()));
             // What a text has at its end is not part of what it says.
             let trailing = node.parent.is_some_and(|p| {
                 self.nodes[p].props.trailing && self.nodes[p].children.last() == Some(&i)
@@ -1050,6 +1054,14 @@ impl<S: 'static> Runtime<S> {
             _ => vec![None; self.nodes.len()],
         };
         self.selection = Some(sel);
+        // The caret of caret browsing is a mark with nothing in it.
+        let mut marks = marks;
+        if self.browse
+            && self.selection.as_ref().is_some_and(Selection::is_empty)
+            && let Some((i, b)) = self.caret_at(&flags)
+        {
+            marks[i] = Some(b..b);
+        }
         for (n, m) in self.nodes.iter_mut().zip(marks) {
             if n.selected != m {
                 n.selected = m;

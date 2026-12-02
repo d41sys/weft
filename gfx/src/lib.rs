@@ -1,6 +1,8 @@
 //! weft-gfx: the GPU renderer. Turns a `DisplayList` into pixels with wgpu
 //! (Metal): rounded rects and borders by signed distance, analytic shadows,
-//! gradients, images, a glyph atlas fed by `weft-text`, clips, and
+//! gradients (linear, radial and conic, dithered so that they do not band), paths (filled and
+//! stroked, with dashes, joins, caps and a trimmed length), images, a glyph atlas fed by
+//! `weft-text`, clips (rounded boxes, and any path), and
 //! compositing layers with opacity, transforms, blend modes, filters and
 //! backdrop filters (blur behind glass). Keeps the last frame and redraws only
 //! the damaged region.
@@ -12,7 +14,10 @@ mod atlas;
 mod damage;
 mod filters;
 mod gpu;
+mod masks;
+mod path;
 mod plan;
+pub mod raster;
 
 use std::num::NonZeroU64;
 use std::sync::Arc;
@@ -22,8 +27,11 @@ use web_time::Instant;
 use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
 use weft_text::{FontSystem, TextLayout};
 
+pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
+
 use crate::atlas::{Atlas, Images};
 use crate::gpu::{DataTex, Gpu, GrowBuf, Pool};
+use crate::masks::Masks;
 use crate::plan::{Bind, IRect, Planner, Scratch, Step};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -50,6 +58,28 @@ pub enum Paint {
         stops: Arc<[GradientStop]>,
         repeat: bool,
     },
+    /// Round `center`: the stops run once around it, clockwise, from the direction `start`
+    /// radians clockwise from straight up. `repeat` tiles the stops within the turn.
+    Conic {
+        center: Point,
+        start: f32,
+        stops: Arc<[GradientStop]>,
+        repeat: bool,
+    },
+}
+
+/// How the inside of a path is drawn.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PathFill {
+    pub paint: Paint,
+    pub rule: FillRule,
+}
+
+/// How the line of a path is drawn.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PathStroke {
+    pub paint: Paint,
+    pub stroke: Stroke,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -148,11 +178,29 @@ pub enum Cmd {
         tint: Option<Color>,
         exact: bool,
     },
+    /// A path filled and/or stroked. The path is in its own space; `transform` takes it to the
+    /// space of the commands around (the stroke's width goes with it). The fill is drawn first.
+    /// Paints are in the space of the enclosing commands, as a rectangle's are.
+    Path {
+        path: Arc<Path>,
+        transform: Transform,
+        fill: Option<PathFill>,
+        stroke: Option<PathStroke>,
+    },
     PushClip {
         rect: Rect,
         radii: Radii,
     },
     PopClip,
+    /// Everything up to the matching `PopPathClip` is seen only inside the path (outside it,
+    /// with `invert`), edges anti-aliased like a path's own.
+    PushPathClip {
+        path: Arc<Path>,
+        transform: Transform,
+        rule: FillRule,
+        invert: bool,
+    },
+    PopPathClip,
     PushLayer(Layer),
     PopLayer,
 }
@@ -237,6 +285,7 @@ pub struct Renderer {
     gpu: Gpu,
     atlas: Atlas,
     images: Images,
+    masks: Masks,
     pool: Pool,
     scratch: Scratch,
     inst_buf: GrowBuf,
@@ -265,6 +314,7 @@ impl Renderer {
             gpu: Gpu::new(device, format),
             atlas: Atlas::new(),
             images: Images::new(),
+            masks: Masks::new(),
             pool: Pool::new(),
             scratch: Scratch::new(),
             inst_buf: GrowBuf::new(device, "weft instances", wgpu::BufferUsages::VERTEX),
@@ -370,6 +420,7 @@ impl Renderer {
         queue.submit(Some(encoder.finish()));
         self.prev = Some(list.clone());
         self.images.evict(self.frame);
+        self.masks.evict(self.frame);
         self.atlas.trim(self.frame);
         self.pool.trim(self.frame);
         self.stats = FrameStats {
@@ -454,6 +505,7 @@ impl Renderer {
         queue.submit(Some(encoder.finish()));
         self.pool.free(root, self.frame);
         self.images.evict(self.frame);
+        self.masks.evict(self.frame);
         self.atlas.trim(self.frame);
         self.pool.trim(self.frame);
 
@@ -526,6 +578,7 @@ impl Renderer {
     pub fn release(&mut self) {
         self.atlas = Atlas::new();
         self.images = Images::new();
+        self.masks = Masks::new();
         self.pool = Pool::new();
         self.scratch.release();
         self.bg0 = None;
@@ -655,6 +708,7 @@ impl Renderer {
                 fonts,
                 &mut self.atlas,
                 &mut self.images,
+                &mut self.masks,
                 &mut self.pool,
                 &mut self.scratch,
                 self.frame,
@@ -802,6 +856,7 @@ impl Renderer {
                                 Bind::Image(id) => self.images.bind(id),
                                 Bind::Tex(t) => Some(&self.pool.get(t).bind),
                                 Bind::Adv(i) => Some(&self.scratch.adv[i]),
+                                Bind::Mask(k) => self.masks.bind(k),
                                 Bind::None => None,
                             };
                             let Some(bg) = bg else { continue };

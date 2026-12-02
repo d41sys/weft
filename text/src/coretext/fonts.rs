@@ -10,7 +10,7 @@ use objc2_core_foundation::*;
 use objc2_core_text::*;
 
 use super::cf::{self, Dict};
-use crate::{FontKey, TextStyle};
+use crate::{FontFeatures, FontKey, Setting, TextStyle};
 
 /// OpenType axis tags as the integers CoreText uses for variation identifiers.
 const AXIS_WGHT: i64 = 0x7767_6874;
@@ -123,7 +123,7 @@ struct ResolveKey {
     size: u32,
     weight: u16,
     italic: bool,
-    tabular: bool,
+    features: FontFeatures,
 }
 
 pub(crate) struct Fonts {
@@ -154,7 +154,7 @@ impl Fonts {
             size: style.size.to_bits(),
             weight: style.weight,
             italic: style.italic,
-            tabular: style.tabular_nums,
+            features: style.features,
         };
         if let Some(font) = self.resolved.get(&key) {
             return font.clone();
@@ -192,10 +192,12 @@ impl Fonts {
                 cf::retained_type(&*cascade),
             ));
         }
-        if style.tabular_nums {
+        if !style.features.is_none() {
+            // Letter spacing turns ligatures off with the string's own attribute, so the font
+            // is asked for what the style says, spaced or not.
             extra.push((
                 unsafe { kCTFontFeatureSettingsAttribute },
-                cf::retained_type(&*tabular_features()),
+                cf::retained_type(&*feature_settings(&style.features.settings(false))),
             ));
         }
         if !extra.is_empty() {
@@ -606,25 +608,28 @@ fn system_font(g: Generic, weight: u16, italic: bool, size: f64) -> Option<CFRet
     Some(font)
 }
 
-/// Monospaced digits as AAT (`Number Spacing`) and OpenType (`tnum`) feature settings.
-fn tabular_features() -> CFRetained<CFArray<Dict>> {
-    let aat_type = CFNumber::new_i32(6);
-    let aat_selector = CFNumber::new_i32(0);
-    let aat = cf::dict(&[
-        (
-            unsafe { kCTFontFeatureTypeIdentifierKey },
-            aat_type.as_ref(),
-        ),
-        (
-            unsafe { kCTFontFeatureSelectorIdentifierKey },
-            aat_selector.as_ref(),
-        ),
-    ]);
-    let tag = CFString::from_static_str("tnum");
-    let on = CFNumber::new_i32(1);
-    let ot = cf::dict(&[
-        (unsafe { kCTFontOpenTypeFeatureTag }, tag.as_ref()),
-        (unsafe { kCTFontOpenTypeFeatureValue }, on.as_ref()),
-    ]);
-    CFArray::from_retained_objects(&[aat, ot])
+/// Feature settings as CoreText takes them: for each, the AAT type and selector when it has
+/// one, and the OpenType tag and value, so that a font of either kind answers.
+fn feature_settings(settings: &[Setting]) -> CFRetained<CFArray<Dict>> {
+    let mut dicts: Vec<CFRetained<Dict>> = Vec::new();
+    for s in settings {
+        if let Some((kind, selector)) = s.aat {
+            let kind = CFNumber::new_i32(kind);
+            let selector = CFNumber::new_i32(selector);
+            dicts.push(cf::dict(&[
+                (unsafe { kCTFontFeatureTypeIdentifierKey }, kind.as_ref()),
+                (
+                    unsafe { kCTFontFeatureSelectorIdentifierKey },
+                    selector.as_ref(),
+                ),
+            ]));
+        }
+        let tag = CFString::from_str(std::str::from_utf8(&s.tag).expect("feature tags are ASCII"));
+        let value = CFNumber::new_i32(s.value as i32);
+        dicts.push(cf::dict(&[
+            (unsafe { kCTFontOpenTypeFeatureTag }, tag.as_ref()),
+            (unsafe { kCTFontOpenTypeFeatureValue }, value.as_ref()),
+        ]));
+    }
+    CFArray::from_retained_objects(&dicts)
 }

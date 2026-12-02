@@ -4,6 +4,8 @@
 //! scissor merge into one instanced draw. Layers render into pooled offscreen textures; a layer's
 //! parent clips are applied when it is composited, so a layer's own content starts with no clips.
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use bytemuck::{Pod, Zeroable};
@@ -15,7 +17,13 @@ use crate::filters::{self, ColorMatrix, Step as Fx};
 use crate::gpu::{
     ClipSet, CompInst, FxInst, GlyphInst, Gpu, ImageInst, MAX_CLIPS, Pipe, Pool, PrimInst,
 };
-use crate::{BorderKind, Cmd, DisplayList, GradientStop, ImageData, Layer, Paint};
+use crate::masks::Masks;
+use crate::path::Path;
+use crate::raster::{self, PixelRect};
+use crate::{
+    BorderKind, Cmd, DisplayList, FillRule, GradientStop, ImageData, Layer, Paint, PathFill,
+    PathStroke,
+};
 
 /// Integer pixel rectangle, half-open.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -93,6 +101,8 @@ pub(crate) enum Bind {
     Image(u64),
     Tex(usize),
     Adv(usize),
+    /// The coverage mask of a path, by its key.
+    Mask(u64),
 }
 
 pub(crate) struct Draw {
@@ -262,6 +272,17 @@ enum LayerKind {
     Inline,
     /// Offscreen; the index of its `PushLayer`.
     Offscreen(usize),
+    /// Offscreen, to be cut by a path's mask when it ends.
+    PathClip {
+        key: u64,
+        /// The pixels the mask covers, in the pixels of the target the clip is in.
+        mask: IRect,
+        /// Where the layer is, in the same pixels.
+        region: IRect,
+        invert: bool,
+    },
+    /// Draws straight into the parent: an inverted clip by a path that covers nothing here.
+    Nothing,
 }
 
 /// An offscreen image: texel (0, 0) sits at logical `origin`, `ts` texels per logical unit.
@@ -339,6 +360,7 @@ pub(crate) struct Planner<'a> {
     pub fonts: &'a mut FontSystem,
     pub atlas: &'a mut Atlas,
     pub images: &'a mut Images,
+    pub masks: &'a mut Masks,
     pub pool: &'a mut Pool,
     pub s: &'a mut Scratch,
     pub frame: u64,
@@ -356,6 +378,7 @@ impl<'a> Planner<'a> {
         fonts: &'a mut FontSystem,
         atlas: &'a mut Atlas,
         images: &'a mut Images,
+        masks: &'a mut Masks,
         pool: &'a mut Pool,
         s: &'a mut Scratch,
         frame: u64,
@@ -368,6 +391,7 @@ impl<'a> Planner<'a> {
             fonts,
             atlas,
             images,
+            masks,
             pool,
             s,
             frame,
@@ -436,14 +460,30 @@ impl<'a> Planner<'a> {
                     tint,
                     exact,
                 } => self.image(rect, radii, image, *opacity, tint.as_ref(), *exact),
+                Cmd::Path {
+                    path,
+                    transform,
+                    fill,
+                    stroke,
+                } => self.path(path, transform, fill.as_ref(), stroke.as_ref()),
                 Cmd::PushClip { rect, radii } => self.push_clip(rect, radii),
                 Cmd::PopClip => self.pop_clip(),
+                Cmd::PushPathClip {
+                    path,
+                    transform,
+                    rule,
+                    invert,
+                } => {
+                    if !self.push_path_clip(path, transform, *rule, *invert) {
+                        i = Self::matching_pop(&list.cmds, i);
+                    }
+                }
                 Cmd::PushLayer(l) => {
                     if !self.push_layer(i, l) {
                         i = Self::matching_pop(&list.cmds, i);
                     }
                 }
-                Cmd::PopLayer => self.pop_layer(),
+                Cmd::PopLayer | Cmd::PopPathClip => self.pop_layer(),
             }
             i += 1;
         }
@@ -454,13 +494,14 @@ impl<'a> Planner<'a> {
         self.frames.clear();
     }
 
-    /// Index of the `PopLayer` closing the `PushLayer` at `i` (the list length if unbalanced).
+    /// Index of the `PopLayer` or `PopPathClip` closing the `PushLayer` or `PushPathClip` at `i`
+    /// (the list length if unbalanced).
     fn matching_pop(cmds: &[Cmd], i: usize) -> usize {
         let mut depth = 0usize;
         for (j, c) in cmds.iter().enumerate().skip(i) {
             match c {
-                Cmd::PushLayer(_) => depth += 1,
-                Cmd::PopLayer => {
+                Cmd::PushLayer(_) | Cmd::PushPathClip { .. } => depth += 1,
+                Cmd::PopLayer | Cmd::PopPathClip => {
                     depth -= 1;
                     if depth == 0 {
                         return j;
@@ -578,7 +619,7 @@ impl<'a> Planner<'a> {
 
     fn rect(&mut self, rect: &Rect, radii: &Radii, paint: &Paint) {
         let f = self.frames.last().expect("frame stack");
-        let (scale, fo) = (f.scale, f.origin);
+        let scale = f.scale;
         let r = snap(&f.px(rect));
         if r.is_empty() || !self.visible(&r) {
             return;
@@ -589,11 +630,22 @@ impl<'a> Planner<'a> {
         inst.quad = rect4(&r);
         inst.rect = inst.quad;
         inst.radii = radii_arr(&rr);
+        if !self.paint_inst(&mut inst, paint, clip) {
+            return;
+        }
+        self.emit(Pipe::Prim, Bind::None, &inst);
+    }
+
+    /// Fills in the paint of `inst` (solid colour, or the kind and the stops of a gradient), in
+    /// the pixels of the target; false when it paints nothing.
+    fn paint_inst(&mut self, inst: &mut PrimInst, paint: &Paint, clip: u32) -> bool {
+        let f = self.frames.last().expect("frame stack");
+        let (scale, fo) = (f.scale, f.origin);
         let to_px = |p: Point| Point::new((p.x - fo.x) * scale, (p.y - fo.y) * scale);
         match paint {
             Paint::Solid(c) => {
                 if c.a <= 0.0 {
-                    return;
+                    return false;
                 }
                 inst.p[0] = col4(c);
                 inst.meta = [0, clip, 0, 0];
@@ -608,11 +660,9 @@ impl<'a> Planner<'a> {
                 let (dx, dy) = (e0.x - s0.x, e0.y - s0.y);
                 let len2 = dx * dx + dy * dy;
                 match stops.len() {
-                    0 => return,
-                    1 => self.solid_stop(&mut inst, &stops[0], clip),
-                    _ if len2 < 1e-6 => {
-                        self.solid_stop(&mut inst, stops.last().expect("stops"), clip)
-                    }
+                    0 => return false,
+                    1 => self.solid_stop(inst, &stops[0], clip),
+                    _ if len2 < 1e-6 => self.solid_stop(inst, stops.last().expect("stops"), clip),
                     _ => {
                         let (base, count, first, last) = self.push_stops(stops);
                         inst.p[0] = [s0.x, s0.y, dx / len2, dy / len2];
@@ -630,10 +680,10 @@ impl<'a> Planner<'a> {
                 let c = to_px(*center);
                 let (rx, ry) = (radius.w * scale, radius.h * scale);
                 match stops.len() {
-                    0 => return,
-                    1 => self.solid_stop(&mut inst, &stops[0], clip),
+                    0 => return false,
+                    1 => self.solid_stop(inst, &stops[0], clip),
                     _ if rx <= 0.0 || ry <= 0.0 => {
-                        self.solid_stop(&mut inst, stops.last().expect("stops"), clip)
+                        self.solid_stop(inst, stops.last().expect("stops"), clip)
                     }
                     _ => {
                         let (base, count, first, last) = self.push_stops(stops);
@@ -643,11 +693,26 @@ impl<'a> Planner<'a> {
                     }
                 }
             }
+            Paint::Conic {
+                center,
+                start,
+                stops,
+                repeat,
+            } => {
+                let c = to_px(*center);
+                match stops.len() {
+                    0 => return false,
+                    1 => self.solid_stop(inst, &stops[0], clip),
+                    _ => {
+                        let (base, count, first, last) = self.push_stops(stops);
+                        inst.p[0] = [c.x, c.y, *start, 0.0];
+                        inst.p[1] = [if *repeat { 1.0 } else { 0.0 }, first, last, 0.0];
+                        inst.meta = [5, clip, base, count];
+                    }
+                }
+            }
         }
-        if inst.meta[0] == 0 && inst.p[0][3] <= 0.0 {
-            return;
-        }
-        self.emit(Pipe::Prim, Bind::None, &inst);
+        !(inst.meta[0] == 0 && inst.p[0][3] <= 0.0)
     }
 
     fn solid_stop(&self, inst: &mut PrimInst, stop: &GradientStop, clip: u32) {
@@ -882,6 +947,250 @@ impl<'a> Planner<'a> {
         self.emit(Pipe::Image, Bind::Image(image.id), &inst);
     }
 
+    // ---- paths -------------------------------------------------------------------------------
+
+    /// The coverage mask of `key`: held already, or made by `build` (polygons in the pixels of
+    /// the target) and the rule, within `clip`. The pixels it covers; `None` if it covers none.
+    fn mask(
+        &mut self,
+        key: u64,
+        rule: FillRule,
+        clip: IRect,
+        build: impl FnOnce() -> Vec<Vec<Point>>,
+    ) -> Option<IRect> {
+        if let Some(r) = self.masks.get(key, self.frame) {
+            return r;
+        }
+        let cov = raster::rasterize(
+            &build(),
+            rule,
+            PixelRect {
+                x0: clip.x0,
+                y0: clip.y0,
+                x1: clip.x1,
+                y1: clip.y1,
+            },
+        );
+        self.masks.insert(
+            self.device,
+            self.queue,
+            self.gpu,
+            key,
+            cov.as_ref(),
+            self.frame,
+        )
+    }
+
+    /// What a path's mask depends on, besides what the caller adds: the path, how it is moved to
+    /// pixels, and where it may be seen.
+    fn mask_key(&self, tag: u8, path: &Path, xf: &Transform) -> DefaultHasher {
+        let f = self.frames.last().expect("frame stack");
+        let mut h = DefaultHasher::new();
+        tag.hash(&mut h);
+        path.hash_into(&mut h);
+        for v in xf.m {
+            v.to_bits().hash(&mut h);
+        }
+        f.origin.x.to_bits().hash(&mut h);
+        f.origin.y.to_bits().hash(&mut h);
+        f.scale.to_bits().hash(&mut h);
+        let sc = f.scissor;
+        (sc.x0, sc.y0, sc.x1, sc.y1).hash(&mut h);
+        h
+    }
+
+    /// Takes the points of a path's space to the pixels of the target.
+    fn to_px(&self, xf: &Transform) -> Transform {
+        let f = self.frames.last().expect("frame stack");
+        xf.then(&Transform::translate(-f.origin.x, -f.origin.y))
+            .then(&Transform::scale(f.scale, f.scale))
+    }
+
+    /// How fine a path's curves are flattened, in the path's own units: a tenth of a pixel.
+    fn tolerance(&self, xf: &Transform) -> f32 {
+        let f = self.frames.last().expect("frame stack");
+        let [a, b, c, d, ..] = xf.m;
+        let k = a.hypot(b).max(c.hypot(d)).max(1e-6) * f.scale;
+        0.1 / k
+    }
+
+    fn path(
+        &mut self,
+        path: &Path,
+        xf: &Transform,
+        fill: Option<&PathFill>,
+        stroke: Option<&PathStroke>,
+    ) {
+        if path.is_empty() {
+            return;
+        }
+        let f = self.frames.last().expect("frame stack");
+        let scissor = f.scissor;
+        let reach = stroke.map_or(0.0, |s| {
+            let miter = if s.stroke.join == crate::Join::Miter {
+                s.stroke.miter_limit.max(1.5)
+            } else {
+                1.5
+            };
+            s.stroke.width * 0.5 * miter
+        });
+        let [a, b, c, d, ..] = xf.m;
+        let k = a.hypot(b).max(c.hypot(d));
+        let area = f
+            .px(&xf.map_rect(&path.bounds()))
+            .outset(reach * k * f.scale + 1.0);
+        if scissor.is_empty() || !self.visible(&area) {
+            return;
+        }
+        let tol = self.tolerance(xf);
+        let px = self.to_px(xf);
+        if let Some(fill) = fill {
+            let mut h = self.mask_key(0, path, xf);
+            fill.rule.hash(&mut h);
+            let key = h.finish();
+            let polys = || {
+                path.fill_polys(tol)
+                    .into_iter()
+                    .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
+                    .collect()
+            };
+            if let Some(rect) = self.mask(key, fill.rule, scissor, polys) {
+                self.paint_mask(key, rect, &fill.paint);
+            }
+        }
+        if let Some(st) = stroke {
+            let mut h = self.mask_key(1, path, xf);
+            st.stroke.hash_into(&mut h);
+            let key = h.finish();
+            let polys = || {
+                path.stroke_polys(&st.stroke, tol)
+                    .into_iter()
+                    .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
+                    .collect()
+            };
+            if let Some(rect) = self.mask(key, FillRule::NonZero, scissor, polys) {
+                self.paint_mask(key, rect, &st.paint);
+            }
+        }
+    }
+
+    /// Paints the pixels of mask `key`, which covers `rect`.
+    fn paint_mask(&mut self, key: u64, rect: IRect, paint: &Paint) {
+        let clip = self.clip_set();
+        let mut inst = PrimInst::zeroed();
+        inst.quad = rect4(&rect.to_rect());
+        inst.rect = inst.quad;
+        if self.paint_inst(&mut inst, paint, clip) {
+            self.emit(Pipe::PathFill, Bind::Mask(key), &inst);
+        }
+    }
+
+    /// Starts a clip by a path: what follows draws into a layer that is cut by the path's mask
+    /// when the clip ends. False when nothing can be seen through it here (the commands up to its
+    /// end are skipped).
+    fn push_path_clip(
+        &mut self,
+        path: &Path,
+        xf: &Transform,
+        rule: FillRule,
+        invert: bool,
+    ) -> bool {
+        let f = self.frames.last().expect("frame stack");
+        let (origin, s, scissor) = (f.origin, f.scale, f.scissor);
+        if scissor.is_empty() {
+            return false;
+        }
+        let tol = self.tolerance(xf);
+        let px = self.to_px(xf);
+        let mut h = self.mask_key(2, path, xf);
+        rule.hash(&mut h);
+        let key = h.finish();
+        let polys = || {
+            path.fill_polys(tol)
+                .into_iter()
+                .map(|p| p.into_iter().map(|q| px.apply(q)).collect())
+                .collect()
+        };
+        let covered = self.mask(key, rule, scissor, polys);
+        let (region, mask) = match (covered, invert) {
+            (None, false) => return false,
+            (None, true) => {
+                self.kinds.push(LayerKind::Nothing);
+                return true;
+            }
+            (Some(m), false) => (m, m),
+            (Some(m), true) => (scissor, m),
+        };
+        let max = self.gpu.max_dim as i32;
+        let (w, h) = (
+            region.w().min(max as u32).max(1),
+            region.h().min(max as u32).max(1),
+        );
+        let lorigin = Point::new(
+            origin.x + region.x0 as f32 / s,
+            origin.y + region.y0 as f32 / s,
+        );
+        let tex = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
+        let mut frame = Frame::new(tex, w, h, lorigin, s, Self::full_scissor(w, h));
+        frame.clear = Some([0.0; 4]);
+        self.frames.push(frame);
+        self.kinds.push(LayerKind::PathClip {
+            key,
+            mask,
+            region,
+            invert,
+        });
+        true
+    }
+
+    fn pop_path_clip(&mut self, key: u64, mask: IRect, region: IRect, invert: bool) {
+        let mut f = self.frames.pop().expect("path clip frame");
+        Self::flush(self.s, self.pool, self.frame, &mut f);
+        // The layer's pixels are multiplied by the mask, which sits where it does in the target.
+        let (w, h) = (f.w, f.h);
+        let mut inst = PrimInst::zeroed();
+        inst.quad = [0.0, 0.0, w as f32, h as f32];
+        inst.rect = [
+            (mask.x0 - region.x0) as f32,
+            (mask.y0 - region.y0) as f32,
+            (mask.x1 - mask.x0) as f32,
+            (mask.y1 - mask.y0) as f32,
+        ];
+        inst.p[0] = [if invert { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0];
+        let mut draws = Vec::with_capacity(1);
+        push_draw(
+            &mut self.s.bytes,
+            &mut draws,
+            Pipe::MaskIn,
+            Bind::Mask(key),
+            Self::full_scissor(w, h),
+            &inst,
+        );
+        self.s.steps.push(Step::Pass {
+            target: f.tex,
+            clear: None,
+            draws,
+        });
+        let img = LayerImage {
+            tex: f.tex,
+            origin: f.origin,
+            ts: f.scale,
+            w,
+            h,
+        };
+        let plain = Layer {
+            id: 0,
+            bounds: Rect::ZERO,
+            radii: Radii::ZERO,
+            opacity: 1.0,
+            transform: Transform::IDENTITY,
+            blend: BlendMode::Normal,
+            filters: Vec::new(),
+            backdrop: Vec::new(),
+        };
+        self.composite_layer(&plain, img, None);
+    }
+
     // ---- layers ------------------------------------------------------------------------------
 
     /// Starts a layer; false when it draws nothing in the damaged area (its commands are skipped).
@@ -960,8 +1269,14 @@ impl<'a> Planner<'a> {
 
     fn pop_layer(&mut self) {
         match self.kinds.pop() {
-            None => {}
+            None | Some(LayerKind::Nothing) => {}
             Some(LayerKind::Inline) => self.pop_clip(),
+            Some(LayerKind::PathClip {
+                key,
+                mask,
+                region,
+                invert,
+            }) => self.pop_path_clip(key, mask, region, invert),
             Some(LayerKind::Offscreen(idx)) => {
                 let list = self.list;
                 let Cmd::PushLayer(l) = &list.cmds[idx] else {

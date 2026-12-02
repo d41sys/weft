@@ -28,3 +28,13 @@ snapshot text-light
 dark on
 settle
 snapshot text-dark
+
+# Font features and the styles of lines (the window is made tall to show them). The figures of
+# the tabular column are as wide as each other, which the proportional ones are not.
+dark off
+size 1100 1500
+settle
+expect line-solid h > 10
+expect line-wavy h > 10
+expect feat-prop w > 20
+snapshot text-features-light

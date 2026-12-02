@@ -47,8 +47,8 @@ generic @0,0,1100,1300
   generic @240,20,840,50
    heading @240,20,840,31 t="Surfaces"
    text @240,51,840,19 t="Fills, borders, radii (each corner its own), one shadow or several, opacity and clipping."
-  generic @240,86,840,1193
-   generic @240,86,412,921
+  generic @240,86,840,1448
+   generic @240,86,412,1031
     generic @240,86,412,127
      heading @257,103,378,19 t="Fills"
      generic @257,134,378,62
@@ -131,9 +131,9 @@ generic @0,0,1100,1300
          text @507.05,693.5,19.91,19 t="Aa"
         text @485,729,21.8,14 t="15%"
       text @257,751,378,16 t="It applies to the box and what is in it."
-    generic @240,800,412,207
+    generic @240,800,412,317
      heading @257,817,378,19 t="Gradients"
-     generic @257,848,378,142
+     generic @257,848,378,252
       generic @257,848,378,82
        generic @257,848,96,82
         generic #grad-linear @257,848,96,64
@@ -144,8 +144,15 @@ generic @0,0,1100,1300
        generic @473,848,96,82
         generic #grad-radial @473,848,96,64
         text @473,916,28.56,14 t="radial"
-      text @257,942,378,48 t="linear_gradient(angle, stops) runs clockwise from up: 0° is up, 90° to the right. radial_gradient starts at the middle and reaches the farthest corner."
-   generic @668,86,412,1193
+      generic @257,942,378,82
+       generic @257,942,96,82
+        generic #grad-conic @257,942,96,64
+        text @257,1010,28.33,14 t="conic"
+       generic @365,942,204,82
+        generic #grad-dither @365,942,204,64
+        text @365,1010,190.35,14 t="a slow gradient, 8 levels over 200 px"
+      text @257,1036,378,64 t="linear_gradient(angle, stops) runs clockwise from up: 0° is up, 90° to the right. radial_gradient starts at the middle and reaches the farthest corner; conic_gradient turns round it. All are dithered, so a slow one has no steps."
+   generic @668,86,412,1448
     generic @668,86,412,127
      heading @685,103,378,19 t="Borders"
      generic @685,134,378,62
@@ -196,85 +203,106 @@ generic @0,0,1100,1300
        generic #frame-clipped @829,594,96,64
         generic @894,599,56,56
        text @829,662,38.23,14 t="clipped"
-    generic @668,709,412,159
-     heading @685,726,378,19 t="Inset shadow"
-     generic @685,757,378,94
-      generic @685,757,378,66
-       generic @685,757,72,66
-        generic #inset-top @685,757,72,48
-        text @685,809,63.79,14 t="from the top"
-       generic @769,757,72,66
-        generic #inset-all @769,757,72,48
-        text @769,809,44.89,14 t="all round"
-       generic @853,757,72,66
-        generic #inset-and-out @853,757,72,48
-        text @853,809,65.59,14 t="inset + outer"
-      text @685,835,378,16 t="An inset shadow lies on the fill and stays inside the border."
-    generic @668,884,412,395
-     heading @685,901,378,19 t="Backdrop blur, blend, rotate and scale"
-     generic @685,932,378,330
-      generic @685,932,378,90
-       generic @685,932,144,90
-        generic @685,932,144,72
-         generic @685,932,144,72
-          generic @685,932,12,72
-          generic @697,932,12,72
-          generic @709,932,12,72
-          generic @721,932,12,72
-          generic @733,932,12,72
-          generic @745,932,12,72
-          generic @757,932,12,72
-          generic @769,932,12,72
-          generic @781,932,12,72
-          generic @793,932,12,72
-          generic @805,932,12,72
-          generic @817,932,12,72
-         generic #glass-clear @709,946,96,44
-          text @743.4,961,27.2,14 t="glass"
-        text @685,1008,36.23,14 t="no blur"
-       generic @845,932,144,90
-        generic @845,932,144,72
-         generic @845,932,144,72
-          generic @845,932,12,72
-          generic @857,932,12,72
-          generic @869,932,12,72
-          generic @881,932,12,72
-          generic @893,932,12,72
-          generic @905,932,12,72
-          generic @917,932,12,72
-          generic @929,932,12,72
-          generic @941,932,12,72
-          generic @953,932,12,72
-          generic @965,932,12,72
-          generic @977,932,12,72
-         generic #glass-blurred @869,946,96,44
-          text @903.4,961,27.2,14 t="glass"
-        text @845,1008,89.4,14 t="backdrop_blur(6)"
-      generic @685,1034,378,74
-       generic @685,1034,96,74
-        generic @685,1034,96,56
-         generic @685,1034,56,56
-         generic #blend-normal @721,1034,56,56
-        text @685,1094,35.88,14 t="normal"
-       generic @797,1034,96,74
-        generic @797,1034,96,56
-         generic @797,1034,56,56
-         generic #blend-multiply @833,1034,56,56
-        text @797,1094,40.86,14 t="multiply"
-      generic @685,1120,378,82
-       generic @685,1120,64,82
-        generic @685,1120,64,64
-         generic #turn-rotated @691.54,1131.32,50.92,41.36
-          text @705.72,1142.19,22.55,19.62 t="20°"
-        text @685,1188,51.96,14 t="rotate(20)"
-       generic @765,1120,89.71,82
-        generic @765,1120,64,64
-         generic #turn-scaled @771.8,1137.6,50.4,28.8
-          text @792.71,1146.4,8.58,11.2 t="x"
-        text @765,1188,89.71,14 t="scale_xy(1.4, 0.8)"
-       generic @870.71,1120,71.2,82
-        generic @870.71,1120,64,64
-         generic #turn-both @873.34,1124.54,58.73,54.92
-          text @884.75,1136.38,35.91,31.24 t="both"
-        text @870.71,1188,71.2,14 t="rotate + scale"
-      text @685,1214,378,48 t="A turned or scaled box is found by the pointer where it is drawn; layout does not see the transform. Blur and blend need a layer, so use them where they show."
+    generic @668,709,412,239
+     heading @685,726,378,19 t="Clip by a path"
+     generic @685,757,378,174
+      generic @685,757,378,98
+       generic @685,757,80,98
+        generic #clip-circle @685,757,80,80
+         text @700.5,789,48.99,16 t="Clipped"
+        text @685,841,28.27,14 t="circle"
+       generic @777,757,89.73,98
+        generic #clip-star @777,757,80,80
+         text @792.5,789,48.99,16 t="Clipped"
+        text @777,841,89.73,14 t="star, in view units"
+       generic @878.73,757,80,98
+        generic #clip-hole @878.73,757,80,80
+         text @894.23,789,48.99,16 t="Clipped"
+        text @878.73,841,42.33,14 t="inverted"
+       generic @970.73,757,80,98
+        generic #clip-heart @970.73,757,80,80
+         text @986.23,789,48.99,16 t="Clipped"
+        text @970.73,841,27.11,14 t="heart"
+      text @685,867,378,64 t="clip_path(path) cuts the element and all that is in it, with an edge that is anti-aliased; clip_path_in takes the path in the units of a view box stretched over the element; clip_path_inverted keeps what is outside."
+    generic @668,964,412,159
+     heading @685,981,378,19 t="Inset shadow"
+     generic @685,1012,378,94
+      generic @685,1012,378,66
+       generic @685,1012,72,66
+        generic #inset-top @685,1012,72,48
+        text @685,1064,63.79,14 t="from the top"
+       generic @769,1012,72,66
+        generic #inset-all @769,1012,72,48
+        text @769,1064,44.89,14 t="all round"
+       generic @853,1012,72,66
+        generic #inset-and-out @853,1012,72,48
+        text @853,1064,65.59,14 t="inset + outer"
+      text @685,1090,378,16 t="An inset shadow lies on the fill and stays inside the border."
+    generic @668,1139,412,395
+     heading @685,1156,378,19 t="Backdrop blur, blend, rotate and scale"
+     generic @685,1187,378,330
+      generic @685,1187,378,90
+       generic @685,1187,144,90
+        generic @685,1187,144,72
+         generic @685,1187,144,72
+          generic @685,1187,12,72
+          generic @697,1187,12,72
+          generic @709,1187,12,72
+          generic @721,1187,12,72
+          generic @733,1187,12,72
+          generic @745,1187,12,72
+          generic @757,1187,12,72
+          generic @769,1187,12,72
+          generic @781,1187,12,72
+          generic @793,1187,12,72
+          generic @805,1187,12,72
+          generic @817,1187,12,72
+         generic #glass-clear @709,1201,96,44
+          text @743.4,1216,27.2,14 t="glass"
+        text @685,1263,36.23,14 t="no blur"
+       generic @845,1187,144,90
+        generic @845,1187,144,72
+         generic @845,1187,144,72
+          generic @845,1187,12,72
+          generic @857,1187,12,72
+          generic @869,1187,12,72
+          generic @881,1187,12,72
+          generic @893,1187,12,72
+          generic @905,1187,12,72
+          generic @917,1187,12,72
+          generic @929,1187,12,72
+          generic @941,1187,12,72
+          generic @953,1187,12,72
+          generic @965,1187,12,72
+          generic @977,1187,12,72
+         generic #glass-blurred @869,1201,96,44
+          text @903.4,1216,27.2,14 t="glass"
+        text @845,1263,89.4,14 t="backdrop_blur(6)"
+      generic @685,1289,378,74
+       generic @685,1289,96,74
+        generic @685,1289,96,56
+         generic @685,1289,56,56
+         generic #blend-normal @721,1289,56,56
+        text @685,1349,35.88,14 t="normal"
+       generic @797,1289,96,74
+        generic @797,1289,96,56
+         generic @797,1289,56,56
+         generic #blend-multiply @833,1289,56,56
+        text @797,1349,40.86,14 t="multiply"
+      generic @685,1375,378,82
+       generic @685,1375,64,82
+        generic @685,1375,64,64
+         generic #turn-rotated @691.54,1386.32,50.92,41.36
+          text @705.72,1397.19,22.55,19.62 t="20°"
+        text @685,1443,51.96,14 t="rotate(20)"
+       generic @765,1375,89.71,82
+        generic @765,1375,64,64
+         generic #turn-scaled @771.8,1392.6,50.4,28.8
+          text @792.71,1401.4,8.58,11.2 t="x"
+        text @765,1443,89.71,14 t="scale_xy(1.4, 0.8)"
+       generic @870.71,1375,71.2,82
+        generic @870.71,1375,64,64
+         generic #turn-both @873.34,1379.54,58.73,54.92
+          text @884.75,1391.38,35.91,31.24 t="both"
+        text @870.71,1443,71.2,14 t="rotate + scale"
+      text @685,1469,378,48 t="A turned or scaled box is found by the pointer where it is drawn; layout does not see the transform. Blur and blend need a layer, so use them where they show."

@@ -93,6 +93,20 @@ fn paint_equal(a: &Paint, b: &Paint) -> bool {
                 repeat: r2,
             },
         ) => c1 == c2 && d1 == d2 && r1 == r2 && (Arc::ptr_eq(t1, t2) || t1 == t2),
+        (
+            Paint::Conic {
+                center: c1,
+                start: a1,
+                stops: t1,
+                repeat: r1,
+            },
+            Paint::Conic {
+                center: c2,
+                start: a2,
+                stops: t2,
+                repeat: r2,
+            },
+        ) => c1 == c2 && a1 == a2 && r1 == r2 && (Arc::ptr_eq(t1, t2) || t1 == t2),
         _ => a == b,
     }
 }
@@ -109,6 +123,9 @@ pub(crate) fn lists_equal(a: &DisplayList, b: &DisplayList) -> bool {
 enum Ent {
     Clip(Rect, Radii),
     Layer(Layer),
+    /// A clip by a path: the box round the path (in the space of what is around it), and
+    /// whether what is outside the path is what stays.
+    PathClip(Rect, bool),
 }
 
 /// Follows the clip/layer stack while walking a list, to put a command's bounds in window space.
@@ -120,7 +137,12 @@ struct Tracker {
 fn is_structural(c: &Cmd) -> bool {
     matches!(
         c,
-        Cmd::PushClip { .. } | Cmd::PopClip | Cmd::PushLayer(_) | Cmd::PopLayer
+        Cmd::PushClip { .. }
+            | Cmd::PopClip
+            | Cmd::PushLayer(_)
+            | Cmd::PopLayer
+            | Cmd::PushPathClip { .. }
+            | Cmd::PopPathClip
     )
 }
 
@@ -135,6 +157,11 @@ impl Tracker {
             }
             match e {
                 Ent::Clip(c, _) => b = b.intersect(c),
+                Ent::PathClip(c, invert) => {
+                    if !invert {
+                        b = b.intersect(c)
+                    }
+                }
                 Ent::Layer(l) => {
                     b = b.intersect(&l.bounds);
                     if b.is_empty() {
@@ -173,6 +200,36 @@ impl Tracker {
                 let r = Rect::new(origin.x, origin.y, layout.size.w, layout.size.h);
                 self.lift(r.outset(2.0 + 0.3 * em))
             }
+            Cmd::Path {
+                path,
+                transform,
+                stroke,
+                ..
+            } => {
+                let [a, b, c, d, ..] = transform.m;
+                let reach = stroke.as_ref().map_or(0.0, |s| {
+                    let miter = if s.stroke.join == crate::Join::Miter {
+                        s.stroke.miter_limit.max(1.5)
+                    } else {
+                        1.5
+                    };
+                    s.stroke.width * 0.5 * miter * a.hypot(b).max(c.hypot(d))
+                });
+                self.lift(transform.map_rect(&path.bounds()).outset(reach + 1.5))
+            }
+            Cmd::PushPathClip {
+                path,
+                transform,
+                invert,
+                ..
+            } => {
+                if *invert {
+                    self.lift(Rect::new(-1.0e6, -1.0e6, 2.0e6, 2.0e6))
+                } else {
+                    self.lift(transform.map_rect(&path.bounds()).outset(1.5))
+                }
+            }
+            Cmd::PopPathClip => Rect::ZERO,
             Cmd::PushClip { rect, .. } => self.lift(rect.outset(1.0)),
             Cmd::PushLayer(l) => self.lift(
                 l.transform
@@ -193,6 +250,19 @@ impl Tracker {
             }
             Cmd::PopLayer => {
                 if matches!(self.stack.last(), Some(Ent::Layer(_))) {
+                    self.stack.pop();
+                }
+            }
+            Cmd::PushPathClip {
+                path,
+                transform,
+                invert,
+                ..
+            } => self
+                .stack
+                .push(Ent::PathClip(transform.map_rect(&path.bounds()), *invert)),
+            Cmd::PopPathClip => {
+                if matches!(self.stack.last(), Some(Ent::PathClip(..))) {
                     self.stack.pop();
                 }
             }

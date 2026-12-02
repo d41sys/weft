@@ -102,6 +102,7 @@ mod a11y;
 mod act;
 mod cli;
 mod cx;
+mod decoration;
 mod direction;
 mod disclosure;
 mod dnd;
@@ -141,6 +142,7 @@ mod themefile;
 mod trace;
 mod trailing;
 mod tree_text;
+mod vector;
 mod window;
 mod zoom;
 
@@ -148,6 +150,7 @@ pub use a11y::{Adjust, Autocomplete, Live, Popup, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
+pub use decoration::{Line, LineStyle};
 pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};
 pub use drops::{DropAction, DropEvent, DropKind, DropPayload, DropPhase};
@@ -192,10 +195,12 @@ pub use theme::{
 };
 pub use themefile::ThemeFileError;
 pub use trace::OverBudget;
+pub use vector::path;
 pub use weft_base::{
     BlendMode, Color, CountingAlloc, Direction, HeapUse, Point, Rect, Size, TextAlign, heap_use,
 };
 pub use weft_edit::Mark;
+pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::Dragged;
 pub use weft_platform::{
@@ -203,6 +208,7 @@ pub use weft_platform::{
     SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions, WindowPlace,
 };
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
+pub use weft_text::{FontFeatures, Ligatures, SmallCaps};
 pub use window::Window;
 pub use zoom::{ZoomView, picture_view};
 
@@ -574,6 +580,7 @@ pub fn run_with<S: 'static>(
     setup: impl FnOnce(&mut Runtime<S>),
 ) -> Result<(), String> {
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
+    runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
     runtime.use_system_clipboard();
     runtime.use_system_speller();
     runtime.use_system_files();

@@ -51,3 +51,17 @@ expect turn-rotated w < 51.5
 expect turn-scaled w > 50
 expect turn-scaled w < 51
 snapshot surfaces-effects-light
+
+# A clip by a path keeps the box's size and cuts the picture; conic and slow gradients.
+dark off
+size 1100 1700
+settle
+expect clip-circle w = 80
+expect clip-star h = 80
+expect clip-hole w = 80
+expect grad-conic w = 96
+expect grad-dither w = 204
+snapshot surfaces-paths-light
+dark on
+settle
+snapshot surfaces-paths-dark

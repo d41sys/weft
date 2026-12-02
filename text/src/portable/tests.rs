@@ -300,7 +300,7 @@ fn letter_spacing_adds_room_after_each_letter() {
 fn tabular_figures_have_one_width() {
     let mut e = engine();
     let mut s = style(16.0);
-    s.tabular_nums = true;
+    s.features.tabular_nums = true;
     let mut w = |t: &str| {
         let runs = [TextRun {
             range: 0..t.len(),

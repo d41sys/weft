@@ -161,7 +161,7 @@
 //! `expect <key> <field> <op> <value>`: `field` is one of `text label role checked focused hovered
 //! disabled x y w h`, for an overlay `overlay` (a flag) and `side` (the side of its anchor it is
 //! on: `bottom top right left`; text), for an element with `on_drop` `drop_over` (a flag: a drag it takes
-//! is over it) and `drop_rejected` (a flag: a drag it refuses is), for a `picture_view` `zoom` (a number: 1 is the fit) and `pan_x pan_y`
+//! is over it) and `drop_rejected` (a flag: a drag it refuses is), for a `path` `trim_start trim_end` (numbers: how much of its line is drawn now), for a `picture_view` `zoom` (a number: 1 is the fit) and `pan_x pan_y`
 //! (how far its picture is from the middle), `tooltip` (the text the element shows after a wait), or, for a scroll view, `scroll_x scroll_y max_x max_y` (the offset and how
 //! far it can go) and `at_end` (a flag), or, for a text field, `value placeholder preedit`
 //! (text), `selection` (the two positions it is between, as `2,5`), `caret` (a number: where it
@@ -430,6 +430,8 @@ enum Field {
     Zoom,
     PanX,
     PanY,
+    TrimStart,
+    TrimEnd,
 }
 
 impl Field {
@@ -469,6 +471,8 @@ impl Field {
             "zoom" => Field::Zoom,
             "pan_x" => Field::PanX,
             "pan_y" => Field::PanY,
+            "trim_start" => Field::TrimStart,
+            "trim_end" => Field::TrimEnd,
             _ => return None,
         })
     }
@@ -1392,7 +1396,9 @@ fn parse_expect(w: &mut Words) -> Result<Cmd, String> {
         | Field::Length
         | Field::Zoom
         | Field::PanX
-        | Field::PanY => Want::Num(
+        | Field::PanY
+        | Field::TrimStart
+        | Field::TrimEnd => Want::Num(
             value
                 .parse::<f32>()
                 .ok()
@@ -2098,6 +2104,8 @@ fn expect(tree: &Value, key: &str, field: Field, op: Op, want: &Want) -> Result<
                 Field::Zoom => node["zoom"].as_f64().unwrap_or(f64::NAN) as f32,
                 Field::PanX => node["pan_x"].as_f64().unwrap_or(0.0) as f32,
                 Field::PanY => node["pan_y"].as_f64().unwrap_or(0.0) as f32,
+                Field::TrimStart => node["trim_start"].as_f64().unwrap_or(f64::NAN) as f32,
+                Field::TrimEnd => node["trim_end"].as_f64().unwrap_or(f64::NAN) as f32,
                 _ => scroll("max_y"),
             };
             let ok = match op {
