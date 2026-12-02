@@ -222,11 +222,11 @@ pub fn shell(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let opening = row()
         .gap(t.spacing.s2)
-        .child(button(t, "open-dialog", "Dialog", |s| s.dialog = true))
-        .child(button(t, "open-sheet", "Sheet", |s| {
+        .child(button(cx, "open-dialog", "Dialog", |s| s.dialog = true))
+        .child(button(cx, "open-sheet", "Sheet", |s| {
             s.sheet = Some(Edge::Right)
         }))
-        .child(button(t, "open-bottom", "Bottom sheet", |s| {
+        .child(button(cx, "open-bottom", "Bottom sheet", |s| {
             s.sheet = Some(Edge::Bottom)
         }));
 
@@ -283,8 +283,8 @@ pub fn shell_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {
                 row()
                     .gap(t.spacing.s2)
                     .justify(weft::Justify::End)
-                    .child(button(t, "dialog-cancel", "Cancel", |s| s.dialog = false))
-                    .child(button(t, "dialog-confirm", "Delete", |s| {
+                    .child(button(cx, "dialog-cancel", "Cancel", |s| s.dialog = false))
+                    .child(button(cx, "dialog-confirm", "Delete", |s| {
                         s.dialog = false;
                         s.last = "Deleted".into();
                     })),
@@ -297,7 +297,7 @@ pub fn shell_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {
         let [dim, panel] = Sheet::new("sheet", "Details", edge)
             .description("A sheet comes from an edge of the window.")
             .close_label("Close")
-            .child(button(t, "sheet-done", "Done", |s| s.sheet = None))
+            .child(button(cx, "sheet-done", "Done", |s| s.sheet = None))
             .on_dismiss(|s: &mut Kit, _| s.sheet = None)
             .build(cx);
         root = root.child(dim).child(panel);

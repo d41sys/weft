@@ -13,12 +13,13 @@ use weft::motion::Motion;
 use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
 use weft_kit::{
     Check, ComboModel, ComposerModel, Edge, HoverModel, NumberModel, SidebarModel, SliderModel,
-    SplitModel, Toast, Toasts,
+    SplitModel, TabsModel, Toast, Toasts,
 };
 
 /// One page of the gallery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
+    Actions,
     Controls,
     Feedback,
     Shell,
@@ -27,7 +28,8 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 5] = [
+    pub const ALL: [Page; 6] = [
+        Page::Actions,
         Page::Controls,
         Page::Feedback,
         Page::Shell,
@@ -37,6 +39,7 @@ impl Page {
 
     pub fn name(self) -> &'static str {
         match self {
+            Page::Actions => "Buttons and menus",
             Page::Controls => "Form controls",
             Page::Feedback => "Feedback",
             Page::Shell => "Containers and shell",
@@ -49,6 +52,7 @@ impl Page {
     /// content.
     pub fn id(self) -> &'static str {
         match self {
+            Page::Actions => "actions",
             Page::Controls => "controls",
             Page::Feedback => "feedback",
             Page::Shell => "shell",
@@ -59,6 +63,9 @@ impl Page {
 
     pub fn blurb(self) -> &'static str {
         match self {
+            Page::Actions => {
+                "Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
+            }
             Page::Controls => {
                 "Checkbox, radio, switch, segmented control, slider, stepper, a labelled field and a combobox."
             }
@@ -81,6 +88,19 @@ impl Page {
 /// What the pages keep.
 pub struct Kit {
     pub page: Page,
+    // Actions
+    pub acted: String,
+    pub loading: bool,
+    pub saves: u32,
+    pub menu_open: bool,
+    pub lines: bool,
+    pub wrap: bool,
+    pub popover: bool,
+    pub region: Option<usize>,
+    pub region_open: bool,
+    pub files: Vec<(String, String, bool)>,
+    pub file: usize,
+    pub file_tabs: TabsModel,
     // Controls
     pub all: [bool; 3],
     pub plan: Option<usize>,
@@ -131,6 +151,18 @@ impl Kit {
         toasts.clear();
         Kit {
             page: Page::Controls,
+            acted: String::new(),
+            loading: false,
+            saves: 0,
+            menu_open: false,
+            lines: true,
+            wrap: false,
+            popover: false,
+            region: None,
+            region_open: false,
+            files: pages::files(),
+            file: 2,
+            file_tabs: TabsModel::new(),
             all: [true, false, false],
             plan: Some(1),
             view: Some(0),
@@ -288,6 +320,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
     let body = match s.page {
+        Page::Actions => pages::actions(s, cx),
         Page::Controls => pages::controls(s, cx),
         Page::Feedback => pages::feedback(s, cx),
         Page::Shell => pages::shell(s, cx),

@@ -1,0 +1,152 @@
+//! A popover: a card that opens against a button and holds what the button is about.
+
+use std::rc::Rc;
+
+use weft::motion::{Motion, Transition};
+use weft::{
+    Act, Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text,
+};
+
+use crate::look::{Action, icon_button};
+
+/// A card of content that opens against the element keyed `anchor` (a button the app draws, which
+/// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
+/// Return it where the view has it open, at the end of the root. The focus moves into it when it
+/// opens; Escape closes it and gives the focus back; a press outside closes it and reaches
+/// whatever was pressed (a press on the anchor only closes it). Close it from `on_dismiss`, which
+/// changes the state the view reads. For tools it is a dialog named by its title.
+pub struct Popover<S> {
+    key: Key,
+    anchor: Key,
+    title: String,
+    description: Option<String>,
+    side: Side,
+    cross: Cross,
+    width: f32,
+    close_label: Option<String>,
+    children: Vec<El<S>>,
+    on_dismiss: Option<Action<S>>,
+    initial_focus: Option<Key>,
+}
+
+impl<S: 'static> Popover<S> {
+    pub fn new(key: impl Into<Key>, anchor: impl Into<Key>, title: impl Into<String>) -> Popover<S> {
+        Popover {
+            key: key.into(),
+            anchor: anchor.into(),
+            title: title.into(),
+            description: None,
+            side: Side::Bottom,
+            cross: Cross::Start,
+            width: 280.0,
+            close_label: None,
+            children: Vec::new(),
+            on_dismiss: None,
+            initial_focus: None,
+        }
+    }
+
+    pub fn description(mut self, words: impl Into<String>) -> Self {
+        self.description = Some(words.into());
+        self
+    }
+
+    /// Which side of the anchor it opens on when there is room (below by default), and where it
+    /// lines up along that side.
+    pub fn placement(mut self, side: Side, cross: Cross) -> Self {
+        self.side = side;
+        self.cross = cross;
+        self
+    }
+
+    pub fn width(mut self, px: f32) -> Self {
+        self.width = px;
+        self
+    }
+
+    /// Gives it a close button of this name (the app's words), which runs `on_dismiss`.
+    pub fn close_label(mut self, label: impl Into<String>) -> Self {
+        self.close_label = Some(label.into());
+        self
+    }
+
+    pub fn child(mut self, child: El<S>) -> Self {
+        self.children.push(child);
+        self
+    }
+
+    pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
+        self.children.extend(children);
+        self
+    }
+
+    /// The element (by key) that takes the focus when it opens, instead of the first.
+    pub fn initial_focus(mut self, key: impl Into<Key>) -> Self {
+        self.initial_focus = Some(key.into());
+        self
+    }
+
+    /// Runs on Escape, on a press outside and on the close button.
+    pub fn on_dismiss(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_dismiss = Some(Rc::new(f));
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str().to_string();
+        let fade = Motion::ease(t.motion.normal);
+        let mut head = row().align(Align::Center).gap(t.spacing.s3).child(
+            text(self.title.clone())
+                .key(format!("{key}:title"))
+                .role(Role::Heading)
+                .grow(1.0)
+                .font_size(t.text.md.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong),
+        );
+        if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
+            head = head.child(icon_button(
+                t,
+                format!("{key}:close"),
+                label,
+                Builtin::Close,
+                c.text_muted,
+                Rc::clone(f),
+            ));
+        }
+        let mut body = col().gap(t.spacing.s3).child(head);
+        let described = self.description.clone();
+        if let Some(d) = self.description {
+            body = body.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
+        }
+        body = body.children(self.children);
+        let mut card = overlay()
+            .key(self.key)
+            .role(Role::Dialog)
+            .label(self.title)
+            .anchor(self.anchor)
+            .placement(Placement::default().side(self.side).cross(self.cross).gap(6.0))
+            .press_through(true)
+            .w(self.width)
+            .pad(t.spacing.s4)
+            .fill(c.overlay)
+            .border(1.0, c.line)
+            .radius(t.radii.large)
+            .shadow(t.shadows.high)
+            .enter(Transition::fade(fade).offset(0.0, 4.0))
+            .exit(Transition::fade(Motion::ease(t.motion.fast)))
+            .child(body);
+        if let Some(d) = described {
+            card = card.describe(d);
+        }
+        if let Some(k) = self.initial_focus {
+            card = card.initial_focus(k);
+        }
+        if let Some(f) = self.on_dismiss {
+            card = card.on_dismiss_with(move |s, a| f(s, a));
+        }
+        card
+    }
+}

@@ -20,6 +20,7 @@
 //! the app writes the binding once and the part does the rest.
 
 mod badge;
+mod button;
 mod breadcrumb;
 mod check;
 mod choice;
@@ -31,8 +32,11 @@ mod hover;
 mod look;
 mod media;
 mod number;
+mod page;
+mod popover;
 mod progress;
 mod segmented;
+mod select;
 mod shortcut;
 mod sidebar;
 mod slider;
@@ -44,6 +48,7 @@ mod toast;
 mod toolbar;
 
 pub use badge::{Avatar, Badge};
+pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use check::{Check, Checkbox, RadioGroup, Switch};
 pub use choice::{Choice, Tone};
@@ -54,14 +59,17 @@ pub use field::Field;
 pub use hover::{HoverCard, HoverModel};
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use number::{NumberEvent, NumberModel, Stepper};
+pub use page::Page;
+pub use popover::Popover;
 pub use progress::{ProgressBar, Spinner};
 pub use segmented::Segmented;
+pub use select::Select;
 pub use shortcut::Shortcut;
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use slider::{Slider, SliderEvent, SliderModel};
 pub use split::{Split, SplitModel};
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, Card, EmptyState};
-pub use tabs::{TabItem, Tabs};
+pub use tabs::{TabItem, Tabs, TabsModel};
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
 pub use toolbar::{Toolbar, ToolbarItem};

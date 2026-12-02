@@ -30,7 +30,7 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(
             row()
                 .gap(t.spacing.s2)
-                .child(button(t, "progress-more", "More", |s| {
+                .child(button(cx, "progress-more", "More", |s| {
                     s.progress = if s.progress >= 0.95 {
                         0.0
                     } else {
@@ -107,8 +107,8 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(
             row()
                 .gap(t.spacing.s2)
-                .child(button(t, "toast-saved", "Saved", |s| s.notify_saved()))
-                .child(button(t, "toast-error", "Error", |s| {
+                .child(button(cx, "toast-saved", "Saved", |s| s.notify_saved()))
+                .child(button(cx, "toast-error", "Error", |s| {
                     s.toasts.push(
                         Toast::new(Tone::Danger, "The upload failed.")
                             .title("Could not upload")
@@ -119,13 +119,13 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(
             row()
                 .gap(t.spacing.s2)
-                .child(button(t, "toast-many", "Five", |s| {
+                .child(button(cx, "toast-many", "Five", |s| {
                     for i in 1..=5 {
                         s.toasts
                             .push(Toast::new(Tone::Neutral, format!("Message {i}")));
                     }
                 }))
-                .child(button(t, "toast-clear", "Clear", |s| s.toasts.clear())),
+                .child(button(cx, "toast-clear", "Clear", |s| s.toasts.clear())),
         )
         .child(readout(
             t,

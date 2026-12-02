@@ -127,15 +127,15 @@ fn find_bar(s: &Kit, cx: &Cx) -> El<Kit> {
             find_status_words(&s.find_status),
         ))
         .child(
-            button(t, "chat-find-prev", "Previous", |_| {})
+            button(cx, "chat-find-prev", "Previous", |_| {})
                 .on_press_with(|_: &mut Kit, a| a.find_prev()),
         )
         .child(
-            button(t, "chat-find-next", "Next", |_| {})
+            button(cx, "chat-find-next", "Next", |_| {})
                 .on_press_with(|_: &mut Kit, a| a.find_next()),
         )
         .child(
-            button(t, "chat-find-close", "Close", |_| {})
+            button(cx, "chat-find-close", "Close", |_| {})
                 .on_press_with(|s: &mut Kit, a| close_find(s, a)),
         )
 }
@@ -240,7 +240,7 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
         row()
             .gap(t.spacing.s3)
             .align(Align::Center)
-            .child(button(t, "chat-attach", "Attach a file", |s: &mut Kit| {
+            .child(button(cx, "chat-attach", "Attach a file", |s: &mut Kit| {
                 let n = s.composer.attachments().len() + 1;
                 s.composer
                     .attach(Attachment::new(format!("f{n}"), format!("notes-{n}.pdf")));

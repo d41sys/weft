@@ -1,7 +1,7 @@
 //! How things are going: a progress bar, with an end or without, and a spinner.
 
 use weft::motion::Motion;
-use weft::{Cx, El, Key, Role, el, row};
+use weft::{Color, Cx, El, Key, Role, el, row};
 
 use crate::choice::Tone;
 use crate::look::tone_color;
@@ -122,6 +122,7 @@ pub struct Spinner {
     label: String,
     size: f32,
     tone: Tone,
+    ink: Option<Color>,
 }
 
 impl Spinner {
@@ -131,6 +132,7 @@ impl Spinner {
             label: label.into(),
             size: 20.0,
             tone: Tone::Accent,
+            ink: None,
         }
     }
 
@@ -144,9 +146,15 @@ impl Spinner {
         self
     }
 
+    /// Draws it in this colour instead of a tone's (on a fill that no tone reads on).
+    pub fn ink(mut self, ink: Color) -> Self {
+        self.ink = Some(ink);
+        self
+    }
+
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let color = tone_color(t, self.tone);
+        let color = self.ink.unwrap_or_else(|| tone_color(t, self.tone));
         let lit = if cx.reduced_motion() {
             0
         } else {

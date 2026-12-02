@@ -33,6 +33,8 @@
 //!                           # of the element there, or of a text field; `key ContextMenu` and
 //!                           # `key F10 shift` ask the focused element for its menu
 //! move 10 10                # the pointer moves
+//! hover save                # the pointer moves to the middle of the element with this key (a
+//!                           # menu item opens its submenu after the pointer has rested: `tick`)
 //! down 10 10                # the primary button goes down
 //! up 10 10                  # ... and up
 //! drag 10 10 200 80         # the button goes down at the first point, the pointer moves to the
@@ -125,6 +127,8 @@
 //!                           # (a save panel takes the first); `panel-cancel` cancels it
 //! expect-opened https://example.com   # `Act::open_url` was asked to open this link; the system
 //!                           # does not open it in a script
+//! expect-looked-up word     # `Act::look_up` was asked for this text: the dictionary does not
+//!                           # open in a script
 //! expect-shared "a note"   # `Act::share` was asked to share this text: the share sheet of a
 //!                           # phone does not open in a script
 //! menu "File/New Note"      # chooses an item of the menu bar, by the titles on the way to it
@@ -576,6 +580,7 @@ enum Cmd {
     Press(String),
     PressAt(f32, f32),
     SecondaryPressAt(f32, f32),
+    Hover(String),
     Move(f32, f32),
     Down(f32, f32),
     Up(f32, f32),
@@ -645,6 +650,7 @@ enum Cmd {
     PanelPick(Vec<PathBuf>),
     ExpectOpened(String),
     ExpectShared(String),
+    ExpectLookedUp(String),
     Menu(Vec<String>),
     ExpectMenu(Vec<String>, MenuState),
     ExpectMenuChord(Vec<String>, String),
@@ -923,6 +929,11 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let (x, y) = (w.num("x")?, w.num("y")?);
             w.end()?;
             Cmd::SecondaryPressAt(x, y)
+        }
+        "hover" => {
+            let key = w.word("a key")?.to_string();
+            w.end()?;
+            Cmd::Hover(key)
         }
         "press-at" | "move" | "down" | "up" => {
             let (x, y) = (w.num("x")?, w.num("y")?);
@@ -1254,6 +1265,11 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let url = w.word("a link")?.to_string();
             w.end()?;
             Cmd::ExpectOpened(url)
+        }
+        "expect-looked-up" => {
+            let text = w.text("the text")?;
+            w.end()?;
+            Cmd::ExpectLookedUp(text)
         }
         "expect-shared" => {
             let text = w.text("the text")?;
@@ -1609,6 +1625,13 @@ fn execute<S: 'static>(
         }
         Cmd::SecondaryPressAt(x, y) => {
             rt.context_click(*x, *y);
+        }
+        Cmd::Hover(key) => {
+            let Some(r) = rt.rect_of(key) else {
+                return Err(format!("no element has the key `{key}`"));
+            };
+            let at = r.center();
+            rt.pointer_move(at.x, at.y);
         }
         Cmd::Move(x, y) => rt.pointer_move(*x, *y),
         Cmd::Down(x, y) => rt.pointer_down(*x, *y),
@@ -2016,6 +2039,11 @@ fn execute<S: 'static>(
         Cmd::ExpectOpened(url) => {
             if !rt.opened_urls().iter().any(|u| u == url) {
                 return Err(format!("`{url}` was not opened"));
+            }
+        }
+        Cmd::ExpectLookedUp(text) => {
+            if !rt.looked_up().iter().any(|t| t == text) {
+                return Err(format!("`{text}` was not looked up"));
             }
         }
         Cmd::ExpectShared(text) => {

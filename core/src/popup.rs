@@ -449,12 +449,21 @@ fn menu_panel<S: 'static>(
     panel::<S>(cx).children(shown)
 }
 
-/// One choice of a [`select`]: its text, and whether it can be chosen. A `&str` or a `String`
-/// stands for an option that can.
+/// One line of a [`select`]: an option, with its text and whether it can be chosen (a `&str` or a
+/// `String` stands for an option that can), or a group's heading or a separator, which are
+/// shown between the options and cannot be chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SelectOption {
     label: String,
     disabled: bool,
+    kind: SelectKind,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SelectKind {
+    Option,
+    Heading,
+    Separator,
 }
 
 impl SelectOption {
@@ -462,6 +471,24 @@ impl SelectOption {
         SelectOption {
             label: label.into(),
             disabled: false,
+            kind: SelectKind::Option,
+        }
+    }
+
+    /// The name of a group: a line of small words over the options that follow it. It takes no
+    /// focus and cannot be chosen, but it still counts as a place in the list.
+    pub fn heading(label: impl Into<String>) -> SelectOption {
+        SelectOption {
+            kind: SelectKind::Heading,
+            ..SelectOption::new(label)
+        }
+    }
+
+    /// A line between groups. Like a heading, it is a place in the list that cannot be chosen.
+    pub fn separator() -> SelectOption {
+        SelectOption {
+            kind: SelectKind::Separator,
+            ..SelectOption::new("")
         }
     }
 
@@ -576,6 +603,28 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
         }
         let mut rows = Vec::new();
         for (i, option) in options.iter().enumerate() {
+            match option.kind {
+                SelectKind::Separator => {
+                    rows.push(
+                        col()
+                            .pad_xy(0.0, t.spacing.s1)
+                            .child(el().role(Role::Separator).h(1.0).fill(t.colors.line)),
+                    );
+                    continue;
+                }
+                SelectKind::Heading => {
+                    rows.push(
+                        text(option.label.clone())
+                            .role(Role::Heading)
+                            .pad_xy(t.spacing.s3, t.spacing.s1)
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.semibold)
+                            .color(t.colors.text_muted),
+                    );
+                    continue;
+                }
+                SelectKind::Option => {}
+            }
             let okey = format!("{list_key}:{i}");
             let on = cx.is_focused(&okey);
             let ink = if on {
