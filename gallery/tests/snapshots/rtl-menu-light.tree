@@ -48,7 +48,7 @@ generic @0,0,1100,1300 hov
  generic #page-rtl @12,12,856,1276
   generic @20,20,840,66
    heading @20,20,840,30 t="Right to left"
-   text @20,50,840,36 t="Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, words and digits a window can swap."
+   text @20,50,840,36 t="Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
   generic @20,102,840,1196
    generic @20,102,840,329
     heading @37,119,806,18 t="Mirrored layout"
