@@ -3510,6 +3510,7 @@ dependencies = [
  "png",
  "pollster",
  "rfd",
+ "rustix 1.1.6",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -3522,6 +3523,8 @@ dependencies = [
  "windows-core",
  "windows-sys 0.61.2",
  "winit",
+ "wl-clipboard-rs",
+ "x11rb",
  "zbus",
 ]
 

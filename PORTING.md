@@ -12,6 +12,7 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Resize | `Scene::resize`, `Surf::resize` | |
 | Display scale change | `Scene::resize` (scale), `ScaleFactorChanged` | |
 | Clipboard | `system::clipboard_read/write` | empty item |
+| Clipboard changes | `clipboard_change_count`, `watch_clipboard_changes` (`Runtime::on_clipboard_change`) | no counter: `None`; no native signal: `Err(Unsupported)`; no polling is started |
 | Preferred languages | `locale::preferred` (read when a window opens and on each `Settings` event), `Scene::set_locales` | an empty list: the app's first language and plain digits |
 | Wide colour | `SystemSettings::wide_color`, `Surf::set_wide_color` (the surface's `DisplayP3` colour space) | the surface stays sRGB |
 | Drag | `Scene::files_dropped`, `files_left`, `files::pointer_in` | `None`: the last known place |
@@ -55,6 +56,8 @@ The phones are two more hosts of the same loop (`platform/src/scene.rs`): the sa
 | Background | `Host::suspended`, `resume_windows` | Nothing is drawn while the app is in the background (iOS refuses GPU work; Android destroys the surface). On Android the surface is made again from the window (`Surf::rebuild`) when it returns. |
 | Text | `weft_text` portable | Android has no font directory the font database knows: `/system/fonts` and the other folders the system keeps fonts in are loaded, and Roboto, Noto Serif and Roboto Mono stand for the generic families. iOS uses CoreText as macOS does. |
 | Unsupported | `platform/src/mobile/` | Menu bar, tray, hot keys, more than one window, file drag-out, notifications, credentials, file panels, single instance, launch at login: an `Err`, `false` or nothing, as the README table says. |
+
+Android apps that use `Runtime::on_clipboard_change` must include the Java sources under `mobile/android/src/main/java` in the APK's Java source set. Keep `dev.weft.platform.ClipboardWatch` and its members if the APK uses a code shrinker. Android decides which apps receive the notification; it does not grant clipboard read access.
 
 **Building.** `rustup target add aarch64-linux-android aarch64-apple-ios aarch64-apple-ios-sim`. Android needs the NDK (`ANDROID_NDK_HOME`): `. scripts/android-env.sh` points cargo at its linker, then `cargo build -p weft-mobile --lib --release --target aarch64-linux-android` makes `libweft_mobile.so`, with `android_main` in it (`weft_platform::mobile_main!`). `GameActivity` is Java, which an APK carries: a Gradle project with the `androidx.games:games-activity` dependency, the library in `lib/arm64-v8a/` and `mobile/android/AndroidManifest.xml` makes the app; none is in the repository. iOS needs Xcode: `scripts/bundle-ios-sim.sh` builds the program for the simulator and puts it in `dist/WeftMobile.app` with an `Info.plist`; a device wants the same with `WEFT_IOS_TARGET=aarch64-apple-ios` and a signature.
 
