@@ -74,7 +74,7 @@ pub fn plural_of(language: &str, count: f64) -> Plural {
         "fr" | "hy" | "kab" => {
             if n < 2.0 {
                 Plural::One
-            } else if whole && i != 0 && i % 1_000_000 == 0 {
+            } else if whole && i != 0 && i.is_multiple_of(1_000_000) {
                 Plural::Many
             } else {
                 Plural::Other

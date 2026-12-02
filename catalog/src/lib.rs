@@ -20,10 +20,8 @@
 //! and key instead of a screen showing a key at run time:
 //!
 //! ```no_run
-//! // build.rs
-//! fn main() {
-//!     weft_catalog::build::check("locales", &["src"]);
-//! }
+//! // in build.rs, in `main`:
+//! weft_catalog::build::check("locales", &["src"]);
 //! ```
 //!
 //! The words the toolkit says itself are `ENGINE_ENGLISH`; unless told not to, a check wants every

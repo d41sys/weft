@@ -10,10 +10,8 @@ use crate::Check;
 /// `weft_catalogs.rs` in `OUT_DIR`, which `weft::include_catalogs!()` includes.
 ///
 /// ```no_run
-/// // build.rs
-/// fn main() {
-///     weft_catalog::build::check("locales", &["src"]);
-/// }
+/// // in build.rs, in `main`:
+/// weft_catalog::build::check("locales", &["src"]);
 /// ```
 pub fn check(dir: &str, sources: &[&str]) {
     check_with(dir, sources, |c| c);
@@ -23,10 +21,8 @@ pub fn check(dir: &str, sources: &[&str]) {
 /// keys to keep).
 ///
 /// ```no_run
-/// // build.rs
-/// fn main() {
-///     weft_catalog::build::check_with("locales", &["src"], |c| c.base_language("vi").keep("day."));
-/// }
+/// // in build.rs, in `main`:
+/// weft_catalog::build::check_with("locales", &["src"], |c| c.base_language("vi").keep("day."));
 /// ```
 pub fn check_with(dir: &str, sources: &[&str], options: impl FnOnce(Check) -> Check) {
     let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap_or_else(|| ".".into()));

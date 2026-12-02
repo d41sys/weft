@@ -110,7 +110,7 @@ impl Tag {
         if let Some(s) = &self.script {
             return Some(s);
         }
-        (self.language == "zh").then(|| match self.region.as_deref() {
+        (self.language == "zh").then_some(match self.region.as_deref() {
             Some("TW" | "HK" | "MO") => "Hant",
             _ => "Hans",
         })

@@ -823,11 +823,11 @@ impl<S: 'static> Runtime<S> {
     /// for what was not set by hand.
     fn apply_locales(&mut self) {
         let locales = self.locales().to_vec();
-        if !self.strings_own {
-            if let Some(catalogs) = &self.catalogs {
-                let strings = catalogs.strings_for(&locales);
-                self.install_strings(strings);
-            }
+        if !self.strings_own
+            && let Some(catalogs) = &self.catalogs
+        {
+            let strings = catalogs.strings_for(&locales);
+            self.install_strings(strings);
         }
         if !self.formats_own {
             let formats = crate::formats::Formats::for_locales(&locales);
