@@ -14,20 +14,7 @@ use crate::view::Ctx;
 /// The spans of a block's text: each coloured run, and the plain text between.
 fn spans(c: &CodeBlock, t: &weft::Theme) -> Vec<Span> {
     let k = &t.code;
-    let colour = |kind: Kind| -> Color {
-        match kind {
-            Kind::Plain => k.plain,
-            Kind::Keyword => k.keyword,
-            Kind::String => k.string,
-            Kind::Number => k.number,
-            Kind::Comment => k.comment,
-            Kind::Function => k.function,
-            Kind::Type => k.ty,
-            Kind::Punct => k.punctuation,
-            Kind::Added => k.added,
-            Kind::Removed => k.removed,
-        }
-    };
+    let colour = |kind: Kind| -> Color { kind.color(t) };
     let make = |text: &str, kind: Kind| -> Span {
         let mut s = span(text).mono().color(colour(kind));
         match kind {

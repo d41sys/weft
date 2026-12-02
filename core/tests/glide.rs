@@ -165,9 +165,10 @@ fn the_next_header_pushes_the_one_at_the_top_up_and_takes_its_place() {
     assert!(rt.press_key("to 5000 start"));
     rt.frame();
     let sc = rt.rect_of("sc").unwrap();
-    // Row 5025 is at the top. Scrolled on by 24 rows and 20 px, the next header, 5050, is 20 px
-    // from the top: under the header of 5000, which it pushes up by what they overlap.
-    rt.wheel(150.0, 200.0, 0.0, -(24.0 * ROW + 20.0));
+    // Row 5025 is at the top, under the header of 5000 that stays there (a row put at the start
+    // clears the header). Scrolled on by 25 rows and 20 px, the next header, 5050, is 20 px from
+    // the top: under the header of 5000, which it pushes up by what they overlap.
+    rt.wheel(150.0, 200.0, 0.0, -(25.0 * ROW + 20.0));
     rt.frame();
     let pushed = rt.rect_of("r5000").expect("the old header is still built");
     assert!(

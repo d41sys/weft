@@ -1,0 +1,639 @@
+//! A diff: the lines two texts have and do not have, set out in one column or two, with the
+//! words that changed marked, the code coloured, the unchanged stretches folded away and the
+//! comments of the people reading it under the lines they are about.
+//!
+//! Only the rows in view are built (the rows are those of a `list`), so a diff of a hundred
+//! thousand lines costs what a screen of it does.
+
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Builtin, Color, Cursor, Cx, El, Key, Role, Span, Theme, col, el, icon, list, rich,
+    row, span, text,
+};
+use weft_md::highlight::{Kind, Token};
+
+use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Side, VRow};
+use crate::look::{Handler, hover};
+
+/// The words the diff says, which the app gives (the kit has none of its own): what tools are told
+/// about a row, and what a fold says.
+#[derive(Clone)]
+pub struct DiffLabels {
+    /// What tools are told of a line that was put in, and of one taken out.
+    pub added: String,
+    pub removed: String,
+    /// What a line that is the same in both is called; may be empty.
+    pub unchanged: String,
+    /// The name of the number of a line, which opens a comment on it.
+    pub comment: String,
+    /// What a fold of this many unchanged lines says ("12 unchanged lines").
+    pub folded: Rc<dyn Fn(usize) -> String>,
+}
+
+impl Default for DiffLabels {
+    fn default() -> DiffLabels {
+        DiffLabels {
+            added: String::new(),
+            removed: String::new(),
+            unchanged: String::new(),
+            comment: String::new(),
+            folded: Rc::new(|n| n.to_string()),
+        }
+    }
+}
+
+type CommentFn<S> = Handler<S, (Side, usize)>;
+
+/// The width of a character of the code, as a part of the size of its type: a little over what
+/// monospace families have, so that the longest line fits the room it is given.
+const CHAR_W: f32 = 0.62;
+
+/// A diff of the two texts of a [`DiffModel`], shown in the model's mode.
+///
+/// The rows scroll up and down, and along when a line is wider than the view. A fold is a button:
+/// pressing it shows the lines. With [`on_comment`](Diff::on_comment) the number of a line is a
+/// button that tells the app which line a comment is wanted on; the app adds it to the model
+/// ([`DiffModel::add_comment`]) and it shows under the line.
+pub struct Diff<S> {
+    key: Key,
+    label: String,
+    rows: Rc<Vec<VRow>>,
+    data: Rc<DiffData>,
+    comments: Rc<Vec<Comment>>,
+    mode: DiffMode,
+    get_mut: fn(&mut S) -> &mut DiffModel,
+    labels: DiffLabels,
+    height: Option<f32>,
+    on_comment: Option<CommentFn<S>>,
+}
+
+impl<S: 'static> Diff<S> {
+    /// A diff named `label` (for tools) of what `model` is now. `get_mut` finds the model in the
+    /// state, for the folds that open.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        model: &DiffModel,
+        get_mut: fn(&mut S) -> &mut DiffModel,
+    ) -> Diff<S> {
+        Diff {
+            key: key.into(),
+            label: label.into(),
+            rows: Rc::clone(&model.rows),
+            data: Rc::clone(&model.data),
+            comments: Rc::new(model.comments().to_vec()),
+            mode: model.mode(),
+            get_mut,
+            labels: DiffLabels::default(),
+            height: None,
+            on_comment: None,
+        }
+    }
+
+    pub fn labels(mut self, labels: DiffLabels) -> Self {
+        self.labels = labels;
+        self
+    }
+
+    /// The height of the diff, px; without it the diff takes the room it is given.
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = Some(px);
+        self
+    }
+
+    /// Makes the number of each line a button that runs this with the side and the line (from 0)
+    /// the person wants to comment on.
+    pub fn on_comment(mut self, f: impl Fn(&mut S, &mut Act, (Side, usize)) + 'static) -> Self {
+        self.on_comment = Some(Rc::new(f));
+        self
+    }
+
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let size = t.text.sm.size;
+        let line = t.text.sm.line.ceil();
+        let row_h = line + 2.0;
+        let digits = self
+            .data
+            .old
+            .len()
+            .max(self.data.new.len())
+            .max(1)
+            .to_string()
+            .len();
+        let gutter_w = (digits as f32 * size * CHAR_W + 16.0).ceil();
+        let cols = self.data.max_cols;
+        let code_w = (cols as f32 * size * CHAR_W + 16.0).ceil();
+        let half_w = gutter_w + MARK_W + code_w;
+        let shared = Rc::new(View {
+            key: self.key.as_str().to_string(),
+            rows: Rc::clone(&self.rows),
+            data: self.data,
+            comments: self.comments,
+            mode: self.mode,
+            get_mut: self.get_mut,
+            labels: self.labels,
+            on_comment: self.on_comment,
+            size,
+            line,
+            row_h,
+            gutter_w,
+            half_w,
+        });
+        let (keys, build) = (Rc::clone(&shared), Rc::clone(&shared));
+        let rows = Rc::clone(&self.rows);
+        let est = Rc::clone(&self.rows);
+        let mut view = list(
+            shared.key.clone(),
+            rows.len(),
+            move |i| keys.row_key(rows[i]),
+            move |_: &S, cx: &Cx, i| build.row(cx, build.rows[i]),
+        )
+        .role(Role::List)
+        .label(self.label)
+        .estimate(move |i| match est[i] {
+            VRow::Note(_) => 76.0,
+            _ => row_h,
+        })
+        .scroll()
+        .focusable()
+        .focus_ring(t.colors.focus_ring);
+        if let Some(h) = self.height {
+            view = view.h(h);
+        }
+        view
+    }
+}
+
+/// How wide the mark of a line is: `+`, `-`, or nothing.
+const MARK_W: f32 = 18.0;
+
+/// What the closures that build rows share.
+struct View<S> {
+    key: String,
+    rows: Rc<Vec<VRow>>,
+    data: Rc<DiffData>,
+    comments: Rc<Vec<Comment>>,
+    mode: DiffMode,
+    get_mut: fn(&mut S) -> &mut DiffModel,
+    labels: DiffLabels,
+    on_comment: Option<CommentFn<S>>,
+    size: f32,
+    line: f32,
+    row_h: f32,
+    gutter_w: f32,
+    /// The width a column of the code needs for its longest line.
+    half_w: f32,
+}
+
+/// How a line is tinted.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tint {
+    None,
+    Added,
+    Removed,
+}
+
+fn tint_color(t: &Theme, tint: Tint, strength: f32) -> Option<Color> {
+    match tint {
+        Tint::None => None,
+        Tint::Added => Some(t.code.added.with_alpha(strength)),
+        Tint::Removed => Some(t.code.removed.with_alpha(strength)),
+    }
+}
+
+/// The pieces of a line, each in one colour and either changed or not: the cuts are where the
+/// tokens of the code and the changed words begin and end.
+fn segments(
+    text: &str,
+    tokens: &[Token],
+    words: &[std::ops::Range<usize>],
+) -> Vec<(std::ops::Range<usize>, Kind, bool)> {
+    let mut cuts: Vec<usize> = vec![0, text.len()];
+    for tk in tokens {
+        cuts.push(tk.start as usize);
+        cuts.push(tk.end as usize);
+    }
+    for w in words {
+        cuts.push(w.start);
+        cuts.push(w.end);
+    }
+    cuts.retain(|&c| c <= text.len() && text.is_char_boundary(c));
+    cuts.sort_unstable();
+    cuts.dedup();
+    let (mut ti, mut wi) = (0, 0);
+    let mut out = Vec::with_capacity(cuts.len());
+    for pair in cuts.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        while ti < tokens.len() && tokens[ti].end as usize <= a {
+            ti += 1;
+        }
+        while wi < words.len() && words[wi].end <= a {
+            wi += 1;
+        }
+        let kind = tokens
+            .get(ti)
+            .filter(|tk| tk.start as usize <= a)
+            .map_or(Kind::Plain, |tk| tk.kind);
+        let changed = words.get(wi).is_some_and(|w| w.start <= a);
+        out.push((a..b, kind, changed));
+    }
+    out
+}
+
+impl<S: 'static> View<S> {
+    fn row_key(&self, r: VRow) -> String {
+        let k = &self.key;
+        let n = |v: Option<usize>| v.map_or("-".to_string(), |v| v.to_string());
+        match r {
+            VRow::Line(a) => format!("{k}:{}.{}", n(a.old), n(a.new)),
+            VRow::Fold { start, .. } => format!("{k}:fold{start}"),
+            VRow::Note(i) => format!("{k}:note{}", self.comments[i].id),
+        }
+    }
+
+    fn text_of(&self, side: Side, line: usize) -> &str {
+        match side {
+            Side::Old => &self.data.old[line],
+            Side::New => &self.data.new[line],
+        }
+    }
+
+    /// The code of a line, coloured by what it is and with the words that changed marked.
+    fn code(&self, t: &Theme, side: Side, line: usize, tint: Tint, wrap: bool) -> El<S> {
+        let (tokens, words) = match side {
+            Side::Old => (&self.data.old_tokens[line], &self.data.old_words[line]),
+            Side::New => (&self.data.new_tokens[line], &self.data.new_words[line]),
+        };
+        let content = self.text_of(side, line);
+        let mark = tint_color(t, tint, 0.34);
+        let mut spans: Vec<Span> = segments(content, tokens, words)
+            .into_iter()
+            .map(|(r, kind, changed)| {
+                let mut s = span(&content[r]).mono().color(kind.color(t));
+                if changed && let Some(c) = mark {
+                    s = s.background(c);
+                }
+                s
+            })
+            .collect();
+        if spans.is_empty() {
+            // An empty line still has the height of one.
+            spans.push(span(" ").mono());
+        }
+        let code = rich(spans)
+            .font_size(self.size)
+            .line_height(self.line)
+            .color(t.code.plain)
+            .wrap(wrap);
+        if wrap {
+            // A line that does not fit its column goes on under itself.
+            code.w(0.0).grow(1.0).min_w(0.0).pad_xy(0.0, 1.0)
+        } else {
+            code.shrink(0.0).pad_xy(0.0, 1.0)
+        }
+    }
+
+    /// The number of a line, in its own column: a button when comments can be made.
+    fn number(
+        &self,
+        t: &Theme,
+        row_key: &str,
+        side: Side,
+        line: Option<usize>,
+        tint: Tint,
+    ) -> El<S> {
+        let c = &t.colors;
+        let shown = line.map_or(String::new(), |l| (l + 1).to_string());
+        let mut cell = row()
+            .w(self.gutter_w)
+            .min_h(self.row_h)
+            .shrink(0.0)
+            .justify(weft::Justify::End)
+            .align(Align::Start)
+            .pad_xy(8.0, 1.0)
+            .unselectable();
+        if let Some(bg) = tint_color(t, tint, 0.2) {
+            cell = cell.fill(bg);
+        }
+        let number = rich([span(shown).mono().color(c.text_muted)]).font_size(self.size);
+        match (&self.on_comment, line) {
+            (Some(h), Some(l)) => {
+                let h = Rc::clone(h);
+                cell.key(format!(
+                    "{row_key}:{}",
+                    if side == Side::Old { "o" } else { "n" }
+                ))
+                .role(Role::Button)
+                .label(self.labels.comment.clone())
+                .hover_fill(hover(t))
+                .cursor(Cursor::Pointer)
+                .focusable()
+                .focus_ring(c.focus_ring)
+                .on_press_with(move |s, a| h(s, a, (side, l)))
+                .child(number)
+            }
+            _ => cell.child(number),
+        }
+    }
+
+    fn mark(&self, t: &Theme, tint: Tint) -> El<S> {
+        let glyph = match tint {
+            Tint::Added => "+",
+            Tint::Removed => "-",
+            Tint::None => "",
+        };
+        let mut cell = row()
+            .w(MARK_W)
+            .min_h(self.row_h)
+            .shrink(0.0)
+            .justify(weft::Justify::Center)
+            .align(Align::Start)
+            .pad_xy(0.0, 1.0)
+            .unselectable();
+        if let Some(bg) = tint_color(t, tint, 0.13) {
+            cell = cell.fill(bg);
+        }
+        cell.child(
+            rich([span(glyph).mono().color(match tint {
+                Tint::Added => t.code.added,
+                Tint::Removed => t.code.removed,
+                Tint::None => t.colors.text_muted,
+            })])
+            .font_size(self.size),
+        )
+    }
+
+    /// A line as one column of a split row: its number, its mark and its code, which wraps.
+    fn half(&self, t: &Theme, row_key: &str, side: Side, line: Option<usize>, tint: Tint) -> El<S> {
+        // The padding is the same in both halves, or they would not be equal.
+        let half = row()
+            .w(0.0)
+            .grow(1.0)
+            .min_w(0.0)
+            .min_h(self.row_h)
+            .pad_end(8.0);
+        let Some(l) = line else {
+            // The line only the other side has: a blank where it would be.
+            return half.fill(t.colors.sunken).child(self.number(
+                t,
+                row_key,
+                side,
+                None,
+                Tint::None,
+            ));
+        };
+        let mut half = half
+            .child(self.number(t, row_key, side, Some(l), tint))
+            .child(self.mark(t, tint));
+        if let Some(bg) = tint_color(t, tint, 0.13) {
+            half = half.fill(bg);
+        }
+        half.child(self.code(t, side, l, tint, true))
+    }
+
+    fn line_label(&self, a: Aligned) -> String {
+        let (prefix, side, l) = match (a.old, a.new) {
+            (Some(o), None) => (&self.labels.removed, Side::Old, o),
+            (None, Some(n)) => (&self.labels.added, Side::New, n),
+            (Some(_), Some(n)) if a.changed => (&self.labels.added, Side::New, n),
+            (_, Some(n)) => (&self.labels.unchanged, Side::New, n),
+            (None, None) => return String::new(),
+        };
+        let mut words = String::new();
+        if !prefix.is_empty() {
+            words.push_str(prefix);
+            words.push(' ');
+        }
+        words.push_str(&format!("{}: {}", l + 1, self.text_of(side, l)));
+        if a.changed
+            && let (Some(o), Some(_)) = (a.old, a.new)
+        {
+            // A line changed into another, in a split row: the old one too.
+            words.push_str(&format!(
+                " ({} {}: {})",
+                self.labels.removed,
+                o + 1,
+                self.text_of(Side::Old, o)
+            ));
+        }
+        words
+    }
+
+    fn row(self: &Rc<Self>, cx: &Cx, r: VRow) -> El<S> {
+        let t = cx.theme();
+        let key = self.row_key(r);
+        match r {
+            VRow::Fold { start, count } => self.fold(t, key, start, count),
+            VRow::Note(i) => self.note(t, key, i),
+            VRow::Line(a) => {
+                let label = self.line_label(a);
+                let row = match self.mode {
+                    DiffMode::Unified => self.unified_row(t, &key, a),
+                    DiffMode::Split => self.split_row(t, &key, a),
+                };
+                row.key(key).role(Role::ListItem).label(label)
+            }
+        }
+    }
+
+    fn unified_row(&self, t: &Theme, key: &str, a: Aligned) -> El<S> {
+        let tint = match (a.old, a.new) {
+            (Some(_), None) => Tint::Removed,
+            (None, Some(_)) => Tint::Added,
+            _ => Tint::None,
+        };
+        let mut line = row()
+            .h(self.row_h)
+            .min_w(self.half_w + self.gutter_w)
+            .w_full()
+            .align(Align::Center)
+            .child(self.number(t, key, Side::Old, a.old, tint))
+            .child(self.number(t, key, Side::New, a.new, tint))
+            .child(self.mark(t, tint));
+        if let Some(bg) = tint_color(t, tint, 0.13) {
+            line = line.fill(bg);
+        }
+        let (side, l) = match (a.old, a.new) {
+            (_, Some(n)) => (Side::New, n),
+            (Some(o), None) => (Side::Old, o),
+            (None, None) => return line,
+        };
+        line.child(self.code(t, side, l, tint, false))
+    }
+
+    fn split_row(&self, t: &Theme, key: &str, a: Aligned) -> El<S> {
+        let (left_tint, right_tint) = if a.changed {
+            (
+                if a.old.is_some() {
+                    Tint::Removed
+                } else {
+                    Tint::None
+                },
+                if a.new.is_some() {
+                    Tint::Added
+                } else {
+                    Tint::None
+                },
+            )
+        } else {
+            (Tint::None, Tint::None)
+        };
+        row()
+            .min_h(self.row_h)
+            .w_full()
+            .child(self.half(t, key, Side::Old, a.old, left_tint))
+            .child(el().w(1.0).shrink(0.0).fill(t.colors.line))
+            .child(self.half(t, key, Side::New, a.new, right_tint))
+    }
+
+    fn fold(self: &Rc<Self>, t: &Theme, key: String, start: usize, count: usize) -> El<S> {
+        let c = &t.colors;
+        let words = (self.labels.folded)(count);
+        let this = Rc::clone(self);
+        row()
+            .key(key)
+            .role(Role::Button)
+            .label(words.clone())
+            .h(self.row_h + 6.0)
+            .min_w(self.fold_w())
+            .w_full()
+            .gap(t.spacing.s2)
+            .pad_start(self.gutter_w)
+            .align(Align::Center)
+            .fill(c.sunken)
+            .hover_fill(hover(t))
+            .cursor(Cursor::Pointer)
+            .focusable()
+            .focus_ring(c.focus_ring)
+            .on_press_with(move |s, _| (this.get_mut)(s).expand(start))
+            .child(
+                icon(Builtin::ChevronDown)
+                    .size(12.0)
+                    .color(c.text_muted)
+                    .el(),
+            )
+            .child(text(words).font_size(t.text.sm.size).color(c.text_muted))
+    }
+
+    /// A comment, under its line: in the column of its side when the diff is split.
+    fn note(&self, t: &Theme, key: String, i: usize) -> El<S> {
+        let c = &t.colors;
+        let comment = &self.comments[i];
+        let card = col()
+            .key(format!("{key}:card"))
+            .gap(t.spacing.s1)
+            .pad(t.spacing.s3)
+            .fill(c.raised)
+            .border(1.0, c.line_strong)
+            .radius(t.radii.medium)
+            .w(0.0)
+            .grow(1.0)
+            .min_w(0.0)
+            .max_w(560.0)
+            .child(
+                text(comment.author.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong),
+            )
+            .child(
+                text(comment.body.clone())
+                    .font_size(t.text.md.size)
+                    .color(c.text_body),
+            );
+        let label = format!("{}: {}", comment.author, comment.body);
+        let line = row()
+            .key(key)
+            .role(Role::ListItem)
+            .label(label)
+            .w_full()
+            .fill(c.page);
+        let gap = t.spacing.s4;
+        let under = |card: El<S>, indent: f32| {
+            // The half has no padding of its own: with some, the two halves would not be equal.
+            row().w(0.0).grow(1.0).min_w(0.0).child(
+                row()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .pad_start(indent)
+                    .pad_end(gap)
+                    .pad_xy(0.0, t.spacing.s2)
+                    .child(card),
+            )
+        };
+        match (self.mode, comment.side) {
+            (DiffMode::Unified, _) => line
+                .min_w(self.fold_w())
+                .child(under(card, self.gutter_w * 2.0 + MARK_W)),
+            (DiffMode::Split, side) => {
+                let blank = || row().w(0.0).grow(1.0).min_w(0.0);
+                let indent = self.gutter_w + MARK_W;
+                let divider = el().w(1.0).shrink(0.0).fill(c.line);
+                if side == Side::Old {
+                    line.child(under(card, indent))
+                        .child(divider)
+                        .child(blank())
+                } else {
+                    line.child(blank())
+                        .child(divider)
+                        .child(under(card, indent))
+                }
+            }
+        }
+    }
+
+    /// The width a row that does not wrap needs: both numbers, the mark and the longest line.
+    fn fold_w(&self) -> f32 {
+        self.half_w + self.gutter_w
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::single_range_in_vec_init)]
+mod tests {
+    use super::*;
+    use weft_md::highlight::{Lang, State, tokenize};
+
+    #[test]
+    fn a_line_is_cut_where_the_colour_changes_and_where_a_changed_word_begins_and_ends() {
+        let text = "let total = 12;";
+        let lang = Lang::from_name("rs").unwrap();
+        let (tokens, _) = tokenize(lang, text, State::default());
+        // "total" changed, and so did "12;" inside its token.
+        let parts = segments(text, &tokens, &[4..9, 13..14]);
+        let at = |from: usize| {
+            parts
+                .iter()
+                .find(|(r, _, _)| r.start == from)
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(at(0).1, Kind::Keyword);
+        assert!(!at(0).2, "`let` did not change");
+        assert!(at(4).2, "`total` did");
+        assert!(
+            parts
+                .iter()
+                .any(|(r, _, c)| *c && r.start == 13 && r.end == 14)
+        );
+        // The pieces cover the line, in order, with none between.
+        let mut next = 0;
+        for (r, _, _) in &parts {
+            assert_eq!(r.start, next);
+            next = r.end;
+        }
+        assert_eq!(next, text.len());
+    }
+
+    #[test]
+    fn a_line_with_multibyte_letters_is_never_cut_inside_one() {
+        let text = "naïve = 1";
+        // A range that ends inside the two bytes of `ï`.
+        let parts = segments(text, &[], &[0..3]);
+        for (r, _, _) in &parts {
+            assert!(text.is_char_boundary(r.start) && text.is_char_boundary(r.end));
+        }
+    }
+}

@@ -38,6 +38,25 @@ pub enum Kind {
     Removed,
 }
 
+impl Kind {
+    /// The colour the theme draws this kind of code in.
+    pub fn color(self, theme: &weft::Theme) -> weft::Color {
+        let k = &theme.code;
+        match self {
+            Kind::Plain => k.plain,
+            Kind::Keyword => k.keyword,
+            Kind::String => k.string,
+            Kind::Number => k.number,
+            Kind::Comment => k.comment,
+            Kind::Function => k.function,
+            Kind::Type => k.ty,
+            Kind::Punct => k.punctuation,
+            Kind::Added => k.added,
+            Kind::Removed => k.removed,
+        }
+    }
+}
+
 /// A coloured piece of a line. Bytes no token covers are `Kind::Plain`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Token {

@@ -148,7 +148,7 @@ mod vector;
 mod window;
 mod zoom;
 
-pub use a11y::{Adjust, Autocomplete, Live, Popup, announced};
+pub use a11y::{Adjust, Autocomplete, Live, Popup, SortOrder, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::Cx;
@@ -601,6 +601,7 @@ pub fn run_with<S: 'static>(
 ) -> Result<(), String> {
     let mut runtime = Runtime::new(state, view, size, 1.0, false);
     runtime.set_caret_browsing_key(weft_platform::F7_CARET_BROWSING);
+    runtime.set_apple_keys(weft_platform::apple_keys());
     runtime.use_system_clipboard();
     runtime.use_system_speller();
     runtime.use_system_files();

@@ -3,6 +3,7 @@
 mod actions;
 mod chat;
 mod controls;
+mod data;
 mod feedback;
 mod media;
 mod shell;
@@ -10,6 +11,7 @@ mod shell;
 pub use actions::{actions, files};
 pub use chat::{Msg, chat, conversation, open_find};
 pub use controls::controls;
+pub use data::{DataState, data};
 pub use feedback::{feedback, toasts};
 pub use media::{full_window, media};
 pub use shell::{shell, shell_overlays};

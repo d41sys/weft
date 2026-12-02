@@ -1,0 +1,863 @@
+generic @0,0,1100,1500
+ list #sidebar @12,12,200,1476 lb="Pages"
+  generic @21,21,182,55
+   text @33,33,158,31 t="weft kit"
+  listitem #nav-actions @21,78,182,32 lb="Buttons and menus" tab
+   text @33,84.5,136.57,19 t="Buttons and menus"
+  listitem #nav-controls @21,112,182,32 lb="Form controls" tab
+   text @33,118.5,97.77,19 t="Form controls"
+  listitem #nav-feedback @21,146,182,32 lb="Feedback" tab
+   text @33,152.5,69.49,19 t="Feedback"
+  listitem #nav-shell @21,180,182,32 lb="Containers and shell" tab
+   text @33,186.5,144.73,19 t="Containers and shell"
+  listitem #nav-chat @21,214,182,32 lb="Chat" tab
+   text @33,220.5,33.16,19 t="Chat"
+  listitem #nav-media @21,248,182,32 lb="Video and sound" tab
+   text @33,254.5,119.64,19 t="Video and sound"
+  listitem #nav-data @21,282,182,32 lb="Data" tab
+   text @33,288.5,33.43,19 t="Data"
+ generic #page-data @224,12,864,1476
+  generic @232,20,848,69
+   heading @232,20,848,31 t="Data"
+   text @232,51,848,38 t="A table of a hundred thousand rows, a tree that loads a branch when it is opened, a tree of files, and a diff with comments."
+  generic @232,105,848,1375 sc=0,0,0,0 end
+   generic @232,113,848,421
+    heading @249,130,814,19 t="Table: 100,000 rows"
+    generic @249,161,814,356
+     grid #files-table @249,161,814,300 lb="Files" tab sc=0,0,0,3799738 ls=100001,0,45
+      row #files-table:head @249,161,814,38 i=0
+       generic @249,161,240,38
+        columnheader #files-table:h:name @249,161,233,38 lb="Name" tab
+         text @257,172,36.73,16 t="Name"
+        splitter #files-table:h:name:resize @482,161,7,38 lb="Resize Name"
+         generic @485,167,1,26
+       generic @489,161,120,38
+        columnheader #files-table:h:kind @489,161,113,38 lb="Kind" tab
+         text @497,172,28.74,16 t="Kind"
+        splitter #files-table:h:kind:resize @602,161,7,38 lb="Resize Kind"
+         generic @605,167,1,26
+       generic @609,161,110,38
+        columnheader #files-table:h:size @609,161,103,38 lb="Size" tab
+         text @677.33,172,26.67,16 t="Size"
+        splitter #files-table:h:size:resize @712,161,7,38 lb="Resize Size"
+         generic @715,167,1,26
+       generic @719,161,130,38
+        columnheader #files-table:h:modified @719,161,123,38 lb="Modified" tab
+         text @727,172,55.75,16 t="Modified"
+        splitter #files-table:h:modified:resize @842,161,7,38 lb="Resize Modified"
+         generic @845,167,1,26
+       generic @249,198,814,1
+      row #files-table:r0 @249,199,814,38 i=1
+       cell @249,199,240,38
+        text @257,209.5,86.56,17 t="alpha-00000"
+       cell @489,199,120,38
+        text @497,209.5,68.05,17 t="Document"
+       cell @609,199,110,38
+        text @682.8,209.5,28.2,17 t="1 KB"
+       cell @719,199,130,38
+        text @727,209.5,76.67,17 t="2024-01-01"
+      row #files-table:r1 @249,237,814,38 i=2
+       cell @249,237,240,38
+        text @257,247.5,93.35,17 t="lantern-00001"
+       cell @489,237,120,38
+        text @497,247.5,40.63,17 t="Image"
+       cell @609,237,110,38
+        text @664.67,247.5,46.33,17 t="6.8 MB"
+       cell @719,237,130,38
+        text @727,247.5,83,17 t="2024-04-09"
+      row #files-table:r2 @249,275,814,38 i=3
+       cell @249,275,240,38
+        text @257,285.5,91.15,17 t="kernel-00002"
+       cell @489,275,120,38
+        text @497,285.5,35.36,17 t="Code"
+       cell @609,275,110,38
+        text @664.93,285.5,46.07,17 t="4.7 MB"
+       cell @719,275,130,38
+        text @727,285.5,77.71,17 t="2024-07-17"
+      row #files-table:r3 @249,313,814,38 i=4
+       cell @249,313,240,38
+        text @257,323.5,97.53,17 t="canvas-00003"
+       cell @489,313,120,38
+        text @497,323.5,68.05,17 t="Document"
+       cell @609,313,110,38
+        text @667.42,323.5,43.58,17 t="1.5 MB"
+       cell @719,313,130,38
+        text @727,323.5,78.2,17 t="2025-08-17"
+      row #files-table:r4 @249,351,814,38 i=5
+       cell @249,351,240,38
+        text @257,361.5,93.5,17 t="bridge-00004"
+       cell @489,351,120,38
+        text @497,361.5,50.12,17 t="Archive"
+       cell @609,351,110,38
+        text @664.6,361.5,46.4,17 t="8.3 MB"
+       cell @719,351,130,38
+        text @727,361.5,75.37,17 t="2025-11-24"
+      row #files-table:r5 @249,389,814,38 i=6
+       cell @249,389,240,38
+        text @257,399.5,88.14,17 t="forest-00005"
+       cell @489,389,120,38
+        text @497,399.5,50.12,17 t="Archive"
+       cell @609,389,110,38
+        text @668.81,399.5,42.19,17 t="5.1 MB"
+       cell @719,389,130,38
+        text @727,399.5,78.51,17 t="2025-01-24"
+      row #files-table:r6 @249,427,814,38 i=7
+       cell @249,427,240,38
+        text @257,437.5,92.33,17 t="ember-00006"
+       cell @489,427,120,38
+        text @497,437.5,68.05,17 t="Document"
+       cell @609,427,110,38
+        text @664.41,437.5,46.59,17 t="3.0 MB"
+       cell @719,427,130,38
+        text @727,437.5,81.71,17 t="2025-05-03"
+      row #files-table:r7 @249,465,814,38 i=8
+       cell @249,465,240,38
+        text @257,475.5,82.26,17 t="delta-00007"
+       cell @489,465,120,38
+        text @497,475.5,50.12,17 t="Archive"
+       cell @609,465,110,38
+        text @665.31,475.5,45.69,17 t="801 KB"
+       cell @719,465,130,38
+        text @727,475.5,79.11,17 t="2025-08-10"
+      row #files-table:r8 @249,503,814,38 i=9
+       cell @249,503,240,38
+        text @257,513.5,93.74,17 t="harbor-00008"
+       cell @489,503,120,38
+        text @497,513.5,50.12,17 t="Archive"
+       cell @609,503,110,38
+        text @664.69,513.5,46.31,17 t="6.6 MB"
+       cell @719,503,130,38
+        text @727,513.5,76.67,17 t="2024-10-10"
+      row #files-table:r9 @249,541,814,38 i=10
+       cell @249,541,240,38
+        text @257,551.5,96.94,17 t="garden-00009"
+       cell @489,541,120,38
+        text @497,551.5,68.05,17 t="Document"
+       cell @609,541,110,38
+        text @664.54,551.5,46.46,17 t="4.5 MB"
+       cell @719,541,130,38
+        text @727,551.5,75.24,17 t="2025-01-17"
+      row #files-table:r10 @249,579,814,38 i=11
+       cell @249,579,240,38
+        text @257,589.5,88.31,17 t="kernel-00010"
+       cell @489,579,120,38
+        text @497,589.5,68.05,17 t="Document"
+       cell @609,579,110,38
+        text @667.26,589.5,43.74,17 t="1.3 MB"
+       cell @719,579,130,38
+        text @727,589.5,79.47,17 t="2024-03-19"
+      row #files-table:r11 @249,617,814,38 i=12
+       cell @249,617,240,38
+        text @257,627.5,84.4,17 t="jungle-00011"
+       cell @489,617,120,38
+        text @497,627.5,50.12,17 t="Archive"
+       cell @609,617,110,38
+        text @668.39,627.5,42.61,17 t="8.1 MB"
+       cell @719,617,130,38
+        text @727,627.5,81.87,17 t="2024-06-26"
+      row #files-table:r12 @249,655,814,38 i=13
+       cell @249,655,240,38
+        text @257,665.5,89.86,17 t="bridge-00012"
+       cell @489,655,120,38
+        text @497,665.5,35.36,17 t="Code"
+       cell @609,655,110,38
+        text @664.06,665.5,46.94,17 t="4.9 MB"
+       cell @719,655,130,38
+        text @727,665.5,79.56,17 t="2025-07-27"
+      row #files-table:r13 @249,693,814,38 i=14
+       cell @249,693,240,38
+        text @257,703.5,83.24,17 t="alpha-00013"
+       cell @489,693,120,38
+        text @497,703.5,40.63,17 t="Image"
+       cell @609,693,110,38
+        text @664.34,703.5,46.66,17 t="2.8 MB"
+       cell @719,693,130,38
+        text @727,703.5,75.96,17 t="2025-11-03"
+      row #files-table:r14 @249,731,814,38 i=15
+       cell @249,731,240,38
+        text @257,741.5,93.56,17 t="lantern-00014"
+       cell @489,731,120,38
+        text @497,741.5,50.12,17 t="Archive"
+       cell @609,731,110,38
+        text @665.29,741.5,45.71,17 t="601 KB"
+       cell @719,731,130,38
+        text @727,741.5,79.32,17 t="2024-03-12"
+      row #files-table:r15 @249,769,814,38 i=16
+       cell @249,769,240,38
+        text @257,779.5,79.78,17 t="delta-00015"
+       cell @489,769,120,38
+        text @497,779.5,35.36,17 t="Code"
+       cell @609,769,110,38
+        text @663.97,779.5,47.03,17 t="6.4 MB"
+       cell @719,769,130,38
+        text @727,779.5,79.2,17 t="2025-04-12"
+      row #files-table:r16 @249,807,814,38 i=17
+       cell @249,807,240,38
+        text @257,817.5,94.42,17 t="canvas-00016"
+       cell @489,807,120,38
+        text @497,817.5,40.63,17 t="Image"
+       cell @609,807,110,38
+        text @664.38,817.5,46.62,17 t="4.3 MB"
+       cell @719,807,130,38
+        text @727,817.5,80.47,17 t="2025-07-20"
+      row #files-table:r17 @249,845,814,38 i=18
+       cell @249,845,240,38
+        text @257,855.5,93.04,17 t="garden-00017"
+       cell @489,845,120,38
+        text @497,855.5,40.63,17 t="Image"
+       cell @609,845,110,38
+        text @671.04,855.5,39.96,17 t="1.1 MB"
+       cell @719,845,130,38
+        text @727,855.5,79.5,17 t="2024-09-19"
+      row #files-table:r18 @249,883,814,38 i=19
+       cell @249,883,240,38
+        text @257,893.5,85.35,17 t="forest-00018"
+       cell @489,883,120,38
+        text @497,893.5,35.36,17 t="Code"
+       cell @609,883,110,38
+        text @666.46,893.5,44.54,17 t="7.9 MB"
+       cell @719,883,130,38
+        text @727,893.5,77.83,17 t="2024-12-27"
+      row #files-table:r19 @249,921,814,38 i=20
+       cell @249,921,240,38
+        text @257,931.5,87.39,17 t="jungle-00019"
+       cell @489,921,120,38
+        text @497,931.5,35.36,17 t="Code"
+       cell @609,921,110,38
+        text @664.93,931.5,46.07,17 t="4.7 MB"
+       cell @719,921,130,38
+        text @727,931.5,80.97,17 t="2024-02-27"
+      row #files-table:r20 @249,959,814,38 i=21
+       cell @249,959,240,38
+        text @257,969.5,89.18,17 t="island-00020"
+       cell @489,959,120,38
+        text @497,969.5,40.63,17 t="Image"
+       cell @609,959,110,38
+        text @664.36,969.5,46.64,17 t="2.6 MB"
+       cell @719,959,130,38
+        text @727,969.5,82.26,17 t="2024-06-05"
+      row #files-table:r21 @249,997,814,38 i=22
+       cell @249,997,240,38
+        text @257,1007.5,90.48,17 t="harbor-00021"
+       cell @489,997,120,38
+        text @497,1007.5,35.36,17 t="Code"
+       cell @609,997,110,38
+        text @661.79,1007.5,49.21,17 t="400 KB"
+       cell @719,997,130,38
+        text @727,1007.5,79.36,17 t="2024-09-12"
+      row #files-table:r22 @249,1035,814,38 i=23
+       cell @249,1035,240,38
+        text @257,1045.5,95.9,17 t="lantern-00022"
+       cell @489,1035,120,38
+        text @497,1045.5,35.36,17 t="Code"
+       cell @609,1035,110,38
+        text @664.47,1045.5,46.53,17 t="6.2 MB"
+       cell @719,1035,130,38
+        text @727,1045.5,75.96,17 t="2025-10-13"
+      row #files-table:r23 @249,1073,814,38 i=24
+       cell @249,1073,240,38
+        text @257,1083.5,90.97,17 t="kernel-00023"
+       cell @489,1073,120,38
+        text @497,1083.5,40.63,17 t="Image"
+       cell @609,1073,110,38
+        text @668.17,1083.5,42.83,17 t="4.1 MB"
+       cell @719,1073,130,38
+        text @727,1083.5,81.88,17 t="2024-02-20"
+      row #files-table:r24 @249,1111,814,38 i=25
+       cell @249,1111,240,38
+        text @257,1121.5,97.41,17 t="canvas-00024"
+       cell @489,1111,120,38
+        text @497,1121.5,50.12,17 t="Archive"
+       cell @609,1111,110,38
+        text @662.49,1121.5,48.51,17 t="886 KB"
+       cell @719,1111,130,38
+        text @727,1121.5,81.18,17 t="2025-03-22"
+      row #files-table:r25 @249,1149,814,38 i=26
+       cell @249,1149,240,38
+        text @257,1159.5,92.47,17 t="bridge-00025"
+       cell @489,1149,120,38
+        text @497,1159.5,68.05,17 t="Document"
+       cell @609,1149,110,38
+        text @667.33,1159.5,43.67,17 t="7.7 MB"
+       cell @719,1149,130,38
+        text @727,1159.5,81.35,17 t="2025-06-29"
+      row #files-table:r26 @249,1187,814,38 i=27
+       cell @249,1187,240,38
+        text @257,1197.5,88.22,17 t="forest-00026"
+       cell @489,1187,120,38
+        text @497,1197.5,68.05,17 t="Document"
+       cell @609,1187,110,38
+        text @664.54,1197.5,46.46,17 t="4.5 MB"
+       cell @719,1187,130,38
+        text @727,1197.5,81.85,17 t="2024-08-29"
+      row #files-table:r27 @249,1225,814,38 i=28
+       cell @249,1225,240,38
+        text @257,1235.5,91.27,17 t="ember-00027"
+       cell @489,1225,120,38
+        text @497,1235.5,50.12,17 t="Archive"
+       cell @609,1225,110,38
+        text @663.64,1235.5,47.36,17 t="2.4 MB"
+       cell @719,1225,130,38
+        text @727,1235.5,79.36,17 t="2024-12-06"
+      row #files-table:r28 @249,1263,814,38 i=29
+       cell @249,1263,240,38
+        text @257,1273.5,82.97,17 t="delta-00028"
+       cell @489,1263,120,38
+        text @497,1273.5,68.05,17 t="Document"
+       cell @609,1263,110,38
+        text @662.29,1273.5,48.71,17 t="200 KB"
+       cell @719,1263,130,38
+        text @727,1273.5,78.57,17 t="2025-03-15"
+      row #files-table:r29 @249,1301,814,38 i=30
+       cell @249,1301,240,38
+        text @257,1311.5,93.47,17 t="harbor-00029"
+       cell @489,1301,120,38
+        text @497,1311.5,68.05,17 t="Document"
+       cell @609,1301,110,38
+        text @664.54,1311.5,46.46,17 t="6.0 MB"
+       cell @719,1301,130,38
+        text @727,1311.5,78.75,17 t="2024-05-15"
+      row #files-table:r30 @249,1339,814,38 i=31
+       cell @249,1339,240,38
+        text @257,1349.5,96.91,17 t="garden-00030"
+       cell @489,1339,120,38
+        text @497,1349.5,50.12,17 t="Archive"
+       cell @609,1339,110,38
+        text @664.3,1349.5,46.7,17 t="3.9 MB"
+       cell @719,1339,130,38
+        text @727,1349.5,81.71,17 t="2024-08-22"
+      row #files-table:r31 @249,1377,814,38 i=32
+       cell @249,1377,240,38
+        text @257,1387.5,88.12,17 t="kernel-00031"
+       cell @489,1377,120,38
+        text @497,1387.5,50.12,17 t="Archive"
+       cell @609,1377,110,38
+        text @662.47,1387.5,48.53,17 t="686 KB"
+       cell @719,1377,130,38
+        text @727,1387.5,81.21,17 t="2025-09-22"
+      row #files-table:r32 @249,1415,814,38 i=33
+       cell @249,1415,240,38
+        text @257,1425.5,90.2,17 t="jungle-00032"
+       cell @489,1415,120,38
+        text @497,1425.5,68.05,17 t="Document"
+       cell @609,1415,110,38
+        text @666.94,1425.5,44.06,17 t="7.5 MB"
+       cell @719,1415,130,38
+        text @727,1425.5,79.46,17 t="2024-01-30"
+      row #files-table:r33 @249,1453,814,38 i=34
+       cell @249,1453,240,38
+        text @257,1463.5,92.92,17 t="bridge-00033"
+       cell @489,1453,120,38
+        text @497,1463.5,40.63,17 t="Image"
+       cell @609,1453,110,38
+        text @664.38,1463.5,46.62,17 t="4.3 MB"
+       cell @719,1453,130,38
+        text @727,1463.5,79.1,17 t="2025-03-01"
+      row #files-table:r34 @249,1491,814,38 i=35
+       cell @249,1491,240,38
+        text @257,1501.5,86.59,17 t="alpha-00034"
+       cell @489,1491,120,38
+        text @497,1501.5,35.36,17 t="Code"
+       cell @609,1491,110,38
+        text @664.15,1501.5,46.85,17 t="2.2 MB"
+       cell @719,1491,130,38
+        text @727,1501.5,82.1,17 t="2025-06-08"
+      row #files-table:r35 @249,1529,814,38 i=36
+       cell @249,1529,240,38
+        text @257,1539.5,95.78,17 t="lantern-00035"
+       cell @489,1529,120,38
+        text @497,1539.5,68.05,17 t="Document"
+       cell @609,1529,110,38
+        text @664.42,1539.5,46.58,17 t="9.0 MB"
+       cell @719,1529,130,38
+        text @727,1539.5,78.61,17 t="2025-09-15"
+      row #files-table:r36 @249,1567,814,38 i=37
+       cell @249,1567,240,38
+        text @257,1577.5,83.1,17 t="delta-00036"
+       cell @489,1567,120,38
+        text @497,1577.5,40.63,17 t="Image"
+       cell @609,1567,110,38
+        text @664.95,1577.5,46.05,17 t="5.8 MB"
+       cell @719,1567,130,38
+        text @727,1577.5,73,17 t="2024-11-15"
+      row #files-table:r37 @249,1605,814,38 i=38
+       cell @249,1605,240,38
+        text @257,1615.5,96.62,17 t="canvas-00037"
+       cell @489,1605,120,38
+        text @497,1615.5,35.36,17 t="Code"
+       cell @609,1605,110,38
+        text @665.17,1615.5,45.83,17 t="3.7 MB"
+       cell @719,1605,130,38
+        text @727,1615.5,81.07,17 t="2025-02-22"
+      row #files-table:r38 @249,1643,814,38 i=39
+       cell @249,1643,240,38
+        text @257,1653.5,96.74,17 t="garden-00038"
+       cell @489,1643,120,38
+        text @497,1653.5,35.36,17 t="Code"
+       cell @609,1643,110,38
+        text @662.49,1653.5,48.51,17 t="485 KB"
+       cell @719,1643,130,38
+        text @727,1653.5,82.38,17 t="2024-04-24"
+      row #files-table:r39 @249,1681,814,38 i=40
+       cell @249,1681,240,38
+        text @257,1691.5,88.33,17 t="forest-00039"
+       cell @489,1681,120,38
+        text @497,1691.5,40.63,17 t="Image"
+       cell @609,1681,110,38
+        text @666.78,1691.5,44.22,17 t="7.3 MB"
+       cell @719,1681,130,38
+        text @727,1691.5,79.63,17 t="2024-08-01"
+      row #files-table:r40 @249,1719,814,38 i=41
+       cell @249,1719,240,38
+        text @257,1729.5,90.89,17 t="jungle-00040"
+       cell @489,1719,120,38
+        text @497,1729.5,40.63,17 t="Image"
+       cell @609,1719,110,38
+        text @668.17,1729.5,42.83,17 t="4.1 MB"
+       cell @719,1719,130,38
+        text @727,1729.5,79.13,17 t="2025-09-01"
+      row #files-table:r41 @249,1757,814,38 i=42
+       cell @249,1757,240,38
+        text @257,1767.5,86.28,17 t="island-00041"
+       cell @489,1757,120,38
+        text @497,1767.5,35.36,17 t="Code"
+       cell @609,1757,110,38
+        text @664.21,1767.5,46.79,17 t="2.0 MB"
+       cell @719,1757,130,38
+        text @727,1767.5,79.65,17 t="2024-01-09"
+      row #files-table:r42 @249,1795,814,38 i=43
+       cell @249,1795,240,38
+        text @257,1805.5,93.83,17 t="harbor-00042"
+       cell @489,1795,120,38
+        text @497,1805.5,40.63,17 t="Image"
+       cell @609,1795,110,38
+        text @664.53,1805.5,46.47,17 t="8.8 MB"
+       cell @719,1795,130,38
+        text @727,1805.5,79.11,17 t="2024-04-17"
+      row #files-table:r43 @249,1833,814,38 i=44
+       cell @249,1833,240,38
+        text @257,1843.5,96.52,17 t="lantern-00043"
+       cell @489,1833,120,38
+        text @497,1843.5,40.63,17 t="Image"
+       cell @609,1833,110,38
+        text @664.97,1843.5,46.03,17 t="5.6 MB"
+       cell @719,1833,130,38
+        text @727,1843.5,78.59,17 t="2025-05-18"
+      row #files-table:r44 @249,1871,814,38 i=45
+       cell @249,1871,240,38
+        text @257,1881.5,91.87,17 t="kernel-00044"
+       cell @489,1871,120,38
+        text @497,1881.5,35.36,17 t="Code"
+       cell @609,1871,110,38
+        text @664.78,1881.5,46.22,17 t="3.5 MB"
+       cell @719,1871,130,38
+        text @727,1881.5,80.96,17 t="2025-08-25"
+     text #table-note @249,473,814,16 t="Nothing opened yet"
+     text @249,501,814,16 t="Click a title to sort, drag its edge to resize it and the title itself to move it. Shift and Cmd or Ctrl choose more rows; F2 edits the name."
+   generic @232,550,848,315
+    generic @232,550,416,315
+     heading @249,567,382,19 t="Tree"
+     tree #outline @249,598,382,250 lb="Outline" tab sc=0,0,0,0 end ls=7,0,6
+      treeitem #outline:intro @249,598,382,30 lb="Introduction" i=0
+       image @257,606,14,14 deco
+       text @275,603.5,85.21,19 t="Introduction"
+       text @372.21,605,11.24,16 t="2"
+      treeitem #outline:parts @249,628,382,30 lb="Parts" i=1
+       image @257,636,14,14 deco
+       text @275,633.5,36.56,19 t="Parts"
+       text @323.56,635,11.24,16 t="3"
+      treeitem #outline:parts/one @249,658,382,30 lb="Part one" i=2
+       image @273,666,14,14 deco
+       text @291,663.5,59.61,19 t="Part one"
+      treeitem #outline:parts/two @249,688,382,30 lb="Part two" i=3
+       generic @273,696,14,14
+       text @291,693.5,59.14,19 t="Part two"
+      treeitem #outline:parts/three @249,718,382,30 lb="Part three" i=4
+       generic @273,726,14,14
+       text @291,723.5,69.68,19 t="Part three"
+      treeitem #outline:later @249,748,382,30 lb="Later chapters" i=5
+       image @257,756,14,14 deco
+       text @275,753.5,102.39,19 t="Later chapters"
+       text @389.39,755,33.19,16 t="loads"
+      treeitem #outline:index @249,778,382,30 lb="Index" i=6
+       generic @257,786,14,14
+       text @275,783.5,38.67,19 t="Index"
+    generic @664,550,416,315
+     heading @681,567,382,19 t="File tree"
+     tree #files-tree @681,598,382,250 lb="Project files" tab sc=0,0,0,50 ls=10,0,9
+      treeitem #files-tree:assets @681,598,382,30 lb="assets" i=0
+       image @689,606,14,14 deco
+       image @707,605,16,16 deco
+       text @727,603.5,45.68,19 t="assets"
+      treeitem #files-tree:src @681,628,382,30 lb="src" i=1
+       image @689,636,14,14 deco
+       image @707,635,16,16 deco
+       text @727,633.5,21.88,19 t="src"
+      treeitem #files-tree:src/ui @681,658,382,30 lb="ui" i=2
+       image @705,666,14,14 deco
+       image @723,665,16,16 deco
+       text @743,663.5,12.5,19 t="ui"
+      treeitem #files-tree:src/data.json @681,688,382,30 lb="data.json" i=3
+       generic @705,696,14,14
+       image @723,695,16,16 deco
+       text @743,693.5,64.74,19 t="data.json"
+       text @819.74,695,37.34,16 t="48 KB"
+      treeitem #files-tree:src/lib.rs @681,718,382,30 lb="lib.rs" i=4
+       generic @705,726,14,14
+       image @723,725,16,16 deco
+       text @743,723.5,34.34,19 t="lib.rs"
+       text @789.34,725,34.11,16 t="12 KB"
+      treeitem #files-tree:src/main.rs @681,748,382,30 lb="main.rs" i=5
+       generic @705,756,14,14
+       image @723,755,16,16 deco
+       text @743,753.5,51.94,19 t="main.rs"
+       text @806.94,755,28.93,16 t="3 KB"
+      treeitem #files-tree:vendor @681,778,382,30 lb="vendor" i=6
+       image @689,786,14,14 deco
+       image @707,785,16,16 deco
+       text @727,783.5,49.57,19 t="vendor"
+      treeitem #files-tree:Cargo.toml @681,808,382,30 lb="Cargo.toml" i=7
+       generic @689,816,14,14
+       image @707,815,16,16 deco
+       text @727,813.5,77.82,19 t="Cargo.toml"
+       text @816.82,815,26.18,16 t="1 KB"
+      treeitem #files-tree:notes.txt @681,838,382,30 lb="notes.txt" i=8
+       generic @689,846,14,14
+       image @707,845,16,16 deco
+       text @727,843.5,61.9,19 t="notes.txt"
+       text @800.9,845,28.82,16 t="2 KB"
+      treeitem #files-tree:README.md @681,868,382,30 lb="README.md" i=9
+       generic @689,876,14,14
+       image @707,875,16,16 deco
+       text @727,873.5,89.06,19 t="README.md"
+       text @828.06,875,29.29,16 t="4 KB"
+   text #tree-note @232,881,848,16 t="Nothing moved yet"
+   generic @232,913,848,529
+    heading @249,930,814,19 t="Diff"
+    generic @249,961,814,464
+     generic @249,961,814,32
+      radiogroup #diff-mode @249,961,213.79,32 lb="Layout"
+       radio #diff-mode:0 @252,964,99.42,26 lb="One column" ck tab
+        text @264,969,75.42,16 t="One column"
+       radio #diff-mode:1 @353.42,964,106.37,26 lb="Two columns" ck=false tab
+        text @365.42,969,82.37,16 t="Two columns"
+      text #diff-counts @478.79,969,39.22,16 t="+10 -2"
+      text #diff-note @534.01,969,0,16 t=""
+     list #diff @249,1005,814,420 lb="Changes to cache.rs" tab sc=0,0,0,473 ls=41,0,40
+      listitem #diff:0.0 @249,1005,814,20 lb="1: use std::collections::HashMap;" i=0
+       button #diff:0.0:o @249,1005,33,20 lb="Comment on this line" tab
+        text @268.71,1006,5.29,16 t="1"
+       button #diff:0.0:n @282,1005,33,20 lb="Comment on this line" tab
+        text @301.71,1006,5.29,16 t="1"
+       generic @315,1005,18,20
+        text @324,1006,0,16 t=""
+       text @333,1005,188.41,20 t="use std::collections::HashMap;"
+      listitem #diff:1.1 @249,1025,814,20 lb="2: " i=1
+       button #diff:1.1:o @249,1025,33,20 lb="Comment on this line" tab
+        text @266.07,1026,7.93,16 t="2"
+       button #diff:1.1:n @282,1025,33,20 lb="Comment on this line" tab
+        text @299.07,1026,7.93,16 t="2"
+       generic @315,1025,18,20
+        text @324,1026,0,16 t=""
+       text @333,1025,0,20 t=" "
+      listitem #diff:2.- @249,1045,814,20 lb="Removed 3: /// A cache of the lines of a file." i=2
+       button #diff:2.-:o @249,1045,33,20 lb="Comment on this line" tab
+        text @265.97,1046,8.03,16 t="3"
+       generic @282,1045,33,20
+        text @307,1046,0,16 t=""
+       generic @315,1045,18,20
+        text @321.01,1046,5.98,16 t="-"
+       text @333,1045,192.7,20 t="/// A cache of the lines of a file."
+      listitem #diff:-.2 @249,1065,814,20 lb="Added 3: /// A cache of the lines of a file, with a limit." i=3
+       generic @249,1065,33,20
+        text @274,1066,0,16 t=""
+       button #diff:-.2:n @282,1065,33,20 lb="Comment on this line" tab
+        text @298.97,1066,8.03,16 t="3"
+       generic @315,1065,18,20
+        text @319.7,1066,8.6,16 t="+"
+       text @333,1065,265.53,20 t="/// A cache of the lines of a file, with a limit."
+      listitem #diff:3.3 @249,1085,814,20 lb="4: pub struct Cache {" i=4
+       button #diff:3.3:o @249,1085,33,20 lb="Comment on this line" tab
+        text @265.6,1086,8.4,16 t="4"
+       button #diff:3.3:n @282,1085,33,20 lb="Comment on this line" tab
+        text @298.6,1086,8.4,16 t="4"
+       generic @315,1085,18,20
+        text @324,1086,0,16 t=""
+       text @333,1085,114.98,20 t="pub struct Cache {"
+      listitem #diff:4.4 @249,1105,814,20 lb="5:     lines: HashMap<usize, String>," i=5
+       button #diff:4.4:o @249,1105,33,20 lb="Comment on this line" tab
+        text @266.29,1106,7.71,16 t="5"
+       button #diff:4.4:n @282,1105,33,20 lb="Comment on this line" tab
+        text @299.29,1106,7.71,16 t="5"
+       generic @315,1105,18,20
+        text @324,1106,0,16 t=""
+       text @333,1105,205.99,20 t="    lines: HashMap<usize, String>,"
+      listitem #diff:5.5 @249,1125,814,20 lb="6:     hits: u32," i=6
+       button #diff:5.5:o @249,1125,33,20 lb="Comment on this line" tab
+        text @265.94,1126,8.06,16 t="6"
+       button #diff:5.5:n @282,1125,33,20 lb="Comment on this line" tab
+        text @298.94,1126,8.06,16 t="6"
+       generic @315,1125,18,20
+        text @324,1126,0,16 t=""
+       text @333,1125,71.24,20 t="    hits: u32,"
+      listitem #diff:-.6 @249,1145,814,20 lb="Added 7:     limit: usize," i=7
+       generic @249,1145,33,20
+        text @274,1146,0,16 t=""
+       button #diff:-.6:n @282,1145,33,20 lb="Comment on this line" tab
+        text @299.64,1146,7.36,16 t="7"
+       generic @315,1145,18,20
+        text @319.7,1146,8.6,16 t="+"
+       text @333,1145,83.12,20 t="    limit: usize,"
+      listitem #diff:6.7 @249,1165,814,20 lb="8: }" i=8
+       button #diff:6.7:o @249,1165,33,20 lb="Comment on this line" tab
+        text @266.64,1166,7.36,16 t="7"
+       button #diff:6.7:n @282,1165,33,20 lb="Comment on this line" tab
+        text @298.96,1166,8.04,16 t="8"
+       generic @315,1165,18,20
+        text @324,1166,0,16 t=""
+       text @333,1165,5.54,20 t="}"
+      listitem #diff:7.8 @249,1185,814,20 lb="9: " i=9
+       button #diff:7.8:o @249,1185,33,20 lb="Comment on this line" tab
+        text @265.96,1186,8.04,16 t="8"
+       button #diff:7.8:n @282,1185,33,20 lb="Comment on this line" tab
+        text @298.94,1186,8.06,16 t="9"
+       generic @315,1185,18,20
+        text @324,1186,0,16 t=""
+       text @333,1185,0,20 t=" "
+      listitem #diff:8.9 @249,1205,814,20 lb="10: impl Cache {" i=10
+       button #diff:8.9:o @249,1205,33,20 lb="Comment on this line" tab
+        text @265.94,1206,8.06,16 t="9"
+       button #diff:8.9:n @282,1205,33,20 lb="Comment on this line" tab
+        text @293.51,1206,13.49,16 t="10"
+       generic @315,1205,18,20
+        text @324,1206,0,16 t=""
+       text @333,1205,77.99,20 t="impl Cache {"
+      listitem #diff:9.- @249,1225,814,20 lb="Removed 10:     pub fn new() -> Cache {" i=11
+       button #diff:9.-:o @249,1225,33,20 lb="Comment on this line" tab
+        text @260.51,1226,13.49,16 t="10"
+       generic @282,1225,33,20
+        text @307,1226,0,16 t=""
+       generic @315,1225,18,20
+        text @321.01,1226,5.98,16 t="-"
+       text @333,1225,161.59,20 t="    pub fn new() -> Cache {"
+      listitem #diff:-.10 @249,1245,814,20 lb="Added 11:     pub fn new(limit: usize) -> Cache {" i=12
+       generic @249,1245,33,20
+        text @274,1246,0,16 t=""
+       button #diff:-.10:n @282,1245,33,20 lb="Comment on this line" tab
+        text @296.42,1246,10.58,16 t="11"
+       generic @315,1245,18,20
+        text @319.7,1246,8.6,16 t="+"
+       text @333,1245,226.34,20 t="    pub fn new(limit: usize) -> Cache {"
+      listitem #diff:10.11 @249,1265,814,20 lb="12:         Cache {" i=13
+       button #diff:10.11:o @249,1265,33,20 lb="Comment on this line" tab
+        text @263.42,1266,10.58,16 t="11"
+       button #diff:10.11:n @282,1265,33,20 lb="Comment on this line" tab
+        text @293.78,1266,13.22,16 t="12"
+       generic @315,1265,18,20
+        text @324,1266,0,16 t=""
+       text @333,1265,77.94,20 t="        Cache {"
+      listitem #diff:11.12 @249,1285,814,20 lb="13:             lines: HashMap::new()," i=14
+       button #diff:11.12:o @249,1285,33,20 lb="Comment on this line" tab
+        text @260.78,1286,13.22,16 t="12"
+       button #diff:11.12:n @282,1285,33,20 lb="Comment on this line" tab
+        text @293.68,1286,13.32,16 t="13"
+       generic @315,1285,18,20
+        text @324,1286,0,16 t=""
+       text @333,1285,184.59,20 t="            lines: HashMap::new(),"
+      listitem #diff:12.13 @249,1305,814,20 lb="14:             hits: 0," i=15
+       button #diff:12.13:o @249,1305,33,20 lb="Comment on this line" tab
+        text @260.68,1306,13.32,16 t="13"
+       button #diff:12.13:n @282,1305,33,20 lb="Comment on this line" tab
+        text @293.31,1306,13.69,16 t="14"
+       generic @315,1305,18,20
+        text @324,1306,0,16 t=""
+       text @333,1305,85.05,20 t="            hits: 0,"
+      listitem #diff:note1 @249,1325,814,81 lb="Mara: Should a cache with a limit of 0 hold nothing?" i=16
+       generic @249,1325,814,81
+        generic @249,1325,814,81
+         generic #diff:note1:card @333,1333,560,65
+          text @346,1346,534,16 t="Mara"
+          text @346,1366,534,19 t="Should a cache with a limit of 0 hold nothing?"
+      listitem #diff:-.14 @249,1406,814,20 lb="Added 15:             limit," i=17
+       generic @249,1406,33,20
+        text @274,1407,0,16 t=""
+       button #diff:-.14:n @282,1406,33,20 lb="Comment on this line" tab
+        text @294,1407,13,16 t="15"
+       generic @315,1406,18,20
+        text @319.7,1407,8.6,16 t="+"
+       text @333,1406,72.71,20 t="            limit,"
+      listitem #diff:13.15 @249,1426,814,20 lb="16:         }" i=18
+       button #diff:13.15:o @249,1426,33,20 lb="Comment on this line" tab
+        text @260.31,1427,13.69,16 t="14"
+       button #diff:13.15:n @282,1426,33,20 lb="Comment on this line" tab
+        text @293.65,1427,13.35,16 t="16"
+       generic @315,1426,18,20
+        text @324,1427,0,16 t=""
+       text @333,1426,34.79,20 t="        }"
+      listitem #diff:14.16 @249,1446,814,20 lb="17:     }" i=19
+       button #diff:14.16:o @249,1446,33,20 lb="Comment on this line" tab
+        text @261,1447,13,16 t="15"
+       button #diff:14.16:n @282,1446,33,20 lb="Comment on this line" tab
+        text @294.36,1447,12.64,16 t="17"
+       generic @315,1446,18,20
+        text @324,1447,0,16 t=""
+       text @333,1446,20.17,20 t="    }"
+      listitem #diff:15.17 @249,1466,814,20 lb="18: " i=20
+       button #diff:15.17:o @249,1466,33,20 lb="Comment on this line" tab
+        text @260.65,1467,13.35,16 t="16"
+       button #diff:15.17:n @282,1466,33,20 lb="Comment on this line" tab
+        text @293.67,1467,13.33,16 t="18"
+       generic @315,1466,18,20
+        text @324,1467,0,16 t=""
+       text @333,1466,0,20 t=" "
+      button #diff:fold20 @249,1486,814,26 lb="6 unchanged lines" i=21 tab
+       image @282,1493,12,12 deco
+       text @302,1491,112.77,16 t="6 unchanged lines"
+      listitem #diff:22.24 @249,1512,814,20 lb="25:     }" i=22
+       button #diff:22.24:o @249,1512,33,20 lb="Comment on this line" tab
+        text @258.04,1513,15.96,16 t="23"
+       button #diff:22.24:n @282,1512,33,20 lb="Comment on this line" tab
+        text @291.36,1513,15.64,16 t="25"
+       generic @315,1512,18,20
+        text @324,1513,0,16 t=""
+       text @333,1512,20.17,20 t="    }"
+      listitem #diff:23.25 @249,1532,814,20 lb="26: " i=23
+       button #diff:23.25:o @249,1532,33,20 lb="Comment on this line" tab
+        text @257.88,1533,16.12,16 t="24"
+       button #diff:23.25:n @282,1532,33,20 lb="Comment on this line" tab
+        text @291.01,1533,15.99,16 t="26"
+       generic @315,1532,18,20
+        text @324,1533,0,16 t=""
+       text @333,1532,0,20 t=" "
+      listitem #diff:24.26 @249,1552,814,20 lb="27:     pub fn put(&mut self, n: usize, line: String) {" i=24
+       button #diff:24.26:o @249,1552,33,20 lb="Comment on this line" tab
+        text @258.36,1553,15.64,16 t="25"
+       button #diff:24.26:n @282,1552,33,20 lb="Comment on this line" tab
+        text @291.71,1553,15.29,16 t="27"
+       generic @315,1552,18,20
+        text @324,1553,0,16 t=""
+       text @333,1552,281.9,20 t="    pub fn put(&mut self, n: usize, line: String) {"
+      listitem #diff:-.27 @249,1572,814,20 lb="Added 28:         if self.lines.len() >= self.limit {" i=25
+       generic @249,1572,33,20
+        text @274,1573,0,16 t=""
+       button #diff:-.27:n @282,1572,33,20 lb="Comment on this line" tab
+        text @291.03,1573,15.97,16 t="28"
+       generic @315,1572,18,20
+        text @319.7,1573,8.6,16 t="+"
+       text @333,1572,212.01,20 t="        if self.lines.len() >= self.limit {"
+      listitem #diff:-.28 @249,1592,814,20 lb="Added 29:             self.lines.clear();" i=26
+       generic @249,1592,33,20
+        text @274,1593,0,16 t=""
+       button #diff:-.28:n @282,1592,33,20 lb="Comment on this line" tab
+        text @291.01,1593,15.99,16 t="29"
+       generic @315,1592,18,20
+        text @319.7,1593,8.6,16 t="+"
+       text @333,1592,146.07,20 t="            self.lines.clear();"
+      listitem #diff:-.29 @249,1612,814,20 lb="Added 30:         }" i=27
+       generic @249,1612,33,20
+        text @274,1613,0,16 t=""
+       button #diff:-.29:n @282,1612,33,20 lb="Comment on this line" tab
+        text @290.77,1613,16.23,16 t="30"
+       generic @315,1612,18,20
+        text @319.7,1613,8.6,16 t="+"
+       text @333,1612,34.79,20 t="        }"
+      listitem #diff:25.30 @249,1632,814,20 lb="31:         self.lines.insert(n, line);" i=28
+       button #diff:25.30:o @249,1632,33,20 lb="Comment on this line" tab
+        text @258.01,1633,15.99,16 t="26"
+       button #diff:25.30:n @282,1632,33,20 lb="Comment on this line" tab
+        text @293.68,1633,13.32,16 t="31"
+       generic @315,1632,18,20
+        text @324,1633,0,16 t=""
+       text @333,1632,172.22,20 t="        self.lines.insert(n, line);"
+      listitem #diff:26.31 @249,1652,814,20 lb="32:     }" i=29
+       button #diff:26.31:o @249,1652,33,20 lb="Comment on this line" tab
+        text @258.71,1653,15.29,16 t="27"
+       button #diff:26.31:n @282,1652,33,20 lb="Comment on this line" tab
+        text @291.04,1653,15.96,16 t="32"
+       generic @315,1652,18,20
+        text @324,1653,0,16 t=""
+       text @333,1652,20.17,20 t="    }"
+      listitem #diff:27.32 @249,1672,814,20 lb="33: " i=30
+       button #diff:27.32:o @249,1672,33,20 lb="Comment on this line" tab
+        text @258.03,1673,15.97,16 t="28"
+       button #diff:27.32:n @282,1672,33,20 lb="Comment on this line" tab
+        text @290.94,1673,16.06,16 t="33"
+       generic @315,1672,18,20
+        text @324,1673,0,16 t=""
+       text @333,1672,0,20 t=" "
+      button #diff:fold35 @249,1692,814,26 lb="7 unchanged lines" i=31 tab
+       image @282,1699,12,12 deco
+       text @302,1697,112.06,16 t="7 unchanged lines"
+      listitem #diff:35.40 @249,1718,814,20 lb="41:     }" i=32
+       button #diff:35.40:o @249,1718,33,20 lb="Comment on this line" tab
+        text @257.91,1719,16.09,16 t="36"
+       button #diff:35.40:n @282,1718,33,20 lb="Comment on this line" tab
+        text @293.57,1719,13.43,16 t="41"
+       generic @315,1718,18,20
+        text @324,1719,0,16 t=""
+       text @333,1718,20.17,20 t="    }"
+      listitem #diff:36.41 @249,1738,814,20 lb="42: " i=33
+       button #diff:36.41:o @249,1738,33,20 lb="Comment on this line" tab
+        text @258.61,1739,15.39,16 t="37"
+       button #diff:36.41:n @282,1738,33,20 lb="Comment on this line" tab
+        text @290.67,1739,16.33,16 t="42"
+       generic @315,1738,18,20
+        text @324,1739,0,16 t=""
+       text @333,1738,0,20 t=" "
+      listitem #diff:37.42 @249,1758,814,20 lb="43:     pub fn ratio(&self, asked: u32) -> f32 {" i=34
+       button #diff:37.42:o @249,1758,33,20 lb="Comment on this line" tab
+        text @257.93,1759,16.07,16 t="38"
+       button #diff:37.42:n @282,1758,33,20 lb="Comment on this line" tab
+        text @290.57,1759,16.43,16 t="43"
+       generic @315,1758,18,20
+        text @324,1759,0,16 t=""
+       text @333,1758,250.36,20 t="    pub fn ratio(&self, asked: u32) -> f32 {"
+      listitem #diff:-.43 @249,1778,814,20 lb="Added 44:         if asked == 0 {" i=35
+       generic @249,1778,33,20
+        text @274,1779,0,16 t=""
+       button #diff:-.43:n @282,1778,33,20 lb="Comment on this line" tab
+        text @290.2,1779,16.8,16 t="44"
+       generic @315,1778,18,20
+        text @319.7,1779,8.6,16 t="+"
+       text @333,1778,119.32,20 t="        if asked == 0 {"
+      listitem #diff:-.44 @249,1798,814,20 lb="Added 45:             return 0.0;" i=36
+       generic @249,1798,33,20
+        text @274,1799,0,16 t=""
+       button #diff:-.44:n @282,1798,33,20 lb="Comment on this line" tab
+        text @290.89,1799,16.11,16 t="45"
+       generic @315,1798,18,20
+        text @319.7,1799,8.6,16 t="+"
+       text @333,1798,107.92,20 t="            return 0.0;"
+      listitem #diff:-.45 @249,1818,814,20 lb="Added 46:         }" i=37
+       generic @249,1818,33,20
+        text @274,1819,0,16 t=""
+       button #diff:-.45:n @282,1818,33,20 lb="Comment on this line" tab
+        text @290.54,1819,16.46,16 t="46"
+       generic @315,1818,18,20
+        text @319.7,1819,8.6,16 t="+"
+       text @333,1818,34.79,20 t="        }"
+      listitem #diff:38.46 @249,1838,814,20 lb="47:         self.hits as f32 / asked as f32" i=38
+       button #diff:38.46:o @249,1838,33,20 lb="Comment on this line" tab
+        text @257.91,1839,16.09,16 t="39"
+       button #diff:38.46:n @282,1838,33,20 lb="Comment on this line" tab
+        text @291.25,1839,15.75,16 t="47"
+       generic @315,1838,18,20
+        text @324,1839,0,16 t=""
+       text @333,1838,210.25,20 t="        self.hits as f32 / asked as f32"
+      listitem #diff:39.47 @249,1858,814,20 lb="48:     }" i=39
+       button #diff:39.47:o @249,1858,33,20 lb="Comment on this line" tab
+        text @257.4,1859,16.6,16 t="40"
+       button #diff:39.47:n @282,1858,33,20 lb="Comment on this line" tab
+        text @290.56,1859,16.44,16 t="48"
+       generic @315,1858,18,20
+        text @324,1859,0,16 t=""
+       text @333,1858,20.17,20 t="    }"
+      listitem #diff:40.48 @249,1878,814,20 lb="49: }" i=40
+       button #diff:40.48:o @249,1878,33,20 lb="Comment on this line" tab
+        text @260.57,1879,13.43,16 t="41"
+       button #diff:40.48:n @282,1878,33,20 lb="Comment on this line" tab
+        text @290.54,1879,16.46,16 t="49"
+       generic @315,1878,18,20
+        text @324,1879,0,16 t=""
+       text @333,1878,5.54,20 t="}"
+ group #toasts @1084,1484,0,0 lb="Notifications"

@@ -45,6 +45,22 @@ impl ItemDrop {
     pub fn after_y(&self) -> bool {
         self.y > self.h / 2.0
     }
+
+    /// Which third of the target's height the pointer is in: 0 the upper, 1 the middle, 2 the
+    /// lower. A tree drops between two rows in the outer thirds and into a row in the middle one.
+    pub fn y_third(&self) -> u8 {
+        third(self.y, self.h)
+    }
+}
+
+pub(crate) fn third(y: f32, h: f32) -> u8 {
+    if y < h / 3.0 {
+        0
+    } else if y > h * 2.0 / 3.0 {
+        2
+    } else {
+        1
+    }
 }
 
 /// The element a held element is over, and which half of it the pointer is in.
@@ -56,6 +72,8 @@ pub struct DragOver {
     /// target).
     pub after_x: bool,
     pub after_y: bool,
+    /// The third of the target's height the pointer is in, 0 the upper (`ItemDrop::y_third`).
+    pub y_third: u8,
 }
 
 /// A drag in progress, as a view sees it (`Cx::drag`).

@@ -43,6 +43,11 @@
 //! scroll chat 120           # the scroll view with this key goes 120 px further down (dy, then
 //!                           # optionally dx; negative goes back), as the keys and bars do
 //! scroll-to-end chat        # the scroll view with this key goes to its end
+//! press-with row-3 shift    # `press` as a click with these keys held: shift cmd alt ctrl
+//!                           # (a table's rows take Shift for a range and cmd for one more)
+//! keys apple                # the keys follow Apple's habits (`apple`) or the others' (`pc`, the
+//!                           # default of a script): Enter renames and Option opens a whole
+//!                           # branch on Apple systems, F2 and `*` elsewhere
 //! key Tab                   # a key, with any of: shift cmd alt ctrl
 //! key a cmd shift
 //! type Hello there          # the rest of the line goes into the focused field as typed text,
@@ -578,6 +583,8 @@ enum Cmd {
     ThemeFile(PathBuf),
     Budget(Option<f64>),
     Press(String),
+    PressWith(String, Mods),
+    Keys(bool),
     PressAt(f32, f32),
     SecondaryPressAt(f32, f32),
     Hover(String),
@@ -924,6 +931,33 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
             let key = w.word("a key")?.to_string();
             w.end()?;
             Cmd::Press(key)
+        }
+        "press-with" => {
+            let key = w.word("a key")?.to_string();
+            let mut mods = Mods::default();
+            while let Some(m) = w.next() {
+                match m {
+                    "shift" => mods.shift = true,
+                    "cmd" => mods.cmd = true,
+                    "alt" => mods.alt = true,
+                    "ctrl" => mods.ctrl = true,
+                    other => {
+                        return Err(format!(
+                            "`press-with` knows the modifiers shift, cmd, alt and ctrl, not `{other}`"
+                        ));
+                    }
+                }
+            }
+            Cmd::PressWith(key, mods)
+        }
+        "keys" => {
+            let habits = w.word("`apple` or `pc`")?;
+            w.end()?;
+            match habits {
+                "apple" => Cmd::Keys(true),
+                "pc" => Cmd::Keys(false),
+                other => return Err(format!("`keys` takes `apple` or `pc`, not `{other}`")),
+            }
         }
         "secondary-press-at" => {
             let (x, y) = (w.num("x")?, w.num("y")?);
@@ -1620,6 +1654,17 @@ fn execute<S: 'static>(
                 ));
             }
         }
+        Cmd::PressWith(key, mods) => {
+            if rt.rect_of(key).is_none() {
+                return Err(format!("no element has the key `{key}`"));
+            }
+            if !rt.press_key_with(key, *mods) {
+                return Err(format!(
+                    "`{key}` cannot be pressed: it is disabled or has no on_press"
+                ));
+            }
+        }
+        Cmd::Keys(apple) => rt.set_apple_keys(*apple),
         Cmd::PressAt(x, y) => {
             rt.press_at(*x, *y);
         }

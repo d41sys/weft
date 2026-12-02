@@ -47,6 +47,7 @@ impl<S: 'static> Runtime<S> {
             key: self.nodes[i].props.key.clone(),
             after_x: (x > w / 2.0) != self.nodes[i].rtl,
             after_y: y > h / 2.0,
+            y_third: crate::dnd::third(y, h),
         });
         Some(DragView {
             payload: c.payload.clone(),

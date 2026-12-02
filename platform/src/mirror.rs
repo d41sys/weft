@@ -29,7 +29,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use accesskit::{
     Action, ActionData, ActionRequest, AriaCurrent, AutoComplete, HasPopup, Invalid, Live, Node,
-    NodeId, Orientation, Role, Toggled, TreeId, TreeUpdate,
+    NodeId, Orientation, Role, SortDirection, Toggled, TreeId, TreeUpdate,
 };
 
 /// What the page's element for node `id` has for its `id`.
@@ -364,6 +364,14 @@ fn aria_role(role: Role) -> Option<&'static str> {
         Role::Region => "region",
         Role::Search => "search",
         Role::Form => "form",
+        Role::Grid => "grid",
+        Role::TreeGrid => "treegrid",
+        Role::Tree => "tree",
+        Role::TreeItem => "treeitem",
+        Role::Row => "row",
+        Role::Cell => "gridcell",
+        Role::ColumnHeader => "columnheader",
+        Role::RowHeader => "rowheader",
         Role::ScrollBar => "scrollbar",
         Role::Article => "article",
         _ => return None,
@@ -423,6 +431,33 @@ fn describe(id: u64, node: &Node, scale: f64) -> Desc {
     if let Some(p) = node.position_in_set() {
         // The tree counts from 0; a person and the page count from 1.
         a.insert("aria-posinset", (p + 1).to_string());
+    }
+    // The grid counts from 0 as the tree does; the page from 1.
+    if let Some(n) = node.row_count() {
+        a.insert("aria-rowcount", n.to_string());
+    }
+    if let Some(n) = node.column_count() {
+        a.insert("aria-colcount", n.to_string());
+    }
+    if let Some(n) = node.row_index() {
+        a.insert("aria-rowindex", (n + 1).to_string());
+    }
+    if let Some(n) = node.column_index() {
+        a.insert("aria-colindex", (n + 1).to_string());
+    }
+    if let Some(d) = node.sort_direction() {
+        a.insert(
+            "aria-sort",
+            match d {
+                SortDirection::Ascending => "ascending",
+                SortDirection::Descending => "descending",
+                SortDirection::Other => "other",
+            }
+            .into(),
+        );
+    }
+    if node.is_multiselectable() {
+        a.insert("aria-multiselectable", "true".into());
     }
     if let Some(t) = node.toggled() {
         let v = match t {
@@ -547,6 +582,9 @@ fn describe(id: u64, node: &Node, scale: f64) -> Desc {
         if !list.is_empty() {
             a.insert(name, ids(list));
         }
+    }
+    if let Some(id) = node.active_descendant() {
+        a.insert("aria-activedescendant", dom_id(id.0));
     }
     // The scene tells what an alert or a status says, when it is time (see the module's note);
     // the roles are kept for what they are, and say nothing by themselves.
@@ -1197,5 +1235,54 @@ mod tests {
         assert_eq!(custom.action, Action::CustomAction);
         assert_eq!(custom.data, Some(ActionData::CustomAction(2)));
         assert!(request(Gesture::Custom(0), 7, "click").is_none());
+    }
+
+    #[test]
+    fn a_grid_and_a_tree_are_given_to_the_page_with_their_places_counted_from_one() {
+        let mut tree = Tree::default();
+        let mut dom = Dom::default();
+        let mut grid = Node::new(Role::Grid);
+        grid.set_row_count(100_001);
+        grid.set_column_count(3);
+        grid.set_multiselectable();
+        grid.set_active_descendant(NodeId(2));
+        grid.set_children(vec![NodeId(2), NodeId(3)]);
+        let mut row = Node::new(Role::Row);
+        row.set_row_index(1);
+        row.set_children(vec![NodeId(4)]);
+        let mut head = Node::new(Role::ColumnHeader);
+        head.set_column_index(0);
+        head.set_sort_direction(accesskit::SortDirection::Descending);
+        let mut cell = Node::new(Role::Cell);
+        cell.set_column_index(2);
+        let mut item = Node::new(Role::TreeItem);
+        item.set_level(2);
+        item.set_size_of_set(4);
+        item.set_position_in_set(0);
+        let nodes = vec![
+            (0, node(Role::Window, &[1, 5])),
+            (1, grid),
+            (2, row),
+            (3, head),
+            (4, cell),
+            (5, item),
+        ];
+        dom.run(&tree.apply(&update(nodes, 0, true), 1.0));
+        assert_eq!(dom.attr(1, "role"), Some("grid"));
+        assert_eq!(dom.attr(1, "aria-rowcount"), Some("100001"));
+        assert_eq!(dom.attr(1, "aria-colcount"), Some("3"));
+        assert_eq!(dom.attr(1, "aria-multiselectable"), Some("true"));
+        assert_eq!(dom.attr(1, "aria-activedescendant"), Some("weft-a11y-2"));
+        assert_eq!(dom.attr(2, "role"), Some("row"));
+        assert_eq!(dom.attr(2, "aria-rowindex"), Some("2"));
+        assert_eq!(dom.attr(3, "role"), Some("columnheader"));
+        assert_eq!(dom.attr(3, "aria-colindex"), Some("1"));
+        assert_eq!(dom.attr(3, "aria-sort"), Some("descending"));
+        assert_eq!(dom.attr(4, "role"), Some("gridcell"));
+        assert_eq!(dom.attr(4, "aria-colindex"), Some("3"));
+        assert_eq!(dom.attr(5, "role"), Some("treeitem"));
+        assert_eq!(dom.attr(5, "aria-level"), Some("2"));
+        assert_eq!(dom.attr(5, "aria-posinset"), Some("1"));
+        assert_eq!(dom.attr(5, "aria-setsize"), Some("4"));
     }
 }

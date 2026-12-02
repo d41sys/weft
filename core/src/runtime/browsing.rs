@@ -113,6 +113,13 @@ impl<S: 'static> Runtime<S> {
         self.browse_key = on;
     }
 
+    /// Whether the keys follow Apple's habits (macOS, iOS, a page on an Apple system): what
+    /// `Act::apple_keys` tells a handler. A host sets it (`weft::run` does); a runtime with no
+    /// window follows the other systems until it is told.
+    pub fn set_apple_keys(&mut self, on: bool) {
+        self.apple_keys = on;
+    }
+
     /// F7 with nothing held: toggles the mode when the system expects it.
     pub(super) fn browse_toggle_key(&mut self, ev: &KeyEvent) -> bool {
         let m = ev.mods;

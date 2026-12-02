@@ -155,6 +155,20 @@ pub fn shared_headless_device() -> Result<(&'static wgpu::Device, &'static wgpu:
 /// Whether F7 turns caret browsing on and off here: it does where programs that browse with a
 /// caret use that key (Windows, Linux, the web), and not on macOS, where F7 is a media key.
 pub const F7_CARET_BROWSING: bool = !cfg!(target_os = "macos");
+
+/// Whether the keys of lists, tables and trees follow Apple's habits here: macOS and iOS, and a
+/// page on an Apple system (Enter renames a row where the others press F2, Option and the
+/// arrows open everything under an item where the others press `*`).
+pub fn apple_keys() -> bool {
+    #[cfg(target_family = "wasm")]
+    {
+        web::is_apple()
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        cfg!(any(target_os = "macos", target_os = "ios"))
+    }
+}
 pub use chrome::{
     DEFAULT_INSET, Display, Inset, Limits, Material, MaterialRegion, Placement, Saved, TitleBar,
     WindowInfo, place_saved,

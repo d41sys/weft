@@ -94,6 +94,25 @@ impl Autocomplete {
     }
 }
 
+/// How a column or a row is ordered, as a tool is told it (`El::sort_order`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortOrder {
+    Ascending,
+    Descending,
+    /// Sorted in a way that is neither.
+    Other,
+}
+
+impl SortOrder {
+    pub(crate) fn to_ak(self) -> accesskit::SortDirection {
+        match self {
+            SortOrder::Ascending => accesskit::SortDirection::Ascending,
+            SortOrder::Descending => accesskit::SortDirection::Descending,
+            SortOrder::Other => accesskit::SortDirection::Other,
+        }
+    }
+}
+
 /// What an element says to assistive tools beyond its role, label and handlers.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct A11yProps {
@@ -125,6 +144,22 @@ pub(crate) struct A11yProps {
     pub autocomplete: Option<Autocomplete>,
     /// The level of a heading (1 to 6), or of an item in a tree.
     pub level: Option<u8>,
+    /// How many rows and columns a grid has in all (rows not built included), from 0.
+    pub grid: Option<(usize, usize)>,
+    /// The place of a row in its grid and of a cell in its row, from 0. A row of a `list` that
+    /// is a grid has its row's place from the list.
+    pub row_index: Option<usize>,
+    pub column_index: Option<usize>,
+    /// The place of an item among its siblings, from 0, and how many there are: for an item of a
+    /// tree, whose siblings are not the rows of the list around it. It wins over the place a
+    /// `list` tells.
+    pub position: Option<(usize, usize)>,
+    pub sort: Option<SortOrder>,
+    /// More than one of the items can be chosen.
+    pub multiselectable: bool,
+    /// The element of a group that has the focus for the person while the group has the real
+    /// one: a row of a grid.
+    pub active: Option<Key>,
     /// Left out of what the tools are given, with everything in it.
     pub hidden: bool,
     /// The elements, by key, that this one controls, is named by and is described by.
@@ -271,6 +306,67 @@ impl<S> El<S> {
         self
     }
 
+    /// How many rows and columns the grid has in all, which may be more than are built (a
+    /// `list` of rows has only those in view). A tool says "row 4 of 100000".
+    #[track_caller]
+    pub fn a11y_grid(mut self, rows: usize, columns: usize) -> Self {
+        self.p().a11y.grid = Some((rows, columns));
+        self
+    }
+
+    /// The place of a row in its grid (from 0, a header row counted), for a row that is not
+    /// one of the rows of a `list` (which tell theirs).
+    #[track_caller]
+    pub fn a11y_row_index(mut self, index: usize) -> Self {
+        self.p().a11y.row_index = Some(index);
+        self
+    }
+
+    /// The column a cell is in (from 0), for a tool that says "column 3".
+    #[track_caller]
+    pub fn a11y_column_index(mut self, index: usize) -> Self {
+        self.p().a11y.column_index = Some(index);
+        self
+    }
+
+    /// The place of the element among its siblings (from 0) and how many there are, for an
+    /// item of a tree.
+    #[track_caller]
+    pub fn a11y_position(mut self, index: usize, of: usize) -> Self {
+        self.p().a11y.position = Some((index, of));
+        self
+    }
+
+    /// The level of an item of a tree: 1 for the items at the top.
+    #[track_caller]
+    pub fn tree_level(mut self, level: u8) -> Self {
+        self.p().a11y.level = Some(level.max(1));
+        self
+    }
+
+    /// The header of a column or a row that the data is sorted by, and how.
+    #[track_caller]
+    pub fn sort_order(mut self, order: SortOrder) -> Self {
+        self.p().a11y.sort = Some(order);
+        self
+    }
+
+    /// More than one of the items of the list, tree or grid can be chosen.
+    #[track_caller]
+    pub fn multiselectable(mut self) -> Self {
+        self.p().a11y.multiselectable = true;
+        self
+    }
+
+    /// The element with this key is the one of this group the person is on, though the focus is
+    /// on the group itself (the active row of a grid that is not built row by row for the
+    /// focus). Nothing is said when the element is not built.
+    #[track_caller]
+    pub fn active_descendant(mut self, key: impl Into<Key>) -> Self {
+        self.p().a11y.active = Some(key.into());
+        self
+    }
+
     /// Leaves the element, and what is in it, out of what assistive tools are given: it is
     /// drawn and heard by the pointer, but a screen reader does not say it. For what is there to
     /// look at and says nothing new (a drawing that repeats the text beside it).
@@ -351,6 +447,27 @@ impl<S> El<S> {
         handler: impl Fn(&mut S, &mut crate::Act, Adjust) + 'static,
     ) -> Self {
         self.p().on_adjust = Some(std::rc::Rc::new(handler));
+        self
+    }
+}
+
+impl<S> El<S> {
+    /// What an assistive tool's expand and collapse do to an element that says it is `expanded`:
+    /// the handler is told whether the tool asks for it to open (`true`) or close. Without it
+    /// they press the element, which is right for a button that opens and closes; an item of a
+    /// tree that a press chooses needs this.
+    #[track_caller]
+    pub fn on_expand(self, handler: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.on_expand_with(move |s, _, open| handler(s, open))
+    }
+
+    /// `on_expand`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_expand_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut crate::Act, bool) + 'static,
+    ) -> Self {
+        self.p().on_expand = Some(std::rc::Rc::new(handler));
         self
     }
 }
@@ -825,6 +942,9 @@ fn states(node: &Node, focused: bool) -> Vec<&'static str> {
     if node.is_required() {
         out.push("required");
     }
+    if node.is_multiselectable() {
+        out.push("multiselectable");
+    }
     if node.orientation() == Some(accesskit::Orientation::Vertical) {
         out.push("vertical");
     }
@@ -938,6 +1058,27 @@ pub(crate) fn dump(
             // Counted from 1, as it is spoken.
             o.insert("position".into(), json!(p + 1));
         }
+        // Places in a grid are counted from 1 too.
+        if let Some(n) = node.row_index() {
+            o.insert("row_index".into(), json!(n + 1));
+        }
+        if let Some(n) = node.column_index() {
+            o.insert("column_index".into(), json!(n + 1));
+        }
+        if let Some(n) = node.row_count() {
+            o.insert("row_count".into(), json!(n));
+        }
+        if let Some(n) = node.column_count() {
+            o.insert("column_count".into(), json!(n));
+        }
+        if let Some(d) = node.sort_direction() {
+            o.insert("sort".into(), json!(format!("{d:?}").to_lowercase()));
+        }
+        if let Some(id) = node.active_descendant()
+            && let Some(k) = keys.get(&id)
+        {
+            o.insert("active".into(), json!(k));
+        }
         if let Some(b) = node.bounds() {
             o.insert(
                 "bounds".into(),
@@ -990,8 +1131,8 @@ pub(crate) fn dump(
 }
 
 /// The fields `expect-a11y` reads.
-pub(crate) const FIELDS: &str = "role name value description states actions set_size position now min max step level x y w h \
-     role_description popup autocomplete controls labelled_by described_by custom_actions";
+pub(crate) const FIELDS: &str = "role name value description states actions set_size position row_index column_index row_count column_count \
+     now min max step level x y w h role_description popup autocomplete sort active controls labelled_by described_by custom_actions";
 
 fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
     if node.get("key").and_then(Value::as_str) == Some(key) {
@@ -1034,8 +1175,9 @@ pub(crate) fn check(
     };
     let bound = |name: &str| node["bounds"][name].as_f64();
     let number = match field {
-        "set_size" => Some(node.get("set_size").and_then(Value::as_f64)),
-        "position" => Some(node.get("position").and_then(Value::as_f64)),
+        "set_size" | "position" | "row_index" | "column_index" | "row_count" | "column_count" => {
+            Some(node.get(field).and_then(Value::as_f64))
+        }
         "now" | "min" | "max" | "step" | "level" => Some(node.get(field).and_then(Value::as_f64)),
         "x" | "y" | "w" | "h" => Some(bound(field)),
         _ => None,
@@ -1065,7 +1207,7 @@ pub(crate) fn check(
             "states" | "actions" | "controls" | "labelled_by" | "described_by"
             | "custom_actions" => (list(field).join(","), Some(list(field))),
             "role" | "name" | "value" | "description" | "role_description" | "popup"
-            | "autocomplete" => (text(field), None),
+            | "autocomplete" | "sort" | "active" => (text(field), None),
             other => return Err(format!("`{other}` is not a field; the fields are {FIELDS}")),
         };
         let ok = match (op, &items) {

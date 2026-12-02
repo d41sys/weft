@@ -150,6 +150,8 @@ impl<S: 'static> Walk<'_, S> {
         let n = &rt.nodes[i];
         let rows = n.list.as_deref().map(|l| &l.idx);
         let spec = n.props.list.as_ref();
+        // The rows of a grid are told by their place in it, not as items of a set.
+        let grid = matches!(n.props.role, Some(Role::Grid | Role::TreeGrid));
         let mut out = Vec::new();
         for (k, &c) in n.children.iter().enumerate() {
             // A placeholder is a row not built yet: it has nothing to read.
@@ -159,8 +161,8 @@ impl<S: 'static> Walk<'_, S> {
             // The place of a row among the items; a row the app says is not one has none.
             let row = match (rows, spec) {
                 (Some(r), Some(spec)) => r.get(k).and_then(|&r| match &spec.items {
-                    Some((total, index)) => index(r).map(|at| (at, *total)),
-                    None => Some((r, spec.count)),
+                    Some((total, index)) => index(r).map(|at| (at, *total, grid)),
+                    None => Some((r, spec.count, grid)),
                 }),
                 _ => None,
             };
@@ -170,13 +172,14 @@ impl<S: 'static> Walk<'_, S> {
     }
 
     /// The tree node, or the ones further down that stand for the nodes in it, for kept node
-    /// `i`. `acc` carries what is around it to the window; `row` is the place of a row of a list.
+    /// `i`. `acc` carries what is around it to the window; `row` is the place of a row of a list:
+    /// its index, the length of the list, and whether the list is a grid.
     fn walk(
         &mut self,
         i: usize,
         acc: &Transform,
         disabled: bool,
-        row: Option<(usize, usize)>,
+        row: Option<(usize, usize, bool)>,
     ) -> Vec<AkId> {
         let rt = self.rt;
         let n = &rt.nodes[i];
@@ -261,6 +264,14 @@ impl<S: 'static> Walk<'_, S> {
             Role::Region => AkRole::Region,
             Role::Search => AkRole::Search,
             Role::Form => AkRole::Form,
+            Role::Grid => AkRole::Grid,
+            Role::TreeGrid => AkRole::TreeGrid,
+            Role::Tree => AkRole::Tree,
+            Role::TreeItem => AkRole::TreeItem,
+            Role::Row => AkRole::Row,
+            Role::Cell => AkRole::Cell,
+            Role::ColumnHeader => AkRole::ColumnHeader,
+            Role::RowHeader => AkRole::RowHeader,
             Role::Text | Role::Generic => {
                 if pressable {
                     AkRole::Button
@@ -292,6 +303,9 @@ impl<S: 'static> Walk<'_, S> {
                 | AkRole::RadioButton
                 | AkRole::Tab
                 | AkRole::Slider
+                | AkRole::Cell
+                | AkRole::ColumnHeader
+                | AkRole::RowHeader
         );
         let mut node = Node::new(ak_role);
         node.set_bounds(self.bounds(r));
@@ -364,7 +378,7 @@ impl<S: 'static> Walk<'_, S> {
         self.extras(&mut node, i, node_id(n.id), disabled);
         if let Some(e) = p.a11y.expanded {
             node.set_expanded(e);
-            if pressable && !disabled {
+            if (pressable || p.on_expand.is_some()) && !disabled {
                 node.add_action(if e { Action::Collapse } else { Action::Expand });
             }
         }
@@ -386,11 +400,40 @@ impl<S: 'static> Walk<'_, S> {
             node.add_action(Action::Focus);
         }
         if let Some(spec) = &p.list {
-            node.set_size_of_set(spec.items.as_ref().map_or(spec.count, |(c, _)| *c));
+            let n = spec.items.as_ref().map_or(spec.count, |(c, _)| *c);
+            if matches!(role, Role::Grid | Role::TreeGrid) {
+                node.set_row_count(n);
+            } else {
+                node.set_size_of_set(n);
+            }
         }
-        if let Some((at, count)) = row {
+        match row {
+            Some((at, _, true)) => node.set_row_index(at),
+            Some((at, count, false)) => {
+                node.set_position_in_set(at);
+                node.set_size_of_set(count);
+            }
+            None => {}
+        }
+        if let Some((rows, columns)) = p.a11y.grid {
+            node.set_row_count(rows);
+            node.set_column_count(columns);
+        }
+        if let Some(at) = p.a11y.row_index {
+            node.set_row_index(at);
+        }
+        if let Some(at) = p.a11y.column_index {
+            node.set_column_index(at);
+        }
+        if let Some((at, count)) = p.a11y.position {
             node.set_position_in_set(at);
             node.set_size_of_set(count);
+        }
+        if let Some(order) = p.a11y.sort {
+            node.set_sort_direction(order.to_ak());
+        }
+        if p.a11y.multiselectable {
+            node.set_multiselectable();
         }
         if let Some(sc) = n.scroll.as_deref() {
             let s = self.scale;
@@ -693,10 +736,16 @@ impl<S: 'static> Walk<'_, S> {
                 find(&a.controls),
                 find(&a.labelled_by),
                 find(&a.described_by),
+                a.active
+                    .as_ref()
+                    .and_then(|k| by_key.get(k.as_str()).copied()),
             ));
         }
-        for (k, controls, labelled_by, described_by) in made {
+        for (k, controls, labelled_by, described_by, active) in made {
             let node = &mut self.built.nodes[k].1;
+            if let Some(active) = active {
+                node.set_active_descendant(active);
+            }
             if !controls.is_empty() {
                 node.set_controls(controls);
             }
@@ -747,7 +796,11 @@ impl<S: 'static> Walk<'_, S> {
                 node.add_action(Action::CustomAction);
             }
         }
-        if !(a.controls.is_empty() && a.labelled_by.is_empty() && a.described_by.is_empty()) {
+        if !(a.controls.is_empty()
+            && a.labelled_by.is_empty()
+            && a.described_by.is_empty()
+            && a.active.is_none())
+        {
             self.built.relations.push((id, i));
         }
     }
@@ -1098,7 +1151,14 @@ impl<S: 'static> Runtime<S> {
             Action::Expand | Action::Collapse => {
                 let open = self.nodes[i].props.a11y.expanded;
                 let want = request.action == Action::Expand;
-                open == Some(!want) && Self::presses(&self.nodes[i]) && self.press(i)
+                if open != Some(!want) {
+                    false
+                } else if let Some(h) = self.nodes[i].props.on_expand.clone() {
+                    self.act(|s, a| h(s, a, want));
+                    true
+                } else {
+                    Self::presses(&self.nodes[i]) && self.press(i)
+                }
             }
             Action::Blur => {
                 if self.focus == Some(id) {

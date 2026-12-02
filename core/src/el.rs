@@ -37,6 +37,7 @@ pub(crate) type ScrollHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ScrollState)>;
 pub(crate) type ItemDropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &ItemDrop)>;
 pub(crate) type ContextHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ContextEvent)>;
 pub(crate) type AdjustHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Adjust)>;
+pub(crate) type ExpandHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -218,6 +219,26 @@ pub enum Role {
     Search,
     /// A set of fields that are sent together; give it a name.
     Form,
+    /// Rows and columns of cells that the keys walk: a table of data. It says how many rows and
+    /// columns there are in all (`a11y_grid`), also when only some rows are built; each row
+    /// knows its place (`a11y_cell`, and a `list` of rows tells it by itself).
+    Grid,
+    /// A grid whose rows open to show rows under them.
+    TreeGrid,
+    /// A list of items that open to show the items under them; an item says its level
+    /// (`tree_level`), its place among its siblings (`a11y_position`) and whether it is open
+    /// (`expanded`).
+    Tree,
+    /// One item of a tree.
+    TreeItem,
+    /// A row of cells in a grid.
+    Row,
+    /// A cell of a grid.
+    Cell,
+    /// The cell that names a column.
+    ColumnHeader,
+    /// The cell that names a row.
+    RowHeader,
 }
 
 impl Role {
@@ -267,6 +288,14 @@ impl Role {
             Role::Region => "region",
             Role::Search => "search",
             Role::Form => "form",
+            Role::Grid => "grid",
+            Role::TreeGrid => "treegrid",
+            Role::Tree => "tree",
+            Role::TreeItem => "treeitem",
+            Role::Row => "row",
+            Role::Cell => "cell",
+            Role::ColumnHeader => "columnheader",
+            Role::RowHeader => "rowheader",
         }
     }
 }
@@ -593,6 +622,8 @@ pub(crate) struct Props<S> {
     pub on_focus: Option<HoverHandler<S>>,
     /// What an assistive tool's increment, decrement and set-value do.
     pub on_adjust: Option<AdjustHandler<S>>,
+    /// What an assistive tool's expand and collapse do, when a press does something else.
+    pub on_expand: Option<ExpandHandler<S>>,
     /// What each of the custom actions (`a11y_action`) does, in the order they were added.
     pub on_custom: Vec<Handler<S>>,
 }
@@ -724,6 +755,7 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
             interval: None,
             on_focus: None,
             on_adjust: None,
+            on_expand: None,
             on_custom: Vec::new(),
         },
         children: Vec::new(),
