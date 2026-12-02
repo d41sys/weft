@@ -1,11 +1,13 @@
 //! The steps of a script that stand for the system around the window: notifications, links and
-//! files handed to the application, secrets, the person closing the window or quitting, sleep and
+//! files handed to the application, secrets, the media the window plays and records (a clip, the
+//! microphone's permission and level), the person closing the window or quitting, sleep and
 //! wake, the title bar and the window's state. The runtime of a script has no system, so it keeps
 //! what an app would send to it and plays what the system would say.
 
 use std::path::PathBuf;
 
 use super::Words;
+use crate::media::MicrophonePermission;
 use crate::shell::{
     NotificationPermission, NotificationResponse, OpenTarget, Power, QuitReason, WindowRequest,
 };
@@ -75,6 +77,16 @@ pub(super) enum Step {
     ExpectDock(Vec<String>, bool),
     LaunchAtLogin(bool),
     ExpectLaunchAtLogin(bool),
+    MediaClip {
+        seconds: f64,
+        size: (u32, u32),
+        fps: f64,
+        captions: bool,
+    },
+    MediaPermission(MicrophonePermission),
+    MediaAnswer(MicrophonePermission),
+    MediaLevel(f32),
+    ExpectMedia(String, bool),
 }
 
 fn on_off(w: &mut Words, name: &str) -> Result<bool, String> {
@@ -147,6 +159,66 @@ fn parse_step(name: &str, w: &mut Words) -> Result<Option<Step>, String> {
             };
             w.end()?;
             Step::NotificationPermission(p)
+        }
+        "media-clip" => {
+            let seconds = f64::from(w.num("a length in seconds")?);
+            let shape = w.word("a size such as `192x108`")?;
+            let size = shape
+                .split_once('x')
+                .and_then(|(a, b)| Some((a.parse::<u32>().ok()?, b.parse::<u32>().ok()?)))
+                .filter(|(a, b)| *a > 0 && *b > 0)
+                .ok_or_else(|| {
+                    format!("`media-clip` wants a size such as `192x108`, got `{shape}`")
+                })?;
+            let fps = f64::from(w.num("frames per second")?);
+            let captions = match w.next() {
+                None => false,
+                Some("captions") => true,
+                Some(other) => {
+                    return Err(format!(
+                        "`media-clip` ends with `captions` or nothing, got `{other}`"
+                    ));
+                }
+            };
+            if seconds <= 0.0 || fps <= 0.0 {
+                return Err("`media-clip` wants a length and a rate above zero".to_string());
+            }
+            w.end()?;
+            Step::MediaClip {
+                seconds,
+                size,
+                fps,
+                captions,
+            }
+        }
+        "media-permission" | "media-answer" => {
+            let p = match w.word("`granted`, `denied`, `undetermined` or `unsupported`")? {
+                "granted" => MicrophonePermission::Granted,
+                "denied" => MicrophonePermission::Denied,
+                "undetermined" => MicrophonePermission::Undetermined,
+                "unsupported" => MicrophonePermission::Unsupported,
+                other => {
+                    return Err(format!(
+                        "`{name}` wants `granted`, `denied`, `undetermined` or `unsupported`, got `{other}`"
+                    ));
+                }
+            };
+            w.end()?;
+            if name == "media-permission" {
+                Step::MediaPermission(p)
+            } else {
+                Step::MediaAnswer(p)
+            }
+        }
+        "media-level" => {
+            let level = w.num("a level from 0 to 1")?;
+            w.end()?;
+            Step::MediaLevel(level.clamp(0.0, 1.0))
+        }
+        "expect-media" | "expect-no-media" => {
+            let call = w.text("what the player was asked, as `video-play`")?;
+            w.end()?;
+            Step::ExpectMedia(call, name == "expect-media")
         }
         "expect-badge" => {
             let label = w.text("a label or `none`")?;
@@ -452,6 +524,63 @@ pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), St
                     expected
                         .as_ref()
                         .map_or("nothing".to_string(), |_| "that one".to_string())
+                )
+            })?;
+        }
+        Step::MediaClip {
+            seconds,
+            size,
+            fps,
+            captions,
+        } => {
+            let clip = crate::media::fake::Clip {
+                duration: *seconds,
+                size: *size,
+                fps: *fps,
+                captions: if *captions {
+                    vec![crate::media::fake::Captions {
+                        label: "English".into(),
+                        language: Some("en".into()),
+                        cues: vec![
+                            (0.0, 0.7, "A few generated frames".into()),
+                            (0.7, 1.5, "and a quiet tone".into()),
+                        ],
+                    }]
+                } else {
+                    Vec::new()
+                },
+            };
+            want(rt.fake_clip(clip), || {
+                "the window plays through the system, not a stand-in".to_string()
+            })?;
+        }
+        Step::MediaPermission(p) | Step::MediaAnswer(p) => {
+            let fake = rt
+                .fake_media()
+                .ok_or("the window plays through the system")?;
+            if matches!(step, Step::MediaPermission(_)) {
+                fake.set_permission(*p);
+            } else {
+                fake.set_answer(*p);
+            }
+        }
+        Step::MediaLevel(level) => {
+            let fake = rt
+                .fake_media()
+                .ok_or("the window plays through the system")?;
+            fake.set_level(*level);
+        }
+        Step::ExpectMedia(call, yes) => {
+            let fake = rt
+                .fake_media()
+                .ok_or("the window plays through the system")?;
+            let calls = fake.calls();
+            let seen = calls.iter().any(|c| c.contains(call.as_str()));
+            want(seen == *yes, || {
+                format!(
+                    "the player {} `{call}` (it was asked: {})",
+                    if seen { "was asked" } else { "was not asked" },
+                    calls.join(", ")
                 )
             })?;
         }

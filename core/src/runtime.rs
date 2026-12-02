@@ -47,6 +47,7 @@ mod filing;
 mod finding;
 mod gliding;
 mod ime;
+mod mediating;
 mod memory;
 mod navigating;
 mod overlays;
@@ -291,6 +292,8 @@ pub struct Runtime<S> {
     picture_asks: Vec<crate::cx::PictureAsk>,
     /// The pictures the views show, decoded, and the ones being decoded.
     pictures: crate::image::Pictures,
+    /// The videos, sounds and the microphone, and what the views asked about them.
+    media: mediating::Media<S>,
     /// The menu of a text field that is open (see `context`).
     field_menu: Option<context::FieldMenu>,
     /// The flex layout, kept from frame to frame.
@@ -421,6 +424,7 @@ impl<S: 'static> Runtime<S> {
             selection_asks: Vec::new(),
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
+            media: mediating::Media::new(),
             field_menu: None,
             placing: placing::Placing::new(),
             pending_edits: Vec::new(),
@@ -565,6 +569,7 @@ impl<S: 'static> Runtime<S> {
         set(self.is_autoscrolling(), Awake::Autoscroll);
         set(self.is_gliding(), Awake::Glide);
         set(self.pictures_playing(), Awake::Pictures);
+        set(self.media_busy(), Awake::Media);
         set(
             self.proxy.pending()
                 || self.pictures.pending()
@@ -616,6 +621,7 @@ impl<S: 'static> Runtime<S> {
             || self.is_autoscrolling()
             || self.is_gliding()
             || self.pictures_playing()
+            || self.media_busy()
     }
 
     /// `is_animating` without the blink of a caret, which never ends while a field has the
@@ -632,6 +638,7 @@ impl<S: 'static> Runtime<S> {
         self.is_placing()
             || self.growing
             || self.is_gliding()
+            || self.media_settling()
             || (self.animating
                 && self
                     .nodes
@@ -680,6 +687,7 @@ impl<S: 'static> Runtime<S> {
         self.autoscroll(seconds);
         self.step_glides(seconds);
         self.advance_pictures(seconds);
+        self.advance_media();
         self.step_eases(seconds);
         let dt = seconds.min(MAX_STEP);
         let mut stepped = false;
@@ -708,6 +716,7 @@ impl<S: 'static> Runtime<S> {
         }
         self.note(Why::Settings);
         self.reduced = reduced;
+        self.media_context();
         if reduced {
             self.rewind_pictures();
         }
@@ -940,6 +949,7 @@ impl<S: 'static> Runtime<S> {
             return;
         }
         self.hidden = hidden;
+        self.media_context();
         self.animating = self
             .nodes
             .iter()
@@ -1654,6 +1664,10 @@ impl<S: 'static> Runtime<S> {
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
                 Request::CaretBrowsing(on) => self.set_caret_browsing(on),
                 Request::Announce(text, live) => self.announce(text, live),
+                Request::Video(call) => self.video_asked(*call),
+                Request::Sound(call) => self.sound_asked(*call),
+                Request::StopSounds => self.stop_sounds(),
+                Request::Record(cmd) => self.record_asked(cmd),
                 Request::Notify(n) => self.notify_asked(*n),
                 Request::NotificationPermission { request } => self.permission_asked(request),
                 Request::Credential(call) => self.credential_asked(*call),
@@ -2442,12 +2456,14 @@ impl<S: 'static> Runtime<S> {
             let scrolls = self.scroll_snapshot();
             let selections = self.selection_snapshot();
             let pictures = self.picture_snapshot();
+            let media = self.media_snapshot();
             let drag = self.drag_view();
             let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
                 .with_focus(self.focus_path())
                 .with_scrolls(&scrolls)
                 .with_selections(&selections)
                 .with_pictures(&pictures)
+                .with_media(&media)
                 .with_drag(drag.clone())
                 .with_clock(self.clock)
                 .with_locale(&self.strings, &self.formats, self.direction)
@@ -2462,6 +2478,7 @@ impl<S: 'static> Runtime<S> {
             self.phase_asks = cx.take_phased();
             self.selection_asks = cx.take_selection_asked();
             self.picture_asks = cx.take_picture_asked();
+            self.media.asks = cx.take_media_asked();
             self.drag_seen = drag;
             self.add_overlays(&mut root);
             let old = std::mem::take(&mut self.nodes);
@@ -2507,6 +2524,7 @@ impl<S: 'static> Runtime<S> {
                 self.run_field_edit(id, command);
             }
             if self.layout_stale {
+                self.sync_videos();
                 self.sync_pictures();
                 self.stamp_lists();
                 self.layout();
@@ -3287,11 +3305,21 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
             st.size.height = tf::Dimension::length(h.clamp(min, max));
         }
     }
-    if n.props.image.is_some()
-        && let Some((w, h)) = n
-            .picture
-            .as_ref()
-            .map(|s| (s.decoded.width, s.decoded.height))
+    // A picture, and a video once the decoder knows its size, has its own proportions.
+    let own = n
+        .video
+        .as_ref()
+        .and_then(|v| v.size)
+        .filter(|_| n.props.video.is_some())
+        .or_else(|| {
+            n.props
+                .image
+                .as_ref()
+                .and(n.picture.as_ref())
+                .map(|s| (s.decoded.width, s.decoded.height))
+        });
+    if (n.props.image.is_some() || n.props.video.is_some())
+        && let Some((w, h)) = own
         && h > 0
     {
         // A picture has its own proportions, and its own size when nothing else gives it one.

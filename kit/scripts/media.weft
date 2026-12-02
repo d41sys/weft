@@ -1,0 +1,94 @@
+# The Video and sound page: the controls of a video with the keys of a player, the full-window
+# button, and the level meter of a recording that asks the microphone's permission first.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/media.weft
+size 1100 900
+media-clip 8 192x108 8
+press nav-media
+settle
+a11y on
+expect page-media w > 800
+
+# What a tool is told of the player.
+expect-a11y player:stage role = video
+expect-a11y player:stage name = "Sample clip"
+expect-a11y player:play name = Play
+expect-a11y player:seek role = slider
+expect-a11y player:seek name = Position
+expect-a11y player:seek value = "0:00 / 0:08"
+expect-a11y player:seek max = 8
+expect-a11y player:volume value = 100%
+expect-a11y player:mute name = Mute
+expect-a11y player:full name = "Fill the window"
+snapshot media-player
+
+# The keys of a player, with the focus on the stage.
+focus player:stage
+key Space
+tick 500
+expect-a11y player:play name = Pause
+expect-media video-play
+snapshot media-playing
+key k
+settle
+expect-a11y player:play name = Play
+key ArrowRight
+settle
+expect-a11y player:seek value contains "0:0"
+key End
+settle
+expect-a11y player:seek value = "0:08 / 0:08"
+key Home
+settle
+expect-a11y player:seek value = "0:00 / 0:08"
+key m
+settle
+expect-a11y player:mute name = Unmute
+expect-a11y player:volume value = 0%
+key m
+settle
+key ArrowDown
+settle
+expect-a11y player:volume value = 95%
+
+# The full-window button, and F and Escape.
+press player:full
+settle
+expect-missing nav-media
+expect full-window w = 1100
+snapshot media-full
+focus player:stage
+key Escape
+settle
+expect nav-media w > 0
+expect-a11y player:full name = "Fill the window"
+focus player:stage
+key f
+settle
+expect-missing nav-media
+focus player:stage
+key f
+settle
+
+# The microphone: the level meter follows the microphone once it is allowed.
+expect-a11y level role = progress-indicator
+expect-a11y level name = "Input level"
+media-permission denied
+press record
+settle
+expect mic-note text contains "Not recorded"
+media-permission undetermined
+media-answer granted
+press record
+settle
+expect mic-note text = Recording
+media-level 0.8
+tick 300
+expect-a11y level now = 80
+snapshot media-recording
+press record
+settle
+expect mic-note text contains Recorded
+dark on
+settle
+snapshot media-dark

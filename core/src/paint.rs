@@ -325,6 +325,40 @@ fn picture<S>(
     }
 }
 
+/// The frame of a `video` in `inner`, placed by the video's fit and cut off at the box where it
+/// is larger or the box has rounded corners.
+fn video_frame<S>(
+    n: &Node<S>,
+    frame: &Arc<weft_gfx::ImageData>,
+    inner: Rect,
+    radii: Radii,
+    cmds: &mut Vec<Cmd>,
+) {
+    let Some(spec) = n.props.video.as_deref() else {
+        return;
+    };
+    let (at, overflows) = crate::image::placed(spec.fit, inner, frame.width, frame.height);
+    let rounded = radii != Radii::ZERO;
+    let clip = overflows || rounded;
+    if clip {
+        cmds.push(Cmd::PushClip {
+            rect: inner,
+            radii: if rounded { radii } else { Radii::ZERO },
+        });
+    }
+    cmds.push(Cmd::Image {
+        rect: at,
+        radii: Radii::ZERO,
+        image: Arc::clone(frame),
+        opacity: 1.0,
+        tint: None,
+        exact: false,
+    });
+    if clip {
+        cmds.push(Cmd::PopClip);
+    }
+}
+
 /// The handle of a resizable area: three rows of dots in a triangle in its corner.
 fn grip(rect: Rect, color: Color, cmds: &mut Vec<Cmd>) {
     for i in 0..3 {
@@ -557,14 +591,20 @@ fn node<S>(
         );
         cmds.extend(crate::vector::command(spec, inner, look.trim));
     }
-    if p.image.is_some() {
+    if p.image.is_some() || p.video.is_some() {
         let inner = Rect::new(
             rect.x + n.border[3] + n.padding[3],
             rect.y + n.border[0] + n.padding[0],
             rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
-        picture(n, inner, radii, look.fill.is_some(), ctx, cmds);
+        // A video shows its poster until its first frame comes.
+        let frame = n.video.as_ref().and_then(|v| v.frame.as_ref());
+        if let Some(frame) = frame {
+            video_frame(n, frame, inner, radii, cmds);
+        } else if p.image.is_some() {
+            picture(n, inner, radii, look.fill.is_some(), ctx, cmds);
+        }
     }
     if p.part == Part::Grip {
         grip(rect, ctx.theme.colors.text_faint, cmds);

@@ -488,6 +488,14 @@ builtins! {
     File, "file", r#"<path d="M7 3.5h6.5l5 5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM13.5 3.5v4a1 1 0 0 0 1 1h4M9 13h6M9 16.5h6"/>"#;
     Dots, "dots", r#"<circle cx="5" cy="12" r="1.3" fill="black"/><circle cx="12" cy="12" r="1.3" fill="black"/><circle cx="19" cy="12" r="1.3" fill="black"/>"#;
     Warning, "warning", r#"<path d="M12 4l9 15.5H3zM12 10v4.5M12 17.3h.01"/>"#;
+    Play, "play", r#"<path d="M8 5.5v13l11-6.5z" fill="black"/>"#;
+    Pause, "pause", r#"<rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="black"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="black"/>"#;
+    Volume, "volume", r#"<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>"#;
+    VolumeOff, "volume-off", r#"<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>"#;
+    Expand, "expand", r#"<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>"#;
+    Shrink, "shrink", r#"<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>"#;
+    Microphone, "microphone", r#"<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>"#;
+    Record, "record", r#"<circle cx="12" cy="12" r="6" fill="black"/>"#;
 }
 
 impl Builtin {

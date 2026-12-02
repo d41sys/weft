@@ -250,6 +250,7 @@ impl<S: 'static> Runtime<S> {
     /// `Runtime::open_targets`).
     pub fn use_system_shell(&mut self) {
         self.shell.system = true;
+        self.use_system_media();
         let events = Arc::clone(&self.shell.events);
         weft_platform::launch::on_open(move |targets| events.send(Event::Open(targets)));
         let events = Arc::clone(&self.shell.events);
@@ -720,6 +721,8 @@ impl<S: 'static> Runtime<S> {
                         self.act(|s, a| handler(s, a, &answer));
                     }
                 }
+                Event::Microphone(p) => self.microphone_answered(p, false),
+                Event::Recording(event) => self.deliver_recording(event),
                 Event::Raise => self.ask_app(AppRequest::ShowMain),
             }
         }

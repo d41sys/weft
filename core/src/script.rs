@@ -133,6 +133,14 @@
 //!                           # `undetermined` or `unsupported`; a refused app posts nothing
 //! expect-badge 3            # the last badge asked for (`none` for none): it works whatever the
 //!                           # permission for notifications is
+//! media-clip 1.5 192x108 8 captions   # what every video of the script's stand-in player is: its
+//!                           # length in seconds, size and frames per second (`captions` gives it an
+//!                           # English track); it plays on the script's clock
+//! media-permission denied   # what the person has allowed of the microphone (`granted`, `denied`,
+//!                           # `undetermined`, `unsupported`); `media-answer granted` is what they
+//!                           # say when asked; `media-level 0.7` is how loud it hears
+//! expect-media video-play   # the stand-in player was asked this (`open-video`, `video-seek`,
+//!                           # `audio-play`, `record`..); `expect-no-media video-play` is the reverse
 //! credential-set svc acct "p w"   # `Act::credential_set` into the in-memory store of a script;
 //!                           # `credential-get` and `credential-delete` the same, answers to
 //!                           # `on_credential`; `credential-lock on` makes every call end locked

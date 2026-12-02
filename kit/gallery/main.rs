@@ -23,10 +23,17 @@ pub enum Page {
     Feedback,
     Shell,
     Chat,
+    Media,
 }
 
 impl Page {
-    pub const ALL: [Page; 4] = [Page::Controls, Page::Feedback, Page::Shell, Page::Chat];
+    pub const ALL: [Page; 5] = [
+        Page::Controls,
+        Page::Feedback,
+        Page::Shell,
+        Page::Chat,
+        Page::Media,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -34,6 +41,7 @@ impl Page {
             Page::Feedback => "Feedback",
             Page::Shell => "Containers and shell",
             Page::Chat => "Chat",
+            Page::Media => "Video and sound",
         }
     }
 
@@ -45,6 +53,7 @@ impl Page {
             Page::Feedback => "feedback",
             Page::Shell => "shell",
             Page::Chat => "chat",
+            Page::Media => "media",
         }
     }
 
@@ -58,6 +67,9 @@ impl Page {
             }
             Page::Shell => {
                 "Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
+            }
+            Page::Media => {
+                "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
             }
             Page::Chat => {
                 "A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
@@ -105,6 +117,11 @@ pub struct Kit {
     pub find_status: Option<weft::FindStatus>,
     pub composer: ComposerModel,
     pub sent_files: usize,
+    // Media
+    pub clip: weft::Video,
+    pub media: weft_kit::MediaModel,
+    pub media_note: String,
+    pub mic_note: String,
 }
 
 impl Kit {
@@ -155,6 +172,15 @@ impl Kit {
             find_status: None,
             composer: ComposerModel::new(),
             sent_files: 0,
+            // The clip the core gallery bundles, found beside the sources when they are there.
+            clip: weft::Video::from_file(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../gallery/assets/sample.mp4"
+            ))
+            .looping(true),
+            media: weft_kit::MediaModel::new(),
+            media_note: "Nothing pressed yet".into(),
+            mic_note: "Nothing recorded yet".into(),
         }
     }
 
@@ -266,6 +292,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Feedback => pages::feedback(s, cx),
         Page::Shell => pages::shell(s, cx),
         Page::Chat => pages::chat(s, cx),
+        Page::Media => pages::media(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
@@ -292,6 +319,9 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
 }
 
 fn view(s: &Kit, cx: &Cx) -> El<Kit> {
+    if s.page == Page::Media && s.media.is_full_window() {
+        return pages::full_window(s, cx);
+    }
     let t = cx.theme();
     let mut root = row()
         .fill(t.colors.page)
@@ -315,4 +345,14 @@ fn main() -> Result<(), String> {
 fn setup(rt: &mut weft::Runtime<Kit>) {
     rt.set_shortcuts(weft::Shortcuts::new().bind("mod+f", "find", pages::open_find));
     rt.on_find(|s: &mut Kit, st| s.find_status = Some(st.clone()));
+    rt.on_recording(|s: &mut Kit, _, ev| {
+        s.mic_note = match ev {
+            weft::RecordingEvent::Permission(p) => format!("Microphone: {p:?}"),
+            weft::RecordingEvent::Started => "Recording".to_string(),
+            weft::RecordingEvent::Finished(r) => {
+                format!("Recorded {}", weft::format_time(r.duration))
+            }
+            weft::RecordingEvent::Failed(e) => format!("Not recorded: {e}"),
+        };
+    });
 }

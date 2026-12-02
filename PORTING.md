@@ -26,6 +26,7 @@ Each item is a call on `Scene` or a function of `weft-platform`; a system that h
 | Input method | `Scene::ime_*`, `input` | keys are keys |
 | Accessibility | `Scene::a11y_*`, `a11y::Tool` | no tree is built |
 | Spelling | `spell` | no speller |
+| Video, sound, microphone | `weft_platform::media::system()` (a `Backend`: `VideoDecoder`, `AudioPlayer`, `Recorder`) | `Unsupported` on every call; a frame a decoder cannot hand over as a surface is copied (`NativeTexture::copy`) |
 | Fonts | `weft_text::Backend` | the bundled font |
 | Menu bar, hot keys, file panels, links, reduced motion | `menu`, `hotkey`, `files`, `system` | see the README |
 | Fonts the system has no files for | `Scene::add_font` | the bundled font |
@@ -72,6 +73,10 @@ The phones are two more hosts of the same loop (`platform/src/scene.rs`): the sa
 | Double decorations (the compositor and the app both draw a frame) | `borderless` sets `with_decorations(false)`; the app draws its own | none |
 | AltGr arrives as Control and Alt | `key_event` treats Control+Alt with a typed character as text | none (needs a winit event) |
 | A dead key followed by a space | winit gives the accent as the key after it | `host.rs` `a_dead_key_and_a_space` |
+| Media Foundation needs COM and its own startup | `media::win` starts both once, behind a `LazyLock`, on the thread that first asks | none (needs Windows) |
+| A frame from the media engine is a D3D11 surface the window's device does not own | it is copied through a staging texture to memory and uploaded as a frame of its stream | `platform/tests/video_frames.rs` (the upload); the engine itself is not run |
+| The microphone has no per-app question on Windows | `Permission::Undetermined` cannot be asked: a capture that the privacy setting refuses is `Denied` | none (needs Windows) |
+| No media library on Linux | `media::none`: every call is `Unsupported` and the video element shows its poster | `core/tests/media.rs` `a_system_without_a_microphone_fails_as_unsupported` |
 | An input method that ends a composition with Enter | the host drops keys the method took (`Process`) | `host.rs` `a_composition_ended_by_enter` |
 
 None of the Windows and Linux paths has been run on a real session by the author of this note; the guards above are headless.
@@ -94,10 +99,13 @@ None of the Windows and Linux paths has been run on a real session by the author
 | Tray, badge, hot keys, menu bar, panels, spelling | the answers of Windows and Linux (`Unsupported`, `Err`, no speller) |
 | Accessibility | the window library has no adapter for a page, so `web/a11y.rs` carries out what `mirror.rs` (plain Rust, tested natively) makes of each `TreeUpdate`: a container after the canvas, placed over it, that cannot be seen and takes no pointer, holding an element for each node (role and ARIA attributes, name, state, places in px) and two live regions for announcements. It is made when the window opens and filled when a screen reader presses the first button in it (`data-a11y="on"` on the canvas fills it at once, `"off"` leaves it out). A click, a focus or a custom action's button on an element is an `ActionRequest`; a key typed with the page's focus on an element is sent on to the canvas |
 
+| Video, sound, microphone | `<video>` and `<audio>` elements the page does not show: a frame goes to the GPU with `copy_external_image_to_texture` from the element (a canvas copy where the browser refuses); the file's text tracks are the captions; the microphone is `getUserMedia` read as PCM and kept as WAV; a page that was not given leave answers `Denied` |
+
 Hazards:
 
 | Hazard | What the code does | Guard |
 |---|---|---|
+| The microphone is asked in a secure context only | a page served over plain HTTP gets `Denied` | none (needs a browser) |
 | The browser's own paste needs the key event not stopped | a capture listener on the page takes the paste chord before the canvas's handler, which would stop the key | none (needs a browser) |
 | A key typed while an input method composes | `DomKey::composing` keeps it from the scene | `browser.rs` tests |
 | The canvas is drawn at its device-pixel size, which the observers report after the first frame | the scene is told the size and the scale that came with the window | none |

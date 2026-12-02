@@ -3,11 +3,13 @@
 mod chat;
 mod controls;
 mod feedback;
+mod media;
 mod shell;
 
 pub use chat::{Msg, chat, conversation, open_find};
 pub use controls::controls;
 pub use feedback::{feedback, toasts};
+pub use media::{full_window, media};
 pub use shell::{shell, shell_overlays};
 
 use weft::{Align, Color, Cursor, El, Role, Theme, col, row, text};

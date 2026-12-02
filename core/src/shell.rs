@@ -108,6 +108,10 @@ pub(crate) enum Event {
     Permission(NotificationPermission),
     Power(Power),
     Credential(CredentialAnswer),
+    /// The person answered the system's question about the microphone.
+    Microphone(crate::media::MicrophonePermission),
+    /// Something the microphone did, on its way to `Runtime::on_recording`.
+    Recording(crate::media::RecordingEvent),
     /// A second launch asks for the first copy to come forward.
     Raise,
 }
