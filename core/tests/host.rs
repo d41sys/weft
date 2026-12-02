@@ -17,6 +17,8 @@ struct Page {
     wide: bool,
     /// How many screens deep the page is, for the back button.
     depth: u32,
+    /// How many screens the back button left that the forward button comes back to.
+    ahead: u32,
 }
 
 fn view(s: &Page, cx: &Cx) -> El<Page> {
@@ -77,7 +79,15 @@ fn run(name: &str) {
     rt.on_back(|s: &mut Page, _| {
         let deeper = s.depth > 0;
         s.depth = s.depth.saturating_sub(1);
+        s.ahead += u32::from(deeper);
         deeper
+    });
+    // And the mouse's forward button comes back to one it left.
+    rt.on_forward(|s: &mut Page, _| {
+        let there = s.ahead > 0;
+        s.ahead = s.ahead.saturating_sub(1);
+        s.depth += u32::from(there);
+        there
     });
     let opts = Options::new(path.display().to_string(), std::env::temp_dir());
     if let Err(e) = script::run(&mut rt, &source, &opts) {
@@ -111,4 +121,15 @@ scripts!(
     an_idle_window_draws_nothing: "idle-draws-nothing",
     the_room_of_a_phones_bars_and_keyboard_is_read_by_the_view: "phone-insets",
     the_back_button_closes_what_is_open_then_goes_up_a_screen: "phone-back",
+    the_side_buttons_of_a_mouse_go_back_and_forward: "mouse-side-buttons",
 );
+
+#[test]
+fn a_runtime_clipboard_counts_each_change() {
+    let mut rt = Runtime::new(Page::default(), view, (400.0, 300.0), 1.0, false);
+    assert_eq!(rt.clipboard_change_count(), Some(0));
+    rt.set_clipboard_item(weft::ClipboardItem::text("first"));
+    assert_eq!(rt.clipboard_change_count(), Some(1));
+    rt.set_clipboard_item(weft::ClipboardItem::text("first"));
+    assert_eq!(rt.clipboard_change_count(), Some(2));
+}

@@ -40,6 +40,7 @@ pub(crate) struct Shell<S> {
     on_open: Option<OpenHandler<S>>,
     on_close_request: Option<CloseHandler<S>>,
     on_back: Option<CloseHandler<S>>,
+    on_forward: Option<CloseHandler<S>>,
     on_quit: Option<QuitHandler<S>>,
     pub on_power: Option<PowerHandler<S>>,
     on_notification: Option<ClickHandler<S>>,
@@ -81,6 +82,7 @@ impl<S> Shell<S> {
             on_open: None,
             on_close_request: None,
             on_back: None,
+            on_forward: None,
             on_quit: None,
             on_power: None,
             on_notification: None,
@@ -128,9 +130,26 @@ impl<S: 'static> Runtime<S> {
     /// Sets what the back button of a phone (Android's button or gesture) does when no menu or
     /// dialog was open for it to close: the handler goes back a screen and returns `true`, or
     /// returns `false` with nothing to go back to, and the system moves the app to the
-    /// background.
+    /// background. A mouse's back button (the side button) does the same on a desktop and on a
+    /// page; with nothing to go back to the press is left alone.
     pub fn on_back(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
         self.shell.on_back = Some(Rc::new(handler));
+    }
+
+    /// Sets what a mouse's forward button (the side button toward the fingers) does: the handler
+    /// goes forward a screen and returns `true`, or returns `false` with nowhere to go. Phones
+    /// have no such button.
+    pub fn on_forward(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
+        self.shell.on_forward = Some(Rc::new(handler));
+    }
+
+    /// The forward button of a mouse was used: the handler of `on_forward` decides. True when
+    /// it took it.
+    pub fn forward_pressed(&mut self) -> bool {
+        match self.shell.on_forward.clone() {
+            Some(handler) => self.act(|s, a| handler(s, a)),
+            None => false,
+        }
     }
 
     /// The back button was used: the overlay on top is dismissed, else the handler of `on_back`

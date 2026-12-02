@@ -18,6 +18,29 @@ pub(crate) fn set_badge(label: Option<&str>) {
     imp::set_badge(label);
 }
 
+/// Changes the running application's icon where the system exposes one.
+pub(crate) fn set_app_icon(icon: Option<&weft_gfx::RgbaImage>) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::ClassType;
+        use objc2_app_kit::{NSApplication, NSImage};
+        use objc2_foundation::{MainThreadMarker, NSData};
+        if let Some(mtm) = MainThreadMarker::new() {
+            let image = icon.and_then(|icon| {
+                let png = weft_gfx::encode_png(icon);
+                let data = NSData::with_bytes(&png);
+                NSImage::initWithData(NSImage::alloc(), &data)
+            });
+            // SAFETY: this is called on the main thread.
+            unsafe {
+                NSApplication::sharedApplication(mtm).setApplicationIconImage(image.as_deref());
+            }
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = icon;
+}
+
 /// The application's item in the status bar.
 pub(crate) struct StatusItem {
     inner: imp::Item,

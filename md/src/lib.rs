@@ -38,6 +38,7 @@ pub mod highlight;
 mod html;
 mod math;
 mod repair;
+mod reveal;
 mod style;
 mod table;
 mod view;

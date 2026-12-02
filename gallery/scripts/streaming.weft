@@ -1,5 +1,6 @@
 # The Streaming page: a reply that arrives a piece at a time. What is not finished is drawn as
-# if it were, only the last block is parsed again, and a button counts the work.
+# if it were, only the last block is parsed again, a button counts the work, and the words of
+# a piece step in from faint to whole as they arrive.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/streaming.weft
 size 1100 800
@@ -12,7 +13,12 @@ expect stream-reset disabled = true
 # The first piece ends inside a strong run: it is drawn closed.
 press stream-send
 expect stream-stats text = Pieces 1/13 · blocks parsed 1 · lines coloured 0
+settle
 press stream-send
+# The words that came with this piece are still stepping in: faint, one step on. The line
+# does not grow, so the box is as it will be.
+tick 50
+snapshot streaming-reveal-light
 expect reply/b1 text = Here is a short answer with a list
 press stream-send
 press stream-send

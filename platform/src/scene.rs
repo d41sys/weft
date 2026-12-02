@@ -246,10 +246,17 @@ pub trait Scene {
         false
     }
 
-    /// The back button of a phone (Android's, or its gesture) was used. True when the scene took
+    /// The back button of a phone (Android's, or its gesture) was used, or the mouse's back
+    /// button (the side button toward the wrist) on a desktop or a page. True when the scene took
     /// it (closed a menu, went back a screen); false when there is nothing to go back to and the
     /// system may do what it does with it (put the app in the background).
     fn back(&mut self) -> bool {
+        false
+    }
+
+    /// The mouse's forward button (the side button toward the fingers) was pressed. True when the
+    /// scene took it.
+    fn forward(&mut self) -> bool {
         false
     }
 
@@ -874,6 +881,12 @@ fn dark(theme: Theme) -> bool {
 
 /// Whether the window is in the dark appearance: the window library's word when it has one, and
 /// the system's setting where it has none (Android).
+fn set_window_icon(window: &Window, icon: Option<&weft_gfx::RgbaImage>) {
+    let icon =
+        icon.and_then(|i| winit::window::Icon::from_rgba(i.data.clone(), i.width, i.height).ok());
+    window.set_window_icon(icon);
+}
+
 fn window_dark(window: &Window) -> bool {
     match window.theme() {
         Some(theme) => dark(theme),
@@ -1469,6 +1482,12 @@ impl Host {
             el.create_window(attrs)
                 .map_err(|e| format!("cannot create the window: {e}"))?,
         );
+        if let Some(icon) = &options.app_icon {
+            set_window_icon(&window, Some(icon));
+            if id == WindowId::MAIN {
+                dock::set_app_icon(Some(icon));
+            }
+        }
         // Every window draws with the device made for the first.
         #[cfg(not(target_family = "wasm"))]
         let surf = match &self.gpu {
@@ -1674,6 +1693,17 @@ impl Host {
                     }
                     WindowCommand::Front(id) => self.bring_forward(el, id),
                     WindowCommand::Badge(label) => dock::set_badge(label.as_deref()),
+                    WindowCommand::RepresentedFile(id, path, edited) => {
+                        if let Some(win) = self.win_of(id) {
+                            panel::represented_file(&win.surf.window, path.as_deref(), edited);
+                        }
+                    }
+                    WindowCommand::AppIcon(icon) => {
+                        dock::set_app_icon(icon.as_ref());
+                        for win in self.wins.values() {
+                            set_window_icon(&win.surf.window, icon.as_ref());
+                        }
+                    }
                     WindowCommand::Quit => self.request_quit(QuitReason::User),
                     WindowCommand::Minimise(id) => {
                         if let Some(win) = self.win_of(id) {
@@ -2350,6 +2380,22 @@ impl ApplicationHandler<HostEvent> for Host {
                 ..
             } => {
                 win.scene.borrow_mut().context_click(win.pointer, win.mods);
+                win.after_input();
+            }
+            // The side buttons of a mouse: back and forward, as a browser's history has them.
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: button @ (MouseButton::Back | MouseButton::Forward),
+                ..
+            } => {
+                {
+                    let mut scene = win.scene.borrow_mut();
+                    if button == MouseButton::Back {
+                        scene.back();
+                    } else {
+                        scene.forward();
+                    }
+                }
                 win.after_input();
             }
             WindowEvent::MouseWheel { delta, .. } => {

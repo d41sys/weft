@@ -447,7 +447,7 @@ impl Gallery {
                 },
             ],
             hovered: None,
-            stream: Markdown::new().key("reply").on_link(follow),
+            stream: Markdown::new().key("reply").reveal(true).on_link(follow),
             sent: 0,
             chat: {
                 let mut reply = Markdown::new().key("chat").on_link(follow);

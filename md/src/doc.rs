@@ -9,6 +9,7 @@
 //! shown, and nothing before it is touched.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -19,6 +20,7 @@ use weft::{
 use crate::block::{self, Block, Item, Refs};
 use crate::highlight::{Highlighter, Lang, Run};
 use crate::repair;
+use crate::reveal::{self, Reveal};
 use crate::style::MdStyle;
 use crate::view::{self, Ctx, Opts, TaskToggle};
 
@@ -88,6 +90,9 @@ pub struct Markdown<S> {
     /// The message takes a new height over the theme's gentle spring (on, the default), or at
     /// once.
     ease: bool,
+    /// Words step in as they arrive (`reveal`), and which are still stepping.
+    reveal: bool,
+    fading: RefCell<Reveal>,
 }
 
 impl<S> Default for Markdown<S> {
@@ -131,6 +136,8 @@ impl<S> Markdown<S> {
             preview: None,
             prose: None,
             ease: true,
+            reveal: false,
+            fading: RefCell::new(Reveal::default()),
         }
     }
 
@@ -336,6 +343,20 @@ impl<S> Markdown<S> {
         self
     }
 
+    /// Whether the words of a message that streams step in: each word that arrives since the
+    /// last frame is drawn faint and grows to the whole of its colour over a few steps (about
+    /// 0.15 s), where the text would otherwise appear whole. Only the words of the block being
+    /// written (and of one that was finished while its words were still stepping) are looked
+    /// at: a finished block is not read or built again for it, and the window is woken at each
+    /// step and at no other time, and not at all once the last word has settled. When the
+    /// person asked for less motion every word is whole at once. What is there when the
+    /// message is first drawn, and what [`Markdown::set`] puts in place of the text, is shown
+    /// whole: a message read back from a file does not step in. Off by default.
+    pub fn reveal(mut self, on: bool) -> Self {
+        self.reveal = on;
+        self
+    }
+
     fn restyle(&mut self) {
         self.looks.set(self.looks.get() + 1);
         // The key of every block is named after the message's.
@@ -412,6 +433,7 @@ impl<S> Markdown<S> {
         self.tail_start = 0;
         self.open = None;
         self.hls.clear();
+        self.fading.get_mut().clear();
         self.open_id = self.alloc();
     }
 
@@ -577,6 +599,18 @@ impl<S: 'static> Markdown<S> {
         let opts = Rc::new(self.opts.clone());
         let gap = theme.prose.gap;
         let src = &self.src;
+        let fades = if self.reveal {
+            let blocks = self
+                .done
+                .iter()
+                .map(|d| (d.id, &*d.block, false))
+                .chain(self.open.iter().map(|o| (o.id, &*o.block, true)));
+            self.fading
+                .borrow_mut()
+                .view(blocks, cx.reduced_motion(), || cx.phase(reveal::STEP))
+        } else {
+            HashMap::new()
+        };
         // How far the pictures of a block have got: it is built again when that changes.
         let pictures = |block: &Block| -> (view::Pictures, view::Favicons, u64) {
             let mut srcs = Vec::new();
@@ -618,9 +652,14 @@ impl<S: 'static> Markdown<S> {
             }
             (said, icons, bits % 251)
         };
-        let make = |key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
+        let make = |id: u64, key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
             let (said, icons, bits) = pictures(block);
-            let version = version | bits << 32;
+            let mut version = version | bits << 32;
+            let fading = fades.get(&id).map(|f| {
+                version = version.wrapping_add(f.signature().wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                f
+            });
+            let block = &fading.map_or_else(|| Rc::clone(block), |f| Rc::new(reveal::apply(block, f)));
             let (theme, words, opts, block, k) = (
                 Rc::clone(&theme),
                 Rc::clone(&words),
@@ -644,6 +683,7 @@ impl<S: 'static> Markdown<S> {
         }
         for d in &self.done {
             root = root.child(make(
+                d.id,
                 &d.key,
                 &d.block,
                 &d.range,
@@ -652,6 +692,7 @@ impl<S: 'static> Markdown<S> {
         }
         if let Some(o) = &self.open {
             root = root.child(make(
+                o.id,
                 &o.key,
                 &o.block,
                 &o.range,

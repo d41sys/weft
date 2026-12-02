@@ -182,6 +182,8 @@
 //!                           # (`Cx::keyboard`); `keyboard 0` hides it
 //! back                      # the back button of a phone: an open menu or dialog closes, else
 //!                           # `on_back` decides; `back handled` (or `unhandled`) says which
+//! forward                   # the mouse's forward button: `on_forward` decides;
+//!                           # `forward handled` (or `unhandled`) says which
 //! dock "New Window"         # chooses an item of the Dock menu; `expect-dock "New Window" present`
 //!                           # (or `missing`)
 //! launch-at-login on        # `Act::set_launch_at_login`; `expect-launch-at-login on`

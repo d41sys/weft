@@ -2,10 +2,11 @@
 
 use std::rc::Rc;
 
-use weft::{Cx, El, HotKeyId, Runtime, Window, WindowId, col, text};
+use weft::{Cx, El, HotKeyEvent, HotKeyId, Runtime, Window, WindowId, col, text};
 
 struct Main {
     opened: u32,
+    heard: Vec<HotKeyEvent>,
 }
 
 struct Palette {
@@ -43,7 +44,16 @@ fn palette() -> Window<Palette> {
 }
 
 fn main_rt() -> Runtime<Main> {
-    Runtime::new(Main { opened: 0 }, main_view, (320.0, 200.0), 1.0, false)
+    Runtime::new(
+        Main {
+            opened: 0,
+            heard: Vec::new(),
+        },
+        main_view,
+        (320.0, 200.0),
+        1.0,
+        false,
+    )
 }
 
 #[test]
@@ -168,7 +178,14 @@ fn a_hot_key_is_registered_and_given_back() {
         return;
     }
     let mut rt = hotkey_rt();
-    let id = register(&mut rt, CHORD).expect("the chord is free");
+    let id = match register(&mut rt, CHORD) {
+        Ok(id) => id,
+        Err(e) if e.contains("the system refused the hot key") => {
+            eprintln!("the system gave no hot key to the test process: {e}: skipped");
+            return;
+        }
+        Err(e) => panic!("the chord is free: {e}"),
+    };
     assert_eq!(rt.hotkey_count(), 1);
     // The same chord twice is refused.
     assert!(register(&mut rt, CHORD).is_err());
@@ -192,7 +209,14 @@ fn a_press_runs_the_handler_on_the_state_through_the_loop() {
         return;
     }
     let mut rt = hotkey_rt();
-    let id = register(&mut rt, "ctrl+alt+cmd+f10").expect("free");
+    let id = match register(&mut rt, "ctrl+alt+cmd+f10") {
+        Ok(id) => id,
+        Err(e) if e.contains("the system refused the hot key") => {
+            eprintln!("the system gave no hot key to the test process: {e}: skipped");
+            return;
+        }
+        Err(e) => panic!("free: {e}"),
+    };
     assert_eq!(rt.state().opened, 0);
     assert!(rt.press_hotkey(id));
     assert!(rt.press_hotkey(id));
@@ -203,6 +227,47 @@ fn a_press_runs_the_handler_on_the_state_through_the_loop() {
     assert!(rt.tree().to_string().contains("opened 2"));
     rt.unregister_hotkey(id);
     assert!(!rt.press_hotkey(id));
+}
+
+#[test]
+fn a_hot_key_hears_its_press_and_its_release_in_order() {
+    if !cfg!(target_os = "macos") {
+        let mut rt = hotkey_rt();
+        let e = rt.register_hotkey_events(CHORD, |_, _, _| {}).unwrap_err();
+        assert!(!e.is_empty(), "an Err that says why");
+        return;
+    }
+    let mut rt = hotkey_rt();
+    let id = match rt.register_hotkey_events("ctrl+alt+cmd+f9", |s, _, event| {
+        s.heard.push(event);
+    }) {
+        Ok(id) => id,
+        Err(e) if e.contains("the system refused the hot key") => {
+            eprintln!("the system gave no hot key to the test process: {e}: skipped");
+            return;
+        }
+        Err(e) => panic!("free: {e}"),
+    };
+    assert!(rt.press_hotkey(id));
+    assert!(rt.release_hotkey(id));
+    assert!(rt.press_hotkey(id));
+    assert_eq!(rt.run_proxied(), 3);
+    assert_eq!(
+        rt.state().heard,
+        [
+            HotKeyEvent::Pressed,
+            HotKeyEvent::Released,
+            HotKeyEvent::Pressed
+        ]
+    );
+    // A handler for the press alone is not called for the release.
+    let plain = register(&mut rt, "ctrl+alt+cmd+f8").expect("free");
+    assert!(rt.press_hotkey(plain));
+    assert!(rt.release_hotkey(plain));
+    assert_eq!(rt.run_proxied(), 2);
+    assert_eq!(rt.state().opened, 1);
+    rt.unregister_hotkey(id);
+    assert!(!rt.release_hotkey(id));
 }
 
 #[test]

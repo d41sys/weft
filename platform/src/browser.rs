@@ -13,6 +13,14 @@ use crate::scene::{KeyEvent, Mods};
 
 // ---- Keys ----
 
+/// Whether the page's `MouseEvent.button` is a side button of the mouse, which a browser turns
+/// into a move through its history: 3 is back and 4 is forward. The window library gives the
+/// press to the scene as `MouseButton::Back` or `Forward`; the page's own history must not move
+/// as well.
+pub(crate) fn is_history_button(button: i16) -> bool {
+    matches!(button, 3 | 4)
+}
+
 /// Whether the shortcut key of the person's system is Command (Apple's systems), going by the
 /// browser's `navigator.platform`. Elsewhere it is Control, as for the other windows of weft.
 pub(crate) fn is_apple(platform: &str) -> bool {
@@ -369,6 +377,21 @@ pub(crate) fn read_item(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_side_buttons_are_the_history_buttons() {
+        // 0 is the main button, 1 the wheel, 2 the secondary.
+        for (button, history) in [
+            (0, false),
+            (1, false),
+            (2, false),
+            (3, true),
+            (4, true),
+            (5, false),
+        ] {
+            assert_eq!(is_history_button(button), history, "button {button}");
+        }
+    }
 
     fn press(key: &str) -> DomKey<'_> {
         DomKey {

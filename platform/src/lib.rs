@@ -40,7 +40,7 @@
 //! given `WindowState` needs).
 //!
 //! `register_hotkey` registers a key chord with the system that works in any program, until the
-//! `HotKey` it returns is dropped.
+//! `HotKey` it returns is dropped; `register_hotkey_events` also tells when its key comes up.
 //!
 //! A window can be read by assistive tools: the scene answers `Scene::a11y_*` (the tree is built
 //! only while a tool is attached), and the window hands a tool the updates and the scene its
@@ -188,7 +188,7 @@ pub use files::{
 pub use frames::{Pacing, Vsync};
 pub use front::{Step, WindowState, steps};
 pub use gesture::{GestureEvent, GestureKind, GesturePhase};
-pub use hotkey::{HotKey, register_hotkey};
+pub use hotkey::{HotKey, HotKeyEvent, register_hotkey, register_hotkey_events};
 pub use insets::{AndroidInsets, Insets};
 pub use lifetime::{Lifetime, QuitReason};
 pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};
@@ -203,7 +203,7 @@ pub use scene::{
 pub use settings::{SystemSettings, TEXT_SCALE_RANGE};
 pub use spell::{spell_check, spell_suggest};
 pub use system::{
-    clipboard_read, clipboard_read_text, clipboard_read_without_picture, clipboard_write,
-    reduce_motion,
+    clipboard_change_count, clipboard_read, clipboard_read_text, clipboard_read_without_picture,
+    clipboard_write, reduce_motion,
 };
 pub use windows::{MenuTarget, SharedScene, WindowId, Windows, route_menu};

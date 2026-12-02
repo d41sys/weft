@@ -73,6 +73,7 @@ pub(super) enum Step {
     Insets(weft_platform::Insets),
     Keyboard(f32),
     Back(Option<bool>),
+    Forward(Option<bool>),
     Dock(Vec<String>),
     ExpectDock(Vec<String>, bool),
     LaunchAtLogin(bool),
@@ -405,6 +406,20 @@ fn parse_step(name: &str, w: &mut Words) -> Result<Option<Step>, String> {
             w.end()?;
             Step::Back(taken)
         }
+        "forward" => {
+            let taken = match w.next() {
+                None => None,
+                Some("handled") => Some(true),
+                Some("unhandled") => Some(false),
+                Some(other) => {
+                    return Err(format!(
+                        "`forward` wants `handled` or `unhandled`, got `{other}`"
+                    ));
+                }
+            };
+            w.end()?;
+            Step::Forward(taken)
+        }
         "dock" => {
             let p = w.text("a menu path")?;
             w.end()?;
@@ -677,6 +692,17 @@ pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), St
                 want(handled == *taken, || {
                     format!(
                         "the back button was {}",
+                        if handled { "taken" } else { "not taken" }
+                    )
+                })?;
+            }
+        }
+        Step::Forward(taken) => {
+            let handled = rt.forward_pressed();
+            if let Some(taken) = taken {
+                want(handled == *taken, || {
+                    format!(
+                        "the forward button was {}",
                         if handled { "taken" } else { "not taken" }
                     )
                 })?;
