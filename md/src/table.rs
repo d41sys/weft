@@ -33,10 +33,14 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
             .copied()
             .unwrap_or(crate::block::Align::Start);
         let k = format!("{key}/r{row}c{j}");
+        // The header's ink is the context's, so the faint words of a reply that is still
+        // arriving are drawn from it.
+        let ink = if head { c.text_strong } else { cx.ink };
+        let at = crate::view::Ctx { ink, ..*cx };
         let mut text =
-            runs_el(runs, size.size, size.line, cx, format!("{k}/t")).text_align(align_of(align));
+            runs_el(runs, size.size, size.line, &at, format!("{k}/t")).text_align(align_of(align));
         if head {
-            text = text.weight(t.text.weight.semibold).color(c.text_strong);
+            text = text.weight(t.text.weight.semibold);
         }
         let mut cell = col()
             .key(k.clone())

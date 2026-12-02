@@ -209,6 +209,7 @@ pub struct Runtime<S> {
     /// (`ease_height`).
     growing: bool,
     clipboard: Clipboard,
+    clipboard_changes: u64,
     /// Seconds `advance` has been given: what groups typing for undo.
     clock: f64,
     /// What is selected outside fields, as places in the tree.
@@ -403,6 +404,7 @@ impl<S: 'static> Runtime<S> {
             bars_fading: false,
             growing: false,
             clipboard: Clipboard::Memory(None),
+            clipboard_changes: 0,
             clock: 0.0,
             selection: None,
             sel_stale: false,
@@ -1075,6 +1077,16 @@ impl<S: 'static> Runtime<S> {
         match &self.clipboard {
             Clipboard::Memory(slot) => slot.as_ref().and_then(|i| i.text.clone()),
             Clipboard::System => weft_platform::clipboard_read_text(),
+        }
+    }
+
+    /// A number that changes when the clipboard changes. For a window this is the system's
+    /// counter, when available, so copies in other applications count too. For a runtime with
+    /// its own clipboard it counts writes made through this runtime.
+    pub fn clipboard_change_count(&self) -> Option<u64> {
+        match self.clipboard {
+            Clipboard::Memory(_) => Some(self.clipboard_changes),
+            Clipboard::System => weft_platform::clipboard_change_count(),
         }
     }
 
@@ -1840,6 +1852,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     fn copy_item(&mut self, item: ClipboardItem) {
+        self.clipboard_changes = self.clipboard_changes.wrapping_add(1);
         match &mut self.clipboard {
             Clipboard::Memory(slot) => *slot = Some(item),
             Clipboard::System => weft_platform::clipboard_write(&item),

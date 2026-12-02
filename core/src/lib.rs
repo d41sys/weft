@@ -87,7 +87,8 @@
 //! text, serif or monospace family of the theme. `El::tooltip_max_width` sets where a tooltip
 //! wraps, and a disabled element shows its tooltip. A [`Window`] is another window over its own
 //! state and view (`Act::open_window`, `Act::close_window`, `Act::close`), and
-//! `Runtime::register_hotkey` registers a chord of the system that works in any program.
+//! `Runtime::register_hotkey` registers a chord of the system that works in any program
+//! (`register_hotkey_events` also hears the key come up).
 //! The application's menu bar and its item in the system's status bar are made from the state
 //! (`Runtime::set_menu_bar`, `Runtime::set_tray`, the builders of [`MenuBar`]): the
 //! items show the chords of the `Shortcuts`, and enabled and checked follow the state. The Edit
@@ -210,8 +211,9 @@ pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_platform::Dragged;
 pub use weft_platform::{
-    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, Insets, Lifetime, Pacing,
-    SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions, WindowPlace,
+    Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
+    Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions,
+    WindowPlace,
 };
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
 pub use weft_text::{FontFeatures, Ligatures, SmallCaps};
@@ -445,6 +447,10 @@ impl<S: 'static> Scene for Runtime<S> {
 
     fn back(&mut self) -> bool {
         Runtime::back_pressed(self)
+    }
+
+    fn forward(&mut self) -> bool {
+        Runtime::forward_pressed(self)
     }
 
     fn drag_out_at(&mut self, at: Point) -> Option<weft_platform::DragOut> {

@@ -9,6 +9,8 @@
 //! The placement is arithmetic on the screens' rectangles, kept apart from the system so that it
 //! can be checked without a display.
 
+use std::path::PathBuf;
+use weft_gfx::RgbaImage;
 use winit::window::Window;
 
 use crate::chrome::{Limits, Material, TitleBar};
@@ -87,6 +89,12 @@ impl Anchor {
 /// The options of one window.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WindowOptions {
+    /// File represented by this window, for the system's title bar and file proxy.
+    pub represented_file: Option<PathBuf>,
+    /// Whether that file has changes waiting to be saved.
+    pub edited: bool,
+    /// Image shown for the running application.
+    pub app_icon: Option<RgbaImage>,
     pub level: WindowLevel,
     /// No title bar, no buttons, no border.
     pub borderless: bool,
@@ -112,6 +120,9 @@ pub struct WindowOptions {
 impl Default for WindowOptions {
     fn default() -> WindowOptions {
         WindowOptions {
+            represented_file: None,
+            edited: false,
+            app_icon: None,
             level: WindowLevel::Normal,
             borderless: false,
             activating: true,
@@ -281,6 +292,27 @@ pub(crate) fn center(window: &Window) {
 /// Sets what the options say about `window`, which is not shown yet.
 pub(crate) fn prepare(window: &Window, options: &WindowOptions) {
     imp::prepare(window, options);
+    represented_file(window, options.represented_file.as_deref(), options.edited);
+}
+
+/// Updates the title bar's file proxy and edited mark where the system has them.
+pub(crate) fn represented_file(window: &Window, path: Option<&std::path::Path>, edited: bool) {
+    #[cfg(target_os = "macos")]
+    if let Some(win) = ns_window(window) {
+        use objc2::msg_send;
+        use objc2_foundation::{NSString, NSURL};
+        let url = path.map(|p| {
+            // SAFETY: this makes a file URL from a copied path string.
+            unsafe { NSURL::fileURLWithPath(&NSString::from_str(&p.to_string_lossy())) }
+        });
+        // SAFETY: the window is on the main thread; both are NSWindow setters.
+        unsafe {
+            let _: () = msg_send![&*win, setRepresentedURL: url.as_deref()];
+            let _: () = msg_send![&*win, setDocumentEdited: edited];
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = (window, path, edited);
 }
 
 #[cfg(target_os = "macos")]

@@ -61,6 +61,13 @@ pub fn clipboard_write(item: &ClipboardItem) {
     imp::clipboard_write(item);
 }
 
+/// A number that changes when the system clipboard changes, including in another application.
+/// `None` where the platform cannot supply such a number. Compare values for equality; they
+/// need not increase by one or persist across launches.
+pub fn clipboard_change_count() -> Option<u64> {
+    imp::clipboard_change_count()
+}
+
 #[cfg(target_os = "macos")]
 mod imp {
     use objc2::runtime::ProtocolObject;
@@ -79,6 +86,11 @@ mod imp {
     pub fn reduce_motion() -> bool {
         // SAFETY: a plain property read of the shared workspace.
         unsafe { NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion() }
+    }
+
+    pub fn clipboard_change_count() -> Option<u64> {
+        // SAFETY: the shared pasteboard is read on the application's main thread.
+        Some(unsafe { NSPasteboard::generalPasteboard().changeCount() as u64 })
     }
 
     pub fn clipboard_read_text() -> Option<String> {
@@ -196,6 +208,10 @@ mod imp {
         media::read().reduced_motion
     }
 
+    pub fn clipboard_change_count() -> Option<u64> {
+        None
+    }
+
     pub fn clipboard_read_text() -> Option<String> {
         clipboard::read_text()
     }
@@ -216,6 +232,23 @@ mod imp {
 
     pub fn reduce_motion() -> bool {
         motion::reduce_motion()
+    }
+
+    pub fn clipboard_change_count() -> Option<u64> {
+        #[cfg(target_os = "windows")]
+        {
+            #[link(name = "user32")]
+            unsafe extern "system" {
+                fn GetClipboardSequenceNumber() -> u32;
+            }
+            // SAFETY: reads the system's clipboard sequence number; zero means unavailable.
+            let n = unsafe { GetClipboardSequenceNumber() };
+            (n != 0).then_some(u64::from(n))
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            None
+        }
     }
 
     pub fn clipboard_read_text() -> Option<String> {

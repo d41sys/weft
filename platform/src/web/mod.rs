@@ -23,7 +23,7 @@ mod text;
 use std::rc::Rc;
 
 use wasm_bindgen::JsCast;
-use web_sys::{ClipboardEvent, Event, HtmlCanvasElement, KeyboardEvent};
+use web_sys::{ClipboardEvent, Event, HtmlCanvasElement, KeyboardEvent, MouseEvent};
 use winit::event::Ime;
 use winit::event_loop::EventLoopProxy;
 use winit::platform::web::WindowExtWebSys;
@@ -274,6 +274,18 @@ impl Page {
             let proxy = proxy.clone();
             Rc::new(move || drop(proxy.send_event(HostEvent::Page(PageEvent::Media))))
         }));
+        // The mouse's side buttons are back and forward for the scene (the window library turns
+        // them into `MouseButton::Back` and `Forward`); the page's own history does not move.
+        {
+            let canvas: web_sys::EventTarget = canvas.clone().into();
+            for kind in ["mousedown", "mouseup", "auxclick"] {
+                listeners.push(Listener::new(&canvas, kind, true, |e: MouseEvent| {
+                    if browser::is_history_button(e.button()) {
+                        e.prevent_default();
+                    }
+                }));
+            }
+        }
         listeners.extend(gestures::watch(&canvas, scene, Rc::clone(&wake)));
         listeners.extend(files::watch(
             &canvas,

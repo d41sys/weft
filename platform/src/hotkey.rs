@@ -7,6 +7,9 @@
 //! runs in the loop of the application's main thread, between events, like the rest of the
 //! system's calls, so what is called is to hand the press on (to the loop of the host, with a
 //! proxy that may be sent from any thread) and not to reach into the state of a scene.
+//!
+//! A chord is told when it goes down and when its key comes up (`HotKeyEvent`), which is what
+//! a push-to-talk key needs. macOS has both; no other system has hot keys here at all.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -14,8 +17,17 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 
 use crate::scene::KeyEvent;
 
-/// What a registered chord does when it is pressed.
-type Callback = Arc<dyn Fn() + Send + Sync>;
+/// What happened to a registered chord.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum HotKeyEvent {
+    /// The chord went down.
+    Pressed,
+    /// The key of the chord came up, whether or not the modifiers are still held.
+    Released,
+}
+
+/// What a registered chord does when it is pressed or let go.
+type Callback = Arc<dyn Fn(HotKeyEvent) + Send + Sync>;
 
 /// The chords that are registered, by the number each was given.
 static TABLE: LazyLock<Mutex<HashMap<u32, Callback>>> = LazyLock::new(Mutex::default);
@@ -55,13 +67,26 @@ pub fn register_hotkey(
     chord: &KeyEvent,
     on_press: impl Fn() + Send + Sync + 'static,
 ) -> Result<HotKey, String> {
+    register_hotkey_events(chord, move |event| {
+        if event == HotKeyEvent::Pressed {
+            on_press();
+        }
+    })
+}
+
+/// `register_hotkey` for a callback that is told when the chord goes down and when its key comes
+/// up again.
+pub fn register_hotkey_events(
+    chord: &KeyEvent,
+    on_event: impl Fn(HotKeyEvent) + Send + Sync + 'static,
+) -> Result<HotKey, String> {
     let code = key_code(&chord.key)
         .ok_or_else(|| format!("{:?} is not a key that can be a hot key", chord.key))?;
     let mods = modifier_bits(chord);
     sys::install_handler()?;
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     // In the table first: the chord can be pressed the moment it is registered.
-    table().insert(id, Arc::new(on_press));
+    table().insert(id, Arc::new(on_event));
     match sys::register(code, mods, id) {
         Ok(handle) => Ok(HotKey { handle, id }),
         Err(e) => {
@@ -71,13 +96,13 @@ pub fn register_hotkey(
     }
 }
 
-/// The chord registered under `id` was pressed.
+/// The chord registered under `id` was pressed or let go.
 #[cfg(any(target_os = "macos", test))]
-pub(crate) fn fire(id: u32) {
+pub(crate) fn fire(id: u32, event: HotKeyEvent) {
     // The callback runs with the table free: it may register or drop hot keys itself.
     let callback = table().get(&id).cloned();
     if let Some(callback) = callback {
-        callback();
+        callback(event);
     }
 }
 
@@ -196,7 +221,7 @@ mod sys {
     use std::ptr;
     use std::sync::LazyLock;
 
-    use super::fire;
+    use super::{HotKeyEvent, fire};
 
     /// The handle the system gives a registered chord.
     pub(super) struct Handle(*mut c_void);
@@ -206,6 +231,7 @@ mod sys {
     /// `'keyb'`: the class of keyboard events, and `kEventHotKeyPressed`.
     const EVENT_CLASS_KEYBOARD: u32 = u32::from_be_bytes(*b"keyb");
     const EVENT_HOT_KEY_PRESSED: u32 = 5;
+    const EVENT_HOT_KEY_RELEASED: u32 = 6;
     /// `kEventParamDirectObject` and `typeEventHotKeyID`.
     const PARAM_DIRECT_OBJECT: u32 = u32::from_be_bytes(*b"----");
     const TYPE_HOT_KEY_ID: u32 = u32::from_be_bytes(*b"hkid");
@@ -239,6 +265,7 @@ mod sys {
             user_data: *mut c_void,
             out: *mut *mut c_void,
         ) -> i32;
+        fn GetEventKind(event: *mut c_void) -> u32;
         fn GetEventParameter(
             event: *mut c_void,
             name: u32,
@@ -259,7 +286,7 @@ mod sys {
         fn UnregisterEventHotKey(handle: *mut c_void) -> i32;
     }
 
-    /// The system calls this for every hot key of the application that is pressed.
+    /// The system calls this for every hot key of the application that is pressed or let go.
     extern "C" fn on_event(_next: *mut c_void, event: *mut c_void, _data: *mut c_void) -> i32 {
         let mut id = EventHotKeyId {
             signature: 0,
@@ -281,24 +308,36 @@ mod sys {
         if status != NO_ERR || id.signature != SIGNATURE {
             return EVENT_NOT_HANDLED;
         }
-        fire(id.id);
+        // SAFETY: `event` is the event the system is handing over.
+        let event = match unsafe { GetEventKind(event) } {
+            EVENT_HOT_KEY_PRESSED => HotKeyEvent::Pressed,
+            EVENT_HOT_KEY_RELEASED => HotKeyEvent::Released,
+            _ => return EVENT_NOT_HANDLED,
+        };
+        fire(id.id, event);
         NO_ERR
     }
 
     /// The one handler for the whole application, installed the first time it is asked.
     static HANDLER: LazyLock<Result<(), String>> = LazyLock::new(|| {
-        let spec = EventTypeSpec {
-            class: EVENT_CLASS_KEYBOARD,
-            kind: EVENT_HOT_KEY_PRESSED,
-        };
+        let spec = [
+            EventTypeSpec {
+                class: EVENT_CLASS_KEYBOARD,
+                kind: EVENT_HOT_KEY_PRESSED,
+            },
+            EventTypeSpec {
+                class: EVENT_CLASS_KEYBOARD,
+                kind: EVENT_HOT_KEY_RELEASED,
+            },
+        ];
         // SAFETY: the target is the application's, the handler has the signature the system
         // calls it with, and `spec` is read during the call only.
         let status = unsafe {
             InstallEventHandler(
                 GetApplicationEventTarget(),
                 on_event,
-                1,
-                &spec,
+                spec.len() as u32,
+                spec.as_ptr(),
                 ptr::null_mut(),
                 ptr::null_mut(),
             )
@@ -470,26 +509,26 @@ mod tests {
             let counter = Arc::clone(&first);
             table.insert(
                 a,
-                Arc::new(move || {
+                Arc::new(move |_| {
                     counter.fetch_add(1, Ordering::SeqCst);
                 }),
             );
             let counter = Arc::clone(&second);
             table.insert(
                 b,
-                Arc::new(move || {
+                Arc::new(move |_| {
                     counter.fetch_add(1, Ordering::SeqCst);
                 }),
             );
         }
-        fire(a);
-        fire(a);
-        fire(b);
+        fire(a, HotKeyEvent::Pressed);
+        fire(a, HotKeyEvent::Pressed);
+        fire(b, HotKeyEvent::Pressed);
         assert_eq!(first.load(Ordering::SeqCst), 2);
         assert_eq!(second.load(Ordering::SeqCst), 1);
 
         // A number nobody holds is nothing.
-        fire(u32::MAX);
+        fire(u32::MAX, HotKeyEvent::Pressed);
         assert_eq!(first.load(Ordering::SeqCst), 2);
 
         {
@@ -497,8 +536,23 @@ mod tests {
             table.remove(&a);
             table.remove(&b);
         }
-        fire(a);
+        fire(a, HotKeyEvent::Pressed);
         assert_eq!(first.load(Ordering::SeqCst), 2, "a removed chord is silent");
+    }
+
+    #[test]
+    fn a_release_is_told_as_a_release() {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&seen);
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        table().insert(id, Arc::new(move |e| log.lock().unwrap().push(e)));
+        fire(id, HotKeyEvent::Pressed);
+        fire(id, HotKeyEvent::Released);
+        assert_eq!(
+            *seen.lock().unwrap(),
+            [HotKeyEvent::Pressed, HotKeyEvent::Released]
+        );
+        table().remove(&id);
     }
 
     #[test]
@@ -508,13 +562,13 @@ mod tests {
         let flag = Arc::clone(&done);
         table().insert(
             id,
-            Arc::new(move || {
+            Arc::new(move |_| {
                 // Takes the table lock itself, which `fire` must not be holding.
                 let _ = register_hotkey(&KeyEvent::new("Hyper"), || {});
                 flag.fetch_add(1, Ordering::SeqCst);
             }),
         );
-        fire(id);
+        fire(id, HotKeyEvent::Pressed);
         assert_eq!(done.load(Ordering::SeqCst), 1);
         table().remove(&id);
     }

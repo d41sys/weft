@@ -8,7 +8,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use std::path::PathBuf;
 use weft_base::Size;
+use weft_gfx::RgbaImage;
 
 use crate::scene::{KeyEvent, Scene};
 
@@ -37,6 +39,8 @@ pub(crate) enum WindowCommand {
     Front(WindowId),
     /// The badge on the Dock icon.
     Badge(Option<String>),
+    RepresentedFile(WindowId, Option<PathBuf>, bool),
+    AppIcon(Option<RgbaImage>),
     /// Ends the run, when the first scene lets it.
     Quit,
     Minimise(WindowId),
@@ -96,6 +100,18 @@ impl Windows {
     /// Puts `label` on the application's Dock icon; `None` takes it off.
     pub fn set_badge(&self, label: Option<String>) {
         self.queue.borrow_mut().push(WindowCommand::Badge(label));
+    }
+
+    /// Sets the file shown in a window's title bar and whether it has unsaved changes.
+    pub fn set_represented_file(&self, id: WindowId, path: Option<PathBuf>, edited: bool) {
+        self.queue
+            .borrow_mut()
+            .push(WindowCommand::RepresentedFile(id, path, edited));
+    }
+
+    /// Changes the icon of the running application.
+    pub fn set_app_icon(&self, icon: Option<RgbaImage>) {
+        self.queue.borrow_mut().push(WindowCommand::AppIcon(icon));
     }
 
     /// Asks for the window to go into the Dock (the taskbar).

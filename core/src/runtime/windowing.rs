@@ -2,10 +2,12 @@
 //! name the windows it owns, and to register a system-wide chord.
 
 use std::cell::Cell;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
+use weft_gfx::RgbaImage;
 
-use weft_platform::{HotKey, KeyEvent, WindowId};
+use weft_platform::{HotKey, HotKeyEvent, KeyEvent, WindowId};
 
 use super::Runtime;
 use crate::act::Act;
@@ -16,8 +18,8 @@ use crate::window::{Opening, Window};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HotKeyId(u32);
 
-/// What a registered chord does when pressed: tell the runtime, from any thread.
-type Press = Arc<dyn Fn() + Send + Sync>;
+/// What a registered chord does when pressed or let go: tell the runtime, from any thread.
+type Press = Arc<dyn Fn(HotKeyEvent) + Send + Sync>;
 
 /// The chords a runtime has registered, with what each calls.
 #[derive(Default)]
@@ -27,6 +29,26 @@ pub(crate) struct HotKeys {
 }
 
 impl<S: 'static> Runtime<S> {
+    /// Shows `path` as this window's represented file and marks unsaved changes in its title
+    /// bar. macOS draws the file proxy and edited dot; other systems keep this metadata for a
+    /// window opened later but do not expose an equivalent title bar control.
+    pub fn set_represented_file(&mut self, path: Option<PathBuf>, edited: bool) {
+        self.app.options.represented_file = path.clone();
+        self.app.options.edited = edited;
+        if let Some(host) = &self.children.host {
+            host.set_represented_file(self.window_id, path, edited);
+        }
+    }
+
+    /// Changes the running application's icon from RGBA pixels. The image is also used for
+    /// windows where the system shows a separate window icon.
+    pub fn set_app_icon(&mut self, icon: Option<RgbaImage>) {
+        self.app.options.app_icon = icon.clone();
+        if let Some(host) = &self.children.host {
+            host.set_app_icon(icon);
+        }
+    }
+
     /// Opens `window` on the event loop: the same as `Act::open_window`, for a place that has the
     /// runtime (`setup` of `run_with`, a test).
     pub fn open_window<T: 'static>(&mut self, window: &Window<T>) {
@@ -97,16 +119,32 @@ impl<S: 'static> Runtime<S> {
         chord: &str,
         on_press: impl Fn(&mut S, &mut Act) + Send + Sync + 'static,
     ) -> Result<HotKeyId, String> {
+        self.register_hotkey_events(chord, move |s, a, event| {
+            if event == HotKeyEvent::Pressed {
+                on_press(s, a);
+            }
+        })
+    }
+
+    /// `register_hotkey` for a handler that is told what happened to the chord: `Pressed` when
+    /// it went down and `Released` when its key came up, which is what a push-to-talk key does
+    /// (record while it is held). Both come through the loop, in the order they happened. Only
+    /// macOS has system-wide hot keys; elsewhere this is an `Err` that says so.
+    pub fn register_hotkey_events(
+        &mut self,
+        chord: &str,
+        on_event: impl Fn(&mut S, &mut Act, HotKeyEvent) + Send + Sync + 'static,
+    ) -> Result<HotKeyId, String> {
         let chord = Chord::parse(chord)?;
         let proxy = self.proxy();
-        let on_press = Arc::new(on_press);
-        let press: Press = Arc::new(move || {
-            let on_press = Arc::clone(&on_press);
-            proxy.send(move |s: &mut S, a: &mut Act| on_press(s, a));
+        let on_event = Arc::new(on_event);
+        let press: Press = Arc::new(move |event| {
+            let on_event = Arc::clone(&on_event);
+            proxy.send(move |s: &mut S, a: &mut Act| on_event(s, a, event));
         });
         let event: KeyEvent = chord.to_event();
         let call = Arc::clone(&press);
-        let key = weft_platform::register_hotkey(&event, move || call())?;
+        let key = weft_platform::register_hotkey_events(&event, move |e| call(e))?;
         let id = HotKeyId(self.hotkeys.next);
         self.hotkeys.next += 1;
         self.hotkeys.held.push((id, key, press));
@@ -130,9 +168,18 @@ impl<S: 'static> Runtime<S> {
     /// press to the loop. For tests and scripts, which cannot press a key of the system.
     /// `false` when the id is not registered.
     pub fn press_hotkey(&mut self, id: HotKeyId) -> bool {
+        self.hotkey_event(id, HotKeyEvent::Pressed)
+    }
+
+    /// `press_hotkey` for the key coming up again.
+    pub fn release_hotkey(&mut self, id: HotKeyId) -> bool {
+        self.hotkey_event(id, HotKeyEvent::Released)
+    }
+
+    fn hotkey_event(&mut self, id: HotKeyId, event: HotKeyEvent) -> bool {
         match self.hotkeys.held.iter().find(|(held, ..)| *held == id) {
             Some((.., press)) => {
-                press();
+                press(event);
                 true
             }
             None => false,

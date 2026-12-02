@@ -27,6 +27,10 @@ pub const IMAGE: u8 = 16;
 pub const MATH: u8 = 32;
 /// A footnote's mark: its label, small and raised, in the colour of a link and not a link.
 pub const FOOTNOTE: u8 = 64;
+/// How faint the run is while it steps in (`reveal`): 0 whole, 1 to 3 a quarter to three
+/// quarters of its colour. Set only on a copy made to be drawn, never on the parsed block.
+pub const FADE: u8 = 0b1100_0000;
+pub const FADE_SHIFT: u32 = 6;
 
 /// Some text that looks one way.
 #[derive(Clone, Debug, PartialEq, Eq)]

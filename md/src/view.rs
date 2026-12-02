@@ -12,7 +12,8 @@ use weft::{
 };
 
 use crate::block::{
-    BOLD, Block, CODE, Callout, FOOTNOTE, IMAGE, ITALIC, ImageBlock, Item, MATH, Run, STRIKE,
+    BOLD, Block, CODE, Callout, FADE, FADE_SHIFT, FOOTNOTE, IMAGE, ITALIC, ImageBlock, Item, MATH,
+    Run, STRIKE,
 };
 use crate::style::{MdStyle, Quote};
 use crate::{callout, code, table};
@@ -197,7 +198,18 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
             out.push(span("\u{2009}"));
         }
         last = r.link.as_ref();
+        let fade = (r.flags & FADE) >> FADE_SHIFT;
+        let part = |c: weft::Color| {
+            if fade == 0 {
+                c
+            } else {
+                c.with_alpha(c.a * f32::from(fade) / 4.0)
+            }
+        };
         let mut s = span(r.text.as_str());
+        if fade != 0 {
+            s = s.color(part(cx.ink));
+        }
         if r.flags & BOLD != 0 {
             s = s.weight(t.text.weight.bold);
         }
@@ -211,23 +223,26 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
             s = s.serif();
         }
         if r.flags & FOOTNOTE != 0 {
-            s = s.color(t.colors.accent);
+            s = s.color(part(t.colors.accent));
         }
         if r.flags & CODE != 0 {
             s = s
                 .mono()
                 .size(size - 1.0)
-                .color(t.code.plain)
-                .background(t.code.surface);
+                .color(part(t.code.plain))
+                .background(part(t.code.surface));
         }
         if r.flags & IMAGE != 0 {
             // The run holds the description; what stands for the picture is the table's.
             s = span(cx.w.picture(&r.text))
-                .color(t.colors.text_muted)
-                .background(t.colors.sunken);
+                .color(part(t.colors.text_muted))
+                .background(part(t.colors.sunken));
         }
         if let Some(url) = &r.link {
-            s = s.color(t.colors.accent).underline().link(url.as_ref());
+            s = s
+                .color(part(t.colors.accent))
+                .underline()
+                .link(url.as_ref());
         }
         out.push(s);
     }

@@ -211,6 +211,13 @@ impl<T: 'static> Window<T> {
         self
     }
 
+    /// What a mouse's forward button (the side button toward the fingers) does: the handler goes
+    /// forward a screen and returns `true`, or returns `false` when there is nowhere to go.
+    pub fn on_forward(self, handler: impl Fn(&mut T, &mut Act) -> bool + 'static) -> Window<T> {
+        self.runtime.borrow_mut().on_forward(handler);
+        self
+    }
+
     /// What runs, with the window's state and an `Act`, when it loses the keys.
     pub fn on_focus_lost(self, handler: impl Fn(&mut T, &mut Act) + 'static) -> Window<T> {
         self.runtime.borrow_mut().on_focus_lost(handler);

@@ -80,7 +80,7 @@ web-sys = { workspace = true, features = [
     "DataTransferItem", "DragEvent", "File", "FileList", "Blob", "BlobPropertyBag",
     "MediaQueryList", "MediaQueryListEvent", "CssStyleDeclaration", "Navigator", "Location",
     "FocusEvent", "FocusOptions", "Clipboard", "ClipboardItem", "Response", "console",
-    "KeyboardEventInit", "Text", "WheelEvent",
+    "KeyboardEventInit", "Text", "WheelEvent", "MouseEvent",
     "Notification", "NotificationOptions", "NotificationPermission",
     "HtmlMediaElement", "HtmlVideoElement", "HtmlAudioElement", "MediaError", "Url",
     "TextTrack", "TextTrackList", "TextTrackCue", "TextTrackCueList", "TextTrackMode", "VttCue",
