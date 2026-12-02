@@ -307,6 +307,8 @@ pub struct Gallery {
     /// Right to left: the field with Arabic in it, whether the window was turned around, and
     /// the count the plural phrase is read for.
     pub arabic_field: String,
+    /// Rich text: the field with Vietnamese letters whose marks are apart.
+    pub marks_field: String,
     /// The language the Right to left page chose for the window: `en`, `vi` or `ar`.
     pub language: &'static str,
     pub files: i32,
@@ -482,6 +484,7 @@ impl Gallery {
             typed: String::new(),
             zoomed: "Zoom 100%".into(),
             arabic_field: "مرحبا بالعالم, hello world 123".into(),
+            marks_field: "Tie\u{302}\u{301}ng Vie\u{323}\u{302}t".into(),
             language: "en",
             files: 1,
             inbox: "No notification answered yet".into(),

@@ -70,6 +70,37 @@ expect link-log text = Last link pressed: https://example.org/changelog
 press-at 300 333
 expect link-log text = Last link pressed: https://example.org/docs
 
+# Marks stay with their letter: the caret of a field goes over a letter and every mark on it in one
+# step (the text is "Tie" + U+0302 U+0301 + "ng Vie" + U+0323 U+0302 + "t": two letters have two
+# marks each, apart from them; positions count graphemes), and a delete takes the letter with its
+# marks.
+focus diac-field
+settle
+key Home
+expect diac-field caret = 0
+key ArrowRight
+expect diac-field caret = 1
+key ArrowRight
+expect diac-field caret = 2
+key ArrowRight
+expect diac-field caret = 3
+key ArrowLeft
+expect diac-field caret = 2
+key End
+expect diac-field caret = 10
+key ArrowLeft
+expect diac-field caret = 9
+key Backspace
+expect diac-field caret = 8
+expect diac-field value = Tiếng Vit
+# A taller window, to see the whole section.
+size 1100 1600
+settle
+coretext: snapshot rich-diacritics-light
+portable: snapshot rich-diacritics-light
+size 1100 1000
+settle
+
 dark on
 settle
 snapshot rich-dark

@@ -3,11 +3,11 @@
 
 use weft::{
     Align, ColorExt, TextAlign, Theme, col, inline_box, inline_image, rich, row, span, text,
-    wrap_row,
+    text_field, wrap_row,
 };
 
 use crate::Gallery;
-use crate::kit::{View, caption, hover, section, tag, well};
+use crate::kit::{View, caption, hover, input, section, tag, well};
 
 const DOCS: &str = "https://example.org/docs";
 const LOG: &str = "https://example.org/changelog";
@@ -211,6 +211,69 @@ fn mixed(t: &Theme) -> View {
     )
 }
 
+/// Lines of the scripts whose letters carry marks above and below: each is one paragraph, and the
+/// same text in either engine is the same clusters (the marks of a letter are drawn on it, never
+/// beside it, and never cut off by the line).
+const DIACRITICS: [(&str, &str, &str); 6] = [
+    (
+        "diac-vi",
+        "Vietnamese, marks together",
+        "Tiếng Việt: Ẳ Ế Ể Ễ Ệ Ặ Ậ Ỗ Ử Ự Ỹ, Đ đ",
+    ),
+    (
+        "diac-vi-apart",
+        "Vietnamese, marks apart (the same letters)",
+        "Tie\u{302}\u{301}ng Vie\u{323}\u{302}t: A\u{323}\u{306} E\u{302}\u{301} E\u{302}\u{309} O\u{302}\u{303} U\u{31b}\u{323}",
+    ),
+    ("diac-th", "Thai", "ก้ำ ผู้ ปี่ ภาษาไทย ที่นี่ เก๋ไก๋"),
+    ("diac-hi", "Devanagari", "हिन्दी कर्मा क्षत्रिय श्रीमान् दुर्गा"),
+    (
+        "diac-ar",
+        "Arabic with its vowel marks",
+        "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    ),
+    ("diac-he", "Hebrew with points", "שָׁלוֹם עוֹלָם בְּרֵאשִׁית"),
+];
+
+/// Letters with marks stacked over them: on one line, in a box exactly a line high that cuts
+/// what is outside it, and in a field whose caret moves a letter and its marks at a time.
+fn diacritics(s: &Gallery, t: &Theme) -> View {
+    let c = &t.colors;
+    let line = |(key, label, sample): &(&str, &str, &str)| {
+        col()
+            .gap(2.0)
+            .child(tag(t, *label))
+            .child(body(t, [span(*sample)]).key(key.to_string()))
+    };
+    section(
+        t,
+        "Diacritics",
+        col()
+            .gap(t.spacing.s2)
+            .child(caption(
+                t,
+                "Marks stacked on a letter keep to it: Vietnamese with its marks together or apart is the same picture, a caret or a delete takes a letter with all its marks, and at the theme's line height the marks of a capital stay inside a box that clips to one line.",
+            ))
+            .children(DIACRITICS.iter().map(line))
+            .child(tag(t, "In a box one line high that clips"))
+            .child(
+                col()
+                    .key("diac-clip")
+                    .h(t.text.md.line)
+                    .clip()
+                    .fill(c.raised)
+                    .child(body(t, [span("ẾỂỄỆẶẬ Ếng Ệ Ỹ")])),
+            )
+            .child(tag(t, "text_field"))
+            .child(input(
+                t,
+                text_field("diac-field")
+                    .value(&s.marks_field)
+                    .on_change(|s: &mut Gallery, _, v| s.marks_field = v.to_string()),
+            )),
+    )
+}
+
 /// The time of a message, as a chat shows it at the end of the last line.
 fn stamp(t: &Theme, time: &str) -> View {
     text(time)
@@ -297,7 +360,8 @@ pub fn rich_text(s: &Gallery, t: &Theme) -> View {
                 .child(runs(t))
                 .child(links(s, t))
                 .child(clamp(t))
-                .child(ends(s, t)),
+                .child(ends(s, t))
+                .child(diacritics(s, t)),
         )
         .child(
             col()
