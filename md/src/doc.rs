@@ -652,31 +652,33 @@ impl<S: 'static> Markdown<S> {
             }
             (said, icons, bits % 251)
         };
-        let make = |id: u64, key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
-            let (said, icons, bits) = pictures(block);
-            let mut version = version | bits << 32;
-            let fading = fades.get(&id).map(|f| {
-                version = version.wrapping_add(f.signature().wrapping_mul(0x9E37_79B9_7F4A_7C15));
-                f
-            });
-            let block = &fading.map_or_else(|| Rc::clone(block), |f| Rc::new(reveal::apply(block, f)));
-            let (theme, words, opts, block, k) = (
-                Rc::clone(&theme),
-                Rc::clone(&words),
-                Rc::clone(&opts),
-                Rc::clone(block),
-                key.to_string(),
-            );
-            let (src, range) = (Rc::clone(src), range.clone());
-            memo(key.clone(), version, move || {
-                let cx = Ctx::new(&theme, &words, &opts, range.start, &said, &icons);
-                view::top(&block, k.clone(), &cx).markdown_source(
-                    Rc::clone(&src),
-                    range.clone(),
-                    crate::html::to_html,
-                )
-            })
-        };
+        let make =
+            |id: u64, key: &Key, block: &Rc<Block>, range: &Range<usize>, version: u64| -> El<S> {
+                let (said, icons, bits) = pictures(block);
+                let mut version = version | bits << 32;
+                let fading = fades.get(&id).inspect(|f| {
+                    version =
+                        version.wrapping_add(f.signature().wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                });
+                let block =
+                    &fading.map_or_else(|| Rc::clone(block), |f| Rc::new(reveal::apply(block, f)));
+                let (theme, words, opts, block, k) = (
+                    Rc::clone(&theme),
+                    Rc::clone(&words),
+                    Rc::clone(&opts),
+                    Rc::clone(block),
+                    key.to_string(),
+                );
+                let (src, range) = (Rc::clone(src), range.clone());
+                memo(key.clone(), version, move || {
+                    let cx = Ctx::new(&theme, &words, &opts, range.start, &said, &icons);
+                    view::top(&block, k.clone(), &cx).markdown_source(
+                        Rc::clone(&src),
+                        range.clone(),
+                        crate::html::to_html,
+                    )
+                })
+            };
         let mut root = col().key(self.opts.key.clone()).gap(gap);
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);

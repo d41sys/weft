@@ -243,7 +243,7 @@ mod imp {
             }
             // SAFETY: reads the system's clipboard sequence number; zero means unavailable.
             let n = unsafe { GetClipboardSequenceNumber() };
-            return (n != 0).then_some(u64::from(n));
+            (n != 0).then_some(u64::from(n))
         }
         #[cfg(not(target_os = "windows"))]
         {

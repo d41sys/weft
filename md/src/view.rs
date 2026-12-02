@@ -12,8 +12,8 @@ use weft::{
 };
 
 use crate::block::{
-    BOLD, Block, CODE, Callout, FADE, FADE_SHIFT, FOOTNOTE, IMAGE, ITALIC, ImageBlock, Item,
-    MATH, Run, STRIKE,
+    BOLD, Block, CODE, Callout, FADE, FADE_SHIFT, FOOTNOTE, IMAGE, ITALIC, ImageBlock, Item, MATH,
+    Run, STRIKE,
 };
 use crate::style::{MdStyle, Quote};
 use crate::{callout, code, table};
@@ -200,10 +200,16 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
         last = r.link.as_ref();
         let fade = (r.flags & FADE) >> FADE_SHIFT;
         let part = |c: weft::Color| {
-            if fade == 0 { c } else { c.with_alpha(c.a * f32::from(fade) / 4.0) }
+            if fade == 0 {
+                c
+            } else {
+                c.with_alpha(c.a * f32::from(fade) / 4.0)
+            }
         };
         let mut s = span(r.text.as_str());
-        if fade != 0 { s = s.color(part(cx.ink)); }
+        if fade != 0 {
+            s = s.color(part(cx.ink));
+        }
         if r.flags & BOLD != 0 {
             s = s.weight(t.text.weight.bold);
         }
@@ -233,7 +239,10 @@ pub(crate) fn spans<S>(runs: &[Run], size: f32, cx: &Ctx<S>) -> Vec<Span> {
                 .background(part(t.colors.sunken));
         }
         if let Some(url) = &r.link {
-            s = s.color(part(t.colors.accent)).underline().link(url.as_ref());
+            s = s
+                .color(part(t.colors.accent))
+                .underline()
+                .link(url.as_ref());
         }
         out.push(s);
     }

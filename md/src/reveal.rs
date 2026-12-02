@@ -152,7 +152,9 @@ impl Reveal {
 fn each<'a>(b: &'a Block, f: &mut impl FnMut(&'a [Run])) {
     match b {
         Block::Para(r) | Block::Heading(_, r) => f(r),
-        Block::Quote(blocks) => blocks.iter().for_each(|b| each(b, f)),
+        Block::Quote(blocks) | Block::Callout(_, blocks) | Block::Footnote(_, blocks) => {
+            blocks.iter().for_each(|b| each(b, f));
+        }
         Block::List { items, .. } => {
             for i in items {
                 i.blocks.iter().for_each(|b| each(b, f));
@@ -171,7 +173,9 @@ fn each<'a>(b: &'a Block, f: &mut impl FnMut(&'a [Run])) {
 fn each_mut(b: &mut Block, f: &mut impl FnMut(&mut Vec<Run>)) {
     match b {
         Block::Para(r) | Block::Heading(_, r) => f(r),
-        Block::Quote(blocks) => blocks.iter_mut().for_each(|b| each_mut(b, f)),
+        Block::Quote(blocks) | Block::Callout(_, blocks) | Block::Footnote(_, blocks) => {
+            blocks.iter_mut().for_each(|b| each_mut(b, f));
+        }
         Block::List { items, .. } => {
             for Item { blocks, .. } in items {
                 blocks.iter_mut().for_each(|b| each_mut(b, f));

@@ -326,3 +326,17 @@ fn a_list_and_a_table_step_in_by_the_words_of_their_items_and_cells() {
     append(&mut rt);
     assert!(every_word(&mut rt).iter().filter(|w| w.1 < 1.0).count() <= 1);
 }
+
+#[test]
+fn streamed_callout_and_footnote_words_reveal_inside_their_blocks() {
+    let mut rt = streaming(&["> [!NOTE]\n> New note.\n\nRead this[^a].\n\n[^a]: New source."]);
+    append(&mut rt);
+    let got = every_word(&mut rt);
+    for word in ["New", "note.", "source."] {
+        assert!(got.iter().any(|(s, a)| s == word && *a == 0.25), "{got:?}");
+    }
+    for _ in 0..3 {
+        step(&mut rt);
+    }
+    assert!(every_word(&mut rt).iter().all(|(_, a)| *a == 1.0));
+}
