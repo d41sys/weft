@@ -84,13 +84,11 @@ mod imp {
     };
 
     pub fn reduce_motion() -> bool {
-        // SAFETY: a plain property read of the shared workspace.
-        unsafe { NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion() }
+        NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
     }
 
     pub fn clipboard_change_count() -> Option<u64> {
-        // SAFETY: the shared pasteboard is read on the application's main thread.
-        Some(unsafe { NSPasteboard::generalPasteboard().changeCount() as u64 })
+        Some(NSPasteboard::generalPasteboard().changeCount() as u64)
     }
 
     pub fn clipboard_read_text() -> Option<String> {
@@ -107,7 +105,7 @@ mod imp {
             *over = true;
             return None;
         }
-        Some(data.bytes().to_vec())
+        Some(data.to_vec())
     }
 
     pub fn clipboard_read(picture: bool) -> ClipboardItem {
@@ -180,6 +178,19 @@ mod imp {
                 any = true;
             }
             if any {
+                if item.concealed {
+                    // Mark concealed/transient pasteboard types so clipboard history managers
+                    // and Universal Clipboard do not record sensitive values.
+                    let empty = NSData::new();
+                    main.setData_forType(
+                        &empty,
+                        &NSString::from_str("org.nspasteboard.TransientType"),
+                    );
+                    main.setData_forType(
+                        &empty,
+                        &NSString::from_str("org.nspasteboard.ConcealedType"),
+                    );
+                }
                 items.push(ProtocolObject::<dyn NSPasteboardWriting>::from_retained(
                     main,
                 ));
@@ -193,7 +204,7 @@ mod imp {
                 items.push(ProtocolObject::<dyn NSPasteboardWriting>::from_retained(it));
             }
             if !items.is_empty() {
-                pb.writeObjects(&NSArray::from_vec(items));
+                pb.writeObjects(&NSArray::from_retained_slice(&items));
             }
         }
     }

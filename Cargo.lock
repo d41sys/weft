@@ -74,7 +74,7 @@ dependencies = [
  "hashbrown 0.17.2",
  "objc2 0.5.3",
  "objc2-foundation 0.2.2",
- "objc2-ui-kit",
+ "objc2-ui-kit 0.2.2",
 ]
 
 [[package]]
@@ -1851,6 +1851,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
 dependencies = [
  "bitflags 2.13.2",
+ "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-core-foundation",
 ]
@@ -1967,7 +1968,20 @@ dependencies = [
  "objc2-quartz-core 0.2.2",
  "objc2-symbols",
  "objc2-uniform-type-identifiers 0.2.2",
- "objc2-user-notifications",
+ "objc2-user-notifications 0.2.2",
+]
+
+[[package]]
+name = "objc2-ui-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22"
+dependencies = [
+ "bitflags 2.13.2",
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-foundation 0.3.2",
 ]
 
 [[package]]
@@ -2002,6 +2016,18 @@ dependencies = [
  "objc2 0.5.3",
  "objc2-core-location",
  "objc2-foundation 0.2.2",
+]
+
+[[package]]
+name = "objc2-user-notifications"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e"
+dependencies = [
+ "bitflags 2.13.2",
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
 ]
 
 [[package]]
@@ -3382,9 +3408,6 @@ dependencies = [
  "accesskit",
  "gif",
  "image-webp",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-image-io",
  "png",
  "resvg",
  "serde_json",
@@ -3398,6 +3421,7 @@ dependencies = [
  "weft-gfx",
  "weft-platform",
  "weft-text",
+ "zeroize",
  "zune-jpeg",
 ]
 
@@ -3424,6 +3448,7 @@ name = "weft-edit"
 version = "0.1.0"
 dependencies = [
  "unicode-segmentation",
+ "zeroize",
 ]
 
 [[package]]
@@ -3486,26 +3511,25 @@ dependencies = [
  "accesskit",
  "accesskit_winit",
  "arboard",
- "block2 0.5.1",
  "block2 0.6.2",
  "dispatch2",
  "jni 0.21.1",
  "js-sys",
  "muda",
  "ndk-context",
- "objc2 0.5.3",
  "objc2 0.6.5",
- "objc2-app-kit 0.2.2",
+ "objc2-app-kit 0.3.2",
  "objc2-av-foundation",
  "objc2-avf-audio",
  "objc2-core-foundation",
+ "objc2-core-graphics",
  "objc2-core-media",
  "objc2-core-video",
- "objc2-foundation 0.2.2",
  "objc2-foundation 0.3.2",
+ "objc2-image-io",
  "objc2-metal 0.3.2",
- "objc2-ui-kit",
- "objc2-user-notifications",
+ "objc2-ui-kit 0.3.2",
+ "objc2-user-notifications 0.3.2",
  "open",
  "png",
  "pollster",
@@ -4028,7 +4052,7 @@ dependencies = [
  "objc2 0.5.3",
  "objc2-app-kit 0.2.2",
  "objc2-foundation 0.2.2",
- "objc2-ui-kit",
+ "objc2-ui-kit 0.2.2",
  "orbclient",
  "percent-encoding",
  "pin-project",
@@ -4281,6 +4305,12 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "zeroize"
+version = "1.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
 
 [[package]]
 name = "zlib-rs"

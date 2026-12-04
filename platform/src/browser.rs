@@ -679,6 +679,7 @@ mod tests {
             }),
             files: vec![PathBuf::from("/a")],
             oversized: false,
+            concealed: false,
         };
         let w = written(&item);
         assert_eq!((w.text, w.html, w.png), (Some("t"), Some("<b>t</b>"), None));

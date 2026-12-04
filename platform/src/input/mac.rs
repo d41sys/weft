@@ -39,7 +39,7 @@ use std::sync::{Arc, OnceLock};
 use objc2::declare::ClassBuilder;
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, Bool, Sel};
-use objc2::{class, msg_send, msg_send_id, sel};
+use objc2::{class, msg_send, sel};
 use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
@@ -50,8 +50,8 @@ use crate::scene::{EditCommand, KeyEvent, Mods, Scene};
 const NOT_FOUND: usize = isize::MAX as usize;
 
 /// The name winit gives its view, and the name of the subclass that takes its place.
-const WINIT_VIEW: &str = "WinitView";
-const WEFT_VIEW: &str = "WeftTextView";
+const WINIT_VIEW: &std::ffi::CStr = c"WinitView";
+const WEFT_VIEW: &std::ffi::CStr = c"WeftTextView";
 
 /// The bits of `NSEvent.modifierFlags` that matter.
 pub(crate) const SHIFT: usize = 1 << 17;
@@ -259,7 +259,7 @@ pub(crate) fn invalidate_coordinates(view: View, _area: Option<weft_base::Rect>)
 fn with_context(view: View, f: impl FnOnce(&AnyObject)) {
     let Some(client) = client(view) else { return };
     // SAFETY: `inputContext` is a plain getter that may return nothing.
-    let ctx: Option<Retained<AnyObject>> = unsafe { msg_send_id![&*client._view, inputContext] };
+    let ctx: Option<Retained<AnyObject>> = unsafe { msg_send![&*client._view, inputContext] };
     if let Some(ctx) = ctx {
         f(&ctx);
     }
@@ -306,9 +306,11 @@ fn touched() {
 
 /// The text of the string or attributed string the system hands over.
 fn text_of(obj: &AnyObject) -> String {
+    // SAFETY: `obj` is a live ObjC object passed by AppKit's NSTextInputClient protocol.
     let attributed: Bool = unsafe { msg_send![obj, isKindOfClass: class!(NSAttributedString)] };
     if attributed.as_bool() {
-        let s: Retained<NSString> = unsafe { msg_send_id![obj, string] };
+        // SAFETY: `isKindOfClass:` confirmed `obj` is an `NSAttributedString`, which responds to `string`.
+        let s: Retained<NSString> = unsafe { msg_send![obj, string] };
         s.to_string()
     } else {
         // SAFETY: the protocol hands over an `NSString` or an `NSAttributedString`.
@@ -350,6 +352,7 @@ extern "C" fn set_marked_text(
     replacement: NSRange,
 ) {
     touched();
+    // SAFETY: AppKit passes a live `NSString` or `NSAttributedString` for `setMarkedText:`.
     let text = text_of(unsafe { &*string });
     // With no caret named, it is at the end of the marked text.
     let selected = range_of(selected).unwrap_or(usize::MAX..usize::MAX);
@@ -372,6 +375,7 @@ extern "C" fn insert_text(
     string: *mut AnyObject,
     replacement: NSRange,
 ) {
+    // SAFETY: AppKit passes a live `NSString` or `NSAttributedString` for `insertText:`.
     let text = text_of(unsafe { &*string });
     // A control character is a key, not text (it comes here for some keys): the key goes on.
     if text.chars().next().is_some_and(char::is_control) {
@@ -386,7 +390,7 @@ extern "C" fn insert_text(
 
 extern "C" fn do_command(this: *mut AnyObject, _: Sel, command: Sel) {
     touched();
-    let name = command.name();
+    let name = command.name().to_str().unwrap_or("");
     let name = if SHIFT_HELD.get() {
         with_shift(name)
     } else {
@@ -429,18 +433,22 @@ extern "C" fn attributed_substring(
         unsafe { *actual = ns_range(Some(found)) };
     }
     let string = NSString::from_str(&text);
-    let alloc: Allocated<AnyObject> = unsafe { msg_send_id![class!(NSAttributedString), alloc] };
-    let made: Retained<AnyObject> = unsafe { msg_send_id![alloc, initWithString: &*string] };
+    // SAFETY: allocating and initializing an `NSAttributedString` with a valid `NSString`.
+    let made: Retained<AnyObject> = unsafe {
+        let alloc: Allocated<AnyObject> = msg_send![class!(NSAttributedString), alloc];
+        msg_send![alloc, initWithString: &*string]
+    };
     Retained::autorelease_return(made)
 }
 
 /// In the view's own coordinates, which are the scene's: logical px from the top left (the
 /// view is flipped).
 extern "C" fn character_index_for_point(this: *mut AnyObject, _: Sel, screen: NSPoint) -> usize {
-    // SAFETY: plain conversions between the screen, the window and the view.
+    // SAFETY: AppKit invokes this method on a live `NSView` receiver on the main thread.
     let this = unsafe { &*this };
+    // SAFETY: plain coordinate conversions between the screen, the window and the view.
     let at: NSPoint = unsafe {
-        let window: Option<Retained<AnyObject>> = msg_send_id![this, window];
+        let window: Option<Retained<AnyObject>> = msg_send![this, window];
         let Some(window) = window else {
             return NOT_FOUND;
         };
@@ -474,6 +482,7 @@ extern "C" fn first_rect(
         // SAFETY: as above.
         unsafe { *actual = ns_range(Some(range)) };
     }
+    // SAFETY: AppKit invokes `firstRectForCharacterRange:actualRange:` on a live `NSView`.
     let this = unsafe { &*this };
     let rect = NSRect::new(
         NSPoint::new(f64::from(r.x), f64::from(r.y)),
@@ -482,7 +491,7 @@ extern "C" fn first_rect(
     // SAFETY: plain conversions to the window and to the screen.
     unsafe {
         let in_window: NSRect = msg_send![this, convertRect: rect, toView: None::<&AnyObject>];
-        let window: Option<Retained<AnyObject>> = msg_send_id![this, window];
+        let window: Option<Retained<AnyObject>> = msg_send![this, window];
         match window {
             Some(w) => msg_send![&*w, convertRectToScreen: in_window],
             None => in_window,
@@ -525,7 +534,7 @@ extern "C" fn select_all(this: *mut AnyObject, _: Sel, _: *mut AnyObject) {
 
 /// The edit an action of the menu stands for.
 fn edit_of(action: Sel) -> Option<EditCommand> {
-    Some(match action.name() {
+    Some(match action.name().to_str().unwrap_or("") {
         "undo:" => EditCommand::Undo,
         "redo:" => EditCommand::Redo,
         "cut:" => EditCommand::Cut,
@@ -562,7 +571,7 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
         // SAFETY: the system's own way to offer a key to the input method; it calls the
         // methods above while it runs.
         unsafe {
-            let events: Retained<AnyObject> = msg_send_id![class!(NSArray), arrayWithObject: event];
+            let events: Retained<AnyObject> = msg_send![class!(NSArray), arrayWithObject: event];
             let _: () = msg_send![this, interpretKeyEvents: &*events];
         }
         SHIFT_HELD.set(false);
@@ -632,11 +641,12 @@ fn key_name(event: &AnyObject, mods: Mods) -> Option<String> {
     if let Some(name) = named_key(code) {
         return Some(name.to_string());
     }
+    // SAFETY: `event` is a live `NSEvent` key event; both selectors return an optional `NSString`.
     let chars: Option<Retained<NSString>> = unsafe {
         if mods.cmd || mods.ctrl {
-            msg_send_id![event, charactersIgnoringModifiers]
+            msg_send![event, charactersIgnoringModifiers]
         } else {
-            msg_send_id![event, characters]
+            msg_send![event, characters]
         }
     };
     let text = chars?.to_string();

@@ -24,6 +24,8 @@ pub(crate) fn rasterize(fonts: &mut Fonts, key: GlyphRasterKey) -> Option<GlyphB
     let glyph: CGGlyph = key.id;
     let sub = f64::from(key.subpixel & 3) / 4.0;
 
+    // SAFETY: `glyph` is a single live stack `CGGlyph`; null `bounding_rects` asks only for the
+    // returned union bounding rect of that 1 glyph.
     let bounds = unsafe {
         font.bounding_rects_for_glyphs(
             CTFontOrientation::Horizontal,
@@ -63,6 +65,8 @@ pub(crate) fn rasterize(fonts: &mut Fonts, key: GlyphRasterKey) -> Option<GlyphB
     } else {
         CGImageAlphaInfo::Only.0
     };
+    // SAFETY: `data` holds `height` rows of `width * bytes_per_pixel` bytes and outlives `ctx`,
+    // which is explicitly dropped before `data` is moved into `GlyphBitmap`.
     let ctx = unsafe {
         CGBitmapContextCreate(
             data.as_mut_ptr().cast::<c_void>(),
@@ -94,6 +98,7 @@ pub(crate) fn rasterize(fonts: &mut Fonts, key: GlyphRasterKey) -> Option<GlyphB
         x: f64::from(-left) + sub,
         y: f64::from(-bottom),
     };
+    // SAFETY: `glyph` and `pen` are valid 1-element pointers and `ctx` is a live bitmap context.
     unsafe { font.draw_glyphs(NonNull::from(&glyph), NonNull::from(&pen), 1, &ctx) };
     drop(ctx);
 

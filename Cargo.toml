@@ -44,7 +44,7 @@ weft-kit = { path = "kit" }
 accesskit = "0.25"
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 accesskit_winit = { version = "0.34", default-features = false, features = ["rwh_06"] }
-block2 = "0.5"
+block2 = "0.6"
 gif = { version = "0.14", default-features = false, features = ["std"] }
 image-webp = "0.2"
 js-sys = "0.3"
@@ -53,23 +53,18 @@ bytemuck = { version = "1.25.2", features = ["derive"] }
 memmap2 = "0.9"
 muda = { version = "0.22", default-features = false }
 open = "5"
-objc2 = "0.5"
-objc2-app-kit = { version = "0.2", default-features = false }
-objc2-foundation = { version = "0.2", default-features = false }
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false }
+objc2-foundation = { version = "0.3", default-features = false }
 objc2-core-foundation = "0.3"
-objc2-ui-kit = { version = "0.2", default-features = false }
+objc2-ui-kit = { version = "0.3", default-features = false }
 jni = "0.21"
 ndk-context = "0.1"
-objc2-user-notifications = { version = "0.2", default-features = false }
+objc2-user-notifications = { version = "0.3", default-features = false }
 objc2-core-graphics = "0.3"
 objc2-image-io = { version = "0.3", default-features = false }
 objc2-core-text = "0.3"
-# The system media framework (AVFoundation, CoreVideo, Metal) is bound by the 0.3 generation of
-# the crates, which is built on objc2 0.6; wgpu's Metal back end is too, and a frame is handed to
-# it as one of its types. The rest of the workspace is still on objc2 0.5, hence the new names.
-objc6 = { package = "objc2", version = "0.6" }
-foundation6 = { package = "objc2-foundation", version = "0.3", default-features = false }
-metal6 = { package = "objc2-metal", version = "0.3", default-features = false }
+objc2-metal = { version = "0.3", default-features = false }
 objc2-av-foundation = { version = "0.3", default-features = false }
 objc2-avf-audio = { version = "0.3", default-features = false }
 objc2-core-media = { version = "0.3", default-features = false }
@@ -98,4 +93,5 @@ windows-core = "0.62"
 windows-sys = "0.61"
 winit = "0.30"
 zbus = "5"
+zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
 zune-jpeg = "0.5"

@@ -49,8 +49,19 @@ mod mac {
         let d = p.duration.expect("a duration");
         assert!((1.3..1.7).contains(&d), "{d}");
 
-        // Paused at the start, the first frame is there to show.
-        let first = v.frame().expect("the first frame");
+        // Paused at the start, the first frame is there to show (allow AVPlayerItemVideoOutput
+        // to latch the first pixel buffer across run-loop turns).
+        let start = Instant::now();
+        let first = loop {
+            if let Some(frame) = v.frame() {
+                break frame;
+            }
+            assert!(
+                start.elapsed() < Duration::from_secs(5),
+                "timed out waiting for the first frame"
+            );
+            turn_run_loop();
+        };
         assert_eq!((first.width, first.height), (192, 108));
         let Pixels::Native(n) = &first.pixels else {
             panic!("a frame stays on the decoder's surface");

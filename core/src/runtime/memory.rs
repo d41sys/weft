@@ -10,8 +10,8 @@ use std::collections::HashSet;
 use std::mem::size_of;
 
 use serde_json::{Value, json};
-use weft_base::HeapUse;
 use weft_gfx::GpuUse;
+use weft_platform::HeapUse;
 use weft_text::{GlyphPos, LineInfo, TextLayout};
 
 use super::Runtime;
@@ -90,7 +90,7 @@ impl<S: 'static> Runtime<S> {
             picture_bytes: self.picture_cache_bytes() as u64,
             elements: self.nodes.len() as u64,
             gpu: self.gpu_use,
-            heap: weft_base::heap_use(),
+            heap: weft_platform::heap_use(),
         }
     }
 }

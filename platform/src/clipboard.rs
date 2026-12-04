@@ -48,6 +48,9 @@ pub struct ClipboardItem {
     pub files: Vec<PathBuf>,
     /// Set by the reader when a form was left unread because it was over `CLIPBOARD_LIMIT`.
     pub oversized: bool,
+    /// When set, the host marks the pasteboard item as concealed/transient so clipboard history
+    /// managers and Universal Clipboard do not persist it.
+    pub concealed: bool,
 }
 
 impl ClipboardItem {
@@ -218,12 +221,13 @@ const ENTITIES: &[(&str, char)] = &[
 /// name. Nothing is run, fetched or looked up, and there is no tree: one pass over the bytes,
 /// looking ahead only for the end of what it is skipping.
 pub fn html_to_text(html: &str) -> String {
+    let html = clamp_utf8(html, CLIPBOARD_LIMIT);
     let b = html.as_bytes();
     let mut out = String::with_capacity(html.len().min(1 << 16));
     let mut gap = Gap::None;
     let mut pre = 0u32;
     let mut i = 0;
-    while i < b.len() {
+    while i < b.len() && out.len() < CLIPBOARD_LIMIT {
         match b[i] {
             b'<' if is_tag_start(b, i) => {
                 i = tag(html, i, &mut gap, &mut pre);
@@ -240,6 +244,9 @@ pub fn html_to_text(html: &str) -> String {
                     .position(|&c| c == b'<' || c == b'&')
                     .map_or(b.len(), |p| i + p.max(1));
                 for c in html[i..end].chars() {
+                    if out.len() >= CLIPBOARD_LIMIT {
+                        break;
+                    }
                     put(&mut out, &mut gap, pre > 0, c);
                 }
                 i = end;
@@ -247,6 +254,18 @@ pub fn html_to_text(html: &str) -> String {
         }
     }
     out
+}
+
+/// Truncates `s` to at most `max_bytes` on a UTF-8 char boundary.
+fn clamp_utf8(s: &str, max_bytes: usize) -> &str {
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut end = max_bytes;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
 }
 
 /// Whether the `<` at `i` begins a tag, a comment or a declaration, and is not a less-than sign.
@@ -436,7 +455,9 @@ const RTF_DROPPED: &[&str] = &[
 ];
 
 /// How deep groups may nest before the rest is not read.
-const RTF_DEPTH: usize = 4096;
+const RTF_DEPTH: usize = 256;
+/// Maximum `\ucN` fallback character count accepted.
+const RTF_MAX_FALLBACK: usize = 16;
 
 /// The characters Windows-1252 has in place of the control characters 0x80 to 0x9f.
 const CP1252: [char; 32] = [
@@ -452,6 +473,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
     if !rtf.starts_with("{\\rtf") {
         return String::new();
     }
+    let rtf = clamp_utf8(rtf, CLIPBOARD_LIMIT);
     #[derive(Clone, Copy)]
     struct Group {
         skip: bool,
@@ -469,7 +491,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
     let mut pass = 0usize;
     let mut high: Option<u16> = None;
     let mut i = 0;
-    while i < b.len() {
+    while i < b.len() && out.len() < CLIPBOARD_LIMIT {
         match b[i] {
             b'{' => {
                 if stack.len() >= RTF_DEPTH {
@@ -497,7 +519,7 @@ pub fn rtf_to_text(rtf: &str) -> String {
                         let hex = rtf
                             .get(i + 1..i + 3)
                             .and_then(|h| u8::from_str_radix(h, 16).ok());
-                        i += 3;
+                        i = (i + 3).min(b.len());
                         if let Some(v) = hex {
                             let ch = match v {
                                 0x80..=0x9f => CP1252[usize::from(v - 0x80)],
@@ -564,7 +586,8 @@ pub fn rtf_to_text(rtf: &str) -> String {
                         if let Some(ch) = literal {
                             rtf_char(&mut out, cur.skip, &mut pass, ch);
                         } else if word == "uc" {
-                            cur.fallback = param.map_or(1, |n| n.max(0) as usize);
+                            cur.fallback =
+                                param.map_or(1, |n| (n.max(0) as usize).min(RTF_MAX_FALLBACK));
                         } else if word == "u"
                             && let Some(n) = param
                         {
@@ -864,5 +887,34 @@ mod tests {
         assert_eq!(path_of_file_url("https://x/y"), None);
         assert_eq!(path_of_file_url("file:///.file/id=1.2"), None);
         assert_eq!(path_of_file_url("file:///bad%zz"), None);
+    }
+
+    #[test]
+    fn adversarial_html_is_bounded_and_drops_scripts() {
+        // Deeply nested divs and unclosed script/comment tags must run in linear time and never panic.
+        let deep = format!("{}hello{}", "<div>".repeat(10_000), "</div>".repeat(10_000));
+        assert_eq!(html_to_text(&deep), "hello");
+
+        let unclosed_script = format!("safe<script>{}", "alert(1);".repeat(20_000));
+        assert_eq!(html_to_text(&unclosed_script), "safe");
+
+        let unclosed_comment = format!("visible<!--{}", "x".repeat(50_000));
+        assert_eq!(html_to_text(&unclosed_comment), "visible");
+
+        let unclosed_attr = format!("before<a href=\"{}", "a".repeat(50_000));
+        assert_eq!(html_to_text(&unclosed_attr), "before");
+    }
+
+    #[test]
+    fn adversarial_rtf_stops_at_depth_and_handles_malformed_escapes() {
+        let deep = format!("{{\\rtf1{}hidden{}", "{".repeat(5_000), "}".repeat(5_000));
+        assert_eq!(rtf_to_text(&deep), "");
+
+        // Truncated hex escape at EOF and huge \uc fallback must not panic or swallow huge counts.
+        assert_eq!(rtf_to_text(r"{\rtf1 abc\'"), "abc");
+        assert_eq!(
+            rtf_to_text(r"{\rtf1 \uc999999999 \u65?12345678901234567890}"),
+            "A67890"
+        );
     }
 }

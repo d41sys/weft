@@ -9,9 +9,9 @@
 use std::ffi::CString;
 
 use objc2::ffi;
+use objc2::msg_send;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject, Sel};
-use objc2::{msg_send, msg_send_id};
 use objc2_app_kit::NSApplication;
 use objc2_foundation::MainThreadMarker;
 
@@ -25,7 +25,7 @@ thread_local! {
 pub(crate) struct Method {
     pub sel: Sel,
     pub types: &'static str,
-    pub imp: unsafe extern "C" fn(),
+    pub imp: unsafe extern "C-unwind" fn(),
 }
 
 /// Adds each method the delegate does not answer yet, and sets the delegate again. Methods asked
@@ -49,15 +49,13 @@ pub(crate) fn flush() {
     // is the loop's, which keeps it alive; the functions have the arguments and results their
     // type encodings say.
     unsafe {
-        let delegate: Option<Retained<AnyObject>> = msg_send_id![&*app, delegate];
+        let delegate: Option<Retained<AnyObject>> = msg_send![&*app, delegate];
         let Some(delegate) = delegate else {
             return;
         };
         PENDING.with(|p| p.borrow_mut().clear());
         let class: &AnyClass = delegate.class();
-        let class_ptr = (class as *const AnyClass)
-            .cast::<ffi::objc_class>()
-            .cast_mut();
+        let class_ptr = (class as *const AnyClass).cast_mut();
         let mut added = false;
         for method in &methods {
             if class.instance_method(method.sel).is_some() {
@@ -65,12 +63,7 @@ pub(crate) fn flush() {
             }
             added = true;
             let types = CString::new(method.types).expect("an encoding has no zero byte");
-            ffi::class_addMethod(
-                class_ptr,
-                method.sel.as_ptr(),
-                Some(method.imp),
-                types.as_ptr(),
-            );
+            ffi::class_addMethod(class_ptr, method.sel, method.imp, types.as_ptr());
         }
         if !added {
             return;

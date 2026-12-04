@@ -99,6 +99,8 @@
 //! (when it has a shortcut for the chord) before the first window, and `Act::bring_window_forward`
 //! shows a window that is behind other programs or minimised.
 
+#![forbid(unsafe_code)]
+
 mod a11y;
 mod act;
 mod cli;
@@ -203,18 +205,16 @@ pub use theme::{
 pub use themefile::ThemeFileError;
 pub use trace::OverBudget;
 pub use vector::path;
-pub use weft_base::{
-    BlendMode, Color, CountingAlloc, Direction, HeapUse, Point, Rect, Size, TextAlign, heap_use,
-};
+pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
 pub use weft_edit::Mark;
 pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
-pub use weft_platform::Dragged;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
     Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions,
     WindowPlace,
 };
+pub use weft_platform::{CountingAlloc, Dragged, HeapUse, heap_use};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
 pub use weft_text::{FontFeatures, Ligatures, SmallCaps};
 pub use window::Window;

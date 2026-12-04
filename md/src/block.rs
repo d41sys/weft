@@ -16,6 +16,14 @@ use crate::highlight::{Lang, Run as Colour};
 /// How deep lists and quotes may nest before what is deeper is drawn flat, in the block that
 /// holds it.
 pub const MAX_DEPTH: usize = 32;
+/// Largest Markdown source accepted in a single document (16 MiB).
+pub const MAX_SOURCE_BYTES: usize = 16 * 1024 * 1024;
+/// Maximum number of top-level blocks parsed from one source slice.
+pub const MAX_BLOCKS: usize = 250_000;
+/// Maximum number of table cells parsed in a single table.
+pub const MAX_TABLE_CELLS: usize = 20_000;
+/// Maximum number of link reference definitions retained per document.
+pub const MAX_REFS: usize = 4_096;
 
 pub const BOLD: u8 = 1;
 pub const ITALIC: u8 = 2;
@@ -188,6 +196,7 @@ pub fn parse(
     colour: &mut Colourer<'_>,
     soft_breaks: bool,
 ) -> Vec<(Range<usize>, Block)> {
+    let src = clamp_utf8(src, MAX_SOURCE_BYTES);
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_STRIKETHROUGH
         | Options::ENABLE_TASKLISTS
@@ -199,14 +208,32 @@ pub fn parse(
     let mut b = Builder::new(colour, soft_breaks, src);
     let mut iter = parser.into_offset_iter();
     for (event, range) in iter.by_ref() {
+        if b.top.len() >= MAX_BLOCKS {
+            break;
+        }
         b.event(event, range);
     }
     for (label, def) in iter.reference_definitions().iter() {
+        if refs.0.len() >= MAX_REFS {
+            break;
+        }
         refs.0
             .entry(Refs::key(label))
             .or_insert_with(|| def.dest.to_string());
     }
     b.finish()
+}
+
+/// Truncates `s` to at most `max_bytes` on a valid UTF-8 character boundary.
+pub(crate) fn clamp_utf8(s: &str, max_bytes: usize) -> &str {
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut end = max_bytes;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
 }
 
 /// Whether the source of a fenced block ends with the line that closes the fence: the same mark,
@@ -339,6 +366,7 @@ struct Builder<'c, 'f> {
     code: Option<(String, Option<Lang>, String)>,
     html: Option<String>,
     table: Option<(Vec<Align>, Vec<Cell>, Vec<Vec<Cell>>)>,
+    table_cells: usize,
     row: Vec<Cell>,
     in_head: bool,
     soft_breaks: bool,
@@ -370,6 +398,7 @@ impl<'c, 'f> Builder<'c, 'f> {
             code: None,
             html: None,
             table: None,
+            table_cells: 0,
             row: Vec::new(),
             in_head: false,
             soft_breaks,
@@ -628,6 +657,7 @@ impl<'c, 'f> Builder<'c, 'f> {
                     })
                     .collect();
                 self.table = Some((aligns, Vec::new(), Vec::new()));
+                self.table_cells = 0;
             }
             Tag::TableHead => {
                 self.in_head = true;
@@ -808,13 +838,18 @@ impl<'c, 'f> Builder<'c, 'f> {
             }
             TagEnd::TableRow => {
                 let row = std::mem::take(&mut self.row);
-                if let Some((_, _, rows)) = &mut self.table {
+                if !row.is_empty()
+                    && let Some((_, _, rows)) = &mut self.table
+                {
                     rows.push(row);
                 }
             }
             TagEnd::TableCell => {
                 let cell = std::mem::take(&mut self.inline);
-                self.row.push(cell);
+                if self.table_cells < MAX_TABLE_CELLS {
+                    self.table_cells += 1;
+                    self.row.push(cell);
+                }
             }
             TagEnd::Emphasis => self.flags[1] = self.flags[1].saturating_sub(1),
             TagEnd::Strong => self.flags[0] = self.flags[0].saturating_sub(1),

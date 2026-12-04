@@ -55,9 +55,9 @@ impl Materials {
 
 #[cfg(target_os = "macos")]
 mod imp {
+    use objc2::msg_send;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, Bool};
-    use objc2::{msg_send, msg_send_id};
     use objc2_foundation::{NSPoint, NSRect, NSSize};
     use winit::window::Window;
 
@@ -70,7 +70,7 @@ mod imp {
     fn buttons(win: &AnyObject) -> Option<[Retained<AnyObject>; 3]> {
         let get = |kind: isize| -> Option<Retained<AnyObject>> {
             // SAFETY: a plain getter of the window.
-            unsafe { msg_send_id![win, standardWindowButton: kind] }
+            unsafe { msg_send![win, standardWindowButton: kind] }
         };
         Some([get(BUTTONS[0])?, get(BUTTONS[1])?, get(BUTTONS[2])?])
     }
@@ -92,11 +92,10 @@ mod imp {
             let spacing = mini_frame.origin.x - close_frame.origin.x;
             let height = close_frame.size.height;
             // The title bar's own view holds the buttons, in a container the window sizes.
-            let Some(bar): Option<Retained<AnyObject>> = msg_send_id![&*close, superview] else {
+            let Some(bar): Option<Retained<AnyObject>> = msg_send![&*close, superview] else {
                 return;
             };
-            let Some(container): Option<Retained<AnyObject>> = msg_send_id![&*bar, superview]
-            else {
+            let Some(container): Option<Retained<AnyObject>> = msg_send![&*bar, superview] else {
                 return;
             };
             let window_frame: NSRect = msg_send![&*win, frame];
@@ -128,9 +127,9 @@ mod imp {
         unsafe {
             let zoom_frame: NSRect = msg_send![&*zoom, frame];
             let close_frame: NSRect = msg_send![&*close, frame];
-            let bar: Option<Retained<AnyObject>> = msg_send_id![&*close, superview];
+            let bar: Option<Retained<AnyObject>> = msg_send![&*close, superview];
             let container: Option<Retained<AnyObject>> =
-                bar.and_then(|b| msg_send_id![&*b, superview]);
+                bar.and_then(|b| msg_send![&*b, superview]);
             let height = container.map_or(default.height, |c| {
                 let frame: NSRect = msg_send![&*c, frame];
                 frame.size.height as f32
@@ -164,7 +163,7 @@ mod imp {
     }
 
     pub(super) fn materials_supported() -> bool {
-        AnyClass::get("NSVisualEffectView").is_some()
+        AnyClass::get(c"NSVisualEffectView").is_some()
     }
 
     fn material_code(material: Material) -> isize {
@@ -193,7 +192,7 @@ mod imp {
             let Some(win) = ns_window(window) else {
                 return false;
             };
-            let Some(class) = AnyClass::get("NSVisualEffectView") else {
+            let Some(class) = AnyClass::get(c"NSVisualEffectView") else {
                 return false;
             };
             if regions.is_empty() && self.views.is_empty() {
@@ -203,26 +202,25 @@ mod imp {
             // this module made, on the main thread. The effect views are siblings of the
             // content view, below it: the content view is layer-hosting, and takes no subviews.
             unsafe {
-                let content: Option<Retained<AnyObject>> = msg_send_id![&*win, contentView];
+                let content: Option<Retained<AnyObject>> = msg_send![&*win, contentView];
                 let Some(content) = content else {
                     return false;
                 };
-                let parent: Option<Retained<AnyObject>> = msg_send_id![&*content, superview];
+                let parent: Option<Retained<AnyObject>> = msg_send![&*content, superview];
                 let Some(parent) = parent else {
                     return false;
                 };
                 if !regions.is_empty() && !self.transparent {
                     self.transparent = true;
                     let _: () = msg_send![&*win, setOpaque: Bool::NO];
-                    let clear: Retained<AnyObject> =
-                        msg_send_id![objc2::class!(NSColor), clearColor];
+                    let clear: Retained<AnyObject> = msg_send![objc2::class!(NSColor), clearColor];
                     let _: () = msg_send![&*win, setBackgroundColor: &*clear];
                 }
                 let bounds: NSRect = msg_send![&*content, frame];
                 for (i, region) in regions.iter().enumerate() {
                     if self.views.len() <= i {
-                        let view: Retained<AnyObject> = msg_send_id![
-                            msg_send_id![class, alloc],
+                        let view: Retained<AnyObject> = msg_send![
+                            msg_send![class, alloc],
                             initWithFrame: bounds
                         ];
                         // `NSVisualEffectBlendingModeBehindWindow`, and the active state follows

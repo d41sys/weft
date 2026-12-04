@@ -173,8 +173,11 @@ impl Fonts {
         if found.is_empty() {
             found.push(
                 system_font(Generic::System, style.weight, style.italic, size).unwrap_or_else(
-                    || unsafe {
-                        CTFont::with_name(&CFString::from_str("Helvetica"), size, ptr::null())
+                    || {
+                        // SAFETY: fallback to Helvetica with null matrix; `size` is finite > 0.
+                        unsafe {
+                            CTFont::with_name(&CFString::from_str("Helvetica"), size, ptr::null())
+                        }
                     },
                 ),
             );
@@ -184,9 +187,13 @@ impl Fonts {
         if !found.is_empty() {
             let descriptors: Vec<CFRetained<CTFontDescriptor>> = found
                 .iter()
-                .map(|f| unsafe { f.font_descriptor() })
+                .map(|f| {
+                    // SAFETY: `f` is a valid retained `CTFont`.
+                    unsafe { f.font_descriptor() }
+                })
                 .collect();
             let cascade = CFArray::from_retained_objects(&descriptors);
+            // SAFETY: `kCTFontCascadeListAttribute` is an immutable CoreText static.
             extra.push((
                 unsafe { kCTFontCascadeListAttribute },
                 cf::retained_type(&*cascade),
@@ -195,6 +202,7 @@ impl Fonts {
         if !style.features.is_none() {
             // Letter spacing turns ligatures off with the string's own attribute, so the font
             // is asked for what the style says, spaced or not.
+            // SAFETY: `kCTFontFeatureSettingsAttribute` is an immutable CoreText static.
             extra.push((
                 unsafe { kCTFontFeatureSettingsAttribute },
                 cf::retained_type(&*feature_settings(&style.features.settings(false))),
@@ -204,8 +212,12 @@ impl Fonts {
             let entries: Vec<(&CFString, &CFType)> =
                 extra.iter().map(|(k, v)| (*k, &**v)).collect();
             let attrs = cf::dict(&entries);
-            let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
-            font = unsafe { font.copy_with_attributes(size, ptr::null(), Some(&desc)) };
+            // SAFETY: `attrs` holds valid CoreText font descriptor attributes; `size` is > 0
+            // and null matrix uses identity.
+            font = unsafe {
+                let desc = CTFontDescriptor::with_attributes(attrs.as_ref());
+                font.copy_with_attributes(size, ptr::null(), Some(&desc))
+            };
         }
         if self.resolved.len() >= RESOLVED_CAP {
             self.resolved.clear();
@@ -262,27 +274,35 @@ impl Fonts {
         }
         let family = CFString::from_str(name);
         let installed = *self.installed.entry(lc.to_string()).or_insert_with(|| {
-            let attrs = cf::dict(&[(unsafe { kCTFontFamilyNameAttribute }, family.as_ref())]);
-            let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
-            unsafe { desc.matching_font_descriptor(None) }.is_some()
+            // SAFETY: `kCTFontFamilyNameAttribute` is an immutable CoreText static and `attrs`
+            // holds valid descriptor attributes.
+            unsafe {
+                let attrs = cf::dict(&[(kCTFontFamilyNameAttribute, family.as_ref())]);
+                let desc = CTFontDescriptor::with_attributes(attrs.as_ref());
+                desc.matching_font_descriptor(None).is_some()
+            }
         });
         if !installed {
             return None;
         }
         let weight_trait = CFNumber::new_f64(ct_weight(weight));
         let italic_trait = CFNumber::new_i32(CTFontSymbolicTraits::TraitItalic.0 as i32);
-        let mut traits: Vec<(&CFString, &CFType)> =
-            vec![(unsafe { kCTFontWeightTrait }, weight_trait.as_ref())];
-        if italic {
-            traits.push((unsafe { kCTFontSymbolicTrait }, italic_trait.as_ref()));
-        }
-        let traits = cf::dict(&traits);
-        let attrs = cf::dict(&[
-            (unsafe { kCTFontFamilyNameAttribute }, family.as_ref()),
-            (unsafe { kCTFontTraitsAttribute }, traits.as_ref()),
-        ]);
-        let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
-        let mut font = unsafe { CTFont::with_font_descriptor(&desc, size, ptr::null()) };
+        // SAFETY: CoreText attribute keys are immutable framework statics; `attrs` holds valid
+        // family and trait entries and `size` is finite > 0 with null identity matrix.
+        let mut font = unsafe {
+            let mut traits: Vec<(&CFString, &CFType)> =
+                vec![(kCTFontWeightTrait, weight_trait.as_ref())];
+            if italic {
+                traits.push((kCTFontSymbolicTrait, italic_trait.as_ref()));
+            }
+            let traits = cf::dict(&traits);
+            let attrs = cf::dict(&[
+                (kCTFontFamilyNameAttribute, family.as_ref()),
+                (kCTFontTraitsAttribute, traits.as_ref()),
+            ]);
+            let desc = CTFontDescriptor::with_attributes(attrs.as_ref());
+            CTFont::with_font_descriptor(&desc, size, ptr::null())
+        };
         font = with_wght(font, size, weight);
         if italic && !has_italic(&font) {
             font = oblique(&font, size);
@@ -314,6 +334,7 @@ impl Fonts {
                 };
                 score(a).total_cmp(&score(b))
             })?;
+        // SAFETY: `best.descriptor` is a valid retained `CTFontDescriptor` and null matrix is identity.
         let mut font = unsafe { CTFont::with_font_descriptor(&best.descriptor, size, ptr::null()) };
         font = with_wght(font, size, weight);
         if italic && !best.italic {
@@ -328,6 +349,7 @@ impl Fonts {
         if let Some(&i) = self.face_index.get(&id) {
             return FontKey(i);
         }
+        // SAFETY: `font` is a valid retained `CTFont`.
         let variation = unsafe { font.variation() }
             .map(cf::number_keyed)
             .filter(|v| !v.is_empty());
@@ -339,22 +361,34 @@ impl Fonts {
                     .flatten()
             });
             let optical = opsz.map(CFNumber::new_f64);
-            let mut entries: Vec<(&CFString, &CFType)> =
-                vec![(unsafe { kCTFontVariationAttribute }, var.as_ref())];
-            if let Some(o) = &optical {
-                entries.push((unsafe { kCTFontOpticalSizeAttribute }, o.as_ref()));
+            // SAFETY: CoreText variation/optical-size keys are immutable framework statics and
+            // `attrs` holds valid CoreText attribute values.
+            unsafe {
+                let mut entries: Vec<(&CFString, &CFType)> =
+                    vec![(kCTFontVariationAttribute, var.as_ref())];
+                if let Some(o) = &optical {
+                    entries.push((kCTFontOpticalSizeAttribute, o.as_ref()));
+                }
+                let attrs = cf::dict(&entries);
+                CTFontDescriptor::with_attributes(attrs.as_ref())
             }
-            let attrs = cf::dict(&entries);
-            unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) }
         });
         let index = self.faces.len() as u32;
+        // SAFETY: `font` is a valid retained `CTFont`; name and trait queries are read-only.
+        let (name, family, color) = unsafe {
+            (
+                font.post_script_name().to_string(),
+                font.family_name().to_string(),
+                font.symbolic_traits()
+                    .contains(CTFontSymbolicTraits::TraitColorGlyphs),
+            )
+        };
         self.faces.push(Face {
             base: font.retain(),
             pin,
-            name: unsafe { font.post_script_name() }.to_string(),
-            family: unsafe { font.family_name() }.to_string(),
-            color: unsafe { font.symbolic_traits() }
-                .contains(CTFontSymbolicTraits::TraitColorGlyphs),
+            name,
+            family,
+            color,
             sizes: HashMap::new(),
         });
         self.face_index.insert(id, index);
@@ -365,12 +399,14 @@ impl Fonts {
     pub(crate) fn face_font(&mut self, key: FontKey, size: f64) -> Option<CFRetained<CTFont>> {
         let face = self.faces.get_mut(key.0 as usize)?;
         let q = (size * 64.0).round() as u32;
+        // SAFETY: `face.base` is a valid retained `CTFont`.
         if (unsafe { face.base.size() } * 64.0).round() as u32 == q {
             return Some(face.base.clone());
         }
         if let Some(font) = face.sizes.get(&q) {
             return Some(font.clone());
         }
+        // SAFETY: `face.base` and optional `face.pin` are valid retained CoreText objects.
         let font = unsafe {
             face.base
                 .copy_with_attributes(f64::from(q) / 64.0, ptr::null(), face.pin.as_deref())
@@ -405,6 +441,7 @@ impl Fonts {
             return Err("empty font data".to_string());
         }
         let cf_data = CFData::from_bytes(data);
+        // SAFETY: `cf_data` is a live `CFData` containing non-empty font bytes.
         let descriptors = cf::typed_array::<CTFontDescriptor>(unsafe {
             CTFontManagerCreateFontDescriptorsFromData(&cf_data)
         });
@@ -416,28 +453,36 @@ impl Fonts {
         let mut families: Vec<String> = Vec::new();
         let mut added: Vec<Registered> = Vec::new();
         for descriptor in descriptors.iter() {
-            let font = unsafe { CTFont::with_font_descriptor(&descriptor, 16.0, ptr::null()) };
-            let wanted = unsafe { descriptor.attribute(kCTFontNameAttribute) }
-                .and_then(|v| v.downcast::<CFString>().ok())
-                .map(|s| s.to_string());
-            let got = unsafe { font.post_script_name() }.to_string();
+            // SAFETY: `descriptor` is a live `CTFontDescriptor` returned by CoreText; all
+            // attribute key globals are immutable framework statics.
+            let (font, wanted, got, family, weight, italic) = unsafe {
+                let font = CTFont::with_font_descriptor(&descriptor, 16.0, ptr::null());
+                let wanted = descriptor
+                    .attribute(kCTFontNameAttribute)
+                    .and_then(|v| v.downcast::<CFString>().ok())
+                    .map(|s| s.to_string());
+                let got = font.post_script_name().to_string();
+                let family = descriptor
+                    .attribute(kCTFontFamilyNameAttribute)
+                    .and_then(|v| v.downcast::<CFString>().ok())
+                    .map(|s| s.to_string())
+                    .unwrap_or_else(|| font.family_name().to_string());
+                let traits = cf::string_keyed(font.traits());
+                let weight = traits
+                    .get(kCTFontWeightTrait)
+                    .and_then(cf::as_f64)
+                    .unwrap_or(0.0);
+                let italic = font
+                    .symbolic_traits()
+                    .contains(CTFontSymbolicTraits::TraitItalic);
+                (font, wanted, got, family, weight, italic)
+            };
             if wanted.as_deref().is_some_and(|w| w != got) {
                 return Err(format!(
                     "CoreText could not instantiate the font {}",
                     wanted.unwrap_or_default()
                 ));
             }
-            let family = unsafe { descriptor.attribute(kCTFontFamilyNameAttribute) }
-                .and_then(|v| v.downcast::<CFString>().ok())
-                .map(|s| s.to_string())
-                .unwrap_or_else(|| unsafe { font.family_name() }.to_string());
-            let traits = cf::string_keyed(unsafe { font.traits() });
-            let weight = traits
-                .get(unsafe { kCTFontWeightTrait })
-                .and_then(cf::as_f64)
-                .unwrap_or(0.0);
-            let italic =
-                unsafe { font.symbolic_traits() }.contains(CTFontSymbolicTraits::TraitItalic);
             if !families.contains(&family) {
                 families.push(family.clone());
             }
@@ -456,6 +501,7 @@ impl Fonts {
                 .map(|r| r.descriptor.clone())
                 .collect::<Vec<_>>(),
         );
+        // SAFETY: `array` contains valid retained `CTFontDescriptor`s; `None` skips error callback.
         unsafe {
             CTFontManagerRegisterFontDescriptors(
                 array.as_ref(),
@@ -479,8 +525,15 @@ impl Fonts {
 
 /// Identity of a face: PostScript name, variation settings and any synthetic skew.
 fn face_id(font: &CTFont) -> String {
-    let mut id = unsafe { font.post_script_name() }.to_string();
-    if let Some(var) = unsafe { font.variation() }.map(cf::number_keyed) {
+    // SAFETY: `font` is a valid retained `CTFont`; getters are read-only.
+    let (mut id, variation, m) = unsafe {
+        (
+            font.post_script_name().to_string(),
+            font.variation().map(cf::number_keyed),
+            font.matrix(),
+        )
+    };
+    if let Some(var) = variation {
         let (keys, values) = var.to_vecs();
         let mut axes: Vec<(i64, f64)> = keys
             .iter()
@@ -492,7 +545,6 @@ fn face_id(font: &CTFont) -> String {
             let _ = write!(id, "|{axis}={value:.2}");
         }
     }
-    let m = unsafe { font.matrix() };
     if m.a != 1.0 || m.b != 0.0 || m.c != 0.0 || m.d != 1.0 {
         let _ = write!(id, "|m{:.3},{:.3},{:.3},{:.3}", m.a, m.b, m.c, m.d);
     }
@@ -501,20 +553,22 @@ fn face_id(font: &CTFont) -> String {
 
 /// The weight axis `(min, max)` of a variable font.
 fn wght_axis(font: &CTFont) -> Option<(f64, f64)> {
-    let axes = cf::typed_array::<Dict>(unsafe { font.variation_axes() }?);
+    // SAFETY: `font` is a valid retained `CTFont`; variation axis keys are immutable statics.
+    let (axes, k_id, k_min, k_max) = unsafe {
+        (
+            cf::typed_array::<Dict>(font.variation_axes()?),
+            kCTFontVariationAxisIdentifierKey,
+            kCTFontVariationAxisMinimumValueKey,
+            kCTFontVariationAxisMaximumValueKey,
+        )
+    };
     axes.iter().find_map(|axis| {
-        let id = axis
-            .get(unsafe { kCTFontVariationAxisIdentifierKey })
-            .and_then(|v| v.downcast::<CFNumber>().ok())?;
+        let id = axis.get(k_id).and_then(|v| v.downcast::<CFNumber>().ok())?;
         if id.as_i64()? != AXIS_WGHT {
             return None;
         }
-        let min = axis
-            .get(unsafe { kCTFontVariationAxisMinimumValueKey })
-            .and_then(cf::as_f64)?;
-        let max = axis
-            .get(unsafe { kCTFontVariationAxisMaximumValueKey })
-            .and_then(cf::as_f64)?;
+        let min = axis.get(k_min).and_then(cf::as_f64)?;
+        let max = axis.get(k_max).and_then(cf::as_f64)?;
         Some((min, max))
     })
 }
@@ -525,6 +579,7 @@ fn with_wght(font: CFRetained<CTFont>, size: f64, css_weight: u16) -> CFRetained
         return font;
     };
     let target = f64::from(css_weight).clamp(min, max);
+    // SAFETY: `font` is a valid retained `CTFont`.
     let current = unsafe { font.variation() }
         .map(cf::number_keyed)
         .and_then(|var| {
@@ -539,12 +594,16 @@ fn with_wght(font: CFRetained<CTFont>, size: f64, css_weight: u16) -> CFRetained
         return font;
     }
     let var = cf::number_dict(&[(AXIS_WGHT, target)]);
-    let attrs = cf::dict(&[(unsafe { kCTFontVariationAttribute }, var.as_ref())]);
-    let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
-    unsafe { font.copy_with_attributes(size, ptr::null(), Some(&desc)) }
+    // SAFETY: `kCTFontVariationAttribute` is an immutable CoreText static and `var` is valid.
+    unsafe {
+        let attrs = cf::dict(&[(kCTFontVariationAttribute, var.as_ref())]);
+        let desc = CTFontDescriptor::with_attributes(attrs.as_ref());
+        font.copy_with_attributes(size, ptr::null(), Some(&desc))
+    }
 }
 
 fn has_italic(font: &CTFont) -> bool {
+    // SAFETY: `font` is a valid retained `CTFont`.
     unsafe { font.symbolic_traits() }.contains(CTFontSymbolicTraits::TraitItalic)
 }
 
@@ -558,77 +617,86 @@ fn oblique(font: &CTFont, size: f64) -> CFRetained<CTFont> {
         tx: 0.0,
         ty: 0.0,
     };
+    // SAFETY: `font` is a valid retained `CTFont` and `skew` is a live stack affine transform.
     unsafe { font.copy_with_attributes(size, &skew, None) }
 }
 
 /// The system UI font in a design, at a CSS weight and slant.
 fn system_font(g: Generic, weight: u16, italic: bool, size: f64) -> Option<CFRetained<CTFont>> {
-    let base = unsafe { CTFont::new_ui_font_for_language(CTFontUIFontType::System, size, None) }?;
     let weight_trait = CFNumber::new_f64(ct_weight(weight));
     let design = g.design().map(CFString::from_static_str);
-    let mut traits: Vec<(&CFString, &CFType)> =
-        vec![(unsafe { kCTFontWeightTrait }, weight_trait.as_ref())];
     let design_key = CFString::from_static_str("NSCTFontUIFontDesignTrait");
-    if let Some(d) = &design {
-        traits.push((&design_key, d.as_ref()));
-    }
-    let traits = cf::dict(&traits);
-    let attrs = cf::dict(&[(unsafe { kCTFontTraitsAttribute }, traits.as_ref())]);
-    let desc = unsafe { CTFontDescriptor::with_attributes(attrs.as_ref()) };
-    let mut font = unsafe { base.copy_with_attributes(size, ptr::null(), Some(&desc)) };
-    if !unsafe { font.family_name() }
-        .to_string()
-        .starts_with(g.family_prefix())
-    {
-        if g != Generic::Mono {
-            return None;
+    // SAFETY: all CoreText UI font constructors, copy helpers, and static attribute keys are
+    // invoked with valid retained CoreFoundation objects and non-zero finite `size`.
+    unsafe {
+        let base = CTFont::new_ui_font_for_language(CTFontUIFontType::System, size, None)?;
+        let mut traits: Vec<(&CFString, &CFType)> =
+            vec![(kCTFontWeightTrait, weight_trait.as_ref())];
+        if let Some(d) = &design {
+            traits.push((&design_key, d.as_ref()));
         }
-        let fixed = unsafe {
-            CTFont::new_ui_font_for_language(CTFontUIFontType::UserFixedPitch, size, None)
-        }?;
-        let weight_only = cf::dict(&[(unsafe { kCTFontWeightTrait }, weight_trait.as_ref())]);
-        let plain = cf::dict(&[(unsafe { kCTFontTraitsAttribute }, weight_only.as_ref())]);
-        let plain = unsafe { CTFontDescriptor::with_attributes(plain.as_ref()) };
-        font = unsafe { fixed.copy_with_attributes(size, ptr::null(), Some(&plain)) };
-    }
-    if italic {
-        let real = unsafe {
-            font.copy_with_symbolic_traits(
+        let traits = cf::dict(&traits);
+        let attrs = cf::dict(&[(kCTFontTraitsAttribute, traits.as_ref())]);
+        let desc = CTFontDescriptor::with_attributes(attrs.as_ref());
+        let mut font = base.copy_with_attributes(size, ptr::null(), Some(&desc));
+        if !font
+            .family_name()
+            .to_string()
+            .starts_with(g.family_prefix())
+        {
+            if g != Generic::Mono {
+                return None;
+            }
+            let fixed =
+                CTFont::new_ui_font_for_language(CTFontUIFontType::UserFixedPitch, size, None)?;
+            let weight_only = cf::dict(&[(kCTFontWeightTrait, weight_trait.as_ref())]);
+            let plain = cf::dict(&[(kCTFontTraitsAttribute, weight_only.as_ref())]);
+            let plain = CTFontDescriptor::with_attributes(plain.as_ref());
+            font = fixed.copy_with_attributes(size, ptr::null(), Some(&plain));
+        }
+        if italic {
+            let real = font.copy_with_symbolic_traits(
                 size,
                 ptr::null(),
                 CTFontSymbolicTraits::TraitItalic,
                 CTFontSymbolicTraits::TraitItalic,
-            )
-        };
-        font = match real {
-            Some(i) if has_italic(&i) => i,
-            _ => oblique(&font, size),
-        };
+            );
+            font = match real {
+                Some(i) if has_italic(&i) => i,
+                _ => oblique(&font, size),
+            };
+        }
+        Some(font)
     }
-    Some(font)
 }
 
 /// Feature settings as CoreText takes them: for each, the AAT type and selector when it has
 /// one, and the OpenType tag and value, so that a font of either kind answers.
 fn feature_settings(settings: &[Setting]) -> CFRetained<CFArray<Dict>> {
+    // SAFETY: CoreText feature setting key globals are immutable framework statics.
+    let (k_type, k_sel, k_ot_tag, k_ot_val) = unsafe {
+        (
+            kCTFontFeatureTypeIdentifierKey,
+            kCTFontFeatureSelectorIdentifierKey,
+            kCTFontOpenTypeFeatureTag,
+            kCTFontOpenTypeFeatureValue,
+        )
+    };
     let mut dicts: Vec<CFRetained<Dict>> = Vec::new();
     for s in settings {
         if let Some((kind, selector)) = s.aat {
             let kind = CFNumber::new_i32(kind);
             let selector = CFNumber::new_i32(selector);
             dicts.push(cf::dict(&[
-                (unsafe { kCTFontFeatureTypeIdentifierKey }, kind.as_ref()),
-                (
-                    unsafe { kCTFontFeatureSelectorIdentifierKey },
-                    selector.as_ref(),
-                ),
+                (k_type, kind.as_ref()),
+                (k_sel, selector.as_ref()),
             ]));
         }
         let tag = CFString::from_str(std::str::from_utf8(&s.tag).expect("feature tags are ASCII"));
         let value = CFNumber::new_i32(s.value as i32);
         dicts.push(cf::dict(&[
-            (unsafe { kCTFontOpenTypeFeatureTag }, tag.as_ref()),
-            (unsafe { kCTFontOpenTypeFeatureValue }, value.as_ref()),
+            (k_ot_tag, tag.as_ref()),
+            (k_ot_val, value.as_ref()),
         ]));
     }
     CFArray::from_retained_objects(&dicts)

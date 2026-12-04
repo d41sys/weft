@@ -81,9 +81,7 @@ mod imp {
     use super::Step;
 
     pub(super) fn app_active() -> bool {
-        // SAFETY: a plain getter, on the main thread (checked by the marker).
-        MainThreadMarker::new()
-            .is_some_and(|mtm| unsafe { NSApplication::sharedApplication(mtm).isActive() })
+        MainThreadMarker::new().is_some_and(|mtm| NSApplication::sharedApplication(mtm).isActive())
     }
 
     pub(super) fn apply(window: &Window, steps: &[Step]) {

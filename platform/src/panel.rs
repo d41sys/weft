@@ -301,10 +301,7 @@ pub(crate) fn represented_file(window: &Window, path: Option<&std::path::Path>, 
     if let Some(win) = ns_window(window) {
         use objc2::msg_send;
         use objc2_foundation::{NSString, NSURL};
-        let url = path.map(|p| {
-            // SAFETY: this makes a file URL from a copied path string.
-            unsafe { NSURL::fileURLWithPath(&NSString::from_str(&p.to_string_lossy())) }
-        });
+        let url = path.map(|p| NSURL::fileURLWithPath(&NSString::from_str(&p.to_string_lossy())));
         // SAFETY: the window is on the main thread; both are NSWindow setters.
         unsafe {
             let _: () = msg_send![&*win, setRepresentedURL: url.as_deref()];
@@ -322,7 +319,7 @@ mod imp {
     use objc2::declare::ClassBuilder;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, Bool, Sel};
-    use objc2::{msg_send, msg_send_id, sel};
+    use objc2::{msg_send, sel};
     use objc2_foundation::{NSPoint, NSRect};
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use winit::window::Window;
@@ -354,7 +351,7 @@ mod imp {
     /// A panel that can take the keys and is never the main window. `None` when the system has
     /// no such class.
     static PANEL: LazyLock<Option<&'static AnyClass>> = LazyLock::new(|| {
-        let mut b = ClassBuilder::new("WeftPanel", AnyClass::get("NSPanel")?)?;
+        let mut b = ClassBuilder::new(c"WeftPanel", AnyClass::get(c"NSPanel")?)?;
         // SAFETY: the functions have the arguments and results their selectors have.
         unsafe {
             b.add_method(
@@ -378,7 +375,7 @@ mod imp {
         // window; `window` is a plain getter.
         unsafe {
             let view: &AnyObject = h.ns_view.cast::<AnyObject>().as_ref();
-            msg_send_id![view, window]
+            msg_send![view, window]
         }
     }
 
@@ -413,8 +410,7 @@ mod imp {
     }
 
     fn pointer() -> (f64, f64) {
-        // SAFETY: a plain class method.
-        let p = unsafe { objc2_app_kit::NSEvent::mouseLocation() };
+        let p = objc2_app_kit::NSEvent::mouseLocation();
         (p.x, p.y)
     }
 

@@ -27,6 +27,8 @@
 //! The words the toolkit says itself are `ENGINE_ENGLISH`; unless told not to, a check wants every
 //! language to have them too.
 
+#![forbid(unsafe_code)]
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 

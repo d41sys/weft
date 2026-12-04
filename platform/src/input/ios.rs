@@ -25,7 +25,7 @@ use std::sync::{Arc, OnceLock};
 
 use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject, AnyProtocol, Bool, ClassBuilder, Sel};
-use objc2::{class, msg_send, msg_send_id, sel};
+use objc2::{class, msg_send, sel};
 use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString};
 use weft_base::Rect;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -73,7 +73,7 @@ fn position(offset: usize) -> *mut AnyObject {
     let class = classes().position;
     // SAFETY: the class declares the `offset` variable and no initialiser needs to run.
     unsafe {
-        let obj: Retained<AnyObject> = msg_send_id![msg_send_id![class, alloc], init];
+        let obj: Retained<AnyObject> = msg_send![msg_send![class, alloc], init];
         let obj = Retained::into_raw(obj);
         *(*obj).get_mut_ivar::<usize>("offset") = offset;
         Retained::autorelease_return(Retained::from_raw(obj).expect("a made object"))
@@ -84,7 +84,7 @@ fn range(r: Range<usize>) -> *mut AnyObject {
     let class = classes().range;
     // SAFETY: as `position`.
     unsafe {
-        let obj: Retained<AnyObject> = msg_send_id![msg_send_id![class, alloc], init];
+        let obj: Retained<AnyObject> = msg_send![msg_send![class, alloc], init];
         let obj = Retained::into_raw(obj);
         *(*obj).get_mut_ivar::<usize>("from") = r.start;
         *(*obj).get_mut_ivar::<usize>("to") = r.end;
@@ -394,8 +394,8 @@ fn field_class() -> &'static AnyClass {
                 .expect("not null")
                 .get_mut_ivar::<*mut AnyObject>("tokenizer");
             if slot.is_null() {
-                let t: Retained<AnyObject> = msg_send_id![
-                    msg_send_id![class!(UITextInputStringTokenizer), alloc],
+                let t: Retained<AnyObject> = msg_send![
+                    msg_send![class!(UITextInputStringTokenizer), alloc],
                     initWithTextInput: this
                 ];
                 *slot = Retained::into_raw(t);
@@ -443,7 +443,7 @@ fn field_class() -> &'static AnyClass {
     extern "C" fn selection_rects(_: &AnyObject, _: Sel, _: *const AnyObject) -> *mut AnyObject {
         // SAFETY: an empty array.
         unsafe {
-            let a: Retained<AnyObject> = msg_send_id![class!(NSArray), array];
+            let a: Retained<AnyObject> = msg_send![class!(NSArray), array];
             Retained::autorelease_return(a)
         }
     }
@@ -610,7 +610,7 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> Op
     let field: Retained<AnyObject> = unsafe {
         let frame = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(1.0, 1.0));
         let field: Retained<AnyObject> =
-            msg_send_id![msg_send_id![classes().field, alloc], initWithFrame: frame];
+            msg_send![msg_send![classes().field, alloc], initWithFrame: frame];
         let _: () = msg_send![&*field, setAlpha: 0.0f64];
         let _: () = msg_send![&*field, setUserInteractionEnabled: false];
         let _: () = msg_send![parent, addSubview: &*field];

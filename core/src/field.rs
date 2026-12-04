@@ -173,6 +173,8 @@ pub(crate) struct FieldProps<S> {
     pub spell_lang: String,
     /// Whether the text is drawn as dots and kept from the clipboard and assistive tools.
     pub masked: bool,
+    /// True once `masked(true)` was ever set on these props, so `Drop` zeroizes `value`.
+    pub(crate) ever_masked: bool,
     /// Told when the caret or the selection moves.
     pub on_select: Option<SelectHandler<S>>,
     /// For an area: the least and most height it is dragged to, in px (see `resizable`).
@@ -191,6 +193,22 @@ pub(crate) struct FieldProps<S> {
     pub on_blur: Option<Handler<S>>,
     /// The box is drawn by whatever holds the field: no ring of its own.
     pub plain: bool,
+}
+
+impl<S> Drop for FieldProps<S> {
+    fn drop(&mut self) {
+        if (self.masked || self.ever_masked)
+            && let Some(val) = &mut self.value
+        {
+            use zeroize::Zeroize;
+            let cap = val.capacity();
+            val.clear();
+            while val.len() < cap {
+                val.push('\0');
+            }
+            val.zeroize();
+        }
+    }
 }
 
 impl<S> FieldProps<S> {
@@ -234,6 +252,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         spellcheck: None,
         spell_lang: String::new(),
         masked: false,
+        ever_masked: false,
         on_select: None,
         resize: None,
         on_resize: None,
@@ -428,6 +447,9 @@ impl<S> El<S> {
             "`masked` is for `text_field`: a secret has one line"
         );
         f.masked = on;
+        if on {
+            f.ever_masked = true;
+        }
         self.p().role = Some(if on { Role::Password } else { Role::Textbox });
         self
     }
@@ -651,7 +673,14 @@ impl FieldState {
         if let Some(m) = &f.marks {
             buf.set_marks(m);
         }
-        let spell = SpellState::new(buf.text(), buf.revision());
+        // Never copy secret text into spellcheck state.
+        let spell = if f.masked {
+            let mut s = SpellState::new("", buf.revision());
+            s.wipe();
+            s
+        } else {
+            SpellState::new(buf.text(), buf.revision())
+        };
         FieldState {
             buf,
             blink: 0.0,
@@ -677,6 +706,9 @@ impl FieldState {
             // A composition is the text of an input method that a masked field turns away.
             self.buf.clear_preedit();
             self.buf.set_secure(f.masked);
+        }
+        if f.masked {
+            self.spell.wipe();
         }
         if let Some(v) = &f.value
             && self.buf.adopt(v)

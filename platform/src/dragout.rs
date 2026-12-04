@@ -17,7 +17,7 @@ mod imp {
     use objc2::declare::ClassBuilder;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, Sel};
-    use objc2::{class, msg_send, msg_send_id, sel};
+    use objc2::{class, msg_send, sel};
     use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use winit::window::Window;
@@ -43,7 +43,7 @@ mod imp {
     fn source() -> Option<&'static AnyObject> {
         static SOURCE: OnceLock<usize> = OnceLock::new();
         let at = *SOURCE.get_or_init(|| {
-            let Some(mut builder) = ClassBuilder::new("WeftDragSource", class!(NSObject)) else {
+            let Some(mut builder) = ClassBuilder::new(c"WeftDragSource", class!(NSObject)) else {
                 return 0;
             };
             // SAFETY: the function has the arguments and result the selector's encoding says.
@@ -56,7 +56,7 @@ mod imp {
             }
             let class: &'static AnyClass = builder.register();
             // SAFETY: a plain `new` of an `NSObject` subclass; the object is leaked on purpose.
-            let object: Retained<AnyObject> = unsafe { msg_send_id![class, new] };
+            let object: Retained<AnyObject> = unsafe { msg_send![class, new] };
             Retained::into_raw(object) as usize
         });
         // SAFETY: `at` is zero or a leaked, never freed object.
@@ -88,8 +88,8 @@ mod imp {
         // main thread (the window library's events are delivered there), with the types the
         // methods take.
         unsafe {
-            let app: Retained<AnyObject> = msg_send_id![class!(NSApplication), sharedApplication];
-            let event: Option<Retained<AnyObject>> = msg_send_id![&*app, currentEvent];
+            let app: Retained<AnyObject> = msg_send![class!(NSApplication), sharedApplication];
+            let event: Option<Retained<AnyObject>> = msg_send![&*app, currentEvent];
             let Some(event) = event else {
                 return false;
             };
@@ -101,8 +101,8 @@ mod imp {
             let in_window: NSPoint = msg_send![&*event, locationInWindow];
             let at: NSPoint =
                 msg_send![view, convertPoint: in_window, fromView: None::<&AnyObject>];
-            let workspace: Retained<AnyObject> = msg_send_id![class!(NSWorkspace), sharedWorkspace];
-            let items: Retained<AnyObject> = msg_send_id![class!(NSMutableArray), array];
+            let workspace: Retained<AnyObject> = msg_send![class!(NSWorkspace), sharedWorkspace];
+            let items: Retained<AnyObject> = msg_send![class!(NSMutableArray), array];
             let mut any = false;
             for (n, path) in paths.iter().enumerate() {
                 let Some(item) = dragging_item(&workspace, path, at, n) else {
@@ -114,7 +114,7 @@ mod imp {
             if !any {
                 return false;
             }
-            let _session: Option<Retained<AnyObject>> = msg_send_id![
+            let _session: Option<Retained<AnyObject>> = msg_send![
                 view,
                 beginDraggingSessionWithItems: &*items,
                 event: &*event,
@@ -135,15 +135,16 @@ mod imp {
         at: NSPoint,
         n: usize,
     ) -> Option<Retained<AnyObject>> {
+        // SAFETY: caller guarantees main-thread execution; `workspace` is the shared NSWorkspace
+        // and all selectors match AppKit's NSDraggingItem / NSURL signatures.
         unsafe {
             let ns_path = nsstring(&path.to_string_lossy());
             let url: Option<Retained<AnyObject>> =
-                msg_send_id![class!(NSURL), fileURLWithPath: &*ns_path];
+                msg_send![class!(NSURL), fileURLWithPath: &*ns_path];
             let url = url?;
-            let alloc: objc2::rc::Allocated<AnyObject> =
-                msg_send_id![class!(NSDraggingItem), alloc];
-            let item: Retained<AnyObject> = msg_send_id![alloc, initWithPasteboardWriter: &*url];
-            let icon: Option<Retained<AnyObject>> = msg_send_id![workspace, iconForFile: &*ns_path];
+            let alloc: objc2::rc::Allocated<AnyObject> = msg_send![class!(NSDraggingItem), alloc];
+            let item: Retained<AnyObject> = msg_send![alloc, initWithPasteboardWriter: &*url];
+            let icon: Option<Retained<AnyObject>> = msg_send![workspace, iconForFile: &*ns_path];
             let shift = 8.0 * n as f64;
             let frame = NSRect::new(
                 NSPoint::new(at.x - 24.0 + shift, at.y - 24.0 - shift),

@@ -7,6 +7,8 @@
 //! CONTRACT (fixed; other crates code against it): every `pub` item in this
 //! file.
 
+#![forbid(unsafe_code)]
+
 use std::borrow::Cow;
 use std::collections::VecDeque;
 use std::ops::Range;
@@ -218,13 +220,16 @@ pub struct EditBuffer {
     goal_col: Option<usize>,
     revision: u64,
     secure: bool,
+    /// True once this buffer has ever been marked secure, ensuring drop always zeroizes it even
+    /// if the field was toggled visible ("show password") before unmounting.
+    ever_secure: bool,
     /// Sorted by place, none overlapping, none empty.
     marks: Vec<Mark>,
 }
 
 impl Drop for EditBuffer {
     fn drop(&mut self) {
-        if self.secure {
+        if self.secure || self.ever_secure {
             self.wipe();
         }
     }
@@ -232,15 +237,15 @@ impl Drop for EditBuffer {
 
 /// Overwrites all the room `text` has with zeros, in a way the compiler may not drop, and empties it.
 fn wipe(text: &mut String) {
-    // SAFETY: zeros are valid UTF-8, and the string is emptied before the borrow ends.
-    let bytes = unsafe { text.as_mut_vec() };
-    let ptr = bytes.as_mut_ptr();
-    for i in 0..bytes.capacity() {
-        // SAFETY: the vector owns that many bytes from `ptr`.
-        unsafe { std::ptr::write_volatile(ptr.add(i), 0) };
+    use zeroize::Zeroize;
+    let cap = text.capacity();
+    text.clear();
+    // Fill the entire owned capacity with NUL bytes without reallocating so spare capacity
+    // left over from earlier edits is also overwritten before `zeroize()` volatile-clears it.
+    while text.len() < cap {
+        text.push('\0');
     }
-    std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
-    bytes.clear();
+    text.zeroize();
 }
 
 impl EditBuffer {
@@ -258,6 +263,17 @@ impl EditBuffer {
         if let Some(preedit) = &mut self.preedit {
             wipe(&mut preedit.text);
         }
+        for mark in &mut self.marks {
+            wipe(&mut mark.kind);
+            wipe(&mut mark.payload);
+            if let Some(shown) = &mut mark.shown {
+                wipe(shown);
+            }
+            if let Some(name) = &mut mark.name {
+                wipe(name);
+            }
+        }
+        self.marks.clear();
         self.preedit = None;
         self.anchor = 0;
         self.head = 0;
@@ -281,6 +297,7 @@ impl EditBuffer {
             goal_col: None,
             revision: 0,
             secure: false,
+            ever_secure: false,
             marks: Vec::new(),
         };
         buf.set_text(text);
@@ -300,6 +317,17 @@ impl EditBuffer {
     pub fn set_secure(&mut self, on: bool) {
         self.secure = on;
         if on {
+            self.ever_secure = true;
+            for mark in &mut self.marks {
+                wipe(&mut mark.kind);
+                wipe(&mut mark.payload);
+                if let Some(shown) = &mut mark.shown {
+                    wipe(shown);
+                }
+                if let Some(name) = &mut mark.name {
+                    wipe(name);
+                }
+            }
             self.marks.clear();
         }
     }

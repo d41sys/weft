@@ -183,7 +183,7 @@ mod imp {
     use objc2::declare::ClassBuilder;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, Bool, NSObject, Sel};
-    use objc2::{ClassType, class, msg_send, msg_send_id, sel};
+    use objc2::{ClassType, class, msg_send, sel};
     use objc2_foundation::{NSArray, NSBundle, NSDictionary, NSError, NSString};
     use objc2_user_notifications::{
         UNAuthorizationOptions, UNAuthorizationStatus, UNMutableNotificationContent,
@@ -199,13 +199,11 @@ mod imp {
     /// Whether the program runs from a bundle with an identifier, which the notification center
     /// needs (it stops a program with none).
     fn bundled() -> bool {
-        // SAFETY: plain getters of the main bundle.
-        unsafe { NSBundle::mainBundle().bundleIdentifier().is_some() }
+        NSBundle::mainBundle().bundleIdentifier().is_some()
     }
 
     fn center() -> Option<Retained<UNUserNotificationCenter>> {
-        // SAFETY: a plain class method; checked to be in a bundle first.
-        bundled().then(|| unsafe { UNUserNotificationCenter::currentNotificationCenter() })
+        bundled().then(UNUserNotificationCenter::currentNotificationCenter)
     }
 
     fn status_of(status: UNAuthorizationStatus) -> Permission {
@@ -236,8 +234,7 @@ mod imp {
             let status = unsafe { settings.as_ref().authorizationStatus() };
             done(status_of(status));
         });
-        // SAFETY: the block is copied by the call.
-        unsafe { center.getNotificationSettingsWithCompletionHandler(&block) };
+        center.getNotificationSettingsWithCompletionHandler(&block);
     }
 
     pub(super) fn request(done: Done<Permission>) {
@@ -253,11 +250,10 @@ mod imp {
                 Permission::Denied
             });
         });
-        let options = UNAuthorizationOptions::UNAuthorizationOptionAlert
-            | UNAuthorizationOptions::UNAuthorizationOptionSound
-            | UNAuthorizationOptions::UNAuthorizationOptionBadge;
-        // SAFETY: the block is copied by the call.
-        unsafe { center.requestAuthorizationWithOptions_completionHandler(options, &block) };
+        let options = UNAuthorizationOptions::Alert
+            | UNAuthorizationOptions::Sound
+            | UNAuthorizationOptions::Badge;
+        center.requestAuthorizationWithOptions_completionHandler(options, &block);
     }
 
     /// The buttons and field a category has, by the name the category goes by.
@@ -286,41 +282,38 @@ mod imp {
         let categories: Vec<Retained<UNNotificationCategory>> = specs
             .iter()
             .map(|(name, buttons, reply)| {
-                // SAFETY: plain constructors of the system's action and category objects.
-                unsafe {
-                    let mut actions: Vec<Retained<UNNotificationAction>> = buttons
-                        .iter()
-                        .map(|b| {
-                            UNNotificationAction::actionWithIdentifier_title_options(
-                                &ns(&b.id),
-                                &ns(&b.title),
-                                UNNotificationActionOptions::empty(),
-                            )
-                        })
-                        .collect();
-                    if let Some(reply) = reply {
-                        let field = UNTextInputNotificationAction::actionWithIdentifier_title_options_textInputButtonTitle_textInputPlaceholder(
-                            &ns(REPLY_ACTION),
-                            &ns(&reply.button),
+                let mut actions: Vec<Retained<UNNotificationAction>> = buttons
+                    .iter()
+                    .map(|b| {
+                        UNNotificationAction::actionWithIdentifier_title_options(
+                            &ns(&b.id),
+                            &ns(&b.title),
                             UNNotificationActionOptions::empty(),
-                            &ns(&reply.button),
-                            &ns(&reply.placeholder),
-                        );
-                        actions.push(Retained::into_super(field));
-                    }
-                    UNNotificationCategory::categoryWithIdentifier_actions_intentIdentifiers_options(
-                        &ns(name),
-                        &NSArray::from_vec(actions),
-                        &NSArray::new(),
-                        UNNotificationCategoryOptions::UNNotificationCategoryOptionCustomDismissAction,
-                    )
+                        )
+                    })
+                    .collect();
+                if let Some(reply) = reply {
+                    let field = UNTextInputNotificationAction::actionWithIdentifier_title_options_textInputButtonTitle_textInputPlaceholder(
+                        &ns(REPLY_ACTION),
+                        &ns(&reply.button),
+                        UNNotificationActionOptions::empty(),
+                        &ns(&reply.button),
+                        &ns(&reply.placeholder),
+                    );
+                    actions.push(Retained::into_super(field));
                 }
+                UNNotificationCategory::categoryWithIdentifier_actions_intentIdentifiers_options(
+                    &ns(name),
+                    &NSArray::from_retained_slice(&actions),
+                    &NSArray::new(),
+                    UNNotificationCategoryOptions::CustomDismissAction,
+                )
             })
             .collect();
-        let array = NSArray::from_vec(categories);
+        let array = NSArray::from_retained_slice(&categories);
         // SAFETY: a set made of the array, given to the setter that takes a set of categories.
         unsafe {
-            let set: Retained<AnyObject> = msg_send_id![class!(NSSet), setWithArray: &*array];
+            let set: Retained<AnyObject> = msg_send![class!(NSSet), setWithArray: &*array];
             let _: () = msg_send![center, setNotificationCategories: &*set];
         }
     }
@@ -361,8 +354,8 @@ mod imp {
             if n.sound {
                 content.setSound(Some(&UNNotificationSound::defaultSound()));
             }
-            let info = NSDictionary::from_vec(&[&*ns(PAYLOAD_KEY)], vec![ns(&n.payload)]);
-            content.setUserInfo(&Retained::cast::<NSDictionary>(info));
+            let info = NSDictionary::from_retained_objects(&[&*ns(PAYLOAD_KEY)], &[ns(&n.payload)]);
+            content.setUserInfo(&Retained::cast_unchecked::<NSDictionary>(info));
             let request = UNNotificationRequest::requestWithIdentifier_content_trigger(
                 &ns(&n.id),
                 &content,
@@ -394,17 +387,17 @@ mod imp {
         // accessors are those of `UNNotificationResponse` and its text input subclass.
         unsafe {
             if let Some(response) = response.as_ref() {
-                let action: Retained<NSString> = msg_send_id![response, actionIdentifier];
-                let notification: Retained<AnyObject> = msg_send_id![response, notification];
-                let request: Retained<AnyObject> = msg_send_id![&*notification, request];
-                let id: Retained<NSString> = msg_send_id![&*request, identifier];
-                let content: Retained<AnyObject> = msg_send_id![&*request, content];
-                let info: Retained<NSDictionary> = msg_send_id![&*content, userInfo];
+                let action: Retained<NSString> = msg_send![response, actionIdentifier];
+                let notification: Retained<AnyObject> = msg_send![response, notification];
+                let request: Retained<AnyObject> = msg_send![&*notification, request];
+                let id: Retained<NSString> = msg_send![&*request, identifier];
+                let content: Retained<AnyObject> = msg_send![&*request, content];
+                let info: Retained<NSDictionary> = msg_send![&*content, userInfo];
                 let payload = info
                     .objectForKey(&*ns(PAYLOAD_KEY))
                     .filter(|v| msg_send![&**v, isKindOfClass: NSString::class()])
-                    // It was checked to be a string.
-                    .map(|v| Retained::cast::<NSString>(v).to_string())
+                    // SAFETY: checked `isKindOfClass: NSString::class()` immediately above.
+                    .map(|v| Retained::cast_unchecked::<NSString>(v).to_string())
                     .unwrap_or_default();
                 let action = action.to_string();
                 let response = if action == DEFAULT_ACTION {
@@ -412,7 +405,7 @@ mod imp {
                 } else if action == DISMISS_ACTION {
                     Some(Response::Dismiss)
                 } else if action == REPLY_ACTION {
-                    let text: Retained<NSString> = msg_send_id![response, userText];
+                    let text: Retained<NSString> = msg_send![response, userText];
                     Some(Response::Reply(text.to_string()))
                 } else {
                     Some(Response::Button(action))
@@ -451,8 +444,9 @@ mod imp {
     }
 
     static DELEGATE_CLASS: LazyLock<Option<&'static AnyClass>> = LazyLock::new(|| {
-        let mut b = ClassBuilder::new("WeftNotificationDelegate", NSObject::class())?;
-        if let Some(protocol) = objc2::runtime::AnyProtocol::get("UNUserNotificationCenterDelegate")
+        let mut b = ClassBuilder::new(c"WeftNotificationDelegate", NSObject::class())?;
+        if let Some(protocol) =
+            objc2::runtime::AnyProtocol::get(c"UNUserNotificationCenterDelegate")
         {
             b.add_protocol(protocol);
         }
@@ -507,7 +501,7 @@ mod imp {
             // SAFETY: a plain `new` of the class made above; the setter takes any object that
             // answers the delegate's methods, which the class does.
             unsafe {
-                let delegate: Retained<AnyObject> = msg_send_id![class, new];
+                let delegate: Retained<AnyObject> = msg_send![class, new];
                 let _: () = msg_send![&*center, setDelegate: &*delegate];
                 *slot = Some(delegate);
             }

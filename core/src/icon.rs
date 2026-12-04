@@ -35,6 +35,12 @@ const BUDGET: usize = 4 << 20;
 const MAX_SOURCE: usize = 128 << 10;
 /// Elements nested deeper than this are refused.
 const MAX_NESTING: usize = 48;
+/// Largest permitted `<use>` reference count before parsing (blocks exponential `<use>` bombs).
+const MAX_USE_ELEMENTS: usize = 256;
+/// Largest permitted expanded usvg node count.
+const MAX_TREE_NODES: usize = 4_096;
+/// Largest permitted intrinsic SVG viewBox/document side.
+const MAX_VIEWBOX_SIDE: f32 = 16_384.0;
 
 /// Why an SVG was not made into an icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -84,6 +90,14 @@ impl Icon {
                 svg.len()
             )));
         }
+        if contains_ascii_case_insensitive(svg.as_bytes(), b"<!entity") {
+            return Err(fail("XML entity declarations are not permitted".into()));
+        }
+        if count_use_elements(svg.as_bytes()) > MAX_USE_ELEMENTS {
+            return Err(fail(format!(
+                "more than {MAX_USE_ELEMENTS} `<use>` elements are not permitted"
+            )));
+        }
         if nesting(svg) > MAX_NESTING {
             return Err(fail(format!(
                 "elements nest deeper than {MAX_NESTING} levels"
@@ -92,9 +106,20 @@ impl Icon {
         let opt = options();
         let tree = usvg::Tree::from_str(svg, &opt).map_err(|e| fail(e.to_string()))?;
         let s = tree.size();
-        if !(s.width() > 0.0 && s.height() > 0.0 && s.width().is_finite() && s.height().is_finite())
+        if !(s.width() > 0.0
+            && s.height() > 0.0
+            && s.width().is_finite()
+            && s.height().is_finite()
+            && s.width() <= MAX_VIEWBOX_SIDE
+            && s.height() <= MAX_VIEWBOX_SIDE)
         {
-            return Err(fail("the SVG has no size".into()));
+            return Err(fail("the SVG has no valid size".into()));
+        }
+        let mut nodes = 0usize;
+        if !count_tree_nodes(tree.root(), &mut nodes) {
+            return Err(fail(format!(
+                "the SVG expands to more than {MAX_TREE_NODES} nodes"
+            )));
         }
         Ok(Icon(Arc::new(Inner {
             id: NEXT.fetch_add(1, Ordering::Relaxed),
@@ -228,6 +253,43 @@ fn nesting(src: &str) -> usize {
         i = j + 1;
     }
     deepest
+}
+
+fn contains_ascii_case_insensitive(haystack: &[u8], needle: &[u8]) -> bool {
+    if needle.is_empty() || haystack.len() < needle.len() {
+        return false;
+    }
+    haystack
+        .windows(needle.len())
+        .any(|w| w.eq_ignore_ascii_case(needle))
+}
+
+fn count_use_elements(bytes: &[u8]) -> usize {
+    let mut count = 0usize;
+    for w in bytes.windows(5) {
+        if w[0] == b'<'
+            && w[1..4].eq_ignore_ascii_case(b"use")
+            && (w[4].is_ascii_whitespace() || w[4] == b'/' || w[4] == b'>')
+        {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn count_tree_nodes(group: &usvg::Group, count: &mut usize) -> bool {
+    for child in group.children() {
+        *count += 1;
+        if *count > MAX_TREE_NODES {
+            return false;
+        }
+        if let usvg::Node::Group(sub) = child
+            && !count_tree_nodes(sub, count)
+        {
+            return false;
+        }
+    }
+    true
 }
 
 /// An icon an element shows, as the kept tree holds it.

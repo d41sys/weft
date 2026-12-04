@@ -80,7 +80,7 @@ pub fn from_environment(
 mod imp {
     use block2::RcBlock;
     use objc2::class;
-    use objc2::msg_send_id;
+    use objc2::msg_send;
     use objc2::rc::Retained;
     use objc2_foundation::{NSArray, NSNotification, NSNotificationCenter, NSString};
 
@@ -90,7 +90,7 @@ mod imp {
         // SAFETY: a class method that returns an array of strings, which is read at once.
         unsafe {
             let languages: Retained<NSArray<NSString>> =
-                msg_send_id![class!(NSLocale), preferredLanguages];
+                msg_send![class!(NSLocale), preferredLanguages];
             languages.iter().map(|s| s.to_string()).collect()
         }
     }

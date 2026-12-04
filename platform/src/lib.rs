@@ -51,6 +51,8 @@
 //!
 //! Frames are drawn on demand only: after input, or while the scene reports motion in flight.
 
+#![deny(clippy::undocumented_unsafe_blocks)]
+
 mod a11y;
 mod appid;
 // Read by the web target; built, and tested, everywhere.
@@ -59,6 +61,7 @@ mod browser;
 mod chrome;
 mod chrome_sys;
 mod clipboard;
+mod count;
 pub mod credentials;
 #[cfg(target_os = "macos")]
 mod delegate;
@@ -79,6 +82,7 @@ mod frames;
 mod front;
 mod gesture;
 mod gpu;
+pub mod heic;
 mod hotkey;
 mod idle;
 mod input;
@@ -142,6 +146,7 @@ mod web;
 mod windows;
 
 pub use appid::{app_id, set_app_id};
+pub use count::{CountingAlloc, HeapUse, heap_use};
 
 /// The device and queue offscreen pictures are drawn with, shared by the whole process (see
 /// `render_image`): for code that keeps a `weft_gfx::Renderer` across frames. `Err` when there is

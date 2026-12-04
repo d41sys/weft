@@ -18,6 +18,12 @@ use super::{heic, icc};
 /// as it is decoded, so that a photograph costs what a screen can show of it.
 pub(crate) const MAX_SIDE: u32 = 4096;
 
+/// Maximum compressed input bytes accepted for a single picture (64 MiB).
+pub(crate) const MAX_COMPRESSED_BYTES: usize = 64 << 20;
+
+/// Maximum single axis dimension accepted from a picture header before pixel allocation.
+pub(crate) const MAX_DIMENSION: u32 = 32_768;
+
 /// The most pixels a picture may have, checked from its header before it is decoded: one more
 /// would need hundreds of megabytes for what a window cannot show.
 pub(crate) const MAX_PIXELS: u64 = 100_000_000;
@@ -25,6 +31,19 @@ pub(crate) const MAX_PIXELS: u64 = 100_000_000;
 /// The most pixels all the frames of an animation may have together. An animation over it is
 /// shown as its first frame, which does not move.
 pub(crate) const MAX_ANIMATION_PIXELS: u64 = 32_000_000;
+
+/// Maximum frames kept for an animated picture (GIF / WebP); animations with more fall back to
+/// their first frame to prevent tiny-dimension frame-count bombs.
+pub(crate) const MAX_FRAMES: usize = 512;
+
+/// Maximum ICC colour profile bytes accepted.
+const MAX_ICC_BYTES: usize = 4 << 20;
+
+/// Maximum bytes the PNG decoder may allocate for headers, chunks, and pixel buffers.
+const MAX_PNG_DECODE_BYTES: usize = 256 << 20;
+
+/// Maximum progressive JPEG scans allowed (blocks progressive scan CPU bombs).
+const MAX_JPEG_SCANS: usize = 64;
 
 /// A decoded frame before it is made ready: straight alpha, the profile it came in, and how the
 /// camera held it.
@@ -36,10 +55,15 @@ struct Raw {
     turn: u16,
 }
 
-/// Fails a picture of too many pixels.
+/// Fails a picture of too many pixels or extreme dimensions.
 pub(crate) fn check_size(w: u32, h: u32) -> Result<(), String> {
     if w == 0 || h == 0 {
         return Err("the picture has no size".into());
+    }
+    if w > MAX_DIMENSION || h > MAX_DIMENSION {
+        return Err(format!(
+            "the picture dimension is too large: {w} x {h} px (at most {MAX_DIMENSION} px per side)"
+        ));
     }
     let pixels = u64::from(w) * u64::from(h);
     if pixels > MAX_PIXELS {
@@ -59,6 +83,12 @@ pub(crate) fn decode(bytes: &[u8], want: u32) -> Result<Decoded, String> {
 
 /// `decode`, with an animation of more than `animation` pixels in all its frames kept as its first.
 fn decode_within(bytes: &[u8], want: u32, animation: u64) -> Result<Decoded, String> {
+    if bytes.len() > MAX_COMPRESSED_BYTES {
+        return Err(format!(
+            "the picture file is too large: {} bytes (limit is {MAX_COMPRESSED_BYTES})",
+            bytes.len()
+        ));
+    }
     if bytes.starts_with(b"\x89PNG") {
         ready(decode_png(bytes)?, want)
     } else if bytes.starts_with(&[0xFF, 0xD8]) {
@@ -104,7 +134,10 @@ fn finish(raw: Raw, want: u32) -> (u32, u32, Vec<u8>) {
 }
 
 fn decode_png(bytes: &[u8]) -> Result<Raw, String> {
-    let mut decoder = png::Decoder::new(Cursor::new(bytes));
+    let limits = png::Limits {
+        bytes: MAX_PNG_DECODE_BYTES,
+    };
+    let mut decoder = png::Decoder::new_with_limits(Cursor::new(bytes), limits);
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = decoder.read_info().map_err(|e| e.to_string())?;
     let (width, height) = {
@@ -112,9 +145,15 @@ fn decode_png(bytes: &[u8]) -> Result<Raw, String> {
         (i.width, i.height)
     };
     check_size(width, height)?;
-    let profile = reader.info().icc_profile.as_deref().map(<[u8]>::to_vec);
+    let profile = reader
+        .info()
+        .icc_profile
+        .as_deref()
+        .filter(|p| p.len() <= MAX_ICC_BYTES)
+        .map(<[u8]>::to_vec);
     let size = reader
         .output_buffer_size()
+        .filter(|&n| n <= MAX_PNG_DECODE_BYTES)
         .ok_or("the picture is too large")?;
     let mut data = vec![0; size];
     let info = reader.next_frame(&mut data).map_err(|e| e.to_string())?;
@@ -159,7 +198,11 @@ fn decode_jpeg(bytes: &[u8]) -> Result<Raw, String> {
     use zune_jpeg::zune_core::colorspace::ColorSpace;
     use zune_jpeg::zune_core::options::DecoderOptions;
 
-    let options = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGBA);
+    let options = DecoderOptions::default()
+        .jpeg_set_out_colorspace(ColorSpace::RGBA)
+        .set_max_width(MAX_DIMENSION as usize)
+        .set_max_height(MAX_DIMENSION as usize)
+        .jpeg_set_max_scans(MAX_JPEG_SCANS);
     let mut decoder = JpegDecoder::new_with_options(Cursor::new(bytes), options);
     decoder.decode_headers().map_err(|e| e.to_string())?;
     let info = decoder.info().ok_or("the picture has no size")?;
@@ -201,10 +244,18 @@ fn decode_webp(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> 
         }
         out
     };
-    let profile = decoder.icc_profile().map_err(e)?;
+    let profile = decoder
+        .icc_profile()
+        .map_err(e)?
+        .filter(|p| p.len() <= MAX_ICC_BYTES);
     let frames = u64::from(decoder.num_frames());
-    let moving =
-        decoder.is_animated() && frames > 1 && frames * u64::from(w) * u64::from(h) <= budget;
+    let total_pixels = frames
+        .checked_mul(u64::from(w))
+        .and_then(|n| n.checked_mul(u64::from(h)));
+    let moving = decoder.is_animated()
+        && frames > 1
+        && frames <= MAX_FRAMES as u64
+        && total_pixels.is_some_and(|p| p <= budget);
     if !moving {
         // The first frame of an animation is what `read_image` gives.
         let mut buf = vec![0u8; size];
@@ -264,6 +315,10 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
         let before = (f.dispose == gif::DisposalMethod::Previous).then(|| canvas.clone());
         let (left, top) = (usize::from(f.left), usize::from(f.top));
         let (fw, fh) = (usize::from(f.width), usize::from(f.height));
+        let needed = fw.saturating_mul(fh).saturating_mul(4);
+        if f.buffer.len() < needed {
+            return Err("truncated GIF frame buffer".into());
+        }
         for y in 0..fh.min(ch.saturating_sub(top)) {
             for x in 0..fw.min(cw.saturating_sub(left)) {
                 let from = (y * fw + x) * 4;
@@ -275,8 +330,8 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
                 }
             }
         }
-        pixels += u64::from(w) * u64::from(h);
-        if frames.is_empty() || pixels <= budget {
+        pixels = pixels.saturating_add(u64::from(w) * u64::from(h));
+        if frames.is_empty() || (pixels <= budget && frames.len() < MAX_FRAMES) {
             frames.push((canvas.clone(), u32::from(f.delay) * 10));
         }
         match f.dispose {
@@ -294,7 +349,7 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
             }
             _ => {}
         }
-        if pixels > budget {
+        if pixels > budget || frames.len() >= MAX_FRAMES {
             // Too much to keep as an animation: the first frame stands for it.
             frames.truncate(1);
             break;

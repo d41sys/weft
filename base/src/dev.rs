@@ -37,17 +37,17 @@ mod tests {
     /// by the builds it is about (`cargo test --release -p weft-base`).
     #[test]
     fn the_switches_are_read_only_where_the_build_reads_them() {
-        const NAME: &str = "WEFT_DEV_ENV_TEST_ONLY";
-        // SAFETY: this is the only test that touches this name, and nothing else reads it.
-        unsafe { std::env::set_var(NAME, "1") };
+        // Cargo always sets `CARGO_PKG_NAME` for test binaries, avoiding any `unsafe` env mutation.
+        const PRESENT: &str = "CARGO_PKG_NAME";
+        const ABSENT: &str = "WEFT_DEV_ENV_TEST_NEVER_SET_987654";
         if cfg!(any(debug_assertions, feature = "dev-env")) {
-            assert_eq!(var(NAME).as_deref(), Some("1"));
-            assert!(var_os(NAME).is_some());
+            assert_eq!(var(PRESENT).as_deref(), Some("weft-base"));
+            assert!(var_os(PRESENT).is_some());
         } else {
-            assert_eq!(var(NAME), None, "a release build reads no switch");
-            assert_eq!(var_os(NAME), None);
+            assert_eq!(var(PRESENT), None, "a release build reads no switch");
+            assert_eq!(var_os(PRESENT), None);
         }
-        unsafe { std::env::remove_var(NAME) };
-        assert_eq!(var(NAME), None);
+        assert_eq!(var(ABSENT), None);
+        assert_eq!(var_os(ABSENT), None);
     }
 }

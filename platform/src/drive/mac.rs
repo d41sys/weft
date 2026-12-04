@@ -38,7 +38,7 @@ use std::time::{Duration, Instant};
 
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, Bool};
-use objc2::{class, msg_send, msg_send_id};
+use objc2::{class, msg_send};
 use objc2_foundation::{NSPoint, NSString};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
@@ -343,7 +343,7 @@ impl Drive {
 fn uptime() -> f64 {
     // SAFETY: plain getters.
     unsafe {
-        let info: Retained<AnyObject> = msg_send_id![class!(NSProcessInfo), processInfo];
+        let info: Retained<AnyObject> = msg_send![class!(NSProcessInfo), processInfo];
         msg_send![&*info, systemUptime]
     }
 }
@@ -360,7 +360,7 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
     let view: &AnyObject = unsafe { h.ns_view.cast::<AnyObject>().as_ref() };
     // SAFETY: plain getters of a live view and window.
     let (ns_window, number_of_window): (Retained<AnyObject>, isize) = unsafe {
-        let w: Option<Retained<AnyObject>> = msg_send_id![view, window];
+        let w: Option<Retained<AnyObject>> = msg_send![view, window];
         let w = w.ok_or("the view has no window")?;
         let n: isize = msg_send![&*w, windowNumber];
         (w, n)
@@ -371,7 +371,7 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
             let plain = NSString::from_str(&c.plain);
             // SAFETY: the documented constructor of a key event, with its argument types.
             unsafe {
-                msg_send_id![
+                msg_send![
                     class!(NSEvent),
                     keyEventWithType: KEY_DOWN,
                     location: NSPoint::new(0.0, 0.0),
@@ -400,7 +400,7 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
                     convertPoint: NSPoint::new(*x, *y),
                     toView: None::<&AnyObject>
                 ];
-                msg_send_id![
+                msg_send![
                     class!(NSEvent),
                     mouseEventWithType: kind,
                     location: at,
