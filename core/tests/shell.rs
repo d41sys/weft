@@ -3,7 +3,7 @@
 //! closing the window or quitting, sleep and wake, a title bar the app draws, and the materials
 //! under parts of the window.
 
-use weft::{
+use weft_core::{
     AppRequest, Color, Cx, El, Material, Notification, NotificationPermission,
     NotificationResponse, OpenTarget, Power, QuitReason, Runtime, WindowOptions, WindowRequest,
     col, el, text,
@@ -289,7 +289,7 @@ fn a_secret_replaces_the_one_before_it() {
 
 #[test]
 fn a_secret_does_not_print() {
-    let secret = weft::credentials::Secret::new("hunter2");
+    let secret = weft_core::credentials::Secret::new("hunter2");
     assert!(!format!("{secret:?}").contains("hunter2"));
     let mut wiped = secret.clone();
     wiped.wipe();
@@ -325,17 +325,17 @@ fn a_title_bar_the_app_draws_is_a_region_that_moves_the_window() {
     // Empty bar: a press moves the window.
     assert!(Scene::drag_region_at(
         &mut rt,
-        weft::Point::new(300.0, 10.0)
+        weft_core::Point::new(300.0, 10.0)
     ));
     // A press on a button in the bar is the button's, and a press below it is the page's.
     let button = rt.rect_of("button").expect("the button");
     assert!(!Scene::drag_region_at(
         &mut rt,
-        weft::Point::new(button.x + 2.0, button.y + 2.0)
+        weft_core::Point::new(button.x + 2.0, button.y + 2.0)
     ));
     assert!(!Scene::drag_region_at(
         &mut rt,
-        weft::Point::new(10.0, 150.0)
+        weft_core::Point::new(10.0, 150.0)
     ));
 }
 
@@ -352,7 +352,7 @@ fn what_the_system_says_the_window_is_reaches_the_view_and_the_handler() {
     // Full screen takes the buttons out of the window: the view reads the inset, so it runs.
     Scene::window_info(
         &mut rt,
-        weft::WindowInfo {
+        weft_core::WindowInfo {
             fullscreen: true,
             ..Default::default()
         },
@@ -365,7 +365,7 @@ fn what_the_system_says_the_window_is_reaches_the_view_and_the_handler() {
     // The same again is nothing new.
     Scene::window_info(
         &mut rt,
-        weft::WindowInfo {
+        weft_core::WindowInfo {
             fullscreen: true,
             ..Default::default()
         },
@@ -385,8 +385,8 @@ fn what_a_handler_asks_of_the_window_is_kept_and_the_limits_follow() {
     assert_eq!(rt.take_window_requests(), [WindowRequest::ToggleZoom]);
     assert!(rt.window_info().zoomed);
     let limits = Scene::limits(&rt);
-    assert_eq!(limits.min, Some(weft::Size::new(300.0, 200.0)));
-    assert_eq!(limits.max, Some(weft::Size::new(900.0, 700.0)));
+    assert_eq!(limits.min, Some(weft_core::Size::new(300.0, 200.0)));
+    assert_eq!(limits.max, Some(weft_core::Size::new(900.0, 700.0)));
     assert_eq!(limits.aspect, Some(1.5));
     // They change while the window runs, and can be taken away.
     rt.update(|_, a| a.set_aspect(None));
@@ -396,7 +396,7 @@ fn what_a_handler_asks_of_the_window_is_kept_and_the_limits_follow() {
 // ---- Materials ----
 
 fn material_view(_: &App, _: &Cx) -> El<App> {
-    weft::row()
+    weft_core::row()
         .child(
             el().key("side")
                 .w(100.0)
@@ -431,7 +431,7 @@ fn a_material_is_a_hole_where_the_system_draws_it_and_a_colour_where_it_does_not
     assert_eq!(alpha_at(&mut rt, 200, 100), 255);
     assert!(rt.frame().cmds.iter().any(|c| matches!(
         c,
-        Cmd::PushLayer(l) if l.blend == weft::BlendMode::DestinationOut
+        Cmd::PushLayer(l) if l.blend == weft_core::BlendMode::DestinationOut
     )));
 
     // "Reduce transparency": no hole, the colour again.
@@ -458,9 +458,9 @@ fn a_material_under_the_whole_window_clears_it_transparent() {
 
 // ---- The Dock menu ----
 
-fn dock(_: &App) -> weft::Menu<App> {
-    weft::Menu::new("Dock")
-        .command(weft::Command::new("New Note").action(|s: &mut App, _| s.pressed += 1))
+fn dock(_: &App) -> weft_core::Menu<App> {
+    weft_core::Menu::new("Dock")
+        .command(weft_core::Command::new("New Note").action(|s: &mut App, _| s.pressed += 1))
         .separator()
         .windows()
 }

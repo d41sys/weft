@@ -19,11 +19,17 @@ const STAY: f32 = 5.0;
 /// Where the stack is in the window.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ToastPlace {
+    /// Top-left corner of the window.
     TopLeft,
+    /// Top-center edge of the window.
     TopCenter,
+    /// Top-right corner of the window.
     TopRight,
+    /// Bottom-left corner of the window.
     BottomLeft,
+    /// Bottom-center edge of the window.
     BottomCenter,
+    /// Bottom-right corner of the window.
     #[default]
     BottomRight,
 }
@@ -49,6 +55,7 @@ pub struct Toast {
 }
 
 impl Toast {
+    /// Creates a toast notice with semantic `tone` and body `message`.
     pub fn new(tone: Tone, message: impl Into<String>) -> Toast {
         Toast {
             tone,
@@ -59,6 +66,7 @@ impl Toast {
         }
     }
 
+    /// Sets an optional bold title line above the message.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
         self
@@ -104,6 +112,7 @@ pub struct Toasts {
 }
 
 impl Toasts {
+    /// Creates an empty toast queue showing at most `limit` notices at once.
     pub fn new(limit: usize) -> Toasts {
         Toasts {
             entries: Vec::new(),
@@ -123,10 +132,12 @@ impl Toasts {
         id
     }
 
+    /// Removes the toast with identifier `id`.
     pub fn dismiss(&mut self, id: u64) {
         self.entries.retain(|e| e.id != id);
     }
 
+    /// Removes all showing and queued toasts.
     pub fn clear(&mut self) {
         self.entries.clear();
     }
@@ -136,6 +147,7 @@ impl Toasts {
         self.entries.len()
     }
 
+    /// Returns `true` when there are no showing or queued toasts.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
@@ -183,10 +195,12 @@ impl Toasts {
         });
     }
 
+    /// Records whether the pointer is hovering over the toast stack.
     pub fn set_hovered(&mut self, hovered: bool) {
         self.hovered = hovered;
     }
 
+    /// Records whether keyboard focus is within the toast stack.
     pub fn set_focused(&mut self, focused: bool) {
         self.focused = focused;
     }
@@ -204,7 +218,7 @@ pub struct ToastStack<S> {
     get: fn(&mut S) -> &mut Toasts,
     shown: Vec<(u64, Toast)>,
     running: bool,
-    on_action: Option<Rc<dyn Fn(&mut S, &mut Act, u64)>>,
+    on_action: Option<crate::look::Handler<S, u64>>,
 }
 
 impl<S: 'static> ToastStack<S> {
@@ -233,6 +247,7 @@ impl<S: 'static> ToastStack<S> {
         }
     }
 
+    /// Sets the corner or edge of the window where the stack appears.
     pub fn place(mut self, place: ToastPlace) -> Self {
         self.place = place;
         self
@@ -244,6 +259,7 @@ impl<S: 'static> ToastStack<S> {
         self
     }
 
+    /// Builds the toast stack element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -307,7 +323,7 @@ impl<S: 'static> ToastStack<S> {
                 .border(1.0, c.line)
                 .radius(t.radii.medium)
                 .shadow(t.shadows.high)
-                .enter(Transition::fade(Motion::ease(t.motion.normal)).offset(0.0, slide))
+                .enter(Transition::fade(Motion::spring(900.0, 60.0)).offset(0.0, slide))
                 .exit(Transition::fade(Motion::ease(t.motion.fast)))
                 .child(
                     el().size(4.0, 32.0)

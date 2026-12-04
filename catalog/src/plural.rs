@@ -3,11 +3,17 @@
 /// The form of a phrase a count takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Plural {
+    /// CLDR `zero` plural category.
     Zero,
+    /// CLDR `one` plural category.
     One,
+    /// CLDR `two` plural category.
     Two,
+    /// CLDR `few` plural category.
     Few,
+    /// CLDR `many` plural category.
     Many,
+    /// CLDR `other` fallback plural category.
     Other,
 }
 

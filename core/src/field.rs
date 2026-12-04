@@ -79,6 +79,7 @@ pub struct FieldMouse {
     pub offset: usize,
     /// How many presses in a row this is (1 for a release after one).
     pub clicks: u8,
+    /// The modifier keys held during the pointer event.
     pub mods: Mods,
     /// The mark the pointer is over, if any.
     pub mark: Option<Mark>,
@@ -87,7 +88,9 @@ pub struct FieldMouse {
 /// Whether undo and redo of a field have something to go back or forward to.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct History {
+    /// Whether there is an edit to undo.
     pub can_undo: bool,
+    /// Whether there is an undone edit to redo.
     pub can_redo: bool,
 }
 
@@ -121,7 +124,9 @@ pub(crate) const GRIP: f32 = 14.0;
 /// `head`, which is before `anchor` when the selection was made backwards.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FieldSelection {
+    /// Byte offset where the selection began.
     pub anchor: usize,
+    /// Byte offset of the active caret end of the selection.
     pub head: usize,
 }
 
@@ -277,7 +282,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
 /// (`on_change`):
 ///
 /// ```no_run
-/// use weft::{El, text_field};
+/// use weft_core::{El, text_field};
 ///
 /// struct Form {
 ///     name: String,
@@ -396,7 +401,7 @@ impl<S> El<S> {
     /// app already holds, for a button that shows the secret:
     ///
     /// ```no_run
-    /// use weft::{El, text_field};
+    /// use weft_core::{El, text_field};
     ///
     /// struct Login {
     ///     secret: String,

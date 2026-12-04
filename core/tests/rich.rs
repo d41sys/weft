@@ -4,7 +4,9 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use weft::{Color, Cursor, Cx, El, KeyEvent, Runtime, TextAlign, col, el, rich, row, span, text};
+use weft_core::{
+    Color, Cursor, Cx, El, KeyEvent, Runtime, TextAlign, col, el, rich, row, span, text,
+};
 use weft_gfx::Cmd;
 use weft_text::{FontSystem, GlyphRasterKey, LayoutOptions, TextLayout, TextRun, TextStyle};
 
@@ -508,7 +510,7 @@ fn vietnamese_has_the_same_width_precomposed_and_decomposed() {
     struct Two(&'static str, &'static str);
     fn two(s: &Two, _: &Cx) -> El<Two> {
         col()
-            .align(weft::Align::Start)
+            .align(weft_core::Align::Start)
             .child(text(s.0).key("a").font_size(20.0))
             .child(text(s.1).key("b").font_size(20.0))
             .child(
@@ -598,7 +600,7 @@ fn mixed_scripts_all_have_glyphs_and_emoji_stay_in_colour() {
     assert_eq!(n.glyphs.len(), l.glyphs.len());
 }
 
-fn rect_cmds(rt: &mut Runtime<Doc>, color: Color) -> Vec<weft::Rect> {
+fn rect_cmds(rt: &mut Runtime<Doc>, color: Color) -> Vec<weft_core::Rect> {
     rt.frame()
         .cmds
         .iter()

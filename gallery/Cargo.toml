@@ -6,7 +6,7 @@ license.workspace = true
 description = "Pages that show what weft can draw today, built on the core and the kit."
 
 [dependencies]
-weft.workspace = true
+weft = { workspace = true, features = ["kit", "md", "media"] }
 weft-md.workspace = true
 weft-kit.workspace = true
 

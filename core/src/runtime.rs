@@ -133,13 +133,31 @@ struct Drag {
     start: Point,
 }
 
+type ViewFn = Box<dyn Fn(&AnyState, &Cx) -> RawEl>;
+type FindHandler = Rc<dyn Fn(&mut AnyState, &FindStatus)>;
+type FileHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &FileChoice)>;
+
+pub(crate) struct ShapeEnv<'a> {
+    pub(crate) caches: &'a mut [TextCache],
+    pub(crate) fonts: &'a mut FontSystem,
+    pub(crate) stats: &'a mut Stats,
+    pub(crate) mono: rich::Families,
+}
+
+pub(crate) struct CollectTree<'a> {
+    pub(crate) tree: &'a TaffyTree<usize>,
+    pub(crate) ids: &'a [taffy::NodeId],
+    pub(crate) touched: Option<&'a [bool]>,
+    pub(crate) trails: &'a Trails,
+}
+
 /// Type-erased core of [`Runtime`].
 ///
 /// Holds the entire layout, painting, input, accessibility and animation machinery once per crate
 /// rather than monomorphising it for every application state `S`.
 pub struct RuntimeCore {
     state: Box<AnyState>,
-    view: Box<dyn Fn(&AnyState, &Cx) -> RawEl>,
+    view: ViewFn,
     size: (f32, f32),
     scale: f32,
     /// Follows the system appearance unless `set_theme` put another one in.
@@ -186,7 +204,7 @@ pub struct RuntimeCore {
     find_reqs: Vec<finding::FindReq>,
     /// The search that is on, if one is.
     find: Option<Box<finding::FindState>>,
-    find_handler: Option<Rc<dyn Fn(&mut AnyState, &FindStatus)>>,
+    find_handler: Option<FindHandler>,
     /// The search ended and the handler has not been told.
     find_told_none: bool,
 
@@ -266,7 +284,7 @@ pub struct RuntimeCore {
     /// The drag out of the window that was begun and the window has not taken yet.
     drag_out: Option<weft_platform::DragOut>,
     /// Where the answer of a file panel goes.
-    file_handler: Option<Rc<dyn Fn(&mut AnyState, &mut Act, &FileChoice)>>,
+    file_handler: Option<FileHandler>,
     /// The answers of file panels on their way in.
     choices: Arc<Choices>,
     /// File panels asked for that no window showed, for a test or a script to answer.
@@ -498,6 +516,7 @@ impl<S: 'static> Runtime<S> {
         }
     }
 
+    /// Returns a shared reference to the application state.
     pub fn state(&self) -> &S {
         downcast_ref::<S>(&*self.core.state)
     }
@@ -532,7 +551,7 @@ impl<S: 'static> Runtime<S> {
 impl RuntimeCore {
     pub(crate) fn new_raw(
         state: Box<AnyState>,
-        view: Box<dyn Fn(&AnyState, &Cx) -> RawEl>,
+        view: ViewFn,
         size: (f32, f32),
         scale: f32,
         dark: bool,
@@ -656,18 +675,22 @@ impl RuntimeCore {
         }
     }
 
+    /// Returns the current logical viewport size in px.
     pub fn size(&self) -> (f32, f32) {
         self.size
     }
 
+    /// Returns the current display scale factor (physical px per logical px).
     pub fn scale(&self) -> f32 {
         self.scale
     }
 
+    /// Returns whether the active color scheme is dark.
     pub fn dark(&self) -> bool {
         self.theme.scheme.is_dark()
     }
 
+    /// Returns the active light or dark color scheme.
     pub fn scheme(&self) -> Scheme {
         self.theme.scheme
     }
@@ -878,7 +901,7 @@ impl RuntimeCore {
             self.row_budget.begin(self.stats.texts_shaped);
         }
         self.ensure_layout();
-        if !(seconds > 0.0) {
+        if seconds.is_nan() || seconds <= 0.0 {
             return;
         }
         if self.trace.is_some() && self.is_animating() {
@@ -1031,6 +1054,7 @@ impl RuntimeCore {
         }
     }
 
+    /// Returns the active localized string table.
     pub fn strings(&self) -> &crate::strings::Strings {
         &self.strings
     }
@@ -1053,6 +1077,7 @@ impl RuntimeCore {
         }
     }
 
+    /// Returns the active locale-aware number, date, and list formatters.
     pub fn formats(&self) -> &crate::formats::Formats {
         &self.formats
     }
@@ -1062,6 +1087,7 @@ impl RuntimeCore {
         self.direction
     }
 
+    /// Returns whether reduced motion is currently enabled.
     pub fn reduced_motion(&self) -> bool {
         self.reduced
     }
@@ -1317,12 +1343,14 @@ impl RuntimeCore {
             let backdrop = self.backdrop();
             let list = paint::display_list(
                 &mut self.nodes,
-                Size::new(self.size.0, self.size.1),
-                self.scale,
-                &self.theme,
-                ring,
-                shown,
-                backdrop,
+                paint::PaintFrame {
+                    size: Size::new(self.size.0, self.size.1),
+                    scale: self.scale,
+                    theme: &self.theme,
+                    ring,
+                    focus: shown,
+                    backdrop,
+                },
                 &mut self.icons,
                 &mut self.stats,
             );
@@ -3113,48 +3141,28 @@ impl RuntimeCore {
         let texts: Vec<usize> = (0..nodes.len())
             .filter(|&i| nodes[i].props.trailing && placing.in_layout(i))
             .collect();
-        let trails = lay_trails(
-            nodes,
-            &texts,
-            &mut caches,
+        let mut env = ShapeEnv {
+            caches: &mut caches,
             fonts,
             stats,
             mono,
-            &limits,
-            *size,
-        );
+        };
+        let trails = lay_trails(nodes, &texts, &mut env, &limits, *size);
         let t1 = mark();
         let avail = TSize {
             width: AvailableSpace::Definite(size.0),
             height: AvailableSpace::Definite(size.1),
         };
         let (tree, via) = placing.solving();
-        solve(
-            tree,
-            root,
-            avail,
-            nodes,
-            &mut caches,
-            fonts,
-            stats,
-            mono,
-            Some(via),
-        );
+        solve(tree, root, avail, nodes, &mut env, Some(via));
         let t2 = mark();
-        collect(
-            placing.tree(),
-            nodes,
-            &mut caches,
-            fonts,
-            stats,
-            mono,
-            0,
-            Point::ZERO,
-            None,
-            placing.ids(),
-            Some(placing.touched()),
-            &trails,
-        );
+        let ct = CollectTree {
+            tree: placing.tree(),
+            ids: placing.ids(),
+            touched: Some(placing.touched()),
+            trails: &trails,
+        };
+        collect(&ct, nodes, &mut env, 0, Point::ZERO, None);
         let t3 = mark();
         for (n, c) in nodes.iter_mut().zip(caches) {
             n.cache = c;
@@ -3176,12 +3184,16 @@ fn solve(
     root: taffy::NodeId,
     avail: TSize<AvailableSpace>,
     nodes: &[Node],
-    caches: &mut [TextCache],
-    fonts: &mut FontSystem,
-    stats: &mut Stats,
-    mono: rich::Families,
+    env: &mut ShapeEnv<'_>,
     via: Option<&[usize]>,
 ) {
+    let ShapeEnv {
+        caches,
+        fonts,
+        stats,
+        mono,
+    } = env;
+    let mono = *mono;
     let _ = tree.compute_layout_with_measure(
         root,
         avail,
@@ -3349,10 +3361,7 @@ fn trailing_child(nodes: &[Node], t: usize) -> Option<usize> {
 pub(crate) fn lay_trails(
     nodes: &mut [Node],
     texts: &[usize],
-    caches: &mut [TextCache],
-    fonts: &mut FontSystem,
-    stats: &mut Stats,
-    mono: rich::Families,
+    env: &mut ShapeEnv<'_>,
     limits: &[RowLimit],
     viewport: (f32, f32),
 ) -> Trails {
@@ -3380,9 +3389,7 @@ pub(crate) fn lay_trails(
             limits,
             nodes[t].rtl,
         );
-        solve(
-            &mut tree, root, open, nodes, caches, fonts, stats, mono, None,
-        );
+        solve(&mut tree, root, open, nodes, env, None);
         let l = tree.layout(root).expect("the element was placed");
         let m = nodes[c].margin;
         nodes[t].trail = Some(Trail {
@@ -3698,19 +3705,19 @@ fn build(
 /// flex layout puts the start on the left, and the places of its children are turned about
 /// its middle here, which is the whole of what a right-to-left layout is.
 fn collect(
-    tree: &TaffyTree<usize>,
+    ct: &CollectTree<'_>,
     nodes: &mut [Node],
-    caches: &mut [TextCache],
-    fonts: &mut FontSystem,
-    stats: &mut Stats,
-    mono: rich::Families,
+    env: &mut ShapeEnv<'_>,
     i: usize,
     origin: Point,
     flip: Option<f32>,
-    ids: &[taffy::NodeId],
-    touched: Option<&[bool]>,
-    trails: &Trails,
 ) {
+    let CollectTree {
+        tree,
+        ids,
+        touched,
+        trails,
+    } = *ct;
     let l = tree.layout(ids[i]).expect("every node was placed");
     let x = match flip {
         Some(width) => width - l.location.x - l.size.width,
@@ -3752,11 +3759,11 @@ fn collect(
     let text = nodes[i].props.text.is_some().then(|| {
         let inner = rect.w - border[1] - border[3] - padding[1] - padding[3];
         shape(
-            fonts,
-            stats,
-            &mut caches[i],
+            env.fonts,
+            env.stats,
+            &mut env.caches[i],
             &nodes[i],
-            mono,
+            env.mono,
             Some(inner.max(0.0) + WRAP_SLACK),
         )
     });
@@ -3765,7 +3772,7 @@ fn collect(
             rect.x + border[3] + padding[3],
             rect.y + border[0] + padding[0],
         );
-        rich::geometry(fonts, &spec_of(&nodes[i], mono), layout, at)
+        rich::geometry(env.fonts, &spec_of(&nodes[i], env.mono), layout, at)
     });
     let kids: Vec<usize> = nodes[i]
         .children
@@ -3829,20 +3836,13 @@ fn collect(
                     .layout(trails.ids[c])
                     .expect("the element was placed");
                 let from = Point::new(at.x - held.location.x, at.y - held.location.y);
-                collect(
-                    &trails.tree,
-                    nodes,
-                    caches,
-                    fonts,
-                    stats,
-                    mono,
-                    c,
-                    from,
-                    None,
-                    &trails.ids,
-                    None,
+                let trail_ct = CollectTree {
+                    tree: &trails.tree,
+                    ids: &trails.ids,
+                    touched: None,
                     trails,
-                );
+                };
+                collect(&trail_ct, nodes, env, c, from, None);
             }
         }
         for c in kids {
@@ -3884,19 +3884,6 @@ fn collect(
         l.size.width.max(reach + l.padding.right + l.border.right)
     });
     for c in kids {
-        collect(
-            tree,
-            nodes,
-            caches,
-            fonts,
-            stats,
-            mono,
-            c,
-            rect.origin(),
-            about,
-            ids,
-            touched,
-            trails,
-        );
+        collect(ct, nodes, env, c, rect.origin(), about);
     }
 }

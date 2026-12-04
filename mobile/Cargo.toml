@@ -9,7 +9,7 @@ description = "A small app for a phone: safe areas, a keyboard, touch, the back 
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-weft.workspace = true
+weft = { workspace = true, features = ["media"] }
 weft-platform.workspace = true
 
 [lints]

@@ -24,11 +24,13 @@ use crate::el::{El, Key, KeyEvent, Role, el};
 pub struct ItemDrop {
     /// What the dropped element carries (`draggable`).
     pub payload: String,
-    /// The pointer from the target's top left, in px.
+    /// The pointer x coordinate from the target's top left, in px.
     pub x: f32,
+    /// The pointer y coordinate from the target's top left, in px.
     pub y: f32,
-    /// The size of the target.
+    /// The width of the target, in px.
     pub w: f32,
+    /// The height of the target, in px.
     pub h: f32,
     /// The target is laid out right to left.
     pub rtl: bool,
@@ -71,6 +73,7 @@ pub struct DragOver {
     /// In the half after the middle in the direction of reading (the left in a right-to-left
     /// target).
     pub after_x: bool,
+    /// In the lower half of the target.
     pub after_y: bool,
     /// The third of the target's height the pointer is in, 0 the upper (`ItemDrop::y_third`).
     pub y_third: u8,
@@ -127,9 +130,9 @@ impl<S: 'static> El<S> {
 ///
 /// ```
 /// let mut items = vec!['a', 'b', 'c', 'd'];
-/// assert!(weft::move_item(&mut items, 0, 2));
+/// assert!(weft_core::move_item(&mut items, 0, 2));
 /// assert_eq!(items, ['b', 'c', 'a', 'd']);
-/// assert!(!weft::move_item(&mut items, 1, 1));
+/// assert!(!weft_core::move_item(&mut items, 1, 1));
 /// ```
 pub fn move_item<T>(items: &mut Vec<T>, from: usize, to: usize) -> bool {
     if from >= items.len() {
@@ -146,6 +149,8 @@ pub fn move_item<T>(items: &mut Vec<T>, from: usize, to: usize) -> bool {
 
 const PREFIX: &str = "reorder:";
 
+type MoveFn<S> = Rc<dyn Fn(&mut S, usize, usize)>;
+
 /// What makes the items of one list reorderable: a person drags one over another, and the
 /// insertion line shows where it would go; Alt with the arrows (Home and End for the ends)
 /// moves the focused one by a place. Either way `on_move` is told the position the item was at
@@ -153,7 +158,7 @@ const PREFIX: &str = "reorder:";
 /// has to do.
 ///
 /// ```
-/// use weft::{Cx, El, Reorder, col, text};
+/// use weft_core::{Cx, El, Reorder, col, text};
 ///
 /// struct App {
 ///     names: Vec<String>,
@@ -161,7 +166,7 @@ const PREFIX: &str = "reorder:";
 ///
 /// fn view(s: &App, cx: &Cx) -> El<App> {
 ///     let order = Reorder::new("names", s.names.len(), |s: &mut App, from, to| {
-///         weft::move_item(&mut s.names, from, to);
+///         weft_core::move_item(&mut s.names, from, to);
 ///     });
 ///     col().children(s.names.iter().enumerate().map(|(i, name)| {
 ///         order.item(cx, i, name.as_str(), text(name.as_str()).pad(6.0))
@@ -172,7 +177,7 @@ pub struct Reorder<S> {
     list: String,
     count: usize,
     horizontal: bool,
-    on_move: Rc<dyn Fn(&mut S, usize, usize)>,
+    on_move: MoveFn<S>,
 }
 
 impl<S: 'static> Reorder<S> {

@@ -164,6 +164,7 @@ pub struct Cx<'a> {
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
 
 impl<'a> Cx<'a> {
+    /// Creates a new view context with the given theme, logical size, scale factor, and reduced-motion preference.
     pub fn new(theme: &'a Theme, size: (f32, f32), scale: f32, reduced: bool) -> Cx<'a> {
         Cx {
             theme,
@@ -206,7 +207,7 @@ impl<'a> Cx<'a> {
     /// changes it.
     ///
     /// ```
-    /// # use weft::{Cx, El, col};
+    /// # use weft_core::{Cx, El, col};
     /// fn view(_: &(), cx: &Cx) -> El<()> {
     ///     col().gap(cx.tune("card.gap", 12.0))
     /// }
@@ -627,6 +628,7 @@ impl<'a> Cx<'a> {
         self.theme.scheme
     }
 
+    /// Whether the active color scheme is dark.
     pub fn is_dark(&self) -> bool {
         self.theme.scheme.is_dark()
     }

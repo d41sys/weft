@@ -1,6 +1,6 @@
 //! Least and most sizes, a box's aspect, and several shadows on one box.
 
-use weft::{Align, Color, Cx, El, Runtime, Shadow, col, el, row, text};
+use weft_core::{Align, Color, Cx, El, Runtime, Shadow, col, el, row, text};
 use weft_gfx::Cmd;
 
 struct Page {
@@ -25,7 +25,7 @@ fn runtime(view: fn(&Page, &Cx) -> El<Page>, width: f32) -> Runtime<Page> {
     Runtime::new(Page { narrow: false }, view, (width, 400.0), 1.0, false)
 }
 
-fn rect(rt: &mut Runtime<Page>, key: &str) -> weft::Rect {
+fn rect(rt: &mut Runtime<Page>, key: &str) -> weft_core::Rect {
     rt.rect_of(key)
         .unwrap_or_else(|| panic!("no element {key}"))
 }

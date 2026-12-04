@@ -216,6 +216,7 @@ pub struct Aligned {
     pub old: Option<usize>,
     /// The line of the new text, from 0.
     pub new: Option<usize>,
+    /// Whether this aligned row represents a change.
     pub changed: bool,
 }
 
@@ -223,9 +224,13 @@ pub struct Aligned {
 /// from 1, as `@@ -1,3 +1,4 @@` has them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Hunk {
+    /// 1-based starting line number in the old text.
     pub old_start: usize,
+    /// Number of lines covered in the old text.
     pub old_len: usize,
+    /// 1-based starting line number in the new text.
     pub new_start: usize,
+    /// Number of lines covered in the new text.
     pub new_len: usize,
 }
 
@@ -459,7 +464,9 @@ pub enum DiffMode {
 /// Which text a comment's line is a line of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Side {
+    /// Original (before) text.
     Old,
+    /// Updated (after) text.
     New,
 }
 
@@ -468,10 +475,13 @@ pub enum Side {
 pub struct Comment {
     /// What the app calls it by, to take it away again.
     pub id: u64,
+    /// Which text side the comment is attached to.
     pub side: Side,
     /// The line, from 0.
     pub line: usize,
+    /// Display name of the comment's author.
     pub author: String,
+    /// Comment text.
     pub body: String,
 }
 
@@ -543,10 +553,12 @@ impl DiffModel {
         self
     }
 
+    /// Current display layout mode (unified or split).
     pub fn mode(&self) -> DiffMode {
         self.mode
     }
 
+    /// Switches between unified and split display modes.
     pub fn set_mode(&mut self, mode: DiffMode) {
         if self.mode != mode {
             self.mode = mode;
@@ -563,6 +575,7 @@ impl DiffModel {
         }
     }
 
+    /// Number of unchanged context rows kept around each change.
     pub fn context(&self) -> usize {
         self.context
     }
@@ -580,6 +593,7 @@ impl DiffModel {
         (added, removed)
     }
 
+    /// Returns `true` when the old and new texts have no differences.
     pub fn is_empty(&self) -> bool {
         self.data.unified.iter().all(|r| !r.changed)
     }
@@ -611,6 +625,7 @@ impl DiffModel {
         }
     }
 
+    /// All comments attached to this diff.
     pub fn comments(&self) -> &[Comment] {
         &self.comments
     }
@@ -625,6 +640,7 @@ impl DiffModel {
         true
     }
 
+    /// Removes the comment with `id`, returning `true` if one was removed.
     pub fn remove_comment(&mut self, id: u64) -> bool {
         let before = self.comments.len();
         self.comments.retain(|c| c.id != id);
@@ -691,11 +707,11 @@ impl DiffModel {
             }
         }
         let mut shown = vec![false; src.len()];
-        for r in 0..src.len() {
-            if keep[r] {
+        for (r, &kept) in keep.iter().enumerate() {
+            if kept {
                 let from = r.saturating_sub(self.context);
                 let to = (r + self.context + 1).min(src.len());
-                shown[from..to].iter_mut().for_each(|s| *s = true);
+                shown[from..to].fill(true);
             }
         }
         let open = &self.expanded[self.mode as usize];

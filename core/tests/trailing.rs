@@ -2,7 +2,7 @@
 //! the widths a message gets, with no window.
 
 use serde_json::Value;
-use weft::{Color, Cx, El, Rect, Runtime, col, inline_box, rich, row, span, text};
+use weft_core::{Color, Cx, El, Rect, Runtime, col, inline_box, rich, row, span, text};
 
 #[derive(Default)]
 struct Chat {

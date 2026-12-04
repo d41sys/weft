@@ -1,7 +1,7 @@
 //! Margin, z-index, self-alignment, rotation and scale, gradients, backdrop blur and blend modes:
 //! where boxes go, what the pointer finds, and the pixels.
 
-use weft::{Align, BlendMode, Color, Cx, Edges, El, RgbaImage, Runtime, col, el, row};
+use weft_core::{Align, BlendMode, Color, Cx, Edges, El, RgbaImage, Runtime, col, el, row};
 use weft_gfx::{Cmd, Paint};
 
 #[derive(Default)]

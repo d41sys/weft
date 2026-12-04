@@ -116,18 +116,22 @@ impl Headers {
     }
 }
 
+pub(crate) type RowBuilder = Rc<dyn Fn(&crate::el::AnyState, &Cx, usize) -> crate::el::RawEl>;
+pub(crate) type RowTextFn = Rc<dyn Fn(&crate::el::AnyState, usize) -> String>;
+pub(crate) type ItemIndexFn = Rc<dyn Fn(usize) -> Option<usize>>;
+
 /// What a `list` element asks for.
 pub(crate) struct ListSpec {
     pub count: usize,
     pub key: Rc<dyn Fn(usize) -> Key>,
-    pub row: Rc<dyn Fn(&crate::el::AnyState, &Cx, usize) -> crate::el::RawEl>,
+    pub row: RowBuilder,
     pub estimate: Option<Rc<dyn Fn(usize) -> f32>>,
     pub overscan: f32,
     /// The full text of row `i`, for a copy that takes in rows that are not built.
-    pub row_text: Option<Rc<dyn Fn(&crate::el::AnyState, usize) -> String>>,
+    pub row_text: Option<RowTextFn>,
     /// For assistive tools: how many of the rows are items, and which item (counted from 0)
     /// row `i` is, `None` for a row that is not one (a heading, a day's divider).
-    pub items: Option<(usize, Rc<dyn Fn(usize) -> Option<usize>>)>,
+    pub items: Option<(usize, ItemIndexFn)>,
     /// Told the range of rows that are built, when it changes.
     pub on_rows: Option<RowsHandler>,
     /// The rows that stay at the top of the view while their section goes by.
@@ -174,7 +178,7 @@ impl Clone for ListSpec {
 /// them, and are built in the frames that follow, without moving what is already shown.
 ///
 /// ```
-/// use weft::{Cx, El, col, list, text};
+/// use weft_core::{Cx, El, col, list, text};
 ///
 /// struct Log(Vec<String>);
 ///

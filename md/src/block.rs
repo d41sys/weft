@@ -346,6 +346,8 @@ enum Frame {
     },
 }
 
+type TableBuilder = (Vec<Align>, Vec<Cell>, Vec<Vec<Cell>>);
+
 struct Builder<'c, 'f> {
     top: Vec<(Range<usize>, Block)>,
     frames: Vec<Frame>,
@@ -365,7 +367,7 @@ struct Builder<'c, 'f> {
     heading: Option<u8>,
     code: Option<(String, Option<Lang>, String)>,
     html: Option<String>,
-    table: Option<(Vec<Align>, Vec<Cell>, Vec<Vec<Cell>>)>,
+    table: Option<TableBuilder>,
     table_cells: usize,
     row: Vec<Cell>,
     in_head: bool,

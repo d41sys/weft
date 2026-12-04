@@ -5,7 +5,7 @@
 //! status item), so what is enabled or checked follows the state as the view does:
 //!
 //! ```
-//! use weft::{Command, Menu, MenuBar, Runtime, Shortcuts, Standard, Strings};
+//! use weft_core::{Command, Menu, MenuBar, Runtime, Shortcuts, Standard, Strings};
 //!
 //! struct App { grid: bool, documents: u32 }
 //!
@@ -29,7 +29,7 @@
 //!         .menu(Menu::window(&strings, []))
 //! }
 //!
-//! let mut rt = Runtime::new(App { grid: false, documents: 0 }, |_, _| weft::col(), (200.0, 100.0), 1.0, false);
+//! let mut rt = Runtime::new(App { grid: false, documents: 0 }, |_, _| weft_core::col(), (200.0, 100.0), 1.0, false);
 //! rt.set_shortcuts(
 //!     Shortcuts::new()
 //!         .bind("mod+,", "settings", |_: &mut App, _| {})
@@ -73,6 +73,7 @@ pub struct Command<S> {
 }
 
 impl<S> Command<S> {
+    /// Creates an enabled, unchecked menu command with the given title.
     pub fn new(title: impl Into<String>) -> Command<S> {
         Command {
             title: title.into(),
@@ -117,8 +118,11 @@ impl<S: 'static> Command<S> {
 
 /// One line of a menu.
 pub enum MenuEntry<S> {
+    /// A custom application command.
     Command(Command<S>),
+    /// A standard platform-defined menu item.
     Standard(Standard),
+    /// A visual divider between menu items.
     Separator,
     /// A menu inside the menu.
     Menu(Menu<S>),
@@ -152,6 +156,7 @@ pub struct Menu<S> {
 }
 
 impl<S> Menu<S> {
+    /// Creates an empty menu with the given title.
     pub fn new(title: impl Into<String>) -> Menu<S> {
         Menu {
             title: title.into(),
@@ -159,19 +164,23 @@ impl<S> Menu<S> {
         }
     }
 
+    /// Appends a menu entry to this menu.
     pub fn entry(mut self, entry: impl Into<MenuEntry<S>>) -> Menu<S> {
         self.entries.push(entry.into());
         self
     }
 
+    /// Appends a custom command to this menu.
     pub fn command(self, command: Command<S>) -> Menu<S> {
         self.entry(command)
     }
 
+    /// Appends a standard system item to this menu.
     pub fn standard(self, item: Standard) -> Menu<S> {
         self.entry(item)
     }
 
+    /// Appends a separator line to this menu.
     pub fn separator(mut self) -> Menu<S> {
         self.entries.push(MenuEntry::Separator);
         self
@@ -265,6 +274,7 @@ impl<S> MenuBar<S> {
         }
     }
 
+    /// Appends a top-level menu to the menu bar.
     pub fn menu(mut self, menu: Menu<S>) -> MenuBar<S> {
         self.menus.push(menu);
         self
@@ -314,24 +324,29 @@ impl<S> Tray<S> {
         self
     }
 
+    /// Sets the tooltip shown when hovering the tray item.
     pub fn tooltip(mut self, text: impl Into<String>) -> Tray<S> {
         self.tooltip = Some(text.into());
         self
     }
 
+    /// Appends an entry to the tray item's menu.
     pub fn entry(mut self, entry: impl Into<MenuEntry<S>>) -> Tray<S> {
         self.menu.entries.push(entry.into());
         self
     }
 
+    /// Appends a custom command to the tray item's menu.
     pub fn command(self, command: Command<S>) -> Tray<S> {
         self.entry(command)
     }
 
+    /// Appends a standard system item to the tray item's menu.
     pub fn standard(self, item: Standard) -> Tray<S> {
         self.entry(item)
     }
 
+    /// Appends a separator line to the tray item's menu.
     pub fn separator(mut self) -> Tray<S> {
         self.menu.entries.push(MenuEntry::Separator);
         self

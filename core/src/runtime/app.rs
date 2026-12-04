@@ -371,6 +371,7 @@ impl RuntimeCore {
         self.app.options = options;
     }
 
+    /// Returns the configured window creation options.
     pub fn window_options(&self) -> &WindowOptions {
         &self.app.options
     }
@@ -382,6 +383,7 @@ impl RuntimeCore {
         self.app.keep_running = keep;
     }
 
+    /// Returns whether the application stays running after its first window closes.
     pub fn keeps_running(&self) -> bool {
         self.app.keep_running
     }

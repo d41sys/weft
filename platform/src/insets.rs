@@ -11,13 +11,18 @@ use weft_base::{Point, Size};
 /// The room taken at each edge of the window, logical px.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Insets {
+    /// Inset from the top edge, in logical px.
     pub top: f32,
+    /// Inset from the left edge, in logical px.
     pub left: f32,
+    /// Inset from the bottom edge, in logical px.
     pub bottom: f32,
+    /// Inset from the right edge, in logical px.
     pub right: f32,
 }
 
 impl Insets {
+    /// Zero insets on all four edges.
     pub const ZERO: Insets = Insets {
         top: 0.0,
         left: 0.0,
@@ -25,6 +30,7 @@ impl Insets {
         right: 0.0,
     };
 
+    /// Creates clamped non-negative insets from the four edges, in logical px.
     pub fn new(top: f32, left: f32, bottom: f32, right: f32) -> Insets {
         Insets {
             top,

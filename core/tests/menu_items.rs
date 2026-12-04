@@ -1,7 +1,7 @@
 //! What a menu item can carry: an icon, a badge, a danger style, a check mark, and a heading above
 //! a group. The words of the items line up whichever of them have a picture or a check.
 
-use weft::{Builtin, Cx, El, KeyEvent, MenuItem, Runtime, col, el, menu};
+use weft_core::{Builtin, Cx, El, KeyEvent, MenuItem, Runtime, col, el, menu};
 use weft_gfx::{Cmd, Paint};
 
 struct App {

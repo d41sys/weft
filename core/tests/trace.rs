@@ -5,7 +5,7 @@ use std::io::Write;
 use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
-use weft::{Cx, El, Runtime, col, text};
+use weft_core::{Cx, El, Runtime, col, text};
 
 #[derive(Clone, Default)]
 struct Sink(Arc<Mutex<Vec<u8>>>);
@@ -77,8 +77,8 @@ fn a_line_a_frame_with_the_phases_once_it_is_on_and_none_before_or_after() {
 
 // ---- Why a frame was drawn, and what keeps the loop awake ----
 
-use weft::motion::Motion;
-use weft::{Color, el};
+use weft_core::motion::Motion;
+use weft_core::{Color, el};
 
 struct Toggle(bool);
 
@@ -128,7 +128,7 @@ fn each_line_says_why_the_frame_was_drawn() {
     rt.frame();
     rt.set_dark(true);
     rt.frame();
-    rt.set_theme(weft::Theme::dark().with_accent(Color::rgba8(200, 0, 0, 255)));
+    rt.set_theme(weft_core::Theme::dark().with_accent(Color::rgba8(200, 0, 0, 255)));
     rt.frame();
     let lines = sink.lines();
     assert_eq!(names(&lines[0], "why"), ["start", "state"]);
@@ -168,7 +168,7 @@ fn a_press_is_input_and_state_and_the_motion_it_starts_keeps_the_loop_awake_unti
 
 #[test]
 fn a_blinking_caret_is_named_as_what_keeps_the_loop_awake() {
-    use weft::text_field;
+    use weft_core::text_field;
     struct Form(String);
     fn view(s: &Form, _: &Cx) -> El<Form> {
         col().child(

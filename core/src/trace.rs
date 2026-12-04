@@ -213,11 +213,13 @@ fn names<'a>(out: &mut String, bits: u16, all: impl Iterator<Item = (&'a str, u1
 pub struct OverBudget {
     /// The number of the frame in the record, from 1.
     pub frame: u64,
-    /// What the frame took, and what it was allowed, in milliseconds.
+    /// Total duration of the frame, in milliseconds.
     pub ms: f64,
+    /// Allowed frame budget, in milliseconds.
     pub budget_ms: f64,
-    /// The phase that took the most, and how long.
+    /// Name of the phase that took the longest in this frame.
     pub phase: &'static str,
+    /// Duration of the slowest phase, in milliseconds.
     pub phase_ms: f64,
 }
 

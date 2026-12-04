@@ -2,7 +2,7 @@
 //! and the microphone with a level meter.
 //!
 //! A [`Video`] is a handle made once and kept in the app's state, as a [`Picture`](crate::Picture)
-//! is; [`video`](crate::video) makes the element for it. The first time a view shows it the
+//! is; [`video`] makes the element for it. The first time a view shows it the
 //! runtime opens it with the system's decoder (AVFoundation on macOS, Media Foundation on
 //! Windows, the page's `<video>` on the web; Linux has none and the video is `Failed` with that
 //! said) and the element draws each frame as it arrives: on macOS the frame stays where the
@@ -27,7 +27,7 @@
 //!
 //! A runtime with no window has no system behind it: its videos are colour bars, its sounds keep
 //! time and its microphone hears what the test says, all on the runtime's clock
-//! ([`Runtime::fake_media`](crate::Runtime::fake_media)).
+//! ([`RuntimeCore::fake_media`](crate::RuntimeCore::fake_media)).
 
 mod element;
 mod player;
@@ -163,6 +163,7 @@ pub enum Phase {
     Loading,
     /// Ready, and not playing: at the start, or where it was paused.
     Paused,
+    /// Currently playing.
     Playing,
     /// Played to its end and stopped there; `play` starts it again.
     Ended,
@@ -173,6 +174,7 @@ pub enum Phase {
 /// What the runtime knows of a video (`Cx::video`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct VideoState {
+    /// Current playback phase of the video.
     pub phase: Phase,
     /// Seconds from the start.
     pub position: f64,
@@ -182,7 +184,9 @@ pub struct VideoState {
     pub size: Option<(u32, u32)>,
     /// 0 to 1.
     pub volume: f32,
+    /// Whether audio output is muted.
     pub muted: bool,
+    /// Whether playback restarts automatically at the end.
     pub looping: bool,
     /// The caption tracks there are: the file's own, then the app's.
     pub captions: Vec<CaptionTrack>,
@@ -214,6 +218,7 @@ impl VideoState {
         }
     }
 
+    /// Returns whether the video is currently playing.
     pub fn is_playing(&self) -> bool {
         self.phase == Phase::Playing
     }
@@ -255,10 +260,12 @@ impl Sound {
         }
     }
 
+    /// Creates a sound handle backed by a file path.
     pub fn from_file(path: impl AsRef<Path>) -> Sound {
         Sound::new(Source::File(path.as_ref().to_path_buf()))
     }
 
+    /// Creates a sound handle backed by a URL.
     pub fn from_url(url: impl Into<String>) -> Sound {
         Sound::new(Source::Url(url.into()))
     }
@@ -279,6 +286,7 @@ impl Sound {
 pub enum SoundPhase {
     /// Not opened, or stopped.
     Idle,
+    /// Currently playing.
     Playing,
     /// It could not be opened or played: `SoundState::error` says why.
     Failed,
@@ -287,12 +295,17 @@ pub enum SoundPhase {
 /// What the runtime knows of a sound (`Cx::sound`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct SoundState {
+    /// Current playback phase of the sound.
     pub phase: SoundPhase,
     /// Seconds from the start of the sound.
     pub position: f64,
+    /// Total duration in seconds, once known.
     pub duration: Option<f64>,
+    /// Volume level from 0 to 1.
     pub volume: f32,
+    /// Whether playback loops automatically.
     pub looping: bool,
+    /// Error message when playback failed.
     pub error: Option<String>,
 }
 

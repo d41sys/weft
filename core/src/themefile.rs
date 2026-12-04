@@ -51,6 +51,7 @@ pub(crate) type Tuning = BTreeMap<String, Tuned>;
 pub struct ThemeFileError {
     /// Counted from 1; 0 when the file could not be read at all.
     pub line: usize,
+    /// Description of the parse or I/O error.
     pub message: String,
 }
 

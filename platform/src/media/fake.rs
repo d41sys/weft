@@ -17,17 +17,24 @@ use super::{
 /// One caption track of the clip: its name, and the cues as (from, to, words).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Captions {
+    /// Display name of the caption track.
     pub label: String,
+    /// Optional language tag such as `"en"`.
     pub language: Option<String>,
+    /// Timed caption cues as `(start_seconds, end_seconds, text)`.
     pub cues: Vec<(f64, f64, String)>,
 }
 
 /// What every video the fake opens is.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Clip {
+    /// Total duration of the synthetic clip in seconds.
     pub duration: f64,
+    /// Frame dimensions in pixels `(width, height)`.
     pub size: (u32, u32),
+    /// Frame rate of the synthetic clip in frames per second.
     pub fps: f64,
+    /// Caption tracks available on the synthetic clip.
     pub captions: Vec<Captions>,
 }
 

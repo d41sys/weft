@@ -39,9 +39,12 @@ const BACKGROUND_RADIUS: f32 = 4.0;
 /// monospace one (`Type::family_mono`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Family {
+    /// Default UI text font family.
     #[default]
     Text,
+    /// Serif font family.
     Serif,
+    /// Monospace font family.
     Mono,
 }
 
@@ -187,6 +190,7 @@ impl Span {
         self
     }
 
+    /// Renders this run in italics.
     pub fn italic(mut self) -> Self {
         self.italic = true;
         self

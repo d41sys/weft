@@ -6,9 +6,7 @@
 use weft::{Align, Color, Cx, El, Inset, Material, Theme, Window, col, el, row, text};
 
 /// What the chrome window keeps.
-pub struct Chrome {
-    pub clicks: u32,
-}
+pub struct Chrome;
 
 /// A window of the system's colours: the traffic lights are drawn for the preview only.
 pub fn frame<S: 'static>(t: &Theme, inset: Inset, lights: bool, size: (f32, f32)) -> El<S> {
@@ -78,7 +76,7 @@ fn view(_: &Chrome, cx: &Cx) -> El<Chrome> {
 /// The window, not open yet: centred, kept from getting small, remembered between runs, with the
 /// sidebar's material under it.
 pub fn window() -> Window<Chrome> {
-    Window::new("Chrome", (560.0, 320.0), Chrome { clicks: 0 }, view)
+    Window::new("Chrome", (560.0, 320.0), Chrome, view)
         .full_size_content()
         .centered()
         .min_size(420.0, 260.0)

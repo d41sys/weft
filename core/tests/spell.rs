@@ -9,9 +9,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, ThreadId};
 
-use weft::script::{self, Options};
-use weft::{Color, Cx, El, KeyEvent, Mods, Runtime, SPELL_PAUSE, Speller, WordList};
-use weft::{col, text_area, text_field};
+use weft_core::script::{self, Options};
+use weft_core::{Color, Cx, El, KeyEvent, Mods, Runtime, SPELL_PAUSE, Speller, WordList};
+use weft_core::{col, text_area, text_field};
 use weft_gfx::{Cmd, Paint};
 use weft_platform::Scene;
 

@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use weft::{
+use weft_core::{
     Align, Cx, El, FindOptions, FindStatus, KeyEvent, Rect, Runtime, col, list, row, text,
     text_field,
 };

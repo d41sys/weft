@@ -3405,24 +3405,9 @@ checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 name = "weft"
 version = "0.1.0"
 dependencies = [
- "accesskit",
- "gif",
- "image-webp",
- "png",
- "resvg",
- "serde_json",
- "taffy",
- "unicode-normalization",
- "unicode-segmentation",
- "weft-anim",
- "weft-base",
- "weft-catalog",
- "weft-edit",
- "weft-gfx",
- "weft-platform",
- "weft-text",
- "zeroize",
- "zune-jpeg",
+ "weft-core",
+ "weft-kit",
+ "weft-md",
 ]
 
 [[package]]
@@ -3441,6 +3426,34 @@ name = "weft-catalog"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "weft-cli"
+version = "0.1.0"
+
+[[package]]
+name = "weft-core"
+version = "0.1.0"
+dependencies = [
+ "accesskit",
+ "gif",
+ "image-webp",
+ "png",
+ "resvg",
+ "serde_json",
+ "taffy",
+ "unicode-normalization",
+ "unicode-segmentation",
+ "weft-anim",
+ "weft-base",
+ "weft-catalog",
+ "weft-edit",
+ "weft-gfx",
+ "weft-platform",
+ "weft-text",
+ "zeroize",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -3475,12 +3488,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft-hello"
+version = "0.1.0"
+dependencies = [
+ "weft",
+]
+
+[[package]]
 name = "weft-kit"
 version = "0.1.0"
 dependencies = [
  "accesskit",
  "serde_json",
- "weft",
+ "weft-core",
  "weft-gfx",
  "weft-md",
 ]
@@ -3492,7 +3512,7 @@ dependencies = [
  "accesskit",
  "pulldown-cmark",
  "serde_json",
- "weft",
+ "weft-core",
  "weft-gfx",
 ]
 

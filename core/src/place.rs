@@ -48,6 +48,7 @@ impl Side {
         matches!(self, Side::Bottom | Side::Top)
     }
 
+    /// Returns the lowercase side name string.
     pub fn as_str(self) -> &'static str {
         match self {
             Side::Start => "start",
@@ -67,6 +68,7 @@ pub enum Cross {
     /// placement is right to left, top edges beside).
     #[default]
     Start,
+    /// Centered along the anchor's edge.
     Center,
     /// Its end edge on the anchor's.
     End,
@@ -76,7 +78,9 @@ pub enum Cross {
 /// leaves around itself.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Placement {
+    /// Preferred side of the anchor on which to place the overlay.
     pub side: Side,
+    /// Alignment along the anchor's edge.
     pub cross: Cross,
     /// Space between the anchor and the overlay, in px.
     pub gap: f32,
@@ -99,21 +103,25 @@ impl Default for Placement {
 }
 
 impl Placement {
+    /// Sets the preferred side of the anchor.
     pub fn side(mut self, side: Side) -> Placement {
         self.side = side;
         self
     }
 
+    /// Sets the alignment along the anchor's edge.
     pub fn cross(mut self, cross: Cross) -> Placement {
         self.cross = cross;
         self
     }
 
+    /// Sets the gap between the anchor and overlay, in logical px.
     pub fn gap(mut self, gap: f32) -> Placement {
         self.gap = gap;
         self
     }
 
+    /// Sets the minimum margin from the window edge, in logical px.
     pub fn margin(mut self, margin: f32) -> Placement {
         self.margin = margin;
         self

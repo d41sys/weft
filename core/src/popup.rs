@@ -82,6 +82,7 @@ pub struct MenuItem<S> {
 }
 
 impl<S> MenuItem<S> {
+    /// Creates a menu item with the given label.
     pub fn new(label: impl Into<String>) -> MenuItem<S> {
         MenuItem {
             raw: RawMenuItem::new(label),
@@ -170,6 +171,7 @@ impl<S: 'static> MenuItem<S> {
         self.on_press_with(move |s, _| handler(s))
     }
 
+    /// Runs when the item is pressed, receiving both application state and [`Act`].
     pub fn on_press_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> MenuItem<S> {
         self.raw.on_press = Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
         self
@@ -506,6 +508,7 @@ enum SelectKind {
 }
 
 impl SelectOption {
+    /// Creates a selectable option with the given label.
     pub fn new(label: impl Into<String>) -> SelectOption {
         SelectOption {
             label: label.into(),
@@ -563,8 +566,27 @@ impl From<&String> for SelectOption {
     }
 }
 
+/// Current selection and open state passed to [`select`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SelectState {
+    /// Index of the currently chosen option, if any.
+    pub selected: Option<usize>,
+    /// Whether the options list popup is currently open.
+    pub open: bool,
+}
+
+impl SelectState {
+    /// Creates a [`SelectState`] from the chosen option index and open flag.
+    pub fn new(selected: Option<usize>, open: bool) -> Self {
+        Self { selected, open }
+    }
+}
+
+type ToggleFn<S> = Rc<dyn Fn(&mut S, bool)>;
+type ChooseFn<S> = Rc<dyn Fn(&mut S, usize)>;
+
 /// A select: a button that shows the chosen option and opens a list of the `options` against
-/// itself. `open` is whether the list is open, and `selected` the position of the chosen one.
+/// itself. `state` carries whether the list is open and the position of the chosen option.
 /// `on_open` is called with the state to go to: when the button is pressed, and when the list
 /// closes by Escape or a press outside; `on_choose` with the position of the option pressed
 /// (the list is closed too). Arrow keys on the button open it; in the list they move through
@@ -575,16 +597,16 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
     key: impl Into<Key>,
     placeholder: &str,
     options: impl IntoIterator<Item = O>,
-    selected: Option<usize>,
-    open: bool,
+    state: SelectState,
     on_open: impl Fn(&mut S, bool) + 'static,
     on_choose: impl Fn(&mut S, usize) + 'static,
 ) -> El<S> {
+    let SelectState { selected, open } = state;
     let t = cx.theme();
     let key: Key = key.into();
     let options: Vec<SelectOption> = options.into_iter().map(Into::into).collect();
-    let on_open: Rc<dyn Fn(&mut S, bool)> = Rc::new(on_open);
-    let on_choose: Rc<dyn Fn(&mut S, usize)> = Rc::new(on_choose);
+    let on_open: ToggleFn<S> = Rc::new(on_open);
+    let on_choose: ChooseFn<S> = Rc::new(on_choose);
     let shown = selected
         .and_then(|i| options.get(i))
         .map(|o| o.label.as_str());

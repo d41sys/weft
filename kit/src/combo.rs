@@ -35,6 +35,7 @@ pub struct ComboModel {
 }
 
 impl ComboModel {
+    /// Creates a closed combobox model initialised with `text`.
     pub fn new(text: impl Into<String>) -> ComboModel {
         ComboModel {
             text: text.into(),
@@ -43,14 +44,17 @@ impl ComboModel {
         }
     }
 
+    /// Current text in the input field.
     pub fn text(&self) -> &str {
         &self.text
     }
 
+    /// Returns `true` when the suggestion list is open.
     pub fn is_open(&self) -> bool {
         self.open
     }
 
+    /// Updates the model state from a combobox event.
     pub fn apply(&mut self, ev: ComboEvent) {
         match ev {
             ComboEvent::Edit(text) => {
@@ -125,31 +129,37 @@ impl<S: 'static> Combobox<S> {
         }
     }
 
+    /// Sets the current input text.
     pub fn text(mut self, text: &str) -> Self {
         self.text = text.to_string();
         self
     }
 
+    /// Sets whether the suggestion list is open.
     pub fn open(mut self, open: bool) -> Self {
         self.open = open;
         self
     }
 
+    /// Sets the highlighted suggestion index within the filtered list.
     pub fn active(mut self, active: Option<usize>) -> Self {
         self.active = active;
         self
     }
 
+    /// Sets placeholder text shown when the field is empty.
     pub fn placeholder(mut self, words: impl Into<String>) -> Self {
         self.placeholder = Some(words.into());
         self
     }
 
+    /// Disables the combobox when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Sets the handler called for combobox events.
     pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, ComboEvent) + 'static) -> Self {
         self.on_event = Some(Rc::new(f));
         self
@@ -163,6 +173,7 @@ impl<S: 'static> Combobox<S> {
             .on_event(move |s, _, ev| get(s).apply(ev))
     }
 
+    /// Builds the combobox element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

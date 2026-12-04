@@ -135,6 +135,7 @@ impl Icon {
         })))
     }
 
+    /// Returns the icon's name.
     pub fn name(&self) -> &str {
         &self.0.name
     }
@@ -380,6 +381,7 @@ impl IconEl {
         self
     }
 
+    /// Assigns a stable key to the resulting icon element.
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.key = Some(key.into());
         self
@@ -506,7 +508,10 @@ macro_rules! builtins {
         /// The icons that come with weft: stroked 24 by 24 drawings, 2 wide with round ends.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Builtin {
-            $($variant),*
+            $(
+                #[doc = concat!("The `", $name, "` built-in icon.")]
+                $variant
+            ),*
         }
 
         impl Builtin {

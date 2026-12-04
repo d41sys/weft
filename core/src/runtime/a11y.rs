@@ -947,6 +947,7 @@ impl RuntimeCore {
         }
     }
 
+    /// Returns whether an assistive technology client is currently attached.
     pub fn a11y_active(&self) -> bool {
         self.a11y.active
     }

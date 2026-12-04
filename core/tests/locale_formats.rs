@@ -1,6 +1,6 @@
 //! How a few languages write numbers, dates and lists: each against what its speakers write.
 
-use weft::{Date, Formats, ListKind};
+use weft_core::{Date, Formats, ListKind};
 
 fn f(tag: &str) -> Formats {
     let f = Formats::for_locale(tag);

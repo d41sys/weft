@@ -2,7 +2,7 @@
 //! as the state changes, what choosing an item runs, how the Edit items reach the field that has
 //! the focus, what the host is given and when, and the status item.
 
-use weft::{
+use weft_core::{
     Act, AppRequest, Color, Command, Cx, EditCommand, El, Lifetime, Menu, MenuBar, Runtime,
     Shortcuts, Standard, Strings, Tray, col, text, text_field,
 };
@@ -397,11 +397,11 @@ fn an_edit_with_no_menu_is_the_same_as_the_key() {
         focus(rt, "name");
         rt.type_text("one two");
     }
-    keys.key_down(&weft::KeyEvent::new("a").cmd());
-    keys.key_down(&weft::KeyEvent::new("x").cmd());
-    keys.key_down(&weft::KeyEvent::new("v").cmd());
-    keys.key_down(&weft::KeyEvent::new("v").cmd());
-    keys.key_down(&weft::KeyEvent::new("z").cmd());
+    keys.key_down(&weft_core::KeyEvent::new("a").cmd());
+    keys.key_down(&weft_core::KeyEvent::new("x").cmd());
+    keys.key_down(&weft_core::KeyEvent::new("v").cmd());
+    keys.key_down(&weft_core::KeyEvent::new("v").cmd());
+    keys.key_down(&weft_core::KeyEvent::new("z").cmd());
     for item in ["Select All", "Cut", "Paste", "Paste", "Undo"] {
         assert!(menu.press_menu(&["Edit", item]), "{item}");
     }
@@ -654,18 +654,18 @@ fn the_application_runs_with_its_last_window_unless_the_runtime_says_otherwise()
 #[test]
 fn a_handler_asks_for_a_window_to_be_brought_forward() {
     let mut rt = runtime();
-    let other = weft::WindowId(7);
+    let other = weft_core::WindowId(7);
     rt.update(|_, a| {
         a.bring_window_forward(other);
         a.show_main_window();
-        a.bring_window_forward(weft::WindowId::MAIN);
+        a.bring_window_forward(weft_core::WindowId::MAIN);
     });
     assert_eq!(
         rt.take_app_requests(),
         [
             AppRequest::BringForward(other),
             AppRequest::ShowMain,
-            AppRequest::BringForward(weft::WindowId::MAIN),
+            AppRequest::BringForward(weft_core::WindowId::MAIN),
         ]
     );
 }

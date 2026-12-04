@@ -2,11 +2,13 @@
 //! what a copy writes, and what is refused. The system's pasteboard is not touched; the runtime
 //! keeps the item in memory.
 
-use weft::script::{self, Options};
-use weft::{
+use weft_core::script::{self, Options};
+use weft_core::{
     Act, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, Color, Cx, El, ImageFormat, KeyEvent,
     Runtime, col, el, text, text_area, text_field,
 };
+
+type PastedItem = (Option<(ImageFormat, usize)>, Vec<String>);
 
 #[derive(Default)]
 struct Ui {
@@ -15,7 +17,7 @@ struct Ui {
     plain: String,
     changes: u32,
     /// What `on_paste` of `line` got: image bytes, files.
-    pasted: Vec<(Option<(ImageFormat, usize)>, Vec<String>)>,
+    pasted: Vec<PastedItem>,
 }
 
 fn view(s: &Ui, _: &Cx) -> El<Ui> {

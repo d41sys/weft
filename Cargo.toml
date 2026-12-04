@@ -11,6 +11,9 @@ members = [
     "core",
     "md",
     "kit",
+    "weft",
+    "cli",
+    "examples/hello",
     "gallery",
     "mobile",
 ]
@@ -25,13 +28,10 @@ repository = "https://github.com/d41sys/weft"
 lto = "thin"
 strip = "symbols"
 
-# Style lints the code does not follow yet; each is removed here when its places are fixed.
+[workspace.lints.rust]
+missing_docs = "warn"
+
 [workspace.lints.clippy]
-wrong_self_convention = "allow"
-needless_range_loop = "allow"
-type_complexity = "allow"
-too_many_arguments = "allow"
-neg_cmp_op_on_partial_ord = "allow"
 
 [workspace.dependencies]
 weft-base = { path = "base" }
@@ -41,7 +41,8 @@ weft-gfx = { path = "gfx" }
 weft-anim = { path = "anim" }
 weft-edit = { path = "edit" }
 weft-platform = { path = "platform" }
-weft = { path = "core" }
+weft-core = { path = "core" }
+weft = { path = "weft" }
 weft-md = { path = "md" }
 weft-kit = { path = "kit" }
 

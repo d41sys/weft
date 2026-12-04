@@ -53,34 +53,58 @@ pub enum WindowPlace {
     /// screen's usable area, each from 0 to 1 from the left and from the top: `(0.5, 0.5)` is the
     /// middle, `(0.5, 0.3)` is above it, where a launcher sits. The window is kept inside the
     /// area.
-    PointerScreen { x: f32, y: f32 },
+    PointerScreen {
+        /// Horizontal fraction across the usable screen area, from 0 (left) to 1 (right).
+        x: f32,
+        /// Vertical fraction down the usable screen area, from 0 (top) to 1 (bottom).
+        y: f32,
+    },
     /// On the screen the pointer is on, with the `anchor` point of the window (its top edge
     /// and middle, say) at `x` and `y` of the screen's usable area, each from 0 to 1 from the
     /// left and from the top. A launcher whose top edge is a sixth of the way down, in the
     /// middle of the width, is `anchor: Anchor::TOP, x: 0.5, y: 1.0 / 6.0`. The window is kept
     /// inside the area.
-    PointerScreenAnchored { anchor: Anchor, x: f32, y: f32 },
+    PointerScreenAnchored {
+        /// Point on the window aligned to `(x, y)`.
+        anchor: Anchor,
+        /// Horizontal fraction across the usable screen area, from 0 (left) to 1 (right).
+        x: f32,
+        /// Vertical fraction down the usable screen area, from 0 (top) to 1 (bottom).
+        y: f32,
+    },
 }
 
 /// A point of a window, as fractions of its size from the left and from the top: `(0, 0)` is its
 /// top left corner, `(0.5, 0)` the middle of its top edge, `(0.5, 0.5)` its middle.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Anchor {
+    /// Horizontal fraction of window width from left (0) to right (1).
     pub x: f32,
+    /// Vertical fraction of window height from top (0) to bottom (1).
     pub y: f32,
 }
 
 impl Anchor {
+    /// Center of the window `(0.5, 0.5)`.
     pub const CENTER: Anchor = Anchor { x: 0.5, y: 0.5 };
+    /// Middle of the top edge `(0.5, 0.0)`.
     pub const TOP: Anchor = Anchor { x: 0.5, y: 0.0 };
+    /// Middle of the bottom edge `(0.5, 1.0)`.
     pub const BOTTOM: Anchor = Anchor { x: 0.5, y: 1.0 };
+    /// Middle of the left edge `(0.0, 0.5)`.
     pub const LEFT: Anchor = Anchor { x: 0.0, y: 0.5 };
+    /// Middle of the right edge `(1.0, 0.5)`.
     pub const RIGHT: Anchor = Anchor { x: 1.0, y: 0.5 };
+    /// Top-left corner `(0.0, 0.0)`.
     pub const TOP_LEFT: Anchor = Anchor { x: 0.0, y: 0.0 };
+    /// Top-right corner `(1.0, 0.0)`.
     pub const TOP_RIGHT: Anchor = Anchor { x: 1.0, y: 0.0 };
+    /// Bottom-left corner `(0.0, 1.0)`.
     pub const BOTTOM_LEFT: Anchor = Anchor { x: 0.0, y: 1.0 };
+    /// Bottom-right corner `(1.0, 1.0)`.
     pub const BOTTOM_RIGHT: Anchor = Anchor { x: 1.0, y: 1.0 };
 
+    /// Creates an anchor from fractional coordinates `(x, y)`.
     pub const fn new(x: f32, y: f32) -> Anchor {
         Anchor { x, y }
     }
@@ -95,6 +119,7 @@ pub struct WindowOptions {
     pub edited: bool,
     /// Image shown for the running application.
     pub app_icon: Option<RgbaImage>,
+    /// Stacking level relative to other windows.
     pub level: WindowLevel,
     /// No title bar, no buttons, no border.
     pub borderless: bool,
@@ -102,7 +127,9 @@ pub struct WindowOptions {
     /// not (a panel) still takes the keys when it is clicked or shown, and leaves the windows
     /// of other programs where they are.
     pub activating: bool,
+    /// Initial placement strategy when the window opens.
     pub place: WindowPlace,
+    /// Whether the user can resize the window.
     pub resizable: bool,
     /// How the title bar is drawn (`TitleBar`).
     pub title_bar: TitleBar,
@@ -202,13 +229,18 @@ impl WindowOptions {
 /// screen and whose y goes up.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Area {
+    /// Left edge coordinate.
     pub x: f64,
+    /// Bottom edge coordinate.
     pub y: f64,
+    /// Width of the area.
     pub w: f64,
+    /// Height of the area.
     pub h: f64,
 }
 
 impl Area {
+    /// Creates an area from origin `(x, y)` and dimensions `(w, h)`.
     pub fn new(x: f64, y: f64, w: f64, h: f64) -> Area {
         Area { x, y, w, h }
     }
@@ -228,7 +260,9 @@ impl Area {
 /// A screen: all of it, and what is left of it below the menu bar and above the Dock.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Screen {
+    /// Full bounds of the screen.
     pub frame: Area,
+    /// Usable screen bounds excluding menu bar and dock/taskbar.
     pub visible: Area,
 }
 

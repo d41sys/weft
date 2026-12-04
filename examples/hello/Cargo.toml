@@ -1,0 +1,12 @@
+[package]
+name = "weft-hello"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+weft.workspace = true
+
+[lints]
+workspace = true

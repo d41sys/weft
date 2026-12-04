@@ -33,8 +33,11 @@ pub(crate) const NUDGE: f32 = 48.0;
 /// from the middle of the element, in logical px.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ZoomView {
+    /// Current zoom scale factor (`1.0` fits the element).
     pub scale: f32,
+    /// Horizontal pan offset from center, in logical px.
     pub x: f32,
+    /// Vertical pan offset from center, in logical px.
     pub y: f32,
 }
 
@@ -128,7 +131,7 @@ impl ZoomSpec {
 /// on it once it has the focus or the pointer is over it.
 ///
 /// ```
-/// use weft::{Picture, picture_view};
+/// use weft_core::{Picture, picture_view};
 ///
 /// let photo = Picture::from_file("holiday.jpg");
 /// let _view = picture_view::<()>(&photo)

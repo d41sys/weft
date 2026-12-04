@@ -15,7 +15,9 @@ pub use weft_platform::{OpenOptions, SaveOptions};
 /// Which panel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PanelKind {
+    /// A system open-file panel.
     Open,
+    /// A system save-file panel.
     Save,
 }
 
@@ -34,11 +36,14 @@ pub enum FileAction {
 /// What a panel was asked for.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PanelOptions {
+    /// Options for an open-file panel.
     Open(OpenOptions),
+    /// Options for a save-file panel.
     Save(SaveOptions),
 }
 
 impl PanelOptions {
+    /// Returns whether these options are for an open or save panel.
     pub fn kind(&self) -> PanelKind {
         match self {
             PanelOptions::Open(_) => PanelKind::Open,
@@ -52,6 +57,7 @@ impl PanelOptions {
 pub struct PanelRequest {
     /// What the handler that asked called it.
     pub tag: String,
+    /// Options configuring the requested panel.
     pub options: PanelOptions,
 }
 
@@ -60,6 +66,7 @@ pub struct PanelRequest {
 pub struct FileChoice {
     /// The tag the panel was asked for with.
     pub tag: String,
+    /// Whether this choice came from an open or save panel.
     pub kind: PanelKind,
     /// What was chosen: one or more files or folders for an open panel, the one place for a
     /// save panel. Empty when the person cancelled.

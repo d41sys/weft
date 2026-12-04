@@ -74,6 +74,7 @@ pub struct WordList {
 }
 
 impl WordList {
+    /// Creates an empty word list spell checker.
     pub fn new() -> WordList {
         WordList::default()
     }
@@ -167,8 +168,8 @@ impl Speller for WordList {
 fn distance(a: &[char], b: &[char]) -> usize {
     let w = b.len() + 1;
     let mut d = vec![0usize; (a.len() + 1) * w];
-    for j in 0..w {
-        d[j] = j;
+    for (j, cell) in d.iter_mut().enumerate().take(w) {
+        *cell = j;
     }
     for i in 1..=a.len() {
         d[i * w] = i;

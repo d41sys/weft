@@ -35,16 +35,19 @@ impl Badge {
         }
     }
 
+    /// Sets the semantic tone of the badge.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
         self
     }
 
+    /// Sets an element key for the badge.
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.key = Some(key.into());
         self
     }
 
+    /// Builds the badge element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let mut b = if self.dot {
@@ -88,6 +91,7 @@ pub struct Avatar {
 }
 
 impl Avatar {
+    /// Creates an avatar with accessible `label` and fallback `initials`.
     pub fn new(label: impl Into<String>, initials: impl Into<String>) -> Avatar {
         Avatar {
             label: label.into(),
@@ -99,11 +103,13 @@ impl Avatar {
         }
     }
 
+    /// Sets the diameter in pixels (clamped to at least 12).
     pub fn size(mut self, px: f32) -> Self {
         self.size = px.max(12.0);
         self
     }
 
+    /// Sets the image shown instead of initials.
     pub fn picture(mut self, picture: Picture) -> Self {
         self.picture = Some(picture);
         self
@@ -115,11 +121,13 @@ impl Avatar {
         self
     }
 
+    /// Sets an element key for the avatar.
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.key = Some(key.into());
         self
     }
 
+    /// Builds the avatar element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

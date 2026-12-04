@@ -36,36 +36,52 @@ use crate::gpu::{DataTex, Gpu, GrowBuf, Pool, StagingPool};
 use crate::masks::Masks;
 use crate::plan::{Bind, IRect, Planner, Scratch, Step};
 
+/// One color stop in a gradient.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GradientStop {
     /// 0..=1.
     pub offset: f32,
+    /// Stop color.
     pub color: Color,
 }
 
+/// Fill or stroke paint: a solid color or a gradient.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Paint {
+    /// Uniform solid color.
     Solid(Color),
     /// Stops along `start` → `end` (same space as the shape). `repeat` tiles the stops.
     Linear {
+        /// Starting point of the gradient line.
         start: Point,
+        /// Ending point of the gradient line.
         end: Point,
+        /// Color stops ordered by offset.
         stops: Arc<[GradientStop]>,
+        /// Whether the gradient repeats beyond `0..=1`.
         repeat: bool,
     },
     /// Elliptical: `radius` per axis.
     Radial {
+        /// Center point of the ellipse.
         center: Point,
+        /// Horizontal and vertical radii.
         radius: Size,
+        /// Color stops ordered by offset.
         stops: Arc<[GradientStop]>,
+        /// Whether the gradient repeats beyond `0..=1`.
         repeat: bool,
     },
     /// Round `center`: the stops run once around it, clockwise, from the direction `start`
     /// radians clockwise from straight up. `repeat` tiles the stops within the turn.
     Conic {
+        /// Center point of the sweep.
         center: Point,
+        /// Starting angle in radians clockwise from straight up.
         start: f32,
+        /// Color stops ordered by offset.
         stops: Arc<[GradientStop]>,
+        /// Whether the gradient repeats within the full turn.
         repeat: bool,
     },
 }
@@ -73,22 +89,30 @@ pub enum Paint {
 /// How the inside of a path is drawn.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PathFill {
+    /// Paint used to fill the interior.
     pub paint: Paint,
+    /// Winding rule determining which regions are inside.
     pub rule: FillRule,
 }
 
 /// How the line of a path is drawn.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PathStroke {
+    /// Paint used to draw the stroke.
     pub paint: Paint,
+    /// Stroke geometry parameters (width, cap, join, dashes, trim).
     pub stroke: Stroke,
 }
 
+/// Visual style of a box border.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum BorderKind {
+    /// Continuous solid line.
     #[default]
     Solid,
+    /// Repeated rectangular dashes.
     Dashed,
+    /// Repeated circular dots.
     Dotted,
 }
 
@@ -112,8 +136,11 @@ pub trait NativeTexture: std::fmt::Debug + Send + Sync {
 /// caches the GPU texture by it and drops it when unused for a while.
 #[derive(Debug)]
 pub struct ImageData {
+    /// Unique identifier assigned when this image was created.
     pub id: u64,
+    /// Image width in pixels.
     pub width: u32,
+    /// Image height in pixels.
     pub height: u32,
     /// RGBA8, sRGB, premultiplied alpha, rows packed (BGRA8 when `bgra`). Empty for a frame
     /// that is `native`.
@@ -138,6 +165,7 @@ impl PartialEq for ImageData {
 static NEXT_IMAGE: AtomicU64 = AtomicU64::new(1);
 
 impl ImageData {
+    /// Creates an RGBA8 premultiplied image with a fresh unique `id`.
     pub fn new(width: u32, height: u32, rgba: Vec<u8>) -> Arc<ImageData> {
         Arc::new(ImageData {
             id: NEXT_IMAGE.fetch_add(1, Ordering::Relaxed),
@@ -208,12 +236,17 @@ pub struct Layer {
     pub id: u64,
     /// The layer's extent in the parent space, before `transform`.
     pub bounds: Rect,
+    /// Corner radii applied when clipping the backdrop copy.
     pub radii: Radii,
+    /// Group opacity multiplier (`0.0..=1.0`).
     pub opacity: f32,
     /// Applied to the content (already includes the transform origin).
     pub transform: Transform,
+    /// Blend mode used when compositing this layer onto its parent.
     pub blend: BlendMode,
+    /// Filter chain applied to the layer's rendered content.
     pub filters: Vec<Filter>,
+    /// Filter chain applied to the backdrop behind `bounds`.
     pub backdrop: Vec<Filter>,
 }
 
@@ -221,33 +254,53 @@ pub struct Layer {
 /// enclosing layers (window space when no transformed layer is open).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Cmd {
+    /// A filled rectangle with optional rounded corners.
     Rect {
+        /// Bounding box in logical px.
         rect: Rect,
+        /// Corner radii.
         radii: Radii,
+        /// Fill paint.
         paint: Paint,
     },
+    /// A stroked box border around a rounded rectangle.
     Border {
+        /// Outer border box in logical px.
         rect: Rect,
+        /// Outer corner radii.
         radii: Radii,
+        /// Border thickness per edge.
         widths: Edges<f32>,
+        /// Border color per edge.
         colors: Edges<Color>,
+        /// Solid, dashed, or dotted line style.
         kind: BorderKind,
     },
     /// `rect` is the box casting the shadow; `inset` draws inside it.
     Shadow {
+        /// Reference box casting the shadow.
         rect: Rect,
+        /// Corner radii of the reference box.
         radii: Radii,
+        /// Shadow offset from `rect`.
         offset: Point,
+        /// Blur standard deviation in logical px.
         blur: f32,
+        /// Expansion (or contraction when negative) in logical px.
         spread: f32,
+        /// Shadow color.
         color: Color,
+        /// Whether the shadow is drawn inside the box instead of outside.
         inset: bool,
     },
     /// Glyphs of `layout` with their top-left at `origin`; each glyph takes `colors[glyph.run]`
     /// (the last colour if the run index is out of range).
     Text {
+        /// Top-left position of the text layout.
         origin: Point,
+        /// Laid-out paragraph glyphs.
         layout: Arc<TextLayout>,
+        /// Per-run foreground colors.
         colors: Arc<[Color]>,
     },
     /// Scaled to fill `rect`. With a `tint`, only the image's opacity is used and the pixels take
@@ -256,42 +309,65 @@ pub enum Cmd {
     /// covers as many device pixels as the image has, each device pixel takes the image pixel
     /// under it with no filtering; otherwise the image is resampled.
     Image {
+        /// Destination rectangle in logical px.
         rect: Rect,
+        /// Corner radii clipping the image.
         radii: Radii,
+        /// Source image pixels or native texture.
         image: Arc<ImageData>,
+        /// Opacity multiplier (`0.0..=1.0`).
         opacity: f32,
+        /// Optional tint color overriding the image's RGB channels.
         tint: Option<Color>,
+        /// Whether to sample 1:1 without filtering when pixel dimensions match.
         exact: bool,
     },
     /// A path filled and/or stroked. The path is in its own space; `transform` takes it to the
     /// space of the commands around (the stroke's width goes with it). The fill is drawn first.
     /// Paints are in the space of the enclosing commands, as a rectangle's are.
     Path {
+        /// Vector outline to render.
         path: Arc<Path>,
+        /// Transform from path space to enclosing command space.
         transform: Transform,
+        /// Optional interior fill.
         fill: Option<PathFill>,
+        /// Optional outline stroke.
         stroke: Option<PathStroke>,
     },
+    /// Pushes a rounded-rectangle clip onto the clip stack.
     PushClip {
+        /// Clip rectangle in logical px.
         rect: Rect,
+        /// Corner radii of the clip region.
         radii: Radii,
     },
+    /// Pops the most recent rounded-rectangle clip.
     PopClip,
     /// Everything up to the matching `PopPathClip` is seen only inside the path (outside it,
     /// with `invert`), edges anti-aliased like a path's own.
     PushPathClip {
+        /// Vector outline defining the clip mask.
         path: Arc<Path>,
+        /// Transform from path space to enclosing command space.
         transform: Transform,
+        /// Winding rule for the clip outline.
         rule: FillRule,
+        /// When `true`, keeps pixels outside the path instead of inside.
         invert: bool,
     },
+    /// Pops the most recent path clip.
     PopPathClip,
+    /// Opens an offscreen compositing layer.
     PushLayer(Layer),
+    /// Closes and composites the most recent layer.
     PopLayer,
 }
 
+/// Complete list of drawing commands for one frame.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DisplayList {
+    /// Ordered drawing commands to execute.
     pub cmds: Vec<Cmd>,
     /// The window's background; transparent windows use `Color::TRANSPARENT`.
     pub clear: Color,
@@ -301,13 +377,20 @@ pub struct DisplayList {
     pub scale: f32,
 }
 
+/// Rendering statistics collected for the most recent frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct FrameStats {
+    /// Total commands in the display list.
     pub cmds: u32,
+    /// Number of GPU draw calls issued.
     pub draw_calls: u32,
+    /// Number of offscreen compositing layers rendered.
     pub layers: u32,
+    /// Number of layers that used backdrop filters.
     pub backdrops: u32,
+    /// Number of glyphs emitted during the frame.
     pub glyphs: u32,
+    /// Number of allocated glyph atlas pages.
     pub atlas_pages: u32,
     /// The logical rect that holds everything redrawn this frame; `None` = nothing changed.
     pub damage: Option<Rect>,
@@ -320,14 +403,17 @@ pub struct FrameStats {
 /// What a `Renderer` holds on the GPU (see `Renderer::usage`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GpuUse {
-    /// Layer textures held (the retained frame's too), and their bytes.
+    /// Layer textures held (the retained frame's too).
     pub pool_textures: u32,
+    /// Total GPU memory in bytes for pooled layer textures.
     pub pool_bytes: u64,
-    /// Pages of the glyph atlas, and their bytes.
+    /// Pages of the glyph atlas.
     pub atlas_pages: u32,
+    /// Total GPU memory in bytes for glyph atlas pages.
     pub atlas_bytes: u64,
-    /// Textures of the pictures drawn, and their bytes.
+    /// Textures of the pictures drawn.
     pub image_textures: u32,
+    /// Total GPU memory in bytes for cached image textures.
     pub image_bytes: u64,
     /// The buffers and tables the draw commands are uploaded in: instances, clips, gradient
     /// stops and passes. They are kept for the next frame, not given back by `release`.
@@ -343,8 +429,10 @@ pub struct GpuUse {
 /// looks the same and one it has not is drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum OutputSpace {
+    /// Standard sRGB output space.
     #[default]
     Srgb,
+    /// Wide-gamut Display P3 output space.
     DisplayP3,
 }
 
@@ -362,9 +450,13 @@ impl OutputSpace {
 /// renderer drew them in (a PNG made of one says which).
 #[derive(Clone, Debug, PartialEq)]
 pub struct RgbaImage {
+    /// Image width in pixels.
     pub width: u32,
+    /// Image height in pixels.
     pub height: u32,
+    /// Packed straight-alpha RGBA8 pixel bytes (`width * height * 4`).
     pub data: Vec<u8>,
+    /// Output color space the pixels were rendered in.
     pub space: OutputSpace,
 }
 
@@ -483,6 +575,7 @@ impl Renderer {
     /// Draws `list` into `target` (`width`×`height` physical px, the `format`
     /// given to `new`). Compares with the previous list and redraws only the
     /// changed area into a retained texture, then copies it to `target`.
+    #[allow(clippy::too_many_arguments)]
     pub fn render(
         &mut self,
         device: &wgpu::Device,
@@ -768,6 +861,7 @@ impl Renderer {
         }
     }
 
+    /// Statistics from the most recently rendered frame.
     pub fn last_stats(&self) -> FrameStats {
         self.stats
     }

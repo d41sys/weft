@@ -24,6 +24,7 @@ enum Screen {
     Row(usize),
 }
 
+/// State of the phone sample app across its list and row detail screens.
 pub struct App {
     screen: Screen,
     /// The note typed on a row's page.
@@ -37,6 +38,7 @@ pub struct App {
 }
 
 impl App {
+    /// Creates the initial app state on the places list screen.
     pub fn new() -> App {
         App {
             screen: Screen::List,

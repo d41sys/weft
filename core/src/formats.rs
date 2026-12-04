@@ -10,7 +10,7 @@
 //! (`Runtime::set_formats`).
 //!
 //! ```
-//! use weft::{Date, Formats, ListKind};
+//! use weft_core::{Date, Formats, ListKind};
 //!
 //! let vi = Formats::for_locale("vi-VN");
 //! assert_eq!(vi.number(1234567.5, 1), "1.234.567,5");
@@ -33,6 +33,7 @@ use crate::locale::data::{self, Data};
 /// A day of the calendar (proleptic Gregorian).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Date {
+    /// Calendar year.
     pub year: i32,
     /// 1 to 12.
     pub month: u8,
@@ -41,6 +42,7 @@ pub struct Date {
 }
 
 impl Date {
+    /// Creates a calendar date from year, month (1..=12), and day (1..=31).
     pub fn new(year: i32, month: u8, day: u8) -> Date {
         Date { year, month, day }
     }

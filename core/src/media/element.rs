@@ -22,7 +22,7 @@ pub(crate) struct VideoSpec {
 /// control bar is the kit's `MediaControls`.
 ///
 /// ```
-/// use weft::{ImageFit, Video, video};
+/// use weft_core::{ImageFit, Video, video};
 ///
 /// let clip = Video::from_file("holiday.mp4").looping(true).muted(true);
 /// let _view = video::<()>(&clip)

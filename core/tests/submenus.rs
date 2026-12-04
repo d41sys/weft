@@ -3,7 +3,7 @@
 //! for by the item pressed. Also the menu's own ways: a press outside it, and the button that
 //! opened it.
 
-use weft::{Color, Cx, Direction, El, KeyEvent, MenuItem, Point, Runtime, col, el, menu};
+use weft_core::{Color, Cx, Direction, El, KeyEvent, MenuItem, Point, Runtime, col, el, menu};
 
 #[derive(Default)]
 struct App {
@@ -103,7 +103,7 @@ fn wait(rt: &mut Runtime<App>, seconds: f32) {
 }
 
 fn delay() -> f32 {
-    weft::Theme::light().motion.submenu_delay
+    weft_core::Theme::light().motion.submenu_delay
 }
 
 #[test]

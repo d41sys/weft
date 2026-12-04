@@ -1,7 +1,7 @@
 //! weft: a screen is a function from the app's state to a tree of elements.
 //!
 //! ```no_run
-//! use weft::{Cx, El, col, text};
+//! use weft_core::{Cx, El, col, text};
 //!
 //! struct Counter(u32);
 //!
@@ -13,7 +13,7 @@
 //! }
 //!
 //! fn main() -> Result<(), String> {
-//!     weft::run("counter", (320.0, 200.0), Counter(0), view)
+//!     weft_core::run("counter", (320.0, 200.0), Counter(0), view)
 //! }
 //! ```
 //!
@@ -182,7 +182,7 @@ pub use motion::{Repeat, Transition};
 pub use nav::Nav;
 pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
-pub use popup::{MenuItem, SelectOption, context_menu, menu, select};
+pub use popup::{MenuItem, SelectOption, SelectState, context_menu, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
 pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime, RuntimeCore};
@@ -821,7 +821,7 @@ pub fn run<S: 'static>(
 /// (`on_key_window`), a speller or an initial scheme.
 ///
 /// ```no_run
-/// use weft::{Cx, El, Theme, col, text};
+/// use weft_core::{Cx, El, Theme, col, text};
 ///
 /// struct Clock(u32);
 ///
@@ -830,7 +830,7 @@ pub fn run<S: 'static>(
 /// }
 ///
 /// fn main() -> Result<(), String> {
-///     weft::run_with("clock", (240.0, 120.0), Clock(0), view, |rt| {
+///     weft_core::run_with("clock", (240.0, 120.0), Clock(0), view, |rt| {
 ///         rt.set_themes(Theme::light(), Theme::dark());
 ///         let proxy = rt.proxy();
 ///         std::thread::spawn(move || loop {

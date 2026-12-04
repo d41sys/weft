@@ -1,7 +1,7 @@
 //! Room inside a box, a different amount on each side (`pad_edges`), and the same amount
 //! (`pad_xy`) as before.
 
-use weft::{Cx, Edges, El, Runtime, col, el};
+use weft_core::{Cx, Edges, El, Runtime, col, el};
 
 struct Boxes;
 

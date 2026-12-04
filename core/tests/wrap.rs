@@ -1,7 +1,7 @@
 //! A wrapping row: children flow to the next line when they do not fit, with a gap between
 //! items and a gap between lines.
 
-use weft::{Color, Cx, El, Rect, Runtime, col, el, row, wrap_row};
+use weft_core::{Color, Cx, El, Rect, Runtime, col, el, row, wrap_row};
 
 struct Page {
     width: f32,

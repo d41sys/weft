@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 
 use serde_json::Value;
-use weft::{
+use weft_core::{
     Cx, Dragged, DropAction, DropEvent, DropKind, DropPayload, DropPhase, El, FileAction, Picture,
     RgbaImage, Runtime, col, el,
 };
@@ -209,9 +209,9 @@ fn a_picture_goes_out_as_a_png_with_a_name_and_an_element_with_nothing_to_carry_
     assert!(rt.take_drag_out().is_none());
     // A page asks what is at a place without a press.
     let (x, y) = centre(&mut rt, "file");
-    assert!(rt.can_drag_out(weft::Point::new(x, y)));
-    assert!(!rt.can_drag_out(weft::Point::new(x, 390.0)));
-    assert!(rt.drag_out_at(weft::Point::new(x, y)).is_some());
+    assert!(rt.can_drag_out(weft_core::Point::new(x, y)));
+    assert!(!rt.can_drag_out(weft_core::Point::new(x, 390.0)));
+    assert!(rt.drag_out_at(weft_core::Point::new(x, y)).is_some());
 }
 
 #[test]

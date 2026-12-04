@@ -33,9 +33,10 @@ fi
 
 echo ""
 echo "=== Building Weft release binaries ==="
+cargo build --offline --release -p weft-hello
 cargo build --offline --release -p weft-gallery --example bench_chat
 cargo build --offline --release -p weft-gallery
-cargo build --offline --release -p weft --example long
+cargo build --offline --release -p weft-core --example long
 
 if [ -d "$RUNE_DIR" ]; then
     echo ""
@@ -60,7 +61,13 @@ root, rune_dir, runs = sys.argv[1], sys.argv[2], int(sys.argv[3])
 
 def run_timed(cmd):
     t0 = time.perf_counter()
-    p = subprocess.run(["/usr/bin/time", "-l", *cmd], capture_output=True, text=True, check=True)
+    p = subprocess.run(
+        ["/usr/bin/time", "-l", *cmd],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=15,
+    )
     dt_ms = (time.perf_counter() - t0) * 1000.0
     rss = peak = 0
     for line in p.stderr.splitlines():
@@ -80,6 +87,9 @@ def bench_launch(name, cmd_fn):
             dt, rss, peak, out = run_timed(cmd_fn(snap))
             if i > 0:
                 rows.append((dt, rss, peak, out))
+        except subprocess.TimeoutExpired:
+            print(f"{name:36s} TIMEOUT (>15s; requires active interactive display)")
+            return
         finally:
             if os.path.exists(snap):
                 os.unlink(snap)
@@ -90,6 +100,7 @@ def bench_launch(name, cmd_fn):
     if rows and rows[0][3].startswith("{"):
         print(f"  sample json: {rows[0][3]}")
 
+bench_launch("weft hello (47-line facade, snap)", lambda s: [f"{root}/target/release/weft-hello", "--snap", s])
 bench_launch("weft bench_chat (6k md, 1520x1600)", lambda _: [f"{root}/target/release/examples/bench_chat", "--rows", "6000", "--first-pixels"])
 bench_launch("weft examples/long (6k rows, snap)", lambda s: [f"{root}/target/release/examples/long", "--rows", "6000", "--snap", s])
 bench_launch("weft gallery (full showcase, snap)", lambda s: [f"{root}/target/release/weft-gallery", "--snap", s])
@@ -121,6 +132,7 @@ import os, shutil, subprocess, sys, tempfile
 
 root, rune_dir = sys.argv[1], sys.argv[2]
 bins = [
+    ("weft hello (47-line facade, stripped)", f"{root}/target/release/weft-hello", False),
     ("weft bench_chat (6k md, stripped)", f"{root}/target/release/examples/bench_chat", False),
     ("weft examples/long (stripped)", f"{root}/target/release/examples/long", False),
     ("weft-gallery (full kit+md, stripped)", f"{root}/target/release/weft-gallery", False),
@@ -171,6 +183,18 @@ def touch_and_time(label, src_path, cmd, env=None):
 env_weft = dict(os.environ)
 env_weft["CARGO_PROFILE_DEV_DEBUG"] = "0"
 touch_and_time(
+    "weft hello (incremental cargo check)",
+    f"{root}/examples/hello/src/main.rs",
+    ["cargo", "check", "--offline", "-p", "weft-hello"],
+    env_weft,
+)
+touch_and_time(
+    "weft hello (incremental dev build)",
+    f"{root}/examples/hello/src/main.rs",
+    ["cargo", "build", "--offline", "-p", "weft-hello"],
+    env_weft,
+)
+touch_and_time(
     "weft bench_chat (incremental cargo check)",
     f"{root}/gallery/examples/bench_chat.rs",
     ["cargo", "check", "--offline", "-p", "weft-gallery", "--example", "bench_chat"],
@@ -183,7 +207,7 @@ touch_and_time(
     env_weft,
 )
 
-if os.path.exists(f"{rune_dir}/examples/hello/src/main.rs"):
+if os.path.exists(f"{rune_dir}/examples/hello/src/main.rs") and not os.environ.get("BENCH_SKIP_RUNE_INC"):
     env_rune = dict(os.environ)
     env_rune["RUSTUP_TOOLCHAIN"] = "stable"
     env_rune["CARGO_PROFILE_DEV_DEBUG"] = "0"
@@ -203,10 +227,12 @@ PY
 
 echo ""
 echo "=== 5. Dependency Closure & Zero-Patch Hygiene ==="
+weft_hello_deps=$(cargo tree -p weft-hello -e normal --prefix none | awk '{print $1, $2}' | sort -u | wc -l | tr -d ' ')
 weft_core_deps=$(cargo tree -p weft -e normal --prefix none | awk '{print $1, $2}' | sort -u | wc -l | tr -d ' ')
 weft_gal_deps=$(cargo tree -p weft-gallery -e normal --prefix none | awk '{print $1, $2}' | sort -u | wc -l | tr -d ' ')
 weft_patches=$(grep -c '^\[patch\.crates-io\]' "$ROOT/Cargo.toml" || true)
-echo "Weft core normal release deps:    $weft_core_deps ([patch.crates-io] sections: $weft_patches)"
+echo "Weft hello normal release deps:   $weft_hello_deps ([patch.crates-io] sections: $weft_patches)"
+echo "Weft facade normal release deps:  $weft_core_deps ([patch.crates-io] sections: $weft_patches)"
 echo "Weft gallery normal release deps: $weft_gal_deps ([patch.crates-io] sections: $weft_patches)"
 if [ -d "$RUNE_DIR" ]; then
     rune_hello_deps=$(RUSTUP_TOOLCHAIN=stable cargo tree --manifest-path "$RUNE_DIR/Cargo.toml" -p hello -e normal --prefix none | awk '{print $1, $2}' | sort -u | wc -l | tr -d ' ')

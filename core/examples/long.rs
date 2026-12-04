@@ -20,11 +20,11 @@
 //! - `open_frame_ms`: the first frame, which also loads the fonts.
 //! - `rows_built`: how many times a row was built in all.
 //!
-//! The other flags are those of `weft::Args` (`--snap`, `--tree`, `--script`, ...).
+//! The other flags are those of `weft_core::Args` (`--snap`, `--tree`, `--script`, ...).
 
 use std::time::Instant;
 
-use weft::{Align, Args, Cx, El, Role, Runtime, Theme, col, el, list, row, text};
+use weft_core::{Align, Args, Cx, El, Role, Runtime, Theme, col, el, list, row, text};
 
 struct Long {
     rows: usize,

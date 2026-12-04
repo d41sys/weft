@@ -5,8 +5,8 @@
 
 use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId, TreeUpdate};
 use serde_json::Value;
-use weft::script::{self, Options};
-use weft::{
+use weft_core::script::{self, Options};
+use weft_core::{
     Autocomplete, Cx, El, KeyEvent, Live, Popup, Role, Runtime, announced, col, el, list, row,
     text, text_field,
 };

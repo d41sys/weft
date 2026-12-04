@@ -1,7 +1,7 @@
 //! Picking elements up and dropping them on others inside the window: where a reorder puts an
 //! item, what shows while it is held, what cancels it, and the keys that do the same.
 
-use weft::{Cx, El, ItemDrop, KeyEvent, Reorder, Runtime, col, el, move_item, row, text};
+use weft_core::{Cx, El, ItemDrop, KeyEvent, Reorder, Runtime, col, el, move_item, row, text};
 
 #[derive(Default)]
 struct App {
@@ -195,7 +195,7 @@ fn the_held_item_follows_the_pointer_and_is_not_under_it() {
             .map(|k| k.as_str()),
         Some("c")
     );
-    assert_eq!(rt.cursor(), weft::Cursor::Grabbing);
+    assert_eq!(rt.cursor(), weft_core::Cursor::Grabbing);
     rt.pointer_up(to.0, to.1);
     assert_eq!(rt.cursor(), Default::default());
 }

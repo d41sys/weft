@@ -25,15 +25,20 @@ pub enum GestureKind {
 /// Which part of a gesture an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GesturePhase {
+    /// The gesture has just started.
     Begin,
+    /// The gesture is in progress with an incremental change.
     Update,
+    /// The gesture has finished or was cancelled.
     End,
 }
 
 /// A step of a gesture, at a place in the window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GestureEvent {
+    /// Kind of gesture represented by this event.
     pub kind: GestureKind,
+    /// Lifecycle phase of the gesture.
     pub phase: GesturePhase,
     /// The pointer (for a trackpad) or the middle between the fingers, in logical px from the
     /// window's top left.
@@ -45,6 +50,7 @@ pub struct GestureEvent {
 }
 
 impl GestureEvent {
+    /// Creates a pinch gesture event at `at` with step factor `scale`.
     pub fn pinch(phase: GesturePhase, at: Point, scale: f32) -> GestureEvent {
         GestureEvent {
             kind: GestureKind::Pinch,
@@ -55,6 +61,7 @@ impl GestureEvent {
         }
     }
 
+    /// Creates a rotation gesture event at `at` with clockwise step `degrees`.
     pub fn rotate(phase: GesturePhase, at: Point, degrees: f32) -> GestureEvent {
         GestureEvent {
             kind: GestureKind::Rotate,
@@ -65,6 +72,7 @@ impl GestureEvent {
         }
     }
 
+    /// Creates a smart-zoom gesture event at `at`.
     pub fn smart_zoom(at: Point) -> GestureEvent {
         GestureEvent {
             kind: GestureKind::SmartZoom,

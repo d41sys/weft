@@ -83,7 +83,12 @@ pub enum PictureState {
     /// Not decoded yet, or not asked for yet (a view that has not shown it).
     Loading,
     /// Decoded, in px.
-    Ready { width: u32, height: u32 },
+    Ready {
+        /// Decoded image width in px.
+        width: u32,
+        /// Decoded image height in px.
+        height: u32,
+    },
     /// It could not be read or decoded; this says why.
     Failed(String),
 }
@@ -213,7 +218,7 @@ pub(crate) struct ImageSpec {
 /// size. `label` is what a screen reader says of it.
 ///
 /// ```
-/// use weft::{ImageFit, Picture, image};
+/// use weft_core::{ImageFit, Picture, image};
 ///
 /// let photo = Picture::from_file("holiday.jpg");
 /// let _thumb = image::<()>(&photo)

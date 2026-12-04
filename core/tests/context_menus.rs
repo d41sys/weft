@@ -1,7 +1,7 @@
 //! The secondary button, the Menu key and Shift+F10: which element hears them, where a menu opens,
 //! and the menu a text field shows by itself.
 
-use weft::{
+use weft_core::{
     ClipboardItem, Color, ContextEvent, Cx, El, MenuItem, Point, Runtime, col, context_menu, el,
     row, text_field,
 };

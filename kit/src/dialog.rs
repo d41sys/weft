@@ -8,15 +8,19 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Rect, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, icon_button, scrim};
+use crate::look::{Action, gentle, icon_button, scrim_for};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Edge {
+    /// Leading (left) edge of the window.
     Left,
+    /// Trailing (right) edge of the window.
     #[default]
     Right,
+    /// Top edge of the window.
     Top,
+    /// Bottom edge of the window.
     Bottom,
 }
 
@@ -38,6 +42,7 @@ pub struct Dialog<S> {
 }
 
 impl<S: 'static> Dialog<S> {
+    /// Creates a modal dialog with the given key and title.
     pub fn new(key: impl Into<Key>, title: impl Into<String>) -> Dialog<S> {
         Dialog {
             key: key.into(),
@@ -52,6 +57,7 @@ impl<S: 'static> Dialog<S> {
         }
     }
 
+    /// Sets the descriptive text shown under the title.
     pub fn description(mut self, words: impl Into<String>) -> Self {
         self.description = Some(words.into());
         self
@@ -69,16 +75,19 @@ impl<S: 'static> Dialog<S> {
         self
     }
 
+    /// Appends a child element to the dialog body.
     pub fn child(mut self, child: El<S>) -> Self {
         self.children.push(child);
         self
     }
 
+    /// Appends multiple child elements to the dialog body.
     pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
         self.children.extend(children);
         self
     }
 
+    /// Sets the key of the element that receives focus when the dialog opens.
     pub fn initial_focus(mut self, key: impl Into<Key>) -> Self {
         self.initial_focus = Some(key.into());
         self
@@ -98,13 +107,14 @@ impl<S: 'static> Dialog<S> {
         let (w, h) = cx.size();
         let key = self.key.as_str().to_string();
         let fade = Motion::ease(t.motion.normal);
+        let spring = gentle(t);
 
         let dim = overlay()
             .key(format!("{key}:scrim"))
             .passive()
             .placement(Placement::default().margin(0.0))
             .size(w, h)
-            .fill(scrim(t))
+            .fill(scrim_for(cx))
             .enter(Transition::fade(fade))
             .exit(Transition::fade(Motion::ease(t.motion.fast)));
 
@@ -155,7 +165,7 @@ impl<S: 'static> Dialog<S> {
                 .w(self.width)
                 .max_w((w - 32.0).max(120.0))
                 .radius(t.radii.large)
-                .enter(Transition::fade(fade).scale(0.97).offset(0.0, 8.0))
+                .enter(Transition::fade(spring).scale(0.97).offset(0.0, 8.0))
                 .exit(Transition::fade(Motion::ease(t.motion.fast))),
             Some(edge) => {
                 let (anchor, side, size, away) = match edge {
@@ -194,7 +204,7 @@ impl<S: 'static> Dialog<S> {
                             .margin(0.0),
                     )
                     .size(size.0, size.1)
-                    .enter(Transition::fade(fade).offset(away.0, away.1))
+                    .enter(Transition::fade(spring).offset(away.0, away.1))
                     .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(away.0, away.1))
             }
         };
@@ -213,6 +223,7 @@ impl<S: 'static> Dialog<S> {
 pub struct Sheet<S>(Dialog<S>);
 
 impl<S: 'static> Sheet<S> {
+    /// Creates a sheet anchored to `edge` with the given key and title.
     pub fn new(key: impl Into<Key>, title: impl Into<String>, edge: Edge) -> Sheet<S> {
         let mut d = Dialog::new(key, title);
         d.edge = Some(edge);
@@ -220,34 +231,42 @@ impl<S: 'static> Sheet<S> {
         Sheet(d)
     }
 
+    /// Sets the descriptive text shown under the title.
     pub fn description(self, words: impl Into<String>) -> Self {
         Sheet(self.0.description(words))
     }
 
+    /// Adds a close button in the corner with accessible `label`.
     pub fn close_label(self, label: impl Into<String>) -> Self {
         Sheet(self.0.close_label(label))
     }
 
+    /// Sets the sheet's width (for left/right) or height (for top/bottom) in pixels.
     pub fn size(self, px: f32) -> Self {
         Sheet(self.0.size(px))
     }
 
+    /// Appends a child element to the sheet body.
     pub fn child(self, child: El<S>) -> Self {
         Sheet(self.0.child(child))
     }
 
+    /// Appends multiple child elements to the sheet body.
     pub fn children(self, children: impl IntoIterator<Item = El<S>>) -> Self {
         Sheet(self.0.children(children))
     }
 
+    /// Sets the key of the element that receives focus when the sheet opens.
     pub fn initial_focus(self, key: impl Into<Key>) -> Self {
         Sheet(self.0.initial_focus(key))
     }
 
+    /// Sets the dismiss handler for backdrop press, Escape, and the close button.
     pub fn on_dismiss(self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         Sheet(self.0.on_dismiss(f))
     }
 
+    /// Builds the scrim and sheet overlay elements.
     pub fn build(self, cx: &Cx) -> [El<S>; 2] {
         self.0.build(cx)
     }

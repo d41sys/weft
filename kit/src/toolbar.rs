@@ -38,6 +38,7 @@ impl<S: 'static> ToolbarItem<S> {
         })
     }
 
+    /// A vertical hairline divider between toolbar items.
     pub fn separator() -> ToolbarItem<S> {
         ToolbarItem(Kind::Separator)
     }
@@ -47,6 +48,7 @@ impl<S: 'static> ToolbarItem<S> {
         ToolbarItem(Kind::Spacer)
     }
 
+    /// Sets the icon displayed on a toolbar button.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         if let Kind::Button { glyph: g, .. } = &mut self.0 {
             *g = Some(glyph);
@@ -70,6 +72,7 @@ impl<S: 'static> ToolbarItem<S> {
         self
     }
 
+    /// Disables the toolbar button when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         if let Kind::Button { disabled: d, .. } = &mut self.0 {
             *d = disabled;
@@ -77,6 +80,7 @@ impl<S: 'static> ToolbarItem<S> {
         self
     }
 
+    /// Sets the press handler for a toolbar button.
     pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         if let Kind::Button { on_press, .. } = &mut self.0 {
             *on_press = Some(Rc::new(f));
@@ -95,6 +99,7 @@ pub struct Toolbar<S> {
 }
 
 impl<S: 'static> Toolbar<S> {
+    /// Creates a toolbar with accessible `label` and `items`.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -107,6 +112,7 @@ impl<S: 'static> Toolbar<S> {
         }
     }
 
+    /// Builds the toolbar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

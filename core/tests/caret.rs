@@ -1,7 +1,7 @@
 //! Caret browsing: a caret moved by the keyboard through text that is not in a field, across
 //! paragraphs, with Shift selecting and Cmd+C copying.
 
-use weft::{Cx, El, KeyEvent, Mods, Runtime, col, text};
+use weft_core::{Cx, El, KeyEvent, Mods, Runtime, col, text};
 
 struct Ui;
 

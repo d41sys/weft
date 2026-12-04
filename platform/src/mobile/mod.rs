@@ -33,6 +33,7 @@ pub struct Share {
 }
 
 impl Share {
+    /// Creates a share payload containing plain text.
     pub fn text(text: impl Into<String>) -> Share {
         Share {
             text: Some(text.into()),
@@ -40,6 +41,7 @@ impl Share {
         }
     }
 
+    /// Sets the title displayed by the share sheet.
     pub fn title(mut self, title: impl Into<String>) -> Share {
         self.title = Some(title.into());
         self

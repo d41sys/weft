@@ -7,7 +7,7 @@
 //! view, so a handler is an ordinary handler with the state and an `Act`.
 //!
 //! ```
-//! use weft::{Cx, El, Notification, Runtime, col, text};
+//! use weft_core::{Cx, El, Notification, Runtime, col, text};
 //!
 //! #[derive(Default)]
 //! struct App { opened: Vec<String> }
@@ -43,8 +43,11 @@ pub use weft_platform::{
 /// What a credential call did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CredentialKind {
+    /// Storing or updating a secret.
     Set,
+    /// Retrieving a stored secret.
     Get,
+    /// Removing a stored secret.
     Delete,
 }
 
@@ -53,9 +56,13 @@ pub enum CredentialKind {
 /// handler that is given the answer returns.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CredentialAnswer {
+    /// Caller-supplied tag identifying the request.
     pub tag: String,
+    /// Service name associated with the credential.
     pub service: String,
+    /// Account identifier within the service.
     pub account: String,
+    /// Which credential operation was performed.
     pub kind: CredentialKind,
     /// `Ok(Some(secret))` for a `get`, `Ok(None)` for a `set` and a `delete`. The error says
     /// that the store is locked or the person refused, among the rest (`CredentialError`).

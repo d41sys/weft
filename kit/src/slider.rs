@@ -35,6 +35,7 @@ pub struct SliderModel {
 }
 
 impl SliderModel {
+    /// Creates a slider model initialised at `value`.
     pub fn new(value: f64) -> SliderModel {
         SliderModel {
             value,
@@ -42,6 +43,7 @@ impl SliderModel {
         }
     }
 
+    /// Current slider value.
     pub fn value(&self) -> f64 {
         self.value
     }
@@ -96,6 +98,7 @@ pub struct Slider<S> {
 }
 
 impl<S: 'static> Slider<S> {
+    /// Creates a slider with the given key and accessible label.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Slider<S> {
         Slider {
             key: key.into(),
@@ -111,17 +114,20 @@ impl<S: 'static> Slider<S> {
         }
     }
 
+    /// Sets the minimum and maximum values of the slider.
     pub fn range(mut self, min: f64, max: f64) -> Self {
         self.min = min;
         self.max = max.max(min);
         self
     }
 
+    /// Sets the step increment used for snapping and keyboard movement.
     pub fn step(mut self, step: f64) -> Self {
         self.step = step;
         self
     }
 
+    /// Sets the current slider value.
     pub fn value(mut self, value: f64) -> Self {
         self.value = value;
         self
@@ -139,11 +145,13 @@ impl<S: 'static> Slider<S> {
         self
     }
 
+    /// Disables the slider when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Sets the handler called for slider events.
     pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, SliderEvent) + 'static) -> Self {
         self.on_event = Some(Rc::new(f));
         self
@@ -156,6 +164,7 @@ impl<S: 'static> Slider<S> {
             .on_event(move |s, _, ev| get(s).apply(ev))
     }
 
+    /// Builds the slider element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -219,6 +228,12 @@ impl<S: 'static> Slider<S> {
         }
         // No `animate`: the thumb is where the pointer is, not behind it.
         thumb = pressable(t, thumb, self.disabled).cursor(Cursor::Grab);
+        let fill = el()
+            .key(format!("{key}:fill"))
+            .grow(frac)
+            .h(4.0)
+            .radius(2.0)
+            .fill(c.accent);
 
         let mut root = row()
             .min_w(96.0)
@@ -238,13 +253,7 @@ impl<S: 'static> Slider<S> {
                     .radius(2.0)
                     .fill(c.line_strong),
             )
-            .child(
-                el().key(format!("{key}:fill"))
-                    .grow(frac)
-                    .h(4.0)
-                    .radius(2.0)
-                    .fill(c.accent),
-            )
+            .child(fill)
             .child(thumb)
             .child(el().grow(1.0 - frac));
         if let (Some(h), false) = (emit, self.disabled) {

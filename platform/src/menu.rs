@@ -19,23 +19,39 @@ use crate::scene::{EditCommand, KeyEvent};
 /// An item the system knows what to do with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Standard {
+    /// Opens the standard About panel for the application.
     About,
     /// The system's Services submenu: what other programs offer to do with the selection.
     Services,
+    /// Hides the application.
     Hide,
+    /// Hides all other applications.
     HideOthers,
+    /// Shows all hidden applications.
     ShowAll,
+    /// Quits the application.
     Quit,
+    /// Undoes the last edit.
     Undo,
+    /// Redoes the last undone edit.
     Redo,
+    /// Cuts the current selection to the clipboard.
     Cut,
+    /// Copies the current selection to the clipboard.
     Copy,
+    /// Pastes from the clipboard.
     Paste,
+    /// Selects all content in the active control.
     SelectAll,
+    /// Toggles full-screen mode on the active window.
     EnterFullScreen,
+    /// Minimizes the active window.
     Minimise,
+    /// Zooms or maximizes the active window.
     Zoom,
+    /// Closes the active window.
     CloseWindow,
+    /// Brings all windows of the application to the front.
     BringAllToFront,
 }
 
@@ -128,28 +144,40 @@ impl Standard {
 /// An item of an app: `id` is what the scene is told when it is chosen.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
+    /// Scene-defined identifier reported to `Scene::menu_chosen`.
     pub id: u32,
+    /// Label displayed for the menu item.
     pub title: String,
     /// The chord shown and handled by the menu; see the module's note on Command.
     pub key: Option<KeyEvent>,
+    /// Whether the item can be chosen.
     pub enabled: bool,
+    /// Whether the item displays a checkmark.
     pub checked: bool,
 }
 
+/// One entry inside a [`Menu`].
 #[derive(Clone, Debug, PartialEq)]
 pub enum Entry {
+    /// An application-defined menu item.
     Item(Item),
+    /// A system-defined standard menu item.
     Standard(Standard),
+    /// A horizontal divider between menu entries.
     Separator,
+    /// A nested submenu.
     Submenu(Menu),
     /// Where the system lists the application's windows, which it keeps up to date (macOS; the
     /// menu that has this is the Window menu). Elsewhere it is nothing.
     Windows,
 }
 
+/// A titled menu containing ordered entries.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Menu {
+    /// Title shown for the menu or submenu.
     pub title: String,
+    /// Entries contained in the menu.
     pub entries: Vec<Entry>,
 }
 
@@ -158,6 +186,7 @@ pub struct Menu {
 pub struct MenuBar {
     /// The name of the application, in the titles of its standard items.
     pub app: String,
+    /// Top-level menus in left-to-right order.
     pub menus: Vec<Menu>,
 }
 
@@ -203,7 +232,9 @@ impl MenuBar {
 /// What `find` found.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Found<'a> {
+    /// Matched an application-defined [`Item`].
     Item(&'a Item),
+    /// Matched a [`Standard`] menu item.
     Standard(Standard),
 }
 
@@ -216,6 +247,7 @@ pub struct Tray {
     pub title: Option<String>,
     /// A PNG, drawn as a template image (the system colours it for the menu bar), 18 pt high.
     pub icon: Option<Vec<u8>>,
+    /// Hover tooltip text for the status bar item.
     pub tooltip: Option<String>,
     /// What a press opens: its entries only (the title is not shown).
     pub menu: Menu,

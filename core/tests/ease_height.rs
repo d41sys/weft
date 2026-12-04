@@ -2,8 +2,8 @@
 //! is laid out after it moves with it: a log that sticks to its end stays on it, a reader who
 //! scrolled up is not moved, and nothing asks for a frame once it is at rest.
 
-use weft::motion::Motion;
-use weft::{Color, Cx, El, Runtime, col, el, list, text};
+use weft_core::motion::Motion;
+use weft_core::{Color, Cx, El, Runtime, col, el, list, text};
 
 const FRAME: f32 = 1.0 / 60.0;
 const ROW: f32 = 20.0;

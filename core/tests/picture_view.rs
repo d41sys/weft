@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use weft::{
+use weft_core::{
     Cx, El, GestureEvent, GestureKind, GesturePhase, KeyEvent, Mods, Picture, PictureState, Point,
     RgbaImage, Runtime, ZoomView, col, el, picture_view,
 };
@@ -64,7 +64,7 @@ fn app(bytes: Vec<u8>, size: (f32, f32), window: (f32, f32), scale: f32) -> Runt
     rt
 }
 
-fn shown(rt: &mut Runtime<App>) -> Vec<(weft::Rect, Arc<ImageData>)> {
+fn shown(rt: &mut Runtime<App>) -> Vec<(weft_core::Rect, Arc<ImageData>)> {
     rt.frame()
         .cmds
         .iter()
@@ -323,7 +323,7 @@ fn a_shown_picture_is_copied_at_its_full_size_not_the_size_it_is_drawn_at() {
     assert!(key(&mut rt, "c", true));
     let item = rt.clipboard_item();
     let png = item.image.expect("a picture was copied");
-    assert_eq!(png.format, weft::ImageFormat::Png);
+    assert_eq!(png.format, weft_core::ImageFormat::Png);
     let info = png_size(&png.data);
     assert_eq!(info, (2000, 1500));
 }

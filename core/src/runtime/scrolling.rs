@@ -241,13 +241,13 @@ impl RuntimeCore {
         else {
             return false;
         };
-        self.to_end(i);
+        self.scroll_node_to_end(i);
         self.request_scroll(ReqKind::End(Key::from(key), 0, f64::NAN));
         self.after_scroll();
         true
     }
 
-    fn to_end(&mut self, i: usize) {
+    fn scroll_node_to_end(&mut self, i: usize) {
         let sc = self.nodes[i].scroll.as_deref().expect("a view");
         let (x, end) = (sc.x, sc.max_y);
         self.set_offset(i, x, end);
@@ -432,7 +432,7 @@ impl RuntimeCore {
                     {
                         let max = sc.max_y;
                         if !(sc.at_end() && max == seen) && tries < ROW_TRIES {
-                            self.to_end(i);
+                            self.scroll_node_to_end(i);
                             waiting.push(ScrollReq {
                                 kind: ReqKind::End(key, tries + 1, max),
                             });

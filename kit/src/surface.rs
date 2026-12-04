@@ -26,6 +26,7 @@ impl<S: 'static> Default for Card<S> {
 }
 
 impl<S: 'static> Card<S> {
+    /// Creates an empty card with default 16px padding.
     pub fn new() -> Card<S> {
         Card {
             key: None,
@@ -36,21 +37,25 @@ impl<S: 'static> Card<S> {
         }
     }
 
+    /// Sets an element key for the card.
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.key = Some(key.into());
         self
     }
 
+    /// Sets the inner padding in pixels.
     pub fn pad(mut self, px: f32) -> Self {
         self.pad = px;
         self
     }
 
+    /// Appends a child element to the card.
     pub fn child(mut self, child: El<S>) -> Self {
         self.children.push(child);
         self
     }
 
+    /// Appends multiple child elements to the card.
     pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
         self.children.extend(children);
         self
@@ -67,6 +72,7 @@ impl<S: 'static> Card<S> {
         self
     }
 
+    /// Builds the card element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -110,6 +116,7 @@ pub struct Banner<S> {
 }
 
 impl<S: 'static> Banner<S> {
+    /// Creates a banner with semantic `tone` and body `message`.
     pub fn new(key: impl Into<Key>, tone: Tone, message: impl Into<String>) -> Banner<S> {
         Banner {
             key: key.into(),
@@ -121,11 +128,13 @@ impl<S: 'static> Banner<S> {
         }
     }
 
+    /// Sets an optional bold title line above the message.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
         self
     }
 
+    /// Adds an action button to the banner.
     pub fn action(
         mut self,
         label: impl Into<String>,
@@ -145,6 +154,7 @@ impl<S: 'static> Banner<S> {
         self
     }
 
+    /// Builds the banner element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = self.key.as_str().to_string();
@@ -215,6 +225,7 @@ pub struct EmptyState<S> {
 }
 
 impl<S: 'static> EmptyState<S> {
+    /// Creates an empty state placeholder with the given key and heading `title`.
     pub fn new(key: impl Into<Key>, title: impl Into<String>) -> EmptyState<S> {
         EmptyState {
             key: key.into(),
@@ -225,16 +236,19 @@ impl<S: 'static> EmptyState<S> {
         }
     }
 
+    /// Sets an illustration icon displayed above the title.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.glyph = Some(glyph);
         self
     }
 
+    /// Sets descriptive text displayed beneath the title.
     pub fn message(mut self, message: impl Into<String>) -> Self {
         self.message = Some(message.into());
         self
     }
 
+    /// Adds a primary action button beneath the message.
     pub fn action(
         mut self,
         label: impl Into<String>,
@@ -244,6 +258,7 @@ impl<S: 'static> EmptyState<S> {
         self
     }
 
+    /// Builds the empty state element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

@@ -1,7 +1,7 @@
 //! Keys with nothing focused: the root's `on_key` sees them, and so does a handler of the
 //! window for the ones nothing else took; neither sees a key a focused element handled.
 
-use weft::{Cx, El, KeyEvent, Runtime, col, el, text, text_field};
+use weft_core::{Cx, El, KeyEvent, Runtime, col, el, text, text_field};
 
 #[derive(Default)]
 struct Keys {

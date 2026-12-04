@@ -1,0 +1,21 @@
+[package]
+name = "weft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Single-crate facade for Weft: core UI runtime, optional widget kit, Markdown, and media."
+
+[features]
+default = []
+kit = ["dep:weft-kit"]
+md = ["dep:weft-md"]
+media = ["weft-core/media"]
+full = ["kit", "md", "media"]
+
+[dependencies]
+weft-core = { path = "../core", default-features = false }
+weft-kit = { path = "../kit", optional = true }
+weft-md = { path = "../md", optional = true }
+
+[lints]
+workspace = true

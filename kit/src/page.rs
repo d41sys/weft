@@ -16,6 +16,7 @@ pub struct Page<S> {
 }
 
 impl<S: 'static> Page<S> {
+    /// Creates a page with the given key and header title.
     pub fn new(key: impl Into<Key>, title: impl Into<String>) -> Page<S> {
         Page {
             key: key.into(),
@@ -39,16 +40,19 @@ impl<S: 'static> Page<S> {
         self
     }
 
+    /// Appends multiple toolbar elements to the header.
     pub fn tools(mut self, tools: impl IntoIterator<Item = El<S>>) -> Self {
         self.toolbar.extend(tools);
         self
     }
 
+    /// Appends a child element to the page body.
     pub fn child(mut self, child: El<S>) -> Self {
         self.content.push(child);
         self
     }
 
+    /// Appends multiple child elements to the page body.
     pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
         self.content.extend(children);
         self
@@ -61,6 +65,7 @@ impl<S: 'static> Page<S> {
         self
     }
 
+    /// Builds the page element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

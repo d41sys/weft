@@ -47,6 +47,7 @@ pub const ENGINE_ENGLISH: &str = include_str!("../engine/en.json");
 /// What a key says.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Message {
+    /// A single plain text string.
     Text(String),
     /// The text of each form a count takes.
     Forms(Vec<(Plural, String)>),
@@ -73,6 +74,7 @@ impl Message {
 pub struct Catalog {
     /// A BCP 47 tag.
     pub language: String,
+    /// Messages indexed by key.
     pub messages: BTreeMap<String, Message>,
 }
 

@@ -5,11 +5,16 @@ use weft::KeyEvent;
 /// How serious a notice, a badge or a status is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Tone {
+    /// Default unemphasised tone.
     #[default]
     Neutral,
+    /// Primary theme accent tone.
     Accent,
+    /// Positive or completed state tone.
     Success,
+    /// Cautionary state tone.
     Warning,
+    /// Error or destructive action tone.
     Danger,
 }
 
@@ -17,11 +22,14 @@ pub enum Tone {
 /// and whether it can be taken.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Choice {
+    /// Visible and accessible label for this choice.
     pub label: String,
+    /// Whether this choice cannot be selected.
     pub disabled: bool,
 }
 
 impl Choice {
+    /// Creates an enabled choice with the given label.
     pub fn new(label: impl Into<String>) -> Choice {
         Choice {
             label: label.into(),
@@ -29,6 +37,7 @@ impl Choice {
         }
     }
 
+    /// Marks the choice disabled when `true`.
     pub fn disabled(mut self, disabled: bool) -> Choice {
         self.disabled = disabled;
         self

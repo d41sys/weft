@@ -117,7 +117,7 @@ pub(crate) fn sync(view: View) -> bool {
     let reported = crate::mobile::android::read_text_state();
     if reported.is_some() && reported != *seen {
         *seen = reported.clone();
-        let back = reported.and_then(|r| link.from_keyboard(&mut doc, r));
+        let back = reported.and_then(|r| link.apply_keyboard(&mut doc, r));
         if let Some(back) = back {
             crate::mobile::android::write_text_state(&back);
             *seen = Some(back);
@@ -125,7 +125,7 @@ pub(crate) fn sync(view: View) -> bool {
         c.activity.set(true);
         return true;
     }
-    if let Some(now) = link.from_field(&mut doc) {
+    if let Some(now) = link.sync_field(&mut doc) {
         crate::mobile::android::write_text_state(&now);
         *seen = Some(now);
     }

@@ -2,7 +2,7 @@
 //! and shown on the event loop of the first.
 //!
 //! ```no_run
-//! use weft::{Cx, El, Window, col, text};
+//! use weft_core::{Cx, El, Window, col, text};
 //!
 //! struct Main;
 //! struct Inspector(u32);
@@ -34,7 +34,7 @@
 //! or out of the Dock.
 //!
 //! ```
-//! use weft::{Anchor, Cx, El, Window, WindowLevel, WindowPlace, col, text};
+//! use weft_core::{Anchor, Cx, El, Window, WindowLevel, WindowPlace, col, text};
 //!
 //! struct Launcher;
 //!

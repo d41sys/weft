@@ -51,14 +51,17 @@ impl SplitModel {
         self
     }
 
+    /// Current size of the first pane in pixels.
     pub fn size(&self) -> f32 {
         self.size
     }
 
+    /// Sets the first pane's size in pixels, clamped to the configured range.
     pub fn set_size(&mut self, size: f32) {
         self.size = size.clamp(self.min, self.max);
     }
 
+    /// Returns `true` while the divider is being dragged.
     pub fn is_dragging(&self) -> bool {
         self.grab.is_some()
     }
@@ -122,6 +125,7 @@ impl<S: 'static> Split<S> {
         self
     }
 
+    /// Sets the minimum size in pixels for the second pane.
     pub fn min_second(mut self, px: f32) -> Self {
         self.min_second = px;
         self
@@ -134,6 +138,7 @@ impl<S: 'static> Split<S> {
         self
     }
 
+    /// Builds the split view element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

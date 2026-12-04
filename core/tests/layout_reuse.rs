@@ -2,7 +2,7 @@
 //! has lived through a run of changes must place everything where a runtime that was just made
 //! with the same state does, and a change to one element must not cost the whole tree.
 
-use weft::{Align, Color, Cx, El, Runtime, col, row, text};
+use weft_core::{Align, Color, Cx, El, Runtime, col, row, text};
 
 #[derive(Clone, Default)]
 struct Page {

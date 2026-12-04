@@ -50,6 +50,7 @@ pub enum Ligatures {
 /// How a font draws small capitals.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum SmallCaps {
+    /// Normal letter case.
     #[default]
     Off,
     /// Lower case letters are drawn as small capitals (`smcp`).
@@ -62,9 +63,11 @@ pub enum SmallCaps {
 /// ligatures whatever is asked, as a ligature cannot be spaced inside.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct FontFeatures {
+    /// Ligature and contextual alternate mode.
     pub ligatures: Ligatures,
     /// Figures of one width (`tnum`), so that columns of numbers line up.
     pub tabular_nums: bool,
+    /// Small-capitals mode.
     pub small_caps: SmallCaps,
     /// Stylistic sets `ss01` to `ss20`: bit `n - 1` is set `n`.
     pub stylistic_sets: u32,
@@ -180,6 +183,7 @@ pub struct TextStyle {
     pub size: f32,
     /// 100..=900.
     pub weight: u16,
+    /// Whether to select an italic or oblique face.
     pub italic: bool,
     /// px added after each grapheme.
     pub letter_spacing: f32,
@@ -213,14 +217,18 @@ impl Default for TextStyle {
 pub struct TextRun {
     /// Byte range in the paragraph text.
     pub range: Range<usize>,
+    /// Font and typographic style for this span.
     pub style: TextStyle,
 }
 
+/// Parameters controlling line breaking, alignment, direction, and truncation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LayoutOptions {
     /// Wrap width in px; `None` = no wrapping except at newlines.
     pub max_width: Option<f32>,
+    /// Line-wrapping rule.
     pub wrap: TextWrap,
+    /// Horizontal alignment of lines within the layout box.
     pub align: TextAlign,
     /// The base direction of each paragraph (the text between newlines): `Auto` takes it from
     /// the paragraph's first strong letter, which is what `Start` and `End` alignment follow.
@@ -249,15 +257,20 @@ impl Default for LayoutOptions {
     }
 }
 
+/// A positioned glyph within a [`TextLayout`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GlyphPos {
+    /// Resolved font face key.
     pub font: FontKey,
     /// px.
     pub size: f32,
+    /// Glyph identifier within `font`.
     pub id: u16,
-    /// Pen position relative to the layout's top-left; `y` is the baseline.
+    /// Horizontal pen position relative to the layout's left edge.
     pub x: f32,
+    /// Vertical baseline position relative to the layout's top edge.
     pub y: f32,
+    /// Horizontal advance width in px.
     pub advance: f32,
     /// Byte index in the paragraph where this glyph's cluster starts.
     pub cluster: u32,
@@ -265,12 +278,14 @@ pub struct GlyphPos {
     pub run: u16,
 }
 
+/// Metrics and glyph slice for one laid-out line.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LineInfo {
     /// Bytes of the paragraph on this line (trailing newline excluded).
     pub range: Range<usize>,
     /// Top of the line box, from the layout top.
     pub y: f32,
+    /// Line box height in px.
     pub height: f32,
     /// Baseline, from the layout top.
     pub baseline: f32,
@@ -278,17 +293,22 @@ pub struct LineInfo {
     pub rtl: bool,
     /// Left edge after alignment.
     pub x: f32,
+    /// Visual width of the line's glyphs in px.
     pub width: f32,
-    /// Index of this line's first glyph in `TextLayout::glyphs`.
+    /// Index range of this line's glyphs in `TextLayout::glyphs`.
     pub glyphs: Range<usize>,
 }
 
 /// A laid-out paragraph. Immutable and shared (`Arc`) with the display list.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TextLayout {
+    /// Total bounding size of the layout in px.
     pub size: Size,
+    /// Laid-out lines in top-to-bottom order.
     pub lines: Vec<LineInfo>,
+    /// All positioned glyphs across every line.
     pub glyphs: Vec<GlyphPos>,
+    /// Byte length of the source paragraph text.
     pub text_len: usize,
     /// Whether lines or text were cut (max_lines or ellipsis).
     pub truncated: bool,
@@ -348,22 +368,31 @@ impl TextLayout {
     }
 }
 
+/// Vertical metrics of a resolved font face at a given size, in px.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct FontMetrics {
+    /// Distance above the baseline to the top of the tallest ascenders.
     pub ascent: f32,
+    /// Distance below the baseline to the bottom of descenders (positive).
     pub descent: f32,
+    /// Recommended extra line gap between lines.
     pub leading: f32,
+    /// Height of lowercase letters such as `x`.
     pub x_height: f32,
+    /// Height of flat capital letters such as `H`.
     pub cap_height: f32,
     /// Below the baseline, positive down.
     pub underline_offset: f32,
+    /// Stroke thickness of an underline.
     pub underline_thickness: f32,
 }
 
 /// What to rasterize: a glyph at a physical pixel size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GlyphRasterKey {
+    /// Font face key.
     pub font: FontKey,
+    /// Glyph identifier within `font`.
     pub id: u16,
     /// Physical px × 64 (quantized so the atlas can cache it).
     pub size_64: u32,
@@ -371,17 +400,20 @@ pub struct GlyphRasterKey {
     pub subpixel: u8,
 }
 
+/// A rasterized glyph image and its placement relative to the baseline pen position.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GlyphBitmap {
+    /// Bitmap width in physical pixels.
     pub width: u32,
+    /// Bitmap height in physical pixels.
     pub height: u32,
-    /// Bitmap placement relative to the pen position on the baseline, physical px:
-    /// the bitmap's left edge is at `pen_x + left`, its top edge at `baseline_y - top`
-    /// (`top` is the distance from the baseline up to the top row, y grows down).
+    /// Horizontal offset from the pen position to the bitmap's left edge, in physical px.
     pub left: i32,
+    /// Distance from the baseline up to the bitmap's top row, in physical px (`baseline_y - top`).
     pub top: i32,
     /// `true`: RGBA8 premultiplied (emoji). `false`: A8 coverage.
     pub color: bool,
+    /// Packed pixel bytes (4 bytes per pixel when `color` is `true`, 1 byte per pixel otherwise).
     pub data: Vec<u8>,
 }
 
@@ -398,6 +430,7 @@ impl Default for FontSystem {
 }
 
 impl FontSystem {
+    /// Creates a new `FontSystem` backed by the platform text engine.
     pub fn new() -> FontSystem {
         FontSystem {
             engine: Engine::new(),
@@ -434,6 +467,7 @@ impl FontSystem {
         self.layout(text, runs, opts).size
     }
 
+    /// Returns vertical font metrics for `style`.
     pub fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
         self.engine.metrics(style)
     }

@@ -170,9 +170,9 @@ fn invert(m: &[[f32; 3]; 3]) -> Option<[[f32; 3]; 3]> {
         return None;
     }
     let mut o = [[0.0; 3]; 3];
-    for r in 0..3 {
-        for s in 0..3 {
-            o[s][r] = c(r, s) / det;
+    for (s, row) in o.iter_mut().enumerate() {
+        for (r, cell) in row.iter_mut().enumerate() {
+            *cell = c(r, s) / det;
         }
     }
     Some(o)

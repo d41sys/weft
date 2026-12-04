@@ -20,8 +20,9 @@ use crate::look::{Handler, hover};
 /// about a row, and what a fold says.
 #[derive(Clone)]
 pub struct DiffLabels {
-    /// What tools are told of a line that was put in, and of one taken out.
+    /// Accessible label for an added line.
     pub added: String,
+    /// Accessible label for a removed line.
     pub removed: String,
     /// What a line that is the same in both is called; may be empty.
     pub unchanged: String,
@@ -91,6 +92,7 @@ impl<S: 'static> Diff<S> {
         }
     }
 
+    /// Sets the localized labels used for rows, comments, and folded stretches.
     pub fn labels(mut self, labels: DiffLabels) -> Self {
         self.labels = labels;
         self
@@ -109,6 +111,7 @@ impl<S: 'static> Diff<S> {
         self
     }
 
+    /// Builds the diff view element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let size = t.text.sm.size;

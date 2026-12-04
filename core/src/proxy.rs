@@ -98,7 +98,7 @@ impl Shared {
 /// whatever the state is. Get one from `Runtime::proxy`.
 ///
 /// ```
-/// use weft::{Cx, El, Runtime, col, text};
+/// use weft_core::{Cx, El, Runtime, col, text};
 ///
 /// struct Log(Vec<u32>);
 ///

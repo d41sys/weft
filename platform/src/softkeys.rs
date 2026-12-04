@@ -223,7 +223,7 @@ impl Link {
     /// The keyboard reports `reported`. What it did goes to the field, and the document the
     /// keyboard should have after it is returned when that is not the one it reported (the field
     /// refused or changed what it was given: a limit, a mask).
-    pub(crate) fn from_keyboard(
+    pub(crate) fn apply_keyboard(
         &mut self,
         doc: &mut dyn Document,
         reported: Snapshot,
@@ -249,7 +249,7 @@ impl Link {
 
     /// The app changed the field, or it was focused: the keyboard is given the document when it
     /// is not the one it has. `None` when there is nothing to say (the same, or no field).
-    pub(crate) fn from_field(&mut self, doc: &mut dyn Document) -> Option<Snapshot> {
+    pub(crate) fn sync_field(&mut self, doc: &mut dyn Document) -> Option<Snapshot> {
         let now = doc.snapshot();
         match (&self.mirror, now) {
             (_, None) => {
@@ -486,7 +486,7 @@ mod tests {
 
     /// A keyboard that holds a document and says it back after it edits it.
     fn keyboard_types(link: &mut Link, field: &mut Field, reported: Snapshot) -> Option<Snapshot> {
-        link.from_keyboard(field, reported)
+        link.apply_keyboard(field, reported)
     }
 
     #[test]
@@ -494,7 +494,7 @@ mod tests {
         let mut field = Field::typed("hi ");
         let mut link = Link::default();
         // The keyboard is given the field when it is shown.
-        let given = link.from_field(&mut field).unwrap();
+        let given = link.sync_field(&mut field).unwrap();
         assert_eq!(given, snap("hi ", 3, None));
 
         // n, ni, then the candidate.
@@ -534,23 +534,23 @@ mod tests {
         }
         let mut field = Refuses(Field::typed("a"));
         let mut link = Link::default();
-        link.from_field(&mut field);
-        let back = link.from_keyboard(&mut field, snap("ab", 2, None));
+        link.sync_field(&mut field);
+        let back = link.apply_keyboard(&mut field, snap("ab", 2, None));
         assert_eq!(back, Some(snap("a", 1, None)));
         // Said again, the same: nothing more to tell it.
-        assert_eq!(link.from_field(&mut field), None);
+        assert_eq!(link.sync_field(&mut field), None);
     }
 
     #[test]
     fn what_the_app_did_to_the_field_goes_to_the_keyboard_once() {
         let mut field = Field::typed("one");
         let mut link = Link::default();
-        assert!(link.from_field(&mut field).is_some());
-        assert_eq!(link.from_field(&mut field), None, "unchanged: no message");
+        assert!(link.sync_field(&mut field).is_some());
+        assert_eq!(link.sync_field(&mut field), None, "unchanged: no message");
         // The app set the value.
         field = Field::typed("two!");
-        assert_eq!(link.from_field(&mut field), Some(snap("two!", 4, None)));
-        assert_eq!(link.from_field(&mut field), None);
+        assert_eq!(link.sync_field(&mut field), Some(snap("two!", 4, None)));
+        assert_eq!(link.sync_field(&mut field), None);
         // The focus left the field: the keyboard has nothing, and the next field starts afresh.
         struct None_;
         impl Document for None_ {
@@ -561,9 +561,9 @@ mod tests {
             fn insert(&mut self, _: &str, _: Option<Range<usize>>) {}
             fn unmark(&mut self) {}
         }
-        assert_eq!(link.from_field(&mut None_), None);
+        assert_eq!(link.sync_field(&mut None_), None);
         assert_eq!(
-            link.from_field(&mut Field::typed("two!")),
+            link.sync_field(&mut Field::typed("two!")),
             Some(snap("two!", 4, None))
         );
     }
@@ -572,9 +572,9 @@ mod tests {
     fn the_first_report_is_the_document_the_keyboard_was_given_and_changes_nothing() {
         let mut field = Field::typed("abc");
         let mut link = Link::default();
-        assert_eq!(link.from_keyboard(&mut field, snap("abc", 3, None)), None);
+        assert_eq!(link.apply_keyboard(&mut field, snap("abc", 3, None)), None);
         assert!(field.changes.is_empty());
         link.reset();
-        assert_eq!(link.from_field(&mut field), Some(snap("abc", 3, None)));
+        assert_eq!(link.sync_field(&mut field), Some(snap("abc", 3, None)));
     }
 }

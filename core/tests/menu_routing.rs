@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use weft::{
+use weft_core::{
     Command, Cx, El, KeyEvent, Menu, MenuBar, Runtime, Shortcuts, Standard, Strings, Window,
     WindowId, col, text,
 };

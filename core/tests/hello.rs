@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use serde_json::Value;
-use weft::{Align, Color, Cx, El, Justify, Role, Runtime, Shadow, col, el, row, text};
+use weft_core::{Align, Color, Cx, El, Justify, Role, Runtime, Shadow, col, el, row, text};
 
 const RED: Color = Color::new(0.9, 0.1, 0.1, 1.0);
 const BLUE: Color = Color::new(0.1, 0.2, 0.9, 1.0);

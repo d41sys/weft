@@ -16,25 +16,33 @@ const SUB: usize = 16;
 /// An integer pixel rectangle, half-open: where a coverage is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PixelRect {
+    /// Inclusive left x coordinate.
     pub x0: i32,
+    /// Inclusive top y coordinate.
     pub y0: i32,
+    /// Exclusive right x coordinate.
     pub x1: i32,
+    /// Exclusive bottom y coordinate.
     pub y1: i32,
 }
 
 impl PixelRect {
+    /// Width in pixels (clamped at 0).
     pub fn w(&self) -> u32 {
         (self.x1 - self.x0).max(0) as u32
     }
 
+    /// Height in pixels (clamped at 0).
     pub fn h(&self) -> u32 {
         (self.y1 - self.y0).max(0) as u32
     }
 
+    /// Returns `true` if the rectangle has zero or negative width or height.
     pub fn is_empty(&self) -> bool {
         self.x1 <= self.x0 || self.y1 <= self.y0
     }
 
+    /// Returns the intersection of `self` and `o`.
     pub fn intersect(&self, o: &PixelRect) -> PixelRect {
         PixelRect {
             x0: self.x0.max(o.x0),
@@ -48,7 +56,9 @@ impl PixelRect {
 /// How much of each pixel of `rect` a shape covers: 0 to 255, rows packed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Coverage {
+    /// Pixel bounds covered by `data`.
     pub rect: PixelRect,
+    /// Row-major alpha coverage samples (`0..=255`) for `rect`.
     pub data: Vec<u8>,
 }
 

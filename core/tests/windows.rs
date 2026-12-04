@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{Cx, El, HotKeyEvent, HotKeyId, Runtime, Window, WindowId, col, text};
+use weft_core::{Cx, El, HotKeyEvent, HotKeyId, Runtime, Window, WindowId, col, text};
 
 struct Main {
     opened: u32,
@@ -284,7 +284,7 @@ fn a_chord_that_is_not_one_is_refused_with_the_reason() {
 
 #[test]
 fn a_panel_says_how_it_wants_to_appear_before_it_is_opened() {
-    use weft::{Lifetime, WindowLevel, WindowOptions, WindowPlace};
+    use weft_core::{Lifetime, WindowLevel, WindowOptions, WindowPlace};
     use weft_platform::Scene;
 
     let window = palette();
@@ -317,7 +317,7 @@ fn a_panel_says_how_it_wants_to_appear_before_it_is_opened() {
 
 #[test]
 fn a_panel_can_be_placed_by_an_anchor_point_and_a_fraction_of_the_screen() {
-    use weft::{Anchor, WindowPlace};
+    use weft_core::{Anchor, WindowPlace};
     use weft_platform::{Area, place_anchored};
 
     // A launcher: its top edge a sixth of the way down the visible frame, centred across it.
@@ -390,7 +390,7 @@ fn a_handler_for_the_loss_of_the_keys_runs_with_the_state() {
 
 #[test]
 fn a_window_has_a_scheme_of_its_own() {
-    use weft::SchemeChoice;
+    use weft_core::SchemeChoice;
     use weft_platform::Scene;
 
     let window = palette().scheme(SchemeChoice::Dark);

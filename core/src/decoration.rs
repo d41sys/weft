@@ -12,6 +12,7 @@ use weft_gfx::{Cap, Cmd, Join, Paint, Path, PathStroke, Stroke};
 /// How a line is drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LineStyle {
+    /// A single continuous line.
     #[default]
     Solid,
     /// Two lines with a gap of their own thickness between them.
@@ -28,13 +29,16 @@ pub enum LineStyle {
 /// text's colour and the font's own.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Line {
+    /// The drawing style of the line.
     pub style: LineStyle,
+    /// Optional line color overriding the text color.
     pub color: Option<Color>,
     /// px.
     pub thickness: Option<f32>,
 }
 
 impl Line {
+    /// Creates a line with the given style and default color and thickness.
     pub fn new(style: LineStyle) -> Line {
         Line {
             style,
@@ -43,22 +47,27 @@ impl Line {
         }
     }
 
+    /// Creates a solid line.
     pub fn solid() -> Line {
         Line::new(LineStyle::Solid)
     }
 
+    /// Creates a double line.
     pub fn double() -> Line {
         Line::new(LineStyle::Double)
     }
 
+    /// Creates a dotted line.
     pub fn dotted() -> Line {
         Line::new(LineStyle::Dotted)
     }
 
+    /// Creates a dashed line.
     pub fn dashed() -> Line {
         Line::new(LineStyle::Dashed)
     }
 
+    /// Creates a wavy line.
     pub fn wavy() -> Line {
         Line::new(LineStyle::Wavy)
     }

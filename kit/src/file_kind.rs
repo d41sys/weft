@@ -7,10 +7,15 @@ use weft::{Builtin, Icon};
 /// The kinds of file the icons tell apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FileKind {
+    /// Directory or folder.
     Folder,
+    /// Raster or vector image file.
     Image,
+    /// Audio file.
     Audio,
+    /// Video file.
     Video,
+    /// Compressed archive file.
     Archive,
     /// Source code, and markup and styles.
     Code,
@@ -20,6 +25,7 @@ pub enum FileKind {
     Data,
     /// Settings: TOML, YAML, ini files, lock files, dotfiles of tools.
     Config,
+    /// Any other or unrecognised file type.
     Other,
 }
 

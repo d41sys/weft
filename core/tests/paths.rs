@@ -2,8 +2,8 @@
 //! what it brackets, with no window.
 
 use serde_json::Value;
-use weft::motion::Motion;
-use weft::{Cap, Color, Cx, El, Path, Point, Rect, Runtime, col, el, path, text};
+use weft_core::motion::Motion;
+use weft_core::{Cap, Color, Cx, El, Path, Point, Rect, Runtime, col, el, path, text};
 use weft_gfx::{Cmd, DisplayList, Paint};
 
 struct S {

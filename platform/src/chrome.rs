@@ -56,7 +56,9 @@ impl TitleBar {
 /// The least and most size of a window's content, and the shape it keeps, in logical px.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Limits {
+    /// Minimum content size in logical px.
     pub min: Option<Size>,
+    /// Maximum content size in logical px.
     pub max: Option<Size>,
     /// Width over height.
     pub aspect: Option<f32>,
@@ -86,17 +88,24 @@ impl Limits {
 /// at the leading edge, the title bar's height. Nothing where the window has no such controls.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Inset {
+    /// Width reserved for controls at the leading edge, in logical px.
     pub leading: f32,
+    /// Width reserved for controls at the trailing edge, in logical px.
     pub trailing: f32,
+    /// Height of the title bar area, in logical px.
     pub height: f32,
 }
 
 /// What the window is, as the system says, for the scene to show and tell the app.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WindowInfo {
+    /// Whether the window is in fullscreen mode.
     pub fullscreen: bool,
+    /// Whether the window is zoomed or maximized.
     pub zoomed: bool,
+    /// Whether the window is minimized.
     pub minimised: bool,
+    /// Title bar control insets for full-size content windows.
     pub inset: Inset,
     /// On a phone: the room the status bar, the cutout, the rounded corners and the gesture bar
     /// take at the window's edges, logical px. Nothing on a desktop.
@@ -116,7 +125,9 @@ pub struct WindowInfo {
 /// A part of the window that is a material, in logical px from its top left.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MaterialRegion {
+    /// Region bounds in logical px from the window's top left.
     pub rect: Rect,
+    /// Translucent surface material drawn behind the region.
     pub material: Material,
 }
 
@@ -134,9 +145,13 @@ pub const DEFAULT_INSET: Inset = Inset {
 /// its size in physical px and its scale.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Display {
+    /// Display name reported by the system.
     pub name: String,
+    /// Top-left corner of the display in physical px.
     pub origin: (i32, i32),
+    /// Display dimensions in physical px.
     pub size: (u32, u32),
+    /// Scale factor from logical px to physical px.
     pub scale: f64,
 }
 
@@ -144,14 +159,19 @@ pub struct Display {
 /// displays' arrangement.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Saved {
+    /// Identifier of the saved window.
     pub name: String,
+    /// Name of the display the window was last on.
     pub display: String,
-    /// The outer top left from the display's top left, in logical px.
+    /// The outer top left x from the display's top left, in logical px.
     pub x: f32,
+    /// The outer top left y from the display's top left, in logical px.
     pub y: f32,
-    /// The content's logical size.
+    /// The content's logical width.
     pub w: f32,
+    /// The content's logical height.
     pub h: f32,
+    /// Whether the window was zoomed or maximized.
     pub zoomed: bool,
 }
 
@@ -159,8 +179,11 @@ pub struct Saved {
 /// size of its content.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Placement {
+    /// Outer top-left position in physical px.
     pub position: (i32, i32),
+    /// Content size in logical px.
     pub size: (f32, f32),
+    /// Whether to restore the window zoomed or maximized.
     pub zoomed: bool,
 }
 

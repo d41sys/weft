@@ -1,12 +1,16 @@
 [package]
-name = "weft"
+name = "weft-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "Elements built in code, a runtime that lays them out and paints them."
 
 [lib]
-name = "weft"
+name = "weft_core"
+
+[features]
+default = ["media"]
+media = ["weft-platform/media"]
 
 [dependencies]
 accesskit.workspace = true
@@ -16,7 +20,7 @@ weft-anim.workspace = true
 weft-text.workspace = true
 weft-edit.workspace = true
 weft-gfx.workspace = true
-weft-platform.workspace = true
+weft-platform = { path = "../platform", default-features = false }
 gif.workspace = true
 image-webp.workspace = true
 png.workspace = true

@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use weft::motion::Motion;
-use weft::script::{self, Options};
-use weft::{Align, Color, Cx, El, Justify, KeyEvent, Role, Runtime, col, el, row, text};
+use weft_core::motion::Motion;
+use weft_core::script::{self, Options};
+use weft_core::{Align, Color, Cx, El, Justify, KeyEvent, Role, Runtime, col, el, row, text};
 
 struct Scene {
     on: bool,
@@ -537,7 +537,7 @@ fn example(name: &str, args: &[&str]) -> Output {
             "--quiet",
             "--locked",
             "-p",
-            "weft",
+            "weft-core",
             "--example",
             name,
             "--",

@@ -23,14 +23,22 @@ mod langs;
 /// What a piece of code is, for the colour it gets.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Kind {
+    /// Unstyled code text.
     #[default]
     Plain,
+    /// Language keyword.
     Keyword,
+    /// String or character literal.
     String,
+    /// Numeric literal.
     Number,
+    /// Line or block comment.
     Comment,
+    /// Function or method name.
     Function,
+    /// Type name.
     Type,
+    /// Operator or punctuation.
     Punct,
     /// A line a diff adds.
     Added,
@@ -60,12 +68,16 @@ impl Kind {
 /// A coloured piece of a line. Bytes no token covers are `Kind::Plain`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Token {
+    /// Start byte offset within the line.
     pub start: u32,
+    /// End byte offset within the line (exclusive).
     pub end: u32,
+    /// Token kind determining highlight colour.
     pub kind: Kind,
 }
 
 impl Token {
+    /// Byte range of this token within its line.
     pub fn range(&self) -> Range<usize> {
         self.start as usize..self.end as usize
     }
@@ -107,7 +119,10 @@ macro_rules! languages {
         /// The languages that are coloured.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Lang {
-            $($variant),+
+            $(
+                #[doc = $label]
+                $variant
+            ),+
         }
 
         impl Lang {
@@ -247,6 +262,7 @@ impl Lang {
 /// What a line leaves behind for the next one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum State {
+    /// Normal top-level code outside any multi-line construct.
     #[default]
     Normal,
     /// In a block comment, this many levels deep.
@@ -2305,6 +2321,7 @@ pub struct Highlighter {
 pub type Run = (Kind, Range<usize>);
 
 impl Highlighter {
+    /// Creates a new incremental highlighter for `lang`.
     pub fn new(lang: Lang) -> Highlighter {
         Highlighter {
             lang,
@@ -2314,6 +2331,7 @@ impl Highlighter {
         }
     }
 
+    /// Language this highlighter tokenises.
     pub fn lang(&self) -> Lang {
         self.lang
     }

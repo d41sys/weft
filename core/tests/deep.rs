@@ -3,7 +3,7 @@
 //! small frame for each level, in a debug build too, where the frame holds a copy of everything
 //! a function makes.
 
-use weft::{Cx, El, Runtime, col, el, text};
+use weft_core::{Cx, El, Runtime, col, el, text};
 
 struct Nest(usize);
 
@@ -17,8 +17,8 @@ fn view(s: &Nest, _: &Cx) -> El<Nest> {
     for i in 0..s.0 / 2 {
         f = col()
             .key(format!("styled-{i}"))
-            .fill(weft::Color::WHITE)
-            .border(1.0, weft::Color::BLACK)
+            .fill(weft_core::Color::WHITE)
+            .border(1.0, weft_core::Color::BLACK)
             .radius(2.0)
             .opacity(0.9)
             .on_press(|_: &mut Nest| {})

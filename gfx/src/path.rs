@@ -15,6 +15,7 @@ use weft_base::{Point, Radii, Rect, Transform};
 pub enum Seg {
     /// Starts a new piece at the point.
     Move(Point),
+    /// Draws a straight line to the point.
     Line(Point),
     /// A curve to the second point, pulled toward the first.
     Quad(Point, Point),
@@ -61,6 +62,7 @@ pub enum Join {
     /// `Stroke::miter_limit`), when the corner is cut off as a bevel.
     #[default]
     Miter,
+    /// Rounded arc joining the outer edges around the corner.
     Round,
     /// The corner is cut off straight.
     Bevel,
@@ -77,6 +79,7 @@ pub struct Dash {
 }
 
 impl Dash {
+    /// Creates a dash pattern from alternating dash/gap lengths with zero offset.
     pub fn new(array: impl Into<Vec<f32>>) -> Dash {
         Dash {
             array: array.into(),
@@ -84,6 +87,7 @@ impl Dash {
         }
     }
 
+    /// Sets how far into the dash pattern each contour starts.
     pub fn offset(mut self, offset: f32) -> Dash {
         self.offset = offset;
         self
@@ -96,16 +100,20 @@ impl Dash {
 /// how a spinner turns; moving `end` is how a ring fills or a check is drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trim {
+    /// Fractional start along the total path length (`0.0..=1.0`).
     pub start: f32,
+    /// Fractional end along the total path length (`0.0..=1.0`).
     pub end: f32,
 }
 
 impl Trim {
+    /// The entire path (`0.0..=1.0`).
     pub const WHOLE: Trim = Trim {
         start: 0.0,
         end: 1.0,
     };
 
+    /// Creates a trim covering `start` to `end` (wrapping when `end < start`).
     pub fn new(start: f32, end: f32) -> Trim {
         Trim { start, end }
     }
@@ -137,17 +145,23 @@ impl Trim {
 /// scaled with it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Stroke {
+    /// Stroke width in path units.
     pub width: f32,
+    /// Shape drawn at open endpoints.
     pub cap: Cap,
+    /// Shape drawn at corners between segments.
     pub join: Join,
     /// The longest a mitred corner may be, as a multiple of half the width; beyond it the
     /// corner is a bevel.
     pub miter_limit: f32,
+    /// Optional dash pattern applied along the path.
     pub dash: Option<Dash>,
+    /// Optional fractional subrange of the path length to stroke.
     pub trim: Option<Trim>,
 }
 
 impl Stroke {
+    /// Creates a solid stroke of `width` with butt caps, miter joins, and a miter limit of `4.0`.
     pub fn new(width: f32) -> Stroke {
         Stroke {
             width,
@@ -159,26 +173,31 @@ impl Stroke {
         }
     }
 
+    /// Sets the endpoint cap style.
     pub fn cap(mut self, cap: Cap) -> Stroke {
         self.cap = cap;
         self
     }
 
+    /// Sets the corner join style.
     pub fn join(mut self, join: Join) -> Stroke {
         self.join = join;
         self
     }
 
+    /// Sets the miter limit ratio.
     pub fn miter_limit(mut self, limit: f32) -> Stroke {
         self.miter_limit = limit;
         self
     }
 
+    /// Applies a dash pattern to the stroke.
     pub fn dash(mut self, dash: Dash) -> Stroke {
         self.dash = Some(dash);
         self
     }
 
+    /// Trims the stroked portion of the path to `start..end`.
     pub fn trim(mut self, start: f32, end: f32) -> Stroke {
         self.trim = Some(Trim::new(start, end));
         self
@@ -198,38 +217,46 @@ fn dist(a: Point, b: Point) -> f32 {
 }
 
 impl Path {
+    /// Creates an empty path.
     pub fn new() -> Path {
         Path::default()
     }
 
+    /// Returns the path's recorded segments.
     pub fn segments(&self) -> &[Seg] {
         &self.segs
     }
 
+    /// Returns `true` if the path has no segments.
     pub fn is_empty(&self) -> bool {
         self.segs.is_empty()
     }
 
+    /// Starts a new subpath at `p`.
     pub fn move_to(&mut self, p: Point) -> &mut Path {
         self.segs.push(Seg::Move(p));
         self
     }
 
+    /// Appends a straight line segment to `p`.
     pub fn line_to(&mut self, p: Point) -> &mut Path {
         self.segs.push(Seg::Line(p));
         self
     }
 
+    /// Appends a quadratic Bézier curve with control point `c` and endpoint `p`.
     pub fn quad_to(&mut self, c: Point, p: Point) -> &mut Path {
         self.segs.push(Seg::Quad(c, p));
         self
     }
 
+    /// Appends a cubic Bézier curve with control points `c1`, `c2` and endpoint `p`.
     pub fn cubic_to(&mut self, c1: Point, c2: Point, p: Point) -> &mut Path {
         self.segs.push(Seg::Cubic(c1, c2, p));
         self
     }
 
+    /// Closes the current subpath with a line back to its starting point.
     pub fn close(&mut self) -> &mut Path {
         self.segs.push(Seg::Close);
         self
@@ -426,6 +453,7 @@ impl Path {
         p
     }
 
+    /// A closed circle centered at `center` with `radius`.
     pub fn circle(center: Point, radius: f32) -> Path {
         Path::ellipse(Rect::new(
             center.x - radius,
@@ -930,7 +958,7 @@ impl Path {
     /// The polygons that, filled with the non-zero rule, are the path stroked as `s` says, in
     /// the path's own space; curves are within `tol` of what they should be.
     pub(crate) fn stroke_polys(&self, s: &Stroke, tol: f32) -> Vec<Vec<Point>> {
-        if !(s.width > 0.0) || !s.width.is_finite() {
+        if s.width.is_nan() || s.width <= 0.0 || !s.width.is_finite() {
             return Vec::new();
         }
         let polys = self.flatten(tol);

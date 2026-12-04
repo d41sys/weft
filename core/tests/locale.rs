@@ -1,8 +1,8 @@
 //! The languages a window is in: the catalog it says its words from, and how it writes numbers,
 //! dates and lists, follow the languages the system prefers, and the app's choice over them.
 
-use weft::locale::Catalogs;
-use weft::{Cx, Date, El, Formats, ListKind, Runtime, Strings, col, text};
+use weft_core::locale::Catalogs;
+use weft_core::{Cx, Date, El, Formats, ListKind, Runtime, Strings, col, text};
 
 struct App {
     files: f64,

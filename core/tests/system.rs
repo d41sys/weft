@@ -2,7 +2,7 @@
 //! larger text, more contrast, and less transparency, and that a view runs again only for
 //! what it read.
 
-use weft::{Color, ColorExt, Cx, El, Runtime, SystemSettings, Theme, col, el, text};
+use weft_core::{Color, ColorExt, Cx, El, Runtime, SystemSettings, Theme, col, el, text};
 use weft_gfx::{Cmd, Paint};
 
 struct Ui;
@@ -97,7 +97,7 @@ fn larger_text_scales_the_text_sizes_and_nothing_else() {
 #[test]
 fn more_contrast_raises_text_and_lines_to_a_floor_in_both_schemes() {
     for dark in [false, true] {
-        let base = Theme::for_scheme(weft::Scheme::from_dark(dark));
+        let base = Theme::for_scheme(weft_core::Scheme::from_dark(dark));
         let surfaces = [
             base.colors.page,
             base.colors.raised,

@@ -4,7 +4,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use serde_json::Value;
-use weft::{Color, Cx, El, Runtime, col, el, memo, row, text};
+use weft_core::{Color, Cx, El, Runtime, col, el, memo, row, text};
 
 const RED: Color = Color::new(0.9, 0.1, 0.1, 1.0);
 const BLUE: Color = Color::new(0.1, 0.2, 0.9, 1.0);
@@ -110,7 +110,7 @@ fn a_frame_with_no_change_runs_no_view_and_no_layout() {
     // The pointer over things with no hover look, and a key nobody takes.
     rt.pointer_move(100.0, 100.0);
     rt.pointer_move(120.0, 140.0);
-    rt.key_down(&weft::KeyEvent::new("x"));
+    rt.key_down(&weft_core::KeyEvent::new("x"));
     rt.frame();
 
     assert_eq!(rt.stats(), before);

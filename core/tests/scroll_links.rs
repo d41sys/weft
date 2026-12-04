@@ -3,7 +3,7 @@
 //! link into view.
 
 use serde_json::Value;
-use weft::{Color, Cx, El, KeyEvent, Runtime, col, el, list, rich, span};
+use weft_core::{Color, Cx, El, KeyEvent, Runtime, col, el, list, rich, span};
 use weft_gfx::Cmd;
 
 const BLUE: Color = Color::new(0.0, 0.3, 0.9, 1.0);
@@ -105,7 +105,7 @@ fn hovered(rt: &mut Rt, key: &str) -> bool {
         .is_some_and(|l| l["hovered"] == true)
 }
 
-fn rings(rt: &mut Rt) -> Vec<weft::Rect> {
+fn rings(rt: &mut Rt) -> Vec<weft_core::Rect> {
     rt.frame()
         .cmds
         .iter()
@@ -281,7 +281,7 @@ fn the_underline_of_a_hovered_link_is_drawn_at_the_shifted_place() {
     let f = link(&mut rt, "p-a/link-0");
     let (x, y) = mid(f);
     rt.pointer_move(x, y);
-    let thin: Vec<weft::Rect> = rt
+    let thin: Vec<weft_core::Rect> = rt
         .frame()
         .cmds
         .iter()
@@ -304,7 +304,7 @@ fn the_highlight_of_a_run_in_a_scrolled_view_is_drawn_where_the_text_is() {
     let mut rt = runtime(plain);
     rt.frame();
     rt.scroll_by("s", 0.0, 280.0);
-    let marks: Vec<weft::Rect> = rt
+    let marks: Vec<weft_core::Rect> = rt
         .frame()
         .cmds
         .iter()

@@ -1,7 +1,7 @@
 //! A grid with no window: columns are as wide as their content, then shrink to their longest
 //! word, and the rows are as tall as their tallest cell.
 
-use weft::{Cx, El, Runtime, Track, col, text};
+use weft_core::{Cx, El, Runtime, Track, col, text};
 
 struct Cells(Vec<Track>, Vec<&'static str>);
 

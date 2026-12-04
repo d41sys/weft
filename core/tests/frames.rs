@@ -1,8 +1,8 @@
 //! What a frame costs while something only loops, and a list pinned to its end in a subtree whose
 //! parts change height at once.
 
-use weft::motion::Motion;
-use weft::{Color, Cx, El, Repeat, Runtime, col, el, list};
+use weft_core::motion::Motion;
+use weft_core::{Color, Cx, El, Repeat, Runtime, col, el, list};
 
 const FRAME: f32 = 1.0 / 60.0;
 

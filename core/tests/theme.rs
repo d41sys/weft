@@ -1,6 +1,6 @@
 //! Tokens: contrast that people can read, themes that blend, accents that keep their text legible.
 
-use weft::{Color, ColorExt, Edges, Margin, Scheme, TextSize, Theme};
+use weft_core::{Color, ColorExt, Edges, Margin, Scheme, TextSize, Theme};
 
 fn both() -> [(&'static str, Theme); 2] {
     [("light", Theme::light()), ("dark", Theme::dark())]

@@ -29,25 +29,30 @@ pub struct OpenOptions {
 }
 
 impl OpenOptions {
+    /// Creates default open-panel options.
     pub fn new() -> OpenOptions {
         OpenOptions::default()
     }
 
+    /// Sets the panel title or prompt message.
     pub fn title(mut self, title: impl Into<String>) -> OpenOptions {
         self.title = Some(title.into());
         self
     }
 
+    /// Sets whether multiple files or folders may be selected.
     pub fn multiple(mut self, on: bool) -> OpenOptions {
         self.multiple = on;
         self
     }
 
+    /// Sets whether the panel selects folders instead of files.
     pub fn directories(mut self, on: bool) -> OpenOptions {
         self.directories = on;
         self
     }
 
+    /// Sets the allowed file extensions (without leading dots).
     pub fn extensions<I, T>(mut self, extensions: I) -> OpenOptions
     where
         I: IntoIterator<Item = T>,
@@ -57,6 +62,7 @@ impl OpenOptions {
         self
     }
 
+    /// Sets the initial directory the panel opens in.
     pub fn start(mut self, folder: impl Into<PathBuf>) -> OpenOptions {
         self.start = Some(folder.into());
         self
@@ -76,31 +82,37 @@ impl OpenOptions {
 /// What a save panel offers.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SaveOptions {
+    /// The panel's title, when it has one to show.
     pub title: Option<String>,
     /// The file name the panel starts with.
     pub name: Option<String>,
     /// The extensions the file can have; the first is added to a name that has none.
     pub extensions: Vec<String>,
+    /// The folder the panel opens in; the system's choice when `None`.
     pub start: Option<PathBuf>,
     /// The panel does not use the system's list of recent files: see `recent`.
     pub without_recent: bool,
 }
 
 impl SaveOptions {
+    /// Creates default save-panel options.
     pub fn new() -> SaveOptions {
         SaveOptions::default()
     }
 
+    /// Sets the panel title or prompt message.
     pub fn title(mut self, title: impl Into<String>) -> SaveOptions {
         self.title = Some(title.into());
         self
     }
 
+    /// Sets the suggested initial file name.
     pub fn name(mut self, name: impl Into<String>) -> SaveOptions {
         self.name = Some(name.into());
         self
     }
 
+    /// Sets the allowed file extensions (without leading dots).
     pub fn extensions<I, T>(mut self, extensions: I) -> SaveOptions
     where
         I: IntoIterator<Item = T>,
@@ -110,6 +122,7 @@ impl SaveOptions {
         self
     }
 
+    /// Sets the initial directory the panel opens in.
     pub fn start(mut self, folder: impl Into<PathBuf>) -> SaveOptions {
         self.start = Some(folder.into());
         self

@@ -73,6 +73,7 @@ impl Suggestion {
         self
     }
 
+    /// Sets a leading icon for this suggestion row.
     pub fn icon(mut self, icon: Builtin) -> Self {
         self.icon = Some(icon);
         self
@@ -90,6 +91,7 @@ impl Suggestion {
         self
     }
 
+    /// Display label for this suggestion.
     pub fn label(&self) -> &str {
         &self.label
     }
@@ -104,15 +106,26 @@ pub enum SuggestEvent {
     Active(usize),
     /// The list was closed (Escape, or a press outside) for the word that starts at `start`
     /// (bytes): it stays closed until the caret leaves the word.
-    Dismiss { start: usize },
+    Dismiss {
+        /// Byte offset where the dismissed trigger word starts.
+        start: usize,
+    },
     /// A choice that is words was taken: put `with` in the place of `range` of the text, which
     /// is the trigger and what was typed after it. The caret is put after it.
-    Replace { range: Range<usize>, with: String },
+    Replace {
+        /// Byte range of the trigger and typed query to replace.
+        range: Range<usize>,
+        /// Replacement text to insert.
+        with: String,
+    },
     /// A choice that is a mark was taken in the word that started at `start`, and the field
     /// has it now: its kind and payload.
     Chosen {
+        /// Byte offset where the replaced trigger word started.
         start: usize,
+        /// Kind of mark that was inserted.
         kind: String,
+        /// Payload carried by the inserted mark.
         payload: String,
     },
 }
@@ -128,6 +141,7 @@ pub struct SuggestModel {
 }
 
 impl SuggestModel {
+    /// Creates a default suggestion model with no active dismissal.
     pub fn new() -> SuggestModel {
         SuggestModel::default()
     }
@@ -137,6 +151,7 @@ impl SuggestModel {
         self.active
     }
 
+    /// Updates the model state from a suggestion event.
     pub fn apply(&mut self, ev: SuggestEvent) {
         match ev {
             SuggestEvent::Select(sel) => {
@@ -351,11 +366,13 @@ impl<S: 'static> Suggest<S> {
         self
     }
 
+    /// Sets the popup width in pixels.
     pub fn width(mut self, width: f32) -> Self {
         self.width = width;
         self
     }
 
+    /// Sets the handler called for suggestion events.
     pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, SuggestEvent) + 'static) -> Self {
         self.on_event = Some(Rc::new(f));
         self
@@ -402,7 +419,7 @@ impl<S: 'static> Suggest<S> {
         let list_key = format!("{}:suggest", fkey.as_str());
 
         // Taking row `i`: the typed word is selected, then replaced by the choice.
-        let take: Rc<dyn Fn(&mut S, &mut Act, usize)> = {
+        let take: Handler<S, usize> = {
             let (hits, emit, fkey, range) =
                 (Rc::clone(&hits), emit.clone(), fkey.clone(), range.clone());
             Rc::new(move |s, a, i| {
@@ -548,7 +565,7 @@ fn suggestion_row<S: 'static>(
     i: usize,
     lit: bool,
     list_key: &str,
-    take: &Rc<dyn Fn(&mut S, &mut Act, usize)>,
+    take: &Handler<S, usize>,
     emit: &Option<Handler<S, SuggestEvent>>,
 ) -> El<S> {
     let c = &t.colors;

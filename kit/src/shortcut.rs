@@ -11,6 +11,7 @@ pub struct Shortcut {
 }
 
 impl Shortcut {
+    /// Creates a shortcut hint displaying the given keycap labels in order.
     pub fn new(keys: impl IntoIterator<Item = impl Into<String>>) -> Shortcut {
         Shortcut {
             keys: keys.into_iter().map(Into::into).collect(),
@@ -24,6 +25,7 @@ impl Shortcut {
         self
     }
 
+    /// Builds the shortcut hint element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

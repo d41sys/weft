@@ -7,8 +7,8 @@ use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::Value;
-use weft::script::{self, Options};
-use weft::{Cx, El, Runtime, col, text};
+use weft_core::script::{self, Options};
+use weft_core::{Cx, El, Runtime, col, text};
 
 struct TempDir(PathBuf);
 
@@ -105,7 +105,7 @@ expect seen text = \"accent 0a60d0 contrast false transparency false scale 1\"
 ",
     )
     .unwrap();
-    assert_eq!(rt.system(), weft::SystemSettings::default());
+    assert_eq!(rt.system(), weft_core::SystemSettings::default());
 }
 
 #[test]
@@ -117,8 +117,9 @@ fn the_steps_change_the_theme_the_way_the_system_does() {
     assert_eq!(rt.theme().text.md.size, before * 2.0);
     assert_eq!(
         rt.theme().colors.accent,
-        weft::Theme::light()
-            .with_accent(weft::Color::rgba8(0, 255, 0, 255))
+        weft_core::Theme::light()
+            .with_accent(weft_core::Color::rgba8(0, 255, 0, 255))
+            .more_contrast()
             .colors
             .accent
     );
@@ -148,7 +149,7 @@ fn a_mistaken_system_step_is_an_error_with_its_line_and_nothing_ran() {
             err.starts_with(&format!("tools.weft:{want}")),
             "{source:?}: {err}"
         );
-        assert_eq!(rt.system(), weft::SystemSettings::default());
+        assert_eq!(rt.system(), weft_core::SystemSettings::default());
     }
 }
 
@@ -329,7 +330,7 @@ fn example(args: &[&str]) -> Output {
             "--quiet",
             "--locked",
             "-p",
-            "weft",
+            "weft-core",
             "--example",
             "hello",
             "--",

@@ -6,7 +6,7 @@
 //! cargo run -p weft --example tokens -- --snap out.png --size 900x700 [--dark]
 //! ```
 
-use weft::{Align, Args, Color, Cx, El, Justify, Role, Shadow, Theme, col, el, row, text};
+use weft_core::{Align, Args, Color, Cx, El, Justify, Role, Shadow, Theme, col, el, row, text};
 
 fn hex(c: Color) -> String {
     let [r, g, b, a] = c.to_rgba8();
@@ -61,7 +61,7 @@ fn section(t: &Theme, label: &str, body: El<()>) -> El<()> {
 
 fn type_samples(t: &Theme) -> El<()> {
     let ty = &t.text;
-    let sample = |name: &str, s: weft::TextSize, weight: u16| {
+    let sample = |name: &str, s: weft_core::TextSize, weight: u16| {
         row()
             .align(Align::Center)
             .gap(t.spacing.s3)
