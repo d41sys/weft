@@ -44,30 +44,31 @@ pub(crate) const CARET_WIDTH: f32 = 1.5;
 pub(crate) const BLINK_HALF: f32 = 0.53;
 
 /// What `on_change` runs: the state, the window and the text the field has now.
-pub(crate) type ChangeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+pub(crate) type ChangeHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &str)>;
 
 /// What `on_paste` runs: the state, the window and what was pasted that is not text.
-pub(crate) type PasteHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ClipboardItem)>;
+pub(crate) type PasteHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, ClipboardItem)>;
 
 /// What `on_marks` runs: the state, the window and the marks the text has now.
-pub(crate) type MarksHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &[Mark])>;
+pub(crate) type MarksHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &[Mark])>;
 
 /// What `on_mark_press` and `on_mark_context` run: the state, the window, the mark and the
 /// point of the window the pointer is at.
-pub(crate) type MarkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &Mark, Point)>;
+pub(crate) type MarkHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &Mark, Point)>;
 
 /// What `on_copy` runs: the state, the window and the text about to be copied; the text it
 /// answers with is copied instead.
-pub(crate) type CopyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str) -> Option<String>>;
+pub(crate) type CopyHandler =
+    Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &str) -> Option<String>>;
 
 /// What `on_paste_text` runs: the text about to be pasted, and the text to paste instead.
-pub(crate) type PasteTextHandler<S> = Rc<dyn Fn(&mut S, &str) -> String>;
+pub(crate) type PasteTextHandler = Rc<dyn Fn(&mut crate::el::AnyState, &str) -> String>;
 
 /// What `on_mouse_down` and `on_mouse_up` run: the state, the window and what the pointer did.
-pub(crate) type MouseHandler<S> = Rc<dyn Fn(&mut S, &mut Act, FieldMouse)>;
+pub(crate) type MouseHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, FieldMouse)>;
 
 /// What `on_history` runs: the state, the window and whether undo and redo have a step now.
-pub(crate) type HistoryHandler<S> = Rc<dyn Fn(&mut S, &mut Act, History)>;
+pub(crate) type HistoryHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, History)>;
 
 /// A press or release of the primary button in a text field.
 #[derive(Clone, Debug, PartialEq)]
@@ -106,10 +107,10 @@ pub(crate) enum Part {
 }
 
 /// What `on_select` runs: the state, the window and where the caret and the selection are now.
-pub(crate) type SelectHandler<S> = Rc<dyn Fn(&mut S, &mut Act, FieldSelection)>;
+pub(crate) type SelectHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, FieldSelection)>;
 
 /// What `on_resize` runs: the state, the window and the height the area was dragged to.
-pub(crate) type ResizeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, f32)>;
+pub(crate) type ResizeHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, f32)>;
 
 /// The side of the handle of a resizable area, in px.
 pub(crate) const GRIP: f32 = 14.0;
@@ -152,16 +153,16 @@ impl FieldSelection {
 }
 
 /// What the app says about a field.
-pub(crate) struct FieldProps<S> {
+pub(crate) struct FieldProps {
     pub multiline: bool,
     /// The text, when the app owns it (it always should).
     pub value: Option<String>,
     pub placeholder: Option<String>,
     pub read_only: bool,
     pub max_len: Option<usize>,
-    pub on_change: Option<ChangeHandler<S>>,
-    pub on_submit: Option<Handler<S>>,
-    pub on_paste: Option<PasteHandler<S>>,
+    pub on_change: Option<ChangeHandler>,
+    pub on_submit: Option<Handler>,
+    pub on_paste: Option<PasteHandler>,
     pub min_rows: u32,
     pub max_rows: Option<u32>,
     pub submit_on_enter: bool,
@@ -176,26 +177,26 @@ pub(crate) struct FieldProps<S> {
     /// True once `masked(true)` was ever set on these props, so `Drop` zeroizes `value`.
     pub(crate) ever_masked: bool,
     /// Told when the caret or the selection moves.
-    pub on_select: Option<SelectHandler<S>>,
+    pub on_select: Option<SelectHandler>,
     /// For an area: the least and most height it is dragged to, in px (see `resizable`).
     pub resize: Option<(f32, f32)>,
-    pub on_resize: Option<ResizeHandler<S>>,
+    pub on_resize: Option<ResizeHandler>,
     /// The marks of the text, as the app says them; `None` leaves the field's own.
     pub marks: Option<Vec<Mark>>,
-    pub on_marks: Option<MarksHandler<S>>,
-    pub on_mark_press: Option<MarkHandler<S>>,
-    pub on_mark_context: Option<MarkHandler<S>>,
-    pub on_copy: Option<CopyHandler<S>>,
-    pub on_paste_text: Option<PasteTextHandler<S>>,
-    pub on_mouse_down: Option<MouseHandler<S>>,
-    pub on_mouse_up: Option<MouseHandler<S>>,
-    pub on_history: Option<HistoryHandler<S>>,
-    pub on_blur: Option<Handler<S>>,
+    pub on_marks: Option<MarksHandler>,
+    pub on_mark_press: Option<MarkHandler>,
+    pub on_mark_context: Option<MarkHandler>,
+    pub on_copy: Option<CopyHandler>,
+    pub on_paste_text: Option<PasteTextHandler>,
+    pub on_mouse_down: Option<MouseHandler>,
+    pub on_mouse_up: Option<MouseHandler>,
+    pub on_history: Option<HistoryHandler>,
+    pub on_blur: Option<Handler>,
     /// The box is drawn by whatever holds the field: no ring of its own.
     pub plain: bool,
 }
 
-impl<S> Drop for FieldProps<S> {
+impl Drop for FieldProps {
     fn drop(&mut self) {
         if (self.masked || self.ever_masked)
             && let Some(val) = &mut self.value
@@ -211,14 +212,14 @@ impl<S> Drop for FieldProps<S> {
     }
 }
 
-impl<S> FieldProps<S> {
+impl FieldProps {
     /// Whether the text is checked: it was asked for (or is an area), and it can be changed.
     pub(crate) fn checks_spelling(&self, disabled: bool) -> bool {
         self.spellcheck.unwrap_or(self.multiline) && !self.masked && !self.read_only && !disabled
     }
 
     /// Whether two fields are placed alike.
-    pub(crate) fn layout_eq(&self, o: &FieldProps<S>) -> bool {
+    pub(crate) fn layout_eq(&self, o: &FieldProps) -> bool {
         self.multiline == o.multiline
             && self.min_rows == o.min_rows
             && self.max_rows == o.max_rows
@@ -232,7 +233,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
     if !multiline {
         e = e.align(Align::Center);
     }
-    let p = &mut e.props;
+    let p = &mut e.raw.props;
     p.role = Some(Role::Textbox);
     p.focusable = true;
     p.cursor = Some(Cursor::Text);
@@ -307,7 +308,7 @@ pub fn text_area<S>(key: impl Into<Key>) -> El<S> {
 
 impl<S> El<S> {
     #[track_caller]
-    fn field_props(&mut self, what: &str) -> &mut FieldProps<S> {
+    fn field_props(&mut self, what: &str) -> &mut FieldProps {
         let p = self.p();
         if p.field.is_none() {
             panic!("`{what}` is for the elements made by `text_field` and `text_area`");
@@ -321,25 +322,6 @@ impl<S> El<S> {
     #[track_caller]
     pub fn value(mut self, value: &str) -> Self {
         self.field_props("value").value = Some(value.to_string());
-        self
-    }
-
-    /// Runs after every change of the text a person makes (typing, deleting, pasting, cutting,
-    /// undo, redo, a composition that is committed), with the new text. Not for a text the
-    /// view sets, and not while a composition is in progress.
-    #[track_caller]
-    pub fn on_change(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
-        self.field_props("on_change").on_change = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when a picture or files are pasted into the field, with what was pasted
-    /// (`ClipboardItem`: its `image`, its `files`). Without it such a paste does nothing. A paste
-    /// that has text is that text; HTML or RTF alone is turned into plain text; a paste over
-    /// 20 MB is refused.
-    #[track_caller]
-    pub fn on_paste(mut self, handler: impl Fn(&mut S, &mut Act, ClipboardItem) + 'static) -> Self {
-        self.field_props("on_paste").on_paste = Some(Rc::new(handler));
         self
     }
 
@@ -361,13 +343,6 @@ impl<S> El<S> {
     #[track_caller]
     pub fn max_len(mut self, graphemes: usize) -> Self {
         self.field_props("max_len").max_len = Some(graphemes);
-        self
-    }
-
-    /// Runs on Enter in a field, and on Cmd+Enter in an area (Enter when it `submit_on_enter`).
-    #[track_caller]
-    pub fn on_submit(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.field_props("on_submit").on_submit = Some(Rc::new(handler));
         self
     }
 
@@ -454,20 +429,6 @@ impl<S> El<S> {
         self
     }
 
-    /// Runs when the caret or the selection of the field moves, from a key, the pointer, an
-    /// edit, an input method or an assistive tool, with where they are now
-    /// ([`FieldSelection`], byte offsets of the text). Not for a text the view sets, which may
-    /// move them too (`Cx::selection` and `Runtime::selection_of` read them whenever). It runs
-    /// once the layout is up to date, so a burst of moves in one input is told as its end.
-    #[track_caller]
-    pub fn on_select(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, FieldSelection) + 'static,
-    ) -> Self {
-        self.field_props("on_select").on_select = Some(Rc::new(handler));
-        self
-    }
-
     /// For an area: a handle in its bottom right corner that is dragged to change its height,
     /// between `min` and `max` px (the box's height, padding and border included). The height
     /// a person gives it stays on the area, as its scroll offset does, whatever `h` says; before
@@ -480,14 +441,6 @@ impl<S> El<S> {
         self
     }
 
-    /// For a `resizable` area: runs while the handle is dragged, with the height the area has
-    /// now, in px.
-    #[track_caller]
-    pub fn on_resize(mut self, handler: impl Fn(&mut S, &mut Act, f32) + 'static) -> Self {
-        self.field_props("on_resize").on_resize = Some(Rc::new(handler));
-        self
-    }
-
     /// The marks of the text, in bytes of what `value` says: a mention, an attached file, a link
     /// (see [`Mark`]). Each is one unit in the field: the caret goes over it, Backspace and
     /// Delete take all of it, a selection that touches it holds all of it, a copy gives its
@@ -497,92 +450,6 @@ impl<S> El<S> {
     #[track_caller]
     pub fn marks(mut self, marks: &[Mark]) -> Self {
         self.field_props("marks").marks = Some(marks.to_vec());
-        self
-    }
-
-    /// Runs after every change of the text, right after `on_change`, with the marks the text
-    /// has now (in bytes of that text).
-    #[track_caller]
-    pub fn on_marks(mut self, handler: impl Fn(&mut S, &mut Act, &[Mark]) + 'static) -> Self {
-        self.field_props("on_marks").on_marks = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when the primary button goes down on a mark, with the mark and the point. The caret
-    /// goes beside it as for any press. A mark of kind `"link"` (see [`Mark::link`]) also runs the
-    /// element's `on_link` with its payload, so a link opens with no other handler.
-    #[track_caller]
-    pub fn on_mark_press(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, &Mark, Point) + 'static,
-    ) -> Self {
-        self.field_props("on_mark_press").on_mark_press = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs on a secondary press (or the Menu key with the caret beside it, which is not a
-    /// press and gives the point of the mark's start) on a mark, in the place of the field's
-    /// menu, with the mark and the point.
-    #[track_caller]
-    pub fn on_mark_context(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, &Mark, Point) + 'static,
-    ) -> Self {
-        self.field_props("on_mark_context").on_mark_context = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when Copy or Cut takes text from the field, with the text (marks as their payload);
-    /// what it answers is put on the clipboard instead, and `None` leaves the text as it is.
-    #[track_caller]
-    pub fn on_copy(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, &str) -> Option<String> + 'static,
-    ) -> Self {
-        self.field_props("on_copy").on_copy = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs on text about to be pasted (the clipboard's text, or what a script pastes), and
-    /// the text it answers is what goes in: a trimmed text, a link made short. Typing is not
-    /// pasting.
-    #[track_caller]
-    pub fn on_paste_text(mut self, handler: impl Fn(&mut S, &str) -> String + 'static) -> Self {
-        self.field_props("on_paste_text").on_paste_text = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when the primary button goes down in the field (after the caret has moved), with
-    /// where, how many presses in a row, the keys held and the mark under the pointer.
-    #[track_caller]
-    pub fn on_mouse_down(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, FieldMouse) + 'static,
-    ) -> Self {
-        self.field_props("on_mouse_down").on_mouse_down = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when the primary button is let go after a press in the field, wherever the pointer
-    /// is by then.
-    #[track_caller]
-    pub fn on_mouse_up(mut self, handler: impl Fn(&mut S, &mut Act, FieldMouse) + 'static) -> Self {
-        self.field_props("on_mouse_up").on_mouse_up = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when whether the field can undo or redo changes, once the layout is up to date
-    /// (and the first time it is laid out), so that a button for either can be dimmed.
-    #[track_caller]
-    pub fn on_history(mut self, handler: impl Fn(&mut S, &mut Act, History) + 'static) -> Self {
-        self.field_props("on_history").on_history = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when the focus leaves the field (a composition in it has been dropped first).
-    #[track_caller]
-    pub fn on_blur(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.field_props("on_blur").on_blur = Some(Rc::new(handler));
         self
     }
 
@@ -599,16 +466,16 @@ impl<S> El<S> {
     /// around: a send button. It stays at the bottom of an area and in the middle of a field.
     #[track_caller]
     pub fn trailing(mut self, el: El<S>) -> Self {
-        if self.props.text.is_some() {
-            if self.props.trailing {
-                self.children.pop();
+        if self.raw.props.text.is_some() {
+            if self.raw.props.trailing {
+                self.raw.children.pop();
             }
-            self.props.trailing = true;
-            self.children.push(el);
+            self.raw.props.trailing = true;
+            self.raw.children.push(el.into_raw());
             return self;
         }
         self.field_props("trailing");
-        self.children.push(el.align_self(Align::End));
+        self.raw.children.push(el.align_self(Align::End).into_raw());
         self
     }
 
@@ -625,6 +492,170 @@ impl<S> El<S> {
     #[track_caller]
     pub fn select_all_on_focus(mut self, on: bool) -> Self {
         self.field_props("select_all_on_focus").select_all_on_focus = on;
+        self
+    }
+}
+
+impl<S: 'static> El<S> {
+    /// Runs after every change of the text a person makes (typing, deleting, pasting, cutting,
+    /// undo, redo, a composition that is committed), with the new text. Not for a text the
+    /// view sets, and not while a composition is in progress.
+    #[track_caller]
+    pub fn on_change(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
+        self.field_props("on_change").on_change = Some(Rc::new(move |s, a, txt| {
+            handler(crate::el::downcast_mut::<S>(s), a, txt)
+        }));
+        self
+    }
+
+    /// Runs when a picture or files are pasted into the field, with what was pasted
+    /// (`ClipboardItem`: its `image`, its `files`). Without it such a paste does nothing. A paste
+    /// that has text is that text; HTML or RTF alone is turned into plain text; a paste over
+    /// 20 MB is refused.
+    #[track_caller]
+    pub fn on_paste(mut self, handler: impl Fn(&mut S, &mut Act, ClipboardItem) + 'static) -> Self {
+        self.field_props("on_paste").on_paste = Some(Rc::new(move |s, a, item| {
+            handler(crate::el::downcast_mut::<S>(s), a, item)
+        }));
+        self
+    }
+
+    /// Runs on Enter in a field, and on Cmd+Enter in an area (Enter when it `submit_on_enter`).
+    #[track_caller]
+    pub fn on_submit(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.field_props("on_submit").on_submit = Some(Rc::new(move |s, a| {
+            handler(crate::el::downcast_mut::<S>(s), a)
+        }));
+        self
+    }
+
+    /// Runs when the caret or the selection of the field moves, from a key, the pointer, an
+    /// edit, an input method or an assistive tool, with where they are now
+    /// ([`FieldSelection`], byte offsets of the text). Not for a text the view sets, which may
+    /// move them too (`Cx::selection` and `Runtime::selection_of` read them whenever). It runs
+    /// once the layout is up to date, so a burst of moves in one input is told as its end.
+    #[track_caller]
+    pub fn on_select(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, FieldSelection) + 'static,
+    ) -> Self {
+        self.field_props("on_select").on_select = Some(Rc::new(move |s, a, sel| {
+            handler(crate::el::downcast_mut::<S>(s), a, sel)
+        }));
+        self
+    }
+
+    /// For a `resizable` area: runs while the handle is dragged, with the height the area has
+    /// now, in px.
+    #[track_caller]
+    pub fn on_resize(mut self, handler: impl Fn(&mut S, &mut Act, f32) + 'static) -> Self {
+        self.field_props("on_resize").on_resize = Some(Rc::new(move |s, a, h| {
+            handler(crate::el::downcast_mut::<S>(s), a, h)
+        }));
+        self
+    }
+
+    /// Runs after every change of the text, right after `on_change`, with the marks the text
+    /// has now (in bytes of that text).
+    #[track_caller]
+    pub fn on_marks(mut self, handler: impl Fn(&mut S, &mut Act, &[Mark]) + 'static) -> Self {
+        self.field_props("on_marks").on_marks = Some(Rc::new(move |s, a, m| {
+            handler(crate::el::downcast_mut::<S>(s), a, m)
+        }));
+        self
+    }
+
+    /// Runs when the primary button goes down on a mark, with the mark and the point. The caret
+    /// goes beside it as for any press. A mark of kind `"link"` (see [`Mark::link`]) also runs the
+    /// element's `on_link` with its payload, so a link opens with no other handler.
+    #[track_caller]
+    pub fn on_mark_press(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &Mark, Point) + 'static,
+    ) -> Self {
+        self.field_props("on_mark_press").on_mark_press = Some(Rc::new(move |s, a, m, pt| {
+            handler(crate::el::downcast_mut::<S>(s), a, m, pt)
+        }));
+        self
+    }
+
+    /// Runs on a secondary press (or the Menu key with the caret beside it, which is not a
+    /// press and gives the point of the mark's start) on a mark, in the place of the field's
+    /// menu, with the mark and the point.
+    #[track_caller]
+    pub fn on_mark_context(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &Mark, Point) + 'static,
+    ) -> Self {
+        self.field_props("on_mark_context").on_mark_context = Some(Rc::new(move |s, a, m, pt| {
+            handler(crate::el::downcast_mut::<S>(s), a, m, pt)
+        }));
+        self
+    }
+
+    /// Runs when Copy or Cut takes text from the field, with the text (marks as their payload);
+    /// what it answers is put on the clipboard instead, and `None` leaves the text as it is.
+    #[track_caller]
+    pub fn on_copy(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &str) -> Option<String> + 'static,
+    ) -> Self {
+        self.field_props("on_copy").on_copy = Some(Rc::new(move |s, a, txt| {
+            handler(crate::el::downcast_mut::<S>(s), a, txt)
+        }));
+        self
+    }
+
+    /// Runs on text about to be pasted (the clipboard's text, or what a script pastes), and
+    /// the text it answers is what goes in: a trimmed text, a link made short. Typing is not
+    /// pasting.
+    #[track_caller]
+    pub fn on_paste_text(mut self, handler: impl Fn(&mut S, &str) -> String + 'static) -> Self {
+        self.field_props("on_paste_text").on_paste_text = Some(Rc::new(move |s, txt| {
+            handler(crate::el::downcast_mut::<S>(s), txt)
+        }));
+        self
+    }
+
+    /// Runs when the primary button goes down in the field (after the caret has moved), with
+    /// where, how many presses in a row, the keys held and the mark under the pointer.
+    #[track_caller]
+    pub fn on_mouse_down(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, FieldMouse) + 'static,
+    ) -> Self {
+        self.field_props("on_mouse_down").on_mouse_down = Some(Rc::new(move |s, a, ev| {
+            handler(crate::el::downcast_mut::<S>(s), a, ev)
+        }));
+        self
+    }
+
+    /// Runs when the primary button is let go after a press in the field, wherever the pointer
+    /// is by then.
+    #[track_caller]
+    pub fn on_mouse_up(mut self, handler: impl Fn(&mut S, &mut Act, FieldMouse) + 'static) -> Self {
+        self.field_props("on_mouse_up").on_mouse_up = Some(Rc::new(move |s, a, ev| {
+            handler(crate::el::downcast_mut::<S>(s), a, ev)
+        }));
+        self
+    }
+
+    /// Runs when whether the field can undo or redo changes, once the layout is up to date
+    /// (and the first time it is laid out), so that a button for either can be dimmed.
+    #[track_caller]
+    pub fn on_history(mut self, handler: impl Fn(&mut S, &mut Act, History) + 'static) -> Self {
+        self.field_props("on_history").on_history = Some(Rc::new(move |s, a, h| {
+            handler(crate::el::downcast_mut::<S>(s), a, h)
+        }));
+        self
+    }
+
+    /// Runs when the focus leaves the field (a composition in it has been dropped first).
+    #[track_caller]
+    pub fn on_blur(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.field_props("on_blur").on_blur = Some(Rc::new(move |s, a| {
+            handler(crate::el::downcast_mut::<S>(s), a)
+        }));
         self
     }
 }
@@ -666,7 +697,7 @@ pub(crate) struct SelDrag {
 }
 
 impl FieldState {
-    pub(crate) fn new<S>(f: &FieldProps<S>) -> FieldState {
+    pub(crate) fn new(f: &FieldProps) -> FieldState {
         let mut buf = EditBuffer::new(f.value.as_deref().unwrap_or(""), f.multiline);
         buf.set_max_len(f.max_len);
         buf.set_secure(f.masked);
@@ -696,7 +727,7 @@ impl FieldState {
 
     /// Takes what the view says: the limit, whether it is masked, and a text that differs from
     /// the one held.
-    pub(crate) fn sync<S>(&mut self, f: &FieldProps<S>) {
+    pub(crate) fn sync(&mut self, f: &FieldProps) {
         if self.buf.is_multiline() != f.multiline {
             *self = FieldState::new(f);
             return;
@@ -737,7 +768,7 @@ impl FieldState {
 
 /// The elements a field is made of for the text it holds: a viewport with the text in it. The
 /// text is the placeholder, in its own part, while there is no text to show.
-pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>> {
+pub(crate) fn part_els(p: &crate::el::Props, st: &FieldState) -> Vec<crate::el::RawEl> {
     let f = p.field.as_deref().expect("a field has its props");
     let key = p
         .key
@@ -746,13 +777,13 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
         .unwrap_or_default();
     let placeholder =
         st.buf.display_text().is_empty() && f.placeholder.as_deref().is_some_and(|s| !s.is_empty());
-    let mut t = text::<S>(if placeholder {
+    let mut t = text::<()>(if placeholder {
         f.placeholder.clone().unwrap_or_default()
     } else {
         st.shown().text().into_owned()
     })
     .key(format!("{key}/text"));
-    let tp = &mut t.props;
+    let tp = &mut t.raw.props;
     tp.part = if placeholder {
         Part::Placeholder
     } else {
@@ -772,12 +803,16 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
     if placeholder && !f.multiline {
         tp.para.max_lines = Some(1);
     }
-    let mut v = if f.multiline { col::<S>() } else { row::<S>() }
-        .key(format!("{key}/view"))
-        .w(0.0)
-        .grow(1.0)
-        .child(t);
-    let vp = &mut v.props;
+    let mut v = if f.multiline {
+        col::<()>()
+    } else {
+        row::<()>()
+    }
+    .key(format!("{key}/view"))
+    .w(0.0)
+    .grow(1.0)
+    .child(t);
+    let vp = &mut v.raw.props;
     vp.part = Part::Viewport;
     vp.clip = true;
     vp.scroll = if f.multiline {
@@ -792,17 +827,17 @@ pub(crate) fn part_els<S>(p: &crate::el::Props<S>, st: &FieldState) -> Vec<El<S>
             ..ScrollProps::default()
         }
     };
-    let mut out = vec![v];
+    let mut out = vec![v.into_raw()];
     if f.resize.is_some() {
-        let mut grip = crate::el::el::<S>()
+        let mut grip = crate::el::el::<()>()
             .key(format!("{key}/grip"))
             .absolute()
             .right(1.0)
             .bottom(1.0)
             .size(GRIP, GRIP)
             .cursor(Cursor::ResizeY);
-        grip.props.part = Part::Grip;
-        out.push(grip);
+        grip.raw.props.part = Part::Grip;
+        out.push(grip.into_raw());
     }
     out
 }

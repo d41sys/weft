@@ -69,6 +69,12 @@ struct Inner {
 #[derive(Clone)]
 pub struct Icon(Arc<Inner>);
 
+impl PartialEq for Icon {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.id == other.0.id
+    }
+}
+
 impl fmt::Debug for Icon {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Icon")
@@ -293,7 +299,7 @@ fn count_tree_nodes(group: &usvg::Group, count: &mut usize) -> bool {
 }
 
 /// An icon an element shows, as the kept tree holds it.
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub(crate) struct IconPaint {
     pub icon: Icon,
     pub original: bool,
@@ -385,14 +391,14 @@ impl IconEl {
             .role(Role::Image)
             .size(self.size, self.size)
             .shrink(0.0);
-        e.props.icon = Some(IconPaint {
+        e.raw.props.icon = Some(IconPaint {
             mirror: self.mirror || self.icon.mirrors(),
             icon: self.icon,
             original: self.original,
         });
-        e.props.color = self.color;
-        e.props.label = self.label;
-        e.props.key = self.key;
+        e.raw.props.color = self.color;
+        e.raw.props.label = self.label;
+        e.raw.props.key = self.key;
         e
     }
 }

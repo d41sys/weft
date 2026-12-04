@@ -2,6 +2,8 @@
 //! of nodes between frames, lays the elements out with flex rules, shapes their text, takes
 //! pointer, focus and key input, and hands the result to the drawing crate.
 
+use std::marker::PhantomData;
+use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -18,8 +20,8 @@ use crate::act::{Act, Request};
 use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk, SelectionAsk};
 use crate::dnd::DragView;
 use crate::el::{
-    Align, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent, KeyHandler, Len,
-    Mods, Props, Role,
+    Align, AnyState, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent,
+    KeyHandler, Len, Mods, Props, RawEl, Role, downcast_mut, downcast_ref,
 };
 use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
@@ -31,7 +33,7 @@ use crate::proxy::{Choices, Proxy, Shared};
 use crate::rich::{self, LinkHover, Spec};
 use crate::select::Selection;
 use crate::shaping::{Stats, TextCache};
-use crate::shortcuts::Shortcuts;
+use crate::shortcuts::RawShortcuts;
 use crate::theme::{Scheme, SchemeChoice, Theme};
 use crate::trace::{Awake, OverBudget, Phase, Trace, Why};
 use crate::trailing;
@@ -131,9 +133,13 @@ struct Drag {
     start: Point,
 }
 
-pub struct Runtime<S> {
-    state: S,
-    view: fn(&S, &Cx) -> El<S>,
+/// Type-erased core of [`Runtime`].
+///
+/// Holds the entire layout, painting, input, accessibility and animation machinery once per crate
+/// rather than monomorphising it for every application state `S`.
+pub struct RuntimeCore {
+    state: Box<AnyState>,
+    view: Box<dyn Fn(&AnyState, &Cx) -> RawEl>,
     size: (f32, f32),
     scale: f32,
     /// Follows the system appearance unless `set_theme` put another one in.
@@ -142,7 +148,7 @@ pub struct Runtime<S> {
     /// of these runs the view again, a change of one it did not read does not.
     view_reads: u8,
     fonts: FontSystem,
-    pub(crate) nodes: Vec<Node<S>>,
+    pub(crate) nodes: Vec<Node>,
     next_id: NodeId,
     stats: Stats,
     icons: IconCache,
@@ -180,7 +186,7 @@ pub struct Runtime<S> {
     find_reqs: Vec<finding::FindReq>,
     /// The search that is on, if one is.
     find: Option<Box<finding::FindState>>,
-    find_handler: Option<Rc<dyn Fn(&mut S, &FindStatus)>>,
+    find_handler: Option<Rc<dyn Fn(&mut AnyState, &FindStatus)>>,
     /// The search ended and the handler has not been told.
     find_told_none: bool,
 
@@ -232,9 +238,9 @@ pub struct Runtime<S> {
     /// defaults.
     themes: Option<Box<(Theme, Theme)>>,
     /// What other threads sent through a `Proxy`, and how they wake the window.
-    proxy: Arc<Shared<S>>,
+    proxy: Arc<Shared>,
     /// What a key that no element and no default dealt with goes to.
-    key_window: Option<KeyHandler<S>>,
+    key_window: Option<KeyHandler>,
     /// The questions the last run of the view asked about the focus, and the answers it got.
     focus_asks: Vec<Ask>,
     /// The questions the last run of the view asked about scroll views, and the answers it got.
@@ -244,7 +250,7 @@ pub struct Runtime<S> {
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
-    layers: Vec<overlays::Layer<S>>,
+    layers: Vec<overlays::Layer>,
     /// The overlay on top that takes the pointer and the keys.
     top_layer: Option<NodeId>,
     /// The overlays are to be placed again.
@@ -260,7 +266,7 @@ pub struct Runtime<S> {
     /// The drag out of the window that was begun and the window has not taken yet.
     drag_out: Option<weft_platform::DragOut>,
     /// Where the answer of a file panel goes.
-    file_handler: Option<Rc<dyn Fn(&mut S, &mut Act, &FileChoice)>>,
+    file_handler: Option<Rc<dyn Fn(&mut AnyState, &mut Act, &FileChoice)>>,
     /// The answers of file panels on their way in.
     choices: Arc<Choices>,
     /// File panels asked for that no window showed, for a test or a script to answer.
@@ -274,14 +280,14 @@ pub struct Runtime<S> {
     /// What it was asked to do with paths in the file manager, when it does not use the system's.
     file_actions: Vec<(crate::files::FileAction, std::path::PathBuf)>,
     /// The app's shortcuts, and their chords as a view reads them.
-    shortcuts: Option<Shortcuts<S>>,
+    shortcuts: Option<RawShortcuts>,
     shortcut_labels: Vec<(String, String)>,
     /// The application's menus, lifetime and window options, as the first window's runtime
     /// speaks for them.
-    app: App<S>,
+    app: App,
     /// What the application and its window are to the system: its notifications, secrets,
     /// launches, and what the window is.
-    shell: shell::Shell<S>,
+    shell: shell::Shell,
     /// The element the pointer holds, being dragged across the window (`draggable`).
     carry: Option<dragging::Carry>,
     /// The drag the view was last told of (`Cx::drag`).
@@ -299,9 +305,9 @@ pub struct Runtime<S> {
     /// The pictures the views show, decoded, and the ones being decoded.
     pictures: crate::image::Pictures,
     /// The videos, sounds and the microphone, and what the views asked about them.
-    media: mediating::Media<S>,
+    media: mediating::Media,
     /// The menu the runtime opened for a text field, a link, a picture or selected text, while it is open (see `context`).
-    auto_menu: Option<context::AutoMenu<S>>,
+    auto_menu: Option<context::AutoMenu>,
     /// The submenus that are open and the pointer's way to them (see `menus`).
     subs: menus::Subs,
     /// The pictures waiting for a save panel, by the tag the panel was asked with.
@@ -348,6 +354,127 @@ pub struct Runtime<S> {
     watched: Option<std::path::PathBuf>,
 }
 
+/// Holds the app's state `S` and delegates all view, layout, painting, input and accessibility
+/// work to the non-generic [`RuntimeCore`].
+pub struct Runtime<S> {
+    pub(crate) core: RuntimeCore,
+    _state: PhantomData<S>,
+}
+
+impl<S> Deref for Runtime<S> {
+    type Target = RuntimeCore;
+    fn deref(&self) -> &RuntimeCore {
+        &self.core
+    }
+}
+
+impl<S> DerefMut for Runtime<S> {
+    fn deref_mut(&mut self) -> &mut RuntimeCore {
+        &mut self.core
+    }
+}
+
+impl<S> Runtime<S> {
+    /// Returns the display list for the current frame.
+    ///
+    /// Inherent forwarder so `rt.frame()` resolves here even when `weft_platform::Scene` is in scope.
+    #[inline(always)]
+    pub fn frame(&mut self) -> &DisplayList {
+        self.core.frame()
+    }
+
+    /// Last window information reported by the host.
+    ///
+    /// Inherent forwarder so `rt.window_info()` resolves here even when `weft_platform::Scene` is in scope.
+    #[inline(always)]
+    pub fn window_info(&self) -> &crate::shell::WindowInfo {
+        self.core.window_info()
+    }
+
+    /// Resizes the logical viewport and display scale.
+    #[inline(always)]
+    pub fn resize(&mut self, size: (f32, f32), scale: f32) {
+        self.core.resize(size, scale);
+    }
+
+    /// Moves the pointer to logical coordinates `(x, y)`.
+    #[inline(always)]
+    pub fn pointer_move(&mut self, x: f32, y: f32) {
+        self.core.pointer_move(x, y);
+    }
+
+    /// Releases the primary pointer button at logical coordinates `(x, y)`.
+    #[inline(always)]
+    pub fn pointer_up(&mut self, x: f32, y: f32) -> bool {
+        self.core.pointer_up(x, y)
+    }
+
+    /// Delivers a scroll wheel delta at `(x, y)`.
+    #[inline(always)]
+    pub fn wheel(&mut self, x: f32, y: f32, dx: f32, dy: f32) -> bool {
+        self.core.wheel(x, y, dx, dy)
+    }
+
+    /// Delivers a right-click / context menu click at `(x, y)`.
+    #[inline(always)]
+    pub fn context_click(&mut self, x: f32, y: f32) -> bool {
+        self.core.context_click(x, y)
+    }
+
+    /// Delivers a key-down event to the focused element or window handler.
+    #[inline(always)]
+    pub fn key_down(&mut self, ev: &KeyEvent) -> bool {
+        self.core.key_down(ev)
+    }
+
+    /// Sets marked (in-progress IME) text in the focused field.
+    #[inline(always)]
+    pub fn ime_marked(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+    ) -> bool {
+        self.core.ime_marked(text, selected, replace)
+    }
+
+    /// Commits text from the input method into the focused field.
+    #[inline(always)]
+    pub fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) -> bool {
+        self.core.ime_insert(text, replace)
+    }
+
+    /// Commits any marked IME text in the focused field as-is.
+    #[inline(always)]
+    pub fn ime_unmark(&mut self) -> bool {
+        self.core.ime_unmark()
+    }
+
+    /// Presses the primary pointer button at logical coordinates `(x, y)`.
+    #[inline(always)]
+    pub fn pointer_down(&mut self, x: f32, y: f32) {
+        self.core.pointer_down(x, y);
+    }
+
+    /// The status item the state gives now; `None` when there is none.
+    #[inline(always)]
+    pub fn tray(&mut self) -> Option<&weft_platform::Tray> {
+        self.core.tray()
+    }
+
+    /// The Dock icon's menu the state gives now; `None` when there is none.
+    #[inline(always)]
+    pub fn dock_menu(&mut self) -> Option<&weft_platform::Menu> {
+        self.core.dock_menu()
+    }
+
+    /// The window options configured on this runtime.
+    #[inline(always)]
+    pub fn window_options(&self) -> &weft_platform::WindowOptions {
+        self.core.window_options()
+    }
+}
+
 impl<S: 'static> Runtime<S> {
     /// `size` is logical px, `scale` the physical px per logical px, `dark` the appearance the
     /// theme starts in.
@@ -358,7 +485,59 @@ impl<S: 'static> Runtime<S> {
         scale: f32,
         dark: bool,
     ) -> Runtime<S> {
+        let core = RuntimeCore::new_raw(
+            Box::new(state),
+            Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
+            size,
+            scale,
+            dark,
+        );
         Runtime {
+            core,
+            _state: PhantomData,
+        }
+    }
+
+    pub fn state(&self) -> &S {
+        downcast_ref::<S>(&*self.core.state)
+    }
+
+    /// A handle other threads send updates through (see [`Proxy`]). The closures it is sent
+    /// run on the thread that calls `frame`, `advance` or `tree` (a window does at the next
+    /// turn of its event loop, which the proxy wakes), in the order they were sent.
+    pub fn proxy(&self) -> Proxy<S> {
+        Proxy::new(Arc::clone(&self.core.proxy))
+    }
+
+    /// Runs `f` with the state and an `Act`, as a handler would: the view runs again and what
+    /// `f` asked of the window is done.
+    pub fn update<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
+        self.core.act(|s, a| f(downcast_mut::<S>(s), a))
+    }
+
+    /// What a key goes to that no focused element and no default (Tab, Enter, the scroll
+    /// keys, copy) dealt with, whether or not something has the focus: a command palette
+    /// or a shortcut of the window. Return true when it is dealt with. `on_key` on the root
+    /// element, by contrast, sees every key first, when nothing is focused too.
+    pub fn on_key_window(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, &KeyEvent) -> bool + 'static,
+    ) {
+        self.core.key_window = Some(Rc::new(move |s, a, ev| {
+            handler(downcast_mut::<S>(s), a, ev)
+        }));
+    }
+}
+
+impl RuntimeCore {
+    pub(crate) fn new_raw(
+        state: Box<AnyState>,
+        view: Box<dyn Fn(&AnyState, &Cx) -> RawEl>,
+        size: (f32, f32),
+        scale: f32,
+        dark: bool,
+    ) -> RuntimeCore {
+        RuntimeCore {
             state,
             view,
             size,
@@ -475,10 +654,6 @@ impl<S: 'static> Runtime<S> {
             live: Arc::default(),
             watched: None,
         }
-    }
-
-    pub fn state(&self) -> &S {
-        &self.state
     }
 
     pub fn size(&self) -> (f32, f32) {
@@ -992,13 +1167,6 @@ impl<S: 'static> Runtime<S> {
         }
     }
 
-    /// A handle other threads send updates through (see [`Proxy`]). The closures it is sent
-    /// run on the thread that calls `frame`, `advance` or `tree` (a window does at the next
-    /// turn of its event loop, which the proxy wakes), in the order they were sent.
-    pub fn proxy(&self) -> Proxy<S> {
-        Proxy::new(Arc::clone(&self.proxy))
-    }
-
     /// Runs what other threads sent through a `Proxy` since the last time, and returns how
     /// many closures that was. `frame`, `advance`, `tree` and `rect_of` do it first.
     pub fn run_proxied(&mut self) -> usize {
@@ -1027,21 +1195,9 @@ impl<S: 'static> Runtime<S> {
         count
     }
 
-    /// Runs `f` with the state and an `Act`, as a handler would: the view runs again and what
-    /// `f` asked of the window is done.
-    pub fn update<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
-        self.act(f)
-    }
-
-    /// What a key goes to that no focused element and no default (Tab, Enter, the scroll
-    /// keys, copy) dealt with, whether or not something has the focus: a command palette
-    /// or a shortcut of the window. Return true when it is dealt with. `on_key` on the root
-    /// element, by contrast, sees every key first, when nothing is focused too.
-    pub fn on_key_window(
-        &mut self,
-        handler: impl Fn(&mut S, &mut Act, &KeyEvent) -> bool + 'static,
-    ) {
-        self.key_window = Some(Rc::new(handler));
+    /// Runs `f` with an `Act` without touching the app state (for scripts and internal drivers).
+    pub(crate) fn update_act<R>(&mut self, f: impl FnOnce(&mut Act) -> R) -> R {
+        self.act(|_, a| f(a))
     }
 
     /// The window is hidden (covered, minimised) or shown again, when the host knows. While it
@@ -1158,15 +1314,17 @@ impl<S: 'static> Runtime<S> {
                 .and_then(|m| m.field())
                 .and_then(|id| self.index_of(id))
                 .or(focus);
+            let backdrop = self.backdrop();
             let list = paint::display_list(
-                &self.nodes,
+                &mut self.nodes,
                 Size::new(self.size.0, self.size.1),
                 self.scale,
                 &self.theme,
                 ring,
                 shown,
-                self.backdrop(),
+                backdrop,
                 &mut self.icons,
+                &mut self.stats,
             );
             self.stats.lists_built += 1;
             self.list = Some(list);
@@ -1178,7 +1336,7 @@ impl<S: 'static> Runtime<S> {
                 t.end_frame(stats, moving, awake, windowed);
             }
         }
-        let Runtime { list, fonts, .. } = self;
+        let RuntimeCore { list, fonts, .. } = self;
         (list.as_ref().expect("list built above"), fonts)
     }
 
@@ -1593,7 +1751,7 @@ impl<S: 'static> Runtime<S> {
             if !off && let Some(h) = self.nodes[i].props.on_key.clone().filter(|_| !composing) {
                 ran = true;
                 act.set_rtl(self.nodes[i].rtl);
-                if h(&mut self.state, &mut act, ev) {
+                if h(&mut *self.state, &mut act, ev) {
                     handled = true;
                     break;
                 }
@@ -1676,14 +1834,14 @@ impl<S: 'static> Runtime<S> {
 
     // ---- Inside ----
 
-    fn run(&mut self, handler: &Handler<S>) -> bool {
+    fn run(&mut self, handler: &Handler) -> bool {
         self.act(|s, a| handler(s, a));
         true
     }
 
     /// Whether pressing the node does something: it has `on_press`, or is a link of a
     /// paragraph with `on_link`.
-    fn presses(n: &Node<S>) -> bool {
+    fn presses(n: &Node) -> bool {
         n.props.on_press.is_some() || (n.props.link.is_some() && n.props.on_link.is_some())
     }
 
@@ -1704,11 +1862,11 @@ impl<S: 'static> Runtime<S> {
 
     /// Runs `f` with the state and an `Act` for it to write its requests in; marks the state
     /// changed, then does what was asked.
-    fn act<R>(&mut self, f: impl FnOnce(&mut S, &mut Act) -> R) -> R {
+    fn act<R>(&mut self, f: impl FnOnce(&mut AnyState, &mut Act) -> R) -> R {
         self.note(Why::State);
         let mut act = Act::clicked(self.click_count);
         act.set_context(self.click_mods, self.apple_keys);
-        let r = f(&mut self.state, &mut act);
+        let r = f(&mut *self.state, &mut act);
         self.state_changed();
         self.apply(act);
         r
@@ -2077,6 +2235,7 @@ impl<S: 'static> Runtime<S> {
         let mut links_left = Vec::new();
         let mut links_entered = Vec::new();
         let mut changed = false;
+        let mut invalidated = Vec::new();
         for (i, n) in self.nodes.iter_mut().enumerate() {
             let now = path.binary_search(&i).is_ok();
             if n.hovered == now {
@@ -2087,12 +2246,14 @@ impl<S: 'static> Runtime<S> {
             if n.props.hover_fill.is_some() || n.props.link.is_some() {
                 self.list = None;
                 self.targets_stale = true;
+                invalidated.push(i);
             }
             if let Some(sc) = n.scroll.as_deref_mut() {
                 // The bars show while the pointer is over the view, and fade after it left.
                 sc.wake();
                 self.bars_fading = true;
                 self.list = None;
+                invalidated.push(i);
             }
             if let Some(h) = &n.props.on_hover {
                 if now { &mut entered } else { &mut left }.push(h.clone());
@@ -2105,6 +2266,9 @@ impl<S: 'static> Runtime<S> {
                     links_left.push(h.clone());
                 }
             }
+        }
+        for i in invalidated {
+            keep::invalidate_paint(&mut self.nodes, i);
         }
         // Something that shows on hover shows or goes.
         if changed && self.nodes.iter().any(|n| n.props.reveal) {
@@ -2135,6 +2299,7 @@ impl<S: 'static> Runtime<S> {
             if n.props.pressed_fill.is_some() || n.props.hover_fill.is_some() {
                 self.list = None;
                 self.targets_stale = true;
+                keep::invalidate_paint(&mut self.nodes, i);
             }
         }
     }
@@ -2257,7 +2422,7 @@ impl<S: 'static> Runtime<S> {
 
     /// Nodes in the subtree of `from` that can take the focus, in tree order.
     fn focus_order_from(&self, from: usize) -> Vec<usize> {
-        fn walk<S>(nodes: &[Node<S>], from: usize, i: usize, out: &mut Vec<usize>) {
+        fn walk(nodes: &[Node], from: usize, i: usize, out: &mut Vec<usize>) {
             let n = &nodes[i];
             if n.leaving || (n.props.link.is_some() && n.frags.is_empty()) {
                 return;
@@ -2312,7 +2477,7 @@ impl<S: 'static> Runtime<S> {
     /// Where the search is found in this text, in graphemes, and which one is current. Apart from
     /// `node_json`, which recurses, so that each level of a deep tree costs a small frame.
     #[inline(never)]
-    fn found_json(n: &Node<S>) -> Option<Value> {
+    fn found_json(n: &Node) -> Option<Value> {
         if n.found.is_empty() {
             return None;
         }
@@ -2635,7 +2800,7 @@ impl<S: 'static> Runtime<S> {
                 .with_system(self.sys.settings)
                 .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
                 .with_shortcuts(&self.shortcut_labels);
-            let mut root = (self.view)(&self.state, &cx);
+            let mut root = (self.view)(&*self.state, &cx);
             self.view_reads = cx.reads();
             self.focus_asks = cx.take_asked();
             self.scroll_asks = cx.take_scroll_asked();
@@ -2779,7 +2944,7 @@ impl<S: 'static> Runtime<S> {
     /// how its `exit` ends; a node that came in new starts from how its `enter` begins.
     fn retarget(&mut self) {
         self.targets_stale = false;
-        let moves = |n: &Node<S>| {
+        let moves = |n: &Node| {
             n.anim.is_some()
                 || n.props.animate.is_some()
                 || n.props.enter.is_some()
@@ -2835,7 +3000,7 @@ impl<S: 'static> Runtime<S> {
 
     /// Takes out the leaving nodes whose exit is over, with what is in them.
     fn drop_finished(&mut self) {
-        let done = |n: &Node<S>| n.leaving && n.anim.as_ref().is_some_and(|a| !a.away_running());
+        let done = |n: &Node| n.leaving && n.anim.as_ref().is_some_and(|a| !a.away_running());
         if !self.nodes.iter().any(done) {
             return;
         }
@@ -2926,7 +3091,7 @@ impl<S: 'static> Runtime<S> {
         }
         let tracing = self.trace.is_some();
         let mark = || tracing.then(std::time::Instant::now);
-        let Runtime {
+        let RuntimeCore {
             nodes,
             fonts,
             size,
@@ -3006,11 +3171,11 @@ impl<S: 'static> Runtime<S> {
 }
 
 /// Lays out the taffy tree under `root` in `avail`, shaping the text it holds as it is measured.
-fn solve<S>(
+fn solve(
     tree: &mut TaffyTree<usize>,
     root: taffy::NodeId,
     avail: TSize<AvailableSpace>,
-    nodes: &[Node<S>],
+    nodes: &[Node],
     caches: &mut [TextCache],
     fonts: &mut FontSystem,
     stats: &mut Stats,
@@ -3070,7 +3235,7 @@ fn solve<S>(
 
 /// The least and most height of the viewport of each area with no height of its own: that many
 /// of its rows, a row being as tall as the line height or, without one, the font's.
-fn row_limits<S>(nodes: &[Node<S>], fonts: &mut FontSystem) -> Vec<RowLimit> {
+fn row_limits(nodes: &[Node], fonts: &mut FontSystem) -> Vec<RowLimit> {
     let mut out = vec![None; nodes.len()];
     for n in nodes {
         let Some(f) = n.props.field.as_deref().filter(|f| f.multiline) else {
@@ -3105,15 +3270,15 @@ fn row_limits<S>(nodes: &[Node<S>], fonts: &mut FontSystem) -> Vec<RowLimit> {
 }
 
 /// The base direction the paragraphs of a text node are set in.
-fn para_dir<S>(n: &Node<S>) -> weft_base::Direction {
+fn para_dir(n: &Node) -> weft_base::Direction {
     n.dir.unwrap_or_default()
 }
 
-fn shape<S>(
+fn shape(
     fonts: &mut FontSystem,
     stats: &mut Stats,
     cache: &mut TextCache,
-    n: &Node<S>,
+    n: &Node,
     mono: rich::Families,
     max_width: Option<f32>,
 ) -> Arc<weft_text::TextLayout> {
@@ -3122,7 +3287,7 @@ fn shape<S>(
 
 /// What a text node is laid out from: its props, with room left at the end of its last line for
 /// the element it has there.
-fn spec_of<S>(n: &Node<S>, mono: rich::Families) -> Spec<'_> {
+fn spec_of(n: &Node, mono: rich::Families) -> Spec<'_> {
     let spec = Spec::of(&n.props, para_dir(n), mono);
     match n.trail_size() {
         Some((w, _)) => spec.reserving(w),
@@ -3146,7 +3311,7 @@ impl Trails {
 }
 
 /// The texts under `root` (itself included) that have an element at their end.
-pub(crate) fn trailing_texts<S>(nodes: &[Node<S>], root: usize) -> Vec<usize> {
+pub(crate) fn trailing_texts(nodes: &[Node], root: usize) -> Vec<usize> {
     let mut out = Vec::new();
     let mut open = vec![root];
     while let Some(i) = open.pop() {
@@ -3167,7 +3332,7 @@ pub(crate) fn trailing_texts<S>(nodes: &[Node<S>], root: usize) -> Vec<usize> {
 }
 
 /// The element at the end of text `t`, when it has one that is in the layout.
-fn trailing_child<S>(nodes: &[Node<S>], t: usize) -> Option<usize> {
+fn trailing_child(nodes: &[Node], t: usize) -> Option<usize> {
     if !nodes[t].props.trailing {
         return None;
     }
@@ -3181,8 +3346,8 @@ fn trailing_child<S>(nodes: &[Node<S>], t: usize) -> Option<usize> {
 /// Lays out the elements at the end of the texts `texts` at the size each wants, apart from the
 /// tree the texts are in, and tells each text how large its element is: the text needs it to
 /// measure itself. Where the element goes is set once the text has its width (`collect`).
-pub(crate) fn lay_trails<S>(
-    nodes: &mut [Node<S>],
+pub(crate) fn lay_trails(
+    nodes: &mut [Node],
     texts: &[usize],
     caches: &mut [TextCache],
     fonts: &mut FontSystem,
@@ -3265,7 +3430,7 @@ fn align_items(a: Align) -> tf::AlignItems {
 /// is placed as if it were left to right, with its start on the left, and its children are
 /// mirrored after (see `direction`): the padding of the start and the end go on the left and
 /// the right as they come, and the physical left and right are put on the side they end up on.
-fn style_of<S>(p: &Props<S>, root: Option<(f32, f32)>, rtl: bool, outer_rtl: bool) -> tf::Style {
+fn style_of(p: &Props, root: Option<(f32, f32)>, rtl: bool, outer_rtl: bool) -> tf::Style {
     let (pad_start, pad_end) = crate::direction::pad_of(p, rtl);
     let margin = crate::direction::margin_of(p, rtl);
     let (margin_left, margin_right) = if outer_rtl {
@@ -3394,7 +3559,7 @@ type RowLimit = Option<(f32, Option<f32>)>;
 /// its content, what is in it does not give way to the view, a list is as long as its rows are
 /// together, a row kept built for the focus is out of the flow, where it would be, and the
 /// viewport of an area is as tall as its rows, between its least and its most.
-fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[RowLimit]) {
+fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit]) {
     let n = &nodes[i];
     if n.props.scroll.x {
         st.overflow.x = tf::Overflow::Hidden;
@@ -3500,9 +3665,9 @@ fn adjust_style<S>(nodes: &[Node<S>], i: usize, st: &mut tf::Style, limits: &[Ro
 
 /// Makes the flex tree of the subtree at `i`. `outer_rtl` is whether the box `i` is in is laid
 /// out right to left (false for the top of a tree: an overlay is placed on its own).
-fn build<S>(
+fn build(
     tree: &mut TaffyTree<usize>,
-    nodes: &[Node<S>],
+    nodes: &[Node],
     i: usize,
     viewport: (f32, f32),
     ids: &mut [taffy::NodeId],
@@ -3532,9 +3697,9 @@ fn build<S>(
 /// the width a box laid out right to left is mirrored about, when the box `i` is in one: the
 /// flex layout puts the start on the left, and the places of its children are turned about
 /// its middle here, which is the whole of what a right-to-left layout is.
-fn collect<S>(
+fn collect(
     tree: &TaffyTree<usize>,
-    nodes: &mut [Node<S>],
+    nodes: &mut [Node],
     caches: &mut [TextCache],
     fonts: &mut FontSystem,
     stats: &mut Stats,
@@ -3613,6 +3778,12 @@ fn collect<S>(
     n.border = border;
     n.padding = padding;
     n.text = text;
+    n.paint = None;
+    let parent_of_i = n.parent;
+    if let Some(p) = parent_of_i {
+        keep::invalidate_paint(nodes, p);
+    }
+    let n = &mut nodes[i];
     if n.props.text.is_some() {
         // The children of a text node are its links, placed where their letters are; the
         // flex layout knows nothing of them.

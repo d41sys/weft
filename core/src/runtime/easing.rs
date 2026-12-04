@@ -6,7 +6,7 @@
 //! content overflows and is clipped to), so what it asks for is read from where its children
 //! end. Once it is at rest it has no height of its own again, and the layout measures it.
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::motion::{Grow, MAX_STEP};
 
 /// A height is the same as another within this many px.
@@ -15,7 +15,7 @@ const SAME: f32 = 0.01;
 /// A layout is made again, for a height that was held back, at most this many times in a row.
 pub(super) const RELAYOUTS: usize = 3;
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Where the children of node `i` end, as a height of the node: what it asks for when it
     /// is held to another.
     fn content_height(&self, i: usize) -> f32 {

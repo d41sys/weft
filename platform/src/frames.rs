@@ -84,14 +84,16 @@ pub(crate) const STEER_WINDOW: Duration = Duration::from_millis(250);
 /// The refresh rate assumed when the system does not say.
 const DEFAULT_MILLIHERTZ: u32 = 60_000;
 
-/// The pace of one window's frames: what the display refreshes at, the cap, and when the last
-/// input was.
+/// The pace of one window's frames: what the display refreshes at, the cap, when the last
+/// input was, and a phase anchor so software-paced frames do not drift with OS timer jitter.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct FrameClock {
     /// Seconds between refreshes of the display the window is on.
     refresh: Duration,
     cap: Option<u16>,
     steered_at: Option<Instant>,
+    /// Start of the current paced run; ticks snap to `phase + k * interval`.
+    phase: Option<Instant>,
 }
 
 impl Default for FrameClock {
@@ -100,6 +102,7 @@ impl Default for FrameClock {
             refresh: Duration::ZERO,
             cap: None,
             steered_at: None,
+            phase: None,
         };
         clock.set_refresh(None);
         clock
@@ -113,11 +116,24 @@ impl FrameClock {
         let mhz = millihertz
             .filter(|m| (10_000..=1_000_000).contains(m))
             .unwrap_or(DEFAULT_MILLIHERTZ);
-        self.refresh = Duration::from_secs_f64(1000.0 / f64::from(mhz));
+        let next = Duration::from_secs_f64(1000.0 / f64::from(mhz));
+        if self.refresh != next {
+            self.refresh = next;
+            self.phase = None;
+        }
     }
 
     pub(crate) fn set_cap(&mut self, fps: Option<u16>) {
-        self.cap = fps.filter(|f| *f > 0);
+        let next = fps.filter(|f| *f > 0);
+        if self.cap != next {
+            self.cap = next;
+            self.phase = None;
+        }
+    }
+
+    /// Clears the display-sync phase anchor when an animation stops or the device recovers.
+    pub(crate) fn reset_phase(&mut self) {
+        self.phase = None;
     }
 
     /// Something steered the window (input) at `now`.
@@ -143,20 +159,38 @@ impl FrameClock {
 
     /// When the frame that follows one started at `started` is due, for motion that goes on. A
     /// frame that presents in step with the display waits at the present, so it is due at once
-    /// unless the cap holds it back; one that does not wait is due a refresh after the last.
+    /// unless the cap holds it back; one that does not wait snaps to the next tick of the
+    /// display-synced phase grid so OS timer wake jitter does not accumulate drift.
     pub(crate) fn next_frame(
-        &self,
+        &mut self,
         started: Instant,
         now: Instant,
         waits_at_present: bool,
     ) -> Instant {
         let interval = self.interval(now);
         if waits_at_present && interval <= self.refresh {
+            self.phase = None;
             return now;
         }
-        // The start of the last frame is the reference, so the rate does not sag with what a
-        // frame costs; a frame that took longer than the interval is followed at once.
-        (started + interval).max(now)
+        let step_ns = interval.as_nanos().max(1);
+        let anchor = match self.phase {
+            Some(p) if started >= p && started.duration_since(p) <= interval * 4 => p,
+            _ => started,
+        };
+        let elapsed_ns = now.saturating_duration_since(anchor).as_nanos();
+        // Snap to the next grid tick strictly after `anchor` (and at least `started + interval`
+        // if a single frame overran the interval, returning `now` immediately).
+        if now.saturating_duration_since(started) >= interval {
+            self.phase = Some(now);
+            return now;
+        }
+        let k = (elapsed_ns / step_ns) + 1;
+        let target = anchor + Duration::from_nanos((k * step_ns).min(u128::from(u64::MAX)) as u64);
+        // Keep the anchor sliding forward by whole intervals so long animations never overflow.
+        let prev_tick =
+            anchor + Duration::from_nanos(((k - 1) * step_ns).min(u128::from(u64::MAX)) as u64);
+        self.phase = Some(prev_tick);
+        target.max(now)
     }
 }
 
@@ -257,6 +291,30 @@ mod tests {
         assert_eq!(present_mode(Vsync::Adaptive, &[Fifo]), Fifo);
         assert!(waits_at_present(Fifo) && waits_at_present(FifoRelaxed));
         assert!(!waits_at_present(Immediate) && !waits_at_present(Mailbox));
+    }
+
+    #[test]
+    fn phase_locked_pacing_does_not_drift_with_wake_jitter() {
+        let mut clock = FrameClock::default();
+        clock.set_refresh(Some(60_000));
+        let t0 = Instant::now();
+        let interval = clock.interval(t0);
+
+        // Frame 0 starts on time, finishes in 2 ms -> due at t0 + 1 * interval.
+        let due1 = clock.next_frame(t0, t0 + ms(2), false);
+        assert_eq!(due1.duration_since(t0), interval);
+
+        // Frame 1 wakes 1.5 ms late because of OS timer jitter, finishes 2 ms later ->
+        // still snaps to t0 + 2 * interval instead of drifting by +1.5 ms.
+        let start1 = due1 + Duration::from_micros(1_500);
+        let due2 = clock.next_frame(start1, start1 + ms(2), false);
+        assert_eq!(due2.duration_since(t0), interval * 2);
+
+        // Stopping animation resets the phase cleanly.
+        clock.reset_phase();
+        let later = t0 + ms(500);
+        let due3 = clock.next_frame(later, later + ms(1), false);
+        assert_eq!(due3.duration_since(later), interval);
     }
 
     #[test]

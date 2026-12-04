@@ -11,9 +11,10 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use super::Runtime;
 use super::app::AppRequest;
+use super::{Runtime, RuntimeCore};
 use crate::act::Act;
+use crate::el::{AnyState, downcast_mut};
 use crate::shell::{
     CredentialAnswer, CredentialCall, CredentialKind, Event, Events, Inset, Notification,
     NotificationEvent, NotificationPermission, NotificationResponse, OpenTarget, Power, QuitReason,
@@ -21,33 +22,33 @@ use crate::shell::{
 };
 use weft_platform::credentials::{self, CredentialError, Secret};
 
-type OpenHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &OpenTarget)>;
-type CloseHandler<S> = Rc<dyn Fn(&mut S, &mut Act) -> bool>;
-type QuitHandler<S> = Rc<dyn Fn(&mut S, &mut Act, QuitReason) -> bool>;
-type PowerHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Power)>;
-type ClickHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
-type EventHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &NotificationEvent)>;
-type PermissionHandler<S> = Rc<dyn Fn(&mut S, &mut Act, NotificationPermission)>;
-type CredentialHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &CredentialAnswer)>;
-type WindowHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &WindowInfo)>;
+type OpenHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &OpenTarget)>;
+type CloseHandler = Rc<dyn Fn(&mut AnyState, &mut Act) -> bool>;
+type QuitHandler = Rc<dyn Fn(&mut AnyState, &mut Act, QuitReason) -> bool>;
+type PowerHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Power)>;
+type ClickHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &str)>;
+type EventHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &NotificationEvent)>;
+type PermissionHandler = Rc<dyn Fn(&mut AnyState, &mut Act, NotificationPermission)>;
+type CredentialHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &CredentialAnswer)>;
+type WindowHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &WindowInfo)>;
 
 /// What the runtime keeps of the application's dealings with the system.
-pub(crate) struct Shell<S> {
+pub(crate) struct Shell {
     /// Where the system's answers wait.
     pub events: Arc<Events>,
     /// Notifications, secrets, links and the login item go to the system.
     pub system: bool,
-    on_open: Option<OpenHandler<S>>,
-    on_close_request: Option<CloseHandler<S>>,
-    on_back: Option<CloseHandler<S>>,
-    on_forward: Option<CloseHandler<S>>,
-    on_quit: Option<QuitHandler<S>>,
-    pub on_power: Option<PowerHandler<S>>,
-    on_notification: Option<ClickHandler<S>>,
-    on_notification_event: Option<EventHandler<S>>,
-    on_permission: Option<PermissionHandler<S>>,
-    on_credential: Option<CredentialHandler<S>>,
-    on_window: Option<WindowHandler<S>>,
+    on_open: Option<OpenHandler>,
+    on_close_request: Option<CloseHandler>,
+    on_back: Option<CloseHandler>,
+    on_forward: Option<CloseHandler>,
+    on_quit: Option<QuitHandler>,
+    pub on_power: Option<PowerHandler>,
+    on_notification: Option<ClickHandler>,
+    on_notification_event: Option<EventHandler>,
+    on_permission: Option<PermissionHandler>,
+    on_credential: Option<CredentialHandler>,
+    on_window: Option<WindowHandler>,
     /// The name the system knows the application by, and whether a second launch is handed to the
     /// first.
     pub app_id: Option<String>,
@@ -74,8 +75,8 @@ pub(crate) struct Shell<S> {
     pub transparency_reduced: bool,
 }
 
-impl<S> Shell<S> {
-    pub(crate) fn new() -> Shell<S> {
+impl Shell {
+    pub(crate) fn new() -> Shell {
         Shell {
             events: Arc::new(Events::new()),
             system: false,
@@ -116,7 +117,7 @@ impl<S: 'static> Runtime<S> {
     /// application, once its window is open, and for a second launch that was handed to this
     /// copy (`single_instance`).
     pub fn on_open(&mut self, handler: impl Fn(&mut S, &mut Act, &OpenTarget) + 'static) {
-        self.shell.on_open = Some(Rc::new(handler));
+        self.core.shell.on_open = Some(Rc::new(move |s, a, t| handler(downcast_mut::<S>(s), a, t)));
     }
 
     /// Sets what decides whether this window may be closed when the person asks (the close
@@ -124,7 +125,8 @@ impl<S: 'static> Runtime<S> {
     /// open, after asking the person if it likes. A window the app closes itself (`Act::close`)
     /// is not asked.
     pub fn on_close_request(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
-        self.shell.on_close_request = Some(Rc::new(handler));
+        self.core.shell.on_close_request =
+            Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
     }
 
     /// Sets what the back button of a phone (Android's button or gesture) does when no menu or
@@ -133,16 +135,80 @@ impl<S: 'static> Runtime<S> {
     /// background. A mouse's back button (the side button) does the same on a desktop and on a
     /// page; with nothing to go back to the press is left alone.
     pub fn on_back(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
-        self.shell.on_back = Some(Rc::new(handler));
+        self.core.shell.on_back = Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
     }
 
     /// Sets what a mouse's forward button (the side button toward the fingers) does: the handler
     /// goes forward a screen and returns `true`, or returns `false` with nowhere to go. Phones
     /// have no such button.
     pub fn on_forward(&mut self, handler: impl Fn(&mut S, &mut Act) -> bool + 'static) {
-        self.shell.on_forward = Some(Rc::new(handler));
+        self.core.shell.on_forward = Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
     }
 
+    /// Sets what decides whether the application may quit, and is told why: the person quit
+    /// (`QuitReason::User`), or the system is logging out or shutting down. The handler returns
+    /// `true` to let it end and `false` to keep it running. Only the first window's runtime is
+    /// asked. A system that is shutting down may end the application whatever the answer is.
+    pub fn on_quit(&mut self, handler: impl Fn(&mut S, &mut Act, QuitReason) -> bool + 'static) {
+        self.core.shell.on_quit = Some(Rc::new(move |s, a, r| handler(downcast_mut::<S>(s), a, r)));
+    }
+
+    /// Sets what is done when the machine goes to sleep and when it wakes. A page has neither.
+    pub fn on_power(&mut self, handler: impl Fn(&mut S, &mut Act, Power) + 'static) {
+        self.core.shell.on_power =
+            Some(Rc::new(move |s, a, p| handler(downcast_mut::<S>(s), a, p)));
+    }
+
+    /// Sets what is done when the person clicks a notification of the app: the handler is told
+    /// the id the app gave it. It runs on the thread that runs the view, as a `Proxy`'s closure
+    /// does, also when the click is what started the application.
+    pub fn on_notification(&mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) {
+        self.core.shell.on_notification = Some(Rc::new(move |s, a, id| {
+            handler(downcast_mut::<S>(s), a, id)
+        }));
+    }
+
+    /// Like `on_notification`, for every response: a click, a button, the text sent from the
+    /// notification's field, a dismissal, with the notification's payload.
+    pub fn on_notification_event(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, &NotificationEvent) + 'static,
+    ) {
+        self.core.shell.on_notification_event = Some(Rc::new(move |s, a, ev| {
+            handler(downcast_mut::<S>(s), a, ev)
+        }));
+    }
+
+    /// Sets where the answer of `Act::notification_permission` and
+    /// `Act::request_notification_permission` goes.
+    pub fn on_notification_permission(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, NotificationPermission) + 'static,
+    ) {
+        self.core.shell.on_permission =
+            Some(Rc::new(move |s, a, p| handler(downcast_mut::<S>(s), a, p)));
+    }
+
+    /// Sets where the answers of the credential store go (`Act::credential_set`, `credential_get`,
+    /// `credential_delete`). The secret in an answer is wiped when the handler returns.
+    pub fn on_credential(
+        &mut self,
+        handler: impl Fn(&mut S, &mut Act, &CredentialAnswer) + 'static,
+    ) {
+        self.core.shell.on_credential =
+            Some(Rc::new(move |s, a, c| handler(downcast_mut::<S>(s), a, c)));
+    }
+
+    /// Sets what is done when the window is full screen, zoomed, minimised, moved or resized, with
+    /// what it is now.
+    pub fn on_window_state(&mut self, handler: impl Fn(&mut S, &mut Act, &WindowInfo) + 'static) {
+        self.core.shell.on_window = Some(Rc::new(move |s, a, info| {
+            handler(downcast_mut::<S>(s), a, info)
+        }));
+    }
+}
+
+impl RuntimeCore {
     /// The forward button of a mouse was used: the handler of `on_forward` decides. True when
     /// it took it.
     pub fn forward_pressed(&mut self) -> bool {
@@ -162,59 +228,6 @@ impl<S: 'static> Runtime<S> {
             Some(handler) => self.act(|s, a| handler(s, a)),
             None => false,
         }
-    }
-
-    /// Sets what decides whether the application may quit, and is told why: the person quit
-    /// (`QuitReason::User`), or the system is logging out or shutting down. The handler returns
-    /// `true` to let it end and `false` to keep it running. Only the first window's runtime is
-    /// asked. A system that is shutting down may end the application whatever the answer is.
-    pub fn on_quit(&mut self, handler: impl Fn(&mut S, &mut Act, QuitReason) -> bool + 'static) {
-        self.shell.on_quit = Some(Rc::new(handler));
-    }
-
-    /// Sets what is done when the machine goes to sleep and when it wakes. A page has neither.
-    pub fn on_power(&mut self, handler: impl Fn(&mut S, &mut Act, Power) + 'static) {
-        self.shell.on_power = Some(Rc::new(handler));
-    }
-
-    /// Sets what is done when the person clicks a notification of the app: the handler is told
-    /// the id the app gave it. It runs on the thread that runs the view, as a `Proxy`'s closure
-    /// does, also when the click is what started the application.
-    pub fn on_notification(&mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) {
-        self.shell.on_notification = Some(Rc::new(handler));
-    }
-
-    /// Like `on_notification`, for every response: a click, a button, the text sent from the
-    /// notification's field, a dismissal, with the notification's payload.
-    pub fn on_notification_event(
-        &mut self,
-        handler: impl Fn(&mut S, &mut Act, &NotificationEvent) + 'static,
-    ) {
-        self.shell.on_notification_event = Some(Rc::new(handler));
-    }
-
-    /// Sets where the answer of `Act::notification_permission` and
-    /// `Act::request_notification_permission` goes.
-    pub fn on_notification_permission(
-        &mut self,
-        handler: impl Fn(&mut S, &mut Act, NotificationPermission) + 'static,
-    ) {
-        self.shell.on_permission = Some(Rc::new(handler));
-    }
-
-    /// Sets where the answers of the credential store go (`Act::credential_set`, `credential_get`,
-    /// `credential_delete`). The secret in an answer is wiped when the handler returns.
-    pub fn on_credential(
-        &mut self,
-        handler: impl Fn(&mut S, &mut Act, &CredentialAnswer) + 'static,
-    ) {
-        self.shell.on_credential = Some(Rc::new(handler));
-    }
-
-    /// Sets what is done when the window is full screen, zoomed, minimised, moved or resized, with
-    /// what it is now.
-    pub fn on_window_state(&mut self, handler: impl Fn(&mut S, &mut Act, &WindowInfo) + 'static) {
-        self.shell.on_window = Some(Rc::new(handler));
     }
 
     // ---- How the application starts and stays ----

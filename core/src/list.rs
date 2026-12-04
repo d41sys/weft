@@ -85,7 +85,7 @@ impl RowBudget {
 pub(crate) const OVERSCAN: f32 = 240.0;
 
 /// Told which rows of a list are built (`El::on_visible_rows`).
-pub(crate) type RowsHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Range<usize>)>;
+pub(crate) type RowsHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, Range<usize>)>;
 
 /// The rows of a list that are section headers (`El::sticky_header_rows`): how many there are,
 /// and the row of each, in the order of the list.
@@ -117,24 +117,24 @@ impl Headers {
 }
 
 /// What a `list` element asks for.
-pub(crate) struct ListSpec<S> {
+pub(crate) struct ListSpec {
     pub count: usize,
     pub key: Rc<dyn Fn(usize) -> Key>,
-    pub row: Rc<dyn Fn(&S, &Cx, usize) -> El<S>>,
+    pub row: Rc<dyn Fn(&crate::el::AnyState, &Cx, usize) -> crate::el::RawEl>,
     pub estimate: Option<Rc<dyn Fn(usize) -> f32>>,
     pub overscan: f32,
     /// The full text of row `i`, for a copy that takes in rows that are not built.
-    pub row_text: Option<Rc<dyn Fn(&S, usize) -> String>>,
+    pub row_text: Option<Rc<dyn Fn(&crate::el::AnyState, usize) -> String>>,
     /// For assistive tools: how many of the rows are items, and which item (counted from 0)
     /// row `i` is, `None` for a row that is not one (a heading, a day's divider).
     pub items: Option<(usize, Rc<dyn Fn(usize) -> Option<usize>>)>,
     /// Told the range of rows that are built, when it changes.
-    pub on_rows: Option<RowsHandler<S>>,
+    pub on_rows: Option<RowsHandler>,
     /// The rows that stay at the top of the view while their section goes by.
     pub headers: Option<Rc<Headers>>,
 }
 
-impl<S> Clone for ListSpec<S> {
+impl Clone for ListSpec {
     fn clone(&self) -> Self {
         ListSpec {
             count: self.count,
@@ -187,17 +187,17 @@ impl<S> Clone for ListSpec<S> {
 ///     ))
 /// }
 /// ```
-pub fn list<S, K: Into<Key>>(
+pub fn list<S: 'static, K: Into<Key>>(
     key: impl Into<Key>,
     count: usize,
     row_key: impl Fn(usize) -> K + 'static,
     row: impl Fn(&S, &Cx, usize) -> El<S> + 'static,
 ) -> El<S> {
     let mut e = col().key(key).role(Role::List);
-    e.props.list = Some(ListSpec {
+    e.raw.props.list = Some(ListSpec {
         count,
         key: Rc::new(move |i| row_key(i).into()),
-        row: Rc::new(row),
+        row: Rc::new(move |s, cx, i| row(crate::el::downcast_ref::<S>(s), cx, i).into_raw()),
         estimate: None,
         overscan: OVERSCAN,
         row_text: None,
@@ -225,16 +225,6 @@ impl<S> El<S> {
         self
     }
 
-    /// The whole text of row `i`, for copying: a selection that takes in rows that are not built
-    /// (they have no elements to read) copies this for each of them, a line or a blank line apart
-    /// as the rows say (`copy_after`). Without it a copy has what is built of the selection, and
-    /// the rows between that are not built are left out. Called only when a copy needs a row.
-    #[track_caller]
-    pub fn row_text(mut self, text: impl Fn(&S, usize) -> String + 'static) -> Self {
-        self.list_spec().row_text = Some(Rc::new(text));
-        self
-    }
-
     /// Which rows of a `list` are items, for assistive tools. A person who hears "message 12 of
     /// 400" must not hear a day's divider counted among the messages: `count` is how many
     /// items there are, and `index(row)` is the place (from 0) of row `row` among them, `None`
@@ -248,27 +238,6 @@ impl<S> El<S> {
         index: impl Fn(usize) -> Option<usize> + 'static,
     ) -> Self {
         self.list_spec().items = Some((count, Rc::new(index)));
-        self
-    }
-
-    /// Runs with the range of rows a `list` has built (the rows in view and the overscan around
-    /// them, `first..last`), when it is not the range it was last told: once the list has rows,
-    /// and after each frame that moved them, by scrolling, a jump or rows coming and going. For
-    /// a search that follows the conversation, a "jump to latest" button that hides when the
-    /// last row is built, a count of what is read. The range is of rows, not of items
-    /// (`a11y_items`); it is empty for a list with no rows.
-    #[track_caller]
-    pub fn on_visible_rows(self, handler: impl Fn(&mut S, Range<usize>) + 'static) -> Self {
-        self.on_visible_rows_with(move |s, _, r| handler(s, r))
-    }
-
-    /// `on_visible_rows`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_visible_rows_with(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, Range<usize>) + 'static,
-    ) -> Self {
-        self.list_spec().on_rows = Some(Rc::new(handler));
         self
     }
 
@@ -294,11 +263,48 @@ impl<S> El<S> {
     }
 
     #[track_caller]
-    fn list_spec(&mut self) -> &mut ListSpec<S> {
+    fn list_spec(&mut self) -> &mut ListSpec {
         self.p()
             .list
             .as_mut()
             .expect("`estimate`, `overscan`, `row_text`, `a11y_items`, `on_visible_rows` and `sticky_header_rows` are for the element `list(..)` made")
+    }
+}
+
+impl<S: 'static> El<S> {
+    /// The whole text of row `i`, for copying: a selection that takes in rows that are not built
+    /// (they have no elements to read) copies this for each of them, a line or a blank line apart
+    /// as the rows say (`copy_after`). Without it a copy has what is built of the selection, and
+    /// the rows between that are not built are left out. Called only when a copy needs a row.
+    #[track_caller]
+    pub fn row_text(mut self, text: impl Fn(&S, usize) -> String + 'static) -> Self {
+        self.list_spec().row_text = Some(Rc::new(move |s, i| {
+            text(crate::el::downcast_ref::<S>(s), i)
+        }));
+        self
+    }
+
+    /// Runs with the range of rows a `list` has built (the rows in view and the overscan around
+    /// them, `first..last`), when it is not the range it was last told: once the list has rows,
+    /// and after each frame that moved them, by scrolling, a jump or rows coming and going. For
+    /// a search that follows the conversation, a "jump to latest" button that hides when the
+    /// last row is built, a count of what is read. The range is of rows, not of items
+    /// (`a11y_items`); it is empty for a list with no rows.
+    #[track_caller]
+    pub fn on_visible_rows(self, handler: impl Fn(&mut S, Range<usize>) + 'static) -> Self {
+        self.on_visible_rows_with(move |s, _, r| handler(s, r))
+    }
+
+    /// `on_visible_rows`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_visible_rows_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, Range<usize>) + 'static,
+    ) -> Self {
+        self.list_spec().on_rows = Some(Rc::new(move |s, a, r| {
+            handler(crate::el::downcast_mut::<S>(s), a, r)
+        }));
+        self
     }
 }
 

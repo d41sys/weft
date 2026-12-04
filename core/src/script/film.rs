@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use weft_gfx::{RgbaImage, encode_png};
 
-use crate::Runtime;
+use crate::RuntimeCore;
 
 /// How long a frame of an animated film stays, in milliseconds.
 const STEP_MS: u16 = 700;
@@ -64,9 +64,9 @@ impl Film {
     }
 
     /// The picture after step number `n` (from 0), which was written as `text`.
-    pub(crate) fn shoot<S: 'static>(
+    pub(crate) fn shoot(
         &mut self,
-        rt: &mut Runtime<S>,
+        rt: &mut RuntimeCore,
         n: usize,
         text: &str,
     ) -> Result<(), String> {

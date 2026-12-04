@@ -175,10 +175,56 @@ impl fmt::Display for Chord {
     }
 }
 
-struct Entry<S> {
+struct Entry {
     chord: Chord,
     id: String,
-    action: Rc<dyn Fn(&mut S, &mut Act)>,
+    action: crate::el::Handler,
+}
+
+#[derive(Default)]
+pub(crate) struct RawShortcuts {
+    entries: Vec<Entry>,
+}
+
+impl RawShortcuts {
+    pub(crate) fn label(&self, id: &str) -> Option<String> {
+        self.entries
+            .iter()
+            .find(|e| e.id == id)
+            .map(|e| e.chord.to_string())
+    }
+
+    /// The chord of the action `id`, as a key event: what a menu item gets as its key.
+    pub(crate) fn chord_of(&self, id: &str) -> Option<KeyEvent> {
+        self.entries
+            .iter()
+            .find(|e| e.id == id)
+            .map(|e| e.chord.to_event())
+    }
+
+    /// The action named `id`.
+    pub(crate) fn action_of(&self, id: &str) -> Option<crate::el::Handler> {
+        self.entries
+            .iter()
+            .find(|e| e.id == id)
+            .map(|e| Rc::clone(&e.action))
+    }
+
+    /// The action `ev` is the chord of.
+    pub(crate) fn action_for(&self, ev: &KeyEvent) -> Option<crate::el::Handler> {
+        self.entries
+            .iter()
+            .find(|e| e.chord.matches(ev))
+            .map(|e| Rc::clone(&e.action))
+    }
+
+    /// What a view is told: each id with its chord as a menu shows it.
+    pub(crate) fn labels(&self) -> Vec<(String, String)> {
+        self.entries
+            .iter()
+            .map(|e| (e.id.clone(), e.chord.to_string()))
+            .collect()
+    }
 }
 
 /// The app's shortcuts: each a chord, a name for what it does, and the action. Give it to
@@ -187,13 +233,15 @@ struct Entry<S> {
 /// the keys the window itself has (Tab, Escape closing an overlay, the scroll keys). A menu
 /// item shows the chord of the name it is given (`Cx::shortcut`).
 pub struct Shortcuts<S> {
-    entries: Vec<Entry<S>>,
+    pub(crate) raw: RawShortcuts,
+    _state: std::marker::PhantomData<fn(&mut S)>,
 }
 
 impl<S> Default for Shortcuts<S> {
     fn default() -> Self {
         Shortcuts {
-            entries: Vec::new(),
+            raw: RawShortcuts::default(),
+            _state: std::marker::PhantomData,
         }
     }
 }
@@ -203,6 +251,18 @@ impl<S> Shortcuts<S> {
         Shortcuts::default()
     }
 
+    /// The chord of the action `id`, as a menu shows it.
+    pub fn label(&self, id: &str) -> Option<String> {
+        self.raw.label(id)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn action_for(&self, ev: &KeyEvent) -> Option<crate::el::Handler> {
+        self.raw.action_for(ev)
+    }
+}
+
+impl<S: 'static> Shortcuts<S> {
     /// Adds `chord` (see the module's description) for the action named `id`. Panics when the
     /// chord does not read: it is written in the program, so a typo should stop it at once;
     /// `try_bind` is for a chord the person typed. A chord that is already in the table, or an
@@ -228,53 +288,13 @@ impl<S> Shortcuts<S> {
         action: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Result<Shortcuts<S>, String> {
         let chord = Chord::parse(chord)?;
-        self.entries.retain(|e| e.chord != chord && e.id != id);
-        self.entries.push(Entry {
+        self.raw.entries.retain(|e| e.chord != chord && e.id != id);
+        self.raw.entries.push(Entry {
             chord,
             id: id.to_string(),
-            action: Rc::new(action),
+            action: Rc::new(move |s, a| action(crate::el::downcast_mut::<S>(s), a)),
         });
         Ok(self)
-    }
-
-    /// The chord of the action `id`, as a menu shows it.
-    pub fn label(&self, id: &str) -> Option<String> {
-        self.entries
-            .iter()
-            .find(|e| e.id == id)
-            .map(|e| e.chord.to_string())
-    }
-
-    /// The chord of the action `id`, as a key event: what a menu item gets as its key.
-    pub(crate) fn chord_of(&self, id: &str) -> Option<KeyEvent> {
-        self.entries
-            .iter()
-            .find(|e| e.id == id)
-            .map(|e| e.chord.to_event())
-    }
-
-    /// The action named `id`.
-    pub(crate) fn action_of(&self, id: &str) -> Option<Rc<dyn Fn(&mut S, &mut Act)>> {
-        self.entries
-            .iter()
-            .find(|e| e.id == id)
-            .map(|e| Rc::clone(&e.action))
-    }
-
-    /// The action `ev` is the chord of.
-    pub(crate) fn action_for(&self, ev: &KeyEvent) -> Option<Rc<dyn Fn(&mut S, &mut Act)>> {
-        self.entries
-            .iter()
-            .find(|e| e.chord.matches(ev))
-            .map(|e| Rc::clone(&e.action))
-    }
-
-    /// What a view is told: each id with its chord as a menu shows it.
-    pub(crate) fn labels(&self) -> Vec<(String, String)> {
-        self.entries
-            .iter()
-            .map(|e| (e.id.clone(), e.chord.to_string()))
-            .collect()
     }
 }
 

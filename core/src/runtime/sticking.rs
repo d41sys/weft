@@ -1,12 +1,12 @@
 //! Elements that stay at the top of their scroll view (`sticky_top`): how far each is carried
 //! from its place, from where the scrolling has put it.
 
-use super::Runtime;
+use super::RuntimeCore;
 
 /// Less than this is no move.
 const EPSILON: f32 = 0.01;
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Works out how far each sticky node is from its place. True when one moved.
     pub(super) fn update_sticky(&mut self) -> bool {
         let count = self.nodes.len();
@@ -37,11 +37,16 @@ impl<S: 'static> Runtime<S> {
             }
         }
         let mut moved = false;
-        for (n, to) in self.nodes.iter_mut().zip(nudges) {
+        let mut dirty = Vec::new();
+        for (i, (n, to)) in self.nodes.iter_mut().zip(nudges).enumerate() {
             if (n.nudge - to).abs() > EPSILON {
                 n.nudge = to;
+                dirty.push(i);
                 moved = true;
             }
+        }
+        for i in dirty {
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
         if moved {
             self.list = None;

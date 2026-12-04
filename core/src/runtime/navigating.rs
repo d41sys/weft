@@ -2,10 +2,10 @@
 
 use weft_platform::KeyEvent;
 
-use super::{ReqKind, Runtime};
+use super::{ReqKind, RuntimeCore};
 use crate::nav::{Nav, TYPE_AHEAD_PAUSE};
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// The group at `group` was met on the way up from the focus. Moves the focus to another of
     /// its items when the key says so, and returns true then.
     pub(super) fn nav_key(&mut self, group: usize, focus: Option<usize>, ev: &KeyEvent) -> bool {

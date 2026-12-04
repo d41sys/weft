@@ -14,7 +14,7 @@ use weft_gfx::GpuUse;
 use weft_platform::HeapUse;
 use weft_text::{GlyphPos, LineInfo, TextLayout};
 
-use super::Runtime;
+use super::RuntimeCore;
 
 /// The bytes a shaped layout takes: the layout itself, its lines and its glyphs.
 fn layout_bytes(l: &TextLayout) -> u64 {
@@ -69,7 +69,7 @@ impl Memory {
     }
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// What the runtime holds, by owner (see [`Memory`]). It walks the elements: ask for it
     /// when a person looks, not every frame.
     pub fn memory(&self) -> Memory {

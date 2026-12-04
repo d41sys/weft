@@ -98,7 +98,9 @@ impl<S> El<S> {
         self.p().draggable = Some(payload.into());
         self
     }
+}
 
+impl<S: 'static> El<S> {
     /// The element is a place something draggable can be dropped. Runs when it is let go over
     /// the element (not over something in it that is a target of its own).
     #[track_caller]
@@ -112,7 +114,9 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut Act, &ItemDrop) + 'static,
     ) -> Self {
-        self.p().on_item_drop = Some(Rc::new(handler));
+        self.p().on_item_drop = Some(Rc::new(move |s, a, drop| {
+            handler(crate::el::downcast_mut::<S>(s), a, drop)
+        }));
         self
     }
 }
@@ -210,7 +214,7 @@ impl<S: 'static> Reorder<S> {
             .key(key.clone())
             .focusable()
             .draggable(format!("{mine}{index}"));
-        if item.props.role.is_none() {
+        if item.raw.props.role.is_none() {
             item = item.role(Role::ListItem);
         }
         if held

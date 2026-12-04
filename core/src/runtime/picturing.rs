@@ -3,10 +3,10 @@
 
 use std::time::{Duration, Instant};
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::image::{Picture, PictureKey, PictureState};
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// What the runtime knows of the pictures it holds, for a view to ask about (`Cx::picture`).
     pub(super) fn picture_snapshot(&self) -> Vec<(PictureKey, PictureState)> {
         self.pictures.states()
@@ -63,7 +63,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The box inside the border and padding of a node, in logical px.
-    pub(super) fn picture_inner(&self, n: &crate::keep::Node<S>) -> weft_base::Rect {
+    pub(super) fn picture_inner(&self, n: &crate::keep::Node) -> weft_base::Rect {
         weft_base::Rect::new(
             n.rect.x + n.border[3] + n.padding[3],
             n.rect.y + n.border[0] + n.padding[0],
@@ -76,7 +76,7 @@ impl<S: 'static> Runtime<S> {
     /// there by its fit (before any zoom).
     pub(super) fn placed_picture(
         &self,
-        n: &crate::keep::Node<S>,
+        n: &crate::keep::Node,
         shown: &crate::image::Shown,
     ) -> (weft_base::Rect, weft_base::Rect) {
         let inner = self.picture_inner(n);
@@ -91,11 +91,7 @@ impl<S: 'static> Runtime<S> {
 
     /// The box a node draws its picture in, in logical px: placed by its fit in the box inside its
     /// border and padding, and zoomed.
-    fn drawn_picture(
-        &self,
-        n: &crate::keep::Node<S>,
-        shown: &crate::image::Shown,
-    ) -> weft_base::Rect {
+    fn drawn_picture(&self, n: &crate::keep::Node, shown: &crate::image::Shown) -> weft_base::Rect {
         let (inner, at) = self.placed_picture(n, shown);
         if n.props.zoom.is_some() {
             n.zoom.within(at, inner).applied(at, inner)
@@ -106,12 +102,27 @@ impl<S: 'static> Runtime<S> {
 
     /// Gives each node the pixels and the frame its picture is at.
     fn refresh_pictures(&mut self) {
-        for n in &mut self.nodes {
-            n.picture = n
+        let mut dirty = Vec::new();
+        for (i, n) in self.nodes.iter_mut().enumerate() {
+            let next = n
                 .props
                 .image
                 .as_deref()
-                .and_then(|i| self.pictures.data(i.picture.key()));
+                .and_then(|img| self.pictures.data(img.picture.key()));
+            let changed = match (&n.picture, &next) {
+                (None, None) => false,
+                (Some(a), Some(b)) => {
+                    !std::sync::Arc::ptr_eq(&a.decoded, &b.decoded) || a.frame != b.frame
+                }
+                _ => true,
+            };
+            n.picture = next;
+            if changed {
+                dirty.push(i);
+            }
+        }
+        for i in dirty {
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
     }
 

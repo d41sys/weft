@@ -5,13 +5,13 @@ use weft_platform::{
     ClipboardImage, ClipboardItem, GestureEvent, GestureKind, GesturePhase, ImageFormat,
 };
 
-use super::{Runtime, dragging};
+use super::{RuntimeCore, dragging};
 use crate::el::Key;
 use crate::keep::NodeId;
 use crate::zoom::{self, NUDGE, STEP, ZoomView};
 use crate::{KeyEvent, Mods};
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// A step of a pinch, a rotation or a smart zoom at `ev.at`. It goes to the deepest element
     /// there that is a `picture_view` or has `on_gesture`; a pinch or a rotation, once begun,
     /// keeps going to the element it began on until it ends. True when an element took it.
@@ -99,6 +99,7 @@ impl<S: 'static> Runtime<S> {
             return false;
         }
         self.nodes[i].zoom = next;
+        crate::keep::invalidate_paint(&mut self.nodes, i);
         self.list = None;
         self.fit_pictures();
         if let Some(h) = self.nodes[i]

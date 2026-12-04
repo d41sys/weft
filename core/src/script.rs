@@ -374,6 +374,15 @@ pub fn run<S: 'static>(
     source: &str,
     opts: &Options,
 ) -> Result<Report, ScriptError> {
+    run_core(&mut rt.core, source, opts)
+}
+
+/// Non-generic entry point used by [`run`].
+pub fn run_core(
+    rt: &mut crate::RuntimeCore,
+    source: &str,
+    opts: &Options,
+) -> Result<Report, ScriptError> {
     let fail = |line: usize, message: String| ScriptError {
         file: opts.name.clone(),
         line,
@@ -1565,8 +1574,8 @@ fn parse_expect_a11y(w: &mut Words) -> Result<Cmd, String> {
 // ---- Running ----
 
 /// The marked words of the field with this key, and where they are.
-fn marked_words<S: 'static>(
-    rt: &mut Runtime<S>,
+fn marked_words(
+    rt: &mut crate::RuntimeCore,
     key: &str,
 ) -> Result<Vec<(Range<usize>, String)>, String> {
     rt.misspelled_words(key)
@@ -1574,11 +1583,7 @@ fn marked_words<S: 'static>(
 }
 
 /// Where the first marked `word` of the field with this key is.
-fn marked_word<S: 'static>(
-    rt: &mut Runtime<S>,
-    key: &str,
-    word: &str,
-) -> Result<Range<usize>, String> {
+fn marked_word(rt: &mut crate::RuntimeCore, key: &str, word: &str) -> Result<Range<usize>, String> {
     marked_words(rt, key)?
         .into_iter()
         .find(|(_, w)| w == word)
@@ -1586,8 +1591,8 @@ fn marked_word<S: 'static>(
         .ok_or_else(|| format!("`{key}` has no word {word:?} marked as misspelled"))
 }
 
-fn execute<S: 'static>(
-    rt: &mut Runtime<S>,
+fn execute(
+    rt: &mut crate::RuntimeCore,
     cmd: &Cmd,
     opts: &Options,
     report: &mut Report,
@@ -2397,8 +2402,8 @@ fn read(path: &Path, what: &str, name: &str) -> Result<Vec<u8>, String> {
     })
 }
 
-fn snapshot<S: 'static>(
-    rt: &mut Runtime<S>,
+fn snapshot(
+    rt: &mut crate::RuntimeCore,
     name: &str,
     opts: &Options,
     report: &mut Report,

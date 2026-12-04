@@ -16,6 +16,7 @@ use crate::atlas::{Atlas, Images};
 use crate::filters::{self, ColorMatrix, Step as Fx};
 use crate::gpu::{
     ClipSet, CompInst, FxInst, GlyphInst, Gpu, ImageInst, MAX_CLIPS, Pipe, Pool, PrimInst,
+    StagingPool,
 };
 use crate::masks::Masks;
 use crate::path::Path;
@@ -367,6 +368,7 @@ pub(crate) struct Planner<'a> {
     pub images: &'a mut Images,
     pub masks: &'a mut Masks,
     pub pool: &'a mut Pool,
+    pub staging: &'a mut StagingPool,
     pub s: &'a mut Scratch,
     pub frame: u64,
     pub list: &'a DisplayList,
@@ -398,6 +400,7 @@ impl<'a> Planner<'a> {
         images: &'a mut Images,
         masks: &'a mut Masks,
         pool: &'a mut Pool,
+        staging: &'a mut StagingPool,
         s: &'a mut Scratch,
         frame: u64,
         list: &'a DisplayList,
@@ -412,6 +415,7 @@ impl<'a> Planner<'a> {
             images,
             masks,
             pool,
+            staging,
             s,
             frame,
             list,
@@ -896,8 +900,8 @@ impl<'a> Planner<'a> {
             };
             let Some(e) = self.atlas.get(
                 self.device,
-                self.queue,
                 self.gpu,
+                self.staging,
                 &mut *self.fonts,
                 key,
                 self.frame,
@@ -948,10 +952,14 @@ impl<'a> Planner<'a> {
         if r.is_empty() || !self.visible(&r) {
             return;
         }
-        if !self
-            .images
-            .ensure(self.device, self.queue, self.gpu, image, self.frame)
-        {
+        if !self.images.ensure(
+            self.device,
+            self.queue,
+            self.gpu,
+            self.staging,
+            image,
+            self.frame,
+        ) {
             return;
         }
         let rr = radii_px(scale, radii, rect, &r);

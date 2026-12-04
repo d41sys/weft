@@ -17,7 +17,7 @@
 
 use weft_base::{Point, Rect};
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::el::Key;
 
 /// What the runtime keeps of the submenus.
@@ -52,7 +52,7 @@ fn in_triangle(p: Point, a: Point, b: Point, c: Point) -> bool {
     !(neg && pos)
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Whether the submenu of the menu item with this key is open.
     pub fn submenu_open(&self, item: &str) -> bool {
         self.subs.open.iter().any(|k| k.as_str() == item)

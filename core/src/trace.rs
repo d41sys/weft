@@ -134,6 +134,7 @@ struct Record {
     texts_shaped: u64,
     rows_built: u64,
     lists_built: u64,
+    paint_reused: u64,
     moving: bool,
     why: u16,
     awake: u16,
@@ -159,8 +160,14 @@ impl Record {
             line.push_str(&format!(",\"{name}\":{}", ms(*d)));
         }
         line.push_str(&format!(
-            ",\"views\":{},\"layouts\":{},\"texts_shaped\":{},\"rows_built\":{},\"lists_built\":{},\"moving\":{}",
-            self.views, self.layouts, self.texts_shaped, self.rows_built, self.lists_built, self.moving,
+            ",\"views\":{},\"layouts\":{},\"texts_shaped\":{},\"rows_built\":{},\"lists_built\":{},\"paint_reused\":{},\"moving\":{}",
+            self.views,
+            self.layouts,
+            self.texts_shaped,
+            self.rows_built,
+            self.lists_built,
+            self.paint_reused,
+            self.moving,
         ));
         line.push_str(",\"why\":");
         names(
@@ -341,6 +348,7 @@ impl Trace {
             texts_shaped: d(stats.texts_shaped, self.seen.texts_shaped),
             rows_built: d(stats.rows_built, self.seen.rows_built),
             lists_built: d(stats.lists_built, self.seen.lists_built),
+            paint_reused: d(stats.paint_reused, self.seen.paint_reused),
             moving,
             why: self.why,
             awake,
@@ -428,7 +436,7 @@ impl Trace {
     }
 }
 
-impl<S: 'static> crate::runtime::Runtime<S> {
+impl crate::runtime::RuntimeCore {
     /// The time now, when the trace is on: what `lap` measures from.
     pub(crate) fn lap_start(&self) -> Option<Instant> {
         self.trace.is_some().then(Instant::now)

@@ -64,8 +64,11 @@ fn the_first_frame_the_first_picture_and_the_first_blur_take_no_longer_than_they
         eprintln!("no GPU adapter: skipped");
         return;
     };
-    let (device, queue) =
-        pollster::block_on(adapter.request_device(&Default::default())).expect("a device");
+    let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+        memory_hints: wgpu::MemoryHints::MemoryUsage,
+        ..Default::default()
+    }))
+    .expect("a device");
     let format = wgpu::TextureFormat::Rgba8Unorm;
     let target = device
         .create_texture(&wgpu::TextureDescriptor {

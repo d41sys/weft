@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use weft_platform::Waker;
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::cx::READ_TUNE;
 use crate::themefile::{ThemeFile, ThemeFileError};
 use crate::trace::Why;
@@ -93,7 +93,7 @@ fn spawn_watch(path: PathBuf, live: &Arc<Live>) {
 #[cfg(target_family = "wasm")]
 fn spawn_watch(_: PathBuf, _: &Arc<Live>) {}
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Reads tokens and values from the text of a theme file (see the module `themefile` for
     /// what it says). What it sets replaces what an earlier one set; a file with an error is not
     /// applied, the earlier one stays, and the error names the line. The view runs again when

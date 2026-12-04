@@ -9,7 +9,7 @@ use weft_gfx::RgbaImage;
 
 use weft_platform::{HotKey, HotKeyEvent, KeyEvent, WindowId};
 
-use super::Runtime;
+use super::{Runtime, RuntimeCore};
 use crate::act::Act;
 use crate::shortcuts::Chord;
 use crate::window::{Opening, Window};
@@ -28,7 +28,7 @@ pub(crate) struct HotKeys {
     held: Vec<(HotKeyId, HotKey, Press)>,
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Shows `path` as this window's represented file and marks unsaved changes in its title
     /// bar. macOS draws the file proxy and edited dot; other systems keep this metadata for a
     /// window opened later but do not expose an equivalent title bar control.
@@ -105,43 +105,12 @@ impl<S: 'static> Runtime<S> {
             }
         }
     }
-}
-
-impl<S: 'static> Runtime<S> {
-    /// Registers `chord` (`cmd+shift+space`, `ctrl+alt+k`: as `Shortcuts::bind` reads them, but
-    /// with at least one modifier) as a key that works in every program, not only while a window
-    /// of the app has the focus. A press runs `on_press` on the state, in this runtime's loop,
-    /// through the same queue a `Proxy` uses. `Err` when the chord is not one that can be
-    /// registered or another program or registration holds it. Registered until
-    /// `unregister_hotkey` or the runtime is dropped.
-    pub fn register_hotkey(
+    pub(crate) fn register_hotkey_raw(
         &mut self,
         chord: &str,
-        on_press: impl Fn(&mut S, &mut Act) + Send + Sync + 'static,
-    ) -> Result<HotKeyId, String> {
-        self.register_hotkey_events(chord, move |s, a, event| {
-            if event == HotKeyEvent::Pressed {
-                on_press(s, a);
-            }
-        })
-    }
-
-    /// `register_hotkey` for a handler that is told what happened to the chord: `Pressed` when
-    /// it went down and `Released` when its key came up, which is what a push-to-talk key does
-    /// (record while it is held). Both come through the loop, in the order they happened. Only
-    /// macOS has system-wide hot keys; elsewhere this is an `Err` that says so.
-    pub fn register_hotkey_events(
-        &mut self,
-        chord: &str,
-        on_event: impl Fn(&mut S, &mut Act, HotKeyEvent) + Send + Sync + 'static,
+        press: Press,
     ) -> Result<HotKeyId, String> {
         let chord = Chord::parse(chord)?;
-        let proxy = self.proxy();
-        let on_event = Arc::new(on_event);
-        let press: Press = Arc::new(move |event| {
-            let on_event = Arc::clone(&on_event);
-            proxy.send(move |s: &mut S, a: &mut Act| on_event(s, a, event));
-        });
         let event: KeyEvent = chord.to_event();
         let call = Arc::clone(&press);
         let key = weft_platform::register_hotkey_events(&event, move |e| call(e))?;
@@ -184,5 +153,43 @@ impl<S: 'static> Runtime<S> {
             }
             None => false,
         }
+    }
+}
+
+impl<S: 'static> Runtime<S> {
+    /// Registers `chord` (`cmd+shift+space`, `ctrl+alt+k`: as `Shortcuts::bind` reads them, but
+    /// with at least one modifier) as a key that works in every program, not only while a window
+    /// of the app has the focus. A press runs `on_press` on the state, in this runtime's loop,
+    /// through the same queue a `Proxy` uses. `Err` when the chord is not one that can be
+    /// registered or another program or registration holds it. Registered until
+    /// `unregister_hotkey` or the runtime is dropped.
+    pub fn register_hotkey(
+        &mut self,
+        chord: &str,
+        on_press: impl Fn(&mut S, &mut Act) + Send + Sync + 'static,
+    ) -> Result<HotKeyId, String> {
+        self.register_hotkey_events(chord, move |s, a, event| {
+            if event == HotKeyEvent::Pressed {
+                on_press(s, a);
+            }
+        })
+    }
+
+    /// `register_hotkey` for a handler that is told what happened to the chord: `Pressed` when
+    /// it went down and `Released` when its key came up, which is what a push-to-talk key does
+    /// (record while it is held). Both come through the loop, in the order they happened. Only
+    /// macOS has system-wide hot keys; elsewhere this is an `Err` that says so.
+    pub fn register_hotkey_events(
+        &mut self,
+        chord: &str,
+        on_event: impl Fn(&mut S, &mut Act, HotKeyEvent) + Send + Sync + 'static,
+    ) -> Result<HotKeyId, String> {
+        let proxy = self.proxy();
+        let on_event = Arc::new(on_event);
+        let press: Press = Arc::new(move |event| {
+            let on_event = Arc::clone(&on_event);
+            proxy.send(move |s: &mut S, a: &mut Act| on_event(s, a, event));
+        });
+        self.core.register_hotkey_raw(chord, press)
     }
 }

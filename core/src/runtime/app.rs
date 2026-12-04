@@ -11,10 +11,11 @@
 
 use weft_platform::{self as pf, Standard, WindowOptions};
 
-use super::Runtime;
+use super::{Runtime, RuntimeCore};
 use crate::act::Act;
-use crate::el::Handler;
+use crate::el::{AnyState, Handler, downcast_mut, downcast_ref};
 use crate::menubar::{self, Actions, Menu, MenuBar, Tray};
+use crate::shortcuts::RawShortcuts;
 
 /// What a handler asked of the application as a whole.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,14 +30,18 @@ pub enum AppRequest {
     Badge(Option<String>),
 }
 
-pub(crate) struct App<S> {
-    bar: Option<fn(&S) -> MenuBar<S>>,
-    tray: Option<fn(&S) -> Tray<S>>,
-    dock: Option<fn(&S) -> Menu<S>>,
+type BarBuilder = Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &mut Actions) -> pf::MenuBar>;
+type TrayBuilder = Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &mut Actions) -> pf::Tray>;
+type DockBuilder = Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &mut Actions) -> pf::Menu>;
+
+pub(crate) struct App {
+    bar: Option<BarBuilder>,
+    tray: Option<TrayBuilder>,
+    dock: Option<DockBuilder>,
     /// The state changed since the menus were made from it.
     pub stale: bool,
     /// What choosing each item does, by the number it was given.
-    actions: Actions<S>,
+    actions: Actions,
     /// The menus as last made, and what the host has not taken yet.
     bar_model: Option<pf::MenuBar>,
     tray_model: Option<pf::Tray>,
@@ -46,13 +51,13 @@ pub(crate) struct App<S> {
     dock_new: bool,
     pub options: WindowOptions,
     pub keep_running: bool,
-    pub focus_lost: Option<Handler<S>>,
+    pub focus_lost: Option<Handler>,
     /// What was asked of the application, in a runtime with no host to do it.
     pub asked: Vec<AppRequest>,
 }
 
-impl<S> Default for App<S> {
-    fn default() -> App<S> {
+impl Default for App {
+    fn default() -> App {
         App {
             bar: None,
             tray: None,
@@ -77,16 +82,20 @@ impl<S: 'static> Runtime<S> {
     /// Gives the application a menu bar, made from the state by `bar` after every change of it.
     /// Only the runtime of the first window is asked for it.
     pub fn set_menu_bar(&mut self, bar: fn(&S) -> MenuBar<S>) {
-        self.app.bar = Some(bar);
-        self.app.stale = true;
+        self.core.app.bar = Some(Box::new(move |s, sc, actions| {
+            menubar::lower_bar(bar(downcast_ref::<S>(s)), sc, actions)
+        }));
+        self.core.app.stale = true;
     }
 
     /// Gives the application an item in the system's status bar, made from the state by `tray`
     /// after every change of it (`Tray::hidden` for none). Only the runtime of the first window is
     /// asked for it.
     pub fn set_tray(&mut self, tray: fn(&S) -> Tray<S>) {
-        self.app.tray = Some(tray);
-        self.app.stale = true;
+        self.core.app.tray = Some(Box::new(move |s, sc, actions| {
+            menubar::lower_tray(tray(downcast_ref::<S>(s)), sc, actions)
+        }));
+        self.core.app.stale = true;
     }
 
     /// Gives the application's Dock icon a menu, made from the state by `dock` after every change
@@ -94,10 +103,22 @@ impl<S: 'static> Runtime<S> {
     /// of the first window is asked for it. macOS has such a menu; the jump list of Windows and the
     /// desktop actions of other desktops are not set by it.
     pub fn set_dock_menu(&mut self, dock: fn(&S) -> Menu<S>) {
-        self.app.dock = Some(dock);
-        self.app.stale = true;
+        self.core.app.dock = Some(Box::new(move |s, sc, actions| {
+            menubar::lower_dock(dock(downcast_ref::<S>(s)), sc, actions)
+        }));
+        self.core.app.stale = true;
     }
 
+    /// What runs when this window loses the keys (the person went to another window or program),
+    /// with the state and an `Act`: a panel closes itself with `Act::close`.
+    pub fn on_focus_lost(&mut self, handler: impl Fn(&mut S, &mut Act) + 'static) {
+        self.core.app.focus_lost = Some(std::rc::Rc::new(move |s, a| {
+            handler(downcast_mut::<S>(s), a)
+        }));
+    }
+}
+
+impl RuntimeCore {
     /// Makes the menus again if the state changed since they were made, and keeps for the host
     /// the ones that differ from what it has.
     fn refresh_app(&mut self) {
@@ -110,15 +131,18 @@ impl<S: 'static> Runtime<S> {
         let bar = self
             .app
             .bar
-            .map(|f| menubar::lower_bar(f(&self.state), shortcuts, &mut actions));
+            .as_ref()
+            .map(|f| f(&*self.state, shortcuts, &mut actions));
         let tray = self
             .app
             .tray
-            .map(|f| menubar::lower_tray(f(&self.state), shortcuts, &mut actions));
+            .as_ref()
+            .map(|f| f(&*self.state, shortcuts, &mut actions));
         let dock = self
             .app
             .dock
-            .map(|f| menubar::lower_dock(f(&self.state), shortcuts, &mut actions));
+            .as_ref()
+            .map(|f| f(&*self.state, shortcuts, &mut actions));
         self.app.actions = actions;
         if dock != self.app.dock_model {
             self.app.dock_new = dock.is_some();
@@ -360,12 +384,6 @@ impl<S: 'static> Runtime<S> {
 
     pub fn keeps_running(&self) -> bool {
         self.app.keep_running
-    }
-
-    /// What runs when this window loses the keys (the person went to another window or program),
-    /// with the state and an `Act`: a panel closes itself with `Act::close`.
-    pub fn on_focus_lost(&mut self, handler: impl Fn(&mut S, &mut Act) + 'static) {
-        self.app.focus_lost = Some(std::rc::Rc::new(handler));
     }
 
     /// The window gained or lost the keys. Losing them runs the handler of `on_focus_lost`.

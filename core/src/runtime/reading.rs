@@ -1,14 +1,14 @@
 //! What the runtime can be asked of text fields beyond their text: where the caret and the
 //! selection are (`on_select`, `Cx::selection`, `Runtime::selection_of`).
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::el::Key;
 use crate::field::{FieldSelection, History};
 use crate::keep::Node;
 
 /// Where the caret and the selection of a field are. A masked field keeps them to itself: they
 /// would give away how long the secret is.
-fn selection_in<S>(n: &Node<S>) -> Option<FieldSelection> {
+fn selection_in(n: &Node) -> Option<FieldSelection> {
     let st = n.field.as_deref()?;
     if st.buf.is_secure() {
         return None;
@@ -19,7 +19,7 @@ fn selection_in<S>(n: &Node<S>) -> Option<FieldSelection> {
     })
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Where the caret and the selection of the text field or area with this key are, in bytes of
     /// its text. `None` when there is none, or it is masked.
     pub fn selection_of(&mut self, key: &str) -> Option<FieldSelection> {

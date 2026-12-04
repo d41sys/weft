@@ -9,7 +9,7 @@
 use weft_base::Color;
 use weft_platform::SystemSettings;
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::cx::READ_SYSTEM;
 use crate::theme::Theme;
 use crate::themefile::{ThemeFile, ThemeFileError};
@@ -71,7 +71,7 @@ pub(crate) fn adjusted(
     theme
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Puts `base` as the theme the settings are applied to, and the result as the theme the view
     /// sees. The view runs again when that is not the theme it has.
     pub(super) fn put_theme(&mut self, base: Theme) {

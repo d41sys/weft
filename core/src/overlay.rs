@@ -31,7 +31,7 @@ use std::rc::Rc;
 use weft_base::Rect;
 
 use crate::act::Act;
-use crate::el::{El, Handler, Key, Props};
+use crate::el::{El, Handler, Key, Props, RawEl, downcast_mut};
 use crate::place::{Cross, Placement, Side};
 
 /// What an overlay is placed against.
@@ -49,7 +49,7 @@ pub(crate) enum Anchor {
 }
 
 /// What makes an element an overlay.
-pub(crate) struct OverlaySpec<S> {
+pub(crate) struct OverlaySpec {
     pub anchor: Anchor,
     pub placement: Placement,
     /// The pointer goes through it and it takes no focus, press or key: a tooltip.
@@ -58,7 +58,7 @@ pub(crate) struct OverlaySpec<S> {
     /// suggestions under a text field.
     pub keep_focus: bool,
     pub focus: Option<Key>,
-    pub on_dismiss: Option<Handler<S>>,
+    pub on_dismiss: Option<Handler>,
     /// At least as wide as the anchor.
     pub match_width: bool,
     /// A press outside it closes it (`on_dismiss`) and then goes on to what it is on, as if the
@@ -77,9 +77,9 @@ pub(crate) struct OverlayAt {
     pub anchor: Option<Rect>,
 }
 
-impl<S> OverlaySpec<S> {
+impl OverlaySpec {
     /// Whether two specs place their overlay the same way.
-    pub(crate) fn layout_eq(&self, other: &OverlaySpec<S>) -> bool {
+    pub(crate) fn layout_eq(&self, other: &OverlaySpec) -> bool {
         self.anchor == other.anchor
             && self.placement == other.placement
             && self.match_width == other.match_width
@@ -122,7 +122,7 @@ impl<S> OverlaySpec<S> {
 /// ```
 pub fn overlay<S>() -> El<S> {
     let mut e = crate::el::el::<S>();
-    e.props.overlay = Some(Box::new(OverlaySpec {
+    e.raw.props.overlay = Some(Box::new(OverlaySpec {
         anchor: Anchor::Window,
         placement: Placement::default(),
         passive: false,
@@ -138,7 +138,7 @@ pub fn overlay<S>() -> El<S> {
 
 impl<S> El<S> {
     #[track_caller]
-    fn spec(&mut self) -> &mut OverlaySpec<S> {
+    fn spec(&mut self) -> &mut OverlaySpec {
         self.p()
             .overlay
             .as_deref_mut()
@@ -190,20 +190,6 @@ impl<S> El<S> {
     #[track_caller]
     pub fn cross(mut self, cross: Cross) -> Self {
         self.spec().placement.cross = cross;
-        self
-    }
-
-    /// Runs when a press lands outside the overlay and when Escape is pressed and nothing
-    /// in the focus took it: close the overlay by changing the state the view reads.
-    #[track_caller]
-    pub fn on_dismiss(self, handler: impl Fn(&mut S) + 'static) -> Self {
-        self.on_dismiss_with(move |s, _| handler(s))
-    }
-
-    /// `on_dismiss`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_dismiss_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.spec().on_dismiss = Some(Rc::new(handler));
         self
     }
 
@@ -284,7 +270,23 @@ impl<S> El<S> {
     }
 }
 
-impl<S> Props<S> {
+impl<S: 'static> El<S> {
+    /// Runs when a press lands outside the overlay and when Escape is pressed and nothing
+    /// in the focus took it: close the overlay by changing the state the view reads.
+    #[track_caller]
+    pub fn on_dismiss(self, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.on_dismiss_with(move |s, _| handler(s))
+    }
+
+    /// `on_dismiss`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_dismiss_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.spec().on_dismiss = Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
+        self
+    }
+}
+
+impl Props {
     /// An overlay that takes the pointer, the focus and the keys (not a tooltip).
     pub(crate) fn takes_input(&self) -> bool {
         self.overlay
@@ -299,7 +301,7 @@ impl<S> Props<S> {
 ///
 /// A submenu is taken out only when `open` says its item has it open; its item is told so for
 /// tools (expanded or not), and a submenu that is not open is left out.
-pub(crate) fn lift<S>(root: &mut El<S>, open: &dyn Fn(&Key) -> bool) -> Vec<El<S>> {
+pub(crate) fn lift(root: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> {
     let mut done = Vec::new();
     let mut queue = std::collections::VecDeque::new();
     queue.extend(extract(root, open));
@@ -311,9 +313,9 @@ pub(crate) fn lift<S>(root: &mut El<S>, open: &dyn Fn(&Key) -> bool) -> Vec<El<S
 }
 
 /// The overlays in the subtree under `top`, taken out of it, in tree order.
-fn extract<S>(top: &mut El<S>, open: &dyn Fn(&Key) -> bool) -> Vec<El<S>> {
+fn extract(top: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> {
     let mut found = Vec::new();
-    let mut stack: Vec<&mut El<S>> = vec![top];
+    let mut stack: Vec<&mut RawEl> = vec![top];
     while let Some(el) = stack.pop() {
         if el.children.iter().any(|c| c.props.overlay.is_some()) {
             let kids = std::mem::take(&mut el.children);

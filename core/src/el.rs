@@ -1,7 +1,9 @@
 //! Elements: the tree a view function returns. Every builder consumes the
 //! element and returns it, so a screen reads as one expression.
 
+use std::any::Any;
 use std::fmt;
+use std::marker::PhantomData;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -25,19 +27,34 @@ use crate::rich::{Link, LinkHandler, LinkHoverHandler, Para};
 use crate::scroll::{ScrollProps, ScrollState};
 use crate::select::{CopySep, SourceRef};
 
+/// Type-erased app state passed to internal handlers inside [`RuntimeCore`].
+pub(crate) type AnyState = dyn Any;
+
+#[inline]
+pub(crate) fn downcast_ref<S: 'static>(any: &AnyState) -> &S {
+    any.downcast_ref::<S>()
+        .expect("weft internal state type mismatch")
+}
+
+#[inline]
+pub(crate) fn downcast_mut<S: 'static>(any: &mut AnyState) -> &mut S {
+    any.downcast_mut::<S>()
+        .expect("weft internal state type mismatch")
+}
+
 /// What a handler is: it runs with the app's state, which it may change, and the window,
 /// which it may ask things of.
-pub(crate) type Handler<S> = Rc<dyn Fn(&mut S, &mut Act)>;
-pub(crate) type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
-pub(crate) type DragHandler<S> = Rc<dyn Fn(&mut S, &mut Act, DragEvent)>;
-pub(crate) type WheelHandler<S> = Rc<dyn Fn(&mut S, &mut Act, WheelEvent)>;
-pub(crate) type KeyHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &KeyEvent) -> bool>;
-pub(crate) type DropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &DropEvent)>;
-pub(crate) type ScrollHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ScrollState)>;
-pub(crate) type ItemDropHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &ItemDrop)>;
-pub(crate) type ContextHandler<S> = Rc<dyn Fn(&mut S, &mut Act, ContextEvent)>;
-pub(crate) type AdjustHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Adjust)>;
-pub(crate) type ExpandHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
+pub(crate) type Handler = Rc<dyn Fn(&mut AnyState, &mut Act)>;
+pub(crate) type HoverHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
+pub(crate) type DragHandler = Rc<dyn Fn(&mut AnyState, &mut Act, DragEvent)>;
+pub(crate) type WheelHandler = Rc<dyn Fn(&mut AnyState, &mut Act, WheelEvent)>;
+pub(crate) type KeyHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &KeyEvent) -> bool>;
+pub(crate) type DropHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &DropEvent)>;
+pub(crate) type ScrollHandler = Rc<dyn Fn(&mut AnyState, &mut Act, ScrollState)>;
+pub(crate) type ItemDropHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &ItemDrop)>;
+pub(crate) type ContextHandler = Rc<dyn Fn(&mut AnyState, &mut Act, ContextEvent)>;
+pub(crate) type AdjustHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Adjust)>;
+pub(crate) type ExpandHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
 
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -452,7 +469,7 @@ pub(crate) enum Dir {
 }
 
 /// Everything about an element except its children.
-pub(crate) struct Props<S> {
+pub(crate) struct Props {
     /// `Some` for a text element, which is a leaf.
     pub text: Option<String>,
     pub key: Option<Key>,
@@ -531,14 +548,14 @@ pub(crate) struct Props<S> {
     pub font_size: f32,
     pub weight: u16,
     pub color: Option<Color>,
-    pub on_press: Option<Handler<S>>,
-    pub on_hover: Option<HoverHandler<S>>,
-    pub on_drag: Option<DragHandler<S>>,
-    pub on_wheel: Option<WheelHandler<S>>,
+    pub on_press: Option<Handler>,
+    pub on_hover: Option<HoverHandler>,
+    pub on_drag: Option<DragHandler>,
+    pub on_wheel: Option<WheelHandler>,
     /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
     pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
-    pub on_key: Option<KeyHandler<S>>,
-    pub on_context_menu: Option<ContextHandler<S>>,
+    pub on_key: Option<KeyHandler>,
+    pub on_context_menu: Option<ContextHandler>,
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
     pub cursor: Option<Cursor>,
@@ -562,18 +579,18 @@ pub(crate) struct Props<S> {
     pub para: Para,
     /// Set on the element a link of a rich paragraph is.
     pub link: Option<Link>,
-    pub on_link: Option<LinkHandler<S>>,
+    pub on_link: Option<LinkHandler>,
     /// A text whose last child is the element at the end of its last line (see `El::trailing`).
     pub trailing: bool,
-    pub on_link_hover: Option<LinkHoverHandler<S>>,
+    pub on_link_hover: Option<LinkHoverHandler>,
     pub scroll: ScrollProps,
-    pub on_scroll: Option<ScrollHandler<S>>,
+    pub on_scroll: Option<ScrollHandler>,
     /// Stands for the kept node it matches, as it is (a row of a list that is already built).
     pub reuse: bool,
     /// `Some` for an element made by `list`: its rows are built by the runtime.
-    pub list: Option<ListSpec<S>>,
+    pub list: Option<ListSpec>,
     /// `Some` for a `text_field` or a `text_area`: what the app sets on it.
-    pub field: Option<Box<FieldProps<S>>>,
+    pub field: Option<Box<FieldProps>>,
     /// Which part of a field this element is, when it is one the runtime made for it.
     pub part: Part,
     /// Whether the text in this element is selectable: `None` follows the element around it.
@@ -586,28 +603,28 @@ pub(crate) struct Props<S> {
     /// What the element says to assistive tools beyond its role and label.
     pub a11y: crate::a11y::A11yProps,
     /// `Some` for an element made by `overlay`: placed against another element, above all.
-    pub overlay: Option<Box<OverlaySpec<S>>>,
+    pub overlay: Option<Box<OverlaySpec>>,
     /// Arrow keys, Home, End and typing move the focus between the focusable elements in it.
     pub nav: Option<Nav>,
     /// What the runtime shows over the element after the pointer has rested on it.
     pub tooltip: Option<String>,
     /// The most the tooltip is wide, in px; the text wraps at it.
     pub tooltip_w: Option<f32>,
-    pub on_drop: Option<DropHandler<S>>,
+    pub on_drop: Option<DropHandler>,
     /// What the element takes of a drag (`accepts_drop`).
     pub drop_accepts: Option<crate::drops::AcceptFn>,
     /// What the element carries out of the window (`draggable_file`, `draggable_image`).
     pub drag_out: Option<Box<crate::drops::OutSpec>>,
     /// Runs for the steps of a pinch, a rotation or a smart zoom over the element.
-    pub on_gesture: Option<crate::zoom::GestureHandler<S>>,
+    pub on_gesture: Option<crate::zoom::GestureHandler>,
     /// `Some` for an element made by `picture_view`.
-    pub zoom: Option<Box<crate::zoom::ZoomSpec<S>>>,
+    pub zoom: Option<Box<crate::zoom::ZoomSpec>>,
     /// Runs when the second press of a double click is let go on the element.
-    pub on_double_click: Option<Handler<S>>,
+    pub on_double_click: Option<Handler>,
     /// What the element carries when the person picks it up (`draggable`).
     pub draggable: Option<String>,
     /// Runs when something draggable is dropped on the element.
-    pub on_item_drop: Option<ItemDropHandler<S>>,
+    pub on_item_drop: Option<ItemDropHandler>,
     /// Stays at the top of the scroll view it is in while its place is scrolled past it.
     pub sticky: bool,
     /// For a grid: how many of its first rows (of cells) stick to the top as `sticky` does.
@@ -617,33 +634,54 @@ pub(crate) struct Props<S> {
     /// `Some` for an element made by `video`.
     pub video: Option<Box<crate::media::VideoSpec>>,
     /// Runs every this many seconds of the runtime's clock while the element is in the view.
-    pub interval: Option<(f32, Handler<S>)>,
+    pub interval: Option<(f32, Handler)>,
     /// Runs when the focus comes into the element or something in it, and when it leaves.
-    pub on_focus: Option<HoverHandler<S>>,
+    pub on_focus: Option<HoverHandler>,
     /// What an assistive tool's increment, decrement and set-value do.
-    pub on_adjust: Option<AdjustHandler<S>>,
+    pub on_adjust: Option<AdjustHandler>,
     /// What an assistive tool's expand and collapse do, when a press does something else.
-    pub on_expand: Option<ExpandHandler<S>>,
+    pub on_expand: Option<ExpandHandler>,
     /// What each of the custom actions (`a11y_action`) does, in the order they were added.
-    pub on_custom: Vec<Handler<S>>,
+    pub on_custom: Vec<Handler>,
 }
 
 /// A subtree that is built only when its version is not the one the kept tree has.
-pub(crate) struct Memo<S> {
+pub(crate) struct Memo {
     pub version: u64,
-    pub build: Box<dyn FnOnce() -> El<S>>,
+    pub build: Box<dyn FnOnce() -> RawEl>,
+}
+
+/// Type-erased element tree consumed by [`RuntimeCore`].
+pub(crate) struct RawEl {
+    pub(crate) props: Props,
+    pub(crate) children: Vec<RawEl>,
+    pub(crate) memo: Option<Memo>,
 }
 
 /// One node of a screen. `S` is the app's state; handlers receive `&mut S` (and, in the
 /// `_with` forms, an `&mut Act`).
 pub struct El<S = ()> {
-    pub(crate) props: Props<S>,
-    pub(crate) children: Vec<El<S>>,
-    pub(crate) memo: Option<Memo<S>>,
+    pub(crate) raw: RawEl,
+    _state: PhantomData<fn(&mut S)>,
 }
 
-fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
-    El {
+impl<S> El<S> {
+    #[inline]
+    pub(crate) fn from_raw(raw: RawEl) -> Self {
+        El {
+            raw,
+            _state: PhantomData,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn into_raw(self) -> RawEl {
+        self.raw
+    }
+}
+
+pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
+    RawEl {
         props: Props {
             text,
             key: None,
@@ -763,6 +801,10 @@ fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
     }
 }
 
+fn make<S>(dir: Dir, text: Option<String>) -> El<S> {
+    El::from_raw(make_raw(dir, text))
+}
+
 /// A box whose children stack top to bottom.
 pub fn el<S>() -> El<S> {
     make(Dir::Col, None)
@@ -782,7 +824,7 @@ pub fn row<S>() -> El<S> {
 /// in leaves it, and as tall as its lines.
 pub fn wrap_row<S>() -> El<S> {
     let mut e = make(Dir::Row, None);
-    e.props.wrap = true;
+    e.raw.props.wrap = true;
     e
 }
 
@@ -795,7 +837,7 @@ pub fn col<S>() -> El<S> {
 /// element are ignored.
 pub fn text<S>(s: impl Into<String>) -> El<S> {
     let mut e = make(Dir::Row, Some(s.into()));
-    e.props.role = Some(Role::Text);
+    e.raw.props.role = Some(Role::Text);
     e
 }
 
@@ -809,16 +851,16 @@ pub fn text<S>(s: impl Into<String>) -> El<S> {
 /// place of this one, and takes `key`. Nothing else can be chained onto the return value of
 /// `memo`: it would be dropped, so every builder but `key` panics when it is called on it
 /// (with the line that did); put the styling and the children inside `build`.
-pub fn memo<S>(
+pub fn memo<S: 'static>(
     key: impl Into<Key>,
     version: u64,
     build: impl FnOnce() -> El<S> + 'static,
 ) -> El<S> {
     let mut e = make(Dir::Col, None);
-    e.props.key = Some(key.into());
-    e.memo = Some(Memo {
+    e.raw.props.key = Some(key.into());
+    e.raw.memo = Some(Memo {
         version,
-        build: Box::new(build),
+        build: Box::new(move || build().into_raw()),
     });
     e
 }
@@ -827,15 +869,15 @@ impl<S> El<S> {
     /// The props to change. An element made by `memo` has none of its own: the one its
     /// `build` returns takes its place, so anything set on it would be lost.
     #[track_caller]
-    pub(crate) fn p(&mut self) -> &mut Props<S> {
+    pub(crate) fn p(&mut self) -> &mut Props {
         self.guard();
-        &mut self.props
+        &mut self.raw.props
     }
 
     #[track_caller]
     fn guard(&self) {
         assert!(
-            self.memo.is_none(),
+            self.raw.memo.is_none(),
             "styling or children chained after `memo(..)` would be dropped: the element `build` \
              returns takes the memo's place, so put them inside `build` (only `key` may follow)"
         );
@@ -843,7 +885,7 @@ impl<S> El<S> {
 
     #[track_caller]
     pub fn key(mut self, key: impl Into<Key>) -> Self {
-        self.props.key = Some(key.into());
+        self.raw.props.key = Some(key.into());
         self
     }
 
@@ -1322,78 +1364,17 @@ impl<S> El<S> {
     #[track_caller]
     pub fn child(mut self, child: El<S>) -> Self {
         self.guard();
-        self.children.push(child);
+        self.raw.children.push(child.into_raw());
         self
     }
 
     #[track_caller]
     pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
         self.guard();
-        self.children.extend(children);
+        self.raw
+            .children
+            .extend(children.into_iter().map(El::into_raw));
         self
-    }
-
-    /// Runs when a press lands on this element, or on something inside it that
-    /// has no handler of its own.
-    #[track_caller]
-    pub fn on_press(self, handler: impl Fn(&mut S) + 'static) -> Self {
-        self.on_press_with(move |s, _| handler(s))
-    }
-
-    /// `on_press`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_press_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.p().on_press = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when the second press of a double click is let go on this element, or on something
-    /// inside it that has no such handler (the system counts a press in a row at about the same
-    /// place, within its double-click time, as the second). The first click of it ran
-    /// `on_press` as any click does; `Act::clicks` tells a handler which click it was in.
-    #[track_caller]
-    pub fn on_double_click(self, handler: impl Fn(&mut S) + 'static) -> Self {
-        self.on_double_click_with(move |s, _| handler(s))
-    }
-
-    /// `on_double_click`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_double_click_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.p().on_double_click = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs when the pointer enters (`true`) or leaves (`false`) the element or anything in it.
-    #[track_caller]
-    pub fn on_hover(self, handler: impl Fn(&mut S, bool) + 'static) -> Self {
-        self.on_hover_with(move |s, _, on| handler(s, on))
-    }
-
-    /// `on_hover`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_hover_with(mut self, handler: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
-        self.p().on_hover = Some(Rc::new(handler));
-        self
-    }
-
-    /// Takes hold of a drag that starts on this element (or on something inside it that
-    /// has no drag handler) until the button goes up.
-    #[track_caller]
-    pub fn on_drag(self, handler: impl Fn(&mut S, DragEvent) + 'static) -> Self {
-        self.on_drag_with(move |s, _, e| handler(s, e))
-    }
-
-    /// `on_drag`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_drag_with(mut self, handler: impl Fn(&mut S, &mut Act, DragEvent) + 'static) -> Self {
-        self.p().on_drag = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs for the wheel over this element, or over something inside it that has no handler.
-    #[track_caller]
-    pub fn on_wheel(self, handler: impl Fn(&mut S, WheelEvent) + 'static) -> Self {
-        self.on_wheel_with(move |s, _, e| handler(s, e))
     }
 
     /// The element's `on_wheel` gets the wheel from whatever is inside it (a scroll view, a list)
@@ -1403,55 +1384,6 @@ impl<S> El<S> {
     #[track_caller]
     pub fn claims_wheel(mut self, when: impl Fn(Mods) -> bool + 'static) -> Self {
         self.p().wheel_claim = Some(Rc::new(when));
-        self
-    }
-
-    /// `on_wheel`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_wheel_with(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, WheelEvent) + 'static,
-    ) -> Self {
-        self.p().on_wheel = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs for a key pressed while this element or something inside it has the focus, after
-    /// the handlers deeper in the tree. Return true when the key is dealt with; it then goes
-    /// no further out.
-    #[track_caller]
-    pub fn on_key(self, handler: impl Fn(&mut S, &KeyEvent) -> bool + 'static) -> Self {
-        self.on_key_with(move |s, _, ev| handler(s, ev))
-    }
-
-    /// `on_key`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_key_with(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, &KeyEvent) -> bool + 'static,
-    ) -> Self {
-        self.p().on_key = Some(Rc::new(handler));
-        self
-    }
-
-    /// Runs for a secondary click on this element, or on something inside it that has no such
-    /// handler (the right button, or Ctrl and the primary button on macOS), and for the Menu key
-    /// and Shift+F10 while this element or something in it has the focus. `ContextEvent::at` is
-    /// where a menu is to open (`context_menu` places one there): the point of the click, or the
-    /// lower left corner of the element for the keyboard. A text field with no such handler
-    /// shows a menu of Cut, Copy, Paste and Select All by itself.
-    #[track_caller]
-    pub fn on_context_menu(self, handler: impl Fn(&mut S, ContextEvent) + 'static) -> Self {
-        self.on_context_menu_with(move |s, _, ev| handler(s, ev))
-    }
-
-    /// `on_context_menu`, with the window to act on as the second argument.
-    #[track_caller]
-    pub fn on_context_menu_with(
-        mut self,
-        handler: impl Fn(&mut S, &mut Act, ContextEvent) + 'static,
-    ) -> Self {
-        self.p().on_context_menu = Some(Rc::new(handler));
         self
     }
 
@@ -1579,6 +1511,126 @@ impl<S> El<S> {
         self.p().exit = Some(transition);
         self
     }
+}
+
+impl<S: 'static> El<S> {
+    /// Runs when a press lands on this element, or on something inside it that
+    /// has no handler of its own.
+    #[track_caller]
+    pub fn on_press(self, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.on_press_with(move |s, _| handler(s))
+    }
+
+    /// `on_press`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_press_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.p().on_press = Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
+        self
+    }
+
+    /// Runs when the second press of a double click is let go on this element, or on something
+    /// inside it that has no such handler (the system counts a press in a row at about the same
+    /// place, within its double-click time, as the second). The first click of it ran
+    /// `on_press` as any click does; `Act::clicks` tells a handler which click it was in.
+    #[track_caller]
+    pub fn on_double_click(self, handler: impl Fn(&mut S) + 'static) -> Self {
+        self.on_double_click_with(move |s, _| handler(s))
+    }
+
+    /// `on_double_click`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_double_click_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.p().on_double_click = Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
+        self
+    }
+
+    /// Runs when the pointer enters (`true`) or leaves (`false`) the element or anything in it.
+    #[track_caller]
+    pub fn on_hover(self, handler: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.on_hover_with(move |s, _, on| handler(s, on))
+    }
+
+    /// `on_hover`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_hover_with(mut self, handler: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
+        self.p().on_hover = Some(Rc::new(move |s, a, on| {
+            handler(downcast_mut::<S>(s), a, on)
+        }));
+        self
+    }
+
+    /// Takes hold of a drag that starts on this element (or on something inside it that
+    /// has no drag handler) until the button goes up.
+    #[track_caller]
+    pub fn on_drag(self, handler: impl Fn(&mut S, DragEvent) + 'static) -> Self {
+        self.on_drag_with(move |s, _, e| handler(s, e))
+    }
+
+    /// `on_drag`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_drag_with(mut self, handler: impl Fn(&mut S, &mut Act, DragEvent) + 'static) -> Self {
+        self.p().on_drag = Some(Rc::new(move |s, a, e| handler(downcast_mut::<S>(s), a, e)));
+        self
+    }
+
+    /// Runs for the wheel over this element, or over something inside it that has no handler.
+    #[track_caller]
+    pub fn on_wheel(self, handler: impl Fn(&mut S, WheelEvent) + 'static) -> Self {
+        self.on_wheel_with(move |s, _, e| handler(s, e))
+    }
+
+    /// `on_wheel`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_wheel_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, WheelEvent) + 'static,
+    ) -> Self {
+        self.p().on_wheel = Some(Rc::new(move |s, a, e| handler(downcast_mut::<S>(s), a, e)));
+        self
+    }
+
+    /// Runs for a key pressed while this element or something inside it has the focus, after
+    /// the handlers deeper in the tree. Return true when the key is dealt with; it then goes
+    /// no further out.
+    #[track_caller]
+    pub fn on_key(self, handler: impl Fn(&mut S, &KeyEvent) -> bool + 'static) -> Self {
+        self.on_key_with(move |s, _, ev| handler(s, ev))
+    }
+
+    /// `on_key`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_key_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, &KeyEvent) -> bool + 'static,
+    ) -> Self {
+        self.p().on_key = Some(Rc::new(move |s, a, ev| {
+            handler(downcast_mut::<S>(s), a, ev)
+        }));
+        self
+    }
+
+    /// Runs for a secondary click on this element, or on something inside it that has no such
+    /// handler (the right button, or Ctrl and the primary button on macOS), and for the Menu key
+    /// and Shift+F10 while this element or something in it has the focus. `ContextEvent::at` is
+    /// where a menu is to open (`context_menu` places one there): the point of the click, or the
+    /// lower left corner of the element for the keyboard. A text field with no such handler
+    /// shows a menu of Cut, Copy, Paste and Select All by itself.
+    #[track_caller]
+    pub fn on_context_menu(self, handler: impl Fn(&mut S, ContextEvent) + 'static) -> Self {
+        self.on_context_menu_with(move |s, _, ev| handler(s, ev))
+    }
+
+    /// `on_context_menu`, with the window to act on as the second argument.
+    #[track_caller]
+    pub fn on_context_menu_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, ContextEvent) + 'static,
+    ) -> Self {
+        self.p().on_context_menu = Some(Rc::new(move |s, a, ev| {
+            handler(downcast_mut::<S>(s), a, ev)
+        }));
+        self
+    }
 
     /// Runs `handler` every `seconds` of the runtime's clock for as long as the element is in
     /// the view (the first time `seconds` after it came in), and wakes the window for it, so a
@@ -1597,7 +1649,10 @@ impl<S> El<S> {
         seconds: f32,
         handler: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        self.p().interval = Some((seconds.max(0.001), Rc::new(handler)));
+        self.p().interval = Some((
+            seconds.max(0.001),
+            Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)),
+        ));
         self
     }
 
@@ -1615,7 +1670,9 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut Act, bool) + 'static,
     ) -> Self {
-        self.p().on_focus = Some(Rc::new(handler));
+        self.p().on_focus = Some(Rc::new(move |s, a, within| {
+            handler(downcast_mut::<S>(s), a, within)
+        }));
         self
     }
 }

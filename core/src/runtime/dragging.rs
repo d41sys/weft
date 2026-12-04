@@ -3,7 +3,7 @@
 
 use weft_base::{Point, Rect};
 
-use super::{Press, Runtime};
+use super::{Press, RuntimeCore};
 use crate::cx::READ_DRAG;
 use crate::dnd::{DragOver, DragView, ItemDrop};
 use crate::field::Part;
@@ -36,7 +36,7 @@ pub(super) struct Grip {
     pub start_h: f32,
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// What a view that asks `Cx::drag` is told now.
     pub(super) fn drag_view(&self) -> Option<DragView> {
         let c = self.carry.as_ref()?;
@@ -125,6 +125,7 @@ impl<S: 'static> Runtime<S> {
         let (id, dx, dy) = (c.id, p.x - c.start.x, p.y - c.start.y);
         if let Some(i) = self.index_of(id) {
             self.nodes[i].lift = Some((dx, dy));
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
         self.drag_changed();
     }
@@ -139,6 +140,7 @@ impl<S: 'static> Runtime<S> {
         let target = self.drop_target(p);
         if let Some(i) = self.index_of(c.id) {
             self.nodes[i].lift = None;
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
         self.drag_changed();
         let Some((i, x, y, w, h)) = target else {
@@ -167,6 +169,7 @@ impl<S: 'static> Runtime<S> {
         self.press = None;
         if let Some(i) = self.index_of(c.id) {
             self.nodes[i].lift = None;
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
         self.drag_changed();
         true
@@ -262,7 +265,7 @@ pub(super) struct OutPick {
     pub start: Point,
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// The button went down on `path`: the innermost element on it that can be dragged out.
     pub(super) fn out_press(&self, path: &[usize], at: Point) -> Option<OutPick> {
         path.iter()

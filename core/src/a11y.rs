@@ -400,9 +400,22 @@ impl<S> El<S> {
         self
     }
 
-    /// An action a tool lists for the element beside its own ("Archive", "Reply"), which runs
-    /// `handler` as a press does. For what a pointer does with a menu or a swipe. Said again, it
-    /// adds another.
+    /// A disabled element that Tab and a tool's focus request still reach, so that a person
+    /// finds a control that is there and hears why they cannot use it (`describe`). It takes no
+    /// press and none of what is in it does.
+    #[track_caller]
+    pub fn focus_when_disabled(mut self) -> Self {
+        let p = self.p();
+        p.focusable = true;
+        p.a11y.focus_disabled = true;
+        self
+    }
+}
+
+impl<S: 'static> El<S> {
+    /// A custom action assistive tools offer on this element (VoiceOver's Actions rotor,
+    /// TalkBack's actions menu). `name` is what the person hears; `handler` runs when they
+    /// choose it.
     #[track_caller]
     pub fn a11y_action(self, name: impl Into<String>, handler: impl Fn(&mut S) + 'static) -> Self {
         self.a11y_action_with(name, move |s, _| handler(s))
@@ -417,18 +430,9 @@ impl<S> El<S> {
     ) -> Self {
         let p = self.p();
         p.a11y.actions.push(name.into());
-        p.on_custom.push(std::rc::Rc::new(handler));
-        self
-    }
-
-    /// A disabled element that Tab and a tool's focus request still reach, so that a person
-    /// finds a control that is there and hears why they cannot use it (`describe`). It takes no
-    /// press and none of what is in it does.
-    #[track_caller]
-    pub fn focus_when_disabled(mut self) -> Self {
-        let p = self.p();
-        p.focusable = true;
-        p.a11y.focus_disabled = true;
+        p.on_custom.push(std::rc::Rc::new(move |s, a| {
+            handler(crate::el::downcast_mut::<S>(s), a)
+        }));
         self
     }
 
@@ -446,12 +450,12 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut crate::Act, Adjust) + 'static,
     ) -> Self {
-        self.p().on_adjust = Some(std::rc::Rc::new(handler));
+        self.p().on_adjust = Some(std::rc::Rc::new(move |s, a, adj| {
+            handler(crate::el::downcast_mut::<S>(s), a, adj)
+        }));
         self
     }
-}
 
-impl<S> El<S> {
     /// What an assistive tool's expand and collapse do to an element that says it is `expanded`:
     /// the handler is told whether the tool asks for it to open (`true`) or close. Without it
     /// they press the element, which is right for a button that opens and closes; an item of a
@@ -467,7 +471,9 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut crate::Act, bool) + 'static,
     ) -> Self {
-        self.p().on_expand = Some(std::rc::Rc::new(handler));
+        self.p().on_expand = Some(std::rc::Rc::new(move |s, a, open| {
+            handler(crate::el::downcast_mut::<S>(s), a, open)
+        }));
         self
     }
 }

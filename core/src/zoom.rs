@@ -107,17 +107,17 @@ impl ZoomView {
     }
 }
 
-pub(crate) type ZoomHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &ZoomView)>;
-pub(crate) type GestureHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &GestureEvent)>;
+pub(crate) type ZoomHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &ZoomView)>;
+pub(crate) type GestureHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &GestureEvent)>;
 
 /// What makes an element a `picture_view`.
-pub(crate) struct ZoomSpec<S> {
+pub(crate) struct ZoomSpec {
     pub min: f32,
     pub max: f32,
-    pub on_zoom: Option<ZoomHandler<S>>,
+    pub on_zoom: Option<ZoomHandler>,
 }
 
-impl<S> ZoomSpec<S> {
+impl ZoomSpec {
     pub(crate) fn range(&self) -> (f32, f32) {
         (self.min, self.max)
     }
@@ -141,7 +141,7 @@ pub fn picture_view<S>(picture: &Picture) -> El<S> {
         .role(Role::Image)
         .focusable()
         .cursor(Cursor::Grab);
-    e.props.zoom = Some(Box::new(ZoomSpec {
+    e.raw.props.zoom = Some(Box::new(ZoomSpec {
         min: 1.0,
         max: MAX_ZOOM,
         on_zoom: None,
@@ -163,7 +163,9 @@ impl<S> El<S> {
         }
         self
     }
+}
 
+impl<S: 'static> El<S> {
     /// For a `picture_view`: runs when the zoom or the place of the picture changed, with where it
     /// is now: from a gesture, the pointer, a key, or `Act::set_zoom`.
     #[track_caller]
@@ -175,7 +177,11 @@ impl<S> El<S> {
     #[track_caller]
     pub fn on_zoom_with(mut self, handler: impl Fn(&mut S, &mut Act, &ZoomView) + 'static) -> Self {
         match self.p().zoom.as_deref_mut() {
-            Some(z) => z.on_zoom = Some(Rc::new(handler)),
+            Some(z) => {
+                z.on_zoom = Some(Rc::new(move |s, a, v| {
+                    handler(crate::el::downcast_mut::<S>(s), a, v)
+                }))
+            }
             None => panic!("`on_zoom` is for a `picture_view`"),
         }
         self
@@ -197,7 +203,9 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut Act, &GestureEvent) + 'static,
     ) -> Self {
-        self.p().on_gesture = Some(Rc::new(handler));
+        self.p().on_gesture = Some(Rc::new(move |s, a, ev| {
+            handler(crate::el::downcast_mut::<S>(s), a, ev)
+        }));
         self
     }
 }

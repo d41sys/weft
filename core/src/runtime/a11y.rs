@@ -20,7 +20,7 @@ use accesskit::{
 use serde_json::Value;
 use weft_base::{Point, Rect, Transform};
 
-use super::Runtime;
+use super::RuntimeCore;
 use super::scrolling::ReqKind;
 use crate::a11y::{self, Adjust, Live, ROOT, Track, node_id, run_id};
 use crate::el::{Key, Props, Role};
@@ -42,8 +42,8 @@ struct Built {
     relations: Vec<(AkId, usize)>,
 }
 
-struct Walk<'a, S> {
-    rt: &'a Runtime<S>,
+struct Walk<'a> {
+    rt: &'a RuntimeCore,
     scale: f64,
     built: Built,
     /// Caret browsing: where the selection begins and ends, as a text and a byte in it.
@@ -52,7 +52,7 @@ struct Walk<'a, S> {
 
 /// The box and the transforms of a node as the layout leaves it: motion that is on its way
 /// does not move what the tools see, which would send the node on every frame of it.
-fn laid<S>(n: &Kept<S>, acc: &Transform) -> (Rect, Transform, Transform) {
+fn laid(n: &Kept, acc: &Transform) -> (Rect, Transform, Transform) {
     let mut xf = motion::transform(n.rect, n.props.translate, n.props.scale, n.props.rotate);
     // Where a sticky node is kept, and where a held one is, is where a tool finds them.
     let (dx, dy) = n.carried();
@@ -74,7 +74,7 @@ fn laid<S>(n: &Kept<S>, acc: &Transform) -> (Rect, Transform, Transform) {
     (r, to_window, inner)
 }
 
-impl<S: 'static> Walk<'_, S> {
+impl Walk<'_> {
     fn bounds(&self, r: Rect) -> AkRect {
         let s = self.scale;
         AkRect {
@@ -137,7 +137,7 @@ impl<S: 'static> Walk<'_, S> {
             let n = &self.rt.nodes[c];
             !n.leaving
                 && (n.props.focusable
-                    || Runtime::presses(n)
+                    || RuntimeCore::presses(n)
                     || n.props.link.is_some()
                     || n.field.is_some()
                     || self.interactive_inside(c))
@@ -204,7 +204,7 @@ impl<S: 'static> Walk<'_, S> {
             return vec![id];
         }
 
-        let pressable = Runtime::presses(n);
+        let pressable = RuntimeCore::presses(n);
         let text = p.text.as_deref().map(str::trim).filter(|t| !t.is_empty());
         let role = p.role.unwrap_or(Role::Generic);
         let exposed = row.is_some()
@@ -545,7 +545,7 @@ impl<S: 'static> Walk<'_, S> {
     fn field(&mut self, i: usize, acc: &Transform, r: Rect, disabled: bool) -> AkId {
         let rt = self.rt;
         let n = &rt.nodes[i];
-        let p: &Props<S> = &n.props;
+        let p: &Props = &n.props;
         let st = n.field.as_deref().expect("a field");
         let f = p.field.as_deref().expect("a field");
         let (_, _, inner) = laid(n, acc);
@@ -854,7 +854,7 @@ impl<S: 'static> Walk<'_, S> {
     }
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// The text of field `fi` as shown, its runs, and where the layout's top left is in the
     /// window. `inner` carries what is in the field to the window.
     fn field_runs(&self, fi: usize, inner: &Transform) -> (String, Vec<a11y::Run>, Point) {
