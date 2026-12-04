@@ -67,8 +67,8 @@ fn the_set(t: &Theme) -> View {
             )
             .child(caption(
                 t,
-                "Drawn here as strokes 2 wide on a 24 grid, with round ends. A stroke that sits \
-                 on the grid sits on the pixels, at any of the display scales.",
+                "Lucide icons (1.75 stroke on a 24 grid, round caps and joins) — matching our \
+                 application icon set and snapping cleanly to device pixels at every scale.",
             )),
     )
 }
