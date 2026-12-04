@@ -26,6 +26,23 @@ generic @0,0,1160,1020
    text @33,400,101.62,16 t="Video and sound"
   listitem #nav-data @21,426,182,32 lb="Data" tab
    text @33,434,28.21,16 t="Data"
+  generic @21,460,182,404
+  generic @21,870,182,1
+  generic @21,877,182,122
+   generic @25,881,174,53
+    text @25,881,174,13 t="Design"
+    radiogroup #gallery-design @25,898,174,36 lb="Design style"
+     radio #gallery-design:0 @28,901,85.64,30 lb="Modern" ck tab
+      text @46.96,908,47.71,16 t="Modern"
+     radio #gallery-design:1 @115.64,901,80.36,30 lb="Classic" ck=false tab
+      text @133.6,908,44.44,16 t="Classic"
+   generic @25,942,174,53
+    text @25,942,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,959,174,36 lb="Color scheme"
+     radio #gallery-scheme:0 @28,962,83.16,30 lb="Light" ck=false tab
+      text @53.86,969,31.44,16 t="Light"
+     radio #gallery-scheme:1 @113.16,962,82.84,30 lb="Dark" ck tab
+      text @140.02,969,29.12,16 t="Dark"
  generic #page-display @224,12,924,996
   generic @232,20,908,66
    heading @232,20,908,30 t="Display"
@@ -67,7 +84,7 @@ generic @0,0,1160,1020
          text @314.31,253.5,25.38,13 t="92%"
        progressbar #ds-pc-busy @361,242,36,36 lb="Loading"
         image @361,242,36,36 deco trim_end=1 trim_start=0
-        image #ds-pc-busy:arc @361,242,36,36 deco trim_end=0.9 trim_start=0.6
+        image #ds-pc-busy:arc @361,242,36,36 deco trim_end=0.15 trim_start=0.85
       generic @249,294,236,1
       generic @249,307,236,7
        progressbar #ds-loader-a @249,307.5,26.4,6 lb="Thinking"

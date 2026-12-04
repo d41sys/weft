@@ -26,6 +26,23 @@ generic @0,0,1100,900
    text @33,400,103.77,16 t="Video and sound"
   listitem #nav-data @21,426,182,32 lb="Data" tab
    text @33,434,28.21,16 t="Data"
+  generic @21,460,182,284
+  generic @21,750,182,1
+  generic @21,757,182,122
+   generic @25,761,174,53
+    text @25,761,174,13 t="Design"
+    radiogroup #gallery-design @25,778,174,36 lb="Design style"
+     radio #gallery-design:0 @28,781,84.64,30 lb="Modern" ck tab
+      text @46.46,788,47.71,16 t="Modern"
+     radio #gallery-design:1 @114.64,781,81.36,30 lb="Classic" ck=false tab
+      text @133.1,788,44.44,16 t="Classic"
+   generic @25,822,174,53
+    text @25,822,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,839,174,36 lb="Color scheme"
+     radio #gallery-scheme:0 @28,842,84.16,30 lb="Light" ck tab
+      text @54.36,849,31.44,16 t="Light"
+     radio #gallery-scheme:1 @114.16,842,81.84,30 lb="Dark" ck=false tab
+      text @140.52,849,29.12,16 t="Dark"
  generic #page-media @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Video and sound"

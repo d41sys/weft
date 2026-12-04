@@ -10,12 +10,12 @@
 mod pages;
 
 use weft::motion::Motion;
-use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
+use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, Scheme, Theme, col, row, text};
 use weft_kit::{
-    Check, ComboModel, CommandModel, ComposerModel, DatePickerModel, DateTimeValue, DateValue,
-    Edge, HoverModel, Hsv, InputOtpModel, NumberModel, RangeSliderModel, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, TabsModel, TimeValue, Toast,
-    Toasts, Tone, TooltipModel, ZoomPanModel,
+    Check, Choice, ComboModel, CommandModel, ComposerModel, DatePickerModel, DateTimeValue,
+    DateValue, Edge, HoverModel, Hsv, InputOtpModel, NumberModel, RangeSliderModel, Segmented,
+    ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, TabsModel,
+    TimeValue, Toast, Toasts, Tone, TooltipModel, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -125,6 +125,7 @@ impl Page {
 /// What the pages keep.
 pub(crate) struct Kit {
     pub page: Page,
+    pub classic_design: bool,
     // Actions
     pub acted: String,
     pub loading: bool,
@@ -222,6 +223,7 @@ impl Kit {
         toasts.clear();
         Kit {
             page: Page::Controls,
+            classic_design: false,
             acted: String::new(),
             loading: false,
             saves: 0,
@@ -451,9 +453,13 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                         .color(c.text_strong),
                 )
                 .child(
-                    text("Zinc tokens · Solar Icons")
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
+                    text(if s.classic_design {
+                        "Classic Weft · Solar Icons"
+                    } else {
+                        "Zinc tokens · Solar Icons"
+                    })
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
                 ),
         )
         .child(
@@ -464,6 +470,89 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                 .margin_xy(0.0, t.spacing.s1),
         )
         .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page)))
+        .child(weft::el().grow(1.0))
+        .child(
+            weft::el()
+                .w_full()
+                .h(1.0)
+                .fill(c.line)
+                .margin_xy(0.0, t.spacing.s1),
+        )
+        .child(sidebar_theme_controls(s, cx))
+}
+
+fn apply_design(classic: bool, scheme: Scheme, a: &mut Act) {
+    a.set_scheme(scheme);
+    let theme = if classic {
+        Theme::classic_for_scheme(scheme)
+    } else {
+        Theme::for_scheme(scheme)
+    };
+    a.set_theme(theme);
+}
+
+fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let scheme = t.scheme;
+    let design_idx = usize::from(s.classic_design);
+    let scheme_idx = usize::from(scheme.is_dark());
+    col()
+        .w_full()
+        .pad_xy(t.spacing.s1, t.spacing.s1)
+        .gap(t.spacing.s2)
+        .child(
+            col()
+                .w_full()
+                .gap(4.0)
+                .child(
+                    text("Design")
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted),
+                )
+                .child(
+                    Segmented::new(
+                        "gallery-design",
+                        "Design style",
+                        [Choice::new("Modern"), Choice::new("Classic")],
+                    )
+                    .selected(Some(design_idx))
+                    .on_select(move |k: &mut Kit, a, idx| {
+                        k.classic_design = idx == 1;
+                        apply_design(k.classic_design, scheme, a);
+                    })
+                    .build(cx),
+                ),
+        )
+        .child(
+            col()
+                .w_full()
+                .gap(4.0)
+                .child(
+                    text("Appearance")
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted),
+                )
+                .child(
+                    Segmented::new(
+                        "gallery-scheme",
+                        "Color scheme",
+                        [Choice::new("Light"), Choice::new("Dark")],
+                    )
+                    .selected(Some(scheme_idx))
+                    .on_select(move |k: &mut Kit, a, idx| {
+                        let next = if idx == 1 {
+                            Scheme::Dark
+                        } else {
+                            Scheme::Light
+                        };
+                        apply_design(k.classic_design, next, a);
+                    })
+                    .build(cx),
+                ),
+        )
 }
 
 fn content(s: &Kit, cx: &Cx) -> El<Kit> {

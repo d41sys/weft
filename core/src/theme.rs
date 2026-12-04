@@ -860,6 +860,146 @@ impl Theme {
         }
     }
 
+    /// Returns the classic Weft light theme (original blue accent `#0A60D0`, cool-grey surfaces,
+    /// and `6 / 10 / 16 px` corner radii).
+    pub fn classic_light() -> Theme {
+        let hex = Color::hex;
+        let accent = hex(0x0A60D0);
+        let on_accent = on_fill(accent);
+        Theme {
+            scheme: Scheme::Light,
+            colors: Colors {
+                page: hex(0xF4F4F6),
+                raised: hex(0xFFFFFF),
+                sunken: hex(0xEAEAEE),
+                overlay: hex(0xFCFCFD),
+                text_strong: hex(0x16171A),
+                text_body: hex(0x3B3D43),
+                text_muted: hex(0x666971),
+                text_faint: hex(0x8D9099),
+                on_accent,
+                line: hex(0xDCDCE1),
+                line_strong: hex(0xC0C1C8),
+                accent,
+                accent_hover: hover_of(accent, on_accent),
+                danger: hex(0xC9302A),
+                warning: hex(0xA85A00),
+                success: hex(0x1B7F45),
+                focus_ring: accent.with_alpha(0.55),
+                selection: accent.with_alpha(0.22),
+                misspelled: hex(0xC9302A),
+            },
+            spacing: shared_spacing(),
+            radii: Radii {
+                small: 6.0,
+                medium: 10.0,
+                large: 16.0,
+                pill: 999.0,
+            },
+            text: shared_type(),
+            motion: shared_motion(),
+            shadows: Shadows {
+                low: Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.08)),
+                mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.12)),
+                high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.2)),
+            },
+            scrollbar: shared_scrollbar(
+                Color::new(0.0, 0.0, 0.0, 0.34),
+                Color::new(0.0, 0.0, 0.0, 0.55),
+                Color::new(0.0, 0.0, 0.0, 0.06),
+            ),
+            prose: shared_prose(),
+            code: Code {
+                surface: hex(0xF1F1F4),
+                strip: hex(0xEBEBF0),
+                plain: hex(0x26282D),
+                keyword: hex(0xA0239A),
+                string: hex(0x0B7A3E),
+                number: hex(0xB3480A),
+                comment: hex(0x5F6470),
+                function: hex(0x1F58C4),
+                ty: hex(0x0E7490),
+                punctuation: hex(0x4A4E57),
+                added: hex(0x14733A),
+                removed: hex(0xB42318),
+            },
+        }
+    }
+
+    /// Returns the classic Weft dark theme (original blue accent `#4C9BFF`, cool-dark surfaces,
+    /// and `6 / 10 / 16 px` corner radii).
+    pub fn classic_dark() -> Theme {
+        let hex = Color::hex;
+        let accent = hex(0x4C9BFF);
+        let on_accent = on_fill(accent);
+        Theme {
+            scheme: Scheme::Dark,
+            colors: Colors {
+                page: hex(0x151517),
+                raised: hex(0x222226),
+                sunken: hex(0x0F0F11),
+                overlay: hex(0x2C2C31),
+                text_strong: hex(0xF5F5F7),
+                text_body: hex(0xD0D1D6),
+                text_muted: hex(0x9C9EA6),
+                text_faint: hex(0x6F7179),
+                on_accent,
+                line: hex(0x36363B),
+                line_strong: hex(0x4A4A51),
+                accent,
+                accent_hover: hover_of(accent, on_accent),
+                danger: hex(0xFF6B62),
+                warning: hex(0xF2A33A),
+                success: hex(0x45D38A),
+                focus_ring: accent.with_alpha(0.65),
+                selection: accent.with_alpha(0.34),
+                misspelled: hex(0xFF6B62),
+            },
+            spacing: shared_spacing(),
+            radii: Radii {
+                small: 6.0,
+                medium: 10.0,
+                large: 16.0,
+                pill: 999.0,
+            },
+            text: shared_type(),
+            motion: shared_motion(),
+            shadows: Shadows {
+                low: Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.35)),
+                mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.45)),
+                high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.6)),
+            },
+            scrollbar: shared_scrollbar(
+                Color::new(1.0, 1.0, 1.0, 0.32),
+                Color::new(1.0, 1.0, 1.0, 0.55),
+                Color::new(1.0, 1.0, 1.0, 0.07),
+            ),
+            prose: shared_prose(),
+            code: Code {
+                surface: hex(0x17171B),
+                strip: hex(0x222227),
+                plain: hex(0xE2E3E8),
+                keyword: hex(0xE08AF0),
+                string: hex(0x7DDC9E),
+                number: hex(0xF5A56B),
+                comment: hex(0x8E93A0),
+                function: hex(0x7DB4FF),
+                ty: hex(0x5FD4E8),
+                punctuation: hex(0xA9ADB8),
+                added: hex(0x6FDB95),
+                removed: hex(0xFF8A80),
+            },
+        }
+    }
+
+    /// Returns the classic Weft theme for the given color scheme.
+    pub fn classic_for_scheme(scheme: Scheme) -> Theme {
+        match scheme {
+            Scheme::Light => Theme::classic_light(),
+            Scheme::Dark => Theme::classic_dark(),
+        }
+    }
+
     /// The same theme with another accent. The text on it, its hover colour, the
     /// focus ring and the selection follow; the ring and the selection keep their
     /// transparency.
