@@ -261,7 +261,6 @@ impl<S: 'static> TimeField<S> {
             .fill(c.raised)
             .border(1.0, c.line)
             .hover_border(c.line_strong)
-            .shadow(t.shadows.low)
             .animate(quick(t))
             .shrink(0.0)
             .child(icon(Builtin::Clock).size(14.0).color(c.text_muted).el())
@@ -409,7 +408,6 @@ impl<S: 'static> DateTimeField<S> {
                     .fill(c.raised)
                     .border(1.0, c.line)
                     .hover_border(c.line_strong)
-                    .shadow(t.shadows.low)
                     .animate(quick(t))
                     .child(
                         icon(Builtin::CalendarClock)

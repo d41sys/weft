@@ -126,7 +126,6 @@ impl<S: 'static> Toolbar<S> {
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .shadow(t.shadows.low)
             .arrow_nav(Nav::Horizontal);
         for item in self.items {
             bar = bar.child(match item.0 {

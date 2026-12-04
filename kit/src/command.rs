@@ -9,8 +9,8 @@ use weft::{
 
 use crate::containers::{Keybind, KeybindVariant};
 use crate::look::{
-    Action, Handler, dialog_enter, dialog_exit, dialog_shadows, held, hover, pressable, quick,
-    scrim_for, selected_fill,
+    Action, Handler, dialog_enter, dialog_exit, held, hover, pressable, quick, scrim_for,
+    selected_fill,
 };
 
 /// State for a [`Command`] box or [`CommandPalette`].
@@ -454,7 +454,6 @@ impl<S: 'static> CommandPalette<S> {
             .w(self.width)
             .max_w((w - 32.0).max(200.0))
             .radius(t.radii.large)
-            .shadows(dialog_shadows(t))
             .initial_focus(search_key)
             .enter(dialog_enter(t))
             .exit(dialog_exit(t))

@@ -207,7 +207,6 @@ impl<S: 'static> ShortcutRecorder<S> {
             })
             .pressed_fill(held(t))
             .pressed_scale(0.99)
-            .shadow(t.shadows.low)
             .animate(quick(t))
             .child(
                 icon(Builtin::KeyRound)

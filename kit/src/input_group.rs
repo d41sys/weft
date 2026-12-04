@@ -142,7 +142,6 @@ impl<S: 'static> InputGroup<S> {
                 c.line_strong
             })
             .radius(t.radii.medium)
-            .shadow(t.shadows.low)
             .clip()
             .animate(quick(t));
 
@@ -187,7 +186,7 @@ impl<S: 'static> InputGroup<S> {
     }
 }
 
-/// A shadcn-styled multi-line [`Textarea`] with crisp border, `shadow-xs`, hover border, and
+/// A shadcn-styled multi-line [`Textarea`] with crisp border, hover border, and
 /// optional live character count readout.
 pub struct Textarea<S> {
     key: Key,
@@ -277,7 +276,6 @@ impl<S: 'static> Textarea<S> {
             .border(1.0, if invalid { c.danger } else { c.line })
             .hover_border(if invalid { c.danger } else { c.line_strong })
             .radius(t.radii.medium)
-            .shadow(t.shadows.low)
             .font_size(t.text.sm.size)
             .color(c.text_strong)
             .animate(quick(t));

@@ -92,11 +92,6 @@ impl<S: 'static> Segmented<S> {
                 })
                 .hover_fill(if on { active_bg } else { hover(t) })
                 .pressed_fill(if on { active_bg } else { held(t) })
-                .shadow(if on {
-                    t.shadows.low
-                } else {
-                    weft::Shadow::new(0.0, 0.0, 0.0, 0.0, weft::Color::TRANSPARENT)
-                })
                 .animate(snappy(t))
                 .align(Align::Center)
                 .justify(Justify::Center)

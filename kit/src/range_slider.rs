@@ -209,8 +209,7 @@ impl<S: 'static> RangeSlider<S> {
                 .shrink(0.0)
                 .radius(THUMB * 0.5)
                 .fill(c.raised)
-                .border(1.5, c.accent)
-                .shadow(t.shadows.low);
+                .border(1.5, c.accent);
             if let Some(h) = &emit {
                 let kh = Rc::clone(h);
                 let ah = Rc::clone(h);

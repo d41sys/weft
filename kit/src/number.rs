@@ -314,7 +314,6 @@ impl<S: 'static> Stepper<S> {
                 c.line_strong
             })
             .radius(t.radii.medium)
-            .shadow(t.shadows.low)
             .animate(quick(t))
             .child(minus)
             .child(field)

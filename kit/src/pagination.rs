@@ -185,11 +185,7 @@ impl<S: 'static> Pagination<S> {
                                 .color(if active { c.text_strong } else { c.text_muted }),
                         );
                     if active {
-                        p = p
-                            .current()
-                            .border(1.0, c.line)
-                            .hover_border(c.line_strong)
-                            .shadow(t.shadows.low);
+                        p = p.current().border(1.0, c.line).hover_border(c.line_strong);
                     }
                     if let Some(cb) = &self.on_change
                         && !active

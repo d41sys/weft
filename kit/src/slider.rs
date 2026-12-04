@@ -184,8 +184,7 @@ impl<S: 'static> Slider<S> {
             .shrink(0.0)
             .radius(THUMB / 2.0)
             .fill(c.raised)
-            .border(1.5, c.accent)
-            .shadow(t.shadows.low);
+            .border(1.5, c.accent);
         if let Some(words) = self.value_text {
             thumb = thumb.value_text(words);
         }

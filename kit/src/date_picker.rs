@@ -7,9 +7,7 @@ use weft::{
     Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, el, icon, overlay, row, text,
 };
 
-use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, popover_shadows, pressable, quick,
-};
+use crate::look::{Handler, held, hover, popover_enter, popover_exit, pressable, quick};
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -481,7 +479,6 @@ impl<S: 'static> DatePicker<S> {
             .hover_fill(hover(t))
             .pressed_fill(held(t))
             .pressed_scale(0.99)
-            .shadow(t.shadows.low)
             .animate(quick(t))
             .child(icon(Builtin::Calendar).size(14.0).color(c.text_muted).el())
             .child(
@@ -528,7 +525,6 @@ impl<S: 'static> DatePicker<S> {
                     .cross(Cross::Start)
                     .gap(4.0),
             )
-            .shadows(popover_shadows(t))
             .enter(popover_enter(t))
             .exit(popover_exit(t))
             .child(cal.build(cx));

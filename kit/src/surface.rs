@@ -6,8 +6,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, card_shadows, held, hover, icon_button, pressable, text_button, tone_color, tone_ink,
-    tone_tint_for,
+    Action, held, hover, icon_button, pressable, text_button, tone_color, tone_ink, tone_tint_for,
 };
 
 /// A card: a raised surface with an edge and room inside. Given a press it is a button as a
@@ -83,7 +82,6 @@ impl<S: 'static> Card<S> {
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large)
-            .shadows(card_shadows(t))
             .children(self.children);
         if let Some(k) = self.key {
             card = card.key(k);
@@ -321,8 +319,7 @@ impl<S: 'static> EmptyState<S> {
                     .pad_xy(t.spacing.s3, 0.0)
                     .fill(c.raised)
                     .border(1.0, c.line)
-                    .hover_border(c.line_strong)
-                    .shadow(t.shadows.low),
+                    .hover_border(c.line_strong),
             );
         }
         e

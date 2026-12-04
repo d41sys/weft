@@ -209,7 +209,6 @@ impl<S: 'static> InputOtp<S> {
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .radius(t.radii.medium)
-                .shadow(t.shadows.low)
                 .clip();
 
             for i in start..end {

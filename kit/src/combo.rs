@@ -8,7 +8,7 @@ use weft::{
     row, text, text_field,
 };
 
-use crate::look::{Handler, held, hover, popover_enter, popover_shadows, quick, selected_fill};
+use crate::look::{Handler, held, hover, popover_enter, quick, selected_fill};
 
 /// What a combobox tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -249,7 +249,6 @@ impl<S: 'static> Combobox<S> {
             .border(1.0, c.line)
             .hover_border(c.line_strong)
             .radius(t.radii.medium)
-            .shadow(t.shadows.low)
             .animate(quick(t))
             .child(field)
             .child(
@@ -316,7 +315,6 @@ impl<S: 'static> Combobox<S> {
                 .fill(c.overlay)
                 .border(1.0, c.line)
                 .radius(t.radii.medium)
-                .shadows(popover_shadows(t))
                 .max_h(232.0)
                 .scroll_y();
             panel = if rows.is_empty() {

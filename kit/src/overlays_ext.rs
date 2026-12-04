@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonVariant};
-use crate::look::{Action, dialog_enter, dialog_exit, dialog_shadows, gentle, scrim_for};
+use crate::look::{Action, dialog_enter, dialog_exit, gentle, scrim_for};
 
 /// Modal confirmation dialog with dedicated Cancel + Confirm/Destructive footer actions.
 ///
@@ -145,7 +145,6 @@ impl<S: 'static> AlertDialog<S> {
             .fill(c.overlay)
             .border(1.0, c.line)
             .radius(t.radii.large)
-            .shadows(dialog_shadows(t))
             .initial_focus(format!("{key}:cancel"))
             .enter(dialog_enter(t))
             .exit(dialog_exit(t))
@@ -284,7 +283,6 @@ impl<S: 'static> Drawer<S> {
             .fill(c.overlay)
             .border(1.0, c.line)
             .radius(t.radii.large)
-            .shadows(dialog_shadows(t))
             .enter(Transition::fade(gentle(t)).offset(0.0, 32.0))
             .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, 24.0))
             .child(content);

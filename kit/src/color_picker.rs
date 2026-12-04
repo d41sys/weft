@@ -173,8 +173,7 @@ impl<S: 'static> ColorPicker<S> {
                     .size(14.0, 14.0)
                     .radius(7.0)
                     .fill(current.with_alpha(1.0))
-                    .border(2.0, Color::WHITE)
-                    .shadow(t.shadows.low),
+                    .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
             let cb = Rc::clone(cb);
@@ -208,8 +207,7 @@ impl<S: 'static> ColorPicker<S> {
                     .size(14.0, 14.0)
                     .radius(7.0)
                     .fill(pure_hue)
-                    .border(2.0, Color::WHITE)
-                    .shadow(t.shadows.low),
+                    .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
             let cb = Rc::clone(cb);
@@ -258,8 +256,7 @@ impl<S: 'static> ColorPicker<S> {
                         .size(12.0, 12.0)
                         .radius(6.0)
                         .fill(current)
-                        .border(2.0, Color::WHITE)
-                        .shadow(t.shadows.low),
+                        .border(2.0, Color::WHITE),
                 );
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
@@ -291,7 +288,6 @@ impl<S: 'static> ColorPicker<S> {
                     .radius(t.radii.small)
                     .fill(c.raised)
                     .border(1.0, c.line)
-                    .shadow(t.shadows.low)
                     .align(Align::Center)
                     .child(
                         text(hsv.to_hex())

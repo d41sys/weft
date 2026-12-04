@@ -258,7 +258,7 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
         (
             "shadcn Zinc Tokens",
-            "Two-layer shadows & zoom-95 overlays",
+            "Crisp borders & zoom-95 overlays",
             Builtin::Check,
         ),
     ]

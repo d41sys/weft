@@ -9,8 +9,7 @@ use weft::{
 
 use crate::containers::{Keybind, KeybindVariant};
 use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, popover_shadows, pressable, quick,
-    selected_fill,
+    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill,
 };
 
 /// One selectable option inside a [`PopupList`].
@@ -224,7 +223,6 @@ impl<S: 'static> PopupList<S> {
             .fill(c.overlay)
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .shadows(popover_shadows(t))
             .enter(popover_enter(t))
             .exit(popover_exit(t))
             .child(body);

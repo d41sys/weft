@@ -6,7 +6,7 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, icon_button, popover_enter, popover_exit, popover_shadows};
+use crate::look::{Action, icon_button, popover_enter, popover_exit};
 
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
@@ -149,7 +149,6 @@ impl<S: 'static> Popover<S> {
             .fill(c.overlay)
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .shadows(popover_shadows(t))
             .enter(popover_enter(t))
             .exit(popover_exit(t))
             .child(body);

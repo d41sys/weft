@@ -7,7 +7,7 @@ use weft::motion::{Motion, Transition};
 use weft::{Act, Align, Builtin, Cx, El, Key, Live, Role, col, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, icon_button, popover_shadows, text_button, tone_ink};
+use crate::look::{Action, icon_button, text_button, tone_ink};
 use crate::surface::tone_mark;
 
 /// How often a stack with a toast to time looks at the clock, in seconds.
@@ -322,7 +322,6 @@ impl<S: 'static> ToastStack<S> {
                 .fill(c.overlay)
                 .border(1.0, c.line)
                 .radius(t.radii.medium)
-                .shadows(popover_shadows(t))
                 .enter(
                     Transition::fade(Motion::spring(900.0, 60.0))
                         .scale(0.96)

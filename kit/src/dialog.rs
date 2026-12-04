@@ -8,9 +8,7 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Rect, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{
-    Action, dialog_enter, dialog_exit, dialog_shadows, gentle, icon_button, scrim_for,
-};
+use crate::look::{Action, dialog_enter, dialog_exit, gentle, icon_button, scrim_for};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -157,7 +155,6 @@ impl<S: 'static> Dialog<S> {
             .pad(t.spacing.s5)
             .fill(c.overlay)
             .border(1.0, c.line)
-            .shadows(dialog_shadows(t))
             .child(body);
         if let Some(d) = described {
             panel = panel.describe(d);

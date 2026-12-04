@@ -189,7 +189,6 @@ fn panel<S>(cx: &Cx) -> El<S> {
         .fill(t.colors.overlay)
         .border(1.0, t.colors.line)
         .radius(t.radii.medium)
-        .shadow(t.shadows.high)
         .min_w(160.0)
 }
 
@@ -635,7 +634,6 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
         .pressed_fill(t.colors.line)
         .border(1.0, t.colors.line)
         .radius(t.radii.medium)
-        .shadow(t.shadows.low)
         .animate(crate::motion::Motion::ease(t.motion.fast))
         .child(
             text(shown.unwrap_or(placeholder))

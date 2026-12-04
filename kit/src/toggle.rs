@@ -13,7 +13,7 @@ pub enum ToggleVariant {
     /// Transparent at rest; highlights with muted neutral fill on hover or when pressed.
     #[default]
     Default,
-    /// Raised surface with `1px` border and subtle `shadow-xs`.
+    /// Raised surface with `1px` border.
     Outline,
 }
 
@@ -161,10 +161,7 @@ impl<S: 'static> Toggle<S> {
             .animate(quick(t));
 
         if self.variant == ToggleVariant::Outline {
-            btn = btn
-                .border(1.0, c.line)
-                .hover_border(c.line_strong)
-                .shadow(t.shadows.low);
+            btn = btn.border(1.0, c.line).hover_border(c.line_strong);
         }
         if let Some(g) = self.glyph {
             btn = btn.child(icon(g).size(self.size.glyph()).color(ink).el());
@@ -304,7 +301,6 @@ impl<S: 'static> ToggleGroup<S> {
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .radius(t.radii.medium)
-                .shadow(t.shadows.low)
                 .clip();
         } else {
             strip = strip.gap(t.spacing.s1);
@@ -374,7 +370,7 @@ impl<S: 'static> ToggleGroup<S> {
 }
 
 /// Seamless attached [`ButtonGroup`] (shadcn v4 `button-group.tsx`): joins related action
-/// buttons with shared outer corner radius, hairline dividers, and `shadow-xs`.
+/// buttons with shared outer corner radius, hairline dividers,.
 pub struct ButtonGroup<S> {
     key: Key,
     label: String,
@@ -447,7 +443,6 @@ impl<S: 'static> ButtonGroup<S> {
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .shadow(t.shadows.low)
             .clip();
         for (i, item) in self.items.into_iter().enumerate() {
             if i > 0 {

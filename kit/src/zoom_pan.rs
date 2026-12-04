@@ -193,7 +193,6 @@ impl<S: 'static> ZoomPan<S> {
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .radius(t.radii.small)
-                .shadow(t.shadows.low)
                 .child(hud_btn(
                     "out",
                     "Zoom out",

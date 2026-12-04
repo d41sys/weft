@@ -3,7 +3,7 @@
 
 use weft::{Cross, Cx, El, Key, Placement, Role, Side, col, overlay};
 
-use crate::look::{popover_enter, popover_exit, popover_shadows};
+use crate::look::{popover_enter, popover_exit};
 
 /// How long the card stays after the pointer left, in seconds, so the pointer can cross the gap.
 const LINGER: f32 = 0.25;
@@ -191,7 +191,6 @@ impl<S: 'static> HoverCard<S> {
                 .fill(t.colors.overlay)
                 .border(1.0, t.colors.line)
                 .radius(t.radii.medium)
-                .shadows(popover_shadows(t))
                 .enter(popover_enter(t))
                 .exit(popover_exit(t))
                 .on_hover_with(move |s, _, on| get(s).hover_card(on, delay))

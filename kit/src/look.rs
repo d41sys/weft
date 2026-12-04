@@ -3,9 +3,7 @@
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Role, Shadow, Theme, icon, row, text,
-};
+use weft::{Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Role, Theme, icon, row, text};
 
 use crate::choice::Tone;
 
@@ -39,51 +37,6 @@ pub(crate) fn selected_fill(t: &Theme) -> Color {
         t.colors.overlay
     } else {
         t.colors.sunken
-    }
-}
-
-/// Two-layer shadcn `shadow-xs` / `shadow-sm` for cards and raised surfaces.
-pub(crate) fn card_shadows(t: &Theme) -> [Shadow; 2] {
-    if t.scheme.is_dark() {
-        [
-            Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.28)),
-            Shadow::new(0.0, 2.0, 4.0, -1.0, Color::new(0.0, 0.0, 0.0, 0.22)),
-        ]
-    } else {
-        [
-            Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.04)),
-            Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.05)),
-        ]
-    }
-}
-
-/// Two-layer shadcn `shadow-md` for popovers, hover cards, dropdowns, and toasts.
-pub(crate) fn popover_shadows(t: &Theme) -> [Shadow; 2] {
-    if t.scheme.is_dark() {
-        [
-            Shadow::new(0.0, 4.0, 8.0, -1.0, Color::new(0.0, 0.0, 0.0, 0.40)),
-            Shadow::new(0.0, 2.0, 4.0, -2.0, Color::new(0.0, 0.0, 0.0, 0.28)),
-        ]
-    } else {
-        [
-            Shadow::new(0.0, 4.0, 8.0, -1.0, Color::new(0.0, 0.0, 0.0, 0.07)),
-            Shadow::new(0.0, 2.0, 4.0, -2.0, Color::new(0.0, 0.0, 0.0, 0.05)),
-        ]
-    }
-}
-
-/// Two-layer shadcn `shadow-lg` for modal dialogs and sheets.
-pub(crate) fn dialog_shadows(t: &Theme) -> [Shadow; 2] {
-    if t.scheme.is_dark() {
-        [
-            Shadow::new(0.0, 12.0, 24.0, -4.0, Color::new(0.0, 0.0, 0.0, 0.55)),
-            Shadow::new(0.0, 4.0, 8.0, -2.0, Color::new(0.0, 0.0, 0.0, 0.35)),
-        ]
-    } else {
-        [
-            Shadow::new(0.0, 12.0, 24.0, -4.0, Color::new(0.0, 0.0, 0.0, 0.11)),
-            Shadow::new(0.0, 4.0, 8.0, -2.0, Color::new(0.0, 0.0, 0.0, 0.06)),
-        ]
     }
 }
 

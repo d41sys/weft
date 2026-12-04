@@ -537,7 +537,6 @@ impl<S: 'static> Suggest<S> {
             .fill(t.colors.overlay)
             .border(1.0, t.colors.line)
             .radius(t.radii.medium)
-            .shadow(t.shadows.high)
             .scroll_y()
             .child(body);
         let mut pop = overlay()

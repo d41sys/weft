@@ -10,7 +10,7 @@ use weft::{
 
 use crate::badge::{Avatar, Badge};
 use crate::choice::Tone;
-use crate::look::{Handler, card_shadows, held, hover, pressable, quick, snappy, tone_color};
+use crate::look::{Handler, held, hover, pressable, quick, snappy, tone_color};
 
 // ---- Carousel ----
 
@@ -87,7 +87,6 @@ impl<S: 'static> Carousel<S> {
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
                     .pressed_scale(0.94)
-                    .shadow(t.shadows.low)
                     .animate(quick(t))
                     .child(icon(glyph).size(14.0).color(c.text_strong).el());
                 if let Some(cb) = &self.on_change
@@ -539,7 +538,6 @@ impl StatCard {
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large)
-            .shadows(card_shadows(t))
             .child(top)
             .child(mid);
 

@@ -120,7 +120,6 @@ impl<S: 'static> Checkbox<S> {
             .radius(4.0)
             .fill(fill)
             .border(1.0, edge)
-            .shadow(t.shadows.low)
             .hover_fill(if filled { c.accent_hover } else { hover(t) })
             .pressed_fill(held(t))
             .animate(snappy(t))
@@ -236,7 +235,6 @@ impl<S: 'static> Switch<S> {
                     .size(16.0, 16.0)
                     .radius(8.0)
                     .fill(knob_fill)
-                    .shadow(t.shadows.low)
                     .animate(t.motion.spring_snappy),
             );
         let mut r = row()
@@ -362,7 +360,6 @@ impl<S: 'static> RadioGroup<S> {
                         c.line_strong
                     },
                 )
-                .shadow(t.shadows.low)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
                 .animate(snappy(t))

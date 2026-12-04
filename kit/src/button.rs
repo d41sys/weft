@@ -75,13 +75,12 @@ impl ButtonSize {
     }
 }
 
-/// The colours and elevation of a button in a variant, and in the danger tone or not.
+/// The colours of a button in a variant, and in the danger tone or not.
 struct Skin {
     fill: Color,
     hover: Color,
     pressed: Color,
     border: Option<Color>,
-    shadow: bool,
     ink: Color,
 }
 
@@ -114,7 +113,6 @@ fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
                 hover: hover_bg,
                 pressed: pressed_bg,
                 border: None,
-                shadow: true,
                 ink: if danger { Color::WHITE } else { c.on_accent },
             }
         }
@@ -127,7 +125,6 @@ fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
             },
             pressed: held(t),
             border: None,
-            shadow: false,
             ink: if danger { c.danger } else { c.text_strong },
         },
         ButtonVariant::Outline => Skin {
@@ -149,7 +146,6 @@ fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
             } else {
                 c.line
             }),
-            shadow: true,
             ink: if danger { c.danger } else { c.text_strong },
         },
         ButtonVariant::Ghost => Skin {
@@ -167,7 +163,6 @@ fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
                 held(t)
             },
             border: None,
-            shadow: false,
             ink: if danger { c.danger } else { c.text_strong },
         },
     }
@@ -224,9 +219,6 @@ impl<S: 'static> Parts<S> {
             if !self.disabled && !self.loading && !self.danger {
                 b = b.hover_border(t.colors.line_strong);
             }
-        }
-        if skin.shadow {
-            b = b.shadow(t.shadows.low);
         }
         if !self.disabled && !self.loading {
             b = b

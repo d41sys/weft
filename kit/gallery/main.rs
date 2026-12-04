@@ -440,7 +440,6 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
         .fill(c.raised)
         .border(1.0, c.line)
         .radius(t.radii.large)
-        .shadow(t.shadows.low)
         .child(
             col()
                 .pad_xy(t.spacing.s3, t.spacing.s2)

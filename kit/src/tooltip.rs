@@ -128,7 +128,6 @@ impl<S: 'static> Tooltip<S> {
             .pad_xy(t.spacing.s3, t.spacing.s1 + 2.0)
             .radius(t.radii.small)
             .fill(surface)
-            .shadow(t.shadows.low)
             .enter(popover_enter(t))
             .exit(popover_exit(t));
 
