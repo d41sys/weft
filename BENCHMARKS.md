@@ -10,7 +10,7 @@ Reproducible comparison of [`d41sys/weft`](https://github.com/d41sys/weft) again
 | Machine | Apple M4 Pro (12 cores: 8P + 4E), 24 GB unified memory |
 | OS | macOS 27.2.1 (Build 26B131) |
 | Rust toolchain | `rustc 1.92.0 (ded5c06cf 2025-12-08)` (same toolchain for both repos) |
-| Weft | `weft` facade + `weft-cli`, `RuntimeCore`, `#83`, `#84`, `#88`, two-tier shape/rewrap text cache (`ShapeCache`), index-independent `PaintCache` + subtree translation, exact-aligned GPU staging + 512 px initial atlas + lazy blit PSO, perceptual `(duration, bounce)` analytic springs, `#![forbid(unsafe_code)]` on all 10 non-host crates, `lto = "thin"`, `strip = "symbols"` |
+| Weft | `weft` facade + `weft-cli` (`--theme` live reload, build-before-restart `dev`), `RuntimeCore`, `#83`, `#84`, `#88`, two-tier shape/rewrap text cache (`ShapeCache`), index-independent `PaintCache` + subtree translation, in-place virtualized list height patching, 128-byte f16-packed `PrimInst`, GPU SDF vector glyphs, native `objc2-metal` backend (`weft::metal::MetalRenderer`), `NSGlassEffectView` / Windows 11 Mica chrome, multi-caret + atomic inline pills, perceptual `(duration, bounce)` analytic springs, `#![forbid(unsafe_code)]` on all 10 non-host crates, `lto = "thin"`, `strip = "symbols"` |
 | Rune | `anomalyco/rune` commit `494cffe` (`--release`, `RUSTUP_TOOLCHAIN=stable`) |
 | Harness | [`scripts/bench-vs-rune.sh`](scripts/bench-vs-rune.sh) & [`gallery/examples/bench_chat.rs`](gallery/examples/bench_chat.rs) |
 
@@ -20,7 +20,8 @@ Reproducible comparison of [`d41sys/weft`](https://github.com/d41sys/weft) again
 | --- | --- | --- | --- |
 | **Cold start → first GPU pixels** (5-run median) | **33.1 ms** (`weft-hello`, 47-line facade) · **46.5 ms** (`bench_chat`, 6k md, 1520×1600) · **66.1 ms** (`long`) · **82.4 ms** (`gallery`) | **686.8 ms** (`hello`, 2 elems, 640×400; requires active display) | **Weft 14.8×–20.7× faster** (and headless-safe) |
 | **First-frame process RSS** (GPU active) | **30.7 MiB** (`weft-hello`) · **59.5 MiB** (`bench_chat`) · **43.8 MiB** (`long`) · **67.5 MiB** (`gallery`) | **108.6 MiB** (`hello`) | **Weft 1.8×–3.5× lower RSS** |
-| **First-frame GPU peak footprint** (`hello`) | **200.5 MiB** (`weft-hello`) · **238.3 MiB** (`bench_chat`, 1520×1600) | **205.8 MiB** (`hello`, 640×400) | **Weft beats Rune on `hello` (`-5.3 MiB`)** |
+| **First-frame GPU peak footprint** (`hello` / 6k-msg) | **138.5 MiB** (`bench_chat` native Metal, 1520×1600) · **200.5 MiB** (`weft-hello` wgpu) · **238.3 MiB** (`bench_chat` wgpu) | **205.8 MiB** (`hello`, 640×400) | **Weft beats Rune by `-67.3 MiB` (native Metal 6k-msg) and `-5.3 MiB` (`weft-hello` wgpu)** |
+| **GPU-active 120 Hz scroll** (480 frames, 6k Markdown msgs, 1520×1600) | **1.06 ms** p50 · **2.03 ms** p95 · **2.39 ms** p99 · **3.42 ms** max · **133.8 MiB** footprint (native Metal) · **1.03 / 3.22 / 4.49 / 4.82 ms** (`wgpu`) | — *(Rune `scroll_bench` is CPU-only)* | **Zero dropped frames at 120 Hz (2.4×–3.5× under 8.33 ms budget) with full GPU execution** |
 | **Scroll frame CPU — p50** (120 Hz, 12 px/frame, 480 frames) | **0.009 ms** (6,000 Markdown msgs, 145 alive nodes) | **0.107 ms** (`markdown`, 1,363 elems) · **0.269 ms** (`list`, 2,003 elems) · **1.622 ms** (`card`, 2,283 elems) | **Weft 11.9×–180× faster** |
 | **Scroll frame CPU — p95 / p99 / max** (6,000 Markdown msgs) | **0.011 ms** p95 · **0.270 ms** p99 · **0.378 ms** max (**0.342 ms** p95 / **0.445 ms** p99 / **0.488 ms** max at 10× speed fling) | **0.385 ms** p95 (`markdown`) · **0.405 ms** p95 (`list`) · **2.561 ms** p95 (`card`) | **Weft 35× faster at p95; even worst frame (`0.378 ms`) beats Rune's p95** |
 | **Steady / Peak physical footprint** (6k-msg scroll, CPU) | **13.48 MiB** steady / **13.48 MiB** peak (**16.05 MiB** 10× fling) · RSS **27.98 MiB** | **15.03 MiB** (`markdown`) · **18.84 MiB** (`list`) · **23.84 MiB** (`card`) peak | **Weft lower than Rune & 6×–10× under `< 80 / < 140 MB` budget** |
@@ -38,7 +39,8 @@ Measured by launching a fresh process per iteration (`1 warmup + 5 measured runs
 | Workload | Canvas (px) | Wall Time (ms) | In-Process CPU (ms) | Max RSS (MiB) | Peak Footprint (MiB) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `weft-hello` (47-line single-crate facade) | 520×320 | **33.1** | — | **30.7** | **200.5** *(AGXMetal ledger)* |
-| `weft bench_chat` (6,000 Markdown msgs) | 1520×1600 | **46.5** | 8.0 | **59.5** | 238.3 *(209.5 MiB AGXMetal ledger)* |
+| `weft bench_chat` (6,000 Markdown msgs, `wgpu`) | 1520×1600 | **39.5** | 8.2 | **59.5** | 238.3 *(209.4 MiB AGXMetal ledger)* |
+| `weft bench_chat` (6,000 Markdown msgs, native `objc2-metal`) | 1520×1600 | **63.7** | 8.8 | **51.8** | **138.5** *(112.6 MiB graphics / 12.5 MiB Metal alloc)* |
 | `weft examples/long` (6,000 rows) | 480×720 | **66.1** | 4.5 | **43.8** | 217.7 |
 | `weft-gallery` (full showcase) | 960×720 | **82.4** | — | **67.5** | 251.5 |
 | `rune hello` (2 elements; active display) | 640×400 | 686.8 | — | 108.6 | 205.8 |
@@ -64,12 +66,26 @@ Key architectural drivers of Weft's lead:
 - **Two-tier shape/rewrap text cache (`weft-text`)**: caches width-independent shaped paragraphs (`CTTypesetter` on macOS CoreText, HarfBuzz `Cluster` + UAX #14 breaks on Portable) so Taffy multi-pass measurements and window resizes rewrap without re-shaping.
 - **Type-erased `RuntimeCore`**: removes per-state monomorphization across the runtime, layout, paint, and script engines, shrinking release binaries (`9.81–10.20 MiB`) and cutting incremental dev rebuilds to **0.62 s**.
 
-### 3. Reproducing
+### 3. GPU-Active 120 Hz Scroll (`wgpu` vs. Native `objc2-metal`, 480 frames, 6,000 Markdown messages)
+
+End-to-end 120 Hz scroll measuring wheel input → virtualized layout → text shaping → display list → GPU command encoding → GPU completion (`waitUntilCompleted` / `device.poll(Wait)`) on a `1520×1600` Retina offscreen target:
+
+| Backend | Mean (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Peak Footprint (MiB) | Max RSS (MiB) | GPU Alloc (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Native `objc2-metal`** (`weft::metal::MetalRenderer`) | **1.186** | **1.057** | **2.028** | **2.392** | **3.418** | **133.77** | **37.45** | 12.58 |
+| **`wgpu` Metal** (`weft::OffscreenRenderer`, damage-tracked) | 1.464 | 1.031 | 3.221 | 4.488 | 4.824 | 234.63 | 44.42 | 11.15 |
+
+> Native `objc2-metal` uses Apple Silicon `MTLStorageModeShared` unified memory buffers and textures with zero staging copies, cutting GPU-active physical footprint by **−100.86 MiB (−43%)** and p99 GPU-active frame time by **1.88×** compared to `wgpu`, keeping even the worst frame (`3.418 ms`) well inside a 120 Hz (`8.33 ms`) frame budget.
+
+### 4. Reproducing
 
 ```bash
-# Run Weft-only benchmarks:
+# Run Weft-only benchmarks (CPU scroll, wgpu & native Metal GPU-active 120 Hz scroll, first pixels):
 cargo run --release -p weft-gallery --example bench_chat -- --rows 6000 --frames 480
+cargo run --release -p weft-gallery --example bench_chat -- --rows 6000 --frames 480 --gpu-scroll
+cargo run --release -p weft-gallery --example bench_chat -- --rows 6000 --frames 480 --metal-scroll
 cargo run --release -p weft-gallery --example bench_chat -- --rows 6000 --first-pixels
+cargo run --release -p weft-gallery --example bench_chat -- --rows 6000 --metal-first-pixels
 
 # Run full head-to-head comparison against a local clone of anomalyco/rune:
 bash scripts/bench-vs-rune.sh /path/to/rune

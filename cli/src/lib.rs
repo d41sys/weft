@@ -25,7 +25,8 @@ pub enum Cmd {
         /// Optional path to a local `weft` crate (useful inside workspaces / offline tests).
         weft_path: Option<PathBuf>,
     },
-    /// Watch `src/` and rebuild/restart the target Weft application on changes.
+    /// Watch `src/` and rebuild/restart the target Weft application on changes (with live
+    /// in-place theme reloading when `--theme` is given).
     Dev {
         /// Optional `--bin <name>` target.
         bin: Option<String>,
@@ -33,6 +34,8 @@ pub enum Cmd {
         example: Option<String>,
         /// Optional `--manifest-path <path>`.
         manifest_path: Option<PathBuf>,
+        /// Optional `--theme <file>` watched live by the running app without restarting.
+        theme: Option<PathBuf>,
         /// Run a single build+check pass and exit without watching (useful in CI/tests).
         once: bool,
         /// Extra arguments forwarded after `--`.
@@ -81,8 +84,8 @@ COMMANDS:
     new <name> [--dir <path>] [--kit] [--md] [--weft-path <path>]
         Scaffold a new Weft application crate.
 
-    dev [--bin <name> | --example <name>] [--manifest-path <path>] [--once] [-- <args>...]
-        Watch src/ and automatically rebuild and restart the app.
+    dev [--bin <name> | --example <name>] [--manifest-path <path>] [--theme <file>] [--once] [-- <args>...]
+        Watch src/, live-reload theme files in place, and build-before-swap on code edits.
 
     snap <out.png> [-p <pkg>] [--bin <name> | --example <name>] [--size WxH] [--dark] [--tree] [--release]
         Render a headless PNG snapshot of a Weft application.
@@ -179,6 +182,7 @@ fn parse_dev(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
     let mut bin = None;
     let mut example = None;
     let mut manifest_path = None;
+    let mut theme = None;
     let mut once = false;
     let mut extra = Vec::new();
     while let Some(arg) = it.next() {
@@ -192,6 +196,7 @@ fn parse_dev(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
             "--manifest-path" => {
                 manifest_path = Some(PathBuf::from(next_value(it, "--manifest-path")?))
             }
+            "--theme" => theme = Some(PathBuf::from(next_value(it, "--theme")?)),
             "--once" => once = true,
             other => return Err(format!("unknown argument `{other}` for `weft dev`")),
         }
@@ -200,6 +205,7 @@ fn parse_dev(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
         bin,
         example,
         manifest_path,
+        theme,
         once,
         extra,
     })
@@ -285,12 +291,14 @@ pub fn run(cmd: Cmd) -> Result<(), String> {
             bin,
             example,
             manifest_path,
+            theme,
             once,
             extra,
         } => run_dev(
             bin.as_deref(),
             example.as_deref(),
             manifest_path.as_deref(),
+            theme.as_deref(),
             once,
             &extra,
         ),
@@ -403,18 +411,21 @@ pub fn scaffold_project(
     Ok(root)
 }
 
-fn snapshot_mtimes(dir: &Path, out: &mut BTreeMap<PathBuf, SystemTime>) {
+fn snapshot_mtimes(dir: &Path, skip: Option<&Path>, out: &mut BTreeMap<PathBuf, SystemTime>) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
     for entry in entries.flatten() {
         let path = entry.path();
+        if skip.is_some_and(|s| s == path) {
+            continue;
+        }
         if path.is_dir() {
             if path
                 .file_name()
                 .is_some_and(|n| n != "target" && n != ".git")
             {
-                snapshot_mtimes(&path, out);
+                snapshot_mtimes(&path, skip, out);
             }
         } else if path
             .extension()
@@ -427,10 +438,33 @@ fn snapshot_mtimes(dir: &Path, out: &mut BTreeMap<PathBuf, SystemTime>) {
     }
 }
 
+fn build_app(
+    bin: Option<&str>,
+    example: Option<&str>,
+    manifest_path: Option<&Path>,
+) -> Result<bool, String> {
+    let mut cmd = Command::new("cargo");
+    cmd.arg("build");
+    if let Some(m) = manifest_path {
+        cmd.arg("--manifest-path").arg(m);
+    }
+    if let Some(b) = bin {
+        cmd.arg("--bin").arg(b);
+    }
+    if let Some(e) = example {
+        cmd.arg("--example").arg(e);
+    }
+    let status = cmd
+        .status()
+        .map_err(|e| format!("failed to run `cargo build`: {e}"))?;
+    Ok(status.success())
+}
+
 fn spawn_app(
     bin: Option<&str>,
     example: Option<&str>,
     manifest_path: Option<&Path>,
+    theme: Option<&Path>,
     extra: &[String],
 ) -> Result<Child, String> {
     let mut cmd = Command::new("cargo");
@@ -444,8 +478,12 @@ fn spawn_app(
     if let Some(e) = example {
         cmd.arg("--example").arg(e);
     }
-    if !extra.is_empty() {
-        cmd.arg("--").args(extra);
+    if theme.is_some() || !extra.is_empty() {
+        cmd.arg("--");
+        if let Some(t) = theme {
+            cmd.arg("--theme").arg(t);
+        }
+        cmd.args(extra);
     }
     cmd.spawn()
         .map_err(|e| format!("failed to launch `cargo run`: {e}"))
@@ -455,6 +493,7 @@ fn run_dev(
     bin: Option<&str>,
     example: Option<&str>,
     manifest_path: Option<&Path>,
+    theme: Option<&Path>,
     once: bool,
     extra: &[String],
 ) -> Result<(), String> {
@@ -484,20 +523,31 @@ fn run_dev(
         .and_then(Path::parent)
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."));
+    // Live-watched theme files reload inside the running window without restarting.
+    let live_theme = theme.and_then(|t| fs::canonicalize(t).ok().or_else(|| Some(t.to_path_buf())));
     let mut prev = BTreeMap::new();
-    snapshot_mtimes(&watch_root, &mut prev);
-    let mut child = spawn_app(bin, example, manifest_path, extra)?;
+    snapshot_mtimes(&watch_root, live_theme.as_deref(), &mut prev);
+    if !build_app(bin, example, manifest_path)? {
+        return Err("initial `cargo build` failed".to_string());
+    }
+    let mut child = spawn_app(bin, example, manifest_path, theme, extra)?;
 
     loop {
-        thread::sleep(Duration::from_millis(350));
+        thread::sleep(Duration::from_millis(250));
         let mut now = BTreeMap::new();
-        snapshot_mtimes(&watch_root, &mut now);
+        snapshot_mtimes(&watch_root, live_theme.as_deref(), &mut now);
         if now != prev {
             prev = now;
-            let _ = child.kill();
-            let _ = child.wait();
-            eprintln!("weft dev: change detected, rebuilding…");
-            child = spawn_app(bin, example, manifest_path, extra)?;
+            eprintln!("weft dev: change detected, compiling in background…");
+            // Build BEFORE stopping the running window so the UI stays interactive while
+            // compiling and remains alive if the edit introduces a compile error.
+            if build_app(bin, example, manifest_path)? {
+                let _ = child.kill();
+                let _ = child.wait();
+                child = spawn_app(bin, example, manifest_path, theme, extra)?;
+            } else {
+                eprintln!("weft dev: compile error — keeping running window alive.");
+            }
         } else if let Ok(Some(status)) = child.try_wait() {
             return if status.success() {
                 Ok(())

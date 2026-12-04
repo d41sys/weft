@@ -134,6 +134,7 @@ mod scene;
 pub mod settings;
 // Plain Rust that only a phone's host uses (the link between a keyboard's document and the
 // field's is Android's, the document is iOS's too); built, and tested, everywhere.
+pub mod metal;
 #[allow(dead_code)]
 mod softkeys;
 mod spell;
@@ -201,6 +202,8 @@ pub use panel::{
     Anchor, Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_anchored, place_in,
     screen_under,
 };
+#[cfg(not(target_family = "wasm"))]
+pub use scene::OffscreenRenderer;
 pub use scene::{
     Cursor, DrawReport, EditCommand, KeyEvent, Mods, Scene, Waker, WheelDelta, render_image,
     run_scene,

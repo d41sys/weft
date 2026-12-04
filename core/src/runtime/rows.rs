@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use super::RuntimeCore;
 use super::scrolling::ReqKind;
 use crate::cx::Cx;
-use crate::el::{Align, Key, Len, Props, RawEl, el};
+use crate::el::{Align, Dir, Justify, Key, Len, Props, RawEl, el};
 use crate::keep::{self, NodeId};
 use crate::list::{ListSpec, ListState, MAX_BUILT};
 use crate::scroll::into_view;
@@ -512,14 +512,44 @@ impl RuntimeCore {
         }
         let shift = st.heights.offset(st.first);
         let total = st.heights.total();
-        if shift != st.shift {
+        let shift_changed = shift != st.shift;
+        if shift_changed {
             st.shift = shift;
             self.list = None;
         }
+        let no_placeholders = st.placeholders.is_empty();
         self.refresh_shift(li);
         let relayout = by_rows
             && (total - self.nodes[li].list.as_ref().expect("a list").laid_total).abs() > 0.01;
         if relayout {
+            let can_patch_in_place = !shift_changed
+                && no_placeholders
+                && self.scroll_reqs.is_empty()
+                && self.nodes[li].props.min_h.is_none()
+                && self.nodes[li].props.max_h.is_none()
+                && self.nodes[li].parent.is_some_and(|si| {
+                    let parent = &self.nodes[si];
+                    parent.props.scroll.y
+                        && parent.props.dir == Dir::Col
+                        && parent.props.grid.is_none()
+                        && parent.props.justify.is_none_or(|j| j == Justify::Start)
+                        && parent.children.iter().copied().rfind(|&c| {
+                            !self.nodes[c].leaving && self.nodes[c].props.overlay.is_none()
+                        }) == Some(li)
+                });
+            if can_patch_in_place {
+                let n = &mut self.nodes[li];
+                let edge = n.border[0] + n.border[2] + n.padding[0] + n.padding[2];
+                n.rect.h = (total as f32) + edge;
+                if let Some(st) = n.list.as_deref_mut() {
+                    st.laid_total = total;
+                }
+                if n.props.fill.is_some() || n.props.border.is_some() || !n.props.shadows.is_empty()
+                {
+                    self.list = None;
+                }
+                return false;
+            }
             self.layout_stale = true;
         }
         relayout

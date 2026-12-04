@@ -787,11 +787,9 @@ impl<'a> Planner<'a> {
         inst.rect = inst.quad;
         inst.radii = radii_arr(&rr);
         inst.p[0] = [t, rt, b, l];
-        inst.p[1] = self.col4(&colors.top);
-        inst.p[2] = self.col4(&colors.right);
-        inst.p[3] = self.col4(&colors.bottom);
-        inst.p[4] = self.col4(&colors.left);
-        inst.p[5] = radii_arr(&inner);
+        inst.p[1] = pack_color_pair(self.col4(&colors.top), self.col4(&colors.right));
+        inst.p[2] = pack_color_pair(self.col4(&colors.bottom), self.col4(&colors.left));
+        inst.p[3] = radii_arr(&inner);
         let dash = match kind {
             BorderKind::Solid => 0,
             BorderKind::Dashed => 1,
@@ -888,6 +886,41 @@ impl<'a> Planner<'a> {
             if color.a <= 0.0 {
                 continue;
             }
+            let phys_px = g.size * s;
+            // Large or strongly zoomed monochrome glyphs use scale-independent GPU SDF entries so
+            // edges remain sharp at any scale without re-rasterizing or churning the atlas.
+            if phys_px >= 96.0
+                && let Some(e) = self.atlas.get_sdf(
+                    self.device,
+                    self.gpu,
+                    self.staging,
+                    &mut *self.fonts,
+                    (g.font, g.id),
+                    self.frame,
+                )
+            {
+                let ratio = phys_px / crate::atlas::SDF_REF_PX;
+                let gx = (origin.x + g.x - o.x) * s + e.left as f32 * ratio;
+                let gy = (origin.y + g.y - o.y) * s - e.top as f32 * ratio;
+                let gw = e.w as f32 * ratio;
+                let gh = e.h as f32 * ratio;
+                let gr = IRect {
+                    x0: gx.floor() as i32,
+                    y0: gy.floor() as i32,
+                    x1: (gx + gw).ceil() as i32,
+                    y1: (gy + gh).ceil() as i32,
+                };
+                if gr.intersect(&scissor).is_empty() {
+                    continue;
+                }
+                let inst = GlyphInst {
+                    pos: [gx, gy, gw, gh],
+                    color: self.col4(&color),
+                    meta: [e.x, e.y, clip, (e.w << 16) | (e.h & 0xffff)],
+                };
+                self.emit(Pipe::GlyphMask, Bind::Page(e.page), &inst);
+                continue;
+            }
             // Quarter-pixel horizontal phase; the baseline snaps to whole pixels.
             let q = (((origin.x + g.x - o.x) * s) * 4.0).round() as i32;
             let (ix, sub) = (q.div_euclid(4), q.rem_euclid(4) as u8);
@@ -895,7 +928,7 @@ impl<'a> Planner<'a> {
             let key = GlyphRasterKey {
                 font: g.font,
                 id: g.id,
-                size_64: (g.size * s * 64.0).round().max(1.0) as u32,
+                size_64: (phys_px * 64.0).round().max(1.0) as u32,
                 subpixel: sub,
             };
             let Some(e) = self.atlas.get(
@@ -1786,5 +1819,95 @@ impl<'a> Planner<'a> {
         let sc = bi.intersect(&IRect::round(&shape));
         self.emit_sc(Pipe::Plus, Bind::Tex(img.tex), sc, &inst);
         self.hold(img.tex);
+    }
+}
+
+/// Converts a finite `f32` to IEEE-754 binary16 (round-to-nearest-even), clamping overflow to
+/// `±65504.0` so packed pairs can never form an `f32` Inf/NaN bit pattern.
+fn f32_to_f16(v: f32) -> u16 {
+    if !v.is_finite() {
+        return if v.is_sign_negative() { 0xfbff } else { 0x7bff };
+    }
+    let bits = v.to_bits();
+    let sign = ((bits >> 16) & 0x8000) as u16;
+    let exp = ((bits >> 23) & 0xff) as i32;
+    let mant = bits & 0x007f_ffff;
+    let e = exp - 127 + 15;
+    if e >= 31 {
+        return sign | 0x7bff;
+    }
+    if e <= 0 {
+        if e < -10 {
+            return sign;
+        }
+        let m = (mant | 0x0080_0000) >> (1 - e);
+        let rounded = (m + 0x1000 + ((m >> 13) & 1)) >> 13;
+        return sign | (rounded as u16);
+    }
+    let rounded = mant + 0x1000 + ((mant >> 13) & 1);
+    if rounded >= 0x0080_0000 {
+        let e2 = e + 1;
+        if e2 >= 31 {
+            return sign | 0x7bff;
+        }
+        return sign | ((e2 as u16) << 10);
+    }
+    sign | ((e as u16) << 10) | ((rounded >> 13) as u16)
+}
+
+fn pack_2xf16(a: f32, b: f32) -> f32 {
+    let u = u32::from(f32_to_f16(a)) | (u32::from(f32_to_f16(b)) << 16);
+    f32::from_bits(u)
+}
+
+fn pack_color_pair(a: [f32; 4], b: [f32; 4]) -> [f32; 4] {
+    [
+        pack_2xf16(a[0], a[1]),
+        pack_2xf16(a[2], a[3]),
+        pack_2xf16(b[0], b[1]),
+        pack_2xf16(b[2], b[3]),
+    ]
+}
+
+#[cfg(test)]
+mod pack_tests {
+    use super::*;
+
+    fn f16_to_f32(h: u16) -> f32 {
+        let sign = u32::from(h & 0x8000) << 16;
+        let exp = u32::from((h >> 10) & 0x1f);
+        let mant = u32::from(h & 0x03ff);
+        let bits = if exp == 0 {
+            if mant == 0 {
+                sign
+            } else {
+                let mut m = mant;
+                let mut e = 127 - 14;
+                while (m & 0x0400) == 0 {
+                    m <<= 1;
+                    e -= 1;
+                }
+                sign | (e << 23) | ((m & 0x03ff) << 13)
+            }
+        } else {
+            sign | ((exp + 127 - 15) << 23) | (mant << 13)
+        };
+        f32::from_bits(bits)
+    }
+
+    #[test]
+    fn packed_f16_colors_preserve_srgb_and_p3_without_forming_f32_nan() {
+        for &v in &[-0.45f32, -0.01, 0.0, 0.004, 0.5, 0.996, 1.0, 1.35] {
+            let h = f32_to_f16(v);
+            let rt = f16_to_f32(h);
+            assert!((rt - v).abs() < 0.0015, "v={v} rt={rt}");
+            let packed = pack_2xf16(v, v);
+            assert!(packed.is_finite(), "packed {v} produced non-finite f32");
+        }
+        // Check every finite f16 upper half-word never forms f32 exponent 0xff.
+        for hi in 0..=0x7bffu16 {
+            assert!(!f32::from_bits((u32::from(hi) << 16) | 0xffff).is_nan());
+            assert!(!f32::from_bits((u32::from(hi | 0x8000) << 16) | 0xffff).is_nan());
+        }
     }
 }

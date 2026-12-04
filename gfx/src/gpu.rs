@@ -12,16 +12,18 @@ pub(crate) const FMT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 /// Rounded clips a single draw can test.
 pub(crate) const MAX_CLIPS: usize = 6;
 
-/// Solid/gradient fills, borders, shadows (160 bytes).
+/// Solid/gradient fills, borders, shadows (128 bytes).
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
 pub(crate) struct PrimInst {
     pub quad: [f32; 4],
     pub rect: [f32; 4],
     pub radii: [f32; 4],
-    pub p: [[f32; 4]; 6],
+    pub p: [[f32; 4]; 4],
     pub meta: [u32; 4],
 }
+
+const _: () = assert!(size_of::<PrimInst>() == 128);
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -111,9 +113,9 @@ impl Pipe {
     }
 }
 
-const PRIM_ATTRS: [wgpu::VertexAttribute; 10] = wgpu::vertex_attr_array![
-    0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4,
-    5 => Float32x4, 6 => Float32x4, 7 => Float32x4, 8 => Float32x4, 9 => Uint32x4
+const PRIM_ATTRS: [wgpu::VertexAttribute; 8] = wgpu::vertex_attr_array![
+    0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4,
+    4 => Float32x4, 5 => Float32x4, 6 => Float32x4, 7 => Uint32x4
 ];
 const GLYPH_ATTRS: [wgpu::VertexAttribute; 3] =
     wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Uint32x4];
@@ -244,7 +246,7 @@ impl PipelineBank {
                 self.prim_mod(device),
                 "vs_prim",
                 "fs_prim",
-                instance_layout(160, &PRIM_ATTRS),
+                instance_layout(size_of::<PrimInst>(), &PRIM_ATTRS),
                 over,
             ),
             Pipe::Erase => make(
@@ -253,7 +255,7 @@ impl PipelineBank {
                 self.prim_mod(device),
                 "vs_prim",
                 "fs_prim",
-                instance_layout(160, &PRIM_ATTRS),
+                instance_layout(size_of::<PrimInst>(), &PRIM_ATTRS),
                 dest_out,
             ),
             Pipe::PathFill => make(
@@ -262,7 +264,7 @@ impl PipelineBank {
                 self.prim_mod(device),
                 "vs_prim",
                 "fs_path",
-                instance_layout(160, &PRIM_ATTRS),
+                instance_layout(size_of::<PrimInst>(), &PRIM_ATTRS),
                 over,
             ),
             Pipe::MaskIn => make(
@@ -271,7 +273,7 @@ impl PipelineBank {
                 self.prim_mod(device),
                 "vs_prim",
                 "fs_mask_in",
-                instance_layout(160, &PRIM_ATTRS),
+                instance_layout(size_of::<PrimInst>(), &PRIM_ATTRS),
                 dest_in,
             ),
             Pipe::Fill => make(
@@ -280,7 +282,7 @@ impl PipelineBank {
                 self.prim_mod(device),
                 "vs_prim",
                 "fs_fill",
-                instance_layout(160, &PRIM_ATTRS),
+                instance_layout(size_of::<PrimInst>(), &PRIM_ATTRS),
                 replace,
             ),
             Pipe::GlyphMask => make(

@@ -9,6 +9,11 @@ use crate::gpu::{Gpu, StagingPool};
 
 const FIRST_PAGE: u32 = 512;
 const PAGE: u32 = 1024;
+/// Canonical pixel size for SDF glyph generation (`>= 96 px` display/zoomed glyphs reuse one
+/// scale-independent SDF entry instead of re-rasterizing on every zoom step).
+pub(crate) const SDF_REF_PX: f32 = 48.0;
+/// Padding (in SDF reference pixels) around each SDF glyph bitmap for smooth AA falloff.
+pub(crate) const SDF_PAD: u32 = 6;
 /// Pages per kind before the least recently used one is recycled.
 const MAX_MASK_PAGES: usize = 6;
 const MAX_COLOR_PAGES: usize = 3;
@@ -82,6 +87,8 @@ pub(crate) struct Atlas {
     pub pages: Vec<Page>,
     /// `None` = the glyph has no bitmap (space) or does not fit a page.
     map: HashMap<GlyphRasterKey, Option<GlyphEntry>>,
+    /// Scale-independent SDF glyphs keyed by `(font, glyph_id)` for large/zoomed text.
+    sdf_map: HashMap<(weft_text::FontKey, u16), Option<GlyphEntry>>,
 }
 
 impl Atlas {
@@ -89,6 +96,7 @@ impl Atlas {
         Atlas {
             pages: Vec::new(),
             map: HashMap::new(),
+            sdf_map: HashMap::new(),
         }
     }
 
@@ -193,6 +201,7 @@ impl Atlas {
                 Some(i) => {
                     self.pages[i].reset();
                     self.map.retain(|_, e| e.is_none_or(|e| e.page != i));
+                    self.sdf_map.retain(|_, e| e.is_none_or(|e| e.page != i));
                     i
                 }
                 None => self.new_page(device, gpu, color, size, frame),
@@ -258,6 +267,67 @@ impl Atlas {
         Some(entry)
     }
 
+    /// Scale-independent R8 signed-distance-field entry for large or continuously zoomed
+    /// monochrome glyphs. Returns `None` for empty glyphs or color (emoji) glyphs (callers fall
+    /// back to regular bitmap rasterization for color glyphs).
+    pub fn get_sdf(
+        &mut self,
+        device: &wgpu::Device,
+        gpu: &Gpu,
+        staging: &mut StagingPool,
+        fonts: &mut FontSystem,
+        key: (weft_text::FontKey, u16),
+        frame: u64,
+    ) -> Option<GlyphEntry> {
+        let (font, id) = key;
+        if let Some(e) = self.sdf_map.get(&key) {
+            if let Some(g) = e {
+                self.pages[g.page].last_used = frame;
+            }
+            return *e;
+        }
+        let raster_key = GlyphRasterKey {
+            font,
+            id,
+            size_64: (SDF_REF_PX * 64.0) as u32,
+            subpixel: 0,
+        };
+        let Some(bmp) = fonts.rasterize(raster_key) else {
+            self.sdf_map.insert(key, None);
+            return None;
+        };
+        if bmp.color || bmp.width == 0 || bmp.height == 0 {
+            self.sdf_map.insert(key, None);
+            return None;
+        }
+        let pad = SDF_PAD;
+        let sw = bmp.width + pad * 2;
+        let sh = bmp.height + pad * 2;
+        let sdf = bitmap_to_sdf(
+            &bmp.data,
+            bmp.width as usize,
+            bmp.height as usize,
+            pad as usize,
+        );
+        let Some((page, x, y)) = self.alloc(device, gpu, sw, sh, false, frame) else {
+            self.sdf_map.insert(key, None);
+            return None;
+        };
+        self.pages[page].last_used = frame;
+        staging.stage_texture(&self.pages[page].texture, x, y, sw, sh, 1, &sdf);
+        let entry = GlyphEntry {
+            page,
+            x,
+            y,
+            w: sw,
+            h: sh,
+            left: bmp.left - pad as i32,
+            top: bmp.top + pad as i32,
+        };
+        self.sdf_map.insert(key, Some(entry));
+        Some(entry)
+    }
+
     /// Drops idle pages beyond the budget (kept only because one frame needed more glyphs than
     /// fit), newest first so the other pages keep their indices.
     pub fn trim(&mut self, frame: u64) {
@@ -274,8 +344,109 @@ impl Atlas {
             let idx = self.pages.len() - 1;
             self.pages.pop();
             self.map.retain(|_, e| e.is_none_or(|e| e.page != idx));
+            self.sdf_map.retain(|_, e| e.is_none_or(|e| e.page != idx));
         }
     }
+}
+
+/// Felzenszwalb-Huttenlocher exact O(N) 1D squared Euclidean distance transform.
+fn edt_1d(f: &[f32], out: &mut [f32], v: &mut [usize], z: &mut [f32]) {
+    let n = f.len();
+    if n == 0 {
+        return;
+    }
+    let mut k = 0usize;
+    v[0] = 0;
+    z[0] = f32::NEG_INFINITY;
+    z[1] = f32::INFINITY;
+    for q in 1..n {
+        let fq = f[q];
+        let mut s;
+        loop {
+            let vk = v[k];
+            let num = (fq + (q * q) as f32) - (f[vk] + (vk * vk) as f32);
+            let den = 2.0 * (q as f32 - vk as f32);
+            s = num / den;
+            if s <= z[k] {
+                if k == 0 {
+                    break;
+                }
+                k -= 1;
+            } else {
+                break;
+            }
+        }
+        k += 1;
+        v[k] = q;
+        z[k] = s;
+        z[k + 1] = f32::INFINITY;
+    }
+    let mut k = 0usize;
+    for (q, dst) in out.iter_mut().enumerate() {
+        let qf = q as f32;
+        while z[k + 1] < qf {
+            k += 1;
+        }
+        let d = qf - v[k] as f32;
+        *dst = d * d + f[v[k]];
+    }
+}
+
+/// Computes an exact 2D squared Euclidean distance field for a binary mask (`grid[i] == 0.0` at
+/// feature pixels, `INF` elsewhere).
+fn edt_2d(grid: &mut [f32], w: usize, h: usize) {
+    let m = w.max(h);
+    let mut f = vec![0.0f32; m];
+    let mut d = vec![0.0f32; m];
+    let mut v = vec![0usize; m];
+    let mut z = vec![0.0f32; m + 1];
+    for x in 0..w {
+        for y in 0..h {
+            f[y] = grid[y * w + x];
+        }
+        edt_1d(&f[..h], &mut d[..h], &mut v[..h], &mut z[..=h]);
+        for y in 0..h {
+            grid[y * w + x] = d[y];
+        }
+    }
+    for y in 0..h {
+        let row = &mut grid[y * w..(y + 1) * w];
+        f[..w].copy_from_slice(row);
+        edt_1d(&f[..w], &mut d[..w], &mut v[..w], &mut z[..=w]);
+        row.copy_from_slice(&d[..w]);
+    }
+}
+
+/// Converts an 8-bit coverage glyph bitmap (`w × h`) into a padded R8 signed distance field
+/// (`(w + 2*pad) × (h + 2*pad)`), where `128` (`0.5`) marks the glyph contour and `±pad` maps to
+/// `[0, 255]`.
+pub(crate) fn bitmap_to_sdf(src: &[u8], w: usize, h: usize, pad: usize) -> Vec<u8> {
+    const INF: f32 = 1e10;
+    let sw = w + pad * 2;
+    let sh = h + pad * 2;
+    let n = sw * sh;
+    let mut outside = vec![INF; n];
+    let mut inside = vec![0.0f32; n];
+    for y in 0..h {
+        for x in 0..w {
+            let a = src[y * w + x];
+            let idx = (y + pad) * sw + (x + pad);
+            if a >= 128 {
+                outside[idx] = 0.0;
+                inside[idx] = INF;
+            }
+        }
+    }
+    edt_2d(&mut outside, sw, sh);
+    edt_2d(&mut inside, sw, sh);
+    let spread = (pad as f32).max(1.0);
+    let mut out = vec![0u8; n];
+    for i in 0..n {
+        let signed = inside[i].sqrt() - outside[i].sqrt();
+        let norm = (0.5 + signed / (2.0 * spread)).clamp(0.0, 1.0);
+        out[i] = (norm * 255.0).round() as u8;
+    }
+    out
 }
 
 struct ImgTex {
@@ -413,5 +584,32 @@ impl Images {
     pub fn evict(&mut self, frame: u64) {
         self.map
             .retain(|_, t| frame.saturating_sub(t.last_used) <= IMAGE_IDLE_FRAMES);
+    }
+}
+
+#[cfg(test)]
+mod sdf_tests {
+    use super::*;
+
+    #[test]
+    fn bitmap_to_sdf_produces_monotonic_signed_distances() {
+        // 12x12 filled square with 4-px pad -> 20x20 SDF.
+        let src = vec![255u8; 12 * 12];
+        let pad = 4usize;
+        let sdf = bitmap_to_sdf(&src, 12, 12, pad);
+        assert_eq!(sdf.len(), 20 * 20);
+        let at = |x: usize, y: usize| sdf[y * 20 + x];
+        // Center of square is deep inside (> 128), far corner is outside (< 128).
+        assert!(at(10, 10) > 200, "center={}", at(10, 10));
+        assert!(at(0, 0) < 64, "corner={}", at(0, 0));
+        // Monotonic decrease walking outward from center to left edge.
+        for x in (1..=10).rev() {
+            assert!(
+                at(x, 10) >= at(x - 1, 10),
+                "non-monotonic at x={x}: {} < {}",
+                at(x, 10),
+                at(x - 1, 10)
+            );
+        }
     }
 }

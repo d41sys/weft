@@ -644,6 +644,74 @@ pub fn render_image(
     }
 }
 
+/// Persistent offscreen `wgpu` renderer for multi-frame GPU benchmarks and headless GPU rendering
+/// with live damage tracking and zero per-frame CPU pixel readback.
+#[cfg(not(target_family = "wasm"))]
+pub struct OffscreenRenderer {
+    gpu: &'static Gpu,
+    renderer: weft_gfx::Renderer,
+    target: Option<(u32, u32, wgpu::Texture, wgpu::TextureView)>,
+}
+
+#[cfg(not(target_family = "wasm"))]
+impl OffscreenRenderer {
+    /// Creates a persistent offscreen `wgpu` renderer backed by the shared headless GPU device.
+    pub fn new() -> Result<Self, String> {
+        let gpu = Gpu::shared_headless()?;
+        let renderer =
+            weft_gfx::Renderer::new(&gpu.device, &gpu.queue, wgpu::TextureFormat::Rgba8Unorm);
+        Ok(Self {
+            gpu,
+            renderer,
+            target: None,
+        })
+    }
+
+    /// Renders `list` into the persistent offscreen texture and waits for GPU completion.
+    pub fn render_frame(
+        &mut self,
+        fonts: &mut FontSystem,
+        list: &DisplayList,
+    ) -> weft_gfx::FrameStats {
+        let s = list.scale.max(0.1);
+        let w = (list.size.w * s).round().max(1.0) as u32;
+        let h = (list.size.h * s).round().max(1.0) as u32;
+        let realloc = match &self.target {
+            Some((tw, th, _, _)) => *tw != w || *th != h,
+            None => true,
+        };
+        if realloc {
+            let tex = self.gpu.device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("weft-offscreen"),
+                size: wgpu::Extent3d {
+                    width: w,
+                    height: h,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+                view_formats: &[],
+            });
+            let view = tex.create_view(&wgpu::TextureViewDescriptor::default());
+            self.target = Some((w, h, tex, view));
+        }
+        let (_, _, _, view) = self.target.as_ref().unwrap();
+        let stats =
+            self.renderer
+                .render(&self.gpu.device, &self.gpu.queue, fonts, list, view, w, h);
+        let _ = self.gpu.device.poll(wgpu::PollType::wait_indefinitely());
+        stats
+    }
+
+    /// GPU memory currently allocated by the underlying `weft_gfx::Renderer`.
+    pub fn usage(&self) -> weft_gfx::GpuUse {
+        self.renderer.usage()
+    }
+}
+
 /// What the host keeps of one window: everything that is its own. The host holds one for each
 /// window that is open, under the name the system gives the window.
 struct Win {

@@ -1,7 +1,9 @@
-// Glyph quads sampled texel-for-texel from an atlas page (positions are whole pixels).
-// Instance: pos (x, y, w, h px), colour (straight sRGB), mt = (atlas x, atlas y, clip set, 0).
+// Glyph quads sampled texel-for-texel from an atlas page (mt.w == 0) or bilinearly from a
+// scale-independent R8 signed-distance-field entry (mt.w = (src_w << 16) | src_h).
+// Instance: pos (x, y, w, h px), colour (straight sRGB), mt = (atlas x, atlas y, clip set, sdf_wh).
 
 @group(1) @binding(0) var atlas: texture_2d<f32>;
+@group(1) @binding(1) var atlas_samp: sampler;
 
 struct GI {
     @builtin(vertex_index) vi: u32,
@@ -15,6 +17,7 @@ struct GO {
     @location(0) @interpolate(flat) gpos: vec4<f32>,
     @location(1) @interpolate(flat) color: vec4<f32>,
     @location(2) @interpolate(flat) mt: vec4<u32>,
+    @location(3) uv: vec2<f32>,
 };
 
 @vertex fn vs_glyph(in: GI) -> GO {
@@ -24,6 +27,7 @@ struct GO {
     o.gpos = in.pos;
     o.color = in.color;
     o.mt = in.mt;
+    o.uv = c;
     return o;
 }
 
@@ -33,9 +37,20 @@ fn atlas_texel(in: GO) -> vec4<f32> {
     return textureLoad(atlas, t, 0);
 }
 
-// Coverage glyphs: light text on dark gets a stronger curve so it does not look thin.
+// Coverage glyphs: bitmap texel-for-texel for UI sizes, or fwidth-antialiased SDF for large/zoomed glyphs.
 @fragment fn fs_mask(in: GO) -> @location(0) vec4<f32> {
-    var a = atlas_texel(in).r;
+    var a: f32;
+    if in.mt.w != 0u {
+        let dim = vec2<f32>(textureDimensions(atlas));
+        let sw = f32(in.mt.w >> 16u);
+        let sh = f32(in.mt.w & 0xffffu);
+        let uv = (vec2<f32>(f32(in.mt.x), f32(in.mt.y)) + in.uv * vec2<f32>(sw, sh)) / dim;
+        let d = textureSampleLevel(atlas, atlas_samp, uv, 0.0).r - 0.5;
+        let w = max(fwidth(d), 0.008);
+        a = smoothstep(-w, w, d);
+    } else {
+        a = atlas_texel(in).r;
+    }
     let lum = dot(in.color.rgb, vec3<f32>(0.299, 0.587, 0.114));
     a = pow(a, mix(1.0, 0.72, lum));
     let alpha = a * in.color.a * clip_cov(in.pos.xy, in.mt.z);

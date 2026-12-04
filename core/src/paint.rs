@@ -329,7 +329,7 @@ fn material_fill(theme: &Theme, material: weft_platform::Material) -> Color {
     match material {
         Material::Sidebar => theme.colors.sunken,
         Material::Content => theme.colors.page,
-        Material::Popover => theme.colors.overlay,
+        Material::Popover | Material::Glass => theme.colors.overlay,
     }
 }
 

@@ -143,6 +143,13 @@ impl Picture {
         }
     }
 
+    /// Synchronously decodes and bounds-checks raw image bytes (PNG, JPEG, GIF, WebP, or HEIC)
+    /// against Weft's dimension, pixel-count, frame-count, and compressed-size limits, returning
+    /// the upright `(width, height)` on success.
+    pub fn validate_bytes(bytes: &[u8]) -> Result<(u32, u32), String> {
+        decode::decode(bytes, 128).map(|d| (d.width, d.height))
+    }
+
     /// The picture in the file at `path`, read when a view first shows it (on the worker that
     /// decodes it, not on the thread of the window). The file is read once: a picture of
     /// the same path, made again, is read again only after the view stopped showing this one.

@@ -12,7 +12,9 @@
 //!   other systems keep the frame they have and the inset is nothing.
 //! - A `Material` is the system's translucent surface (what a sidebar is made of), drawn under
 //!   a region of the window that the scene says (`Scene::materials`) and left transparent in the
-//!   scene's own picture. macOS has them; elsewhere the scene fills the region with a colour.
+//!   scene's own picture. macOS renders them with `NSVisualEffectView` (and `NSGlassEffectView`
+//!   for `Material::Glass` on macOS 26+), Windows 11 renders whole-window Mica/Acrylic/Mica Alt
+//!   via DWM; elsewhere the scene fills the region with a colour.
 //! - `Limits` are the least and most size, and a shape to keep. They may change while the window
 //!   runs.
 //! - A window with a name is saved where it was left, on which display, and put back there when
@@ -31,6 +33,9 @@ pub enum Material {
     Content,
     /// A popover's.
     Popover,
+    /// Liquid Glass (`NSGlassEffectView` on macOS 26+, falling back to `Popover` on older macOS
+    /// and Mica Alt on Windows 11).
+    Glass,
 }
 
 /// How the window's title bar is drawn.
