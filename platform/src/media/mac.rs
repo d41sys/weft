@@ -7,9 +7,7 @@
 //! when it is opened so that starting it has no wait. The microphone is an `AVAudioRecorder` with
 //! metering, asked for through `AVCaptureDevice`.
 //!
-//! The framework crates here are the 0.3 generation, built on objc2 0.6 (`objc6`), as wgpu's Metal
-//! back end is: the texture is handed to it as the type it uses. The rest of the platform is
-//! still on objc2 0.5.
+//! All Apple framework bindings in the workspace share the unified `objc2` 0.6 / 0.3 generation.
 
 use std::ffi::c_void;
 use std::path::PathBuf;
@@ -17,13 +15,11 @@ use std::ptr::NonNull;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use block6::RcBlock;
+use block2::RcBlock;
 use dispatch2::DispatchQueue;
-use foundation6::{
-    NSArray, NSAttributedString, NSDictionary, NSNumber, NSObject, NSObjectProtocol, NSString,
-    NSURL,
-};
-use metal6::{MTLDevice, MTLPixelFormat, MTLTextureType};
+use objc2::rc::Retained;
+use objc2::runtime::{AnyObject, Bool, ProtocolObject};
+use objc2::{AllocAnyThread, DefinedClass, MainThreadMarker, define_class};
 use objc2_av_foundation::{
     AVAsset, AVAuthorizationStatus, AVCaptureDevice,
     AVMediaCharacteristicContainsOnlyForcedSubtitles, AVMediaCharacteristicLegible,
@@ -42,9 +38,11 @@ use objc2_core_video::{
     kCVPixelBufferMetalCompatibilityKey, kCVPixelBufferPixelFormatTypeKey,
     kCVPixelFormatType_32BGRA,
 };
-use objc6::rc::Retained;
-use objc6::runtime::{AnyObject, Bool, ProtocolObject};
-use objc6::{AllocAnyThread, DefinedClass, MainThreadMarker, define_class};
+use objc2_foundation::{
+    NSArray, NSAttributedString, NSBundle, NSDictionary, NSNumber, NSObject, NSObjectProtocol,
+    NSString, NSURL,
+};
+use objc2_metal::{MTLDevice, MTLPixelFormat, MTLTextureType};
 use weft_gfx::NativeTexture;
 
 use super::{
@@ -103,6 +101,8 @@ fn locate(source: &Source) -> Result<(Retained<NSURL>, Option<TempFile>), MediaE
 /// AVFoundation's players are made on the thread that draws; where a caller has no main thread
 /// (a test) the marker is taken all the same: a player is used from the thread that made it only.
 fn main_thread() -> MainThreadMarker {
+    // SAFETY: AVFoundation players are created and accessed strictly on their owning thread
+    // (the main thread in apps, or a single dedicated thread in headless tests).
     MainThreadMarker::new().unwrap_or_else(|| unsafe { MainThreadMarker::new_unchecked() })
 }
 
@@ -110,10 +110,12 @@ fn seconds(t: CMTime) -> Option<f64> {
     // Valid, and not indefinite or infinite: flags bit 0 is "valid", bits 2 and 3 the two infinities.
     let valid = t.flags.0 & 1 != 0;
     let infinite = t.flags.0 & (4 | 8 | 16) != 0;
+    // SAFETY: `t` has been validated as finite with non-zero timescale.
     (valid && !infinite && t.timescale != 0).then(|| unsafe { t.seconds() })
 }
 
 fn at(seconds: f64) -> CMTime {
+    // SAFETY: `CMTime::with_seconds` is a pure value constructor taking a finite timescale (600).
     unsafe { CMTime::with_seconds(seconds, 600) }
 }
 
@@ -124,9 +126,10 @@ struct Surface {
     buffer: Retained<CVPixelBuffer>,
 }
 
-// A pixel buffer is a reference counted object that its owner may hand to any thread; nothing
-// here mutates it.
+// SAFETY: `CVPixelBuffer` is an immutable, ref-counted CoreVideo buffer that we never mutate
+// through shared references; it is safe to send and share across threads.
 unsafe impl Send for Surface {}
+// SAFETY: see `Send` impl above.
 unsafe impl Sync for Surface {}
 
 impl std::fmt::Debug for Surface {
@@ -137,10 +140,13 @@ impl std::fmt::Debug for Surface {
 
 /// What is kept until the GPU is done with a texture made from a surface.
 struct Held(#[allow(dead_code)] Retained<CVMetalTexture>);
+// SAFETY: `Held` only keeps the ref-counted `CVMetalTexture` alive until wgpu drops its closure.
 unsafe impl Send for Held {}
+// SAFETY: `Held` provides no interior access or mutation to the wrapped `CVMetalTexture`.
 unsafe impl Sync for Held {}
 
 struct Cache(Retained<CVMetalTextureCache>);
+// SAFETY: `Cache` is only accessed while holding the global `CACHE` mutex.
 unsafe impl Send for Cache {}
 
 /// The texture cache of the Metal device that last imported a frame.
@@ -149,6 +155,7 @@ static CACHE: Mutex<Option<(usize, Cache)>> = Mutex::new(None);
 impl NativeTexture for Surface {
     fn import(&self, device: &wgpu::Device, _queue: &wgpu::Queue) -> Option<wgpu::Texture> {
         use wgpu::hal::api::Metal;
+        // SAFETY: `as_hal::<Metal>()` borrows the underlying Metal device while `device` is alive.
         let hal = unsafe { device.as_hal::<Metal>() }?;
         let raw: &ProtocolObject<dyn MTLDevice> = hal.raw_device();
         let key = raw as *const _ as *const c_void as usize;
@@ -160,6 +167,7 @@ impl NativeTexture for Surface {
             let mut slot = CACHE.lock().unwrap_or_else(PoisonError::into_inner);
             if slot.as_ref().is_none_or(|(k, _)| *k != key) {
                 let mut out: *mut CVMetalTextureCache = std::ptr::null_mut();
+                // SAFETY: `raw` is a live `MTLDevice` and `out` is a valid out-pointer.
                 let rc = unsafe {
                     CVMetalTextureCache::create(
                         None,
@@ -170,10 +178,13 @@ impl NativeTexture for Surface {
                     )
                 };
                 let cache = NonNull::new(out).filter(|_| rc == 0)?;
+                // SAFETY: `CVMetalTextureCache::create` returned +1 retained ownership on success.
                 *slot = Some((key, Cache(unsafe { Retained::from_raw(cache.as_ptr())? })));
             }
             let (_, cache) = slot.as_ref()?;
             let mut out: *mut CVMetalTexture = std::ptr::null_mut();
+            // SAFETY: `cache.0` and `self.buffer` are valid retained CoreVideo objects and `out`
+            // is a valid out-pointer for the +1 retained `CVMetalTexture`.
             let rc = unsafe {
                 CVMetalTextureCache::create_texture_from_image(
                     None,
@@ -190,6 +201,7 @@ impl NativeTexture for Surface {
             if rc != 0 {
                 return None;
             }
+            // SAFETY: `create_texture_from_image` succeeded and transferred +1 retained ownership.
             unsafe { Retained::from_raw(out)? }
         };
         let mtl = CVMetalTextureGetTexture(&texture)?;
@@ -199,6 +211,8 @@ impl NativeTexture for Surface {
             height: h as u32,
             depth: 1,
         };
+        // SAFETY: `mtl` is a valid 2D BGRA8Unorm Metal texture of size `w x h`; `held` keeps
+        // its backing `CVMetalTexture` alive until wgpu invokes the drop callback.
         let hal_texture = unsafe {
             wgpu::hal::metal::Device::texture_from_raw(
                 mtl,
@@ -224,6 +238,7 @@ impl NativeTexture for Surface {
             usage: wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         };
+        // SAFETY: `hal_texture` matches `desc` and was created on this Metal device.
         Some(unsafe {
             device.create_texture_from_hal::<Metal>(hal_texture, &desc, wgpu::TextureUses::RESOURCE)
         })
@@ -233,6 +248,7 @@ impl NativeTexture for Surface {
         let b = &self.buffer;
         let (w, h) = (CVPixelBufferGetWidth(b), CVPixelBufferGetHeight(b));
         let flags = CVPixelBufferLockFlags::ReadOnly;
+        // SAFETY: `b` is a valid retained `CVPixelBuffer`; we pair lock with unlock below.
         if unsafe { CVPixelBufferLockBaseAddress(b, flags) } != 0 {
             return None;
         }
@@ -247,6 +263,7 @@ impl NativeTexture for Surface {
                 });
             }
         }
+        // SAFETY: unlocks the matching `ReadOnly` lock acquired above.
         unsafe { CVPixelBufferUnlockBaseAddress(b, flags) };
         (out.len() == w * h * 4).then_some(out)
     }
@@ -312,6 +329,8 @@ impl Video {
     fn open(source: &Source) -> Result<Video, MediaError> {
         let mtm = main_thread();
         let (url, file) = locate(source)?;
+        // SAFETY: AVFoundation constructors and CoreVideo key casts (`CFString` is toll-free
+        // bridged to `NSString`) are called with valid retained objects on the owning thread.
         unsafe {
             let item = AVPlayerItem::playerItemWithURL(&url, mtm);
             let player = AVPlayer::playerWithPlayerItem(Some(&item), mtm);
@@ -342,7 +361,7 @@ impl Video {
             item.addOutput(&output);
             let caption = Arc::new(Mutex::new(None));
             let sink = CaptionSink::alloc().set_ivars(Arc::clone(&caption));
-            let sink: Retained<CaptionSink> = objc6::msg_send![super(sink), init];
+            let sink: Retained<CaptionSink> = objc2::msg_send![super(sink), init];
             Ok(Video {
                 player,
                 item,
@@ -363,6 +382,7 @@ impl Video {
     }
 
     fn ready(&self) -> bool {
+        // SAFETY: `self.item` is a valid retained `AVPlayerItem`.
         unsafe { self.item.status() == AVPlayerItemStatus::ReadyToPlay }
     }
 
@@ -373,6 +393,8 @@ impl Video {
             return;
         }
         self.options_read = true;
+        // SAFETY: `self.item` is live and ready; AVFoundation media-characteristic statics are
+        // read-only framework globals.
         unsafe {
             let asset: Retained<AVAsset> = self.item.asset();
             let Some(legible) = AVMediaCharacteristicLegible else {
@@ -397,6 +419,7 @@ impl Video {
 
 impl VideoDecoder for Video {
     fn play(&mut self, _: f64) {
+        // SAFETY: `self.player` is a live `AVPlayer` owned by this decoder.
         unsafe {
             if self.ended {
                 self.player
@@ -411,12 +434,14 @@ impl VideoDecoder for Video {
 
     fn pause(&mut self, _: f64) {
         self.playing = false;
+        // SAFETY: `self.player` is a live `AVPlayer`.
         unsafe { self.player.pause() };
     }
 
     fn seek(&mut self, to: f64, _: f64) {
         self.ended = false;
         self.seeked = true;
+        // SAFETY: `self.player` is a live `AVPlayer`; `at` produces valid `CMTime` values.
         unsafe {
             self.player.seekToTime_toleranceBefore_toleranceAfter(
                 at(to.max(0.0)),
@@ -427,15 +452,18 @@ impl VideoDecoder for Video {
     }
 
     fn set_volume(&mut self, volume: f32) {
+        // SAFETY: `self.player` is a live `AVPlayer` and volume is clamped to 0..=1.
         unsafe { self.player.setVolume(volume.clamp(0.0, 1.0)) };
     }
 
     fn set_muted(&mut self, muted: bool) {
+        // SAFETY: `self.player` is a live `AVPlayer`.
         unsafe { self.player.setMuted(muted) };
     }
 
     fn poll(&mut self, _: f64) -> Poll {
         self.read_options();
+        // SAFETY: `self.item` and `self.player` are live retained AVFoundation objects.
         unsafe {
             let status = self.item.status();
             let error = (status == AVPlayerItemStatus::Failed).then(|| {
@@ -479,6 +507,8 @@ impl VideoDecoder for Video {
     }
 
     fn frame(&mut self) -> Option<Frame> {
+        // SAFETY: `self.player` and `self.output` are live retained AVFoundation objects; null
+        // `itemTimeForDisplay` is documented as optional.
         unsafe {
             if !self.ready() {
                 return None;
@@ -511,10 +541,13 @@ impl VideoDecoder for Video {
     fn captions(&self) -> Vec<CaptionTrack> {
         self.options
             .iter()
-            .map(|o| unsafe {
-                CaptionTrack {
-                    label: o.displayName().to_string(),
-                    language: o.extendedLanguageTag().map(|t| t.to_string()),
+            .map(|o| {
+                // SAFETY: `o` is a live retained `AVMediaSelectionOption`.
+                unsafe {
+                    CaptionTrack {
+                        label: o.displayName().to_string(),
+                        language: o.extendedLanguageTag().map(|t| t.to_string()),
+                    }
                 }
             })
             .collect()
@@ -522,6 +555,8 @@ impl VideoDecoder for Video {
 
     fn select_caption(&mut self, track: Option<usize>) {
         let Some(group) = &self.group else { return };
+        // SAFETY: `self.item`, `self.sink`, and `group` are live retained AVFoundation objects;
+        // `self.sink` outlives `self.legible` as both are fields of `Video`.
         unsafe {
             *self.caption.lock().unwrap_or_else(PoisonError::into_inner) = None;
             match track.and_then(|i| self.options.get(i)) {
@@ -556,6 +591,7 @@ struct Sound {
 
 impl AudioPlayer for Sound {
     fn play(&mut self, _: f64) {
+        // SAFETY: `self.player` is a live retained `AVAudioPlayer`.
         unsafe {
             // A sound played again while it sounds starts over, as a button's click does.
             if self.player.isPlaying() {
@@ -566,10 +602,12 @@ impl AudioPlayer for Sound {
     }
 
     fn pause(&mut self, _: f64) {
+        // SAFETY: `self.player` is a live retained `AVAudioPlayer`.
         unsafe { self.player.pause() };
     }
 
     fn stop(&mut self) {
+        // SAFETY: `self.player` is a live retained `AVAudioPlayer`.
         unsafe {
             self.player.stop();
             self.player.setCurrentTime(0.0);
@@ -578,14 +616,17 @@ impl AudioPlayer for Sound {
     }
 
     fn set_volume(&mut self, volume: f32) {
+        // SAFETY: `self.player` is a live retained `AVAudioPlayer`.
         unsafe { self.player.setVolume(volume.clamp(0.0, 1.0)) };
     }
 
     fn set_looping(&mut self, looping: bool) {
+        // SAFETY: `self.player` is a live retained `AVAudioPlayer`.
         unsafe { self.player.setNumberOfLoops(if looping { -1 } else { 0 }) };
     }
 
     fn poll(&mut self, _: f64) -> AudioPoll {
+        // SAFETY: `self.player` is a live retained `AVAudioPlayer`.
         unsafe {
             AudioPoll {
                 position: self.player.currentTime(),
@@ -615,6 +656,7 @@ const FLOOR_DB: f32 = -60.0;
 
 impl Recorder for Mic {
     fn level(&mut self, _: f64) -> f32 {
+        // SAFETY: `self.recorder` is a live `AVAudioRecorder` with metering enabled on channel 0.
         let db = unsafe {
             self.recorder.updateMeters();
             self.recorder.peakPowerForChannel(0)
@@ -623,12 +665,17 @@ impl Recorder for Mic {
     }
 
     fn elapsed(&mut self, _: f64) -> f64 {
+        // SAFETY: `self.recorder` is a live retained `AVAudioRecorder`.
         unsafe { self.recorder.currentTime() }
     }
 
     fn finish(self: Box<Self>, _: f64) -> Result<Recording, MediaError> {
-        let duration = unsafe { self.recorder.currentTime() };
-        unsafe { self.recorder.stop() };
+        // SAFETY: `self.recorder` is a live retained `AVAudioRecorder`.
+        let duration = unsafe {
+            let d = self.recorder.currentTime();
+            self.recorder.stop();
+            d
+        };
         let data = std::fs::read(&self.path).map_err(|e| MediaError::Failed(e.to_string()))?;
         Ok(Recording {
             data,
@@ -651,14 +698,14 @@ fn permission_of(status: AVAuthorizationStatus) -> Permission {
 /// A program in an app bundle that does not say why it wants the microphone is stopped by the
 /// system when it asks, so it does not ask; a bare executable is the terminal's to answer for.
 fn may_ask() -> bool {
-    use objc2_foundation::{NSBundle, NSString as OldString};
     let bundle = NSBundle::mainBundle();
     let Some(info) = bundle.infoDictionary() else {
         return true;
     };
-    let bundled = unsafe { bundle.bundleIdentifier() }.is_some();
+    let bundled = bundle.bundleIdentifier().is_some();
     !bundled
-        || unsafe { info.objectForKey(&OldString::from_str("NSMicrophoneUsageDescription")) }
+        || info
+            .objectForKey(&NSString::from_str("NSMicrophoneUsageDescription"))
             .is_some()
 }
 
@@ -671,6 +718,7 @@ impl Backend for Mac {
 
     fn open_audio(&self, source: &Source) -> Result<Box<dyn AudioPlayer>, MediaError> {
         let (url, file) = locate(source)?;
+        // SAFETY: `url` and optional `hint` are valid Foundation objects for `AVAudioPlayer`.
         unsafe {
             let hint = source.extension().map(|e| NSString::from_str(&e));
             let player = AVAudioPlayer::initWithContentsOfURL_fileTypeHint_error(
@@ -691,6 +739,7 @@ impl Backend for Mac {
         if !may_ask() {
             return Permission::Unsupported;
         }
+        // SAFETY: `AVMediaTypeAudio` is an immutable framework global checked for `Some`.
         unsafe {
             match AVMediaTypeAudio {
                 Some(t) => permission_of(AVCaptureDevice::authorizationStatusForMediaType(t)),
@@ -715,6 +764,8 @@ impl Backend for Mac {
                 });
             }
         });
+        // SAFETY: `AVMediaTypeAudio` is an immutable framework global and `block` is copied by
+        // `AVCaptureDevice` for asynchronous completion.
         unsafe {
             if let Some(t) = AVMediaTypeAudio {
                 AVCaptureDevice::requestAccessForMediaType_completionHandler(t, &block);
@@ -733,6 +784,7 @@ impl Backend for Mac {
             std::process::id(),
             FILES.fetch_add(1, Ordering::Relaxed)
         ));
+        // SAFETY: `url` and `settings` contain valid Foundation objects for `AVAudioRecorder`.
         unsafe {
             let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
             let num = |n: Retained<NSNumber>| Retained::cast_unchecked::<AnyObject>(n);

@@ -10,6 +10,8 @@
 //! CONTRACT (fixed; other crates code against it): every `pub` item in this
 //! file; private modules hold the implementation.
 
+#![forbid(unsafe_code)]
+
 mod atlas;
 mod damage;
 mod filters;

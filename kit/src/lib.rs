@@ -24,6 +24,8 @@
 //! is bound to it with a function from the state to the model (`fn(&mut S) -> &mut Model`), so
 //! the app writes the binding once and the part does the rest.
 
+#![forbid(unsafe_code)]
+
 mod badge;
 mod breadcrumb;
 mod button;

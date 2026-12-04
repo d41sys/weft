@@ -289,14 +289,23 @@ impl SpellState {
     /// The field is not checked: nothing is kept.
     fn clear(&mut self) {
         if self.seen_rev != NONE {
-            *self = SpellState {
-                marks: Vec::new(),
-                seen: String::new(),
-                seen_rev: NONE,
-                stamp: None,
-                asked: None,
-            };
+            self.wipe();
         }
+    }
+
+    /// Zeroizes any retained spellcheck copy of the text and resets state (used for secret fields).
+    pub(crate) fn wipe(&mut self) {
+        use zeroize::Zeroize;
+        let cap = self.seen.capacity();
+        self.seen.clear();
+        while self.seen.len() < cap {
+            self.seen.push('\0');
+        }
+        self.seen.zeroize();
+        self.marks.clear();
+        self.seen_rev = NONE;
+        self.stamp = None;
+        self.asked = None;
     }
 
     /// The field holds `text` of revision `rev`: the marks follow what changed. `clock` is when,

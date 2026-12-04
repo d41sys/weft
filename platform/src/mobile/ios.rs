@@ -15,7 +15,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
-use objc2::{class, msg_send, msg_send_id};
+use objc2::{class, msg_send};
 use objc2_foundation::{
     MainThreadMarker, NSArray, NSDictionary, NSNotification, NSNotificationCenter,
     NSOperationQueue, NSRect, NSString, NSURL,
@@ -68,8 +68,8 @@ pub(crate) fn set_clipboard(text: Option<&str>, html: Option<&str>) {
             return;
         }
         let key_refs: Vec<&NSString> = keys.iter().map(|k| &**k).collect();
-        let dict = NSDictionary::from_vec(&key_refs, values);
-        let items = NSArray::from_vec(vec![dict]);
+        let dict = NSDictionary::from_retained_objects(&key_refs, &values);
+        let items = NSArray::from_retained_slice(&[dict]);
         let _: () = msg_send![&*board, setItems: &*items];
     }
 }
@@ -135,7 +135,7 @@ pub(crate) fn share(item: &Share) -> bool {
             };
             let string = NSString::from_str(&text);
             let items: Retained<NSArray<AnyObject>> =
-                NSArray::from_vec(vec![Retained::cast::<AnyObject>(string)]);
+                NSArray::from_retained_slice(&[Retained::cast_unchecked::<AnyObject>(string)]);
             let sheet = UIActivityViewController::initWithActivityItems_applicationActivities(
                 mtm.alloc(),
                 &items,
@@ -143,7 +143,7 @@ pub(crate) fn share(item: &Share) -> bool {
             );
             // An iPad shows it as a popover, which has to come from a place in a view.
             let popover: Option<Retained<AnyObject>> =
-                msg_send_id![&*sheet, popoverPresentationController];
+                msg_send![&*sheet, popoverPresentationController];
             if let Some(popover) = popover
                 && let Some(view) = root.view()
             {
@@ -195,7 +195,7 @@ fn wide_gamut() -> bool {
     // `UIDisplayGamutP3` is 1 (`UIDisplayGamutSRGB` is 0).
     unsafe {
         let screen = UIScreen::mainScreen(mtm);
-        let traits: Retained<AnyObject> = msg_send_id![&screen, traitCollection];
+        let traits: Retained<AnyObject> = msg_send![&screen, traitCollection];
         let gamut: isize = msg_send![&traits, displayGamut];
         gamut == 1
     }
@@ -262,9 +262,9 @@ pub(crate) fn watch_keyboard(changed: Arc<dyn Fn() + Send + Sync>) {
                     0.0
                 } else {
                     let note = note.as_ref();
-                    let info: Option<Retained<AnyObject>> = msg_send_id![note, userInfo];
+                    let info: Option<Retained<AnyObject>> = msg_send![note, userInfo];
                     let value: Option<Retained<AnyObject>> =
-                        info.and_then(|i| msg_send_id![&*i, objectForKey: &*key]);
+                        info.and_then(|i| msg_send![&*i, objectForKey: &*key]);
                     match value {
                         Some(v) => {
                             let frame: NSRect = msg_send![&*v, CGRectValue];

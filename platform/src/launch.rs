@@ -154,14 +154,11 @@ mod imp {
         let targets = urls
             .iter()
             .filter_map(|url| {
-                // SAFETY: plain getters of a URL.
-                unsafe {
-                    if url.isFileURL() {
-                        url.path()
-                            .map(|p| OpenTarget::File(std::path::PathBuf::from(p.to_string())))
-                    } else {
-                        url.absoluteString().map(|s| OpenTarget::Url(s.to_string()))
-                    }
+                if url.isFileURL() {
+                    url.path()
+                        .map(|p| OpenTarget::File(std::path::PathBuf::from(p.to_string())))
+                } else {
+                    url.absoluteString().map(|s| OpenTarget::Url(s.to_string()))
                 }
             })
             .collect();
@@ -198,10 +195,10 @@ mod imp {
 
     pub(super) fn install() {
         // SAFETY: the functions have the arguments of their selectors.
-        let (urls, files): (unsafe extern "C" fn(), unsafe extern "C" fn()) = unsafe {
+        let (urls, files): (unsafe extern "C-unwind" fn(), unsafe extern "C-unwind" fn()) = unsafe {
             (
-                std::mem::transmute::<Open, unsafe extern "C" fn()>(open_urls),
-                std::mem::transmute::<Open, unsafe extern "C" fn()>(open_files),
+                std::mem::transmute::<Open, unsafe extern "C-unwind" fn()>(open_urls),
+                std::mem::transmute::<Open, unsafe extern "C-unwind" fn()>(open_files),
             )
         };
         delegate::add(&[

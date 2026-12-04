@@ -22,7 +22,7 @@ pub(crate) fn set_badge(label: Option<&str>) {
 pub(crate) fn set_app_icon(icon: Option<&weft_gfx::RgbaImage>) {
     #[cfg(target_os = "macos")]
     {
-        use objc2::ClassType;
+        use objc2::AnyThread;
         use objc2_app_kit::{NSApplication, NSImage};
         use objc2_foundation::{MainThreadMarker, NSData};
         if let Some(mtm) = MainThreadMarker::new() {
@@ -66,7 +66,7 @@ impl StatusItem {
 mod imp {
     use std::cell::RefCell;
 
-    use objc2::ClassType;
+    use objc2::AnyThread;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyObject, Sel};
     use objc2::sel;
@@ -98,7 +98,7 @@ mod imp {
             return;
         }
         // SAFETY: the function has the arguments and result of the selector.
-        let imp: unsafe extern "C" fn() = unsafe {
+        let imp: unsafe extern "C-unwind" fn() = unsafe {
             std::mem::transmute(
                 dock_menu as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject) -> *mut NSMenu,
             )
@@ -121,12 +121,9 @@ mod imp {
             return;
         };
         let label = label.map(NSString::from_str);
-        // SAFETY: a plain setter of the application's Dock tile, on the main thread.
-        unsafe {
-            NSApplication::sharedApplication(mtm)
-                .dockTile()
-                .setBadgeLabel(label.as_deref());
-        }
+        NSApplication::sharedApplication(mtm)
+            .dockTile()
+            .setBadgeLabel(label.as_deref());
     }
 
     pub(super) struct Item {
@@ -137,51 +134,42 @@ mod imp {
     impl Item {
         pub(super) fn new() -> Option<Item> {
             let mtm = MainThreadMarker::new()?;
-            // SAFETY: the system's status bar makes an item and holds it until it is removed.
-            let item =
-                unsafe { NSStatusBar::systemStatusBar().statusItemWithLength(VARIABLE_LENGTH) };
+            let item = NSStatusBar::systemStatusBar().statusItemWithLength(VARIABLE_LENGTH);
             Some(Item { mtm, item })
         }
 
         pub(super) fn update(&mut self, tray: &Tray, app: &str) {
             let mtm = self.mtm;
-            // SAFETY: plain setters of the item and its button, on the main thread.
-            unsafe {
-                let menu = menu_for(mtm, app, &tray.menu);
-                self.item.setMenu(Some(&menu));
-                let Some(button) = self.item.button(mtm) else {
-                    return;
-                };
-                let title = tray.title.as_deref().map(NSString::from_str);
-                button.setTitle(title.as_deref().unwrap_or(&NSString::new()));
-                button.setImage(tray.icon.as_deref().and_then(template_image).as_deref());
-                let tip = tray.tooltip.as_deref().map(NSString::from_str);
-                button.setToolTip(tip.as_deref());
-            }
+            let menu = menu_for(mtm, app, &tray.menu);
+            self.item.setMenu(Some(&menu));
+            let Some(button) = self.item.button(mtm) else {
+                return;
+            };
+            let title = tray.title.as_deref().map(NSString::from_str);
+            button.setTitle(title.as_deref().unwrap_or(&NSString::new()));
+            button.setImage(tray.icon.as_deref().and_then(template_image).as_deref());
+            let tip = tray.tooltip.as_deref().map(NSString::from_str);
+            button.setToolTip(tip.as_deref());
         }
     }
 
     impl Drop for Item {
         fn drop(&mut self) {
-            // SAFETY: the item was made by this status bar.
-            unsafe { NSStatusBar::systemStatusBar().removeStatusItem(&self.item) };
+            NSStatusBar::systemStatusBar().removeStatusItem(&self.item);
         }
     }
 
     /// The PNG as an image the system colours for the menu bar, `ICON_HEIGHT` high.
     fn template_image(png: &[u8]) -> Option<Retained<NSImage>> {
         let data = NSData::with_bytes(png);
-        // SAFETY: plain construction and setters of an image from data.
-        unsafe {
-            let image = NSImage::initWithData(NSImage::alloc(), &data)?;
-            let size = image.size();
-            if size.height > 0.0 {
-                let scale = ICON_HEIGHT / size.height;
-                image.setSize(NSSize::new(size.width * scale, ICON_HEIGHT));
-            }
-            image.setTemplate(true);
-            Some(image)
+        let image = NSImage::initWithData(NSImage::alloc(), &data)?;
+        let size = image.size();
+        if size.height > 0.0 {
+            let scale = ICON_HEIGHT / size.height;
+            image.setSize(NSSize::new(size.width * scale, ICON_HEIGHT));
         }
+        image.setTemplate(true);
+        Some(image)
     }
 }
 

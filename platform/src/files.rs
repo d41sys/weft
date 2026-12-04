@@ -259,7 +259,7 @@ mod imp {
     use block2::RcBlock;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyObject, Bool};
-    use objc2::{class, msg_send, msg_send_id};
+    use objc2::{class, msg_send};
     use objc2_foundation::{MainThreadMarker, NSArray, NSPoint, NSRect, NSSize, NSString};
     use weft_base::Point;
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -277,12 +277,12 @@ mod imp {
     fn url_of_path(path: &std::path::Path) -> Option<Retained<AnyObject>> {
         let s = nsstring(&path.to_string_lossy());
         // SAFETY: a class method taking a string, returning a URL or nil.
-        unsafe { msg_send_id![class!(NSURL), fileURLWithPath: &*s] }
+        unsafe { msg_send![class!(NSURL), fileURLWithPath: &*s] }
     }
 
     fn path_of_url(url: &AnyObject) -> Option<PathBuf> {
         // SAFETY: `path` of a file URL is a string or nil.
-        let s: Option<Retained<NSString>> = unsafe { msg_send_id![url, path] };
+        let s: Option<Retained<NSString>> = unsafe { msg_send![url, path] };
         s.map(|s| PathBuf::from(s.to_string()))
     }
 
@@ -294,7 +294,7 @@ mod imp {
             .iter()
             .map(|e| nsstring(e.trim_start_matches('.')))
             .collect();
-        Some(NSArray::from_vec(items))
+        Some(NSArray::from_retained_slice(&items))
     }
 
     /// Shows `panel` as a sheet of the window that has the keyboard, or alone, and calls `then`
@@ -304,8 +304,8 @@ mod imp {
         // SAFETY: AppKit calls with the application and the panel, on the main thread, which
         // the callers checked; the block is copied by the call and released after it runs.
         unsafe {
-            let app: Retained<AnyObject> = msg_send_id![class!(NSApplication), sharedApplication];
-            let key: Option<Retained<AnyObject>> = msg_send_id![&*app, keyWindow];
+            let app: Retained<AnyObject> = msg_send![class!(NSApplication), sharedApplication];
+            let key: Option<Retained<AnyObject>> = msg_send![&*app, keyWindow];
             match key {
                 Some(window) => {
                     let _: () = msg_send![
@@ -338,7 +338,7 @@ mod imp {
         }
         // SAFETY: on the main thread; every call is a setter of the panel with the type it takes.
         let panel: Retained<AnyObject> = unsafe {
-            let panel: Retained<AnyObject> = msg_send_id![class!(NSOpenPanel), openPanel];
+            let panel: Retained<AnyObject> = msg_send![class!(NSOpenPanel), openPanel];
             let _: () = msg_send![&*panel, setCanChooseFiles: Bool::new(!options.directories)];
             let _: () = msg_send![&*panel, setCanChooseDirectories: Bool::new(options.directories)];
             let _: () = msg_send![&*panel, setAllowsMultipleSelection: Bool::new(options.multiple)];
@@ -366,9 +366,9 @@ mod imp {
             if response == OK {
                 // SAFETY: `URLs` of an open panel is an array of URLs.
                 let urls: Option<Retained<NSArray<AnyObject>>> =
-                    unsafe { msg_send_id![&*reader, URLs] };
+                    unsafe { msg_send![&*reader, URLs] };
                 if let Some(urls) = urls {
-                    paths.extend(urls.iter().filter_map(path_of_url));
+                    paths.extend(urls.iter().filter_map(|u| path_of_url(&u)));
                 }
             }
             done(paths);
@@ -382,7 +382,7 @@ mod imp {
         }
         // SAFETY: on the main thread; every call is a setter of the panel with the type it takes.
         let panel: Retained<AnyObject> = unsafe {
-            let panel: Retained<AnyObject> = msg_send_id![class!(NSSavePanel), savePanel];
+            let panel: Retained<AnyObject> = msg_send![class!(NSSavePanel), savePanel];
             if let Some(title) = &options.title {
                 let _: () = msg_send![&*panel, setMessage: &*nsstring(title)];
             }
@@ -409,7 +409,7 @@ mod imp {
             let mut path = None;
             if response == OK {
                 // SAFETY: `URL` of a save panel is a URL or nil.
-                let url: Option<Retained<AnyObject>> = unsafe { msg_send_id![&*reader, URL] };
+                let url: Option<Retained<AnyObject>> = unsafe { msg_send![&*reader, URL] };
                 path = url.and_then(|u| path_of_url(&u));
             }
             done(path);
@@ -447,9 +447,9 @@ mod imp {
             // this is no work for the main thread.
             unsafe {
                 let workspace: Retained<AnyObject> =
-                    msg_send_id![class!(NSWorkspace), sharedWorkspace];
+                    msg_send![class!(NSWorkspace), sharedWorkspace];
                 let image: Option<Retained<AnyObject>> =
-                    msg_send_id![&*workspace, iconForFile: &*ns_path];
+                    msg_send![&*workspace, iconForFile: &*ns_path];
                 let image = image?;
                 let mut rect = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(side, side));
                 let cg: *mut std::ffi::c_void = msg_send![
@@ -462,13 +462,13 @@ mod imp {
                     return None;
                 }
                 let alloc: objc2::rc::Allocated<AnyObject> =
-                    msg_send_id![class!(NSBitmapImageRep), alloc];
-                let rep: Option<Retained<AnyObject>> = msg_send_id![alloc, initWithCGImage: cg];
+                    msg_send![class!(NSBitmapImageRep), alloc];
+                let rep: Option<Retained<AnyObject>> = msg_send![alloc, initWithCGImage: cg];
                 let rep = rep?;
-                let props: Retained<AnyObject> = msg_send_id![class!(NSDictionary), dictionary];
+                let props: Retained<AnyObject> = msg_send![class!(NSDictionary), dictionary];
                 // 4 is `NSBitmapImageFileTypePNG`.
                 let data: Option<Retained<AnyObject>> =
-                    msg_send_id![&*rep, representationUsingType: 4usize, properties: &*props];
+                    msg_send![&*rep, representationUsingType: 4usize, properties: &*props];
                 let data = data?;
                 let len: usize = msg_send![&*data, length];
                 let bytes: *const u8 = msg_send![&*data, bytes];
@@ -482,13 +482,13 @@ mod imp {
         let s = nsstring(url);
         // SAFETY: a class method taking a string; a malformed address gives nil.
         let ns_url: Option<Retained<AnyObject>> =
-            unsafe { msg_send_id![class!(NSURL), URLWithString: &*s] };
+            unsafe { msg_send![class!(NSURL), URLWithString: &*s] };
         let Some(ns_url) = ns_url else {
             return false;
         };
         // SAFETY: the shared workspace opens a URL in its default handler.
         unsafe {
-            let workspace: Retained<AnyObject> = msg_send_id![class!(NSWorkspace), sharedWorkspace];
+            let workspace: Retained<AnyObject> = msg_send![class!(NSWorkspace), sharedWorkspace];
             let ok: Bool = msg_send![&*workspace, openURL: &*ns_url];
             ok.as_bool()
         }
@@ -503,7 +503,7 @@ mod imp {
         let view: &AnyObject = unsafe { h.ns_view.cast::<AnyObject>().as_ref() };
         // SAFETY: plain reads of the view's window and geometry, on the main thread.
         unsafe {
-            let ns_window: Option<Retained<AnyObject>> = msg_send_id![view, window];
+            let ns_window: Option<Retained<AnyObject>> = msg_send![view, window];
             let ns_window = ns_window?;
             let in_window: NSPoint = msg_send![&*ns_window, mouseLocationOutsideOfEventStream];
             let in_view: NSPoint =

@@ -443,6 +443,14 @@ impl<S> Markdown<S> {
         if more.is_empty() {
             return;
         }
+        let remaining = block::MAX_SOURCE_BYTES.saturating_sub(self.src.len());
+        if remaining == 0 {
+            return;
+        }
+        let more = block::clamp_utf8(more, remaining);
+        if more.is_empty() {
+            return;
+        }
         if self.open_id == 0 {
             self.open_id = self.alloc();
         }

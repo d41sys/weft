@@ -29,9 +29,7 @@ mod imp {
 
     /// The checker keeps what a person tells it to ignore per document; this process is one.
     fn tag() -> isize {
-        // SAFETY: a plain call that hands out a number.
-        static TAG: LazyLock<isize> =
-            LazyLock::new(|| unsafe { NSSpellChecker::uniqueSpellDocumentTag() });
+        static TAG: LazyLock<isize> = LazyLock::new(NSSpellChecker::uniqueSpellDocumentTag);
         *TAG
     }
 
@@ -80,9 +78,7 @@ mod imp {
         if text.trim().is_empty() {
             return Vec::new();
         }
-        // SAFETY: the shared checker is always there; the string and language outlive each call
-        // and the pointer for the word count is null, which the method allows.
-        let checker = unsafe { NSSpellChecker::sharedSpellChecker() };
+        let checker = NSSpellChecker::sharedSpellChecker();
         let string = NSString::from_str(text);
         let lang = language(lang);
         let units = text.encode_utf16().count();
@@ -90,6 +86,7 @@ mod imp {
         let mut at = 0usize;
         let mut bytes = Units::new(text);
         while at < units {
+            // SAFETY: `string` and `lang` outlive the call; `wordCount` is allowed to be null.
             let r: NSRange = unsafe {
                 checker.checkSpellingOfString_startingAt_language_wrap_inSpellDocumentWithTag_wordCount(
                     &string,
@@ -117,21 +114,18 @@ mod imp {
         if word.is_empty() {
             return Vec::new();
         }
-        // SAFETY: as in `check`; the range is the whole of `string`.
-        unsafe {
-            let checker = NSSpellChecker::sharedSpellChecker();
-            let string = NSString::from_str(word);
-            let range = NSRange::new(0, word.encode_utf16().count());
-            checker
-                .guessesForWordRange_inString_language_inSpellDocumentWithTag(
-                    range,
-                    &string,
-                    language(lang).as_deref(),
-                    tag(),
-                )
-                .map(|a| a.iter().map(|s| s.to_string()).collect())
-                .unwrap_or_default()
-        }
+        let checker = NSSpellChecker::sharedSpellChecker();
+        let string = NSString::from_str(word);
+        let range = NSRange::new(0, word.encode_utf16().count());
+        checker
+            .guessesForWordRange_inString_language_inSpellDocumentWithTag(
+                range,
+                &string,
+                language(lang).as_deref(),
+                tag(),
+            )
+            .map(|a| a.iter().map(|s| s.to_string()).collect())
+            .unwrap_or_default()
     }
 }
 

@@ -3,6 +3,8 @@
 //! CONTRACT (fixed; other crates code against it): every `pub` item in this
 //! file.
 
+#![forbid(unsafe_code)]
+
 use weft_base::{Easing, StepPosition};
 
 /// Position tolerance that counts as settled for `spring_duration`.

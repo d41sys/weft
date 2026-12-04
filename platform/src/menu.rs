@@ -350,7 +350,7 @@ mod imp {
     use objc2::declare::ClassBuilder;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, Bool, NSObject, Sel};
-    use objc2::{msg_send, msg_send_id, sel};
+    use objc2::{msg_send, sel};
     use objc2_app_kit::{
         NSApplication, NSControlStateValueOn, NSEventModifierFlags, NSMenu, NSMenuItem,
     };
@@ -369,7 +369,7 @@ mod imp {
     }
 
     static CLASS: LazyLock<&'static AnyClass> = LazyLock::new(|| {
-        let mut b = ClassBuilder::new("WeftMenuTarget", NSObject::class())
+        let mut b = ClassBuilder::new(c"WeftMenuTarget", NSObject::class())
             .expect("the menu target class is made once");
         // SAFETY: the functions have the arguments and results their selectors have.
         unsafe {
@@ -391,7 +391,7 @@ mod imp {
             t.borrow_mut()
                 .get_or_insert_with(|| {
                     // SAFETY: a plain `new` of the class made above.
-                    unsafe { msg_send_id![*CLASS, new] }
+                    unsafe { msg_send![*CLASS, new] }
                 })
                 .clone()
         })
@@ -447,8 +447,7 @@ mod imp {
             made.setTag(item.id as isize);
         }
         if item.checked {
-            // SAFETY: a plain setter.
-            unsafe { made.setState(NSControlStateValueOn) };
+            made.setState(NSControlStateValueOn);
         }
         ENABLED.with(|e| e.borrow_mut().insert(item.id, item.enabled));
         made
@@ -458,12 +457,9 @@ mod imp {
     /// other programs offer for the selection.
     fn services_item(mtm: MainThreadMarker, app: &str) -> Retained<NSMenuItem> {
         let item = string_item(mtm, &Standard::Services.title(app), None, None);
-        // SAFETY: a new empty menu with a title, made the application's services menu.
-        unsafe {
-            let sub = NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str("Services"));
-            item.setSubmenu(Some(&sub));
-            NSApplication::sharedApplication(mtm).setServicesMenu(Some(&sub));
-        }
+        let sub = NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str("Services"));
+        item.setSubmenu(Some(&sub));
+        NSApplication::sharedApplication(mtm).setServicesMenu(Some(&sub));
         item
     }
 
@@ -475,7 +471,9 @@ mod imp {
                 Entry::Standard(s) => string_item(
                     mtm,
                     &s.title(app),
-                    s.selector().map(Sel::register),
+                    s.selector()
+                        .and_then(|n| std::ffi::CString::new(n).ok())
+                        .map(|c| Sel::register(&c)),
                     s.key().as_ref().and_then(key_equivalent),
                 ),
                 Entry::Separator => NSMenuItem::separatorItem(mtm),
@@ -493,8 +491,7 @@ mod imp {
 
     /// The system's menu for `menu`.
     pub(crate) fn menu_for(mtm: MainThreadMarker, app: &str, menu: &Menu) -> Retained<NSMenu> {
-        // SAFETY: a new menu with a title.
-        let made = unsafe { NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str(&menu.title)) };
+        let made = NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str(&menu.title));
         fill(mtm, &made, app, &menu.entries);
         made
     }
@@ -520,8 +517,7 @@ mod imp {
             }
         }
         app.setMainMenu(Some(&root));
-        // SAFETY: the menu is one of the main menu's.
-        unsafe { app.setWindowsMenu(windows.as_deref()) };
+        app.setWindowsMenu(windows.as_deref());
     }
 }
 

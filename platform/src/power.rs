@@ -26,7 +26,7 @@ mod imp {
     use std::ptr::NonNull;
 
     use block2::RcBlock;
-    use objc2::msg_send_id;
+    use objc2::msg_send;
     use objc2::rc::Retained;
     use objc2::runtime::AnyObject;
     use objc2_app_kit::NSWorkspace;
@@ -47,7 +47,7 @@ mod imp {
         // copies; the token it returns is kept.
         unsafe {
             let center = NSWorkspace::sharedWorkspace().notificationCenter();
-            let token: Retained<AnyObject> = msg_send_id![
+            let token: Retained<AnyObject> = msg_send![
                 &*center,
                 addObserverForName: &*NSString::from_str(name),
                 object: std::ptr::null::<AnyObject>(),
@@ -65,7 +65,7 @@ mod imp {
         // copies; the token it returns is kept.
         unsafe {
             let center = objc2_foundation::NSNotificationCenter::defaultCenter();
-            let token: Retained<AnyObject> = msg_send_id![
+            let token: Retained<AnyObject> = msg_send![
                 &*center,
                 addObserverForName: &*NSString::from_str(name),
                 object: std::ptr::null::<AnyObject>(),

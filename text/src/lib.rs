@@ -7,6 +7,8 @@
 //! CONTRACT (fixed; other crates code against it): every `pub` item in this
 //! file.
 
+#![deny(clippy::undocumented_unsafe_blocks)]
+
 use std::ops::Range;
 use std::sync::Arc;
 

@@ -124,7 +124,7 @@ mod imp {
     use objc2::encode::Encode;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyObject, Bool, Sel};
-    use objc2::{class, msg_send, msg_send_id, sel};
+    use objc2::{class, msg_send, sel};
 
     use super::{QuitHook, QuitReason};
     use crate::delegate::{self, Method};
@@ -146,10 +146,10 @@ mod imp {
         // once.
         unsafe {
             let manager: Retained<AnyObject> =
-                msg_send_id![class!(NSAppleEventManager), sharedAppleEventManager];
-            let event: Option<Retained<AnyObject>> = msg_send_id![&*manager, currentAppleEvent];
+                msg_send![class!(NSAppleEventManager), sharedAppleEventManager];
+            let event: Option<Retained<AnyObject>> = msg_send![&*manager, currentAppleEvent];
             let reason: Option<Retained<AnyObject>> =
-                msg_send_id![&*event?, paramDescriptorForKeyword: 0x7768_793Fu32];
+                msg_send![&*event?, paramDescriptorForKeyword: 0x7768_793Fu32];
             Some(msg_send![&*reason?, enumCodeValue])
         }
     }
@@ -180,7 +180,7 @@ mod imp {
             POWERING_OFF.store(true, Ordering::Relaxed);
         });
         // SAFETY: the function has the arguments and result of the selector.
-        let imp: unsafe extern "C" fn() = unsafe {
+        let imp: unsafe extern "C-unwind" fn() = unsafe {
             std::mem::transmute(
                 should_terminate as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject) -> usize,
             )
@@ -214,7 +214,7 @@ mod imp {
         let types: &'static str =
             Box::leak(format!("{}@:@{}", Bool::ENCODING, Bool::ENCODING).into_boxed_str());
         // SAFETY: the function has the arguments and result of the selector.
-        let imp: unsafe extern "C" fn() = unsafe {
+        let imp: unsafe extern "C-unwind" fn() = unsafe {
             std::mem::transmute(
                 should_handle_reopen
                     as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject, Bool) -> Bool,

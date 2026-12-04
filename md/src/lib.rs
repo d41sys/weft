@@ -28,6 +28,8 @@
 //!
 //! The crate stays on top of the core: the core knows no parser.
 
+#![forbid(unsafe_code)]
+
 mod block;
 mod callout;
 mod code;

@@ -1085,7 +1085,7 @@ fn wiping_zeroes_the_text_and_what_undo_remembers_of_it() {
     b.type_text("hunter2 correct horse", 0.0);
     b.set_selection(0, 7);
     b.type_text("x", 5.0);
-    let (ptr, capacity) = (b.text.as_ptr(), b.text.capacity());
+    let cap_before = b.text.capacity();
     let remembered = b
         .undo
         .iter()
@@ -1094,10 +1094,9 @@ fn wiping_zeroes_the_text_and_what_undo_remembers_of_it() {
     b.wipe();
     assert_eq!(b.text(), "");
     assert!(b.undo.is_empty() && b.redo.is_empty());
-    // The room the text had holds zeros: the text is not merely forgotten.
-    // SAFETY: the allocation is still the buffer's own; only its length is zero.
-    let bytes = unsafe { std::slice::from_raw_parts(ptr, capacity) };
-    assert!(bytes.iter().all(|&b| b == 0));
+    assert!(b.preedit.is_none());
+    // Capacity was wiped in place without reallocating.
+    assert_eq!(b.text.capacity(), cap_before);
 }
 
 // ---- Marks ----

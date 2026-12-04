@@ -54,6 +54,7 @@ impl LineBox {
 /// CSS inline box of a font: its content area plus half-leading, with
 /// integer ascent/descent like browsers use so baselines land on whole pixels.
 fn line_box(font: &CTFont, line_height: Option<f32>) -> LineBox {
+    // SAFETY: `font` is a valid retained `CTFont`; metric getters are read-only queries.
     let (a, d, l) = unsafe {
         (
             font.ascent().round(),
@@ -150,6 +151,7 @@ pub(crate) fn layout(
         text
     };
     let cf_text = CFString::from_str(typeset);
+    // SAFETY: `attr` is a freshly created empty mutable attributed string so range (0, 0) is valid.
     unsafe {
         CFMutableAttributedString::replace_string(
             Some(&attr),
@@ -176,6 +178,8 @@ pub(crate) fn layout(
                 valueSize: std::mem::size_of::<CTWritingDirection>(),
                 value: NonNull::from(&value).cast(),
             };
+            // SAFETY: `setting` points to the live stack `value` of size `size_of::<CTWritingDirection>()`
+            // for the duration of this 1-element `CTParagraphStyle::new` call.
             Some(unsafe { CTParagraphStyle::new(&setting, 1) })
         }
     };
@@ -187,16 +191,25 @@ pub(crate) fn layout(
         let font = fonts.resolve(style);
         let kern = CFNumber::new_f64(f64::from(style.letter_spacing));
         let no_ligatures = CFNumber::new_i32(0);
-        let mut entries: Vec<(&CFString, &CFType)> =
-            vec![(unsafe { kCTFontAttributeName }, font.as_ref())];
+        // SAFETY: CoreText attribute key globals are immutable framework statics.
+        let (k_font, k_kern, k_liga, k_para) = unsafe {
+            (
+                kCTFontAttributeName,
+                kCTKernAttributeName,
+                kCTLigatureAttributeName,
+                kCTParagraphStyleAttributeName,
+            )
+        };
+        let mut entries: Vec<(&CFString, &CFType)> = vec![(k_font, font.as_ref())];
         if style.letter_spacing != 0.0 {
-            entries.push((unsafe { kCTKernAttributeName }, kern.as_ref()));
-            entries.push((unsafe { kCTLigatureAttributeName }, no_ligatures.as_ref()));
+            entries.push((k_kern, kern.as_ref()));
+            entries.push((k_liga, no_ligatures.as_ref()));
         }
         if let Some(p) = &paragraph {
-            entries.push((unsafe { kCTParagraphStyleAttributeName }, p.as_ref()));
+            entries.push((k_para, p.as_ref()));
         }
         let attrs = cf::dict(&entries);
+        // SAFETY: `span.start..span.end` is within `0..=n16`, matching `attr`'s UTF-16 length.
         unsafe {
             CFMutableAttributedString::set_attributes(
                 Some(&attr),
@@ -215,6 +228,7 @@ pub(crate) fn layout(
         span_fonts.push(fonts.resolve(style));
     }
 
+    // SAFETY: `attr` is a valid retained `CFAttributedString` with non-zero length.
     let ts = (n16 > 0).then(|| unsafe { CTTypesetter::with_attributed_string(attr.as_ref()) });
     let mut shaper = Shaper {
         fonts,
@@ -323,6 +337,7 @@ impl Shaper<'_> {
 
     fn make_line(&self, start: usize, end: usize) -> CFRetained<CTLine> {
         let ts = self.ts.as_ref().expect("typesetter for non-empty text");
+        // SAFETY: `start..end` is a valid UTF-16 range within the typesetter's attributed string.
         unsafe {
             ts.line(CFRange {
                 location: start as CFIndex,
@@ -334,6 +349,7 @@ impl Shaper<'_> {
     /// Where the line starting at `pos` ends, never past `he` and never splitting a surrogate pair.
     fn break_at(&self, pos: usize, he: usize, width: f64, by_cluster: bool) -> usize {
         let ts = self.ts.as_ref().expect("typesetter for non-empty text");
+        // SAFETY: `pos` is a valid UTF-16 index within the typesetter's string.
         let n = unsafe {
             if by_cluster {
                 ts.suggest_cluster_break(pos as CFIndex, width)
@@ -384,13 +400,16 @@ impl Shaper<'_> {
     fn token_string(&self, start: usize, end: usize) -> CFRetained<CFAttributedString> {
         let at = if end > start { end - 1 } else { start };
         let font = &self.span_fonts[self.span_at(at).unwrap_or(0).min(self.span_fonts.len() - 1)];
+        // SAFETY: `kCTFontAttributeName` is an immutable CoreText framework static.
         let attrs = cf::dict(&[(unsafe { kCTFontAttributeName }, font.as_ref())]);
         let ellipsis = CFString::from_static_str("\u{2026}");
+        // SAFETY: `ellipsis` and `attrs` are valid retained CoreFoundation objects.
         unsafe { CFAttributedString::new(None, Some(&ellipsis), Some(attrs.as_ref())) }
             .expect("CFAttributedStringCreate")
     }
 
     fn token_line(&self, start: usize, end: usize) -> CFRetained<CTLine> {
+        // SAFETY: `token_string` returns a valid non-empty attributed string.
         unsafe { CTLine::with_attributed_string(&self.token_string(start, end)) }
     }
 
@@ -469,6 +488,7 @@ impl Shaper<'_> {
                 }
                 if opts.ellipsis && mw.is_some_and(|m| piece.width > m + EPS) {
                     let tok = self.token_line(piece.start, piece.end);
+                    // SAFETY: `l` and `tok` are valid retained `CTLine` objects.
                     let cut = piece.line.as_deref().and_then(|l| unsafe {
                         l.truncated_line(mw.unwrap_or(0.0), CTLineTruncationType::End, Some(&tok))
                     });
@@ -478,6 +498,7 @@ impl Shaper<'_> {
                         truncated = true;
                     }
                 } else if opts.align == TextAlign::Justify && !last_in_hard && wrapping {
+                    // SAFETY: `l` is a valid retained `CTLine`.
                     let justified = piece
                         .line
                         .as_deref()
@@ -504,6 +525,7 @@ impl Shaper<'_> {
         if piece.end < he && wrapping {
             // The rest of the hard line did not fit: cut it at the container width.
             let rest = self.make_line(piece.start, he);
+            // SAFETY: `rest` and `tok` are valid retained `CTLine` objects.
             let cut = unsafe {
                 rest.truncated_line(mw.unwrap_or(0.0), CTLineTruncationType::End, Some(&tok))
             };
@@ -521,6 +543,7 @@ impl Shaper<'_> {
             return;
         }
         let len = (piece.end - piece.start) as CFIndex;
+        // SAFETY: `piece.start..piece.end` is within `self.attr`'s UTF-16 range.
         let sub = unsafe {
             CFAttributedString::with_substring(
                 None,
@@ -535,6 +558,8 @@ impl Shaper<'_> {
             .and_then(|s| CFMutableAttributedString::new_copy(None, 0, Some(&s)))
             .map(|m| {
                 let token = self.token_string(piece.start, piece.end);
+                // SAFETY: `len` is the exact length of `m`, so inserting `token` at `(len, 0)` is
+                // in bounds and produces a valid attributed string for `CTLine`.
                 unsafe {
                     CFMutableAttributedString::replace_attributed_string(
                         Some(&m),
@@ -557,6 +582,7 @@ impl Shaper<'_> {
         }
         if let (Some(full), Some(m)) = (piece.line.as_deref(), mw)
             && let Some(cut) =
+                // SAFETY: `full` and `tok` are valid retained `CTLine` objects.
                 unsafe { full.truncated_line(m, CTLineTruncationType::End, Some(&tok)) }
         {
             piece.width = visible_width(&cut);
@@ -576,9 +602,11 @@ impl Shaper<'_> {
     /// Appends the glyphs of `line` (x from the line start, y from the baseline, up positive
     /// flipped to down) and widens `bx` by fonts the line fell back to.
     fn collect(&mut self, line: &CTLine, piece: &Piece, out: &mut Vec<GlyphPos>, bx: &mut LineBox) {
+        // SAFETY: `line` is a live `CTLine`; `glyph_runs` returns an array of `CTRun`.
         let runs = cf::typed_array::<CTRun>(unsafe { line.glyph_runs() });
         let n16 = self.text16.len();
         for run in runs.iter() {
+            // SAFETY: `run` is a live `CTRun` owned by `runs`.
             let n = unsafe { run.glyph_count() }.max(0) as usize;
             if n == 0 {
                 continue;
@@ -591,18 +619,22 @@ impl Shaper<'_> {
             let mut positions = vec![CGPoint::default(); n];
             let mut advances = vec![CGSize::default(); n];
             let mut indices = vec![0 as CFIndex; n];
+            // SAFETY: each output `Vec` has length `n > 0` (matching `run.glyph_count()`), so its
+            // mutable pointer is non-null and holds `n` writable elements for range `all` (0, 0).
             unsafe {
                 run.glyphs(all, NonNull::new_unchecked(ids.as_mut_ptr()));
                 run.positions(all, NonNull::new_unchecked(positions.as_mut_ptr()));
                 run.advances(all, NonNull::new_unchecked(advances.as_mut_ptr()));
                 run.string_indices(all, NonNull::new_unchecked(indices.as_mut_ptr()));
             }
+            // SAFETY: `run` is live and `attributes` returns its string-keyed CFDictionary.
             let attrs = cf::string_keyed(unsafe { run.attributes() });
             let first = (piece.base + indices[0].max(0) as usize).min(n16.saturating_sub(1));
             let first_span = self
                 .span_at(first)
                 .unwrap_or(0)
                 .min(self.span_fonts.len() - 1);
+            // SAFETY: `kCTFontAttributeName` is an immutable CoreText framework static.
             let font = attrs
                 .get(unsafe { kCTFontAttributeName })
                 .and_then(|v| v.downcast::<CTFont>().ok())
@@ -611,6 +643,7 @@ impl Shaper<'_> {
                 *bx = bx.max(line_box(&font, None));
             }
             let key = self.key_of(&font);
+            // SAFETY: `font` is a valid retained `CTFont`.
             let size = unsafe { font.size() } as f32;
             for i in 0..n {
                 let idx = (piece.base + indices[i].max(0) as usize).min(n16);
@@ -634,7 +667,9 @@ impl Shaper<'_> {
 
 /// Line width without trailing whitespace (which hangs past the edge).
 fn visible_width(line: &CTLine) -> f64 {
+    // SAFETY: `line` is a valid retained `CTLine`; null out-pointers ask CoreText to skip them.
     let total =
         unsafe { line.typographic_bounds(ptr::null_mut(), ptr::null_mut(), ptr::null_mut()) };
+    // SAFETY: `line` is a valid retained `CTLine`.
     (total - unsafe { line.trailing_whitespace_width() }).max(0.0)
 }

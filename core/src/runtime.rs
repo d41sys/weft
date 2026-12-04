@@ -2430,7 +2430,9 @@ impl<S: 'static> Runtime<S> {
             obj.insert("caret".into(), json!(st.buf.grapheme_index(st.buf.head())));
             obj.insert("multiline".into(), json!(f.multiline));
             obj.insert("read_only".into(), json!(f.read_only));
-            if let Some(pre) = st.buf.preedit_text() {
+            if !f.masked
+                && let Some(pre) = st.buf.preedit_text()
+            {
                 obj.insert("preedit".into(), json!(pre));
             }
             if let Some(marks) = Self::marks_json(st, f.masked) {

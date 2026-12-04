@@ -130,33 +130,29 @@ mod imp {
     use super::{Changed, SystemSettings};
 
     pub(super) fn read() -> SystemSettings {
-        // SAFETY: plain getters of the shared workspace, the accent colour, the main screen and
-        // the event class, each read and copied at once.
-        unsafe {
-            let workspace = NSWorkspace::sharedWorkspace();
-            let accent = NSColor::controlAccentColor()
-                .colorUsingColorSpace(&NSColorSpace::sRGBColorSpace())
-                .map(|c| {
-                    let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-                    [
-                        byte(c.redComponent()),
-                        byte(c.greenComponent()),
-                        byte(c.blueComponent()),
-                    ]
-                });
-            let wide_color = MainThreadMarker::new()
-                .and_then(NSScreen::mainScreen)
-                .is_some_and(|s| s.canRepresentDisplayGamut(NSDisplayGamut::P3));
-            SystemSettings {
-                more_contrast: workspace.accessibilityDisplayShouldIncreaseContrast(),
-                reduce_transparency: workspace.accessibilityDisplayShouldReduceTransparency(),
-                accent,
-                wide_color,
-                double_click_seconds: super::seconds_from_millis(
-                    NSEvent::doubleClickInterval() * 1000.0,
-                ),
-                ..SystemSettings::default()
-            }
+        let workspace = NSWorkspace::sharedWorkspace();
+        let accent = NSColor::controlAccentColor()
+            .colorUsingColorSpace(&NSColorSpace::sRGBColorSpace())
+            .map(|c| {
+                let byte = |v: f64| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+                [
+                    byte(c.redComponent()),
+                    byte(c.greenComponent()),
+                    byte(c.blueComponent()),
+                ]
+            });
+        let wide_color = MainThreadMarker::new()
+            .and_then(NSScreen::mainScreen)
+            .is_some_and(|s| s.canRepresentDisplayGamut(NSDisplayGamut::P3));
+        SystemSettings {
+            more_contrast: workspace.accessibilityDisplayShouldIncreaseContrast(),
+            reduce_transparency: workspace.accessibilityDisplayShouldReduceTransparency(),
+            accent,
+            wide_color,
+            double_click_seconds: super::seconds_from_millis(
+                NSEvent::doubleClickInterval() * 1000.0,
+            ),
+            ..SystemSettings::default()
         }
     }
 
