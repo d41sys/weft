@@ -72,11 +72,12 @@ impl Families {
 }
 
 /// What `on_link` runs: the state, the window and the link's address.
-pub(crate) type LinkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+pub(crate) type LinkHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &str)>;
 
 /// What `on_link_hover` runs: the state, the window and the link the pointer is over, or `None`
 /// when it left.
-pub(crate) type LinkHoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Option<&LinkHover>)>;
+pub(crate) type LinkHoverHandler =
+    Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, Option<&LinkHover>)>;
 
 /// A link of a paragraph the pointer is over.
 #[derive(Clone, Debug, PartialEq)]
@@ -305,7 +306,7 @@ pub fn rich<S>(spans: impl IntoIterator<Item = Span>) -> El<S> {
     let text: String = spans.iter().map(|s| s.text.as_str()).collect();
     let mut e = crate::el::text(text);
     if !spans.is_empty() {
-        e.props.para.spans = Some(spans.into());
+        e.raw.props.para.spans = Some(spans.into());
     }
     e
 }
@@ -385,7 +386,7 @@ pub(crate) struct Spec<'a> {
 }
 
 impl<'a> Spec<'a> {
-    pub(crate) fn of<S>(p: &'a Props<S>, dir: Direction, fonts: Families) -> Spec<'a> {
+    pub(crate) fn of(p: &'a Props, dir: Direction, fonts: Families) -> Spec<'a> {
         Spec {
             text: p.text.as_deref().unwrap_or(""),
             size: p.font_size,
@@ -642,7 +643,7 @@ fn link_groups(spans: &[Span]) -> Vec<(Range<usize>, &str, String)> {
 
 /// The children of a rich paragraph: one element for each link, in the order they are read.
 /// Each is keyed after the paragraph (`<key>/link-<n>`) when the paragraph has a key.
-pub(crate) fn link_els<S>(p: &Props<S>) -> Vec<El<S>> {
+pub(crate) fn link_els(p: &Props) -> Vec<crate::el::RawEl> {
     let Some(spans) = &p.para.spans else {
         return Vec::new();
     };
@@ -650,7 +651,7 @@ pub(crate) fn link_els<S>(p: &Props<S>) -> Vec<El<S>> {
         .into_iter()
         .enumerate()
         .map(|(n, (runs, url, label))| {
-            let mut e = el::<S>()
+            let mut e = el::<()>()
                 .role(Role::Link)
                 .label(label)
                 .cursor(Cursor::Pointer)
@@ -662,20 +663,21 @@ pub(crate) fn link_els<S>(p: &Props<S>) -> Vec<El<S>> {
                 e = e.key(format!("{k}/link-{n}"));
             }
             // The runtime runs the handler when the link is pressed.
-            e.props.on_link = p.on_link.clone();
-            e.props.on_link_hover = p.on_link_hover.clone();
-            e.props.link = Some(Link {
+            let mut raw = e.into_raw();
+            raw.props.on_link = p.on_link.clone();
+            raw.props.on_link_hover = p.on_link_hover.clone();
+            raw.props.link = Some(Link {
                 url: url.to_string(),
                 runs,
             });
-            e
+            raw
         })
         .collect()
 }
 
 /// The children of a rich paragraph after its links: an `image` for each inline picture, in the
 /// order of the runs. Each is keyed after the paragraph (`<key>/inline-<n>`) when it has a key.
-pub(crate) fn picture_els<S>(p: &Props<S>) -> Vec<El<S>> {
+pub(crate) fn picture_els(p: &Props) -> Vec<crate::el::RawEl> {
     let Some(spans) = &p.para.spans else {
         return Vec::new();
     };
@@ -687,17 +689,17 @@ pub(crate) fn picture_els<S>(p: &Props<S>) -> Vec<El<S>> {
         })
         .enumerate()
         .map(|(n, (picture, w, h))| {
-            let mut e = image::<S>(picture).size(w, h);
+            let mut e = image::<()>(picture).size(w, h);
             if let Some(k) = &p.key {
                 e = e.key(format!("{k}/inline-{n}"));
             }
-            e
+            e.into_raw()
         })
         .collect()
 }
 
 /// The runs that are inline pictures, in order: the runs the children after the links are for.
-pub(crate) fn picture_runs<S>(p: &Props<S>) -> Vec<usize> {
+pub(crate) fn picture_runs(p: &Props) -> Vec<usize> {
     p.para.spans.as_deref().map_or_else(Vec::new, |spans| {
         spans
             .iter()
@@ -944,7 +946,7 @@ pub(crate) fn run_colors(spans: &[Span], text: Color) -> Arc<[Color]> {
 }
 
 /// What is drawn behind the letters of a text node: the highlights of its runs.
-pub(crate) fn paint_under<S>(n: &Node<S>, (dx, dy): (f32, f32), cmds: &mut Vec<Cmd>) {
+pub(crate) fn paint_under(n: &Node, (dx, dy): (f32, f32), cmds: &mut Vec<Cmd>) {
     let Some(spans) = &n.props.para.spans else {
         return;
     };
@@ -962,8 +964,8 @@ pub(crate) fn paint_under<S>(n: &Node<S>, (dx, dy): (f32, f32), cmds: &mut Vec<C
 
 /// What is drawn over the letters of a text node: underlines and strikes, and the underline
 /// of the link the pointer is over.
-pub(crate) fn paint_over<S>(
-    nodes: &[Node<S>],
+pub(crate) fn paint_over(
+    nodes: &[Node],
     i: usize,
     text: Color,
     (dx, dy): (f32, f32),
@@ -1122,7 +1124,9 @@ impl<S> El<S> {
         self.p().para.whole_words = !on;
         self
     }
+}
 
+impl<S: 'static> El<S> {
     /// Runs when the pointer comes over a link of this paragraph, with the link and where it
     /// is drawn, and when it leaves, with `None`. Moving from one link to the next is both.
     #[track_caller]
@@ -1130,7 +1134,9 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut Act, Option<&LinkHover>) + 'static,
     ) -> Self {
-        self.p().on_link_hover = Some(Rc::new(handler));
+        self.p().on_link_hover = Some(Rc::new(move |s, a, h| {
+            handler(crate::el::downcast_mut::<S>(s), a, h)
+        }));
         self
     }
 
@@ -1138,7 +1144,9 @@ impl<S> El<S> {
     /// its address. Without it a link does nothing: weft opens no address by itself.
     #[track_caller]
     pub fn on_link(mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
-        self.p().on_link = Some(Rc::new(handler));
+        self.p().on_link = Some(Rc::new(move |s, a, url| {
+            handler(crate::el::downcast_mut::<S>(s), a, url)
+        }));
         self
     }
 }

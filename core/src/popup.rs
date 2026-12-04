@@ -1,12 +1,13 @@
 //! A menu and a select, made of [`overlay`](crate::overlay), `arrow_nav` and the theme. The
 //! app keeps whether each is open in its state; the view says so with what it returns.
 
+use std::marker::PhantomData;
 use std::rc::Rc;
 
 use crate::a11y::Popup;
 use crate::act::Act;
 use crate::cx::Cx;
-use crate::el::{Align, El, Key, KeyEvent, Role, col, el, row, text};
+use crate::el::{Align, El, Handler, Key, KeyEvent, RawEl, Role, col, downcast_mut, el, row, text};
 use crate::icon::{Builtin, icon};
 use crate::nav::Nav;
 use crate::overlay::overlay;
@@ -14,11 +15,8 @@ use crate::place::{Cross, Placement, Side};
 use crate::strings::key;
 use weft_base::{Color, Point, Rect};
 
-type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
-
-/// One line of a [`menu`]: a command, a choice that is on or off, a group's heading, a line
-/// between groups, or the door of a submenu.
-pub struct MenuItem<S> {
+/// Type-erased menu item consumed by [`menu_at_raw`].
+pub(crate) struct RawMenuItem {
     label: String,
     shortcut: Option<String>,
     checked: Option<bool>,
@@ -28,13 +26,13 @@ pub struct MenuItem<S> {
     icon: Option<Builtin>,
     badge: Option<String>,
     danger: bool,
-    submenu: Option<Vec<MenuItem<S>>>,
-    on_press: Option<Action<S>>,
+    submenu: Option<Vec<RawMenuItem>>,
+    on_press: Option<Handler>,
 }
 
-impl<S> MenuItem<S> {
-    pub fn new(label: impl Into<String>) -> MenuItem<S> {
-        MenuItem {
+impl RawMenuItem {
+    pub(crate) fn new(label: impl Into<String>) -> RawMenuItem {
+        RawMenuItem {
             label: label.into(),
             shortcut: None,
             checked: None,
@@ -49,59 +47,103 @@ impl<S> MenuItem<S> {
         }
     }
 
+    pub(crate) fn separator() -> RawMenuItem {
+        RawMenuItem {
+            separator: true,
+            ..RawMenuItem::new("")
+        }
+    }
+
+    pub(crate) fn hint(mut self, text: impl Into<String>) -> RawMenuItem {
+        self.shortcut = Some(text.into());
+        self
+    }
+
+    pub(crate) fn disabled(mut self, disabled: bool) -> RawMenuItem {
+        self.disabled = disabled;
+        self
+    }
+
+    pub(crate) fn on_press_raw(mut self, handler: Handler) -> RawMenuItem {
+        self.on_press = Some(handler);
+        self
+    }
+
+    fn focusable(&self) -> bool {
+        !self.separator && !self.heading && !self.disabled
+    }
+}
+
+/// One line of a [`menu`]: a command, a choice that is on or off, a group's heading, a line
+/// between groups, or the door of a submenu.
+pub struct MenuItem<S> {
+    raw: RawMenuItem,
+    _state: PhantomData<fn(&mut S)>,
+}
+
+impl<S> MenuItem<S> {
+    pub fn new(label: impl Into<String>) -> MenuItem<S> {
+        MenuItem {
+            raw: RawMenuItem::new(label),
+            _state: PhantomData,
+        }
+    }
+
     /// A line between groups of items; it takes no focus.
     pub fn separator() -> MenuItem<S> {
         MenuItem {
-            separator: true,
-            ..MenuItem::new("")
+            raw: RawMenuItem::separator(),
+            _state: PhantomData,
         }
     }
 
     /// The name of the group of items that follows: quiet words that take no focus and do
     /// nothing.
     pub fn heading(label: impl Into<String>) -> MenuItem<S> {
+        let mut raw = RawMenuItem::new(label);
+        raw.heading = true;
         MenuItem {
-            heading: true,
-            ..MenuItem::new(label)
+            raw,
+            _state: PhantomData,
         }
     }
 
     /// Shows the chord of the app's shortcut named `id` (`Runtime::set_shortcuts`) in the right
     /// column. Nothing is shown when the table has no such name.
     pub fn shortcut(mut self, cx: &Cx, id: &str) -> MenuItem<S> {
-        self.shortcut = cx.shortcut(id).map(str::to_string);
+        self.raw.shortcut = cx.shortcut(id).map(str::to_string);
         self
     }
 
     /// Writes `text` in the right column, whatever it is.
     pub fn hint(mut self, text: impl Into<String>) -> MenuItem<S> {
-        self.shortcut = Some(text.into());
+        self.raw.shortcut = Some(text.into());
         self
     }
 
     /// The item is a choice that is on (`true`) or off (`false`): a check shows when it is on.
     pub fn checked(mut self, on: bool) -> MenuItem<S> {
-        self.checked = Some(on);
+        self.raw.checked = Some(on);
         self
     }
 
     /// A picture before the words. Every item of the menu has the room for one when any has it,
     /// so the words line up.
     pub fn icon(mut self, glyph: Builtin) -> MenuItem<S> {
-        self.icon = Some(glyph);
+        self.raw.icon = Some(glyph);
         self
     }
 
     /// A small count or tag after the words (`3`, `New`). Tools hear it after the label.
     pub fn badge(mut self, text: impl Into<String>) -> MenuItem<S> {
-        self.badge = Some(text.into());
+        self.raw.badge = Some(text.into());
         self
     }
 
     /// The item does something that cannot be taken back (delete, sign out): its words are in the
     /// danger colour, and it is lit in it when it has the focus.
     pub fn danger(mut self, danger: bool) -> MenuItem<S> {
-        self.danger = danger;
+        self.raw.danger = danger;
         self
     }
 
@@ -111,29 +153,26 @@ impl<S> MenuItem<S> {
     /// items. A press on one of them closes the whole menu, as in the menu itself. The item's own
     /// `on_press` is not used.
     pub fn submenu(mut self, items: Vec<MenuItem<S>>) -> MenuItem<S> {
-        self.submenu = Some(items);
+        self.raw.submenu = Some(items.into_iter().map(|i| i.raw).collect());
         self
     }
 
     /// A disabled item is shown dimmed, takes no focus and does nothing.
     pub fn disabled(mut self, disabled: bool) -> MenuItem<S> {
-        self.disabled = disabled;
+        self.raw.disabled = disabled;
         self
     }
+}
 
+impl<S: 'static> MenuItem<S> {
     /// Runs when the item is pressed, after the menu has been closed.
     pub fn on_press(self, handler: impl Fn(&mut S) + 'static) -> MenuItem<S> {
         self.on_press_with(move |s, _| handler(s))
     }
 
     pub fn on_press_with(mut self, handler: impl Fn(&mut S, &mut Act) + 'static) -> MenuItem<S> {
-        self.on_press = Some(Rc::new(handler));
+        self.raw.on_press = Some(Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)));
         self
-    }
-
-    /// Whether the item can take the focus.
-    fn focusable(&self) -> bool {
-        !self.separator && !self.heading && !self.disabled
     }
 }
 
@@ -186,13 +225,13 @@ pub fn menu<S: 'static>(
     items: Vec<MenuItem<S>>,
     close: impl Fn(&mut S) + 'static,
 ) -> El<S> {
-    menu_at(
+    El::from_raw(menu_at_raw(
         cx,
         key.into(),
         Opens::Under(anchor.into()),
-        items,
-        Rc::new(move |s, _| close(s)),
-    )
+        items.into_iter().map(|i| i.raw).collect(),
+        Rc::new(move |s, _| close(downcast_mut::<S>(s))),
+    ))
 }
 
 /// A menu that opens at a point in the window, its top left corner there (it moves as far as it
@@ -206,13 +245,13 @@ pub fn context_menu<S: 'static>(
     items: Vec<MenuItem<S>>,
     close: impl Fn(&mut S) + 'static,
 ) -> El<S> {
-    menu_at(
+    El::from_raw(menu_at_raw(
         cx,
         key.into(),
         Opens::At(at),
-        items,
-        Rc::new(move |s, _| close(s)),
-    )
+        items.into_iter().map(|i| i.raw).collect(),
+        Rc::new(move |s, _| close(downcast_mut::<S>(s))),
+    ))
 }
 
 /// What a menu opens against.
@@ -223,15 +262,15 @@ pub(crate) enum Opens {
     At(Point),
 }
 
-/// The menu both builders make; `close` also gets the window to act on.
-pub(crate) fn menu_at<S: 'static>(
+/// The non-generic menu builder shared by `menu`, `context_menu`, and runtime auto-menus.
+pub(crate) fn menu_at_raw(
     cx: &Cx,
     key: Key,
     opens: Opens,
-    items: Vec<MenuItem<S>>,
-    close: Rc<dyn Fn(&mut S, &mut Act)>,
-) -> El<S> {
-    let list = overlay()
+    items: Vec<RawMenuItem>,
+    close: Handler,
+) -> RawEl {
+    let list = overlay::<()>()
         .key(key.clone())
         .role(Role::Menu)
         .arrow_nav(Nav::Vertical)
@@ -247,9 +286,15 @@ pub(crate) fn menu_at<S: 'static>(
                 .gap(0.0),
         ),
     };
-    let shut = Rc::clone(&close);
-    let list = list.on_dismiss_with(move |s, a| shut(s, a));
-    list.child(menu_panel(cx, key.as_str(), items, &close))
+    let mut raw = list
+        .child(El::from_raw(menu_panel(cx, key.as_str(), items, &close)))
+        .into_raw();
+    raw.props
+        .overlay
+        .as_deref_mut()
+        .expect("overlay")
+        .on_dismiss = Some(close);
+    raw
 }
 
 /// The room a menu item's picture has, so that the words line up whether or not any item has
@@ -258,12 +303,7 @@ const ICON_SLOT: f32 = 16.0;
 
 /// The panel of one level of a menu: the items of `items`, keyed `<prefix>:<n>`, with the
 /// submenus they open written inside them.
-fn menu_panel<S: 'static>(
-    cx: &Cx,
-    prefix: &str,
-    items: Vec<MenuItem<S>>,
-    close: &Rc<dyn Fn(&mut S, &mut Act)>,
-) -> El<S> {
+fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -> RawEl {
     let t = cx.theme();
     let have_check = items.iter().any(|i| i.checked == Some(true));
     let have_icon = items.iter().any(|i| i.icon.is_some());
@@ -271,7 +311,7 @@ fn menu_panel<S: 'static>(
     for (i, item) in items.into_iter().enumerate() {
         if item.separator {
             shown.push(
-                col()
+                col::<()>()
                     .pad_xy(0.0, t.spacing.s1)
                     .child(el().h(1.0).fill(t.colors.line)),
             );
@@ -293,7 +333,7 @@ fn menu_panel<S: 'static>(
         let has_sub = item.submenu.is_some();
         let first = item.submenu.as_ref().and_then(|subs| {
             subs.iter()
-                .position(MenuItem::focusable)
+                .position(RawMenuItem::focusable)
                 .map(|j| Key::from(format!("{sub_key}:{j}")))
         });
         let on = cx.is_focused(&ikey) || (has_sub && cx.focus_within(&sub_key));
@@ -306,7 +346,7 @@ fn menu_panel<S: 'static>(
         } else {
             t.colors.accent
         };
-        let mut row = line::<S>(cx, &ikey, Role::MenuItem, &name)
+        let mut row = line::<()>(cx, &ikey, Role::MenuItem, &name)
             .disabled(item.disabled)
             .fill(if on { accent } else { Color::TRANSPARENT });
         let ink = if on {
@@ -382,71 +422,70 @@ fn menu_panel<S: 'static>(
         }
         if !item.disabled {
             let hover_key = Key::from(ikey.clone());
-            row = row.on_hover_with(move |_, a, over| {
+            row.raw.props.on_hover = Some(Rc::new(move |_, a, over| {
                 if over {
                     a.menu_hover(hover_key.clone(), has_sub);
                 }
-            });
+            }));
         }
         if let Some(subs) = item.submenu {
             let open_key = Key::from(ikey.clone());
             let back = Key::from(ikey.clone());
             let go = first.clone();
-            row = row
-                .has_popup(Popup::Menu)
-                .expanded(false)
-                .on_key_with(move |_, a, ev| {
-                    let m = ev.mods;
-                    let forward = if a.rtl() { "ArrowLeft" } else { "ArrowRight" };
-                    if ev.key != forward || m.shift || m.ctrl || m.alt || m.cmd {
-                        return false;
-                    }
-                    a.menu_open(open_key.clone(), go.clone());
-                    true
-                });
+            row = row.has_popup(Popup::Menu).expanded(false);
+            row.raw.props.on_key = Some(Rc::new(move |_, a, ev| {
+                let m = ev.mods;
+                let forward = if a.rtl() { "ArrowLeft" } else { "ArrowRight" };
+                if ev.key != forward || m.shift || m.ctrl || m.alt || m.cmd {
+                    return false;
+                }
+                a.menu_open(open_key.clone(), go.clone());
+                true
+            }));
             let go = first.clone();
             let open_key = Key::from(ikey.clone());
-            row = row.on_press_with(move |_, a| a.menu_open(open_key.clone(), go.clone()));
+            row.raw.props.on_press = Some(Rc::new(move |_, a| {
+                a.menu_open(open_key.clone(), go.clone())
+            }));
             let panel = menu_panel(cx, &sub_key, subs, close);
-            row = row.child(
-                overlay()
-                    .key(sub_key.as_str())
-                    .role(Role::Menu)
-                    .label(item.label)
-                    .submenu_of(ikey.as_str())
-                    .arrow_nav(Nav::Vertical)
-                    .anchor(ikey.as_str())
-                    .placement(
-                        Placement::default()
-                            .side(Side::End)
-                            .cross(Cross::Start)
-                            .gap(2.0),
-                    )
-                    .on_key_with(move |_, a, ev| {
-                        let m = ev.mods;
-                        let backward = if a.rtl() { "ArrowRight" } else { "ArrowLeft" };
-                        let plain = !(m.shift || m.ctrl || m.alt || m.cmd);
-                        if plain && (ev.key == backward || ev.key == "Escape") {
-                            a.menu_close(back.clone(), true);
-                            return true;
-                        }
-                        false
-                    })
-                    .child(panel),
-            );
+            let mut sub = overlay::<()>()
+                .key(sub_key.as_str())
+                .role(Role::Menu)
+                .label(item.label)
+                .submenu_of(ikey.as_str())
+                .arrow_nav(Nav::Vertical)
+                .anchor(ikey.as_str())
+                .placement(
+                    Placement::default()
+                        .side(Side::End)
+                        .cross(Cross::Start)
+                        .gap(2.0),
+                )
+                .child(El::from_raw(panel));
+            sub.raw.props.on_key = Some(Rc::new(move |_, a, ev| {
+                let m = ev.mods;
+                let backward = if a.rtl() { "ArrowRight" } else { "ArrowLeft" };
+                let plain = !(m.shift || m.ctrl || m.alt || m.cmd);
+                if plain && (ev.key == backward || ev.key == "Escape") {
+                    a.menu_close(back.clone(), true);
+                    return true;
+                }
+                false
+            }));
+            row = row.child(sub);
         } else {
             let shut = Rc::clone(close);
             let action = item.on_press;
-            row = row.on_press_with(move |s, a| {
+            row.raw.props.on_press = Some(Rc::new(move |s, a| {
                 shut(s, a);
                 if let Some(h) = &action {
                     h(s, a);
                 }
-            });
+            }));
         }
         shown.push(row);
     }
-    panel::<S>(cx).children(shown)
+    panel::<()>(cx).children(shown).into_raw()
 }
 
 /// One line of a [`select`]: an option, with its text and whether it can be chosen (a `&str` or a

@@ -603,11 +603,21 @@ pub fn render_image(
     }
     #[cfg(not(target_family = "wasm"))]
     {
+        use std::sync::{Mutex, OnceLock};
+        static HEADLESS_RENDERER: OnceLock<Mutex<weft_gfx::Renderer>> = OnceLock::new();
         let gpu = Gpu::shared_headless()?;
-        let mut renderer =
-            weft_gfx::Renderer::new(&gpu.device, &gpu.queue, wgpu::TextureFormat::Rgba8Unorm);
+        let mutex = HEADLESS_RENDERER.get_or_init(|| {
+            Mutex::new(weft_gfx::Renderer::new(
+                &gpu.device,
+                &gpu.queue,
+                wgpu::TextureFormat::Rgba8Unorm,
+            ))
+        });
+        let mut renderer = mutex.lock().unwrap_or_else(|e| e.into_inner());
         renderer.set_output_space(space);
-        Ok(renderer.render_to_image(&gpu.device, &gpu.queue, fonts, list))
+        let img = renderer.render_to_image(&gpu.device, &gpu.queue, fonts, list);
+        renderer.trim_idle();
+        Ok(img)
     }
 }
 
@@ -1178,6 +1188,7 @@ impl Win {
             }
         } else {
             self.last_tick = None;
+            self.clock.reset_phase();
         }
         self.sync_pacing();
         self.sync_ime(false);
@@ -2018,6 +2029,10 @@ impl Host {
                 el.exit();
                 return;
             }
+            win.released = false;
+            win.last_tick = None;
+            win.clock.reset_phase();
+            win.sync_pacing();
         }
     }
 
@@ -2311,11 +2326,15 @@ impl ApplicationHandler<HostEvent> for Host {
                     self.redraw(el, id);
                 }
             }
-            WindowEvent::Moved(_) => win.sync_info(),
+            WindowEvent::Moved(_) => {
+                win.sync_info();
+                win.sync_pacing();
+            }
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
                 win.scale = scale_factor as f32;
                 win.surf.renderer.invalidate();
                 win.sync_size();
+                win.sync_pacing();
                 win.surf.window.request_redraw();
             }
             // A page's focus is the page's (`PageEvent::Focus`): the canvas loses it to the text

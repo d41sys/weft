@@ -6,28 +6,28 @@ use taffy::geometry::Size as TSize;
 use taffy::style::{self as tf, AvailableSpace};
 use weft_base::{Rect, Size};
 
-use super::{RowLimit, Runtime, build, collect, row_limits, solve};
-use crate::el::{El, Handler, Key};
+use super::{RowLimit, RuntimeCore, build, collect, row_limits, solve};
+use crate::el::{Handler, Key, RawEl};
 use crate::keep::{Node, NodeId};
 use crate::overlay::{self, Anchor, OverlayAt};
 use crate::place::{self, Placement};
 use crate::shaping::TextCache;
 
 /// An overlay that holds the focus: where the focus was before it opened, to give it back.
-pub(super) struct Layer<S> {
+pub(super) struct Layer {
     pub(super) id: NodeId,
     pub(super) back: Option<NodeId>,
     /// The row of a list the overlay was written in, if it was: the overlay goes when the row
     /// is not built any more.
     row: Option<NodeId>,
     /// What closes it, as of the last view.
-    dismiss: Option<Handler<S>>,
+    dismiss: Option<Handler>,
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Lifts the overlays out of the tree the view made to the end of its root, in the order
     /// they were written, and adds the tooltip the pointer has waited for.
-    pub(super) fn add_overlays(&mut self, root: &mut El<S>) {
+    pub(super) fn add_overlays(&mut self, root: &mut RawEl) {
         if root.memo.is_some() || root.props.text.is_some() {
             return;
         }
@@ -329,7 +329,7 @@ impl<S: 'static> Runtime<S> {
             .collect();
         for i in list {
             let anchor = self.anchor_of(i);
-            let Runtime {
+            let RuntimeCore {
                 nodes,
                 fonts,
                 stats,
@@ -365,8 +365,8 @@ impl<S: 'static> Runtime<S> {
 
 /// Lays the overlay at `i` out, puts it against `anchor` (or in the middle of the window) and
 /// writes the places into its nodes. Returns the side of the anchor it went on.
-fn place_one<S>(
-    nodes: &mut [Node<S>],
+fn place_one(
+    nodes: &mut [Node],
     i: usize,
     anchor: Option<Rect>,
     placement: &Placement,

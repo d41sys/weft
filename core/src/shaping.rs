@@ -32,6 +32,8 @@ pub struct Stats {
     pub texts_shaped: u64,
     /// Display lists built.
     pub lists_built: u64,
+    /// Subtrees whose cached display commands were reused without re-painting.
+    pub paint_reused: u64,
     /// Icon bitmaps made: a size an icon had not been drawn at, or one dropped from the cache.
     pub icons_rasterised: u64,
     /// Rows of long lists made by their builders.

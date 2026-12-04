@@ -1,7 +1,7 @@
 //! What runs by itself: the timers of `El::on_interval`, the steps of `Cx::phase`, and the
 //! handlers of `El::on_focus_change`. Time is the runtime's clock, which only `advance` moves.
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::act::Act;
 use crate::keep::NodeId;
 
@@ -10,7 +10,7 @@ fn step_of(clock: f64, period: f32) -> u64 {
     (clock / f64::from(period)).floor().max(0.0) as u64
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// The clock moved from `before` to `self.clock`: the view runs again if a step that it
     /// read (`Cx::phase`) is over, and every timer that is due runs once (a timer that fell
     /// several periods behind runs once, not once for each).
@@ -41,7 +41,7 @@ impl<S: 'static> Runtime<S> {
         }
         for (h, elapsed) in due {
             let mut act = Act::timed(elapsed);
-            h(&mut self.state, &mut act);
+            h(&mut *self.state, &mut act);
             self.state_changed();
             self.apply(act);
         }

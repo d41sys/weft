@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use weft_base::Point;
 use weft_edit::{EditBuffer, grapheme_start};
 
-use super::{Press, Runtime};
+use super::{Press, RuntimeCore};
 use crate::el::Mods;
 use crate::field::{Grain, Part};
 use crate::keep::NodeId;
@@ -102,7 +102,7 @@ enum Item {
     },
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     // ---- What there is ----
 
     pub(super) fn flags(&self) -> Flags {
@@ -509,7 +509,7 @@ impl<S: 'static> Runtime<S> {
     fn collect_rows(
         &self,
         li: usize,
-        spec: &ListSpec<S>,
+        spec: &ListSpec,
         st: &ListState,
         start: &Cut,
         end: &Cut,
@@ -679,7 +679,7 @@ impl<S: 'static> Runtime<S> {
         let sep = self.row_sep(li).as_str();
         let mut out = String::new();
         for r in rows.clone() {
-            let full = row_text(&self.state, r);
+            let full = row_text(&*self.state, r);
             let lo = if r == rows.start {
                 from.map_or(0, |c| byte_of_grapheme(&full, c))
             } else {
@@ -1062,11 +1062,16 @@ impl<S: 'static> Runtime<S> {
         {
             marks[i] = Some(b..b);
         }
-        for (n, m) in self.nodes.iter_mut().zip(marks) {
+        let mut dirty = Vec::new();
+        for (i, (n, m)) in self.nodes.iter_mut().zip(marks).enumerate() {
             if n.selected != m {
                 n.selected = m;
+                dirty.push(i);
                 self.list = None;
             }
+        }
+        for i in dirty {
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
     }
 

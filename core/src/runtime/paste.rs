@@ -7,9 +7,9 @@
 
 use weft_platform::ClipboardItem;
 
-use super::Runtime;
+use super::RuntimeCore;
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Pastes what the clipboard holds into the field that has the focus, as Cmd+V does. False
     /// when no field has the focus.
     pub fn paste(&mut self) -> bool {

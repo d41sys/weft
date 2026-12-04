@@ -9,9 +9,10 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use super::Runtime;
+use super::{Runtime, RuntimeCore};
 use crate::act::Act;
 use crate::cx::{MediaAsk, MediaView};
+use crate::el::{AnyState, downcast_mut};
 use crate::media::{
     Backend, Fake, MediaError, MicrophonePermission, Player, RecorderState, RecordingEvent, Shown,
     SoundCall, SoundCmd, SoundSlot, VideoCall, VideoCmd, fake,
@@ -24,10 +25,10 @@ const POSITION_STEP: f64 = 1.0 / 30.0;
 /// A change of level a view is not run again for.
 const LEVEL_STEP: f32 = 0.01;
 
-pub(crate) type RecordingHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &RecordingEvent)>;
+pub(crate) type RecordingHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &RecordingEvent)>;
 
 /// What the runtime keeps of video, sound and the microphone.
-pub(crate) struct Media<S> {
+pub(crate) struct Media {
     backend: Box<dyn Backend>,
     /// The fake backend's handle while the runtime has no system.
     fake: Option<Fake>,
@@ -35,15 +36,15 @@ pub(crate) struct Media<S> {
     sounds: HashMap<u64, SoundSlot>,
     recorder: Option<Box<dyn crate::media::Recorder>>,
     pub rec: RecorderState,
-    on_recording: Option<RecordingHandler<S>>,
+    on_recording: Option<RecordingHandler>,
     /// A start was asked while the person had not been asked: it goes on when they answer.
     start_after: bool,
     /// What the view asked, and was told.
     pub asks: Vec<MediaAsk>,
 }
 
-impl<S> Media<S> {
-    pub(crate) fn new() -> Media<S> {
+impl Media {
+    pub(crate) fn new() -> Media {
         let fake = Fake::new();
         Media {
             backend: Box::new(fake.clone()),
@@ -81,9 +82,13 @@ impl<S: 'static> Runtime<S> {
     /// Sets what is done with what the microphone does: the person's answer, the start, the
     /// finished recording, a failure.
     pub fn on_recording(&mut self, handler: impl Fn(&mut S, &mut Act, &RecordingEvent) + 'static) {
-        self.media.on_recording = Some(Rc::new(handler));
+        self.core.media.on_recording = Some(Rc::new(move |s, a, ev| {
+            handler(downcast_mut::<S>(s), a, ev)
+        }));
     }
+}
 
+impl RuntimeCore {
     /// The fake backend of a runtime with no window: change what its videos are, what the person
     /// says of the microphone, how loud it hears, and read what was played. `None` when the
     /// runtime uses the system's.
@@ -174,8 +179,9 @@ impl<S: 'static> Runtime<S> {
 
     /// Gives each node that shows a video the frame and size the player has.
     pub(super) fn refresh_videos(&mut self) {
-        for n in &mut self.nodes {
-            n.video = n
+        let mut dirty = Vec::new();
+        for (i, n) in self.nodes.iter_mut().enumerate() {
+            let next = n
                 .props
                 .video
                 .as_deref()
@@ -184,6 +190,15 @@ impl<S: 'static> Runtime<S> {
                     frame: p.frame().cloned(),
                     size: p.state.size,
                 });
+            let had = n.video.is_some();
+            let has = next.is_some();
+            n.video = next;
+            if had || has {
+                dirty.push(i);
+            }
+        }
+        for i in dirty {
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
     }
 

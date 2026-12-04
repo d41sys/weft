@@ -21,6 +21,10 @@ version = "0.1.0"
 license = "Apache-2.0"
 repository = "https://github.com/d41sys/weft"
 
+[profile.release]
+lto = "thin"
+strip = "symbols"
+
 # Style lints the code does not follow yet; each is removed here when its places are fixed.
 [workspace.lints.clippy]
 wrong_self_convention = "allow"

@@ -102,9 +102,9 @@ impl Placing {
 
     /// Makes the taffy tree what `nodes` are now, touching only what is different, and returns
     /// its root. `size` is the window's.
-    pub(super) fn sync<S>(
+    pub(super) fn sync(
         &mut self,
-        nodes: &[Node<S>],
+        nodes: &[Node],
         size: (f32, f32),
         limits: &[RowLimit],
         families: Families,

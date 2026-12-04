@@ -15,7 +15,7 @@ use weft_gfx::{Cap, Cmd, Dash, FillRule, Join, Paint, Path, PathFill, PathStroke
 use crate::el::{El, Gradient, Role, el};
 
 /// What a path element draws.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct PathSpec {
     pub path: Arc<Path>,
     /// The part of the path's space that fills the content box; the path's own box when `None`.
@@ -47,7 +47,7 @@ pub(crate) struct StrokeSpec {
 }
 
 /// A clip of an element by a path.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ClipPathSpec {
     pub path: Arc<Path>,
     /// The part of the path's space that fills the element's box; `None` takes the path's units
@@ -183,7 +183,7 @@ pub fn path<S>(path: Path) -> El<S> {
         .role(Role::Image)
         .size(b.w.max(1.0), b.h.max(1.0))
         .shrink(0.0);
-    e.props.path = Some(Box::new(PathSpec {
+    e.raw.props.path = Some(Box::new(PathSpec {
         path: Arc::new(path),
         view: None,
         fill: None,

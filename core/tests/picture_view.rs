@@ -101,8 +101,9 @@ fn key(rt: &mut Runtime<App>, k: &str, cmd: bool) -> bool {
 fn a_photograph_drawn_small_is_kept_as_a_small_picture_and_decoded_again_when_drawn_larger() {
     let mut rt = app(halves(2000, 1500), (100.0, 75.0), (400.0, 300.0), 1.0);
     // Its own size is still known, for what is laid out by it.
+    let pic = rt.state().picture.clone();
     assert_eq!(
-        rt.picture_state(&rt.state().picture.clone()),
+        rt.picture_state(&pic),
         PictureState::Ready {
             width: 2000,
             height: 1500
@@ -121,8 +122,9 @@ fn a_photograph_drawn_small_is_kept_as_a_small_picture_and_decoded_again_when_dr
     assert!(sharp > small, "{sharp} {small}");
     let (_, data) = shown(&mut rt).remove(0);
     assert!(data.width >= 200, "{}", data.width);
+    let pic = rt.state().picture.clone();
     assert_eq!(
-        rt.picture_state(&rt.state().picture.clone()),
+        rt.picture_state(&pic),
         PictureState::Ready {
             width: 2000,
             height: 1500

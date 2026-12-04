@@ -35,9 +35,11 @@ mod heic;
 mod icc;
 
 use std::collections::{HashMap, VecDeque};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use weft_base::Rect;
 use weft_gfx::ImageData;
@@ -56,6 +58,12 @@ pub(crate) const DEFAULT_CACHE_LIMIT: usize = 256 << 20;
 
 /// How many pictures are decoded at the same time.
 const WORKERS: usize = 3;
+
+/// Maximum capacity retained by a worker's reusable file/staging buffer between decodes (8 MiB).
+const MAX_STAGING_KEEP: usize = 8 << 20;
+
+/// How long an idle picture decode worker waits for another job before exiting.
+const WORKER_IDLE_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// What a picture does in a box of another shape than its own.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -216,7 +224,7 @@ pub(crate) struct ImageSpec {
 /// ```
 pub fn image<S>(picture: &Picture) -> El<S> {
     let mut e: El<S> = el().role(Role::Image).shrink(0.0);
-    e.props.image = Some(Box::new(ImageSpec {
+    e.raw.props.image = Some(Box::new(ImageSpec {
         picture: picture.clone(),
         fit: ImageFit::default(),
     }));
@@ -313,6 +321,7 @@ type Done = (PictureKey, u32, Result<Decoded, String>);
 /// What the workers and the runtime share.
 struct Shared {
     todo: Mutex<Todo>,
+    wake_worker: Condvar,
     done: Mutex<Vec<Done>>,
     waker: Mutex<Option<Waker>>,
 }
@@ -321,6 +330,7 @@ struct Shared {
 struct Todo {
     queue: VecDeque<(PictureKey, Source, u32)>,
     workers: usize,
+    idle: usize,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -342,6 +352,7 @@ impl Default for Pictures {
             slots: HashMap::new(),
             shared: Arc::new(Shared {
                 todo: Mutex::new(Todo::default()),
+                wake_worker: Condvar::new(),
                 done: Mutex::new(Vec::new()),
                 waker: Mutex::new(None),
             }),
@@ -483,6 +494,10 @@ impl Pictures {
     fn submit(&self, key: PictureKey, source: Source, want: u32) {
         let mut todo = lock(&self.shared.todo);
         todo.queue.push_back((key, source, want));
+        if todo.idle > 0 {
+            self.shared.wake_worker.notify_one();
+            return;
+        }
         if todo.workers < WORKERS {
             todo.workers += 1;
             let shared = Arc::clone(&self.shared);
@@ -493,7 +508,7 @@ impl Pictures {
                 // No thread to decode on (a page has none): the picture is decoded here, which
                 // ends with the queue empty and the worker counted out.
                 drop(todo);
-                work(&self.shared);
+                work_inline(&self.shared);
             }
         }
     }
@@ -624,7 +639,61 @@ impl Pictures {
     }
 }
 
-fn work(shared: &Shared) {
+#[cfg(not(target_family = "wasm"))]
+fn read_file_into(path: &Path, buf: &mut Vec<u8>) -> Result<(), String> {
+    buf.clear();
+    let mut file =
+        std::fs::File::open(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    if let Ok(meta) = file.metadata() {
+        let len = meta.len();
+        if len > decode::MAX_COMPRESSED_BYTES as u64 {
+            return Err(format!(
+                "the picture file is too large: {len} bytes (limit is {})",
+                decode::MAX_COMPRESSED_BYTES
+            ));
+        }
+        buf.reserve(len as usize);
+    }
+    let mut limited = (&mut file).take(decode::MAX_COMPRESSED_BYTES as u64 + 1);
+    limited
+        .read_to_end(buf)
+        .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    if buf.len() > decode::MAX_COMPRESSED_BYTES {
+        buf.clear();
+        return Err(format!(
+            "the picture file is too large: limit is {} bytes",
+            decode::MAX_COMPRESSED_BYTES
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(target_family = "wasm")]
+fn read_file_into(path: &Path, buf: &mut Vec<u8>) -> Result<(), String> {
+    let data = weft_platform::read_file(path)
+        .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    buf.clear();
+    buf.extend_from_slice(&data);
+    Ok(())
+}
+
+fn run_job(source: &Source, want: u32, staging: &mut Vec<u8>) -> Result<Decoded, String> {
+    let result = match source {
+        Source::Bytes(b) => decode::decode(b, want),
+        Source::File(p) => read_file_into(p, staging).and_then(|()| decode::decode(staging, want)),
+        Source::Icon(p) => weft_platform::file_icon(p, want.clamp(16, 1024))
+            .ok_or_else(|| format!("the system has no icon for {}", p.display()))
+            .and_then(|b| decode::decode(&b, want)),
+    };
+    staging.clear();
+    if staging.capacity() > MAX_STAGING_KEEP {
+        staging.shrink_to(MAX_STAGING_KEEP);
+    }
+    result
+}
+
+fn work_inline(shared: &Shared) {
+    let mut staging = Vec::new();
     loop {
         let job = {
             let mut todo = lock(&shared.todo);
@@ -637,15 +706,42 @@ fn work(shared: &Shared) {
             }
         };
         let (key, source, want) = job;
-        let result = match &source {
-            Source::Bytes(b) => decode::decode(b, want),
-            Source::File(p) => weft_platform::read_file(p)
-                .map_err(|e| format!("cannot read {}: {e}", p.display()))
-                .and_then(|b| decode::decode(&b, want)),
-            Source::Icon(p) => weft_platform::file_icon(p, want.clamp(16, 1024))
-                .ok_or_else(|| format!("the system has no icon for {}", p.display()))
-                .and_then(|b| decode::decode(&b, want)),
+        let result = run_job(&source, want, &mut staging);
+        lock(&shared.done).push((key, want, result));
+        let waker = lock(&shared.waker).clone();
+        if let Some(wake) = waker {
+            wake();
+        }
+    }
+}
+
+fn work(shared: &Shared) {
+    let mut staging = Vec::new();
+    loop {
+        let job = {
+            let mut todo = lock(&shared.todo);
+            loop {
+                if let Some(job) = todo.queue.pop_front() {
+                    break job;
+                }
+                todo.idle += 1;
+                let (guard, timeout) = shared
+                    .wake_worker
+                    .wait_timeout(todo, WORKER_IDLE_TIMEOUT)
+                    .unwrap_or_else(PoisonError::into_inner);
+                todo = guard;
+                todo.idle -= 1;
+                if let Some(job) = todo.queue.pop_front() {
+                    break job;
+                }
+                if timeout.timed_out() {
+                    todo.workers -= 1;
+                    return;
+                }
+            }
         };
+        let (key, source, want) = job;
+        let result = run_job(&source, want, &mut staging);
         lock(&shared.done).push((key, want, result));
         let waker = lock(&shared.waker).clone();
         if let Some(wake) = waker {

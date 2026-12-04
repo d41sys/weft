@@ -32,7 +32,7 @@ use weft_text::{FontSystem, TextLayout};
 pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
 
 use crate::atlas::{Atlas, Images};
-use crate::gpu::{DataTex, Gpu, GrowBuf, Pool};
+use crate::gpu::{DataTex, Gpu, GrowBuf, Pool, StagingPool};
 use crate::masks::Masks;
 use crate::plan::{Bind, IRect, Planner, Scratch, Step};
 
@@ -407,6 +407,7 @@ pub struct Renderer {
     images: Images,
     masks: Masks,
     pool: Pool,
+    staging: StagingPool,
     scratch: Scratch,
     inst_buf: GrowBuf,
     clip_tex: DataTex,
@@ -437,6 +438,7 @@ impl Renderer {
             images: Images::new(),
             masks: Masks::new(),
             pool: Pool::new(),
+            staging: StagingPool::new(),
             scratch: Scratch::new(),
             inst_buf: GrowBuf::new(device, "weft instances", wgpu::BufferUsages::VERTEX),
             clip_tex: DataTex::new(device, "weft clips"),
@@ -451,6 +453,17 @@ impl Renderer {
             frame: 0,
             space: OutputSpace::Srgb,
         }
+    }
+
+    /// Starts compiling the non-essential GPU render pipelines on a background thread so the UI
+    /// thread is not stalled at startup.
+    pub fn prewarm(&self, device: &wgpu::Device) {
+        self.gpu.prewarm(device);
+    }
+
+    /// Whether every render pipeline has finished compiling.
+    pub fn is_prewarmed(&self) -> bool {
+        self.gpu.is_prewarmed()
     }
 
     /// The colour space frames are drawn in from now on (`OutputSpace`). A change redraws the
@@ -501,15 +514,18 @@ impl Renderer {
         let mut draw_calls = 0;
         let mut damage = None;
         let mut damage_rects = 0;
+        let mut blitted = false;
         if let Some((rects, full)) = &dmg {
             let (root, ..) = self.retained.expect("retained frame");
             self.set_layers(list);
             let s = 1.0 / list.scale.max(f32::EPSILON);
             let mut bound: Option<IRect> = None;
+            let last = rects.len().saturating_sub(1);
             // Each rectangle has a pass of its own, submitted before the next is planned: what a
             // plan uploads (the instances, the clips) is in the queue ahead of its own commands
-            // only, and the next plan overwrites it.
-            for &d in rects {
+            // only, and the next plan overwrites it. The final rectangle shares its command
+            // encoder with the present blit so single-damage frames issue one GPU submission.
+            for (idx, &d) in rects.iter().enumerate() {
                 let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
                     label: Some("weft frame"),
                 });
@@ -525,6 +541,11 @@ impl Renderer {
                     *full,
                     &mut encoder,
                 );
+                if idx == last {
+                    self.blit(&mut encoder, target);
+                    draw_calls += 1;
+                    blitted = true;
+                }
                 queue.submit(Some(encoder.finish()));
                 bound = Some(bound.map_or(d, |b| IRect {
                     x0: b.x0.min(d.x0),
@@ -548,13 +569,17 @@ impl Renderer {
         } else {
             0
         };
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-            label: Some("weft blit"),
-        });
-        self.blit(&mut encoder, target);
-        draw_calls += 1;
-        queue.submit(Some(encoder.finish()));
-        self.prev = Some(list.clone());
+        if !blitted {
+            let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("weft blit"),
+            });
+            self.blit(&mut encoder, target);
+            draw_calls += 1;
+            queue.submit(Some(encoder.finish()));
+        }
+        if dmg.is_some() {
+            self.prev = Some(list.clone());
+        }
         self.images.evict(self.frame);
         self.masks.evict(self.frame);
         self.atlas.trim(self.frame);
@@ -611,12 +636,8 @@ impl Renderer {
         );
 
         let row = (w * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("weft readback"),
-            size: u64::from(row) * u64::from(h),
-            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
+        let readback_size = u64::from(row) * u64::from(h);
+        let buffer = self.staging.readback(device, readback_size);
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
                 texture: &self.pool.get(root).texture,
@@ -625,7 +646,7 @@ impl Renderer {
                 aspect: wgpu::TextureAspect::All,
             },
             wgpu::TexelCopyBufferInfo {
-                buffer: &buffer,
+                buffer,
                 layout: wgpu::TexelCopyBufferLayout {
                     offset: 0,
                     bytes_per_row: Some(row),
@@ -645,7 +666,8 @@ impl Renderer {
         self.atlas.trim(self.frame);
         self.pool.trim(self.frame);
 
-        let slice = buffer.slice(..);
+        let buffer = self.staging.readback(device, readback_size);
+        let slice = buffer.slice(..readback_size);
         slice.map_async(wgpu::MapMode::Read, |_| {});
         device
             .poll(wgpu::PollType::wait_indefinitely())
@@ -705,6 +727,7 @@ impl Renderer {
     /// again then. A window that has drawn nothing for a while calls this.
     pub fn trim_idle(&mut self) {
         self.pool.trim_idle();
+        self.staging.trim_cpu();
         self.scratch.release();
     }
 
@@ -717,6 +740,7 @@ impl Renderer {
         self.images = Images::new();
         self.masks = Masks::new();
         self.pool = Pool::new();
+        self.staging.trim_cpu();
         self.scratch.release();
         self.bg0 = None;
         self.retained = None;
@@ -739,7 +763,8 @@ impl Renderer {
             buffer_bytes: self.inst_buf.bytes()
                 + self.pass_buf.bytes()
                 + self.clip_tex.bytes()
-                + self.stop_tex.bytes(),
+                + self.stop_tex.bytes()
+                + self.staging.gpu_bytes(),
         }
     }
 
@@ -847,6 +872,7 @@ impl Renderer {
                 &mut self.images,
                 &mut self.masks,
                 &mut self.pool,
+                &mut self.staging,
                 &mut self.scratch,
                 self.frame,
                 list,
@@ -864,6 +890,7 @@ impl Renderer {
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
     ) -> u32 {
+        self.staging.flush(device, queue, encoder);
         let stride = self.gpu.uniform_stride as usize;
         self.pass_bytes.clear();
         for step in &self.scratch.steps {
@@ -977,7 +1004,7 @@ impl Renderer {
                     let (mut cur_pipe, mut cur_sc, mut cur_bind) = (None, None, None);
                     for d in draws {
                         if cur_pipe != Some(d.pipe) {
-                            pass.set_pipeline(self.gpu.pipe(d.pipe));
+                            pass.set_pipeline(self.gpu.pipe(device, d.pipe));
                             cur_pipe = Some(d.pipe);
                             cur_bind = None;
                         }

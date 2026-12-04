@@ -37,7 +37,7 @@ pub fn video<S>(video: &Video) -> El<S> {
         .shrink(0.0)
         .fill(crate::Color::BLACK)
         .clip();
-    e.props.video = Some(Box::new(VideoSpec {
+    e.raw.props.video = Some(Box::new(VideoSpec {
         video: video.clone(),
         fit: ImageFit::default(),
     }));

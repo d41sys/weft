@@ -17,7 +17,7 @@
 use weft_base::Rect;
 use weft_edit::{EditBuffer, Motion};
 
-use super::Runtime;
+use super::RuntimeCore;
 use super::selecting::{Flags, Resolved};
 use crate::el::KeyEvent;
 use crate::field::{Lines, Shown};
@@ -76,7 +76,7 @@ fn step_of(ev: &KeyEvent) -> Option<(Step, bool)> {
 /// A place of the caret: a text and a byte in it.
 type At = (usize, usize);
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     // ---- The mode ----
 
     /// Whether caret browsing is on.

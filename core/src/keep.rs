@@ -7,9 +7,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use weft_base::{Direction, Rect, Transform};
+use weft_gfx::Cmd;
 use weft_text::TextLayout;
 
-use crate::el::{Edges, El, Key, Props};
+use crate::el::{Edges, Key, Props, RawEl};
 use crate::field::{self, FieldState};
 use crate::list::ListState;
 use crate::motion::{self, Anim, Grow};
@@ -28,10 +29,37 @@ pub(crate) struct Trail {
     pub size: (f32, f32),
 }
 
+/// Cached display commands for a static subtree so unchanged nodes (and shifted rows during
+/// scroll) skip re-painting.
+pub(crate) struct PaintCache {
+    pub cmds: Vec<Cmd>,
+    pub env_hash: u64,
+    pub node_index: usize,
+    pub disabled: bool,
+    pub hovered: bool,
+    pub pressed: bool,
+    pub off: (f64, f64),
+    pub has_layer: bool,
+}
+
+/// Clears the cached paint of node `i` and all of its ancestors up to the root.
+pub(crate) fn invalidate_paint(nodes: &mut [Node], mut i: usize) {
+    loop {
+        if i >= nodes.len() {
+            break;
+        }
+        nodes[i].paint = None;
+        match nodes[i].parent {
+            Some(p) => i = p,
+            None => break,
+        }
+    }
+}
+
 /// One element after the view ran: its props, its place and its shaped text.
-pub(crate) struct Node<S> {
+pub(crate) struct Node {
     pub id: NodeId,
-    pub props: Props<S>,
+    pub props: Props,
     /// Index of the parent in the node list; `None` for the root.
     pub parent: Option<usize>,
     pub children: Vec<usize>,
@@ -103,9 +131,11 @@ pub(crate) struct Node<S> {
     pub relayout: bool,
     /// The clock when the node's `on_interval` last ran, or began to wait.
     pub timer: std::cell::Cell<Option<f64>>,
+    /// Cached display commands for this subtree when static and unchanged.
+    pub paint: Option<Box<PaintCache>>,
 }
 
-impl<S> Node<S> {
+impl Node {
     /// The size, margins included, of the element at the end of this text, once it has one.
     pub(crate) fn trail_size(&self) -> Option<(f32, f32)> {
         if self.props.trailing {
@@ -115,7 +145,7 @@ impl<S> Node<S> {
         }
     }
 
-    fn fresh(id: NodeId, props: Props<S>, entering: bool) -> Node<S> {
+    fn fresh(id: NodeId, props: Props, entering: bool) -> Node {
         Node {
             id,
             props,
@@ -153,6 +183,7 @@ impl<S> Node<S> {
             placed: None,
             relayout: true,
             timer: std::cell::Cell::new(None),
+            paint: None,
         }
     }
 
@@ -239,7 +270,7 @@ impl<S> Node<S> {
 /// order the pointer finds them in: by `z_index`, the children with the same one in tree order,
 /// and what a scroll view keeps at its top (`sticky`) after the rest. The children as they are
 /// when that is the order they are in.
-pub(crate) fn stack<S>(nodes: &[Node<S>], i: usize) -> Cow<'_, [usize]> {
+pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
     let kids = &nodes[i].children;
     if kids
         .iter()
@@ -253,7 +284,7 @@ pub(crate) fn stack<S>(nodes: &[Node<S>], i: usize) -> Cow<'_, [usize]> {
 }
 
 /// Whether two sets of props place their element the same way and shape its text the same way.
-fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
+fn layout_eq(a: &Props, b: &Props) -> bool {
     a.text == b.text
         && a.dir == b.dir
         && a.width == b.width
@@ -308,16 +339,54 @@ fn layout_eq<S>(a: &Props<S>, b: &Props<S>) -> bool {
         }
 }
 
+/// Whether two sets of props draw the same visual output (given equal layout and state).
+fn paint_eq(a: &Props, b: &Props) -> bool {
+    a.fill == b.fill
+        && a.gradient == b.gradient
+        && a.border == b.border
+        && a.radii == b.radii
+        && a.shadows == b.shadows
+        && a.opacity == b.opacity
+        && a.blend == b.blend
+        && a.backdrop_blur == b.backdrop_blur
+        && a.material == b.material
+        && a.reveal == b.reveal
+        && a.clip == b.clip
+        && a.path == b.path
+        && a.clip_path == b.clip_path
+        && a.icon == b.icon
+        && a.color == b.color
+        && a.hover_fill == b.hover_fill
+        && a.pressed_fill == b.pressed_fill
+        && a.disabled == b.disabled
+        && a.focus_ring == b.focus_ring
+        && a.translate == b.translate
+        && a.scale == b.scale
+        && a.rotate == b.rotate
+        && a.z_index == b.z_index
+        && a.para == b.para
+        && a.link == b.link
+        && a.part == b.part
+        && a.image == b.image
+        && a.video == b.video
+        && a.zoom.is_some() == b.zoom.is_some()
+        && a.overlay.is_some() == b.overlay.is_some()
+        && a.animate == b.animate
+        && a.enter == b.enter
+        && a.exit == b.exit
+        && a.ease_height == b.ease_height
+}
+
 /// Whether the kept node can stand for the new element: same key (or both without) and, as
 /// a memo decides its element only when it is built, the same kind (text or box).
-fn fits<S>(old: &Node<S>, new: &El<S>) -> bool {
+fn fits(old: &Node, new: &RawEl) -> bool {
     old.props.key == new.props.key
         && (new.memo.is_some() || old.props.text.is_some() == new.props.text.is_some())
 }
 
-struct Recon<'a, S> {
-    old: Vec<Option<Node<S>>>,
-    out: Vec<Node<S>>,
+struct Recon<'a> {
+    old: Vec<Option<Node>>,
+    out: Vec<Node>,
     next_id: &'a mut NodeId,
     stats: &'a mut Stats,
     /// Something that decides places or text changed: a node came, went, moved or was restyled.
@@ -333,12 +402,12 @@ struct Recon<'a, S> {
 /// position (not counting nodes that are leaving) when that has no key and is of the same
 /// kind. What does not match is new. Kept nodes nothing matched are dropped, except a keyed
 /// node with an `exit`: it stays in its parent as leaving.
-pub(crate) fn reconcile<S>(
-    old: Vec<Node<S>>,
-    root: El<S>,
+pub(crate) fn reconcile(
+    old: Vec<Node>,
+    root: RawEl,
     next_id: &mut NodeId,
     stats: &mut Stats,
-) -> (Vec<Node<S>>, bool) {
+) -> (Vec<Node>, bool) {
     let old_root = old.first().is_some_and(|n| fits(n, &root)).then_some(0);
     let first = old.is_empty();
     let mut r = Recon {
@@ -355,18 +424,19 @@ pub(crate) fn reconcile<S>(
 
 /// What `Recon::settle` leaves for `build`: a node that is finished, or one whose children are
 /// still to be matched to the ones it had.
-enum Settled<S> {
-    Done(usize),
+enum Settled {
+    Done(usize, bool),
     Open {
         at: usize,
         old_children: Vec<usize>,
-        children: Vec<El<S>>,
+        children: Vec<RawEl>,
+        own_dirty: bool,
     },
 }
 
 /// An element that stands for the kept node with this key, as it is, in `reconcile_rows`.
-pub(crate) fn kept<S>(key: Key) -> El<S> {
-    let mut e = crate::el::el();
+pub(crate) fn kept(key: Key) -> RawEl {
+    let mut e = crate::el::make_raw(crate::el::Dir::Col, None);
     e.props.key = Some(key);
     e.props.reuse = true;
     e
@@ -376,12 +446,12 @@ pub(crate) fn kept<S>(key: Key) -> El<S> {
 /// rows they had by key, and keeps every other node as it is. Returns the nodes for the new
 /// frame (root first, children after their parent), and whether anything that affects layout
 /// changed.
-pub(crate) fn reconcile_rows<S>(
-    old: Vec<Node<S>>,
-    mut rows: HashMap<NodeId, Vec<El<S>>>,
+pub(crate) fn reconcile_rows(
+    old: Vec<Node>,
+    mut rows: HashMap<NodeId, Vec<RawEl>>,
     next_id: &mut NodeId,
     stats: &mut Stats,
-) -> (Vec<Node<S>>, bool) {
+) -> (Vec<Node>, bool) {
     // Rows built because they came into view do not play an `enter`.
     let mut r = Recon {
         first: true,
@@ -397,28 +467,33 @@ pub(crate) fn reconcile_rows<S>(
     (r.out, r.changed)
 }
 
-impl<S> Recon<'_, S> {
+impl Recon<'_> {
     /// Makes the node of `el` and its children's elements ready, and recurses through
     /// `reconcile_children`. The recursion is the only thing in this frame: an element is big
     /// (hundreds of bytes, and the node made from it thousands), and a debug build keeps every
     /// copy of them in the frame, so what holds them is `settle`, whose frame is gone before the
     /// children are built. A deep tree then costs a small frame for each level.
-    fn build(&mut self, parent: Option<usize>, old_i: Option<usize>, el: El<S>) -> usize {
+    fn build(&mut self, parent: Option<usize>, old_i: Option<usize>, el: RawEl) -> (usize, bool) {
         match self.settle(parent, old_i, el) {
-            Settled::Done(at) => at,
+            Settled::Done(at, dirty) => (at, dirty),
             Settled::Open {
                 at,
                 old_children,
                 children,
+                own_dirty,
             } => {
-                self.reconcile_children(at, old_children, children, true);
-                at
+                let kids_dirty = self.reconcile_children(at, old_children, children, true);
+                let dirty = own_dirty || kids_dirty;
+                if dirty {
+                    self.out[at].paint = None;
+                }
+                (at, dirty)
             }
         }
     }
 
-    fn settle(&mut self, parent: Option<usize>, old_i: Option<usize>, el: El<S>) -> Settled<S> {
-        let El {
+    fn settle(&mut self, parent: Option<usize>, old_i: Option<usize>, el: RawEl) -> Settled {
+        let RawEl {
             mut props,
             mut children,
             memo,
@@ -428,14 +503,17 @@ impl<S> Recon<'_, S> {
         if props.reuse
             && let Some(i) = old_i
         {
-            return Settled::Done(self.keep(parent, i));
+            return Settled::Done(self.keep(parent, i), false);
         }
         if let Some(m) = memo {
             let kept = old_i
                 .and_then(|i| self.old[i].as_ref())
                 .is_some_and(|n| n.memo_version == Some(m.version));
             if kept {
-                return Settled::Done(self.keep(parent, old_i.expect("a kept node was found")));
+                return Settled::Done(
+                    self.keep(parent, old_i.expect("a kept node was found")),
+                    false,
+                );
             }
             version = Some(m.version);
             let key = props.key.take();
@@ -457,23 +535,28 @@ impl<S> Recon<'_, S> {
             }
         }
 
-        let (mut node, old_children) = match old_i.and_then(|i| self.old[i].take()) {
+        let (mut node, old_children, own_dirty) = match old_i.and_then(|i| self.old[i].take()) {
             Some(mut n) => {
-                if !layout_eq(&n.props, &props) || n.leaving {
+                let layout_diff = !layout_eq(&n.props, &props) || n.leaving;
+                if layout_diff {
                     self.changed = true;
                     n.relayout = true;
+                }
+                let dirty = layout_diff || !paint_eq(&n.props, &props);
+                if dirty {
+                    n.paint = None;
                 }
                 n.leaving = false;
                 n.props = props;
                 let kids = std::mem::take(&mut n.children);
-                (n, kids)
+                (n, kids, dirty)
             }
             None => {
                 self.changed = true;
                 let id = *self.next_id;
                 *self.next_id += 1;
                 let entering = !self.first && props.enter.is_some();
-                (Node::fresh(id, props, entering), Vec::new())
+                (Node::fresh(id, props, entering), Vec::new(), true)
             }
         };
         node.parent = parent;
@@ -497,13 +580,14 @@ impl<S> Recon<'_, S> {
                 .map(|c| self.keep(Some(at), c))
                 .collect();
             self.out[at].children = kids;
-            return Settled::Done(at);
+            return Settled::Done(at, own_dirty);
         }
 
         Settled::Open {
             at,
             old_children,
             children,
+            own_dirty,
         }
     }
 
@@ -514,9 +598,9 @@ impl<S> Recon<'_, S> {
         &mut self,
         at: usize,
         old_children: Vec<usize>,
-        children: Vec<El<S>>,
+        children: Vec<RawEl>,
         exits: bool,
-    ) {
+    ) -> bool {
         let by_key: HashMap<Key, usize> = if children.iter().any(|c| c.props.key.is_some()) {
             let mut m = HashMap::new();
             for (j, &oi) in old_children.iter().enumerate() {
@@ -543,6 +627,7 @@ impl<S> Recon<'_, S> {
         }
         let mut used = vec![false; old_children.len()];
         let mut kids = Vec::with_capacity(children.len());
+        let mut kids_dirty = false;
         for (pos, child) in children.into_iter().enumerate() {
             let candidate = match &child.props.key {
                 Some(k) => by_key.get(k).copied(),
@@ -556,11 +641,18 @@ impl<S> Recon<'_, S> {
             });
             if let Some(j) = matched {
                 used[j] = true;
-                self.changed |= !leaving[j] && rank[j] != pos;
+                let reordered = !leaving[j] && rank[j] != pos;
+                self.changed |= reordered;
+                kids_dirty |= reordered;
             }
-            kids.push(self.build(Some(at), matched.map(|j| old_children[j]), child));
+            let (child_at, child_dirty) =
+                self.build(Some(at), matched.map(|j| old_children[j]), child);
+            kids_dirty |= child_dirty;
+            kids.push(child_at);
         }
-        self.changed |= kids.len() != plain.len();
+        let len_diff = kids.len() != plain.len();
+        self.changed |= len_diff;
+        kids_dirty |= len_diff;
         // A keyed node with an `exit` that the view dropped stays, where it was in the list.
         for (j, &oi) in old_children.iter().enumerate() {
             let stays = exits
@@ -572,12 +664,15 @@ impl<S> Recon<'_, S> {
                 let gone = self.keep(Some(at), oi);
                 if !leaving[j] {
                     self.out[gone].leaving = true;
+                    self.out[gone].paint = None;
                     self.changed = true;
+                    kids_dirty = true;
                 }
                 kids.insert(j.min(kids.len()), gone);
             }
         }
         self.out[at].children = kids;
+        kids_dirty
     }
 
     /// Moves the kept subtree at `old_i` into the new frame as it is, except that a node in
@@ -586,24 +681,33 @@ impl<S> Recon<'_, S> {
         &mut self,
         parent: Option<usize>,
         old_i: usize,
-        rows: &mut HashMap<NodeId, Vec<El<S>>>,
-    ) -> usize {
+        rows: &mut HashMap<NodeId, Vec<RawEl>>,
+    ) -> (usize, bool) {
         let mut node = self.old[old_i].take().expect("a kept node is taken once");
         let old_children = std::mem::take(&mut node.children);
         node.parent = parent;
         let at = self.out.len();
         let id = node.id;
         self.out.push(node);
-        if let Some(els) = rows.remove(&id) {
-            self.reconcile_children(at, old_children, els, false);
+        let dirty = if let Some(els) = rows.remove(&id) {
+            self.reconcile_children(at, old_children, els, false)
         } else {
+            let mut any = false;
             let kids = old_children
                 .into_iter()
-                .map(|c| self.rows(Some(at), c, rows))
+                .map(|c| {
+                    let (ci, d) = self.rows(Some(at), c, rows);
+                    any |= d;
+                    ci
+                })
                 .collect();
             self.out[at].children = kids;
+            any
+        };
+        if dirty {
+            self.out[at].paint = None;
         }
-        at
+        (at, dirty)
     }
 
     /// Moves a kept subtree, as it is, into the new frame.
@@ -622,12 +726,12 @@ impl<S> Recon<'_, S> {
     }
 }
 
-impl<S> Recon<'_, S> {
+impl Recon<'_> {
     /// Children given to a text element are ignored, but the one at its end (`trailing`): its
     /// links are its children, then its inline pictures, then that one. Kept out of `keep`, which
     /// recurses, so that each level of a deep tree costs a small frame.
     #[inline(never)]
-    fn text_children(&self, at: usize, mut children: Vec<El<S>>) -> Vec<El<S>> {
+    fn text_children(&self, at: usize, mut children: Vec<RawEl>) -> Vec<RawEl> {
         let props = &self.out[at].props;
         let trailing = if props.trailing { children.pop() } else { None };
         let mut kids = rich::link_els(props);
@@ -639,7 +743,7 @@ impl<S> Recon<'_, S> {
     /// A field is made of the parts the runtime makes for the text it holds, and what the view
     /// put at its end (`trailing`).
     #[inline(never)]
-    fn field_children(&self, at: usize, mut children: Vec<El<S>>) -> Vec<El<S>> {
+    fn field_children(&self, at: usize, mut children: Vec<RawEl>) -> Vec<RawEl> {
         let state = self.out[at].field.as_deref().expect("a field");
         let mut parts = field::part_els(&self.out[at].props, state);
         parts.append(&mut children);

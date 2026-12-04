@@ -46,7 +46,7 @@ impl Track {
 }
 
 /// Makes `st` a grid when the element has columns.
-pub(crate) fn style<S>(p: &Props<S>, st: &mut tf::Style) {
+pub(crate) fn style(p: &Props, st: &mut tf::Style) {
     let Some(columns) = &p.grid else { return };
     st.display = tf::Display::Grid;
     st.grid_template_columns = columns.iter().map(|t| t.function()).collect();

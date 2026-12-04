@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use weft_platform::Waker;
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::spell::{Done, Job, Run, Service, Speller, SystemSpeller, Worker};
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// Installs `speller`, which then checks the fields that ask for it in the call of
     /// `advance` that finds the pause over, and says what it found at once. For a runtime with no
     /// window: tests and scripts. A window has the system's checker on a thread of its own

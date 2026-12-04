@@ -11,7 +11,7 @@ use crate::media::MicrophonePermission;
 use crate::shell::{
     NotificationPermission, NotificationResponse, OpenTarget, Power, QuitReason, WindowRequest,
 };
-use crate::{AppRequest, Runtime};
+use crate::{AppRequest, RuntimeCore};
 use weft_base::Point;
 
 /// What a window's state is asked about.
@@ -459,7 +459,7 @@ fn want(ok: bool, what: impl FnOnce() -> String) -> Result<(), String> {
 }
 
 /// Plays a step on the runtime. What the system would answer is delivered before it returns.
-pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), String> {
+pub(super) fn run(rt: &mut RuntimeCore, step: &Step) -> Result<(), String> {
     match step {
         Step::ExpectNotification { id, title } => {
             let shown = rt.posted_notifications().iter().find(|n| n.id == *id);
@@ -515,15 +515,15 @@ pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), St
             secret,
         } => {
             let (service, account, secret) = (service.clone(), account.clone(), secret.clone());
-            rt.update(move |_, a| a.credential_set("script", service, account, secret));
+            rt.update_act(move |a| a.credential_set("script", service, account, secret));
         }
         Step::CredentialGet { service, account } => {
             let (service, account) = (service.clone(), account.clone());
-            rt.update(move |_, a| a.credential_get("script", service, account));
+            rt.update_act(move |a| a.credential_get("script", service, account));
         }
         Step::CredentialDelete { service, account } => {
             let (service, account) = (service.clone(), account.clone());
-            rt.update(move |_, a| a.credential_delete("script", service, account));
+            rt.update_act(move |a| a.credential_delete("script", service, account));
         }
         Step::CredentialLock(on) => rt.lock_credentials(*on),
         Step::ExpectCredential {
@@ -624,7 +624,7 @@ pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), St
         Step::Power(p) => rt.send_power(*p),
         Step::Window(request) => {
             let request = *request;
-            rt.update(move |_, a| match request {
+            rt.update_act(move |a| match request {
                 WindowRequest::Minimise => a.minimise(),
                 WindowRequest::ToggleZoom => a.toggle_zoom(),
                 WindowRequest::FullScreen(on) => a.set_full_screen(on),
@@ -649,7 +649,7 @@ pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), St
             want(rt.titlebar_at(Point::new(*x, *y)), || {
                 format!("a press at {x} {y} does not move the window")
             })?;
-            rt.update(|_, a| a.toggle_zoom());
+            rt.update_act(|a| a.toggle_zoom());
         }
         Step::ExpectTitlebar(x, y, yes) => {
             let is = rt.titlebar_at(Point::new(*x, *y));
@@ -733,7 +733,7 @@ pub(super) fn run<S: 'static>(rt: &mut Runtime<S>, step: &Step) -> Result<(), St
         }
         Step::LaunchAtLogin(on) => {
             let on = *on;
-            rt.update(move |_, a| a.set_launch_at_login(on));
+            rt.update_act(move |a| a.set_launch_at_login(on));
         }
         Step::ExpectLaunchAtLogin(on) => {
             want(rt.launch_at_login() == *on, || {

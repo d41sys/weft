@@ -87,7 +87,7 @@ pub(crate) enum OutSpec {
     Image(Picture),
 }
 
-impl<S> El<S> {
+impl<S: 'static> El<S> {
     /// Runs when files are dragged over the element or something in it (`Enter`, with their
     /// paths and where the pointer is), when they leave (`Leave`: the drag went elsewhere, was
     /// cancelled, or ended in a drop), and when they are let go on it (`Drop`). `Enter` and
@@ -105,10 +105,14 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut crate::Act, &DropEvent) + 'static,
     ) -> Self {
-        self.p().on_drop = Some(std::rc::Rc::new(handler));
+        self.p().on_drop = Some(std::rc::Rc::new(move |s, a, ev| {
+            handler(crate::el::downcast_mut::<S>(s), a, ev)
+        }));
         self
     }
+}
 
+impl<S> El<S> {
     /// Says what the element takes of a drag: `Some(action)` for the payloads it takes (the
     /// action is what the drop does, which `DropEvent::action` tells `on_drop`) and `None` for
     /// the ones it refuses. A drag the element refuses does not enter it, a drop on it is not

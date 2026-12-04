@@ -4,10 +4,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::Runtime;
+use super::RuntimeCore;
 use super::scrolling::ReqKind;
 use crate::cx::Cx;
-use crate::el::{Align, El, Key, Len, Props, el};
+use crate::el::{Align, Key, Len, Props, RawEl, el};
 use crate::keep::{self, NodeId};
 use crate::list::{ListSpec, ListState, MAX_BUILT};
 use crate::scroll::into_view;
@@ -47,13 +47,13 @@ impl Plan {
 
 /// Whether a list gets the height of its whole length (it has none of its own, and is not a
 /// scroll view itself): then its box, and the content of what it is in, is as long as the list.
-pub(super) fn sized_by_rows<S>(p: &Props<S>) -> bool {
+pub(super) fn sized_by_rows(p: &Props) -> bool {
     p.list.is_some() && p.height == Len::Auto && !p.scroll.y
 }
 
 /// The section header that is to stay at the top of the view, when its row is not in the run
 /// that starts at `first`: the one that governs the row at the top of the view (`v0`).
-fn header_above<S>(spec: &ListSpec<S>, st: &ListState, first: usize, v0: f64) -> Option<usize> {
+fn header_above(spec: &ListSpec, st: &ListState, first: usize, v0: f64) -> Option<usize> {
     let headers = spec.headers.as_deref()?;
     let row = headers.row_of(headers.governing(st.heights.row_at(v0))?);
     (row < first && row < spec.count).then_some(row)
@@ -66,7 +66,7 @@ fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool
     (st.first <= lo || st.first == 0) && (st.last > hi || st.last >= count)
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// The list `li` has placeholders, and the frame can still afford to build rows for them.
     pub(super) fn wants_more_rows(&self, li: usize) -> bool {
         self.nodes[li]
@@ -152,7 +152,7 @@ impl<S: 'static> Runtime<S> {
     /// Brings what the list `li` remembers in line with its count: rows added before the first
     /// one built (found by its key) push the heights along, rows added or taken at the end grow
     /// or cut them. True when the rows built are not the rows they were.
-    fn sync_structure(&mut self, li: usize, spec: &ListSpec<S>) -> bool {
+    fn sync_structure(&mut self, li: usize, spec: &ListSpec) -> bool {
         let gap = f64::from(self.nodes[li].props.gap);
         let st = self.nodes[li].list.as_deref_mut().expect("a list");
         st.heights.gap = gap;
@@ -226,7 +226,7 @@ impl<S: 'static> Runtime<S> {
 
     /// What to build for the list `li`, when it is not what is built. `more`: the frame can
     /// still afford rows, so placeholders left from before are to be built.
-    fn plan_rows(&self, li: usize, spec: &ListSpec<S>, force: bool, more: bool) -> Option<Plan> {
+    fn plan_rows(&self, li: usize, spec: &ListSpec, force: bool, more: bool) -> Option<Plan> {
         let n = &self.nodes[li];
         let st = n.list.as_deref().expect("a list");
         let id = n.id;
@@ -294,13 +294,15 @@ impl<S: 'static> Runtime<S> {
 
     /// What shows where row `row` of the list `li` is not built yet: a quiet surface of the
     /// height the list guesses for it.
-    fn placeholder(&self, cx: &Cx, li: usize, row: usize, key: Key) -> El<S> {
+    fn placeholder(&self, cx: &Cx, li: usize, row: usize, key: Key) -> RawEl {
         let st = self.nodes[li].list.as_deref().expect("a list");
         let t = cx.theme();
-        el().key(key)
+        el::<()>()
+            .key(key)
             .h(st.heights.height(row) as f32)
             .fill(t.colors.sunken)
             .radius(t.radii.small)
+            .into_raw()
     }
 
     /// Some list has rows that are placeholders.
@@ -370,7 +372,7 @@ impl<S: 'static> Runtime<S> {
             .with_locale(&self.strings, &self.formats, self.direction)
             .with_focus(self.focus_path())
             .with_scrolls(&scrolls);
-        let mut jobs: HashMap<NodeId, Vec<El<S>>> = HashMap::new();
+        let mut jobs: HashMap<NodeId, Vec<RawEl>> = HashMap::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();
         let mut holders: Vec<HashSet<usize>> = Vec::new();
         for (spec, plan, all) in &plans {
@@ -415,7 +417,7 @@ impl<S: 'static> Runtime<S> {
                     || plan.header == Some(idx)
                 {
                     built += 1;
-                    let mut el = (spec.row)(&self.state, &cx, idx);
+                    let mut el = (spec.row)(&*self.state, &cx, idx);
                     el.props.key = Some(key.clone());
                     el
                 } else {

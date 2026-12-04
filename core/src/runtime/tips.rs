@@ -2,8 +2,8 @@
 //! on the element for the delay of the theme, on a disabled element as on any other. The text
 //! wraps at the width the element names (`El::tooltip_max_width`), `TIP_WIDTH` by default.
 
-use super::Runtime;
-use crate::el::{El, Role, text};
+use super::RuntimeCore;
+use crate::el::{RawEl, Role, text};
 use crate::keep::NodeId;
 use crate::motion::{Motion, Transition};
 use crate::overlay::overlay;
@@ -25,7 +25,7 @@ pub(super) struct Tip {
     dismissed: bool,
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// The pointer is on the nodes of `path` (root first): starts the wait for the innermost
     /// one that has a tooltip, or ends the tooltip when there is none.
     pub(super) fn tip_follow(&mut self, path: &[usize]) {
@@ -83,13 +83,13 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The overlay of the tooltip, when it is time for it.
-    pub(super) fn tip_el(&self) -> Option<El<S>> {
+    pub(super) fn tip_el(&self) -> Option<RawEl> {
         let t = self.tip.as_ref().filter(|t| t.shown)?;
         let i = self.index_of(t.id)?;
         let words = self.nodes[i].props.tooltip.clone()?;
         let width = self.nodes[i].props.tooltip_w.unwrap_or(TIP_WIDTH);
         let th = &self.theme;
-        let mut tip = overlay()
+        let mut tip = overlay::<()>()
             .key(KEY)
             .passive()
             .role(Role::Tooltip)
@@ -112,6 +112,6 @@ impl<S: 'static> Runtime<S> {
             let fade = Transition::fade(Motion::ease(th.motion.fast));
             tip = tip.enter(fade).exit(fade);
         }
-        Some(tip)
+        Some(tip.into_raw())
     }
 }

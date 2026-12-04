@@ -21,7 +21,7 @@ use crate::keep::Node;
 
 /// Left and right of `margin` as they are drawn for a box laid out in `rtl`: the start and end
 /// of `margin_start` and `margin_end` put on their sides, the rest as given.
-pub(crate) fn margin_of<S>(p: &Props<S>, rtl: bool) -> Edges {
+pub(crate) fn margin_of(p: &Props, rtl: bool) -> Edges {
     Edges {
         left: if rtl { p.margin_end } else { p.margin_start }.unwrap_or(p.margin.left),
         right: if rtl { p.margin_start } else { p.margin_end }.unwrap_or(p.margin.right),
@@ -30,7 +30,7 @@ pub(crate) fn margin_of<S>(p: &Props<S>, rtl: bool) -> Edges {
 }
 
 /// The padding at the start and at the end of a box laid out in `rtl`.
-pub(crate) fn pad_of<S>(p: &Props<S>, rtl: bool) -> (f32, f32) {
+pub(crate) fn pad_of(p: &Props, rtl: bool) -> (f32, f32) {
     (
         p.pad_start
             .unwrap_or(if rtl { p.pad.right } else { p.pad.left }),
@@ -40,7 +40,7 @@ pub(crate) fn pad_of<S>(p: &Props<S>, rtl: bool) -> (f32, f32) {
 }
 
 /// The first strong direction of the text in the subtree of `i`, in the order it is read.
-fn first_strong_in<S>(nodes: &[Node<S>], i: usize) -> Option<Direction> {
+fn first_strong_in(nodes: &[Node], i: usize) -> Option<Direction> {
     let n = &nodes[i];
     if n.leaving || n.props.overlay.is_some() || n.field.is_some() || n.props.part == Part::Text {
         return None;
@@ -56,7 +56,7 @@ fn first_strong_in<S>(nodes: &[Node<S>], i: usize) -> Option<Direction> {
 
 /// Works out the direction of every node. A node whose direction, or whose margin, changed is
 /// to be placed again. A parent comes before its children in `nodes`.
-pub(crate) fn resolve<S>(nodes: &mut [Node<S>], window: Option<Direction>) {
+pub(crate) fn resolve(nodes: &mut [Node], window: Option<Direction>) {
     for i in 0..nodes.len() {
         // What a node says of itself, or what the window says of the top; else the node
         // around it has settled it, `Auto` and all: a box that took its direction from its

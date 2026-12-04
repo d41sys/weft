@@ -344,6 +344,17 @@ impl<S> El<S> {
         self.scroll_x().scroll_y()
     }
 
+    /// A vertical scroller that is at its end stays at its end when its content grows. Scrolling
+    /// away from the end (more than a few px) lets go, and reaching the end again takes hold.
+    /// It starts at its end. `Act::scroll_to_end` takes hold from anywhere. Implies `scroll_y`.
+    #[track_caller]
+    pub fn stick_to_end(mut self) -> Self {
+        self.p().scroll.stick = true;
+        self.scroll_y()
+    }
+}
+
+impl<S: 'static> El<S> {
     /// Runs when what a scroll view shows changes: the offset, the size of its content or of
     /// its view. It is told once when the view is first laid out, then after each change, with
     /// the numbers as they are (`ScrollState`). It does nothing on an element that does not scroll.
@@ -358,17 +369,10 @@ impl<S> El<S> {
         mut self,
         handler: impl Fn(&mut S, &mut crate::act::Act, ScrollState) + 'static,
     ) -> Self {
-        self.p().on_scroll = Some(std::rc::Rc::new(handler));
+        self.p().on_scroll = Some(std::rc::Rc::new(move |s, a, st| {
+            handler(crate::el::downcast_mut::<S>(s), a, st)
+        }));
         self
-    }
-
-    /// A vertical scroller that is at its end stays at its end when its content grows. Scrolling
-    /// away from the end (more than a few px) lets go, and reaching the end again takes hold.
-    /// It starts at its end. `Act::scroll_to_end` takes hold from anywhere. Implies `scroll_y`.
-    #[track_caller]
-    pub fn stick_to_end(mut self) -> Self {
-        self.p().scroll.stick = true;
-        self.scroll_y()
     }
 }
 

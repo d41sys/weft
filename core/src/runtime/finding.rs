@@ -12,8 +12,8 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use super::selecting::{Flags, Resolved};
-use super::{Runtime, scrolling::ReqKind};
-use crate::el::Align;
+use super::{Runtime, RuntimeCore, scrolling::ReqKind};
+use crate::el::{Align, downcast_mut};
 use crate::find::{FindOptions, Query};
 use crate::select::{Pos, Seg, byte_of_grapheme, graphemes_before};
 
@@ -98,6 +98,16 @@ fn same_way(a: &[Seg], b: &[Seg]) -> bool {
 }
 
 impl<S: 'static> Runtime<S> {
+    /// Runs `handler` with the state and the status of the search each time that changes: the
+    /// number of matches, or which is current. It is how a find field shows "3 of 12".
+    pub fn on_find(&mut self, handler: impl Fn(&mut S, &FindStatus) + 'static) {
+        self.core.find_handler = Some(Rc::new(move |s, status| {
+            handler(downcast_mut::<S>(s), status)
+        }));
+    }
+}
+
+impl RuntimeCore {
     // ---- Asking ----
 
     /// Searches the selectable text for `query`, which becomes the current search: the matches
@@ -156,12 +166,6 @@ impl<S: 'static> Runtime<S> {
         self.find.as_ref().map(|f| f.status())
     }
 
-    /// Runs `handler` with the state and the status of the search each time that changes: the
-    /// number of matches, or which is current. It is how a find field shows "3 of 12".
-    pub fn on_find(&mut self, handler: impl Fn(&mut S, &FindStatus) + 'static) {
-        self.find_handler = Some(Rc::new(handler));
-    }
-
     // ---- Doing it ----
 
     /// Does what was asked of the search, once the rows are built for where the view is.
@@ -210,8 +214,15 @@ impl<S: 'static> Runtime<S> {
 
     fn end_find(&mut self) {
         if self.find.take().is_some() {
-            for n in &mut self.nodes {
-                n.found.clear();
+            let mut dirty = Vec::new();
+            for (i, n) in self.nodes.iter_mut().enumerate() {
+                if !n.found.is_empty() {
+                    n.found.clear();
+                    dirty.push(i);
+                }
+            }
+            for i in dirty {
+                crate::keep::invalidate_paint(&mut self.nodes, i);
             }
             self.list = None;
         }
@@ -292,7 +303,7 @@ impl<S: 'static> Runtime<S> {
             // Every row by its text, built or not.
             let (row_text, count) = row_text;
             for row in 0..count {
-                let text = row_text(&self.state, row);
+                let text = row_text(&*self.state, row);
                 for (k, r) in q.search(&text).into_iter().enumerate() {
                     let from = graphemes_before(&text, r.start);
                     let mut pos = self.row_pos(i, row, false);
@@ -365,11 +376,16 @@ impl<S: 'static> Runtime<S> {
                 }
             }
         }
-        for (n, m) in self.nodes.iter_mut().zip(marks) {
+        let mut dirty = Vec::new();
+        for (i, (n, m)) in self.nodes.iter_mut().zip(marks).enumerate() {
             if n.found != m {
                 n.found = m;
+                dirty.push(i);
                 self.list = None;
             }
+        }
+        for i in dirty {
+            crate::keep::invalidate_paint(&mut self.nodes, i);
         }
     }
 

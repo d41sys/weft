@@ -58,7 +58,6 @@ use weft_platform as pf;
 
 use crate::act::Act;
 use crate::el::Handler;
-use crate::shortcuts::Shortcuts;
 use crate::strings::{Strings, key};
 
 pub use weft_platform::{EditCommand, Standard};
@@ -69,7 +68,8 @@ pub struct Command<S> {
     shortcut: Option<String>,
     enabled: bool,
     checked: bool,
-    action: Option<Handler<S>>,
+    action: Option<Handler>,
+    _state: std::marker::PhantomData<fn(&mut S)>,
 }
 
 impl<S> Command<S> {
@@ -80,6 +80,7 @@ impl<S> Command<S> {
             enabled: true,
             checked: false,
             action: None,
+            _state: std::marker::PhantomData,
         }
     }
 
@@ -87,12 +88,6 @@ impl<S> Command<S> {
     /// action it has.
     pub fn shortcut(mut self, id: impl Into<String>) -> Command<S> {
         self.shortcut = Some(id.into());
-        self
-    }
-
-    /// What choosing the item does, with the state and an `Act` as a handler has.
-    pub fn action(mut self, action: impl Fn(&mut S, &mut Act) + 'static) -> Command<S> {
-        self.action = Some(Rc::new(action));
         self
     }
 
@@ -106,6 +101,16 @@ impl<S> Command<S> {
     /// Whether it has a check mark.
     pub fn checked(mut self, on: bool) -> Command<S> {
         self.checked = on;
+        self
+    }
+}
+
+impl<S: 'static> Command<S> {
+    /// What choosing the item does, with the state and an `Act` as a handler has.
+    pub fn action(mut self, action: impl Fn(&mut S, &mut Act) + 'static) -> Command<S> {
+        self.action = Some(Rc::new(move |s, a| {
+            action(crate::el::downcast_mut::<S>(s), a)
+        }));
         self
     }
 }
@@ -343,12 +348,12 @@ impl<S> Default for Tray<S> {
 
 /// What choosing the items does, by the number each was given: the same numbers for the bar and the
 /// status item, which are made together.
-pub(crate) type Actions<S> = Vec<Option<Handler<S>>>;
+pub(crate) type Actions = Vec<Option<Handler>>;
 
 fn lower_menu<S>(
     menu: Menu<S>,
-    shortcuts: Option<&Shortcuts<S>>,
-    actions: &mut Actions<S>,
+    shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    actions: &mut Actions,
 ) -> pf::Menu {
     let entries = menu
         .entries
@@ -385,8 +390,8 @@ fn lower_menu<S>(
 
 pub(crate) fn lower_bar<S>(
     bar: MenuBar<S>,
-    shortcuts: Option<&Shortcuts<S>>,
-    actions: &mut Actions<S>,
+    shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    actions: &mut Actions,
 ) -> pf::MenuBar {
     pf::MenuBar {
         app: bar.app,
@@ -400,16 +405,16 @@ pub(crate) fn lower_bar<S>(
 
 pub(crate) fn lower_dock<S>(
     menu: Menu<S>,
-    shortcuts: Option<&Shortcuts<S>>,
-    actions: &mut Actions<S>,
+    shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    actions: &mut Actions,
 ) -> pf::Menu {
     lower_menu(menu, shortcuts, actions)
 }
 
 pub(crate) fn lower_tray<S>(
     tray: Tray<S>,
-    shortcuts: Option<&Shortcuts<S>>,
-    actions: &mut Actions<S>,
+    shortcuts: Option<&crate::shortcuts::RawShortcuts>,
+    actions: &mut Actions,
 ) -> pf::Tray {
     pf::Tray {
         visible: tray.visible,

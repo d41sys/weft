@@ -9,7 +9,7 @@ use weft_base::{Point, Rect};
 use weft_edit::{EditBuffer, LineNav, Mark};
 use weft_platform::EditCommand;
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::el::{KeyEvent, Mods};
 use crate::field::{
     BLINK_HALF, CARET_WIDTH, FieldMouse, FieldState, Grain, History, Intent, Lines, Part, SelDrag,
@@ -18,7 +18,7 @@ use crate::keep::NodeId;
 use crate::scroll::into_view;
 use crate::trace::Why;
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// The text field that has the focus.
     pub(super) fn focused_field(&self) -> Option<usize> {
         let i = self.index_of(self.focus?)?;
@@ -155,7 +155,7 @@ impl<S: 'static> Runtime<S> {
         else {
             return text;
         };
-        let out = h(&mut self.state, &text);
+        let out = h(&mut *self.state, &text);
         self.state_changed();
         out
     }

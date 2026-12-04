@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use weft_text::{FontSystem, GlyphRasterKey};
 
 use crate::ImageData;
-use crate::gpu::Gpu;
+use crate::gpu::{Gpu, StagingPool};
 
 const PAGE: u32 = 1024;
 /// Pages per kind before the least recently used one is recycled.
@@ -182,12 +182,12 @@ impl Atlas {
         Some((page, x, y))
     }
 
-    /// The atlas entry for a glyph, rasterizing and uploading it on a miss.
+    /// The atlas entry for a glyph, rasterizing and staging it on a miss.
     pub fn get(
         &mut self,
         device: &wgpu::Device,
-        queue: &wgpu::Queue,
         gpu: &Gpu,
+        staging: &mut StagingPool,
         fonts: &mut FontSystem,
         key: GlyphRasterKey,
         frame: u64,
@@ -216,24 +216,14 @@ impl Atlas {
             return None;
         };
         self.pages[page].last_used = frame;
-        queue.write_texture(
-            wgpu::TexelCopyTextureInfo {
-                texture: &self.pages[page].texture,
-                mip_level: 0,
-                origin: wgpu::Origin3d { x, y, z: 0 },
-                aspect: wgpu::TextureAspect::All,
-            },
-            &bmp.data[..(bmp.width * bmp.height * bpp) as usize],
-            wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(bmp.width * bpp),
-                rows_per_image: Some(bmp.height),
-            },
-            wgpu::Extent3d {
-                width: bmp.width,
-                height: bmp.height,
-                depth_or_array_layers: 1,
-            },
+        staging.stage_texture(
+            &self.pages[page].texture,
+            x,
+            y,
+            bmp.width,
+            bmp.height,
+            bpp,
+            &bmp.data,
         );
         let entry = GlyphEntry {
             page,
@@ -290,28 +280,6 @@ pub(crate) struct Images {
 /// Textures unused for this many frames are dropped.
 const IMAGE_IDLE_FRAMES: u64 = 120;
 
-fn write_pixels(queue: &wgpu::Queue, texture: &wgpu::Texture, w: u32, h: u32, bytes: &[u8]) {
-    queue.write_texture(
-        wgpu::TexelCopyTextureInfo {
-            texture,
-            mip_level: 0,
-            origin: wgpu::Origin3d::ZERO,
-            aspect: wgpu::TextureAspect::All,
-        },
-        &bytes[..(w as usize) * (h as usize) * 4],
-        wgpu::TexelCopyBufferLayout {
-            offset: 0,
-            bytes_per_row: Some(w * 4),
-            rows_per_image: Some(h),
-        },
-        wgpu::Extent3d {
-            width: w,
-            height: h,
-            depth_or_array_layers: 1,
-        },
-    );
-}
-
 impl Images {
     pub fn new() -> Images {
         Images {
@@ -326,11 +294,13 @@ impl Images {
 
     /// Uploads `img` if it is not cached (or, for a frame of a stream, replaces what the stream
     /// held); false when the image has no usable pixels.
+    #[allow(clippy::too_many_arguments)]
     pub fn ensure(
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         gpu: &Gpu,
+        staging: &mut StagingPool,
         img: &ImageData,
         frame: u64,
     ) -> bool {
@@ -348,7 +318,7 @@ impl Images {
                 && t.bgra == img.bgra
                 && img.rgba.len() >= (w as usize) * (h as usize) * 4
             {
-                write_pixels(queue, texture, w, h, &img.rgba);
+                staging.stage_texture(texture, 0, 0, w, h, 4, &img.rgba);
                 t.id = img.id;
                 return true;
             }
@@ -394,7 +364,7 @@ impl Images {
                 usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
                 view_formats: &[],
             });
-            write_pixels(queue, &texture, w, h, bytes);
+            staging.stage_texture(&texture, 0, 0, w, h, 4, bytes);
             (texture, true, bgra)
         };
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());

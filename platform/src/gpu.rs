@@ -67,6 +67,7 @@ impl Gpu {
 fn device_description(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
     wgpu::DeviceDescriptor {
         required_limits: adapter.limits(),
+        memory_hints: wgpu::MemoryHints::MemoryUsage,
         ..Default::default()
     }
 }
@@ -164,9 +165,11 @@ impl Gpu {
             .map_err(Clone::clone)
     }
 
-    /// A device of its own without any surface, for offscreen rendering. Starts the system's GPU
-    /// library: not to be called from several threads at once (see `shared_headless`).
+    /// A device of its own without any surface, for offscreen rendering. Serializes Vulkan/driver
+    /// initialization across threads so concurrent callers do not race inside the loader.
     pub fn headless() -> Result<Gpu, String> {
+        static INIT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _guard = INIT.lock().unwrap_or_else(|e| e.into_inner());
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::HighPerformance,
@@ -325,6 +328,7 @@ impl Surf {
         };
         surface.configure(&gpu.device, &config);
         let renderer = Renderer::new(&gpu.device, &gpu.queue, format);
+        renderer.prewarm(&gpu.device);
         Ok(Surf {
             window,
             surface,
@@ -386,7 +390,14 @@ impl Surf {
         let surface = gpu.surface(&self.window)?;
         let caps = surface.get_capabilities(&gpu.adapter);
         if !caps.formats.contains(&self.config.format) {
-            return Err("the new device presents in another format".to_string());
+            self.config.format = caps
+                .formats
+                .iter()
+                .copied()
+                .find(|f| *f == wgpu::TextureFormat::Bgra8Unorm)
+                .or_else(|| caps.formats.iter().copied().find(|f| !f.is_srgb()))
+                .or_else(|| caps.formats.first().copied())
+                .ok_or("the new device offers no texture format")?;
         }
         let p3 = caps
             .color_spaces(self.config.format)
@@ -406,6 +417,7 @@ impl Surf {
         self.device = gpu.device.clone();
         self.queue = gpu.queue.clone();
         self.renderer = Renderer::new(&gpu.device, &gpu.queue, self.config.format);
+        self.renderer.prewarm(&gpu.device);
         if self.config.color_space == wgpu::SurfaceColorSpace::DisplayP3 {
             self.renderer.set_output_space(OutputSpace::DisplayP3);
         }

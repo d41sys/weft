@@ -4,7 +4,7 @@
 
 use weft_base::Point;
 
-use super::{Press, Runtime};
+use super::{Press, RuntimeCore};
 use crate::el::{Align, Key, KeyEvent};
 use crate::keep::NodeId;
 use crate::scroll::{Anchor, Axis, LINE, PAGE, STICK_SLOP, ScrollState, bars, into_view};
@@ -47,7 +47,7 @@ pub(crate) struct Grab {
 /// A scroll view settles in at most this many layouts that ask for the next.
 const ROW_TRIES: u8 = 8;
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     // ---- What there is ----
 
     /// The nearest node at or above `i` that scrolls.
@@ -102,7 +102,10 @@ impl<S: 'static> Runtime<S> {
         if let Some(l) = &n.list {
             y += l.shift;
         }
-        n.shift = (x, y);
+        if n.shift != (x, y) {
+            n.shift = (x, y);
+            crate::keep::invalidate_paint(&mut self.nodes, i);
+        }
     }
 
     // ---- Moving ----

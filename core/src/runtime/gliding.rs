@@ -5,7 +5,7 @@
 use weft_base::Point;
 use weft_platform::WheelDelta;
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::el::{Key, Mods, WheelEvent};
 use crate::motion::MAX_STEP;
 use crate::scroll::{GLIDE_NEAR, Glide, LINE, NOTCH, WheelSettings, spring_step};
@@ -21,7 +21,7 @@ pub(crate) enum Centre {
     Row(Key, usize),
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     // ---- What the wheel does ----
 
     /// How the wheel scrolls: how far a notch goes and whether it glides (`WheelSettings`).

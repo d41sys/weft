@@ -11,13 +11,13 @@ use std::rc::Rc;
 use weft_base::Point;
 use weft_platform::EditCommand;
 
-use super::Runtime;
+use super::RuntimeCore;
 use crate::cx::Cx;
-use crate::el::{ContextEvent, El, KeyEvent};
+use crate::el::{ContextEvent, KeyEvent, RawEl};
 use crate::field::Intent;
 use crate::image::Picture;
 use crate::keep::NodeId;
-use crate::popup::{MenuItem, Opens, menu_at};
+use crate::popup::{Opens, RawMenuItem, menu_at_raw};
 use crate::rich::LinkHandler;
 use crate::strings::key;
 use crate::trace::Why;
@@ -35,7 +35,7 @@ const SUGGESTIONS: usize = 5;
 const QUOTED: usize = 24;
 
 /// What an automatic menu is for.
-pub(super) enum Target<S> {
+pub(super) enum Target {
     /// A text field, the word under the point that is misspelled (where the field keeps its
     /// text), and what the checker suggests for it.
     Field {
@@ -46,7 +46,7 @@ pub(super) enum Target<S> {
     /// A link: its address, and what the paragraph does with a press on a link.
     Link {
         url: String,
-        open: Option<LinkHandler<S>>,
+        open: Option<LinkHandler>,
     },
     Picture(Picture),
     /// Selected text outside a field.
@@ -54,12 +54,12 @@ pub(super) enum Target<S> {
 }
 
 /// The menu the runtime opened, and where.
-pub(super) struct AutoMenu<S> {
-    pub(super) target: Target<S>,
+pub(super) struct AutoMenu {
+    pub(super) target: Target,
     pub(super) at: Point,
 }
 
-impl<S> AutoMenu<S> {
+impl AutoMenu {
     /// The field the menu is for, when it is for one.
     pub(super) fn field(&self) -> Option<NodeId> {
         match &self.target {
@@ -79,7 +79,7 @@ pub(super) fn is_context_key(ev: &KeyEvent) -> bool {
     }
 }
 
-impl<S: 'static> Runtime<S> {
+impl RuntimeCore {
     /// A secondary click at `(x, y)` (the right button, or Ctrl and the primary button): a
     /// press outside an open overlay closes it and goes no further; otherwise the focusable
     /// element under the point takes the focus and the innermost element with
@@ -220,7 +220,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The link of the first of `nodes` that is one.
-    fn link_target(&self, mut nodes: impl Iterator<Item = usize>) -> Option<Target<S>> {
+    fn link_target(&self, mut nodes: impl Iterator<Item = usize>) -> Option<Target> {
         let i = nodes.find(|&i| self.nodes[i].props.link.is_some())?;
         let n = &self.nodes[i].props;
         Some(Target::Link {
@@ -230,7 +230,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The picture of the first of `nodes` that shows one.
-    fn picture_target(&self, mut nodes: impl Iterator<Item = usize>) -> Option<Target<S>> {
+    fn picture_target(&self, mut nodes: impl Iterator<Item = usize>) -> Option<Target> {
         let i = nodes.find(|&i| self.nodes[i].props.image.is_some())?;
         let spec = self.nodes[i].props.image.as_deref()?;
         Some(Target::Picture(spec.picture.clone()))
@@ -318,7 +318,7 @@ impl<S: 'static> Runtime<S> {
         (Some(word), found)
     }
 
-    fn open_auto_menu(&mut self, target: Target<S>, at: Point) {
+    fn open_auto_menu(&mut self, target: Target, at: Point) {
         self.auto_menu = Some(AutoMenu { target, at });
         self.state_changed();
     }
@@ -341,7 +341,7 @@ impl<S: 'static> Runtime<S> {
     }
 
     /// The overlay of the menu the runtime opened, while it is open.
-    pub(super) fn auto_menu_el(&self) -> Option<El<S>> {
+    pub(super) fn auto_menu_el(&self) -> Option<RawEl> {
         let m = self.auto_menu.as_ref()?;
         let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced).with_locale(
             &self.strings,
@@ -362,16 +362,15 @@ impl<S: 'static> Runtime<S> {
             Target::Picture(picture) => (OTHER_KEY, key::IMAGE, picture_items(&cx, picture)),
             Target::Text(text) => (OTHER_KEY, key::TEXT_MENU, self.text_items(&cx, text)),
         };
-        Some(
-            menu_at(
-                &cx,
-                menu_key.into(),
-                Opens::At(m.at),
-                items,
-                Rc::new(|_, a| a.close_context_menu()),
-            )
-            .label(cx.text(name)),
-        )
+        let mut raw = menu_at_raw(
+            &cx,
+            menu_key.into(),
+            Opens::At(m.at),
+            items,
+            Rc::new(|_, a| a.close_context_menu()),
+        );
+        raw.props.label = Some(cx.text(name).to_string());
+        Some(raw)
     }
 
     /// The items of a field's menu: what the checker suggests for the word the menu was asked
@@ -382,32 +381,34 @@ impl<S: 'static> Runtime<S> {
         id: NodeId,
         word: Option<&Range<usize>>,
         suggestions: &[String],
-    ) -> Option<Vec<MenuItem<S>>> {
+    ) -> Option<Vec<RawMenuItem>> {
         let fi = self.index_of(id)?;
         let item = |label: &str, hint: &str, command: EditCommand| {
-            MenuItem::new(label)
+            RawMenuItem::new(label)
                 .hint(hint)
                 .disabled(!self.can_edit_in(fi, command))
-                .on_press_with(move |_, a| a.field_edit(id, command))
+                .on_press_raw(Rc::new(move |_, a| a.field_edit(id, command)))
         };
         let mut items = Vec::new();
         if let (Some(word), Some(field)) = (word, self.nodes[fi].props.key.clone()) {
             if suggestions.is_empty() {
-                items.push(MenuItem::new(cx.text(key::SPELL_NONE)).disabled(true));
+                items.push(RawMenuItem::new(cx.text(key::SPELL_NONE)).disabled(true));
             }
             for s in suggestions {
                 let (field, word, s) = (field.clone(), word.clone(), s.clone());
-                items.push(MenuItem::new(s.clone()).on_press_with(move |_, a| {
-                    a.replace_word(field.clone(), word.clone(), s.clone());
-                }));
+                items.push(
+                    RawMenuItem::new(s.clone()).on_press_raw(Rc::new(move |_, a| {
+                        a.replace_word(field.clone(), word.clone(), s.clone());
+                    })),
+                );
             }
-            items.push(MenuItem::separator());
+            items.push(RawMenuItem::separator());
         }
         items.extend([
             item(cx.text(key::EDIT_CUT), "\u{2318}X", EditCommand::Cut),
             item(cx.text(key::EDIT_COPY), "\u{2318}C", EditCommand::Copy),
             item(cx.text(key::EDIT_PASTE), "\u{2318}V", EditCommand::Paste),
-            MenuItem::separator(),
+            RawMenuItem::separator(),
             item(
                 cx.text(key::EDIT_SELECT_ALL),
                 "\u{2318}A",
@@ -419,12 +420,14 @@ impl<S: 'static> Runtime<S> {
 
     /// The items of the menu of selected text: Copy, and, where the system has them, Look Up and
     /// Share.
-    fn text_items(&self, cx: &Cx, text: &str) -> Vec<MenuItem<S>> {
-        let mut items =
-            vec![MenuItem::new(cx.text(key::EDIT_COPY)).on_press_with(|_, a| a.copy_selection())];
+    fn text_items(&self, cx: &Cx, text: &str) -> Vec<RawMenuItem> {
+        let mut items = vec![
+            RawMenuItem::new(cx.text(key::EDIT_COPY))
+                .on_press_raw(Rc::new(|_, a| a.copy_selection())),
+        ];
         let (look_up, share) = self.text_services();
         if look_up || share {
-            items.push(MenuItem::separator());
+            items.push(RawMenuItem::separator());
         }
         if look_up {
             let mut quoted: String = text.trim().chars().take(QUOTED).collect();
@@ -433,15 +436,15 @@ impl<S: 'static> Runtime<S> {
             }
             let owned = text.to_string();
             items.push(
-                MenuItem::new(cx.format(key::LOOK_UP, &[("text", &quoted)]))
-                    .on_press_with(move |_, a| a.look_up(owned.clone())),
+                RawMenuItem::new(cx.format(key::LOOK_UP, &[("text", &quoted)]))
+                    .on_press_raw(Rc::new(move |_, a| a.look_up(owned.clone()))),
             );
         }
         if share {
             let owned = text.to_string();
             items.push(
-                MenuItem::new(cx.text(key::SHARE))
-                    .on_press_with(move |_, a| a.share(owned.clone())),
+                RawMenuItem::new(cx.text(key::SHARE))
+                    .on_press_raw(Rc::new(move |_, a| a.share(owned.clone()))),
             );
         }
         items
@@ -495,26 +498,29 @@ impl<S: 'static> Runtime<S> {
 
 /// The items of the menu of a link: Open Link, which does what a press on the link does (the
 /// paragraph's `on_link`, else the system opens it), and Copy Link.
-fn link_items<S: 'static>(cx: &Cx, url: &str, open: &Option<LinkHandler<S>>) -> Vec<MenuItem<S>> {
+fn link_items(cx: &Cx, url: &str, open: &Option<LinkHandler>) -> Vec<RawMenuItem> {
     let (to_open, to_copy) = (url.to_string(), url.to_string());
     let handler = open.clone();
     let openable = handler.is_some() || weft_platform::url_is_openable(url);
     vec![
-        MenuItem::new(cx.text(key::OPEN_LINK))
+        RawMenuItem::new(cx.text(key::OPEN_LINK))
             .disabled(!openable)
-            .on_press_with(move |s, a| match &handler {
+            .on_press_raw(Rc::new(move |s, a| match &handler {
                 Some(h) => h(s, a, &to_open),
                 None => a.open_url(to_open.clone()),
-            }),
-        MenuItem::new(cx.text(key::COPY_LINK)).on_press_with(move |_, a| a.copy(to_copy.clone())),
+            })),
+        RawMenuItem::new(cx.text(key::COPY_LINK))
+            .on_press_raw(Rc::new(move |_, a| a.copy(to_copy.clone()))),
     ]
 }
 
 /// The items of the menu of a picture: Copy Image and Save Image.
-fn picture_items<S: 'static>(cx: &Cx, picture: &Picture) -> Vec<MenuItem<S>> {
+fn picture_items(cx: &Cx, picture: &Picture) -> Vec<RawMenuItem> {
     let (to_copy, to_save) = (picture.clone(), picture.clone());
     vec![
-        MenuItem::new(cx.text(key::COPY_IMAGE)).on_press_with(move |_, a| a.copy_picture(&to_copy)),
-        MenuItem::new(cx.text(key::SAVE_IMAGE)).on_press_with(move |_, a| a.save_picture(&to_save)),
+        RawMenuItem::new(cx.text(key::COPY_IMAGE))
+            .on_press_raw(Rc::new(move |_, a| a.copy_picture(&to_copy))),
+        RawMenuItem::new(cx.text(key::SAVE_IMAGE))
+            .on_press_raw(Rc::new(move |_, a| a.save_picture(&to_save))),
     ]
 }

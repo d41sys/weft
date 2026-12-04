@@ -8,12 +8,13 @@ use std::sync::Arc;
 use weft_base::Point;
 use weft_platform::{Dragged, KeyEvent};
 
-use super::Runtime;
+use super::{Runtime, RuntimeCore};
 use crate::act::Act;
 use crate::drops::{DropAction, DropEvent, DropPayload, DropPhase};
+use crate::el::{Handler, downcast_mut};
 use crate::files::{FileAction, FileChoice, PanelOptions, PanelRequest, SaveOptions};
 use crate::keep::NodeId;
-use crate::shortcuts::Shortcuts;
+use crate::shortcuts::{RawShortcuts, Shortcuts};
 use crate::trace::Why;
 
 /// A drag from another program over the window: what is dragged, the elements with an `on_drop`
@@ -42,7 +43,22 @@ impl<S: 'static> Runtime<S> {
     /// return at once, and what the person chose, or that they cancelled, comes here later,
     /// tagged with what the panel was asked for.
     pub fn on_file_choice(&mut self, handler: impl Fn(&mut S, &mut Act, &FileChoice) + 'static) {
-        self.file_handler = Some(Rc::new(handler));
+        self.core.file_handler = Some(Rc::new(move |s, a, c| handler(downcast_mut::<S>(s), a, c)));
+    }
+
+    /// Sets the app's shortcuts: a key that no focused element took and that is a chord of the
+    /// table runs its action, and menus show the chord (see `Cx::shortcut`).
+    pub fn set_shortcuts(&mut self, table: Shortcuts<S>) {
+        self.core.set_shortcuts_raw(table.raw);
+    }
+}
+
+impl RuntimeCore {
+    pub(crate) fn set_shortcuts_raw(&mut self, table: RawShortcuts) {
+        self.shortcut_labels = table.labels();
+        self.shortcuts = Some(table);
+        self.view_stale = true;
+        self.app.stale = true;
     }
 
     /// File panels and links go to the system, as a window has them. Without it (a test, a
@@ -196,16 +212,7 @@ impl<S: 'static> Runtime<S> {
         }
     }
 
-    /// Sets the app's shortcuts: a key that no focused element took and that is a chord of the
-    /// table runs its action, and menus show the chord (see `Cx::shortcut`).
-    pub fn set_shortcuts(&mut self, table: Shortcuts<S>) {
-        self.shortcut_labels = table.labels();
-        self.shortcuts = Some(table);
-        self.view_stale = true;
-        self.app.stale = true;
-    }
-
-    pub(super) fn shortcut_action(&self, ev: &KeyEvent) -> Option<Rc<dyn Fn(&mut S, &mut Act)>> {
+    pub(super) fn shortcut_action(&self, ev: &KeyEvent) -> Option<Handler> {
         self.shortcuts.as_ref()?.action_for(ev)
     }
 

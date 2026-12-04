@@ -5,22 +5,35 @@
 
 #![cfg(not(target_family = "wasm"))]
 
+use std::sync::{Mutex, MutexGuard};
+
 use weft_base::{BlendMode, Color, Radii, Rect, Size, Transform};
 use weft_gfx::{Cmd, DisplayList, Layer, Paint, Renderer};
 use weft_text::FontSystem;
 
 const SIZE: (u32, u32) = (320, 240);
 
+/// Serializes calls into the shared headless wgpu device/queue across parallel test threads.
+///
+/// Each test keeps its own independent render target, `Renderer`, `FontSystem`, and memory
+/// assertions while avoiding Mesa/lavapipe software-Vulkan multithreaded queue/teardown races
+/// (`vkCreateGraphicsPipelines` / `vkQueueSubmit` / `vkDestroyImage` on the same `VkDevice`).
+fn gpu_lock() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 struct Rig {
     device: &'static wgpu::Device,
     queue: &'static wgpu::Queue,
-    texture: wgpu::Texture,
-    target: wgpu::TextureView,
+    texture: Option<wgpu::Texture>,
+    target: Option<wgpu::TextureView>,
     fonts: FontSystem,
-    renderer: Renderer,
+    renderer: Option<Renderer>,
 }
 
 fn rig() -> Option<Rig> {
+    let _guard = gpu_lock();
     let (device, queue) = match weft_platform::shared_headless_device() {
         Ok(parts) => parts,
         Err(reason) if reason.starts_with("no GPU adapter:") => {
@@ -49,11 +62,24 @@ fn rig() -> Option<Rig> {
     Some(Rig {
         device,
         queue,
-        texture,
-        target,
+        texture: Some(texture),
+        target: Some(target),
         fonts: FontSystem::new(),
-        renderer,
+        renderer: Some(renderer),
     })
+}
+
+impl Drop for Rig {
+    fn drop(&mut self) {
+        let _guard = gpu_lock();
+        if let Some(r) = self.renderer.as_mut() {
+            r.release();
+        }
+        self.target = None;
+        self.texture = None;
+        self.renderer = None;
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+    }
 }
 
 fn rect(x: f32, color: Color) -> Cmd {
@@ -98,13 +124,29 @@ fn layered(x: f32) -> DisplayList {
 }
 
 impl Rig {
+    fn renderer(&self) -> &Renderer {
+        self.renderer.as_ref().expect("rig renderer")
+    }
+
+    fn trim_idle(&mut self) {
+        let _guard = gpu_lock();
+        self.renderer.as_mut().expect("rig renderer").trim_idle();
+    }
+
+    fn release(&mut self) {
+        let _guard = gpu_lock();
+        self.renderer.as_mut().expect("rig renderer").release();
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+    }
+
     fn draw(&mut self, l: &DisplayList) -> weft_gfx::FrameStats {
-        self.renderer.render(
+        let _guard = gpu_lock();
+        self.renderer.as_mut().expect("rig renderer").render(
             self.device,
             self.queue,
             &mut self.fonts,
             l,
-            &self.target,
+            self.target.as_ref().expect("rig target"),
             SIZE.0,
             SIZE.1,
         )
@@ -112,6 +154,7 @@ impl Rig {
 
     /// The pixels of the target as the frames so far left them.
     fn shown(&self) -> Vec<u8> {
+        let _guard = gpu_lock();
         let row = SIZE.0 * 4;
         let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("test readback"),
@@ -124,7 +167,7 @@ impl Rig {
             .create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
-                texture: &self.texture,
+                texture: self.texture.as_ref().expect("rig texture"),
                 mip_level: 0,
                 origin: wgpu::Origin3d::ZERO,
                 aspect: wgpu::TextureAspect::All,
@@ -158,7 +201,10 @@ impl Rig {
     }
 
     fn picture(&mut self, l: &DisplayList) -> Vec<u8> {
+        let _guard = gpu_lock();
         self.renderer
+            .as_mut()
+            .expect("rig renderer")
             .render_to_image(self.device, self.queue, &mut self.fonts, l)
             .data
     }
@@ -168,14 +214,14 @@ impl Rig {
 fn an_idle_trim_gives_back_the_layer_textures_but_not_the_frame() {
     let Some(mut rig) = rig() else { return };
     rig.draw(&layered(10.0));
-    let busy = rig.renderer.usage();
+    let busy = rig.renderer().usage();
     assert!(
         busy.pool_textures >= 2,
         "the frame and the layer's texture are held: {busy:?}"
     );
 
-    rig.renderer.trim_idle();
-    let idle = rig.renderer.usage();
+    rig.trim_idle();
+    let idle = rig.renderer().usage();
     assert_eq!(
         idle.pool_textures, 1,
         "only the retained frame is kept: {idle:?}"
@@ -187,19 +233,19 @@ fn an_idle_trim_gives_back_the_layer_textures_but_not_the_frame() {
     let stats = rig.draw(&layered(40.0));
     assert!(stats.draw_calls > 0 && stats.damage.is_some());
     assert_eq!(rig.picture(&layered(40.0)), want);
-    let after = rig.renderer.usage();
+    let after = rig.renderer().usage();
     assert!(after.pool_textures >= 2, "made again: {after:?}");
 }
 
 #[test]
 fn a_trim_before_any_frame_and_twice_in_a_row_is_harmless() {
     let Some(mut rig) = rig() else { return };
-    rig.renderer.trim_idle();
-    rig.renderer.trim_idle();
+    rig.trim_idle();
+    rig.trim_idle();
     rig.draw(&flat(10.0));
-    rig.renderer.trim_idle();
-    rig.renderer.trim_idle();
-    assert_eq!(rig.renderer.usage().pool_textures, 1);
+    rig.trim_idle();
+    rig.trim_idle();
+    assert_eq!(rig.renderer().usage().pool_textures, 1);
     rig.draw(&flat(50.0));
 }
 
@@ -246,9 +292,9 @@ fn changes_far_apart_are_drawn_in_their_own_rectangles_and_leave_the_picture_who
 fn giving_back_everything_a_hidden_window_holds_leaves_nothing_and_the_frame_after_is_whole() {
     let Some(mut rig) = rig() else { return };
     rig.draw(&layered(10.0));
-    assert!(rig.renderer.usage().pool_textures >= 2);
-    rig.renderer.release();
-    let held = rig.renderer.usage();
+    assert!(rig.renderer().usage().pool_textures >= 2);
+    rig.release();
+    let held = rig.renderer().usage();
     assert_eq!(
         weft_gfx::GpuUse {
             buffer_bytes: 0,
@@ -297,14 +343,14 @@ fn everything(fonts: &mut FontSystem) -> DisplayList {
 #[test]
 fn the_usage_counts_the_atlas_the_pictures_the_layers_and_the_buffers_each_by_its_bytes() {
     let Some(mut rig) = rig() else { return };
-    let empty = rig.renderer.usage();
+    let empty = rig.renderer().usage();
     assert_eq!(
         (empty.atlas_bytes, empty.image_bytes, empty.pool_bytes),
         (0, 0, 0)
     );
     let l = everything(&mut rig.fonts);
     rig.draw(&l);
-    let used = rig.renderer.usage();
+    let used = rig.renderer().usage();
     assert!(used.atlas_pages >= 1, "{used:?}");
     // A page of glyphs is 1024 x 1024, one byte a pixel for coverage, four for colour.
     assert!(
@@ -320,11 +366,38 @@ fn the_usage_counts_the_atlas_the_pictures_the_layers_and_the_buffers_each_by_it
     assert!(used.buffer_bytes > 0, "{used:?}");
 
     // Giving everything back leaves the buffers, which are kept for the next frame.
-    rig.renderer.release();
-    let after = rig.renderer.usage();
+    rig.release();
+    let after = rig.renderer().usage();
     assert_eq!(
         (after.atlas_bytes, after.image_bytes, after.pool_bytes),
         (0, 0, 0)
     );
     assert_eq!(after.buffer_bytes, used.buffer_bytes);
+}
+
+#[test]
+fn concurrent_rigs_draw_trim_and_release_safely() {
+    let handles: Vec<_> = (0..4)
+        .map(|worker| {
+            std::thread::spawn(move || {
+                let Some(mut rig) = rig() else { return };
+                let x = 10.0 + worker as f32 * 15.0;
+                let frame = layered(x);
+                let expected = rig.picture(&frame);
+                rig.draw(&frame);
+                assert_eq!(rig.shown(), expected);
+                rig.trim_idle();
+                assert_eq!(rig.renderer().usage().pool_textures, 1);
+                let moved = layered(x + 20.0);
+                let expected_moved = rig.picture(&moved);
+                rig.draw(&moved);
+                assert_eq!(rig.shown(), expected_moved);
+                rig.release();
+                assert_eq!(rig.renderer().usage().pool_bytes, 0);
+            })
+        })
+        .collect();
+    for h in handles {
+        h.join().expect("worker thread panicked");
+    }
 }

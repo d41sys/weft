@@ -1,15 +1,17 @@
 //! A way in for other threads: a closure sent from any thread is run on the main thread, with
 //! the state, at the next turn of the runtime, and the window is woken to take it.
 
+use std::marker::PhantomData;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use weft_platform::Waker;
 
 use crate::act::Act;
+use crate::el::{AnyState, downcast_mut};
 use crate::files::FileChoice;
 
 /// What was sent: it runs with the state and the window, like a handler.
-pub(crate) type Job<S> = Box<dyn FnOnce(&mut S, &mut Act) + Send>;
+pub(crate) type Job = Box<dyn FnOnce(&mut AnyState, &mut Act) + Send>;
 
 /// The answers of file panels, which come from the system's callback on any thread. Apart from
 /// `Shared` so that a panel's callback holds no state type.
@@ -53,8 +55,8 @@ impl Choices {
 }
 
 /// What the runtime and its proxies share.
-pub(crate) struct Shared<S> {
-    queue: Mutex<Vec<Job<S>>>,
+pub(crate) struct Shared {
+    queue: Mutex<Vec<Job>>,
     /// Wakes the window's event loop; none until there is a window.
     waker: Mutex<Option<Waker>>,
 }
@@ -64,8 +66,8 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-impl<S> Shared<S> {
-    pub(crate) fn new() -> Shared<S> {
+impl Shared {
+    pub(crate) fn new() -> Shared {
         Shared {
             queue: Mutex::new(Vec::new()),
             waker: Mutex::new(None),
@@ -78,7 +80,7 @@ impl<S> Shared<S> {
     }
 
     /// Takes everything that waits, in the order it was sent.
-    pub(crate) fn take(&self) -> Vec<Job<S>> {
+    pub(crate) fn take(&self) -> Vec<Job> {
         std::mem::take(&mut *lock(&self.queue))
     }
 
@@ -117,22 +119,29 @@ impl<S> Shared<S> {
 /// assert_eq!(rt.state().0, [0, 1, 2]);
 /// ```
 pub struct Proxy<S> {
-    shared: Arc<Shared<S>>,
+    shared: Arc<Shared>,
+    _state: PhantomData<fn(&mut S)>,
 }
 
 impl<S> Clone for Proxy<S> {
     fn clone(&self) -> Self {
         Proxy {
             shared: Arc::clone(&self.shared),
+            _state: PhantomData,
         }
     }
 }
 
 impl<S> Proxy<S> {
-    pub(crate) fn new(shared: Arc<Shared<S>>) -> Proxy<S> {
-        Proxy { shared }
+    pub(crate) fn new(shared: Arc<Shared>) -> Proxy<S> {
+        Proxy {
+            shared,
+            _state: PhantomData,
+        }
     }
+}
 
+impl<S: 'static> Proxy<S> {
     /// Queues `f` to run on the main thread with the state and an `Act`, as a handler does,
     /// and wakes the window. Closures run in the order they were sent, all that came in
     /// since the last turn before the view runs again; nothing is polled, and a runtime that
@@ -141,7 +150,7 @@ impl<S> Proxy<S> {
         let first = {
             let mut queue = lock(&self.shared.queue);
             let first = queue.is_empty();
-            queue.push(Box::new(f));
+            queue.push(Box::new(move |s, a| f(downcast_mut::<S>(s), a)));
             first
         };
         // One wake covers what is sent before the turn that takes it.

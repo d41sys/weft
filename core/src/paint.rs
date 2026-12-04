@@ -1,16 +1,18 @@
 //! Turns placed nodes into a display list for the drawing crate.
 
+use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
-use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint};
+use weft_gfx::{BorderKind, Cmd, DisplayList, Layer, Paint, PathFill, PathStroke};
 
 use crate::el::Gradient;
 use crate::field::{CARET_WIDTH, FieldState, Part};
 use crate::icon::{self, IconCache};
-use crate::keep::{Node, stack};
+use crate::keep::{self, Node, PaintCache, stack};
 use crate::rich;
 use crate::scroll::{self, Axis};
+use crate::shaping::Stats;
 use crate::theme::Theme;
 
 /// What text is drawn in when an element names no colour, and what the window is cleared to.
@@ -23,12 +25,12 @@ fn ink(dark: bool) -> Color {
 }
 
 /// The colour of a text node's text.
-pub(crate) fn text_color<S>(n: &Node<S>, dark: bool) -> Color {
+pub(crate) fn text_color(n: &Node, dark: bool) -> Color {
     n.props.color.unwrap_or_else(|| ink(dark))
 }
 
 /// The fill the node's state asks for: its own, or the hover or pressed one.
-pub(crate) fn fill_target<S>(n: &Node<S>, disabled: bool) -> Option<Color> {
+pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     let p = &n.props;
     if disabled {
         p.fill
@@ -55,7 +57,7 @@ struct Look {
     trim: (f32, f32),
 }
 
-fn look<S>(n: &Node<S>, dark: bool, disabled: bool) -> Look {
+fn look(n: &Node, dark: bool, disabled: bool) -> Look {
     let (rect, xf) = n.base_shape();
     let p = &n.props;
     match &n.anim {
@@ -120,6 +122,192 @@ struct Ctx<'a> {
     /// The person asked for less transparency: a box that blurs what is behind it is an opaque
     /// colour instead.
     opaque: bool,
+    /// Fingerprint of theme, scale, and backdrop for subtree paint-cache validation.
+    env_hash: u64,
+}
+
+fn hash_color(h: &mut std::collections::hash_map::DefaultHasher, c: Color) {
+    c.r.to_bits().hash(h);
+    c.g.to_bits().hash(h);
+    c.b.to_bits().hash(h);
+    c.a.to_bits().hash(h);
+}
+
+fn env_hash(theme: &Theme, scale: f32, backdrop: Backdrop) -> u64 {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    theme.scheme.is_dark().hash(&mut h);
+    let c = &theme.colors;
+    for col in [
+        c.page,
+        c.raised,
+        c.sunken,
+        c.overlay,
+        c.text_strong,
+        c.text_body,
+        c.text_muted,
+        c.text_faint,
+        c.on_accent,
+        c.line,
+        c.line_strong,
+        c.accent,
+        c.accent_hover,
+        c.danger,
+        c.warning,
+        c.success,
+        c.focus_ring,
+        c.selection,
+        c.misspelled,
+    ] {
+        hash_color(&mut h, col);
+    }
+    scale.to_bits().hash(&mut h);
+    backdrop.system.hash(&mut h);
+    backdrop.opaque.hash(&mut h);
+    std::mem::discriminant(&backdrop.window).hash(&mut h);
+    h.finish()
+}
+
+fn translate_paint(paint: &Paint, dx: f32, dy: f32) -> Paint {
+    match paint {
+        Paint::Solid(c) => Paint::Solid(*c),
+        Paint::Linear {
+            start,
+            end,
+            stops,
+            repeat,
+        } => Paint::Linear {
+            start: Point::new(start.x + dx, start.y + dy),
+            end: Point::new(end.x + dx, end.y + dy),
+            stops: Arc::clone(stops),
+            repeat: *repeat,
+        },
+        Paint::Radial {
+            center,
+            radius,
+            stops,
+            repeat,
+        } => Paint::Radial {
+            center: Point::new(center.x + dx, center.y + dy),
+            radius: *radius,
+            stops: Arc::clone(stops),
+            repeat: *repeat,
+        },
+        Paint::Conic {
+            center,
+            start,
+            stops,
+            repeat,
+        } => Paint::Conic {
+            center: Point::new(center.x + dx, center.y + dy),
+            start: *start,
+            stops: Arc::clone(stops),
+            repeat: *repeat,
+        },
+    }
+}
+
+fn push_translated(src: &[Cmd], dx: f32, dy: f32, out: &mut Vec<Cmd>) {
+    out.reserve(src.len());
+    let shift = Transform::translate(dx, dy);
+    for cmd in src {
+        out.push(match cmd {
+            Cmd::Rect { rect, radii, paint } => Cmd::Rect {
+                rect: moved(*rect, dx, dy),
+                radii: *radii,
+                paint: translate_paint(paint, dx, dy),
+            },
+            Cmd::Border {
+                rect,
+                radii,
+                widths,
+                colors,
+                kind,
+            } => Cmd::Border {
+                rect: moved(*rect, dx, dy),
+                radii: *radii,
+                widths: *widths,
+                colors: *colors,
+                kind: *kind,
+            },
+            Cmd::Shadow {
+                rect,
+                radii,
+                offset,
+                blur,
+                spread,
+                color,
+                inset,
+            } => Cmd::Shadow {
+                rect: moved(*rect, dx, dy),
+                radii: *radii,
+                offset: *offset,
+                blur: *blur,
+                spread: *spread,
+                color: *color,
+                inset: *inset,
+            },
+            Cmd::Text {
+                origin,
+                layout,
+                colors,
+            } => Cmd::Text {
+                origin: Point::new(origin.x + dx, origin.y + dy),
+                layout: Arc::clone(layout),
+                colors: Arc::clone(colors),
+            },
+            Cmd::Image {
+                rect,
+                radii,
+                image,
+                opacity,
+                tint,
+                exact,
+            } => Cmd::Image {
+                rect: moved(*rect, dx, dy),
+                radii: *radii,
+                image: Arc::clone(image),
+                opacity: *opacity,
+                tint: *tint,
+                exact: *exact,
+            },
+            Cmd::Path {
+                path,
+                transform,
+                fill,
+                stroke,
+            } => Cmd::Path {
+                path: Arc::clone(path),
+                transform: transform.then(&shift),
+                fill: fill.as_ref().map(|f| PathFill {
+                    paint: translate_paint(&f.paint, dx, dy),
+                    rule: f.rule,
+                }),
+                stroke: stroke.as_ref().map(|s| PathStroke {
+                    paint: translate_paint(&s.paint, dx, dy),
+                    stroke: s.stroke.clone(),
+                }),
+            },
+            Cmd::PushClip { rect, radii } => Cmd::PushClip {
+                rect: moved(*rect, dx, dy),
+                radii: *radii,
+            },
+            Cmd::PopClip => Cmd::PopClip,
+            Cmd::PushPathClip {
+                path,
+                transform,
+                rule,
+                invert,
+            } => Cmd::PushPathClip {
+                path: Arc::clone(path),
+                transform: transform.then(&shift),
+                rule: *rule,
+                invert: *invert,
+            },
+            Cmd::PopPathClip => Cmd::PopPathClip,
+            Cmd::PushLayer(l) => Cmd::PushLayer(l.clone()),
+            Cmd::PopLayer => Cmd::PopLayer,
+        });
+    }
 }
 
 /// What is behind the window: the system's materials, and the one under all of it.
@@ -145,8 +333,8 @@ fn material_fill(theme: &Theme, material: weft_platform::Material) -> Color {
     }
 }
 
-pub(crate) fn display_list<S>(
-    nodes: &[Node<S>],
+pub(crate) fn display_list(
+    nodes: &mut [Node],
     size: Size,
     scale: f32,
     theme: &Theme,
@@ -154,8 +342,15 @@ pub(crate) fn display_list<S>(
     focus: Option<usize>,
     backdrop: Backdrop,
     icons: &mut IconCache,
+    stats: &mut Stats,
 ) -> DisplayList {
     let dark = theme.scheme.is_dark();
+    if let Some(r) = ring {
+        keep::invalidate_paint(nodes, r);
+    }
+    if let Some(f) = focus {
+        keep::invalidate_paint(nodes, f);
+    }
     let ctx = Ctx {
         theme,
         dark,
@@ -164,6 +359,7 @@ pub(crate) fn display_list<S>(
         scale,
         system_materials: backdrop.system,
         opaque: backdrop.opaque,
+        env_hash: env_hash(theme, scale, backdrop),
     };
     let mut cmds = Vec::new();
     let mut clear = paper(dark);
@@ -176,19 +372,19 @@ pub(crate) fn display_list<S>(
         }
     }
     if !nodes.is_empty() {
-        node(nodes, 0, &ctx, false, (0.0, 0.0), icons, &mut cmds);
+        node(nodes, 0, &ctx, false, (0.0, 0.0), icons, stats, &mut cmds);
         // The overlays are drawn over all of it, where they are in the window and not where they
         // were written, the one later in the tree over the one before it.
         for i in 1..nodes.len() {
             if nodes[i].props.overlay.is_some() {
-                node(nodes, i, &ctx, false, (0.0, 0.0), icons, &mut cmds);
+                node(nodes, i, &ctx, false, (0.0, 0.0), icons, stats, &mut cmds);
             }
         }
         // What the pointer holds is over all of it, where the pointer has it.
         for i in 1..nodes.len() {
             if nodes[i].lift.is_some() && !nodes[i].leaving {
                 let off = carried_around(nodes, i);
-                node(nodes, i, &ctx, false, off, icons, &mut cmds);
+                node(nodes, i, &ctx, false, off, icons, stats, &mut cmds);
             }
         }
     }
@@ -255,7 +451,7 @@ pub(crate) fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
 
 /// Where the space of node `i`'s parent is in the window: the shifts and the carrying of what
 /// the node is in.
-fn carried_around<S>(nodes: &[Node<S>], i: usize) -> (f64, f64) {
+fn carried_around(nodes: &[Node], i: usize) -> (f64, f64) {
     let mut off = (0.0, 0.0);
     let mut at = nodes[i].parent;
     while let Some(a) = at {
@@ -271,14 +467,7 @@ fn carried_around<S>(nodes: &[Node<S>], i: usize) -> (f64, f64) {
 /// fit, cut off at the box where it is larger or the box has rounded corners. While there is no
 /// picture (it is being decoded, or could not be) the box shows a quiet fill, unless it has a
 /// fill of its own.
-fn picture<S>(
-    n: &Node<S>,
-    inner: Rect,
-    radii: Radii,
-    filled: bool,
-    ctx: &Ctx,
-    cmds: &mut Vec<Cmd>,
-) {
+fn picture(n: &Node, inner: Rect, radii: Radii, filled: bool, ctx: &Ctx, cmds: &mut Vec<Cmd>) {
     let Some(spec) = n.props.image.as_deref() else {
         return;
     };
@@ -327,8 +516,8 @@ fn picture<S>(
 
 /// The frame of a `video` in `inner`, placed by the video's fit and cut off at the box where it
 /// is larger or the box has rounded corners.
-fn video_frame<S>(
-    n: &Node<S>,
+fn video_frame(
+    n: &Node,
     frame: &Arc<weft_gfx::ImageData>,
     inner: Rect,
     radii: Radii,
@@ -381,7 +570,7 @@ fn grip(rect: Rect, color: Color, cmds: &mut Vec<Cmd>) {
 }
 /// The area everything the node draws can touch, in its own space: its box, its shadow and
 /// its descendants, each where its own transform and its parent's shift put it.
-fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
+fn visual_bounds(nodes: &[Node], i: usize) -> Rect {
     let n = &nodes[i];
     let (rect, _) = n.shape();
     let mut r = rect;
@@ -418,33 +607,82 @@ fn visual_bounds<S>(nodes: &[Node<S>], i: usize) -> Rect {
 
 /// `off` is where this node's space is in the space of the layer it is drawn in: the shifts of
 /// what is around it. A layer carries its node's `off` in its transform, so inside it is zero.
-fn node<S>(
-    nodes: &[Node<S>],
+/// Returns `true` when this subtree contains dynamic state (animations, focus, scroll, fields,
+/// video, overlays, selection, find, lists) and therefore must not be cached at an ancestor.
+fn node(
+    nodes: &mut [Node],
     i: usize,
     ctx: &Ctx,
     disabled: bool,
     off: (f64, f64),
     icons: &mut IconCache,
+    stats: &mut Stats,
     cmds: &mut Vec<Cmd>,
-) {
+) -> bool {
+    let mut dynamic = {
+        let n = &nodes[i];
+        let p = &n.props;
+        let own_dynamic = n.anim.is_some()
+            || n.ease.is_some()
+            || n.field.is_some()
+            || matches!(p.part, Part::Text | Part::Placeholder)
+            || n.video.is_some()
+            || n.scroll.is_some()
+            || p.list.is_some()
+            || n.lift.is_some()
+            || n.nudge != 0.0
+            || p.overlay.is_some()
+            || p.reveal
+            || p.animate.is_some()
+            || p.enter.is_some()
+            || p.exit.is_some()
+            || p.ease_height.is_some()
+            || ctx.ring == Some(i)
+            || ctx.focus == Some(i)
+            || n.selected.is_some()
+            || !n.found.is_empty();
+        if !own_dynamic
+            && let Some(cache) = n.paint.as_deref()
+            && cache.env_hash == ctx.env_hash
+            && cache.node_index == i
+            && cache.disabled == disabled
+            && cache.hovered == n.hovered
+            && cache.pressed == n.pressed
+        {
+            if cache.off == off {
+                cmds.extend_from_slice(&cache.cmds);
+                stats.paint_reused += 1;
+                return false;
+            } else if !cache.has_layer {
+                let dx = (off.0 - cache.off.0) as f32;
+                let dy = (off.1 - cache.off.1) as f32;
+                push_translated(&cache.cmds, dx, dy, cmds);
+                stats.paint_reused += 1;
+                return false;
+            }
+        }
+        own_dynamic
+    };
+
+    let start = cmds.len();
     let n = &nodes[i];
     let p = &n.props;
-    let disabled = disabled || p.disabled;
-    let look = look(n, ctx.dark, disabled);
+    let child_disabled = disabled || p.disabled;
+    let look = look(n, ctx.dark, child_disabled);
     // Where the pointer has the node, or the scrolling keeps it, carries what it draws.
     let (cx, cy) = n.carried();
-    let off = (off.0 + f64::from(cx), off.1 + f64::from(cy));
+    let eff_off = (off.0 + f64::from(cx), off.1 + f64::from(cy));
     let layer = look.opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
-    let here = if layer { (0.0, 0.0) } else { off };
+    let here = if layer { (0.0, 0.0) } else { eff_off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
     let rect = moved(look.rect, dx, dy);
     let radii = corners(look.radius).clamp_to(rect.size());
     // Where the layer is in its parent: the node's own transform and where what it is in is.
-    let xf = if off == (0.0, 0.0) {
+    let xf = if eff_off == (0.0, 0.0) {
         look.xf
     } else {
         look.xf
-            .then(&Transform::translate(off.0 as f32, off.1 as f32))
+            .then(&Transform::translate(eff_off.0 as f32, eff_off.1 as f32))
     };
     if let Some(material) = p.material {
         if ctx.system_materials {
@@ -621,7 +859,7 @@ fn node<S>(
             if p.part == Part::Placeholder {
                 ink = ctx.theme.colors.text_muted;
             }
-            if disabled {
+            if child_disabled {
                 ink = ink.with_alpha(ink.a * 0.5);
             }
         }
@@ -697,26 +935,42 @@ fn node<S>(
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);
     }
     let inner = (here.0 + n.shift.0, here.1 + n.shift.1);
+    let clips = n.clips();
+    let has_clip_path = p.clip_path.is_some();
+    let has_scroll = n.scroll.is_some();
+    let hovered = n.hovered;
+    let pressed = n.pressed;
     // What is kept at the top of a scroll view is drawn after what passes under it, and a
     // z-index puts a child over or under its siblings; what the pointer holds is drawn last
     // of all, elsewhere.
-    for &c in stack(nodes, i).iter() {
-        if nodes[c].props.overlay.is_none() && nodes[c].lift.is_none() {
-            node(nodes, c, ctx, disabled, inner, icons, cmds);
+    let order: Vec<usize> = stack(nodes, i).into_owned();
+    for &c in &order {
+        if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
+            // An overlay or lifted child is skipped here and painted in the top-level pass.
+            dynamic = true;
+            continue;
         }
+        dynamic |= node(nodes, c, ctx, child_disabled, inner, icons, stats, cmds);
     }
-    if let Some(sc) = &n.scroll {
-        bars(rect, sc, p.scroll, &ctx.theme.scrollbar, n.rtl, cmds);
+    if has_scroll && let Some(sc) = &nodes[i].scroll {
+        bars(
+            rect,
+            sc,
+            nodes[i].props.scroll,
+            &ctx.theme.scrollbar,
+            nodes[i].rtl,
+            cmds,
+        );
     }
-    if n.clips() {
+    if clips {
         cmds.push(Cmd::PopClip);
     }
-    if p.clip_path.is_some() {
+    if has_clip_path {
         cmds.push(Cmd::PopPathClip);
     }
-    if ctx.ring == Some(i) && !p.field.as_deref().is_some_and(|f| f.plain) {
-        let color = p.focus_ring.unwrap_or_else(|| {
-            if p.field.is_some() {
+    if ctx.ring == Some(i) && !nodes[i].props.field.as_deref().is_some_and(|f| f.plain) {
+        let color = nodes[i].props.focus_ring.unwrap_or_else(|| {
+            if nodes[i].props.field.is_some() {
                 ctx.theme.colors.focus_ring
             } else {
                 ring_color()
@@ -738,11 +992,11 @@ fn node<S>(
                 kind: BorderKind::Solid,
             });
         };
-        if n.frags.is_empty() {
+        if nodes[i].frags.is_empty() {
             draw(rect, RING_OFFSET, look.radius);
         } else {
             // A link that wraps has a ring around each of its pieces.
-            for f in &n.frags {
+            for f in &nodes[i].frags {
                 draw(moved(*f, dx, dy), FRAGMENT_RING_OFFSET, [2.0; 4]);
             }
         }
@@ -750,6 +1004,29 @@ fn node<S>(
     if layer {
         cmds.push(Cmd::PopLayer);
     }
+    if !dynamic && cmds.len() > start {
+        let has_layer = cmds[start..].iter().any(|c| matches!(c, Cmd::PushLayer(_)));
+        // Free redundant caches on unkeyed/non-memo children once absorbed by this parent so
+        // deep static subtrees hold ~1x command memory rather than duplicating at every level.
+        for &c in &order {
+            if nodes[c].props.key.is_none() && nodes[c].memo_version.is_none() {
+                nodes[c].paint = None;
+            }
+        }
+        nodes[i].paint = Some(Box::new(PaintCache {
+            cmds: cmds[start..].to_vec(),
+            env_hash: ctx.env_hash,
+            node_index: i,
+            disabled,
+            hovered,
+            pressed,
+            off,
+            has_layer,
+        }));
+    } else if dynamic {
+        nodes[i].paint = None;
+    }
+    dynamic
 }
 
 /// The overlay bars of a scroll view drawn in `rect`: a track while the pointer is over a bar,
@@ -794,7 +1071,7 @@ fn bars(
 }
 
 /// The field a text node is the text of, and what it holds.
-fn field_of<S>(nodes: &[Node<S>], i: usize) -> Option<(usize, &FieldState)> {
+fn field_of(nodes: &[Node], i: usize) -> Option<(usize, &FieldState)> {
     let n = &nodes[i];
     if !matches!(n.props.part, Part::Text | Part::Placeholder) {
         return None;

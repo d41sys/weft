@@ -185,7 +185,7 @@ pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{MenuItem, SelectOption, context_menu, menu, select};
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};
-pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime};
+pub use runtime::{AppRequest, FindStatus, FoundMatch, HotKeyId, Memory, Runtime, RuntimeCore};
 pub use scroll::{ScrollState, WheelSettings};
 pub use select::CopySep;
 pub use shaping::Stats;
@@ -214,7 +214,7 @@ pub use weft_platform::{
     Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions,
     WindowPlace,
 };
-pub use weft_platform::{CountingAlloc, Dragged, HeapUse, heap_use};
+pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use, process_memory};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
 pub use weft_text::{FontFeatures, Ligatures, SmallCaps};
 pub use window::Window;
@@ -223,116 +223,116 @@ pub use zoom::{ZoomView, picture_view};
 use weft_platform::Scene;
 use weft_text::FontSystem;
 
-impl<S: 'static> Scene for Runtime<S> {
+impl Scene for RuntimeCore {
     fn resize(&mut self, size: Size, scale: f32) {
-        Runtime::resize(self, (size.w, size.h), scale);
+        RuntimeCore::resize(self, (size.w, size.h), scale);
     }
 
     fn set_dark(&mut self, dark: bool) {
-        Runtime::set_dark(self, dark);
+        RuntimeCore::set_dark(self, dark);
     }
 
     fn set_reduced_motion(&mut self, reduced: bool) {
-        Runtime::set_reduced_motion(self, reduced);
+        RuntimeCore::set_reduced_motion(self, reduced);
     }
 
     fn set_locales(&mut self, locales: &[String]) {
-        Runtime::set_system_locales(self, locales.to_vec());
+        RuntimeCore::set_system_locales(self, locales.to_vec());
     }
 
     fn set_hidden(&mut self, hidden: bool) {
-        Runtime::set_hidden(self, hidden);
+        RuntimeCore::set_hidden(self, hidden);
     }
 
     fn pointer_move(&mut self, at: Point) {
-        Runtime::pointer_move(self, at.x, at.y);
+        RuntimeCore::pointer_move(self, at.x, at.y);
     }
 
     fn pointer_leave(&mut self) {
-        Runtime::pointer_leave(self);
+        RuntimeCore::pointer_leave(self);
     }
 
     fn pointer_down(&mut self, at: Point, clicks: u8, mods: Mods) {
-        Runtime::pointer_down_with(self, at.x, at.y, clicks, mods);
+        RuntimeCore::pointer_down_with(self, at.x, at.y, clicks, mods);
     }
 
     fn pointer_up(&mut self, at: Point) {
-        Runtime::pointer_up(self, at.x, at.y);
+        RuntimeCore::pointer_up(self, at.x, at.y);
     }
 
     fn context_click(&mut self, at: Point, _mods: Mods) {
-        Runtime::context_click(self, at.x, at.y);
+        RuntimeCore::context_click(self, at.x, at.y);
     }
 
     fn wheel(&mut self, at: Point, dx: f32, dy: f32) {
-        Runtime::wheel(self, at.x, at.y, dx, dy);
+        RuntimeCore::wheel(self, at.x, at.y, dx, dy);
     }
 
     fn wheel_input(&mut self, at: Point, delta: weft_platform::WheelDelta, mods: Mods) {
-        Runtime::wheel_with(self, at, delta, mods);
+        RuntimeCore::wheel_with(self, at, delta, mods);
     }
 
     fn set_system(&mut self, settings: weft_platform::SystemSettings) {
-        Runtime::set_system(self, settings);
+        RuntimeCore::set_system(self, settings);
     }
 
     fn double_click_seconds(&self) -> Option<f32> {
-        Runtime::app_double_click(self)
+        RuntimeCore::app_double_click(self)
     }
 
     fn pacing(&self) -> weft_platform::Pacing {
-        Runtime::pacing(self)
+        RuntimeCore::pacing(self)
     }
 
     fn key_down(&mut self, key: &KeyEvent) {
-        Runtime::key_down(self, key);
+        RuntimeCore::key_down(self, key);
     }
 
     fn gesture(&mut self, event: &GestureEvent) -> bool {
-        Runtime::gesture(self, event)
+        RuntimeCore::gesture(self, event)
     }
 
     fn cursor(&self) -> Cursor {
-        Runtime::cursor(self)
+        RuntimeCore::cursor(self)
     }
 
     fn is_dirty(&self) -> bool {
-        Runtime::is_dirty(self)
+        RuntimeCore::is_dirty(self)
     }
 
     fn is_animating(&self) -> bool {
-        Runtime::is_animating(self)
+        RuntimeCore::is_animating(self)
     }
 
     fn advance(&mut self, seconds: f32) {
-        Runtime::advance(self, seconds);
+        RuntimeCore::advance(self, seconds);
     }
 
     fn frame_delay(&self) -> Option<f32> {
-        Runtime::frame_delay(self)
+        RuntimeCore::frame_delay(self)
     }
 
     fn ime_selected_range(&mut self) -> Option<std::ops::Range<usize>> {
-        Runtime::ime_selected_range(self)
+        RuntimeCore::ime_selected_range(self)
     }
 
     fn ime_marked_range(&mut self) -> Option<std::ops::Range<usize>> {
-        Runtime::ime_marked_range(self)
+        RuntimeCore::ime_marked_range(self)
     }
 
     fn ime_text(
         &mut self,
         range: std::ops::Range<usize>,
     ) -> Option<(String, std::ops::Range<usize>)> {
-        Runtime::ime_text(self, range)
+        RuntimeCore::ime_text(self, range)
     }
 
     fn ime_rect(&mut self, range: std::ops::Range<usize>) -> Option<Rect> {
-        Runtime::ime_rect(self, range)
+        RuntimeCore::ime_rect(self, range)
     }
 
     fn ime_index_at(&mut self, at: Point) -> Option<usize> {
-        Runtime::ime_index_at(self, at)
+        RuntimeCore::ime_index_at(self, at)
     }
 
     fn ime_marked(
@@ -341,27 +341,27 @@ impl<S: 'static> Scene for Runtime<S> {
         selected: std::ops::Range<usize>,
         replace: Option<std::ops::Range<usize>>,
     ) {
-        Runtime::ime_marked(self, text, selected, replace);
+        RuntimeCore::ime_marked(self, text, selected, replace);
     }
 
     fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) {
-        Runtime::ime_insert(self, text, replace);
+        RuntimeCore::ime_insert(self, text, replace);
     }
 
     fn ime_unmark(&mut self) {
-        Runtime::ime_unmark(self);
+        RuntimeCore::ime_unmark(self);
     }
 
     fn ime_command(&mut self, selector: &str) -> bool {
-        Runtime::ime_command(self, selector)
+        RuntimeCore::ime_command(self, selector)
     }
 
     fn ime_cursor_rect(&mut self) -> Option<Rect> {
-        Runtime::ime_cursor_rect(self)
+        RuntimeCore::ime_cursor_rect(self)
     }
 
     fn tree_json(&mut self) -> Option<String> {
-        serde_json::to_string_pretty(&Runtime::tree(self)).ok()
+        serde_json::to_string_pretty(&RuntimeCore::tree(self)).ok()
     }
 
     fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {
@@ -369,40 +369,40 @@ impl<S: 'static> Scene for Runtime<S> {
     }
 
     fn drawn(&mut self, report: weft_platform::DrawReport) {
-        Runtime::frame_drawn(self, report);
+        RuntimeCore::frame_drawn(self, report);
     }
 
     fn finished(&mut self) {
-        Runtime::finish_trace(self);
+        RuntimeCore::finish_trace(self);
     }
 
     fn a11y_set_active(&mut self, active: bool) {
-        Runtime::set_a11y_active(self, active);
+        RuntimeCore::set_a11y_active(self, active);
     }
 
     fn a11y_tree(&mut self) -> Option<accesskit::TreeUpdate> {
-        Some(Runtime::a11y_tree_update(self))
+        Some(RuntimeCore::a11y_tree_update(self))
     }
 
     fn a11y_update(&mut self) -> Option<accesskit::TreeUpdate> {
-        Runtime::a11y_update(self)
+        RuntimeCore::a11y_update(self)
     }
 
     fn a11y_action(&mut self, request: accesskit::ActionRequest) {
-        Runtime::a11y_action(self, request);
+        RuntimeCore::a11y_action(self, request);
     }
 
     fn a11y_delay(&self) -> Option<f32> {
-        Runtime::a11y_delay(self)
+        RuntimeCore::a11y_delay(self)
     }
 
     fn wake_delay(&self) -> Option<f32> {
         [
-            Runtime::spell_delay(self),
-            Runtime::tip_delay(self),
-            Runtime::submenu_delay(self),
-            Runtime::timer_delay(self),
-            Runtime::media_delay(self),
+            RuntimeCore::spell_delay(self),
+            RuntimeCore::tip_delay(self),
+            RuntimeCore::submenu_delay(self),
+            RuntimeCore::timer_delay(self),
+            RuntimeCore::media_delay(self),
         ]
         .into_iter()
         .flatten()
@@ -410,76 +410,76 @@ impl<S: 'static> Scene for Runtime<S> {
     }
 
     fn files_over(&mut self, paths: &[std::path::PathBuf], at: Point) {
-        Runtime::drop_over(self, paths, at.x, at.y);
+        RuntimeCore::drop_over(self, paths, at.x, at.y);
     }
 
     fn files_left(&mut self) {
-        Runtime::drop_leave(self);
+        RuntimeCore::drop_leave(self);
     }
 
     fn files_dropped(&mut self, paths: Vec<std::path::PathBuf>, at: Point) -> bool {
-        Runtime::drop_files(self, paths, at.x, at.y)
+        RuntimeCore::drop_files(self, paths, at.x, at.y)
     }
 
     fn payload_over(&mut self, dragged: &Dragged, at: Point) {
-        Runtime::drop_payload_over(self, dragged, at.x, at.y);
+        RuntimeCore::drop_payload_over(self, dragged, at.x, at.y);
     }
 
     fn payload_dropped(&mut self, dragged: Dragged, at: Point) -> bool {
-        Runtime::drop_payload(self, dragged, at.x, at.y)
+        RuntimeCore::drop_payload(self, dragged, at.x, at.y)
     }
 
     fn drop_action(&self) -> Option<DropAction> {
-        Runtime::drop_action(self)
+        RuntimeCore::drop_action(self)
     }
 
     fn drag_out(&mut self) -> Option<weft_platform::DragOut> {
-        Runtime::take_drag_out(self)
+        RuntimeCore::take_drag_out(self)
     }
 
     fn can_drag_out(&self, at: Point) -> bool {
-        Runtime::can_drag_out(self, at)
+        RuntimeCore::can_drag_out(self, at)
     }
 
     fn touch_drags(&self, at: Point) -> bool {
-        Runtime::touch_drags(self, at)
+        RuntimeCore::touch_drags(self, at)
     }
 
     fn back(&mut self) -> bool {
-        Runtime::back_pressed(self)
+        RuntimeCore::back_pressed(self)
     }
 
     fn forward(&mut self) -> bool {
-        Runtime::forward_pressed(self)
+        RuntimeCore::forward_pressed(self)
     }
 
     fn drag_out_at(&mut self, at: Point) -> Option<weft_platform::DragOut> {
-        Runtime::drag_out_at(self, at)
+        RuntimeCore::drag_out_at(self, at)
     }
 
     fn attach(&mut self, waker: weft_platform::Waker) {
-        Runtime::set_waker(self, waker);
+        RuntimeCore::set_waker(self, waker);
     }
 
     fn attach_windows(&mut self, windows: weft_platform::Windows) {
-        Runtime::set_windows(self, windows);
+        RuntimeCore::set_windows(self, windows);
     }
 
     fn closed(&mut self) {
-        Runtime::was_closed(self);
+        RuntimeCore::was_closed(self);
     }
 
     fn poll(&mut self) {
         self.run_proxied();
-        Runtime::finish_spelling(self);
+        RuntimeCore::finish_spelling(self);
     }
 
     fn window_options(&self) -> weft_platform::WindowOptions {
-        Runtime::window_options(self).clone()
+        RuntimeCore::window_options(self).clone()
     }
 
     fn appearance(&self) -> Option<bool> {
-        match Runtime::scheme_choice(self) {
+        match RuntimeCore::scheme_choice(self) {
             SchemeChoice::System => None,
             SchemeChoice::Light => Some(false),
             SchemeChoice::Dark => Some(true),
@@ -487,11 +487,11 @@ impl<S: 'static> Scene for Runtime<S> {
     }
 
     fn focus_changed(&mut self, focused: bool) {
-        Runtime::window_focus(self, focused);
+        RuntimeCore::window_focus(self, focused);
     }
 
     fn lifetime(&self) -> weft_platform::Lifetime {
-        if Runtime::keeps_running(self) {
+        if RuntimeCore::keeps_running(self) {
             weft_platform::Lifetime::KeepRunning
         } else {
             weft_platform::Lifetime::QuitWithLastWindow
@@ -499,63 +499,305 @@ impl<S: 'static> Scene for Runtime<S> {
     }
 
     fn app_menu(&mut self) -> Option<weft_platform::MenuBar> {
-        Runtime::take_menu_bar(self)
+        RuntimeCore::take_menu_bar(self)
     }
 
     fn tray(&mut self) -> Option<weft_platform::Tray> {
-        Runtime::take_tray(self)
+        RuntimeCore::take_tray(self)
     }
 
     fn menu_chosen(&mut self, id: u32) {
-        Runtime::menu_chosen(self, id);
+        RuntimeCore::menu_chosen(self, id);
     }
 
     fn shortcut_chosen(&mut self, chord: &KeyEvent) -> bool {
-        Runtime::shortcut_chosen(self, chord)
+        RuntimeCore::shortcut_chosen(self, chord)
     }
 
     fn edit(&mut self, command: EditCommand) -> bool {
-        Runtime::edit(self, command)
+        RuntimeCore::edit(self, command)
     }
 
     fn can_edit(&mut self, command: EditCommand) -> bool {
-        Runtime::can_edit(self, command)
+        RuntimeCore::can_edit(self, command)
     }
 
     fn add_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
-        Runtime::register_font(self, data)
+        RuntimeCore::register_font(self, data)
     }
 
     fn close_requested(&mut self) -> bool {
-        Runtime::request_close(self)
+        RuntimeCore::request_close(self)
     }
 
     fn quit_requested(&mut self, reason: weft_platform::QuitReason) -> bool {
-        Runtime::request_quit(self, reason)
+        RuntimeCore::request_quit(self, reason)
     }
 
     fn drag_region_at(&mut self, at: Point) -> bool {
-        Runtime::titlebar_at(self, at)
+        RuntimeCore::titlebar_at(self, at)
     }
 
     fn limits(&self) -> weft_platform::Limits {
-        Runtime::window_options(self).limits
+        RuntimeCore::window_options(self).limits
     }
 
     fn materials(&mut self) -> Vec<weft_platform::MaterialRegion> {
-        Runtime::material_regions(self)
+        RuntimeCore::material_regions(self)
     }
 
     fn set_materials(&mut self, available: bool, reduced: bool) {
-        Runtime::set_materials(self, available, reduced);
+        RuntimeCore::set_materials(self, available, reduced);
     }
 
     fn window_info(&mut self, info: weft_platform::WindowInfo) {
-        Runtime::set_window_info(self, info);
+        RuntimeCore::set_window_info(self, info);
     }
 
     fn dock_menu(&mut self) -> Option<weft_platform::Menu> {
-        Runtime::take_dock_menu(self)
+        RuntimeCore::take_dock_menu(self)
+    }
+}
+
+impl<S: 'static> Scene for Runtime<S> {
+    fn resize(&mut self, size: Size, scale: f32) {
+        self.core.resize((size.w, size.h), scale);
+    }
+    fn set_dark(&mut self, dark: bool) {
+        self.core.set_dark(dark);
+    }
+    fn set_reduced_motion(&mut self, reduced: bool) {
+        self.core.set_reduced_motion(reduced);
+    }
+    fn set_locales(&mut self, locales: &[String]) {
+        self.core.set_system_locales(locales.to_vec());
+    }
+    fn set_hidden(&mut self, hidden: bool) {
+        self.core.set_hidden(hidden);
+    }
+    fn pointer_move(&mut self, at: Point) {
+        self.core.pointer_move(at.x, at.y);
+    }
+    fn pointer_leave(&mut self) {
+        self.core.pointer_leave();
+    }
+    fn pointer_down(&mut self, at: Point, clicks: u8, mods: Mods) {
+        self.core.pointer_down_with(at.x, at.y, clicks, mods);
+    }
+    fn pointer_up(&mut self, at: Point) {
+        self.core.pointer_up(at.x, at.y);
+    }
+    fn context_click(&mut self, at: Point, mods: Mods) {
+        Scene::context_click(&mut self.core, at, mods);
+    }
+    fn wheel(&mut self, at: Point, dx: f32, dy: f32) {
+        self.core.wheel(at.x, at.y, dx, dy);
+    }
+    fn wheel_input(&mut self, at: Point, delta: weft_platform::WheelDelta, mods: Mods) {
+        self.core.wheel_with(at, delta, mods);
+    }
+    fn set_system(&mut self, settings: weft_platform::SystemSettings) {
+        self.core.set_system(settings);
+    }
+    fn double_click_seconds(&self) -> Option<f32> {
+        Scene::double_click_seconds(&self.core)
+    }
+    fn pacing(&self) -> weft_platform::Pacing {
+        Scene::pacing(&self.core)
+    }
+    fn key_down(&mut self, key: &KeyEvent) {
+        self.core.key_down(key);
+    }
+    fn gesture(&mut self, event: &GestureEvent) -> bool {
+        self.core.gesture(event)
+    }
+    fn cursor(&self) -> Cursor {
+        self.core.cursor()
+    }
+    fn is_dirty(&self) -> bool {
+        self.core.is_dirty()
+    }
+    fn is_animating(&self) -> bool {
+        self.core.is_animating()
+    }
+    fn advance(&mut self, seconds: f32) {
+        self.core.advance(seconds);
+    }
+    fn frame_delay(&self) -> Option<f32> {
+        self.core.frame_delay()
+    }
+    fn ime_selected_range(&mut self) -> Option<std::ops::Range<usize>> {
+        self.core.ime_selected_range()
+    }
+    fn ime_marked_range(&mut self) -> Option<std::ops::Range<usize>> {
+        self.core.ime_marked_range()
+    }
+    fn ime_text(
+        &mut self,
+        range: std::ops::Range<usize>,
+    ) -> Option<(String, std::ops::Range<usize>)> {
+        self.core.ime_text(range)
+    }
+    fn ime_rect(&mut self, range: std::ops::Range<usize>) -> Option<Rect> {
+        self.core.ime_rect(range)
+    }
+    fn ime_index_at(&mut self, at: Point) -> Option<usize> {
+        self.core.ime_index_at(at)
+    }
+    fn ime_marked(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+    ) {
+        self.core.ime_marked(text, selected, replace);
+    }
+    fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) {
+        self.core.ime_insert(text, replace);
+    }
+    fn ime_unmark(&mut self) {
+        self.core.ime_unmark();
+    }
+    fn ime_command(&mut self, selector: &str) -> bool {
+        self.core.ime_command(selector)
+    }
+    fn ime_cursor_rect(&mut self) -> Option<Rect> {
+        self.core.ime_cursor_rect()
+    }
+    fn tree_json(&mut self) -> Option<String> {
+        Scene::tree_json(&mut self.core)
+    }
+    fn frame(&mut self) -> (&DisplayList, &mut FontSystem) {
+        Scene::frame(&mut self.core)
+    }
+    fn drawn(&mut self, report: weft_platform::DrawReport) {
+        Scene::drawn(&mut self.core, report);
+    }
+    fn finished(&mut self) {
+        Scene::finished(&mut self.core);
+    }
+    fn a11y_set_active(&mut self, active: bool) {
+        Scene::a11y_set_active(&mut self.core, active);
+    }
+    fn a11y_tree(&mut self) -> Option<accesskit::TreeUpdate> {
+        Scene::a11y_tree(&mut self.core)
+    }
+    fn a11y_update(&mut self) -> Option<accesskit::TreeUpdate> {
+        Scene::a11y_update(&mut self.core)
+    }
+    fn a11y_action(&mut self, request: accesskit::ActionRequest) {
+        Scene::a11y_action(&mut self.core, request);
+    }
+    fn a11y_delay(&self) -> Option<f32> {
+        Scene::a11y_delay(&self.core)
+    }
+    fn wake_delay(&self) -> Option<f32> {
+        Scene::wake_delay(&self.core)
+    }
+    fn files_over(&mut self, paths: &[std::path::PathBuf], at: Point) {
+        Scene::files_over(&mut self.core, paths, at);
+    }
+    fn files_left(&mut self) {
+        Scene::files_left(&mut self.core);
+    }
+    fn files_dropped(&mut self, paths: Vec<std::path::PathBuf>, at: Point) -> bool {
+        Scene::files_dropped(&mut self.core, paths, at)
+    }
+    fn payload_over(&mut self, dragged: &Dragged, at: Point) {
+        Scene::payload_over(&mut self.core, dragged, at);
+    }
+    fn payload_dropped(&mut self, dragged: Dragged, at: Point) -> bool {
+        Scene::payload_dropped(&mut self.core, dragged, at)
+    }
+    fn drop_action(&self) -> Option<DropAction> {
+        Scene::drop_action(&self.core)
+    }
+    fn drag_out(&mut self) -> Option<weft_platform::DragOut> {
+        Scene::drag_out(&mut self.core)
+    }
+    fn can_drag_out(&self, at: Point) -> bool {
+        Scene::can_drag_out(&self.core, at)
+    }
+    fn touch_drags(&self, at: Point) -> bool {
+        Scene::touch_drags(&self.core, at)
+    }
+    fn back(&mut self) -> bool {
+        Scene::back(&mut self.core)
+    }
+    fn forward(&mut self) -> bool {
+        Scene::forward(&mut self.core)
+    }
+    fn drag_out_at(&mut self, at: Point) -> Option<weft_platform::DragOut> {
+        Scene::drag_out_at(&mut self.core, at)
+    }
+    fn attach(&mut self, waker: weft_platform::Waker) {
+        Scene::attach(&mut self.core, waker);
+    }
+    fn attach_windows(&mut self, windows: weft_platform::Windows) {
+        Scene::attach_windows(&mut self.core, windows);
+    }
+    fn closed(&mut self) {
+        Scene::closed(&mut self.core);
+    }
+    fn poll(&mut self) {
+        Scene::poll(&mut self.core);
+    }
+    fn window_options(&self) -> weft_platform::WindowOptions {
+        Scene::window_options(&self.core)
+    }
+    fn appearance(&self) -> Option<bool> {
+        Scene::appearance(&self.core)
+    }
+    fn focus_changed(&mut self, focused: bool) {
+        Scene::focus_changed(&mut self.core, focused);
+    }
+    fn lifetime(&self) -> weft_platform::Lifetime {
+        Scene::lifetime(&self.core)
+    }
+    fn app_menu(&mut self) -> Option<weft_platform::MenuBar> {
+        Scene::app_menu(&mut self.core)
+    }
+    fn tray(&mut self) -> Option<weft_platform::Tray> {
+        Scene::tray(&mut self.core)
+    }
+    fn menu_chosen(&mut self, id: u32) {
+        Scene::menu_chosen(&mut self.core, id);
+    }
+    fn shortcut_chosen(&mut self, chord: &KeyEvent) -> bool {
+        Scene::shortcut_chosen(&mut self.core, chord)
+    }
+    fn edit(&mut self, command: EditCommand) -> bool {
+        Scene::edit(&mut self.core, command)
+    }
+    fn can_edit(&mut self, command: EditCommand) -> bool {
+        Scene::can_edit(&mut self.core, command)
+    }
+    fn add_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
+        Scene::add_font(&mut self.core, data)
+    }
+    fn close_requested(&mut self) -> bool {
+        Scene::close_requested(&mut self.core)
+    }
+    fn quit_requested(&mut self, reason: weft_platform::QuitReason) -> bool {
+        Scene::quit_requested(&mut self.core, reason)
+    }
+    fn drag_region_at(&mut self, at: Point) -> bool {
+        Scene::drag_region_at(&mut self.core, at)
+    }
+    fn limits(&self) -> weft_platform::Limits {
+        Scene::limits(&self.core)
+    }
+    fn materials(&mut self) -> Vec<weft_platform::MaterialRegion> {
+        Scene::materials(&mut self.core)
+    }
+    fn set_materials(&mut self, available: bool, reduced: bool) {
+        Scene::set_materials(&mut self.core, available, reduced);
+    }
+    fn window_info(&mut self, info: weft_platform::WindowInfo) {
+        Scene::window_info(&mut self.core, info);
+    }
+    fn dock_menu(&mut self) -> Option<weft_platform::Menu> {
+        Scene::dock_menu(&mut self.core)
     }
 }
 
@@ -618,5 +860,5 @@ pub fn run_with<S: 'static>(
         // A copy of the application is running: it has this launch's arguments, and comes forward.
         return Ok(());
     }
-    weft_platform::run_scene(title, Size::new(size.0, size.1), runtime)
+    weft_platform::run_scene(title, Size::new(size.0, size.1), runtime.core)
 }
