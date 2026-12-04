@@ -1,33 +1,34 @@
 generic @0,0,1160,980
  list #sidebar @12,12,200,956 lb="Pages"
-  generic @21,21,182,54
-   text @33,33,158,30 t="weft kit"
-  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
-   text @33,84,132.54,18 t="Buttons and menus"
-  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
-   text @33,118,94.99,18 t="Form controls"
-  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
-   text @33,152,125.38,18 t="Pickers and inputs"
-  listitem #nav-display @21,179,182,32 lb="Display" tab
-   text @33,186,49.89,18 t="Display"
-  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
-   text @33,220,67.09,18 t="Feedback"
-  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
-   text @33,254,139.35,18 t="Containers and shell"
-  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
-   text @33,288,117.39,18 t="Charts and code"
-  listitem #nav-chat @21,315,182,32 lb="Chat" tab
-   text @33,322,32.35,18 t="Chat"
-  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
-   text @33,356,115.06,18 t="Video and sound"
-  listitem #nav-data @21,383,182,32 lb="Data" tab
-   text @33,390,31.96,18 t="Data"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
+   text @33,83,117.03,16 t="Buttons and menus"
+  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
+   text @33,117,83.97,16 t="Form controls"
+  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
+   text @33,151,110.94,16 t="Pickers and inputs"
+  listitem #nav-display @21,177,182,32 lb="Display" tab
+   text @33,185,44.13,16 t="Display"
+  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
+   text @33,219,59.16,16 t="Feedback"
+  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
+   text @33,253,123.31,16 t="Containers and shell"
+  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
+   text @33,287,102.06,16 t="Charts and code"
+  listitem #nav-chat @21,313,182,32 lb="Chat" tab
+   text @33,321,28.55,16 t="Chat"
+  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
+   text @33,355,101.62,16 t="Video and sound"
+  listitem #nav-data @21,381,182,32 lb="Data" tab
+   text @33,389,28.21,16 t="Data"
  generic #page-studio @224,12,924,956
   generic @232,20,908,48
    heading @232,20,908,30 t="Charts and code"
    text @232,50,908,18 t="Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
   generic @232,84,908,876 sc=0,0,0,0 end
-   generic @232,84,908,867
+   generic @232,84,908,870
     generic @232,84,340,271
      heading @249,101,306,18 t="Bar chart (p99 GPU scroll ms)"
      image #ds-bars @249,131,306,207 lb="GPU scroll p99 latency"
@@ -140,11 +141,11 @@ generic @0,0,1160,980
          generic @713,449.25,2.5,2.5
          generic @713,454.25,2.5,2.5
          generic @713,459.25,2.5,2.5
-       generic @727.5,440,138.79,31
-        text @727.5,440,138.79,16 t="Parse & shape"
-        text @727.5,458,138.79,13 t="Two-tier text cache"
-       generic @878.29,448,47.71,15
-        text @886.29,449,31.71,13 t="Stage"
+       generic @727.5,440,137.35,31
+        text @727.5,440,137.35,16 t="Parse & shape"
+        text @727.5,458,137.35,13 t="Two-tier text cache"
+       generic @876.85,446,49.15,19
+        text @885.85,449,31.15,13 t="Stage"
        generic @938,443.5,50,24
         button #"ds-sortable:Parse & shape:up" @938,443.5,24,24 lb="Move up" dis
          image @943.5,449,13,13 deco dis
@@ -161,11 +162,11 @@ generic @0,0,1160,980
          generic @713,501.25,2.5,2.5
          generic @713,506.25,2.5,2.5
          generic @713,511.25,2.5,2.5
-       generic @727.5,492,138.79,31
-        text @727.5,492,138.79,16 t="Layout & paint"
-        text @727.5,510,138.79,13 t="Subtree translation"
-       generic @878.29,500,47.71,15
-        text @886.29,501,31.71,13 t="Stage"
+       generic @727.5,492,137.35,31
+        text @727.5,492,137.35,16 t="Layout & paint"
+        text @727.5,510,137.35,13 t="Subtree translation"
+       generic @876.85,498,49.15,19
+        text @885.85,501,31.15,13 t="Stage"
        generic @938,495.5,50,24
         button #"ds-sortable:Layout & paint:up" @938,495.5,24,24 lb="Move up" tab
          image @943.5,501,13,13 deco
@@ -182,11 +183,11 @@ generic @0,0,1160,980
          generic @713,553.25,2.5,2.5
          generic @713,558.25,2.5,2.5
          generic @713,563.25,2.5,2.5
-       generic @727.5,544,138.79,31
-        text @727.5,544,138.79,16 t="Metal encode"
-        text @727.5,562,138.79,13 t="Unified memory"
-       generic @878.29,552,47.71,15
-        text @886.29,553,31.71,13 t="Stage"
+       generic @727.5,544,137.35,31
+        text @727.5,544,137.35,16 t="Metal encode"
+        text @727.5,562,137.35,13 t="Unified memory"
+       generic @876.85,550,49.15,19
+        text @885.85,553,31.15,13 t="Stage"
        generic @938,547.5,50,24
         button #"ds-sortable:Metal encode:up" @938,547.5,24,24 lb="Move up" tab
          image @943.5,553,13,13 deco
@@ -215,9 +216,9 @@ generic @0,0,1160,980
         text @568.04,899.5,29.96,13 t="125%"
        button #ds-canvas:in @606,894,24,24 lb="Zoom in" tab
         image @612,900,12,12 deco
-    generic @678,696,340,255
+    generic @678,696,340,258
      heading @695,713,306,18 t="Structured note"
-     group #ds-note @695,743,306,191
+     group #ds-note @695,743,306,194
       generic @695,743,306,67
        generic @696,744,304,32
         text @708,753.5,120,13 t="Icons"
@@ -226,22 +227,22 @@ generic @0,0,1160,980
        generic @696,777,304,32
         text @708,786.5,120,13 t="Crates"
         text @840,785,148,16 t="151 native"
-      generic @695,822,306,66
+      generic @695,822,306,69
        generic @708,835,280,16
         image @708,835.5,15,15 deco
         text @731,835,88.02,16 t="Design tokens"
         text @827.02,836.5,160.98,13 t="zero unsafe"
-       generic @708,859,280,16
-        image @708,859.5,15,15 deco
-        text @731,859,72.33,16 t="Visual audit"
-        generic @811.33,867,107.9,0
-        generic @927.24,859.5,60.76,15
-         text @935.24,860.5,44.76,13 t="Running"
-      generic @695,900,306,34
-       text @708,909,132.4,16 t="kit/src"
-       text @852.4,910.5,27.2,13 t="+384"
-       text @891.6,910.5,20.4,13 t="-18"
-       generic @924,914,64,6
-        generic @924,914,61.13,6
-        generic @985.13,914,2.87,6
+       generic @708,859,280,19
+        image @708,861,15,15 deco
+        text @731,860.5,72.33,16 t="Visual audit"
+        generic @811.33,868.5,106.76,0
+        generic @926.09,859,61.91,19
+         text @935.09,862,43.91,13 t="Running"
+      generic @695,903,306,34
+       text @708,912,132.4,16 t="kit/src"
+       text @852.4,913.5,27.2,13 t="+384"
+       text @891.6,913.5,20.4,13 t="-18"
+       generic @924,917,64,6
+        generic @924,917,61.13,6
+        generic @985.13,917,2.87,6
  group #toasts @1144,964,0,0 lb="Notifications"

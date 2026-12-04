@@ -1,27 +1,28 @@
 generic @0,0,1100,1000
  list #sidebar @12,12,200,976 lb="Pages"
-  generic @21,21,182,54
-   text @33,33,158,30 t="weft kit"
-  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
-   text @33,84,132.54,18 t="Buttons and menus"
-  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
-   text @33,118,94.99,18 t="Form controls"
-  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
-   text @33,152,125.38,18 t="Pickers and inputs"
-  listitem #nav-display @21,179,182,32 lb="Display" tab
-   text @33,186,49.89,18 t="Display"
-  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
-   text @33,220,69.77,18 t="Feedback"
-  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
-   text @33,254,139.35,18 t="Containers and shell"
-  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
-   text @33,288,113.06,18 t="Charts and code"
-  listitem #nav-chat @21,315,182,32 lb="Chat" tab
-   text @33,322,32.35,18 t="Chat"
-  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
-   text @33,356,115.06,18 t="Video and sound"
-  listitem #nav-data @21,383,182,32 lb="Data" tab
-   text @33,390,31.96,18 t="Data"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
+   text @33,83,117.03,16 t="Buttons and menus"
+  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
+   text @33,117,83.97,16 t="Form controls"
+  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
+   text @33,151,110.94,16 t="Pickers and inputs"
+  listitem #nav-display @21,177,182,32 lb="Display" tab
+   text @33,185,44.13,16 t="Display"
+  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
+   text @33,219,60.51,16 t="Feedback"
+  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
+   text @33,253,123.31,16 t="Containers and shell"
+  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
+   text @33,287,99.89,16 t="Charts and code"
+  listitem #nav-chat @21,313,182,32 lb="Chat" tab
+   text @33,321,28.55,16 t="Chat"
+  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
+   text @33,355,101.62,16 t="Video and sound"
+  listitem #nav-data @21,381,182,32 lb="Data" tab
+   text @33,389,28.21,16 t="Data"
  generic #page-feedback @224,12,864,976
   generic @232,20,848,48
    heading @232,20,848,30 t="Feedback"
@@ -50,15 +51,15 @@ generic @0,0,1100,1000
        generic #upload:fill @249,339,141.6,6
        generic @390.6,339,94.4,6
       progressbar #loading @249,357,236,6 lb="Loading"
-       generic @249,357,25.57,6
-       generic #loading:run @274.57,357,82.6,6
-       generic @357.17,357,127.83,6
+       generic @249,357,8.52,6
+       generic #loading:run @257.52,357,82.6,6
+       generic @340.12,357,144.88,6
       progressbar #failed @249,375,236,6 lb="Sync"
        generic #failed:fill @249,375,70.8,6
        generic @319.8,375,165.2,6
       generic @249,393,236,36
-       button #progress-more @249,393,66.14,36 lb="More" tab
-        text @266,403,32.14,16 t="More"
+       button #progress-more @249,393,65.63,36 lb="More" tab
+        text @266,403,31.63,16 t="More"
     generic @518,292,270,154
      heading @535,309,236,18 t="Spinner"
      generic @535,339,236,36
@@ -91,21 +92,21 @@ generic @0,0,1100,1000
        generic @611.22,343.22,7.2,7.2
     generic @804,292,270,154
      heading @821,309,236,18 t="Badge"
-     generic @821,339,236,43
-      generic @821,339,236,15
-       generic @821,339,39.99,15
-        text @829,340,23.99,13 t="New"
-       generic @868.99,339,40.9,15
-        text @876.99,340,24.9,13 t="Beta"
-       generic @917.89,339,38.19,15
-        text @925.89,340,22.19,13 t="Live"
-       generic @964.08,339,42.1,15
-        text @972.08,340,26.1,13 t="Slow"
-       generic @1014.18,339,38.07,15
-        text @1022.18,340,22.07,13 t="99+"
-      generic @821,366,236,16
-       image @821,370,8,8 lb="Online"
-       text @837,366,151.68,16 t="Dot with a name for tools"
+     generic @821,339,236,74
+      generic @821,339,236,46
+       generic @821,339,41.64,19
+        text @830,342,23.64,13 t="New"
+       generic @870.64,339,42.45,19
+        text @879.64,342,24.45,13 t="Beta"
+       generic @921.09,339,39.8,19
+        text @930.09,342,21.8,13 t="Live"
+       generic @968.89,339,43.57,19
+        text @977.89,342,25.57,13 t="Slow"
+       generic @821,366,39.68,19
+        text @830,369,21.68,13 t="99+"
+      generic @821,397,236,16
+       image @821,401,8,8 lb="Online"
+       text @837,397,151.68,16 t="Dot with a name for tools"
     generic @232,462,270,301
      heading @249,479,236,18 t="Avatar"
      generic @249,509,236,40
@@ -126,15 +127,15 @@ generic @0,0,1100,1000
      heading @535,479,236,18 t="Toast"
      generic @535,509,236,104
       generic @535,509,236,36
-       button #toast-saved @535,509,72.49,36 lb="Saved" tab
-        text @552,519,38.49,16 t="Saved"
-       button #toast-error @615.49,509,65.6,36 lb="Error" tab
-        text @632.49,519,31.6,16 t="Error"
+       button #toast-saved @535,509,71.88,36 lb="Saved" tab
+        text @552,519,37.88,16 t="Saved"
+       button #toast-error @614.88,509,64.86,36 lb="Error" tab
+        text @631.88,519,30.86,16 t="Error"
       generic @535,553,236,36
-       button #toast-many @535,553,59.66,36 lb="Five" tab
-        text @552,563,25.66,16 t="Five"
-       button #toast-clear @602.66,553,67.32,36 lb="Clear" tab
-        text @619.66,563,33.32,16 t="Clear"
+       button #toast-many @535,553,59.2,36 lb="Five" tab
+        text @552,563,25.2,16 t="Five"
+       button #toast-clear @602.2,553,66.66,36 lb="Clear" tab
+        text @619.2,563,32.66,16 t="Clear"
       text #toast-readout @535,597,236,16 t="0 waiting, 1 shown, 1 undone"
     generic @804,462,270,301
      heading @821,479,236,18 t="Empty state"
@@ -143,16 +144,16 @@ generic @0,0,1100,1000
        image @928,554,22,22 deco
       text @896.37,597,85.25,21 t="No results"
       text @859.83,626,158.34,54 t="Nothing matches this search. Try a shorter word, or clear the filter."
-      button #empty:action @896.68,688,84.64,26 lb="Clear filter" tab
-       text @905.68,693,66.64,16 t="Clear filter"
+      button #empty:action @897.43,688,83.15,26 lb="Clear filter" tab
+       text @906.43,693,65.15,16 t="Clear filter"
  group #toasts @724,920,360,64 lb="Notifications"
   status #toasts:9 @724,920,360,64
    generic @737,936,4,32
    image @753,943,18,18 deco
-   generic @783,933,190.38,38
-    text @783,933,190.38,18 t="Saved"
-    text @783,953,190.38,18 t="Changes saved."
-   button #toasts:9:action @985.38,940,49.62,24 lb="Undo" tab
-    text @993.38,944,33.62,16 t="Undo"
+   generic @783,933,190.84,38
+    text @783,933,190.84,18 t="Saved"
+    text @783,953,190.84,18 t="Changes saved."
+   button #toasts:9:action @985.84,940,49.16,24 lb="Undo" tab
+    text @993.84,944,33.16,16 t="Undo"
    button #toasts:9:close @1047,940,24,24 lb="Close" tab
     image @1052,945,14,14 deco

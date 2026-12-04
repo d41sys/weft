@@ -1,27 +1,28 @@
 generic @0,0,1160,980
  list #sidebar @12,12,200,956 lb="Pages"
-  generic @21,21,182,54
-   text @33,33,158,30 t="weft kit"
-  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
-   text @33,84,132.54,18 t="Buttons and menus"
-  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
-   text @33,118,94.99,18 t="Form controls"
-  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
-   text @33,152,131.21,18 t="Pickers and inputs"
-  listitem #nav-display @21,179,182,32 lb="Display" tab
-   text @33,186,49.89,18 t="Display"
-  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
-   text @33,220,67.09,18 t="Feedback"
-  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
-   text @33,254,139.35,18 t="Containers and shell"
-  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
-   text @33,288,113.06,18 t="Charts and code"
-  listitem #nav-chat @21,315,182,32 lb="Chat" tab
-   text @33,322,32.35,18 t="Chat"
-  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
-   text @33,356,115.06,18 t="Video and sound"
-  listitem #nav-data @21,383,182,32 lb="Data" tab
-   text @33,390,31.96,18 t="Data"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
+   text @33,83,117.03,16 t="Buttons and menus"
+  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
+   text @33,117,83.97,16 t="Form controls"
+  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
+   text @33,151,113.87,16 t="Pickers and inputs"
+  listitem #nav-display @21,177,182,32 lb="Display" tab
+   text @33,185,44.13,16 t="Display"
+  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
+   text @33,219,59.16,16 t="Feedback"
+  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
+   text @33,253,123.31,16 t="Containers and shell"
+  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
+   text @33,287,99.89,16 t="Charts and code"
+  listitem #nav-chat @21,313,182,32 lb="Chat" tab
+   text @33,321,28.55,16 t="Chat"
+  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
+   text @33,355,101.62,16 t="Video and sound"
+  listitem #nav-data @21,381,182,32 lb="Data" tab
+   text @33,389,28.21,16 t="Data"
  generic #page-inputs @224,12,924,956
   generic @232,20,908,66
    heading @232,20,908,30 t="Pickers and inputs"

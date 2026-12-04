@@ -3,13 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Justify, Key, KeyEvent, Role, col, el, icon, row,
-    text,
-};
+use weft::{Act, Align, Builtin, Cx, El, Justify, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, hover, pressable, quick, snappy};
+use crate::look::{Handler, held, hover, pressable, quick, snappy};
 
 /// What a checkbox shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -118,12 +115,14 @@ impl<S: 'static> Checkbox<S> {
             Check::Off => el(),
         };
         let boxed = el()
-            .size(18.0, 18.0)
+            .size(16.0, 16.0)
             .shrink(0.0)
-            .radius(t.radii.small)
+            .radius(4.0)
             .fill(fill)
-            .border(1.5, edge)
+            .border(1.0, edge)
+            .shadow(t.shadows.low)
             .hover_fill(if filled { c.accent_hover } else { hover(t) })
+            .pressed_fill(held(t))
             .animate(snappy(t))
             .center()
             .child(mark);
@@ -142,11 +141,12 @@ impl<S: 'static> Checkbox<S> {
         }
         if self.hide_label {
             // Nothing but the box to press: not the width of what it is in.
-            r = r.w(18.0);
+            r = r.w(16.0);
         } else {
             r = r.child(
                 text(self.label.clone())
                     .font_size(t.text.md.size)
+                    .weight(t.text.weight.medium)
                     .color(c.text_strong),
             );
         }
@@ -213,11 +213,12 @@ impl<S: 'static> Switch<S> {
         let (track, hover_track) = if self.on {
             (c.accent, c.accent_hover)
         } else {
-            (c.line_strong, c.line_strong.mix(c.text_faint, 0.4))
+            (c.line, c.line_strong)
         };
+        let knob_fill = if self.on { c.on_accent } else { c.raised };
         let key = self.key.clone();
         let switch = row()
-            .size(40.0, 24.0)
+            .size(36.0, 20.0)
             .shrink(0.0)
             .pad(2.0)
             .radius(t.radii.pill)
@@ -232,9 +233,9 @@ impl<S: 'static> Switch<S> {
             })
             .child(
                 el().key(format!("{key}:knob"))
-                    .size(20.0, 20.0)
-                    .radius(10.0)
-                    .fill(Color::WHITE)
+                    .size(16.0, 16.0)
+                    .radius(8.0)
+                    .fill(knob_fill)
                     .shadow(t.shadows.low)
                     .animate(t.motion.spring_snappy),
             );
@@ -248,11 +249,12 @@ impl<S: 'static> Switch<S> {
             .radius(t.radii.pill)
             .child(switch);
         if self.hide_label {
-            r = r.w(40.0);
+            r = r.w(36.0);
         } else {
             r = r.child(
                 text(self.label)
                     .font_size(t.text.md.size)
+                    .weight(t.text.weight.medium)
                     .color(c.text_strong),
             );
         }
@@ -346,12 +348,12 @@ impl<S: 'static> RadioGroup<S> {
             let on = self.selected == Some(i);
             let off = self.disabled || choice.disabled;
             let dot = el()
-                .size(18.0, 18.0)
+                .size(16.0, 16.0)
                 .shrink(0.0)
-                .radius(9.0)
+                .radius(8.0)
                 .fill(c.raised)
                 .border(
-                    if on { 5.0 } else { 1.5 },
+                    1.0,
                     if on {
                         c.accent
                     } else if self.invalid {
@@ -360,8 +362,16 @@ impl<S: 'static> RadioGroup<S> {
                         c.line_strong
                     },
                 )
+                .shadow(t.shadows.low)
                 .hover_fill(hover(t))
-                .animate(snappy(t));
+                .pressed_fill(held(t))
+                .animate(snappy(t))
+                .center()
+                .child(if on {
+                    el().size(8.0, 8.0).radius(4.0).fill(c.accent)
+                } else {
+                    el()
+                });
             let mut item = row()
                 .key(format!("{key}:{i}"))
                 .role(Role::Radio)
@@ -374,6 +384,7 @@ impl<S: 'static> RadioGroup<S> {
                 .child(
                     text(choice.label.clone())
                         .font_size(t.text.md.size)
+                        .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 );
             if let Some(h) = &self.on_select {

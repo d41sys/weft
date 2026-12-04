@@ -87,7 +87,7 @@ fn the_steps_for_the_system_settings_reach_what_the_view_reads() {
         &mut rt,
         &dir,
         "\
-expect seen text = \"accent 0a60d0 contrast false transparency false scale 1\"
+expect seen text = \"accent 18181b contrast false transparency false scale 1\"
 accent #c82878
 expect seen text contains \"accent c82878 contrast false\"
 contrast on
@@ -97,11 +97,11 @@ expect seen text contains \"transparency true scale 1\"
 text-scale 1.5
 expect seen text contains \"scale 1.5\"
 accent off
-expect seen text contains \"accent 0a60d0 contrast true transparency true scale 1.5\"
+expect seen text contains \"accent 18181b contrast true transparency true scale 1.5\"
 contrast off
 transparency off
 text-scale 1
-expect seen text = \"accent 0a60d0 contrast false transparency false scale 1\"
+expect seen text = \"accent 18181b contrast false transparency false scale 1\"
 ",
     )
     .unwrap();

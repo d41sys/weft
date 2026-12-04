@@ -55,19 +55,19 @@ generic @0,0,1100,760 hov
     generic @257,131,806,592 hov
      text @257,131,806,16 t="The rows are measured as they are built; the ones not built yet count for the average of those that are."
      generic @257,159,806,36
-      button #jump-top @257,159,57.15,36 lb="Top" tab
-       text @274,169,23.15,16 t="Top"
-      button #jump-middle @322.15,159,76.6,36 lb="Middle" tab
-       text @339.15,169,42.6,16 t="Middle"
-      button #jump-7000 @406.75,159,97.22,36 lb="Row 7000" tab
-       text @423.75,169,63.22,16 t="Row 7000"
-      button #jump-end @511.97,159,57.97,36 lb="End" tab
-       text @528.97,169,23.97,16 t="End"
-      button #add-above @577.94,159,118.7,36 lb="Add 50 above" tab
-       text @593.94,169,86.7,16 t="Add 50 above"
-      button #add-below @704.64,159,124.09,36 lb="Add at the end" tab
-       text @720.64,169,92.09,16 t="Add at the end"
-      text #row-count @836.73,169,70.55,16 t="10000 rows"
+      button #jump-top @257,159,54.82,36 lb="Top" tab
+       text @273,169,22.82,16 t="Top"
+      button #jump-middle @319.82,159,73.84,36 lb="Middle" tab
+       text @335.82,169,41.84,16 t="Middle"
+      button #jump-7000 @401.66,159,94.13,36 lb="Row 7000" tab
+       text @417.66,169,62.13,16 t="Row 7000"
+      button #jump-end @503.79,159,55.6,36 lb="End" tab
+       text @519.79,169,23.6,16 t="End"
+      button #add-above @567.38,159,117.47,36 lb="Add 50 above" tab
+       text @583.38,169,85.47,16 t="Add 50 above"
+      button #add-below @692.85,159,122.77,36 lb="Add at the end" tab
+       text @708.85,169,90.77,16 t="Add at the end"
+      text #row-count @823.62,169,70.55,16 t="10000 rows"
      generic #log @257,207,806,468 hov sc=0,310597.16,0,443343.53
       list #rows @258,-310389.16,804,443809.53 hov ls=10000,6994,7014
        generic #row-6994 @258,-40,804,48 i=6994
@@ -135,9 +135,9 @@ generic @0,0,1100,760 hov
         text @346,880,704,48 t="stone orchard river signal window evening meadow stone river copper stone garden lantern harbour evening paper morning window orchard lantern signal bridge river evening bridge morning ladder river stone signal bridge signal harbour meadow"
      generic @257,687,806,36
       text @257,697,99.92,16 t="Row 5000 at the"
-      button #place-start @364.92,687,65.5,36 lb="Start" tab
-       text @381.92,697,31.5,16 t="Start"
-      button #place-center @438.42,687,76.6,36 lb="Middle" tab
-       text @455.42,697,42.6,16 t="Middle"
-      button #place-end @523.02,687,57.97,36 lb="End" tab
-       text @540.02,697,23.97,16 t="End"
+      button #place-start @364.92,687,62.7,36 lb="Start" tab
+       text @380.92,697,30.7,16 t="Start"
+      button #place-center @435.62,687,73.84,36 lb="Middle" tab
+       text @451.62,697,41.84,16 t="Middle"
+      button #place-end @517.46,687,55.6,36 lb="End" tab
+       text @533.46,697,23.6,16 t="End"

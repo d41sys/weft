@@ -53,11 +53,11 @@ generic @0,0,1100,800
    heading @257,101,806,18 t="A reply"
    generic @257,131,806,159
     generic @257,131,806,36
-     button #stream-send @257,131,132.66,36 lb="Send next piece" tab
-      text @273,141,100.66,16 t="Send next piece"
-     button #stream-reset @397.66,131,101.18,36 lb="Start again" tab
-      text @413.66,141,69.18,16 t="Start again"
-     text #stream-stats @506.84,141,284.09,16 t="Pieces 4/13 · blocks parsed 5 · lines coloured 0"
+     button #stream-send @257,131,131.13,36 lb="Send next piece" tab
+      text @273,141,99.13,16 t="Send next piece"
+     button #stream-reset @396.13,131,99.78,36 lb="Start again" tab
+      text @412.13,141,67.78,16 t="Start again"
+     text #stream-stats @503.91,141,284.09,16 t="Pieces 4/13 · blocks parsed 5 · lines coloured 0"
     generic #reply @257,179,806,83
      text #reply/b1 @257,179,806,22 t="Here is a short answer with a list:"
      list #reply/b2 @257,213,806,49

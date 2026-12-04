@@ -586,8 +586,8 @@ fn shared_spacing() -> Spacing {
 fn shared_radii() -> Radii {
     Radii {
         small: 6.0,
-        medium: 10.0,
-        large: 16.0,
+        medium: 8.0,
+        large: 12.0,
         pill: 999.0,
     }
 }
@@ -685,15 +685,18 @@ fn on_fill(fill: Color) -> Color {
         .unwrap_or(Color::BLACK)
 }
 
-/// The hover colour of an accent: nudged away from its text colour, so the text
-/// reads at least as well on it as on the accent itself.
+/// The hover colour of an accent: nudged for crisp hover feedback while preserving
+/// at least 4.5:1 text contrast (matching shadcn's `bg-primary/90` on monochrome accents).
 fn hover_of(accent: Color, on_accent: Color) -> Color {
-    let away = if on_accent.luminance() > 0.5 {
+    let lum = accent.luminance();
+    let toward = if lum < 0.03 {
+        Color::WHITE
+    } else if lum > 0.80 || on_accent.luminance() > 0.5 {
         Color::BLACK
     } else {
         Color::WHITE
     };
-    accent.mix(away, 0.12)
+    accent.mix(toward, 0.12)
 }
 
 /// `color` moved toward black or white (the one the surfaces are further from) until it has
@@ -729,122 +732,122 @@ fn raise(color: Color, surfaces: &[Color], floor: f32) -> Color {
 }
 
 impl Theme {
-    /// Returns the default light theme.
+    /// Returns the default light theme (shadcn/ui v4 Zinc/Neutral tokens).
     pub fn light() -> Theme {
         let hex = Color::hex;
-        let accent = hex(0x0A60D0);
+        let accent = hex(0x18181B);
         let on_accent = on_fill(accent);
         Theme {
             scheme: Scheme::Light,
             colors: Colors {
-                page: hex(0xF4F4F6),
+                page: hex(0xFAFAFA),
                 raised: hex(0xFFFFFF),
-                sunken: hex(0xEAEAEE),
-                overlay: hex(0xFCFCFD),
-                text_strong: hex(0x16171A),
-                text_body: hex(0x3B3D43),
-                text_muted: hex(0x666971),
-                text_faint: hex(0x8D9099),
+                sunken: hex(0xF4F4F5),
+                overlay: hex(0xFFFFFF),
+                text_strong: hex(0x09090B),
+                text_body: hex(0x3F3F46),
+                text_muted: hex(0x66666E),
+                text_faint: hex(0xA1A1AA),
                 on_accent,
-                line: hex(0xDCDCE1),
-                line_strong: hex(0xC0C1C8),
+                line: hex(0xE4E4E7),
+                line_strong: hex(0xD4D4D8),
                 accent,
                 accent_hover: hover_of(accent, on_accent),
-                danger: hex(0xC9302A),
-                warning: hex(0xA85A00),
-                success: hex(0x1B7F45),
-                focus_ring: accent.with_alpha(0.55),
-                selection: accent.with_alpha(0.22),
-                misspelled: hex(0xC9302A),
+                danger: hex(0xDC2626),
+                warning: hex(0xD97706),
+                success: hex(0x059669),
+                focus_ring: accent.with_alpha(0.32),
+                selection: accent.with_alpha(0.08),
+                misspelled: hex(0xDC2626),
             },
             spacing: shared_spacing(),
             radii: shared_radii(),
             text: shared_type(),
             motion: shared_motion(),
             shadows: Shadows {
-                low: Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.08)),
-                mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.12)),
-                high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.2)),
+                low: Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.05)),
+                mid: Shadow::new(0.0, 4.0, 12.0, -2.0, Color::new(0.0, 0.0, 0.0, 0.08)),
+                high: Shadow::new(0.0, 12.0, 28.0, -4.0, Color::new(0.0, 0.0, 0.0, 0.14)),
             },
             scrollbar: shared_scrollbar(
-                Color::new(0.0, 0.0, 0.0, 0.34),
-                Color::new(0.0, 0.0, 0.0, 0.55),
-                Color::new(0.0, 0.0, 0.0, 0.06),
+                Color::new(0.0, 0.0, 0.0, 0.24),
+                Color::new(0.0, 0.0, 0.0, 0.44),
+                Color::new(0.0, 0.0, 0.0, 0.04),
             ),
             prose: shared_prose(),
             code: Code {
-                surface: hex(0xF1F1F4),
-                strip: hex(0xEBEBF0),
-                plain: hex(0x26282D),
-                keyword: hex(0xA0239A),
-                string: hex(0x0B7A3E),
-                number: hex(0xB3480A),
-                comment: hex(0x5F6470),
-                function: hex(0x1F58C4),
+                surface: hex(0xF4F4F5),
+                strip: hex(0xEFEFF1),
+                plain: hex(0x18181B),
+                keyword: hex(0x9333EA),
+                string: hex(0x047857),
+                number: hex(0xC2410C),
+                comment: hex(0x52525B),
+                function: hex(0x1D4ED8),
                 ty: hex(0x0E7490),
-                punctuation: hex(0x4A4E57),
-                added: hex(0x14733A),
-                removed: hex(0xB42318),
+                punctuation: hex(0x3F3F46),
+                added: hex(0x15803D),
+                removed: hex(0xB91C1C),
             },
         }
     }
 
-    /// Returns the default dark theme.
+    /// Returns the default dark theme (shadcn/ui v4 Zinc/Neutral tokens).
     pub fn dark() -> Theme {
         let hex = Color::hex;
-        let accent = hex(0x4C9BFF);
+        let accent = hex(0xFAFAFA);
         let on_accent = on_fill(accent);
         Theme {
             scheme: Scheme::Dark,
             colors: Colors {
-                page: hex(0x151517),
-                raised: hex(0x222226),
-                sunken: hex(0x0F0F11),
-                overlay: hex(0x2C2C31),
-                text_strong: hex(0xF5F5F7),
-                text_body: hex(0xD0D1D6),
-                text_muted: hex(0x9C9EA6),
-                text_faint: hex(0x6F7179),
+                page: hex(0x09090B),
+                raised: hex(0x131316),
+                sunken: hex(0x1C1C20),
+                overlay: hex(0x27272A),
+                text_strong: hex(0xFAFAFA),
+                text_body: hex(0xD4D4D8),
+                text_muted: hex(0xA1A1AA),
+                text_faint: hex(0x71717A),
                 on_accent,
-                line: hex(0x36363B),
-                line_strong: hex(0x4A4A51),
+                line: hex(0x27272A),
+                line_strong: hex(0x3F3F46),
                 accent,
                 accent_hover: hover_of(accent, on_accent),
-                danger: hex(0xFF6B62),
-                warning: hex(0xF2A33A),
-                success: hex(0x45D38A),
-                focus_ring: accent.with_alpha(0.65),
-                selection: accent.with_alpha(0.34),
-                misspelled: hex(0xFF6B62),
+                danger: hex(0xF87171),
+                warning: hex(0xFBBF24),
+                success: hex(0x34D399),
+                focus_ring: accent.with_alpha(0.36),
+                selection: accent.with_alpha(0.12),
+                misspelled: hex(0xF87171),
             },
             spacing: shared_spacing(),
             radii: shared_radii(),
             text: shared_type(),
             motion: shared_motion(),
             shadows: Shadows {
-                low: Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.35)),
-                mid: Shadow::new(0.0, 4.0, 14.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.45)),
-                high: Shadow::new(0.0, 14.0, 36.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.6)),
+                low: Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.25)),
+                mid: Shadow::new(0.0, 4.0, 12.0, -2.0, Color::new(0.0, 0.0, 0.0, 0.40)),
+                high: Shadow::new(0.0, 12.0, 28.0, -4.0, Color::new(0.0, 0.0, 0.0, 0.55)),
             },
             scrollbar: shared_scrollbar(
-                Color::new(1.0, 1.0, 1.0, 0.32),
-                Color::new(1.0, 1.0, 1.0, 0.55),
-                Color::new(1.0, 1.0, 1.0, 0.07),
+                Color::new(1.0, 1.0, 1.0, 0.22),
+                Color::new(1.0, 1.0, 1.0, 0.42),
+                Color::new(1.0, 1.0, 1.0, 0.05),
             ),
             prose: shared_prose(),
             code: Code {
-                surface: hex(0x17171B),
-                strip: hex(0x222227),
-                plain: hex(0xE2E3E8),
-                keyword: hex(0xE08AF0),
-                string: hex(0x7DDC9E),
-                number: hex(0xF5A56B),
-                comment: hex(0x8E93A0),
-                function: hex(0x7DB4FF),
-                ty: hex(0x5FD4E8),
-                punctuation: hex(0xA9ADB8),
-                added: hex(0x6FDB95),
-                removed: hex(0xFF8A80),
+                surface: hex(0x111114),
+                strip: hex(0x1A1A1F),
+                plain: hex(0xE4E4E7),
+                keyword: hex(0xC084FC),
+                string: hex(0x6EE7B7),
+                number: hex(0xFDBA74),
+                comment: hex(0xA1A1AA),
+                function: hex(0x93C5FD),
+                ty: hex(0x67E8F9),
+                punctuation: hex(0xA1A1AA),
+                added: hex(0x4ADE80),
+                removed: hex(0xFCA5A5),
             },
         }
     }

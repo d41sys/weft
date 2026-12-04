@@ -1,129 +1,133 @@
 generic @0,0,1100,900 hov
  list #sidebar @12,12,200,876 lb="Pages"
-  generic @21,21,182,54
-   text @33,33,158,30 t="weft kit"
-  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
-   text @33,84,132.54,18 t="Buttons and menus"
-  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
-   text @33,118,99.38,18 t="Form controls"
-  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
-   text @33,152,125.38,18 t="Pickers and inputs"
-  listitem #nav-display @21,179,182,32 lb="Display" tab
-   text @33,186,49.89,18 t="Display"
-  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
-   text @33,220,67.09,18 t="Feedback"
-  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
-   text @33,254,139.35,18 t="Containers and shell"
-  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
-   text @33,288,113.06,18 t="Charts and code"
-  listitem #nav-chat @21,315,182,32 lb="Chat" tab
-   text @33,322,32.35,18 t="Chat"
-  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
-   text @33,356,115.06,18 t="Video and sound"
-  listitem #nav-data @21,383,182,32 lb="Data" tab
-   text @33,390,31.96,18 t="Data"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
+   text @33,83,117.03,16 t="Buttons and menus"
+  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
+   text @33,117,86.18,16 t="Form controls"
+  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
+   text @33,151,110.94,16 t="Pickers and inputs"
+  listitem #nav-display @21,177,182,32 lb="Display" tab
+   text @33,185,44.13,16 t="Display"
+  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
+   text @33,219,59.16,16 t="Feedback"
+  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
+   text @33,253,123.31,16 t="Containers and shell"
+  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
+   text @33,287,99.89,16 t="Charts and code"
+  listitem #nav-chat @21,313,182,32 lb="Chat" tab
+   text @33,321,28.55,16 t="Chat"
+  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
+   text @33,355,101.62,16 t="Video and sound"
+  listitem #nav-data @21,381,182,32 lb="Data" tab
+   text @33,389,28.21,16 t="Data"
  generic #page-controls @224,12,864,876 hov
   generic @232,20,848,48
    heading @232,20,848,30 t="Form controls"
    text @232,50,848,18 t="Checkbox, radio, switch, segmented control, slider, stepper, a labelled field and a combobox."
-  generic @232,84,848,520 hov
-   generic @232,84,270,224
+  generic @232,84,848,524 hov
+   generic @232,84,270,228
     heading @249,101,236,18 t="Checkbox"
     generic @249,131,236,122
      checkbox #check-all @249,131,236,18 lb="Select all" ck=false tab
-      generic @249,131,18,18
-       generic @254,139,8,2
-      text @275,131,62.22,18 t="Select all"
+      generic @249,132,16,16
+       generic @253,139,8,2
+      text @273,131,63.92,18 t="Select all"
      generic @249,157,236,18
-      checkbox #check-0 @265,157,62.59,18 lb="Email" ck=false tab
-       generic @265,157,18,18
-        generic @274,166,0,0
-       text @291,157,36.59,18 t="Email"
+      checkbox #check-0 @265,157,61.74,18 lb="Email" ck=false tab
+       generic @265,158,16,16
+        generic @273,166,0,0
+       text @289,157,37.74,18 t="Email"
      generic @249,183,236,18
-      checkbox #check-1 @265,183,60.02,18 lb="Push" ck tab
-       generic @265,183,18,18
-        image @268,186,12,12 deco
-       text @291,183,34.02,18 t="Push"
+      checkbox #check-1 @265,183,58.95,18 lb="Push" ck tab
+       generic @265,184,16,16
+        image @267,186,12,12 deco
+       text @289,183,34.95,18 t="Push"
      generic @249,209,236,18
-      checkbox #check-2 @265,209,120.2,18 lb="Text message" ck=false tab
-       generic @265,209,18,18
-        generic @274,218,0,0
-       text @291,209,94.2,18 t="Text message"
+      checkbox #check-2 @265,209,120.52,18 lb="Text message" ck=false tab
+       generic @265,210,16,16
+        generic @273,218,0,0
+       text @289,209,96.52,18 t="Text message"
      checkbox #check-off @249,235,236,18 lb="Not available" ck dis
-      generic @249,235,18,18 dis
-       image @252,238,12,12 deco dis
-      text @275,235,88.07,18 t="Not available" dis
-   generic @518,84,270,224
+      generic @249,236,16,16 dis
+       image @251,238,12,12 deco dis
+      text @273,235,90.45,18 t="Not available" dis
+   generic @518,84,270,228
     heading @535,101,236,36 t="Radio group and segmented control"
-    generic @535,149,236,142
+    generic @535,149,236,146
      radiogroup #plan @535,149,236,70 lb="Plan"
       radio #plan:0 @535,149,236,18 lb="Free" ck tab
-       generic @535,149,18,18
-       text @561,149,30.28,18 t="Free"
+       generic @535,150,16,16
+        generic @539,154,8,8
+       text @559,149,31.05,18 t="Free"
       radio #plan:1 @535,175,236,18 lb="Team" ck=false tab
-       generic @535,175,18,18
-       text @561,175,37,18 t="Team"
+       generic @535,176,16,16
+        generic @543,184,0,0
+       text @559,175,37.89,18 t="Team"
       radio #plan:2 @535,201,236,18 lb="Enterprise" ck=false dis
-       generic @535,201,18,18 dis
-       text @561,201,70.11,18 t="Enterprise" dis
-     radiogroup #view @535,231,236,32 lb="Layout"
-      radio #view:0 @538,234,69.14,26 lb="List" ck=false tab
-       text @561.31,239,22.52,16 t="List"
-      radio #view:1 @609.14,234,72.86,26 lb="Grid" ck=false tab
-       text @632.45,239,26.24,16 t="Grid"
-      radio #view:2 @684,234,84,26 lb="Board" ck tab
-       text @707.31,239,37.38,16 t="Board"
-     text #choice-readout @535,275,236,16 t="Free · Board"
-   generic @804,84,270,224
+       generic @535,202,16,16 dis
+        generic @543,210,0,0 dis
+       text @559,201,72.34,18 t="Enterprise" dis
+     radiogroup #view @535,231,236,36 lb="Layout"
+      radio #view:0 @538,234,68.7,30 lb="List" ck=false tab
+       text @561.09,241,22.52,16 t="List"
+      radio #view:1 @608.7,234,72.42,30 lb="Grid" ck=false tab
+       text @631.79,241,26.24,16 t="Grid"
+      radio #view:2 @683.12,234,84.88,30 lb="Board" ck tab
+       text @707.21,241,36.7,16 t="Board"
+     text #choice-readout @535,279,236,16 t="Free · Board"
+   generic @804,84,270,228
     heading @821,101,236,18 t="Switch"
-    generic @821,131,236,88
-     switch #notify @821,131,236,24 lb="Notifications" ck tab
-      generic @821,131,40,24
-       generic #notify:knob @839,133,20,20
-      text @869,134,86.53,18 t="Notifications"
-     switch #notify-off @821,167,236,24 lb="Unavailable" ck=false dis
-      generic @821,167,40,24 dis
-       generic #notify-off:knob @823,169,20,20 dis
-      text @869,170,78.68,18 t="Unavailable" dis
-     text #notify-readout @821,203,236,16 t="Notifications are on"
-   generic @232,324,270,140 hov
-    heading @249,341,236,18 t="Slider"
-    generic @249,371,236,52 hov
-     generic @249,371,236,28 hov
-      generic @249,383,236,4
-      generic #volume:fill @249,383,200.88,4
-      slider #volume @449.88,375,20,20 lb="Volume" hov tab
-      generic @469.88,385,15.12,0
-     text #volume-readout @249,407,236,16 t="Volume 93%"
-   generic @518,324,270,140
-    heading @535,341,236,18 t="Stepper"
-    generic @535,371,236,64
-     group #quantity @535,371,236,40 lb="Quantity"
-      button #quantity:dec @538,377,28,28 lb="Fewer" tab
-       generic @547,390,10,2
-      textbox #quantity:field @570,374,166,34 lb="Quantity" v="4.0" sel=[1,1] caret=1 tab sc=0,0,0,0 end
-      button #quantity:inc @740,377,28,28 lb="More" tab
-       image @748,385,12,12 deco
-     text #quantity-readout @535,419,236,16 t="Quantity 4.0"
-   generic @804,324,270,140
-    heading @821,341,236,18 t="Labelled field"
-    group #name-field @821,371,236,76
-     generic @821,371,236,16
-      text @821,371,82.95,16 t="Display name"
-      generic @907.95,376.5,5,5
-     textbox #name @821,391,236,36 lb="Display name" v="Ala" ph="Your name" sel=[3,3] caret=3 tab sc=0,0,0,0 end
-     text #name-field:help @821,431,236,16 t="Shown next to what you write."
-   generic @232,480,270,124
-    heading @249,497,236,18 t="Combobox"
-    generic @249,527,236,60
-     combobox #fruit @249,527,236,36 lb="Fruit"
-      textbox #fruit:field @250,528,208,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
-      image @462,538,14,14 deco
-     text #fruit-readout @249,571,236,16 t="Text: ap"
+    generic @821,131,236,80
+     switch #notify @821,131,236,20 lb="Notifications" ck tab
+      generic @821,131,36,20
+       generic #notify:knob @839,133,16,16
+      text @865,132,89.28,18 t="Notifications"
+     switch #notify-off @821,163,236,20 lb="Unavailable" ck=false dis
+      generic @821,163,36,20 dis
+       generic #notify-off:knob @823,165,16,16 dis
+      text @865,164,80.99,18 t="Unavailable" dis
+     text #notify-readout @821,195,236,16 t="Notifications are on"
+   generic @232,328,270,140 hov
+    heading @249,345,236,18 t="Slider"
+    generic @249,375,236,52 hov
+     generic @249,375,236,28 hov
+      generic @249,387,236,4
+      generic #volume:fill @249,387,200.88,4
+      slider #volume @449.88,379,20,20 lb="Volume" hov tab
+      generic @469.88,389,15.12,0
+     text #volume-readout @249,411,236,16 t="Volume 93%"
+   generic @518,328,270,140
+    heading @535,345,236,18 t="Stepper"
+    generic @535,375,236,64
+     group #quantity @535,375,236,40 lb="Quantity"
+      button #quantity:dec @538,381,28,28 lb="Fewer" tab
+       generic @547,394,10,2
+      textbox #quantity:field @570,378,166,34 lb="Quantity" v="4.0" sel=[1,1] caret=1 tab sc=0,0,0,0 end
+      button #quantity:inc @740,381,28,28 lb="More" tab
+       image @748,389,12,12 deco
+     text #quantity-readout @535,423,236,16 t="Quantity 4.0"
+   generic @804,328,270,140
+    heading @821,345,236,18 t="Labelled field"
+    group #name-field @821,375,236,76
+     generic @821,375,236,16
+      text @821,375,82.95,16 t="Display name"
+      generic @907.95,380.5,5,5
+     textbox #name @821,395,236,36 lb="Display name" v="Ala" ph="Your name" sel=[3,3] caret=3 tab sc=0,0,0,0 end
+     text #name-field:help @821,435,236,16 t="Shown next to what you write."
+   generic @232,484,270,124
+    heading @249,501,236,18 t="Combobox"
+    generic @249,531,236,60
+     combobox #fruit @249,531,236,36 lb="Fruit"
+      textbox #fruit:field @250,532,208,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
+      image @462,542,14,14 deco
+     text #fruit-readout @249,575,236,16 t="Text: ap"
  group #toasts @1084,884,0,0 lb="Notifications"
- listbox #fruit:list @249,565,236,74 lb="Fruit" ovl side="bottom"
-  generic @249,565,236,74 sc=0,0,0,0 end
-   option #fruit:opt:0 @254,570,226,32 lb="Apple"
-    text @266,578,34.96,16 t="Apple"
-   option #fruit:opt:1 @254,602,226,32 lb="Apricot"
-    text @266,610,44,16 t="Apricot"
+ listbox #fruit:list @249,569,236,74 lb="Fruit" ovl side="bottom"
+  generic @249,569,236,74 sc=0,0,0,0 end
+   option #fruit:opt:0 @254,574,226,32 lb="Apple"
+    text @266,582,34.96,16 t="Apple"
+   option #fruit:opt:1 @254,606,226,32 lb="Apricot"
+    text @266,614,44,16 t="Apricot"

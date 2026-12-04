@@ -6,7 +6,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, hover, icon_button, pressable, text_button, tone_color, tone_ink, tone_tint,
+    Action, hover, icon_button, pressable, text_button, tone_color, tone_ink, tone_tint_for,
 };
 
 /// A card: a raised surface with an edge and room inside. Given a press it is a button as a
@@ -184,7 +184,7 @@ impl<S: 'static> Banner<S> {
             .gap(t.spacing.s3)
             .pad_xy(t.spacing.s4, t.spacing.s3)
             .radius(t.radii.medium)
-            .fill(tone_tint(t, self.tone))
+            .fill(tone_tint_for(cx, self.tone))
             .border(1.0, tone_color(t, self.tone).with_alpha(0.45))
             .child(mark)
             .child(words);

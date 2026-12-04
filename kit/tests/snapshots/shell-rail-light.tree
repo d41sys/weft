@@ -1,27 +1,28 @@
 generic @0,0,1100,1200 hov
  list #sidebar @12,12,200,1176 lb="Pages"
-  generic @21,21,182,54
-   text @33,33,158,30 t="weft kit"
-  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
-   text @33,84,132.54,18 t="Buttons and menus"
-  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
-   text @33,118,94.99,18 t="Form controls"
-  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
-   text @33,152,125.38,18 t="Pickers and inputs"
-  listitem #nav-display @21,179,182,32 lb="Display" tab
-   text @33,186,49.89,18 t="Display"
-  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
-   text @33,220,67.09,18 t="Feedback"
-  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
-   text @33,254,145.67,18 t="Containers and shell"
-  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
-   text @33,288,113.06,18 t="Charts and code"
-  listitem #nav-chat @21,315,182,32 lb="Chat" tab
-   text @33,322,32.35,18 t="Chat"
-  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
-   text @33,356,115.06,18 t="Video and sound"
-  listitem #nav-data @21,383,182,32 lb="Data" tab
-   text @33,390,31.96,18 t="Data"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
+   text @33,83,117.03,16 t="Buttons and menus"
+  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
+   text @33,117,83.97,16 t="Form controls"
+  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
+   text @33,151,110.94,16 t="Pickers and inputs"
+  listitem #nav-display @21,177,182,32 lb="Display" tab
+   text @33,185,44.13,16 t="Display"
+  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
+   text @33,219,59.16,16 t="Feedback"
+  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
+   text @33,253,126.48,16 t="Containers and shell"
+  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
+   text @33,287,99.89,16 t="Charts and code"
+  listitem #nav-chat @21,313,182,32 lb="Chat" tab
+   text @33,321,28.55,16 t="Chat"
+  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
+   text @33,355,101.62,16 t="Video and sound"
+  listitem #nav-data @21,381,182,32 lb="Data" tab
+   text @33,389,28.21,16 t="Data"
  generic #page-shell @224,12,864,1176 hov
   generic @232,20,848,48
    heading @232,20,848,30 t="Containers and shell"
@@ -100,12 +101,12 @@ generic @0,0,1100,1200 hov
     generic @232,511,556,100
      heading @249,528,522,18 t="Dialog and sheet"
      generic @249,558,522,36
-      button #open-dialog @249,558,73.95,36 lb="Dialog" tab
-       text @266,568,39.95,16 t="Dialog"
-      button #open-sheet @330.95,558,70.69,36 lb="Sheet" tab
-       text @347.95,568,36.69,16 t="Sheet"
-      button #open-bottom @409.65,558,118.92,36 lb="Bottom sheet" tab
-       text @426.65,568,84.92,16 t="Bottom sheet"
+      button #open-dialog @249,558,73.24,36 lb="Dialog" tab
+       text @266,568,39.24,16 t="Dialog"
+      button #open-sheet @330.24,558,70.03,36 lb="Sheet" tab
+       text @347.24,568,36.03,16 t="Sheet"
+      button #open-bottom @408.28,558,117.41,36 lb="Bottom sheet" tab
+       text @425.28,568,83.41,16 t="Bottom sheet"
     generic @232,627,556,394
      heading @249,644,522,18 t="Split view"
      generic @249,674,522,160
@@ -124,21 +125,21 @@ generic @0,0,1100,1200 hov
         button #side:toggle @829,682,24,24 lb="Toggle the sidebar" tab
          image @834,687,14,14 deco
        generic @821,714,52,290 sc=0,0,0,0 end
-        list @829,722,36,134 lb="Mail"
-         listitem #side:row:inbox @829,722,36,32 lb="Inbox" tab
-          image @837,730,16,16 deco
-         listitem #side:row:drafts @829,756,36,32 lb="Ideas" tab
-          image @837,764,16,16 deco
-         listitem #side:row:sent @829,790,36,32 lb="Sent" tab
-          image @837,798,16,16 deco
-          image @852,796,7,7 lb="Delivered"
-         listitem #side:row:archive @829,824,36,32 lb="Archive" tab
-          image @837,832,16,16 deco
-        generic @829,860,36,1
-        list @829,865,36,66 lb="Labels"
-         listitem #side:row:work @829,865,36,32 lb="Work" tab
-          image @837,873,16,16 deco
-         listitem #side:row:home @829,899,36,32 lb="Home" tab
-          image @837,907,16,16 deco
-          image @852,905,7,7 lb="Needs attention"
+        list @829,722,36,118 lb="Mail"
+         listitem #side:row:inbox @829,722,36,28 lb="Inbox" tab
+          image @837,728,16,16 deco
+         listitem #side:row:drafts @829,752,36,28 lb="Ideas" tab
+          image @837,758,16,16 deco
+         listitem #side:row:sent @829,782,36,28 lb="Sent" tab
+          image @837,788,16,16 deco
+          image @852,788,7,7 lb="Delivered"
+         listitem #side:row:archive @829,812,36,28 lb="Archive" tab
+          image @837,818,16,16 deco
+        generic @829,844,36,1
+        list @829,849,36,58 lb="Labels"
+         listitem #side:row:work @829,849,36,28 lb="Work" tab
+          image @837,855,16,16 deco
+         listitem #side:row:home @829,879,36,28 lb="Home" tab
+          image @837,885,16,16 deco
+          image @852,885,7,7 lb="Needs attention"
  group #toasts @1084,1184,0,0 lb="Notifications"

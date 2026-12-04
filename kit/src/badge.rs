@@ -60,14 +60,26 @@ impl Badge {
         } else {
             row()
                 .shrink(0.0)
-                .pad_xy(t.spacing.s2, 1.0)
+                .pad_xy(t.spacing.s2, 2.0)
                 .radius(t.radii.pill)
                 .fill(tone_tint(t, self.tone))
+                .border(
+                    1.0,
+                    if self.tone == Tone::Neutral {
+                        t.colors.line
+                    } else {
+                        tone_color(t, self.tone).with_alpha(if t.scheme.is_dark() {
+                            0.32
+                        } else {
+                            0.22
+                        })
+                    },
+                )
                 .center()
                 .child(
                     text(self.words)
                         .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
+                        .weight(t.text.weight.medium)
                         .color(tone_ink(t, self.tone)),
                 )
         };

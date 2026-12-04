@@ -116,26 +116,26 @@ generic @0,0,1100,1300
     generic @37,979,806,302
      text @37,979,806,48 t="One call chooses the language of the window (the system's, until the app says): the words come from that language's catalog (open the menu of a field with a secondary click), and numbers, dates and lists are written as its speakers write them. The direction is the app's to set."
      generic @37,1039,806,36
-      button #window-ltr @763.07,1039,79.93,36 lb="English" tab
-       text @780.07,1049,45.93,16 t="English"
-      button #window-vi @657.17,1039,97.89,36 lb="Tiếng Việt" tab
-       text @674.17,1049,63.89,16 t="Tiếng Việt"
-      button #window-rtl @581.26,1039,67.91,36 lb="العربية" tab
-       text @597.26,1049,35.91,16 t="العربية"
+      button #window-ltr @766.02,1039,76.98,36 lb="English" tab
+       text @782.02,1049,44.98,16 t="English"
+      button #window-vi @663.23,1039,94.79,36 lb="Tiếng Việt" tab
+       text @679.23,1049,62.79,16 t="Tiếng Việt"
+      button #window-rtl @588.58,1039,66.65,36 lb="العربية" tab
+       text @604.58,1049,34.65,16 t="العربية"
      text #rtl-greeting @37,1087,806,22 t="مرحبا، weft"
      text #rtl-number @37,1121,806,19 t="١٬٢٣٤٬٥٦٧٫٥"
      text #rtl-percent @37,1152,806,19 t="٢٦٪؜"
      text #rtl-date @37,1183,806,19 t="٩ مارس ٢٠٢٦"
      text #rtl-list @37,1214,806,19 t="التفاح، الكمثرى، والبرتقال"
      generic @37,1245,806,36
-      button #files-0 @800.44,1245,42.56,36 lb="0" tab
-       text @817.44,1255,8.56,16 t="0"
-      button #files-1 @752.09,1245,40.35,36 lb="1" tab
-       text @769.09,1255,6.35,16 t="1"
-      button #files-2 @701.99,1245,42.1,36 lb="2" tab
-       text @718.99,1255,8.1,16 t="2"
-      button #files-5 @651.66,1245,42.33,36 lb="5" tab
-       text @668.66,1255,8.33,16 t="5"
-      button #files-11 @596.97,1245,46.7,36 lb="11" tab
-       text @613.97,1255,12.7,16 t="11"
-      text #rtl-files @529.49,1253.5,59.48,19 t="ملف واحد"
+      button #files-0 @802.63,1245,40.37,36 lb="0" tab
+       text @818.63,1255,8.37,16 t="0"
+      button #files-1 @756.44,1245,38.18,36 lb="1" tab
+       text @772.44,1255,6.18,16 t="1"
+      button #files-2 @708.49,1245,39.96,36 lb="2" tab
+       text @724.49,1255,7.96,16 t="2"
+      button #files-5 @660.31,1245,40.18,36 lb="5" tab
+       text @676.31,1255,8.18,16 t="5"
+      button #files-11 @607.95,1245,44.36,36 lb="11" tab
+       text @623.95,1255,12.36,16 t="11"
+      text #rtl-files @540.47,1253.5,59.48,19 t="ملف واحد"

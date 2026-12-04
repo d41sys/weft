@@ -231,10 +231,10 @@ fn a_loading_button_is_busy_to_tools_keeps_its_focus_and_does_nothing_when_press
 #[test]
 fn the_sizes_have_their_heights_and_an_icon_button_is_a_square_of_it() {
     let mut rt = runtime();
-    for (k, h) in [("small", 28.0), ("medium", 36.0), ("large", 44.0)] {
+    for (k, h) in [("small", 32.0), ("medium", 36.0), ("large", 40.0)] {
         assert_eq!(rect(&mut rt, k).h, h, "{k}");
     }
-    for (k, side) in [("icon-small", 28.0), ("icon", 36.0), ("icon-large", 44.0)] {
+    for (k, side) in [("icon-small", 32.0), ("icon", 36.0), ("icon-large", 40.0)] {
         let r = rect(&mut rt, k);
         assert_eq!((r.w, r.h), (side, side), "{k}");
     }

@@ -10,7 +10,7 @@ use weft::{
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, hover, quick, snappy};
+use crate::look::{Handler, held, hover, quick, snappy};
 
 /// What a strip of tabs keeps for the app: whether its tabs are wider than the strip, and whether
 /// the menu of them is open. Keep one in the state and bind the strip to it ([`Tabs::bind`]).
@@ -310,6 +310,7 @@ impl<S: 'static> Tabs<S> {
                 .selected(on)
                 .radius(t.radii.small)
                 .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
+                .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
                 .animate(quick(t))
                 .cursor(if tab.disabled {
                     weft::Cursor::NotAllowed
@@ -317,7 +318,7 @@ impl<S: 'static> Tabs<S> {
                     weft::Cursor::Pointer
                 })
                 .disabled(tab.disabled)
-                .opacity(if tab.disabled { 0.45 } else { 1.0 })
+                .opacity(if tab.disabled { 0.5 } else { 1.0 })
                 .child(head)
                 .child(
                     el().h(2.0)

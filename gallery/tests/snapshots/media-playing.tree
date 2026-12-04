@@ -68,47 +68,47 @@ generic @0,0,1100,880
      generic @627,131,436,386
       text #clip-state @627,131,436,16 t="Playing 0:00 / 0:01"
       generic @627,159,436,36
-       button #clip-play @627,159,70.2,36 lb="Pause" tab
-        text @643,169,38.2,16 t="Pause"
-       button #clip-restart @705.2,159,80.16,36 lb="Restart" tab
-        text @722.2,169,46.16,16 t="Restart"
-       button #clip-back @793.36,159,85.27,36 lb="Back 1 s" tab
-        text @810.36,169,51.27,16 t="Back 1 s"
-      generic @627,207,436,24
-       switch #clip-loop @627,207,40,24 lb="Loop" ck=false tab
-        generic @627,207,40,24
-         generic #clip-loop:knob @629,209,20,20
-       text @679,211,30.06,16 t="Loop"
-       switch #clip-mute @721.06,207,40,24 lb="Mute" ck=false tab
-        generic @721.06,207,40,24
-         generic #clip-mute:knob @723.06,209,20,20
-       text @773.06,211,30.7,16 t="Mute"
-      generic @627,243,436,36
-       button #clip-caption-off @627,243,111.6,36 lb="Captions off" tab
-        text @644,253,77.6,16 t="Captions off"
-       button #clip-caption-0 @746.6,243,77.93,36 lb="English" tab
-        text @762.6,253,45.93,16 t="English"
-       button #clip-caption-1 @832.53,243,97.89,36 lb="Tiếng Việt" tab
-        text @849.53,253,63.89,16 t="Tiếng Việt"
-      text @627,291,436,32 t="Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself."
+       button #clip-play @627,159,69.53,36 lb="Pause" tab
+        text @643,169,37.53,16 t="Pause"
+       button #clip-restart @704.53,159,77.1,36 lb="Restart" tab
+        text @720.53,169,45.1,16 t="Restart"
+       button #clip-back @789.63,159,82.56,36 lb="Back 1 s" tab
+        text @805.63,169,50.56,16 t="Back 1 s"
+      generic @627,207,436,20
+       switch #clip-loop @627,207,36,20 lb="Loop" ck=false tab
+        generic @627,207,36,20
+         generic #clip-loop:knob @629,209,16,16
+       text @675,209,30.06,16 t="Loop"
+       switch #clip-mute @717.06,207,36,20 lb="Mute" ck=false tab
+        generic @717.06,207,36,20
+         generic #clip-mute:knob @719.06,209,16,16
+       text @765.06,209,30.7,16 t="Mute"
+      generic @627,239,436,36
+       button #clip-caption-off @627,239,108.19,36 lb="Captions off" tab
+        text @643,249,76.19,16 t="Captions off"
+       button #clip-caption-0 @743.19,239,76.98,36 lb="English" tab
+        text @759.19,249,44.98,16 t="English"
+       button #clip-caption-1 @828.17,239,94.79,36 lb="Tiếng Việt" tab
+        text @844.17,249,62.79,16 t="Tiếng Việt"
+      text @627,287,436,32 t="Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself."
    generic @240,550,840,128
     heading @257,567,806,18 t="Sounds"
     generic @257,597,806,64
      text @257,597,806,16 t="A short tone, opened ahead of time so that playing it has no wait: what an interface plays for a tap."
      generic @257,625,806,36
-      button #tone-play @257,625,54.7,36 lb="Tap" tab
-       text @273,635,22.7,16 t="Tap"
-      button #tone-stop @319.7,625,63.51,36 lb="Stop" tab
-       text @336.7,635,29.51,16 t="Stop"
-      text #tone-state @391.2,635,35.22,16 t="Silent"
+      button #tone-play @257,625,54.31,36 lb="Tap" tab
+       text @273,635,22.31,16 t="Tap"
+      button #tone-stop @319.31,625,60.97,36 lb="Stop" tab
+       text @335.31,635,28.97,16 t="Stop"
+      text #tone-state @388.28,635,35.22,16 t="Silent"
    generic @240,694,840,176
     heading @257,711,806,18 t="Microphone"
     generic @257,741,806,112
      text @257,741,806,16 t="The first recording asks for leave; a no is told and nothing is recorded."
      generic @257,769,806,36
-      button #mic-record @257,769,76.77,36 lb="Record" tab
-       text @273,779,44.77,16 t="Record"
-      text #mic-state @341.77,779,266.94,16 t="Not recording (microphone: undetermined)"
+      button #mic-record @257,769,76.02,36 lb="Record" tab
+       text @273,779,44.02,16 t="Record"
+      text #mic-state @341.02,779,266.94,16 t="Not recording (microphone: undetermined)"
      progressbar #mic-meter @257,817,240,8 lb="Level"
       generic #mic-level @257,817,0,8
       generic @257,817,240,8

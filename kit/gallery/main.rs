@@ -327,6 +327,16 @@ const SIDEBAR_W: f32 = 200.0;
 fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
+    let active_bg = if t.scheme.is_dark() {
+        c.overlay
+    } else {
+        c.sunken
+    };
+    let pressed_bg = if t.scheme.is_dark() {
+        c.line_strong
+    } else {
+        c.line
+    };
     row()
         .key(format!("nav-{}", page.id()))
         .role(Role::ListItem)
@@ -334,17 +344,14 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
         .selected(selected)
         .h(32.0)
         .pad_xy(t.spacing.s3, 0.0)
-        .radius(t.radii.medium)
+        .radius(t.radii.small)
         .fill(if selected {
-            c.selection
+            active_bg
         } else {
             weft::Color::TRANSPARENT
         })
-        .hover_fill(if selected {
-            c.selection
-        } else {
-            pages::hover(t)
-        })
+        .hover_fill(if selected { active_bg } else { pages::hover(t) })
+        .pressed_fill(pressed_bg)
         .animate(Motion::ease(t.motion.fast))
         .cursor(Cursor::Pointer)
         .align(Align::Center)
@@ -368,13 +375,17 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
         })
         .child(
             text(page.name())
-                .font_size(t.text.md.size)
+                .font_size(t.text.sm.size)
                 .weight(if selected {
-                    t.text.weight.semibold
+                    t.text.weight.medium
                 } else {
                     t.text.weight.regular
                 })
-                .color(if selected { c.text_strong } else { c.text_body }),
+                .color(if selected {
+                    c.text_strong
+                } else {
+                    c.text_muted
+                }),
         )
 }
 
@@ -394,12 +405,20 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
         .radius(t.radii.large)
         .shadow(t.shadows.low)
         .child(
-            col().pad_xy(t.spacing.s3, t.spacing.s3).gap(2.0).child(
-                text("weft kit")
-                    .font_size(t.text.xl.size)
-                    .weight(t.text.weight.bold)
-                    .color(c.text_strong),
-            ),
+            col()
+                .pad_xy(t.spacing.s3, t.spacing.s2)
+                .gap(2.0)
+                .child(
+                    text("weft kit")
+                        .font_size(t.text.lg.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                )
+                .child(
+                    text("Zinc tokens · Solar Icons")
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                ),
         )
         .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page)))
 }

@@ -8,9 +8,8 @@ use weft::{
     Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, icon, overlay, row, text,
 };
 
-use crate::choice::Tone;
 use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{Handler, hover, pressable, quick, tone_ink, tone_tint};
+use crate::look::{Handler, held, hover, pressable, quick, selected_fill};
 
 /// One selectable option inside a [`PopupList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -167,11 +166,7 @@ impl<S: 'static> PopupList<S> {
                         } else {
                             t.text.weight.medium
                         })
-                        .color(if is_active {
-                            tone_ink(t, Tone::Accent)
-                        } else {
-                            c.text_strong
-                        }),
+                        .color(c.text_strong),
                 );
                 if let Some(desc) = item.description {
                     text_col =
@@ -189,11 +184,12 @@ impl<S: 'static> PopupList<S> {
                     .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
                     .radius(t.radii.small)
                     .fill(if is_active {
-                        tone_tint(t, Tone::Accent)
+                        selected_fill(t)
                     } else {
                         c.overlay
                     })
                     .hover_fill(hover(t))
+                    .pressed_fill(held(t))
                     .animate(quick(t));
 
                 if let Some(g) = item.icon {

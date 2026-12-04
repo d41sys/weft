@@ -219,8 +219,8 @@ key ArrowDown alt
 settle
 coretext: expect side:row:drafts y < 760
 portable: expect side:row:drafts y < 768
-coretext: expect side:row:inbox y > 790
-portable: expect side:row:inbox y > 798
+coretext: expect side:row:inbox y > 775
+portable: expect side:row:inbox y > 783
 expect side:row:inbox focused = true
 key ArrowUp alt
 settle

@@ -166,8 +166,8 @@ fn a_box_with_its_words_hidden_is_still_named_for_tools() {
     let mut rt = runtime();
     let n = node(&mut rt, "ch");
     assert_eq!(n["name"], "Mute");
-    assert_eq!(rect(&mut rt, "ch").w, 18.0);
-    assert!(rect(&mut rt, "c").w > 18.0);
+    assert_eq!(rect(&mut rt, "ch").w, 16.0);
+    assert!(rect(&mut rt, "c").w > 16.0);
 }
 
 // ---- Radio group and segmented control ----
@@ -225,7 +225,7 @@ fn the_knob_of_a_switch_moves_to_the_other_end_and_at_once_when_motion_is_reduce
     assert!(rt.press_key("sw"));
     let on = rect(&mut rt, "sw:knob");
     assert!(on.x > off.x + 10.0, "the knob jumped: {off:?} -> {on:?}");
-    assert!(on.x + on.w <= track.x + 40.0 + 0.5, "inside the track");
+    assert!(on.x + on.w <= track.x + 36.0 + 0.5, "inside the track");
     assert!(has(&node(&mut rt, "sw"), "checked"));
 }
 

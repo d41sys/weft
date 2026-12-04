@@ -612,18 +612,30 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
         .map(|o| o.label.as_str());
     let toggle = Rc::clone(&on_open);
     let arrows = Rc::clone(&on_open);
+    let hover_bg = if t.scheme.is_dark() {
+        t.colors.overlay
+    } else {
+        t.colors.sunken
+    };
     let mut trigger = row()
         .key(key.clone())
         .role(Role::ComboBox)
         .label(shown.unwrap_or(placeholder))
         .expanded(open)
         .focusable()
+        .focus_ring(t.colors.focus_ring)
+        .cursor(weft_platform::Cursor::Pointer)
+        .h(36.0)
         .align(Align::Center)
         .gap(t.spacing.s2)
-        .pad_xy(t.spacing.s3, t.spacing.s2)
+        .pad_xy(t.spacing.s3, 0.0)
         .fill(t.colors.raised)
+        .hover_fill(hover_bg)
+        .pressed_fill(t.colors.line)
         .border(1.0, t.colors.line)
         .radius(t.radii.medium)
+        .shadow(t.shadows.low)
+        .animate(crate::motion::Motion::ease(t.motion.fast))
         .child(
             text(shown.unwrap_or(placeholder))
                 .font_size(t.text.select)

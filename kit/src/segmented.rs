@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Cx, El, Justify, Key, KeyEvent, Role, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, hover, pressable, snappy};
+use crate::look::{Handler, held, hover, pressable, snappy};
 
 /// A row of segments in a sunken track; the one that is taken is raised. The arrow keys walk it
 /// and take the segment they reach, as a radio group does; the segments are radios in a radio
@@ -63,12 +63,17 @@ impl<S: 'static> Segmented<S> {
             .key(self.key.clone())
             .role(Role::RadioGroup)
             .label(self.label.clone())
-            .pad(2.0)
+            .h(36.0)
+            .pad(3.0)
             .gap(2.0)
             .fill(c.sunken)
-            .border(1.0, c.line)
             .radius(t.radii.medium)
             .disabled(self.disabled);
+        let active_bg = if t.scheme.is_dark() {
+            c.overlay
+        } else {
+            c.raised
+        };
         for (i, choice) in self.choices.iter().enumerate() {
             let on = self.selected == Some(i);
             let mut seg = row()
@@ -77,14 +82,16 @@ impl<S: 'static> Segmented<S> {
                 .label(choice.label.clone())
                 .checked(on)
                 .grow(1.0)
-                .pad_xy(t.spacing.s3, t.spacing.s1 + 1.0)
+                .h_full()
+                .pad_xy(t.spacing.s3, 0.0)
                 .radius(t.radii.small)
                 .fill(if on {
-                    c.raised
+                    active_bg
                 } else {
                     weft::Color::TRANSPARENT
                 })
-                .hover_fill(if on { c.raised } else { hover(t) })
+                .hover_fill(if on { active_bg } else { hover(t) })
+                .pressed_fill(if on { active_bg } else { held(t) })
                 .shadow(if on {
                     t.shadows.low
                 } else {
@@ -96,13 +103,12 @@ impl<S: 'static> Segmented<S> {
                 .child(
                     text(choice.label.clone())
                         .font_size(t.text.sm.size)
-                        .weight(if on {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
+                        .weight(t.text.weight.medium)
                         .color(if on { c.text_strong } else { c.text_muted }),
                 );
+            if on && t.scheme.is_dark() {
+                seg = seg.border(1.0, c.line_strong);
+            }
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
                 seg = seg.on_press_with(move |s, a| h(s, a, i));

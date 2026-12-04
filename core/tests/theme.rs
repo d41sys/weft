@@ -84,10 +84,10 @@ fn mix_moves_colours_and_numbers_between_the_ends() {
     wide.text.weight.bold = 900;
     let m = Theme::mix(&a, &wide, 0.25);
     assert_eq!(m.spacing.s3, 14.0);
-    assert_eq!(m.radii.medium, 15.0);
+    assert_eq!(m.radii.medium, a.radii.medium * 0.75 + 30.0 * 0.25);
     assert!((m.motion.normal - 0.4).abs() < 1e-6);
     assert!((m.motion.spring_snappy.stiffness - 490.0).abs() < 1e-3);
-    assert_eq!(m.text.md.size, 17.5);
+    assert_eq!(m.text.md.size, a.text.md.size * 0.75 + 25.0 * 0.25);
     assert_eq!(m.text.weight.bold, 750);
 
     assert_eq!(Theme::mix(&a, &b, 0.25).scheme, Scheme::Light);

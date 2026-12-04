@@ -7,7 +7,9 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text
 
 use crate::badge::Badge;
 use crate::choice::Tone;
-use crate::look::{Action, Handler, hover, pressable, quick, snappy, tone_ink, tone_tint};
+use crate::look::{
+    Action, Handler, held, hover, pressable, quick, selected_fill, snappy, tone_ink,
+};
 
 // ---- Divider ----
 
@@ -295,6 +297,7 @@ impl<S: 'static> Collapsible<S> {
             .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
             .radius(if self.bordered { t.radii.medium } else { 0.0 })
             .hover_fill(hover(t))
+            .pressed_fill(held(t))
             .animate(quick(t))
             .child(icon(chevron).size(14.0).color(c.text_muted).el())
             .child(title_col);
@@ -611,11 +614,7 @@ impl<S: 'static> List<S> {
                     } else {
                         t.text.weight.medium
                     })
-                    .color(if item.selected {
-                        tone_ink(t, Tone::Accent)
-                    } else {
-                        c.text_strong
-                    }),
+                    .color(c.text_strong),
             );
             if let Some(sub) = item.subtitle {
                 text_col = text_col.child(text(sub).font_size(t.text.xs.size).color(c.text_muted));
@@ -631,15 +630,16 @@ impl<S: 'static> List<S> {
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
                 .fill(if item.selected {
-                    tone_tint(t, Tone::Accent)
+                    selected_fill(t)
                 } else {
                     c.raised
                 })
                 .hover_fill(if item.selected {
-                    tone_tint(t, Tone::Accent)
+                    selected_fill(t)
                 } else {
                     hover(t)
                 })
+                .pressed_fill(held(t))
                 .animate(quick(t));
 
             if let Some(g) = item.leading {
@@ -647,7 +647,7 @@ impl<S: 'static> List<S> {
                     icon(g)
                         .size(16.0)
                         .color(if item.selected {
-                            tone_ink(t, Tone::Accent)
+                            c.text_strong
                         } else {
                             c.text_muted
                         })

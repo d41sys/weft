@@ -55,23 +55,23 @@ generic @0,0,1100,760 hov
      heading @257,101,430,18 t="Buttons"
      generic @257,131,430,80 hov
       generic @257,131,430,36 hov
-       button #primary @257,131,81.29,36 lb="Primary" tab
-        text @273,141,49.29,16 t="Primary"
-       button #secondary @350.29,131,101.73,36 lb="Secondary" foc tab
-        text @367.29,141,67.73,16 t="Secondary"
-       button #quiet @464.02,131,66.06,36 lb="Quiet" hov tab
-        text @480.02,141,34.06,16 t="Quiet" hov
+       button #primary @257,131,80.09,36 lb="Primary" tab
+        text @273,141,48.09,16 t="Primary"
+       button #secondary @349.09,131,98.49,36 lb="Secondary" foc tab
+        text @365.09,141,66.49,16 t="Secondary"
+       button #quiet @459.59,131,65.44,36 lb="Quiet" hov tab
+        text @475.59,141,33.44,16 t="Quiet" hov
       text @257,179,430,32 t="Move the pointer over one for its hover fill and hold the button down for its pressed fill. Each press counts below."
     generic @240,244,464,144
      heading @257,261,430,18 t="Disabled"
      generic @257,291,430,80
       generic @257,291,430,36
-       button #primary-off @257,291,81.29,36 lb="Primary" dis
-        text @273,301,49.29,16 t="Primary" dis
-       button #secondary-off @350.29,291,101.73,36 lb="Secondary" dis
-        text @367.29,301,67.73,16 t="Secondary" dis
-       button #quiet-off @464.02,291,66.06,36 lb="Quiet" dis
-        text @480.02,301,34.06,16 t="Quiet" dis
+       button #primary-off @257,291,80.09,36 lb="Primary" dis
+        text @273,301,48.09,16 t="Primary" dis
+       button #secondary-off @349.09,291,98.49,36 lb="Secondary" dis
+        text @365.09,301,66.49,16 t="Secondary" dis
+       button #quiet-off @459.59,291,65.44,36 lb="Quiet" dis
+        text @475.59,301,33.44,16 t="Quiet" dis
       text @257,339,430,32 t="Dimmed. They take no pointer, no focus and no key, and have no hover fill."
     generic @240,404,464,112
      heading @257,421,430,18 t="Focus"
@@ -104,25 +104,25 @@ generic @0,0,1100,760 hov
       listitem #Retire @257,973,430,32 tab
        text @270,980.5,37.71,17 t="Retire"
       text @257,1013,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
-   generic @720,84,360,233
-    generic @720,84,360,88
+   generic @720,84,360,229
+    generic @720,84,360,84
      heading @737,101,326,18 t="Switch"
-     generic @737,131,326,24
-      switch #notify @737,131,40,24 lb="Notifications are on" ck tab
-       generic @737,131,40,24
-        generic #notify:knob @755,133,20,20
-      text #notify-state @789,134,133.28,18 t="Notifications are on"
-    generic @720,188,360,100
-     heading @737,205,326,18 t="Counter"
-     generic @737,235,326,36
-      button #minus @737,235,62.84,36 lb="Less" tab
-       text @754,245,28.84,16 t="Less"
-      generic @807.84,238,56,30
-       text #count @829.64,238,12.41,30 t="1"
-      button #plus @871.84,235,64.14,36 lb="More" tab
-       text @887.84,245,32.14,16 t="More"
-      generic @943.98,235,119.02,36
-       button #reset @995.13,235,67.87,36 lb="Reset" tab
-        text @1011.13,245,35.87,16 t="Reset"
-    generic @720,304,360,13
-     text @720,304,360,13 t="Presses on the buttons at the left add to the counter."
+     generic @737,131,326,20
+      switch #notify @737,131,36,20 lb="Notifications are on" ck tab
+       generic @737,131,36,20
+        generic #notify:knob @755,133,16,16
+      text #notify-state @785,132,133.28,18 t="Notifications are on"
+    generic @720,184,360,100
+     heading @737,201,326,18 t="Counter"
+     generic @737,231,326,36
+      button #minus @737,231,60.35,36 lb="Less" tab
+       text @753,241,28.35,16 t="Less"
+      generic @805.35,234,56,30
+       text #count @827.14,234,12.41,30 t="1"
+      button #plus @869.35,231,63.63,36 lb="More" tab
+       text @885.35,241,31.63,16 t="More"
+      generic @940.98,231,122.02,36
+       button #reset @995.79,231,67.21,36 lb="Reset" tab
+        text @1011.79,241,35.21,16 t="Reset"
+    generic @720,300,360,13
+     text @720,300,360,13 t="Presses on the buttons at the left add to the counter."

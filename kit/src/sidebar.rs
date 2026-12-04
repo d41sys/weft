@@ -10,7 +10,7 @@ use weft::{
 
 use crate::badge::Badge;
 use crate::choice::Tone;
-use crate::look::{gentle, hover, icon_button, quick, tone_color, tone_tint_for};
+use crate::look::{gentle, held, hover, icon_button, quick, selected_fill, tone_color};
 
 /// Widths of the pane: open, and collapsed to the rail.
 const OPEN: f32 = 232.0;
@@ -426,25 +426,22 @@ impl<S: 'static> Sidebar<S> {
             .selected(on)
             .align(Align::Center)
             .gap(t.spacing.s2)
-            .pad_xy(t.spacing.s2, t.spacing.s2)
+            .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
             .radius(t.radii.small)
             .fill(if on {
-                tone_tint_for(cx, Tone::Accent)
+                selected_fill(t)
             } else {
                 Color::TRANSPARENT
             })
-            .hover_fill(if on {
-                tone_tint_for(cx, Tone::Accent)
-            } else {
-                hover(t)
-            })
+            .hover_fill(if on { selected_fill(t) } else { hover(t) })
+            .pressed_fill(held(t))
             .animate(quick(t))
             .cursor(weft::Cursor::Pointer);
         if let Some(g) = r.icon {
             item = item.child(
                 icon(g)
                     .size(16.0)
-                    .color(if on { c.accent } else { c.text_muted })
+                    .color(if on { c.text_strong } else { c.text_muted })
                     .el(),
             );
         }

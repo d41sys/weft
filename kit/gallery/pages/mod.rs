@@ -68,22 +68,24 @@ pub fn readout(t: &Theme, key: &str, words: String) -> El<Kit> {
         .color(t.colors.text_muted)
 }
 
-/// A plain button: the kit's secondary button, pressed to run `f`.
+/// A plain button: the kit's outline button, pressed to run `f`.
 pub fn button(cx: &Cx, key: &str, label: &str, f: impl Fn(&mut Kit) + 'static) -> El<Kit> {
     Button::new(key, label)
-        .variant(ButtonVariant::Secondary)
+        .variant(ButtonVariant::Outline)
         .on_press(move |s, _| f(s))
         .build(cx)
 }
 
-/// A text field in the look of the page's inputs.
+/// A text field in the look of the page's inputs (shadcn `h-9`, `rounded-md`, `shadow-xs`).
 pub fn input(t: &Theme, field: El<Kit>) -> El<Kit> {
     let c = &t.colors;
     field
+        .h(36.0)
         .pad_xy(t.spacing.s3, t.spacing.s2)
         .fill(c.raised)
-        .border(1.0, c.line_strong)
+        .border(1.0, c.line)
         .radius(t.radii.medium)
+        .shadow(t.shadows.low)
         .font_size(t.text.md.size)
         .color(c.text_strong)
 }

@@ -22,15 +22,15 @@ pub enum ButtonVariant {
     Ghost,
 }
 
-/// How big a button is: its height, its text and its room round it.
+/// How big a button is: its height, its text and its room round it (shadcn `h-8` / `h-9` / `h-10`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonSize {
-    /// Compact 28px height.
+    /// Compact 32px height (`h-8`).
     Small,
-    /// Standard 36px height.
+    /// Standard 36px height (`h-9`).
     #[default]
     Medium,
-    /// Prominent 44px height.
+    /// Prominent 40px height (`h-10`).
     Large,
 }
 
@@ -38,9 +38,9 @@ impl ButtonSize {
     /// The height of the button, which is also the width of an icon button.
     pub fn height(self) -> f32 {
         match self {
-            ButtonSize::Small => 28.0,
+            ButtonSize::Small => 32.0,
             ButtonSize::Medium => 36.0,
-            ButtonSize::Large => 44.0,
+            ButtonSize::Large => 40.0,
         }
     }
 
@@ -48,7 +48,7 @@ impl ButtonSize {
         match self {
             ButtonSize::Small => 14.0,
             ButtonSize::Medium => 16.0,
-            ButtonSize::Large => 20.0,
+            ButtonSize::Large => 18.0,
         }
     }
 
@@ -66,14 +66,22 @@ impl ButtonSize {
             ButtonSize::Large => t.spacing.s5,
         }
     }
+
+    fn radius(self, t: &Theme) -> f32 {
+        match self {
+            ButtonSize::Small => t.radii.small,
+            ButtonSize::Medium | ButtonSize::Large => t.radii.medium,
+        }
+    }
 }
 
-/// The colours of a button in a variant, and in the danger tone or not.
+/// The colours and elevation of a button in a variant, and in the danger tone or not.
 struct Skin {
     fill: Color,
     hover: Color,
     pressed: Color,
     border: Option<Color>,
+    shadow: bool,
     ink: Color,
 }
 
@@ -81,36 +89,85 @@ fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
     let c = &t.colors;
     let tone = if danger { c.danger } else { c.accent };
     match variant {
-        ButtonVariant::Primary => Skin {
-            fill: tone,
-            hover: if danger {
-                tone.mix(c.text_strong, 0.15)
+        ButtonVariant::Primary => {
+            let fill = if danger && t.scheme.is_dark() {
+                tone.mix(Color::BLACK, 0.25)
+            } else {
+                tone
+            };
+            let hover_bg = if danger {
+                fill.mix(Color::BLACK, 0.12)
             } else {
                 c.accent_hover
-            },
-            pressed: tone.mix(c.text_strong, 0.3),
-            border: None,
-            ink: c.on_accent,
-        },
+            };
+            let pressed_bg = if danger {
+                fill.mix(Color::BLACK, 0.24)
+            } else if c.accent.luminance() < 0.03 {
+                c.accent.mix(Color::WHITE, 0.22)
+            } else if c.accent.luminance() > 0.80 {
+                c.accent.mix(Color::BLACK, 0.22)
+            } else {
+                tone.mix(c.text_strong, 0.26)
+            };
+            Skin {
+                fill,
+                hover: hover_bg,
+                pressed: pressed_bg,
+                border: None,
+                shadow: true,
+                ink: if danger { Color::WHITE } else { c.on_accent },
+            }
+        }
         ButtonVariant::Secondary => Skin {
-            fill: c.raised,
-            hover: hover(t),
+            fill: c.sunken,
+            hover: if t.scheme.is_dark() {
+                c.overlay
+            } else {
+                c.sunken.mix(c.line, 0.65)
+            },
             pressed: held(t),
-            border: Some(c.line_strong),
+            border: None,
+            shadow: false,
             ink: if danger { c.danger } else { c.text_strong },
         },
         ButtonVariant::Outline => Skin {
-            fill: Color::TRANSPARENT,
-            hover: tone.with_alpha(0.1),
-            pressed: tone.with_alpha(0.2),
-            border: Some(tone),
-            ink: tone,
+            fill: c.raised,
+            hover: if danger {
+                c.danger
+                    .with_alpha(if t.scheme.is_dark() { 0.16 } else { 0.08 })
+            } else {
+                hover(t)
+            },
+            pressed: if danger {
+                c.danger
+                    .with_alpha(if t.scheme.is_dark() { 0.26 } else { 0.14 })
+            } else {
+                held(t)
+            },
+            border: Some(if danger {
+                c.danger.with_alpha(0.55)
+            } else {
+                c.line
+            }),
+            shadow: true,
+            ink: if danger { c.danger } else { c.text_strong },
         },
         ButtonVariant::Ghost => Skin {
             fill: Color::TRANSPARENT,
-            hover: hover(t),
-            pressed: held(t),
+            hover: if danger {
+                c.danger
+                    .with_alpha(if t.scheme.is_dark() { 0.16 } else { 0.08 })
+            } else {
+                hover(t)
+            },
+            pressed: if danger {
+                c.danger
+                    .with_alpha(if t.scheme.is_dark() { 0.26 } else { 0.14 })
+            } else {
+                held(t)
+            },
             border: None,
+            shadow: false,
             ink: if danger { c.danger } else { c.text_strong },
         },
     }
@@ -154,12 +211,19 @@ impl<S: 'static> Parts<S> {
             .h(self.size.height())
             .shrink(0.0)
             .center()
-            .gap(t.spacing.s2)
-            .radius(t.radii.medium)
+            .gap(if self.size == ButtonSize::Small {
+                6.0
+            } else {
+                t.spacing.s2
+            })
+            .radius(self.size.radius(t))
             .fill(skin.fill)
             .animate(quick(t));
         if let Some(line) = skin.border {
             b = b.border(1.0, line);
+        }
+        if skin.shadow {
+            b = b.shadow(t.shadows.low);
         }
         if !self.disabled && !self.loading {
             b = b.hover_fill(skin.hover).pressed_fill(skin.pressed);
@@ -258,7 +322,7 @@ impl<S: 'static> Button<S> {
         b.child(
             text(self.parts.label.clone())
                 .font_size(size.text(t))
-                .weight(t.text.weight.semibold)
+                .weight(t.text.weight.medium)
                 .color(skin.ink),
         )
     }

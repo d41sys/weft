@@ -52,11 +52,11 @@ generic @0,0,1100,760
   generic @240,84,840,613
    generic @240,84,840,62
     heading @257,106,57.75,18 t="Scheme"
-    button #scheme @330.75,97,122.67,36 lb="Switch to light" tab
-     text @346.75,107,90.67,16 t="Switch to light"
-    button #scheme-system @469.43,97,147.53,36 lb="Follow the system" tab
-     text @486.43,107,113.53,16 t="Follow the system"
-    text #scheme-state @632.96,107,112.49,16 t="The theme is dark."
+    button #scheme @330.75,97,120.87,36 lb="Switch to light" tab
+     text @346.75,107,88.87,16 t="Switch to light"
+    button #scheme-system @467.62,97,143.46,36 lb="Follow the system" tab
+     text @483.62,107,111.46,16 t="Follow the system"
+    text #scheme-state @627.08,107,112.49,16 t="The theme is dark."
    generic @240,162,840,535
     generic @240,162,482,410
      generic @240,162,482,126
@@ -65,65 +65,65 @@ generic @0,0,1100,760
        generic #swatch-page @257,209,80,62
         generic @257,209,80,32
         text @257,243,80,13 t="page"
-        text @257,258,80,13 t="#151517"
+        text @257,258,80,13 t="#09090B"
        generic #swatch-raised @349,209,80,62
         generic @349,209,80,32
         text @349,243,80,13 t="raised"
-        text @349,258,80,13 t="#222226"
+        text @349,258,80,13 t="#131316"
        generic #swatch-sunken @441,209,80,62
         generic @441,209,80,32
         text @441,243,80,13 t="sunken"
-        text @441,258,80,13 t="#0F0F11"
+        text @441,258,80,13 t="#1C1C20"
        generic #swatch-overlay @533,209,80,62
         generic @533,209,80,32
         text @533,243,80,13 t="overlay"
-        text @533,258,80,13 t="#2C2C31"
+        text @533,258,80,13 t="#27272A"
      generic @240,304,482,126
       heading @257,321,448,18 t="Text and lines"
       generic @257,351,448,62
        generic #swatch-strong @257,351,80,62
         generic @257,351,80,32
         text @257,385,80,13 t="strong"
-        text @257,400,80,13 t="#F5F5F7"
+        text @257,400,80,13 t="#FAFAFA"
        generic #swatch-body @349,351,80,62
         generic @349,351,80,32
         text @349,385,80,13 t="body"
-        text @349,400,80,13 t="#D0D1D6"
+        text @349,400,80,13 t="#D4D4D8"
        generic #swatch-muted @441,351,80,62
         generic @441,351,80,32
         text @441,385,80,13 t="muted"
-        text @441,400,80,13 t="#9C9EA6"
+        text @441,400,80,13 t="#A1A1AA"
        generic #swatch-faint @533,351,80,62
         generic @533,351,80,32
         text @533,385,80,13 t="faint"
-        text @533,400,80,13 t="#6F7179"
+        text @533,400,80,13 t="#71717A"
        generic #swatch-line @625,351,80,62
         generic @625,351,80,32
         text @625,385,80,13 t="line"
-        text @625,400,80,13 t="#36363B"
+        text @625,400,80,13 t="#27272A"
      generic @240,446,482,126
       heading @257,463,448,18 t="Accent and meaning"
       generic @257,493,448,62
        generic #swatch-accent @257,493,80,62
         generic @257,493,80,32
         text @257,527,80,13 t="accent"
-        text @257,542,80,13 t="#4C9BFF"
+        text @257,542,80,13 t="#FAFAFA"
        generic #swatch-hover @349,493,80,62
         generic @349,493,80,32
         text @349,527,80,13 t="hover"
-        text @349,542,80,13 t="#61A7FF"
+        text @349,542,80,13 t="#DCDCDC"
        generic #swatch-danger @441,493,80,62
         generic @441,493,80,32
         text @441,527,80,13 t="danger"
-        text @441,542,80,13 t="#FF6B62"
+        text @441,542,80,13 t="#F87171"
        generic #swatch-warning @533,493,80,62
         generic @533,493,80,32
         text @533,527,80,13 t="warning"
-        text @533,542,80,13 t="#F2A33A"
+        text @533,542,80,13 t="#FBBF24"
        generic #swatch-success @625,493,80,62
         generic @625,493,80,32
         text @625,527,80,13 t="success"
-        text @625,542,80,13 t="#45D38A"
+        text @625,542,80,13 t="#34D399"
     group @738,162,342,535
      generic @738,162,342,178
       heading @755,179,308,18 t="Type"

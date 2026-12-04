@@ -11,69 +11,69 @@ generic @0,0,900,700
      generic #swatch-page @24,116,100,74
       generic @24,116,100,40
       text @24,160,100,13 t="page"
-      text @24,177,100,13 t="#151517"
+      text @24,177,100,13 t="#09090B"
      generic #swatch-raised @136,116,100,74
       generic @136,116,100,40
       text @136,160,100,13 t="raised"
-      text @136,177,100,13 t="#222226"
+      text @136,177,100,13 t="#131316"
      generic #swatch-sunken @248,116,100,74
       generic @248,116,100,40
       text @248,160,100,13 t="sunken"
-      text @248,177,100,13 t="#0F0F11"
+      text @248,177,100,13 t="#1C1C20"
      generic #swatch-overlay @360,116,100,74
       generic @360,116,100,40
       text @360,160,100,13 t="overlay"
-      text @360,177,100,13 t="#2C2C31"
+      text @360,177,100,13 t="#27272A"
    generic @24,206,452,102
     heading @24,206,452,16 t="TEXT AND LINES"
     generic @24,234,452,74
      generic #swatch-strong @24,234,64,74
       generic @24,234,64,40
       text @24,278,64,13 t="strong"
-      text @24,295,64,13 t="#F5F5F7"
+      text @24,295,64,13 t="#FAFAFA"
      generic #swatch-body @100,234,64,74
       generic @100,234,64,40
       text @100,278,64,13 t="body"
-      text @100,295,64,13 t="#D0D1D6"
+      text @100,295,64,13 t="#D4D4D8"
      generic #swatch-muted @176,234,64,74
       generic @176,234,64,40
       text @176,278,64,13 t="muted"
-      text @176,295,64,13 t="#9C9EA6"
+      text @176,295,64,13 t="#A1A1AA"
      generic #swatch-faint @252,234,64,74
       generic @252,234,64,40
       text @252,278,64,13 t="faint"
-      text @252,295,64,13 t="#6F7179"
+      text @252,295,64,13 t="#71717A"
      generic #swatch-line @328,234,64,74
       generic @328,234,64,40
       text @328,278,64,13 t="line"
-      text @328,295,64,13 t="#36363B"
+      text @328,295,64,13 t="#27272A"
      generic #swatch-line-strong @404,234,64,74
       generic @404,234,64,40
       text @404,278,64,13 t="line-strong"
-      text @404,295,64,13 t="#4A4A51"
+      text @404,295,64,13 t="#3F3F46"
    generic @24,324,452,102
     heading @24,324,452,16 t="ACCENT AND MEANING"
     generic @24,352,452,74
      generic #swatch-accent @24,352,80,74
       generic @24,352,80,40
       text @24,396,80,13 t="accent"
-      text @24,413,80,13 t="#4C9BFF"
+      text @24,413,80,13 t="#FAFAFA"
      generic #swatch-hover @116,352,80,74
       generic @116,352,80,40
       text @116,396,80,13 t="hover"
-      text @116,413,80,13 t="#61A7FF"
+      text @116,413,80,13 t="#DCDCDC"
      generic #swatch-danger @208,352,80,74
       generic @208,352,80,40
       text @208,396,80,13 t="danger"
-      text @208,413,80,13 t="#FF6B62"
+      text @208,413,80,13 t="#F87171"
      generic #swatch-warning @300,352,80,74
       generic @300,352,80,40
       text @300,396,80,13 t="warning"
-      text @300,413,80,13 t="#F2A33A"
+      text @300,413,80,13 t="#FBBF24"
      generic #swatch-success @392,352,80,74
       generic @392,352,80,40
       text @392,396,80,13 t="success"
-      text @392,413,80,13 t="#45D38A"
+      text @392,413,80,13 t="#34D399"
    generic @24,442,452,64
     heading @24,442,452,16 t="RING AND SELECTION"
     generic @24,470,452,36

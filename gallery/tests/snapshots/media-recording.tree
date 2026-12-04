@@ -66,47 +66,47 @@ generic @0,0,1100,880
      generic @627,131,436,386
       text #clip-state @627,131,436,16 t="Paused 0:01 / 0:01"
       generic @627,159,436,36
-       button #clip-play @627,159,58.68,36 lb="Play" tab
-        text @643,169,26.68,16 t="Play"
-       button #clip-restart @693.68,159,80.16,36 lb="Restart" tab
-        text @710.68,169,46.16,16 t="Restart"
-       button #clip-back @781.84,159,85.27,36 lb="Back 1 s" tab
-        text @798.84,169,51.27,16 t="Back 1 s"
-      generic @627,207,436,24
-       switch #clip-loop @627,207,40,24 lb="Loop" ck=false tab
-        generic @627,207,40,24
-         generic #clip-loop:knob @629,209,20,20
-       text @679,211,30.06,16 t="Loop"
-       switch #clip-mute @721.06,207,40,24 lb="Mute" ck=false tab
-        generic @721.06,207,40,24
-         generic #clip-mute:knob @723.06,209,20,20
-       text @773.06,211,30.7,16 t="Mute"
-      generic @627,243,436,36
-       button #clip-caption-off @627,243,109.6,36 lb="Captions off" tab
-        text @643,253,77.6,16 t="Captions off"
-       button #clip-caption-0 @744.6,243,79.93,36 lb="English" tab
-        text @761.6,253,45.93,16 t="English"
-       button #clip-caption-1 @832.53,243,97.89,36 lb="Tiếng Việt" tab
-        text @849.53,253,63.89,16 t="Tiếng Việt"
-      text @627,291,436,32 t="Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself."
+       button #clip-play @627,159,58.06,36 lb="Play" tab
+        text @643,169,26.06,16 t="Play"
+       button #clip-restart @693.06,159,77.1,36 lb="Restart" tab
+        text @709.06,169,45.1,16 t="Restart"
+       button #clip-back @778.16,159,82.56,36 lb="Back 1 s" tab
+        text @794.16,169,50.56,16 t="Back 1 s"
+      generic @627,207,436,20
+       switch #clip-loop @627,207,36,20 lb="Loop" ck=false tab
+        generic @627,207,36,20
+         generic #clip-loop:knob @629,209,16,16
+       text @675,209,30.06,16 t="Loop"
+       switch #clip-mute @717.06,207,36,20 lb="Mute" ck=false tab
+        generic @717.06,207,36,20
+         generic #clip-mute:knob @719.06,209,16,16
+       text @765.06,209,30.7,16 t="Mute"
+      generic @627,239,436,36
+       button #clip-caption-off @627,239,108.19,36 lb="Captions off" tab
+        text @643,249,76.19,16 t="Captions off"
+       button #clip-caption-0 @743.19,239,76.98,36 lb="English" tab
+        text @759.19,249,44.98,16 t="English"
+       button #clip-caption-1 @828.17,239,94.79,36 lb="Tiếng Việt" tab
+        text @844.17,249,62.79,16 t="Tiếng Việt"
+      text @627,287,436,32 t="Frames reach the screen as textures of their own; a hidden window pauses the clip, and so does less motion for one that plays by itself."
    generic @240,550,840,128
     heading @257,567,806,18 t="Sounds"
     generic @257,597,806,64
      text @257,597,806,16 t="A short tone, opened ahead of time so that playing it has no wait: what an interface plays for a tap."
      generic @257,625,806,36
-      button #tone-play @257,625,54.7,36 lb="Tap" tab
-       text @273,635,22.7,16 t="Tap"
-      button #tone-stop @319.7,625,63.51,36 lb="Stop" tab
-       text @336.7,635,29.51,16 t="Stop"
-      text #tone-state @391.2,635,35.22,16 t="Silent"
+      button #tone-play @257,625,54.31,36 lb="Tap" tab
+       text @273,635,22.31,16 t="Tap"
+      button #tone-stop @319.31,625,60.97,36 lb="Stop" tab
+       text @335.31,635,28.97,16 t="Stop"
+      text #tone-state @388.28,635,35.22,16 t="Silent"
    generic @240,694,840,176
     heading @257,711,806,18 t="Microphone"
     generic @257,741,806,112
      text @257,741,806,16 t="The first recording asks for leave; a no is told and nothing is recorded."
      generic @257,769,806,36
-      button #mic-record @257,769,63.51,36 lb="Stop" tab
-       text @274,779,29.51,16 t="Stop"
-      text #mic-state @328.51,779,95.62,16 t="Recording 0:00"
+      button #mic-record @257,769,60.97,36 lb="Stop" tab
+       text @273,779,28.97,16 t="Stop"
+      text #mic-state @325.97,779,95.62,16 t="Recording 0:00"
      progressbar #mic-meter @257,817,240,8 lb="Level"
       generic #mic-level @257,817,144,8
       generic @401,817,96,8

@@ -13,7 +13,7 @@ pub(crate) type Handler<S, T> = Rc<dyn Fn(&mut S, &mut Act, T)>;
 /// What a part runs when it is pressed.
 pub(crate) type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
 
-/// The fill of a quiet thing under the pointer: a step towards the viewer on either scheme.
+/// The fill of a quiet thing under the pointer (shadcn `--accent`: zinc-100 / zinc-800).
 pub(crate) fn hover(t: &Theme) -> Color {
     if t.scheme.is_dark() {
         t.colors.overlay
@@ -22,9 +22,22 @@ pub(crate) fn hover(t: &Theme) -> Color {
     }
 }
 
-/// The fill of a thing that is held down.
+/// The fill of a thing that is held down (tactile active step: zinc-200 / zinc-700).
 pub(crate) fn held(t: &Theme) -> Color {
-    t.colors.line
+    if t.scheme.is_dark() {
+        t.colors.line_strong
+    } else {
+        t.colors.line
+    }
+}
+
+/// Subtle neutral fill for a selected row or item (shadcn active sidebar/list look).
+pub(crate) fn selected_fill(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.overlay
+    } else {
+        t.colors.sunken
+    }
 }
 
 /// How a colour or a place changes: over the theme's quick time (reduced motion shortens it).
@@ -74,7 +87,7 @@ pub(crate) fn pressable<S>(t: &Theme, e: El<S>, disabled: bool) -> El<S> {
             Cursor::Pointer
         })
         .disabled(disabled)
-        .opacity(if disabled { 0.45 } else { 1.0 })
+        .opacity(if disabled { 0.5 } else { 1.0 })
 }
 
 /// The colour a tone is drawn in.
@@ -102,9 +115,13 @@ pub(crate) fn tone_ink(t: &Theme, tone: Tone) -> Color {
 /// The faint wash of a tone behind its text.
 pub(crate) fn tone_tint(t: &Theme, tone: Tone) -> Color {
     let base = tone_color(t, tone);
-    let wash = if t.scheme.is_dark() { 0.22 } else { 0.14 };
+    let wash = if t.scheme.is_dark() { 0.18 } else { 0.10 };
     if tone == Tone::Neutral {
-        t.colors.line.with_alpha(0.7)
+        if t.scheme.is_dark() {
+            t.colors.overlay
+        } else {
+            t.colors.sunken
+        }
     } else {
         base.with_alpha(wash)
     }
@@ -151,7 +168,7 @@ pub(crate) fn text_button<S: 'static>(
         .child(
             text(label.to_string())
                 .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
+                .weight(t.text.weight.medium)
                 .color(ink),
         )
         .on_press_with(move |s, a| action(s, a));

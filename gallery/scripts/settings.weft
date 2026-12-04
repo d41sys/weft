@@ -5,7 +5,7 @@
 press nav-settings
 settle
 expect page-settings w = 856
-expect accent-state text = Accent #0A60D0
+expect accent-state text = Accent #18181B
 expect contrast-state text = Increased contrast is off
 expect transparency-state text = Reduced transparency is off
 expect scale-state text = Text is 100% of the usual size
@@ -18,7 +18,7 @@ expect accent-state text = Accent #C2410C
 snapshot settings-accent
 accent off
 settle
-expect accent-state text = Accent #0A60D0
+expect accent-state text = Accent #18181B
 
 # More contrast: the faint and muted lines are raised, and the thin line is stronger.
 contrast on

@@ -1,27 +1,28 @@
 generic @0,0,1100,1120 hov
  list #sidebar @12,12,200,1096 lb="Pages"
-  generic @21,21,182,54
-   text @33,33,158,30 t="weft kit"
-  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
-   text @33,84,138.2,18 t="Buttons and menus"
-  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
-   text @33,118,94.99,18 t="Form controls"
-  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
-   text @33,152,125.38,18 t="Pickers and inputs"
-  listitem #nav-display @21,179,182,32 lb="Display" tab
-   text @33,186,49.89,18 t="Display"
-  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
-   text @33,220,67.09,18 t="Feedback"
-  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
-   text @33,254,139.35,18 t="Containers and shell"
-  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
-   text @33,288,113.06,18 t="Charts and code"
-  listitem #nav-chat @21,315,182,32 lb="Chat" tab
-   text @33,322,32.35,18 t="Chat"
-  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
-   text @33,356,115.06,18 t="Video and sound"
-  listitem #nav-data @21,383,182,32 lb="Data" tab
-   text @33,390,31.96,18 t="Data"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
+   text @33,83,119.87,16 t="Buttons and menus"
+  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
+   text @33,117,83.97,16 t="Form controls"
+  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
+   text @33,151,110.94,16 t="Pickers and inputs"
+  listitem #nav-display @21,177,182,32 lb="Display" tab
+   text @33,185,44.13,16 t="Display"
+  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
+   text @33,219,59.16,16 t="Feedback"
+  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
+   text @33,253,123.31,16 t="Containers and shell"
+  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
+   text @33,287,99.89,16 t="Charts and code"
+  listitem #nav-chat @21,313,182,32 lb="Chat" tab
+   text @33,321,28.55,16 t="Chat"
+  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
+   text @33,355,101.62,16 t="Video and sound"
+  listitem #nav-data @21,381,182,32 lb="Data" tab
+   text @33,389,28.21,16 t="Data"
  generic #page-actions @224,12,864,1096
   generic @232,20,848,66
    heading @232,20,848,30 t="Buttons and menus"
@@ -32,98 +33,98 @@ generic @0,0,1100,1120 hov
      heading @249,119,396,18 t="Variants, danger and disabled"
      generic @249,149,396,192
       generic @249,149,396,36
-       button #btn-primary @249,149,81.29,36 lb="Primary" tab
-        text @265,159,49.29,16 t="Primary"
-       button #btn-primary-danger @338.29,149,96.87,36 lb="Delete" tab
-        image @354.29,159,16,16 deco
-        text @378.29,159,40.87,16 t="Delete"
-       button #btn-primary-off @443.16,149,52.13,36 lb="Off" dis
-        text @459.16,159,20.13,16 t="Off" dis
+       button #btn-primary @249,149,80.09,36 lb="Primary" tab
+        text @265,159,48.09,16 t="Primary"
+       button #btn-primary-danger @337.09,149,96.16,36 lb="Delete" tab
+        image @353.09,159,16,16 deco
+        text @377.09,159,40.16,16 t="Delete"
+       button #btn-primary-off @441.25,149,51.74,36 lb="Off" dis
+        text @457.25,159,19.74,16 t="Off" dis
       generic @249,193,396,36
-       button #btn-secondary @249,193,101.73,36 lb="Secondary" tab
-        text @266,203,67.73,16 t="Secondary"
-       button #btn-secondary-danger @358.73,193,98.87,36 lb="Delete" tab
-        image @375.73,203,16,16 deco
-        text @399.73,203,40.87,16 t="Delete"
-       button #btn-secondary-off @465.59,193,54.13,36 lb="Off" dis
-        text @482.59,203,20.13,16 t="Off" dis
+       button #btn-secondary @249,193,98.49,36 lb="Secondary" tab
+        text @265,203,66.49,16 t="Secondary"
+       button #btn-secondary-danger @355.49,193,96.16,36 lb="Delete" tab
+        image @371.49,203,16,16 deco
+        text @395.49,203,40.16,16 t="Delete"
+       button #btn-secondary-off @459.65,193,51.74,36 lb="Off" dis
+        text @475.65,203,19.74,16 t="Off" dis
       generic @249,237,396,36
-       button #btn-outline @249,237,79.48,36 lb="Outline" tab
-        text @266,247,45.48,16 t="Outline"
-       button #btn-outline-danger @336.48,237,98.87,36 lb="Delete" tab
-        image @353.48,247,16,16 deco
-        text @377.48,247,40.87,16 t="Delete"
-       button #btn-outline-off @443.35,237,54.13,36 lb="Off" dis
-        text @460.35,247,20.13,16 t="Off" dis
+       button #btn-outline @249,237,78.57,36 lb="Outline" tab
+        text @266,247,44.57,16 t="Outline"
+       button #btn-outline-danger @335.57,237,98.16,36 lb="Delete" tab
+        image @352.57,247,16,16 deco
+        text @376.57,247,40.16,16 t="Delete"
+       button #btn-outline-off @441.73,237,53.74,36 lb="Off" dis
+        text @458.73,247,19.74,16 t="Off" dis
       generic @249,281,396,36
-       button #btn-ghost @249,281,69.61,36 lb="Ghost" tab
-        text @265,291,37.61,16 t="Ghost"
-       button #btn-ghost-danger @326.61,281,96.87,36 lb="Delete" tab
-        image @342.61,291,16,16 deco
-        text @366.61,291,40.87,16 t="Delete"
-       button #btn-ghost-off @431.47,281,52.13,36 lb="Off" dis
-        text @447.47,291,20.13,16 t="Off" dis
+       button #btn-ghost @249,281,68.98,36 lb="Ghost" tab
+        text @265,291,36.98,16 t="Ghost"
+       button #btn-ghost-danger @325.98,281,96.16,36 lb="Delete" tab
+        image @341.98,291,16,16 deco
+        text @365.98,291,40.16,16 t="Delete"
+       button #btn-ghost-off @430.14,281,51.74,36 lb="Off" dis
+        text @446.14,291,19.74,16 t="Off" dis
       text #acted @249,325,396,16 t="Link copied"
     generic @678,102,270,256
      heading @695,119,236,18 t="Sizes and icon buttons"
-     generic @695,149,236,100
-      generic @695,149,236,44
-       button #btn-small @695,157,58.79,28 lb="Small" tab
-        text @707,163,34.79,16 t="Small"
-       button #btn-medium @761.79,153,82.44,36 lb="Medium" tab
-        text @777.79,163,50.44,16 t="Medium"
-       button #btn-large @852.23,149,88.6,44 lb="Large" tab
-        text @876.23,162,40.6,18 t="Large"
-      generic @695,205,236,44
-       button #ib-small @695,213,28,28 lb="Search" tab
-        image @702,220,14,14 deco
-       button #ib-medium @731,209,36,36 lb="Settings" tab
-        image @741,219,16,16 deco
-       button #ib-large @775,205,44,44 lb="Add" tab
-        image @787,217,20,20 deco
-       button #ib-danger @827,209,36,36 lb="Delete" tab
-        image @837,219,16,16 deco
+     generic @695,149,236,92
+      generic @695,149,236,40
+       button #btn-small @695,153,58.02,32 lb="Small" tab
+        text @707,161,34.02,16 t="Small"
+       button #btn-medium @761.02,151,81.59,36 lb="Medium" tab
+        text @777.02,161,49.59,16 t="Medium"
+       button #btn-large @850.61,149,87.85,40 lb="Large" tab
+        text @874.61,160,39.85,18 t="Large"
+      generic @695,201,236,40
+       button #ib-small @695,205,32,32 lb="Search" tab
+        image @704,214,14,14 deco
+       button #ib-medium @735,203,36,36 lb="Settings" tab
+        image @745,213,16,16 deco
+       button #ib-large @779,201,40,40 lb="Add" tab
+        image @790,212,18,18 deco
+       button #ib-danger @827,203,36,36 lb="Delete" tab
+        image @837,213,16,16 deco
     generic @232,374,270,176
      heading @249,391,236,18 t="Loading"
      generic @249,421,236,112
       generic @249,421,236,36
-       button #btn-save @249,421,62.28,36 lb="Save" tab
-        text @265,431,30.28,16 t="Save"
-       button #btn-save-quiet @319.28,421,65.24,36 lb="Sync" tab
-        text @336.28,431,31.24,16 t="Sync"
-       button #ib-busy @392.52,421,36,36 lb="Refresh" tab
-        image @402.52,431,16,16 deco
+       button #btn-save @249,421,61.79,36 lb="Save" tab
+        text @265,431,29.79,16 t="Save"
+       button #btn-save-quiet @318.79,421,62.68,36 lb="Sync" tab
+        text @334.79,431,30.68,16 t="Sync"
+       button #ib-busy @389.47,421,36,36 lb="Refresh" tab
+        image @399.47,431,16,16 deco
       button #btn-done @249,469,236,36 lb="Finish" dis
-       text @348.31,479,37.38,16 t="Finish" dis
+       text @348.72,479,36.57,16 t="Finish" dis
       text #saves @249,517,236,16 t="Saved 1 times"
     generic @518,374,270,176
      heading @535,391,236,18 t="Menu"
      generic @535,421,236,64
       generic @535,421,236,36
-       button #menu-open @535,421,82.62,36 lb="Edit" tab
-        image @552,431,16,16 deco
-        text @576,431,24.62,16 t="Edit"
+       button #menu-open @535,421,80.09,36 lb="Edit" tab
+        image @551,431,16,16 deco
+        text @575,431,24.09,16 t="Edit"
       text #menu-readout @535,469,236,16 t="Link copied · lines off · wrap off"
     generic @804,374,270,176
      heading @821,391,236,18 t="Popover"
      generic @821,421,236,36
       generic @821,421,236,36
-       button #popover-open @821,421,94.6,36 lb="Share" tab
+       button #popover-open @821,421,93.89,36 lb="Share" tab
         image @838,431,16,16 deco
-        text @862,431,36.6,16 t="Share"
+        text @862,431,35.89,16 t="Share"
     generic @232,566,270,129
      heading @249,583,236,18 t="Grouped select"
-     generic @249,613,220,62
-      combobox #region @249,613,220,34 lb="Choose a region" tab
-       text @262,622,172,16 t="Choose a region"
-       image @442,623,14,14 deco
-      text #region-readout @249,659,220,16 t="Region none"
+     generic @249,613,220,64
+      combobox #region @249,613,220,36 lb="Choose a region" tab
+       text @262,623,172,16 t="Choose a region"
+       image @442,624,14,14 deco
+      text #region-readout @249,661,220,16 t="Region none"
     generic @518,566,556,129
      heading @535,583,522,18 t="Tabs: close, pin, overflow"
      generic @535,613,522,65
       generic @535,613,522,37
        generic @535,613,522,36
-        tablist #files @535,613,490,36 lb="Open files" sc=0,0,324.05,0 end
+        tablist #files @535,613,486,36 lb="Open files" sc=0,0,328.05,0 end
          tab #files:readme @535,613,91.51,36 lb="README" tab
           generic @535,613,91.51,34
            generic @543,627,6,6
@@ -170,8 +171,8 @@ generic @0,0,1100,1120 hov
            button #files:select:close @1323.05,621,18,18 lb="Close select.rs"
             image @1326.05,624,12,12 deco
           generic @1246.53,647,102.53,2
-        button #files:more @1029,617,28,28 lb="All files" tab
-         image @1036,624,14,14 deco
+        button #files:more @1025,615,32,32 lb="All files" tab
+         image @1034,624,14,14 deco
        generic @535,649,522,1
       text #files-readout @535,662,522,16 t="Open: lib.rs · 8 tabs"
     generic @232,711,556,364
@@ -179,15 +180,15 @@ generic @0,0,1100,1120 hov
      generic @249,758,522,300
       region #demo-page @250,759,520,298 lb="Projects"
        generic @250,759,520,84
-        generic @274,775,289.95,52
-         heading #demo-page:title @274,775,289.95,30 t="Projects"
-         text #demo-page:description @274,809,289.95,18 t="Everything you are working on."
-        toolbar #demo-page:tools @579.95,783,166.05,36 lb="Projects"
-         button #page-search @579.95,783,36,36 lb="Search" tab
-          image @589.95,793,16,16 deco
-         button #page-new @623.95,787,122.05,28 lb="New project" tab
-          image @635.95,794,14,14 deco
-          text @657.95,793,76.05,16 t="New project"
+        generic @274,775,293.19,52
+         heading #demo-page:title @274,775,293.19,30 t="Projects"
+         text #demo-page:description @274,809,293.19,18 t="Everything you are working on."
+        toolbar #demo-page:tools @583.19,783,162.81,36 lb="Projects"
+         button #page-search @583.19,783,36,36 lb="Search" tab
+          image @593.19,793,16,16 deco
+         button #page-new @627.19,785,118.81,32 lb="New project" tab
+          image @639.19,794,14,14 deco
+          text @659.19,793,74.81,16 t="New project"
        generic @250,843,520,0.23
        generic #demo-page:content @250,843.23,520,213.77 sc=0,0,0,548.23
         text @274,867.23,472,18 t="The content of a page scrolls when it is taller than the room it has."
@@ -216,29 +217,29 @@ generic @0,0,1100,1120 hov
         generic @274,1539.23,472,42
          text @286,1551.23,68.03,18 t="Project 12"
  group #toasts @1084,1104,0,0 lb="Notifications"
- listbox #region:list @249,651,220,262 ovl side="bottom"
-  generic @249,651,220,262
-   heading @254,656,210,21 t="Europe"
-   option #region:list:1 @254,677,210,32 lb="Paris" foc tab
-    generic @266,685,16,16
-    text @290,685,162,16 t="Paris"
-   option #region:list:2 @254,709,210,32 lb="Berlin" tab
-    generic @266,717,16,16
-    text @290,717,162,16 t="Berlin"
-   option #region:list:3 @254,741,210,32 lb="Lisbon" tab
-    generic @266,749,16,16
-    text @290,749,162,16 t="Lisbon"
-   generic @254,773,210,9
-    separator @254,777,210,1
-   heading @254,782,210,21 t="Asia"
-   option #region:list:6 @254,803,210,32 lb="Tokyo" tab
-    generic @266,811,16,16
-    text @290,811,162,16 t="Tokyo"
-   option #region:list:7 @254,835,210,32 lb="Seoul" tab
-    generic @266,843,16,16
-    text @290,843,162,16 t="Seoul"
-   generic @254,867,210,9
-    separator @254,871,210,1
-   option #region:list:9 @254,876,210,32 lb="Antarctica (none)" dis
-    generic @266,884,16,16 dis
-    text @290,884,162,16 t="Antarctica (none)" dis
+ listbox #region:list @249,653,220,262 ovl side="bottom"
+  generic @249,653,220,262
+   heading @254,658,210,21 t="Europe"
+   option #region:list:1 @254,679,210,32 lb="Paris" foc tab
+    generic @266,687,16,16
+    text @290,687,162,16 t="Paris"
+   option #region:list:2 @254,711,210,32 lb="Berlin" tab
+    generic @266,719,16,16
+    text @290,719,162,16 t="Berlin"
+   option #region:list:3 @254,743,210,32 lb="Lisbon" tab
+    generic @266,751,16,16
+    text @290,751,162,16 t="Lisbon"
+   generic @254,775,210,9
+    separator @254,779,210,1
+   heading @254,784,210,21 t="Asia"
+   option #region:list:6 @254,805,210,32 lb="Tokyo" tab
+    generic @266,813,16,16
+    text @290,813,162,16 t="Tokyo"
+   option #region:list:7 @254,837,210,32 lb="Seoul" tab
+    generic @266,845,16,16
+    text @290,845,162,16 t="Seoul"
+   generic @254,869,210,9
+    separator @254,873,210,1
+   option #region:list:9 @254,878,210,32 lb="Antarctica (none)" dis
+    generic @266,886,16,16 dis
+    text @290,886,162,16 t="Antarctica (none)" dis
