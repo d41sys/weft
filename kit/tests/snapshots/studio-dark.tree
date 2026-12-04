@@ -1,0 +1,218 @@
+generic @0,0,1160,980
+ list #sidebar @12,12,200,956 lb="Pages"
+  generic @21,21,182,54
+   text @33,33,158,30 t="weft kit"
+  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
+   text @33,84,132.54,18 t="Buttons and menus"
+  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
+   text @33,118,94.99,18 t="Form controls"
+  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
+   text @33,152,125.38,18 t="Pickers and inputs"
+  listitem #nav-display @21,179,182,32 lb="Display" tab
+   text @33,186,49.89,18 t="Display"
+  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
+   text @33,220,67.09,18 t="Feedback"
+  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
+   text @33,254,139.35,18 t="Containers and shell"
+  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
+   text @33,288,117.39,18 t="Charts and code"
+  listitem #nav-chat @21,315,182,32 lb="Chat" tab
+   text @33,322,32.35,18 t="Chat"
+  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
+   text @33,356,115.06,18 t="Video and sound"
+  listitem #nav-data @21,383,182,32 lb="Data" tab
+   text @33,390,31.96,18 t="Data"
+ generic #page-studio @224,12,924,956
+  generic @232,20,908,48
+   heading @232,20,908,30 t="Charts and code"
+   text @232,50,908,18 t="Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
+  generic @232,84,908,876 sc=0,0,0,0 end
+   generic @232,84,908,866
+    generic @232,84,340,271
+     heading @249,101,306,18 t="Bar chart (p99 GPU scroll ms)"
+     image #ds-bars @249,131,306,207 lb="GPU scroll p99 latency"
+      generic @262,144,280,160
+       generic @262,144,280,160
+        generic @262,144,280,1
+        generic @262,197,280,1
+        generic @262,250,280,1
+        generic @262,303,280,1
+       generic @262,144,280,160
+        generic @270,144,80.04,160
+         generic @310.02,144,0,99.41
+         text @301.36,247.41,17.32,13 t="2.4"
+         generic #ds-bars:b0 @288.02,264.41,44,39.59
+        generic @362.04,144,79.97,160
+         generic @402.03,144,0,64.62
+         text @393.41,212.62,17.25,13 t="4.5"
+         generic #ds-bars:b1 @380.03,229.62,44,74.38
+        generic @454.02,144,79.98,160
+         generic @494.01,144,0,1
+         text @485.38,149,17.26,13 t="8.3"
+         generic #ds-bars:b2 @472.01,166,44,138
+      generic @262,312,280,13
+       generic @270,312,77.32,13
+        text @294.13,312,29.07,13 t="Metal"
+       generic @359.32,312,76.65,13
+        text @383.45,312,28.4,13 t="wgpu"
+       generic @447.97,312,86.03,13
+        text @472.1,312,37.77,13 t="Budget"
+    generic @588,84,400,282
+     heading @605,101,366,18 t="Line chart (throughput)"
+     image #ds-lines @605,131,366,218 lb="Frame throughput"
+      generic @618,144,340,13
+       generic @618,144,67.8,13
+        generic @618,146.5,8,8
+        text @632,144,53.8,13 t="Metal FPS"
+       generic @697.8,144,94.58,13
+        generic @697.8,146.5,8,8
+        text @711.8,144,80.58,13 t="CPU headroom"
+      generic @618,165,340,150
+       generic @618,173,340,1
+       generic @618,217.67,340,1
+       generic @618,262.33,340,1
+       generic @618,307,340,1
+       image @618,165,340,150 deco trim_end=1 trim_start=0
+       image @618,165,340,150 deco trim_end=1 trim_start=0
+       generic @623,179.57,6,6
+       generic @687.8,170,6,6
+       generic @752.6,170,6,6
+       generic @817.4,170.96,6,6
+       generic @882.2,170,6,6
+       generic @947,170,6,6
+       image @618,165,340,150 deco trim_end=1 trim_start=0
+       generic @623,304,6,6
+       generic @687.8,294.43,6,6
+       generic @752.6,284.86,6,6
+       generic @817.4,287.25,6,6
+       generic @882.2,280.07,6,6
+       generic @947,275.29,6,6
+      generic @618,323,340,13
+       text @618,323,12.82,13 t="0s"
+       generic @630.82,329.5,53.05,0
+       text @683.86,323,10.99,13 t="1s"
+       generic @694.85,329.5,53.05,0
+       text @747.9,323,12.53,13 t="2s"
+       generic @760.42,329.5,53.05,0
+       text @813.47,323,12.78,13 t="3s"
+       generic @826.25,329.5,53.05,0
+       text @879.3,323,12.97,13 t="4s"
+       generic @892.27,329.5,53.05,0
+       text @945.31,323,12.69,13 t="5s"
+    generic @232,382,430,298
+     heading @249,399,396,18 t="Code editor"
+     group #ds-code @249,429,396,234 lb="Rust snippet"
+      generic @250,430,394,32
+       generic @250,430,394,31
+        image @262,439,13,13 deco
+        text @283,439,24.81,13 t="Rust"
+        text @315.81,439,103.16,13 t="· 10 lines · 4 spaces"
+        generic @426.98,445.5,136.92,0
+        button #ds-code:copy @571.9,436,60.1,19 lb="Copy code" tab
+         image @579.9,439.5,12,12 deco
+         text @596.9,439,27.1,13 t="Copy"
+       generic @250,461,394,1
+      generic @250,462,394,200
+       generic @250,462,36.07,200
+        text @268.04,472,8.04,18 t="1"
+        text @268.04,490,8.04,18 t="2"
+        text @268.04,508,8.04,18 t="3"
+        text @268.04,526,8.04,18 t="4"
+        text @268.04,544,8.04,18 t="5"
+        text @268.04,562,8.04,18 t="6"
+        text @268.04,580,8.04,18 t="7"
+        text @268.04,598,8.04,18 t="8"
+        text @268.04,616,8.04,18 t="9"
+        text @260,634,16.07,18 t="10"
+       generic @286.07,462,0.76,200
+       generic @286.84,462,357.16,200 sc=0,0,0,0 end
+        text @296.84,472,337.16,180 t="use weft::prelude::*;\n\nfn card(cx: &Cx, label: &str) -> El<()> {\n    let t = cx.theme();\n    col().pad(t.spacing.s4)\n        .fill(t.colors.raised)\n        .border(1.0, t.colors.line)\n        .radius(t.radii.medium)\n        .child(text(label).color(t.colors.text_strong))\n}"
+    generic @678,382,340,221
+     heading @695,399,306,18 t="Sortable list"
+     list #ds-sortable @695,429,306,157 lb="Pipeline stages"
+      listitem #"ds-sortable:Parse & shape:drag" @696,430,304,51 lb="Parse & shape" tab
+       generic @708,449.25,7.5,12.5
+        generic @708,449.25,2.5,12.5
+         generic @708,449.25,2.5,2.5
+         generic @708,454.25,2.5,2.5
+         generic @708,459.25,2.5,2.5
+        generic @713,449.25,2.5,12.5
+         generic @713,449.25,2.5,2.5
+         generic @713,454.25,2.5,2.5
+         generic @713,459.25,2.5,2.5
+       generic @727.5,440,138.79,31
+        text @727.5,440,138.79,16 t="Parse & shape"
+        text @727.5,458,138.79,13 t="Two-tier text cache"
+       generic @878.29,448,47.71,15
+        text @886.29,449,31.71,13 t="Stage"
+       generic @938,443.5,50,24
+        button #"ds-sortable:Parse & shape:up" @938,443.5,24,24 lb="Move up" dis
+         image @943.5,449,13,13 deco dis
+        button #"ds-sortable:Parse & shape:down" @964,443.5,24,24 lb="Move down" tab
+         image @969.5,449,13,13 deco
+      generic @696,481,304,1
+      listitem #"ds-sortable:Layout & paint:drag" @696,482,304,51 lb="Layout & paint" tab
+       generic @708,501.25,7.5,12.5
+        generic @708,501.25,2.5,12.5
+         generic @708,501.25,2.5,2.5
+         generic @708,506.25,2.5,2.5
+         generic @708,511.25,2.5,2.5
+        generic @713,501.25,2.5,12.5
+         generic @713,501.25,2.5,2.5
+         generic @713,506.25,2.5,2.5
+         generic @713,511.25,2.5,2.5
+       generic @727.5,492,138.79,31
+        text @727.5,492,138.79,16 t="Layout & paint"
+        text @727.5,510,138.79,13 t="Subtree translation"
+       generic @878.29,500,47.71,15
+        text @886.29,501,31.71,13 t="Stage"
+       generic @938,495.5,50,24
+        button #"ds-sortable:Layout & paint:up" @938,495.5,24,24 lb="Move up" tab
+         image @943.5,501,13,13 deco
+        button #"ds-sortable:Layout & paint:down" @964,495.5,24,24 lb="Move down" tab
+         image @969.5,501,13,13 deco
+      generic @696,533,304,1
+      listitem #"ds-sortable:Metal encode:drag" @696,534,304,51 lb="Metal encode" tab
+       generic @708,553.25,7.5,12.5
+        generic @708,553.25,2.5,12.5
+         generic @708,553.25,2.5,2.5
+         generic @708,558.25,2.5,2.5
+         generic @708,563.25,2.5,2.5
+        generic @713,553.25,2.5,12.5
+         generic @713,553.25,2.5,2.5
+         generic @713,558.25,2.5,2.5
+         generic @713,563.25,2.5,2.5
+       generic @727.5,544,138.79,31
+        text @727.5,544,138.79,16 t="Metal encode"
+        text @727.5,562,138.79,13 t="Unified memory"
+       generic @878.29,552,47.71,15
+        text @886.29,553,31.71,13 t="Stage"
+       generic @938,547.5,50,24
+        button #"ds-sortable:Metal encode:up" @938,547.5,24,24 lb="Move up" tab
+         image @943.5,553,13,13 deco
+        button #"ds-sortable:Metal encode:down" @964,547.5,24,24 lb="Move down" dis
+         image @969.5,553,13,13 deco dis
+    generic @232,696,430,254
+     heading @249,713,396,18 t="Zoom & pan canvas"
+     group #ds-canvas @249,743,396,190 lb="Interactive diagram"
+      generic @200.75,720.5,492.5,235
+       generic @222.9,771.13,448.2,133.75
+        generic @252.9,801.13,144.39,73.75
+         generic @269.15,817.38,111.89,20
+          image @269.15,818.63,17.5,17.5 deco
+          text @294.15,817.38,86.89,20 t="DisplayList"
+         text @269.15,842.38,111.89,16.25 t="128 B PrimInst"
+        image @422.29,828,20,20 deco
+        generic @467.29,801.13,173.81,73.75
+         generic @483.54,817.38,141.31,20
+          image @483.54,818.63,17.5,17.5 deco
+          text @508.54,817.38,116.31,20 t="MetalRenderer"
+         text @483.54,842.38,141.31,16.25 t="Unified memory"
+      generic @532.04,890,101.96,32
+       button #ds-canvas:out @536.04,894,24,24 lb="Zoom out" tab
+        text @543.99,898,8.11,16 t="−"
+       button #ds-canvas:reset @562.04,894,41.96,24 lb="Reset zoom" tab
+        text @568.04,899.5,29.96,13 t="125%"
+       button #ds-canvas:in @606,894,24,24 lb="Zoom in" tab
+        image @612,900,12,12 deco
+ group #toasts @1144,964,0,0 lb="Notifications"

@@ -49,10 +49,10 @@ generic @0,0,1100,1240
   generic @240,20,840,48
    heading @240,20,840,30 t="Icons"
    text @240,50,840,18 t="Vector icons drawn at the exact device size and tinted with the text colour."
-  generic @240,84,840,1681
-   generic @240,84,840,552
+  generic @240,84,840,1665
+   generic @240,84,840,536
     heading @257,101,806,18 t="The set"
-    generic @257,131,806,488
+    generic @257,131,806,472
      generic @257,131,806,45
       generic @257,131,84,45
        image #set-plus @287,131,24,24 deco
@@ -277,177 +277,177 @@ generic @0,0,1100,1240
       generic @929,530,84,45
        image #set-zap @959,530,24,24 deco
        text @961.55,562,18.91,13 t="zap"
-     text @257,587,806,32 t="Lucide icons (1.75 stroke on a 24 grid, round caps and joins) — matching our application icon set and snapping cleanly to device pixels at every scale."
-   generic @240,652,840,143
-    heading @257,669,806,18 t="Sizes"
-    generic @257,699,806,79
-     generic @270,712,780,53
-      generic @270,732,84,33
-       generic @270,732,84,12
-        image #size-12-search @270,732,12,12 deco
-        image #size-12-send @294,732,12,12 deco
-        image #size-12-folder @318,732,12,12 deco
-        image #size-12-settings @342,732,12,12 deco
-       text @298.31,752,27.37,13 t="12 px"
-      generic @386,728,100,37
-       generic @386,728,100,16
-        image #size-16-search @386,728,16,16 deco
-        image #size-16-send @414,728,16,16 deco
-        image #size-16-folder @442,728,16,16 deco
-        image #size-16-settings @470,728,16,16 deco
-       text @422.13,752,27.74,13 t="16 px"
-      generic @518,724,116,41
-       generic @518,724,116,20
-        image #size-20-search @518,724,20,20 deco
-        image #size-20-send @550,724,20,20 deco
-        image #size-20-folder @582,724,20,20 deco
-        image #size-20-settings @614,724,20,20 deco
-       text @561.4,752,29.2,13 t="20 px"
-      generic @666,720,132,45
-       generic @666,720,132,24
-        image #size-24-search @666,720,24,24 deco
-        image #size-24-send @702,720,24,24 deco
-        image #size-24-folder @738,720,24,24 deco
-        image #size-24-settings @774,720,24,24 deco
-       text @717.41,752,29.19,13 t="24 px"
-      generic @830,712,164,53
-       generic @830,712,164,32
-        image #size-32-search @830,712,32,32 deco
-        image #size-32-send @874,712,32,32 deco
-        image #size-32-folder @918,712,32,32 deco
-        image #size-32-settings @962,712,32,32 deco
-       text @897.42,752,29.17,13 t="32 px"
-   generic @240,811,840,234
-    heading @257,828,806,18 t="Colours"
-    generic @257,858,806,170
-     generic @257,858,806,110
-      generic @270,871,780,20
-       text @270,874.5,64,13 t="strong"
-       image @346,871,20,20 deco
-       image @378,871,20,20 deco
-       image @410,871,20,20 deco
-       image @442,871,20,20 deco
-       image @474,871,20,20 deco
-       image @506,871,20,20 deco
-       image @538,871,20,20 deco
-       image @570,871,20,20 deco
-      generic @270,903,780,20
-       text @270,906.5,64,13 t="accent"
-       image @346,903,20,20 deco
-       image @378,903,20,20 deco
-       image @410,903,20,20 deco
-       image @442,903,20,20 deco
-       image @474,903,20,20 deco
-       image @506,903,20,20 deco
-       image @538,903,20,20 deco
-       image @570,903,20,20 deco
-      generic @270,935,780,20
-       text @270,938.5,64,13 t="danger"
-       image @346,935,20,20 deco
-       image @378,935,20,20 deco
-       image @410,935,20,20 deco
-       image @442,935,20,20 deco
-       image @474,935,20,20 deco
-       image @506,935,20,20 deco
-       image @538,935,20,20 deco
-       image @570,935,20,20 deco
-     text @257,980,806,16 t="One bitmap for each icon and size; the colour is put on when it is drawn, so these three rows cost one bitmap each, not three."
-     generic @257,1008,806,20
-      image #meaning-ok @257,1008,20,20 lb="Saved"
-      image #meaning-warn @293,1008,20,20 lb="Careful"
-      image #meaning-fail @329,1008,20,20 lb="Failed"
-      text @365,1010,428.1,16 t="These three carry a name for assistive tools; the others are decoration."
-   generic @240,1061,840,194
-    heading @257,1078,806,18 t="Original colours"
-    generic @257,1108,806,130
-     generic @257,1108,806,102
-      generic @270,1121,780,32
-       text @270,1130.5,64,13 t="badge"
-       image #badge-tint @346,1121,32,32 deco
-       image #badge-own @390,1121,32,32 deco
-      generic @270,1165,780,32
-       text @270,1174.5,64,13 t="bars"
-       image #bars-tint @346,1165,32,32 deco
-       image #bars-own @390,1165,32,32 deco
-     text @257,1222,806,16 t="Tinted, an icon is only its shape. With original colours the SVG keeps its own."
-   generic @240,1271,840,176
-    heading @257,1288,806,18 t="In buttons"
-    generic @257,1318,806,112
-     generic @257,1318,806,36
-      button #ib-send @257,1318,90.2,36 lb="Send" tab
-       image @273,1327,18,18 deco
-       text @299,1328,32.2,16 t="Send"
-      button #ib-copy @359.2,1318,92.59,36 lb="Copy" tab
-       image @376.2,1327,18,18 deco
-       text @402.2,1328,32.59,16 t="Copy"
-      button #ib-edit @463.79,1318,40,36 lb="Edit" tab
-       image @474.79,1327,18,18 deco
-      button #ib-more @515.79,1318,40,36 lb="More" tab
-       image @526.79,1327,18,18 deco
-     generic @257,1366,806,36
-      button #ib-mode @257,1366,36,36 lb="Showing the sun" tab
-       image #ib-mode-icon @265,1374,20,20 deco
-      text #ib-mode-text @305,1375,59.2,18 t="Sun, day"
-     text @257,1414,806,16 t="The icon is as big as its box and takes the text colour of the button. A press on the round one swaps the glyph and eases its colour."
-   generic @240,1463,840,302
-    heading @257,1480,806,18 t="Paths"
-    generic @257,1510,806,238
-     generic @257,1510,806,91
-      generic @257,1510,74,91
-       generic @257,1510,74,74
-        image #path-nonzero @262,1515,64,64 deco trim_end=1 trim_start=0
-       text @270.24,1588,47.51,13 t="non-zero"
-      generic @343,1510,74,91
-       generic @343,1510,74,74
-        image #path-evenodd @348,1515,64,64 deco trim_end=1 trim_start=0
-       text @354.83,1588,50.34,13 t="even-odd"
-      generic @429,1510,74,91
-       generic @429,1510,74,74
-        image #path-heart @434,1515,64,64 deco trim_end=1 trim_start=0
-       text @432.66,1588,66.68,13 t="cubic curves"
-      generic @515,1510,74,91
-       generic @515,1510,74,74
-        image #path-wave @520,1515,64,64 deco trim_end=1 trim_start=0
-       text @527.17,1588,49.66,13 t="quadratic"
-      generic @601,1510,74,91
-       generic @601,1510,74,74
-        image #path-gauge @606,1515,64,64 deco trim_end=1 trim_start=0
-       text @629.78,1588,16.45,13 t="arc"
-      generic @687,1510,74,91
-       generic @687,1510,74,74
-        image #path-gradient @692,1515,64,64 deco trim_end=1 trim_start=0
-       text @702.17,1588,43.65,13 t="gradient"
-     generic @257,1613,806,91
-      generic @257,1613,74,91
-       generic @257,1613,74,74
-        image #path-dashed @262,1618,64,64 deco trim_end=1 trim_start=0
-       text @275.26,1691,37.48,13 t="dashes"
-      generic @343,1613,74,91
-       generic @343,1613,74,74
-        image #path-dotted @348,1618,64,64 deco trim_end=1 trim_start=0
-       text @368.42,1691,23.16,13 t="dots"
-      generic @429,1613,74,91
-       generic @429,1613,74,74
-        image #path-miter @434,1618,64,64 deco trim_end=1 trim_start=0
-       text @452.5,1691,27,13 t="miter"
-      generic @515,1613,74,91
-       generic @515,1613,74,74
-        image #path-round @520,1618,64,64 deco trim_end=1 trim_start=0
-       text @536.78,1691,30.44,13 t="round"
-      generic @601,1613,74,91
-       generic @601,1613,74,74
-        image #path-bevel @606,1618,64,64 deco trim_end=1 trim_start=0
-       text @623.97,1691,28.07,13 t="bevel"
-      generic @687,1613,74,91
-       generic @687,1613,74,74
-        image #path-butt @692,1618,64,64 deco trim_end=1 trim_start=0
-       text @713.29,1691,21.43,13 t="butt"
-      generic @773,1613,74,91
-       generic @773,1613,74,74
-        image #path-cap-round @778,1618,64,64 deco trim_end=1 trim_start=0
-       text @794.78,1691,30.44,13 t="round"
-      generic @859,1613,74,91
-       generic @859,1613,74,74
-        image #path-square @864,1618,64,64 deco trim_end=1 trim_start=0
-       text @878.18,1691,35.65,13 t="square"
-     text @257,1716,806,32 t="path(Path) is an element: filled with path_fill, drawn as a line with path_stroke, in the units of its view box fitted into its box, so a width is scaled with it. The two fills of the star differ where it crosses itself. A dash of no length with round caps is a dot."
+     text @257,587,806,16 t="Solar Icons (Linear, 1.5 stroke on a 24 grid) — soft rounded geometry that snaps cleanly to device pixels at every scale."
+   generic @240,636,840,143
+    heading @257,653,806,18 t="Sizes"
+    generic @257,683,806,79
+     generic @270,696,780,53
+      generic @270,716,84,33
+       generic @270,716,84,12
+        image #size-12-search @270,716,12,12 deco
+        image #size-12-send @294,716,12,12 deco
+        image #size-12-folder @318,716,12,12 deco
+        image #size-12-settings @342,716,12,12 deco
+       text @298.31,736,27.37,13 t="12 px"
+      generic @386,712,100,37
+       generic @386,712,100,16
+        image #size-16-search @386,712,16,16 deco
+        image #size-16-send @414,712,16,16 deco
+        image #size-16-folder @442,712,16,16 deco
+        image #size-16-settings @470,712,16,16 deco
+       text @422.13,736,27.74,13 t="16 px"
+      generic @518,708,116,41
+       generic @518,708,116,20
+        image #size-20-search @518,708,20,20 deco
+        image #size-20-send @550,708,20,20 deco
+        image #size-20-folder @582,708,20,20 deco
+        image #size-20-settings @614,708,20,20 deco
+       text @561.4,736,29.2,13 t="20 px"
+      generic @666,704,132,45
+       generic @666,704,132,24
+        image #size-24-search @666,704,24,24 deco
+        image #size-24-send @702,704,24,24 deco
+        image #size-24-folder @738,704,24,24 deco
+        image #size-24-settings @774,704,24,24 deco
+       text @717.41,736,29.19,13 t="24 px"
+      generic @830,696,164,53
+       generic @830,696,164,32
+        image #size-32-search @830,696,32,32 deco
+        image #size-32-send @874,696,32,32 deco
+        image #size-32-folder @918,696,32,32 deco
+        image #size-32-settings @962,696,32,32 deco
+       text @897.42,736,29.17,13 t="32 px"
+   generic @240,795,840,234
+    heading @257,812,806,18 t="Colours"
+    generic @257,842,806,170
+     generic @257,842,806,110
+      generic @270,855,780,20
+       text @270,858.5,64,13 t="strong"
+       image @346,855,20,20 deco
+       image @378,855,20,20 deco
+       image @410,855,20,20 deco
+       image @442,855,20,20 deco
+       image @474,855,20,20 deco
+       image @506,855,20,20 deco
+       image @538,855,20,20 deco
+       image @570,855,20,20 deco
+      generic @270,887,780,20
+       text @270,890.5,64,13 t="accent"
+       image @346,887,20,20 deco
+       image @378,887,20,20 deco
+       image @410,887,20,20 deco
+       image @442,887,20,20 deco
+       image @474,887,20,20 deco
+       image @506,887,20,20 deco
+       image @538,887,20,20 deco
+       image @570,887,20,20 deco
+      generic @270,919,780,20
+       text @270,922.5,64,13 t="danger"
+       image @346,919,20,20 deco
+       image @378,919,20,20 deco
+       image @410,919,20,20 deco
+       image @442,919,20,20 deco
+       image @474,919,20,20 deco
+       image @506,919,20,20 deco
+       image @538,919,20,20 deco
+       image @570,919,20,20 deco
+     text @257,964,806,16 t="One bitmap for each icon and size; the colour is put on when it is drawn, so these three rows cost one bitmap each, not three."
+     generic @257,992,806,20
+      image #meaning-ok @257,992,20,20 lb="Saved"
+      image #meaning-warn @293,992,20,20 lb="Careful"
+      image #meaning-fail @329,992,20,20 lb="Failed"
+      text @365,994,428.1,16 t="These three carry a name for assistive tools; the others are decoration."
+   generic @240,1045,840,194
+    heading @257,1062,806,18 t="Original colours"
+    generic @257,1092,806,130
+     generic @257,1092,806,102
+      generic @270,1105,780,32
+       text @270,1114.5,64,13 t="badge"
+       image #badge-tint @346,1105,32,32 deco
+       image #badge-own @390,1105,32,32 deco
+      generic @270,1149,780,32
+       text @270,1158.5,64,13 t="bars"
+       image #bars-tint @346,1149,32,32 deco
+       image #bars-own @390,1149,32,32 deco
+     text @257,1206,806,16 t="Tinted, an icon is only its shape. With original colours the SVG keeps its own."
+   generic @240,1255,840,176
+    heading @257,1272,806,18 t="In buttons"
+    generic @257,1302,806,112
+     generic @257,1302,806,36
+      button #ib-send @257,1302,90.2,36 lb="Send" tab
+       image @273,1311,18,18 deco
+       text @299,1312,32.2,16 t="Send"
+      button #ib-copy @359.2,1302,92.59,36 lb="Copy" tab
+       image @376.2,1311,18,18 deco
+       text @402.2,1312,32.59,16 t="Copy"
+      button #ib-edit @463.79,1302,40,36 lb="Edit" tab
+       image @474.79,1311,18,18 deco
+      button #ib-more @515.79,1302,40,36 lb="More" tab
+       image @526.79,1311,18,18 deco
+     generic @257,1350,806,36
+      button #ib-mode @257,1350,36,36 lb="Showing the sun" tab
+       image #ib-mode-icon @265,1358,20,20 deco
+      text #ib-mode-text @305,1359,59.2,18 t="Sun, day"
+     text @257,1398,806,16 t="The icon is as big as its box and takes the text colour of the button. A press on the round one swaps the glyph and eases its colour."
+   generic @240,1447,840,302
+    heading @257,1464,806,18 t="Paths"
+    generic @257,1494,806,238
+     generic @257,1494,806,91
+      generic @257,1494,74,91
+       generic @257,1494,74,74
+        image #path-nonzero @262,1499,64,64 deco trim_end=1 trim_start=0
+       text @270.24,1572,47.51,13 t="non-zero"
+      generic @343,1494,74,91
+       generic @343,1494,74,74
+        image #path-evenodd @348,1499,64,64 deco trim_end=1 trim_start=0
+       text @354.83,1572,50.34,13 t="even-odd"
+      generic @429,1494,74,91
+       generic @429,1494,74,74
+        image #path-heart @434,1499,64,64 deco trim_end=1 trim_start=0
+       text @432.66,1572,66.68,13 t="cubic curves"
+      generic @515,1494,74,91
+       generic @515,1494,74,74
+        image #path-wave @520,1499,64,64 deco trim_end=1 trim_start=0
+       text @527.17,1572,49.66,13 t="quadratic"
+      generic @601,1494,74,91
+       generic @601,1494,74,74
+        image #path-gauge @606,1499,64,64 deco trim_end=1 trim_start=0
+       text @629.78,1572,16.45,13 t="arc"
+      generic @687,1494,74,91
+       generic @687,1494,74,74
+        image #path-gradient @692,1499,64,64 deco trim_end=1 trim_start=0
+       text @702.17,1572,43.65,13 t="gradient"
+     generic @257,1597,806,91
+      generic @257,1597,74,91
+       generic @257,1597,74,74
+        image #path-dashed @262,1602,64,64 deco trim_end=1 trim_start=0
+       text @275.26,1675,37.48,13 t="dashes"
+      generic @343,1597,74,91
+       generic @343,1597,74,74
+        image #path-dotted @348,1602,64,64 deco trim_end=1 trim_start=0
+       text @368.42,1675,23.16,13 t="dots"
+      generic @429,1597,74,91
+       generic @429,1597,74,74
+        image #path-miter @434,1602,64,64 deco trim_end=1 trim_start=0
+       text @452.5,1675,27,13 t="miter"
+      generic @515,1597,74,91
+       generic @515,1597,74,74
+        image #path-round @520,1602,64,64 deco trim_end=1 trim_start=0
+       text @536.78,1675,30.44,13 t="round"
+      generic @601,1597,74,91
+       generic @601,1597,74,74
+        image #path-bevel @606,1602,64,64 deco trim_end=1 trim_start=0
+       text @623.97,1675,28.07,13 t="bevel"
+      generic @687,1597,74,91
+       generic @687,1597,74,74
+        image #path-butt @692,1602,64,64 deco trim_end=1 trim_start=0
+       text @713.29,1675,21.43,13 t="butt"
+      generic @773,1597,74,91
+       generic @773,1597,74,74
+        image #path-cap-round @778,1602,64,64 deco trim_end=1 trim_start=0
+       text @794.78,1675,30.44,13 t="round"
+      generic @859,1597,74,91
+       generic @859,1597,74,74
+        image #path-square @864,1602,64,64 deco trim_end=1 trim_start=0
+       text @878.18,1675,35.65,13 t="square"
+     text @257,1700,806,32 t="path(Path) is an element: filled with path_fill, drawn as a line with path_stroke, in the units of its view box fitted into its box, so a width is scaled with it. The two fills of the star differ where it crosses itself. A dash of no length with round caps is a dot."

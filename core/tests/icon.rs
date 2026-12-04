@@ -528,17 +528,26 @@ fn on_screen_a_bar_on_the_grid_is_whole_pixels_even_from_a_fractional_corner() {
 }
 
 #[test]
-fn builtin_from_name_resolves_kebab_and_lucide_slugs() {
+fn builtin_from_name_resolves_kebab_and_solar_slugs() {
     for &b in Builtin::ALL {
         assert_eq!(Builtin::from_name(b.name()), Some(b));
     }
+    assert_eq!(Builtin::from_name("add"), Some(Builtin::Plus));
     assert_eq!(Builtin::from_name("x"), Some(Builtin::Close));
-    assert_eq!(Builtin::from_name("trash-2"), Some(Builtin::Trash));
-    assert_eq!(Builtin::from_name("triangle-alert"), Some(Builtin::Warning));
-    assert_eq!(Builtin::from_name("mic"), Some(Builtin::Microphone));
-    assert_eq!(Builtin::from_name("volume-2"), Some(Builtin::Volume));
+    assert_eq!(Builtin::from_name("magnifier"), Some(Builtin::Search));
+    assert_eq!(Builtin::from_name("plane"), Some(Builtin::Send));
+    assert_eq!(
+        Builtin::from_name("danger-triangle"),
+        Some(Builtin::Warning)
+    );
+    assert_eq!(
+        Builtin::from_name("microphone-2"),
+        Some(Builtin::Microphone)
+    );
+    assert_eq!(Builtin::from_name("volume-loud"), Some(Builtin::Volume));
     assert_eq!(Builtin::from_name("panel-left"), Some(Builtin::Sidebar));
+    assert_eq!(Builtin::from_name("bolt"), Some(Builtin::Zap));
+    assert_eq!(Builtin::from_name("global"), Some(Builtin::Globe));
     assert_eq!(Builtin::from_name("bot"), Some(Builtin::Bot));
-    assert_eq!(Builtin::from_name("square-pen"), Some(Builtin::SquarePen));
     assert_eq!(Builtin::from_name("does-not-exist"), None);
 }

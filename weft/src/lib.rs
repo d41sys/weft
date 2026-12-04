@@ -47,9 +47,15 @@ pub mod prelude {
 
     #[cfg(feature = "kit")]
     pub use weft_kit::{
-        Avatar, Badge, Banner, Button, Card, Checkbox, Dialog, EmptyState, Popover, ProgressBar,
-        RadioGroup, Segmented, Select, Sheet, Sidebar, Slider, Spinner, Split, Switch, Tabs,
-        ToastStack,
+        Accordion, AccordionItem, Avatar, Badge, Banner, BarChart, BarPoint, Button, CalendarMonth,
+        Canvas, Card, Checkbox, CodeEditor, Collapsible, ColorPicker, DatePicker, DatePickerModel,
+        DateTimeField, DateTimeValue, DateValue, Dialog, Divider, EmptyState, Grip, HourCycle, Hsv,
+        Keybind, KeybindVariant, LineChart, LineSeries, List, ListItem, Loader, Popover,
+        ProgressBar, ProgressCircle, RadioGroup, RangeSlider, RangeSliderModel, RollingText,
+        ScrollBar, Segmented, Select, Sheet, ShortcutChord, ShortcutRecorder,
+        ShortcutRecorderModel, Sidebar, Skeleton, Slider, SortableItem, SortableList, SortableMove,
+        Spinner, Split, Switch, Tabs, TimeField, TimeValue, ToastStack, Tooltip, TooltipModel,
+        WindowTitlebar, ZoomPan, ZoomPanModel,
     };
 
     #[cfg(feature = "md")]

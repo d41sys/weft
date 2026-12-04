@@ -67,8 +67,8 @@ fn the_set(t: &Theme) -> View {
             )
             .child(caption(
                 t,
-                "Lucide icons (1.75 stroke on a 24 grid, round caps and joins) — matching our \
-                 application icon set and snapping cleanly to device pixels at every scale.",
+                "Solar Icons (Linear, 1.5 stroke on a 24 grid) — soft rounded geometry that \
+                 snaps cleanly to device pixels at every scale.",
             )),
     )
 }
