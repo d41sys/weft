@@ -22,7 +22,7 @@ pub use media::{full_window, media};
 pub use shell::{shell, shell_overlays};
 pub use studio::studio;
 
-use weft::{Color, Cx, El, Role, Theme, col, text};
+use weft::{Color, Cx, El, Role, Shadow, Theme, col, text};
 use weft_kit::{Button, ButtonVariant};
 
 use crate::Kit;
@@ -39,8 +39,19 @@ pub fn hover(t: &Theme) -> Color {
 /// How wide a specimen card is.
 pub const SPECIMEN_W: f32 = 270.0;
 
-/// A card with a title over `body`: one specimen of a group.
+/// A card with a title over `body`: one specimen of a group (shadcn `Card` spacing & two-layer shadow).
 pub fn specimen(t: &Theme, title: &str, body: El<Kit>) -> El<Kit> {
+    let shadows = if t.scheme.is_dark() {
+        [
+            Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.28)),
+            Shadow::new(0.0, 2.0, 4.0, -1.0, Color::new(0.0, 0.0, 0.0, 0.22)),
+        ]
+    } else {
+        [
+            Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.04)),
+            Shadow::new(0.0, 1.0, 3.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.05)),
+        ]
+    };
     col()
         .w(SPECIMEN_W)
         .shrink(0.0)
@@ -49,7 +60,7 @@ pub fn specimen(t: &Theme, title: &str, body: El<Kit>) -> El<Kit> {
         .fill(t.colors.raised)
         .border(1.0, t.colors.line)
         .radius(t.radii.large)
-        .shadow(t.shadows.low)
+        .shadows(shadows)
         .child(
             text(title)
                 .role(Role::Heading)
@@ -84,6 +95,7 @@ pub fn input(t: &Theme, field: El<Kit>) -> El<Kit> {
         .pad_xy(t.spacing.s3, t.spacing.s2)
         .fill(c.raised)
         .border(1.0, c.line)
+        .hover_border(c.line_strong)
         .radius(t.radii.medium)
         .shadow(t.shadows.low)
         .font_size(t.text.md.size)

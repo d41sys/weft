@@ -1,8 +1,9 @@
 //! A hover card: more about a thing, in a card that opens when the pointer rests on it (or the
 //! keyboard is on it) and stays while the pointer is on the card.
 
-use weft::motion::{Motion, Transition};
 use weft::{Cross, Cx, El, Key, Placement, Role, Side, col, overlay};
+
+use crate::look::{popover_enter, popover_exit, popover_shadows};
 
 /// How long the card stays after the pointer left, in seconds, so the pointer can cross the gap.
 const LINGER: f32 = 0.25;
@@ -174,7 +175,6 @@ impl<S: 'static> HoverCard<S> {
             wrap = wrap.on_interval_with(TICK, move |s, a| get(s).tick(a.elapsed()));
         }
         if self.model.is_open() {
-            let fade = Motion::ease(t.motion.fast);
             let card = overlay()
                 .key(format!("{key}:card"))
                 .role(Role::Group)
@@ -184,16 +184,16 @@ impl<S: 'static> HoverCard<S> {
                     Placement::default()
                         .side(self.side)
                         .cross(Cross::Start)
-                        .gap(6.0),
+                        .gap(4.0),
                 )
                 .no_focus()
                 .pad(t.spacing.s4)
                 .fill(t.colors.overlay)
                 .border(1.0, t.colors.line)
-                .radius(t.radii.large)
-                .shadow(t.shadows.high)
-                .enter(Transition::fade(fade).offset(0.0, 4.0))
-                .exit(Transition::fade(fade))
+                .radius(t.radii.medium)
+                .shadows(popover_shadows(t))
+                .enter(popover_enter(t))
+                .exit(popover_exit(t))
                 .on_hover_with(move |s, _, on| get(s).hover_card(on, delay))
                 .on_dismiss(move |s| get(s).close())
                 .child(self.card);

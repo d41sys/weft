@@ -3,147 +3,148 @@ generic @0,0,1100,1000
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
-  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
-   text @33,83,117.03,16 t="Buttons and menus"
-  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
-   text @33,117,83.97,16 t="Form controls"
-  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
-   text @33,151,110.94,16 t="Pickers and inputs"
-  listitem #nav-display @21,177,182,32 lb="Display" tab
-   text @33,185,44.13,16 t="Display"
-  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
-   text @33,219,60.51,16 t="Feedback"
-  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
-   text @33,253,123.31,16 t="Containers and shell"
-  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
-   text @33,287,99.89,16 t="Charts and code"
-  listitem #nav-chat @21,313,182,32 lb="Chat" tab
-   text @33,321,28.55,16 t="Chat"
-  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
-   text @33,355,101.62,16 t="Video and sound"
-  listitem #nav-data @21,381,182,32 lb="Data" tab
-   text @33,389,28.21,16 t="Data"
+  generic @21,79,182,1
+  listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
+   text @33,94,117.03,16 t="Buttons and menus"
+  listitem #nav-controls @21,120,182,32 lb="Form controls" tab
+   text @33,128,83.97,16 t="Form controls"
+  listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
+   text @33,162,110.94,16 t="Pickers and inputs"
+  listitem #nav-display @21,188,182,32 lb="Display" tab
+   text @33,196,44.13,16 t="Display"
+  listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
+   text @33,230,60.51,16 t="Feedback"
+  listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
+   text @33,264,123.31,16 t="Containers and shell"
+  listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
+   text @33,298,99.89,16 t="Charts and code"
+  listitem #nav-chat @21,324,182,32 lb="Chat" tab
+   text @33,332,28.55,16 t="Chat"
+  listitem #nav-media @21,358,182,32 lb="Video and sound" tab
+   text @33,366,101.62,16 t="Video and sound"
+  listitem #nav-data @21,392,182,32 lb="Data" tab
+   text @33,400,28.21,16 t="Data"
  generic #page-feedback @224,12,864,976
-  generic @232,20,848,48
+  generic @232,20,848,50
    heading @232,20,848,30 t="Feedback"
-   text @232,50,848,18 t="Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."
-  generic @232,84,848,679
-   generic @232,84,848,192
-    alert #banner-warning @232,84,848,44
-     image @249,97,18,18 deco
-     generic @279,97,784,18
-      text @279,97,784,18 t="Your storage is almost full."
-    alert #banner-danger @232,136,848,64
-     image @249,159,18,18 deco
-     generic @279,149,784,38
-      text @279,149,784,18 t="Offline"
-      text @279,169,784,18 t="The connection was lost. Changes are kept here."
-    status #banner-success @232,208,848,44
-     image @249,221,18,18 deco
-     generic @279,221,784,18
-      text @279,221,784,18 t="Everything is up to date."
-    text #banner-readout @232,260,848,16 t="Last: Filter cleared"
-   generic @232,292,848,471
-    generic @232,292,270,154
-     heading @249,309,236,18 t="Progress bar"
-     generic @249,339,236,90
-      progressbar #upload @249,339,236,6 lb="Upload"
-       generic #upload:fill @249,339,141.6,6
-       generic @390.6,339,94.4,6
-      progressbar #loading @249,357,236,6 lb="Loading"
-       generic @249,357,76.7,6
-       generic #loading:run @325.7,357,82.6,6
-       generic @408.3,357,76.7,6
-      progressbar #failed @249,375,236,6 lb="Sync"
-       generic #failed:fill @249,375,70.8,6
-       generic @319.8,375,165.2,6
-      generic @249,393,236,36
-       button #progress-more @249,393,65.63,36 lb="More" tab
-        text @266,403,31.63,16 t="More"
-    generic @518,292,270,154
-     heading @535,309,236,18 t="Spinner"
-     generic @535,339,236,36
-      progressbar #spin-small @535,349,16,16 lb="Loading"
-       generic @541.4,349,3.2,3.2
-       generic @545.93,350.87,3.2,3.2
-       generic @547.8,355.4,3.2,3.2
-       generic @545.93,359.93,3.2,3.2
-       generic @541.4,361.8,3.2,3.2
-       generic @536.87,359.93,3.2,3.2
-       generic @535,355.4,3.2,3.2
-       generic @536.87,350.87,3.2,3.2
-      progressbar #spin @567,345,24,24 lb="Working"
-       generic @576.6,345,4.8,4.8
-       generic @583.39,347.81,4.8,4.8
-       generic @586.2,354.6,4.8,4.8
-       generic @583.39,361.39,4.8,4.8
-       generic @576.6,364.2,4.8,4.8
-       generic @569.81,361.39,4.8,4.8
-       generic @567,354.6,4.8,4.8
-       generic @569.81,347.81,4.8,4.8
-      progressbar #spin-large @607,339,36,36 lb="Syncing"
-       generic @621.4,339,7.2,7.2
-       generic @631.58,343.22,7.2,7.2
-       generic @635.8,353.4,7.2,7.2
-       generic @631.58,363.58,7.2,7.2
-       generic @621.4,367.8,7.2,7.2
-       generic @611.22,363.58,7.2,7.2
-       generic @607,353.4,7.2,7.2
-       generic @611.22,343.22,7.2,7.2
-    generic @804,292,270,154
-     heading @821,309,236,18 t="Badge"
-     generic @821,339,236,74
-      generic @821,339,236,46
-       generic @821,339,41.64,19
-        text @830,342,23.64,13 t="New"
-       generic @870.64,339,42.45,19
-        text @879.64,342,24.45,13 t="Beta"
-       generic @921.09,339,39.8,19
-        text @930.09,342,21.8,13 t="Live"
-       generic @968.89,339,43.57,19
-        text @977.89,342,25.57,13 t="Slow"
-       generic @821,366,39.68,19
-        text @830,369,21.68,13 t="99+"
-      generic @821,397,236,16
-       image @821,401,8,8 lb="Online"
-       text @837,397,151.68,16 t="Dot with a name for tools"
-    generic @232,462,270,301
-     heading @249,479,236,18 t="Avatar"
-     generic @249,509,236,40
-      image #avatar-ada @249,513,32,32 lb="Ada Lovelace"
-       generic @249,513,32,32
-        text @257.13,521.5,15.75,15 t="AL"
-      image #avatar-grace @293,513,32,32 lb="Grace Hopper, Online"
-       generic @293,513,32,32
-        text @299.74,521.5,18.51,15 t="GH"
-       generic @318,538,8,8
-      image #avatar-linus @337,509,40,40 lb="Linus"
-       generic @337,509,40,40
-        text @352.68,520,8.65,18 t="L"
-      image #avatar-margaret @389,517,24,24 lb="Margaret Hamilton"
-       generic @389,517,24,24
-        text @393.26,523.5,15.48,11 t="MH"
-    generic @518,462,270,301
-     heading @535,479,236,18 t="Toast"
-     generic @535,509,236,104
-      generic @535,509,236,36
-       button #toast-saved @535,509,71.88,36 lb="Saved" tab
-        text @552,519,37.88,16 t="Saved"
-       button #toast-error @614.88,509,64.86,36 lb="Error" tab
-        text @631.88,519,30.86,16 t="Error"
-      generic @535,553,236,36
-       button #toast-many @535,553,59.2,36 lb="Five" tab
-        text @552,563,25.2,16 t="Five"
-       button #toast-clear @602.2,553,66.66,36 lb="Clear" tab
-        text @619.2,563,32.66,16 t="Clear"
-      text #toast-readout @535,597,236,16 t="0 waiting, 0 shown, 0 undone"
-    generic @804,462,270,301
-     heading @821,479,236,18 t="Empty state"
-     group #empty @821,509,236,237 lb="No results"
-      generic @915,541,48,48
-       image @928,554,22,22 deco
-      text @896.37,597,85.25,21 t="No results"
-      text @859.83,626,158.34,54 t="Nothing matches this search. Try a shorter word, or clear the filter."
-      button #empty:action @897.43,688,83.15,26 lb="Clear filter" tab
-       text @906.43,693,65.15,16 t="Clear filter"
+   text @232,54,848,16 t="Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."
+  generic @232,86,848,687
+   generic @232,86,848,188
+    alert #banner-warning @232,86,848,44
+     image @249,99,18,18 deco
+     generic @279,100,784,16
+      text @279,100,784,16 t="Your storage is almost full."
+    alert #banner-danger @232,138,848,60
+     image @249,151,18,18 deco
+     generic @279,151,784,34
+      text @279,151,784,16 t="Offline"
+      text @279,169,784,16 t="The connection was lost. Changes are kept here."
+    status #banner-success @232,206,848,44
+     image @249,219,18,18 deco
+     generic @279,220,784,16
+      text @279,220,784,16 t="Everything is up to date."
+    text #banner-readout @232,258,848,16 t="Last: Filter cleared"
+   generic @232,290,848,483
+    generic @232,290,270,160
+     heading @249,307,236,18 t="Progress bar"
+     generic @249,337,236,96
+      progressbar #upload @249,337,236,8 lb="Upload"
+       generic #upload:fill @249,337,141.6,8
+       generic @390.6,337,94.4,8
+      progressbar #loading @249,357,236,8 lb="Loading"
+       generic @249,357,76.7,8
+       generic #loading:run @325.7,357,82.6,8
+       generic @408.3,357,76.7,8
+      progressbar #failed @249,377,236,8 lb="Sync"
+       generic #failed:fill @249,377,70.8,8
+       generic @319.8,377,165.2,8
+      generic @249,397,236,36
+       button #progress-more @249,397,65.63,36 lb="More" tab
+        text @266,407,31.63,16 t="More"
+    generic @518,290,270,160
+     heading @535,307,236,18 t="Spinner"
+     generic @535,337,236,36
+      progressbar #spin-small @535,347,16,16 lb="Loading"
+       generic @541.4,347,3.2,3.2
+       generic @545.93,348.87,3.2,3.2
+       generic @547.8,353.4,3.2,3.2
+       generic @545.93,357.93,3.2,3.2
+       generic @541.4,359.8,3.2,3.2
+       generic @536.87,357.93,3.2,3.2
+       generic @535,353.4,3.2,3.2
+       generic @536.87,348.87,3.2,3.2
+      progressbar #spin @567,343,24,24 lb="Working"
+       generic @576.6,343,4.8,4.8
+       generic @583.39,345.81,4.8,4.8
+       generic @586.2,352.6,4.8,4.8
+       generic @583.39,359.39,4.8,4.8
+       generic @576.6,362.2,4.8,4.8
+       generic @569.81,359.39,4.8,4.8
+       generic @567,352.6,4.8,4.8
+       generic @569.81,345.81,4.8,4.8
+      progressbar #spin-large @607,337,36,36 lb="Syncing"
+       generic @621.4,337,7.2,7.2
+       generic @631.58,341.22,7.2,7.2
+       generic @635.8,351.4,7.2,7.2
+       generic @631.58,361.58,7.2,7.2
+       generic @621.4,365.8,7.2,7.2
+       generic @611.22,361.58,7.2,7.2
+       generic @607,351.4,7.2,7.2
+       generic @611.22,341.22,7.2,7.2
+    generic @804,290,270,160
+     heading @821,307,236,18 t="Badge"
+     generic @821,337,236,74
+      generic @821,337,236,46
+       generic @821,337,41.64,19
+        text @830,340,23.64,13 t="New"
+       generic @870.64,337,42.45,19
+        text @879.64,340,24.45,13 t="Beta"
+       generic @921.09,337,39.8,19
+        text @930.09,340,21.8,13 t="Live"
+       generic @968.89,337,43.57,19
+        text @977.89,340,25.57,13 t="Slow"
+       generic @821,364,39.68,19
+        text @830,367,21.68,13 t="99+"
+      generic @821,395,236,16
+       image @821,399,8,8 lb="Online"
+       text @837,395,151.68,16 t="Dot with a name for tools"
+    generic @232,466,270,307
+     heading @249,483,236,18 t="Avatar"
+     generic @249,513,236,40
+      image #avatar-ada @249,517,32,32 lb="Ada Lovelace"
+       generic @249,517,32,32
+        text @257.13,525.5,15.75,15 t="AL"
+      image #avatar-grace @293,517,32,32 lb="Grace Hopper, Online"
+       generic @293,517,32,32
+        text @299.74,525.5,18.51,15 t="GH"
+       generic @318,542,8,8
+      image #avatar-linus @337,513,40,40 lb="Linus"
+       generic @337,513,40,40
+        text @352.68,524,8.65,18 t="L"
+      image #avatar-margaret @389,521,24,24 lb="Margaret Hamilton"
+       generic @389,521,24,24
+        text @393.26,527.5,15.48,11 t="MH"
+    generic @518,466,270,307
+     heading @535,483,236,18 t="Toast"
+     generic @535,513,236,104
+      generic @535,513,236,36
+       button #toast-saved @535,513,71.88,36 lb="Saved" tab
+        text @552,523,37.88,16 t="Saved"
+       button #toast-error @614.88,513,64.86,36 lb="Error" tab
+        text @631.88,523,30.86,16 t="Error"
+      generic @535,557,236,36
+       button #toast-many @535,557,59.2,36 lb="Five" tab
+        text @552,567,25.2,16 t="Five"
+       button #toast-clear @602.2,557,66.66,36 lb="Clear" tab
+        text @619.2,567,32.66,16 t="Clear"
+      text #toast-readout @535,601,236,16 t="0 waiting, 0 shown, 0 undone"
+    generic @804,466,270,307
+     heading @821,483,236,18 t="Empty state"
+     group #empty @821,513,236,243 lb="No results"
+      generic @915,545,48,48
+       image @928,558,22,22 deco
+      text @896.37,601,85.25,21 t="No results"
+      text @859.83,630,158.34,54 t="Nothing matches this search. Try a shorter word, or clear the filter."
+      button #empty:action @893.43,692,91.15,32 lb="Clear filter" tab
+       text @906.43,700,65.15,16 t="Clear filter"
  group #toasts @1084,984,0,0 lb="Notifications"

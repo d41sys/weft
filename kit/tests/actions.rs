@@ -279,6 +279,8 @@ fn open_popover(rt: &mut Runtime<Ui>) {
 fn a_popover_opens_against_its_anchor_with_the_focus_in_it_and_tells_tools_what_it_is() {
     let mut rt = runtime();
     open_popover(&mut rt);
+    rt.advance(1.0);
+    rt.frame();
     let (anchor, card) = (rect(&mut rt, "opener"), rect(&mut rt, "pop"));
     assert!(card.y >= anchor.bottom(), "below it: {anchor:?} {card:?}");
     assert_eq!(card.w, 280.0);

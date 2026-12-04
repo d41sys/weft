@@ -119,8 +119,8 @@ generic @0,0,1100,760 hov
        text @753,241,28.35,16 t="Less"
       generic @805.35,234,56,30
        text #count @827.14,234,12.41,30 t="1"
-      button #plus @869.35,231,63.63,36 lb="More" foc hov tab
-       text @885.35,241,31.63,16 t="More"
+      button #plus @869.98,231.36,62.36,35.28 lb="More" foc hov tab
+       text @885.66,241.16,31,15.68 t="More"
       generic @940.98,231,122.02,36
        button #reset @995.79,231,67.21,36 lb="Reset" tab
         text @1011.79,241,35.21,16 t="Reset"

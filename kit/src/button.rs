@@ -221,12 +221,18 @@ impl<S: 'static> Parts<S> {
             .animate(quick(t));
         if let Some(line) = skin.border {
             b = b.border(1.0, line);
+            if !self.disabled && !self.loading && !self.danger {
+                b = b.hover_border(t.colors.line_strong);
+            }
         }
         if skin.shadow {
             b = b.shadow(t.shadows.low);
         }
         if !self.disabled && !self.loading {
-            b = b.hover_fill(skin.hover).pressed_fill(skin.pressed);
+            b = b
+                .hover_fill(skin.hover)
+                .pressed_fill(skin.pressed)
+                .pressed_scale(0.98);
             if let Some(f) = &self.on_press {
                 let f = Rc::clone(f);
                 b = b.on_press_with(move |s, a| f(s, a));

@@ -1,11 +1,11 @@
 //! Floating tooltip: a short explanation (and optional shortcut hint) shown on hover or keyboard
 //! focus after a brief delay.
 
-use weft::motion::{Motion, Transition};
 use weft::{Align, Cross, Cx, El, Key, Placement, Role, Side, overlay, row, text};
 
 use crate::containers::{Keybind, KeybindVariant};
 use crate::hover::HoverModel;
+use crate::look::{popover_enter, popover_exit};
 
 /// Delay before a pointer-hovered tooltip opens, in seconds.
 const DELAY: f32 = 0.4;
@@ -110,16 +110,8 @@ impl<S: 'static> Tooltip<S> {
             return trig;
         }
 
-        let surface = if t.scheme.is_dark() {
-            c.overlay
-        } else {
-            c.text_strong
-        };
-        let ink = if t.scheme.is_dark() {
-            c.text_strong
-        } else {
-            c.page
-        };
+        let surface = c.text_strong;
+        let ink = c.page;
 
         let mut bubble = overlay()
             .key(format!("{}:tip", self.key))
@@ -130,14 +122,15 @@ impl<S: 'static> Tooltip<S> {
                 Placement::default()
                     .side(self.side)
                     .cross(Cross::Center)
-                    .gap(6.0),
+                    .gap(4.0),
             )
             .no_focus()
-            .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 1.0)
+            .pad_xy(t.spacing.s3, t.spacing.s1 + 2.0)
             .radius(t.radii.small)
             .fill(surface)
             .shadow(t.shadows.low)
-            .enter(Transition::fade(Motion::ease(t.motion.fast)));
+            .enter(popover_enter(t))
+            .exit(popover_exit(t));
 
         let mut inner = row().align(Align::Center).gap(t.spacing.s2).child(
             text(self.words)

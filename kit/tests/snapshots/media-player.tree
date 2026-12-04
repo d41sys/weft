@@ -3,67 +3,68 @@ generic @0,0,1100,900
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
-  listitem #nav-actions @21,75,182,32 lb="Buttons and menus" tab
-   text @33,83,117.03,16 t="Buttons and menus"
-  listitem #nav-controls @21,109,182,32 lb="Form controls" tab
-   text @33,117,83.97,16 t="Form controls"
-  listitem #nav-inputs @21,143,182,32 lb="Pickers and inputs" tab
-   text @33,151,110.94,16 t="Pickers and inputs"
-  listitem #nav-display @21,177,182,32 lb="Display" tab
-   text @33,185,44.13,16 t="Display"
-  listitem #nav-feedback @21,211,182,32 lb="Feedback" tab
-   text @33,219,59.16,16 t="Feedback"
-  listitem #nav-shell @21,245,182,32 lb="Containers and shell" tab
-   text @33,253,123.31,16 t="Containers and shell"
-  listitem #nav-studio @21,279,182,32 lb="Charts and code" tab
-   text @33,287,99.89,16 t="Charts and code"
-  listitem #nav-chat @21,313,182,32 lb="Chat" tab
-   text @33,321,28.55,16 t="Chat"
-  listitem #nav-media @21,347,182,32 lb="Video and sound" tab
-   text @33,355,103.77,16 t="Video and sound"
-  listitem #nav-data @21,381,182,32 lb="Data" tab
-   text @33,389,28.21,16 t="Data"
+  generic @21,79,182,1
+  listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
+   text @33,94,117.03,16 t="Buttons and menus"
+  listitem #nav-controls @21,120,182,32 lb="Form controls" tab
+   text @33,128,83.97,16 t="Form controls"
+  listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
+   text @33,162,110.94,16 t="Pickers and inputs"
+  listitem #nav-display @21,188,182,32 lb="Display" tab
+   text @33,196,44.13,16 t="Display"
+  listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
+   text @33,230,59.16,16 t="Feedback"
+  listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
+   text @33,264,123.31,16 t="Containers and shell"
+  listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
+   text @33,298,99.89,16 t="Charts and code"
+  listitem #nav-chat @21,324,182,32 lb="Chat" tab
+   text @33,332,28.55,16 t="Chat"
+  listitem #nav-media @21,358,182,32 lb="Video and sound" tab
+   text @33,366,103.77,16 t="Video and sound"
+  listitem #nav-data @21,392,182,32 lb="Data" tab
+   text @33,400,28.21,16 t="Data"
  generic #page-media @224,12,864,876
-  generic @232,20,848,48
+  generic @232,20,848,50
    heading @232,20,848,30 t="Video and sound"
-   text @232,50,848,18 t="The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
-  generic @232,84,848,442
-   generic @232,84,520,442
-    heading @249,101,486,18 t="Player"
-    generic @249,131,486,378
-     generic #player:player @249,131,486,306
-      video #player:stage @249,131,480,270 lb="Sample clip" tab
-      toolbar #player:bar @249,401,486,36
-       button #player:play @261,405,28,28 lb="Play" tab
-        image @267,411,16,16 deco
-       text #player:time @297,411,36,16 t="0:00"
-       generic @341,405,162,28
-        generic @341,417,162,4
-        generic #player:seek:fill @341,417,0,4
-        slider #player:seek @341,409,20,20 lb="Position" tab
-        generic @361,419,142,0
-       text #player:length @511,411,36,16 t="0:08"
-       button #player:mute @555,405,28,28 lb="Mute" tab
-        image @561,411,16,16 deco
-       generic @591,405,96,28
-        generic @591,417,96,4
-        generic #player:volume:fill @591,417,76,4
-        slider #player:volume @667,409,20,20 lb="Volume" tab
-        generic @687,419,0,0
-       button #player:full @695,405,28,28 lb="Fill the window" tab
-        image @701,411,16,16 deco
-     text #media-note @249,449,486,16 t="Nothing pressed yet"
-     text @249,477,486,32 t="Space or K plays, the arrows seek and set the volume, M mutes, F fills the window."
-   generic @768,84,312,442
-    generic @768,84,270,148
-     heading @785,101,236,18 t="Microphone"
-     generic @785,131,236,84
-      generic @785,131,236,36
-       image @785,140,18,18 deco
-       button #record @811,131,78.02,36 lb="Record" tab
-        text @828,141,44.02,16 t="Record"
-      progressbar #level @785,179,236,8 lb="Input level"
-       generic #level:fill @785,179,0,8
-       generic @785,179,236,8
-      text #mic-note @785,199,236,16 t="Nothing recorded yet"
+   text @232,54,848,16 t="The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
+  generic @232,86,848,442
+   generic @232,86,520,442
+    heading @249,103,486,18 t="Player"
+    generic @249,133,486,378
+     generic #player:player @249,133,486,306
+      video #player:stage @249,133,480,270 lb="Sample clip" tab
+      toolbar #player:bar @249,403,486,36
+       button #player:play @261,407,28,28 lb="Play" tab
+        image @267,413,16,16 deco
+       text #player:time @297,413,36,16 t="0:00"
+       generic @341,407,162,28
+        generic @341,419,162,4
+        generic #player:seek:fill @341,419,0,4
+        slider #player:seek @341,411,20,20 lb="Position" tab
+        generic @361,421,142,0
+       text #player:length @511,413,36,16 t="0:08"
+       button #player:mute @555,407,28,28 lb="Mute" tab
+        image @561,413,16,16 deco
+       generic @591,407,96,28
+        generic @591,419,96,4
+        generic #player:volume:fill @591,419,76,4
+        slider #player:volume @667,411,20,20 lb="Volume" tab
+        generic @687,421,0,0
+       button #player:full @695,407,28,28 lb="Fill the window" tab
+        image @701,413,16,16 deco
+     text #media-note @249,451,486,16 t="Nothing pressed yet"
+     text @249,479,486,32 t="Space or K plays, the arrows seek and set the volume, M mutes, F fills the window."
+   generic @768,86,312,442
+    generic @768,86,270,148
+     heading @785,103,236,18 t="Microphone"
+     generic @785,133,236,84
+      generic @785,133,236,36
+       image @785,142,18,18 deco
+       button #record @811,133,78.02,36 lb="Record" tab
+        text @828,143,44.02,16 t="Record"
+      progressbar #level @785,181,236,8 lb="Input level"
+       generic #level:fill @785,181,0,8
+       generic @785,181,236,8
+      text #mic-note @785,201,236,16 t="Nothing recorded yet"
  group #toasts @1084,884,0,0 lb="Notifications"

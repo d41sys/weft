@@ -43,8 +43,32 @@ pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     }
 }
 
-/// What a node looks like now: the values its state asks for, or, when they are moving, the
-/// values they have got to.
+/// The border colour the node's state asks for: its own, or the hover border colour.
+pub(crate) fn border_target(n: &Node, disabled: bool) -> Option<Color> {
+    let p = &n.props;
+    let (_, base) = p.border.filter(|(w, _)| *w > 0.0)?;
+    if !disabled
+        && n.hovered
+        && let Some(c) = p.hover_border
+    {
+        Some(c)
+    } else {
+        Some(base)
+    }
+}
+
+/// The scale the node's state asks for: its own, multiplied by `pressed_scale` while held.
+pub(crate) fn scale_target(n: &Node, disabled: bool) -> Point {
+    let p = &n.props;
+    if !disabled
+        && n.pressed
+        && let Some(s) = p.pressed_scale
+    {
+        Point::new(p.scale.x * s, p.scale.y * s)
+    } else {
+        p.scale
+    }
+}
 struct Look {
     rect: Rect,
     xf: Transform,
@@ -77,7 +101,7 @@ fn look(n: &Node, dark: bool, disabled: bool) -> Look {
             opacity: p.opacity,
             radius: p.radii,
             fill: fill_target(n, disabled),
-            border: p.border.map(|(_, c)| c),
+            border: border_target(n, disabled),
             text: text_color(n, dark),
             trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
         },

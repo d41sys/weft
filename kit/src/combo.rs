@@ -8,7 +8,7 @@ use weft::{
     row, text, text_field,
 };
 
-use crate::look::{Handler, hover};
+use crate::look::{Handler, held, hover, popover_enter, popover_shadows, quick, selected_fill};
 
 /// What a combobox tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -241,12 +241,16 @@ impl<S: 'static> Combobox<S> {
             .role(Role::ComboBox)
             .label(self.label.clone())
             .expanded(open)
+            .h(36.0)
             .align(Align::Center)
             .gap(t.spacing.s1)
             .pad_end(t.spacing.s2)
             .fill(c.raised)
-            .border(1.0, c.line_strong)
+            .border(1.0, c.line)
+            .hover_border(c.line_strong)
             .radius(t.radii.medium)
+            .shadow(t.shadows.low)
+            .animate(quick(t))
             .child(field)
             .child(
                 icon(Builtin::ChevronDown)
@@ -273,23 +277,30 @@ impl<S: 'static> Combobox<S> {
                     .role(Role::Option)
                     .label(label.clone())
                     .selected(lit)
-                    .pad_xy(t.spacing.s3, t.spacing.s2)
+                    .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
                     .radius(t.radii.small)
                     .fill(if lit {
-                        c.accent
+                        selected_fill(t)
                     } else {
                         weft::Color::TRANSPARENT
                     })
-                    .child(text(label.clone()).font_size(t.text.select).color(if lit {
-                        c.on_accent
-                    } else {
-                        c.text_strong
-                    }));
+                    .animate(quick(t))
+                    .child(
+                        text(label.clone())
+                            .font_size(t.text.select)
+                            .weight(if lit {
+                                t.text.weight.medium
+                            } else {
+                                t.text.weight.regular
+                            })
+                            .color(c.text_strong),
+                    );
                 if let Some(h) = &h {
                     let (pick, over) = (Rc::clone(h), Rc::clone(h));
                     let label = label.clone();
                     item = item
-                        .hover_fill(if lit { c.accent } else { hover(t) })
+                        .hover_fill(if lit { selected_fill(t) } else { hover(t) })
+                        .pressed_fill(held(t))
                         .on_hover_with(move |s, a, on| {
                             if on {
                                 over(s, a, ComboEvent::Highlight(pos));
@@ -301,10 +312,11 @@ impl<S: 'static> Combobox<S> {
             }
             let mut panel = col()
                 .pad(t.spacing.s1)
+                .gap(1.0)
                 .fill(c.overlay)
                 .border(1.0, c.line)
                 .radius(t.radii.medium)
-                .shadow(t.shadows.high)
+                .shadows(popover_shadows(t))
                 .max_h(232.0)
                 .scroll_y();
             panel = if rows.is_empty() {
@@ -328,9 +340,10 @@ impl<S: 'static> Combobox<S> {
                     Placement::default()
                         .side(Side::Bottom)
                         .cross(Cross::Start)
-                        .gap(2.0),
+                        .gap(4.0),
                 )
                 .match_anchor_width()
+                .enter(popover_enter(t))
                 .no_focus();
             if let Some(h) = h {
                 list = list.on_dismiss_with(move |s, a| h(s, a, ComboEvent::Open(false)));

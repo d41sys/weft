@@ -631,6 +631,7 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
         .pad_xy(t.spacing.s3, 0.0)
         .fill(t.colors.raised)
         .hover_fill(hover_bg)
+        .hover_border(t.colors.line_strong)
         .pressed_fill(t.colors.line)
         .border(1.0, t.colors.line)
         .radius(t.radii.medium)

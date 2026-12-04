@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text};
 
-use crate::look::{Handler, hover, pressable, quick};
+use crate::look::{Handler, held, hover, pressable, quick};
 
 /// One step of the path: its words, the app's.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -75,7 +75,7 @@ impl<S: 'static> Breadcrumb<S> {
             .role(Role::Navigation)
             .label(self.label)
             .align(Align::Center)
-            .gap(t.spacing.s1);
+            .gap(6.0);
         for (i, crumb) in self.crumbs.into_iter().enumerate() {
             if i > 0 {
                 path = path.child(
@@ -85,7 +85,7 @@ impl<S: 'static> Breadcrumb<S> {
                         .el(),
                 );
             }
-            let words = text(crumb.label.clone()).font_size(t.text.md.size);
+            let words = text(crumb.label.clone()).font_size(t.text.sm.size);
             if i == last {
                 path = path.child(
                     row()
@@ -94,7 +94,7 @@ impl<S: 'static> Breadcrumb<S> {
                         .label(crumb.label)
                         .current()
                         .pad_xy(t.spacing.s1, 2.0)
-                        .child(words.weight(t.text.weight.semibold).color(c.text_strong)),
+                        .child(words.weight(t.text.weight.medium).color(c.text_strong)),
                 );
                 continue;
             }
@@ -102,9 +102,10 @@ impl<S: 'static> Breadcrumb<S> {
                 .key(format!("{key}:{i}"))
                 .role(Role::Link)
                 .label(crumb.label)
-                .pad_xy(t.spacing.s1, 2.0)
+                .pad_xy(t.spacing.s1 + 2.0, 2.0)
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
+                .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(words.color(c.text_muted));
             if let Some(h) = &self.on_select {

@@ -6,7 +6,8 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, hover, icon_button, pressable, text_button, tone_color, tone_ink, tone_tint_for,
+    Action, card_shadows, held, hover, icon_button, pressable, text_button, tone_color, tone_ink,
+    tone_tint_for,
 };
 
 /// A card: a raised surface with an edge and room inside. Given a press it is a button as a
@@ -26,12 +27,12 @@ impl<S: 'static> Default for Card<S> {
 }
 
 impl<S: 'static> Card<S> {
-    /// Creates an empty card with default 16px padding.
+    /// Creates an empty card with default 20px padding.
     pub fn new() -> Card<S> {
         Card {
             key: None,
             label: None,
-            pad: 16.0,
+            pad: 20.0,
             children: Vec::new(),
             on_press: None,
         }
@@ -77,12 +78,12 @@ impl<S: 'static> Card<S> {
         let t = cx.theme();
         let c = &t.colors;
         let mut card = col()
-            .gap(t.spacing.s2)
+            .gap(t.spacing.s3)
             .pad(self.pad)
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large)
-            .shadow(t.shadows.low)
+            .shadows(card_shadows(t))
             .children(self.children);
         if let Some(k) = self.key {
             card = card.key(k);
@@ -93,7 +94,9 @@ impl<S: 'static> Card<S> {
                 card.role(Role::Button)
                     .label(self.label.unwrap_or_default())
                     .hover_fill(hover(t))
-                    .pressed_fill(c.line)
+                    .hover_border(c.line_strong)
+                    .pressed_fill(held(t))
+                    .pressed_scale(0.99)
                     .animate(crate::look::quick(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,
@@ -160,19 +163,24 @@ impl<S: 'static> Banner<S> {
         let key = self.key.as_str().to_string();
         let ink = tone_ink(t, self.tone);
         let mark = tone_mark(self.tone, ink, t.colors.on_accent);
+        let has_title = self.title.is_some();
         let mut words = col().grow(1.0).gap(2.0);
         if let Some(title) = self.title {
             words = words.child(
                 text(title)
-                    .font_size(t.text.md.size)
-                    .weight(t.text.weight.semibold)
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
                     .color(t.colors.text_strong),
             );
         }
         words = words.child(
             text(self.message)
-                .font_size(t.text.md.size)
-                .color(t.colors.text_body),
+                .font_size(t.text.sm.size)
+                .color(if has_title {
+                    t.colors.text_muted
+                } else {
+                    t.colors.text_body
+                }),
         );
         let mut b = row()
             .key(key.clone())
@@ -180,12 +188,23 @@ impl<S: 'static> Banner<S> {
                 Tone::Warning | Tone::Danger => Role::Alert,
                 _ => Role::Status,
             })
-            .align(Align::Center)
+            .align(if has_title {
+                Align::Start
+            } else {
+                Align::Center
+            })
             .gap(t.spacing.s3)
             .pad_xy(t.spacing.s4, t.spacing.s3)
             .radius(t.radii.medium)
             .fill(tone_tint_for(cx, self.tone))
-            .border(1.0, tone_color(t, self.tone).with_alpha(0.45))
+            .border(
+                1.0,
+                if self.tone == Tone::Neutral {
+                    t.colors.line
+                } else {
+                    tone_color(t, self.tone).with_alpha(0.32)
+                },
+            )
             .child(mark)
             .child(words);
         if let Some((label, f)) = self.action {
@@ -297,7 +316,13 @@ impl<S: 'static> EmptyState<S> {
         }
         if let Some((label, f)) = self.action {
             e = e.child(
-                text_button(t, format!("{key}:action"), &label, c.accent, f).border(1.0, c.accent),
+                text_button(t, format!("{key}:action"), &label, c.text_strong, f)
+                    .h(32.0)
+                    .pad_xy(t.spacing.s3, 0.0)
+                    .fill(c.raised)
+                    .border(1.0, c.line)
+                    .hover_border(c.line_strong)
+                    .shadow(t.shadows.low),
             );
         }
         e

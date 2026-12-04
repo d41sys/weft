@@ -239,15 +239,19 @@ impl Node {
     pub fn base_shape(&self) -> (Rect, Transform) {
         match &self.anim {
             Some(a) => a.shape(self.rect.origin()),
-            None => (
-                self.rect,
-                motion::transform(
+            None => {
+                let scale = if self.pressed && !self.props.disabled {
+                    self.props.pressed_scale.map_or(self.props.scale, |s| {
+                        weft_base::Point::new(self.props.scale.x * s, self.props.scale.y * s)
+                    })
+                } else {
+                    self.props.scale
+                };
+                (
                     self.rect,
-                    self.props.translate,
-                    self.props.scale,
-                    self.props.rotate,
-                ),
-            ),
+                    motion::transform(self.rect, self.props.translate, scale, self.props.rotate),
+                )
+            }
         }
     }
 
@@ -357,6 +361,8 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.color == b.color
         && a.hover_fill == b.hover_fill
         && a.pressed_fill == b.pressed_fill
+        && a.hover_border == b.hover_border
+        && a.pressed_scale == b.pressed_scale
         && a.disabled == b.disabled
         && a.focus_ring == b.focus_ring
         && a.translate == b.translate

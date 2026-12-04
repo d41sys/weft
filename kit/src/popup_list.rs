@@ -3,13 +3,15 @@
 
 use std::rc::Rc;
 
-use weft::motion::{Motion, Transition};
 use weft::{
     Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, icon, overlay, row, text,
 };
 
 use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{Handler, held, hover, pressable, quick, selected_fill};
+use crate::look::{
+    Handler, held, hover, popover_enter, popover_exit, popover_shadows, pressable, quick,
+    selected_fill,
+};
 
 /// One selectable option inside a [`PopupList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -222,8 +224,9 @@ impl<S: 'static> PopupList<S> {
             .fill(c.overlay)
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .shadow(t.shadows.high)
-            .enter(Transition::fade(Motion::ease(t.motion.fast)))
+            .shadows(popover_shadows(t))
+            .enter(popover_enter(t))
+            .exit(popover_exit(t))
             .child(body);
         if let Some(d) = self.on_dismiss {
             ov = ov.on_dismiss(move |s| d(s));

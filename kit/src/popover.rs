@@ -2,12 +2,11 @@
 
 use std::rc::Rc;
 
-use weft::motion::{Motion, Transition};
 use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, icon_button, snappy};
+use crate::look::{Action, icon_button, popover_enter, popover_exit, popover_shadows};
 
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
@@ -106,16 +105,22 @@ impl<S: 'static> Popover<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
-        let spring = snappy(t);
-        let mut head = row().align(Align::Center).gap(t.spacing.s3).child(
+        let mut header_text = col().grow(1.0).gap(t.spacing.s1).child(
             text(self.title.clone())
                 .key(format!("{key}:title"))
                 .role(Role::Heading)
-                .grow(1.0)
                 .font_size(t.text.md.size)
-                .weight(t.text.weight.semibold)
+                .weight(t.text.weight.medium)
                 .color(c.text_strong),
         );
+        let described = self.description.clone();
+        if let Some(d) = self.description {
+            header_text = header_text.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
+        }
+        let mut head = row()
+            .align(Align::Start)
+            .gap(t.spacing.s2)
+            .child(header_text);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
             head = head.child(icon_button(
                 t,
@@ -126,12 +131,7 @@ impl<S: 'static> Popover<S> {
                 Rc::clone(f),
             ));
         }
-        let mut body = col().gap(t.spacing.s3).child(head);
-        let described = self.description.clone();
-        if let Some(d) = self.description {
-            body = body.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
-        }
-        body = body.children(self.children);
+        let body = col().gap(t.spacing.s3).child(head).children(self.children);
         let mut card = overlay()
             .key(self.key)
             .role(Role::Dialog)
@@ -141,17 +141,17 @@ impl<S: 'static> Popover<S> {
                 Placement::default()
                     .side(self.side)
                     .cross(self.cross)
-                    .gap(6.0),
+                    .gap(4.0),
             )
             .press_through(true)
             .w(self.width)
             .pad(t.spacing.s4)
             .fill(c.overlay)
             .border(1.0, c.line)
-            .radius(t.radii.large)
-            .shadow(t.shadows.high)
-            .enter(Transition::fade(spring).offset(0.0, 4.0))
-            .exit(Transition::fade(Motion::ease(t.motion.fast)))
+            .radius(t.radii.medium)
+            .shadows(popover_shadows(t))
+            .enter(popover_enter(t))
+            .exit(popover_exit(t))
             .child(body);
         if let Some(d) = described {
             card = card.describe(d);

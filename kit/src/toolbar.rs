@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, icon, row, text};
 
-use crate::look::{Action, held, hover, pressable, quick};
+use crate::look::{Action, held, hover, pressable, quick, selected_fill};
 
 enum Kind<S> {
     Button {
@@ -126,6 +126,7 @@ impl<S: 'static> Toolbar<S> {
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.medium)
+            .shadow(t.shadows.low)
             .arrow_nav(Nav::Horizontal);
         for item in self.items {
             bar = bar.child(match item.0 {
@@ -141,31 +142,37 @@ impl<S: 'static> Toolbar<S> {
                     on_press,
                 } => {
                     let on = toggled == Some(true);
-                    let ink = if on { c.accent } else { c.text_strong };
+                    let ink = if on { c.text_strong } else { c.text_muted };
                     let mut b = row()
                         .key(key)
                         .role(Role::Button)
                         .label(label.clone())
                         .align(Align::Center)
-                        .gap(t.spacing.s1)
-                        .pad_xy(t.spacing.s2, t.spacing.s1 + 1.0)
+                        .gap(6.0)
+                        .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
                         .radius(t.radii.small)
                         .fill(if on {
-                            c.accent.with_alpha(0.14)
+                            selected_fill(t)
                         } else {
                             weft::Color::TRANSPARENT
                         })
-                        .hover_fill(hover(t))
+                        .hover_fill(if on { selected_fill(t) } else { hover(t) })
                         .pressed_fill(held(t))
+                        .pressed_scale(0.96)
                         .animate(quick(t));
                     if let Some(on) = toggled {
                         b = b.checked(on);
                     }
                     if let Some(g) = glyph {
-                        b = b.child(icon(g).size(16.0).color(ink).el());
+                        b = b.child(icon(g).size(15.0).color(ink).el());
                     }
                     if show_label || glyph.is_none() {
-                        b = b.child(text(label).font_size(t.text.md.size).color(ink));
+                        b = b.child(
+                            text(label)
+                                .font_size(t.text.sm.size)
+                                .weight(t.text.weight.medium)
+                                .color(ink),
+                        );
                     }
                     if let Some(f) = on_press {
                         b = b.on_press_with(move |s, a| f(s, a));

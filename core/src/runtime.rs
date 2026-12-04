@@ -2278,7 +2278,10 @@ impl RuntimeCore {
             }
             n.hovered = now;
             changed = true;
-            if n.props.hover_fill.is_some() || n.props.link.is_some() {
+            if n.props.hover_fill.is_some()
+                || n.props.hover_border.is_some()
+                || n.props.link.is_some()
+            {
                 self.list = None;
                 self.targets_stale = true;
                 invalidated.push(i);
@@ -2331,7 +2334,11 @@ impl RuntimeCore {
         let n = &mut self.nodes[i];
         if n.pressed != on {
             n.pressed = on;
-            if n.props.pressed_fill.is_some() || n.props.hover_fill.is_some() {
+            if n.props.pressed_fill.is_some()
+                || n.props.pressed_scale.is_some()
+                || n.props.hover_fill.is_some()
+                || n.props.hover_border.is_some()
+            {
                 self.list = None;
                 self.targets_stale = true;
                 keep::invalidate_paint(&mut self.nodes, i);
@@ -2960,12 +2967,12 @@ impl RuntimeCore {
             pos: Point::new(n.rect.x - origin.x, n.rect.y - origin.y),
             size: n.rect.size(),
             translate: p.translate,
-            scale: p.scale,
+            scale: paint::scale_target(n, disabled),
             rotate: p.rotate,
             opacity: p.opacity.clamp(0.0, 1.0) * if self.shown(i) { 1.0 } else { 0.0 },
             radius: p.radii,
             fill: paint::fill_target(n, disabled),
-            border: p.border.filter(|(w, _)| *w > 0.0).map(|(_, c)| c),
+            border: paint::border_target(n, disabled),
             text: p
                 .text
                 .is_some()

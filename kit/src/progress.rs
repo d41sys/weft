@@ -67,10 +67,10 @@ impl ProgressBar {
             .key(self.key.clone())
             .role(Role::ProgressBar)
             .label(self.label)
-            .h(6.0)
+            .h(8.0)
             .min_w(48.0)
             .radius(t.radii.pill)
-            .fill(t.colors.line)
+            .fill(color.with_alpha(if t.scheme.is_dark() { 0.20 } else { 0.14 }))
             .clip();
         if let Some(words) = self.value_text {
             bar = bar.value_text(words);

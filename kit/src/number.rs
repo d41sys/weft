@@ -237,6 +237,7 @@ impl<S: 'static> Stepper<S> {
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
+                .pressed_scale(0.94)
                 .animate(quick(t))
                 .center()
                 .child(glyph);
@@ -250,14 +251,14 @@ impl<S: 'static> Stepper<S> {
         let minus = button(
             "dec",
             &self.decrease,
-            el().size(10.0, 2.0).radius(1.0).fill(ink),
+            el().size(10.0, 1.5).radius(0.75).fill(ink),
             base - step,
             base > min,
         );
         let plus = button(
             "inc",
             &self.increase,
-            icon(Builtin::Plus).size(12.0).color(ink).el(),
+            icon(Builtin::Plus).size(13.0).color(ink).el(),
             base + step,
             base < max,
         );
@@ -301,19 +302,20 @@ impl<S: 'static> Stepper<S> {
             .label(self.label.clone())
             .range(value, min, max, step)
             .value_text(self.value_text.unwrap_or_else(|| written.clone()))
+            .h(36.0)
             .align(Align::Center)
             .gap(t.spacing.s1)
-            .pad(2.0)
+            .pad_xy(3.0, 0.0)
             .fill(c.raised)
-            .border(
-                1.0,
-                if self.invalid {
-                    c.danger
-                } else {
-                    c.line_strong
-                },
-            )
+            .border(1.0, if self.invalid { c.danger } else { c.line })
+            .hover_border(if self.invalid {
+                c.danger
+            } else {
+                c.line_strong
+            })
             .radius(t.radii.medium)
+            .shadow(t.shadows.low)
+            .animate(quick(t))
             .child(minus)
             .child(field)
             .child(plus);

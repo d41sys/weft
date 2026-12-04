@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, icon, row, text};
 
 use crate::date_picker::DateValue;
-use crate::look::{Handler, hover, pressable, quick};
+use crate::look::{Handler, held, hover, pressable, quick};
 
 /// 12-hour or 24-hour clock display.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -140,6 +140,7 @@ fn segment<S: 'static>(
         .pad_xy(5.0, 2.0)
         .radius(t.radii.small)
         .hover_fill(hover(t))
+        .pressed_fill(held(t))
         .animate(quick(t))
         .center()
         .child(
@@ -252,13 +253,16 @@ impl<S: 'static> TimeField<S> {
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
-            .h(32.0)
-            .pad_xy(t.spacing.s2, 0.0)
+            .h(36.0)
+            .pad_xy(t.spacing.s3, 0.0)
             .gap(2.0)
             .align(Align::Center)
-            .radius(t.radii.small)
+            .radius(t.radii.medium)
             .fill(c.raised)
             .border(1.0, c.line)
+            .hover_border(c.line_strong)
+            .shadow(t.shadows.low)
+            .animate(quick(t))
             .shrink(0.0)
             .child(icon(Builtin::Clock).size(14.0).color(c.text_muted).el())
             .child(segment(
@@ -397,13 +401,16 @@ impl<S: 'static> DateTimeField<S> {
             .shrink(0.0)
             .child(
                 row()
-                    .h(32.0)
-                    .pad_xy(t.spacing.s2, 0.0)
+                    .h(36.0)
+                    .pad_xy(t.spacing.s3, 0.0)
                     .gap(2.0)
                     .align(Align::Center)
-                    .radius(t.radii.small)
+                    .radius(t.radii.medium)
                     .fill(c.raised)
                     .border(1.0, c.line)
+                    .hover_border(c.line_strong)
+                    .shadow(t.shadows.low)
+                    .animate(quick(t))
                     .child(
                         icon(Builtin::CalendarClock)
                             .size(14.0)

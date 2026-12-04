@@ -8,7 +8,9 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Rect, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, gentle, icon_button, scrim_for};
+use crate::look::{
+    Action, dialog_enter, dialog_exit, dialog_shadows, gentle, icon_button, scrim_for,
+};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -118,16 +120,22 @@ impl<S: 'static> Dialog<S> {
             .enter(Transition::fade(fade))
             .exit(Transition::fade(Motion::ease(t.motion.fast)));
 
-        let mut head = row().align(Align::Start).gap(t.spacing.s3).child(
-            col().grow(1.0).gap(t.spacing.s1).child(
-                text(self.title.clone())
-                    .key(format!("{key}:title"))
-                    .role(Role::Heading)
-                    .font_size(t.text.lg.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-            ),
+        let mut title_stack = col().grow(1.0).gap(6.0).child(
+            text(self.title.clone())
+                .key(format!("{key}:title"))
+                .role(Role::Heading)
+                .font_size(t.text.lg.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong),
         );
+        let described = self.description.clone();
+        if let Some(d) = self.description {
+            title_stack = title_stack.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
+        }
+        let mut head = row()
+            .align(Align::Start)
+            .gap(t.spacing.s3)
+            .child(title_stack);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
             head = head.child(icon_button(
                 t,
@@ -138,12 +146,7 @@ impl<S: 'static> Dialog<S> {
                 Rc::clone(f),
             ));
         }
-        let mut body = col().gap(t.spacing.s3).child(head);
-        let described = self.description.clone();
-        if let Some(d) = self.description {
-            body = body.child(text(d).font_size(t.text.md.size).color(c.text_muted));
-        }
-        body = body.children(self.children);
+        let body = col().gap(t.spacing.s4).child(head).children(self.children);
 
         let sheet = self.edge;
         let mut panel = overlay()
@@ -154,7 +157,7 @@ impl<S: 'static> Dialog<S> {
             .pad(t.spacing.s5)
             .fill(c.overlay)
             .border(1.0, c.line)
-            .shadow(t.shadows.high)
+            .shadows(dialog_shadows(t))
             .child(body);
         if let Some(d) = described {
             panel = panel.describe(d);
@@ -165,8 +168,8 @@ impl<S: 'static> Dialog<S> {
                 .w(self.width)
                 .max_w((w - 32.0).max(120.0))
                 .radius(t.radii.large)
-                .enter(Transition::fade(spring).scale(0.97).offset(0.0, 8.0))
-                .exit(Transition::fade(Motion::ease(t.motion.fast))),
+                .enter(dialog_enter(t))
+                .exit(dialog_exit(t)),
             Some(edge) => {
                 let (anchor, side, size, away) = match edge {
                     Edge::Right => (

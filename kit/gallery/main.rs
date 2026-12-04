@@ -420,6 +420,13 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                         .color(c.text_muted),
                 ),
         )
+        .child(
+            weft::el()
+                .w_full()
+                .h(1.0)
+                .fill(c.line)
+                .margin_xy(0.0, t.spacing.s1),
+        )
         .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page)))
 }
 
@@ -446,6 +453,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         .gap(t.spacing.s4)
         .child(
             col()
+                .gap(4.0)
                 .child(
                     text(s.page.name())
                         .role(Role::Heading)
@@ -455,7 +463,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
                 )
                 .child(
                     text(s.page.blurb())
-                        .font_size(t.text.md.size)
+                        .font_size(t.text.sm.size)
                         .color(c.text_muted),
                 ),
         )

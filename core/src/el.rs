@@ -600,6 +600,8 @@ pub(crate) struct Props {
     pub on_context_menu: Option<ContextHandler>,
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
+    pub hover_border: Option<Color>,
+    pub pressed_scale: Option<f32>,
     pub cursor: Option<Cursor>,
     pub focusable: bool,
     pub disabled: bool,
@@ -787,6 +789,8 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_context_menu: None,
             hover_fill: None,
             pressed_fill: None,
+            hover_border: None,
+            pressed_scale: None,
             cursor: None,
             focusable: false,
             disabled: false,
@@ -1460,6 +1464,21 @@ impl<S> El<S> {
     #[track_caller]
     pub fn pressed_fill(mut self, color: Color) -> Self {
         self.p().pressed_fill = Some(color);
+        self
+    }
+
+    /// The border colour while the pointer is over the element (requires a non-zero `border`).
+    #[track_caller]
+    pub fn hover_border(mut self, color: Color) -> Self {
+        self.p().hover_border = Some(color);
+        self
+    }
+
+    /// Uniform scale factor applied about the element's centre while a press is held over it
+    /// (for example `0.98` for a tactile button press). Animated smoothly when `animate` is set.
+    #[track_caller]
+    pub fn pressed_scale(mut self, scale: f32) -> Self {
+        self.p().pressed_scale = Some(scale);
         self
     }
 

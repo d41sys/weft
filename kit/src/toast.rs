@@ -4,10 +4,10 @@
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Act, Align, Builtin, Cx, El, Key, Live, Role, col, el, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Live, Role, col, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, icon_button, text_button, tone_color, tone_ink};
+use crate::look::{Action, icon_button, popover_shadows, text_button, tone_ink};
 use crate::surface::tone_mark;
 
 /// How often a stack with a toast to time looks at the clock, in seconds.
@@ -299,15 +299,15 @@ impl<S: 'static> ToastStack<S> {
             if let Some(title) = toast.title {
                 words = words.child(
                     text(title)
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.semibold)
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 );
             }
             words = words.child(
                 text(toast.message)
-                    .font_size(t.text.md.size)
-                    .color(c.text_body),
+                    .font_size(t.text.sm.size)
+                    .color(c.text_muted),
             );
             let mut item = row()
                 .key(format!("{key}:{id}"))
@@ -318,19 +318,17 @@ impl<S: 'static> ToastStack<S> {
                 .w(360.0)
                 .align(Align::Center)
                 .gap(t.spacing.s3)
-                .pad_xy(t.spacing.s3, t.spacing.s3)
+                .pad_xy(t.spacing.s4, t.spacing.s3 + 2.0)
                 .fill(c.overlay)
                 .border(1.0, c.line)
                 .radius(t.radii.medium)
-                .shadow(t.shadows.high)
-                .enter(Transition::fade(Motion::spring(900.0, 60.0)).offset(0.0, slide))
-                .exit(Transition::fade(Motion::ease(t.motion.fast)))
-                .child(
-                    el().size(4.0, 32.0)
-                        .shrink(0.0)
-                        .radius(2.0)
-                        .fill(tone_color(t, toast.tone)),
+                .shadows(popover_shadows(t))
+                .enter(
+                    Transition::fade(Motion::spring(900.0, 60.0))
+                        .scale(0.96)
+                        .offset(0.0, slide),
                 )
+                .exit(Transition::fade(Motion::ease(t.motion.fast)).scale(0.96))
                 .child(tone_mark(toast.tone, ink, c.on_accent))
                 .child(words);
             if let Some(label) = toast.action {

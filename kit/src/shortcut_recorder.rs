@@ -7,7 +7,7 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Mods, Role, icon, row, text};
 
 use crate::choice::Tone;
 use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{Handler, hover, pressable, quick, tone_tint};
+use crate::look::{Handler, held, hover, pressable, quick, tone_tint};
 
 /// A recorded keyboard shortcut chord (`mods` + primary `key`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -188,22 +188,26 @@ impl<S: 'static> ShortcutRecorder<S> {
             .role(Role::Button)
             .label(self.label)
             .min_w(156.0)
-            .h(32.0)
-            .pad_xy(t.spacing.s2 + 2.0, 0.0)
+            .h(36.0)
+            .pad_xy(t.spacing.s3, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .radius(t.radii.small)
+            .radius(t.radii.medium)
             .fill(if recording {
                 tone_tint(t, Tone::Accent)
             } else {
                 c.raised
             })
             .border(1.0, if recording { c.accent } else { c.line })
+            .hover_border(if recording { c.accent } else { c.line_strong })
             .hover_fill(if recording {
                 tone_tint(t, Tone::Accent)
             } else {
                 hover(t)
             })
+            .pressed_fill(held(t))
+            .pressed_scale(0.99)
+            .shadow(t.shadows.low)
             .animate(quick(t))
             .child(
                 icon(Builtin::KeyRound)

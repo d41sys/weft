@@ -3,12 +3,13 @@
 use std::fmt;
 use std::rc::Rc;
 
-use weft::motion::{Motion, Transition};
 use weft::{
     Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, el, icon, overlay, row, text,
 };
 
-use crate::look::{Handler, hover, pressable, quick};
+use crate::look::{
+    Handler, held, hover, popover_enter, popover_exit, popover_shadows, pressable, quick,
+};
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -228,6 +229,8 @@ impl<S: 'static> CalendarMonth<S> {
                 .size(28.0, 28.0)
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
+                .pressed_fill(held(t))
+                .pressed_scale(0.94)
                 .animate(quick(t))
                 .center()
                 .child(icon(glyph).size(14.0).color(c.text_strong).el());
@@ -467,14 +470,18 @@ impl<S: 'static> DatePicker<S> {
             .label(format!("{}: {display}", self.label))
             .expanded(self.model.open)
             .min_w(168.0)
-            .h(32.0)
-            .pad_xy(t.spacing.s2 + 2.0, 0.0)
+            .h(36.0)
+            .pad_xy(t.spacing.s3, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .radius(t.radii.small)
+            .radius(t.radii.medium)
             .fill(c.raised)
             .border(1.0, if self.model.open { c.accent } else { c.line })
+            .hover_border(c.line_strong)
             .hover_fill(hover(t))
+            .pressed_fill(held(t))
+            .pressed_scale(0.99)
+            .shadow(t.shadows.low)
             .animate(quick(t))
             .child(icon(Builtin::Calendar).size(14.0).color(c.text_muted).el())
             .child(
@@ -519,10 +526,11 @@ impl<S: 'static> DatePicker<S> {
                 Placement::default()
                     .side(Side::Bottom)
                     .cross(Cross::Start)
-                    .gap(6.0),
+                    .gap(4.0),
             )
-            .shadow(t.shadows.high)
-            .enter(Transition::fade(Motion::ease(t.motion.fast)))
+            .shadows(popover_shadows(t))
+            .enter(popover_enter(t))
+            .exit(popover_exit(t))
             .child(cal.build(cx));
         if let Some(get) = self.get {
             ov = ov.on_dismiss(move |s| get(s).close());
