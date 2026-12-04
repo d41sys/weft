@@ -243,6 +243,26 @@ pub struct SpringSpec {
     pub damping: f32,
 }
 
+impl SpringSpec {
+    /// Builds a unit-mass physical [`SpringSpec`] from perceptual `(duration, bounce)`
+    /// parameters (`duration` in seconds; `bounce = 0.0` is critically damped, `> 0.0`
+    /// bounces, `< 0.0` is overdamped).
+    pub fn from_duration_bounce(duration: f32, bounce: f32) -> SpringSpec {
+        let (response, damping_ratio) = weft_anim::spring_from_duration_bounce(duration, bounce);
+        if response <= 0.0 {
+            return SpringSpec {
+                stiffness: 0.0,
+                damping: 0.0,
+            };
+        }
+        let omega = std::f32::consts::TAU / response;
+        SpringSpec {
+            stiffness: omega * omega,
+            damping: 2.0 * damping_ratio * omega,
+        }
+    }
+}
+
 /// Animation durations, interaction delays, and spring presets.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Motion {

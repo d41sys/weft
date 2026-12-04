@@ -661,7 +661,6 @@ fn node(
         if !own_dynamic
             && let Some(cache) = n.paint.as_deref()
             && cache.env_hash == ctx.env_hash
-            && cache.node_index == i
             && cache.disabled == disabled
             && cache.hovered == n.hovered
             && cache.pressed == n.pressed
@@ -1033,7 +1032,6 @@ fn node(
         nodes[i].paint = Some(Box::new(PaintCache {
             cmds: cmds[start..].to_vec(),
             env_hash: ctx.env_hash,
-            node_index: i,
             disabled,
             hovered,
             pressed,

@@ -2,11 +2,13 @@
 //! bidirectional reordering, justification, alignment, truncation.
 
 use std::ops::Range;
+use std::sync::Arc;
 
-use weft_base::{TextAlign, TextWrap};
+use weft_base::{Direction, TextAlign, TextWrap};
 
 use super::fonts::Fonts;
 use super::shape::{self, Bidi, Cluster, Glyph, Para, Span};
+use crate::cache::ShapeCache;
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
 /// Slack (px) before a line counts as wider than its container.
@@ -181,18 +183,39 @@ fn truncate(clusters: &[Cluster], token: Cluster, width: Option<f32>) -> Vec<Clu
     line
 }
 
-struct Layouter<'a, 'b> {
-    fonts: &'a mut Fonts,
-    para: Para<'b>,
-    store: Vec<Glyph>,
+/// One hard line after HarfBuzz shaping and UAX #14 break analysis (width-independent).
+struct PreparedLine {
+    range: Range<usize>,
+    clusters: Vec<Cluster>,
+    opps: Vec<bool>,
+    base_level: u8,
 }
 
-pub(crate) fn layout(
+/// Width-independent shaped portable paragraph cached in Tier-1 `ShapeCache`.
+pub(crate) struct PreparedPortable {
+    spans: Vec<Span>,
+    chains: Vec<Arc<Vec<u32>>>,
+    store: Vec<Glyph>,
+    hard: Vec<PreparedLine>,
+}
+
+impl PreparedPortable {
+    fn span_at(&self, byte: usize) -> Option<usize> {
+        let i = self.spans.partition_point(|s| s.end <= byte);
+        if i < self.spans.len() {
+            Some(i)
+        } else {
+            self.spans.len().checked_sub(1)
+        }
+    }
+}
+
+fn prepare(
     fonts: &mut Fonts,
     text: &str,
     runs: &[TextRun],
-    opts: &LayoutOptions,
-) -> TextLayout {
+    direction: Direction,
+) -> PreparedPortable {
     let spans = spans_of(text, runs);
     let default_style = TextStyle::default();
     let mut chains = Vec::with_capacity(spans.len().max(1));
@@ -210,20 +233,94 @@ pub(crate) fn layout(
         default_style,
         spans,
         chains,
-        bidi: Bidi::new(text, opts.direction),
+        bidi: Bidi::new(text, direction),
     };
+    let mut hard_ranges: Vec<Range<usize>> = Vec::new();
+    let mut s = 0;
+    for (i, b) in text.bytes().enumerate() {
+        if b == b'\n' {
+            let e = if i > s && text.as_bytes()[i - 1] == b'\r' {
+                i - 1
+            } else {
+                i
+            };
+            hard_ranges.push(s..e);
+            s = i + 1;
+        }
+    }
+    hard_ranges.push(s..text.len());
+
+    let mut store = Vec::new();
+    let mut hard = Vec::with_capacity(hard_ranges.len());
+    for hr in hard_ranges {
+        let (hs, he) = (hr.start, hr.end);
+        let clusters = shape::shape_line(fonts, &para, hs..he, &mut store);
+        let mut opps = opportunities(&text[hs..he]);
+        // A run that is kept whole is not broken inside, only at its edges.
+        for r in para.runs.iter().filter(|r| r.style.no_break) {
+            for at in r.range.start + 1..r.range.end {
+                if at > hs && at <= he {
+                    opps[at - hs] = false;
+                }
+            }
+        }
+        let base_level = para.base_level(hs);
+        hard.push(PreparedLine {
+            range: hs..he,
+            clusters,
+            opps,
+            base_level,
+        });
+    }
+    PreparedPortable {
+        spans: para.spans,
+        chains: para.chains,
+        store,
+        hard,
+    }
+}
+
+struct Layouter<'a, 'b> {
+    fonts: &'a mut Fonts,
+    prep: &'a PreparedPortable,
+    text: &'b str,
+    runs: &'b [TextRun],
+    default_style: TextStyle,
+    /// Additional glyphs produced only during truncation (e.g. ellipsis token).
+    extra_store: Vec<Glyph>,
+}
+
+pub(crate) fn layout(
+    fonts: &mut Fonts,
+    cache: &mut ShapeCache<PreparedPortable>,
+    text: &str,
+    runs: &[TextRun],
+    opts: &LayoutOptions,
+) -> TextLayout {
+    let prep = cache.get_or_insert_with(text, runs, opts.direction, || {
+        prepare(fonts, text, runs, opts.direction)
+    });
     let mut l = Layouter {
         fonts,
-        para,
-        store: Vec::new(),
+        prep,
+        text,
+        runs,
+        default_style: TextStyle::default(),
+        extra_store: Vec::new(),
     };
     l.run(opts)
 }
 
 impl Layouter<'_, '_> {
-    /// Line box from the styles of the text on the line (also for an empty line).
+    fn style_of_span(&self, span: usize) -> &TextStyle {
+        self.runs
+            .get(self.prep.spans[span].run)
+            .map_or(&self.default_style, |r| &r.style)
+    }
+
+    /// Line box from the styles of the text on the line (also for empty line).
     fn intrinsic_box(&self, start: usize, end: usize) -> LineBox {
-        let p = &self.para;
+        let p = self.prep;
         let mut bx = LineBox::default();
         let first = p.spans.partition_point(|s| s.end <= start);
         let mut any = false;
@@ -231,7 +328,7 @@ impl Layouter<'_, '_> {
             if p.spans[i].start >= end.max(start + 1) {
                 break;
             }
-            let style = p.style_of_span(i);
+            let style = self.style_of_span(i);
             bx = bx.max(line_box(
                 self.fonts,
                 p.chains[i][0],
@@ -243,9 +340,9 @@ impl Layouter<'_, '_> {
         if !any {
             let i = p.span_at(start).unwrap_or(0).min(p.chains.len() - 1);
             let style = if p.spans.is_empty() {
-                p.runs.first().map_or(&p.default_style, |r| &r.style)
+                self.runs.first().map_or(&self.default_style, |r| &r.style)
             } else {
-                p.style_of_span(i)
+                self.style_of_span(i)
             };
             bx = line_box(
                 self.fonts,
@@ -260,22 +357,32 @@ impl Layouter<'_, '_> {
     /// The "…" ending a line whose text ends at `end` (or starts at `start` when empty), in the
     /// face of the text before it.
     fn token(&mut self, start: usize, end: usize, level: u8) -> Cluster {
-        let p = &self.para;
+        let p = self.prep;
         let at = if end > start { end - 1 } else { start };
         let span = p.span_at(at).unwrap_or(0).min(p.chains.len() - 1);
-        let style = p.style_of_span(span).clone();
+        let style = if p.spans.is_empty() {
+            self.runs
+                .first()
+                .map_or(&self.default_style, |r| &r.style)
+                .clone()
+        } else {
+            self.style_of_span(span).clone()
+        };
         let chain = p.chains[span].clone();
         let run = p.spans.get(span).map_or(0, |s| s.run) as u16;
         let font = shape::face_for(self.fonts, &chain, "\u{2026}", &style);
+        let base_idx = self.prep.store.len() as u32;
         let mut out = Vec::new();
         shape::shape_chars(
             self.fonts,
             &style,
-            font,
-            level & !1,
-            unicode_script::Script::Common,
+            shape::ShapeSpec {
+                font,
+                level: level & !1,
+                script: unicode_script::Script::Common,
+            },
             &[(end as u32, '\u{2026}')],
-            &mut self.store,
+            &mut self.extra_store,
             &mut out,
         );
         let mut token = out.pop().unwrap_or(Cluster {
@@ -289,12 +396,13 @@ impl Layouter<'_, '_> {
             run,
             space: false,
         });
+        token.glyphs = (token.glyphs.0 + base_idx, token.glyphs.1 + base_idx);
         token.run = run;
         token
     }
 
     fn run(&mut self, opts: &LayoutOptions) -> TextLayout {
-        let text = self.para.text;
+        let text = self.text;
         let mw = opts.max_width.map(|w| w.max(0.0));
         let (pieces, truncated) = self.build_pieces(opts, mw);
 
@@ -305,10 +413,8 @@ impl Layouter<'_, '_> {
             let first = glyphs.len();
             let mut bx = self.intrinsic_box(piece.range.start, piece.range.end);
             for c in &piece.clusters {
-                let span = self.para.span_at(c.byte as usize).unwrap_or(0);
-                if !self.para.spans.is_empty()
-                    && self.para.style_of_span(span).line_height.is_none()
-                {
+                let span = self.prep.span_at(c.byte as usize).unwrap_or(0);
+                if !self.prep.spans.is_empty() && self.style_of_span(span).line_height.is_none() {
                     bx = bx.max(line_box(self.fonts, c.font, c.size, None));
                 }
             }
@@ -344,45 +450,22 @@ impl Layouter<'_, '_> {
     }
 
     fn build_pieces(&mut self, opts: &LayoutOptions, mw: Option<f32>) -> (Vec<Piece>, bool) {
-        let text = self.para.text;
-        let mut hard: Vec<Range<usize>> = Vec::new();
-        let mut s = 0;
-        for (i, b) in text.bytes().enumerate() {
-            if b == b'\n' {
-                let e = if i > s && text.as_bytes()[i - 1] == b'\r' {
-                    i - 1
-                } else {
-                    i
-                };
-                hard.push(s..e);
-                s = i + 1;
-            }
-        }
-        hard.push(s..text.len());
-
         let limit = opts.max_lines.map(|m| m.max(1) as usize);
         let wrapping = mw.is_some() && opts.wrap != TextWrap::None;
-        let mut pieces: Vec<Piece> = Vec::new();
+        let hard_len = self.prep.hard.len();
+        let mut pieces: Vec<Piece> = Vec::with_capacity(hard_len);
         let mut truncated = false;
 
-        'outer: for (hi, hr) in hard.iter().enumerate() {
-            let (hs, he) = (hr.start, hr.end);
-            let clusters = shape::shape_line(self.fonts, &self.para, hs..he, &mut self.store);
-            let mut opps = opportunities(&text[hs..he]);
-            // A run that is kept whole is not broken inside, only at its edges.
-            for r in self.para.runs.iter().filter(|r| r.style.no_break) {
-                for at in r.range.start + 1..r.range.end {
-                    if at > hs && at <= he {
-                        opps[at - hs] = false;
-                    }
-                }
-            }
+        'outer: for hi in 0..hard_len {
+            let line_prep = &self.prep.hard[hi];
+            let (hs, he) = (line_prep.range.start, line_prep.range.end);
+            let clusters = &line_prep.clusters;
             let breaker = Breaker {
-                opps: &opps,
+                opps: &line_prep.opps,
                 base: hs,
                 mode: opts.wrap,
             };
-            let base_level = self.para.base_level(hs);
+            let base_level = line_prep.base_level;
             let n = clusters.len();
             let mut pos = 0;
             loop {
@@ -390,7 +473,7 @@ impl Layouter<'_, '_> {
                     n
                 } else if wrapping {
                     let width = mw.unwrap_or(0.0);
-                    breaker.end(&clusters, pos, width, opts.wrap != TextWrap::WordsOnly)
+                    breaker.end(clusters, pos, width, opts.wrap != TextWrap::WordsOnly)
                 } else {
                     n
                 };
@@ -405,7 +488,7 @@ impl Layouter<'_, '_> {
                     clusters[end].byte as usize
                 };
                 let last_in_hard = end >= n;
-                let more = !last_in_hard || hi + 1 < hard.len();
+                let more = !last_in_hard || hi + 1 < hard_len;
                 let line = clusters[pos.min(n)..end].to_vec();
                 let mut piece = Piece {
                     range: start_b..end_b,
@@ -511,9 +594,16 @@ impl Layouter<'_, '_> {
         } else {
             0.0
         };
+        let base = self.prep.store.len();
         for &i in &order {
             let c = &cl[i];
-            for g in &self.store[c.glyphs.0 as usize..c.glyphs.1 as usize] {
+            let (g0, g1) = (c.glyphs.0 as usize, c.glyphs.1 as usize);
+            let slice = if g1 <= base {
+                &self.prep.store[g0..g1]
+            } else {
+                &self.extra_store[g0 - base..g1 - base]
+            };
+            for g in slice {
                 out.push(GlyphPos {
                     font: FontKey(c.font),
                     size: c.size,

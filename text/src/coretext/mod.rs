@@ -5,6 +5,7 @@ use objc2_core_foundation::CFString;
 use objc2_core_text::CTFontManagerCopyAvailableFontFamilyNames;
 
 use crate::backend::Backend;
+use crate::cache::ShapeCache;
 use crate::{
     FontKey, FontMetrics, GlyphBitmap, GlyphRasterKey, LayoutOptions, TextLayout, TextRun,
     TextStyle,
@@ -17,6 +18,7 @@ mod shape;
 
 pub(crate) struct Engine {
     fonts: fonts::Fonts,
+    shaped: ShapeCache<shape::Prepared>,
 }
 
 // SAFETY: the CoreText font objects inside are owned by this value alone and are
@@ -30,6 +32,7 @@ unsafe impl Send for Engine {}
 /// window; a frame that comes first waits for what it needs, as it did.
 fn warm() {
     let mut fonts = fonts::Fonts::new();
+    let mut shaped = ShapeCache::default();
     let text = "Aa é 你好";
     let style = TextStyle::default();
     let runs = [TextRun {
@@ -37,7 +40,13 @@ fn warm() {
         style: style.clone(),
     }];
     fonts.resolve(&style);
-    shape::layout(&mut fonts, text, &runs, &LayoutOptions::default());
+    shape::layout(
+        &mut fonts,
+        &mut shaped,
+        text,
+        &runs,
+        &LayoutOptions::default(),
+    );
 }
 
 impl Engine {
@@ -50,17 +59,20 @@ impl Engine {
         });
         Engine {
             fonts: fonts::Fonts::new(),
+            shaped: ShapeCache::default(),
         }
     }
 }
 
 impl Backend for Engine {
     fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
-        self.fonts.register(&data)
+        let families = self.fonts.register(&data)?;
+        self.shaped.clear();
+        Ok(families)
     }
 
     fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout {
-        shape::layout(&mut self.fonts, text, runs, opts)
+        shape::layout(&mut self.fonts, &mut self.shaped, text, runs, opts)
     }
 
     fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
@@ -99,6 +111,7 @@ impl Backend for Engine {
     }
 
     fn trim(&mut self) {
+        self.shaped.clear();
         self.fonts.trim();
     }
 
@@ -108,5 +121,10 @@ impl Backend for Engine {
 
     fn font_family(&self, key: FontKey) -> Option<&str> {
         self.fonts.face_family(key)
+    }
+
+    #[cfg(test)]
+    fn shape_cache_hits(&self) -> u64 {
+        self.shaped.hits()
     }
 }

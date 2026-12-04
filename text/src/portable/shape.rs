@@ -288,9 +288,11 @@ fn shape_item(
     shape_chars(
         fonts,
         style,
-        item.font,
-        item.level,
-        item.script,
+        ShapeSpec {
+            font: item.font,
+            level: item.level,
+            script: item.script,
+        },
         &chars,
         store,
         out,
@@ -309,19 +311,30 @@ fn shape_item(
     }
 }
 
+/// Resolved face, bidi embedding level, and script for a shaped character run.
+#[derive(Clone, Copy)]
+pub(crate) struct ShapeSpec {
+    pub(crate) font: u32,
+    pub(crate) level: u8,
+    pub(crate) script: Script,
+}
+
 /// Shapes `chars` (each with the byte it comes from) in one face, appending glyphs to `store`
 /// and clusters, in logical order, to `out`. `end` and `space` of the clusters are left for the
 /// caller.
 pub(crate) fn shape_chars(
     fonts: &Fonts,
     style: &TextStyle,
-    font: u32,
-    level: u8,
-    script: Script,
+    spec: ShapeSpec,
     chars: &[(u32, char)],
     store: &mut Vec<Glyph>,
     out: &mut Vec<Cluster>,
 ) {
+    let ShapeSpec {
+        font,
+        level,
+        script,
+    } = spec;
     let size = px(style);
     let face = fonts.face(font);
     let scale = size / face.units_per_em();

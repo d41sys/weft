@@ -498,3 +498,50 @@ impl FontSystem {
         self.engine.font_family(key)
     }
 }
+
+#[cfg(test)]
+mod shape_cache_tests {
+    use super::*;
+
+    #[test]
+    fn rewrapping_across_widths_hits_tier1_shape_cache_and_matches_fresh_layout() {
+        let text = "Checked the lantern build on meadow-42: the orchard step passes, and the harbor step settled cleanly.\nSecond line with more words to wrap cleanly.";
+        let runs = [TextRun {
+            range: 0..text.len(),
+            style: TextStyle::default(),
+        }];
+
+        let mut cached = FontSystem::new();
+        let w_none = cached.layout(text, &runs, &LayoutOptions::default());
+        assert_eq!(cached.engine.shape_cache_hits(), 0);
+
+        let opt_220 = LayoutOptions {
+            max_width: Some(220.0),
+            ..LayoutOptions::default()
+        };
+        let w_220 = cached.layout(text, &runs, &opt_220);
+        assert_eq!(cached.engine.shape_cache_hits(), 1);
+
+        let opt_120 = LayoutOptions {
+            max_width: Some(120.0),
+            max_lines: Some(3),
+            ellipsis: true,
+            ..LayoutOptions::default()
+        };
+        let w_120 = cached.layout(text, &runs, &opt_120);
+        assert_eq!(cached.engine.shape_cache_hits(), 2);
+
+        // Fresh uncached FontSystem must produce identical geometry and line breaks.
+        let mut fresh = FontSystem::new();
+        assert_eq!(
+            *w_none,
+            *fresh.layout(text, &runs, &LayoutOptions::default())
+        );
+        fresh.trim_cache();
+        assert_eq!(*w_220, *fresh.layout(text, &runs, &opt_220));
+        fresh.trim_cache();
+        assert_eq!(*w_120, *fresh.layout(text, &runs, &opt_120));
+        assert!(w_220.lines.len() > w_none.lines.len());
+        assert!(w_120.truncated);
+    }
+}

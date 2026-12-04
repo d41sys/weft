@@ -401,9 +401,11 @@ pub(crate) struct Gpu {
     pub bgl_tex: wgpu::BindGroupLayout,
     /// Group 1 for separable blend modes: source and a copy of the destination.
     pub bgl_adv: wgpu::BindGroupLayout,
+    layout_blit: wgpu::PipelineLayout,
+    blit_format: wgpu::TextureFormat,
     pub sampler: wgpu::Sampler,
     bank: Arc<PipelineBank>,
-    pub blit: wgpu::RenderPipeline,
+    blit: OnceLock<wgpu::RenderPipeline>,
     /// Stride of per-pass uniform slots.
     pub uniform_stride: u64,
     pub max_dim: u32,
@@ -510,11 +512,6 @@ impl Gpu {
             immediate_size: 0,
         });
 
-        let blit = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("weft blit"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("shaders/blit.wgsl").into()),
-        });
-
         let bank = Arc::new(PipelineBank {
             layout_prim,
             layout_tex,
@@ -529,54 +526,64 @@ impl Gpu {
             cancelled: AtomicBool::new(false),
         });
 
-        // Build only the essential first-frame pipelines synchronously on the UI thread (rects,
-        // text masks, and present blit); the remaining 14 pipelines compile on demand or via
-        // `Gpu::prewarm` on a background worker thread.
+        // Build only the essential first-frame pipelines synchronously on the UI thread (rects and
+        // text masks); the present blit compiles on first window present, and the remaining 14
+        // pipelines compile on demand or via `Gpu::prewarm` on a background worker thread.
         let _ = bank.get(device, Pipe::Prim);
         let _ = bank.get(device, Pipe::GlyphMask);
-
-        let fs_blit = if format.is_srgb() {
-            "fs_blit_srgb"
-        } else {
-            "fs_blit"
-        };
-        let blit_pipe = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("blit"),
-            layout: Some(&layout_blit),
-            vertex: wgpu::VertexState {
-                module: &blit,
-                entry_point: Some("vs_blit"),
-                buffers: &[],
-                compilation_options: Default::default(),
-            },
-            fragment: Some(wgpu::FragmentState {
-                module: &blit,
-                entry_point: Some(fs_blit),
-                targets: &[Some(wgpu::ColorTargetState {
-                    format,
-                    blend: Some(wgpu::BlendState::REPLACE),
-                    write_mask: wgpu::ColorWrites::ALL,
-                })],
-                compilation_options: Default::default(),
-            }),
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            cache: None,
-            multiview_mask: None,
-        });
 
         let limits = device.limits();
         Gpu {
             bgl0,
             bgl_tex,
             bgl_adv,
+            layout_blit,
+            blit_format: format,
             sampler,
             bank,
-            blit: blit_pipe,
+            blit: OnceLock::new(),
             uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(16),
             max_dim: limits.max_texture_dimension_2d,
         }
+    }
+
+    pub fn blit_pipe(&self, device: &wgpu::Device) -> &wgpu::RenderPipeline {
+        self.blit.get_or_init(|| {
+            let blit = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some("weft blit"),
+                source: wgpu::ShaderSource::Wgsl(include_str!("shaders/blit.wgsl").into()),
+            });
+            let fs_blit = if self.blit_format.is_srgb() {
+                "fs_blit_srgb"
+            } else {
+                "fs_blit"
+            };
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some("blit"),
+                layout: Some(&self.layout_blit),
+                vertex: wgpu::VertexState {
+                    module: &blit,
+                    entry_point: Some("vs_blit"),
+                    buffers: &[],
+                    compilation_options: Default::default(),
+                },
+                fragment: Some(wgpu::FragmentState {
+                    module: &blit,
+                    entry_point: Some(fs_blit),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format: self.blit_format,
+                        blend: Some(wgpu::BlendState::REPLACE),
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                    compilation_options: Default::default(),
+                }),
+                primitive: wgpu::PrimitiveState::default(),
+                depth_stencil: None,
+                multisample: wgpu::MultisampleState::default(),
+                cache: None,
+                multiview_mask: None,
+            })
+        })
     }
 
     /// Compiles the remaining non-critical render pipelines on a background worker thread so the
@@ -759,6 +766,16 @@ impl Pool {
         if let Some(Some(t)) = self.slots.get_mut(id) {
             t.busy = false;
             t.last_used = frame;
+        }
+    }
+
+    /// Releases a single pooled texture slot immediately (used by transient offscreen readback).
+    pub fn drop_slot(&mut self, id: usize) {
+        if let Some(slot) = self.slots.get_mut(id) {
+            *slot = None;
+        }
+        while matches!(self.slots.last(), Some(None)) {
+            self.slots.pop();
         }
     }
 
@@ -1039,7 +1056,7 @@ impl StagingPool {
         }
         let need = (self.cpu.len() as u64).next_multiple_of(4);
         if need > self.upload_cap || self.upload_buf.is_none() {
-            let cap = need.max(64 * 1024).next_power_of_two();
+            let cap = need.max(16 * 1024).next_multiple_of(16 * 1024);
             self.upload_buf = Some(device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("weft upload staging"),
                 size: cap,
@@ -1083,7 +1100,7 @@ impl StagingPool {
     /// Returns a reusable `MAP_READ | COPY_DST` buffer large enough for `need` bytes.
     pub fn readback(&mut self, device: &wgpu::Device, need: u64) -> &wgpu::Buffer {
         if need > self.readback_cap || self.readback_buf.is_none() {
-            let cap = need.max(4096).next_power_of_two();
+            let cap = need.max(4096).next_multiple_of(4096);
             self.readback_buf = Some(device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("weft readback staging"),
                 size: cap,
@@ -1095,12 +1112,15 @@ impl StagingPool {
         self.readback_buf.as_ref().expect("readback staging buffer")
     }
 
-    /// Drops CPU staging slack when idle; GPU staging buffers remain reusable for future frames.
+    /// Drops CPU staging slack when idle; GPU upload staging stays warm while large one-shot
+    /// readback buffers are released.
     pub fn trim_cpu(&mut self) {
         self.cpu.clear();
         self.cpu.shrink_to_fit();
         self.copies.clear();
         self.copies.shrink_to_fit();
+        self.readback_buf = None;
+        self.readback_cap = 0;
     }
 
     pub fn gpu_bytes(&self) -> u64 {

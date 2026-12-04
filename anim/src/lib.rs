@@ -195,6 +195,26 @@ pub struct Spring {
     pub damping: f32,
 }
 
+/// Converts perceptual SwiftUI-style `(duration, bounce)` spring parameters into
+/// `(response, damping_ratio)` for [`Spring`] and [`Easing::Spring`].
+///
+/// `duration` is the perceptual response period in seconds; `bounce` in `-1.0..=0.95`
+/// controls overshoot (`0.0` = critically damped, `> 0.0` = bouncy, `< 0.0` = overdamped).
+pub fn spring_from_duration_bounce(duration: f32, bounce: f32) -> (f32, f32) {
+    let response = if duration.is_nan() || !duration.is_finite() {
+        0.0
+    } else {
+        duration.max(0.0)
+    };
+    let bounce = if bounce.is_nan() {
+        0.0
+    } else {
+        bounce.clamp(-1.0, 0.95)
+    };
+    let damping_ratio = (1.0 - bounce).max(0.05);
+    (response, damping_ratio)
+}
+
 impl Spring {
     /// Creates a spring at rest at `value` with the given `response` and `damping`.
     pub fn new(value: f32, response: f32, damping: f32) -> Spring {
@@ -205,6 +225,13 @@ impl Spring {
             response,
             damping,
         }
+    }
+
+    /// Creates an analytic spring at rest at `value` using perceptual `(duration, bounce)`
+    /// parameters (`bounce = 0.0` is critically damped, `> 0.0` bounces, `< 0.0` is overdamped).
+    pub fn with_duration_bounce(value: f32, duration: f32, bounce: f32) -> Spring {
+        let (response, damping) = spring_from_duration_bounce(duration, bounce);
+        Spring::new(value, response, damping)
     }
 
     /// Moves the target; velocity is kept so a retarget stays smooth.
@@ -250,5 +277,46 @@ impl Spring {
     /// so idle frames stop.
     pub fn is_settled(&self, epsilon: f32) -> bool {
         (self.value - self.target).abs() <= epsilon && self.velocity.abs() <= epsilon * 10.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn perceptual_duration_bounce_springs_behave_analytically() {
+        // Critically damped (bounce == 0.0): reaches target smoothly with no overshoot.
+        let mut smooth = Spring::with_duration_bounce(0.0, 0.35, 0.0);
+        smooth.set_target(1.0);
+        let mut max_smooth = 0.0f32;
+        for _ in 0..180 {
+            smooth.step(1.0 / 120.0);
+            max_smooth = max_smooth.max(smooth.value);
+        }
+        assert!((smooth.value - 1.0).abs() < 1e-3);
+        assert!(max_smooth <= 1.001, "unexpected overshoot: {max_smooth}");
+
+        // Underdamped (bounce > 0.0): overshoots past 1.0 then settles at 1.0.
+        let mut bouncy = Spring::with_duration_bounce(0.0, 0.35, 0.35);
+        bouncy.set_target(1.0);
+        let mut max_bouncy = 0.0f32;
+        for _ in 0..240 {
+            bouncy.step(1.0 / 120.0);
+            max_bouncy = max_bouncy.max(bouncy.value);
+        }
+        assert!(max_bouncy > 1.05, "expected overshoot: {max_bouncy}");
+        assert!((bouncy.value - 1.0).abs() < 1e-3);
+
+        // Overdamped (bounce < 0.0): approaches monotonically without overshoot.
+        let mut gentle = Spring::with_duration_bounce(0.0, 0.35, -0.35);
+        gentle.set_target(1.0);
+        let mut max_gentle = 0.0f32;
+        for _ in 0..360 {
+            gentle.step(1.0 / 120.0);
+            max_gentle = max_gentle.max(gentle.value);
+        }
+        assert!((gentle.value - 1.0).abs() < 1e-3);
+        assert!(max_gentle <= 1.001, "unexpected overshoot: {max_gentle}");
     }
 }

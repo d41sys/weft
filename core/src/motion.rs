@@ -62,6 +62,13 @@ impl Motion {
         Motion::of(Kind::Spring { stiffness, damping })
     }
 
+    /// An analytic spring parameterized perceptually by `duration` (seconds) and `bounce`
+    /// (`0.0` = critically damped, `> 0.0` = bouncy, `< 0.0` = smooth/overdamped).
+    pub fn spring_bouncy(duration: f32, bounce: f32) -> Motion {
+        let spec = crate::theme::SpringSpec::from_duration_bounce(duration, bounce);
+        Motion::spring(spec.stiffness, spec.damping)
+    }
+
     fn of(kind: Kind) -> Motion {
         Motion { kind, repeat: None }
     }
