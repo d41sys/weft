@@ -213,7 +213,7 @@ impl<S: 'static> Switch<S> {
         let (track, hover_track) = if self.on {
             (c.accent, c.accent_hover)
         } else {
-            (c.line, c.line_strong)
+            (c.line_strong, c.text_faint)
         };
         let knob_fill = if self.on { c.on_accent } else { c.raised };
         let key = self.key.clone();

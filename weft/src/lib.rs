@@ -47,16 +47,20 @@ pub mod prelude {
 
     #[cfg(feature = "kit")]
     pub use weft_kit::{
-        Accordion, AccordionItem, Avatar, Badge, Banner, BarChart, BarPoint, Button, CalendarMonth,
-        Canvas, Card, Checkbox, CodeEditor, Collapsible, ColorPicker, DatePicker, DatePickerModel,
-        DateTimeField, DateTimeValue, DateValue, Dialog, DisclosureState, Divider, EmptyState,
-        Grip, HourCycle, Hsv, ImageZoom, Keybind, KeybindVariant, LineChart, LineSeries, List,
-        ListItem, ListNav, Loader, Note, NoteBlock, NoteStepStatus, Popover, PopupItem, PopupList,
-        ProgressBar, ProgressCircle, RadioGroup, RangeSlider, RangeSliderModel, RollingText,
-        RovingAxis, RovingFocus, RovingOutcome, ScrollBar, Segmented, Select, Sheet, ShortcutChord,
-        ShortcutRecorder, ShortcutRecorderModel, Sidebar, Skeleton, Slider, SortableItem,
-        SortableList, SortableMove, Spinner, Split, SplitAxis, SplitPane, Switch, Tabs, TimeField,
-        TimeValue, ToastStack, Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
+        Accordion, AccordionItem, AlertDialog, AspectRatio, Avatar, AvatarGroup, Badge, Banner,
+        BarChart, BarPoint, Button, ButtonGroup, CalendarMonth, Canvas, Card, Carousel, Checkbox,
+        CodeEditor, Collapsible, ColorPicker, Command, CommandGroup, CommandItem, CommandModel,
+        CommandPalette, CopyButton, DatePicker, DatePickerModel, DateTimeField, DateTimeValue,
+        DateValue, Dialog, DisclosureState, Divider, Drawer, EmptyState, Grip, HourCycle, Hsv,
+        ImageZoom, InputGroup, InputOtp, InputOtpModel, Keybind, KeybindVariant, LineChart,
+        LineSeries, List, ListItem, ListNav, Loader, Note, NoteBlock, NoteStepStatus, Pagination,
+        Popover, PopupItem, PopupList, ProgressBar, ProgressCircle, RadioGroup, RangeSlider,
+        RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome, ScrollBar,
+        Segmented, Select, Sheet, ShortcutChord, ShortcutRecorder, ShortcutRecorderModel, Sidebar,
+        Skeleton, Slider, SortableItem, SortableList, SortableMove, Spinner, Split, SplitAxis,
+        SplitPane, StatCard, StepItem, StepState, Steps, Switch, Tabs, Textarea, TimeField,
+        TimeValue, ToastStack, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant,
+        Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
     };
 
     #[cfg(feature = "md")]

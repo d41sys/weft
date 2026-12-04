@@ -837,9 +837,14 @@ fn node(
             });
         }
     }
-    if let (Some((width, _)), Some(color)) = (p.border, look.border)
-        && width > 0.0
-    {
+    let border_spec = p
+        .border
+        .zip(look.border)
+        .filter(|((w, _), _)| *w > 0.0)
+        .map(|((w, _), c)| (w, c));
+    let border_w = border_spec.map_or(0.0, |(w, _)| w);
+    let clips = n.clips();
+    if !clips && let Some((width, color)) = border_spec {
         cmds.push(Cmd::Border {
             rect,
             radii,
@@ -848,8 +853,21 @@ fn node(
             kind: BorderKind::Solid,
         });
     }
-    if n.clips() {
-        cmds.push(Cmd::PushClip { rect, radii });
+    if clips {
+        let clip_rect = if border_w > 0.0 {
+            rect.inset(Edges::all(border_w))
+        } else {
+            rect
+        };
+        let clip_radii = if border_w > 0.0 {
+            radii.shrink(Edges::all(border_w))
+        } else {
+            radii
+        };
+        cmds.push(Cmd::PushClip {
+            rect: clip_rect,
+            radii: clip_radii,
+        });
     }
     if let Some(paint) = &p.icon {
         let inner = Rect::new(
@@ -1004,6 +1022,15 @@ fn node(
     }
     if clips {
         cmds.push(Cmd::PopClip);
+        if let Some((width, color)) = border_spec {
+            cmds.push(Cmd::Border {
+                rect,
+                radii,
+                widths: Edges::all(width),
+                colors: Edges::all(color),
+                kind: BorderKind::Solid,
+            });
+        }
     }
     if has_clip_path {
         cmds.push(Cmd::PopPathClip);

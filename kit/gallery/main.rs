@@ -12,9 +12,10 @@ mod pages;
 use weft::motion::Motion;
 use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
 use weft_kit::{
-    Check, ComboModel, ComposerModel, DatePickerModel, DateTimeValue, DateValue, Edge, HoverModel,
-    Hsv, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel,
-    SliderModel, SplitModel, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel, ZoomPanModel,
+    Check, ComboModel, CommandModel, ComposerModel, DatePickerModel, DateTimeValue, DateValue,
+    Edge, HoverModel, Hsv, InputOtpModel, NumberModel, RangeSliderModel, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, TabsModel, TimeValue, Toast,
+    Toasts, Tone, TooltipModel, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -27,13 +28,14 @@ pub(crate) enum Page {
     Feedback,
     Shell,
     Studio,
+    Blocks,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 10] = [
+    pub(crate) const ALL: [Page; 11] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -41,6 +43,7 @@ impl Page {
         Page::Feedback,
         Page::Shell,
         Page::Studio,
+        Page::Blocks,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -55,6 +58,7 @@ impl Page {
             Page::Feedback => "Feedback",
             Page::Shell => "Containers and shell",
             Page::Studio => "Charts and code",
+            Page::Blocks => "Blocks and patterns",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -72,6 +76,7 @@ impl Page {
             Page::Feedback => "feedback",
             Page::Shell => "shell",
             Page::Studio => "studio",
+            Page::Blocks => "blocks",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -100,6 +105,9 @@ impl Page {
             }
             Page::Studio => {
                 "Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
+            }
+            Page::Blocks => {
+                "Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -190,6 +198,21 @@ pub(crate) struct Kit {
     // Studio
     pub sort_items: Vec<(String, String, Tone)>,
     pub zoom_canvas: ZoomPanModel,
+    // Blocks & patterns
+    pub cmd: CommandModel,
+    pub cmd_last: String,
+    pub otp: InputOtpModel,
+    pub domain: String,
+    pub url_copied: bool,
+    pub bio: String,
+    pub pinned: bool,
+    pub toggles: Vec<String>,
+    pub alert_open: bool,
+    pub drawer_open: bool,
+    pub overlay_note: String,
+    pub page_num: usize,
+    pub slide_idx: usize,
+    pub rating: u8,
 }
 
 impl Kit {
@@ -301,6 +324,20 @@ impl Kit {
                 ),
             ],
             zoom_canvas: ZoomPanModel::new(),
+            cmd: CommandModel::new(),
+            cmd_last: "Press any command".into(),
+            otp: InputOtpModel::new(6).with_value("482"),
+            domain: "weft".into(),
+            url_copied: false,
+            bio: "Clean Zinc tokens, Solar Linear icons, and 120 Hz Metal rendering.".into(),
+            pinned: true,
+            toggles: vec!["grid".into()],
+            alert_open: false,
+            drawer_open: false,
+            overlay_note: "Ready".into(),
+            page_num: 3,
+            slide_idx: 0,
+            rating: 4,
         }
     }
 
@@ -441,6 +478,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Feedback => pages::feedback(s, cx),
         Page::Shell => pages::shell(s, cx),
         Page::Studio => pages::studio(s, cx),
+        Page::Blocks => pages::blocks(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
@@ -483,6 +521,9 @@ fn view(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(content(s, cx));
     if s.page == Page::Shell {
         root = pages::shell_overlays(root, s, cx);
+    }
+    if s.page == Page::Blocks {
+        root = pages::blocks_overlays(root, s, cx);
     }
     root = root.child(pages::toasts(s, cx));
     root

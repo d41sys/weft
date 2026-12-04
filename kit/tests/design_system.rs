@@ -6,14 +6,17 @@ use weft::{
     move_item, text,
 };
 use weft_kit::{
-    Accordion, AccordionItem, BarChart, BarPoint, CalendarMonth, CodeEditor, Collapsible,
-    ColorPicker, DatePicker, DatePickerModel, DateTimeField, DateTimeValue, DateValue,
-    DisclosureState, Divider, Grip, HourCycle, Hsv, ImageZoom, IndentStyle, Keybind,
-    KeybindVariant, LineChart, LineSeries, List, ListItem, ListNav, Loader, Note, NoteStepStatus,
-    PopupItem, PopupList, ProgressCircle, RangeSlider, RangeSliderModel, RollingText, RovingAxis,
-    RovingFocus, RovingOutcome, ScrollBar, ShortcutChord, ShortcutRecorder, ShortcutRecorderModel,
-    Skeleton, SortableItem, SortableList, SplitAxis, SplitPane, TimeField, TimeValue, Tone,
-    Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
+    Accordion, AccordionItem, AlertDialog, AspectRatio, AvatarGroup, BarChart, BarPoint,
+    ButtonGroup, CalendarMonth, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
+    CommandGroup, CommandItem, CommandModel, CopyButton, DatePicker, DatePickerModel,
+    DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Drawer, Grip, HourCycle,
+    Hsv, ImageZoom, IndentStyle, InputGroup, InputOtp, InputOtpModel, Keybind, KeybindVariant,
+    LineChart, LineSeries, List, ListItem, ListNav, Loader, Note, NoteStepStatus, Pagination,
+    PopupItem, PopupList, ProgressCircle, RangeSlider, RangeSliderModel, Rating, RollingText,
+    RovingAxis, RovingFocus, RovingOutcome, ScrollBar, ShortcutChord, ShortcutRecorder,
+    ShortcutRecorderModel, Skeleton, SortableItem, SortableList, SplitAxis, SplitPane, StatCard,
+    StepItem, StepState, Steps, Textarea, TimeField, TimeValue, Toggle, ToggleGroup,
+    ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
 };
 
 struct State {
@@ -37,6 +40,17 @@ struct State {
     popup_picked: Option<String>,
     picture: Picture,
     tip: TooltipModel,
+    toggle_on: bool,
+    tgroup: Vec<String>,
+    otp: InputOtpModel,
+    cmd: CommandModel,
+    cmd_ran: Option<String>,
+    page_num: usize,
+    slide: usize,
+    stars: u8,
+    copied: bool,
+    alert_open: bool,
+    drawer_open: bool,
 }
 
 fn view(s: &State, cx: &Cx) -> El<State> {
@@ -228,7 +242,96 @@ fn view(s: &State, cx: &Cx) -> El<State> {
             .on_close(|st: &mut State| st.img_closed = true)
             .build(cx),
         )
-        .child(text("Popup anchor").key("pop-anchor"));
+        .child(text("Popup anchor").key("pop-anchor"))
+        .child(
+            Toggle::new("tgl", "Pin", s.toggle_on)
+                .on_change(|st: &mut State, _, on| st.toggle_on = on)
+                .build(cx),
+        )
+        .child(
+            ToggleGroup::new("tgrp", "Modes", s.tgroup.iter().cloned())
+                .item(ToggleGroupItem::new("a", "A"))
+                .item(ToggleGroupItem::new("b", "B"))
+                .on_toggle(|st: &mut State, _, id| st.tgroup = vec![id])
+                .build(cx),
+        )
+        .child(
+            ButtonGroup::new("bgrp", "Actions")
+                .button(cx, "bg1", "One", None, |_, _| {})
+                .button(cx, "bg2", "Two", None, |_, _| {})
+                .build(cx),
+        )
+        .child(InputOtp::new("otp", "Code", &s.otp, |st: &mut State| &mut st.otp).build(cx))
+        .child(
+            InputGroup::new("ig", "Host", "weft")
+                .prefix("https://")
+                .suffix(".dev")
+                .trailing(
+                    CopyButton::new("cpy", "Copy", "https://weft.dev", s.copied)
+                        .on_copy(|st: &mut State, _| st.copied = true)
+                        .build(cx),
+                )
+                .build(cx),
+        )
+        .child(
+            Textarea::new("ta", "Notes", "hello")
+                .max_chars(100)
+                .build(cx),
+        )
+        .child(
+            Command::new("cmd", &s.cmd, |st: &mut State| &mut st.cmd)
+                .group(CommandGroup::new(
+                    "Main",
+                    [CommandItem::new("run", "Run tests")],
+                ))
+                .on_select(|st: &mut State, _, id| st.cmd_ran = Some(id))
+                .build(cx),
+        )
+        .child(
+            Pagination::new("pg", s.page_num, 10)
+                .on_change(|st: &mut State, _, p| st.page_num = p)
+                .build(cx),
+        )
+        .child(
+            Carousel::new("car", "Slides", vec![text("S1"), text("S2")], s.slide)
+                .on_change(|st: &mut State, _, i| st.slide = i)
+                .build(cx),
+        )
+        .child(AspectRatio::new(80.0, 16.0 / 9.0, text("16:9")).build(cx))
+        .child(AvatarGroup::new([("Ada", "AL"), ("Grace", "GH")]).build(cx))
+        .child(
+            Steps::new(
+                "stp",
+                [
+                    StepItem::new("One", StepState::Done),
+                    StepItem::new("Two", StepState::Current),
+                ],
+            )
+            .build(cx),
+        )
+        .child(
+            StatCard::new("FPS", "120")
+                .delta("+10%", Tone::Success)
+                .sparkline([100.0, 110.0, 120.0], Tone::Success)
+                .build(cx),
+        )
+        .child(
+            Rating::new("rat", "Stars", s.stars)
+                .on_change(|st: &mut State, _, v| st.stars = v)
+                .build(cx),
+        );
+    if s.alert_open {
+        let [d, p] = AlertDialog::new("ad", "Confirm?", "Sure?")
+            .on_confirm(|st: &mut State, _| st.alert_open = false)
+            .build(cx);
+        root = root.child(d).child(p);
+    }
+    if s.drawer_open {
+        let [d, p] = Drawer::new("dr", "Drawer")
+            .on_dismiss(|st: &mut State, _| st.drawer_open = false)
+            .build(cx);
+        root = root.child(d).child(p);
+    }
     if s.popup_open {
         root = root.child(
             PopupList::new(
@@ -284,8 +387,19 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
         popup_picked: None,
         picture: Picture::from_bytes(Vec::<u8>::new()),
         tip: TooltipModel::new(),
+        toggle_on: false,
+        tgroup: vec!["a".into()],
+        otp: InputOtpModel::new(4),
+        cmd: CommandModel::new(),
+        cmd_ran: None,
+        page_num: 1,
+        slide: 0,
+        stars: 3,
+        copied: false,
+        alert_open: true,
+        drawer_open: false,
     };
-    let mut rt = Runtime::new(state, view, (900.0, 3200.0), 1.0, false);
+    let mut rt = Runtime::new(state, view, (900.0, 4600.0), 1.0, false);
     let dl = rt.frame();
     assert!(!dl.cmds.is_empty());
 
@@ -370,4 +484,22 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     assert!(disc.is_open());
     disc.close();
     assert!(!disc.is_open());
+
+    // Confirm AlertDialog & test new shadcn components
+    assert!(rt.press_key("ad:confirm"));
+    assert!(!rt.state().alert_open);
+    assert!(rt.press_key("tgl"));
+    assert!(rt.state().toggle_on);
+    assert!(rt.press_key("tgrp:b"));
+    assert_eq!(rt.state().tgroup, vec!["b"]);
+    assert!(rt.press_key("cpy"));
+    assert!(rt.state().copied);
+    assert!(rt.press_key("cmd:item:run"));
+    assert_eq!(rt.state().cmd_ran.as_deref(), Some("run"));
+    assert!(rt.press_key("pg:next"));
+    assert_eq!(rt.state().page_num, 2);
+    assert!(rt.press_key("car:next"));
+    assert_eq!(rt.state().slide, 1);
+    assert!(rt.press_key("rat:s5"));
+    assert_eq!(rt.state().stars, 5);
 }

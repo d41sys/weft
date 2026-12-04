@@ -295,7 +295,6 @@ impl<S: 'static> Collapsible<S> {
             .align(Align::Center)
             .gap(t.spacing.s2)
             .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
-            .radius(if self.bordered { t.radii.medium } else { 0.0 })
             .hover_fill(hover(t))
             .pressed_fill(held(t))
             .animate(quick(t))

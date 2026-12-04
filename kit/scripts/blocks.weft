@@ -1,0 +1,31 @@
+# Blocks & patterns page: shadcn/ui v4 Command, AlertDialog, Drawer, InputOtp, InputGroup,
+# Textarea, CopyButton, Toggle, ToggleGroup, ButtonGroup, Pagination, Carousel, AvatarGroup,
+# Steps, StatCard, Rating, and AspectRatio.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/blocks.weft
+
+press nav-blocks
+settle
+snapshot blocks-light
+
+# Toggle pin button
+press blk-tgl
+settle
+
+# Step pagination and carousel
+press blk-pages:next
+press blk-car:next
+settle
+
+# Open and cancel AlertDialog
+press blk-alert
+settle
+press blk-alert-dlg:cancel
+settle
+
+# Dark mode snapshot
+dark on
+settle
+snapshot blocks-dark
+dark off
+settle

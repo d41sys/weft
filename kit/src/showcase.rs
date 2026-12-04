@@ -1,0 +1,644 @@
+//! Additional modern shadcn-style showcase & dashboard components: [`Carousel`], [`AspectRatio`],
+//! [`AvatarGroup`], [`Steps`] / [`StepItem`] / [`StepState`], [`StatCard`], and [`Rating`].
+
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Builtin, Cap, Cx, El, Join, Key, KeyEvent, Path, Point, Rect, Role, col, el, icon,
+    path, row, text,
+};
+
+use crate::badge::{Avatar, Badge};
+use crate::choice::Tone;
+use crate::look::{Handler, card_shadows, held, hover, pressable, quick, snappy, tone_color};
+
+// ---- Carousel ----
+
+/// Paginated horizontal [`Carousel`] with prev/next outline buttons, dot indicators, and keyboard
+/// Left/Right stepping.
+pub struct Carousel<S> {
+    key: Key,
+    label: String,
+    slides: Vec<El<S>>,
+    index: usize,
+    height: f32,
+    on_change: Option<Handler<S, usize>>,
+}
+
+impl<S: 'static> Carousel<S> {
+    /// Creates a carousel showing slide `index` from `slides`.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        slides: Vec<El<S>>,
+        index: usize,
+    ) -> Carousel<S> {
+        Carousel {
+            key: key.into(),
+            label: label.into(),
+            slides,
+            index,
+            height: 140.0,
+            on_change: None,
+        }
+    }
+
+    /// Sets slide viewport height in logical px (default `140.0`).
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = px.max(60.0);
+        self
+    }
+
+    /// Called with the next slide index when prev/next, a dot, or Left/Right arrow is pressed.
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the carousel element.
+    pub fn build(mut self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let count = self.slides.len();
+        let current = if count == 0 {
+            0
+        } else {
+            self.index.min(count - 1)
+        };
+        let active_slide = if count == 0 {
+            el()
+        } else {
+            self.slides.swap_remove(current)
+        };
+
+        let arrow_btn =
+            |suffix: &str, label: &str, glyph: Builtin, target: usize, disabled: bool| {
+                let mut b = row()
+                    .key(format!("{}:{suffix}", self.key))
+                    .role(Role::Button)
+                    .label(label.to_string())
+                    .size(30.0, 30.0)
+                    .shrink(0.0)
+                    .center()
+                    .radius(t.radii.pill)
+                    .fill(c.raised)
+                    .border(1.0, c.line)
+                    .hover_border(c.line_strong)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .pressed_scale(0.94)
+                    .shadow(t.shadows.low)
+                    .animate(quick(t))
+                    .child(icon(glyph).size(14.0).color(c.text_strong).el());
+                if let Some(cb) = &self.on_change
+                    && !disabled
+                {
+                    let cb = Rc::clone(cb);
+                    b = b.on_press_with(move |s, a| cb(s, a, target));
+                }
+                pressable(t, b, disabled)
+            };
+
+        let prev = arrow_btn(
+            "prev",
+            "Previous slide",
+            Builtin::ChevronLeft,
+            current.saturating_sub(1),
+            current == 0 || count <= 1,
+        );
+        let next = arrow_btn(
+            "next",
+            "Next slide",
+            Builtin::ChevronRight,
+            (current + 1).min(count.saturating_sub(1)),
+            count <= 1 || current + 1 >= count,
+        );
+
+        let stage = row()
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .child(prev)
+            .child(
+                el().grow(1.0)
+                    .h(self.height)
+                    .fill(c.sunken)
+                    .border(1.0, c.line)
+                    .radius(t.radii.medium)
+                    .clip()
+                    .center()
+                    .child(active_slide),
+            )
+            .child(next);
+
+        let mut dots = row().align(Align::Center).gap(6.0);
+        for i in 0..count {
+            let on = i == current;
+            let mut d = el()
+                .key(format!("{}:dot{i}", self.key))
+                .role(Role::Button)
+                .label(format!("Slide {}", i + 1))
+                .size(if on { 18.0 } else { 6.0 }, 6.0)
+                .radius(3.0)
+                .fill(if on { c.accent } else { c.line_strong })
+                .animate(snappy(t));
+            if let Some(cb) = &self.on_change
+                && !on
+            {
+                let cb = Rc::clone(cb);
+                d = d.on_press_with(move |s, a| cb(s, a, i));
+            }
+            dots = dots.child(pressable(t, d, false));
+        }
+
+        let mut root = col()
+            .key(self.key)
+            .role(Role::Group)
+            .label(self.label)
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .child(stage)
+            .child(dots);
+
+        if let Some(cb) = self.on_change
+            && count > 1
+        {
+            root = root.on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
+                "ArrowLeft" if current > 0 => {
+                    cb(s, a, current - 1);
+                    true
+                }
+                "ArrowRight" if current + 1 < count => {
+                    cb(s, a, current + 1);
+                    true
+                }
+                _ => false,
+            });
+        }
+        root
+    }
+}
+
+// ---- AspectRatio ----
+
+/// Fixed aspect-ratio frame (`width / ratio`) with rounded clipping, matching shadcn
+/// `aspect-ratio.tsx`.
+pub struct AspectRatio<S> {
+    width: f32,
+    ratio: f32,
+    child: El<S>,
+}
+
+impl<S> AspectRatio<S> {
+    /// Creates an aspect-ratio container of `width` px and `width / height` `ratio` (e.g. `16.0 / 9.0`).
+    pub fn new(width: f32, ratio: f32, child: El<S>) -> AspectRatio<S> {
+        AspectRatio {
+            width: width.max(16.0),
+            ratio: ratio.max(0.1),
+            child,
+        }
+    }
+
+    /// Builds the aspect-ratio clipped box.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let h = (self.width / self.ratio).round().max(16.0);
+        el().size(self.width, h)
+            .shrink(0.0)
+            .radius(t.radii.medium)
+            .border(1.0, t.colors.line)
+            .fill(t.colors.sunken)
+            .clip()
+            .center()
+            .child(self.child)
+    }
+}
+
+// ---- AvatarGroup ----
+
+/// Overlapping stacked avatar group with crisp `2px` cutout rings and optional `+N` overflow count.
+pub struct AvatarGroup {
+    entries: Vec<(String, String)>,
+    size: f32,
+    max: usize,
+}
+
+impl AvatarGroup {
+    /// Creates an avatar group from `(name, initials)` pairs.
+    pub fn new(entries: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>) -> Self {
+        AvatarGroup {
+            entries: entries
+                .into_iter()
+                .map(|(n, i)| (n.into(), i.into()))
+                .collect(),
+            size: 32.0,
+            max: 4,
+        }
+    }
+
+    /// Sets avatar diameter in logical px (default `32.0`).
+    pub fn size(mut self, px: f32) -> Self {
+        self.size = px.max(20.0);
+        self
+    }
+
+    /// Maximum number of individual avatars shown before showing a `+N` counter pill.
+    pub fn max_visible(mut self, count: usize) -> Self {
+        self.max = count.max(1);
+        self
+    }
+
+    /// Builds the stacked avatar group element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let overlap = -(self.size * 0.28).round();
+        let visible = self.entries.len().min(self.max);
+        let extra = self.entries.len().saturating_sub(visible);
+
+        let mut stack = row().role(Role::Group).label("Team").align(Align::Center);
+        for (i, (name, initials)) in self.entries.into_iter().take(visible).enumerate() {
+            let mut ring = el()
+                .radius(self.size * 0.5 + 2.0)
+                .border(2.0, c.raised)
+                .child(Avatar::new(name, initials).size(self.size).build(cx));
+            if i > 0 {
+                ring = ring.margin_start(overlap);
+            }
+            stack = stack.child(ring);
+        }
+        if extra > 0 {
+            stack = stack.child(
+                el().size(self.size, self.size)
+                    .shrink(0.0)
+                    .margin_start(overlap)
+                    .radius(self.size * 0.5)
+                    .fill(c.sunken)
+                    .border(2.0, c.raised)
+                    .center()
+                    .child(
+                        text(format!("+{extra}"))
+                            .font_size((self.size * 0.34).max(10.0))
+                            .weight(t.text.weight.semibold)
+                            .color(c.text_muted),
+                    ),
+            );
+        }
+        stack
+    }
+}
+
+// ---- Steps ----
+
+/// Progress state of one step in [`Steps`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StepState {
+    /// Completed step (checkmark badge).
+    Done,
+    /// Current active step.
+    Current,
+    /// Upcoming step.
+    Upcoming,
+}
+
+/// One step inside a horizontal [`Steps`] progress stepper.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StepItem {
+    /// Step title.
+    pub title: String,
+    /// Optional concise caption.
+    pub caption: Option<String>,
+    /// Current completion state.
+    pub state: StepState,
+}
+
+impl StepItem {
+    /// Creates a step item.
+    pub fn new(title: impl Into<String>, state: StepState) -> StepItem {
+        StepItem {
+            title: title.into(),
+            caption: None,
+            state,
+        }
+    }
+
+    /// Sets optional muted caption text beneath the title.
+    pub fn caption(mut self, words: impl Into<String>) -> Self {
+        self.caption = Some(words.into());
+        self
+    }
+}
+
+/// Horizontal multi-step wizard progress indicator with connecting hairline tracks.
+pub struct Steps {
+    key: Key,
+    items: Vec<StepItem>,
+}
+
+impl Steps {
+    /// Creates a horizontal stepper from `items`.
+    pub fn new(key: impl Into<Key>, items: impl IntoIterator<Item = StepItem>) -> Steps {
+        Steps {
+            key: key.into(),
+            items: items.into_iter().collect(),
+        }
+    }
+
+    /// Builds the stepper element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let mut bar = row()
+            .key(self.key)
+            .role(Role::Group)
+            .label("Progress steps")
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s2);
+
+        let total = self.items.len();
+        for (i, step) in self.items.into_iter().enumerate() {
+            let dot = match step.state {
+                StepState::Done => el()
+                    .size(24.0, 24.0)
+                    .shrink(0.0)
+                    .radius(12.0)
+                    .fill(c.accent)
+                    .center()
+                    .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el()),
+                StepState::Current => el()
+                    .size(24.0, 24.0)
+                    .shrink(0.0)
+                    .radius(12.0)
+                    .fill(c.raised)
+                    .border(1.5, c.accent)
+                    .center()
+                    .child(
+                        text(format!("{}", i + 1))
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.semibold)
+                            .color(c.text_strong),
+                    ),
+                StepState::Upcoming => el()
+                    .size(24.0, 24.0)
+                    .shrink(0.0)
+                    .radius(12.0)
+                    .fill(c.sunken)
+                    .border(1.0, c.line)
+                    .center()
+                    .child(
+                        text(format!("{}", i + 1))
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_muted),
+                    ),
+            };
+            let mut label_col = col().gap(1.0).child(
+                text(step.title)
+                    .font_size(t.text.xs.size)
+                    .weight(if step.state == StepState::Upcoming {
+                        t.text.weight.regular
+                    } else {
+                        t.text.weight.medium
+                    })
+                    .color(if step.state == StepState::Upcoming {
+                        c.text_muted
+                    } else {
+                        c.text_strong
+                    }),
+            );
+            if let Some(cap) = step.caption {
+                label_col = label_col.child(text(cap).font_size(10.0).color(c.text_muted));
+            }
+            bar = bar.child(
+                row()
+                    .align(Align::Center)
+                    .gap(6.0)
+                    .child(dot)
+                    .child(label_col),
+            );
+            if i + 1 < total {
+                bar = bar.child(el().grow(1.0).min_w(12.0).h(1.5).radius(1.0).fill(
+                    if step.state == StepState::Done {
+                        c.accent
+                    } else {
+                        c.line
+                    },
+                ));
+            }
+        }
+        bar
+    }
+}
+
+// ---- StatCard ----
+
+/// Modern shadcn dashboard KPI metric card with value, semantic delta badge, caption, and
+/// optional inline vector sparkline.
+pub struct StatCard {
+    label: String,
+    value: String,
+    delta: Option<(String, Tone)>,
+    caption: Option<String>,
+    sparkline: Vec<f64>,
+    tone: Tone,
+}
+
+impl StatCard {
+    /// Creates a KPI stat card with `label` and prominent `value`.
+    pub fn new(label: impl Into<String>, value: impl Into<String>) -> StatCard {
+        StatCard {
+            label: label.into(),
+            value: value.into(),
+            delta: None,
+            caption: None,
+            sparkline: Vec::new(),
+            tone: Tone::Accent,
+        }
+    }
+
+    /// Adds a semantic delta badge beside the label (e.g. `("+12.4%", Tone::Success)`).
+    pub fn delta(mut self, words: impl Into<String>, tone: Tone) -> Self {
+        self.delta = Some((words.into(), tone));
+        self
+    }
+
+    /// Sets muted caption text beneath the value.
+    pub fn caption(mut self, words: impl Into<String>) -> Self {
+        self.caption = Some(words.into());
+        self
+    }
+
+    /// Adds a compact vector sparkline trend beside the metric.
+    pub fn sparkline(mut self, values: impl IntoIterator<Item = f64>, tone: Tone) -> Self {
+        self.sparkline = values.into_iter().collect();
+        self.tone = tone;
+        self
+    }
+
+    /// Builds the KPI stat card element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+
+        let mut top = row().w_full().align(Align::Center).gap(t.spacing.s2).child(
+            text(self.label)
+                .grow(1.0)
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.medium)
+                .color(c.text_muted),
+        );
+        if let Some((words, tone)) = self.delta {
+            top = top.child(Badge::new(words).tone(tone).build(cx));
+        }
+
+        let mut mid = row().w_full().align(Align::End).gap(t.spacing.s3).child(
+            text(self.value)
+                .grow(1.0)
+                .font_size(t.text.xl.size)
+                .weight(t.text.weight.bold)
+                .color(c.text_strong),
+        );
+
+        if self.sparkline.len() >= 2 {
+            let (sw, sh) = (76.0_f32, 26.0_f32);
+            let min_v = self.sparkline.iter().copied().fold(f64::INFINITY, f64::min);
+            let max_v = self
+                .sparkline
+                .iter()
+                .copied()
+                .fold(f64::NEG_INFINITY, f64::max);
+            let span = (max_v - min_v).max(1e-6);
+            let n = (self.sparkline.len() - 1) as f32;
+            let mut p = Path::new();
+            for (i, &v) in self.sparkline.iter().enumerate() {
+                let x = 2.0 + (i as f32 / n) * (sw - 4.0);
+                let y = sh - 3.0 - (((v - min_v) / span) as f32) * (sh - 6.0);
+                if i == 0 {
+                    p.move_to(Point::new(x, y));
+                } else {
+                    p.line_to(Point::new(x, y));
+                }
+            }
+            mid = mid.child(
+                path(p)
+                    .view_box(Rect::new(0.0, 0.0, sw, sh))
+                    .size(sw, sh)
+                    .shrink(0.0)
+                    .path_stroke(tone_color(t, self.tone), 1.75)
+                    .stroke_cap(Cap::Round)
+                    .stroke_join(Join::Round),
+            );
+        }
+
+        let mut card = col()
+            .w_full()
+            .pad(t.spacing.s4)
+            .gap(t.spacing.s2)
+            .fill(c.raised)
+            .border(1.0, c.line)
+            .radius(t.radii.large)
+            .shadows(card_shadows(t))
+            .child(top)
+            .child(mid);
+
+        if let Some(cap) = self.caption {
+            card = card.child(text(cap).font_size(t.text.xs.size).color(c.text_muted));
+        }
+        card
+    }
+}
+
+// ---- Rating ----
+
+/// Interactive 1..=N star [`Rating`] input supporting click selection and Left/Right arrow stepping.
+pub struct Rating<S> {
+    key: Key,
+    label: String,
+    value: u8,
+    max: u8,
+    on_change: Option<Handler<S, u8>>,
+}
+
+impl<S: 'static> Rating<S> {
+    /// Creates a 5-star rating control at `value`.
+    pub fn new(key: impl Into<Key>, label: impl Into<String>, value: u8) -> Rating<S> {
+        Rating {
+            key: key.into(),
+            label: label.into(),
+            value,
+            max: 5,
+            on_change: None,
+        }
+    }
+
+    /// Sets total number of stars (clamped to `1..=10`).
+    pub fn max(mut self, count: u8) -> Self {
+        self.max = count.clamp(1, 10);
+        self
+    }
+
+    /// Called with the selected star rating (`1..=max`).
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, u8) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the rating element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let max = self.max;
+        let val = self.value.min(max);
+
+        let mut row_el = row()
+            .key(self.key.clone())
+            .role(Role::Slider)
+            .label(self.label)
+            .range(f64::from(val), 0.0, f64::from(max), 1.0)
+            .align(Align::Center)
+            .gap(2.0)
+            .shrink(0.0);
+
+        for star in 1..=max {
+            let lit = star <= val;
+            let mut btn = row()
+                .key(format!("{}:s{star}", self.key))
+                .role(Role::Button)
+                .label(format!("{star} of {max}"))
+                .size(26.0, 26.0)
+                .center()
+                .radius(t.radii.small)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t))
+                .pressed_scale(0.90)
+                .animate(quick(t))
+                .child(
+                    text(if lit { "★" } else { "☆" })
+                        .font_size(16.0)
+                        .color(if lit { c.warning } else { c.text_faint }),
+                );
+            if let Some(cb) = &self.on_change {
+                let cb = Rc::clone(cb);
+                btn = btn.on_press_with(move |s, a| cb(s, a, star));
+            }
+            row_el = row_el.child(pressable(t, btn, false));
+        }
+
+        if let Some(cb) = self.on_change {
+            row_el = row_el.on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
+                "ArrowRight" | "ArrowUp" if val < max => {
+                    cb(s, a, val + 1);
+                    true
+                }
+                "ArrowLeft" | "ArrowDown" if val > 0 => {
+                    cb(s, a, val - 1);
+                    true
+                }
+                _ => false,
+            });
+        }
+        row_el
+    }
+}

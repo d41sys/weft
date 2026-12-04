@@ -18,12 +18,14 @@ generic @0,0,1100,1500
    text @33,264,123.31,16 t="Containers and shell"
   listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
    text @33,298,99.89,16 t="Charts and code"
-  listitem #nav-chat @21,324,182,32 lb="Chat" tab
-   text @33,332,28.55,16 t="Chat"
-  listitem #nav-media @21,358,182,32 lb="Video and sound" tab
-   text @33,366,101.62,16 t="Video and sound"
-  listitem #nav-data @21,392,182,32 lb="Data" tab
-   text @33,400,28.88,16 t="Data"
+  listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
+   text @33,332,120.36,16 t="Blocks and patterns"
+  listitem #nav-chat @21,358,182,32 lb="Chat" tab
+   text @33,366,28.55,16 t="Chat"
+  listitem #nav-media @21,392,182,32 lb="Video and sound" tab
+   text @33,400,101.62,16 t="Video and sound"
+  listitem #nav-data @21,426,182,32 lb="Data" tab
+   text @33,434,28.88,16 t="Data"
  generic #page-data @224,12,864,1476
   generic @232,20,848,50
    heading @232,20,848,30 t="Data"
