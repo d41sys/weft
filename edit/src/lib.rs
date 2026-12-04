@@ -122,6 +122,8 @@ pub struct Mark {
 impl Mark {
     /// The kind of a link: pressing it opens its payload, the address.
     pub const LINK: &'static str = "link";
+    /// The kind of an inline pill/chip (mention, file attachment, or structured token).
+    pub const PILL: &'static str = "pill";
 
     /// Creates a mark covering `range` with the given `kind` and copy `payload`.
     pub fn new(range: Range<usize>, kind: impl Into<String>, payload: impl Into<String>) -> Mark {
@@ -139,9 +141,22 @@ impl Mark {
         Mark::new(range, Mark::LINK, url)
     }
 
+    /// An atomic inline pill covering `range` that displays `label` and copies as `payload`.
+    pub fn pill(range: Range<usize>, label: impl Into<String>, payload: impl Into<String>) -> Mark {
+        let label = label.into();
+        Mark::new(range, Mark::PILL, payload)
+            .concealing(label.clone())
+            .named(label)
+    }
+
     /// Returns `true` if this mark is a link (`kind == Mark::LINK`).
     pub fn is_link(&self) -> bool {
         self.kind == Mark::LINK
+    }
+
+    /// Returns `true` if this mark is an atomic pill (`kind == Mark::PILL`).
+    pub fn is_pill(&self) -> bool {
+        self.kind == Mark::PILL
     }
 
     /// What assistive tools say for the mark.
@@ -198,6 +213,40 @@ const TYPING_GROUP_WINDOW: f64 = 1.0;
 /// Paragraphs per PageUp/PageDown when there is no `LineNav`.
 const PARAGRAPHS_PER_PAGE: usize = 10;
 
+/// A caret or selection range inside an [`EditBuffer`] (byte offsets on grapheme boundaries).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cursor {
+    /// Stationary end of the selection (equals `head` for a collapsed caret).
+    pub anchor: usize,
+    /// Moving caret end of the selection.
+    pub head: usize,
+}
+
+impl Cursor {
+    /// Creates a collapsed caret at `offset`.
+    pub fn caret(offset: usize) -> Cursor {
+        Cursor {
+            anchor: offset,
+            head: offset,
+        }
+    }
+
+    /// Creates a selection cursor from `anchor` to `head`.
+    pub fn selection_range(anchor: usize, head: usize) -> Cursor {
+        Cursor { anchor, head }
+    }
+
+    /// Ordered byte range (`start <= end`); empty when collapsed.
+    pub fn range(self) -> Range<usize> {
+        self.anchor.min(self.head)..self.anchor.max(self.head)
+    }
+
+    /// Returns `true` when `anchor == head`.
+    pub fn is_empty(self) -> bool {
+        self.anchor == self.head
+    }
+}
+
 /// One undoable text change: `removed` was replaced by `inserted` at `pos`.
 #[derive(Clone, Debug)]
 struct Edit {
@@ -207,6 +256,9 @@ struct Edit {
     /// (anchor, head) before and after the change.
     before: (usize, usize),
     after: (usize, usize),
+    /// Secondary cursors before and after the change (empty for single-caret edits).
+    extra_before: Vec<Cursor>,
+    extra_after: Vec<Cursor>,
     /// The marks before and after the change.
     marks_before: Vec<Mark>,
     marks_after: Vec<Mark>,
@@ -227,6 +279,8 @@ pub struct EditBuffer {
     text: String,
     anchor: usize,
     head: usize,
+    /// Additional cursors beyond the primary `(anchor, head)` for multi-caret editing.
+    extra_cursors: Vec<Cursor>,
     multiline: bool,
     max_len: Option<usize>,
     preedit: Option<Preedit>,
@@ -299,6 +353,7 @@ impl EditBuffer {
         self.preedit = None;
         self.anchor = 0;
         self.head = 0;
+        self.extra_cursors.clear();
         self.revision += 1;
     }
 
@@ -308,6 +363,7 @@ impl EditBuffer {
             text: String::new(),
             anchor: 0,
             head: 0,
+            extra_cursors: Vec::new(),
             multiline,
             max_len: None,
             preedit: None,
@@ -367,6 +423,7 @@ impl EditBuffer {
         self.marks.clear();
         self.anchor = self.text.len();
         self.head = self.text.len();
+        self.extra_cursors.clear();
         self.preedit = None;
         self.undo.clear();
         self.redo.clear();
@@ -395,10 +452,134 @@ impl EditBuffer {
         self.head
     }
 
+    /// Returns `true` when more than one caret/selection is active.
+    pub fn has_multi_caret(&self) -> bool {
+        !self.extra_cursors.is_empty()
+    }
+
+    /// All active cursors (primary plus any secondary carets), sorted by start byte offset.
+    pub fn cursors(&self) -> Vec<Cursor> {
+        let mut all = Vec::with_capacity(1 + self.extra_cursors.len());
+        all.push(Cursor {
+            anchor: self.anchor,
+            head: self.head,
+        });
+        all.extend_from_slice(&self.extra_cursors);
+        all.sort_by_key(|c| (c.range().start, c.range().end));
+        all
+    }
+
+    /// Adds an additional collapsed caret at `offset` (snapped to grapheme/mark boundaries).
+    /// Overlapping or duplicate cursors are merged cleanly.
+    pub fn add_caret(&mut self, offset: usize) {
+        let at = self.snap(offset);
+        self.add_selection(at, at);
+    }
+
+    /// Adds an additional selection cursor from `anchor` to `head`, merging any overlap.
+    pub fn add_selection(&mut self, anchor: usize, head: usize) {
+        let (anchor, head) = self.snap_pair(anchor, head);
+        self.extra_cursors.push(Cursor { anchor, head });
+        self.normalize_cursors();
+        self.typing_open = false;
+    }
+
+    /// Collapses multi-caret mode back to the primary caret/selection.
+    pub fn clear_extra_carets(&mut self) {
+        self.extra_cursors.clear();
+    }
+
+    /// Selects the word under the primary caret if nothing is selected; otherwise finds the next
+    /// occurrence of the primary selection (wrapping around) and adds it as an extra cursor.
+    /// Returns `true` when a new selection or cursor was added.
+    pub fn add_next_occurrence(&mut self) -> bool {
+        if self.secure {
+            return false;
+        }
+        let sel = self.selection();
+        if sel.is_empty() {
+            let r = self.word_range_at(self.head);
+            if r.is_empty() {
+                return false;
+            }
+            self.place(r.start, r.end);
+            return true;
+        }
+        let needle = self.text[sel.clone()].to_string();
+        if needle.is_empty() {
+            return false;
+        }
+        let existing = self.cursors();
+        let last_end = existing.last().map_or(sel.end, |c| c.range().end);
+        let occupied = |cand: &Range<usize>| {
+            existing.iter().any(|c| {
+                let r = c.range();
+                r.start < cand.end && cand.start < r.end
+            })
+        };
+        let search = |from: usize, to: usize| -> Option<Range<usize>> {
+            let mut pos = from;
+            while pos + needle.len() <= to {
+                if let Some(rel) = self.text[pos..to].find(&needle) {
+                    let start = pos + rel;
+                    let end = start + needle.len();
+                    let cand = start..end;
+                    if !occupied(&cand) {
+                        return Some(cand);
+                    }
+                    pos = start + needle.len().max(1);
+                } else {
+                    break;
+                }
+            }
+            None
+        };
+        let found = search(last_end, self.text.len()).or_else(|| search(0, last_end));
+        if let Some(r) = found {
+            self.add_selection(r.start, r.end);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Inserts an atomic inline pill displaying `label` (copied as `payload`) at the caret,
+    /// replacing any active selection, in one undoable step.
+    pub fn insert_pill(&mut self, label: impl Into<String>, payload: impl Into<String>, now: f64) {
+        if self.secure {
+            return;
+        }
+        let label = label.into();
+        let payload = payload.into();
+        self.clear_extra_carets();
+        let sel = self.selection();
+        let start = sel.start;
+        // Object replacement character keeps a single atomic grapheme slot in `text()`.
+        const SENTINEL: &str = "\u{FFFC}";
+        self.replace(sel, SENTINEL, false, now);
+        let pill = Mark::pill(start..start + SENTINEL.len(), label, payload);
+        self.marks.push(pill);
+        self.marks.sort_by_key(|m| m.range.start);
+        if let Some(last) = self.undo.back_mut() {
+            last.marks_after.clone_from(&self.marks);
+        }
+    }
+
+    /// Iterates over all inline pill marks currently in the buffer.
+    pub fn pills(&self) -> impl Iterator<Item = &Mark> {
+        self.marks.iter().filter(|m| m.is_pill())
+    }
+
     /// Sets the selection anchor and head, snapping to grapheme and mark boundaries.
     pub fn set_selection(&mut self, anchor: usize, head: usize) {
+        self.extra_cursors.clear();
+        let (anchor, head) = self.snap_pair(anchor, head);
+        self.place(anchor, head);
+    }
+
+    fn snap_pair(&self, anchor: usize, head: usize) -> (usize, usize) {
         let (anchor, head) = (self.snap_grapheme(anchor), self.snap_grapheme(head));
-        let (anchor, head) = if self.marks.is_empty() {
+        if self.marks.is_empty() {
             (anchor, head)
         } else if anchor < head {
             (self.floor_mark(anchor), self.ceil_mark(head))
@@ -407,12 +588,77 @@ impl EditBuffer {
         } else {
             let at = self.nearest_mark(anchor);
             (at, at)
-        };
-        self.place(anchor, head);
+        }
+    }
+
+    fn normalize_cursors(&mut self) {
+        if self.extra_cursors.is_empty() {
+            return;
+        }
+        let primary_range = self.selection();
+        let mut all = Vec::with_capacity(1 + self.extra_cursors.len());
+        all.push((
+            Cursor {
+                anchor: self.anchor,
+                head: self.head,
+            },
+            true,
+        ));
+        for &c in &self.extra_cursors {
+            all.push((c, false));
+        }
+        all.sort_by_key(|(c, _)| (c.range().start, c.range().end));
+        let mut merged: Vec<(Cursor, bool)> = Vec::with_capacity(all.len());
+        for (cur, is_primary) in all {
+            if let Some((prev, prev_primary)) = merged.last_mut() {
+                let pr = prev.range();
+                let cr = cur.range();
+                let overlaps = if pr.is_empty() && cr.is_empty() {
+                    pr.start == cr.start
+                } else {
+                    cr.start < pr.end || (cr.is_empty() && cr.start <= pr.end)
+                };
+                if overlaps {
+                    let start = pr.start.min(cr.start);
+                    let end = pr.end.max(cr.end);
+                    let forward = prev.head >= prev.anchor;
+                    *prev = if forward {
+                        Cursor {
+                            anchor: start,
+                            head: end,
+                        }
+                    } else {
+                        Cursor {
+                            anchor: end,
+                            head: start,
+                        }
+                    };
+                    *prev_primary |= is_primary;
+                    continue;
+                }
+            }
+            merged.push((cur, is_primary));
+        }
+        self.extra_cursors.clear();
+        let mut found_primary = false;
+        for (c, is_primary) in merged {
+            if is_primary && !found_primary {
+                self.anchor = c.anchor;
+                self.head = c.head;
+                found_primary = true;
+            } else {
+                self.extra_cursors.push(c);
+            }
+        }
+        if !found_primary {
+            self.anchor = primary_range.start;
+            self.head = primary_range.end;
+        }
     }
 
     /// Selects the entire text.
     pub fn select_all(&mut self) {
+        self.extra_cursors.clear();
         self.place(0, self.text.len());
     }
 
@@ -712,6 +958,35 @@ impl EditBuffer {
     /// for Up/Down/LineStart/LineEnd/Page*; without it they act on paragraphs.
     /// Offsets given to `nav` and returned by it are byte offsets in `text()`.
     pub fn move_caret(&mut self, motion: Motion, extend: bool, nav: Option<&dyn LineNav>) {
+        if !self.extra_cursors.is_empty() {
+            let saved_primary = (self.anchor, self.head);
+            let extras = std::mem::take(&mut self.extra_cursors);
+            self.move_single_caret(motion, extend, nav);
+            let moved_primary = (self.anchor, self.head);
+            let mut moved_extras = Vec::with_capacity(extras.len());
+            for c in extras {
+                self.anchor = c.anchor;
+                self.head = c.head;
+                self.reset_goal();
+                self.move_single_caret(motion, extend, nav);
+                moved_extras.push(Cursor {
+                    anchor: self.anchor,
+                    head: self.head,
+                });
+            }
+            self.anchor = moved_primary.0;
+            self.head = moved_primary.1;
+            self.extra_cursors = moved_extras;
+            self.normalize_cursors();
+            if (self.anchor, self.head) != saved_primary {
+                self.typing_open = false;
+            }
+            return;
+        }
+        self.move_single_caret(motion, extend, nav);
+    }
+
+    fn move_single_caret(&mut self, motion: Motion, extend: bool, nav: Option<&dyn LineNav>) {
         let nav = nav.filter(|n| n.line_count() > 0);
         let sel = self.selection();
         let head = self.head;
@@ -810,6 +1085,14 @@ impl EditBuffer {
         if s.is_empty() {
             return;
         }
+        if !self.extra_cursors.is_empty() {
+            let sanitized = self.sanitize(s).into_owned();
+            if sanitized.is_empty() {
+                return;
+            }
+            self.apply_multi_edit(|_, c| (c.range(), sanitized.clone()), now);
+            return;
+        }
         self.replace_range(self.selection(), s, now);
     }
 
@@ -849,11 +1132,33 @@ impl EditBuffer {
 
     /// Backspace (with a selection: deletes it).
     pub fn delete_backward(&mut self, unit: Unit, nav: Option<&dyn LineNav>) {
+        let nav = nav.filter(|n| n.line_count() > 0);
+        if !self.extra_cursors.is_empty() {
+            let now = self.last_edit;
+            self.apply_multi_edit(
+                |buf, c| {
+                    let sel = c.range();
+                    if !sel.is_empty() {
+                        return (sel, String::new());
+                    }
+                    let mut start = match unit {
+                        Unit::Grapheme => buf.prev_grapheme(c.head),
+                        Unit::Word => buf.word_left(c.head),
+                        Unit::Line => buf.line_start(c.head, nav),
+                    };
+                    if start == c.head {
+                        start = buf.prev_grapheme(c.head);
+                    }
+                    (start..c.head, String::new())
+                },
+                now,
+            );
+            return;
+        }
         let sel = self.selection();
         if !sel.is_empty() {
             return self.replace(sel, "", false, self.last_edit);
         }
-        let nav = nav.filter(|n| n.line_count() > 0);
         let mut start = match unit {
             Unit::Grapheme => self.prev_grapheme(self.head),
             Unit::Word => self.word_left(self.head),
@@ -869,11 +1174,33 @@ impl EditBuffer {
 
     /// Forward delete.
     pub fn delete_forward(&mut self, unit: Unit, nav: Option<&dyn LineNav>) {
+        let nav = nav.filter(|n| n.line_count() > 0);
+        if !self.extra_cursors.is_empty() {
+            let now = self.last_edit;
+            self.apply_multi_edit(
+                |buf, c| {
+                    let sel = c.range();
+                    if !sel.is_empty() {
+                        return (sel, String::new());
+                    }
+                    let mut end = match unit {
+                        Unit::Grapheme => buf.next_grapheme(c.head),
+                        Unit::Word => buf.word_right(c.head),
+                        Unit::Line => buf.line_end(c.head, nav),
+                    };
+                    if end == c.head {
+                        end = buf.next_grapheme(c.head);
+                    }
+                    (c.head..end, String::new())
+                },
+                now,
+            );
+            return;
+        }
         let sel = self.selection();
         if !sel.is_empty() {
             return self.replace(sel, "", false, self.last_edit);
         }
-        let nav = nav.filter(|n| n.line_count() > 0);
         let mut end = match unit {
             Unit::Grapheme => self.next_grapheme(self.head),
             Unit::Word => self.word_right(self.head),
@@ -889,13 +1216,32 @@ impl EditBuffer {
 
     /// The selected text, if any; never in a secure buffer, so `cut` takes nothing either.
     pub fn copy(&self) -> Option<String> {
+        if self.secure {
+            return None;
+        }
+        if !self.extra_cursors.is_empty() {
+            let parts: Vec<String> = self
+                .cursors()
+                .into_iter()
+                .filter_map(|c| {
+                    let r = c.range();
+                    (!r.is_empty()).then(|| self.text_for_copy(r))
+                })
+                .collect();
+            return (!parts.is_empty()).then(|| parts.join("\n"));
+        }
         let sel = self.selection();
-        (!self.secure && !sel.is_empty()).then(|| self.text_for_copy(sel))
+        (!sel.is_empty()).then(|| self.text_for_copy(sel))
     }
 
     /// Copies and deletes the selected text; returns `None` if nothing is selected or secure.
     pub fn cut(&mut self) -> Option<String> {
         let copied = self.copy()?;
+        if !self.extra_cursors.is_empty() {
+            let now = self.last_edit;
+            self.apply_multi_edit(|_, c| (c.range(), String::new()), now);
+            return Some(copied);
+        }
         self.replace(self.selection(), "", false, self.last_edit);
         Some(copied)
     }
@@ -918,6 +1264,7 @@ impl EditBuffer {
         let end = edit.pos + edit.inserted.len();
         self.text.replace_range(edit.pos..end, &edit.removed);
         self.marks.clone_from(&edit.marks_before);
+        self.extra_cursors.clone_from(&edit.extra_before);
         self.after_history(edit.before);
         self.redo.push(edit);
         true
@@ -931,6 +1278,7 @@ impl EditBuffer {
         let end = edit.pos + edit.removed.len();
         self.text.replace_range(edit.pos..end, &edit.inserted);
         self.marks.clone_from(&edit.marks_after);
+        self.extra_cursors.clone_from(&edit.extra_after);
         self.after_history(edit.after);
         self.undo.push_back(edit);
         true
@@ -1173,11 +1521,124 @@ impl EditBuffer {
         s
     }
 
+    /// Applies an edit across all active cursors in one atomic undoable transaction.
+    fn apply_multi_edit(
+        &mut self,
+        mut op: impl FnMut(&Self, Cursor) -> (Range<usize>, String),
+        now: f64,
+    ) {
+        let before = (self.anchor, self.head);
+        let extra_before = self.extra_cursors.clone();
+        let marks_before = self.marks.clone();
+
+        let mut ops: Vec<(Range<usize>, String, bool)> =
+            Vec::with_capacity(1 + self.extra_cursors.len());
+        let p_cur = Cursor {
+            anchor: self.anchor,
+            head: self.head,
+        };
+        let (pr, ps) = op(self, p_cur);
+        ops.push((self.fit_marks(self.clamp_range(pr)), ps, true));
+        for &c in &self.extra_cursors {
+            let (r, s) = op(self, c);
+            ops.push((self.fit_marks(self.clamp_range(r)), s, false));
+        }
+        ops.sort_by_key(|(r, _, _)| (r.start, r.end));
+
+        // Filter out overlapping ops (keeping the earlier one) and skip pure no-ops.
+        let mut clean: Vec<(Range<usize>, String, bool)> = Vec::with_capacity(ops.len());
+        for (r, s, is_primary) in ops {
+            if let Some((prev_r, _, prev_primary)) = clean.last_mut()
+                && r.start < prev_r.end
+            {
+                *prev_primary |= is_primary;
+                continue;
+            }
+            clean.push((r, s, is_primary));
+        }
+        if clean.iter().all(|(r, s, _)| r.is_empty() && s.is_empty()) {
+            return;
+        }
+
+        let span_start = clean.first().map_or(0, |(r, _, _)| r.start);
+        let span_end = clean.last().map_or(0, |(r, _, _)| r.end);
+        let removed_span = self.text[span_start..span_end].to_string();
+
+        // Build replacement text and track final caret positions & shifted marks in one forward pass.
+        let mut inserted_span = String::new();
+        let mut cur_old = span_start;
+        let mut new_cursors: Vec<(usize, bool)> = Vec::with_capacity(clean.len());
+        let mut edits_for_marks: Vec<(Range<usize>, usize)> = Vec::with_capacity(clean.len());
+        for (r, s, is_primary) in &clean {
+            inserted_span.push_str(&self.text[cur_old..r.start]);
+            let caret = span_start + inserted_span.len() + s.len();
+            inserted_span.push_str(s);
+            new_cursors.push((caret, *is_primary));
+            edits_for_marks.push((r.clone(), s.len()));
+            cur_old = r.end;
+        }
+        inserted_span.push_str(&self.text[cur_old..span_end]);
+
+        self.text
+            .replace_range(span_start..span_end, &inserted_span);
+
+        // Update marks in reverse order so byte shifts compose cleanly.
+        for (r, slen) in edits_for_marks.into_iter().rev() {
+            let delta = slen as isize - r.len() as isize;
+            self.marks.retain_mut(|m| {
+                if m.range.end <= r.start {
+                    true
+                } else if m.range.start >= r.end {
+                    m.range = m.range.start.saturating_add_signed(delta)
+                        ..m.range.end.saturating_add_signed(delta);
+                    true
+                } else {
+                    false
+                }
+            });
+        }
+
+        self.extra_cursors.clear();
+        let mut found_primary = false;
+        for (pos, is_primary) in new_cursors {
+            if is_primary && !found_primary {
+                self.anchor = pos;
+                self.head = pos;
+                found_primary = true;
+            } else {
+                self.extra_cursors.push(Cursor::caret(pos));
+            }
+        }
+        self.normalize_cursors();
+
+        self.undo.push_back(Edit {
+            pos: span_start,
+            removed: removed_span,
+            inserted: inserted_span,
+            before,
+            after: (self.anchor, self.head),
+            extra_before,
+            extra_after: self.extra_cursors.clone(),
+            marks_before,
+            marks_after: self.marks.clone(),
+        });
+        if self.undo.len() > MAX_UNDO {
+            self.undo.pop_front();
+        }
+        self.redo.clear();
+        self.preedit = None;
+        self.typing_open = false;
+        self.last_edit = now;
+        self.reset_goal();
+        self.revision += 1;
+    }
+
     /// Replaces `range` with `s`, records undo, and puts the caret after `s`.
     /// `typing` marks single-grapheme input that may merge with adjacent typing.
     fn replace(&mut self, range: Range<usize>, s: &str, typing: bool, now: f64) {
         let range = self.fit_marks(range);
         let before = (self.anchor, self.head);
+        let extra_before = std::mem::take(&mut self.extra_cursors);
         let marks_before = self.marks.clone();
         let delta = s.len() as isize - range.len() as isize;
         self.marks.retain_mut(|m| {
@@ -1193,6 +1654,7 @@ impl EditBuffer {
         });
         let merge = typing
             && self.typing_open
+            && extra_before.is_empty()
             && range.is_empty()
             && now - self.last_edit < TYPING_GROUP_WINDOW
             && self.undo.back().is_some_and(|e| {
@@ -1201,7 +1663,10 @@ impl EditBuffer {
                         .chars()
                         .next_back()
                         .is_some_and(|c| !c.is_whitespace());
-                e.pos + e.inserted.len() == range.start && !word_break
+                e.extra_before.is_empty()
+                    && e.extra_after.is_empty()
+                    && e.pos + e.inserted.len() == range.start
+                    && !word_break
             });
         let caret = range.start + s.len();
         if merge {
@@ -1220,6 +1685,8 @@ impl EditBuffer {
                 inserted: s.to_string(),
                 before,
                 after: (caret, caret),
+                extra_before,
+                extra_after: Vec::new(),
                 marks_before,
                 marks_after: self.marks.clone(),
             });

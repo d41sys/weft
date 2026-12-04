@@ -87,3 +87,50 @@ fn adversarial_math_and_diagram_fences_degrade_safely() {
     let mut rt = Runtime::new(State(md), view, (600.0, 400.0), 1.0, false);
     let _ = rt.frame();
 }
+
+#[test]
+fn deterministic_markdown_fuzz_corpus_never_panics() {
+    let seeds = [
+        "# Heading\n\n> [!NOTE]\n> Callout **bold** _italic_ `code` [link](https://example.com)\n",
+        "| a | b | c |\n|---|:-:|---|\n| 1 | $x^2 + y^2$ | ~~del~~ |\n",
+        "```rust\nfn main() { println!(\"hi\"); }\n```\n\n```mermaid\ngraph LR\nA-->B\n```\n",
+        "- [x] task 1\n  - [ ] nested\n    1. ordered\n$$\\frac{1}{\\sqrt{2\\pi}}$$\n",
+    ];
+    let mut rng = 0x5745_4654_004D_4401u64;
+    let next = |s: &mut u64| {
+        let mut x = *s;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        *s = x;
+        x
+    };
+    for i in 0..256 {
+        let mut bytes = seeds[i % seeds.len()].as_bytes().to_vec();
+        for _ in 0..((next(&mut rng) % 8) + 1) {
+            match next(&mut rng) % 3 {
+                0 if !bytes.is_empty() => {
+                    let idx = (next(&mut rng) as usize) % bytes.len();
+                    bytes[idx] ^= (next(&mut rng) & 0x7f) as u8;
+                }
+                1 if bytes.len() < 2048 => {
+                    let idx = (next(&mut rng) as usize) % (bytes.len() + 1);
+                    let specials = b"*_`~[]()<>#!$|\\{}\n\t";
+                    let ch = specials[(next(&mut rng) as usize) % specials.len()];
+                    bytes.insert(idx, ch);
+                }
+                _ if bytes.len() > 2 => {
+                    let idx = (next(&mut rng) as usize) % bytes.len();
+                    bytes.remove(idx);
+                }
+                _ => {}
+            }
+        }
+        let text = String::from_utf8_lossy(&bytes);
+        let mut md: Markdown<State> = Markdown::new();
+        let mid = text.floor_char_boundary(text.len() / 2);
+        md.push_str(&text[..mid]);
+        md.push_str(&text[mid..]);
+        let _ = weft_md::to_html(&text);
+    }
+}

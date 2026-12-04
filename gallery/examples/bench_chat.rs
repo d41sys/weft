@@ -154,6 +154,9 @@ fn main() -> Result<(), String> {
     let mut frames = 480usize;
     let mut step = 12.0f32;
     let mut first_pixels = false;
+    let mut gpu_scroll = false;
+    let mut metal_scroll = false;
+    let mut metal_first_pixels = false;
     let mut mode = "markdown".to_string();
     let mut it = std::env::args().skip(1);
     while let Some(arg) = it.next() {
@@ -180,6 +183,9 @@ fn main() -> Result<(), String> {
                     .map_err(|_| "--step wants a number")?;
             }
             "--first-pixels" => first_pixels = true,
+            "--gpu-scroll" => gpu_scroll = true,
+            "--metal-scroll" => metal_scroll = true,
+            "--metal-first-pixels" => metal_first_pixels = true,
             "--mode" => {
                 mode = it.next().ok_or("--mode needs a value")?;
             }
@@ -216,11 +222,51 @@ fn main() -> Result<(), String> {
         return Ok(());
     }
 
+    if metal_first_pixels {
+        let mut metal = weft::metal::MetalRenderer::new()?;
+        let (list, fonts) = rt.parts();
+        let img = metal.render_image(list, fonts)?;
+        let first_pixels_ms = ms(proc_start.elapsed());
+        let pm = weft::process_memory().unwrap_or_default();
+        let heap = weft::heap_use().unwrap_or_default();
+        println!(
+            "{{\"mode\":\"metal-first-pixels\",\"device\":\"{}\",\"rows\":{rows},\"width\":{},\"height\":{},\"cold_start_cpu_ms\":{cold_start_cpu_ms},\"first_pixels_ms\":{first_pixels_ms},\"footprint_mb\":{},\"peak_footprint_mb\":{},\"rss_mb\":{},\"graphics_mb\":{},\"metal_allocated_mb\":{},\"heap_live_mb\":{},\"heap_peak_mb\":{}}}",
+            metal.device_name(),
+            img.width,
+            img.height,
+            mb(pm.footprint),
+            mb(pm.footprint_peak),
+            mb(pm.resident),
+            mb(pm.graphics),
+            mb(metal.gpu_allocated_bytes()),
+            mb(heap.live),
+            mb(heap.peak),
+        );
+        return Ok(());
+    }
+
+    let mut wgpu_offscreen = if gpu_scroll {
+        Some(weft::OffscreenRenderer::new()?)
+    } else {
+        None
+    };
+    let mut metal_offscreen = if metal_scroll {
+        Some(weft::metal::MetalRenderer::new()?)
+    } else {
+        None
+    };
+
     // Warmup a few frames so fonts and initial layout caches are settled, matching Rune's scroll_bench.
     rt.pointer_move(380.0, 400.0);
     for _ in 0..16 {
         rt.advance(1.0 / 120.0);
-        let _ = rt.frame();
+        let (list, fonts) = rt.parts();
+        if let Some(gpu) = wgpu_offscreen.as_mut() {
+            let _ = gpu.render_frame(fonts, list);
+        }
+        if let Some(metal) = metal_offscreen.as_mut() {
+            let _ = metal.render_list(list, fonts)?;
+        }
     }
 
     let stats_before = rt.stats();
@@ -233,7 +279,13 @@ fn main() -> Result<(), String> {
         let dy = if i < frames / 2 { step } else { -step };
         rt.wheel(380.0, 400.0, 0.0, dy);
         rt.advance(1.0 / 120.0);
-        let _ = rt.frame();
+        let (list, fonts) = rt.parts();
+        if let Some(gpu) = wgpu_offscreen.as_mut() {
+            let _ = gpu.render_frame(fonts, list);
+        }
+        if let Some(metal) = metal_offscreen.as_mut() {
+            let _ = metal.render_list(list, fonts)?;
+        }
         frame_ms.push(t0.elapsed().as_secs_f64() * 1e3);
         alive_max = alive_max.max(rt.stats().elements_alive);
         if i % 30 == 0
@@ -256,8 +308,23 @@ fn main() -> Result<(), String> {
     let max_ms = *frame_ms.last().unwrap_or(&0.0);
 
     let round3 = |v: f64| (v * 1000.0).round() / 1000.0;
+    let gpu_label = if gpu_scroll {
+        "wgpu"
+    } else if metal_scroll {
+        "metal"
+    } else {
+        "cpu"
+    };
+    let gpu_alloc_mb = if let Some(gpu) = &wgpu_offscreen {
+        let u = gpu.usage();
+        mb(u.pool_bytes + u.atlas_bytes + u.image_bytes + u.buffer_bytes)
+    } else {
+        metal_offscreen
+            .as_ref()
+            .map_or(0.0, |m| mb(m.gpu_allocated_bytes()))
+    };
     println!(
-        "{{\"mode\":\"{mode}\",\"rows\":{rows},\"frames\":{frames},\"cold_start_cpu_ms\":{cold_start_cpu_ms},\"mean_ms\":{},\"p50_ms\":{},\"p95_ms\":{},\"p99_ms\":{},\"max_ms\":{},\"elements_alive_max\":{alive_max},\"rows_built\":{},\"texts_shaped\":{},\"paint_reused\":{},\"steady_footprint_mb\":{},\"peak_footprint_mb\":{},\"rss_mb\":{},\"heap_live_mb\":{},\"heap_peak_mb\":{}}}",
+        "{{\"mode\":\"{mode}\",\"backend\":\"{gpu_label}\",\"rows\":{rows},\"frames\":{frames},\"cold_start_cpu_ms\":{cold_start_cpu_ms},\"mean_ms\":{},\"p50_ms\":{},\"p95_ms\":{},\"p99_ms\":{},\"max_ms\":{},\"elements_alive_max\":{alive_max},\"rows_built\":{},\"texts_shaped\":{},\"paint_reused\":{},\"steady_footprint_mb\":{},\"peak_footprint_mb\":{},\"rss_mb\":{},\"gpu_alloc_mb\":{},\"heap_live_mb\":{},\"heap_peak_mb\":{}}}",
         round3(mean_ms),
         round3(p50_ms),
         round3(p95_ms),
@@ -269,6 +336,7 @@ fn main() -> Result<(), String> {
         mb(pm.footprint),
         mb(peak_foot),
         mb(pm.resident),
+        gpu_alloc_mb,
         mb(heap.live),
         mb(heap.peak),
     );

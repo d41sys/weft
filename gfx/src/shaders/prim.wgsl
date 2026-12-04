@@ -11,7 +11,8 @@
 //   path (fs_path): quad = where the coverage mask is; the paint as above, times the mask.
 //   mask in (fs_mask_in): quad = the layer; rect = where the mask is; p0.x = 1 for the part the
 //   mask leaves instead of the part it covers.
-//   border: p0 = widths (t r b l), p1..p4 = colours (t r b l), p5 = inner radii.
+//   border: p0 = widths (t r b l), p1 = packed f16x4 colours (top, right),
+//           p2 = packed f16x4 colours (bottom, left), p3 = inner radii.
 //   shadow: p0 = colour, p1 = (sigma, inset, 0, 0), p2 = element rect, p3 = element radii.
 
 struct PI {
@@ -23,9 +24,7 @@ struct PI {
     @location(4) p1: vec4<f32>,
     @location(5) p2: vec4<f32>,
     @location(6) p3: vec4<f32>,
-    @location(7) p4: vec4<f32>,
-    @location(8) p5: vec4<f32>,
-    @location(9) mt: vec4<u32>,
+    @location(7) mt: vec4<u32>,
 };
 
 struct PO {
@@ -36,9 +35,7 @@ struct PO {
     @location(3) @interpolate(flat) p1: vec4<f32>,
     @location(4) @interpolate(flat) p2: vec4<f32>,
     @location(5) @interpolate(flat) p3: vec4<f32>,
-    @location(6) @interpolate(flat) p4: vec4<f32>,
-    @location(7) @interpolate(flat) p5: vec4<f32>,
-    @location(8) @interpolate(flat) mt: vec4<u32>,
+    @location(6) @interpolate(flat) mt: vec4<u32>,
 };
 
 @vertex fn vs_prim(in: PI) -> PO {
@@ -53,8 +50,6 @@ struct PO {
     o.p1 = in.p1;
     o.p2 = in.p2;
     o.p3 = in.p3;
-    o.p4 = in.p4;
-    o.p5 = in.p5;
     o.mt = in.mt;
     return o;
 }
@@ -139,7 +134,7 @@ fn border_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
     var inner = 0.0;
     if iw > 0.0 && ih > 0.0 {
         let ictr = in.rect.xy + vec2<f32>(l + iw * 0.5, t + ih * 0.5);
-        inner = cov_of(sd_rrect(p - ictr, vec2<f32>(iw, ih) * 0.5, in.p5));
+        inner = cov_of(sd_rrect(p - ictr, vec2<f32>(iw, ih) * 0.5, in.p3));
     }
     var ring = outer * (1.0 - inner);
 
@@ -154,10 +149,14 @@ fn border_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
     if dr < m { m = dr; side = 1u; }
     if db < m { m = db; side = 2u; }
     if dl < m { m = dl; side = 3u; }
-    var col = in.p1;
-    if side == 1u { col = in.p2; }
-    if side == 2u { col = in.p3; }
-    if side == 3u { col = in.p4; }
+    var packed = in.p1.xy;
+    if side == 1u { packed = in.p1.zw; }
+    if side == 2u { packed = in.p2.xy; }
+    if side == 3u { packed = in.p2.zw; }
+    let col = vec4<f32>(
+        unpack2x16float(bitcast<u32>(packed.x)),
+        unpack2x16float(bitcast<u32>(packed.y)),
+    );
 
     if in.mt.z != 0u {
         // Dashes and dots run along the perimeter (rounded corners are approximated by the box edges).

@@ -1325,3 +1325,84 @@ fn what_a_mark_conceals_is_copied_as_its_payload() {
     b.select_all();
     assert_eq!(b.copy().unwrap(), "U12 says hi");
 }
+
+#[test]
+fn multi_caret_inserts_deletes_moves_and_undoes_atomically() {
+    let mut b = EditBuffer::new("foo bar foo baz foo", true);
+    b.set_selection(0, 3);
+    assert!(b.add_next_occurrence());
+    assert!(b.add_next_occurrence());
+    assert!(!b.add_next_occurrence(), "no fourth occurrence");
+    assert!(b.has_multi_caret());
+    assert_eq!(b.cursors().len(), 3);
+    assert_eq!(b.copy().as_deref(), Some("foo\nfoo\nfoo"));
+
+    // Replace all 3 occurrences simultaneously in one undo step.
+    b.insert("qux", 0.0);
+    assert_eq!(b.text(), "qux bar qux baz qux");
+    assert_eq!(b.cursors().len(), 3);
+
+    // Move all carets left and delete backward simultaneously.
+    b.move_caret(Motion::Left, false, None);
+    b.delete_backward(Unit::Grapheme, None);
+    assert_eq!(b.text(), "qx bar qx baz qx");
+
+    // One undo restores the deleted character at all 3 carets.
+    assert!(b.undo());
+    assert_eq!(b.text(), "qux bar qux baz qux");
+    assert_eq!(b.cursors().len(), 3);
+
+    // Second undo restores all 3 original "foo" selections.
+    assert!(b.undo());
+    assert_eq!(b.text(), "foo bar foo baz foo");
+    assert_eq!(b.cursors().len(), 3);
+    assert_eq!(b.copy().as_deref(), Some("foo\nfoo\nfoo"));
+
+    // Redo reapplies cleanly; clear_extra_carets collapses to primary.
+    assert!(b.redo());
+    assert_eq!(b.text(), "qux bar qux baz qux");
+    b.clear_extra_carets();
+    assert!(!b.has_multi_caret());
+    assert_eq!(b.cursors().len(), 1);
+}
+
+#[test]
+fn multi_caret_merges_colliding_carets_on_motion() {
+    let mut b = EditBuffer::new("ab", false);
+    b.set_selection(0, 0);
+    b.add_caret(1);
+    assert_eq!(b.cursors().len(), 2);
+    b.move_caret(Motion::Left, false, None);
+    assert_eq!(b.cursors().len(), 1);
+    assert!(!b.has_multi_caret());
+}
+
+#[test]
+fn atomic_inline_pills_display_skip_copy_delete_and_undo() {
+    let mut b = EditBuffer::new("Send to ", false);
+    b.insert_pill("@Ada", "user:ada", 0.0);
+    b.insert(" now", 1.5);
+    assert_eq!(b.display_text(), "Send to @Ada now");
+    assert_eq!(b.pills().count(), 1);
+    assert_eq!(b.pills().next().unwrap().payload, "user:ada");
+
+    // Copy over the pill yields its payload.
+    b.select_all();
+    assert_eq!(b.copy().as_deref(), Some("Send to user:ada now"));
+
+    // Moving left across the pill skips it atomically, and backspace removes it whole.
+    b.set_selection(b.text().len(), b.text().len());
+    for _ in 0..4 {
+        b.move_caret(Motion::Left, false, None);
+    }
+    let after_pill = b.head();
+    b.delete_backward(Unit::Grapheme, None);
+    assert!(b.head() < after_pill);
+    assert_eq!(b.display_text(), "Send to  now");
+    assert_eq!(b.pills().count(), 0);
+
+    // Undo restores the pill intact.
+    assert!(b.undo());
+    assert_eq!(b.display_text(), "Send to @Ada now");
+    assert_eq!(b.pills().count(), 1);
+}

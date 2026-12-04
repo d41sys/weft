@@ -523,13 +523,15 @@ pub fn rtf_to_text(rtf: &str) -> String {
                         let hex = rtf
                             .get(i + 1..i + 3)
                             .and_then(|h| u8::from_str_radix(h, 16).ok());
-                        i = (i + 3).min(b.len());
                         if let Some(v) = hex {
+                            i += 3;
                             let ch = match v {
                                 0x80..=0x9f => CP1252[usize::from(v - 0x80)],
                                 v => char::from(v),
                             };
                             rtf_char(&mut out, cur.skip, &mut pass, ch);
+                        } else {
+                            i += 1;
                         }
                     }
                     b'*' => {
@@ -614,7 +616,9 @@ pub fn rtf_to_text(rtf: &str) -> String {
                             }
                         }
                     }
-                    _ => i += 1,
+                    _ => {
+                        i += rtf[i..].chars().next().map_or(1, char::len_utf8);
+                    }
                 }
             }
             b'\n' | b'\r' => i += 1,

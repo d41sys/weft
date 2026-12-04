@@ -31,7 +31,7 @@ block2.workspace = true
 objc2.workspace = true
 objc2-app-kit = { workspace = true, features = ["std", "NSAccessibility", "NSApplication", "NSButton", "NSCell", "NSControl", "NSDockTile", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSScreen", "NSSpellChecker", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace", "NSColor", "NSColorSpace", "NSGraphics", "objc2-core-foundation"] }
 objc2-foundation = { workspace = true, features = ["std", "block2", "NSString", "NSRange", "NSGeometry", "NSArray", "NSData", "NSBundle", "NSDictionary", "NSError", "NSSet", "NSURL", "NSNotification", "NSObject", "NSEnumerator", "NSValue", "NSDate", "NSOperation", "NSThread", "NSAttributedString", "NSLocale", "NSUserDefaults", "objc2-core-foundation"] }
-objc2-metal = { workspace = true, features = ["std", "MTLDevice", "MTLTexture", "MTLPixelFormat", "MTLResource"] }
+objc2-metal = { workspace = true, features = ["std", "MTLDevice", "MTLTexture", "MTLPixelFormat", "MTLResource", "MTLBuffer", "MTLCommandQueue", "MTLCommandBuffer", "MTLCommandEncoder", "MTLRenderCommandEncoder", "MTLRenderPass", "MTLRenderPipeline", "MTLLibrary", "MTLTypes"] }
 objc2-av-foundation = { workspace = true, optional = true, features = ["std", "AVAsset", "AVMediaFormat", "AVMediaSelection", "AVMediaSelectionGroup", "AVPlayer", "AVPlayerItem", "AVPlayerItemOutput", "AVCaptureDevice", "block2", "dispatch2", "objc2-core-media", "objc2-core-video", "objc2-core-foundation"] }
 objc2-avf-audio = { workspace = true, optional = true, features = ["std", "AVAudioPlayer", "AVAudioRecorder", "AVAudioSettings"] }
 objc2-core-media = { workspace = true, optional = true, features = ["std", "CMTime"] }

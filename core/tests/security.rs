@@ -278,3 +278,86 @@ fn secret_field_never_leaks_to_tree_a11y_trace_or_clipboard() {
         "secret leaked into frame trace: {trace_text}"
     );
 }
+
+// ---- Deterministic adversarial fuzz-corpus smoke test ----
+
+fn next_rand(state: &mut u64) -> u64 {
+    let mut x = *state;
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    *state = x;
+    x
+}
+
+fn mutate_bytes(seed: &[u8], rng: &mut u64) -> Vec<u8> {
+    let mut buf = seed.to_vec();
+    let ops = (next_rand(rng) % 8) + 1;
+    for _ in 0..ops {
+        let kind = next_rand(rng) % 4;
+        match kind {
+            0 if !buf.is_empty() => {
+                let i = (next_rand(rng) as usize) % buf.len();
+                buf[i] ^= (next_rand(rng) & 0xff) as u8;
+            }
+            1 if buf.len() < 4096 => {
+                let i = (next_rand(rng) as usize) % (buf.len() + 1);
+                buf.insert(i, (next_rand(rng) & 0xff) as u8);
+            }
+            2 if buf.len() > 2 => {
+                let i = (next_rand(rng) as usize) % buf.len();
+                buf.remove(i);
+            }
+            _ => {
+                let n = ((next_rand(rng) % 32) + 1) as usize;
+                let b = (next_rand(rng) & 0xff) as u8;
+                let max_add = 4096usize.saturating_sub(buf.len());
+                buf.extend(std::iter::repeat_n(b, n.min(max_add)));
+            }
+        }
+    }
+    buf
+}
+
+#[test]
+fn adversarial_fuzz_corpus_never_panics_for_images_svg_and_clipboard() {
+    let mut rng = 0x5745_4654_F022_0001u64;
+
+    let image_seeds: &[&[u8]] = &[
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00",
+        b"\xff\xd8\xff\xc0\x00\x11\x08\x00\x10\x00\x10\x03\x01\x11\x00\xff\xd9",
+        b"GIF89a\x02\x00\x02\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x00\x00\x00\x00\x00;",
+        b"RIFF\x18\x00\x00\x00WEBPVP8X\n\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
+        b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic",
+    ];
+    for i in 0..256 {
+        let raw = mutate_bytes(image_seeds[i % image_seeds.len()], &mut rng);
+        let _ = Picture::validate_bytes(&raw);
+    }
+
+    let svg_seeds = [
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0 L24 24"/></svg>"#,
+        r##"<svg viewBox="0 0 100 100"><defs><g id="a"><use href="#a"/></g></defs><use href="#a"/></svg>"##,
+        r#"<!DOCTYPE svg><svg><text>&amp;&#x41;</text></svg>"#,
+    ];
+    for i in 0..128 {
+        let raw = mutate_bytes(svg_seeds[i % svg_seeds.len()].as_bytes(), &mut rng);
+        let s = String::from_utf8_lossy(&raw);
+        if let Ok(icon) = Icon::from_svg("fuzz", &s) {
+            let _ = icon.rasterize(16, 16);
+        }
+    }
+
+    let clip_seeds = [
+        "<p>Hello <b>world</b>&nbsp;&#x1f600;<script>alert(1)</script></p>",
+        r"{\rtf1\ansi\deff0 {\fonttbl {\f0 Times;}} \f0\fs24 Hello {\b world} \'e9 \u8364?}",
+        "<div><div><table><tr><td>a</td></tr></table></div>",
+        r"{\rtf1{\*\destination {\u-10000\bin999999}}}",
+    ];
+    for i in 0..256 {
+        let raw = mutate_bytes(clip_seeds[i % clip_seeds.len()].as_bytes(), &mut rng);
+        let s = String::from_utf8_lossy(&raw);
+        let _ = weft_platform::html_to_text(&s);
+        let _ = weft_platform::rtf_to_text(&s);
+    }
+}

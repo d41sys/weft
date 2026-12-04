@@ -206,9 +206,13 @@ pub use themefile::ThemeFileError;
 pub use trace::OverBudget;
 pub use vector::path;
 pub use weft_base::{BlendMode, Color, Direction, Point, Rect, Size, TextAlign};
+pub use weft_edit::Cursor as EditCursor;
 pub use weft_edit::Mark;
 pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
+#[cfg(not(target_family = "wasm"))]
+pub use weft_platform::OffscreenRenderer;
+pub use weft_platform::metal;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
     Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions,

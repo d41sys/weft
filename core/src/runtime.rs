@@ -401,6 +401,13 @@ impl<S> Runtime<S> {
         self.core.frame()
     }
 
+    /// Computes the current frame and returns both its display list and the font system for
+    /// callers driving an external or offscreen GPU renderer directly.
+    #[inline(always)]
+    pub fn parts(&mut self) -> (&DisplayList, &mut FontSystem) {
+        self.core.parts()
+    }
+
     /// Last window information reported by the host.
     ///
     /// Inherent forwarder so `rt.window_info()` resolves here even when `weft_platform::Scene` is in scope.

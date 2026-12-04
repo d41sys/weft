@@ -29,11 +29,21 @@ fn parses_all_subcommands_and_flags() {
         })
     );
     assert_eq!(
-        parse_args(["dev", "--example", "hello", "--once", "--", "--dark"]),
+        parse_args([
+            "dev",
+            "--example",
+            "hello",
+            "--theme",
+            "look.theme",
+            "--once",
+            "--",
+            "--dark"
+        ]),
         Ok(Cmd::Dev {
             bin: None,
             example: Some("hello".into()),
             manifest_path: None,
+            theme: Some(PathBuf::from("look.theme")),
             once: true,
             extra: vec!["--dark".into()],
         })
