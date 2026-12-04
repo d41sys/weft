@@ -25,9 +25,12 @@ pub enum ButtonVariant {
 /// How big a button is: its height, its text and its room round it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonSize {
+    /// Compact 28px height.
     Small,
+    /// Standard 36px height.
     #[default]
     Medium,
+    /// Prominent 44px height.
     Large,
 }
 
@@ -199,11 +202,13 @@ impl<S: 'static> Button<S> {
         }
     }
 
+    /// Sets the visual style variant.
     pub fn variant(mut self, variant: ButtonVariant) -> Self {
         self.parts.variant = variant;
         self
     }
 
+    /// Sets the button size.
     pub fn size(mut self, size: ButtonSize) -> Self {
         self.parts.size = size;
         self
@@ -227,16 +232,19 @@ impl<S: 'static> Button<S> {
         self
     }
 
+    /// Disables pointer and keyboard interaction when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.parts.disabled = disabled;
         self
     }
 
+    /// Sets the press handler.
     pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.parts.on_press = Some(Rc::new(f));
         self
     }
 
+    /// Builds the button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let (b, skin) = self.parts.frame(cx);
@@ -264,6 +272,7 @@ pub struct IconButton<S> {
 }
 
 impl<S: 'static> IconButton<S> {
+    /// Creates an icon button with accessible `label` and `glyph`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>, glyph: Builtin) -> IconButton<S> {
         let mut parts = Parts::new(key.into(), label.into());
         parts.variant = ButtonVariant::Ghost;
@@ -276,31 +285,37 @@ impl<S: 'static> IconButton<S> {
         self
     }
 
+    /// Sets the button size.
     pub fn size(mut self, size: ButtonSize) -> Self {
         self.parts.size = size;
         self
     }
 
+    /// Uses the danger colour in place of the accent when `true`.
     pub fn danger(mut self, danger: bool) -> Self {
         self.parts.danger = danger;
         self
     }
 
+    /// Shows a spinner and suppresses presses while `true`.
     pub fn loading(mut self, loading: bool) -> Self {
         self.parts.loading = loading;
         self
     }
 
+    /// Disables interaction when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.parts.disabled = disabled;
         self
     }
 
+    /// Sets the press handler.
     pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.parts.on_press = Some(Rc::new(f));
         self
     }
 
+    /// Builds the icon button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let (b, skin) = self.parts.frame(cx);
         let side = self.parts.size.height();

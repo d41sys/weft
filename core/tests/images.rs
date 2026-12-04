@@ -4,7 +4,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use weft::{Cx, El, ImageFit, Picture, PictureState, RgbaImage, Runtime, col, el, image, text};
+use weft_core::{
+    Cx, El, ImageFit, Picture, PictureState, RgbaImage, Runtime, col, el, image, text,
+};
 use weft_gfx::{Cmd, ImageData, encode_png};
 
 const WAIT: Duration = Duration::from_secs(10);
@@ -54,7 +56,7 @@ fn app(picture: Picture, size: Option<(f32, f32)>, fit: ImageFit) -> Runtime<App
     Runtime::new(App { picture, fit, size }, view, (300.0, 300.0), 1.0, false)
 }
 
-fn images(rt: &mut Runtime<App>) -> Vec<(weft::Rect, Arc<ImageData>)> {
+fn images(rt: &mut Runtime<App>) -> Vec<(weft_core::Rect, Arc<ImageData>)> {
     rt.frame()
         .cmds
         .iter()

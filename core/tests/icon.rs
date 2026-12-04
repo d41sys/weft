@@ -1,6 +1,6 @@
 //! Icons: drawn at the exact device size on the pixel grid, tinted when drawn, kept by size.
 
-use weft::{Builtin, Color, Cx, El, Icon, Runtime, col, el, icon, row, text};
+use weft_core::{Builtin, Color, Cx, El, Icon, Runtime, col, el, icon, row, text};
 use weft_gfx::{Cmd, DisplayList, ImageData};
 
 /// One column of 1 unit at x = 10 in a 24 unit square: on the grid at every whole scale.

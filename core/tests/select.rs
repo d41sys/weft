@@ -2,7 +2,9 @@
 //! lands on the clipboard, across paragraphs and across the rows of a long list, rows that are not
 //! built included.
 
-use weft::{Align, CopySep, Cx, El, KeyEvent, Mods, Runtime, col, list, row, text, text_field};
+use weft_core::{
+    Align, CopySep, Cx, El, KeyEvent, Mods, Runtime, col, list, row, text, text_field,
+};
 use weft_gfx::{Cmd, Paint};
 
 struct Ui {
@@ -480,7 +482,7 @@ fn feed(s: &Feed, _: &Cx) -> El<Feed> {
         .h(400.0)
         .selectable()
         .child(
-            weft::el()
+            weft_core::el()
                 .key("prepend")
                 .size(10.0, 10.0)
                 .on_press(|s: &mut Feed| {

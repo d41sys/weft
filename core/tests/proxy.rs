@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use weft::{Cx, El, Runtime, col, text};
+use weft_core::{Cx, El, Runtime, col, text};
 use weft_platform::Scene;
 
 #[derive(Default)]

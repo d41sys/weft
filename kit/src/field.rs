@@ -17,6 +17,7 @@ pub struct Field<S> {
 }
 
 impl<S: 'static> Field<S> {
+    /// Creates a labelled field wrapping `control`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>, control: El<S>) -> Field<S> {
         Field {
             key: key.into(),
@@ -28,6 +29,7 @@ impl<S: 'static> Field<S> {
         }
     }
 
+    /// Sets helper text displayed beneath the control when there is no error.
     pub fn help(mut self, help: impl Into<String>) -> Self {
         self.help = Some(help.into());
         self
@@ -45,6 +47,7 @@ impl<S: 'static> Field<S> {
         self
     }
 
+    /// Builds the labelled field element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

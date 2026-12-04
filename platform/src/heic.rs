@@ -6,8 +6,11 @@
 /// A decoded still HEIC frame: original upright dimensions, decoded bitmap dimensions, and
 /// premultiplied sRGB RGBA8 pixels.
 pub struct DecodedHeic {
+    /// Original upright image dimensions in pixels `(width, height)`.
     pub natural_size: (u32, u32),
+    /// Decoded bitmap dimensions in pixels `(width, height)`.
     pub bitmap_size: (u32, u32),
+    /// Premultiplied sRGB RGBA8 pixel data.
     pub rgba: Vec<u8>,
 }
 

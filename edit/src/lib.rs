@@ -18,36 +18,54 @@ use unicode_segmentation::{GraphemeCursor, UnicodeSegmentation};
 /// Where the caret goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Motion {
+    /// One grapheme backward in logical order.
     Left,
+    /// One grapheme forward in logical order.
     Right,
+    /// One word backward in logical order.
     WordLeft,
+    /// One word forward in logical order.
     WordRight,
+    /// Start of the current visual line (or paragraph without `LineNav`).
     LineStart,
+    /// End of the current visual line (or paragraph without `LineNav`).
     LineEnd,
+    /// One line up, preserving the goal column or x position.
     Up,
+    /// One line down, preserving the goal column or x position.
     Down,
+    /// Start of the document.
     DocStart,
+    /// End of the document.
     DocEnd,
+    /// One page up.
     PageUp,
+    /// One page down.
     PageDown,
-    /// One place to the left or right on the screen: in a right-to-left run that is the next or
-    /// previous grapheme. Needs `LineNav::visual_step`; without a `nav` it is `Left` or `Right`.
+    /// One place to the left on the screen: in a right-to-left run that is the next
+    /// grapheme. Needs `LineNav::visual_step`; without a `nav` it is `Left`.
     VisualLeft,
+    /// One place to the right on the screen: in a right-to-left run that is the previous
+    /// grapheme. Needs `LineNav::visual_step`; without a `nav` it is `Right`.
     VisualRight,
-    /// The word to the left or right on the screen, as the paragraph the caret is in reads:
+    /// The word to the left on the screen, as the paragraph the caret is in reads:
     /// in a right-to-left paragraph the left word is the next one.
     VisualWordLeft,
+    /// The word to the right on the screen, as the paragraph the caret is in reads:
+    /// in a right-to-left paragraph the right word is the previous one.
     VisualWordRight,
-    /// The left or right end of the line on the screen: the end or the start of a line of a
-    /// right-to-left paragraph.
+    /// The left end of the line on the screen: the end of a line in a right-to-left paragraph.
     LineLeft,
+    /// The right end of the line on the screen: the start of a line in a right-to-left paragraph.
     LineRight,
 }
 
 /// What a delete removes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Unit {
+    /// A single grapheme cluster.
     Grapheme,
+    /// A word boundary step.
     Word,
     /// To the start (backward) or end (forward) of the visual line.
     Line,
@@ -55,6 +73,7 @@ pub enum Unit {
 
 /// Visual line navigation, supplied by whoever laid out the text.
 pub trait LineNav {
+    /// Total number of visual lines.
     fn line_count(&self) -> usize;
     /// Line holding byte `offset`.
     fn line_of(&self, offset: usize) -> usize;
@@ -85,6 +104,7 @@ pub trait LineNav {
 /// edit replaces part of it. The marks of a buffer do not overlap.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Mark {
+    /// Byte range in `EditBuffer::text()` covered by this mark.
     pub range: Range<usize>,
     /// What the app calls it (`"mention"`, `"file"`); the buffer does not look at it.
     pub kind: String,
@@ -103,6 +123,7 @@ impl Mark {
     /// The kind of a link: pressing it opens its payload, the address.
     pub const LINK: &'static str = "link";
 
+    /// Creates a mark covering `range` with the given `kind` and copy `payload`.
     pub fn new(range: Range<usize>, kind: impl Into<String>, payload: impl Into<String>) -> Mark {
         Mark {
             range,
@@ -118,6 +139,7 @@ impl Mark {
         Mark::new(range, Mark::LINK, url)
     }
 
+    /// Returns `true` if this mark is a link (`kind == Mark::LINK`).
     pub fn is_link(&self) -> bool {
         self.kind == Mark::LINK
     }
@@ -304,10 +326,12 @@ impl EditBuffer {
         buf
     }
 
+    /// Current text content of the buffer.
     pub fn text(&self) -> &str {
         &self.text
     }
 
+    /// Returns `true` if newlines are preserved rather than replaced with spaces.
     pub fn is_multiline(&self) -> bool {
         self.multiline
     }
@@ -332,6 +356,7 @@ impl EditBuffer {
         }
     }
 
+    /// Returns `true` if the buffer is in secure (password) mode.
     pub fn is_secure(&self) -> bool {
         self.secure
     }
@@ -360,6 +385,7 @@ impl EditBuffer {
         self.anchor.min(self.head)..self.anchor.max(self.head)
     }
 
+    /// The stationary end of the selection.
     pub fn anchor(&self) -> usize {
         self.anchor
     }
@@ -369,6 +395,7 @@ impl EditBuffer {
         self.head
     }
 
+    /// Sets the selection anchor and head, snapping to grapheme and mark boundaries.
     pub fn set_selection(&mut self, anchor: usize, head: usize) {
         let (anchor, head) = (self.snap_grapheme(anchor), self.snap_grapheme(head));
         let (anchor, head) = if self.marks.is_empty() {
@@ -384,6 +411,7 @@ impl EditBuffer {
         self.place(anchor, head);
     }
 
+    /// Selects the entire text.
     pub fn select_all(&mut self) {
         self.place(0, self.text.len());
     }
@@ -865,20 +893,24 @@ impl EditBuffer {
         (!self.secure && !sel.is_empty()).then(|| self.text_for_copy(sel))
     }
 
+    /// Copies and deletes the selected text; returns `None` if nothing is selected or secure.
     pub fn cut(&mut self) -> Option<String> {
         let copied = self.copy()?;
         self.replace(self.selection(), "", false, self.last_edit);
         Some(copied)
     }
 
+    /// Returns `true` if there is an edit to undo.
     pub fn can_undo(&self) -> bool {
         !self.undo.is_empty()
     }
 
+    /// Returns `true` if there is an edit to redo.
     pub fn can_redo(&self) -> bool {
         !self.redo.is_empty()
     }
 
+    /// Reverts the most recent edit, returning `true` if anything was undone.
     pub fn undo(&mut self) -> bool {
         let Some(edit) = self.undo.pop_back() else {
             return false;
@@ -891,6 +923,7 @@ impl EditBuffer {
         true
     }
 
+    /// Reapplies the most recently undone edit, returning `true` if anything was redone.
     pub fn redo(&mut self) -> bool {
         let Some(edit) = self.redo.pop() else {
             return false;
@@ -940,6 +973,7 @@ impl EditBuffer {
         });
     }
 
+    /// Ends any active IME composition without modifying `text()`.
     pub fn clear_preedit(&mut self) {
         self.preedit = None;
     }

@@ -102,6 +102,28 @@ pub fn accent_from_portal(rgb: (f64, f64, f64)) -> Option<[u8; 3]> {
     Some([byte(rgb.0), byte(rgb.1), byte(rgb.2)])
 }
 
+/// Maps a macOS / iOS Dynamic Type content size category name (for example
+/// `UICTContentSizeCategoryAccessibilityLarge` or `UICTContentSizeCategoryExtraLarge`) to a
+/// text scale multiplier.
+pub fn text_scale_from_content_size(category: &str) -> Option<f32> {
+    let scale = match category {
+        "UICTContentSizeCategoryXS" => 0.85,
+        "UICTContentSizeCategoryS" => 0.9,
+        "UICTContentSizeCategoryM" => 0.95,
+        "UICTContentSizeCategoryL" => 1.0,
+        "UICTContentSizeCategoryXL" => 1.12,
+        "UICTContentSizeCategoryXXL" => 1.24,
+        "UICTContentSizeCategoryXXXL" => 1.35,
+        "UICTContentSizeCategoryAccessibilityM" => 1.5,
+        "UICTContentSizeCategoryAccessibilityL" => 1.65,
+        "UICTContentSizeCategoryAccessibilityXL" => 1.8,
+        "UICTContentSizeCategoryAccessibilityXXL" => 2.0,
+        "UICTContentSizeCategoryAccessibilityXXXL" => 2.2,
+        _ => return None,
+    };
+    Some(scale)
+}
+
 /// A double click time in milliseconds as seconds, `None` when it is not a time.
 pub fn seconds_from_millis(ms: f64) -> Option<f32> {
     (ms.is_finite() && ms > 0.0).then(|| (ms / 1000.0) as f32)
@@ -125,7 +147,7 @@ pub fn watch(changed: Changed) {
 #[cfg(target_os = "macos")]
 mod imp {
     use objc2_app_kit::{NSColor, NSColorSpace, NSDisplayGamut, NSEvent, NSScreen, NSWorkspace};
-    use objc2_foundation::MainThreadMarker;
+    use objc2_foundation::{MainThreadMarker, NSString, NSUserDefaults};
 
     use super::{Changed, SystemSettings};
 
@@ -144,7 +166,12 @@ mod imp {
         let wide_color = MainThreadMarker::new()
             .and_then(NSScreen::mainScreen)
             .is_some_and(|s| s.canRepresentDisplayGamut(NSDisplayGamut::P3));
+        let text_scale = NSUserDefaults::standardUserDefaults()
+            .stringForKey(&NSString::from_str("ApplePreferredContentSizeCategoryName"))
+            .and_then(|s| super::text_scale_from_content_size(&s.to_string()))
+            .unwrap_or(1.0);
         SystemSettings {
+            text_scale,
             more_contrast: workspace.accessibilityDisplayShouldIncreaseContrast(),
             reduce_transparency: workspace.accessibilityDisplayShouldReduceTransparency(),
             accent,
@@ -421,5 +448,15 @@ mod tests {
         assert_eq!(small.text_scale, TEXT_SCALE_RANGE.0);
         assert_eq!(seconds_from_millis(400.0), Some(0.4));
         assert_eq!(seconds_from_millis(-1.0), None);
+    }
+
+    #[test]
+    fn apple_content_size_categories_map_monotonically_to_text_scale() {
+        let xs = text_scale_from_content_size("UICTContentSizeCategoryXS").unwrap();
+        let l = text_scale_from_content_size("UICTContentSizeCategoryL").unwrap();
+        let xl = text_scale_from_content_size("UICTContentSizeCategoryXL").unwrap();
+        let ax = text_scale_from_content_size("UICTContentSizeCategoryAccessibilityXL").unwrap();
+        assert!(xs < l && (l - 1.0).abs() < f32::EPSILON && l < xl && xl < ax);
+        assert_eq!(text_scale_from_content_size("UnknownCategory"), None);
     }
 }

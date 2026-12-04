@@ -333,17 +333,34 @@ fn material_fill(theme: &Theme, material: weft_platform::Material) -> Color {
     }
 }
 
+pub(crate) struct PaintFrame<'a> {
+    pub(crate) size: Size,
+    pub(crate) scale: f32,
+    pub(crate) theme: &'a Theme,
+    pub(crate) ring: Option<usize>,
+    pub(crate) focus: Option<usize>,
+    pub(crate) backdrop: Backdrop,
+}
+
+struct PaintResources<'a> {
+    icons: &'a mut IconCache,
+    stats: &'a mut Stats,
+}
+
 pub(crate) fn display_list(
     nodes: &mut [Node],
-    size: Size,
-    scale: f32,
-    theme: &Theme,
-    ring: Option<usize>,
-    focus: Option<usize>,
-    backdrop: Backdrop,
+    frame: PaintFrame<'_>,
     icons: &mut IconCache,
     stats: &mut Stats,
 ) -> DisplayList {
+    let PaintFrame {
+        size,
+        scale,
+        theme,
+        ring,
+        focus,
+        backdrop,
+    } = frame;
     let dark = theme.scheme.is_dark();
     if let Some(r) = ring {
         keep::invalidate_paint(nodes, r);
@@ -362,6 +379,7 @@ pub(crate) fn display_list(
         env_hash: env_hash(theme, scale, backdrop),
     };
     let mut cmds = Vec::new();
+    let mut res = PaintResources { icons, stats };
     let mut clear = paper(dark);
     if let Some(material) = backdrop.window {
         if backdrop.system {
@@ -372,19 +390,19 @@ pub(crate) fn display_list(
         }
     }
     if !nodes.is_empty() {
-        node(nodes, 0, &ctx, false, (0.0, 0.0), icons, stats, &mut cmds);
+        node(nodes, 0, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
         // The overlays are drawn over all of it, where they are in the window and not where they
         // were written, the one later in the tree over the one before it.
         for i in 1..nodes.len() {
             if nodes[i].props.overlay.is_some() {
-                node(nodes, i, &ctx, false, (0.0, 0.0), icons, stats, &mut cmds);
+                node(nodes, i, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
             }
         }
         // What the pointer holds is over all of it, where the pointer has it.
         for i in 1..nodes.len() {
             if nodes[i].lift.is_some() && !nodes[i].leaving {
                 let off = carried_around(nodes, i);
-                node(nodes, i, &ctx, false, off, icons, stats, &mut cmds);
+                node(nodes, i, &ctx, false, off, &mut res, &mut cmds);
             }
         }
     }
@@ -615,8 +633,7 @@ fn node(
     ctx: &Ctx,
     disabled: bool,
     off: (f64, f64),
-    icons: &mut IconCache,
-    stats: &mut Stats,
+    res: &mut PaintResources<'_>,
     cmds: &mut Vec<Cmd>,
 ) -> bool {
     let mut dynamic = {
@@ -651,13 +668,13 @@ fn node(
         {
             if cache.off == off {
                 cmds.extend_from_slice(&cache.cmds);
-                stats.paint_reused += 1;
+                res.stats.paint_reused += 1;
                 return false;
             } else if !cache.has_layer {
                 let dx = (off.0 - cache.off.0) as f32;
                 let dy = (off.1 - cache.off.1) as f32;
                 push_translated(&cache.cmds, dx, dy, cmds);
-                stats.paint_reused += 1;
+                res.stats.paint_reused += 1;
                 return false;
             }
         }
@@ -818,7 +835,7 @@ fn node(
             rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
-        icon::draw(paint, inner, look.text, n.rtl, ctx.scale, icons, cmds);
+        icon::draw(paint, inner, look.text, n.rtl, ctx.scale, res.icons, cmds);
     }
     if let Some(spec) = p.path.as_deref() {
         let inner = Rect::new(
@@ -950,7 +967,7 @@ fn node(
             dynamic = true;
             continue;
         }
-        dynamic |= node(nodes, c, ctx, child_disabled, inner, icons, stats, cmds);
+        dynamic |= node(nodes, c, ctx, child_disabled, inner, res, cmds);
     }
     if has_scroll && let Some(sc) = &nodes[i].scroll {
         bars(

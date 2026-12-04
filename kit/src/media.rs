@@ -20,15 +20,21 @@ const VOLUME_KEY: f64 = 0.05;
 /// says for the buttons and the sliders.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MediaLabels {
+    /// Accessible label for the play button.
     pub play: String,
+    /// Accessible label for the pause button.
     pub pause: String,
     /// The name of the scrubber.
     pub seek: String,
+    /// Accessible label for the mute button.
     pub mute: String,
+    /// Accessible label for the unmute button.
     pub unmute: String,
     /// The name of the volume slider.
     pub volume: String,
+    /// Accessible label for entering full-window mode.
     pub full_window: String,
+    /// Accessible label for exiting full-window mode.
     pub exit_full_window: String,
     /// What the video is called for a tool, when the controls are given the stage to hold.
     pub video: String,
@@ -39,7 +45,10 @@ pub struct MediaLabels {
 pub enum MediaEvent {
     /// The pointer took hold of the scrubber; `resume` is whether the video was playing, so that
     /// it plays on when the pointer lets go.
-    ScrubBegin { resume: bool },
+    ScrubBegin {
+        /// Whether playback was active when scrubbing started.
+        resume: bool,
+    },
     /// The scrubber is at this many seconds.
     Scrub(f64),
     /// The pointer let go of the scrubber.
@@ -65,6 +74,7 @@ impl Default for MediaModel {
 }
 
 impl MediaModel {
+    /// Creates a new media controls model in its default non-scrubbing, windowed state.
     pub fn new() -> MediaModel {
         MediaModel {
             scrub: SliderModel::new(0.0),
@@ -88,6 +98,7 @@ impl MediaModel {
         self.scrub.is_dragging()
     }
 
+    /// Updates the model state from a media control event.
     pub fn apply(&mut self, ev: MediaEvent) {
         match ev {
             MediaEvent::ScrubBegin { resume } => {
@@ -126,10 +137,11 @@ pub struct MediaControls<S> {
     labels: MediaLabels,
     get: Model<S>,
     model: MediaModel,
-    on_event: Option<Rc<dyn Fn(&mut S, &mut Act, MediaEvent)>>,
+    on_event: Option<crate::look::Handler<S, MediaEvent>>,
 }
 
 impl<S: 'static> MediaControls<S> {
+    /// Creates media playback controls bound to `video`, its `state`, and `model`.
     pub fn new(
         key: impl Into<Key>,
         video: &Video,
@@ -409,7 +421,7 @@ fn full_window<S: 'static>(
     s: &mut S,
     a: &mut Act,
     get: Model<S>,
-    emit: &Option<Rc<dyn Fn(&mut S, &mut Act, MediaEvent)>>,
+    emit: &Option<crate::look::Handler<S, MediaEvent>>,
     on: bool,
 ) {
     let ev = MediaEvent::FullWindow(on);
@@ -464,6 +476,7 @@ pub struct LevelMeter {
 }
 
 impl LevelMeter {
+    /// Creates a level meter with the given key and accessible label.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> LevelMeter {
         LevelMeter {
             key: key.into(),
@@ -472,6 +485,7 @@ impl LevelMeter {
         }
     }
 
+    /// Sets the current audio level in `0.0..=1.0`.
     pub fn level(mut self, level: f32) -> Self {
         self.level = if level.is_finite() {
             level.clamp(0.0, 1.0)
@@ -481,6 +495,7 @@ impl LevelMeter {
         self
     }
 
+    /// Builds the level meter element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let tone = if self.level >= 0.9 {

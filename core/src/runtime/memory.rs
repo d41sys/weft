@@ -26,12 +26,13 @@ fn layout_bytes(l: &TextLayout) -> u64 {
 /// What the runtime holds, by owner (see the module). Sizes are bytes.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Memory {
-    /// Shaped layouts the elements keep: how many (one that several elements share counts
-    /// once), and an estimate of their bytes.
+    /// Number of unique shaped text layouts retained by elements.
     pub text_layouts: u64,
+    /// Estimated memory usage in bytes of retained shaped text layouts.
     pub text_bytes: u64,
-    /// Pictures decoded and kept, and the bytes of their pixels, mip levels and frames included.
+    /// Number of decoded pictures retained in memory.
     pub pictures: u64,
+    /// Memory usage in bytes of decoded pictures, including mip levels and frames.
     pub picture_bytes: u64,
     /// Elements in the kept tree.
     pub elements: u64,

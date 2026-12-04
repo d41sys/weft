@@ -21,14 +21,18 @@ pub const CLIPBOARD_FILES: usize = 1000;
 /// The kind of picture a `ClipboardImage` holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ImageFormat {
+    /// Portable Network Graphics image bytes.
     Png,
+    /// Tagged Image File Format image bytes.
     Tiff,
 }
 
 /// A picture, in the bytes of its file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ClipboardImage {
+    /// Encoding format of `data`.
     pub format: ImageFormat,
+    /// Raw encoded image file bytes.
     pub data: Vec<u8>,
 }
 

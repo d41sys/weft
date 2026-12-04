@@ -1,7 +1,7 @@
 //! Tooltips that wrap at a width and show on elements that are disabled.
 
 use serde_json::Value;
-use weft::{Cx, El, Runtime, col, el};
+use weft_core::{Cx, El, Runtime, col, el};
 
 const LONG: &str = "This button is off until a name has been typed into the field above it, \
                     and a name has to be at least three letters long to be accepted here.";
@@ -50,7 +50,7 @@ fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
 }
 
 /// Rests the pointer on the element and waits for its tooltip: its box.
-fn tip_of(rt: &mut Runtime<App>, key: &str) -> weft::Rect {
+fn tip_of(rt: &mut Runtime<App>, key: &str) -> weft_core::Rect {
     rt.pointer_move(480.0, 380.0);
     rt.advance(1.0);
     let r = rt.rect_of(key).unwrap();

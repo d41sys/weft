@@ -24,17 +24,26 @@ const FAVICON: f32 = 14.0;
 /// The small pictures that are shown before links, by the address of the link.
 pub(crate) type Favicons = HashMap<Rc<str>, Picture>;
 
+/// Handler invoked when a link is clicked.
+pub(crate) type LinkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+/// Handler invoked when the pointer enters or leaves a link.
+pub(crate) type LinkHoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Option<&LinkHover>)>;
+/// Handler invoked when a task checkbox is toggled.
+pub(crate) type TaskHandler<S> = Rc<dyn Fn(&mut S, &mut Act, TaskToggle)>;
+/// Resolver mapping a URL or path to a picture.
+pub(crate) type PictureResolver = Rc<dyn Fn(&str) -> Option<Picture>>;
+
 /// What a message's options say, shared by every block of it.
 pub(crate) struct Opts<S> {
     /// The key the message's elements are named after.
     pub key: String,
-    pub on_link: Option<Rc<dyn Fn(&mut S, &mut Act, &str)>>,
-    pub on_link_hover: Option<Rc<dyn Fn(&mut S, &mut Act, Option<&LinkHover>)>>,
-    pub on_task: Option<Rc<dyn Fn(&mut S, &mut Act, TaskToggle)>>,
+    pub on_link: Option<LinkHandler<S>>,
+    pub on_link_hover: Option<LinkHoverHandler<S>>,
+    pub on_task: Option<TaskHandler<S>>,
     /// Turns the address of a picture into the picture to show, or says no.
-    pub on_image: Option<Rc<dyn Fn(&str) -> Option<Picture>>>,
+    pub on_image: Option<PictureResolver>,
     /// Turns the address of a link into the small picture shown before its text, or says no.
-    pub on_favicon: Option<Rc<dyn Fn(&str) -> Option<Picture>>>,
+    pub on_favicon: Option<PictureResolver>,
     pub image_max_height: Option<f32>,
     pub wrap_code: bool,
     pub code_max_height: Option<f32>,

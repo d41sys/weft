@@ -31,8 +31,11 @@ use crate::el::{El, Key};
 /// What a copy puts between a text and the next one it also copies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CopySep {
+    /// Concatenate text with no separator.
     None,
+    /// Separate text with a single ASCII space.
     Space,
+    /// Separate text with a horizontal tab.
     Tab,
     /// A line break.
     Line,

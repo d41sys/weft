@@ -2,8 +2,10 @@
 //! and go, transforms that hit testing follows, and reduced motion. Time is `advance`.
 
 use serde_json::Value;
-use weft::motion::Motion;
-use weft::{Align, Color, Cx, El, Justify, Runtime, Scheme, Theme, Transition, col, el, row, text};
+use weft_core::motion::Motion;
+use weft_core::{
+    Align, Color, Cx, El, Justify, Runtime, Scheme, Theme, Transition, col, el, row, text,
+};
 use weft_gfx::{Cmd, Paint};
 
 const FRAME: f32 = 1.0 / 60.0;

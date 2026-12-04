@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use weft::motion::Motion;
-use weft::{Act, Align, Builtin, Color, ColorExt, Cursor, El, Role, Theme, icon, row, text};
+use weft::{Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Role, Theme, icon, row, text};
 
 use crate::choice::Tone;
 
@@ -30,6 +30,38 @@ pub(crate) fn held(t: &Theme) -> Color {
 /// How a colour or a place changes: over the theme's quick time (reduced motion shortens it).
 pub(crate) fn quick(t: &Theme) -> Motion {
     Motion::ease(t.motion.fast)
+}
+
+/// Interruptible snappy spring for interactive controls (toggles, tabs, segments, sliders).
+pub(crate) fn snappy(t: &Theme) -> Motion {
+    t.motion.spring_snappy.into()
+}
+
+/// Interruptible gentle spring for panels, progress bars, sheets, dialogs and toasts.
+pub(crate) fn gentle(t: &Theme) -> Motion {
+    t.motion.spring_gentle.into()
+}
+
+/// Opaque or translucent tone tint respecting the system's reduced-transparency preference.
+pub(crate) fn tone_tint_for(cx: &Cx, tone: Tone) -> Color {
+    let t = cx.theme();
+    let tint = tone_tint(t, tone);
+    if cx.reduce_transparency() {
+        t.colors.page.mix(tint.with_alpha(1.0), tint.a)
+    } else {
+        tint
+    }
+}
+
+/// Dialog/sheet scrim respecting the system's reduced-transparency preference.
+pub(crate) fn scrim_for(cx: &Cx) -> Color {
+    let t = cx.theme();
+    let s = scrim(t);
+    if cx.reduce_transparency() {
+        t.colors.page.mix(s.with_alpha(1.0), (s.a * 1.4).min(0.85))
+    } else {
+        s
+    }
 }
 
 /// A thing the pointer can press, the keyboard can reach, and that shows both.
@@ -88,7 +120,7 @@ pub(crate) fn scrim(t: &Theme) -> Color {
 /// `v` rounded to the step grid that starts at `min`, within `[min, max]`.
 pub(crate) fn snap(v: f64, min: f64, max: f64, step: f64) -> f64 {
     let v = v.clamp(min, max);
-    if !(step > 0.0) {
+    if step.is_nan() || step <= 0.0 {
         return v;
     }
     let n = ((v - min) / step).round();

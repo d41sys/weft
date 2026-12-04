@@ -8,7 +8,7 @@
 //! (see `Formats::for_locale`).
 //!
 //! ```
-//! use weft::locale::Catalogs;
+//! use weft_core::locale::Catalogs;
 //!
 //! let catalogs = Catalogs::parse(
 //!     &[
@@ -41,8 +41,8 @@ pub(crate) mod data;
 /// `CATALOGS: &[(&str, &str)]`, a language and its JSON, ready for [`Catalogs::parse`].
 ///
 /// ```ignore
-/// weft::include_catalogs!();
-/// let catalogs = weft::locale::Catalogs::parse(CATALOGS, "en")?;
+/// weft_core::include_catalogs!();
+/// let catalogs = weft_core::locale::Catalogs::parse(CATALOGS, "en")?;
 /// ```
 #[macro_export]
 macro_rules! include_catalogs {

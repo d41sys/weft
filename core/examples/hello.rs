@@ -10,8 +10,8 @@
 //! cargo run -p weft --example hello -- --tree
 //! ```
 
-use weft::motion::Motion;
-use weft::{
+use weft_core::motion::Motion;
+use weft_core::{
     Align, Args, Color, ColorExt, Cursor, Cx, El, Justify, Role, Theme, col, el, row, text,
 };
 

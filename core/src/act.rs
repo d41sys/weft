@@ -96,7 +96,7 @@ pub(crate) enum Request {
 /// on nothing is.
 ///
 /// ```no_run
-/// use weft::{Cx, El, Scheme, col, text};
+/// use weft_core::{Cx, El, Scheme, col, text};
 ///
 /// struct App;
 ///
@@ -442,7 +442,7 @@ impl Act {
         self.requests.push(Request::Select(key.into(), from, to));
     }
 
-    /// Searches the selectable text for `query` (see [`Runtime::find`](crate::Runtime::find)):
+    /// Searches the selectable text for `query` (see [`RuntimeCore::find`](crate::RuntimeCore::find)):
     /// the matches are drawn, the first is brought to the middle of the view and the handler of
     /// `Runtime::on_find` is told how many there are. An empty query ends the search. It is done
     /// once the view has run with the handler's change of state.
@@ -661,10 +661,12 @@ impl Act {
         self.video_call(video, VideoCmd::Volume(volume));
     }
 
+    /// Mutes or unmutes `video` without changing its volume.
     pub fn video_set_muted(&mut self, video: &Video, muted: bool) {
         self.video_call(video, VideoCmd::Muted(muted));
     }
 
+    /// Toggles the muted state of `video`.
     pub fn video_toggle_muted(&mut self, video: &Video) {
         self.video_call(video, VideoCmd::ToggleMuted);
     }

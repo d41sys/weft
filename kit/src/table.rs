@@ -89,10 +89,12 @@ impl Column {
         self
     }
 
+    /// Stable identifier of this column.
     pub fn id(&self) -> &str {
         &self.id
     }
 
+    /// Display header title of this column.
     pub fn title(&self) -> &str {
         &self.title
     }
@@ -102,8 +104,8 @@ impl Column {
     }
 }
 
-/// What the table needs the app to keep. Keep one in the state and bind the table to it
-/// ([`Table::bind`]). Columns are told apart by their place in the slice the model was made from
+/// What the table needs the app to keep. Keep one in the state and pass it to
+/// [`Table::new`]. Columns are told apart by their place in the slice the model was made from
 /// (`0..n`), whatever order they are shown in.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableModel {
@@ -190,6 +192,7 @@ impl TableModel {
         }
     }
 
+    /// Total number of columns in the table model.
     pub fn columns(&self) -> usize {
         self.widths.len()
     }
@@ -403,16 +406,27 @@ pub fn sort_rows(
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TableEdit {
     /// An edit began (F2, Enter on Apple systems, a double press): `row` is the row's id.
-    Begin { row: u64, column: usize },
+    Begin {
+        /// Identifier of the row being edited.
+        row: u64,
+        /// Column index in the original column slice.
+        column: usize,
+    },
     /// Escape: the edit is dropped. The table has ended it and put the focus back.
-    Cancel { row: u64, column: usize },
+    Cancel {
+        /// Identifier of the row whose edit was cancelled.
+        row: u64,
+        /// Column index in the original column slice.
+        column: usize,
+    },
 }
 
 /// The cell an editor is asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CellEdit {
-    /// The row's place as the table shows it, and its id.
+    /// Display row index in the current table order.
     pub row: usize,
+    /// Stable identifier of the row being edited.
     pub id: u64,
     /// The column, as its place in the slice of columns.
     pub column: usize,
@@ -432,7 +446,7 @@ struct Shared<S> {
     get: fn(&S) -> &TableModel,
     get_mut: fn(&mut S) -> &mut TableModel,
     on_sort: Option<Handler<S, (usize, Option<SortOrder>)>>,
-    on_select: Option<Rc<dyn Fn(&mut S, &mut Act)>>,
+    on_select: Option<crate::look::Action<S>>,
     on_activate: Option<Handler<S, u64>>,
     on_edit: Option<Handler<S, TableEdit>>,
     resize_label: Option<String>,
@@ -993,7 +1007,7 @@ pub struct Table<S> {
     height: Option<f32>,
     editor: Option<EditorFn<S>>,
     on_sort: Option<Handler<S, (usize, Option<SortOrder>)>>,
-    on_select: Option<Rc<dyn Fn(&mut S, &mut Act)>>,
+    on_select: Option<crate::look::Action<S>>,
     on_activate: Option<Handler<S, u64>>,
     on_edit: Option<Handler<S, TableEdit>>,
     resize_label: Option<String>,
@@ -1004,6 +1018,7 @@ impl<S: 'static> Table<S> {
     /// the row it belongs to when the rows are sorted: what the choice and the keys remember it
     /// by (the row's number in the data will do). `model` is the app's [`TableModel`] as it is now,
     /// and `get` and `get_mut` find it in the state.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -1096,6 +1111,7 @@ impl<S: 'static> Table<S> {
         self
     }
 
+    /// Builds the data table element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let row_h = self

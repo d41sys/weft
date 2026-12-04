@@ -9,19 +9,19 @@
 //! may live in the table too, under keys of its own, to be read with `Cx::text` and
 //! `Cx::plural`.
 //!
-//! An app with more than one language keeps a JSON catalog for each (see [`Catalogs`]); the
+//! An app with more than one language keeps a JSON catalog for each (see [`crate::locale::Catalogs`]); the
 //! window picks one from the languages the person prefers, and a build script checks them.
 //!
 //! ```
-//! use weft::{Plural, Strings};
+//! use weft_core::{Plural, Strings};
 //!
 //! let fr = Strings::new()
 //!     .with_language("fr")
-//!     .with(weft::strings::key::EDIT_COPY, "Copier")
+//!     .with(weft_core::strings::key::EDIT_COPY, "Copier")
 //!     .with_plural("files", &[(Plural::One, "{count} fichier"), (Plural::Other, "{count} fichiers")]);
-//! assert_eq!(fr.get(weft::strings::key::EDIT_COPY), "Copier");
+//! assert_eq!(fr.get(weft_core::strings::key::EDIT_COPY), "Copier");
 //! // What was not set is English.
-//! assert_eq!(fr.get(weft::strings::key::EDIT_PASTE), "Paste");
+//! assert_eq!(fr.get(weft_core::strings::key::EDIT_PASTE), "Paste");
 //! assert_eq!(fr.plural("files", 0.0, &[]), "0 fichier");
 //! assert_eq!(fr.plural("files", 2.0, &[]), "2 fichiers");
 //! ```
@@ -36,44 +36,61 @@ pub use weft_catalog::{Plural, plural_of};
 
 /// The keys of what the toolkit says, and what it says when the table has nothing for one.
 pub mod key {
-    /// The names of the items of the menu of a text field.
+    /// Context menu label for cutting selected text.
     pub const EDIT_CUT: &str = "edit.cut";
+    /// Context menu label for copying selected text.
     pub const EDIT_COPY: &str = "edit.copy";
+    /// Context menu label for pasting clipboard text.
     pub const EDIT_PASTE: &str = "edit.paste";
+    /// Context menu label for selecting all text in a field.
     pub const EDIT_SELECT_ALL: &str = "edit.select_all";
     /// The name of the menu a text field opens on a secondary click.
     pub const FIELD_MENU: &str = "edit.menu";
-    /// The names of the menus the runtime opens on a link, on selected text, and (`IMAGE`, below) on
-    /// a picture.
+    /// Accessible name for the context menu opened on a link.
     pub const LINK_MENU: &str = "menu.link";
+    /// Accessible name for the context menu opened on selected text.
     pub const TEXT_MENU: &str = "menu.text";
-    /// The items of those menus. `LOOK_UP` has the words it is for in `{text}`.
+    /// Context menu item label for opening a link.
     pub const OPEN_LINK: &str = "menu.open_link";
+    /// Context menu item label for copying a link URL.
     pub const COPY_LINK: &str = "menu.copy_link";
+    /// Context menu item label for copying an image.
     pub const COPY_IMAGE: &str = "menu.copy_image";
+    /// Context menu item label for saving an image.
     pub const SAVE_IMAGE: &str = "menu.save_image";
+    /// Context menu item label for looking up `{text}`.
     pub const LOOK_UP: &str = "menu.look_up";
+    /// Context menu item label for sharing selected content.
     pub const SHARE: &str = "menu.share";
     /// What a field's menu says when the checker has nothing to suggest for a misspelled word.
     pub const SPELL_NONE: &str = "menu.no_guesses";
-    /// The titles of the menus `Menu::file`, `Menu::edit`, `Menu::view` and `Menu::window` make.
+    /// Title of the standard File menu.
     pub const MENU_FILE: &str = "menu.file";
+    /// Title of the standard Edit menu.
     pub const MENU_EDIT: &str = "menu.edit";
+    /// Title of the standard View menu.
     pub const MENU_VIEW: &str = "menu.view";
+    /// Title of the standard Window menu.
     pub const MENU_WINDOW: &str = "menu.window";
-    /// The button of a code block that copies it, as it says and as it is named.
+    /// Button text for copying a markdown code block.
     pub const CODE_COPY: &str = "markdown.copy";
+    /// Accessible name for the button that copies a markdown code block.
     pub const CODE_COPY_NAME: &str = "markdown.copy_code";
     /// What a block of code with no language is named.
     pub const CODE: &str = "markdown.code";
-    /// What a picture that has no description is called, and with one (`{alt}`).
+    /// Fallback label for an image with no alt text.
     pub const IMAGE: &str = "markdown.image";
+    /// Label template for an image with alt text (`{alt}`).
     pub const IMAGE_ALT: &str = "markdown.image_alt";
-    /// The names of the callouts a quote can be (`> [!NOTE]`), written in their title.
+    /// Title for a markdown Note callout.
     pub const CALLOUT_NOTE: &str = "markdown.note";
+    /// Title for a markdown Tip callout.
     pub const CALLOUT_TIP: &str = "markdown.tip";
+    /// Title for a markdown Important callout.
     pub const CALLOUT_IMPORTANT: &str = "markdown.important";
+    /// Title for a markdown Warning callout.
     pub const CALLOUT_WARNING: &str = "markdown.warning";
+    /// Title for a markdown Caution callout.
     pub const CALLOUT_CAUTION: &str = "markdown.caution";
     /// A label and its state read together: `{label}` and `{status}`.
     pub const LABEL_STATUS: &str = "kit.label_status";
@@ -226,12 +243,14 @@ impl Strings {
         self
     }
 
+    /// Sets a plain text string for `key` in place.
     pub fn set(&mut self, key: &str, text: impl Into<String>) -> &mut Strings {
         self.table
             .insert(key.to_string(), Message::Text(text.into()));
         self
     }
 
+    /// Sets pluralized forms for `key` in place.
     pub fn set_plural(&mut self, key: &str, forms: &[(Plural, &str)]) -> &mut Strings {
         let forms = forms.iter().map(|&(p, t)| (p, t.to_string())).collect();
         self.table.insert(key.to_string(), Message::Forms(forms));

@@ -3,7 +3,7 @@
 
 use std::cell::Cell;
 
-use weft::{Cx, DragEvent, DragPhase, El, KeyEvent, Point, Runtime, Size, col, el, row};
+use weft_core::{Cx, DragEvent, DragPhase, El, KeyEvent, Point, Runtime, Size, col, el, row};
 
 #[derive(Default)]
 struct Ui {

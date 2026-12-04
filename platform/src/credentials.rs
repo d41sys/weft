@@ -17,6 +17,7 @@ use std::fmt;
 pub struct Secret(String);
 
 impl Secret {
+    /// Wraps `text` in a secret whose backing bytes are zeroed on drop.
     pub fn new(text: impl Into<String>) -> Secret {
         Secret(text.into())
     }
@@ -26,6 +27,7 @@ impl Secret {
         &self.0
     }
 
+    /// Returns `true` if the secret contains no bytes.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -132,6 +134,7 @@ pub enum Prompt {
 /// How a call is made.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Options {
+    /// Whether the credential store may show a user prompt.
     pub prompt: Prompt,
     /// What the system's prompt says the secret is wanted for, where it shows one (macOS).
     pub reason: Option<String>,

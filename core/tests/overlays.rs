@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 
 use serde_json::Value;
-use weft::{
+use weft_core::{
     Cx, DropPhase, El, KeyEvent, MenuItem, OpenOptions, PanelKind, Role, Runtime, SaveOptions,
     Shortcuts, col, el, menu, overlay, row, select,
 };
@@ -111,8 +111,7 @@ fn view(s: &App, cx: &Cx) -> El<App> {
                 "sel",
                 "Pick one",
                 ["Apple", "Banana", "Cherry"],
-                s.choice,
-                s.sel_open,
+                weft_core::SelectState::new(s.choice, s.sel_open),
                 |s: &mut App, open| s.sel_open = open,
                 |s: &mut App, i| s.choice = Some(i),
             )
@@ -433,7 +432,7 @@ fn a_tooltip_shows_after_the_delay_and_not_before() {
 
 #[test]
 fn a_tooltip_waits_as_long_under_reduced_motion_and_only_loses_its_fade() {
-    let delay = weft::Theme::light().motion.tooltip_delay;
+    let delay = weft_core::Theme::light().motion.tooltip_delay;
     for reduced in [false, true] {
         let mut rt = Runtime::new(App::default(), view, (400.0, 300.0), 1.0, false);
         rt.set_reduced_motion(reduced);

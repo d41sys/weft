@@ -2,7 +2,7 @@
 //! display commands while invalidating accurately on state, hover, focus, theme, and selection
 //! changes.
 
-use weft::{Color, Cx, El, Runtime, Scheme, Theme, col, el, list, memo, row, text};
+use weft_core::{Color, Cx, El, Runtime, Scheme, Theme, col, el, list, memo, row, text};
 
 struct Panel {
     tick: u32,

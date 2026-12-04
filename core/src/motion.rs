@@ -108,7 +108,7 @@ impl Motion {
                 })
             }
             Kind::Spring { stiffness, damping } => {
-                if !(stiffness > 0.0) || !stiffness.is_finite() {
+                if stiffness.is_nan() || stiffness <= 0.0 || !stiffness.is_finite() {
                     return None;
                 }
                 let omega = stiffness.sqrt();
@@ -154,6 +154,7 @@ pub struct Transition {
 }
 
 impl Transition {
+    /// Creates an identity transition using the given motion timing.
     pub fn new(motion: impl Into<Motion>) -> Transition {
         Transition {
             motion: motion.into(),

@@ -29,10 +29,12 @@ pub struct NumberModel {
 }
 
 impl NumberModel {
+    /// Creates a number model initialised with `value`.
     pub fn new(value: f64) -> NumberModel {
         NumberModel { value, draft: None }
     }
 
+    /// Current committed numeric value.
     pub fn value(&self) -> f64 {
         self.value
     }
@@ -42,11 +44,13 @@ impl NumberModel {
         self.draft.as_deref()
     }
 
+    /// Sets the committed value and clears any uncommitted draft text.
     pub fn set(&mut self, value: f64) {
         self.value = value;
         self.draft = None;
     }
 
+    /// Updates the model state from a stepper event.
     pub fn apply(&mut self, ev: NumberEvent) {
         match ev {
             NumberEvent::Edit(text) => self.draft = Some(text),
@@ -115,6 +119,7 @@ pub struct Stepper<S> {
 }
 
 impl<S: 'static> Stepper<S> {
+    /// Creates a numeric stepper with accessible labels for the field and step buttons.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -139,12 +144,14 @@ impl<S: 'static> Stepper<S> {
         }
     }
 
+    /// Sets the minimum and maximum allowed values.
     pub fn range(mut self, min: f64, max: f64) -> Self {
         self.min = min;
         self.max = max.max(min);
         self
     }
 
+    /// Sets the amount added or subtracted per step.
     pub fn step(mut self, step: f64) -> Self {
         self.step = step;
         self
@@ -156,6 +163,7 @@ impl<S: 'static> Stepper<S> {
         self
     }
 
+    /// Sets the current numeric value.
     pub fn value(mut self, value: f64) -> Self {
         self.value = value;
         self
@@ -173,16 +181,19 @@ impl<S: 'static> Stepper<S> {
         self
     }
 
+    /// Disables the stepper when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Marks the stepper value as invalid when `true`.
     pub fn invalid(mut self, invalid: bool) -> Self {
         self.invalid = invalid;
         self
     }
 
+    /// Sets the handler called for stepper events.
     pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, NumberEvent) + 'static) -> Self {
         self.on_event = Some(Rc::new(f));
         self
@@ -195,6 +206,7 @@ impl<S: 'static> Stepper<S> {
             .on_event(move |s, _, ev| get(s).apply(ev))
     }
 
+    /// Builds the stepper element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

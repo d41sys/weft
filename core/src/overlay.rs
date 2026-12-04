@@ -91,7 +91,7 @@ impl OverlaySpec {
 /// children, and its look (fill, border, radius, shadow, padding) is the caller's, from tokens.
 ///
 /// ```
-/// use weft::{Cx, El, Side, col, el, overlay, text};
+/// use weft_core::{Cx, El, Side, col, el, overlay, text};
 ///
 /// struct App { open: bool }
 ///
@@ -115,7 +115,7 @@ impl OverlaySpec {
 ///     root
 /// }
 ///
-/// let mut rt = weft::Runtime::new(App { open: false }, view, (300.0, 200.0), 1.0, false);
+/// let mut rt = weft_core::Runtime::new(App { open: false }, view, (300.0, 200.0), 1.0, false);
 /// rt.press_key("trigger");
 /// assert!(rt.rect_of("popover").is_some());
 /// assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("first"));

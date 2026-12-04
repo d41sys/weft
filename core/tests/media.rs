@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use weft::media::fake::{Captions, Clip};
-use weft::media::{MediaError, MicrophonePermission, Recording};
-use weft::{
+use weft_core::media::fake::{Captions, Clip};
+use weft_core::media::{MediaError, MicrophonePermission, Recording};
+use weft_core::{
     Cx, El, ImageFit, Picture, RecordingEvent, Rect, Runtime, Sound, SoundPhase, Video, VideoPhase,
     col, text, video,
 };

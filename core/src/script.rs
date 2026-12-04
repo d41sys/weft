@@ -354,9 +354,11 @@ pub struct Report {
 /// A script that did not run to its end.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ScriptError {
+    /// Path or label of the script file that failed.
     pub file: String,
     /// Counted from 1.
     pub line: usize,
+    /// Description of the error.
     pub message: String,
 }
 

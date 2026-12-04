@@ -1,7 +1,7 @@
 //! Adversarial security regression tests: SVG bombs, image decoder bombs (PNG/JPEG/GIF/WebP/HEIC),
 //! and secret-field hygiene (#76).
 
-use weft::{Cx, EditCommand, Icon, Picture, PictureState, Runtime, col, text_field};
+use weft_core::{Cx, EditCommand, Icon, Picture, PictureState, Runtime, col, text_field};
 
 // ---- SVG hardening ----
 
@@ -52,7 +52,7 @@ fn wait_for_picture(pic: Picture) -> PictureState {
     struct App(Picture);
     let mut rt = Runtime::new(
         App(pic.clone()),
-        |s: &App, _: &Cx| col().child(weft::image(&s.0).size(64.0, 64.0)),
+        |s: &App, _: &Cx| col().child(weft_core::image(&s.0).size(64.0, 64.0)),
         (200.0, 200.0),
         1.0,
         false,

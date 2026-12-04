@@ -9,13 +9,15 @@ use weft::{
 };
 
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, hover, pressable, quick};
+use crate::look::{Handler, hover, pressable, quick, snappy};
 
 /// What a checkbox shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Check {
+    /// Unchecked.
     #[default]
     Off,
+    /// Checked.
     On,
     /// Neither: some of what the box stands for is on. A press makes it on.
     Mixed,
@@ -30,6 +32,7 @@ impl Check {
         }
     }
 
+    /// Returns `true` when the state is [`Check::On`].
     pub fn is_on(self) -> bool {
         self == Check::On
     }
@@ -54,6 +57,7 @@ pub struct Checkbox<S> {
 }
 
 impl<S: 'static> Checkbox<S> {
+    /// Creates an unchecked checkbox with the given key and label.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Checkbox<S> {
         Checkbox {
             key: key.into(),
@@ -66,16 +70,19 @@ impl<S: 'static> Checkbox<S> {
         }
     }
 
+    /// Sets the checked state.
     pub fn state(mut self, state: impl Into<Check>) -> Self {
         self.state = state.into();
         self
     }
 
+    /// Disables interaction when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Hides the visible label text while preserving it for assistive tools.
     pub fn hide_label(mut self) -> Self {
         self.hide_label = true;
         self
@@ -93,6 +100,7 @@ impl<S: 'static> Checkbox<S> {
         self
     }
 
+    /// Builds the checkbox element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -116,7 +124,7 @@ impl<S: 'static> Checkbox<S> {
             .fill(fill)
             .border(1.5, edge)
             .hover_fill(if filled { c.accent_hover } else { hover(t) })
-            .animate(quick(t))
+            .animate(snappy(t))
             .center()
             .child(mark);
         let mut r = row()
@@ -162,6 +170,7 @@ pub struct Switch<S> {
 }
 
 impl<S: 'static> Switch<S> {
+    /// Creates a switch in the off state with the given key and label.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Switch<S> {
         Switch {
             key: key.into(),
@@ -173,16 +182,19 @@ impl<S: 'static> Switch<S> {
         }
     }
 
+    /// Sets whether the switch is on.
     pub fn on(mut self, on: bool) -> Self {
         self.on = on;
         self
     }
 
+    /// Disables interaction when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Hides the visible label text while preserving it for assistive tools.
     pub fn hide_label(mut self) -> Self {
         self.hide_label = true;
         self
@@ -194,6 +206,7 @@ impl<S: 'static> Switch<S> {
         self
     }
 
+    /// Builds the switch element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -266,6 +279,7 @@ pub struct RadioGroup<S> {
 }
 
 impl<S: 'static> RadioGroup<S> {
+    /// Creates a radio group from `choices`.
     pub fn new<C: Into<Choice>>(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -283,6 +297,7 @@ impl<S: 'static> RadioGroup<S> {
         }
     }
 
+    /// Sets the currently selected choice index.
     pub fn selected(mut self, selected: Option<usize>) -> Self {
         self.selected = selected;
         self
@@ -294,11 +309,13 @@ impl<S: 'static> RadioGroup<S> {
         self
     }
 
+    /// Disables the entire radio group when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Marks the radio group as invalid when `true`.
     pub fn invalid(mut self, invalid: bool) -> Self {
         self.invalid = invalid;
         self
@@ -310,6 +327,7 @@ impl<S: 'static> RadioGroup<S> {
         self
     }
 
+    /// Builds the radio group element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -343,7 +361,7 @@ impl<S: 'static> RadioGroup<S> {
                     },
                 )
                 .hover_fill(hover(t))
-                .animate(quick(t));
+                .animate(snappy(t));
             let mut item = row()
                 .key(format!("{key}:{i}"))
                 .role(Role::Radio)

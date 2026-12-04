@@ -70,9 +70,11 @@ pub enum DragPhase {
 /// A drag the element took hold of when the button went down on it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DragEvent {
+    /// Whether the drag started, moved, or ended.
     pub phase: DragPhase,
-    /// Logical px moved since the button went down.
+    /// Horizontal logical px moved since the button went down.
     pub dx: f32,
+    /// Vertical logical px moved since the button went down.
     pub dy: f32,
     /// Where the pointer is, from the top left of the element that took hold of the drag, in
     /// logical px (it can be outside the box while the button is held).
@@ -86,7 +88,9 @@ pub struct DragEvent {
 /// The wheel or trackpad scrolling over an element, in logical px as the system reports it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WheelEvent {
+    /// Horizontal scroll delta in logical px.
     pub dx: f32,
+    /// Vertical scroll delta in logical px.
     pub dy: f32,
     /// The modifier keys held.
     pub mods: Mods,
@@ -109,6 +113,7 @@ pub struct ContextEvent {
 pub struct Key(Arc<str>);
 
 impl Key {
+    /// Returns the key as a string slice.
     pub fn as_str(&self) -> &str {
         &self.0
     }
@@ -152,20 +157,32 @@ key_from_int!(u32, u64, usize, i32, i64);
 /// What an element is, for assistive tools, tests and scripts.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Role {
+    /// A generic container with no specialized semantic role.
     #[default]
     Generic,
+    /// A logical group of related elements.
     Group,
+    /// Static text content.
     Text,
+    /// A section heading.
     Heading,
+    /// An interactive button.
     Button,
+    /// A two-state toggle switch.
     Switch,
+    /// A checkable box.
     Checkbox,
+    /// A navigable hyperlink.
     Link,
+    /// A graphic or image.
     Image,
     /// A video: the frames of a `video` element.
     Video,
+    /// A list of items.
     List,
+    /// An item within a list.
     ListItem,
+    /// An editable text input field.
     Textbox,
     /// A text field that holds a secret (`El::masked`).
     Password,
@@ -259,6 +276,7 @@ pub enum Role {
 }
 
 impl Role {
+    /// Returns the lowercase role name string.
     pub fn as_str(self) -> &'static str {
         match self {
             Role::Generic => "generic",
@@ -320,8 +338,11 @@ impl Role {
 /// Where children sit on the cross axis.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Align {
+    /// Align children at the start of the cross axis.
     Start,
+    /// Center children along the cross axis.
     Center,
+    /// Align children at the end of the cross axis.
     End,
     /// Fill the cross axis (the default).
     Stretch,
@@ -330,11 +351,17 @@ pub enum Align {
 /// Where children sit on the main axis.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Justify {
+    /// Pack children toward the start of the main axis.
     Start,
+    /// Center children along the main axis.
     Center,
+    /// Pack children toward the end of the main axis.
     End,
+    /// Distribute free space evenly between children.
     SpaceBetween,
+    /// Distribute free space evenly around each child.
     SpaceAround,
+    /// Distribute free space evenly between children and edges.
     SpaceEvenly,
 }
 
@@ -343,9 +370,13 @@ pub enum Justify {
 /// into its card).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shadow {
+    /// Shadow offset from the box, in logical px.
     pub offset: Point,
+    /// Blur radius in logical px.
     pub blur: f32,
+    /// Spread expansion radius in logical px.
     pub spread: f32,
+    /// Shadow color.
     pub color: Color,
     /// Drawn inside the box, over its fill and under its border, text and children.
     pub inset: bool,
@@ -385,20 +416,27 @@ pub enum Gradient {
     /// to the top, 90 to the right, 180 to the bottom), long enough that the corners have the
     /// first and the last colour.
     Linear {
+        /// Direction angle in degrees clockwise from up.
         angle: f32,
+        /// Ordered color stops from 0 to 1.
         stops: Arc<[GradientStop]>,
     },
     /// An ellipse around `center`, given as fractions of the box's width and height (0.5, 0.5
     /// is the middle), that reaches the farthest corner.
     Radial {
+        /// Gradient center as normalized fractions of the box size.
         center: Point,
+        /// Ordered color stops from 0 to 1.
         stops: Arc<[GradientStop]>,
     },
     /// Turning round `center` (fractions of the box, as for `Radial`), clockwise, starting at
     /// `angle` degrees clockwise from up: the stops run once round.
     Conic {
+        /// Gradient center as normalized fractions of the box size.
         center: Point,
+        /// Starting angle in degrees clockwise from up.
         angle: f32,
+        /// Ordered color stops from 0 to 1.
         stops: Arc<[GradientStop]>,
     },
 }
@@ -429,9 +467,13 @@ pub(crate) enum Len {
 /// Room on each side of a box, in logical px.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Edges {
+    /// Top inset in logical px.
     pub top: f32,
+    /// Right inset in logical px.
     pub right: f32,
+    /// Bottom inset in logical px.
     pub bottom: f32,
+    /// Left inset in logical px.
     pub left: f32,
 }
 
@@ -883,35 +925,41 @@ impl<S> El<S> {
         );
     }
 
+    /// Assigns a stable key to this element across frames.
     #[track_caller]
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.raw.props.key = Some(key.into());
         self
     }
 
+    /// Sets an explicit width in logical px.
     #[track_caller]
     pub fn w(mut self, w: f32) -> Self {
         self.p().width = Len::Px(w);
         self
     }
 
+    /// Sets an explicit height in logical px.
     #[track_caller]
     pub fn h(mut self, h: f32) -> Self {
         self.p().height = Len::Px(h);
         self
     }
 
+    /// Sets explicit width and height in logical px.
     #[track_caller]
     pub fn size(self, w: f32, h: f32) -> Self {
         self.w(w).h(h)
     }
 
+    /// Sets width to fill the parent's content box.
     #[track_caller]
     pub fn w_full(mut self) -> Self {
         self.p().width = Len::Full;
         self
     }
 
+    /// Sets height to fill the parent's content box.
     #[track_caller]
     pub fn h_full(mut self) -> Self {
         self.p().height = Len::Full;
@@ -948,11 +996,13 @@ impl<S> El<S> {
         self
     }
 
+    /// Sets uniform padding on all four sides, in logical px.
     #[track_caller]
     pub fn pad(self, pad: f32) -> Self {
         self.pad_xy(pad, pad)
     }
 
+    /// Sets horizontal (`x`) and vertical (`y`) padding, in logical px.
     #[track_caller]
     pub fn pad_xy(self, x: f32, y: f32) -> Self {
         self.pad_edges(Edges::xy(x, y))
@@ -1045,6 +1095,7 @@ impl<S> El<S> {
         self
     }
 
+    /// Sets how children are aligned along the cross axis.
     #[track_caller]
     pub fn align(mut self, align: Align) -> Self {
         self.p().align = Some(align);
@@ -1059,6 +1110,7 @@ impl<S> El<S> {
         self
     }
 
+    /// Sets how children are distributed along the main axis.
     #[track_caller]
     pub fn justify(mut self, justify: Justify) -> Self {
         self.p().justify = Some(justify);
@@ -1079,30 +1131,35 @@ impl<S> El<S> {
         self
     }
 
+    /// Sets the left offset in logical px for an absolutely positioned element.
     #[track_caller]
     pub fn left(mut self, v: f32) -> Self {
         self.p().left = Some(v);
         self
     }
 
+    /// Sets the top offset in logical px for an absolutely positioned element.
     #[track_caller]
     pub fn top(mut self, v: f32) -> Self {
         self.p().top = Some(v);
         self
     }
 
+    /// Sets the right offset in logical px for an absolutely positioned element.
     #[track_caller]
     pub fn right(mut self, v: f32) -> Self {
         self.p().right = Some(v);
         self
     }
 
+    /// Sets the bottom offset in logical px for an absolutely positioned element.
     #[track_caller]
     pub fn bottom(mut self, v: f32) -> Self {
         self.p().bottom = Some(v);
         self
     }
 
+    /// Sets the background fill color of the element's box.
     #[track_caller]
     pub fn fill(mut self, color: Color) -> Self {
         self.p().fill = Some(color);
@@ -1321,6 +1378,7 @@ impl<S> El<S> {
         self
     }
 
+    /// Sets the text font size in logical px.
     #[track_caller]
     pub fn font_size(mut self, size: f32) -> Self {
         self.p().font_size = size;
@@ -1341,6 +1399,7 @@ impl<S> El<S> {
         self
     }
 
+    /// Sets the semantic accessibility role of this element.
     #[track_caller]
     pub fn role(mut self, role: Role) -> Self {
         self.p().role = Some(role);
@@ -1361,6 +1420,7 @@ impl<S> El<S> {
         self
     }
 
+    /// Appends a single child element.
     #[track_caller]
     pub fn child(mut self, child: El<S>) -> Self {
         self.guard();
@@ -1368,6 +1428,7 @@ impl<S> El<S> {
         self
     }
 
+    /// Appends multiple child elements from an iterator.
     #[track_caller]
     pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
         self.guard();

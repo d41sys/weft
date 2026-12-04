@@ -45,7 +45,9 @@ impl Live {
 /// a value (a slider's, a stepper's). See `El::on_adjust`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Adjust {
+    /// Step the value up by one increment.
     Increment,
+    /// Step the value down by one increment.
     Decrement,
     /// The value the tool asks for, as it gave it; the control rounds and limits it.
     Set(f64),
@@ -54,10 +56,15 @@ pub enum Adjust {
 /// What an element opens, which a tool says before it is pressed ("menu button").
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Popup {
+    /// Opens a menu.
     Menu,
+    /// Opens a list box.
     ListBox,
+    /// Opens a tree view.
     Tree,
+    /// Opens a grid.
     Grid,
+    /// Opens a dialog.
     Dialog,
 }
 
@@ -97,7 +104,9 @@ impl Autocomplete {
 /// How a column or a row is ordered, as a tool is told it (`El::sort_order`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SortOrder {
+    /// Sorted in ascending order.
     Ascending,
+    /// Sorted in descending order.
     Descending,
     /// Sorted in a way that is neither.
     Other,

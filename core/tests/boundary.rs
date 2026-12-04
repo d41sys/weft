@@ -22,7 +22,7 @@ fn no_crate_but_the_platform_and_the_text_engine_names_a_system_api() {
     let banned = ["objc2", "core_foundation", "core_text", "target_os"];
     let mut found = Vec::new();
     for krate in [
-        "base", "anim", "edit", "gfx", "md", "kit", "core", "catalog", "gallery",
+        "base", "anim", "edit", "gfx", "md", "kit", "core", "catalog", "gallery", "weft", "cli",
     ] {
         let mut files = Vec::new();
         sources(&root.join(krate).join("src"), &mut files);
@@ -52,7 +52,7 @@ fn core_manifest_has_no_system_objc_dependencies() {
 fn all_non_host_crates_forbid_unsafe_code() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     for krate in [
-        "base", "anim", "edit", "md", "kit", "core", "gfx", "catalog",
+        "base", "anim", "edit", "md", "kit", "core", "gfx", "catalog", "weft", "cli",
     ] {
         let lib = root.join(krate).join("src/lib.rs");
         let text = std::fs::read_to_string(&lib).unwrap();

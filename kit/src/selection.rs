@@ -25,6 +25,7 @@ impl<K: Ord + Clone> Selection<K> {
         }
     }
 
+    /// Returns `true` when multiple items may be selected at once.
     pub fn is_multi(&self) -> bool {
         self.multi
     }
@@ -43,14 +44,17 @@ impl<K: Ord + Clone> Selection<K> {
         }
     }
 
+    /// Returns `true` if `id` is currently selected.
     pub fn contains(&self, id: &K) -> bool {
         self.set.contains(id)
     }
 
+    /// Number of currently selected items.
     pub fn len(&self) -> usize {
         self.set.len()
     }
 
+    /// Returns `true` when no items are selected.
     pub fn is_empty(&self) -> bool {
         self.set.is_empty()
     }

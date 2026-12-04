@@ -24,9 +24,9 @@ impl ColorMatrix {
     pub fn then(&self, o: &ColorMatrix) -> ColorMatrix {
         let mut r = [[0.0f32; 4]; 4];
         let mut off = o.off;
-        for i in 0..4 {
-            for j in 0..4 {
-                r[i][j] = (0..4).map(|k| o.r[i][k] * self.r[k][j]).sum();
+        for (i, row) in r.iter_mut().enumerate() {
+            for (j, cell) in row.iter_mut().enumerate() {
+                *cell = (0..4).map(|k| o.r[i][k] * self.r[k][j]).sum();
             }
             off[i] += (0..4).map(|k| o.r[i][k] * self.off[k]).sum::<f32>();
         }
@@ -56,10 +56,8 @@ impl ColorMatrix {
 
     fn rgb(rows: [[f32; 3]; 3]) -> ColorMatrix {
         let mut m = ColorMatrix::IDENTITY;
-        for i in 0..3 {
-            for j in 0..3 {
-                m.r[i][j] = rows[i][j];
-            }
+        for (dst, src) in m.r.iter_mut().zip(rows) {
+            dst[..3].copy_from_slice(&src);
         }
         m
     }

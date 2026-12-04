@@ -4,8 +4,10 @@
 
 use accesskit::{Action, ActionRequest, NodeId, TreeId};
 use serde_json::Value;
-use weft::script::{self, Options};
-use weft::{Align, Cx, El, KeyEvent, Mods, Role, Runtime, SortOrder, col, el, list, row, text};
+use weft_core::script::{self, Options};
+use weft_core::{
+    Align, Cx, El, KeyEvent, Mods, Role, Runtime, SortOrder, col, el, list, row, text,
+};
 
 #[derive(Default)]
 struct Ui {

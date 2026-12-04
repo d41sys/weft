@@ -1,6 +1,6 @@
 //! Layout direction: what a right-to-left box mirrors.
 
-use weft::{Align, Cx, Direction, El, Runtime, col, el, row};
+use weft_core::{Align, Cx, Direction, El, Runtime, col, el, row};
 
 struct App {
     dir: Option<Direction>,
@@ -89,7 +89,7 @@ fn changing_the_window_direction_mirrors_the_layout() {
 mod caret {
     use super::*;
     use serde_json::Value;
-    use weft::{KeyEvent, text_field};
+    use weft_core::{KeyEvent, text_field};
 
     struct Form {
         value: String,
@@ -319,8 +319,8 @@ fn auto_takes_the_direction_of_the_first_strong_letter() {
     fn page(s: &Page, _: &Cx) -> El<Page> {
         col().dir(Direction::Auto).w(400.0).child(
             col()
-                .child(weft::text("123 !?"))
-                .child(weft::text(s.0))
+                .child(weft_core::text("123 !?"))
+                .child(weft_core::text(s.0))
                 .child(
                     row()
                         .key("row")
@@ -348,8 +348,8 @@ fn what_a_person_types_does_not_turn_a_page_around_and_an_inner_direction_wins()
         col()
             .dir(Direction::Auto)
             .w(400.0)
-            .child(weft::text_field("name").value(s.typed).w(100.0))
-            .child(weft::text("plain"))
+            .child(weft_core::text_field("name").value(s.typed).w(100.0))
+            .child(weft_core::text("plain"))
             .child(
                 row()
                     .key("outer")
@@ -384,7 +384,7 @@ fn what_a_person_types_does_not_turn_a_page_around_and_an_inner_direction_wins()
 mod words {
     use super::*;
     use accesskit::Role as Ak;
-    use weft::{Formats, Plural, Strings, text_field};
+    use weft_core::{Formats, Plural, Strings, text_field};
 
     struct App {
         files: f64,
@@ -402,20 +402,23 @@ mod words {
                     .value(&s.name)
                     .on_change(|s: &mut App, _, v| s.name = v.to_string()),
             )
-            .child(weft::text(cx.plural("files", s.files, &[])).key("count"))
-            .child(weft::text(cx.number(1234.5, 1)).key("number"))
-            .child(weft::text(cx.date(weft::Date::new(2026, 3, 9))).key("date"))
-            .child(weft::text(cx.text("custom")).key("custom"))
+            .child(weft_core::text(cx.plural("files", s.files, &[])).key("count"))
+            .child(weft_core::text(cx.number(1234.5, 1)).key("number"))
+            .child(weft_core::text(cx.date(weft_core::Date::new(2026, 3, 9))).key("date"))
+            .child(weft_core::text(cx.text("custom")).key("custom"))
     }
 
     fn french() -> Strings {
         Strings::new()
             .with_language("fr")
-            .with(weft::strings::key::EDIT_CUT, "Couper")
-            .with(weft::strings::key::EDIT_COPY, "Copier")
-            .with(weft::strings::key::EDIT_PASTE, "Coller")
-            .with(weft::strings::key::EDIT_SELECT_ALL, "Tout sélectionner")
-            .with(weft::strings::key::FIELD_MENU, "Édition")
+            .with(weft_core::strings::key::EDIT_CUT, "Couper")
+            .with(weft_core::strings::key::EDIT_COPY, "Copier")
+            .with(weft_core::strings::key::EDIT_PASTE, "Coller")
+            .with(
+                weft_core::strings::key::EDIT_SELECT_ALL,
+                "Tout sélectionner",
+            )
+            .with(weft_core::strings::key::FIELD_MENU, "Édition")
             .with("custom", "Bonjour")
             .with_plural(
                 "files",

@@ -3,7 +3,7 @@
 
 use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use serde_json::Value;
-use weft::{Adjust, Cx, El, Role, Runtime, col, el, text_field};
+use weft_core::{Adjust, Cx, El, Role, Runtime, col, el, text_field};
 
 #[derive(Default)]
 struct Ui {

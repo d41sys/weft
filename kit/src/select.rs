@@ -4,6 +4,9 @@ use std::rc::Rc;
 
 use weft::{Cx, El, Key, SelectOption, select};
 
+type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
+type ChooseHandler<S> = Rc<dyn Fn(&mut S, usize)>;
+
 /// A select: a button that shows the chosen option and opens a list of options against it, which
 /// can be grouped under headings and lines. The keys, the typing of a letter, and the way it
 /// closes are those of the plain [`select`](weft::select); headings and lines take no focus.
@@ -18,8 +21,8 @@ pub struct Select<S> {
     options: Vec<usize>,
     selected: Option<usize>,
     open: bool,
-    on_open: Option<Rc<dyn Fn(&mut S, bool)>>,
-    on_choose: Option<Rc<dyn Fn(&mut S, usize)>>,
+    on_open: Option<OpenHandler<S>>,
+    on_choose: Option<ChooseHandler<S>>,
 }
 
 impl<S: 'static> Select<S> {
@@ -89,6 +92,7 @@ impl<S: 'static> Select<S> {
         self
     }
 
+    /// Sets the handler called when the option list opens or closes.
     pub fn on_open(mut self, f: impl Fn(&mut S, bool) + 'static) -> Self {
         self.on_open = Some(Rc::new(f));
         self
@@ -100,6 +104,7 @@ impl<S: 'static> Select<S> {
         self
     }
 
+    /// Builds the select element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let places = self.options.clone();
         let selected = self.selected.and_then(|i| places.get(i).copied());
@@ -111,8 +116,7 @@ impl<S: 'static> Select<S> {
             self.key,
             &self.placeholder,
             self.entries,
-            selected,
-            self.open,
+            weft::SelectState::new(selected, self.open),
             move |s: &mut S, open| {
                 if let Some(f) = &on_open {
                     f(s, open);

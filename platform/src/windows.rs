@@ -19,6 +19,7 @@ use crate::scene::{KeyEvent, Scene};
 pub struct WindowId(pub u64);
 
 impl WindowId {
+    /// Identifier of the primary window opened by `run_scene`.
     pub const MAIN: WindowId = WindowId(0);
 }
 
@@ -59,6 +60,7 @@ pub struct Windows {
 }
 
 impl Windows {
+    /// Creates an empty window command queue.
     pub fn new() -> Windows {
         Windows::default()
     }

@@ -1,8 +1,8 @@
 //! Repeating motion: a value that runs back and forth or again and again, ends at the view's
 //! value after a number of plays, and is not played with reduced motion or a hidden window.
 
-use weft::motion::Motion;
-use weft::{Color, Cx, El, Repeat, Runtime, col, el};
+use weft_core::motion::Motion;
+use weft_core::{Color, Cx, El, Repeat, Runtime, col, el};
 use weft_gfx::Cmd;
 
 struct Dot {
@@ -328,11 +328,11 @@ fn pair() -> Runtime<Pair> {
 fn run_script(
     rt: &mut Runtime<Pair>,
     source: &str,
-) -> Result<weft::script::Report, weft::script::ScriptError> {
+) -> Result<weft_core::script::Report, weft_core::script::ScriptError> {
     let dir = std::env::temp_dir();
-    let mut options = weft::script::Options::new("repeat.weft", &dir);
+    let mut options = weft_core::script::Options::new("repeat.weft", &dir);
     options.pictures = false;
-    weft::script::run(rt, source, &options)
+    weft_core::script::run(rt, source, &options)
 }
 
 #[test]
@@ -381,9 +381,9 @@ fn settle_still_waits_for_plays_that_end() {
     let mut rt = dot(Motion::linear(1.0).repeat(Repeat::Times(3), true));
     dim(&mut rt);
     let dir = std::env::temp_dir();
-    let mut options = weft::script::Options::new("repeat.weft", &dir);
+    let mut options = weft_core::script::Options::new("repeat.weft", &dir);
     options.pictures = false;
-    weft::script::run(&mut rt, "settle\n", &options).expect("settles");
+    weft_core::script::run(&mut rt, "settle\n", &options).expect("settles");
     assert!(!rt.is_animating(), "five legs of a second, then at rest");
     assert!(near(opacity(&mut rt), 0.2));
 }

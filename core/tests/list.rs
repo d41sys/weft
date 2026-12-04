@@ -2,8 +2,8 @@
 //! it is while rows come, are measured and go, and the work does not grow with the count.
 
 use serde_json::Value;
-use weft::script::{self, Options};
-use weft::{Align, Cx, El, Runtime, col, el, list, text};
+use weft_core::script::{self, Options};
+use weft_core::{Align, Cx, El, Runtime, col, el, list, text};
 
 struct Ui {
     count: usize,
@@ -113,7 +113,7 @@ fn runtime(count: usize) -> Runtime<Ui> {
 }
 
 /// What the runtime has done as of a finished frame.
-fn stats(rt: &mut Runtime<Ui>) -> weft::Stats {
+fn stats(rt: &mut Runtime<Ui>) -> weft_core::Stats {
     rt.frame();
     rt.stats()
 }

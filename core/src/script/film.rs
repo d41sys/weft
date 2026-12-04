@@ -17,13 +17,15 @@ use crate::RuntimeCore;
 /// How long a frame of an animated film stays, in milliseconds.
 const STEP_MS: u16 = 700;
 
+type PngAnimWriter = (png::Writer<BufWriter<File>>, (u32, u32));
+
 enum Out {
     /// Each frame is a file in the folder.
     Folder(PathBuf),
     /// Each frame goes into one animated picture, whose first frame is not made yet.
     Animated {
         path: PathBuf,
-        writer: Option<(png::Writer<BufWriter<File>>, (u32, u32))>,
+        writer: Option<PngAnimWriter>,
     },
 }
 

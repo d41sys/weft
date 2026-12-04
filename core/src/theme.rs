@@ -13,19 +13,24 @@ use crate::el::Edges;
 /// The two looks the system can ask for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scheme {
+    /// Light appearance.
     Light,
+    /// Dark appearance.
     Dark,
 }
 
 impl Scheme {
+    /// Returns [`Scheme::Dark`] when `dark` is true, otherwise [`Scheme::Light`].
     pub fn from_dark(dark: bool) -> Scheme {
         if dark { Scheme::Dark } else { Scheme::Light }
     }
 
+    /// Returns whether this scheme is dark.
     pub fn is_dark(self) -> bool {
         self == Scheme::Dark
     }
 
+    /// Returns the opposite color scheme.
     pub fn other(self) -> Scheme {
         match self {
             Scheme::Light => Scheme::Dark,
@@ -41,7 +46,9 @@ pub enum SchemeChoice {
     /// Follow the system's light or dark appearance.
     #[default]
     System,
+    /// Always use the light appearance.
     Light,
+    /// Always use the dark appearance.
     Dark,
 }
 
@@ -107,23 +114,36 @@ pub struct Colors {
     /// Menus and sheets above everything.
     pub overlay: Color,
 
+    /// Primary high-contrast text color for headings and emphasis.
     pub text_strong: Color,
+    /// Default body text color.
     pub text_body: Color,
+    /// Secondary muted text color.
     pub text_muted: Color,
+    /// Low-emphasis faint text color for placeholders and hints.
     pub text_faint: Color,
     /// Text on an `accent` fill.
     pub on_accent: Color,
 
+    /// Subtle divider and border color.
     pub line: Color,
+    /// Stronger border and outline color.
     pub line_strong: Color,
 
+    /// Primary interactive accent color.
     pub accent: Color,
+    /// Accent color when hovered.
     pub accent_hover: Color,
+    /// Semantic color for destructive actions and errors.
     pub danger: Color,
+    /// Semantic color for warnings.
     pub warning: Color,
+    /// Semantic color for success states.
     pub success: Color,
 
+    /// Color of the keyboard focus ring.
     pub focus_ring: Color,
+    /// Background highlight color for selected text or items.
     pub selection: Color,
     /// The wavy dotted line under a word a spelling checker says is wrong.
     pub misspelled: Color,
@@ -132,20 +152,32 @@ pub struct Colors {
 /// A 4-based scale of lengths in logical pixels.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Spacing {
+    /// Step 1 spacing (4 px by default).
     pub s1: f32,
+    /// Step 2 spacing (8 px by default).
     pub s2: f32,
+    /// Step 3 spacing (12 px by default).
     pub s3: f32,
+    /// Step 4 spacing (16 px by default).
     pub s4: f32,
+    /// Step 5 spacing (24 px by default).
     pub s5: f32,
+    /// Step 6 spacing (32 px by default).
     pub s6: f32,
+    /// Step 7 spacing (48 px by default).
     pub s7: f32,
+    /// Step 8 spacing (64 px by default).
     pub s8: f32,
 }
 
+/// Corner radius tokens in logical pixels.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Radii {
+    /// Small corner radius for compact controls.
     pub small: f32,
+    /// Medium corner radius for cards and inputs.
     pub medium: f32,
+    /// Large corner radius for panels and dialogs.
     pub large: f32,
     /// Large enough that any box ends in a half circle.
     pub pill: f32,
@@ -154,29 +186,43 @@ pub struct Radii {
 /// A size of text and the height of one of its lines.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextSize {
+    /// Font size in logical px.
     pub size: f32,
+    /// Line height in logical px.
     pub line: f32,
 }
 
+/// Font weight tokens on the CSS 100-900 scale.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Weights {
+    /// Regular font weight (400).
     pub regular: u16,
+    /// Medium font weight (500).
     pub medium: u16,
+    /// Semibold font weight (600).
     pub semibold: u16,
+    /// Bold font weight (700).
     pub bold: u16,
 }
 
+/// Typography tokens: font families, size scale, and weights.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Type {
     /// Family list in the order the text crate reads it (generic names are fine).
     pub family_text: &'static str,
     /// The serif family: `serif` is the system's (New York on macOS).
     pub family_serif: &'static str,
+    /// Monospace font family list.
     pub family_mono: &'static str,
+    /// Extra-small text size and line height.
     pub xs: TextSize,
+    /// Small text size and line height.
     pub sm: TextSize,
+    /// Default body text size and line height.
     pub md: TextSize,
+    /// Large text size and line height.
     pub lg: TextSize,
+    /// Extra-large text size and line height.
     pub xl: TextSize,
     /// The size of the text of the items of a menu (`menu`) and its shortcuts, in px.
     pub menu: f32,
@@ -184,21 +230,27 @@ pub struct Type {
     pub select: f32,
     /// The size of the text of a tooltip, in px.
     pub tooltip: f32,
+    /// Font weight scale.
     pub weight: Weights,
 }
 
 /// A spring by its physical constants.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpringSpec {
+    /// Spring stiffness constant.
     pub stiffness: f32,
+    /// Spring damping constant.
     pub damping: f32,
 }
 
+/// Animation durations, interaction delays, and spring presets.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Motion {
-    /// Durations in seconds.
+    /// Fast transition duration, in seconds.
     pub fast: f32,
+    /// Standard transition duration, in seconds.
     pub normal: f32,
+    /// Slow transition duration, in seconds.
     pub slow: f32,
     /// How long the pointer rests on an element before its tooltip shows.
     pub tooltip_delay: f32,
@@ -214,10 +266,14 @@ pub struct Motion {
     pub spring_bouncy: SpringSpec,
 }
 
+/// Elevation shadow tokens.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shadows {
+    /// Subtle low-elevation shadow.
     pub low: Shadow,
+    /// Medium-elevation shadow for cards and popovers.
     pub mid: Shadow,
+    /// High-elevation shadow for menus and dialogs.
     pub high: Shadow,
 }
 
@@ -233,6 +289,7 @@ pub struct Scrollbar {
     pub inset: f32,
     /// The shortest the thumb gets, however long the content is.
     pub min_thumb: f32,
+    /// Thumb color at rest.
     pub thumb: Color,
     /// The thumb while the pointer is over it or holds it.
     pub thumb_active: Color,
@@ -256,13 +313,19 @@ pub struct Prose {
     pub indent: f32,
     /// The width of the column a bullet or a number sits in.
     pub marker_w: f32,
-    /// Heading sizes, level 1 to 6.
+    /// Level 1 heading text size and line height.
     pub h1: TextSize,
+    /// Level 2 heading text size and line height.
     pub h2: TextSize,
+    /// Level 3 heading text size and line height.
     pub h3: TextSize,
+    /// Level 4 heading text size and line height.
     pub h4: TextSize,
+    /// Level 5 heading text size and line height.
     pub h5: TextSize,
+    /// Level 6 heading text size and line height.
     pub h6: TextSize,
+    /// Font weight used for prose headings.
     pub heading_weight: u16,
     /// Room added above and below a heading, by level (1 to 6, so `heading_margin[0]` is the
     /// `h1`'s). It comes on top of `gap`, which is between every two blocks; none by default.
@@ -285,8 +348,9 @@ pub struct Prose {
     /// The colour of a quote's text, or `None` for the usual: `text_muted` beside a bar, and
     /// the body's colour on a soft panel.
     pub quote_text: Option<Color>,
-    /// The room inside a block of code, and at the sides of the strip over it.
+    /// Horizontal padding inside a code block and at the sides of its language strip.
     pub code_pad_x: f32,
+    /// Vertical padding inside a code block.
     pub code_pad_y: f32,
     /// The size and line height of the text in a table cell, or `None` for `Type::sm`.
     pub cell_text: Option<TextSize>,
@@ -297,11 +361,14 @@ pub struct Prose {
 /// Room above and below a block, in logical px.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Margin {
+    /// Vertical margin above the block, in logical px.
     pub above: f32,
+    /// Vertical margin below the block, in logical px.
     pub below: f32,
 }
 
 impl Margin {
+    /// Creates a vertical margin with the given space above and below, in logical px.
     pub const fn new(above: f32, below: f32) -> Margin {
         Margin { above, below }
     }
@@ -329,32 +396,50 @@ pub struct Code {
     pub surface: Color,
     /// The strip over a block of code that names its language.
     pub strip: Color,
+    /// Default color for unstyled code text.
     pub plain: Color,
+    /// Color for language keywords.
     pub keyword: Color,
+    /// Color for string literals.
     pub string: Color,
+    /// Color for numeric literals.
     pub number: Color,
+    /// Color for comments.
     pub comment: Color,
+    /// Color for function names.
     pub function: Color,
     /// Names of types.
     pub ty: Color,
+    /// Color for operators and punctuation.
     pub punctuation: Color,
-    /// A line a diff adds, and one it removes.
+    /// Color for added lines in a diff.
     pub added: Color,
+    /// Color for removed lines in a diff.
     pub removed: Color,
 }
 
 /// Every token of a look.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Theme {
+    /// Light or dark color scheme.
     pub scheme: Scheme,
+    /// Surface, text, border, and semantic colors.
     pub colors: Colors,
+    /// Spacing length scale.
     pub spacing: Spacing,
+    /// Corner radius tokens.
     pub radii: Radii,
+    /// Typography families, sizes, and weights.
     pub text: Type,
+    /// Animation durations, delays, and springs.
     pub motion: Motion,
+    /// Elevation shadows.
     pub shadows: Shadows,
+    /// Overlay scrollbar styling and fade timings.
     pub scrollbar: Scrollbar,
+    /// Structured prose and Markdown typography tokens.
     pub prose: Prose,
+    /// Syntax-highlighted code block colors.
     pub code: Code,
 }
 
@@ -624,6 +709,7 @@ fn raise(color: Color, surfaces: &[Color], floor: f32) -> Color {
 }
 
 impl Theme {
+    /// Returns the default light theme.
     pub fn light() -> Theme {
         let hex = Color::hex;
         let accent = hex(0x0A60D0);
@@ -683,6 +769,7 @@ impl Theme {
         }
     }
 
+    /// Returns the default dark theme.
     pub fn dark() -> Theme {
         let hex = Color::hex;
         let accent = hex(0x4C9BFF);
@@ -742,6 +829,7 @@ impl Theme {
         }
     }
 
+    /// Returns the default theme for the given color scheme.
     pub fn for_scheme(scheme: Scheme) -> Theme {
         match scheme {
             Scheme::Light => Theme::light(),
@@ -809,9 +897,15 @@ impl Theme {
             let a = l.a;
             *l = raise(l.with_alpha(1.0), &surfaces, 4.5).with_alpha(a.max(0.9));
         }
+        c.accent = raise(c.accent.with_alpha(1.0), &surfaces, 4.5);
+        c.on_accent = on_fill(c.accent);
+        c.accent_hover = hover_of(c.accent, c.on_accent);
+        for tone in [&mut c.danger, &mut c.warning, &mut c.success] {
+            *tone = raise(tone.with_alpha(1.0), &surfaces, 4.5);
+        }
         let ring = c.focus_ring.a;
         c.focus_ring =
-            raise(c.focus_ring.with_alpha(1.0), &surfaces, 3.0).with_alpha(ring.max(0.8));
+            raise(c.focus_ring.with_alpha(1.0), &surfaces, 3.0).with_alpha(ring.max(0.9));
         self
     }
 

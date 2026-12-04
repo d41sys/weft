@@ -2,7 +2,7 @@
 //! keys over it, copy, undo, the pointer on it, what a tool is told, and the hooks of a form.
 
 use serde_json::Value;
-use weft::{
+use weft_core::{
     Color, Cx, El, FieldMouse, History, KeyEvent, Mark, Point, Rect, Runtime, col, el, text,
     text_area,
 };

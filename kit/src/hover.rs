@@ -37,10 +37,12 @@ pub struct HoverModel {
 }
 
 impl HoverModel {
+    /// Creates a closed hover card model.
     pub fn new() -> HoverModel {
         HoverModel::default()
     }
 
+    /// Returns `true` while the hover card is visible.
     pub fn is_open(&self) -> bool {
         matches!(self.phase, Phase::Open | Phase::Closing { .. })
     }
@@ -125,6 +127,7 @@ pub struct HoverCard<S> {
 }
 
 impl<S: 'static> HoverCard<S> {
+    /// Creates a hover card pairing `trigger` with floating `card` content.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -155,6 +158,7 @@ impl<S: 'static> HoverCard<S> {
         self
     }
 
+    /// Builds the hover card trigger and optional overlay element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let delay = t.motion.tooltip_delay;

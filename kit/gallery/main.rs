@@ -18,7 +18,7 @@ use weft_kit::{
 
 /// One page of the gallery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Page {
+pub(crate) enum Page {
     Actions,
     Controls,
     Feedback,
@@ -29,7 +29,7 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 7] = [
+    pub(crate) const ALL: [Page; 7] = [
         Page::Actions,
         Page::Controls,
         Page::Feedback,
@@ -39,7 +39,7 @@ impl Page {
         Page::Data,
     ];
 
-    pub fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Page::Actions => "Buttons and menus",
             Page::Controls => "Form controls",
@@ -53,7 +53,7 @@ impl Page {
 
     /// What scripts call the page: `nav-<id>` is its entry in the sidebar and `page-<id>` its
     /// content.
-    pub fn id(self) -> &'static str {
+    pub(crate) fn id(self) -> &'static str {
         match self {
             Page::Actions => "actions",
             Page::Controls => "controls",
@@ -65,7 +65,7 @@ impl Page {
         }
     }
 
-    pub fn blurb(self) -> &'static str {
+    pub(crate) fn blurb(self) -> &'static str {
         match self {
             Page::Actions => {
                 "Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
@@ -93,7 +93,7 @@ impl Page {
 }
 
 /// What the pages keep.
-pub struct Kit {
+pub(crate) struct Kit {
     pub page: Page,
     // Actions
     pub acted: String,
@@ -122,7 +122,6 @@ pub struct Kit {
     pub toasts: Toasts,
     pub banner: bool,
     pub undone: u32,
-    pub scrolled: u32,
     // Shell
     pub tab: usize,
     pub tabs: Vec<String>,
@@ -184,7 +183,6 @@ impl Kit {
             toasts,
             banner: true,
             undone: 0,
-            scrolled: 0,
             tab: 0,
             tabs: ["Overview", "Activity", "Settings"]
                 .map(String::from)
@@ -227,7 +225,7 @@ impl Kit {
     }
 
     /// The notice the buttons of the feedback page push.
-    pub fn notify_saved(&mut self) {
+    pub(crate) fn notify_saved(&mut self) {
         self.toasts.push(
             Toast::new(weft_kit::Tone::Success, "Changes saved.")
                 .title("Saved")
@@ -235,7 +233,7 @@ impl Kit {
         );
     }
 
-    pub fn all_state(&self) -> Check {
+    pub(crate) fn all_state(&self) -> Check {
         match self.all.iter().filter(|&&b| b).count() {
             0 => Check::Off,
             3 => Check::On,

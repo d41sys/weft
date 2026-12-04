@@ -1,7 +1,7 @@
 //! A light and a dark theme of the app's own: every way the scheme changes picks from them
 //! instead of going back to the defaults.
 
-use weft::{Color, Cx, El, Runtime, Scheme, SchemeChoice, Theme, col, text};
+use weft_core::{Color, Cx, El, Runtime, Scheme, SchemeChoice, Theme, col, text};
 use weft_gfx::{Cmd, Paint};
 
 fn light_page() -> Color {

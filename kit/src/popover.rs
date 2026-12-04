@@ -7,7 +7,7 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, icon_button};
+use crate::look::{Action, icon_button, snappy};
 
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
@@ -30,6 +30,7 @@ pub struct Popover<S> {
 }
 
 impl<S: 'static> Popover<S> {
+    /// Creates a popover anchored to `anchor` with the given key and title.
     pub fn new(
         key: impl Into<Key>,
         anchor: impl Into<Key>,
@@ -50,6 +51,7 @@ impl<S: 'static> Popover<S> {
         }
     }
 
+    /// Sets descriptive text shown beneath the popover title.
     pub fn description(mut self, words: impl Into<String>) -> Self {
         self.description = Some(words.into());
         self
@@ -63,6 +65,7 @@ impl<S: 'static> Popover<S> {
         self
     }
 
+    /// Sets the popover width in pixels.
     pub fn width(mut self, px: f32) -> Self {
         self.width = px;
         self
@@ -74,11 +77,13 @@ impl<S: 'static> Popover<S> {
         self
     }
 
+    /// Appends a child element to the popover body.
     pub fn child(mut self, child: El<S>) -> Self {
         self.children.push(child);
         self
     }
 
+    /// Appends multiple child elements to the popover body.
     pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
         self.children.extend(children);
         self
@@ -96,11 +101,12 @@ impl<S: 'static> Popover<S> {
         self
     }
 
+    /// Builds the popover overlay element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
-        let fade = Motion::ease(t.motion.normal);
+        let spring = snappy(t);
         let mut head = row().align(Align::Center).gap(t.spacing.s3).child(
             text(self.title.clone())
                 .key(format!("{key}:title"))
@@ -144,7 +150,7 @@ impl<S: 'static> Popover<S> {
             .border(1.0, c.line)
             .radius(t.radii.large)
             .shadow(t.shadows.high)
-            .enter(Transition::fade(fade).offset(0.0, 4.0))
+            .enter(Transition::fade(spring).offset(0.0, 4.0))
             .exit(Transition::fade(Motion::ease(t.motion.fast)))
             .child(body);
         if let Some(d) = described {

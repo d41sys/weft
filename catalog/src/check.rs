@@ -22,16 +22,26 @@ pub enum Kind {
     UnusedKey,
     /// The source says the key (as the first thing given to `.text(`, `.plural(`, `.format(` or
     /// `.message(`) and the first language has no such key.
-    UndefinedKey { file: String, line: usize },
+    UndefinedKey {
+        /// Source file referencing the key.
+        file: String,
+        /// 1-based line number in `file`.
+        line: usize,
+    },
     /// The `{name}`s of the text are not those of the first language's.
     Placeholders {
+        /// Placeholder names present in the base language.
         expected: Vec<String>,
+        /// Placeholder names found in this language.
         found: Vec<String>,
     },
     /// A `{` or `}` that is not a name or a doubled brace.
     BadBraces(String),
     /// A count in one language and a plain text in the other.
-    Shape { expected_forms: bool },
+    Shape {
+        /// `true` if the base language has plural forms and this language has plain text.
+        expected_forms: bool,
+    },
     /// The language has a form (`few`, ...) for a count and the text has none.
     MissingForm(Plural),
 }
@@ -39,8 +49,11 @@ pub enum Kind {
 /// One thing that is wrong, in a file and, usually, a key.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Problem {
+    /// Path to the catalog file or directory where the problem occurred.
     pub file: String,
+    /// Message key associated with the problem, if any.
     pub key: Option<String>,
+    /// Specific kind of problem detected.
     pub kind: Kind,
 }
 
@@ -96,6 +109,7 @@ impl fmt::Display for Problem {
 /// Every problem a check found.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Report {
+    /// All problems found during the check.
     pub problems: Vec<Problem>,
 }
 
@@ -113,6 +127,7 @@ impl std::error::Error for Report {}
 /// The catalogs of a check that found nothing wrong.
 #[derive(Clone, Debug)]
 pub struct Checked {
+    /// Parsed catalogs that passed validation.
     pub catalogs: Vec<Catalog>,
     /// The file each catalog was read from.
     pub files: Vec<PathBuf>,

@@ -10,7 +10,7 @@ use weft::{
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, hover, quick};
+use crate::look::{Handler, hover, quick, snappy};
 
 /// What a strip of tabs keeps for the app: whether its tabs are wider than the strip, and whether
 /// the menu of them is open. Keep one in the state and bind the strip to it ([`Tabs::bind`]).
@@ -21,6 +21,7 @@ pub struct TabsModel {
 }
 
 impl TabsModel {
+    /// Creates a tab strip model with no overflow and closed overflow menu.
     pub fn new() -> TabsModel {
         TabsModel::default()
     }
@@ -35,6 +36,7 @@ impl TabsModel {
         self.open
     }
 
+    /// Closes the tab overflow menu.
     pub fn close_menu(&mut self) {
         self.open = false;
     }
@@ -51,8 +53,11 @@ impl TabsModel {
 /// reorders, a name for the tab that stays with it when it moves.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TabItem {
+    /// Display label for the tab.
     pub label: String,
+    /// Whether the tab cannot be selected.
     pub disabled: bool,
+    /// Optional stable identifier preserved across tab reordering.
     pub id: Option<String>,
     /// The tab has a close button, and Delete closes it (when the strip has
     /// [`Tabs::on_close`]).
@@ -62,6 +67,7 @@ pub struct TabItem {
 }
 
 impl TabItem {
+    /// Creates a tab item with the given label.
     pub fn new(label: impl Into<String>) -> TabItem {
         TabItem {
             label: label.into(),
@@ -85,6 +91,7 @@ impl TabItem {
         self
     }
 
+    /// Disables the tab when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -110,6 +117,8 @@ impl From<String> for TabItem {
     }
 }
 
+type MoveHandler<S> = Rc<dyn Fn(&mut S, usize, usize)>;
+
 /// A strip of tabs with a line under it. Left and Right walk it and open the tab they reach
 /// (Home and End the first and last), skipping those that are disabled; one tab at a time has
 /// the Tab key, the open one. Given [`Tabs::on_move`], a tab can be dragged to another place
@@ -120,7 +129,7 @@ pub struct Tabs<S> {
     tabs: Vec<TabItem>,
     selected: usize,
     on_select: Option<Handler<S, usize>>,
-    on_move: Option<Rc<dyn Fn(&mut S, usize, usize)>>,
+    on_move: Option<MoveHandler<S>>,
     on_close: Option<(CloseLabel, Handler<S, usize>)>,
     pinned_label: Option<String>,
     overflow_label: Option<String>,
@@ -132,6 +141,7 @@ pub struct Tabs<S> {
 type CloseLabel = Rc<dyn Fn(&str) -> String>;
 
 impl<S: 'static> Tabs<S> {
+    /// Creates a tab strip from `tabs`.
     pub fn new<T: Into<TabItem>>(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -185,11 +195,13 @@ impl<S: 'static> Tabs<S> {
         self
     }
 
+    /// Sets the index of the currently open tab.
     pub fn selected(mut self, selected: usize) -> Self {
         self.selected = selected;
         self
     }
 
+    /// Sets the handler called with the newly selected tab index.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
@@ -218,6 +230,7 @@ impl<S: 'static> Tabs<S> {
         format!("{}:{id}", self.key.as_str())
     }
 
+    /// Builds the tab strip element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -310,7 +323,7 @@ impl<S: 'static> Tabs<S> {
                     el().h(2.0)
                         .radius(1.0)
                         .fill(if on { c.accent } else { Color::TRANSPARENT })
-                        .animate(quick(t)),
+                        .animate(snappy(t)),
                 );
             if tab.pinned
                 && let Some(words) = &self.pinned_label

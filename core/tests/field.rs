@@ -2,7 +2,7 @@
 //! see of it, through the runtime's input and its tree.
 
 use serde_json::Value;
-use weft::{Color, Cursor, Cx, El, KeyEvent, Mods, Runtime, col, el, text_area, text_field};
+use weft_core::{Color, Cursor, Cx, El, KeyEvent, Mods, Runtime, col, el, text_area, text_field};
 use weft_gfx::{Cmd, DisplayList, Paint};
 
 #[derive(Default)]
@@ -188,7 +188,7 @@ fn tick(rt: &mut Runtime<Form>, seconds: f32) {
 }
 
 /// Where the caret is drawn, as the input method is told.
-fn caret_rect(rt: &mut Runtime<Form>) -> weft::Rect {
+fn caret_rect(rt: &mut Runtime<Form>) -> weft_core::Rect {
     rt.ime_cursor_rect()
         .expect("a field that can be changed has the focus")
 }

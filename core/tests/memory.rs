@@ -6,12 +6,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::Value;
-use weft::{Cx, El, Picture, RgbaImage, Runtime, col, heap_use, image, text};
+use weft_core::{Cx, El, Picture, RgbaImage, Runtime, col, heap_use, image, text};
 use weft_gfx::{GpuUse, encode_png};
 use weft_platform::{DrawReport, Scene};
 
 #[global_allocator]
-static ALLOC: weft::CountingAlloc = weft::CountingAlloc;
+static ALLOC: weft_core::CountingAlloc = weft_core::CountingAlloc;
 
 #[derive(Clone, Default)]
 struct Sink(Arc<Mutex<Vec<u8>>>);

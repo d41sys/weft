@@ -1,7 +1,7 @@
 //! A view that asks where the focus is (`Cx::is_focused`, `Cx::focus_within`) styles itself
 //! by it, and is run again for a change of the answer it was given and for no other.
 
-use weft::{Color, Cx, El, KeyEvent, Runtime, col, el, list, text, text_field};
+use weft_core::{Color, Cx, El, KeyEvent, Runtime, col, el, list, text, text_field};
 use weft_gfx::{Cmd, DisplayList, Paint};
 
 #[derive(Default)]

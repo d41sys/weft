@@ -38,13 +38,20 @@ pub enum DragItem {
     /// A file that is on disk.
     File(PathBuf),
     /// A picture, as the bytes of a PNG, to land in another program as a file named `name`.
-    Image { png: Vec<u8>, name: String },
+    Image {
+        /// Encoded PNG bytes of the image.
+        png: Vec<u8>,
+        /// Suggested file name for the dropped image.
+        name: String,
+    },
 }
 
 /// A drag out of the window, begun at `at` (logical px from the window's top left).
 #[derive(Clone, Debug, PartialEq)]
 pub struct DragOut {
+    /// Items carried by the outgoing drag.
     pub items: Vec<DragItem>,
+    /// Starting position in logical px from the window's top left.
     pub at: Point,
 }
 

@@ -1,10 +1,9 @@
 //! How things are going: a progress bar, with an end or without, and a spinner.
 
-use weft::motion::Motion;
 use weft::{Color, Cx, El, Key, Role, el, row};
 
 use crate::choice::Tone;
-use crate::look::tone_color;
+use crate::look::{gentle, tone_color};
 
 /// Steps of the moving part of a bar with no end, and of the spokes of a spinner, in seconds.
 /// The window wakes at each and at no other time: a spinner does not draw at the display's
@@ -29,6 +28,7 @@ pub struct ProgressBar {
 }
 
 impl ProgressBar {
+    /// Creates a determinate progress bar starting at 0% with accessible `label`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> ProgressBar {
         ProgressBar {
             key: key.into(),
@@ -45,16 +45,19 @@ impl ProgressBar {
         self
     }
 
+    /// Sets a human-readable value description for assistive tools.
     pub fn value_text(mut self, words: impl Into<String>) -> Self {
         self.value_text = Some(words.into());
         self
     }
 
+    /// Sets the semantic tone of the progress fill.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
         self
     }
 
+    /// Builds the progress bar element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let color = tone_color(t, self.tone);
@@ -83,7 +86,7 @@ impl ProgressBar {
                             .grow(v as f32)
                             .radius(t.radii.pill)
                             .fill(color)
-                            .animate(Motion::ease(t.motion.normal)),
+                            .animate(gentle(t)),
                     )
                     .child(el().grow(1.0 - v as f32))
             }
@@ -126,6 +129,7 @@ pub struct Spinner {
 }
 
 impl Spinner {
+    /// Creates a spinner with the given key and accessible label.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Spinner {
         Spinner {
             key: key.into(),
@@ -136,11 +140,13 @@ impl Spinner {
         }
     }
 
+    /// Sets the spinner diameter in pixels (clamped to at least 8).
     pub fn size(mut self, px: f32) -> Self {
         self.size = px.max(8.0);
         self
     }
 
+    /// Sets the semantic tone of the spinner.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
         self
@@ -152,6 +158,7 @@ impl Spinner {
         self
     }
 
+    /// Builds the spinner element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let color = self.ink.unwrap_or_else(|| tone_color(t, self.tone));

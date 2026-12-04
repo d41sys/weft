@@ -2,7 +2,7 @@
 //! and reduced motion, and when it is run again because of them.
 
 use serde_json::Value;
-use weft::{Color, ColorExt, Cx, El, Runtime, Scheme, Theme, col, text};
+use weft_core::{Color, ColorExt, Cx, El, Runtime, Scheme, Theme, col, text};
 
 /// The text of the first text element: what the view said it saw.
 fn said(rt: &mut Runtime<()>) -> String {

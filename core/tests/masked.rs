@@ -3,7 +3,7 @@
 
 use accesskit::{Node, NodeId, Role as Ak, TreeUpdate};
 use serde_json::Value;
-use weft::{Color, Cx, El, KeyEvent, Mods, Runtime, col, el, text_area, text_field};
+use weft_core::{Color, Cx, El, KeyEvent, Mods, Runtime, col, el, text_area, text_field};
 use weft_gfx::Cmd;
 
 const SECRET: &str = "hunter2 correct horse";
@@ -149,7 +149,7 @@ fn the_tree_says_masked_and_how_long_but_never_the_text() {
 #[test]
 fn copy_and_cut_do_nothing_and_leave_what_was_on_the_clipboard() {
     let mut rt = secret_typed();
-    rt.set_clipboard_item(weft::ClipboardItem::text("something else"));
+    rt.set_clipboard_item(weft_core::ClipboardItem::text("something else"));
     chord(&mut rt, "a", CMD);
     chord(&mut rt, "c", CMD);
     assert_eq!(rt.clipboard().as_deref(), Some("something else"));
@@ -163,7 +163,7 @@ fn copy_and_cut_do_nothing_and_leave_what_was_on_the_clipboard() {
 fn a_masked_field_is_edited_like_any_other_but_by_whole_text_where_words_would_tell() {
     let mut rt = secret_typed();
     // Paste works, and Backspace.
-    rt.set_clipboard_item(weft::ClipboardItem::text("!!"));
+    rt.set_clipboard_item(weft_core::ClipboardItem::text("!!"));
     chord(&mut rt, "v", CMD);
     assert_eq!(rt.state().secret, format!("{SECRET}!!"));
     rt.key_down(&KeyEvent::new("Backspace"));
@@ -248,7 +248,7 @@ fn the_show_toggle_turns_the_dots_into_the_text_and_back() {
     assert!(node(&mut rt, "secret").get("value").is_none());
     assert_eq!(drawn_texts(&mut rt)[0], hidden, "dots again");
     // The copy the shown field made is no more than what was on the clipboard.
-    rt.set_clipboard_item(weft::ClipboardItem::text("later"));
+    rt.set_clipboard_item(weft_core::ClipboardItem::text("later"));
     rt.focus("secret");
     chord(&mut rt, "a", CMD);
     chord(&mut rt, "c", CMD);

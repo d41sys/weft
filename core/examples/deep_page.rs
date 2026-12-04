@@ -11,7 +11,7 @@
 
 use std::time::Instant;
 
-use weft::{Align, Color, Cx, El, Runtime, col, row, text};
+use weft_core::{Align, Color, Cx, El, Runtime, col, row, text};
 
 const STACKS: usize = 40;
 const DEPTH: usize = 12;

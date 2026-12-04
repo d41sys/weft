@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Cx, El, Justify, Key, KeyEvent, Role, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, hover, pressable, quick};
+use crate::look::{Handler, hover, pressable, snappy};
 
 /// A row of segments in a sunken track; the one that is taken is raised. The arrow keys walk it
 /// and take the segment they reach, as a radio group does; the segments are radios in a radio
@@ -20,6 +20,7 @@ pub struct Segmented<S> {
 }
 
 impl<S: 'static> Segmented<S> {
+    /// Creates a segmented control from `choices`.
     pub fn new<C: Into<Choice>>(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -35,21 +36,25 @@ impl<S: 'static> Segmented<S> {
         }
     }
 
+    /// Sets the currently selected segment index.
     pub fn selected(mut self, selected: Option<usize>) -> Self {
         self.selected = selected;
         self
     }
 
+    /// Disables the entire segmented control when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Sets the handler called with the chosen segment index.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
     }
 
+    /// Builds the segmented control element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -85,7 +90,7 @@ impl<S: 'static> Segmented<S> {
                 } else {
                     weft::Shadow::new(0.0, 0.0, 0.0, 0.0, weft::Color::TRANSPARENT)
                 })
-                .animate(quick(t))
+                .animate(snappy(t))
                 .align(Align::Center)
                 .justify(Justify::Center)
                 .child(

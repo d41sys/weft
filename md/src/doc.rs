@@ -102,6 +102,7 @@ impl<S> Default for Markdown<S> {
 }
 
 impl<S> Markdown<S> {
+    /// Creates an empty markdown document.
     pub fn new() -> Markdown<S> {
         Markdown {
             src: Rc::new(String::new()),
@@ -377,6 +378,7 @@ impl<S> Markdown<S> {
         &self.src
     }
 
+    /// Returns `true` if the document source is empty.
     pub fn is_empty(&self) -> bool {
         self.src.is_empty()
     }

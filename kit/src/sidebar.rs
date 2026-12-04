@@ -3,7 +3,6 @@
 
 use std::rc::Rc;
 
-use weft::motion::Motion;
 use weft::{
     Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Nav, Reorder, Role, col, el, icon, row,
     text, text_field,
@@ -11,7 +10,7 @@ use weft::{
 
 use crate::badge::Badge;
 use crate::choice::Tone;
-use crate::look::{hover, icon_button, quick, tone_color, tone_tint};
+use crate::look::{gentle, hover, icon_button, quick, tone_color, tone_tint_for};
 
 /// Widths of the pane: open, and collapsed to the rail.
 const OPEN: f32 = 232.0;
@@ -22,15 +21,22 @@ const RAIL: f32 = 52.0;
 /// rows are reordered.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SidebarRow {
+    /// Stable identifier for this row.
     pub id: String,
+    /// Display label for this row.
     pub label: String,
+    /// Optional leading icon.
     pub icon: Option<Builtin>,
+    /// Optional secondary subtitle shown below the label.
     pub subtitle: Option<String>,
+    /// Optional status dot tone and accessible status label.
     pub status: Option<(Tone, String)>,
+    /// Optional trailing badge text.
     pub badge: Option<String>,
 }
 
 impl SidebarRow {
+    /// Creates a sidebar row with identifier `id` and display `label`.
     pub fn new(id: impl Into<String>, label: impl Into<String>) -> SidebarRow {
         SidebarRow {
             id: id.into(),
@@ -42,11 +48,13 @@ impl SidebarRow {
         }
     }
 
+    /// Sets a leading icon for the row.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
     }
 
+    /// Sets secondary subtitle text beneath the label.
     pub fn subtitle(mut self, words: impl Into<String>) -> Self {
         self.subtitle = Some(words.into());
         self
@@ -68,12 +76,16 @@ impl SidebarRow {
 /// A section: a title that folds its rows when it is pressed (no title, no fold), and the rows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SidebarSection {
+    /// Stable identifier for this section.
     pub id: String,
+    /// Section heading (empty string disables folding).
     pub title: String,
+    /// Rows contained in this section.
     pub rows: Vec<SidebarRow>,
 }
 
 impl SidebarSection {
+    /// Creates a sidebar section with identifier `id`, heading `title`, and `rows`.
     pub fn new(
         id: impl Into<String>,
         title: impl Into<String>,
@@ -98,22 +110,27 @@ pub struct SidebarModel {
 }
 
 impl SidebarModel {
+    /// Creates an expanded sidebar model with all sections unfolded.
     pub fn new() -> SidebarModel {
         SidebarModel::default()
     }
 
+    /// Returns `true` when the sidebar is collapsed to its icon rail.
     pub fn is_collapsed(&self) -> bool {
         self.collapsed
     }
 
+    /// Sets whether the sidebar is collapsed to its icon rail.
     pub fn set_collapsed(&mut self, collapsed: bool) {
         self.collapsed = collapsed;
     }
 
+    /// Returns `true` if the section with id `section` is folded.
     pub fn is_folded(&self, section: &str) -> bool {
         self.folded.iter().any(|f| f == section)
     }
 
+    /// Toggles the folded state of the section with id `section`.
     pub fn toggle_section(&mut self, section: &str) {
         if self.is_folded(section) {
             self.folded.retain(|f| f != section);
@@ -238,6 +255,7 @@ impl<S: 'static> Sidebar<S> {
         self
     }
 
+    /// Builds the sidebar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -383,7 +401,7 @@ impl<S: 'static> Sidebar<S> {
             .shrink(0.0)
             .fill(c.sunken)
             .radius(t.radii.medium)
-            .animate(Motion::ease(t.motion.normal))
+            .animate(gentle(t))
             .clip()
             .child(top)
             .child(body)
@@ -411,12 +429,12 @@ impl<S: 'static> Sidebar<S> {
             .pad_xy(t.spacing.s2, t.spacing.s2)
             .radius(t.radii.small)
             .fill(if on {
-                tone_tint(t, Tone::Accent)
+                tone_tint_for(cx, Tone::Accent)
             } else {
                 Color::TRANSPARENT
             })
             .hover_fill(if on {
-                tone_tint(t, Tone::Accent)
+                tone_tint_for(cx, Tone::Accent)
             } else {
                 hover(t)
             })

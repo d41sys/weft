@@ -5,9 +5,9 @@
 
 use std::path::Path;
 
-use weft::motion::Motion;
-use weft::script::{self, Options};
-use weft::{Color, Cx, El, Runtime, col, el, text, text_field};
+use weft_core::motion::Motion;
+use weft_core::script::{self, Options};
+use weft_core::{Color, Cx, El, Runtime, col, el, text, text_field};
 
 #[derive(Default)]
 struct Page {
@@ -128,8 +128,8 @@ scripts!(
 fn a_runtime_clipboard_counts_each_change() {
     let mut rt = Runtime::new(Page::default(), view, (400.0, 300.0), 1.0, false);
     assert_eq!(rt.clipboard_change_count(), Some(0));
-    rt.set_clipboard_item(weft::ClipboardItem::text("first"));
+    rt.set_clipboard_item(weft_core::ClipboardItem::text("first"));
     assert_eq!(rt.clipboard_change_count(), Some(1));
-    rt.set_clipboard_item(weft::ClipboardItem::text("first"));
+    rt.set_clipboard_item(weft_core::ClipboardItem::text("first"));
     assert_eq!(rt.clipboard_change_count(), Some(2));
 }

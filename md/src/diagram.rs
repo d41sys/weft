@@ -1458,15 +1458,15 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
                 Some(o) => (o.0.min(r.0), o.1.min(r.1), o.2.max(r.2), o.3.max(r.3)),
             });
         };
-        for v in 0..n {
-            if f.nodes[v].group == Some(g) {
-                let (x, y, w, h) = rect_of(&spots[v]);
+        for (node, spot) in f.nodes.iter().zip(&spots).take(n) {
+            if node.group == Some(g) {
+                let (x, y, w, h) = rect_of(spot);
                 add((x, y, x + w, y + h));
             }
         }
-        for c in 0..f.groups.len() {
-            if f.groups[c].parent == Some(g)
-                && let Some(r) = boxes[c]
+        for (group, bx) in f.groups.iter().zip(&boxes) {
+            if group.parent == Some(g)
+                && let Some(r) = *bx
             {
                 add(r);
             }
@@ -1491,8 +1491,8 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
         });
     }
     // Outermost first, so that what is inside is drawn over it.
-    for g in 0..f.groups.len() {
-        let Some((x0, y0, x1, y1)) = boxes[g] else {
+    for (g, bx) in boxes.iter().enumerate() {
+        let Some((x0, y0, x1, y1)) = *bx else {
             continue;
         };
         let key = Some(format!("g{g}"));
@@ -2217,12 +2217,12 @@ pub(crate) fn sequence_scene(s: &Sequence, m: Metrics) -> Scene {
     let bottom = y + 6.0;
     // Lifelines, then the boxes of the people at both ends.
     scene.prims.extend(frames);
-    for i in 0..people {
+    for (i, &x) in xs.iter().enumerate().take(people) {
         scene.prims.push(Prim::Seg {
             key: Some(format!("life{i}")),
-            x1: xs[i],
+            x1: x,
             y1: head_h,
-            x2: xs[i],
+            x2: x,
             y2: bottom,
             thick: 1.0,
             dash: true,

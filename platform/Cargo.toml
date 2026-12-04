@@ -4,6 +4,16 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+default = ["media"]
+media = [
+    "dep:objc2-av-foundation",
+    "dep:objc2-avf-audio",
+    "dep:objc2-core-media",
+    "dep:objc2-core-video",
+    "dep:dispatch2",
+]
+
 [dependencies]
 accesskit.workspace = true
 accesskit_winit.workspace = true
@@ -20,13 +30,13 @@ wgpu = { workspace = true, features = ["metal"] }
 block2.workspace = true
 objc2.workspace = true
 objc2-app-kit = { workspace = true, features = ["std", "NSAccessibility", "NSApplication", "NSButton", "NSCell", "NSControl", "NSDockTile", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSScreen", "NSSpellChecker", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace", "NSColor", "NSColorSpace", "NSGraphics", "objc2-core-foundation"] }
-objc2-foundation = { workspace = true, features = ["std", "block2", "NSString", "NSRange", "NSGeometry", "NSArray", "NSData", "NSBundle", "NSDictionary", "NSError", "NSSet", "NSURL", "NSNotification", "NSObject", "NSEnumerator", "NSValue", "NSDate", "NSOperation", "NSThread", "NSAttributedString", "NSLocale", "objc2-core-foundation"] }
+objc2-foundation = { workspace = true, features = ["std", "block2", "NSString", "NSRange", "NSGeometry", "NSArray", "NSData", "NSBundle", "NSDictionary", "NSError", "NSSet", "NSURL", "NSNotification", "NSObject", "NSEnumerator", "NSValue", "NSDate", "NSOperation", "NSThread", "NSAttributedString", "NSLocale", "NSUserDefaults", "objc2-core-foundation"] }
 objc2-metal = { workspace = true, features = ["std", "MTLDevice", "MTLTexture", "MTLPixelFormat", "MTLResource"] }
-objc2-av-foundation = { workspace = true, features = ["std", "AVAsset", "AVMediaFormat", "AVMediaSelection", "AVMediaSelectionGroup", "AVPlayer", "AVPlayerItem", "AVPlayerItemOutput", "AVCaptureDevice", "block2", "dispatch2", "objc2-core-media", "objc2-core-video", "objc2-core-foundation"] }
-objc2-avf-audio = { workspace = true, features = ["std", "AVAudioPlayer", "AVAudioRecorder", "AVAudioSettings"] }
-objc2-core-media = { workspace = true, features = ["std", "CMTime"] }
-objc2-core-video = { workspace = true, features = ["std", "CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVMetalTexture", "CVMetalTextureCache", "CVReturn", "objc2", "objc2-metal"] }
-dispatch2.workspace = true
+objc2-av-foundation = { workspace = true, optional = true, features = ["std", "AVAsset", "AVMediaFormat", "AVMediaSelection", "AVMediaSelectionGroup", "AVPlayer", "AVPlayerItem", "AVPlayerItemOutput", "AVCaptureDevice", "block2", "dispatch2", "objc2-core-media", "objc2-core-video", "objc2-core-foundation"] }
+objc2-avf-audio = { workspace = true, optional = true, features = ["std", "AVAudioPlayer", "AVAudioRecorder", "AVAudioSettings"] }
+objc2-core-media = { workspace = true, optional = true, features = ["std", "CMTime"] }
+objc2-core-video = { workspace = true, optional = true, features = ["std", "CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVMetalTexture", "CVMetalTextureCache", "CVReturn", "objc2", "objc2-metal"] }
+dispatch2 = { workspace = true, optional = true }
 objc2-core-foundation.workspace = true
 objc2-core-graphics.workspace = true
 objc2-image-io = { workspace = true, features = ["CGImageSource", "CGImageProperties", "objc2-core-graphics"] }

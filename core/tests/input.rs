@@ -1,7 +1,7 @@
 //! Pointer, focus and keys with no window: what a person would see and what state they reach.
 
 use serde_json::Value;
-use weft::{
+use weft_core::{
     Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Justify, KeyEvent, Runtime, WheelEvent,
     col, el, row, text,
 };
@@ -110,7 +110,7 @@ fn rings(list: &DisplayList) -> usize {
 }
 
 /// The picture, or `None` when the machine has no GPU and says so (`WEFT_NO_GPU=1`).
-fn picture(rt: &mut Runtime<Ui>) -> Option<weft::RgbaImage> {
+fn picture(rt: &mut Runtime<Ui>) -> Option<weft_core::RgbaImage> {
     match rt.snapshot() {
         Ok(image) => Some(image),
         Err(e) if std::env::var_os("WEFT_NO_GPU").is_some() => {
@@ -121,7 +121,7 @@ fn picture(rt: &mut Runtime<Ui>) -> Option<weft::RgbaImage> {
     }
 }
 
-fn px(image: &weft::RgbaImage, x: f32, y: f32) -> [u8; 3] {
+fn px(image: &weft_core::RgbaImage, x: f32, y: f32) -> [u8; 3] {
     let i = (y as usize * image.width as usize + x as usize) * 4;
     [image.data[i], image.data[i + 1], image.data[i + 2]]
 }

@@ -28,17 +28,28 @@ use std::path::{Path, PathBuf};
 use crate::script::{self, Options};
 use crate::{Cx, El, Runtime, run_with};
 
+/// Parsed command-line arguments accepted by examples and headless runs.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Args {
+    /// Offscreen snapshot output path (`--snap`).
     pub snap: Option<PathBuf>,
+    /// Print the element tree as JSON and exit (`--tree`).
     pub tree: bool,
+    /// Logical window or picture size in px (`--size WxH`).
     pub size: Option<(f32, f32)>,
+    /// Physical px per logical px (`--scale N`).
     pub scale: f32,
+    /// Use the dark appearance (`--dark`).
     pub dark: bool,
+    /// Headless script path to execute (`--script`).
     pub script: Option<PathBuf>,
+    /// Directory containing script snapshot goldens (`--snapshots`).
     pub snapshots: Option<PathBuf>,
+    /// Frame and memory trace JSON output path (`--trace`).
     pub trace: Option<PathBuf>,
+    /// Output directory or animated PNG path for script frames (`--film`).
     pub film: Option<PathBuf>,
+    /// Theme file path to load and watch (`--theme`).
     pub theme: Option<PathBuf>,
 }
 
@@ -82,10 +93,12 @@ fn parse_size(s: &str) -> Result<(f32, f32), String> {
 }
 
 impl Args {
+    /// Parses command-line arguments from the current process environment.
     pub fn from_env() -> Result<Args, String> {
         Args::parse(std::env::args().skip(1))
     }
 
+    /// Parses command-line arguments from an iterator of argument strings.
     pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Args, String> {
         let mut out = Args::default();
         let mut it = args.into_iter();

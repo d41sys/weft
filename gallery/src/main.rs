@@ -25,7 +25,7 @@ use kit::View;
 
 /// One page of the gallery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Page {
+pub(crate) enum Page {
     Layout,
     Text,
     Surfaces,
@@ -49,7 +49,7 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 20] = [
+    pub(crate) const ALL: [Page; 20] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -72,7 +72,7 @@ impl Page {
         Page::Settings,
     ];
 
-    pub fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Page::Layout => "Layout",
             Page::Text => "Text",
@@ -99,7 +99,7 @@ impl Page {
 
     /// What scripts call the page: `nav-<id>` is its entry in the sidebar and `page-<id>` its
     /// content.
-    pub fn id(self) -> &'static str {
+    pub(crate) fn id(self) -> &'static str {
         match self {
             Page::Layout => "layout",
             Page::Text => "text",
@@ -124,7 +124,7 @@ impl Page {
         }
     }
 
-    pub fn blurb(self) -> &'static str {
+    pub(crate) fn blurb(self) -> &'static str {
         match self {
             Page::Layout => {
                 "Rows, columns, grow, gap, alignment, absolute placement and a most for a width."
@@ -206,7 +206,7 @@ impl Page {
 }
 
 /// What the pages change.
-pub struct Gallery {
+pub(crate) struct Gallery {
     pub page: Page,
     /// Buttons: the counter, and the switch.
     pub count: i32,

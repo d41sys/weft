@@ -23,13 +23,16 @@ use std::sync::Arc;
 use weft_gfx::NativeTexture;
 
 pub mod fake;
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "media"))]
 mod mac;
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(any(
+    not(feature = "media"),
+    not(any(target_os = "macos", target_os = "windows", target_family = "wasm"))
+))]
 mod none;
-#[cfg(target_family = "wasm")]
+#[cfg(all(target_family = "wasm", feature = "media"))]
 mod web;
-#[cfg(target_os = "windows")]
+#[cfg(all(target_os = "windows", feature = "media"))]
 mod win;
 
 /// Where the bytes of a video or a sound are.
@@ -92,7 +95,9 @@ impl std::error::Error for MediaError {}
 pub enum Permission {
     /// The person was not asked yet.
     Undetermined,
+    /// The person allowed microphone access.
     Granted,
+    /// The person denied microphone access.
     Denied,
     /// The system has no microphone to ask for, or the program cannot ask (a bundle with no
     /// usage description).
@@ -129,8 +134,11 @@ pub struct Poll {
 
 /// One frame of a video.
 pub struct Frame {
+    /// Frame width in pixels.
     pub width: u32,
+    /// Frame height in pixels.
     pub height: u32,
+    /// Backing pixel data or native GPU surface.
     pub pixels: Pixels,
 }
 
@@ -161,12 +169,15 @@ impl fmt::Debug for Frame {
 /// `now` is the program's clock in seconds, which a decoder with a clock of its own ignores and
 /// one that has none ([`fake`]) is moved by.
 pub trait VideoDecoder {
+    /// Starts or resumes playback at `now`.
     fn play(&mut self, now: f64);
+    /// Pauses playback at `now`.
     fn pause(&mut self, now: f64);
     /// Moves to `seconds`, exactly; the frame there is delivered by the next `frame`.
     fn seek(&mut self, seconds: f64, now: f64);
     /// 0 to 1.
     fn set_volume(&mut self, volume: f32);
+    /// Sets whether audio output is muted.
     fn set_muted(&mut self, muted: bool);
     /// Where the video is.
     fn poll(&mut self, now: f64) -> Poll;
@@ -183,31 +194,39 @@ pub trait VideoDecoder {
 pub struct AudioPoll {
     /// Seconds from the start.
     pub position: f64,
+    /// Total duration in seconds, or `None` while unknown.
     pub duration: Option<f64>,
     /// It is sounding now.
     pub playing: bool,
+    /// Error message if playback failed.
     pub error: Option<String>,
 }
 
 /// A sound ready to play. `play` starts it from the beginning when it was stopped, and from where
 /// it paused otherwise.
 pub trait AudioPlayer {
+    /// Starts or resumes playback at `now`.
     fn play(&mut self, now: f64);
+    /// Pauses playback at `now`.
     fn pause(&mut self, now: f64);
     /// Stops it and goes back to the start.
     fn stop(&mut self);
+    /// Sets output volume from 0 to 1.
     fn set_volume(&mut self, volume: f32);
     /// Plays again from the start when it ends.
     fn set_looping(&mut self, looping: bool);
+    /// Polls playback position and state at `now`.
     fn poll(&mut self, now: f64) -> AudioPoll;
 }
 
 /// What a recording is: the bytes of a file.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Recording {
+    /// Encoded audio file bytes.
     pub data: Vec<u8>,
     /// The extension of the file the bytes are of (`"m4a"`, `"wav"`, `"webm"`).
     pub extension: String,
+    /// Recorded duration in seconds.
     pub duration: f64,
 }
 
@@ -223,7 +242,9 @@ pub trait Recorder {
 
 /// What a system gives to play and record.
 pub trait Backend {
+    /// Opens a video decoder for `source`.
     fn open_video(&self, source: &Source) -> Result<Box<dyn VideoDecoder>, MediaError>;
+    /// Opens an audio player for `source`.
     fn open_audio(&self, source: &Source) -> Result<Box<dyn AudioPlayer>, MediaError>;
     /// What the person has said of the microphone, without asking.
     fn microphone_permission(&self) -> Permission;
@@ -236,13 +257,16 @@ pub trait Backend {
 
 /// The backend of the system the program runs on.
 pub fn system() -> Box<dyn Backend> {
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "media"))]
     return Box::new(mac::Mac);
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", feature = "media"))]
     return Box::new(win::Windows);
-    #[cfg(target_family = "wasm")]
+    #[cfg(all(target_family = "wasm", feature = "media"))]
     return Box::new(web::Page);
-    #[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+    #[cfg(any(
+        not(feature = "media"),
+        not(any(target_os = "macos", target_os = "windows", target_family = "wasm"))
+    ))]
     return Box::new(none::Nothing);
 }
 

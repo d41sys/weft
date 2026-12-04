@@ -21,6 +21,7 @@ use std::sync::{Arc, Mutex};
 pub struct Button {
     /// What the program is told when it is pressed.
     pub id: String,
+    /// Visible label on the button.
     pub title: String,
 }
 
@@ -29,6 +30,7 @@ pub struct Button {
 pub struct Reply {
     /// The text of the button that sends the answer.
     pub button: String,
+    /// Placeholder text displayed inside the reply field.
     pub placeholder: String,
 }
 
@@ -38,12 +40,17 @@ pub struct Notification {
     /// The program's name for it: a notification posted with the id of one that is still shown
     /// replaces it. It is what the program is told when the person clicks it.
     pub id: String,
+    /// Primary heading of the notification.
     pub title: String,
+    /// Main message body of the notification.
     pub body: String,
+    /// Optional secondary heading shown between title and body.
     pub subtitle: Option<String>,
     /// Text the program wants back with the click, whatever it is.
     pub payload: String,
+    /// Action buttons attached to the notification.
     pub buttons: Vec<Button>,
+    /// Optional inline text-reply field configuration.
     pub reply: Option<Reply>,
     /// Plays the system's notification sound.
     pub sound: bool,
@@ -102,7 +109,9 @@ impl Notification {
 pub enum Permission {
     /// The person was not asked yet.
     Undetermined,
+    /// The person allowed notifications.
     Granted,
+    /// The person denied notifications.
     Denied,
     /// The program cannot show notifications here (not in a bundle, no service).
     Unsupported,
@@ -124,8 +133,11 @@ pub enum Response {
 /// A response, with the notification it is for.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Event {
+    /// Identifier of the notification that received the interaction.
     pub id: String,
+    /// Opaque payload originally attached to the notification.
     pub payload: String,
+    /// Action the user took on the notification.
     pub response: Response,
 }
 

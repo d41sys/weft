@@ -2,7 +2,7 @@
 //! window, above what is around them, and live as long as the row or the part does.
 
 use serde_json::Value;
-use weft::{Cx, El, KeyEvent, MenuItem, Runtime, col, el, list, memo, menu, row, text};
+use weft_core::{Cx, El, KeyEvent, MenuItem, Runtime, col, el, list, memo, menu, row, text};
 
 fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
     if node["key"] == key {

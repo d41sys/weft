@@ -2,8 +2,8 @@
 //! thousand rows, bringing an element or a row to the middle of its view on a glide, and what the
 //! wheel does with notches, modifiers and a view inside a view.
 
-use weft::{Align, Cx, El, Mods, Runtime, WheelSettings, col, el, list, text};
 use weft_base::{Color, Point};
+use weft_core::{Align, Cx, El, Mods, Runtime, WheelSettings, col, el, list, text};
 use weft_platform::WheelDelta;
 
 const ROW: f32 = 40.0;
@@ -366,7 +366,7 @@ fn a_notch_is_as_far_as_the_app_or_else_the_system_says_and_a_trackpad_is_not_a_
     };
     assert_eq!(notch(&mut rt), 120.0, "120 px when nothing says");
     // The system says 5 lines of 40 px.
-    rt.set_system(weft::SystemSettings {
+    rt.set_system(weft_core::SystemSettings {
         wheel_lines: Some(5.0),
         ..Default::default()
     });

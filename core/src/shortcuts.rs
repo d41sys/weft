@@ -7,7 +7,7 @@
 //! does not matter: `Mod+K` is `mod+k`.
 //!
 //! ```
-//! use weft::{Chord, Shortcuts};
+//! use weft_core::{Chord, Shortcuts};
 //!
 //! struct App { searches: u32 }
 //!
@@ -247,6 +247,7 @@ impl<S> Default for Shortcuts<S> {
 }
 
 impl<S> Shortcuts<S> {
+    /// Creates an empty shortcut table.
     pub fn new() -> Shortcuts<S> {
         Shortcuts::default()
     }

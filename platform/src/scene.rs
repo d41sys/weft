@@ -48,13 +48,20 @@ use crate::windows::{MenuTarget, SharedScene, WindowCommand, WindowId, Windows, 
 /// The pointer shape an element asks for while the pointer is over it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Cursor {
+    /// Standard system arrow cursor.
     #[default]
     Default,
+    /// Pointing hand cursor for interactive controls and links.
     Pointer,
+    /// I-beam cursor for selectable or editable text.
     Text,
+    /// Open hand cursor indicating draggable content.
     Grab,
+    /// Closed hand cursor while actively dragging.
     Grabbing,
+    /// Crosshair precision selection cursor.
     Crosshair,
+    /// Forbidden cursor indicating a disallowed action.
     NotAllowed,
     /// Resizes along the x axis (a vertical divider).
     ResizeX,
@@ -88,8 +95,11 @@ impl WheelDelta {
 /// Which modifier keys are held.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Mods {
+    /// Shift modifier is held.
     pub shift: bool,
+    /// Control modifier is held (on macOS; on other systems Control sets `cmd`).
     pub ctrl: bool,
+    /// Alt / Option modifier is held.
     pub alt: bool,
     /// The key of shortcuts: Command on macOS, Control on the other systems (where `ctrl` is
     /// then never set).
@@ -102,11 +112,14 @@ pub struct Mods {
 /// `"PageUp"`, `"PageDown"`, `"F1"`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct KeyEvent {
+    /// Key name or typed character.
     pub key: String,
+    /// Modifier keys held when the key was pressed.
     pub mods: Mods,
 }
 
 impl KeyEvent {
+    /// Creates a key event for `key` with no modifiers held.
     pub fn new(key: impl Into<String>) -> KeyEvent {
         KeyEvent {
             key: key.into(),
@@ -114,21 +127,25 @@ impl KeyEvent {
         }
     }
 
+    /// Returns this event with the Shift modifier set.
     pub fn shift(mut self) -> KeyEvent {
         self.mods.shift = true;
         self
     }
 
+    /// Returns this event with the Control modifier set.
     pub fn ctrl(mut self) -> KeyEvent {
         self.mods.ctrl = true;
         self
     }
 
+    /// Returns this event with the Alt / Option modifier set.
     pub fn alt(mut self) -> KeyEvent {
         self.mods.alt = true;
         self
     }
 
+    /// Returns this event with the platform shortcut modifier (`cmd`) set.
     pub fn cmd(mut self) -> KeyEvent {
         self.mods.cmd = true;
         self
@@ -139,11 +156,17 @@ impl KeyEvent {
 /// control has.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EditCommand {
+    /// Undoes the last edit.
     Undo,
+    /// Redoes the last undone edit.
     Redo,
+    /// Cuts the selection to the clipboard.
     Cut,
+    /// Copies the selection to the clipboard.
     Copy,
+    /// Pastes from the clipboard.
     Paste,
+    /// Selects all content in the focused field.
     SelectAll,
 }
 

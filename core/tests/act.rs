@@ -2,7 +2,7 @@
 //! scheme, reduced motion, the clipboard, hover after a layout change, and `memo`'s limits.
 
 use serde_json::Value;
-use weft::{
+use weft_core::{
     Color, Cx, DragEvent, El, KeyEvent, Runtime, Scheme, SchemeChoice, Theme, WheelEvent, col, el,
     memo, row, text,
 };

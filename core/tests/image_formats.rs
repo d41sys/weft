@@ -5,7 +5,7 @@ use std::borrow::Cow;
 use std::sync::Arc;
 use std::time::Duration;
 
-use weft::{Cx, El, Picture, PictureState, Runtime, col, el, image};
+use weft_core::{Cx, El, Picture, PictureState, Runtime, col, el, image};
 use weft_gfx::{Cmd, ImageData};
 
 const WAIT: Duration = Duration::from_secs(10);

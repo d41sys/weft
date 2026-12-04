@@ -498,7 +498,7 @@ impl RuntimeCore {
             return;
         }
         if let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref()) {
-            self.collect_rows(i, spec, st, start, end, flags, out);
+            self.collect_rows(i, spec, st, (start, end), flags, out);
             return;
         }
         for &c in &n.children {
@@ -511,11 +511,11 @@ impl RuntimeCore {
         li: usize,
         spec: &ListSpec,
         st: &ListState,
-        start: &Cut,
-        end: &Cut,
+        cuts: (&Cut, &Cut),
         flags: &Flags,
         out: &mut Vec<Item>,
     ) {
+        let (start, end) = cuts;
         if spec.count == 0 {
             return;
         }

@@ -157,7 +157,7 @@ fn spring_state(d0: f64, v0: f64, omega: f64, zeta: f64, t: f64) -> (f64, f64) {
 /// Seconds until a spring from 0 to 1 stays within 0.1 % of 1 (and its
 /// velocity is negligible). Transitions with spring easing use this as their duration.
 pub fn spring_duration(response: f32, damping: f32) -> f32 {
-    if !(response > 0.0) || !response.is_finite() {
+    if response.is_nan() || response <= 0.0 || !response.is_finite() {
         return 0.0;
     }
     let (omega, zeta) = spring_params(response, damping);
@@ -183,8 +183,11 @@ pub fn spring_duration(response: f32, damping: f32) -> f32 {
 /// directly, such as a dragged sheet snapping back).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Spring {
+    /// Current position.
     pub value: f32,
+    /// Current velocity (units per second).
     pub velocity: f32,
+    /// Target position the spring pulls toward.
     pub target: f32,
     /// Period in seconds (SwiftUI's `response`).
     pub response: f32,
@@ -193,6 +196,7 @@ pub struct Spring {
 }
 
 impl Spring {
+    /// Creates a spring at rest at `value` with the given `response` and `damping`.
     pub fn new(value: f32, response: f32, damping: f32) -> Spring {
         Spring {
             value,
@@ -217,10 +221,10 @@ impl Spring {
 
     /// Advances by `dt` seconds (stable for any dt: sub-steps or closed form).
     pub fn step(&mut self, dt: f32) {
-        if !(dt > 0.0) {
+        if dt.is_nan() || dt <= 0.0 {
             return;
         }
-        if !(self.response > 0.0) {
+        if self.response.is_nan() || self.response <= 0.0 {
             self.snap(self.target);
             return;
         }

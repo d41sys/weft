@@ -343,18 +343,13 @@ impl RuntimeCore {
                 .as_deref()
                 .map_or_else(Placement::default, |o| o.placement)
                 .rtl(nodes[i].rtl);
-            let side = place_one(
-                nodes,
-                i,
-                anchor,
-                &placement,
-                window,
-                &limits,
-                &mut caches,
+            let mut env = super::ShapeEnv {
+                caches: &mut caches,
                 fonts,
                 stats,
                 mono,
-            );
+            };
+            let side = place_one(nodes, i, anchor, &placement, window, &limits, &mut env);
             nodes[i].placed = Some(OverlayAt { side, anchor });
         }
         for (n, c) in self.nodes.iter_mut().zip(caches) {
@@ -372,10 +367,7 @@ fn place_one(
     placement: &Placement,
     window: Size,
     limits: &[RowLimit],
-    caches: &mut [TextCache],
-    fonts: &mut weft_text::FontSystem,
-    stats: &mut crate::shaping::Stats,
-    mono: crate::rich::Families,
+    env: &mut super::ShapeEnv<'_>,
 ) -> Option<place::Side> {
     let cap = Size::new(
         (window.w - 2.0 * placement.margin).max(0.0),
@@ -397,16 +389,7 @@ fn place_one(
             limits,
             false,
         );
-        let trails = super::lay_trails(
-            nodes,
-            &texts,
-            caches,
-            fonts,
-            stats,
-            mono,
-            limits,
-            (window.w, window.h),
-        );
+        let trails = super::lay_trails(nodes, &texts, env, limits, (window.w, window.h));
         let mut style = tree.style(root).expect("the root has a style").clone();
         let own = &nodes[i].props;
         style.max_size = TSize {
@@ -424,9 +407,7 @@ fn place_one(
             width: AvailableSpace::MaxContent,
             height: AvailableSpace::MaxContent,
         };
-        solve(
-            &mut tree, root, open, nodes, caches, fonts, stats, mono, None,
-        );
+        solve(&mut tree, root, open, nodes, env, None);
         let most = nodes[i].props.max_w.map_or(max.w, |w| w.min(max.w));
         if tree.layout(root).expect("the root was placed").size.width >= most - 0.01 {
             // Held to its most width: its text was measured on one line and the height that
@@ -435,9 +416,7 @@ fn place_one(
             let mut style = tree.style(root).expect("the root has a style").clone();
             style.size.width = tf::Dimension::length(most);
             tree.set_style(root, style).expect("the root is there");
-            solve(
-                &mut tree, root, open, nodes, caches, fonts, stats, mono, None,
-            );
+            solve(&mut tree, root, open, nodes, env, None);
         }
         let l = tree.layout(root).expect("the root was placed");
         let size = Size::new(l.size.width, l.size.height);
@@ -455,20 +434,13 @@ fn place_one(
         };
         pass += 1;
         if fits || pass == 2 {
-            collect(
-                &tree,
-                nodes,
-                caches,
-                fonts,
-                stats,
-                mono,
-                i,
-                rect.origin(),
-                None,
-                &ids,
-                None,
-                &trails,
-            );
+            let ct = super::CollectTree {
+                tree: &tree,
+                ids: &ids,
+                touched: None,
+                trails: &trails,
+            };
+            collect(&ct, nodes, env, i, rect.origin(), None);
             return side;
         }
         // Cut to the room there is on that side: lay it out again at that size.

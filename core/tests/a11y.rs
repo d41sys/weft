@@ -6,8 +6,8 @@ use accesskit::{
     TreeUpdate,
 };
 use serde_json::Value;
-use weft::script::{self, Options};
-use weft::{
+use weft_core::script::{self, Options};
+use weft_core::{
     Cx, El, Live, Role, Runtime, announced, col, el, list, rich, row, span, text, text_area,
     text_field,
 };
@@ -436,7 +436,7 @@ fn check_runs(text: &str, graphemes: usize) {
         assert!((run.starts[i] - end).abs() < 0.01, "{text:?} char {i}");
     }
     // The caret, moved one character at a time from the start, is where the run says.
-    rt.key_down(&weft::KeyEvent::new("Home"));
+    rt.key_down(&weft_core::KeyEvent::new("Home"));
     for i in 0..=graphemes {
         let caret = f64::from(rt.ime_cursor_rect().expect("a field takes text").x);
         let want = if i < graphemes {
@@ -448,7 +448,7 @@ fn check_runs(text: &str, graphemes: usize) {
             (caret - want).abs() < 0.6,
             "{text:?} char {i}: caret {caret}, run {want}"
         );
-        rt.key_down(&weft::KeyEvent::new("ArrowRight"));
+        rt.key_down(&weft_core::KeyEvent::new("ArrowRight"));
     }
 }
 

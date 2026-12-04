@@ -16,7 +16,7 @@ use crate::icon::{Builtin, icon};
 /// and the key `key`.
 ///
 /// ```
-/// use weft::{Cx, El, col, disclosure, text};
+/// use weft_core::{Cx, El, col, disclosure, text};
 ///
 /// struct App {
 ///     open: bool,
@@ -76,7 +76,7 @@ pub fn disclosure<S: 'static>(
 /// the body, built only while `open` is `true`, has the key `{key}/body`.
 ///
 /// ```
-/// use weft::{Align, Builtin, Cx, El, col, disclosure_with, icon, row, text};
+/// use weft_core::{Align, Builtin, Cx, El, col, disclosure_with, icon, row, text};
 ///
 /// struct App {
 ///     open: bool,
@@ -123,7 +123,7 @@ fn assemble<S: 'static>(
     body: El<S>,
     indent: Edges,
 ) -> El<S> {
-    let on_toggle: Rc<dyn Fn(&mut S, bool)> = Rc::new(on_toggle);
+    let on_toggle = Rc::new(on_toggle);
     let head = head
         .key(format!("{key}/summary"))
         .role(Role::Summary)

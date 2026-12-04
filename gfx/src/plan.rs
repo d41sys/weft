@@ -84,7 +84,7 @@ impl IRect {
         }
     }
 
-    pub fn to_rect(&self) -> Rect {
+    pub fn to_rect(self) -> Rect {
         Rect::new(
             self.x0 as f32,
             self.y0 as f32,

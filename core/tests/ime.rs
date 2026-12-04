@@ -6,8 +6,8 @@
 //! gets what they meant is checked by hand (see the issue's checklist).
 
 use serde_json::Value;
-use weft::script::{self, Options};
-use weft::{Color, Cx, El, KeyEvent, Point, Runtime, col, el, text, text_area, text_field};
+use weft_core::script::{self, Options};
+use weft_core::{Color, Cx, El, KeyEvent, Point, Runtime, col, el, text, text_area, text_field};
 
 #[derive(Default)]
 struct Form {

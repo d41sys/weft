@@ -2,8 +2,8 @@
 //! shortcuts in the right column, a select, and tooltips that wait for the pointer.
 
 use weft::{
-    Cross, Cx, MenuItem, Placement, Role, Side, col, context_menu, el, list, menu, overlay, row,
-    select, text, text_field,
+    Cross, Cx, MenuItem, Placement, Role, SelectState, Side, col, context_menu, el, list, menu,
+    overlay, row, select, text, text_field,
 };
 
 use crate::Gallery;
@@ -129,8 +129,7 @@ fn menus(s: &Gallery, cx: &Cx) -> View {
         "fruit",
         "Pick a fruit",
         FRUIT,
-        s.fruit,
-        s.fruit_open,
+        SelectState::new(s.fruit, s.fruit_open),
         |s: &mut Gallery, open| s.fruit_open = open,
         |s: &mut Gallery, i| s.fruit = Some(i),
     )

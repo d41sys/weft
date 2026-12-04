@@ -2,7 +2,7 @@
 //! window. The font is the small one the text crate's tests use: its letters are boxes of known
 //! widths, so what a feature did is read off the width of the text.
 
-use weft::{Align, Color, Cx, El, Line, Rect, Runtime, Scheme, Theme, col, rich, span, text};
+use weft_core::{Align, Color, Cx, El, Line, Rect, Runtime, Scheme, Theme, col, rich, span, text};
 use weft_gfx::{Cmd, Paint};
 
 const FONT: &[u8] = include_bytes!("../../text/tests/fixtures/features.ttf");

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use weft::{Color, Cx, El, Runtime, SystemSettings, Theme, col, el, text};
+use weft_core::{Color, Cx, El, Runtime, SystemSettings, Theme, col, el, text};
 
 struct Ui;
 

@@ -31,7 +31,9 @@ pub struct FoundMatch {
 /// What the search is now, for a find field to show ("3 of 12").
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FindStatus {
+    /// Current search query text.
     pub query: String,
+    /// Total number of matches found.
     pub count: usize,
     /// Which of the matches is the current one, counted from 0.
     pub current: Option<usize>,
@@ -363,8 +365,9 @@ impl RuntimeCore {
                     row.offset = 0;
                     if let Resolved::Node(c) = self.resolve(&row) {
                         let mut left = k;
-                        'row: for i in c..=self.subtree_end(c) {
-                            for m in marks[i].iter_mut() {
+                        let end = self.subtree_end(c);
+                        'row: for row_marks in &mut marks[c..=end] {
+                            for m in row_marks.iter_mut() {
                                 if left == 0 {
                                     m.1 = true;
                                     break 'row;

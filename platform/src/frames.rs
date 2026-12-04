@@ -29,6 +29,7 @@ pub enum Vsync {
 /// How a window paces its frames (`Scene::pacing`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Pacing {
+    /// Whether presentation waits for the display refresh.
     pub vsync: Vsync,
     /// The most frames a second drawn for motion that nobody is steering; `None` lets it run at
     /// the display's rate. 60 by default: on a display that refreshes faster the spinner of a

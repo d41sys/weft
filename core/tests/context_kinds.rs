@@ -6,7 +6,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use serde_json::Value;
-use weft::{
+use weft_core::{
     Color, Cx, El, KeyEvent, Mods, PanelOptions, Picture, Point, RgbaImage, Runtime, Speller, col,
     image, rich, row, span, text, text_area,
 };

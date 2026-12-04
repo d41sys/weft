@@ -2,7 +2,7 @@
 //! where `Act::scroll_to_row` puts a row, with exact numbers.
 
 use serde_json::Value;
-use weft::{Align, Cx, El, Point, Runtime, ScrollState, Size, col, el, list, row, text};
+use weft_core::{Align, Cx, El, Point, Runtime, ScrollState, Size, col, el, list, row, text};
 
 #[derive(Default)]
 struct Ui {

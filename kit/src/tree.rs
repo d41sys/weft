@@ -80,18 +80,22 @@ impl TreeNode {
         self
     }
 
+    /// Stable identifier of this tree node.
     pub fn id(&self) -> &str {
         &self.id
     }
 
+    /// Display label of this tree node.
     pub fn label(&self) -> &str {
         &self.label
     }
 
+    /// Returns `true` if this node can contain child nodes.
     pub fn is_branch(&self) -> bool {
         self.branch
     }
 
+    /// Optional file kind used to pick a file or folder icon.
     pub fn file_kind(&self) -> Option<FileKind> {
         self.kind
     }
@@ -158,8 +162,11 @@ pub(crate) enum Place<'a> {
 /// [`Tree::on_move`] hears, and what [`TreeModel::apply_move`] carries out.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TreeMove {
+    /// Identifier of the item being moved.
     pub id: String,
+    /// Target parent branch identifier, or `None` for the top level.
     pub parent: Option<String>,
+    /// Target insertion index among the parent's children.
     pub index: usize,
 }
 
@@ -339,6 +346,7 @@ impl TreeModel {
         }
     }
 
+    /// Looks up a node by its identifier.
     pub fn node(&self, id: &str) -> Option<&TreeNode> {
         self.index.get(id).map(|&i| &self.entries[i].node)
     }
@@ -366,6 +374,7 @@ impl TreeModel {
             .collect()
     }
 
+    /// Returns the child load state for node `id`, or `None` if not found.
     pub fn load_state(&self, id: &str) -> Option<Load> {
         let &ix = self.index.get(id)?;
         Some(match self.entries[ix].children {
@@ -375,6 +384,7 @@ impl TreeModel {
         })
     }
 
+    /// Returns `true` if branch `id` is currently expanded.
     pub fn is_expanded(&self, id: &str) -> bool {
         self.index
             .get(id)
@@ -503,10 +513,12 @@ impl TreeModel {
         self.rows.iter().position(|r| r.ix == ix)
     }
 
+    /// Shared reference to the tree's item selection state.
     pub fn selection(&self) -> &Selection<String> {
         &self.selection
     }
 
+    /// Mutable reference to the tree's item selection state.
     pub fn selection_mut(&mut self) -> &mut Selection<String> {
         self.revision += 1;
         &mut self.selection
@@ -699,7 +711,7 @@ struct Shared<S> {
     on_load: Option<LoadFn<S>>,
     on_activate: Option<Handler<S, String>>,
     on_move: Option<Handler<S, TreeMove>>,
-    on_select: Option<Rc<dyn Fn(&mut S, &mut Act)>>,
+    on_select: Option<crate::look::Action<S>>,
     loading_label: String,
 }
 
@@ -1231,7 +1243,7 @@ pub struct Tree<S> {
     on_load: Option<LoadFn<S>>,
     on_activate: Option<Handler<S, String>>,
     on_move: Option<Handler<S, TreeMove>>,
-    on_select: Option<Rc<dyn Fn(&mut S, &mut Act)>>,
+    on_select: Option<crate::look::Action<S>>,
     loading_label: String,
 }
 
@@ -1318,6 +1330,7 @@ impl<S: 'static> Tree<S> {
         self
     }
 
+    /// Builds the tree view element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let row_h = self

@@ -16,11 +16,14 @@ use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 /// A file attached to a message: an id the app knows it by, and the name shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Attachment {
+    /// Application-defined identifier for this attachment.
     pub id: String,
+    /// Display name shown on the attachment chip.
     pub name: String,
 }
 
 impl Attachment {
+    /// Creates an attachment with identifier `id` and display `name`.
     pub fn new(id: impl Into<String>, name: impl Into<String>) -> Attachment {
         Attachment {
             id: id.into(),
@@ -32,8 +35,11 @@ impl Attachment {
 /// What is sent: the text, the marks in it (bytes of the text) and the attachments.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Outgoing {
+    /// Message text.
     pub text: String,
+    /// Inline marks (such as mentions) positioned by byte range in `text`.
     pub marks: Vec<Mark>,
+    /// Files attached to the message.
     pub attachments: Vec<Attachment>,
 }
 
@@ -63,18 +69,22 @@ pub struct ComposerModel {
 }
 
 impl ComposerModel {
+    /// Creates an empty composer model.
     pub fn new() -> ComposerModel {
         ComposerModel::default()
     }
 
+    /// Current message text.
     pub fn text(&self) -> &str {
         &self.text
     }
 
+    /// Inline marks in the current message text.
     pub fn marks(&self) -> &[Mark] {
         &self.marks
     }
 
+    /// Currently attached files.
     pub fn attachments(&self) -> &[Attachment] {
         &self.attachments
     }
@@ -91,6 +101,7 @@ impl ComposerModel {
         }
     }
 
+    /// Updates the model state from a composer event.
     pub fn apply(&mut self, ev: ComposerEvent) {
         match ev {
             ComposerEvent::Edit(text) => self.text = text,
@@ -129,6 +140,9 @@ impl ComposerModel {
     }
 }
 
+type PasteFilter = Rc<dyn Fn(&str) -> String>;
+type SendGuard = Rc<dyn Fn(&Outgoing) -> bool>;
+
 /// The box a message is written in. Pass what the model says (or bind it), and the words: the
 /// name, the placeholder, the send button's name, what the suggestions say when none fits.
 pub struct Composer<S> {
@@ -144,8 +158,8 @@ pub struct Composer<S> {
     suggest: Option<SuggestSpec>,
     min_rows: u32,
     max_rows: u32,
-    paste: Option<Rc<dyn Fn(&str) -> String>>,
-    before_send: Option<Rc<dyn Fn(&Outgoing) -> bool>>,
+    paste: Option<PasteFilter>,
+    before_send: Option<SendGuard>,
     disabled: bool,
     on_event: Option<Handler<S, ComposerEvent>>,
     on_send: Option<Handler<S, Outgoing>>,
@@ -186,6 +200,7 @@ impl<S: 'static> Composer<S> {
         }
     }
 
+    /// Sets placeholder text shown when the composer is empty.
     pub fn placeholder(mut self, words: impl Into<String>) -> Self {
         self.placeholder = Some(words.into());
         self
@@ -197,16 +212,19 @@ impl<S: 'static> Composer<S> {
         self
     }
 
+    /// Sets the current draft text.
     pub fn text(mut self, text: &str) -> Self {
         self.text = text.to_string();
         self
     }
 
+    /// Sets the inline marks in the draft text.
     pub fn marks(mut self, marks: &[Mark]) -> Self {
         self.marks = marks.to_vec();
         self
     }
 
+    /// Sets the attached files shown above the text area.
     pub fn attachments(mut self, attachments: &[Attachment]) -> Self {
         self.attachments = attachments.to_vec();
         self
@@ -252,11 +270,13 @@ impl<S: 'static> Composer<S> {
         self
     }
 
+    /// Disables the composer when `true`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
     }
 
+    /// Sets the handler called for composer events.
     pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, ComposerEvent) + 'static) -> Self {
         self.on_event = Some(Rc::new(f));
         self
@@ -277,6 +297,7 @@ impl<S: 'static> Composer<S> {
         self.on_event(move |s, _, ev| get(s).apply(ev))
     }
 
+    /// Builds the composer element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;

@@ -39,10 +39,13 @@ pub enum TableRules {
 /// and a grid table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MdStyle {
+    /// How block quotes are drawn.
     pub quote: Quote,
     /// A block of code has a line round it.
     pub code_border: bool,
+    /// When the header strip above a code block is shown.
     pub code_header: CodeHeader,
+    /// How table cells are ruled.
     pub table_rules: TableRules,
 }
 

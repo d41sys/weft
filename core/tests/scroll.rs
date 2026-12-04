@@ -2,7 +2,7 @@
 //! and what a handler can ask.
 
 use serde_json::Value;
-use weft::{Cx, El, KeyEvent, Rect, Runtime, col, el, row};
+use weft_core::{Cx, El, KeyEvent, Rect, Runtime, col, el, row};
 use weft_gfx::{Cmd, Paint};
 
 struct Ui {
@@ -26,7 +26,7 @@ impl Ui {
 fn item(i: usize, h: f32) -> El<Ui> {
     el().key(format!("item {i}"))
         .h(h)
-        .fill(weft::Color::new(0.8, 0.8, 0.9, 1.0))
+        .fill(weft_core::Color::new(0.8, 0.8, 0.9, 1.0))
         .on_press(move |s: &mut Ui| s.pressed.push(format!("item {i}")))
 }
 

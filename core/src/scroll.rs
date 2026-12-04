@@ -246,7 +246,7 @@ pub(crate) fn bars(
             Axis::X => (props.x && !props.hide_bar_x, sc.max_x),
             Axis::Y => (props.y, sc.max_y),
         };
-        if !on || !(max > 0.0) {
+        if !on || max.is_nan() || max <= 0.0 {
             return None;
         }
         let w = if active == Some(axis) {

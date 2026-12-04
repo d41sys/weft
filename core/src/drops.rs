@@ -24,9 +24,13 @@ pub enum DropPhase {
 /// What a drag carries: the kinds a program can drag over the window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DropKind {
+    /// One or more file paths.
     Files,
+    /// Plain text.
     Text,
+    /// A URL.
     Url,
+    /// An image/picture.
     Picture,
 }
 
@@ -36,6 +40,7 @@ pub enum DropKind {
 pub enum DropPayload {
     /// Files, as the system names them. Nothing is opened or read.
     Files(Vec<PathBuf>),
+    /// Plain text dragged over the window.
     Text(String),
     /// An address (`https://...`).
     Url(String),
@@ -44,6 +49,7 @@ pub enum DropPayload {
 }
 
 impl DropPayload {
+    /// Returns the kind of payload carried by this drag.
     pub fn kind(&self) -> DropKind {
         match self {
             DropPayload::Files(_) => DropKind::Files,
@@ -66,6 +72,7 @@ impl DropPayload {
 /// Something being dragged over the window, or dropped on it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DropEvent {
+    /// The drag phase (enter, leave, or drop).
     pub phase: DropPhase,
     /// What is dragged.
     pub payload: DropPayload,

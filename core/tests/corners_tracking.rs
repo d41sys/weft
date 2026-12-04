@@ -1,7 +1,7 @@
 //! The radius of each corner, the room between letters, and the serif family.
 
-use weft::{Color, Cx, El, Family, Runtime, Theme, col, el, rich, row, span, text};
 use weft_base::Radii;
+use weft_core::{Color, Cx, El, Family, Runtime, Theme, col, el, rich, row, span, text};
 use weft_gfx::{Cmd, DisplayList, Paint};
 
 const RED: Color = Color::new(0.9, 0.1, 0.1, 1.0);
@@ -76,7 +76,7 @@ fn radius_is_the_same_radius_at_all_four_corners() {
     assert_eq!(fills(rt.frame()), [Radii::all(9.0)]);
 }
 
-fn picture(rt: &mut Runtime<Page>) -> Option<weft::RgbaImage> {
+fn picture(rt: &mut Runtime<Page>) -> Option<weft_core::RgbaImage> {
     match rt.snapshot() {
         Ok(image) => Some(image),
         Err(e) if std::env::var_os("WEFT_NO_GPU").is_some() => {
@@ -87,7 +87,7 @@ fn picture(rt: &mut Runtime<Page>) -> Option<weft::RgbaImage> {
     }
 }
 
-fn px(image: &weft::RgbaImage, x: f32, y: f32) -> [u8; 3] {
+fn px(image: &weft_core::RgbaImage, x: f32, y: f32) -> [u8; 3] {
     let i = (y as usize * image.width as usize + x as usize) * 4;
     [image.data[i], image.data[i + 1], image.data[i + 2]]
 }
@@ -152,7 +152,7 @@ fn a_change_of_radii_moves_with_animate() {
             } else {
                 [0.0, 0.0, 0.0, 30.0]
             })
-            .animate(weft::motion::Motion::ease(0.2))
+            .animate(weft_core::motion::Motion::ease(0.2))
     }
     let mut rt = Runtime::new(Moving(false), moving, (140.0, 100.0), 1.0, false);
     assert_eq!(

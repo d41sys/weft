@@ -9,10 +9,12 @@ use crate::look::{Handler, hover, pressable, quick};
 /// One step of the path: its words, the app's.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Crumb {
+    /// Display text for this breadcrumb step.
     pub label: String,
 }
 
 impl Crumb {
+    /// Creates a breadcrumb step with the given label.
     pub fn new(label: impl Into<String>) -> Crumb {
         Crumb {
             label: label.into(),
@@ -42,6 +44,7 @@ pub struct Breadcrumb<S> {
 }
 
 impl<S: 'static> Breadcrumb<S> {
+    /// Creates a breadcrumb navigation trail from `crumbs`.
     pub fn new<C: Into<Crumb>>(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -61,6 +64,7 @@ impl<S: 'static> Breadcrumb<S> {
         self
     }
 
+    /// Builds the breadcrumb element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
