@@ -2,8 +2,8 @@
 
 use weft::{Align, Builtin, Cx, El, col, icon, move_item, row, text, wrap_row};
 use weft_kit::{
-    Badge, BarChart, BarPoint, CodeEditor, IndentStyle, LineChart, LineSeries, SortableItem,
-    SortableList, ZoomPan,
+    Badge, BarChart, BarPoint, CodeEditor, IndentStyle, LineChart, LineSeries, Note,
+    NoteStepStatus, SortableItem, SortableList, ZoomPan,
 };
 
 use crate::Kit;
@@ -159,6 +159,24 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
     )
     .w(430.0);
 
+    let note_card = specimen(
+        t,
+        "Structured note",
+        Note::new("ds-note")
+            .facts([("Icons", "Solar Linear 1.5px"), ("Crates", "151 native")])
+            .steps([
+                (
+                    NoteStepStatus::Done,
+                    "Design tokens",
+                    Some("zero unsafe".into()),
+                ),
+                (NoteStepStatus::Active, "Visual audit", None),
+            ])
+            .size("kit/src", 384, 18)
+            .build(cx),
+    )
+    .w(340.0);
+
     col().w_full().grow(1.0).scroll_y().gap(t.spacing.s4).child(
         wrap_row()
             .w_full()
@@ -168,6 +186,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(line_card)
             .child(code_card)
             .child(sort_card)
-            .child(canvas_card),
+            .child(canvas_card)
+            .child(note_card),
     )
 }

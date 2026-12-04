@@ -2,15 +2,18 @@
 //! responds to pointer/keyboard interaction inside a live `weft::Runtime`.
 
 use weft::{
-    Builtin, Color, Cx, El, KeyEvent, Mods, Point, Runtime, ScrollState, Size, col, move_item, text,
+    Builtin, Color, Cx, El, KeyEvent, Mods, Picture, Point, Runtime, ScrollState, Size, col,
+    move_item, text,
 };
 use weft_kit::{
     Accordion, AccordionItem, BarChart, BarPoint, CalendarMonth, CodeEditor, Collapsible,
-    ColorPicker, DatePicker, DatePickerModel, DateTimeField, DateTimeValue, DateValue, Divider,
-    Grip, HourCycle, Hsv, IndentStyle, Keybind, KeybindVariant, LineChart, LineSeries, List,
-    ListItem, Loader, ProgressCircle, RangeSlider, RangeSliderModel, RollingText, ScrollBar,
-    ShortcutChord, ShortcutRecorder, ShortcutRecorderModel, Skeleton, SortableItem, SortableList,
-    TimeField, TimeValue, Tone, Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
+    ColorPicker, DatePicker, DatePickerModel, DateTimeField, DateTimeValue, DateValue,
+    DisclosureState, Divider, Grip, HourCycle, Hsv, ImageZoom, IndentStyle, Keybind,
+    KeybindVariant, LineChart, LineSeries, List, ListItem, ListNav, Loader, Note, NoteStepStatus,
+    PopupItem, PopupList, ProgressCircle, RangeSlider, RangeSliderModel, RollingText, RovingAxis,
+    RovingFocus, RovingOutcome, ScrollBar, ShortcutChord, ShortcutRecorder, ShortcutRecorderModel,
+    Skeleton, SortableItem, SortableList, SplitAxis, SplitPane, TimeField, TimeValue, Tone,
+    Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
 };
 
 struct State {
@@ -27,6 +30,12 @@ struct State {
     code: String,
     order: Vec<&'static str>,
     zoom: ZoomPanModel,
+    img_zoom: ZoomPanModel,
+    img_closed: bool,
+    split_ratio: f32,
+    popup_open: bool,
+    popup_picked: Option<String>,
+    picture: Picture,
     tip: TooltipModel,
 }
 
@@ -48,7 +57,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         sortable = sortable.item(SortableItem::new(item, item));
     }
 
-    col()
+    let mut root = col()
         .w_full()
         .gap(8.0)
         .child(
@@ -192,6 +201,58 @@ fn view(s: &State, cx: &Cx) -> El<State> {
             )
             .build(cx),
         )
+        .child(
+            SplitPane::new("sp", s.split_ratio, text("Left pane"), text("Right pane"))
+                .axis(SplitAxis::Horizontal)
+                .on_change(|st: &mut State, _, r| st.split_ratio = r)
+                .build(cx)
+                .h(80.0),
+        )
+        .child(
+            Note::new("note")
+                .markdown("Structured **status** update.")
+                .facts([("Renderer", "Metal"), ("Crates", "151")])
+                .steps([
+                    (NoteStepStatus::Done, "Audit", Some("complete".into())),
+                    (NoteStepStatus::Active, "Verify", None),
+                ])
+                .size("kit/src", 420, 12)
+                .build(cx),
+        )
+        .child(
+            ImageZoom::new("iz", s.picture.clone(), &s.img_zoom, |st: &mut State| {
+                &mut st.img_zoom
+            })
+            .title("Preview")
+            .height(140.0)
+            .on_close(|st: &mut State| st.img_closed = true)
+            .build(cx),
+        )
+        .child(text("Popup anchor").key("pop-anchor"));
+    if s.popup_open {
+        root = root.child(
+            PopupList::new(
+                "pop",
+                "pop-anchor",
+                "Commands",
+                vec![
+                    PopupItem::new("open", "Open file")
+                        .description("Jump to workspace file")
+                        .icon(Builtin::Folder)
+                        .shortcut(["⌘", "P"]),
+                    PopupItem::new("save", "Save").disabled(true),
+                ],
+            )
+            .active(Some(0))
+            .on_choose(|st: &mut State, _, id| {
+                st.popup_picked = Some(id);
+                st.popup_open = false;
+            })
+            .on_dismiss(|st: &mut State| st.popup_open = false)
+            .build(cx),
+        );
+    }
+    root
 }
 
 #[test]
@@ -216,9 +277,15 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
         code: "fn main() {\n    println!(\"weft\");\n}".into(),
         order: vec!["One", "Two", "Three"],
         zoom: ZoomPanModel::new(),
+        img_zoom: ZoomPanModel::new(),
+        img_closed: false,
+        split_ratio: 0.5,
+        popup_open: true,
+        popup_picked: None,
+        picture: Picture::from_bytes(Vec::<u8>::new()),
         tip: TooltipModel::new(),
     };
-    let mut rt = Runtime::new(state, view, (900.0, 2400.0), 1.0, false);
+    let mut rt = Runtime::new(state, view, (900.0, 3200.0), 1.0, false);
     let dl = rt.frame();
     assert!(!dl.cmds.is_empty());
 
@@ -271,4 +338,36 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
         Some(DateValue::new(2026, 12, 10))
     );
     assert!(!rt.state().date.is_open());
+
+    // Step SplitPane divider via keyboard
+    rt.focus("sp:divider");
+    rt.key_down(&KeyEvent {
+        key: "ArrowRight".into(),
+        mods: Mods::default(),
+    });
+    assert!(rt.state().split_ratio > 0.5);
+
+    // Choose item in PopupList overlay
+    assert!(rt.press_key("pop:open"));
+    assert_eq!(rt.state().popup_picked.as_deref(), Some("open"));
+    assert!(!rt.state().popup_open);
+
+    // Close ImageZoom preview
+    assert!(rt.press_key("iz:close"));
+    assert!(rt.state().img_closed);
+
+    // Exercise headless primitives directly
+    let rf = RovingFocus::new(RovingAxis::Horizontal);
+    assert_eq!(
+        rf.step("ArrowRight", 0, 3, |_| true),
+        RovingOutcome::Moved(1)
+    );
+    let mut nav = ListNav::new();
+    assert!(nav.handle_key("ArrowDown", 3, |i| i != 1));
+    assert_eq!(nav.active(), Some(2));
+    let mut disc = DisclosureState::new(false);
+    assert!(disc.toggle());
+    assert!(disc.is_open());
+    disc.close();
+    assert!(!disc.is_open());
 }

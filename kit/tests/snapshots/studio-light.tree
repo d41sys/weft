@@ -27,7 +27,7 @@ generic @0,0,1160,980
    heading @232,20,908,30 t="Charts and code"
    text @232,50,908,18 t="Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
   generic @232,84,908,876 sc=0,0,0,0 end
-   generic @232,84,908,866
+   generic @232,84,908,867
     generic @232,84,340,271
      heading @249,101,306,18 t="Bar chart (p99 GPU scroll ms)"
      image #ds-bars @249,131,306,207 lb="GPU scroll p99 latency"
@@ -215,4 +215,33 @@ generic @0,0,1160,980
         text @568.04,899.5,29.96,13 t="125%"
        button #ds-canvas:in @606,894,24,24 lb="Zoom in" tab
         image @612,900,12,12 deco
+    generic @678,696,340,255
+     heading @695,713,306,18 t="Structured note"
+     group #ds-note @695,743,306,191
+      generic @695,743,306,67
+       generic @696,744,304,32
+        text @708,753.5,120,13 t="Icons"
+        text @840,752,148,16 t="Solar Linear 1.5px"
+       generic @696,776,304,1
+       generic @696,777,304,32
+        text @708,786.5,120,13 t="Crates"
+        text @840,785,148,16 t="151 native"
+      generic @695,822,306,66
+       generic @708,835,280,16
+        image @708,835.5,15,15 deco
+        text @731,835,88.02,16 t="Design tokens"
+        text @827.02,836.5,160.98,13 t="zero unsafe"
+       generic @708,859,280,16
+        image @708,859.5,15,15 deco
+        text @731,859,72.33,16 t="Visual audit"
+        generic @811.33,867,107.9,0
+        generic @927.24,859.5,60.76,15
+         text @935.24,860.5,44.76,13 t="Running"
+      generic @695,900,306,34
+       text @708,909,132.4,16 t="kit/src"
+       text @852.4,910.5,27.2,13 t="+384"
+       text @891.6,910.5,20.4,13 t="-18"
+       generic @924,914,64,6
+        generic @924,914,61.13,6
+        generic @985.13,914,2.87,6
  group #toasts @1144,964,0,0 lb="Notifications"

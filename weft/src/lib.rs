@@ -49,13 +49,14 @@ pub mod prelude {
     pub use weft_kit::{
         Accordion, AccordionItem, Avatar, Badge, Banner, BarChart, BarPoint, Button, CalendarMonth,
         Canvas, Card, Checkbox, CodeEditor, Collapsible, ColorPicker, DatePicker, DatePickerModel,
-        DateTimeField, DateTimeValue, DateValue, Dialog, Divider, EmptyState, Grip, HourCycle, Hsv,
-        Keybind, KeybindVariant, LineChart, LineSeries, List, ListItem, Loader, Popover,
+        DateTimeField, DateTimeValue, DateValue, Dialog, DisclosureState, Divider, EmptyState,
+        Grip, HourCycle, Hsv, ImageZoom, Keybind, KeybindVariant, LineChart, LineSeries, List,
+        ListItem, ListNav, Loader, Note, NoteBlock, NoteStepStatus, Popover, PopupItem, PopupList,
         ProgressBar, ProgressCircle, RadioGroup, RangeSlider, RangeSliderModel, RollingText,
-        ScrollBar, Segmented, Select, Sheet, ShortcutChord, ShortcutRecorder,
-        ShortcutRecorderModel, Sidebar, Skeleton, Slider, SortableItem, SortableList, SortableMove,
-        Spinner, Split, Switch, Tabs, TimeField, TimeValue, ToastStack, Tooltip, TooltipModel,
-        WindowTitlebar, ZoomPan, ZoomPanModel,
+        RovingAxis, RovingFocus, RovingOutcome, ScrollBar, Segmented, Select, Sheet, ShortcutChord,
+        ShortcutRecorder, ShortcutRecorderModel, Sidebar, Skeleton, Slider, SortableItem,
+        SortableList, SortableMove, Spinner, Split, SplitAxis, SplitPane, Switch, Tabs, TimeField,
+        TimeValue, ToastStack, Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
     };
 
     #[cfg(feature = "md")]
