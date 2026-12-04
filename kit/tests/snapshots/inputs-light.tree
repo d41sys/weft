@@ -1,0 +1,252 @@
+generic @0,0,1160,980
+ list #sidebar @12,12,200,956 lb="Pages"
+  generic @21,21,182,54
+   text @33,33,158,30 t="weft kit"
+  listitem #nav-actions @21,77,182,32 lb="Buttons and menus" tab
+   text @33,84,132.54,18 t="Buttons and menus"
+  listitem #nav-controls @21,111,182,32 lb="Form controls" tab
+   text @33,118,94.99,18 t="Form controls"
+  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
+   text @33,152,131.21,18 t="Pickers and inputs"
+  listitem #nav-display @21,179,182,32 lb="Display" tab
+   text @33,186,49.89,18 t="Display"
+  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
+   text @33,220,67.09,18 t="Feedback"
+  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
+   text @33,254,139.35,18 t="Containers and shell"
+  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
+   text @33,288,113.06,18 t="Charts and code"
+  listitem #nav-chat @21,315,182,32 lb="Chat" tab
+   text @33,322,32.35,18 t="Chat"
+  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
+   text @33,356,115.06,18 t="Video and sound"
+  listitem #nav-data @21,383,182,32 lb="Data" tab
+   text @33,390,31.96,18 t="Data"
+ generic #page-inputs @224,12,924,956
+  generic @232,20,908,66
+   heading @232,20,908,30 t="Pickers and inputs"
+   text @232,50,908,36 t="Dual-thumb range slider, HSV color picker, Gregorian calendar and date picker, segmented time and date-time fields, and a live shortcut recorder."
+  generic @232,102,908,858 sc=0,0,0,0 end
+   generic @232,102,908,784
+    generic @232,102,270,120
+     heading @249,119,236,18 t="Range slider"
+     generic @249,149,236,56
+      generic #ds-range @249,149,236,28
+       generic @249,161,236,4
+       generic @249,163,39.2,0
+       slider #ds-range:start @288.2,153,20,20 lb="Price range (start)" tab
+       generic @308.2,161,107.8,4
+       slider #ds-range:end @416,153,20,20 lb="Price range (end)" tab
+       generic @436,163,49,0
+      text #ds-range-out @249,189,236,16 t="20 – 75"
+    generic @518,102,270,124
+     heading @535,119,236,18 t="Shortcut recorder"
+     generic @535,149,236,60
+      generic @535,149,236,32
+       button #ds-shortcut @535,149,156,32 lb="Command palette" tab
+        image @546,158,14,14 deco
+        generic @568,155,112,20
+         group @568,155,45.25,20 lb="⌘ K"
+          generic @568,155,22.25,20
+           text @574,158.5,10.25,13 t="⌘"
+          generic @593.25,155,20,20
+           text @599.49,158.5,7.51,13 t="K"
+       button #ds-shortcut:clear @695,151,28,28 lb="Clear shortcut" tab
+        image @702.5,158.5,13,13 deco
+      generic @535,193,236,16
+       text #ds-shortcut-out @535,193,35.63,16 t="⌘ + K"
+    generic @804,102,270,364
+     heading @821,119,236,18 t="Color picker"
+     generic @821,149,236,300
+      group #ds-color @821,149,236,276 lb="Accent color"
+       generic #ds-color:sv @834,162,212,138
+        generic @834,162,212,138
+        generic @988.15,162,14,14
+       generic #ds-color:hue @834,310,212,14
+        generic @954.92,310,14,14
+       generic #ds-color:alpha @834,334,212,14
+        generic @835,335,212,14
+        generic @1033,335,14,14
+       generic @834,358,210,24
+        generic @834,358,24,24
+        generic @866,358,178,24
+         text @875,363.5,49.46,13 t="#3B82F6"
+       generic @834,392,210,20
+        button #ds-color:sw0 @834,392,20,20 lb="#3B82F6" tab
+        button #ds-color:sw1 @860,392,20,20 lb="#10B981" tab
+        button #ds-color:sw2 @886,392,20,20 lb="#F59E0B" tab
+        button #ds-color:sw3 @912,392,20,20 lb="#EF4444" tab
+        button #ds-color:sw4 @938,392,20,20 lb="#8B5CF6" tab
+        button #ds-color:sw5 @964,392,20,20 lb="#EC4899" tab
+        button #ds-color:sw6 @990,392,20,20 lb="#14B8A6" tab
+        button #ds-color:sw7 @1016,392,20,20 lb="#64748B" tab
+      text #ds-color-out @821,433,236,16 t="Hex #3B82F6"
+    generic @232,482,340,263
+     heading @249,499,306,18 t="Time & date-time"
+     generic @249,529,306,199
+      generic @249,529,306,49
+       text @249,529,306,13 t="24-hour with seconds"
+       group #ds-time-24 @249,546,306,32 lb="Time 24h"
+        image @258,555,14,14 deco
+        button #ds-time-24:hh @274,552,24.68,20 lb="Hour" tab
+         text @279,554,14.68,16 t="14"
+        text @300.68,554,3.78,16 t=":"
+        button #ds-time-24:mm @306.46,552,26.62,20 lb="Minute" tab
+         text @311.46,554,16.62,16 t="30"
+        text @335.09,554,3.78,16 t=":"
+        button #ds-time-24:ss @340.87,552,26.75,20 lb="Second" tab
+         text @345.87,554,16.75,16 t="00"
+      generic @249,590,306,49
+       text @249,590,306,13 t="12-hour"
+       group #ds-time-12 @249,607,306,32 lb="Time 12h"
+        image @258,616,14,14 deco
+        button #ds-time-12:hh @274,613,26.33,20 lb="Hour" tab
+         text @279,615,16.33,16 t="02"
+        text @302.33,615,3.78,16 t=":"
+        button #ds-time-12:mm @308.11,613,26.62,20 lb="Minute" tab
+         text @313.11,615,16.62,16 t="30"
+        button #ds-time-12:ampm @336.74,613,29.81,20 lb="Period" tab
+         text @341.74,615,19.81,16 t="PM"
+      generic @249,651,306,49
+       text @249,651,306,13 t="Combined date & time"
+       group #ds-dt @249,668,306,32 lb="Schedule"
+        generic @249,668,147.84,32
+         image @258,677,14,14 deco
+         button #ds-dt:yyyy @274,674,42.71,20 lb="Year" tab
+          text @279,676,32.71,16 t="2026"
+         text @318.71,676,6.06,16 t="-"
+         button #ds-dt:mo @326.77,674,24.14,20 lb="Month" tab
+          text @331.77,676,14.14,16 t="12"
+         text @352.91,676,6.06,16 t="-"
+         button #ds-dt:dd @360.97,674,26.87,20 lb="Day" tab
+          text @365.97,676,16.87,16 t="04"
+        group #ds-dt:time @404.84,668,93.09,32 lb="Time"
+         image @413.84,677,14,14 deco
+         button #ds-dt:time:hh @429.84,674,24.68,20 lb="Hour" tab
+          text @434.84,676,14.68,16 t="14"
+         text @456.52,676,3.78,16 t=":"
+         button #ds-dt:time:mm @462.3,674,26.62,20 lb="Minute" tab
+          text @467.3,676,16.62,16 t="30"
+      text #ds-dt-out @249,712,306,16 t="Scheduled 2026-12-04 14:30"
+    generic @588,482,296,404
+     heading @605,499,262,18 t="Date picker"
+     generic @605,529,262,340
+      button #ds-date:trigger @605,529,262,32 lb="Release date: 2026-12-04" tab
+       image @616,538,14,14 deco
+       text @638,537,198,16 t="2026-12-04"
+       image @844,539,12,12 deco
+      group #ds-cal-inline @605,573,260,296 lb="Calendar"
+       generic @618,586,234,28
+        button #ds-cal-inline:prev @618,586,28,28 lb="Previous month" tab
+         image @625,593,14,14 deco
+        generic @646,592,178,16
+         text @684.12,592,101.76,16 t="December 2026"
+        button #ds-cal-inline:next @824,586,28,28 lb="Next month" tab
+         image @831,593,14,14 deco
+       generic @618,622,234,24
+        generic @618,622,31.71,24
+         text @626.91,627.5,13.89,13 t="Su"
+        generic @651.71,622,31.71,24
+         text @659.33,627.5,16.49,13 t="Mo"
+        generic @685.43,622,31.71,24
+         text @694.74,627.5,13.08,13 t="Tu"
+        generic @719.14,622,31.71,24
+         text @726.62,627.5,16.77,13 t="We"
+        generic @752.86,622,31.71,24
+         text @761.79,627.5,13.86,13 t="Th"
+        generic @786.57,622,31.71,24
+         text @796.96,627.5,10.93,13 t="Fr"
+        generic @820.29,622,31.71,24
+         text @829.4,627.5,13.48,13 t="Sa"
+       generic @618,654,234,202
+        generic @618,654,234,32
+         button #ds-cal-inline:2026-11-29 @618,654,31.71,32 lb="2026-11-29" tab
+          text @626.97,663.5,13.77,13 t="29"
+         button #ds-cal-inline:2026-11-30 @651.71,654,31.71,32 lb="2026-11-30" tab
+          text @660.59,663.5,13.95,13 t="30"
+         button #ds-cal-inline:2026-12-01 @685.43,654,31.71,32 lb="2026-12-01" tab
+          text @698.7,663.5,5.17,13 t="1"
+         button #ds-cal-inline:2026-12-02 @719.14,654,31.71,32 lb="2026-12-02" tab
+          text @731.65,663.5,6.7,13 t="2"
+         button #ds-cal-inline:2026-12-03 @752.86,654,31.71,32 lb="2026-12-03" tab
+          text @765.23,663.5,6.96,13 t="3"
+         button #ds-cal-inline:2026-12-04 @786.57,654,31.71,32 lb="2026-12-04" tab
+          text @798.71,663.5,7.45,13 t="4"
+         button #ds-cal-inline:2026-12-05 @820.29,654,31.71,32 lb="2026-12-05" tab
+          text @832.71,663.5,6.86,13 t="5"
+        generic @618,688,234,32
+         button #ds-cal-inline:2026-12-06 @618,688,31.71,32 lb="2026-12-06" tab
+          text @630.32,697.5,7.07,13 t="6"
+         button #ds-cal-inline:2026-12-07 @651.71,688,31.71,32 lb="2026-12-07" tab
+          text @664.41,697.5,6.33,13 t="7"
+         button #ds-cal-inline:2026-12-08 @685.43,688,31.71,32 lb="2026-12-08" tab
+          text @697.74,697.5,7.09,13 t="8"
+         button #ds-cal-inline:2026-12-09 @719.14,688,31.71,32 lb="2026-12-09" tab
+          text @731.47,697.5,7.07,13 t="9"
+         button #ds-cal-inline:2026-12-10 @752.86,688,31.71,32 lb="2026-12-10" tab
+          text @762.63,697.5,12.16,13 t="10"
+         button #ds-cal-inline:2026-12-11 @786.57,688,31.71,32 lb="2026-12-11" tab
+          text @797.26,697.5,10.33,13 t="11"
+         button #ds-cal-inline:2026-12-12 @820.29,688,31.71,32 lb="2026-12-12" tab
+          text @830.21,697.5,11.87,13 t="12"
+        generic @618,722,234,32
+         button #ds-cal-inline:2026-12-13 @618,722,31.71,32 lb="2026-12-13" tab
+          text @627.79,731.5,12.13,13 t="13"
+         button #ds-cal-inline:2026-12-14 @651.71,722,31.71,32 lb="2026-12-14" tab
+          text @661.42,731.5,12.31,13 t="14"
+         button #ds-cal-inline:2026-12-15 @685.43,722,31.71,32 lb="2026-12-15" tab
+          text @695.27,731.5,12.03,13 t="15"
+         button #ds-cal-inline:2026-12-16 @719.14,722,31.71,32 lb="2026-12-16" tab
+          text @728.88,731.5,12.24,13 t="16"
+         button #ds-cal-inline:2026-12-17 @752.86,722,31.71,32 lb="2026-12-17" tab
+          text @762.97,731.5,11.49,13 t="17"
+         button #ds-cal-inline:2026-12-18 @786.57,722,31.71,32 lb="2026-12-18" tab
+          text @796.3,731.5,12.26,13 t="18"
+         button #ds-cal-inline:2026-12-19 @820.29,722,31.71,32 lb="2026-12-19" tab
+          text @830.03,731.5,12.24,13 t="19"
+        generic @618,756,234,32
+         button #ds-cal-inline:2026-12-20 @618,756,31.71,32 lb="2026-12-20" tab
+          text @627.01,765.5,13.7,13 t="20"
+         button #ds-cal-inline:2026-12-21 @651.71,756,31.71,32 lb="2026-12-21" tab
+          text @661.64,765.5,11.87,13 t="21"
+         button #ds-cal-inline:2026-12-22 @685.43,756,31.71,32 lb="2026-12-22" tab
+          text @694.58,765.5,13.41,13 t="22"
+         button #ds-cal-inline:2026-12-23 @719.14,756,31.71,32 lb="2026-12-23" tab
+          text @728.17,765.5,13.66,13 t="23"
+         button #ds-cal-inline:2026-12-24 @752.86,756,31.71,32 lb="2026-12-24" tab
+          text @761.87,765.5,13.69,13 t="24"
+         button #ds-cal-inline:2026-12-25 @786.57,756,31.71,32 lb="2026-12-25" tab
+          text @795.64,765.5,13.57,13 t="25"
+         button #ds-cal-inline:2026-12-26 @820.29,756,31.71,32 lb="2026-12-26" tab
+          text @829.26,765.5,13.77,13 t="26"
+        generic @618,790,234,32
+         button #ds-cal-inline:2026-12-27 @618,790,31.71,32 lb="2026-12-27" tab
+          text @627.34,799.5,13.03,13 t="27"
+         button #ds-cal-inline:2026-12-28 @651.71,790,31.71,32 lb="2026-12-28" tab
+          text @660.67,799.5,13.79,13 t="28"
+         button #ds-cal-inline:2026-12-29 @685.43,790,31.71,32 lb="2026-12-29" tab
+          text @694.4,799.5,13.77,13 t="29"
+         button #ds-cal-inline:2026-12-30 @719.14,790,31.71,32 lb="2026-12-30" tab
+          text @728.02,799.5,13.95,13 t="30"
+         button #ds-cal-inline:2026-12-31 @752.86,790,31.71,32 lb="2026-12-31" tab
+          text @762.65,799.5,12.13,13 t="31"
+         button #ds-cal-inline:2027-01-01 @786.57,790,31.71,32 lb="2027-01-01" tab
+          text @799.85,799.5,5.17,13 t="1"
+         button #ds-cal-inline:2027-01-02 @820.29,790,31.71,32 lb="2027-01-02" tab
+          text @832.79,799.5,6.7,13 t="2"
+        generic @618,824,234,32
+         button #ds-cal-inline:2027-01-03 @618,824,31.71,32 lb="2027-01-03" tab
+          text @630.38,833.5,6.96,13 t="3"
+         button #ds-cal-inline:2027-01-04 @651.71,824,31.71,32 lb="2027-01-04" tab
+          text @664,833.5,7.14,13 t="4"
+         button #ds-cal-inline:2027-01-05 @685.43,824,31.71,32 lb="2027-01-05" tab
+          text @697.85,833.5,6.86,13 t="5"
+         button #ds-cal-inline:2027-01-06 @719.14,824,31.71,32 lb="2027-01-06" tab
+          text @731.47,833.5,7.07,13 t="6"
+         button #ds-cal-inline:2027-01-07 @752.86,824,31.71,32 lb="2027-01-07" tab
+          text @765.55,833.5,6.33,13 t="7"
+         button #ds-cal-inline:2027-01-08 @786.57,824,31.71,32 lb="2027-01-08" tab
+          text @798.88,833.5,7.09,13 t="8"
+         button #ds-cal-inline:2027-01-09 @820.29,824,31.71,32 lb="2027-01-09" tab
+          text @832.61,833.5,7.07,13 t="9"
+ group #toasts @1144,964,0,0 lb="Notifications"

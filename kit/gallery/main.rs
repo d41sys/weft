@@ -12,8 +12,9 @@ mod pages;
 use weft::motion::Motion;
 use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
 use weft_kit::{
-    Check, ComboModel, ComposerModel, Edge, HoverModel, NumberModel, SidebarModel, SliderModel,
-    SplitModel, TabsModel, Toast, Toasts,
+    Check, ComboModel, ComposerModel, DatePickerModel, DateTimeValue, DateValue, Edge, HoverModel,
+    Hsv, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel,
+    SliderModel, SplitModel, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -21,19 +22,25 @@ use weft_kit::{
 pub(crate) enum Page {
     Actions,
     Controls,
+    Inputs,
+    Display,
     Feedback,
     Shell,
+    Studio,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 7] = [
+    pub(crate) const ALL: [Page; 10] = [
         Page::Actions,
         Page::Controls,
+        Page::Inputs,
+        Page::Display,
         Page::Feedback,
         Page::Shell,
+        Page::Studio,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -43,8 +50,11 @@ impl Page {
         match self {
             Page::Actions => "Buttons and menus",
             Page::Controls => "Form controls",
+            Page::Inputs => "Pickers and inputs",
+            Page::Display => "Display",
             Page::Feedback => "Feedback",
             Page::Shell => "Containers and shell",
+            Page::Studio => "Charts and code",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -57,8 +67,11 @@ impl Page {
         match self {
             Page::Actions => "actions",
             Page::Controls => "controls",
+            Page::Inputs => "inputs",
+            Page::Display => "display",
             Page::Feedback => "feedback",
             Page::Shell => "shell",
+            Page::Studio => "studio",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -73,11 +86,20 @@ impl Page {
             Page::Controls => {
                 "Checkbox, radio, switch, segmented control, slider, stepper, a labelled field and a combobox."
             }
+            Page::Inputs => {
+                "Dual-thumb range slider, HSV color picker, Gregorian calendar and date picker, segmented time and date-time fields, and a live shortcut recorder."
+            }
+            Page::Display => {
+                "Progress rings, loaders, skeletons, rolling odometer text, dividers, keybinds, tooltips, collapsible sections, accordion, styled list, scrollbar and window titlebar."
+            }
             Page::Feedback => {
                 "Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."
             }
             Page::Shell => {
                 "Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
+            }
+            Page::Studio => {
+                "Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -150,6 +172,24 @@ pub(crate) struct Kit {
     pub mic_note: String,
     // Data
     pub data: pages::DataState,
+    // Pickers & inputs
+    pub price_range: RangeSliderModel,
+    pub picked_color: Hsv,
+    pub release_date: DatePickerModel,
+    pub cal_year: i32,
+    pub cal_month: u8,
+    pub meeting_time: TimeValue,
+    pub scheduled_at: DateTimeValue,
+    pub recorded_key: ShortcutRecorderModel,
+    // Display & disclosure
+    pub roll_count: u32,
+    pub tip_model: TooltipModel,
+    pub col_open: bool,
+    pub acc_open: Vec<String>,
+    pub list_sel: usize,
+    // Studio
+    pub sort_items: Vec<(String, String, Tone)>,
+    pub zoom_canvas: ZoomPanModel,
 }
 
 impl Kit {
@@ -221,6 +261,46 @@ impl Kit {
             media_note: "Nothing pressed yet".into(),
             mic_note: "Nothing recorded yet".into(),
             data: pages::DataState::new(),
+            price_range: RangeSliderModel::new(20.0, 75.0),
+            picked_color: Hsv::from_color(weft::Color::rgba8(59, 130, 246, 255)),
+            release_date: DatePickerModel::new(DateValue::new(2026, 12, 4)),
+            cal_year: 2026,
+            cal_month: 12,
+            meeting_time: TimeValue::new(14, 30, 0),
+            scheduled_at: DateTimeValue::new(
+                DateValue::new(2026, 12, 4),
+                TimeValue::new(14, 30, 0),
+            ),
+            recorded_key: ShortcutRecorderModel::new(Some(ShortcutChord::new(
+                weft::Mods {
+                    cmd: true,
+                    ..weft::Mods::default()
+                },
+                "k",
+            ))),
+            roll_count: 128,
+            tip_model: TooltipModel::new(),
+            col_open: true,
+            acc_open: vec!["sec".into()],
+            list_sel: 0,
+            sort_items: vec![
+                (
+                    "Parse & shape".into(),
+                    "Two-tier text cache".into(),
+                    Tone::Accent,
+                ),
+                (
+                    "Layout & paint".into(),
+                    "Subtree translation".into(),
+                    Tone::Success,
+                ),
+                (
+                    "Metal encode".into(),
+                    "Unified memory".into(),
+                    Tone::Neutral,
+                ),
+            ],
+            zoom_canvas: ZoomPanModel::new(),
         }
     }
 
@@ -330,8 +410,11 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
     let body = match s.page {
         Page::Actions => pages::actions(s, cx),
         Page::Controls => pages::controls(s, cx),
+        Page::Inputs => pages::inputs(s, cx),
+        Page::Display => pages::display(s, cx),
         Page::Feedback => pages::feedback(s, cx),
         Page::Shell => pages::shell(s, cx),
+        Page::Studio => pages::studio(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

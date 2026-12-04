@@ -6,16 +6,22 @@ generic @0,0,1100,900
    text @33,84,132.54,18 t="Buttons and menus"
   listitem #nav-controls @21,111,182,32 lb="Form controls" tab
    text @33,118,94.99,18 t="Form controls"
-  listitem #nav-feedback @21,145,182,32 lb="Feedback" tab
-   text @33,152,67.09,18 t="Feedback"
-  listitem #nav-shell @21,179,182,32 lb="Containers and shell" tab
-   text @33,186,139.35,18 t="Containers and shell"
-  listitem #nav-chat @21,213,182,32 lb="Chat" tab
-   text @33,220,32.35,18 t="Chat"
-  listitem #nav-media @21,247,182,32 lb="Video and sound" tab
-   text @33,254,119.34,18 t="Video and sound"
-  listitem #nav-data @21,281,182,32 lb="Data" tab
-   text @33,288,31.96,18 t="Data"
+  listitem #nav-inputs @21,145,182,32 lb="Pickers and inputs" tab
+   text @33,152,125.38,18 t="Pickers and inputs"
+  listitem #nav-display @21,179,182,32 lb="Display" tab
+   text @33,186,49.89,18 t="Display"
+  listitem #nav-feedback @21,213,182,32 lb="Feedback" tab
+   text @33,220,67.09,18 t="Feedback"
+  listitem #nav-shell @21,247,182,32 lb="Containers and shell" tab
+   text @33,254,139.35,18 t="Containers and shell"
+  listitem #nav-studio @21,281,182,32 lb="Charts and code" tab
+   text @33,288,113.06,18 t="Charts and code"
+  listitem #nav-chat @21,315,182,32 lb="Chat" tab
+   text @33,322,32.35,18 t="Chat"
+  listitem #nav-media @21,349,182,32 lb="Video and sound" tab
+   text @33,356,119.34,18 t="Video and sound"
+  listitem #nav-data @21,383,182,32 lb="Data" tab
+   text @33,390,31.96,18 t="Data"
  generic #page-media @224,12,864,876
   generic @232,20,848,48
    heading @232,20,848,30 t="Video and sound"

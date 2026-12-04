@@ -1,6 +1,8 @@
-//! How things are going: a progress bar, with an end or without, and a spinner.
+//! How things are going: progress bars, circular progress rings, spinners, loaders, and skeletons.
 
-use weft::{Color, Cx, El, Key, Role, el, row};
+use weft::{
+    Align, Cap, Color, ColorExt, Cx, El, Key, Path, Point, Rect, Role, col, el, path, row, text,
+};
 
 use crate::choice::Tone;
 use crate::look::{gentle, tone_color};
@@ -191,5 +193,340 @@ impl Spinner {
             );
         }
         spinner
+    }
+}
+
+/// A circular vector progress ring (`0.0..=1.0` determinate, or `None` for an indeterminate arc).
+///
+/// Drawn with `weft::path` stroke trimming so updates animate smoothly with Weft's gentle spring.
+pub struct ProgressCircle {
+    key: Key,
+    label: String,
+    value: Option<f64>,
+    size: f32,
+    stroke: f32,
+    tone: Tone,
+    show_value: bool,
+}
+
+impl ProgressCircle {
+    /// Creates a circular progress indicator with accessible `label`.
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> ProgressCircle {
+        ProgressCircle {
+            key: key.into(),
+            label: label.into(),
+            value: Some(0.0),
+            size: 32.0,
+            stroke: 3.0,
+            tone: Tone::Accent,
+            show_value: false,
+        }
+    }
+
+    /// Sets progress in `0.0..=1.0`, or `None` for an indeterminate spinning arc.
+    pub fn value(mut self, value: Option<f64>) -> Self {
+        self.value = value;
+        self
+    }
+
+    /// Sets the outer diameter in logical px (minimum `16.0`).
+    pub fn size(mut self, px: f32) -> Self {
+        self.size = px.max(16.0);
+        self
+    }
+
+    /// Sets the ring stroke thickness in logical px.
+    pub fn stroke(mut self, px: f32) -> Self {
+        self.stroke = px.clamp(1.5, 10.0);
+        self
+    }
+
+    /// Sets the semantic tone of the active arc.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// Shows the rounded percentage label in the center when determinate.
+    pub fn show_value(mut self, on: bool) -> Self {
+        self.show_value = on;
+        self
+    }
+
+    /// Builds the circular progress indicator element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let color = tone_color(t, self.tone);
+        let s = self.size;
+        let sw = self.stroke.min(s * 0.25);
+        let r = (s - sw) * 0.5;
+        let view = Rect::new(0.0, 0.0, s, s);
+
+        // Start the circle at 12 o'clock (top) going clockwise.
+        let mut ring = Path::new();
+        ring.arc(
+            Point::new(s * 0.5, s * 0.5),
+            r,
+            r,
+            -std::f32::consts::FRAC_PI_2,
+            std::f32::consts::TAU,
+        );
+
+        let track = path(ring.clone())
+            .view_box(view)
+            .size(s, s)
+            .path_stroke(t.colors.line, sw);
+
+        let (start, end, busy) = match self.value {
+            Some(v) => {
+                let v = if v.is_finite() {
+                    v.clamp(0.0, 1.0) as f32
+                } else {
+                    0.0
+                };
+                (0.0, v, false)
+            }
+            None => {
+                let step = if cx.reduced_motion() {
+                    0.0
+                } else {
+                    (cx.phase(0.04) % 40) as f32 / 40.0
+                };
+                (step, (step + 0.30) % 1.0, true)
+            }
+        };
+
+        let mut arc = path(ring)
+            .key(format!("{}:arc", self.key))
+            .view_box(view)
+            .size(s, s)
+            .absolute()
+            .left(0.0)
+            .top(0.0)
+            .path_stroke(color, sw)
+            .stroke_cap(Cap::Round)
+            .trim(start, end);
+        if !busy {
+            arc = arc.animate(gentle(t));
+        }
+
+        let mut root = el()
+            .key(self.key)
+            .role(Role::ProgressBar)
+            .label(self.label)
+            .size(s, s)
+            .shrink(0.0)
+            .child(track)
+            .child(arc);
+
+        if busy {
+            root = root.busy(true);
+        } else if let Some(v) = self.value {
+            let pct = (v.clamp(0.0, 1.0) * 100.0).round();
+            root = root.range(pct, 0.0, 100.0, 1.0);
+            if self.show_value && s >= 28.0 {
+                root = root.child(
+                    el().absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(s, s)
+                        .center()
+                        .child(
+                            text(format!("{pct:.0}%"))
+                                .font_size((s * 0.25).clamp(9.0, t.text.sm.size))
+                                .weight(t.text.weight.semibold)
+                                .color(t.colors.text_strong),
+                        ),
+                );
+            }
+        }
+        root
+    }
+}
+
+/// A minimal three-dot pulsing loader for inline or compact busy states.
+pub struct Loader {
+    key: Key,
+    label: String,
+    dot_size: f32,
+    tone: Tone,
+}
+
+impl Loader {
+    /// Creates a three-dot loader with accessible `label`.
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Loader {
+        Loader {
+            key: key.into(),
+            label: label.into(),
+            dot_size: 6.0,
+            tone: Tone::Accent,
+        }
+    }
+
+    /// Sets each dot's diameter in logical px (minimum `3.0`).
+    pub fn size(mut self, px: f32) -> Self {
+        self.dot_size = px.max(3.0);
+        self
+    }
+
+    /// Sets the semantic tone of the dots.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// Builds the loader element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let color = tone_color(t, self.tone);
+        let phase = if cx.reduced_motion() {
+            1u64
+        } else {
+            cx.phase(0.18) % 6
+        };
+        let d = self.dot_size;
+        let mut out = row()
+            .key(self.key)
+            .role(Role::ProgressBar)
+            .label(self.label)
+            .busy(true)
+            .align(Align::Center)
+            .gap((d * 0.7).max(3.0))
+            .shrink(0.0);
+        for i in 0..3u64 {
+            let active = (phase == i * 2) || (phase == i * 2 + 1);
+            let opacity = if cx.reduced_motion() {
+                0.6
+            } else if active {
+                1.0
+            } else {
+                0.28
+            };
+            out = out.child(el().size(d, d).radius(d * 0.5).fill(color).opacity(opacity));
+        }
+        out
+    }
+}
+
+/// Shape of a [`Skeleton`] loading placeholder.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum SkeletonKind {
+    Rect {
+        w: Option<f32>,
+        h: f32,
+        radius: Option<f32>,
+    },
+    Circle(f32),
+    Lines {
+        count: usize,
+        line_h: f32,
+    },
+}
+
+/// A calm pulsing placeholder shown while content is loading.
+///
+/// Respects `reduced_motion`: renders a steady surface tint with no animation.
+pub struct Skeleton {
+    kind: SkeletonKind,
+    label: Option<String>,
+}
+
+impl Skeleton {
+    /// A rectangular skeleton block (`h` px tall, full width unless `.w(...)` is called).
+    pub fn rect(h: f32) -> Skeleton {
+        Skeleton {
+            kind: SkeletonKind::Rect {
+                w: None,
+                h: h.max(4.0),
+                radius: None,
+            },
+            label: None,
+        }
+    }
+
+    /// A circular skeleton placeholder (e.g. for an avatar).
+    pub fn circle(diameter: f32) -> Skeleton {
+        Skeleton {
+            kind: SkeletonKind::Circle(diameter.max(8.0)),
+            label: None,
+        }
+    }
+
+    /// A stacked block of `count` text-line skeletons (last line shorter for natural rhythm).
+    pub fn text(count: usize) -> Skeleton {
+        Skeleton {
+            kind: SkeletonKind::Lines {
+                count: count.max(1),
+                line_h: 11.0,
+            },
+            label: None,
+        }
+    }
+
+    /// Sets an explicit width in logical px (applies to `Skeleton::rect`).
+    pub fn w(mut self, px: f32) -> Self {
+        if let SkeletonKind::Rect { w, .. } = &mut self.kind {
+            *w = Some(px.max(4.0));
+        }
+        self
+    }
+
+    /// Sets an explicit corner radius in logical px (applies to `Skeleton::rect`).
+    pub fn radius(mut self, px: f32) -> Self {
+        if let SkeletonKind::Rect { radius, .. } = &mut self.kind {
+            *radius = Some(px.max(0.0));
+        }
+        self
+    }
+
+    /// Sets an accessible label for assistive tools (default is decorative).
+    pub fn label(mut self, words: impl Into<String>) -> Self {
+        self.label = Some(words.into());
+        self
+    }
+
+    /// Builds the skeleton element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let pulse = if cx.reduced_motion() {
+            0.5
+        } else {
+            let p = (cx.phase(0.12) % 16) as f32 / 16.0;
+            0.5 - 0.5 * (p * std::f32::consts::TAU).cos()
+        };
+        let fill = t.colors.sunken.mix(t.colors.line, 0.35 + pulse * 0.45);
+        let mut out = match self.kind {
+            SkeletonKind::Rect { w, h, radius } => {
+                let mut e = el()
+                    .h(h)
+                    .radius(radius.unwrap_or(t.radii.medium))
+                    .fill(fill);
+                if let Some(w) = w {
+                    e = e.w(w).shrink(0.0);
+                } else {
+                    e = e.w_full();
+                }
+                e
+            }
+            SkeletonKind::Circle(d) => el().size(d, d).shrink(0.0).radius(d * 0.5).fill(fill),
+            SkeletonKind::Lines { count, line_h } => {
+                let mut stack = col().w_full().gap(t.spacing.s2);
+                for i in 0..count {
+                    let is_last = count > 1 && i + 1 == count;
+                    let mut line = el().h(line_h).radius(t.radii.small).fill(fill);
+                    if is_last {
+                        line = row().w_full().child(line.grow(0.68)).child(el().grow(0.32));
+                    } else {
+                        line = line.w_full();
+                    }
+                    stack = stack.child(line);
+                }
+                stack
+            }
+        };
+        if let Some(label) = self.label {
+            out = out.role(Role::ProgressBar).label(label).busy(true);
+        }
+        out
     }
 }
