@@ -352,9 +352,9 @@ fn the_usage_counts_the_atlas_the_pictures_the_layers_and_the_buffers_each_by_it
     rig.draw(&l);
     let used = rig.renderer().usage();
     assert!(used.atlas_pages >= 1, "{used:?}");
-    // A page of glyphs is 1024 x 1024, one byte a pixel for coverage, four for colour.
+    // The first page starts at 512 x 512 (256 KiB for coverage) and grows to 1024 x 1024 (up to 4 MiB for colour).
     assert!(
-        used.atlas_bytes >= u64::from(used.atlas_pages) * (1 << 20)
+        used.atlas_bytes >= u64::from(used.atlas_pages) * (256 * 1024)
             && used.atlas_bytes <= u64::from(used.atlas_pages) * (4 << 20),
         "{used:?}"
     );

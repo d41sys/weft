@@ -635,7 +635,7 @@ impl Renderer {
                     &mut encoder,
                 );
                 if idx == last {
-                    self.blit(&mut encoder, target);
+                    self.blit(device, &mut encoder, target);
                     draw_calls += 1;
                     blitted = true;
                 }
@@ -666,7 +666,7 @@ impl Renderer {
             let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("weft blit"),
             });
-            self.blit(&mut encoder, target);
+            self.blit(device, &mut encoder, target);
             draw_calls += 1;
             queue.submit(Some(encoder.finish()));
         }
@@ -753,7 +753,6 @@ impl Renderer {
             },
         );
         queue.submit(Some(encoder.finish()));
-        self.pool.free(root, self.frame);
         self.images.evict(self.frame);
         self.masks.evict(self.frame);
         self.atlas.trim(self.frame);
@@ -765,12 +764,23 @@ impl Renderer {
         device
             .poll(wgpu::PollType::wait_indefinitely())
             .expect("GPU poll while reading back a frame");
+        // The GPU copy from the offscreen render target is complete; drop its transient texture
+        // before allocating the CPU output buffer so they do not overlap at peak.
+        self.pool.drop_slot(root);
+        let buffer = self.staging.readback(device, readback_size);
+        let slice = buffer.slice(..readback_size);
         let mut data = Vec::with_capacity(w as usize * h as usize * 4);
         {
             let mapped = slice.get_mapped_range().expect("mapped readback buffer");
+            let row_bytes = w as usize * 4;
             for y in 0..h as usize {
                 let start = y * row as usize;
-                for px in mapped[start..start + w as usize * 4].chunks_exact(4) {
+                let src_row = &mapped[start..start + row_bytes];
+                if src_row.chunks_exact(4).all(|px| px[3] == 255) {
+                    data.extend_from_slice(src_row);
+                    continue;
+                }
+                for px in src_row.chunks_exact(4) {
                     let a = px[3] as u32;
                     // The frame is premultiplied; the image is straight alpha.
                     let un = |c: u8| {
@@ -1137,7 +1147,12 @@ impl Renderer {
     }
 
     /// Copies the retained frame to the target view, converting for sRGB targets.
-    fn blit(&self, encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView) {
+    fn blit(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &wgpu::TextureView,
+    ) {
         let (root, ..) = self.retained.expect("retained frame");
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("weft blit"),
@@ -1155,7 +1170,7 @@ impl Renderer {
             occlusion_query_set: None,
             multiview_mask: None,
         });
-        pass.set_pipeline(&self.gpu.blit);
+        pass.set_pipeline(self.gpu.blit_pipe(device));
         pass.set_bind_group(0, &self.pool.get(root).bind, &[]);
         pass.draw(0..3, 0..1);
     }

@@ -34,7 +34,6 @@ pub(crate) struct Trail {
 pub(crate) struct PaintCache {
     pub cmds: Vec<Cmd>,
     pub env_hash: u64,
-    pub node_index: usize,
     pub disabled: bool,
     pub hovered: bool,
     pub pressed: bool,

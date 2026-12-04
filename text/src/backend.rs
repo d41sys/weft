@@ -29,6 +29,10 @@ pub(crate) trait Backend: Send {
 
     /// Family name of a face.
     fn font_family(&self, key: FontKey) -> Option<&str>;
+
+    /// Number of Tier-1 shape cache hits recorded by this engine.
+    #[cfg(test)]
+    fn shape_cache_hits(&self) -> u64;
 }
 
 #[cfg(all(coretext, not(feature = "portable")))]

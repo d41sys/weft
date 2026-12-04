@@ -3749,12 +3749,25 @@ fn collect(
     };
     if let Some(t) = touched
         && !t[i]
-        && nodes[i].rect == rect
         && nodes[i].border == border
         && nodes[i].padding == padding
     {
-        // Nothing in this subtree changed and it is where it was: what it holds is as it was.
-        return;
+        if nodes[i].rect == rect {
+            // Nothing in this subtree changed and it is where it was: what it holds is as it was.
+            return;
+        }
+        if nodes[i].rect.w == rect.w && nodes[i].rect.h == rect.h {
+            // Subtree is untouched and kept its exact size/padding/border; only its position
+            // shifted (e.g. a virtualized list prepended a row above it). Translate cached boxes,
+            // link/mark geometry, and paint cache offsets without re-shaping or repainting.
+            let dx = rect.x - nodes[i].rect.x;
+            let dy = rect.y - nodes[i].rect.y;
+            translate_subtree(nodes, i, dx, dy);
+            if let Some(p) = nodes[i].parent {
+                keep::invalidate_paint(nodes, p);
+            }
+            return;
+        }
     }
     let text = nodes[i].props.text.is_some().then(|| {
         let inner = rect.w - border[1] - border[3] - padding[1] - padding[3];
@@ -3885,5 +3898,40 @@ fn collect(
     });
     for c in kids {
         collect(ct, nodes, env, c, rect.origin(), about);
+    }
+}
+
+/// Shifts a static, untouched subtree by `(dx, dy)` in window space, keeping its shaped text,
+/// rich-text mark/link geometry, and cached display commands valid without re-shaping or repainting.
+fn translate_subtree(nodes: &mut [Node], root: usize, dx: f32, dy: f32) {
+    let mut stack = vec![root];
+    let dx64 = f64::from(dx);
+    let dy64 = f64::from(dy);
+    while let Some(i) = stack.pop() {
+        let n = &mut nodes[i];
+        n.rect.x += dx;
+        n.rect.y += dy;
+        for f in &mut n.frags {
+            f.x += dx;
+            f.y += dy;
+        }
+        for m in &mut n.marks {
+            m.rect.x += dx;
+            m.rect.y += dy;
+        }
+        if let Some(cache) = n.paint.as_deref_mut() {
+            if cache.has_layer {
+                n.paint = None;
+            } else {
+                cache.off.0 -= dx64;
+                cache.off.1 -= dy64;
+            }
+        }
+        for k in 0..n.children.len() {
+            let c = nodes[i].children[k];
+            if !nodes[c].leaving && nodes[c].props.overlay.is_none() {
+                stack.push(c);
+            }
+        }
     }
 }

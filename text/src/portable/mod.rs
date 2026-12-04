@@ -9,6 +9,7 @@
 use swash::scale::ScaleContext;
 
 use crate::backend::Backend;
+use crate::cache::ShapeCache;
 use crate::{
     FontKey, FontMetrics, GlyphBitmap, GlyphRasterKey, LayoutOptions, TextLayout, TextRun,
     TextStyle,
@@ -30,6 +31,7 @@ pub(crate) fn bundled_only() -> bool {
 pub(crate) struct Engine {
     fonts: fonts::Fonts,
     scale: ScaleContext,
+    shaped: ShapeCache<layout::PreparedPortable>,
 }
 
 impl Engine {
@@ -41,17 +43,20 @@ impl Engine {
         Engine {
             fonts: fonts::Fonts::new(bundled_only),
             scale: ScaleContext::new(),
+            shaped: ShapeCache::default(),
         }
     }
 }
 
 impl Backend for Engine {
     fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
-        self.fonts.register(data)
+        let families = self.fonts.register(data)?;
+        self.shaped.clear();
+        Ok(families)
     }
 
     fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout {
-        layout::layout(&mut self.fonts, text, runs, opts)
+        layout::layout(&mut self.fonts, &mut self.shaped, text, runs, opts)
     }
 
     fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
@@ -68,6 +73,7 @@ impl Backend for Engine {
     }
 
     fn trim(&mut self) {
+        self.shaped.clear();
         self.fonts.trim();
     }
 
@@ -77,6 +83,11 @@ impl Backend for Engine {
 
     fn font_family(&self, key: FontKey) -> Option<&str> {
         self.fonts.family(key)
+    }
+
+    #[cfg(test)]
+    fn shape_cache_hits(&self) -> u64 {
+        self.shaped.hits()
     }
 }
 

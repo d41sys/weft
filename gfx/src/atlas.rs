@@ -7,6 +7,7 @@ use weft_text::{FontSystem, GlyphRasterKey};
 use crate::ImageData;
 use crate::gpu::{Gpu, StagingPool};
 
+const FIRST_PAGE: u32 = 512;
 const PAGE: u32 = 1024;
 /// Pages per kind before the least recently used one is recycled.
 const MAX_MASK_PAGES: usize = 6;
@@ -35,6 +36,7 @@ pub(crate) struct Page {
     texture: wgpu::Texture,
     pub bind: wgpu::BindGroup,
     pub color: bool,
+    size: u32,
     shelves: Vec<Shelf>,
     next_y: u32,
     /// Frame number of the last glyph fetched from this page.
@@ -48,7 +50,7 @@ impl Page {
         for (i, s) in self.shelves.iter().enumerate() {
             if s.h >= h
                 && s.h <= h * 2
-                && s.x + w <= PAGE
+                && s.x + w <= self.size
                 && best.is_none_or(|b| s.h < self.shelves[b].h)
             {
                 best = Some(i);
@@ -61,7 +63,7 @@ impl Page {
             return Some(pos);
         }
         let sh = h.div_ceil(4) * 4;
-        if self.next_y + sh <= PAGE {
+        if self.next_y + sh <= self.size {
             let y = self.next_y;
             self.next_y += sh;
             self.shelves.push(Shelf { y, h: sh, x: w });
@@ -95,12 +97,19 @@ impl Atlas {
         let bytes = self
             .pages
             .iter()
-            .map(|p| u64::from(PAGE) * u64::from(PAGE) * if p.color { 4 } else { 1 })
+            .map(|p| u64::from(p.size) * u64::from(p.size) * if p.color { 4 } else { 1 })
             .sum();
         (self.pages.len(), bytes)
     }
 
-    fn new_page(&mut self, device: &wgpu::Device, gpu: &Gpu, color: bool, frame: u64) -> usize {
+    fn new_page(
+        &mut self,
+        device: &wgpu::Device,
+        gpu: &Gpu,
+        color: bool,
+        size: u32,
+        frame: u64,
+    ) -> usize {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some(if color {
                 "weft glyphs rgba"
@@ -108,8 +117,8 @@ impl Atlas {
                 "weft glyphs r8"
             }),
             size: wgpu::Extent3d {
-                width: PAGE,
-                height: PAGE,
+                width: size,
+                height: size,
                 depth_or_array_layers: 1,
             },
             mip_level_count: 1,
@@ -129,6 +138,7 @@ impl Atlas {
             texture,
             bind,
             color,
+            size,
             shelves: Vec::new(),
             next_y: 0,
             last_used: frame,
@@ -163,11 +173,21 @@ impl Atlas {
             MAX_MASK_PAGES
         };
         let count = self.pages.iter().filter(|p| p.color == color).count();
+        let size = if count == 0 && w <= FIRST_PAGE && h <= FIRST_PAGE {
+            FIRST_PAGE
+        } else {
+            PAGE
+        };
         let page = if count < budget {
-            self.new_page(device, gpu, color, frame)
+            self.new_page(device, gpu, color, size, frame)
         } else {
             let lru = (0..self.pages.len())
-                .filter(|&i| self.pages[i].color == color && self.pages[i].last_used < frame)
+                .filter(|&i| {
+                    self.pages[i].color == color
+                        && self.pages[i].last_used < frame
+                        && w <= self.pages[i].size
+                        && h <= self.pages[i].size
+                })
                 .min_by_key(|&i| self.pages[i].last_used);
             match lru {
                 Some(i) => {
@@ -175,7 +195,7 @@ impl Atlas {
                     self.map.retain(|_, e| e.is_none_or(|e| e.page != i));
                     i
                 }
-                None => self.new_page(device, gpu, color, frame),
+                None => self.new_page(device, gpu, color, size, frame),
             }
         };
         let (x, y) = self.pages[page].pack(w, h)?;

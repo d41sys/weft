@@ -9,6 +9,7 @@ use weft_base::{Direction, Size, TextAlign, TextWrap};
 
 use super::cf;
 use super::fonts::Fonts;
+use crate::cache::ShapeCache;
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
 /// Slack (px) before a line counts as wider than its container.
@@ -70,10 +71,9 @@ fn line_box(font: &CTFont, line_height: Option<f32>) -> LineBox {
     }
 }
 
-struct Shaper<'a> {
-    fonts: &'a mut Fonts,
-    runs: &'a [TextRun],
-    default_style: TextStyle,
+/// Width-independent prepared CoreText paragraph: UTF-16 buffer, resolved span fonts,
+/// attributed string, pre-shaped `CTTypesetter`, and hard-line boundaries.
+pub(crate) struct Prepared {
     text16: Vec<u16>,
     /// Byte offset of each UTF-16 unit, plus the text length at the end.
     byte_of: Vec<u32>,
@@ -81,24 +81,43 @@ struct Shaper<'a> {
     span_fonts: Vec<CFRetained<CTFont>>,
     attr: CFRetained<CFMutableAttributedString>,
     ts: Option<CFRetained<CTTypesetter>>,
-    /// Faces seen in this layout, by CTFont identity (the font is held so the address stays valid).
-    memo: Vec<(CFRetained<CTFont>, FontKey)>,
+    hard: Vec<(usize, usize)>,
 }
 
-pub(crate) fn layout(
-    fonts: &mut Fonts,
-    text: &str,
-    runs: &[TextRun],
-    opts: &LayoutOptions,
-) -> TextLayout {
-    let text16: Vec<u16> = text.encode_utf16().collect();
-    let mut byte_of: Vec<u32> = Vec::with_capacity(text16.len() + 1);
-    for (b, ch) in text.char_indices() {
-        for _ in 0..ch.len_utf16() {
-            byte_of.push(b as u32);
+// SAFETY: `Prepared` owns its retained CoreText/CoreFoundation objects and is only accessed
+// via `&mut Engine` (never shared across threads concurrently).
+unsafe impl Send for Prepared {}
+
+struct Shaper<'a> {
+    fonts: &'a mut Fonts,
+    runs: &'a [TextRun],
+    default_style: TextStyle,
+    prep: &'a Prepared,
+    /// Faces seen in this layout, by CTFont identity (the font is held so the address stays valid).
+    memo: Vec<(CFRetained<CTFont>, FontKey)>,
+    ids: Vec<u16>,
+    positions: Vec<CGPoint>,
+    advances: Vec<CGSize>,
+    indices: Vec<CFIndex>,
+}
+
+fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction) -> Prepared {
+    let (text16, byte_of) = if text.is_ascii() {
+        let n = text.len();
+        let text16: Vec<u16> = text.bytes().map(u16::from).collect();
+        let byte_of: Vec<u32> = (0..=n as u32).collect();
+        (text16, byte_of)
+    } else {
+        let text16: Vec<u16> = text.encode_utf16().collect();
+        let mut byte_of: Vec<u32> = Vec::with_capacity(text16.len() + 1);
+        for (b, ch) in text.char_indices() {
+            for _ in 0..ch.len_utf16() {
+                byte_of.push(b as u32);
+            }
         }
-    }
-    byte_of.push(text.len() as u32);
+        byte_of.push(text.len() as u32);
+        (text16, byte_of)
+    };
     let n16 = text16.len();
 
     // Runs are contiguous; map their byte ends to UTF-16 and absorb any gap into the next run.
@@ -165,7 +184,7 @@ pub(crate) fn layout(
 
     // The base writing direction of the paragraphs when the caller asks for one; otherwise each
     // takes the direction of its first strong letter.
-    let paragraph = match opts.direction {
+    let paragraph = match direction {
         Direction::Auto => None,
         d => {
             let value = if d == Direction::Rtl {
@@ -184,31 +203,39 @@ pub(crate) fn layout(
         }
     };
 
+    // SAFETY: CoreText attribute key globals are immutable framework statics.
+    let (k_font, k_kern, k_liga, k_para) = unsafe {
+        (
+            kCTFontAttributeName,
+            kCTKernAttributeName,
+            kCTLigatureAttributeName,
+            kCTParagraphStyleAttributeName,
+        )
+    };
+    let no_ligatures = runs
+        .iter()
+        .any(|r| r.style.letter_spacing != 0.0)
+        .then(|| CFNumber::new_i32(0));
     let default_style = TextStyle::default();
-    let mut span_fonts = Vec::with_capacity(spans.len());
+    let mut span_fonts = Vec::with_capacity(spans.len().max(1));
     for span in &spans {
         let style = runs.get(span.run).map_or(&default_style, |r| &r.style);
         let font = fonts.resolve(style);
-        let kern = CFNumber::new_f64(f64::from(style.letter_spacing));
-        let no_ligatures = CFNumber::new_i32(0);
-        // SAFETY: CoreText attribute key globals are immutable framework statics.
-        let (k_font, k_kern, k_liga, k_para) = unsafe {
-            (
-                kCTFontAttributeName,
-                kCTKernAttributeName,
-                kCTLigatureAttributeName,
-                kCTParagraphStyleAttributeName,
-            )
-        };
-        let mut entries: Vec<(&CFString, &CFType)> = vec![(k_font, font.as_ref())];
-        if style.letter_spacing != 0.0 {
-            entries.push((k_kern, kern.as_ref()));
-            entries.push((k_liga, no_ligatures.as_ref()));
+        let kern = (style.letter_spacing != 0.0)
+            .then(|| CFNumber::new_f64(f64::from(style.letter_spacing)));
+        let mut entries: [(&CFString, &CFType); 4] = [(k_font, font.as_ref()); 4];
+        let mut len = 1usize;
+        if let (Some(k), Some(nl)) = (&kern, &no_ligatures) {
+            entries[len] = (k_kern, k.as_ref());
+            len += 1;
+            entries[len] = (k_liga, nl.as_ref());
+            len += 1;
         }
         if let Some(p) = &paragraph {
-            entries.push((k_para, p.as_ref()));
+            entries[len] = (k_para, p.as_ref());
+            len += 1;
         }
-        let attrs = cf::dict(&entries);
+        let attrs = cf::dict(&entries[..len]);
         // SAFETY: `span.start..span.end` is within `0..=n16`, matching `attr`'s UTF-16 length.
         unsafe {
             CFMutableAttributedString::set_attributes(
@@ -230,17 +257,51 @@ pub(crate) fn layout(
 
     // SAFETY: `attr` is a valid retained `CFAttributedString` with non-zero length.
     let ts = (n16 > 0).then(|| unsafe { CTTypesetter::with_attributed_string(attr.as_ref()) });
-    let mut shaper = Shaper {
-        fonts,
-        runs,
-        default_style,
+    let mut hard = Vec::new();
+    let mut s = 0;
+    for i in 0..n16 {
+        if text16[i] == 0x0A {
+            let e = if i > s && text16[i - 1] == 0x0D {
+                i - 1
+            } else {
+                i
+            };
+            hard.push((s, e));
+            s = i + 1;
+        }
+    }
+    hard.push((s, n16));
+    Prepared {
         text16,
         byte_of,
         spans,
         span_fonts,
         attr,
         ts,
+        hard,
+    }
+}
+
+pub(crate) fn layout(
+    fonts: &mut Fonts,
+    cache: &mut ShapeCache<Prepared>,
+    text: &str,
+    runs: &[TextRun],
+    opts: &LayoutOptions,
+) -> TextLayout {
+    let prep = cache.get_or_insert_with(text, runs, opts.direction, || {
+        prepare(fonts, text, runs, opts.direction)
+    });
+    let mut shaper = Shaper {
+        fonts,
+        runs,
+        default_style: TextStyle::default(),
+        prep,
         memo: Vec::new(),
+        ids: Vec::new(),
+        positions: Vec::new(),
+        advances: Vec::new(),
+        indices: Vec::new(),
     };
     shaper.run(text, opts)
 }
@@ -265,7 +326,8 @@ impl Shaper<'_> {
             }
             let height = bx.above + bx.below;
             lines.push(LineInfo {
-                range: self.byte_of[piece.start] as usize..self.byte_of[piece.end] as usize,
+                range: self.prep.byte_of[piece.start] as usize
+                    ..self.prep.byte_of[piece.end] as usize,
                 y,
                 height,
                 baseline,
@@ -291,31 +353,31 @@ impl Shaper<'_> {
     }
 
     fn span_at(&self, pos: usize) -> Option<usize> {
-        let i = self.spans.partition_point(|s| s.end <= pos);
-        if i < self.spans.len() {
+        let i = self.prep.spans.partition_point(|s| s.end <= pos);
+        if i < self.prep.spans.len() {
             Some(i)
         } else {
-            self.spans.len().checked_sub(1)
+            self.prep.spans.len().checked_sub(1)
         }
     }
 
     fn style_of_span(&self, span: usize) -> &TextStyle {
         self.runs
-            .get(self.spans[span].run)
+            .get(self.prep.spans[span].run)
             .map_or(&self.default_style, |r| &r.style)
     }
 
     /// Line box from the styles of the text on the line (also for empty lines).
     fn intrinsic_box(&self, start: usize, end: usize) -> LineBox {
         let mut bx = LineBox::default();
-        let first = self.spans.partition_point(|s| s.end <= start);
+        let first = self.prep.spans.partition_point(|s| s.end <= start);
         let mut any = false;
-        for i in first..self.spans.len() {
-            if self.spans[i].start >= end.max(start + 1) {
+        for i in first..self.prep.spans.len() {
+            if self.prep.spans[i].start >= end.max(start + 1) {
                 break;
             }
             bx = bx.max(line_box(
-                &self.span_fonts[i],
+                &self.prep.span_fonts[i],
                 self.style_of_span(i).line_height,
             ));
             any = true;
@@ -324,19 +386,23 @@ impl Shaper<'_> {
             let i = self
                 .span_at(start)
                 .unwrap_or(0)
-                .min(self.span_fonts.len() - 1);
-            let lh = if self.spans.is_empty() {
+                .min(self.prep.span_fonts.len() - 1);
+            let lh = if self.prep.spans.is_empty() {
                 self.runs.first().and_then(|r| r.style.line_height)
             } else {
                 self.style_of_span(i).line_height
             };
-            bx = line_box(&self.span_fonts[i], lh);
+            bx = line_box(&self.prep.span_fonts[i], lh);
         }
         bx
     }
 
     fn make_line(&self, start: usize, end: usize) -> CFRetained<CTLine> {
-        let ts = self.ts.as_ref().expect("typesetter for non-empty text");
+        let ts = self
+            .prep
+            .ts
+            .as_ref()
+            .expect("typesetter for non-empty text");
         // SAFETY: `start..end` is a valid UTF-16 range within the typesetter's attributed string.
         unsafe {
             ts.line(CFRange {
@@ -348,7 +414,11 @@ impl Shaper<'_> {
 
     /// Where the line starting at `pos` ends, never past `he` and never splitting a surrogate pair.
     fn break_at(&self, pos: usize, he: usize, width: f64, by_cluster: bool) -> usize {
-        let ts = self.ts.as_ref().expect("typesetter for non-empty text");
+        let ts = self
+            .prep
+            .ts
+            .as_ref()
+            .expect("typesetter for non-empty text");
         // SAFETY: `pos` is a valid UTF-16 index within the typesetter's string.
         let n = unsafe {
             if by_cluster {
@@ -358,7 +428,7 @@ impl Shaper<'_> {
             }
         };
         let mut end = (pos + n.max(1) as usize).min(he);
-        if end < he && (0xDC00..0xE000).contains(&self.text16[end]) {
+        if end < he && (0xDC00..0xE000).contains(&self.prep.text16[end]) {
             end += 1;
         }
         end
@@ -367,7 +437,7 @@ impl Shaper<'_> {
     /// Where the word that starts at `pos` ends, with the spaces after it. A run of CJK
     /// characters is a word per character, as those scripts break between any two.
     fn word_end(&self, pos: usize, he: usize) -> usize {
-        let t = &self.text16;
+        let t = &self.prep.text16;
         let wide = |u: u16| matches!(u, 0x2E80..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF | 0xFF00..=0xFFEF);
         let space = |u: u16| matches!(u, 0x20 | 0x09 | 0xA0 | 0x2000..=0x200A | 0x3000);
         let mut i = pos;
@@ -399,7 +469,10 @@ impl Shaper<'_> {
 
     fn token_string(&self, start: usize, end: usize) -> CFRetained<CFAttributedString> {
         let at = if end > start { end - 1 } else { start };
-        let font = &self.span_fonts[self.span_at(at).unwrap_or(0).min(self.span_fonts.len() - 1)];
+        let font = &self.prep.span_fonts[self
+            .span_at(at)
+            .unwrap_or(0)
+            .min(self.prep.span_fonts.len() - 1)];
         // SAFETY: `kCTFontAttributeName` is an immutable CoreText framework static.
         let attrs = cf::dict(&[(unsafe { kCTFontAttributeName }, font.as_ref())]);
         let ellipsis = CFString::from_static_str("\u{2026}");
@@ -414,26 +487,11 @@ impl Shaper<'_> {
     }
 
     fn build_pieces(&mut self, opts: &LayoutOptions, mw: Option<f64>) -> (Vec<Piece>, bool) {
-        let n16 = self.text16.len();
-        let mut hard: Vec<(usize, usize)> = Vec::new();
-        let mut s = 0;
-        for i in 0..n16 {
-            if self.text16[i] == 0x0A {
-                let e = if i > s && self.text16[i - 1] == 0x0D {
-                    i - 1
-                } else {
-                    i
-                };
-                hard.push((s, e));
-                s = i + 1;
-            }
-        }
-        hard.push((s, n16));
-
+        let hard = &self.prep.hard;
         let limit = opts.max_lines.map(|m| m.max(1) as usize);
         let wrapping = mw.is_some() && opts.wrap != TextWrap::None;
         let by_cluster = opts.wrap == TextWrap::Anywhere;
-        let mut pieces: Vec<Piece> = Vec::new();
+        let mut pieces: Vec<Piece> = Vec::with_capacity(hard.len());
         let mut truncated = false;
 
         'outer: for (hi, &(hs, he)) in hard.iter().enumerate() {
@@ -543,11 +601,11 @@ impl Shaper<'_> {
             return;
         }
         let len = (piece.end - piece.start) as CFIndex;
-        // SAFETY: `piece.start..piece.end` is within `self.attr`'s UTF-16 range.
+        // SAFETY: `piece.start..piece.end` is within `self.prep.attr`'s UTF-16 range.
         let sub = unsafe {
             CFAttributedString::with_substring(
                 None,
-                Some(self.attr.as_ref()),
+                Some(self.prep.attr.as_ref()),
                 CFRange {
                     location: piece.start as CFIndex,
                     length: len,
@@ -604,7 +662,9 @@ impl Shaper<'_> {
     fn collect(&mut self, line: &CTLine, piece: &Piece, out: &mut Vec<GlyphPos>, bx: &mut LineBox) {
         // SAFETY: `line` is a live `CTLine`; `glyph_runs` returns an array of `CTRun`.
         let runs = cf::typed_array::<CTRun>(unsafe { line.glyph_runs() });
-        let n16 = self.text16.len();
+        let n16 = self.prep.text16.len();
+        let single_span = self.prep.spans.len() <= 1;
+        let only_run = self.prep.spans.first().map_or(0, |s| s.run);
         for run in runs.iter() {
             // SAFETY: `run` is a live `CTRun` owned by `runs`.
             let n = unsafe { run.glyph_count() }.max(0) as usize;
@@ -615,49 +675,53 @@ impl Shaper<'_> {
                 location: 0,
                 length: 0,
             };
-            let mut ids = vec![0u16; n];
-            let mut positions = vec![CGPoint::default(); n];
-            let mut advances = vec![CGSize::default(); n];
-            let mut indices = vec![0 as CFIndex; n];
+            self.ids.resize(n, 0);
+            self.positions.resize(n, CGPoint::default());
+            self.advances.resize(n, CGSize::default());
+            self.indices.resize(n, 0);
             // SAFETY: each output `Vec` has length `n > 0` (matching `run.glyph_count()`), so its
             // mutable pointer is non-null and holds `n` writable elements for range `all` (0, 0).
             unsafe {
-                run.glyphs(all, NonNull::new_unchecked(ids.as_mut_ptr()));
-                run.positions(all, NonNull::new_unchecked(positions.as_mut_ptr()));
-                run.advances(all, NonNull::new_unchecked(advances.as_mut_ptr()));
-                run.string_indices(all, NonNull::new_unchecked(indices.as_mut_ptr()));
+                run.glyphs(all, NonNull::new_unchecked(self.ids.as_mut_ptr()));
+                run.positions(all, NonNull::new_unchecked(self.positions.as_mut_ptr()));
+                run.advances(all, NonNull::new_unchecked(self.advances.as_mut_ptr()));
+                run.string_indices(all, NonNull::new_unchecked(self.indices.as_mut_ptr()));
             }
             // SAFETY: `run` is live and `attributes` returns its string-keyed CFDictionary.
             let attrs = cf::string_keyed(unsafe { run.attributes() });
-            let first = (piece.base + indices[0].max(0) as usize).min(n16.saturating_sub(1));
+            let first = (piece.base + self.indices[0].max(0) as usize).min(n16.saturating_sub(1));
             let first_span = self
                 .span_at(first)
                 .unwrap_or(0)
-                .min(self.span_fonts.len() - 1);
+                .min(self.prep.span_fonts.len() - 1);
             // SAFETY: `kCTFontAttributeName` is an immutable CoreText framework static.
             let font = attrs
                 .get(unsafe { kCTFontAttributeName })
                 .and_then(|v| v.downcast::<CTFont>().ok())
-                .unwrap_or_else(|| self.span_fonts[first_span].clone());
-            if !self.spans.is_empty() && self.style_of_span(first_span).line_height.is_none() {
+                .unwrap_or_else(|| self.prep.span_fonts[first_span].clone());
+            if !self.prep.spans.is_empty() && self.style_of_span(first_span).line_height.is_none() {
                 *bx = bx.max(line_box(&font, None));
             }
             let key = self.key_of(&font);
             // SAFETY: `font` is a valid retained `CTFont`.
             let size = unsafe { font.size() } as f32;
+            out.reserve(n);
             for i in 0..n {
-                let idx = (piece.base + indices[i].max(0) as usize).min(n16);
-                let run_index = self
-                    .span_at(idx.min(n16.saturating_sub(1)))
-                    .map_or(0, |s| self.spans[s].run);
+                let idx = (piece.base + self.indices[i].max(0) as usize).min(n16);
+                let run_index = if single_span {
+                    only_run
+                } else {
+                    self.span_at(idx.min(n16.saturating_sub(1)))
+                        .map_or(0, |s| self.prep.spans[s].run)
+                };
                 out.push(GlyphPos {
                     font: key,
                     size,
-                    id: ids[i],
-                    x: positions[i].x as f32,
-                    y: -positions[i].y as f32,
-                    advance: advances[i].width as f32,
-                    cluster: self.byte_of[idx],
+                    id: self.ids[i],
+                    x: self.positions[i].x as f32,
+                    y: -self.positions[i].y as f32,
+                    advance: self.advances[i].width as f32,
+                    cluster: self.prep.byte_of[idx],
                     run: run_index.min(u16::MAX as usize) as u16,
                 });
             }
