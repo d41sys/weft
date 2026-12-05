@@ -138,11 +138,11 @@ generic @0,0,1100,900
       region #ai-tool @249,337,382,93 lb="Tool deploy_release"
        generic @250,338,380,34
         image @262,348.5,13,13 deco
-        text @283,348.5,238.12,13 t="deploy_release"
-        text @529.12,349,30.91,12 t="42 ms"
-        generic @568.03,345,49.97,20
-         generic @575.03,352.5,5,5
-         text @585.03,349,25.97,12 t="Done"
+        text @283,348.5,243.12,13 t="deploy_release"
+        text @534.12,349,30.91,12 t="42 ms"
+        generic @573.03,345,49.97,20
+         generic @580.03,352.5,5,5
+         text @590.03,349,25.97,12 t="Done"
        generic @250,372,380,1
        generic @250,373,380,56
         generic @262,385,356,13

@@ -190,10 +190,10 @@ generic @0,0,1160,980
         image @262,443.5,13,13 deco
         text @283,443.5,24.81,13 t="Rust"
         text @315.81,443.5,101.34,13 t="· 11 lines · 4 spaces"
-        generic @425.15,450,172.75,0
-        button #ds-code:copy @605.9,438,60.1,24 lb="Copy code" tab
-         image @613.9,444,12,12 deco
-         text @630.9,443.5,27.1,13 t="Copy"
+        generic @425.15,450,178.75,0
+        button #ds-code:copy @611.9,438,60.1,24 lb="Copy code" tab
+         image @619.9,444,12,12 deco
+         text @636.9,443.5,27.1,13 t="Copy"
        generic @250,468,428,1
       generic @250,469,428,218
        generic @250,469,36.07,218

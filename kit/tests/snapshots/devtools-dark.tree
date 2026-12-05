@@ -267,30 +267,30 @@ generic @0,0,1100,900
      generic @644.62,454,418.38,33
       heading @644.62,454,418.38,18 t="LogViewer (Filterable Stream)"
       text @644.62,474,418.38,13 t="Severity filter chips, search bar, line numbers, and color-coded log lines."
-     region #dev-logs @644.62,499,418.38,217 lb="Log viewer"
-      generic @645.62,500,416.38,38
-       generic @657.62,508,174.91,22
-        button #dev-logs:lvl:all @657.62,508,34.54,22 lb="Filter ALL" tab
-         text @665.62,513,18.54,12 t="ALL"
-        button #dev-logs:lvl:info @696.16,508,40.73,22 lb="Filter INFO" tab
-         text @704.16,513,24.73,12 t="INFO"
-        button #dev-logs:lvl:warn @740.89,508,40.73,22 lb="Filter WARN" tab
-         text @748.89,513,24.73,12 t="WARN"
-        button #dev-logs:lvl:err @785.62,508,46.91,22 lb="Filter ERROR" tab
-         text @793.62,513,30.91,12 t="ERROR"
-       generic @840.53,506,182.93,26
-        image @849.53,513.5,11,11 deco
-        textbox #dev-logs:search @866.53,512.5,147.93,13 lb="Filter logs" v="" ph="Search logs…" tab sc=0,0,0,0 end
-       text @1031.46,513,18.54,12 t="1/5"
-      generic @645.62,538,416.38,1
-      generic @645.62,539,416.38,176 sc=0,0,0,0 end
-       generic @653.62,547,400.38,32
-        text @659.62,557,22,12 t="  4"
-        text @689.62,557,74.18,12 t="15:04:10.219"
-        generic @771.8,554,42,18
-         text @778.12,557.5,29.36,11 t="ERROR"
-        text @821.8,556.5,20.4,13 t="net"
-        text @850.2,550,197.8,26 t="Telemetry endpoint unreachable"
+     region #dev-logs @644.62,499,418.38,215 lb="Log viewer"
+      generic @645.62,500,416.38,36
+       generic @651.62,506,174.91,24
+        button #dev-logs:lvl:all @651.62,506,34.54,24 lb="Filter ALL" tab
+         text @659.62,512,18.54,12 t="ALL"
+        button #dev-logs:lvl:info @690.16,506,40.73,24 lb="Filter INFO" tab
+         text @698.16,512,24.73,12 t="INFO"
+        button #dev-logs:lvl:warn @734.89,506,40.73,24 lb="Filter WARN" tab
+         text @742.89,512,24.73,12 t="WARN"
+        button #dev-logs:lvl:err @779.62,506,46.91,24 lb="Filter ERROR" tab
+         text @787.62,512,30.91,12 t="ERROR"
+       generic @834.53,506,194.93,24
+        image @843.53,512.5,11,11 deco
+        textbox #dev-logs:search @860.53,511.5,159.93,13 lb="Filter logs" v="" ph="Search logs…" tab sc=0,0,0,0 end
+       text @1037.46,512,18.54,12 t="1/5"
+      generic @645.62,536,416.38,1
+      generic @645.62,537,416.38,176 sc=0,0,0,0 end
+       generic @653.62,545,400.38,32
+        text @659.62,555,22,12 t="  4"
+        text @689.62,555,74.18,12 t="15:04:10.219"
+        generic @771.8,552,42,18
+         text @778.12,555.5,29.36,11 t="ERROR"
+        text @821.8,554.5,20.4,13 t="net"
+        text @850.2,548,197.8,26 t="Telemetry endpoint unreachable"
    generic @232,773,848,311
     generic @249,790,814,33
      heading @249,790,814,18 t="KanbanBoard & ContextualSaveBar"

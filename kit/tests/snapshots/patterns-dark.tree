@@ -204,7 +204,7 @@ generic @0,0,1100,900
      generic @681,119,382,46
       heading @681,119,382,18 t="StatusDot & Snippet"
       text @681,139,382,26 t="Semantic live pulse dots and copyable monospace CLI command snippets."
-     generic @681,177,382,196
+     generic @681,177,382,184
       generic @681,177,382,44
        status #pat-st-online @681,177,106.7,16 lb="Online"
         generic @681,178,14,14
@@ -226,30 +226,30 @@ generic @0,0,1100,900
         generic @681,206,14,14
          generic @684,209,8,8
         text @701,205,41.69,16 t="Offline"
-      group #pat-snip-1 @681,233,382,46 lb="Command snippet"
-       generic @694,248,320,16 sc=0,0,0,0 end
-        generic @694,248,320,16
-         text @694,248,8.04,16 t="$"
-         text @710.04,248,144.65,16 t="cargo add weft-kit"
-       button #pat-snip-1:copy @1022,242,28,28 lb="Copied" tab
-        image @1029.5,249.5,13,13 deco
-      group #pat-snip-2 @681,291,382,54 lb="Command snippet"
-       generic @694,300,320,36 sc=0,0,0,0 end
-        generic @694,300,320,16
-         text @694,300,8.04,16 t="$"
-         text @710.04,300,176.79,16 t="cargo test -p weft-kit"
-        generic @694,320,320,16
-         text @694,320,8.04,16 t="$"
-         text @710.04,320,216.98,16 t="cargo run --bin kit-gallery"
-       button #pat-snip-2:copy @1022,300,28,28 lb="Copy command" tab
-        image @1029.5,307.5,13,13 deco
-      text #pat-note @681,357,382,16 t="Enabled 3 modules"
+      group #pat-snip-1 @681,233,382,40 lb="Command snippet"
+       generic @694,245,327,16 sc=0,0,0,0 end
+        generic @694,245,327,16
+         text @694,245,8.04,16 t="$"
+         text @710.04,245,144.65,16 t="cargo add weft-kit"
+       button #pat-snip-1:copy @1029,239,28,28 lb="Copied" tab
+        image @1036.5,246.5,13,13 deco
+      group #pat-snip-2 @681,285,382,48 lb="Command snippet"
+       generic @694,291,327,36 sc=0,0,0,0 end
+        generic @694,291,327,16
+         text @694,291,8.04,16 t="$"
+         text @710.04,291,176.79,16 t="cargo test -p weft-kit"
+        generic @694,311,327,16
+         text @694,311,8.04,16 t="$"
+         text @710.04,311,216.98,16 t="cargo run --bin kit-gallery"
+       button #pat-snip-2:copy @1029,291,28,28 lb="Copy command" tab
+        image @1036.5,298.5,13,13 deco
+      text #pat-note @681,345,382,16 t="Enabled 3 modules"
    generic @232,432.68,848,420
     generic @232,432.68,416,420
      generic @249,449.68,382,46
       heading @249,449.68,382,18 t="ActionBar & Popconfirm"
       text @249,469.68,382,26 t="Contextual bulk-selection command bar and lightweight inline confirmation popover."
-     generic @249,507.68,382,158
+     generic @249,507.68,382,156
       generic @249,507.68,382,32
        button #pat-sel-0 @249,507.68,63.81,32 lb="main.rs" ck tab
         text @258,515.68,45.81,16 t="main.rs"
@@ -259,26 +259,26 @@ generic @0,0,1100,900
         text @406.94,515.68,47.19,16 t="paint.rs"
        button #pat-sel-3 @469.12,507.68,71.73,32 lb="layout.rs" ck=false tab
         text @478.12,515.68,53.73,16 t="layout.rs"
-      toolbar #pat-actionbar @249,551.68,382,44 lb="Selection actions: 2 selected"
-       generic @260,560.68,78.81,26
-        text @271,567.18,56.81,13 t="2 selected"
-       generic @346.81,564.68,1,18
-       button #pat-actionbar:act:archive @355.81,558.68,86.75,30 lb="Archive" tab
-        image @365.81,566.68,14,14 deco
-        text @385.81,565.68,46.75,16 t="Archive"
-       button #pat-actionbar:act:delete @450.56,558.68,80.16,30 lb="Delete" tab
-        image @460.56,566.68,14,14 deco
-        text @480.56,565.68,40.16,16 t="Delete"
-       generic @538.72,564.68,1,18
-       button #pat-actionbar:clear @547.72,559.68,28,28 lb="Clear selection" tab
-        image @555.22,567.18,13,13 deco
-      generic @249,607.68,382,58
-       generic @262,621.18,253.21,31
-        text @262,621.18,253.21,16 t="Production API key"
-        text @262,639.18,253.21,13 t="weft_live_9a4f••••••8c21"
-       button #pat-pop-trigger @527.21,620.68,90.79,32 lb="Revoke" tab
-        image @540.21,629.68,14,14 deco
-        text @560.21,628.68,44.79,16 t="Revoke"
+      toolbar #pat-actionbar @249,551.68,382,42 lb="Selection actions: 2 selected"
+       generic @256,558.68,78.81,28
+        text @267,566.18,56.81,13 t="2 selected"
+       generic @342.81,563.68,1,18
+       button #pat-actionbar:act:archive @351.81,558.68,86.75,28 lb="Archive" tab
+        image @361.81,565.68,14,14 deco
+        text @381.81,564.68,46.75,16 t="Archive"
+       button #pat-actionbar:act:delete @446.56,558.68,80.16,28 lb="Delete" tab
+        image @456.56,565.68,14,14 deco
+        text @476.56,564.68,40.16,16 t="Delete"
+       generic @534.72,563.68,1,18
+       button #pat-actionbar:clear @543.72,558.68,28,28 lb="Clear selection" tab
+        image @551.22,566.18,13,13 deco
+      generic @249,605.68,382,58
+       generic @262,619.18,253.21,31
+        text @262,619.18,253.21,16 t="Production API key"
+        text @262,637.18,253.21,13 t="weft_live_9a4f••••••8c21"
+       button #pat-pop-trigger @527.21,618.68,90.79,32 lb="Revoke" tab
+        image @540.21,627.68,14,14 deco
+        text @560.21,626.68,44.79,16 t="Revoke"
     generic @664,432.68,416,420
      generic @681,449.68,382,46
       heading @681,449.68,382,18 t="DateRangePicker"
@@ -286,9 +286,9 @@ generic @0,0,1100,900
      group #pat-range @681,507.68,382,328 lb="Date range picker"
       generic @694,520.68,356,34
        image @705,531.18,13,13 deco
-       text @724,531.18,277.53,13 t="2026-12-07  →  2026-12-18"
-       generic @1007.53,527.68,31.47,20
-        text @1013.53,531.68,19.47,12 t="12d"
+       text @724,531.18,281.53,13 t="2026-12-07  →  2026-12-18"
+       generic @1011.53,527.68,31.47,20
+        text @1017.53,531.68,19.47,12 t="12d"
       generic @694,562.68,356,26
        button #pat-range:prev @694,562.68,26,26 lb="Previous month" tab
         image @700.5,569.18,13,13 deco

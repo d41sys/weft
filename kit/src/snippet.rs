@@ -145,8 +145,13 @@ impl<S: 'static> Snippet<S> {
             .role(Role::Group)
             .label("Command snippet")
             .w_full()
-            .min_h(38.0)
-            .pad_xy(t.spacing.s3, t.spacing.s2)
+            .min_h(40.0)
+            .pad_edges(weft::Edges {
+                top: 5.0,
+                right: 5.0,
+                bottom: 5.0,
+                left: 12.0,
+            })
             .gap(t.spacing.s2)
             .align(if self.lines.len() > 1 {
                 Align::Start

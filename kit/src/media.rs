@@ -397,7 +397,7 @@ impl<S: 'static> MediaControls<S> {
             .role(Role::Toolbar)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .pad_xy(t.spacing.s3, t.spacing.s1)
+            .pad(6.0)
             .fill(c.raised)
             .radius(t.radii.medium)
             .child(play_button)

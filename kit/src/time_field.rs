@@ -137,7 +137,8 @@ fn segment<S: 'static>(
         .key(key)
         .role(Role::Button)
         .label(label.to_string())
-        .pad_xy(5.0, 2.0)
+        .h(24.0)
+        .pad_xy(6.0, 0.0)
         .radius(t.radii.small)
         .hover_fill(hover(t))
         .pressed_fill(held(t))
@@ -254,7 +255,12 @@ impl<S: 'static> TimeField<S> {
             .role(Role::Group)
             .label(self.label)
             .h(36.0)
-            .pad_xy(t.spacing.s3, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 5.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .gap(2.0)
             .align(Align::Center)
             .radius(t.radii.medium)
@@ -401,7 +407,12 @@ impl<S: 'static> DateTimeField<S> {
             .child(
                 row()
                     .h(36.0)
-                    .pad_xy(t.spacing.s3, 0.0)
+                    .pad_edges(weft::Edges {
+                        top: 0.0,
+                        right: 5.0,
+                        bottom: 0.0,
+                        left: 10.0,
+                    })
                     .gap(2.0)
                     .align(Align::Center)
                     .radius(t.radii.medium)

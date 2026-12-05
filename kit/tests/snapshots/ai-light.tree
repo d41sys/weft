@@ -117,11 +117,11 @@ generic @0,0,1100,900
       region #ai-tool @249,225,382,142 lb="Tool deploy_release"
        generic @250,226,380,34
         image @262,236.5,13,13 deco
-        text @283,236.5,179.37,13 t="deploy_release"
-        text @470.37,237,30.91,12 t="42 ms"
-        generic @509.28,233,108.72,20
-         generic @516.28,240.5,5,5
-         text @526.28,237,84.72,12 t="Approval needed"
+        text @283,236.5,184.37,13 t="deploy_release"
+        text @475.37,237,30.91,12 t="42 ms"
+        generic @514.28,233,108.72,20
+         generic @521.28,240.5,5,5
+         text @531.28,237,84.72,12 t="Approval needed"
        generic @250,260,380,1
        generic @250,261,380,56
         generic @262,273,356,13
@@ -132,11 +132,11 @@ generic @0,0,1100,900
          text @306,292,312,13 t="Ready to publish signed desktop bundle."
        generic @250,317,380,1
        generic @250,318,380,48
-        text @262,335.5,206.46,13 t="Allow this tool call?"
-        button #ai-tool:deny @476.46,326,57.69,32 lb="Deny" tab
-         text @489.46,334,31.69,16 t="Deny"
-        button #ai-tool:approve @542.15,326,75.85,32 lb="Approve" tab
-         text @554.15,334,51.85,16 t="Approve"
+        text @262,335.5,210.46,13 t="Allow this tool call?"
+        button #ai-tool:deny @480.46,326,57.69,32 lb="Deny" tab
+         text @493.46,334,31.69,16 t="Deny"
+        button #ai-tool:approve @546.15,326,75.85,32 lb="Approve" tab
+         text @558.15,334,51.85,16 t="Approve"
       generic @249,377,382,24
        button #ai-src-1 @249,377,80.27,24 lb="Source 1: weft-core" tab
         text @258,383,6.18,12 t="1"

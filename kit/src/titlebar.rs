@@ -71,9 +71,12 @@ impl<S: 'static> WindowTitlebar<S> {
         let t = cx.theme();
         let c = &t.colors;
         let inset = cx.window().inset;
-        let lead_pad = inset.leading.max(t.spacing.s2);
-        let trail_pad = inset.trailing.max(t.spacing.s2);
         let h = self.height.max(inset.height);
+        // Symmetric inset so standard 32 px (`ButtonSize::Small`) leading/trailing controls have
+        // top == bottom == left/right (e.g. 6 px on a 44 px bar).
+        let edge_pad = ((h - 32.0) * 0.5).clamp(4.0, 12.0);
+        let lead_pad = inset.leading.max(edge_pad);
+        let trail_pad = inset.trailing.max(edge_pad);
 
         let mut heading = col()
             .align(if self.centered {

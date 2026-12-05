@@ -263,10 +263,15 @@ impl<S: 'static> CodeView<S> {
 
         let mut header = row()
             .w_full()
-            .h(34.0)
+            .h(36.0)
             .align(Align::Center)
             .gap(8.0)
-            .pad_xy(10.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 4.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .fill(c.sunken)
             .child(icon(Builtin::CodeXml).size(14.0).color(c.text_muted).el());
 

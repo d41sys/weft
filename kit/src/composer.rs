@@ -427,10 +427,10 @@ impl<S: 'static> Composer<S> {
                 .key(format!("{key}:attachments"))
                 .gap(t.spacing.s1 + 2.0)
                 .pad_edges(weft::Edges {
-                    top: t.spacing.s2,
-                    right: t.spacing.s3,
+                    top: 6.0,
+                    right: 6.0,
                     bottom: 0.0,
-                    left: t.spacing.s3,
+                    left: 6.0,
                 });
             for att in &self.attachments {
                 let remove: Action<S> = {
@@ -451,7 +451,7 @@ impl<S: 'static> Composer<S> {
                         .gap(5.0)
                         .pad_edges(weft::Edges {
                             top: 0.0,
-                            right: 3.0,
+                            right: 2.0,
                             bottom: 0.0,
                             left: 9.0,
                         })
@@ -485,12 +485,7 @@ impl<S: 'static> Composer<S> {
                 .w_full()
                 .align(Align::End)
                 .gap(t.spacing.s2)
-                .pad_edges(weft::Edges {
-                    top: 6.0,
-                    right: 8.0,
-                    bottom: 6.0,
-                    left: 6.0,
-                })
+                .pad(6.0)
                 .child(field)
                 .child(send_btn),
         )

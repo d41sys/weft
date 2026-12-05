@@ -185,7 +185,12 @@ impl<S: 'static> DateRangePicker<S> {
         let summary = row()
             .w_full()
             .h(34.0)
-            .pad_xy(t.spacing.s2 + 2.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 6.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .gap(6.0)
             .align(Align::Center)
             .fill(c.sunken)

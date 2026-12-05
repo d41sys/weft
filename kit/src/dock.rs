@@ -97,7 +97,7 @@ impl<S: 'static> Dock<S> {
             .shrink(0.0)
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(8.0, 7.0)
+            .pad(8.0)
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large + 4.0);
@@ -145,23 +145,30 @@ impl<S: 'static> Dock<S> {
                 );
 
             if let Some(badge) = item.badge {
+                // Nested raised cutout avoids SDF inner-fill bleed around the danger pill.
                 tile = tile.child(
                     row()
                         .absolute()
-                        .top(-4.0)
-                        .right(-4.0)
-                        .h(16.0)
-                        .min_w(16.0)
-                        .pad_xy(4.0, 0.0)
+                        .top(-5.5)
+                        .right(-5.5)
+                        .pad(1.5)
+                        .radius(9.5)
+                        .fill(c.raised)
                         .center()
-                        .radius(8.0)
-                        .fill(c.danger)
-                        .border(1.5, c.raised)
                         .child(
-                            text(badge)
-                                .font_size(9.5)
-                                .weight(t.text.weight.bold)
-                                .color(Color::WHITE),
+                            row()
+                                .h(16.0)
+                                .min_w(16.0)
+                                .pad_xy(4.0, 0.0)
+                                .center()
+                                .radius(8.0)
+                                .fill(c.danger)
+                                .child(
+                                    text(badge)
+                                        .font_size(9.5)
+                                        .weight(t.text.weight.bold)
+                                        .color(Color::WHITE),
+                                ),
                         ),
                 );
             }

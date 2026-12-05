@@ -216,7 +216,12 @@ impl<S: 'static> MultiSelect<S> {
             .min_h(38.0)
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(9.0, 5.0)
+            .pad_edges(weft::Edges {
+                top: 6.0,
+                right: 10.0,
+                bottom: 6.0,
+                left: if self.selected.is_empty() { 10.0 } else { 6.0 },
+            })
             .fill(c.raised)
             .border(1.0, if focused { c.accent } else { c.line })
             .hover_border(if focused { c.accent } else { c.line_strong })

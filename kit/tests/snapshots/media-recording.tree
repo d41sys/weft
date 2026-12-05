@@ -102,34 +102,34 @@ generic @0,0,1100,900
    heading @232,20,848,30 t="Video and sound"
    text @232,54,848,16 t="The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
   generic @232,86,848,794 sc=0,0,0,0 end
-   generic @232,86,848,442
-    generic @232,86,520,442
+   generic @232,86,848,446
+    generic @232,86,520,446
      heading @249,103,486,18 t="Player"
-     generic @249,133,486,378
-      generic #player:player @249,133,486,306
+     generic @249,133,486,382
+      generic #player:player @249,133,486,310
        video #player:stage @249,133,480,270 lb="Sample clip" tab
-       toolbar #player:bar @249,403,486,36
-        button #player:play @261,407,28,28 lb="Play" tab
-         image @267,413,16,16 deco
-        text #player:time @297,413,36,16 t="0:00"
-        generic @341,407,162,28
-         generic @341,419,162,4
-         generic #player:seek:fill @341,419,0,4
-         slider #player:seek @341,411,20,20 lb="Position" tab
-         generic @361,421,142,0
-        text #player:length @511,413,36,16 t="0:08"
-        button #player:mute @555,407,28,28 lb="Mute" tab
-         image @561,413,16,16 deco
-        generic @591,407,96,28
-         generic @591,419,96,4
-         generic #player:volume:fill @591,419,72.2,4
-         slider #player:volume @663.2,411,20,20 lb="Volume" tab
-         generic @683.2,421,3.8,0
-        button #player:full @695,407,28,28 lb="Fill the window" tab
-         image @701,413,16,16 deco
-      text #media-note @249,451,486,16 t="FullWindow(false)"
-      text @249,479,486,32 t="Space or K plays, the arrows seek and set the volume, M mutes, F fills the window."
-    generic @768,86,312,442
+       toolbar #player:bar @249,403,486,40
+        button #player:play @255,409,28,28 lb="Play" tab
+         image @261,415,16,16 deco
+        text #player:time @291,415,36,16 t="0:00"
+        generic @335,409,174,28
+         generic @335,421,174,4
+         generic #player:seek:fill @335,421,0,4
+         slider #player:seek @335,413,20,20 lb="Position" tab
+         generic @355,423,154,0
+        text #player:length @517,415,36,16 t="0:08"
+        button #player:mute @561,409,28,28 lb="Mute" tab
+         image @567,415,16,16 deco
+        generic @597,409,96,28
+         generic @597,421,96,4
+         generic #player:volume:fill @597,421,72.2,4
+         slider #player:volume @669.2,413,20,20 lb="Volume" tab
+         generic @689.2,423,3.8,0
+        button #player:full @701,409,28,28 lb="Fill the window" tab
+         image @707,415,16,16 deco
+      text #media-note @249,455,486,16 t="FullWindow(false)"
+      text @249,483,486,32 t="Space or K plays, the arrows seek and set the volume, M mutes, F fills the window."
+    generic @768,86,312,446
      generic @768,86,270,148
       heading @785,103,236,18 t="Microphone"
       generic @785,133,236,84
@@ -141,5 +141,5 @@ generic @0,0,1100,900
         generic #level:fill @785,181,188.8,8
         generic @973.8,181,47.2,8
        text #mic-note @785,201,236,16 t="Recording"
-   generic @232,528,848,16
+   generic @232,532,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

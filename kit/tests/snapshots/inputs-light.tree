@@ -137,46 +137,46 @@ generic @0,0,1160,980
       generic @249,277,266,53
        text @249,277,266,13 t="24-hour with seconds"
        group #ds-time-24 @249,294,266,36 lb="Time 24h"
-        image @262,305,14,14 deco
-        button #ds-time-24:hh @278,302,24.68,20 lb="Hour" tab
-         text @283,304,14.68,16 t="14"
+        image @260,305,14,14 deco
+        button #ds-time-24:hh @276,300,26.68,24 lb="Hour" tab
+         text @282,304,14.68,16 t="14"
         text @304.68,304,3.78,16 t=":"
-        button #ds-time-24:mm @310.46,302,26.62,20 lb="Minute" tab
-         text @315.46,304,16.62,16 t="30"
-        text @339.09,304,3.78,16 t=":"
-        button #ds-time-24:ss @344.87,302,26.75,20 lb="Second" tab
-         text @349.87,304,16.75,16 t="00"
+        button #ds-time-24:mm @310.46,300,28.62,24 lb="Minute" tab
+         text @316.46,304,16.62,16 t="30"
+        text @341.09,304,3.78,16 t=":"
+        button #ds-time-24:ss @346.87,300,28.75,24 lb="Second" tab
+         text @352.87,304,16.75,16 t="00"
       generic @249,342,266,53
        text @249,342,266,13 t="12-hour"
        group #ds-time-12 @249,359,266,36 lb="Time 12h"
-        image @262,370,14,14 deco
-        button #ds-time-12:hh @278,367,26.33,20 lb="Hour" tab
-         text @283,369,16.33,16 t="02"
+        image @260,370,14,14 deco
+        button #ds-time-12:hh @276,365,28.33,24 lb="Hour" tab
+         text @282,369,16.33,16 t="02"
         text @306.33,369,3.78,16 t=":"
-        button #ds-time-12:mm @312.11,367,26.62,20 lb="Minute" tab
-         text @317.11,369,16.62,16 t="30"
-        button #ds-time-12:ampm @340.74,367,29.81,20 lb="Period" tab
-         text @345.74,369,19.81,16 t="PM"
+        button #ds-time-12:mm @312.11,365,28.62,24 lb="Minute" tab
+         text @318.11,369,16.62,16 t="30"
+        button #ds-time-12:ampm @342.74,365,31.81,24 lb="Period" tab
+         text @348.74,369,19.81,16 t="PM"
       generic @249,407,266,53
        text @249,407,266,13 t="Combined date & time"
        group #ds-dt @249,424,266,36 lb="Schedule"
-        generic @249,424,155.84,36
-         image @262,435,14,14 deco
-         button #ds-dt:yyyy @278,432,42.71,20 lb="Year" tab
-          text @283,434,32.71,16 t="2026"
+        generic @249,424,152.84,36
+         image @260,435,14,14 deco
+         button #ds-dt:yyyy @276,430,44.71,24 lb="Year" tab
+          text @282,434,32.71,16 t="2026"
          text @322.71,434,6.06,16 t="-"
-         button #ds-dt:mo @330.77,432,24.14,20 lb="Month" tab
-          text @335.77,434,14.14,16 t="12"
-         text @356.91,434,6.06,16 t="-"
-         button #ds-dt:dd @364.97,432,26.87,20 lb="Day" tab
-          text @369.97,434,16.87,16 t="04"
-        group #ds-dt:time @412.84,424,101.09,36 lb="Time"
-         image @425.84,435,14,14 deco
-         button #ds-dt:time:hh @441.84,432,24.68,20 lb="Hour" tab
-          text @446.84,434,14.68,16 t="14"
-         text @468.52,434,3.78,16 t=":"
-         button #ds-dt:time:mm @474.3,432,26.62,20 lb="Minute" tab
-          text @479.3,434,16.62,16 t="30"
+         button #ds-dt:mo @330.77,430,26.14,24 lb="Month" tab
+          text @336.77,434,14.14,16 t="12"
+         text @358.91,434,6.06,16 t="-"
+         button #ds-dt:dd @366.97,430,28.87,24 lb="Day" tab
+          text @372.97,434,16.87,16 t="04"
+        group #ds-dt:time @409.84,424,96.09,36 lb="Time"
+         image @420.84,435,14,14 deco
+         button #ds-dt:time:hh @436.84,430,26.68,24 lb="Hour" tab
+          text @442.84,434,14.68,16 t="14"
+         text @465.52,434,3.78,16 t=":"
+         button #ds-dt:time:mm @471.3,430,28.62,24 lb="Minute" tab
+          text @477.3,434,16.62,16 t="30"
       text #ds-dt-out @249,472,266,16 t="Scheduled 2026-12-04 14:30"
     generic @548,230,264,364
      heading @565,247,230,18 t="Color picker"

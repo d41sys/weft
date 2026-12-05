@@ -187,9 +187,9 @@ generic @0,0,1100,1000
         text @870.08,1067,31.88,16 t="10:13"
    group #composer @232,522,760,42 lb="Message"
     generic @233,523,758,40
-     textbox #composer:field @239,531,708,26 lb="Message" v="hi @ab" ph="Message the team: @ mentions, / commands" sel=[6,6] caret=6 multi foc tab sc=0,0,0,0 end
-     button #composer:send @955,529,28,28 lb="Send" tab
-      image @962,536,14,14 deco
+     textbox #composer:field @239,531,710,26 lb="Message" v="hi @ab" ph="Message the team: @ mentions, / commands" sel=[6,6] caret=6 multi foc tab sc=0,0,0,0 end
+     button #composer:send @957,529,28,28 lb="Send" tab
+      image @964,536,14,14 deco
    generic @232,576,760,36
     button #chat-attach @232,576,108.05,36 lb="Attach a file" tab
      text @249,586,74.05,16 t="Attach a file"
