@@ -107,19 +107,19 @@ generic @0,0,1160,1020
     generic @232,128,908,46
      generic @233,129,906,44
       banner #ds-titlebar @233,129,906,44 lb="Weft Workspace"
-       generic @241,135,361.32,32
-        button #ds-tb-side @241,135,32,32 lb="Toggle sidebar" tab
-         image @250,144,14,14 deco
+       generic @239,135,363.32,32
+        button #ds-tb-side @239,135,32,32 lb="Toggle sidebar" tab
+         image @248,144,14,14 deco
        generic @614.32,136,103.37,30
         text @614.32,136,103.37,16 t="Weft Workspace"
         text @619.96,153,92.09,13 t="main · 0 warnings"
-       generic @729.68,135,401.32,32
-        generic @729.68,135,329.32,32
-        generic @1059,135,72,32
-         button #ds-tb-search @1059,135,32,32 lb="Search" tab
-          image @1068,144,14,14 deco
-         button #ds-tb-gear @1099,135,32,32 lb="Settings" tab
-          image @1108,144,14,14 deco
+       generic @729.68,135,403.32,32
+        generic @729.68,135,331.32,32
+        generic @1061,135,72,32
+         button #ds-tb-search @1061,135,32,32 lb="Search" tab
+          image @1070,144,14,14 deco
+         button #ds-tb-gear @1101,135,32,32 lb="Settings" tab
+          image @1110,144,14,14 deco
    generic @232,190,908,734
     generic @232,190,270,140
      heading @249,207,236,18 t="Progress rings & loaders"

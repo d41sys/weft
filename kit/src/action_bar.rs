@@ -115,7 +115,7 @@ impl<S: 'static> ActionBar<S> {
             .unwrap_or_else(|| format!("{} selected", self.count));
 
         let badge = row()
-            .h(26.0)
+            .h(28.0)
             .pad_xy(t.spacing.s2 + 2.0, 0.0)
             .radius(t.radii.pill)
             .fill(c.sunken)
@@ -133,8 +133,8 @@ impl<S: 'static> ActionBar<S> {
             .key(self.key)
             .role(Role::Toolbar)
             .label(format!("Selection actions: {summary}"))
-            .h(44.0)
-            .pad_xy(t.spacing.s2 + 2.0, 0.0)
+            .h(42.0)
+            .pad_xy(6.0, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
             .radius(t.radii.large)
@@ -175,7 +175,7 @@ impl<S: 'static> ActionBar<S> {
                 .key(format!("{key_str}:act:{}", item.id))
                 .role(Role::Button)
                 .label(item.label.clone())
-                .h(30.0)
+                .h(28.0)
                 .pad_xy(t.spacing.s2 + 2.0, 0.0)
                 .gap(6.0)
                 .align(Align::Center)

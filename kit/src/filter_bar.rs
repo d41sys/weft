@@ -101,7 +101,7 @@ impl<S: 'static> FilterBar<S> {
                 .gap(7.0)
                 .pad_edges(weft::Edges {
                     top: 0.0,
-                    right: if active { 5.0 } else { 10.0 },
+                    right: if active { 4.0 } else { 10.0 },
                     bottom: 0.0,
                     left: 10.0,
                 })

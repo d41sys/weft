@@ -101,7 +101,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="DevTools & data"
    text @232,54,848,32 t="Datadog/Sentry TraceWaterfall, Stripe collapsible JsonViewer, PatternFly filterable LogViewer, Notion/Linear KanbanBoard, and Polaris ContextualSaveBar."
-  generic @232,102,848,778 sc=0,0,0,162
+  generic @232,102,848,778 sc=0,0,0,160
    generic @232,102,848,319
     generic @249,119,814,33
      heading @249,119,814,18 t="TraceWaterfall (APM Distributed Trace)"
@@ -267,63 +267,63 @@ generic @0,0,1100,900
      generic @644.62,454,418.38,33
       heading @644.62,454,418.38,18 t="LogViewer (Filterable Stream)"
       text @644.62,474,418.38,13 t="Severity filter chips, search bar, line numbers, and color-coded log lines."
-     region #dev-logs @644.62,499,418.38,217 lb="Log viewer"
-      generic @645.62,500,416.38,38
-       generic @657.62,508,174.91,22
-        button #dev-logs:lvl:all @657.62,508,34.54,22 lb="Filter ALL" tab
-         text @665.62,513,18.54,12 t="ALL"
-        button #dev-logs:lvl:info @696.16,508,40.73,22 lb="Filter INFO" tab
-         text @704.16,513,24.73,12 t="INFO"
-        button #dev-logs:lvl:warn @740.89,508,40.73,22 lb="Filter WARN" tab
-         text @748.89,513,24.73,12 t="WARN"
-        button #dev-logs:lvl:err @785.62,508,46.91,22 lb="Filter ERROR" tab
-         text @793.62,513,30.91,12 t="ERROR"
-       generic @840.53,506,182.93,26
-        image @849.53,513.5,11,11 deco
-        textbox #dev-logs:search @866.53,512.5,147.93,13 lb="Filter logs" v="" ph="Search logs…" tab sc=0,0,0,0 end
-       text @1031.46,513,18.54,12 t="5/5"
-      generic @645.62,538,416.38,1
-      generic @645.62,539,416.38,176 sc=0,0,0,0 end
-       generic @653.62,547,400.38,24
-        text @659.62,553,22,12 t="  1"
-        text @689.62,553,74.18,12 t="15:04:10.012"
-        generic @771.8,550,42,18
-         text @781.05,553.5,23.49,11 t="INFO"
-        text @821.8,552.5,34,13 t="metal"
-        text @863.8,552.5,184.2,13 t="Command queue ready"
-       generic @653.62,574,400.38,24
-        text @659.62,580,22,12 t="  2"
-        text @689.62,580,74.18,12 t="15:04:10.044"
-        generic @771.8,577,42,18
-         text @781.05,580.5,23.49,11 t="INFO"
-        text @821.8,579.5,27.2,13 t="text"
-        text @857,579.5,191,13 t="CoreText atlas primed (2x)"
-       generic @653.62,601,400.38,24
-        text @659.62,607,22,12 t="  3"
-        text @689.62,607,74.18,12 t="15:04:10.128"
-        generic @771.8,604,42,18
-         text @781.05,607.5,23.49,11 t="WARN"
-        text @821.8,606.5,40.8,13 t="layout"
-        text @870.6,606.5,177.4,13 t="Flex item clamped to min_w"
-       generic @653.62,628,400.38,32
-        text @659.62,638,22,12 t="  4"
-        text @689.62,638,74.18,12 t="15:04:10.219"
-        generic @771.8,635,42,18
-         text @778.12,638.5,29.36,11 t="ERROR"
-        text @821.8,637.5,20.4,13 t="net"
-        text @850.2,631,197.8,26 t="Telemetry endpoint unreachable"
-       generic @653.62,663,400.38,24
-        text @659.62,669,22,12 t="  5"
-        text @689.62,669,74.18,12 t="15:04:10.305"
-        generic @771.8,666,42,18
-         text @781.05,669.5,23.49,11 t="INFO"
-        text @821.8,668.5,27.2,13 t="a11y"
-        text @857,668.5,191,13 t="AccessKit tree published"
-   generic @232,773,848,269
+     region #dev-logs @644.62,499,418.38,215 lb="Log viewer"
+      generic @645.62,500,416.38,36
+       generic @651.62,506,174.91,24
+        button #dev-logs:lvl:all @651.62,506,34.54,24 lb="Filter ALL" tab
+         text @659.62,512,18.54,12 t="ALL"
+        button #dev-logs:lvl:info @690.16,506,40.73,24 lb="Filter INFO" tab
+         text @698.16,512,24.73,12 t="INFO"
+        button #dev-logs:lvl:warn @734.89,506,40.73,24 lb="Filter WARN" tab
+         text @742.89,512,24.73,12 t="WARN"
+        button #dev-logs:lvl:err @779.62,506,46.91,24 lb="Filter ERROR" tab
+         text @787.62,512,30.91,12 t="ERROR"
+       generic @834.53,506,194.93,24
+        image @843.53,512.5,11,11 deco
+        textbox #dev-logs:search @860.53,511.5,159.93,13 lb="Filter logs" v="" ph="Search logs…" tab sc=0,0,0,0 end
+       text @1037.46,512,18.54,12 t="5/5"
+      generic @645.62,536,416.38,1
+      generic @645.62,537,416.38,176 sc=0,0,0,0 end
+       generic @653.62,545,400.38,24
+        text @659.62,551,22,12 t="  1"
+        text @689.62,551,74.18,12 t="15:04:10.012"
+        generic @771.8,548,42,18
+         text @781.05,551.5,23.49,11 t="INFO"
+        text @821.8,550.5,34,13 t="metal"
+        text @863.8,550.5,184.2,13 t="Command queue ready"
+       generic @653.62,572,400.38,24
+        text @659.62,578,22,12 t="  2"
+        text @689.62,578,74.18,12 t="15:04:10.044"
+        generic @771.8,575,42,18
+         text @781.05,578.5,23.49,11 t="INFO"
+        text @821.8,577.5,27.2,13 t="text"
+        text @857,577.5,191,13 t="CoreText atlas primed (2x)"
+       generic @653.62,599,400.38,24
+        text @659.62,605,22,12 t="  3"
+        text @689.62,605,74.18,12 t="15:04:10.128"
+        generic @771.8,602,42,18
+         text @781.05,605.5,23.49,11 t="WARN"
+        text @821.8,604.5,40.8,13 t="layout"
+        text @870.6,604.5,177.4,13 t="Flex item clamped to min_w"
+       generic @653.62,626,400.38,32
+        text @659.62,636,22,12 t="  4"
+        text @689.62,636,74.18,12 t="15:04:10.219"
+        generic @771.8,633,42,18
+         text @778.12,636.5,29.36,11 t="ERROR"
+        text @821.8,635.5,20.4,13 t="net"
+        text @850.2,629,197.8,26 t="Telemetry endpoint unreachable"
+       generic @653.62,661,400.38,24
+        text @659.62,667,22,12 t="  5"
+        text @689.62,667,74.18,12 t="15:04:10.305"
+        generic @771.8,664,42,18
+         text @781.05,667.5,23.49,11 t="INFO"
+        text @821.8,666.5,27.2,13 t="a11y"
+        text @857,666.5,191,13 t="AccessKit tree published"
+   generic @232,773,848,267
     generic @249,790,814,33
      heading @249,790,814,18 t="KanbanBoard & ContextualSaveBar"
      text @249,810,814,13 t="Multi-column workflow board with card movement and dirty-state contextual save bar."
-    generic @249,835,814,190
+    generic @249,835,814,188
      region #dev-kanban @249,835,814,130 lb="Kanban board"
       generic @249,835,263.33,130
        generic @260,846,241.33,18
@@ -378,11 +378,11 @@ generic @0,0,1100,900
           text @996.96,927.5,16.08,11 t="MH"
          button #dev-kanban:mv-l:WFT-100 @1021,923,20,20 lb="Move Solar Icons 1.5px pass left" tab
           image @1025.5,927.5,11,11 deco
-     status #dev-savebar @249,977,814,48 lb="Unsaved board changes"
-      generic @266,997,8,8
-      text @282,993,566.82,16 t="Unsaved board changes"
-      button #dev-savebar:discard @856.82,985,71.38,32 lb="Discard" tab
-       text @868.82,993,47.38,16 t="Discard"
-      button #dev-savebar:save @936.19,985,109.81,32 lb="Save changes" tab
-       text @948.19,993,85.81,16 t="Save changes"
+     status #dev-savebar @249,977,814,46 lb="Unsaved board changes"
+      generic @262,996,8,8
+      text @278,992,580.82,16 t="Unsaved board changes"
+      button #dev-savebar:discard @866.82,984,71.38,32 lb="Discard" tab
+       text @878.82,992,47.38,16 t="Discard"
+      button #dev-savebar:save @946.19,984,109.81,32 lb="Save changes" tab
+       text @958.19,992,85.81,16 t="Save changes"
  group #toasts @1084,884,0,0 lb="Notifications"

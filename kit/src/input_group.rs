@@ -190,7 +190,7 @@ impl<S: 'static> InputGroup<S> {
             );
         }
         if let Some(tr) = self.trailing {
-            bar = bar.child(row().pad_end(t.spacing.s1).center().child(tr));
+            bar = bar.child(row().pad_end(3.0).center().child(tr));
         }
         if self.disabled {
             bar = bar.opacity(0.5);

@@ -185,6 +185,11 @@ impl<S: 'static> SearchBar<S> {
         let focused = cx.focus_within(self.key.as_str());
         let input_key = format!("{}:input", self.key);
 
+        let has_trailing = !self.query.is_empty()
+            || self.shortcut.is_some()
+            || self.case_sensitive.is_some()
+            || self.on_prev.is_some()
+            || self.on_next.is_some();
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Search)
@@ -193,7 +198,12 @@ impl<S: 'static> SearchBar<S> {
             .h(36.0)
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(10.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: if has_trailing { 5.0 } else { 10.0 },
+                bottom: 0.0,
+                left: 10.0,
+            })
             .fill(c.raised)
             .border(1.0, if focused { c.accent } else { c.line })
             .radius(t.radii.medium)
@@ -284,10 +294,10 @@ impl<S: 'static> SearchBar<S> {
                 el().key(format!("{}:clear", self.key))
                     .role(Role::Button)
                     .label("Clear search")
-                    .size(20.0, 20.0)
+                    .size(24.0, 24.0)
                     .shrink(0.0)
                     .center()
-                    .radius(10.0)
+                    .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
@@ -314,7 +324,7 @@ impl<S: 'static> SearchBar<S> {
                 .role(Role::Button)
                 .label("Match case")
                 .checked(cs)
-                .h(22.0)
+                .h(24.0)
                 .pad_xy(6.0, 0.0)
                 .shrink(0.0)
                 .center()
@@ -346,7 +356,7 @@ impl<S: 'static> SearchBar<S> {
                 el().key(format!("{}:prev", self.key))
                     .role(Role::Button)
                     .label("Previous match")
-                    .size(22.0, 22.0)
+                    .size(24.0, 24.0)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
@@ -367,7 +377,7 @@ impl<S: 'static> SearchBar<S> {
                 el().key(format!("{}:next", self.key))
                     .role(Role::Button)
                     .label("Next match")
-                    .size(22.0, 22.0)
+                    .size(24.0, 24.0)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)

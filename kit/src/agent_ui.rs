@@ -401,7 +401,12 @@ impl<S: 'static> ToolCallCard<S> {
         let mut header = row()
             .w_full()
             .h(34.0)
-            .pad_xy(t.spacing.s3, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 7.0,
+                bottom: 0.0,
+                left: t.spacing.s3,
+            })
             .gap(8.0)
             .align(Align::Center)
             .fill(c.sunken)
@@ -508,7 +513,12 @@ impl<S: 'static> ToolCallCard<S> {
         {
             let mut actions = row()
                 .w_full()
-                .pad_xy(t.spacing.s3, t.spacing.s2)
+                .pad_edges(weft::Edges {
+                    top: t.spacing.s2,
+                    right: t.spacing.s2,
+                    bottom: t.spacing.s2,
+                    left: t.spacing.s3,
+                })
                 .gap(8.0)
                 .align(Align::Center)
                 .child(

@@ -250,7 +250,7 @@ impl<S: 'static> ColorInput<S> {
             .h(36.0)
             .align(Align::Center)
             .gap(8.0)
-            .pad_xy(7.0, 0.0)
+            .pad_xy(6.0, 0.0)
             .fill(c.raised)
             .border(1.0, if focused { c.accent } else { c.line })
             .hover_border(if focused { c.accent } else { c.line_strong })

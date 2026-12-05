@@ -238,7 +238,12 @@ impl<S: 'static> TabGroups<S> {
                 .h(28.0)
                 .align(Align::Center)
                 .gap(6.0)
-                .pad_xy(10.0, 0.0)
+                .pad_edges(weft::Edges {
+                    top: 0.0,
+                    right: if self.on_close.is_some() { 6.0 } else { 10.0 },
+                    bottom: 0.0,
+                    left: 10.0,
+                })
                 .margin_edges(weft::Edges {
                     top: 0.0,
                     right: 0.0,

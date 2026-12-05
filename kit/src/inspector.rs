@@ -145,7 +145,12 @@ impl<S: 'static> Inspector<S> {
             .h(34.0)
             .align(Align::Center)
             .gap(8.0)
-            .pad_xy(10.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 6.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .fill(c.sunken)
             .child(icon(Builtin::Wrench).size(13.0).color(c.text_muted).el())
             .child(
@@ -199,25 +204,20 @@ impl<S: 'static> Inspector<S> {
             filter_input = filter_input.on_change(move |s, a, q| on_filter(s, a, q.to_string()));
         }
 
-        let filter_row = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(6.0)
-            .pad_xy(10.0, 6.0)
-            .child(
-                row()
-                    .w_full()
-                    .h(28.0)
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .pad_xy(8.0, 0.0)
-                    .fill(c.sunken)
-                    .border(1.0, if filter_focused { c.accent } else { c.line })
-                    .radius(t.radii.small)
-                    .animate(quick(t))
-                    .child(icon(Builtin::Search).size(12.0).color(c.text_muted).el())
-                    .child(filter_input),
-            );
+        let filter_row = row().w_full().align(Align::Center).gap(6.0).pad(8.0).child(
+            row()
+                .w_full()
+                .h(28.0)
+                .align(Align::Center)
+                .gap(6.0)
+                .pad_xy(8.0, 0.0)
+                .fill(c.sunken)
+                .border(1.0, if filter_focused { c.accent } else { c.line })
+                .radius(t.radii.small)
+                .animate(quick(t))
+                .child(icon(Builtin::Search).size(12.0).color(c.text_muted).el())
+                .child(filter_input),
+        );
 
         let mut body = col().w_full();
         let filtering = !self.filter.trim().is_empty();

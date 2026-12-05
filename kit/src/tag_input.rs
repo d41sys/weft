@@ -81,7 +81,7 @@ impl<S: 'static> Chip<S> {
             .gap(5.0)
             .pad_edges(weft::Edges {
                 top: 0.0,
-                right: if self.on_remove.is_some() { 4.0 } else { 9.0 },
+                right: if self.on_remove.is_some() { 3.0 } else { 9.0 },
                 bottom: 0.0,
                 left: 9.0,
             })
@@ -283,7 +283,7 @@ impl<S: 'static> TagInput<S> {
             .w_full()
             .min_h(38.0)
             .align(Align::Center)
-            .pad_xy(8.0, 6.0)
+            .pad(6.0)
             .fill(if self.disabled { c.sunken } else { c.raised })
             .border(1.0, if focused { c.accent } else { c.line })
             .radius(t.radii.medium)

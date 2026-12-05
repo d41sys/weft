@@ -622,7 +622,7 @@ impl<S: 'static> DateField<S> {
             .gap(2.0)
             .pad_edges(weft::Edges {
                 top: 0.0,
-                right: 8.0,
+                right: 5.0,
                 bottom: 0.0,
                 left: 10.0,
             })

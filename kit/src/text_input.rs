@@ -214,13 +214,31 @@ impl<S: 'static> TextInput<S> {
             c.raised
         };
 
+        let has_trailing =
+            (self.clearable && !self.value.is_empty() && !self.disabled && !self.read_only)
+                || (self.password && !self.disabled && self.on_toggle_reveal.is_some())
+                || (self.copyable && !self.disabled)
+                || self.trailing.is_some();
+        let h = self.size.height();
+        let pad_left = self.size.pad_x();
+        let pad_right = if has_trailing {
+            (((h - 2.0) - 24.0) * 0.5).max(3.0)
+        } else {
+            pad_left
+        };
+
         let mut shell = row()
             .key(self.key.clone())
             .w_full()
-            .h(self.size.height())
+            .h(h)
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(self.size.pad_x(), 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: pad_right,
+                bottom: 0.0,
+                left: pad_left,
+            })
             .fill(fill)
             .border(1.0, border_color)
             .radius(t.radii.medium)
