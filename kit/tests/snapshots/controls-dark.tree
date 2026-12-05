@@ -32,19 +32,27 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     radio #gallery-design:0 @27,696,49.76,24 lb="Zinc" ck tab
-      text @40.22,701.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @78.76,696,54.35,24 lb="Penta" ck=false tab
-      text @90.98,701.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @135.11,696,61.89,24 lb="Classic" ck=false tab
-      text @147.33,701.5,37.46,13 t="Classic"
+     generic @27,696,170,24
+      generic @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic @85,696,112,24
+     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
+      text @43.67,701.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
+      text @97.04,701.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
+      text @149.94,701.5,37.46,13 t="Classic"
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     radio #gallery-scheme:0 @27,749,83.65,24 lb="Light" ck=false tab
-      text @55.6,754.5,26.46,13 t="Light"
-     radio #gallery-scheme:1 @112.65,749,84.35,24 lb="Dark" ck tab
-      text @142.25,754.5,25.15,13 t="Dark"
+     generic @27,749,170,24
+      generic @27,749,84,24
+      generic #gallery-scheme:pill @111,749,86,24
+      generic @197,749,0,24
+     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
+      text @56.27,754.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
+      text @141.92,754.5,25.15,13 t="Dark"
    generic @25,783,174,39
     text @25,783,174,13 t="Accent"
     group #gallery-accent @25,800,174,22 lb="Accent color"
@@ -63,12 +71,16 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     radio #gallery-corners:0 @27,849,56.6,24 lb="Sharp" ck=false tab
-      text @39.86,854.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @85.6,849,47.46,24 lb="Soft" ck=false tab
-      text @98.46,854.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @135.07,849,61.93,24 lb="Round" ck tab
-      text @148.93,854.5,34.21,13 t="Round"
+     generic @27,849,170,24
+      generic @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,854.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.13,854.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.56,854.5,34.21,13 t="Round"
  generic #page-controls @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Form controls"
@@ -79,12 +91,12 @@ generic @0,0,1100,900
     generic @249,133,236,122
      checkbox #check-all @249,133,236,18 lb="Select all" ck=false tab
       generic @249,134,16,16
-       generic @253,141,8,2
+       generic #check-all:mixed @253,141,8,2
       text @273,133,63.92,18 t="Select all"
      generic @249,159,236,18
       checkbox #check-0 @265,159,61.74,18 lb="Email" ck tab
        generic @265,160,16,16
-        image @267,162,12,12 deco
+        image #check-0:mark @267,162,12,12 deco
        text @289,159,37.74,18 t="Email"
      generic @249,185,236,18
       checkbox #check-1 @265,185,58.95,18 lb="Push" ck=false tab
@@ -98,7 +110,7 @@ generic @0,0,1100,900
        text @289,211,96.52,18 t="Text message"
      checkbox #check-off @249,237,236,18 lb="Not available" ck dis
       generic @249,238,16,16 dis
-       image @251,240,12,12 deco dis
+       image #check-off:mark @251,240,12,12 deco dis
       text @273,237,90.45,18 t="Not available" dis
    generic @518,86,270,228
     heading @535,103,236,36 t="Radio group and segmented control"
@@ -110,19 +122,23 @@ generic @0,0,1100,900
        text @559,151,31.05,18 t="Free"
       radio #plan:1 @535,177,236,18 lb="Team" ck tab
        generic @535,178,16,16
-        generic @539,182,8,8
+        generic #plan:1:dot @539,182,8,8
        text @559,177,37.89,18 t="Team"
       radio #plan:2 @535,203,236,18 lb="Enterprise" ck=false dis
        generic @535,204,16,16 dis
         generic @543,212,0,0 dis
        text @559,203,72.34,18 t="Enterprise" dis
      radiogroup #view @535,233,236,36 lb="Layout"
-      radio #view:0 @538,236,70.7,30 lb="List" ck tab
-       text @562.09,243,22.52,16 t="List"
-      radio #view:1 @610.7,236,72.42,30 lb="Grid" ck=false tab
-       text @633.79,243,26.24,16 t="Grid"
-      radio #view:2 @685.12,236,82.88,30 lb="Board" ck=false tab
-       text @708.21,243,36.7,16 t="Board"
+      generic @538,236,230,30
+       generic @538,236,0,30
+       generic #view:pill @538,236,78,30
+       generic @616,236,152,30
+      radio #view:0 @538,236,76.67,30 lb="List" ck tab
+       text @565.07,243,22.52,16 t="List"
+      radio #view:1 @614.67,236,76.67,30 lb="Grid" ck=false tab
+       text @639.88,243,26.24,16 t="Grid"
+      radio #view:2 @691.33,236,76.67,30 lb="Board" ck=false tab
+       text @711.32,243,36.7,16 t="Board"
      text #choice-readout @535,281,236,16 t="Team · List"
    generic @804,86,270,228
     heading @821,103,236,18 t="Switch"

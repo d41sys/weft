@@ -10,7 +10,7 @@ use weft::{
 
 use crate::badge::{Avatar, Badge};
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, snappy, tone_color};
+use crate::look::{Handler, held, hover, pressable, quick, slide_slip, slip_spring, tone_color};
 
 // ---- Carousel ----
 
@@ -126,7 +126,13 @@ impl<S: 'static> Carousel<S> {
                     .radius(t.radii.medium)
                     .clip()
                     .center()
-                    .child(active_slide),
+                    .child(
+                        col()
+                            .key(format!("{}:slide:{current}", self.key))
+                            .align(Align::Center)
+                            .enter(slide_slip())
+                            .child(active_slide),
+                    ),
             )
             .child(next);
 
@@ -140,7 +146,7 @@ impl<S: 'static> Carousel<S> {
                 .size(if on { 18.0 } else { 6.0 }, 6.0)
                 .radius(3.0)
                 .fill(if on { c.accent } else { c.line_strong })
-                .animate(snappy(t));
+                .animate(slip_spring());
             if let Some(cb) = &self.on_change
                 && !on
             {

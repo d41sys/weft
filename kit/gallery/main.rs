@@ -9,7 +9,7 @@
 
 mod pages;
 
-use weft::motion::Motion;
+use weft::motion::{Motion, Transition};
 use weft::{
     Act, Align, Args, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key, KeyEvent, Role,
     Scheme, Theme, col, row, text,
@@ -455,6 +455,7 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
         })
         .hover_fill(if selected { active_bg } else { pages::hover(t) })
         .pressed_fill(pressed_bg)
+        .pressed_scale(0.98)
         .animate(Motion::ease(t.motion.fast))
         .cursor(Cursor::Pointer)
         .align(Align::Center)
@@ -583,6 +584,27 @@ fn compact_seg<const N: usize>(
         c.raised
     };
     let on_pick = std::rc::Rc::new(on_pick);
+    let mut pill = weft::el()
+        .key(format!("{key}:pill"))
+        .w(0.0)
+        .grow(1.0)
+        .h_full()
+        .radius(t.radii.small)
+        .fill(active_bg)
+        .animate(Motion::spring_bouncy(0.28, 0.14));
+    if t.scheme.is_dark() {
+        pill = pill.border(1.0, c.line_strong);
+    }
+    let glide = row()
+        .absolute()
+        .left(2.0)
+        .right(2.0)
+        .top(2.0)
+        .bottom(2.0)
+        .a11y_hidden(true)
+        .child(weft::el().w(0.0).grow(selected as f32))
+        .child(pill)
+        .child(weft::el().w(0.0).grow((N - 1 - selected) as f32));
     let mut strip = row()
         .key(key)
         .role(Role::RadioGroup)
@@ -590,23 +612,29 @@ fn compact_seg<const N: usize>(
         .w_full()
         .h(28.0)
         .pad(2.0)
-        .gap(2.0)
         .fill(c.sunken)
         .radius(t.radii.medium)
-        .align(Align::Center);
+        .align(Align::Center)
+        .child(glide);
     for (i, name) in items.into_iter().enumerate() {
         let on = i == selected;
         let cb = std::rc::Rc::clone(&on_pick);
-        let mut cell = row()
+        let cell = row()
             .key(format!("{key}:{i}"))
             .role(Role::Radio)
             .label(name)
             .checked(on)
+            .w(0.0)
             .grow(1.0)
             .h_full()
             .radius(t.radii.small)
-            .fill(if on { active_bg } else { Color::TRANSPARENT })
-            .hover_fill(if on { active_bg } else { pages::hover(t) })
+            .fill(Color::TRANSPARENT)
+            .hover_fill(if on {
+                Color::TRANSPARENT
+            } else {
+                pages::hover(t)
+            })
+            .pressed_scale(0.96)
             .align(Align::Center)
             .justify(Justify::Center)
             .cursor(Cursor::Pointer)
@@ -624,9 +652,6 @@ fn compact_seg<const N: usize>(
                     })
                     .color(if on { c.text_strong } else { c.text_muted }),
             );
-        if on && t.scheme.is_dark() {
-            cell = cell.border(1.0, c.line_strong);
-        }
         strip = strip.child(cell);
     }
     strip
@@ -818,6 +843,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         .grow(1.0)
         .pad(t.spacing.s2)
         .gap(t.spacing.s4)
+        .enter(Transition::fade(Motion::spring_bouncy(0.24, 0.06)).offset(0.0, 8.0))
         .child(
             col()
                 .gap(4.0)

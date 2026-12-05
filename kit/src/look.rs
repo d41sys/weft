@@ -60,6 +60,33 @@ pub(crate) fn dialog_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t)).scale(0.95)
 }
 
+/// Crisp physical spring for gliding pill indicators, tabs, and rotating chevrons.
+pub(crate) fn slip_spring() -> Motion {
+    Motion::spring_bouncy(0.28, 0.14)
+}
+
+/// Tactile physical spring with light bounce for switch thumbs.
+pub(crate) fn switch_spring() -> Motion {
+    Motion::spring_bouncy(0.24, 0.22)
+}
+
+/// Lively spring for checkmark, radio dot, and star pops.
+pub(crate) fn pop_spring() -> Motion {
+    Motion::spring_bouncy(0.22, 0.26)
+}
+
+/// Smooth slip-and-fade entrance for tab panels, pages, and collapsible reveals.
+pub(crate) fn reveal_slip(dy: f32) -> Transition {
+    Transition::fade(Motion::spring_bouncy(0.24, 0.06)).offset(0.0, dy)
+}
+
+/// Crisp horizontal slip-and-fade entrance for carousel slides.
+pub(crate) fn slide_slip() -> Transition {
+    Transition::fade(Motion::spring_bouncy(0.28, 0.10))
+        .offset(22.0, 0.0)
+        .scale(0.98)
+}
+
 /// How a colour or a place changes: over the theme's quick time (reduced motion shortens it).
 pub(crate) fn quick(t: &Theme) -> Motion {
     Motion::ease(t.motion.fast)

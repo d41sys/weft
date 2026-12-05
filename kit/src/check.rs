@@ -3,10 +3,11 @@
 
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{Act, Align, Builtin, Cx, El, Justify, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, held, hover, pressable, quick, snappy};
+use crate::look::{Handler, held, hover, pop_spring, pressable, quick, snappy, switch_spring};
 
 /// What a checkbox shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -109,9 +110,20 @@ impl<S: 'static> Checkbox<S> {
         } else {
             (c.raised, c.line_strong)
         };
+        let key = self.key.clone();
         let mark = match self.state {
-            Check::On => icon(Builtin::Check).size(12.0).color(c.on_accent).el::<S>(),
-            Check::Mixed => el().size(8.0, 2.0).radius(1.0).fill(c.on_accent),
+            Check::On => icon(Builtin::Check)
+                .size(12.0)
+                .color(c.on_accent)
+                .el::<S>()
+                .key(format!("{key}:mark"))
+                .enter(Transition::fade(pop_spring()).scale(0.45)),
+            Check::Mixed => el()
+                .key(format!("{key}:mixed"))
+                .size(8.0, 2.0)
+                .radius(1.0)
+                .fill(c.on_accent)
+                .enter(Transition::fade(pop_spring()).scale(0.45)),
             Check::Off => el(),
         };
         let boxed = el()
@@ -122,6 +134,7 @@ impl<S: 'static> Checkbox<S> {
             .border(1.0, edge)
             .hover_fill(if filled { c.accent_hover } else { hover(t) })
             .pressed_fill(held(t))
+            .pressed_scale(0.92)
             .animate(snappy(t))
             .center()
             .child(mark);
@@ -223,6 +236,7 @@ impl<S: 'static> Switch<S> {
             .radius(t.radii.pill)
             .fill(track)
             .hover_fill(hover_track)
+            .pressed_scale(0.94)
             .animate(quick(t))
             .align(Align::Center)
             .justify(if self.on {
@@ -235,7 +249,7 @@ impl<S: 'static> Switch<S> {
                     .size(16.0, 16.0)
                     .radius(8.0)
                     .fill(knob_fill)
-                    .animate(t.motion.spring_snappy),
+                    .animate(switch_spring()),
             );
         let mut r = row()
             .key(self.key)
@@ -362,10 +376,15 @@ impl<S: 'static> RadioGroup<S> {
                 )
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
+                .pressed_scale(0.92)
                 .animate(snappy(t))
                 .center()
                 .child(if on {
-                    el().size(8.0, 8.0).radius(4.0).fill(c.accent)
+                    el().key(format!("{key}:{i}:dot"))
+                        .size(8.0, 8.0)
+                        .radius(4.0)
+                        .fill(c.accent)
+                        .enter(Transition::fade(pop_spring()).scale(0.35))
                 } else {
                     el()
                 });

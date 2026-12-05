@@ -32,19 +32,27 @@ generic @0,0,1100,1200 hov
    generic @25,977,174,45
     text @25,977,174,13 t="Design"
     radiogroup #gallery-design @25,994,174,28 lb="Design style"
-     radio #gallery-design:0 @27,996,49.76,24 lb="Zinc" ck tab
-      text @40.22,1001.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @78.76,996,54.35,24 lb="Penta" ck=false tab
-      text @90.98,1001.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @135.11,996,61.89,24 lb="Classic" ck=false tab
-      text @147.33,1001.5,37.46,13 t="Classic"
+     generic @27,996,170,24
+      generic @27,996,0,24
+      generic #gallery-design:pill @27,996,58,24
+      generic @85,996,112,24
+     radio #gallery-design:0 @27,996,56.67,24 lb="Zinc" ck tab
+      text @43.67,1001.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,996,56.67,24 lb="Penta" ck=false tab
+      text @97.04,1001.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,996,56.67,24 lb="Classic" ck=false tab
+      text @149.94,1001.5,37.46,13 t="Classic"
    generic @25,1030,174,45
     text @25,1030,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,1047,174,28 lb="Color scheme"
-     radio #gallery-scheme:0 @27,1049,83.65,24 lb="Light" ck=false tab
-      text @55.6,1054.5,26.46,13 t="Light"
-     radio #gallery-scheme:1 @112.65,1049,84.35,24 lb="Dark" ck tab
-      text @142.25,1054.5,25.15,13 t="Dark"
+     generic @27,1049,170,24
+      generic @27,1049,84,24
+      generic #gallery-scheme:pill @111,1049,86,24
+      generic @197,1049,0,24
+     radio #gallery-scheme:0 @27,1049,85,24 lb="Light" ck=false tab
+      text @56.27,1054.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,1049,85,24 lb="Dark" ck tab
+      text @141.92,1054.5,25.15,13 t="Dark"
    generic @25,1083,174,39
     text @25,1083,174,13 t="Accent"
     group #gallery-accent @25,1100,174,22 lb="Accent color"
@@ -63,12 +71,16 @@ generic @0,0,1100,1200 hov
    generic @25,1130,174,45
     text @25,1130,174,13 t="Corners"
     radiogroup #gallery-corners @25,1147,174,28 lb="Corner style"
-     radio #gallery-corners:0 @27,1149,56.6,24 lb="Sharp" ck=false tab
-      text @39.86,1154.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @85.6,1149,47.46,24 lb="Soft" ck=false tab
-      text @98.46,1154.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @135.07,1149,61.93,24 lb="Round" ck tab
-      text @148.93,1154.5,34.21,13 t="Round"
+     generic @27,1149,170,24
+      generic @27,1149,112,24
+      generic #gallery-corners:pill @139,1149,58,24
+      generic @197,1149,0,24
+     radio #gallery-corners:0 @27,1149,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,1154.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,1149,56.67,24 lb="Soft" ck=false tab
+      text @101.13,1154.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,1149,56.67,24 lb="Round" ck tab
+      text @151.56,1154.5,34.21,13 t="Round"
  generic #page-shell @224,12,864,1176 hov
   generic @232,20,848,50
    heading @232,20,848,30 t="Containers and shell"
@@ -113,7 +125,8 @@ generic @0,0,1100,1200 hov
          generic @410.84,287,75.66,2
        generic @249,289,522,1
       tabpanel #tabs:panel @249,302,522,18 lb="Overview"
-       text #tab-body @249,302,522,18 t="The Overview tab is open."
+       generic #tabs:panel:Overview @249,302,522,18
+        text #tab-body @249,302,522,18 t="The Overview tab is open."
     generic @804,208,270,129
      heading @821,225,236,18 t="Keyboard hints"
      generic @821,255,236,52

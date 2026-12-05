@@ -32,19 +32,27 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     radio #gallery-design:0 @27,696,49.76,24 lb="Zinc" ck tab
-      text @40.22,701.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @78.76,696,54.35,24 lb="Penta" ck=false tab
-      text @90.98,701.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @135.11,696,61.89,24 lb="Classic" ck=false tab
-      text @147.33,701.5,37.46,13 t="Classic"
+     generic @27,696,170,24
+      generic @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic @85,696,112,24
+     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
+      text @43.67,701.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
+      text @97.04,701.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
+      text @149.94,701.5,37.46,13 t="Classic"
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     radio #gallery-scheme:0 @27,749,83.65,24 lb="Light" ck=false tab
-      text @55.6,754.5,26.46,13 t="Light"
-     radio #gallery-scheme:1 @112.65,749,84.35,24 lb="Dark" ck tab
-      text @142.25,754.5,25.15,13 t="Dark"
+     generic @27,749,170,24
+      generic @27,749,84,24
+      generic #gallery-scheme:pill @111,749,86,24
+      generic @197,749,0,24
+     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
+      text @56.27,754.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
+      text @141.92,754.5,25.15,13 t="Dark"
    generic @25,783,174,39
     text @25,783,174,13 t="Accent"
     group #gallery-accent @25,800,174,22 lb="Accent color"
@@ -63,12 +71,16 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     radio #gallery-corners:0 @27,849,56.6,24 lb="Sharp" ck=false tab
-      text @39.86,854.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @85.6,849,47.46,24 lb="Soft" ck=false tab
-      text @98.46,854.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @135.07,849,61.93,24 lb="Round" ck tab
-      text @148.93,854.5,34.21,13 t="Round"
+     generic @27,849,170,24
+      generic @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,854.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.13,854.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.56,854.5,34.21,13 t="Round"
  generic #page-blocks @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Blocks and patterns"
@@ -274,10 +286,11 @@ generic @0,0,1100,900
          button #blk-car:prev @614.89,664,30,30 lb="Previous slide" tab
           image @622.89,672,14,14 deco
          generic @652.89,637,372.11,84
-          generic @760.18,649.5,157.52,59
-           image @828.94,649.5,20,20 deco
-           text @775.27,673.5,127.34,18 t="Solar Linear Icons"
-           text @760.18,695.5,157.52,13 t="72 rounded 1.5px vector icons"
+          generic #blk-car:slide:1 @760.18,649.5,157.52,59
+           generic @760.18,649.5,157.52,59
+            image @828.94,649.5,20,20 deco
+            text @775.27,673.5,127.34,18 t="Solar Linear Icons"
+            text @760.18,695.5,157.52,13 t="72 rounded 1.5px vector icons"
          button #blk-car:next @1033,664,30,30 lb="Next slide" tab
           image @1041,672,14,14 deco
         generic @817.94,729,42,6

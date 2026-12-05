@@ -10,7 +10,7 @@ use weft::{
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, held, hover, quick, snappy};
+use crate::look::{Handler, held, hover, quick, reveal_slip, slip_spring};
 
 /// What a strip of tabs keeps for the app: whether its tabs are wider than the strip, and whether
 /// the menu of them is open. Keep one in the state and bind the strip to it ([`Tabs::bind`]).
@@ -218,11 +218,17 @@ impl<S: 'static> Tabs<S> {
     /// it. `tabs_key` is the key the strip has, `open` the name of the tab that is open.
     pub fn panel(tabs_key: impl Into<Key>, open: impl Into<String>, content: El<S>) -> El<S> {
         let tabs_key: Key = tabs_key.into();
+        let open = open.into();
         col()
             .key(format!("{}:panel", tabs_key.as_str()))
             .role(Role::TabPanel)
-            .label(open)
-            .child(content)
+            .label(open.clone())
+            .child(
+                col()
+                    .key(format!("{}:panel:{open}", tabs_key.as_str()))
+                    .enter(reveal_slip(5.0))
+                    .child(content),
+            )
     }
 
     fn name(&self, i: usize) -> String {
@@ -326,7 +332,7 @@ impl<S: 'static> Tabs<S> {
                     el().h(2.0)
                         .radius(1.0)
                         .fill(if on { c.accent } else { Color::TRANSPARENT })
-                        .animate(snappy(t)),
+                        .animate(slip_spring()),
                 );
             if tab.pinned
                 && let Some(words) = &self.pinned_label

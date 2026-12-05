@@ -32,19 +32,27 @@ generic @0,0,1100,1500
    generic @25,1277,174,45
     text @25,1277,174,13 t="Design"
     radiogroup #gallery-design @25,1294,174,28 lb="Design style"
-     radio #gallery-design:0 @27,1296,49.76,24 lb="Zinc" ck tab
-      text @40.22,1301.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @78.76,1296,54.35,24 lb="Penta" ck=false tab
-      text @90.98,1301.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @135.11,1296,61.89,24 lb="Classic" ck=false tab
-      text @147.33,1301.5,37.46,13 t="Classic"
+     generic @27,1296,170,24
+      generic @27,1296,0,24
+      generic #gallery-design:pill @27,1296,58,24
+      generic @85,1296,112,24
+     radio #gallery-design:0 @27,1296,56.67,24 lb="Zinc" ck tab
+      text @43.67,1301.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,1296,56.67,24 lb="Penta" ck=false tab
+      text @97.04,1301.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,1296,56.67,24 lb="Classic" ck=false tab
+      text @149.94,1301.5,37.46,13 t="Classic"
    generic @25,1330,174,45
     text @25,1330,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,1347,174,28 lb="Color scheme"
-     radio #gallery-scheme:0 @27,1349,83.65,24 lb="Light" ck=false tab
-      text @55.6,1354.5,26.46,13 t="Light"
-     radio #gallery-scheme:1 @112.65,1349,84.35,24 lb="Dark" ck tab
-      text @142.25,1354.5,25.15,13 t="Dark"
+     generic @27,1349,170,24
+      generic @27,1349,84,24
+      generic #gallery-scheme:pill @111,1349,86,24
+      generic @197,1349,0,24
+     radio #gallery-scheme:0 @27,1349,85,24 lb="Light" ck=false tab
+      text @56.27,1354.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,1349,85,24 lb="Dark" ck tab
+      text @141.92,1354.5,25.15,13 t="Dark"
    generic @25,1383,174,39
     text @25,1383,174,13 t="Accent"
     group #gallery-accent @25,1400,174,22 lb="Accent color"
@@ -63,12 +71,16 @@ generic @0,0,1100,1500
    generic @25,1430,174,45
     text @25,1430,174,13 t="Corners"
     radiogroup #gallery-corners @25,1447,174,28 lb="Corner style"
-     radio #gallery-corners:0 @27,1449,56.6,24 lb="Sharp" ck=false tab
-      text @39.86,1454.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @85.6,1449,47.46,24 lb="Soft" ck=false tab
-      text @98.46,1454.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @135.07,1449,61.93,24 lb="Round" ck tab
-      text @148.93,1454.5,34.21,13 t="Round"
+     generic @27,1449,170,24
+      generic @27,1449,112,24
+      generic #gallery-corners:pill @139,1449,58,24
+      generic @197,1449,0,24
+     radio #gallery-corners:0 @27,1449,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,1454.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,1449,56.67,24 lb="Soft" ck=false tab
+      text @101.13,1454.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,1449,56.67,24 lb="Round" ck tab
+      text @151.56,1454.5,34.21,13 t="Round"
  generic #page-data @224,12,864,1476
   generic @232,20,848,50
    heading @232,20,848,30 t="Data"
@@ -633,13 +645,17 @@ generic @0,0,1100,1500
     heading @249,909,814,18 t="Diff"
     generic @249,939,814,468
      generic @249,939,814,36
-      radiogroup #diff-mode @249,939,213.43,36 lb="Layout"
-       radio #diff-mode:0 @252,942,100.15,30 lb="One column" ck tab
-        text @265,949,74.15,16 t="One column"
-       radio #diff-mode:1 @354.15,942,105.28,30 lb="Two columns" ck=false tab
-        text @366.15,949,81.28,16 t="Two columns"
-      text #diff-counts @478.43,949,39.58,16 t="+10 -2"
-      text #diff-note @534.02,949,0,16 t=""
+      radiogroup #diff-mode @249,939,54,36 lb="Layout"
+       generic @252,942,48,30
+        generic @252,942,0,30
+        generic #diff-mode:pill @252,942,25,30
+        generic @277,942,23,30
+       radio #diff-mode:0 @252,942,24,30 lb="One column" ck tab
+        text @241.27,941,45.45,32 t="One column"
+       radio #diff-mode:1 @276,942,24,30 lb="Two columns" ck=false tab
+        text @261.81,941,52.38,32 t="Two columns"
+      text #diff-counts @319,949,39.58,16 t="+10 -2"
+      text #diff-note @374.58,949,0,16 t=""
      list #diff @249,987,814,420 lb="Changes to cache.rs" tab sc=0,0,0,472 ls=41,0,40
       listitem #diff:0.0 @249,987,814,20 lb="1: use std::collections::HashMap;" i=0
        button #diff:0.0:o @249,987,33,20 lb="Comment on this line" tab

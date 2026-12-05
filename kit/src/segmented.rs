@@ -2,10 +2,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Justify, Key, KeyEvent, Role, row, text};
+use weft::{Act, Align, Cx, El, Justify, Key, KeyEvent, Role, el, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, held, hover, pressable, snappy};
+use crate::look::{Handler, held, hover, pressable, quick, slip_spring};
 
 /// A row of segments in a sunken track; the one that is taken is raised. The arrow keys walk it
 /// and take the segment they reach, as a radio group does; the segments are radios in a radio
@@ -59,13 +59,13 @@ impl<S: 'static> Segmented<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
+        let count = self.choices.len();
         let mut track = row()
             .key(self.key.clone())
             .role(Role::RadioGroup)
             .label(self.label.clone())
             .h(36.0)
             .pad(3.0)
-            .gap(2.0)
             .fill(c.sunken)
             .radius(t.radii.medium)
             .disabled(self.disabled);
@@ -74,6 +74,32 @@ impl<S: 'static> Segmented<S> {
         } else {
             c.raised
         };
+        if let Some(sel) = self.selected.filter(|&s| s < count)
+            && count > 0
+        {
+            let mut pill = el()
+                .key(format!("{key}:pill"))
+                .w(0.0)
+                .grow(1.0)
+                .h_full()
+                .radius(t.radii.small)
+                .fill(active_bg)
+                .animate(slip_spring());
+            if t.scheme.is_dark() {
+                pill = pill.border(1.0, c.line_strong);
+            }
+            let glide = row()
+                .absolute()
+                .left(3.0)
+                .right(3.0)
+                .top(3.0)
+                .bottom(3.0)
+                .a11y_hidden(true)
+                .child(el().w(0.0).grow(sel as f32))
+                .child(pill)
+                .child(el().w(0.0).grow((count - 1 - sel) as f32));
+            track = track.child(glide);
+        }
         for (i, choice) in self.choices.iter().enumerate() {
             let on = self.selected == Some(i);
             let mut seg = row()
@@ -81,18 +107,24 @@ impl<S: 'static> Segmented<S> {
                 .role(Role::Radio)
                 .label(choice.label.clone())
                 .checked(on)
+                .w(0.0)
                 .grow(1.0)
                 .h_full()
                 .pad_xy(t.spacing.s3, 0.0)
                 .radius(t.radii.small)
-                .fill(if on {
-                    active_bg
-                } else {
+                .fill(weft::Color::TRANSPARENT)
+                .hover_fill(if on {
                     weft::Color::TRANSPARENT
+                } else {
+                    hover(t)
                 })
-                .hover_fill(if on { active_bg } else { hover(t) })
-                .pressed_fill(if on { active_bg } else { held(t) })
-                .animate(snappy(t))
+                .pressed_fill(if on {
+                    weft::Color::TRANSPARENT
+                } else {
+                    held(t)
+                })
+                .pressed_scale(0.97)
+                .animate(quick(t))
                 .align(Align::Center)
                 .justify(Justify::Center)
                 .child(
@@ -101,9 +133,6 @@ impl<S: 'static> Segmented<S> {
                         .weight(t.text.weight.medium)
                         .color(if on { c.text_strong } else { c.text_muted }),
                 );
-            if on && t.scheme.is_dark() {
-                seg = seg.border(1.0, c.line_strong);
-            }
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
                 seg = seg.on_press_with(move |s, a| h(s, a, i));

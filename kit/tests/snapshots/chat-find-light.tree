@@ -32,19 +32,27 @@ generic @0,0,1100,1000
    generic @25,777,174,45
     text @25,777,174,13 t="Design"
     radiogroup #gallery-design @25,794,174,28 lb="Design style"
-     radio #gallery-design:0 @27,796,48.43,24 lb="Zinc" ck tab
-      text @39.55,801.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @77.43,796,55.01,24 lb="Penta" ck=false tab
-      text @89.98,801.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @134.44,796,62.56,24 lb="Classic" ck=false tab
-      text @146.99,801.5,37.46,13 t="Classic"
+     generic @27,796,170,24
+      generic @27,796,0,24
+      generic #gallery-design:pill @27,796,56.67,24
+      generic @83.67,796,113.33,24
+     radio #gallery-design:0 @27,796,56.67,24 lb="Zinc" ck tab
+      text @43.67,801.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,796,56.67,24 lb="Penta" ck=false tab
+      text @97.04,801.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,796,56.67,24 lb="Classic" ck=false tab
+      text @149.94,801.5,37.46,13 t="Classic"
    generic @25,830,174,45
     text @25,830,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,847,174,28 lb="Color scheme"
-     radio #gallery-scheme:0 @27,849,85.38,24 lb="Light" ck tab
-      text @56.07,854.5,27.25,13 t="Light"
-     radio #gallery-scheme:1 @114.38,849,82.62,24 lb="Dark" ck=false tab
-      text @143.45,854.5,24.48,13 t="Dark"
+     generic @27,849,170,24
+      generic @27,849,0,24
+      generic #gallery-scheme:pill @27,849,85,24
+      generic @112,849,85,24
+     radio #gallery-scheme:0 @27,849,85,24 lb="Light" ck tab
+      text @55.88,854.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,849,85,24 lb="Dark" ck=false tab
+      text @142.26,854.5,24.48,13 t="Dark"
    generic @25,883,174,39
     text @25,883,174,13 t="Accent"
     group #gallery-accent @25,900,174,22 lb="Accent color"
@@ -63,12 +71,16 @@ generic @0,0,1100,1000
    generic @25,930,174,45
     text @25,930,174,13 t="Corners"
     radiogroup #gallery-corners @25,947,174,28 lb="Corner style"
-     radio #gallery-corners:0 @27,949,57.27,24 lb="Sharp" ck=false tab
-      text @40.19,954.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @86.27,949,48.13,24 lb="Soft" ck=false tab
-      text @99.46,954.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @136.4,949,60.6,24 lb="Round" ck tab
-      text @149.59,954.5,34.21,13 t="Round"
+     generic @27,949,170,24
+      generic @27,949,113.33,24
+      generic #gallery-corners:pill @140.33,949,56.67,24
+      generic @197,949,0,24
+     radio #gallery-corners:0 @27,949,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,954.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,949,56.67,24 lb="Soft" ck=false tab
+      text @101.13,954.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,949,56.67,24 lb="Round" ck tab
+      text @151.56,954.5,34.21,13 t="Round"
  generic #page-chat @224,12,864,976
   generic @232,20,848,50
    heading @232,20,848,30 t="Chat"
