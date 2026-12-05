@@ -490,7 +490,7 @@ impl<S: 'static> DatePicker<S> {
             .child(icon(Builtin::Calendar).size(14.0).color(c.text_muted).el())
             .child(
                 text(display)
-                    .font_size(t.text.sm.size)
+                    .font_size(crate::look::input_font_size(t))
                     .color(if has_val { c.text_strong } else { c.text_muted })
                     .grow(1.0),
             )
@@ -654,7 +654,7 @@ impl<S: 'static> DateField<S> {
             if idx > 0 {
                 shell = shell.child(
                     text("/")
-                        .font_size(t.text.sm.size)
+                        .font_size(crate::look::input_font_size(t))
                         .family(Family::Mono)
                         .color(c.text_muted.with_alpha(0.6)),
                 );
@@ -683,6 +683,8 @@ impl<S: 'static> DateField<S> {
                 })
                 .hover_fill(if self.disabled {
                     Color::TRANSPARENT
+                } else if seg_focused {
+                    crate::look::hover_selected(t)
                 } else {
                     hover(t)
                 })
@@ -690,7 +692,7 @@ impl<S: 'static> DateField<S> {
                 .animate(quick(t))
                 .child(
                     text(digits)
-                        .font_size(t.text.sm.size)
+                        .font_size(crate::look::input_font_size(t))
                         .family(Family::Mono)
                         .weight(if seg_focused {
                             t.text.weight.medium

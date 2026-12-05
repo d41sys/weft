@@ -356,7 +356,7 @@ generic @0,0,1100,900
      region #sys-hotkeys @249,753,382,262 lb="Keyboard shortcuts"
       generic @249,753,382,34
        image @262,763.5,13,13 deco
-       textbox #sys-hotkeys:search @283,762,335,16 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
+       textbox #sys-hotkeys:search @283,762.5,335,15 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
       generic @249,799,382,216 sc=0,0,0,7
        generic @249,799,382,125
         text @249,799,382,13 t="Navigation"

@@ -213,7 +213,7 @@ impl<S: 'static> SearchBar<S> {
             .grow(1.0)
             .h_full()
             .align(Align::Center)
-            .font_size(t.text.md.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
 

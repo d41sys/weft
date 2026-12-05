@@ -489,7 +489,7 @@ impl<S: 'static> Sidebar<S> {
                     .border(1.0, c.accent)
                     .radius(t.radii.small)
                     .focus_ring(Color::TRANSPARENT)
-                    .font_size(t.text.sm.size)
+                    .font_size(crate::look::input_font_size(t))
                     .color(c.text_strong);
                 if let Some(get) = get {
                     let commit = self.commit();

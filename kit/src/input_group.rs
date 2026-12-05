@@ -119,7 +119,7 @@ impl<S: 'static> InputGroup<S> {
             .min_w(0.0)
             .h_full()
             .pad_xy(t.spacing.s3, 0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong);
         if let Some(p) = &self.placeholder {
             field = field.placeholder(p);
@@ -166,7 +166,11 @@ impl<S: 'static> InputGroup<S> {
                         .pad_xy(t.spacing.s3, 0.0)
                         .fill(c.sunken)
                         .center()
-                        .child(text(pref).font_size(t.text.sm.size).color(c.text_muted)),
+                        .child(
+                            text(pref)
+                                .font_size(crate::look::input_font_size(t))
+                                .color(c.text_muted),
+                        ),
                 )
                 .child(el().w(1.0).h_full().fill(c.line));
         }
@@ -187,7 +191,11 @@ impl<S: 'static> InputGroup<S> {
                     .pad_xy(t.spacing.s3, 0.0)
                     .fill(c.sunken)
                     .center()
-                    .child(text(suf).font_size(t.text.sm.size).color(c.text_muted)),
+                    .child(
+                        text(suf)
+                            .font_size(crate::look::input_font_size(t))
+                            .color(c.text_muted),
+                    ),
             );
         }
         if let Some(tr) = self.trailing {
@@ -310,7 +318,7 @@ impl<S: 'static> Textarea<S> {
             })
             .focus_ring(weft::Color::TRANSPARENT)
             .radius(t.radii.medium)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .animate(quick(t));
         if let Some(p) = &self.placeholder {

@@ -628,7 +628,7 @@ fn shared_type() -> Type {
         lg: size(18.0, 26.0),
         xl: size(26.0, 34.0),
         menu: 13.0,
-        select: 13.0,
+        select: 12.0,
         tooltip: 13.0,
         weight: Weights {
             regular: 400,

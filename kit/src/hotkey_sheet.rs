@@ -133,7 +133,7 @@ impl<S: 'static> HotkeySheet<S> {
             .label("Filter shortcuts")
             .value(&self.query)
             .placeholder("Filter shortcuts…")
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT)
             .grow(1.0)

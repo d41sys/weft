@@ -308,7 +308,7 @@ impl<S: 'static> NumberField<S> {
             .h_full()
             .align(Align::Center)
             .pad_xy(10.0, 0.0)
-            .font_size(t.text.md.size)
+            .font_size(crate::look::input_font_size(t))
             .family(weft::Family::Mono)
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT)

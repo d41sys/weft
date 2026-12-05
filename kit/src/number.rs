@@ -273,7 +273,7 @@ impl<S: 'static> Stepper<S> {
             .h_full()
             .min_w(48.0)
             .pad_xy(t.spacing.s2, 0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .disabled(self.disabled);
         if let Some(h) = &emit {

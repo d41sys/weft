@@ -266,7 +266,7 @@ impl<S: 'static> InputOtp<S> {
                     body = body.child(
                         text(glyph)
                             .family(Family::Mono)
-                            .font_size(t.text.md.size)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     );

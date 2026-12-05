@@ -267,10 +267,15 @@ impl<S: 'static> TextInput<S> {
             } else {
                 self.value.clone()
             };
+            let text_size = match self.size {
+                InputSize::Small => (crate::look::input_font_size(t) - 0.5).max(11.0),
+                InputSize::Medium => crate::look::input_font_size(t),
+                InputSize::Large => crate::look::input_font_size(t) + 1.0,
+            };
             shell = shell.child(
                 text(shown)
                     .grow(1.0)
-                    .font_size(t.text.md.size)
+                    .font_size(text_size)
                     .color(if self.value.is_empty() {
                         c.text_muted
                     } else {
@@ -279,6 +284,11 @@ impl<S: 'static> TextInput<S> {
                     .max_lines(1),
             );
         } else {
+            let text_size = match self.size {
+                InputSize::Small => (crate::look::input_font_size(t) - 0.5).max(11.0),
+                InputSize::Medium => crate::look::input_font_size(t),
+                InputSize::Large => crate::look::input_font_size(t) + 1.0,
+            };
             let mut field = text_field(input_key.clone())
                 .label(self.label.clone())
                 .value(&self.value)
@@ -287,7 +297,7 @@ impl<S: 'static> TextInput<S> {
                 .grow(1.0)
                 .h_full()
                 .align(Align::Center)
-                .font_size(t.text.md.size)
+                .font_size(text_size)
                 .color(c.text_strong)
                 .focus_ring(Color::TRANSPARENT)
                 .invalid(self.invalid)

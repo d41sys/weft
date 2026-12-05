@@ -203,7 +203,7 @@ impl<S: 'static> FindBar<S> {
             .grow(1.0)
             .h(28.0)
             .align(Align::Center)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
         if let Some(get) = get {
@@ -388,7 +388,7 @@ impl<S: 'static> FindBar<S> {
                 .grow(1.0)
                 .h(28.0)
                 .align(Align::Center)
-                .font_size(t.text.sm.size)
+                .font_size(crate::look::input_font_size(t))
                 .color(c.text_strong)
                 .focus_ring(Color::TRANSPARENT);
             if let Some(get) = get {

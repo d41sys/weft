@@ -202,7 +202,7 @@ impl<S: 'static> ColorInput<S> {
             .grow(1.0)
             .h_full()
             .align(Align::Center)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .family(Family::Mono)
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);

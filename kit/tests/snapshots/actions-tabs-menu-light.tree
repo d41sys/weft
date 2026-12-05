@@ -201,7 +201,7 @@ generic @0,0,1100,1120 hov
      heading @535,434,236,18 t="Grouped select"
      generic @535,464,220,64
       combobox #region @535,464,220,36 lb="Tokyo" tab
-       text @548,474,172,16 t="Tokyo"
+       text @548,474.5,172,15 t="Tokyo"
        image @728,475,14,14 deco
       text #region-readout @535,512,220,16 t="Region 3"
     generic @232,561,556,127
