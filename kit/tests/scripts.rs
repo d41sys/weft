@@ -36,7 +36,7 @@ macro_rules! scripts {
 }
 
 scripts!(
-    actions, blocks, controls, inputs, display, feedback, shell, studio, chat, media, data
+    actions, blocks, controls, inputs, display, feedback, shell, studio, rune, chat, media, data
 );
 
 #[test]

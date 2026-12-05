@@ -15,10 +15,10 @@ use weft::{
     Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    Check, ComboModel, CommandModel, ComposerModel, DatePickerModel, DateTimeValue, DateValue,
-    Edge, HoverModel, Hsv, InputOtpModel, NumberModel, RangeSliderModel, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
-    TimeValue, Toast, Toasts, Tone, TooltipModel, ZoomPanModel,
+    Check, ComboModel, CommandModel, ComposerModel, ContextMenuModel, DatePickerModel,
+    DateTimeValue, DateValue, Edge, HoverModel, Hsv, InputOtpModel, NumberFieldModel, NumberModel,
+    RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel,
+    Swatch, SwatchPicker, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -32,13 +32,14 @@ pub(crate) enum Page {
     Shell,
     Studio,
     Blocks,
+    Rune,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 11] = [
+    pub(crate) const ALL: [Page; 12] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -47,6 +48,7 @@ impl Page {
         Page::Shell,
         Page::Studio,
         Page::Blocks,
+        Page::Rune,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -62,6 +64,7 @@ impl Page {
             Page::Shell => "Containers and shell",
             Page::Studio => "Charts and code",
             Page::Blocks => "Blocks and patterns",
+            Page::Rune => "Rune & icons",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -80,6 +83,7 @@ impl Page {
             Page::Shell => "shell",
             Page::Studio => "studio",
             Page::Blocks => "blocks",
+            Page::Rune => "rune",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -111,6 +115,9 @@ impl Page {
             }
             Page::Blocks => {
                 "Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
+            }
+            Page::Rune => {
+                "TextInput, drag-to-scrub NumberField, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon Solar Linear catalog."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -275,6 +282,23 @@ pub(crate) struct Kit {
     pub page_num: usize,
     pub slide_idx: usize,
     pub rating: u8,
+    // Rune & icons
+    pub rune_user: String,
+    pub rune_secret: String,
+    pub rune_secret_shown: bool,
+    pub rune_token_copied: bool,
+    pub rune_width: f64,
+    pub rune_width_model: NumberFieldModel,
+    pub rune_opacity: f64,
+    pub rune_opacity_model: NumberFieldModel,
+    pub rune_date: DateValue,
+    pub rune_tier: usize,
+    pub rune_ctx: ContextMenuModel,
+    pub rune_ctx_note: String,
+    pub rune_tip: TooltipModel,
+    pub rune_icon_query: String,
+    pub rune_icon_case: bool,
+    pub rune_icon_idx: usize,
 }
 
 impl Kit {
@@ -404,6 +428,22 @@ impl Kit {
             page_num: 3,
             slide_idx: 0,
             rating: 4,
+            rune_user: "weft-studio".into(),
+            rune_secret: "hunter2-metal".into(),
+            rune_secret_shown: false,
+            rune_token_copied: false,
+            rune_width: 1100.0,
+            rune_width_model: NumberFieldModel::new(),
+            rune_opacity: 92.0,
+            rune_opacity_model: NumberFieldModel::new(),
+            rune_date: DateValue::new(2026, 12, 5),
+            rune_tier: 0,
+            rune_ctx: ContextMenuModel::new(),
+            rune_ctx_note: String::new(),
+            rune_tip: TooltipModel::new(),
+            rune_icon_query: String::new(),
+            rune_icon_case: false,
+            rune_icon_idx: 0,
         }
     }
 
@@ -833,6 +873,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Shell => pages::shell(s, cx),
         Page::Studio => pages::studio(s, cx),
         Page::Blocks => pages::blocks(s, cx),
+        Page::Rune => pages::rune(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

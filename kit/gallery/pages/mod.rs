@@ -9,6 +9,7 @@ mod display;
 mod feedback;
 mod inputs;
 mod media;
+mod rune;
 mod shell;
 mod studio;
 
@@ -21,6 +22,7 @@ pub use display::display;
 pub use feedback::{feedback, toasts};
 pub use inputs::inputs;
 pub use media::{full_window, media};
+pub use rune::rune;
 pub use shell::{shell, shell_overlays};
 pub use studio::studio;
 

@@ -1,7 +1,7 @@
 //! Floating tooltip: a short explanation (and optional shortcut hint) shown on hover or keyboard
 //! focus after a brief delay.
 
-use weft::{Align, Cross, Cx, El, Key, Placement, Role, Side, overlay, row, text};
+use weft::{Align, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text};
 
 use crate::containers::{Keybind, KeybindVariant};
 use crate::hover::HoverModel;
@@ -32,6 +32,7 @@ pub struct Tooltip<S> {
     key: Key,
     trigger: El<S>,
     words: String,
+    description: Option<String>,
     shortcut: Option<Vec<String>>,
     side: Side,
     delay: f32,
@@ -46,12 +47,19 @@ impl<S: 'static> Tooltip<S> {
             key: key.into(),
             trigger,
             words: words.into(),
+            description: None,
             shortcut: None,
             side: Side::Top,
             delay: DELAY,
             open: false,
             bind: None,
         }
+    }
+
+    /// Adds a secondary description line below `words`, turning the tooltip into a rich card.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.description = Some(text.into());
+        self
     }
 
     /// Shows an optional keyboard shortcut alongside the tooltip text.
@@ -110,8 +118,9 @@ impl<S: 'static> Tooltip<S> {
             return trig;
         }
 
-        let surface = c.text_strong;
-        let ink = c.page;
+        let rich = self.description.is_some();
+        let surface = if rich { c.raised } else { c.text_strong };
+        let ink = if rich { c.text_strong } else { c.page };
 
         let mut bubble = overlay()
             .key(format!("{}:tip", self.key))
@@ -122,25 +131,60 @@ impl<S: 'static> Tooltip<S> {
                 Placement::default()
                     .side(self.side)
                     .cross(Cross::Center)
-                    .gap(4.0),
+                    .gap(5.0),
             )
             .no_focus()
-            .pad_xy(t.spacing.s3, t.spacing.s1 + 2.0)
-            .radius(t.radii.small)
+            .pad_xy(
+                t.spacing.s3,
+                if rich {
+                    t.spacing.s2
+                } else {
+                    t.spacing.s1 + 2.0
+                },
+            )
+            .radius(if rich { t.radii.medium } else { t.radii.small })
             .fill(surface)
             .enter(popover_enter(t))
             .exit(popover_exit(t));
 
-        let mut inner = row().align(Align::Center).gap(t.spacing.s2).child(
+        if rich {
+            bubble = bubble.max_w(240.0).border(
+                1.0,
+                if t.scheme.is_dark() {
+                    c.line_strong
+                } else {
+                    c.line
+                },
+            );
+        }
+
+        let mut head = row().align(Align::Center).gap(t.spacing.s2).child(
             text(self.words)
                 .font_size(t.text.xs.size)
                 .weight(t.text.weight.medium)
                 .color(ink),
         );
         if let Some(sc) = self.shortcut {
-            inner = inner.child(Keybind::new(sc).variant(KeybindVariant::Inline).build(cx));
+            head = head.child(
+                Keybind::new(sc)
+                    .variant(if rich {
+                        KeybindVariant::Boxed
+                    } else {
+                        KeybindVariant::Inline
+                    })
+                    .build(cx),
+            );
         }
-        bubble = bubble.child(inner);
+        if let Some(desc) = self.description {
+            bubble = bubble.child(
+                col()
+                    .gap(3.0)
+                    .child(head)
+                    .child(text(desc).font_size(t.text.xs.size).color(c.text_muted)),
+            );
+        } else {
+            bubble = bubble.child(head);
+        }
 
         row().key(self.key).child(trig).child(bubble)
     }

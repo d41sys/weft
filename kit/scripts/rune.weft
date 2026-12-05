@@ -1,0 +1,24 @@
+# Rune parity & Solar icon catalog: Link, TextInput, NumberField, DateField, RadioCards,
+# Radar, Meter, ContextMenu, Rich Tooltip, SearchBar + 72-icon catalog.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/rune.weft
+
+press nav-rune
+settle
+snapshot rune-light
+
+# Toggle password reveal and switch RadioCards
+press rune-ti-pass:reveal
+press rune-radio-cards:1
+settle
+
+# Click a link and verify readout updates
+press rune-link-docs
+settle
+
+# Dark mode snapshot
+dark on
+settle
+snapshot rune-dark
+dark off
+settle

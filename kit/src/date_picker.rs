@@ -4,10 +4,13 @@ use std::fmt;
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, el, icon, overlay, row, text,
+    Act, Align, Builtin, Color, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, col,
+    el, icon, overlay, row, text,
 };
 
-use crate::look::{Handler, held, hover, popover_enter, popover_exit, pressable, quick};
+use crate::look::{
+    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill,
+};
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -536,6 +539,226 @@ impl<S: 'static> DatePicker<S> {
     }
 }
 
+/// Segment ordering for an inline [`DateField`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DateOrder {
+    /// ISO order: `YYYY / MM / DD`.
+    #[default]
+    Ymd,
+    /// US order: `MM / DD / YYYY`.
+    Mdy,
+    /// European order: `DD / MM / YYYY`.
+    Dmy,
+}
+
+#[derive(Clone, Copy)]
+enum DateSeg {
+    Year,
+    Month,
+    Day,
+}
+
+/// Inline segmented keyboard-navigable date input (`YYYY / MM / DD`, `MM / DD / YYYY`, or
+/// `DD / MM / YYYY`). Arrow Up/Down step each segment; Arrow Left/Right move between segments.
+pub struct DateField<S> {
+    key: Key,
+    label: String,
+    value: DateValue,
+    order: DateOrder,
+    disabled: bool,
+    on_change: Option<Handler<S, DateValue>>,
+}
+
+impl<S: 'static> DateField<S> {
+    /// Creates an inline segmented date field displaying `value`.
+    pub fn new(key: impl Into<Key>, label: impl Into<String>, value: DateValue) -> DateField<S> {
+        DateField {
+            key: key.into(),
+            label: label.into(),
+            value,
+            order: DateOrder::Ymd,
+            disabled: false,
+            on_change: None,
+        }
+    }
+
+    /// Sets the segment display order (`Ymd`, `Mdy`, or `Dmy`).
+    pub fn order(mut self, order: DateOrder) -> Self {
+        self.order = order;
+        self
+    }
+
+    /// Disables user interaction when `true`.
+    pub fn disabled(mut self, on: bool) -> Self {
+        self.disabled = on;
+        self
+    }
+
+    /// Called whenever a segment is incremented, decremented, or adjusted.
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, DateValue) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the inline segmented date field element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let focused = !self.disabled && cx.focus_within(self.key.as_str());
+        let segs = match self.order {
+            DateOrder::Ymd => [DateSeg::Year, DateSeg::Month, DateSeg::Day],
+            DateOrder::Mdy => [DateSeg::Month, DateSeg::Day, DateSeg::Year],
+            DateOrder::Dmy => [DateSeg::Day, DateSeg::Month, DateSeg::Year],
+        };
+        let seg_keys: Vec<String> = (0..3).map(|i| format!("{}:seg:{i}", self.key)).collect();
+
+        let mut shell = row()
+            .key(self.key.clone())
+            .role(Role::Group)
+            .label(self.label)
+            .h(36.0)
+            .shrink(0.0)
+            .align(Align::Center)
+            .gap(2.0)
+            .pad_xy(10.0, 0.0)
+            .fill(if self.disabled { c.sunken } else { c.raised })
+            .border(1.0, if focused { c.accent } else { c.line })
+            .radius(t.radii.medium)
+            .animate(quick(t))
+            .child(
+                icon(Builtin::Calendar)
+                    .size(15.0)
+                    .color(c.text_muted)
+                    .el()
+                    .pad_edges(weft::Edges {
+                        top: 0.0,
+                        right: 6.0,
+                        bottom: 0.0,
+                        left: 0.0,
+                    }),
+            );
+        if self.disabled {
+            shell = shell.disabled(true).opacity(0.55);
+        }
+
+        for (idx, seg) in segs.into_iter().enumerate() {
+            if idx > 0 {
+                shell = shell.child(
+                    text("/")
+                        .font_size(t.text.sm.size)
+                        .family(Family::Mono)
+                        .color(c.text_muted.with_alpha(0.6)),
+                );
+            }
+            let k = seg_keys[idx].clone();
+            let seg_focused = !self.disabled && cx.is_focused(&k);
+            let (digits, name) = match seg {
+                DateSeg::Year => (format!("{:04}", self.value.year), "Year"),
+                DateSeg::Month => (format!("{:02}", self.value.month), "Month"),
+                DateSeg::Day => (format!("{:02}", self.value.day), "Day"),
+            };
+
+            let mut pill = row()
+                .key(k.clone())
+                .role(Role::Slider)
+                .label(name)
+                .value_text(digits.clone())
+                .h(24.0)
+                .pad_xy(5.0, 0.0)
+                .align(Align::Center)
+                .radius(t.radii.small)
+                .fill(if seg_focused {
+                    selected_fill(t)
+                } else {
+                    Color::TRANSPARENT
+                })
+                .hover_fill(if self.disabled {
+                    Color::TRANSPARENT
+                } else {
+                    hover(t)
+                })
+                .focus_ring(Color::TRANSPARENT)
+                .animate(quick(t))
+                .child(
+                    text(digits)
+                        .font_size(t.text.md.size)
+                        .family(Family::Mono)
+                        .weight(if seg_focused {
+                            t.text.weight.medium
+                        } else {
+                            t.text.weight.regular
+                        })
+                        .color(c.text_strong),
+                );
+
+            if !self.disabled {
+                let prev_k = idx.checked_sub(1).map(|p| seg_keys[p].clone());
+                let next_k = seg_keys.get(idx + 1).cloned();
+                let val = self.value;
+                let on_change = self.on_change.clone();
+                let focus_self = k.clone();
+                pill = pressable(
+                    t,
+                    pill.on_press_with(move |_, a| a.focus(focus_self.clone()))
+                        .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
+                            "ArrowUp" => {
+                                let next = step_date_segment(val, seg, 1);
+                                if let Some(ref f) = on_change {
+                                    f(s, a, next);
+                                }
+                                true
+                            }
+                            "ArrowDown" => {
+                                let next = step_date_segment(val, seg, -1);
+                                if let Some(ref f) = on_change {
+                                    f(s, a, next);
+                                }
+                                true
+                            }
+                            "ArrowLeft" => {
+                                if let Some(ref pk) = prev_k {
+                                    a.focus(pk.clone());
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            "ArrowRight" => {
+                                if let Some(ref nk) = next_k {
+                                    a.focus(nk.clone());
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            _ => false,
+                        }),
+                    false,
+                )
+                .focus_ring(Color::TRANSPARENT);
+            }
+            shell = shell.child(pill);
+        }
+
+        shell
+    }
+}
+
+fn step_date_segment(v: DateValue, seg: DateSeg, delta: i32) -> DateValue {
+    match seg {
+        DateSeg::Year => DateValue::new((v.year + delta).clamp(1, 9999), v.month, v.day),
+        DateSeg::Month => {
+            let m = ((i32::from(v.month) - 1 + delta).rem_euclid(12) + 1) as u8;
+            DateValue::new(v.year, m, v.day)
+        }
+        DateSeg::Day => {
+            let max_d = i32::from(days_in_month(v.year, v.month));
+            let d = ((i32::from(v.day) - 1 + delta).rem_euclid(max_d) + 1) as u8;
+            DateValue::new(v.year, v.month, d)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -553,5 +776,22 @@ mod tests {
         assert_eq!(d.next_month(), DateValue::new(2027, 1, 4));
         assert_eq!(d.add_days(30), DateValue::new(2027, 1, 3));
         assert_eq!(d.add_days(-4), DateValue::new(2026, 11, 30));
+    }
+
+    #[test]
+    fn date_field_segment_stepping_wraps_and_clamps_leap_days() {
+        let feb_leap = DateValue::new(2024, 2, 29);
+        assert_eq!(
+            step_date_segment(feb_leap, DateSeg::Year, 1),
+            DateValue::new(2025, 2, 28)
+        );
+        assert_eq!(
+            step_date_segment(DateValue::new(2026, 12, 31), DateSeg::Month, 1),
+            DateValue::new(2026, 1, 31)
+        );
+        assert_eq!(
+            step_date_segment(DateValue::new(2026, 4, 30), DateSeg::Day, 1),
+            DateValue::new(2026, 4, 1)
+        );
     }
 }

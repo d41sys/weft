@@ -20,13 +20,15 @@ generic @0,0,1100,1000
    text @33,298,99.89,16 t="Charts and code"
   listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
    text @33,332,120.36,16 t="Blocks and patterns"
-  listitem #nav-chat @21,358,182,32 lb="Chat" tab
-   text @33,366,29.29,16 t="Chat"
-  listitem #nav-media @21,392,182,32 lb="Video and sound" tab
-   text @33,400,101.62,16 t="Video and sound"
-  listitem #nav-data @21,426,182,32 lb="Data" tab
-   text @33,434,28.21,16 t="Data"
-  generic @21,460,182,300
+  listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
+   text @33,366,79.29,16 t="Rune & icons"
+  listitem #nav-chat @21,392,182,32 lb="Chat" tab
+   text @33,400,29.29,16 t="Chat"
+  listitem #nav-media @21,426,182,32 lb="Video and sound" tab
+   text @33,434,101.62,16 t="Video and sound"
+  listitem #nav-data @21,460,182,32 lb="Data" tab
+   text @33,468,28.21,16 t="Data"
+  generic @21,494,182,266
   generic @21,766,182,1
   generic @21,773,182,206
    generic @25,777,174,45
