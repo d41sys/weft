@@ -398,18 +398,18 @@ generic @0,0,1100,900
      generic @723,1111,340,36
       search #rune-icon-search @723,1111,340,36 lb="Search icons"
        image @734,1121.5,15,15 deco
-       textbox #rune-icon-search:input @755,1112,160.82,34 lb="Search icons" v="" ph="Filter icons…" tab sc=0,0,0,0 end
-       group @921.82,1119,43.25,20 lb="⌘ F"
-        generic @921.82,1119,20.25,20
-         text @926.82,1122.5,10.25,13 t="⌘"
-        generic @945.06,1119,20,20
-         text @951.83,1122.5,6.46,13 t="F"
-       button #rune-icon-search:case @971.06,1117,25.94,24 lb="Match case" ck=false tab
-        text @977.06,1122.5,13.94,13 t="Aa"
-       button #rune-icon-search:prev @1003,1117,24,24 lb="Previous match" tab
-        image @1008.5,1122.5,13,13 deco
-       button #rune-icon-search:next @1033,1117,24,24 lb="Next match" tab
-        image @1038.5,1122.5,13,13 deco
+       textbox #rune-icon-search:input @755,1112,159.82,34 lb="Search icons" v="" ph="Filter icons…" tab sc=0,0,0,0 end
+       group @920.82,1119,43.25,20 lb="⌘ F"
+        generic @920.82,1119,20.25,20
+         text @925.82,1122.5,10.25,13 t="⌘"
+        generic @944.06,1119,20,20
+         text @950.83,1122.5,6.46,13 t="F"
+       button #rune-icon-search:case @970.06,1118,25.94,22 lb="Match case" ck=false tab
+        text @976.06,1122.5,13.94,13 t="Aa"
+       button #rune-icon-search:prev @1002,1118,22,22 lb="Previous match" tab
+        image @1006.5,1122.5,13,13 deco
+       button #rune-icon-search:next @1030,1118,22,22 lb="Next match" tab
+        image @1034.5,1122.5,13,13 deco
     generic @249,1159,814,60
      generic @249,1159,87.6,26
       image @259,1165,14,14 deco
