@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cursor, Cx, DragEvent, El, Family, Key, Role, col, el, row, text};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::look::{Handler, held_surface, hover_surface, pressable, quick};
 
 /// One color stop in a [`GradientEditor`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -178,8 +178,8 @@ impl<S: 'static> GradientEditor<S> {
                 .radius(4.0)
                 .fill(c.sunken)
                 .border(1.0, c.line)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
+                .hover_fill(hover_surface(t, c.sunken))
+                .pressed_fill(held_surface(t, c.sunken))
                 .animate(quick(t))
                 .child(
                     text(name)

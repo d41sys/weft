@@ -8,7 +8,10 @@ use weft::{
     text_field,
 };
 
-use crate::look::{Action, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring};
+use crate::look::{
+    Action, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
+    reveal_slip, selected_fill, slip_spring,
+};
 
 /// State for an editor [`FindBar`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -244,7 +247,7 @@ impl<S: 'static> FindBar<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if active { selected_fill(t) } else { hover(t) })
+                .hover_fill(if active { hover_selected(t) } else { hover(t) })
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(
@@ -415,8 +418,8 @@ impl<S: 'static> FindBar<S> {
                     .center()
                     .radius(t.radii.small)
                     .fill(c.sunken)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
+                    .hover_fill(hover_surface(t, c.sunken))
+                    .pressed_fill(held_surface(t, c.sunken))
                     .border(1.0, c.line)
                     .animate(quick(t))
                     .child(

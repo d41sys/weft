@@ -257,7 +257,7 @@ impl<S: 'static> TabGroups<S> {
                     Color::TRANSPARENT
                 })
                 .hover_fill(if is_active {
-                    selected_fill(t)
+                    crate::look::hover_selected(t)
                 } else {
                     hover(t)
                 })

@@ -10,7 +10,7 @@ use weft::{
     row, text,
 };
 
-use crate::look::{Action, Handler, held, pressable, quick, slip_spring};
+use crate::look::{Action, Handler, pressable, quick, slip_spring};
 
 /// Interactive mirrored audio waveform timeline scrubber.
 pub struct Waveform<S> {
@@ -186,7 +186,7 @@ impl<S: 'static> Waveform<S> {
                 .radius(17.0)
                 .fill(c.accent)
                 .hover_fill(c.accent_hover)
-                .pressed_fill(held(t))
+                .pressed_fill(crate::look::held_surface(t, c.accent))
                 .pressed_scale(0.94)
                 .animate(quick(t))
                 .center()

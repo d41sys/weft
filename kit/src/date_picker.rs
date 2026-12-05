@@ -310,8 +310,12 @@ impl<S: 'static> CalendarMonth<S> {
                     .selected(is_sel)
                     .size(32.0, 32.0)
                     .radius(t.radii.small)
-                    .fill(if is_sel { c.accent } else { c.raised })
-                    .hover_fill(if is_sel { c.accent } else { hover(t) })
+                    .fill(if is_sel {
+                        c.accent
+                    } else {
+                        weft::Color::TRANSPARENT
+                    })
+                    .hover_fill(if is_sel { c.accent_hover } else { hover(t) })
                     .animate(quick(t))
                     .center()
                     .child(
@@ -479,8 +483,8 @@ impl<S: 'static> DatePicker<S> {
             .fill(c.raised)
             .border(1.0, if self.model.open { c.accent } else { c.line })
             .hover_border(c.line_strong)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
+            .hover_fill(crate::look::hover_surface(t, c.raised))
+            .pressed_fill(crate::look::held_surface(t, c.raised))
             .pressed_scale(0.99)
             .animate(quick(t))
             .child(icon(Builtin::Calendar).size(14.0).color(c.text_muted).el())

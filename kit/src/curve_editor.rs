@@ -9,7 +9,7 @@ use weft::{
     el, path, row, text,
 };
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::look::{Handler, held_surface, hover_surface, pressable, quick};
 
 /// Cubic-Bézier easing parameters `(x1, y1, x2, y2)` from `(0, 0)` to `(1, 1)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -303,8 +303,16 @@ impl<S: 'static> CurveEditor<S> {
                 .radius(4.0)
                 .fill(if active { c.accent } else { c.sunken })
                 .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active { c.accent_hover } else { hover(t) })
-                .pressed_fill(held(t))
+                .hover_fill(if active {
+                    c.accent_hover
+                } else {
+                    hover_surface(t, c.sunken)
+                })
+                .pressed_fill(if active {
+                    c.accent_hover
+                } else {
+                    held_surface(t, c.sunken)
+                })
                 .animate(quick(t))
                 .child(
                     text(name)

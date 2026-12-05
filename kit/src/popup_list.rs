@@ -187,9 +187,13 @@ impl<S: 'static> PopupList<S> {
                     .fill(if is_active {
                         selected_fill(t)
                     } else {
-                        c.overlay
+                        weft::Color::TRANSPARENT
                     })
-                    .hover_fill(hover(t))
+                    .hover_fill(if is_active {
+                        crate::look::hover_selected(t)
+                    } else {
+                        hover(t)
+                    })
                     .pressed_fill(held(t))
                     .animate(quick(t));
 

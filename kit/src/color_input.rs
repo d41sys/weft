@@ -9,7 +9,9 @@ use weft::{
 };
 
 use crate::color_picker::{ColorPicker, Hsv};
-use crate::look::{Handler, held, hover, popover_enter, popover_exit, pressable, quick};
+use crate::look::{
+    Handler, held_surface, hover_surface, popover_enter, popover_exit, pressable, quick,
+};
 
 /// Display & parse format for [`ColorInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -228,8 +230,8 @@ impl<S: 'static> ColorInput<S> {
             .center()
             .radius(t.radii.small)
             .fill(c.sunken)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
+            .hover_fill(hover_surface(t, c.sunken))
+            .pressed_fill(held_surface(t, c.sunken))
             .border(1.0, c.line)
             .animate(quick(t))
             .child(

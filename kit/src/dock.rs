@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
-use crate::look::{Action, held, hover, pressable, quick, selected_fill, slip_spring};
+use crate::look::{Action, held_surface, hover_surface, pressable, quick, slip_spring};
 
 /// One icon tile or separator inside a [`Dock`].
 pub struct DockItem<S> {
@@ -114,6 +114,11 @@ impl<S: 'static> Dock<S> {
                 continue;
             };
 
+            let tile_bg = if item.active {
+                hover_surface(t, c.sunken)
+            } else {
+                c.sunken
+            };
             let mut tile = el()
                 .key(format!("{}:{}", self.key, item.id))
                 .role(Role::Button)
@@ -122,13 +127,9 @@ impl<S: 'static> Dock<S> {
                 .shrink(0.0)
                 .center()
                 .radius(t.radii.medium + 2.0)
-                .fill(if item.active {
-                    selected_fill(t)
-                } else {
-                    c.sunken
-                })
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
+                .fill(tile_bg)
+                .hover_fill(hover_surface(t, tile_bg))
+                .pressed_fill(held_surface(t, tile_bg))
                 .border(1.0, if item.active { c.line_strong } else { c.line })
                 .hover_border(c.line_strong)
                 .pressed_scale(0.90)

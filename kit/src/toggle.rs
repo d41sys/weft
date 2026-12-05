@@ -155,7 +155,11 @@ impl<S: 'static> Toggle<S> {
             )
             .radius(t.radii.small)
             .fill(fill)
-            .hover_fill(if on { selected_fill(t) } else { hover(t) })
+            .hover_fill(if on {
+                crate::look::hover_selected(t)
+            } else {
+                hover(t)
+            })
             .pressed_fill(held(t))
             .pressed_scale(0.97)
             .animate(quick(t));
@@ -341,7 +345,11 @@ impl<S: 'static> ToggleGroup<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if on { selected_fill(t) } else { hover(t) })
+                .hover_fill(if on {
+                    crate::look::hover_selected(t)
+                } else {
+                    hover(t)
+                })
                 .pressed_fill(held(t))
                 .animate(quick(t));
 

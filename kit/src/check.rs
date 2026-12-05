@@ -7,7 +7,9 @@ use weft::motion::Transition;
 use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, held, hover, pop_spring, pressable, quick, snappy, switch_spring};
+use crate::look::{
+    Handler, held_surface, hover_surface, pop_spring, pressable, quick, snappy, switch_spring,
+};
 
 /// What a checkbox shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -132,8 +134,16 @@ impl<S: 'static> Checkbox<S> {
             .radius(4.0)
             .fill(fill)
             .border(1.0, edge)
-            .hover_fill(if filled { c.accent_hover } else { hover(t) })
-            .pressed_fill(held(t))
+            .hover_fill(if filled {
+                c.accent_hover
+            } else {
+                hover_surface(t, c.raised)
+            })
+            .pressed_fill(if filled {
+                c.accent_hover
+            } else {
+                held_surface(t, c.raised)
+            })
             .pressed_scale(0.92)
             .animate(snappy(t))
             .center()
@@ -412,8 +422,8 @@ impl<S: 'static> RadioGroup<S> {
                         c.line_strong
                     },
                 )
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
+                .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
                 .pressed_scale(0.92)
                 .animate(snappy(t))
                 .center()

@@ -394,7 +394,11 @@ fn build_pane<S: 'static>(
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if is_on { selected_fill(t) } else { hover(t) })
+                .hover_fill(if is_on {
+                    crate::look::hover_selected(t)
+                } else {
+                    hover(t)
+                })
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(box_el)

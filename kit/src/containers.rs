@@ -650,7 +650,7 @@ impl<S: 'static> List<S> {
                     c.raised
                 })
                 .hover_fill(if item.selected {
-                    selected_fill(t)
+                    crate::look::hover_selected(t)
                 } else {
                     hover(t)
                 })
