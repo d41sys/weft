@@ -132,7 +132,7 @@ impl<S: 'static> TabGroups<S> {
         let c = &t.colors;
         let mut strip = row()
             .w_full()
-            .align(Align::Center)
+            .align(Align::End)
             .gap(4.0)
             .scroll_x()
             .hide_bar_x();
@@ -162,14 +162,14 @@ impl<S: 'static> TabGroups<S> {
                         .role(Role::Button)
                         .label(format!("Toggle group {}", spec.label))
                         .expanded(!spec.collapsed)
-                        .h(26.0)
+                        .h(28.0)
                         .shrink(0.0)
                         .align(Align::Center)
                         .gap(5.0)
                         .pad_xy(8.0, 0.0)
                         .margin_edges(weft::Edges {
                             top: 0.0,
-                            right: 2.0,
+                            right: 0.0,
                             bottom: 4.0,
                             left: 0.0,
                         })
