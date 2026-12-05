@@ -4,35 +4,35 @@ generic @0,0,1100,1000
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
   generic @21,79,182,1
-  listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
-   text @33,94,117.03,16 t="Buttons and menus"
-  listitem #nav-controls @21,120,182,32 lb="Form controls" tab
-   text @33,128,83.97,16 t="Form controls"
-  listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
-   text @33,162,110.94,16 t="Pickers and inputs"
-  listitem #nav-display @21,188,182,32 lb="Display" tab
-   text @33,196,44.13,16 t="Display"
-  listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
-   text @33,230,59.16,16 t="Feedback"
-  listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
-   text @33,264,123.31,16 t="Containers and shell"
-  listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
-   text @33,298,99.89,16 t="Charts and code"
-  listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
-   text @33,332,120.36,16 t="Blocks and patterns"
-  listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
-   text @33,366,79.29,16 t="Rune & icons"
-  listitem #nav-workspace @21,392,182,32 lb="Workspace & viz" tab
-   text @33,400,100.68,16 t="Workspace & viz"
-  listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
-   text @33,434,72.22,16 t="Editor & pro"
-  listitem #nav-chat @21,460,182,32 lb="Chat" tab
-   text @33,468,29.29,16 t="Chat"
-  listitem #nav-media @21,494,182,32 lb="Video and sound" tab
-   text @33,502,101.62,16 t="Video and sound"
-  listitem #nav-data @21,528,182,32 lb="Data" tab
-   text @33,536,28.21,16 t="Data"
-  generic @21,562,182,198
+  generic @21,86,182,674 sc=0,0,0,0 end
+   listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
+    text @33,94,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,120,182,32 lb="Form controls" tab
+    text @33,128,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
+    text @33,162,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,188,182,32 lb="Display" tab
+    text @33,196,44.13,16 t="Display"
+   listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
+    text @33,230,59.16,16 t="Feedback"
+   listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
+    text @33,264,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
+    text @33,298,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
+    text @33,332,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
+    text @33,366,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,392,182,32 lb="Workspace & viz" tab
+    text @33,400,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
+    text @33,434,72.22,16 t="Editor & pro"
+   listitem #nav-chat @21,460,182,32 lb="Chat" tab
+    text @33,468,29.29,16 t="Chat"
+   listitem #nav-media @21,494,182,32 lb="Video and sound" tab
+    text @33,502,101.62,16 t="Video and sound"
+   listitem #nav-data @21,528,182,32 lb="Data" tab
+    text @33,536,28.21,16 t="Data"
   generic @21,766,182,1
   generic @21,773,182,206
    generic @25,777,174,45
@@ -91,106 +91,106 @@ generic @0,0,1100,1000
   generic @232,20,848,50
    heading @232,20,848,30 t="Chat"
    text @232,54,848,16 t="A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
-  generic @232,86,560,568
-   generic #chat-findbar @232,86,560,54
-    textbox #chat-find @241,96,249.18,34 lb="Find in conversation" v="cafe" ph="Find in conversation" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
-    text #chat-find-count @498.18,105,41.53,16 t="1 of 30"
-    button #chat-find-prev @547.71,95,87.54,36 lb="Previous" tab
-     text @564.71,105,53.54,16 t="Previous"
-    button #chat-find-next @643.26,95,62.81,36 lb="Next" tab
-     text @660.26,105,28.81,16 t="Next"
-    button #chat-find-close @714.07,95,68.93,36 lb="Close" tab
-     text @731.07,105,34.93,16 t="Close"
-   generic @232,152,560,400
-    generic #chat-scroll @233,153,558,398 sc=0,0,0,4564
-     list #chat-list @233,153,554.26,4962 ls=80,0,19
-      generic #m0 @233,153,554.26,50 i=0
-       text @245,161,530.26,16 t="Ada"
-       text #body-0 @245,177,530.26,18 t="Can you send the résumé before Friday?"
-        text @747.05,179,28.21,16 t="9:00"
-      generic #m1 @233,203,554.26,66 i=1
-       text @245,211,530.26,16 t="Abel"
-       text #body-1 @245,227,530.26,34 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters." found=[[17,21,"current"]]
-        text @748.09,245,27.17,16 t="9:07"
-      generic #m2 @233,269,554.26,50 i=2
-       text @245,277,530.26,16 t="Zed"
-       text #body-2 @245,293,530.26,18 t="The new build is green, ship it."
-        text @749.03,295,26.23,16 t="9:14"
-      generic #m3 @233,319,554.26,68 i=3
-       text @245,327,530.26,16 t="Ada"
-       text #body-3 @245,343,530.26,36 t="Thanks! I merged it and left a few comments about the spacing under the title."
-        text @749.49,363,25.77,16 t="9:21"
-      generic #m4 @233,387,554.26,50 i=4
-       text @245,395,530.26,16 t="Abel"
-       text #body-4 @245,411,530.26,18 t="Reviewing the design notes now."
-        text @747.21,413,28.04,16 t="9:28"
-      generic #m5 @233,437,554.26,50 i=5
-       text @245,445,530.26,16 t="Zed"
-       text #body-5 @245,461,530.26,18 t="Sure, I will attach the café report as well." found=[[24,28]]
-        text @747.3,463,27.96,16 t="9:35"
-      generic #m6 @233,487,554.26,50 i=6
-       text @245,495,530.26,16 t="Ada"
-       text #body-6 @245,511,530.26,18 t="Done."
-        text @747.21,513,28.04,16 t="9:42"
-      generic #m7 @233,537,554.26,68 i=7
-       text @245,545,530.26,16 t="Abel"
-       text #body-7 @245,561,530.26,36 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?" found=[[13,17]]
-        text @746.78,581,28.48,16 t="9:49"
-      generic #m8 @233,605,554.26,50 i=8
-       text @245,613,530.26,16 t="Zed"
-       text #body-8 @245,629,530.26,18 t="Sure, I will attach the café report as well." found=[[24,28]]
-        text @746.9,631,28.35,16 t="9:56"
-      generic #m9 @233,655,554.26,50 i=9
-       text @245,663,530.26,16 t="Ada"
-       text #body-9 @245,679,530.26,18 t="Done."
-        text @747.09,681,28.17,16 t="9:03"
-      generic #m10 @233,705,554.26,68 i=10
-       text @245,713,530.26,16 t="Abel"
-       text #body-10 @245,729,530.26,36 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?" found=[[13,17]]
-        text @749.21,749,26.05,16 t="9:10"
-      generic #m11 @233,773,554.26,50 i=11
-       text @245,781,530.26,16 t="Zed"
-       text #body-11 @245,797,530.26,18 t="Can you send the résumé before Friday?"
-        text @750,799,25.26,16 t="9:17"
-      generic #m12 @233,823,554.26,66 i=12
-       text @245,831,530.26,16 t="Ada"
-       text #body-12 @245,847,530.26,34 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters." found=[[17,21]]
-        text @741.48,865,33.78,16 t="10:24"
-      generic #m13 @233,889,554.26,50 i=13
-       text @245,897,530.26,16 t="Abel"
-       text #body-13 @245,913,530.26,18 t="The new build is green, ship it."
-        text @743.44,915,31.81,16 t="10:31"
-      generic #m14 @233,939,554.26,68 i=14
-       text @245,947,530.26,16 t="Zed"
-       text #body-14 @245,963,530.26,36 t="Thanks! I merged it and left a few comments about the spacing under the title."
-        text @741.17,983,34.09,16 t="10:38"
-      generic #m15 @233,1007,554.26,50 i=15
-       text @245,1015,530.26,16 t="Ada"
-       text #body-15 @245,1031,530.26,18 t="Reviewing the design notes now."
-        text @741.16,1033,34.1,16 t="10:45"
-      generic #m16 @233,1057,554.26,50 i=16
-       text @245,1065,530.26,16 t="Abel"
-       text #body-16 @245,1081,530.26,18 t="The new build is green, ship it."
-        text @741.47,1083,33.79,16 t="10:52"
-      generic #m17 @233,1107,554.26,68 i=17
-       text @245,1115,530.26,16 t="Zed"
-       text #body-17 @245,1131,530.26,36 t="Thanks! I merged it and left a few comments about the spacing under the title."
-        text @741.04,1151,34.22,16 t="10:59"
-      generic #m18 @233,1175,554.26,50 i=18
-       text @245,1183,530.26,16 t="Ada"
-       text #body-18 @245,1199,530.26,18 t="Reviewing the design notes now."
-        text @741.1,1201,34.16,16 t="10:06"
-      generic #m19 @233,1225,554.26,50 i=19
-       text @245,1233,530.26,16 t="Abel"
-       text #body-19 @245,1249,530.26,18 t="Sure, I will attach the café report as well." found=[[24,28]]
-        text @743.38,1251,31.88,16 t="10:13"
-   group #composer @232,564,560,42 lb="Message"
-    generic @233,565,558,40
-     textbox #composer:field @239,573,508,26 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
-     button #composer:send @755,571,28,28 lb="Send" dis
-      image @762,578,14,14 deco dis
-   generic @232,618,560,36
-    button #chat-attach @232,618,108.05,36 lb="Attach a file" tab
-     text @249,628,74.05,16 t="Attach a file"
-    text #chat-readout @352.05,628,154.78,16 t="80 messages, 0 files sent"
+  generic @232,86,760,592
+   generic #chat-findbar @232,86,760,54
+    textbox #chat-find @241,96,449.18,34 lb="Find in conversation" v="cafe" ph="Find in conversation" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+    text #chat-find-count @698.18,105,41.53,16 t="1 of 30"
+    button #chat-find-prev @747.71,95,87.54,36 lb="Previous" tab
+     text @764.71,105,53.54,16 t="Previous"
+    button #chat-find-next @843.26,95,62.81,36 lb="Next" tab
+     text @860.26,105,28.81,16 t="Next"
+    button #chat-find-close @914.07,95,68.93,36 lb="Close" tab
+     text @931.07,105,34.93,16 t="Close"
+   generic @232,152,760,424
+    generic #chat-scroll @233,153,758,422 sc=0,0,0,4426
+     list #chat-list @233,157,680.95,4840 ls=80,0,19
+      generic #m0 @233,157,680.95,50 i=0
+       text @245,165,656.95,16 t="Ada"
+       text #body-0 @245,181,656.95,18 t="Can you send the résumé before Friday?"
+        text @873.75,183,28.21,16 t="9:00"
+      generic #m1 @233,207,680.95,50 i=1
+       text @245,215,656.95,16 t="Abel"
+       text #body-1 @245,231,656.95,18 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters." found=[[17,21,"current"]]
+        text @874.79,233,27.17,16 t="9:07"
+      generic #m2 @233,257,680.95,50 i=2
+       text @245,265,656.95,16 t="Zed"
+       text #body-2 @245,281,656.95,18 t="The new build is green, ship it."
+        text @875.73,283,26.23,16 t="9:14"
+      generic #m3 @233,307,680.95,50 i=3
+       text @245,315,656.95,16 t="Ada"
+       text #body-3 @245,331,656.95,18 t="Thanks! I merged it and left a few comments about the spacing under the title."
+        text @876.18,333,25.77,16 t="9:21"
+      generic #m4 @233,357,680.95,50 i=4
+       text @245,365,656.95,16 t="Abel"
+       text #body-4 @245,381,656.95,18 t="Reviewing the design notes now."
+        text @873.91,383,28.04,16 t="9:28"
+      generic #m5 @233,407,680.95,50 i=5
+       text @245,415,656.95,16 t="Zed"
+       text #body-5 @245,431,656.95,18 t="Sure, I will attach the café report as well." found=[[24,28]]
+        text @874,433,27.96,16 t="9:35"
+      generic #m6 @233,457,680.95,50 i=6
+       text @245,465,656.95,16 t="Ada"
+       text #body-6 @245,481,656.95,18 t="Done."
+        text @873.91,483,28.04,16 t="9:42"
+      generic #m7 @233,507,680.95,50 i=7
+       text @245,515,656.95,16 t="Abel"
+       text #body-7 @245,531,656.95,18 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?" found=[[13,17]]
+        text @873.48,533,28.48,16 t="9:49"
+      generic #m8 @233,557,680.95,50 i=8
+       text @245,565,656.95,16 t="Zed"
+       text #body-8 @245,581,656.95,18 t="Sure, I will attach the café report as well." found=[[24,28]]
+        text @873.6,583,28.35,16 t="9:56"
+      generic #m9 @233,607,680.95,50 i=9
+       text @245,615,656.95,16 t="Ada"
+       text #body-9 @245,631,656.95,18 t="Done."
+        text @873.78,633,28.17,16 t="9:03"
+      generic #m10 @233,657,680.95,50 i=10
+       text @245,665,656.95,16 t="Abel"
+       text #body-10 @245,681,656.95,18 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?" found=[[13,17]]
+        text @875.9,683,26.05,16 t="9:10"
+      generic #m11 @233,707,680.95,50 i=11
+       text @245,715,656.95,16 t="Zed"
+       text #body-11 @245,731,656.95,18 t="Can you send the résumé before Friday?"
+        text @876.69,733,25.26,16 t="9:17"
+      generic #m12 @233,757,680.95,50 i=12
+       text @245,765,656.95,16 t="Ada"
+       text #body-12 @245,781,656.95,18 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters." found=[[17,21]]
+        text @868.17,783,33.78,16 t="10:24"
+      generic #m13 @233,807,680.95,50 i=13
+       text @245,815,656.95,16 t="Abel"
+       text #body-13 @245,831,656.95,18 t="The new build is green, ship it."
+        text @870.14,833,31.81,16 t="10:31"
+      generic #m14 @233,857,680.95,50 i=14
+       text @245,865,656.95,16 t="Zed"
+       text #body-14 @245,881,656.95,18 t="Thanks! I merged it and left a few comments about the spacing under the title."
+        text @867.87,883,34.09,16 t="10:38"
+      generic #m15 @233,907,680.95,50 i=15
+       text @245,915,656.95,16 t="Ada"
+       text #body-15 @245,931,656.95,18 t="Reviewing the design notes now."
+        text @867.85,933,34.1,16 t="10:45"
+      generic #m16 @233,957,680.95,50 i=16
+       text @245,965,656.95,16 t="Abel"
+       text #body-16 @245,981,656.95,18 t="The new build is green, ship it."
+        text @868.17,983,33.79,16 t="10:52"
+      generic #m17 @233,1007,680.95,50 i=17
+       text @245,1015,656.95,16 t="Zed"
+       text #body-17 @245,1031,656.95,18 t="Thanks! I merged it and left a few comments about the spacing under the title."
+        text @867.73,1033,34.22,16 t="10:59"
+      generic #m18 @233,1057,680.95,50 i=18
+       text @245,1065,656.95,16 t="Ada"
+       text #body-18 @245,1081,656.95,18 t="Reviewing the design notes now."
+        text @867.79,1083,34.16,16 t="10:06"
+      generic #m19 @233,1107,680.95,50 i=19
+       text @245,1115,656.95,16 t="Abel"
+       text #body-19 @245,1131,656.95,18 t="Sure, I will attach the café report as well." found=[[24,28]]
+        text @870.08,1133,31.88,16 t="10:13"
+   group #composer @232,588,760,42 lb="Message"
+    generic @233,589,758,40
+     textbox #composer:field @239,597,708,26 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
+     button #composer:send @955,595,28,28 lb="Send" dis
+      image @962,602,14,14 deco dis
+   generic @232,642,760,36
+    button #chat-attach @232,642,108.05,36 lb="Attach a file" tab
+     text @249,652,74.05,16 t="Attach a file"
+    text #chat-readout @352.05,652,154.78,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"

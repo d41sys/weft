@@ -4,35 +4,35 @@ generic @0,0,1100,1500
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
   generic @21,79,182,1
-  listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
-   text @33,94,117.03,16 t="Buttons and menus"
-  listitem #nav-controls @21,120,182,32 lb="Form controls" tab
-   text @33,128,83.97,16 t="Form controls"
-  listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
-   text @33,162,110.94,16 t="Pickers and inputs"
-  listitem #nav-display @21,188,182,32 lb="Display" tab
-   text @33,196,44.13,16 t="Display"
-  listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
-   text @33,230,59.16,16 t="Feedback"
-  listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
-   text @33,264,123.31,16 t="Containers and shell"
-  listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
-   text @33,298,99.89,16 t="Charts and code"
-  listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
-   text @33,332,120.36,16 t="Blocks and patterns"
-  listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
-   text @33,366,79.29,16 t="Rune & icons"
-  listitem #nav-workspace @21,392,182,32 lb="Workspace & viz" tab
-   text @33,400,100.68,16 t="Workspace & viz"
-  listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
-   text @33,434,72.22,16 t="Editor & pro"
-  listitem #nav-chat @21,460,182,32 lb="Chat" tab
-   text @33,468,28.55,16 t="Chat"
-  listitem #nav-media @21,494,182,32 lb="Video and sound" tab
-   text @33,502,101.62,16 t="Video and sound"
-  listitem #nav-data @21,528,182,32 lb="Data" tab
-   text @33,536,28.88,16 t="Data"
-  generic @21,562,182,698
+  generic @21,86,182,1174 sc=0,0,0,0 end
+   listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
+    text @33,94,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,120,182,32 lb="Form controls" tab
+    text @33,128,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
+    text @33,162,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,188,182,32 lb="Display" tab
+    text @33,196,44.13,16 t="Display"
+   listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
+    text @33,230,59.16,16 t="Feedback"
+   listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
+    text @33,264,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
+    text @33,298,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
+    text @33,332,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
+    text @33,366,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,392,182,32 lb="Workspace & viz" tab
+    text @33,400,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
+    text @33,434,72.22,16 t="Editor & pro"
+   listitem #nav-chat @21,460,182,32 lb="Chat" tab
+    text @33,468,28.55,16 t="Chat"
+   listitem #nav-media @21,494,182,32 lb="Video and sound" tab
+    text @33,502,101.62,16 t="Video and sound"
+   listitem #nav-data @21,528,182,32 lb="Data" tab
+    text @33,536,28.88,16 t="Data"
   generic @21,1266,182,1
   generic @21,1273,182,206
    generic @25,1277,174,45
@@ -569,10 +569,10 @@ generic @0,0,1100,1500
        generic @250,1889,812,1
      text #table-note @249,453,814,16 t="Nothing opened yet"
      text @249,481,814,16 t="Click a title to sort, drag its edge to resize it and the title itself to move it. Shift and Cmd or Ctrl choose more rows; F2 edits the name."
-   generic @232,530,848,314
-    generic @232,530,416,314
+   generic @232,530,848,332
+    generic @232,530,416,332
      heading @249,547,382,18 t="Tree"
-     tree #outline @249,577,382,250 lb="Outline" tab sc=0,0,0,0 end ls=7,0,6
+     tree #outline @249,577,382,268 lb="Outline" tab sc=0,0,0,0 end ls=7,0,6
       treeitem #outline:intro @249,577,382,30 lb="Introduction" i=0
        image @257,585,14,14 deco
        text @277,584,73.49,16 t="Introduction"
@@ -597,9 +597,9 @@ generic @0,0,1100,1500
       treeitem #outline:index @249,757,382,30 lb="Index" i=6
        generic @257,765,14,14
        text @277,764,32.66,16 t="Index"
-    generic @664,530,416,314
+    generic @664,530,416,332
      heading @681,547,382,18 t="File tree"
-     tree #files-tree @681,577,382,250 lb="Project files" tab sc=0,0,0,50 ls=10,0,9
+     tree #files-tree @681,577,382,268 lb="Project files" tab sc=0,0,0,32 ls=10,0,9
       treeitem #files-tree:assets @681,577,382,30 lb="assets" i=0
        image @689,585,14,14 deco
        image @709,584.5,15,15 deco
@@ -646,337 +646,337 @@ generic @0,0,1100,1500
        image @709,854.5,15,15 deco
        text @730,854,76.02,16 t="README.md"
        text @820.02,855.5,24.91,13 t="4 KB"
-   text #tree-note @232,860,848,16 t="Nothing moved yet"
-   generic @232,892,848,532
-    heading @249,909,814,18 t="Diff"
-    generic @249,939,814,468
-     generic @249,939,814,36
-      radiogroup #diff-mode @249,939,54,36 lb="Layout"
-       generic @252,942,48,30
-        generic @252,942,0,30
-        generic #diff-mode:pill @252,942,25,30
-        generic @277,942,23,30
-       radio #diff-mode:0 @252,942,24,30 lb="One column" ck tab
-        text @241.27,941,45.45,32 t="One column"
-       radio #diff-mode:1 @276,942,24,30 lb="Two columns" ck=false tab
-        text @261.81,941,52.38,32 t="Two columns"
-      text #diff-counts @319,949,39.58,16 t="+10 -2"
-      text #diff-note @374.58,949,0,16 t=""
-     list #diff @249,987,814,420 lb="Changes to cache.rs" tab sc=0,0,0,472 ls=41,0,40
-      listitem #diff:0.0 @249,987,814,20 lb="1: use std::collections::HashMap;" i=0
-       button #diff:0.0:o @249,987,33,20 lb="Comment on this line" tab
-        text @265.96,988,8.04,16 t="1"
-       button #diff:0.0:n @282,987,33,20 lb="Comment on this line" tab
-        text @298.96,988,8.04,16 t="1"
-       generic @315,987,18,20
-        text @324,988,0,16 t=""
-       text @333,987,241.08,20 t="use std::collections::HashMap;"
-      listitem #diff:1.1 @249,1007,814,20 lb="2: " i=1
-       button #diff:1.1:o @249,1007,33,20 lb="Comment on this line" tab
-        text @265.96,1008,8.04,16 t="2"
-       button #diff:1.1:n @282,1007,33,20 lb="Comment on this line" tab
-        text @298.96,1008,8.04,16 t="2"
-       generic @315,1007,18,20
-        text @324,1008,0,16 t=""
-       text @333,1007,0,20 t=" "
-      listitem #diff:2.- @249,1027,814,20 lb="Removed 3: /// A cache of the lines of a file." i=2
-       button #diff:2.-:o @249,1027,33,20 lb="Comment on this line" tab
-        text @265.96,1028,8.04,16 t="3"
-       generic @282,1027,33,20
-        text @307,1028,0,16 t=""
-       generic @315,1027,18,20
-        text @319.98,1028,8.04,16 t="-"
-       text @333,1027,281.26,20 t="/// A cache of the lines of a file."
-      listitem #diff:-.2 @249,1047,814,20 lb="Added 3: /// A cache of the lines of a file, with a limit." i=3
-       generic @249,1047,33,20
-        text @274,1048,0,16 t=""
-       button #diff:-.2:n @282,1047,33,20 lb="Comment on this line" tab
-        text @298.96,1048,8.04,16 t="3"
-       generic @315,1047,18,20
-        text @319.98,1048,8.04,16 t="+"
-       text @333,1047,393.77,20 t="/// A cache of the lines of a file, with a limit."
-      listitem #diff:3.3 @249,1067,814,20 lb="4: pub struct Cache {" i=4
-       button #diff:3.3:o @249,1067,33,20 lb="Comment on this line" tab
-        text @265.96,1068,8.04,16 t="4"
-       button #diff:3.3:n @282,1067,33,20 lb="Comment on this line" tab
-        text @298.96,1068,8.04,16 t="4"
-       generic @315,1067,18,20
-        text @324,1068,0,16 t=""
-       text @333,1067,144.65,20 t="pub struct Cache {"
-      listitem #diff:4.4 @249,1087,814,20 lb="5:     lines: HashMap<usize, String>," i=5
-       button #diff:4.4:o @249,1087,33,20 lb="Comment on this line" tab
-        text @265.96,1088,8.04,16 t="5"
-       button #diff:4.4:n @282,1087,33,20 lb="Comment on this line" tab
-        text @298.96,1088,8.04,16 t="5"
-       generic @315,1087,18,20
-        text @324,1088,0,16 t=""
-       text @333,1087,273.23,20 t="    lines: HashMap<usize, String>,"
-      listitem #diff:5.5 @249,1107,814,20 lb="6:     hits: u32," i=6
-       button #diff:5.5:o @249,1107,33,20 lb="Comment on this line" tab
-        text @265.96,1108,8.04,16 t="6"
-       button #diff:5.5:n @282,1107,33,20 lb="Comment on this line" tab
-        text @298.96,1108,8.04,16 t="6"
-       generic @315,1107,18,20
-        text @324,1108,0,16 t=""
-       text @333,1107,112.51,20 t="    hits: u32,"
-      listitem #diff:-.6 @249,1127,814,20 lb="Added 7:     limit: usize," i=7
-       generic @249,1127,33,20
-        text @274,1128,0,16 t=""
-       button #diff:-.6:n @282,1127,33,20 lb="Comment on this line" tab
-        text @298.96,1128,8.04,16 t="7"
-       generic @315,1127,18,20
-        text @319.98,1128,8.04,16 t="+"
-       text @333,1127,136.61,20 t="    limit: usize,"
-      listitem #diff:6.7 @249,1147,814,20 lb="8: }" i=8
-       button #diff:6.7:o @249,1147,33,20 lb="Comment on this line" tab
-        text @265.96,1148,8.04,16 t="7"
-       button #diff:6.7:n @282,1147,33,20 lb="Comment on this line" tab
-        text @298.96,1148,8.04,16 t="8"
-       generic @315,1147,18,20
-        text @324,1148,0,16 t=""
-       text @333,1147,8.04,20 t="}"
-      listitem #diff:7.8 @249,1167,814,20 lb="9: " i=9
-       button #diff:7.8:o @249,1167,33,20 lb="Comment on this line" tab
-        text @265.96,1168,8.04,16 t="8"
-       button #diff:7.8:n @282,1167,33,20 lb="Comment on this line" tab
-        text @298.96,1168,8.04,16 t="9"
-       generic @315,1167,18,20
-        text @324,1168,0,16 t=""
-       text @333,1167,0,20 t=" "
-      listitem #diff:8.9 @249,1187,814,20 lb="10: impl Cache {" i=10
-       button #diff:8.9:o @249,1187,33,20 lb="Comment on this line" tab
-        text @265.96,1188,8.04,16 t="9"
-       button #diff:8.9:n @282,1187,33,20 lb="Comment on this line" tab
-        text @290.93,1188,16.07,16 t="10"
-       generic @315,1187,18,20
-        text @324,1188,0,16 t=""
-       text @333,1187,96.43,20 t="impl Cache {"
-      listitem #diff:9.- @249,1207,814,20 lb="Removed 10:     pub fn new() -> Cache {" i=11
-       button #diff:9.-:o @249,1207,33,20 lb="Comment on this line" tab
-        text @257.93,1208,16.07,16 t="10"
-       generic @282,1207,33,20
-        text @307,1208,0,16 t=""
-       generic @315,1207,18,20
-        text @319.98,1208,8.04,16 t="-"
-       text @333,1207,216.98,20 t="    pub fn new() -> Cache {"
-      listitem #diff:-.10 @249,1227,814,20 lb="Added 11:     pub fn new(limit: usize) -> Cache {" i=12
-       generic @249,1227,33,20
-        text @274,1228,0,16 t=""
-       button #diff:-.10:n @282,1227,33,20 lb="Comment on this line" tab
-        text @290.93,1228,16.07,16 t="11"
-       generic @315,1227,18,20
-        text @319.98,1228,8.04,16 t="+"
-       text @333,1227,313.41,20 t="    pub fn new(limit: usize) -> Cache {"
-      listitem #diff:10.11 @249,1247,814,20 lb="12:         Cache {" i=13
-       button #diff:10.11:o @249,1247,33,20 lb="Comment on this line" tab
-        text @257.93,1248,16.07,16 t="11"
-       button #diff:10.11:n @282,1247,33,20 lb="Comment on this line" tab
-        text @290.93,1248,16.07,16 t="12"
-       generic @315,1247,18,20
-        text @324,1248,0,16 t=""
-       text @333,1247,120.54,20 t="        Cache {"
-      listitem #diff:11.12 @249,1267,814,20 lb="13:             lines: HashMap::new()," i=14
-       button #diff:11.12:o @249,1267,33,20 lb="Comment on this line" tab
-        text @257.93,1268,16.07,16 t="12"
-       button #diff:11.12:n @282,1267,33,20 lb="Comment on this line" tab
-        text @290.93,1268,16.07,16 t="13"
-       generic @315,1267,18,20
-        text @324,1268,0,16 t=""
-       text @333,1267,273.23,20 t="            lines: HashMap::new(),"
-      listitem #diff:12.13 @249,1287,814,20 lb="14:             hits: 0," i=15
-       button #diff:12.13:o @249,1287,33,20 lb="Comment on this line" tab
-        text @257.93,1288,16.07,16 t="13"
-       button #diff:12.13:n @282,1287,33,20 lb="Comment on this line" tab
-        text @290.93,1288,16.07,16 t="14"
-       generic @315,1287,18,20
-        text @324,1288,0,16 t=""
-       text @333,1287,160.72,20 t="            hits: 0,"
-      listitem #diff:note1 @249,1307,814,80 lb="Mara: Should a cache with a limit of 0 hold nothing?" i=16
-       generic @249,1307,814,80
-        generic @249,1307,814,80
-         generic #diff:note1:card @333,1315,560,64
-          text @346,1328,534,16 t="Mara"
-          text @346,1348,534,18 t="Should a cache with a limit of 0 hold nothing?"
-      listitem #diff:-.14 @249,1387,814,20 lb="Added 15:             limit," i=17
-       generic @249,1387,33,20
-        text @274,1388,0,16 t=""
-       button #diff:-.14:n @282,1387,33,20 lb="Comment on this line" tab
-        text @290.93,1388,16.07,16 t="15"
-       generic @315,1387,18,20
-        text @319.98,1388,8.04,16 t="+"
-       text @333,1387,144.65,20 t="            limit,"
-      listitem #diff:13.15 @249,1407,814,20 lb="16:         }" i=18
-       button #diff:13.15:o @249,1407,33,20 lb="Comment on this line" tab
-        text @257.93,1408,16.07,16 t="14"
-       button #diff:13.15:n @282,1407,33,20 lb="Comment on this line" tab
-        text @290.93,1408,16.07,16 t="16"
-       generic @315,1407,18,20
-        text @324,1408,0,16 t=""
-       text @333,1407,72.33,20 t="        }"
-      listitem #diff:14.16 @249,1427,814,20 lb="17:     }" i=19
-       button #diff:14.16:o @249,1427,33,20 lb="Comment on this line" tab
-        text @257.93,1428,16.07,16 t="15"
-       button #diff:14.16:n @282,1427,33,20 lb="Comment on this line" tab
-        text @290.93,1428,16.07,16 t="17"
-       generic @315,1427,18,20
-        text @324,1428,0,16 t=""
-       text @333,1427,40.18,20 t="    }"
-      listitem #diff:15.17 @249,1447,814,20 lb="18: " i=20
-       button #diff:15.17:o @249,1447,33,20 lb="Comment on this line" tab
-        text @257.93,1448,16.07,16 t="16"
-       button #diff:15.17:n @282,1447,33,20 lb="Comment on this line" tab
-        text @290.93,1448,16.07,16 t="18"
-       generic @315,1447,18,20
-        text @324,1448,0,16 t=""
-       text @333,1447,0,20 t=" "
-      button #diff:fold20 @249,1467,814,26 lb="6 unchanged lines" i=21 tab
-       image @282,1474,12,12 deco
-       text @302,1472,110.8,16 t="6 unchanged lines"
-      listitem #diff:22.24 @249,1493,814,20 lb="25:     }" i=22
-       button #diff:22.24:o @249,1493,33,20 lb="Comment on this line" tab
-        text @257.93,1494,16.07,16 t="23"
-       button #diff:22.24:n @282,1493,33,20 lb="Comment on this line" tab
-        text @290.93,1494,16.07,16 t="25"
-       generic @315,1493,18,20
-        text @324,1494,0,16 t=""
-       text @333,1493,40.18,20 t="    }"
-      listitem #diff:23.25 @249,1513,814,20 lb="26: " i=23
-       button #diff:23.25:o @249,1513,33,20 lb="Comment on this line" tab
-        text @257.93,1514,16.07,16 t="24"
-       button #diff:23.25:n @282,1513,33,20 lb="Comment on this line" tab
-        text @290.93,1514,16.07,16 t="26"
-       generic @315,1513,18,20
-        text @324,1514,0,16 t=""
-       text @333,1513,0,20 t=" "
-      listitem #diff:24.26 @249,1533,814,20 lb="27:     pub fn put(&mut self, n: usize, line: String) {" i=24
-       button #diff:24.26:o @249,1533,33,20 lb="Comment on this line" tab
-        text @257.93,1534,16.07,16 t="25"
-       button #diff:24.26:n @282,1533,33,20 lb="Comment on this line" tab
-        text @290.93,1534,16.07,16 t="27"
-       generic @315,1533,18,20
-        text @324,1534,0,16 t=""
-       text @333,1533,409.84,20 t="    pub fn put(&mut self, n: usize, line: String) {"
-      listitem #diff:-.27 @249,1553,814,20 lb="Added 28:         if self.lines.len() >= self.limit {" i=25
-       generic @249,1553,33,20
-        text @274,1554,0,16 t=""
-       button #diff:-.27:n @282,1553,33,20 lb="Comment on this line" tab
-        text @290.93,1554,16.07,16 t="28"
-       generic @315,1553,18,20
-        text @319.98,1554,8.04,16 t="+"
-       text @333,1553,345.55,20 t="        if self.lines.len() >= self.limit {"
-      listitem #diff:-.28 @249,1573,814,20 lb="Added 29:             self.lines.clear();" i=26
-       generic @249,1573,33,20
-        text @274,1574,0,16 t=""
-       button #diff:-.28:n @282,1573,33,20 lb="Comment on this line" tab
-        text @290.93,1574,16.07,16 t="29"
-       generic @315,1573,18,20
-        text @319.98,1574,8.04,16 t="+"
-       text @333,1573,249.12,20 t="            self.lines.clear();"
-      listitem #diff:-.29 @249,1593,814,20 lb="Added 30:         }" i=27
-       generic @249,1593,33,20
-        text @274,1594,0,16 t=""
-       button #diff:-.29:n @282,1593,33,20 lb="Comment on this line" tab
-        text @290.93,1594,16.07,16 t="30"
-       generic @315,1593,18,20
-        text @319.98,1594,8.04,16 t="+"
-       text @333,1593,72.33,20 t="        }"
-      listitem #diff:25.30 @249,1613,814,20 lb="31:         self.lines.insert(n, line);" i=28
-       button #diff:25.30:o @249,1613,33,20 lb="Comment on this line" tab
-        text @257.93,1614,16.07,16 t="26"
-       button #diff:25.30:n @282,1613,33,20 lb="Comment on this line" tab
-        text @290.93,1614,16.07,16 t="31"
-       generic @315,1613,18,20
-        text @324,1614,0,16 t=""
-       text @333,1613,281.26,20 t="        self.lines.insert(n, line);"
-      listitem #diff:26.31 @249,1633,814,20 lb="32:     }" i=29
-       button #diff:26.31:o @249,1633,33,20 lb="Comment on this line" tab
-        text @257.93,1634,16.07,16 t="27"
-       button #diff:26.31:n @282,1633,33,20 lb="Comment on this line" tab
-        text @290.93,1634,16.07,16 t="32"
-       generic @315,1633,18,20
-        text @324,1634,0,16 t=""
-       text @333,1633,40.18,20 t="    }"
-      listitem #diff:27.32 @249,1653,814,20 lb="33: " i=30
-       button #diff:27.32:o @249,1653,33,20 lb="Comment on this line" tab
-        text @257.93,1654,16.07,16 t="28"
-       button #diff:27.32:n @282,1653,33,20 lb="Comment on this line" tab
-        text @290.93,1654,16.07,16 t="33"
-       generic @315,1653,18,20
-        text @324,1654,0,16 t=""
-       text @333,1653,0,20 t=" "
-      button #diff:fold35 @249,1673,814,26 lb="7 unchanged lines" i=31 tab
-       image @282,1680,12,12 deco
-       text @302,1678,109.92,16 t="7 unchanged lines"
-      listitem #diff:35.40 @249,1699,814,20 lb="41:     }" i=32
-       button #diff:35.40:o @249,1699,33,20 lb="Comment on this line" tab
-        text @257.93,1700,16.07,16 t="36"
-       button #diff:35.40:n @282,1699,33,20 lb="Comment on this line" tab
-        text @290.93,1700,16.07,16 t="41"
-       generic @315,1699,18,20
-        text @324,1700,0,16 t=""
-       text @333,1699,40.18,20 t="    }"
-      listitem #diff:36.41 @249,1719,814,20 lb="42: " i=33
-       button #diff:36.41:o @249,1719,33,20 lb="Comment on this line" tab
-        text @257.93,1720,16.07,16 t="37"
-       button #diff:36.41:n @282,1719,33,20 lb="Comment on this line" tab
-        text @290.93,1720,16.07,16 t="42"
-       generic @315,1719,18,20
-        text @324,1720,0,16 t=""
-       text @333,1719,0,20 t=" "
-      listitem #diff:37.42 @249,1739,814,20 lb="43:     pub fn ratio(&self, asked: u32) -> f32 {" i=34
-       button #diff:37.42:o @249,1739,33,20 lb="Comment on this line" tab
-        text @257.93,1740,16.07,16 t="38"
-       button #diff:37.42:n @282,1739,33,20 lb="Comment on this line" tab
-        text @290.93,1740,16.07,16 t="43"
-       generic @315,1739,18,20
-        text @324,1740,0,16 t=""
-       text @333,1739,353.59,20 t="    pub fn ratio(&self, asked: u32) -> f32 {"
-      listitem #diff:-.43 @249,1759,814,20 lb="Added 44:         if asked == 0 {" i=35
-       generic @249,1759,33,20
-        text @274,1760,0,16 t=""
-       button #diff:-.43:n @282,1759,33,20 lb="Comment on this line" tab
-        text @290.93,1760,16.07,16 t="44"
-       generic @315,1759,18,20
-        text @319.98,1760,8.04,16 t="+"
-       text @333,1759,184.83,20 t="        if asked == 0 {"
-      listitem #diff:-.44 @249,1779,814,20 lb="Added 45:             return 0.0;" i=36
-       generic @249,1779,33,20
-        text @274,1780,0,16 t=""
-       button #diff:-.44:n @282,1779,33,20 lb="Comment on this line" tab
-        text @290.93,1780,16.07,16 t="45"
-       generic @315,1779,18,20
-        text @319.98,1780,8.04,16 t="+"
-       text @333,1779,184.83,20 t="            return 0.0;"
-      listitem #diff:-.45 @249,1799,814,20 lb="Added 46:         }" i=37
-       generic @249,1799,33,20
-        text @274,1800,0,16 t=""
-       button #diff:-.45:n @282,1799,33,20 lb="Comment on this line" tab
-        text @290.93,1800,16.07,16 t="46"
-       generic @315,1799,18,20
-        text @319.98,1800,8.04,16 t="+"
-       text @333,1799,72.33,20 t="        }"
-      listitem #diff:38.46 @249,1819,814,20 lb="47:         self.hits as f32 / asked as f32" i=38
-       button #diff:38.46:o @249,1819,33,20 lb="Comment on this line" tab
-        text @257.93,1820,16.07,16 t="39"
-       button #diff:38.46:n @282,1819,33,20 lb="Comment on this line" tab
-        text @290.93,1820,16.07,16 t="47"
-       generic @315,1819,18,20
-        text @324,1820,0,16 t=""
-       text @333,1819,313.41,20 t="        self.hits as f32 / asked as f32"
-      listitem #diff:39.47 @249,1839,814,20 lb="48:     }" i=39
-       button #diff:39.47:o @249,1839,33,20 lb="Comment on this line" tab
-        text @257.93,1840,16.07,16 t="40"
-       button #diff:39.47:n @282,1839,33,20 lb="Comment on this line" tab
-        text @290.93,1840,16.07,16 t="48"
-       generic @315,1839,18,20
-        text @324,1840,0,16 t=""
-       text @333,1839,40.18,20 t="    }"
-      listitem #diff:40.48 @249,1859,814,20 lb="49: }" i=40
-       button #diff:40.48:o @249,1859,33,20 lb="Comment on this line" tab
-        text @257.93,1860,16.07,16 t="41"
-       button #diff:40.48:n @282,1859,33,20 lb="Comment on this line" tab
-        text @290.93,1860,16.07,16 t="49"
-       generic @315,1859,18,20
-        text @324,1860,0,16 t=""
-       text @333,1859,8.04,20 t="}"
+   text #tree-note @232,878,848,16 t="Nothing moved yet"
+   generic @232,910,848,532
+    heading @249,927,814,18 t="Diff"
+    generic @249,957,814,468
+     generic @249,957,814,36
+      radiogroup #diff-mode @249,957,233.6,36 lb="Layout"
+       generic @252,960,227.6,30
+        generic @252,960,0,30
+        generic #diff-mode:pill @252,960,114.8,30
+        generic @366.8,960,112.8,30
+       radio #diff-mode:0 @252,960,113.8,30 lb="One column" ck tab
+        text @271.82,967,74.15,16 t="One column"
+       radio #diff-mode:1 @365.8,960,113.8,30 lb="Two columns" ck=false tab
+        text @382.06,967,81.28,16 t="Two columns"
+      text #diff-counts @498.6,967,39.58,16 t="+10 -2"
+      text #diff-note @554.18,967,0,16 t=""
+     list #diff @249,1005,814,420 lb="Changes to cache.rs" tab sc=0,0,0,472 ls=41,0,40
+      listitem #diff:0.0 @249,1005,814,20 lb="1: use std::collections::HashMap;" i=0
+       button #diff:0.0:o @249,1005,33,20 lb="Comment on this line" tab
+        text @265.96,1006,8.04,16 t="1"
+       button #diff:0.0:n @282,1005,33,20 lb="Comment on this line" tab
+        text @298.96,1006,8.04,16 t="1"
+       generic @315,1005,18,20
+        text @324,1006,0,16 t=""
+       text @333,1005,241.08,20 t="use std::collections::HashMap;"
+      listitem #diff:1.1 @249,1025,814,20 lb="2: " i=1
+       button #diff:1.1:o @249,1025,33,20 lb="Comment on this line" tab
+        text @265.96,1026,8.04,16 t="2"
+       button #diff:1.1:n @282,1025,33,20 lb="Comment on this line" tab
+        text @298.96,1026,8.04,16 t="2"
+       generic @315,1025,18,20
+        text @324,1026,0,16 t=""
+       text @333,1025,0,20 t=" "
+      listitem #diff:2.- @249,1045,814,20 lb="Removed 3: /// A cache of the lines of a file." i=2
+       button #diff:2.-:o @249,1045,33,20 lb="Comment on this line" tab
+        text @265.96,1046,8.04,16 t="3"
+       generic @282,1045,33,20
+        text @307,1046,0,16 t=""
+       generic @315,1045,18,20
+        text @319.98,1046,8.04,16 t="-"
+       text @333,1045,281.26,20 t="/// A cache of the lines of a file."
+      listitem #diff:-.2 @249,1065,814,20 lb="Added 3: /// A cache of the lines of a file, with a limit." i=3
+       generic @249,1065,33,20
+        text @274,1066,0,16 t=""
+       button #diff:-.2:n @282,1065,33,20 lb="Comment on this line" tab
+        text @298.96,1066,8.04,16 t="3"
+       generic @315,1065,18,20
+        text @319.98,1066,8.04,16 t="+"
+       text @333,1065,393.77,20 t="/// A cache of the lines of a file, with a limit."
+      listitem #diff:3.3 @249,1085,814,20 lb="4: pub struct Cache {" i=4
+       button #diff:3.3:o @249,1085,33,20 lb="Comment on this line" tab
+        text @265.96,1086,8.04,16 t="4"
+       button #diff:3.3:n @282,1085,33,20 lb="Comment on this line" tab
+        text @298.96,1086,8.04,16 t="4"
+       generic @315,1085,18,20
+        text @324,1086,0,16 t=""
+       text @333,1085,144.65,20 t="pub struct Cache {"
+      listitem #diff:4.4 @249,1105,814,20 lb="5:     lines: HashMap<usize, String>," i=5
+       button #diff:4.4:o @249,1105,33,20 lb="Comment on this line" tab
+        text @265.96,1106,8.04,16 t="5"
+       button #diff:4.4:n @282,1105,33,20 lb="Comment on this line" tab
+        text @298.96,1106,8.04,16 t="5"
+       generic @315,1105,18,20
+        text @324,1106,0,16 t=""
+       text @333,1105,273.23,20 t="    lines: HashMap<usize, String>,"
+      listitem #diff:5.5 @249,1125,814,20 lb="6:     hits: u32," i=6
+       button #diff:5.5:o @249,1125,33,20 lb="Comment on this line" tab
+        text @265.96,1126,8.04,16 t="6"
+       button #diff:5.5:n @282,1125,33,20 lb="Comment on this line" tab
+        text @298.96,1126,8.04,16 t="6"
+       generic @315,1125,18,20
+        text @324,1126,0,16 t=""
+       text @333,1125,112.51,20 t="    hits: u32,"
+      listitem #diff:-.6 @249,1145,814,20 lb="Added 7:     limit: usize," i=7
+       generic @249,1145,33,20
+        text @274,1146,0,16 t=""
+       button #diff:-.6:n @282,1145,33,20 lb="Comment on this line" tab
+        text @298.96,1146,8.04,16 t="7"
+       generic @315,1145,18,20
+        text @319.98,1146,8.04,16 t="+"
+       text @333,1145,136.61,20 t="    limit: usize,"
+      listitem #diff:6.7 @249,1165,814,20 lb="8: }" i=8
+       button #diff:6.7:o @249,1165,33,20 lb="Comment on this line" tab
+        text @265.96,1166,8.04,16 t="7"
+       button #diff:6.7:n @282,1165,33,20 lb="Comment on this line" tab
+        text @298.96,1166,8.04,16 t="8"
+       generic @315,1165,18,20
+        text @324,1166,0,16 t=""
+       text @333,1165,8.04,20 t="}"
+      listitem #diff:7.8 @249,1185,814,20 lb="9: " i=9
+       button #diff:7.8:o @249,1185,33,20 lb="Comment on this line" tab
+        text @265.96,1186,8.04,16 t="8"
+       button #diff:7.8:n @282,1185,33,20 lb="Comment on this line" tab
+        text @298.96,1186,8.04,16 t="9"
+       generic @315,1185,18,20
+        text @324,1186,0,16 t=""
+       text @333,1185,0,20 t=" "
+      listitem #diff:8.9 @249,1205,814,20 lb="10: impl Cache {" i=10
+       button #diff:8.9:o @249,1205,33,20 lb="Comment on this line" tab
+        text @265.96,1206,8.04,16 t="9"
+       button #diff:8.9:n @282,1205,33,20 lb="Comment on this line" tab
+        text @290.93,1206,16.07,16 t="10"
+       generic @315,1205,18,20
+        text @324,1206,0,16 t=""
+       text @333,1205,96.43,20 t="impl Cache {"
+      listitem #diff:9.- @249,1225,814,20 lb="Removed 10:     pub fn new() -> Cache {" i=11
+       button #diff:9.-:o @249,1225,33,20 lb="Comment on this line" tab
+        text @257.93,1226,16.07,16 t="10"
+       generic @282,1225,33,20
+        text @307,1226,0,16 t=""
+       generic @315,1225,18,20
+        text @319.98,1226,8.04,16 t="-"
+       text @333,1225,216.98,20 t="    pub fn new() -> Cache {"
+      listitem #diff:-.10 @249,1245,814,20 lb="Added 11:     pub fn new(limit: usize) -> Cache {" i=12
+       generic @249,1245,33,20
+        text @274,1246,0,16 t=""
+       button #diff:-.10:n @282,1245,33,20 lb="Comment on this line" tab
+        text @290.93,1246,16.07,16 t="11"
+       generic @315,1245,18,20
+        text @319.98,1246,8.04,16 t="+"
+       text @333,1245,313.41,20 t="    pub fn new(limit: usize) -> Cache {"
+      listitem #diff:10.11 @249,1265,814,20 lb="12:         Cache {" i=13
+       button #diff:10.11:o @249,1265,33,20 lb="Comment on this line" tab
+        text @257.93,1266,16.07,16 t="11"
+       button #diff:10.11:n @282,1265,33,20 lb="Comment on this line" tab
+        text @290.93,1266,16.07,16 t="12"
+       generic @315,1265,18,20
+        text @324,1266,0,16 t=""
+       text @333,1265,120.54,20 t="        Cache {"
+      listitem #diff:11.12 @249,1285,814,20 lb="13:             lines: HashMap::new()," i=14
+       button #diff:11.12:o @249,1285,33,20 lb="Comment on this line" tab
+        text @257.93,1286,16.07,16 t="12"
+       button #diff:11.12:n @282,1285,33,20 lb="Comment on this line" tab
+        text @290.93,1286,16.07,16 t="13"
+       generic @315,1285,18,20
+        text @324,1286,0,16 t=""
+       text @333,1285,273.23,20 t="            lines: HashMap::new(),"
+      listitem #diff:12.13 @249,1305,814,20 lb="14:             hits: 0," i=15
+       button #diff:12.13:o @249,1305,33,20 lb="Comment on this line" tab
+        text @257.93,1306,16.07,16 t="13"
+       button #diff:12.13:n @282,1305,33,20 lb="Comment on this line" tab
+        text @290.93,1306,16.07,16 t="14"
+       generic @315,1305,18,20
+        text @324,1306,0,16 t=""
+       text @333,1305,160.72,20 t="            hits: 0,"
+      listitem #diff:note1 @249,1325,814,80 lb="Mara: Should a cache with a limit of 0 hold nothing?" i=16
+       generic @249,1325,814,80
+        generic @249,1325,814,80
+         generic #diff:note1:card @333,1333,560,64
+          text @346,1346,534,16 t="Mara"
+          text @346,1366,534,18 t="Should a cache with a limit of 0 hold nothing?"
+      listitem #diff:-.14 @249,1405,814,20 lb="Added 15:             limit," i=17
+       generic @249,1405,33,20
+        text @274,1406,0,16 t=""
+       button #diff:-.14:n @282,1405,33,20 lb="Comment on this line" tab
+        text @290.93,1406,16.07,16 t="15"
+       generic @315,1405,18,20
+        text @319.98,1406,8.04,16 t="+"
+       text @333,1405,144.65,20 t="            limit,"
+      listitem #diff:13.15 @249,1425,814,20 lb="16:         }" i=18
+       button #diff:13.15:o @249,1425,33,20 lb="Comment on this line" tab
+        text @257.93,1426,16.07,16 t="14"
+       button #diff:13.15:n @282,1425,33,20 lb="Comment on this line" tab
+        text @290.93,1426,16.07,16 t="16"
+       generic @315,1425,18,20
+        text @324,1426,0,16 t=""
+       text @333,1425,72.33,20 t="        }"
+      listitem #diff:14.16 @249,1445,814,20 lb="17:     }" i=19
+       button #diff:14.16:o @249,1445,33,20 lb="Comment on this line" tab
+        text @257.93,1446,16.07,16 t="15"
+       button #diff:14.16:n @282,1445,33,20 lb="Comment on this line" tab
+        text @290.93,1446,16.07,16 t="17"
+       generic @315,1445,18,20
+        text @324,1446,0,16 t=""
+       text @333,1445,40.18,20 t="    }"
+      listitem #diff:15.17 @249,1465,814,20 lb="18: " i=20
+       button #diff:15.17:o @249,1465,33,20 lb="Comment on this line" tab
+        text @257.93,1466,16.07,16 t="16"
+       button #diff:15.17:n @282,1465,33,20 lb="Comment on this line" tab
+        text @290.93,1466,16.07,16 t="18"
+       generic @315,1465,18,20
+        text @324,1466,0,16 t=""
+       text @333,1465,0,20 t=" "
+      button #diff:fold20 @249,1485,814,26 lb="6 unchanged lines" i=21 tab
+       image @282,1492,12,12 deco
+       text @302,1490,110.8,16 t="6 unchanged lines"
+      listitem #diff:22.24 @249,1511,814,20 lb="25:     }" i=22
+       button #diff:22.24:o @249,1511,33,20 lb="Comment on this line" tab
+        text @257.93,1512,16.07,16 t="23"
+       button #diff:22.24:n @282,1511,33,20 lb="Comment on this line" tab
+        text @290.93,1512,16.07,16 t="25"
+       generic @315,1511,18,20
+        text @324,1512,0,16 t=""
+       text @333,1511,40.18,20 t="    }"
+      listitem #diff:23.25 @249,1531,814,20 lb="26: " i=23
+       button #diff:23.25:o @249,1531,33,20 lb="Comment on this line" tab
+        text @257.93,1532,16.07,16 t="24"
+       button #diff:23.25:n @282,1531,33,20 lb="Comment on this line" tab
+        text @290.93,1532,16.07,16 t="26"
+       generic @315,1531,18,20
+        text @324,1532,0,16 t=""
+       text @333,1531,0,20 t=" "
+      listitem #diff:24.26 @249,1551,814,20 lb="27:     pub fn put(&mut self, n: usize, line: String) {" i=24
+       button #diff:24.26:o @249,1551,33,20 lb="Comment on this line" tab
+        text @257.93,1552,16.07,16 t="25"
+       button #diff:24.26:n @282,1551,33,20 lb="Comment on this line" tab
+        text @290.93,1552,16.07,16 t="27"
+       generic @315,1551,18,20
+        text @324,1552,0,16 t=""
+       text @333,1551,409.84,20 t="    pub fn put(&mut self, n: usize, line: String) {"
+      listitem #diff:-.27 @249,1571,814,20 lb="Added 28:         if self.lines.len() >= self.limit {" i=25
+       generic @249,1571,33,20
+        text @274,1572,0,16 t=""
+       button #diff:-.27:n @282,1571,33,20 lb="Comment on this line" tab
+        text @290.93,1572,16.07,16 t="28"
+       generic @315,1571,18,20
+        text @319.98,1572,8.04,16 t="+"
+       text @333,1571,345.55,20 t="        if self.lines.len() >= self.limit {"
+      listitem #diff:-.28 @249,1591,814,20 lb="Added 29:             self.lines.clear();" i=26
+       generic @249,1591,33,20
+        text @274,1592,0,16 t=""
+       button #diff:-.28:n @282,1591,33,20 lb="Comment on this line" tab
+        text @290.93,1592,16.07,16 t="29"
+       generic @315,1591,18,20
+        text @319.98,1592,8.04,16 t="+"
+       text @333,1591,249.12,20 t="            self.lines.clear();"
+      listitem #diff:-.29 @249,1611,814,20 lb="Added 30:         }" i=27
+       generic @249,1611,33,20
+        text @274,1612,0,16 t=""
+       button #diff:-.29:n @282,1611,33,20 lb="Comment on this line" tab
+        text @290.93,1612,16.07,16 t="30"
+       generic @315,1611,18,20
+        text @319.98,1612,8.04,16 t="+"
+       text @333,1611,72.33,20 t="        }"
+      listitem #diff:25.30 @249,1631,814,20 lb="31:         self.lines.insert(n, line);" i=28
+       button #diff:25.30:o @249,1631,33,20 lb="Comment on this line" tab
+        text @257.93,1632,16.07,16 t="26"
+       button #diff:25.30:n @282,1631,33,20 lb="Comment on this line" tab
+        text @290.93,1632,16.07,16 t="31"
+       generic @315,1631,18,20
+        text @324,1632,0,16 t=""
+       text @333,1631,281.26,20 t="        self.lines.insert(n, line);"
+      listitem #diff:26.31 @249,1651,814,20 lb="32:     }" i=29
+       button #diff:26.31:o @249,1651,33,20 lb="Comment on this line" tab
+        text @257.93,1652,16.07,16 t="27"
+       button #diff:26.31:n @282,1651,33,20 lb="Comment on this line" tab
+        text @290.93,1652,16.07,16 t="32"
+       generic @315,1651,18,20
+        text @324,1652,0,16 t=""
+       text @333,1651,40.18,20 t="    }"
+      listitem #diff:27.32 @249,1671,814,20 lb="33: " i=30
+       button #diff:27.32:o @249,1671,33,20 lb="Comment on this line" tab
+        text @257.93,1672,16.07,16 t="28"
+       button #diff:27.32:n @282,1671,33,20 lb="Comment on this line" tab
+        text @290.93,1672,16.07,16 t="33"
+       generic @315,1671,18,20
+        text @324,1672,0,16 t=""
+       text @333,1671,0,20 t=" "
+      button #diff:fold35 @249,1691,814,26 lb="7 unchanged lines" i=31 tab
+       image @282,1698,12,12 deco
+       text @302,1696,109.92,16 t="7 unchanged lines"
+      listitem #diff:35.40 @249,1717,814,20 lb="41:     }" i=32
+       button #diff:35.40:o @249,1717,33,20 lb="Comment on this line" tab
+        text @257.93,1718,16.07,16 t="36"
+       button #diff:35.40:n @282,1717,33,20 lb="Comment on this line" tab
+        text @290.93,1718,16.07,16 t="41"
+       generic @315,1717,18,20
+        text @324,1718,0,16 t=""
+       text @333,1717,40.18,20 t="    }"
+      listitem #diff:36.41 @249,1737,814,20 lb="42: " i=33
+       button #diff:36.41:o @249,1737,33,20 lb="Comment on this line" tab
+        text @257.93,1738,16.07,16 t="37"
+       button #diff:36.41:n @282,1737,33,20 lb="Comment on this line" tab
+        text @290.93,1738,16.07,16 t="42"
+       generic @315,1737,18,20
+        text @324,1738,0,16 t=""
+       text @333,1737,0,20 t=" "
+      listitem #diff:37.42 @249,1757,814,20 lb="43:     pub fn ratio(&self, asked: u32) -> f32 {" i=34
+       button #diff:37.42:o @249,1757,33,20 lb="Comment on this line" tab
+        text @257.93,1758,16.07,16 t="38"
+       button #diff:37.42:n @282,1757,33,20 lb="Comment on this line" tab
+        text @290.93,1758,16.07,16 t="43"
+       generic @315,1757,18,20
+        text @324,1758,0,16 t=""
+       text @333,1757,353.59,20 t="    pub fn ratio(&self, asked: u32) -> f32 {"
+      listitem #diff:-.43 @249,1777,814,20 lb="Added 44:         if asked == 0 {" i=35
+       generic @249,1777,33,20
+        text @274,1778,0,16 t=""
+       button #diff:-.43:n @282,1777,33,20 lb="Comment on this line" tab
+        text @290.93,1778,16.07,16 t="44"
+       generic @315,1777,18,20
+        text @319.98,1778,8.04,16 t="+"
+       text @333,1777,184.83,20 t="        if asked == 0 {"
+      listitem #diff:-.44 @249,1797,814,20 lb="Added 45:             return 0.0;" i=36
+       generic @249,1797,33,20
+        text @274,1798,0,16 t=""
+       button #diff:-.44:n @282,1797,33,20 lb="Comment on this line" tab
+        text @290.93,1798,16.07,16 t="45"
+       generic @315,1797,18,20
+        text @319.98,1798,8.04,16 t="+"
+       text @333,1797,184.83,20 t="            return 0.0;"
+      listitem #diff:-.45 @249,1817,814,20 lb="Added 46:         }" i=37
+       generic @249,1817,33,20
+        text @274,1818,0,16 t=""
+       button #diff:-.45:n @282,1817,33,20 lb="Comment on this line" tab
+        text @290.93,1818,16.07,16 t="46"
+       generic @315,1817,18,20
+        text @319.98,1818,8.04,16 t="+"
+       text @333,1817,72.33,20 t="        }"
+      listitem #diff:38.46 @249,1837,814,20 lb="47:         self.hits as f32 / asked as f32" i=38
+       button #diff:38.46:o @249,1837,33,20 lb="Comment on this line" tab
+        text @257.93,1838,16.07,16 t="39"
+       button #diff:38.46:n @282,1837,33,20 lb="Comment on this line" tab
+        text @290.93,1838,16.07,16 t="47"
+       generic @315,1837,18,20
+        text @324,1838,0,16 t=""
+       text @333,1837,313.41,20 t="        self.hits as f32 / asked as f32"
+      listitem #diff:39.47 @249,1857,814,20 lb="48:     }" i=39
+       button #diff:39.47:o @249,1857,33,20 lb="Comment on this line" tab
+        text @257.93,1858,16.07,16 t="40"
+       button #diff:39.47:n @282,1857,33,20 lb="Comment on this line" tab
+        text @290.93,1858,16.07,16 t="48"
+       generic @315,1857,18,20
+        text @324,1858,0,16 t=""
+       text @333,1857,40.18,20 t="    }"
+      listitem #diff:40.48 @249,1877,814,20 lb="49: }" i=40
+       button #diff:40.48:o @249,1877,33,20 lb="Comment on this line" tab
+        text @257.93,1878,16.07,16 t="41"
+       button #diff:40.48:n @282,1877,33,20 lb="Comment on this line" tab
+        text @290.93,1878,16.07,16 t="49"
+       generic @315,1877,18,20
+        text @324,1878,0,16 t=""
+       text @333,1877,8.04,20 t="}"
  group #toasts @1084,1484,0,0 lb="Notifications"

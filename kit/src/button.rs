@@ -44,7 +44,7 @@ impl ButtonSize {
         }
     }
 
-    fn glyph(self) -> f32 {
+    pub(crate) fn glyph(self) -> f32 {
         match self {
             ButtonSize::Small => 14.0,
             ButtonSize::Medium => 16.0,
@@ -52,14 +52,14 @@ impl ButtonSize {
         }
     }
 
-    fn text(self, t: &Theme) -> f32 {
+    pub(crate) fn text(self, t: &Theme) -> f32 {
         match self {
             ButtonSize::Small | ButtonSize::Medium => t.text.sm.size,
             ButtonSize::Large => t.text.md.size,
         }
     }
 
-    fn pad(self, t: &Theme) -> f32 {
+    pub(crate) fn pad(self, t: &Theme) -> f32 {
         match self {
             ButtonSize::Small => t.spacing.s3,
             ButtonSize::Medium => t.spacing.s4,
@@ -67,7 +67,7 @@ impl ButtonSize {
         }
     }
 
-    fn radius(self, t: &Theme) -> f32 {
+    pub(crate) fn radius(self, t: &Theme) -> f32 {
         match self {
             ButtonSize::Small => t.radii.small,
             ButtonSize::Medium | ButtonSize::Large => t.radii.medium,
@@ -76,15 +76,15 @@ impl ButtonSize {
 }
 
 /// The colours of a button in a variant, and in the danger tone or not.
-struct Skin {
-    fill: Color,
-    hover: Color,
-    pressed: Color,
-    border: Option<Color>,
-    ink: Color,
+pub(crate) struct Skin {
+    pub(crate) fill: Color,
+    pub(crate) hover: Color,
+    pub(crate) pressed: Color,
+    pub(crate) border: Option<Color>,
+    pub(crate) ink: Color,
 }
 
-fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
+pub(crate) fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
     let c = &t.colors;
     let tone = if danger { c.danger } else { c.accent };
     match variant {

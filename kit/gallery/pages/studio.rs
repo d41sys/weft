@@ -13,11 +13,12 @@ const SAMPLE_RUST: &str = r#"use weft::prelude::*;
 
 fn card(cx: &Cx, label: &str) -> El<()> {
     let t = cx.theme();
+    let c = &t.colors;
     col().pad(t.spacing.s4)
-        .fill(t.colors.raised)
-        .border(1.0, t.colors.line)
+        .fill(c.raised)
+        .border(1.0, c.line)
         .radius(t.radii.medium)
-        .child(text(label).color(t.colors.text_strong))
+        .child(text(label).color(c.text_strong))
 }"#;
 
 pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
@@ -39,7 +40,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
         .height(160.0)
         .build(cx),
     )
-    .w(340.0);
+    .w(360.0);
 
     let line_card = specimen(
         t,
@@ -53,10 +54,10 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
             ],
         )
         .x_labels(["0s", "1s", "2s", "3s", "4s", "5s"])
-        .size(340.0, 150.0)
+        .size(356.0, 150.0)
         .build(cx),
     )
-    .w(400.0);
+    .w(416.0);
 
     let code_card = specimen(
         t,
@@ -68,7 +69,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
             .min_height(180.0)
             .build(cx),
     )
-    .w(430.0);
+    .w(464.0);
 
     let mut sortable =
         SortableList::new("ds-sortable", "Pipeline stages").on_move(|k: &mut Kit, mv| {
@@ -81,7 +82,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
                 .trailing(Badge::new("Stage").tone(*tone).build(cx)),
         );
     }
-    let sort_card = specimen(t, "Sortable list", sortable.build(cx)).w(340.0);
+    let sort_card = specimen(t, "Sortable list", sortable.build(cx)).w(312.0);
 
     let diagram = row()
         .pad(24.0)
@@ -157,7 +158,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
         .height(190.0)
         .build(cx),
     )
-    .w(430.0);
+    .w(440.0);
 
     let note_card = specimen(
         t,
@@ -175,7 +176,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
             .size("kit/src", 384, 18)
             .build(cx),
     )
-    .w(340.0);
+    .w(336.0);
 
     col().w_full().grow(1.0).scroll_y().gap(t.spacing.s4).child(
         wrap_row()

@@ -245,7 +245,8 @@ impl<S: 'static> CodeEditor<S> {
                 .min_w(0.0)
                 .min_h(self.min_height)
                 .scroll_x()
-                .pad(t.spacing.s2 + 2.0)
+                .hide_bar_x()
+                .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
                 .child(
                     rich(spans)
                         .family(Family::Mono)

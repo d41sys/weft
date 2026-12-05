@@ -4,9 +4,9 @@
 
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
-    CheckTree, CheckTreeNode, CodeView, ColorInput, Dock, DockItem, FindBar, GroupedTab, Inspector,
-    InspectorRow, InspectorSection, LineMark, NumberField, Switch, SwitchSize, TabGroupSpec,
-    TabGroups, Tone, TreeTable, TreeTableRow,
+    CheckTree, CheckTreeNode, CodeView, ColorInput, Dock, DockItem, FindBar, GroupedTab,
+    InlineEdit, Inspector, InspectorRow, InspectorSection, LineMark, NumberField, Switch,
+    SwitchSize, TabGroupSpec, TabGroups, Tone, TreeTable, TreeTableRow,
 };
 
 use super::readout;
@@ -313,11 +313,26 @@ pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
     );
 
     let dock_panel = panel(
-        "Dock & ColorInput",
-        "Spring-lifted app dock with running dots & unread badges, plus HEX/RGB/HSL ColorInput.",
+        "InlineEdit, ColorInput & Dock",
+        "Click-to-edit heading, HEX/RGB/HSL ColorInput, and spring-lifted app dock with badges.",
         col()
             .w_full()
-            .gap(16.0)
+            .gap(14.0)
+            .child(
+                InlineEdit::new(
+                    "pro-inline-title",
+                    "Document title",
+                    &s.pro_doc_title,
+                    &s.pro_title_edit,
+                    |k: &mut Kit| &mut k.pro_title_edit,
+                )
+                .font_size(t.text.lg.size)
+                .on_commit(|k: &mut Kit, _, next| {
+                    k.pro_doc_title = next.clone();
+                    k.pro_note = format!("Renamed to {next}");
+                })
+                .build(cx),
+            )
             .child(
                 ColorInput::new("pro-color-standalone", "Surface color", s.pro_color)
                     .bind(&s.pro_color_model, |k: &mut Kit| &mut k.pro_color_model)

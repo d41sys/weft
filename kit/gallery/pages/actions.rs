@@ -4,8 +4,8 @@
 
 use weft::{Builtin, Cx, El, MenuItem, col, menu, move_item, row, text, wrap_row};
 use weft_kit::{
-    Badge, Button, ButtonSize, ButtonVariant, IconButton, Page, Popover, Select, TabItem, Tabs,
-    Tone,
+    Badge, Button, ButtonSize, ButtonVariant, IconButton, Page, Popover, Select, SplitButton,
+    TabItem, Tabs, Tone,
 };
 
 use super::{readout, specimen};
@@ -248,6 +248,38 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
     }
     let popover = col().gap(t.spacing.s3).child(share);
 
+    // ---- SplitButton ----
+    let split_btn = col().gap(t.spacing.s3).child(
+        SplitButton::new("split-merge", s.split_mode)
+            .variant(ButtonVariant::Primary)
+            .icon(Builtin::Check)
+            .menu_label("Merge options")
+            .open(s.split_open)
+            .on_open(|s: &mut Kit, open| s.split_open = open)
+            .on_press(|s: &mut Kit, _| s.acted = format!("Ran {}", s.split_mode))
+            .items(vec![
+                MenuItem::new("Merge PR")
+                    .checked(s.split_mode == "Merge PR")
+                    .on_press(|s: &mut Kit| {
+                        s.split_mode = "Merge PR";
+                        s.acted = "Mode: Merge PR".into();
+                    }),
+                MenuItem::new("Squash & merge")
+                    .checked(s.split_mode == "Squash & merge")
+                    .on_press(|s: &mut Kit| {
+                        s.split_mode = "Squash & merge";
+                        s.acted = "Mode: Squash & merge".into();
+                    }),
+                MenuItem::new("Rebase & merge")
+                    .checked(s.split_mode == "Rebase & merge")
+                    .on_press(|s: &mut Kit| {
+                        s.split_mode = "Rebase & merge";
+                        s.acted = "Mode: Rebase & merge".into();
+                    }),
+            ])
+            .build(cx),
+    );
+
     // ---- Select ----
     let mut region = Select::new("region", "Choose a region")
         .group("Europe", ["Paris", "Berlin", "Lisbon"])
@@ -361,6 +393,7 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(specimen(t, "Loading", loading))
             .child(specimen(t, "Menu", menus))
             .child(specimen(t, "Popover", popover))
+            .child(specimen(t, "Split button", split_btn))
             .child(specimen(t, "Grouped select", selecting))
             .child(specimen(t, "Tabs: close, pin, overflow", tabs).w(556.0))
             .child(specimen(t, "Page", page).w(556.0)),

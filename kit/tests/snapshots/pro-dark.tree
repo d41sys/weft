@@ -4,35 +4,35 @@ generic @0,0,1100,900
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
   generic @21,79,182,1
-  listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
-   text @33,94,117.03,16 t="Buttons and menus"
-  listitem #nav-controls @21,120,182,32 lb="Form controls" tab
-   text @33,128,83.97,16 t="Form controls"
-  listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
-   text @33,162,110.94,16 t="Pickers and inputs"
-  listitem #nav-display @21,188,182,32 lb="Display" tab
-   text @33,196,44.13,16 t="Display"
-  listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
-   text @33,230,59.16,16 t="Feedback"
-  listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
-   text @33,264,123.31,16 t="Containers and shell"
-  listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
-   text @33,298,99.89,16 t="Charts and code"
-  listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
-   text @33,332,120.36,16 t="Blocks and patterns"
-  listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
-   text @33,366,79.29,16 t="Rune & icons"
-  listitem #nav-workspace @21,392,182,32 lb="Workspace & viz" tab
-   text @33,400,100.68,16 t="Workspace & viz"
-  listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
-   text @33,434,73.88,16 t="Editor & pro"
-  listitem #nav-chat @21,460,182,32 lb="Chat" tab
-   text @33,468,28.55,16 t="Chat"
-  listitem #nav-media @21,494,182,32 lb="Video and sound" tab
-   text @33,502,101.62,16 t="Video and sound"
-  listitem #nav-data @21,528,182,32 lb="Data" tab
-   text @33,536,28.21,16 t="Data"
-  generic @21,562,182,98
+  generic @21,86,182,574 sc=0,0,0,0 end
+   listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
+    text @33,94,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,120,182,32 lb="Form controls" tab
+    text @33,128,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
+    text @33,162,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,188,182,32 lb="Display" tab
+    text @33,196,44.13,16 t="Display"
+   listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
+    text @33,230,59.16,16 t="Feedback"
+   listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
+    text @33,264,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
+    text @33,298,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
+    text @33,332,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
+    text @33,366,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,392,182,32 lb="Workspace & viz" tab
+    text @33,400,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
+    text @33,434,73.88,16 t="Editor & pro"
+   listitem #nav-chat @21,460,182,32 lb="Chat" tab
+    text @33,468,28.55,16 t="Chat"
+   listitem #nav-media @21,494,182,32 lb="Video and sound" tab
+    text @33,502,101.62,16 t="Video and sound"
+   listitem #nav-data @21,528,182,32 lb="Data" tab
+    text @33,536,28.21,16 t="Data"
   generic @21,666,182,1
   generic @21,673,182,206
    generic @25,677,174,45
@@ -392,39 +392,42 @@ generic @0,0,1100,900
              text @585.53,1292,19.47,12 t="RGB"
     generic @664,994,416,350
      generic @681,1011,382,46
-      heading @681,1011,382,18 t="Dock & ColorInput"
-      text @681,1031,382,26 t="Spring-lifted app dock with running dots & unread badges, plus HEX/RGB/HSL ColorInput."
-     generic @681,1069,382,142
-      generic #pro-color-standalone @681,1069,382,36
-       generic #pro-color-standalone:shell @681,1069,382,36
-        button #pro-color-standalone:swatch @689,1076,22,22 lb="Open color picker" tab
-        textbox #pro-color-standalone:input @719,1070,294.53,34 lb="Surface color" v="rgb(59, 130, 246)" sel=[17,17] caret=17 tab sc=0,0,0,0 end
-        button #pro-color-standalone:fmt @1021.53,1076,33.47,22 lb="Switch color format" tab
-         text @1028.53,1081,19.47,12 t="RGB"
-      generic @681,1121,382,90
-       navigation #pro-dock @740.5,1121,263,66 lb="Application dock"
-        generic @749.5,1129,42,50
-         button #pro-dock:code @749.5,1129,42,42 lb="Editor" tab
-          image @761.05,1140.55,18.9,18.9 deco
-         generic @768.5,1175,4,4
-        generic @797.5,1129,42,50
-         button #pro-dock:term @797.5,1129,42,42 lb="Terminal" tab
-          image @809.05,1140.55,18.9,18.9 deco
-         generic @816.5,1175,4,4
-        generic @845.5,1129,42,50
-         button #pro-dock:inbox @845.5,1129,42,42 lb="Inbox" tab
-          image @857.05,1140.55,18.9,18.9 deco
-          generic @873,1126,17.5,16
-           text @878.5,1128.5,6.5,11 t="3"
-         generic @864.5,1175,4,4
-        generic @895.5,1140.35,1,27.3
-        generic @904.5,1129,42,50
-         button #pro-dock:bot @904.5,1129,42,42 lb="Assistant" tab
-          image @916.05,1140.55,18.9,18.9 deco
-         generic @923.5,1175,4,4
-        generic @952.5,1129,42,50
-         button #pro-dock:cfg @952.5,1129,42,42 lb="Settings" tab
-          image @964.05,1140.55,18.9,18.9 deco
-         generic @971.5,1175,4,4
-       text #pro-dock-note @818.51,1195,106.98,16 t="Active app: Editor"
+      heading @681,1011,382,18 t="InlineEdit, ColorInput & Dock"
+      text @681,1031,382,26 t="Click-to-edit heading, HEX/RGB/HSL ColorInput, and spring-lifted app dock with badges."
+     generic @681,1069,382,190
+      button #pro-inline-title @681,1069,382,36 lb="Document title: Weft Render Pipeline" tab
+       text @690,1076.5,344,21 t="Weft Render Pipeline"
+       image @1042,1081,12,12 deco
+      generic #pro-color-standalone @681,1119,382,36
+       generic #pro-color-standalone:shell @681,1119,382,36
+        button #pro-color-standalone:swatch @689,1126,22,22 lb="Open color picker" tab
+        textbox #pro-color-standalone:input @719,1120,294.53,34 lb="Surface color" v="rgb(59, 130, 246)" sel=[17,17] caret=17 tab sc=0,0,0,0 end
+        button #pro-color-standalone:fmt @1021.53,1126,33.47,22 lb="Switch color format" tab
+         text @1028.53,1131,19.47,12 t="RGB"
+      generic @681,1169,382,90
+       navigation #pro-dock @740.5,1169,263,66 lb="Application dock"
+        generic @749.5,1177,42,50
+         button #pro-dock:code @749.5,1177,42,42 lb="Editor" tab
+          image @761.05,1188.55,18.9,18.9 deco
+         generic @768.5,1223,4,4
+        generic @797.5,1177,42,50
+         button #pro-dock:term @797.5,1177,42,42 lb="Terminal" tab
+          image @809.05,1188.55,18.9,18.9 deco
+         generic @816.5,1223,4,4
+        generic @845.5,1177,42,50
+         button #pro-dock:inbox @845.5,1177,42,42 lb="Inbox" tab
+          image @857.05,1188.55,18.9,18.9 deco
+          generic @873,1174,17.5,16
+           text @878.5,1176.5,6.5,11 t="3"
+         generic @864.5,1223,4,4
+        generic @895.5,1188.35,1,27.3
+        generic @904.5,1177,42,50
+         button #pro-dock:bot @904.5,1177,42,42 lb="Assistant" tab
+          image @916.05,1188.55,18.9,18.9 deco
+         generic @923.5,1223,4,4
+        generic @952.5,1177,42,50
+         button #pro-dock:cfg @952.5,1177,42,42 lb="Settings" tab
+          image @964.05,1188.55,18.9,18.9 deco
+         generic @971.5,1223,4,4
+       text #pro-dock-note @818.51,1243,106.98,16 t="Active app: Editor"
  group #toasts @1084,884,0,0 lb="Notifications"

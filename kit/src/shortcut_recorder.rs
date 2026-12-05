@@ -183,36 +183,32 @@ impl<S: 'static> ShortcutRecorder<S> {
                 .color(c.text_muted)
         };
 
+        let focused = cx.focus_within(&format!("{}:box", self.key));
         let mut pill = row()
             .key(self.key.clone())
             .role(Role::Button)
             .label(self.label)
-            .min_w(156.0)
-            .h(36.0)
+            .grow(1.0)
+            .min_w(0.0)
+            .h_full()
             .pad_xy(t.spacing.s3, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
             .radius(t.radii.medium)
-            .fill(if recording {
-                tone_tint(t, Tone::Accent)
-            } else {
-                c.raised
-            })
-            .border(1.0, if recording { c.accent } else { c.line })
-            .hover_border(if recording { c.accent } else { c.line_strong })
+            .fill(weft::Color::TRANSPARENT)
             .hover_fill(if recording {
-                tone_tint(t, Tone::Accent)
+                weft::Color::TRANSPARENT
             } else {
                 hover(t)
             })
             .pressed_fill(held(t))
-            .pressed_scale(0.99)
             .animate(quick(t))
             .child(
                 icon(Builtin::KeyRound)
                     .size(14.0)
                     .color(if recording { c.accent } else { c.text_muted })
-                    .el(),
+                    .el()
+                    .shrink(0.0),
             )
             .child(row().grow(1.0).align(Align::Center).child(content));
 
@@ -238,10 +234,33 @@ impl<S: 'static> ShortcutRecorder<S> {
                 });
         }
 
-        let mut out = row()
+        let mut frame = row()
+            .key(format!("{}:box", self.key))
+            .w_full()
+            .min_w(168.0)
+            .h(36.0)
             .align(Align::Center)
-            .gap(t.spacing.s1)
-            .child(pressable(t, pill, false));
+            .radius(t.radii.medium)
+            .fill(if recording {
+                tone_tint(t, Tone::Accent)
+            } else {
+                c.raised
+            })
+            .border(
+                1.0,
+                if recording || focused {
+                    c.accent
+                } else {
+                    c.line
+                },
+            )
+            .hover_border(if recording || focused {
+                c.accent
+            } else {
+                c.line_strong
+            })
+            .animate(quick(t))
+            .child(pressable(t, pill, false).focus_ring(weft::Color::TRANSPARENT));
         if self.chord.is_some()
             && !recording
             && let Some(get) = get
@@ -251,21 +270,24 @@ impl<S: 'static> ShortcutRecorder<S> {
                 .key(format!("{}:clear", self.key))
                 .role(Role::Button)
                 .label("Clear shortcut")
-                .size(28.0, 28.0)
+                .size(24.0, 24.0)
+                .shrink(0.0)
+                .margin_xy(5.0, 0.0)
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
+                .pressed_fill(held(t))
                 .animate(quick(t))
                 .center()
-                .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
+                .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
                 .on_press_with(move |s, a| {
                     get(s).clear();
                     if let Some(cb) = &clear_cb {
                         cb(s, a, None);
                     }
                 });
-            out = out.child(pressable(t, clear, false));
+            frame = frame.child(pressable(t, clear, false).focus_ring(weft::Color::TRANSPARENT));
         }
-        out
+        frame
     }
 }
 

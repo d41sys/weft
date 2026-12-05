@@ -188,17 +188,19 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
     let conversation = col()
-        .w(560.0)
-        .h(400.0)
+        .w_full()
+        .h(424.0)
         .selectable()
         .fill(c.raised)
         .border(1.0, c.line)
         .radius(t.radii.large)
+        .clip()
         .child(
             col()
                 .key("chat-scroll")
                 .grow(1.0)
                 .scroll_y()
+                .pad_xy(0.0, t.spacing.s1)
                 .align(Align::Start)
                 .child(
                     list(
@@ -234,7 +236,7 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
             a.scroll_to_row("chat-list", at, Align::End);
         })
         .build(cx);
-    let mut page = col().gap(t.spacing.s3).w(560.0);
+    let mut page = col().gap(t.spacing.s3).w(760.0);
     if s.find_open {
         page = page.child(find_bar(s, cx));
     }

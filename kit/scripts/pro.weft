@@ -19,3 +19,14 @@ settle
 snapshot pro-dark
 dark off
 settle
+
+# InlineEdit: click to edit, type new title, Enter commits
+press pro-inline-title
+settle
+expect pro-inline-title:input focused = true
+key a cmd
+type Weft 2.0 Metal
+key Enter
+settle
+expect pro-inline-title focused = true
+expect pro-inline-title label contains Weft 2.0 Metal

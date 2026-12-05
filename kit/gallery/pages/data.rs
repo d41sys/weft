@@ -444,7 +444,7 @@ fn outline_tree(s: &Kit, cx: &Cx) -> El<Kit> {
         |s: &Kit| &s.data.outline,
         |s: &mut Kit| &mut s.data.outline,
     )
-    .height(250.0)
+    .height(268.0)
     .loading_label("Loading")
     .on_load(|s: &mut Kit, _, id| s.data.loads.push((true, id)))
     .on_move(|s: &mut Kit, _, mv| {
@@ -464,7 +464,7 @@ fn file_tree(s: &Kit, cx: &Cx) -> El<Kit> {
         |s: &Kit| &s.data.files,
         |s: &mut Kit| &mut s.data.files,
     )
-    .height(250.0)
+    .height(268.0)
     .loading_label("Loading")
     .on_load(|s: &mut Kit, _, id| s.data.loads.push((false, id)))
     .on_move(|s: &mut Kit, _, mv| {

@@ -43,7 +43,7 @@ pub fn inputs(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(
                 ColorPicker::new("ds-color", "Accent color", s.picked_color)
                     .alpha(true)
-                    .width(236.0)
+                    .width(230.0)
                     .on_change(|k: &mut Kit, _, hsv| k.picked_color = hsv)
                     .build(cx),
             )
@@ -166,15 +166,26 @@ pub fn inputs(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
     );
 
-    col().w_full().grow(1.0).scroll_y().gap(t.spacing.s4).child(
-        wrap_row()
-            .w_full()
-            .align(Align::Start)
-            .gap(t.spacing.s4)
-            .child(range_card)
-            .child(shortcut_card)
-            .child(color_card)
-            .child(time_card)
-            .child(date_card),
-    )
+    let top_row = row()
+        .w_full()
+        .align(Align::Stretch)
+        .gap(t.spacing.s4)
+        .child(range_card.w(0.0).grow(1.0))
+        .child(shortcut_card.w(0.0).grow(1.0));
+
+    let bottom_row = wrap_row()
+        .w_full()
+        .align(Align::Start)
+        .gap(t.spacing.s4)
+        .child(time_card.w(300.0))
+        .child(color_card.w(264.0))
+        .child(date_card.w(292.0));
+
+    col()
+        .w_full()
+        .grow(1.0)
+        .scroll_y()
+        .gap(t.spacing.s4)
+        .child(top_row)
+        .child(bottom_row)
 }

@@ -170,3 +170,14 @@ expect-a11y demo-page name = Projects
 expect-a11y demo-page:title role = heading
 expect-a11y demo-page:tools role = toolbar
 expect demo-page:content h < 300
+
+# SplitButton: primary action and dropdown menu option switch.
+press split-merge
+expect acted text = Ran Merge PR
+press split-merge:trigger
+settle
+expect-a11y split-merge:menu role = menu
+press split-merge:menu:1
+settle
+expect acted text = Mode: Squash & merge
+expect-missing split-merge:menu

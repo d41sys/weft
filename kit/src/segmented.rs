@@ -100,6 +100,15 @@ impl<S: 'static> Segmented<S> {
                 .child(el().w(0.0).grow((count - 1 - sel) as f32));
             track = track.child(glide);
         }
+        let min_seg_w = self
+            .choices
+            .iter()
+            .map(|ch| {
+                ch.label.chars().count() as f32 * 7.8
+                    + if ch.icon.is_some() { 20.0 } else { 0.0 }
+                    + 28.0
+            })
+            .fold(56.0_f32, f32::max);
         for (i, choice) in self.choices.iter().enumerate() {
             let on = self.selected == Some(i);
             let mut seg = row()
@@ -107,6 +116,7 @@ impl<S: 'static> Segmented<S> {
                 .role(Role::Radio)
                 .label(choice.label.clone())
                 .checked(on)
+                .min_w(min_seg_w)
                 .w(0.0)
                 .grow(1.0)
                 .h_full()
@@ -136,7 +146,8 @@ impl<S: 'static> Segmented<S> {
                 text(choice.label.clone())
                     .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
-                    .color(ink),
+                    .color(ink)
+                    .wrap(false),
             );
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);

@@ -168,8 +168,8 @@ impl<S: 'static> ColorPicker<S> {
             )
             .child(
                 el().absolute()
-                    .left((hsv.s * pad_w - 7.0).clamp(0.0, pad_w - 14.0))
-                    .top(((1.0 - hsv.v) * pad_h - 7.0).clamp(0.0, pad_h - 14.0))
+                    .left((hsv.s * pad_w - 7.0).clamp(1.0, pad_w - 15.0))
+                    .top(((1.0 - hsv.v) * pad_h - 7.0).clamp(1.0, pad_h - 15.0))
                     .size(14.0, 14.0)
                     .radius(7.0)
                     .fill(current.with_alpha(1.0))
@@ -237,24 +237,33 @@ impl<S: 'static> ColorPicker<S> {
                 .key(format!("{}:alpha", self.key))
                 .size(pad_w, 14.0)
                 .radius(7.0)
-                .clip()
                 .cursor(Cursor::Pointer)
-                .fill(c.sunken)
-                .border(1.0, c.line)
                 .child(
                     el().absolute()
                         .left(0.0)
                         .top(0.0)
-                        .size(pad_w - 2.0, 12.0)
-                        .radius(6.0)
-                        .linear_gradient(90.0, [(0.0, opaque.with_alpha(0.0)), (1.0, opaque)]),
+                        .size(pad_w, 14.0)
+                        .radius(7.0)
+                        .clip()
+                        .fill(c.sunken)
+                        .border(1.0, c.line)
+                        .child(
+                            el().absolute()
+                                .left(0.0)
+                                .top(0.0)
+                                .size(pad_w, 14.0)
+                                .linear_gradient(
+                                    90.0,
+                                    [(0.0, opaque.with_alpha(0.0)), (1.0, opaque)],
+                                ),
+                        ),
                 )
                 .child(
                     el().absolute()
-                        .left((hsv.a * (pad_w - 2.0) - 6.0).clamp(0.0, pad_w - 14.0))
+                        .left((hsv.a * pad_w - 7.0).clamp(0.0, pad_w - 14.0))
                         .top(0.0)
-                        .size(12.0, 12.0)
-                        .radius(6.0)
+                        .size(14.0, 14.0)
+                        .radius(7.0)
                         .fill(current)
                         .border(2.0, Color::WHITE),
                 );

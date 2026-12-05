@@ -18,11 +18,11 @@ use weft::{
 };
 use weft_kit::{
     Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
-    DatePickerModel, DateTimeValue, DateValue, Edge, FindBarModel, HoverModel, Hsv, InputOtpModel,
-    KnobModel, LineSelection, MenubarModel, MultiSelectModel, NumberFieldModel, NumberModel,
-    RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel,
-    Swatch, SwatchPicker, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel, UploadFile,
-    ZoomPanModel,
+    DatePickerModel, DateTimeValue, DateValue, Edge, FindBarModel, HoverModel, Hsv,
+    InlineEditModel, InputOtpModel, KnobModel, LineSelection, MenubarModel, MultiSelectModel,
+    NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel,
+    SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel, TimeValue, Toast,
+    Toasts, Tone, TooltipModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -220,6 +220,8 @@ pub(crate) struct Kit {
     pub lines: bool,
     pub wrap: bool,
     pub popover: bool,
+    pub split_open: bool,
+    pub split_mode: &'static str,
     pub region: Option<usize>,
     pub region_open: bool,
     pub files: Vec<(String, String, bool)>,
@@ -356,6 +358,8 @@ pub(crate) struct Kit {
     pub pro_color: Hsv,
     pub pro_color_model: ColorInputModel,
     pub pro_dock_active: usize,
+    pub pro_doc_title: String,
+    pub pro_title_edit: InlineEditModel,
 }
 
 impl Kit {
@@ -376,6 +380,8 @@ impl Kit {
             lines: true,
             wrap: false,
             popover: false,
+            split_open: false,
+            split_mode: "Merge PR",
             region: None,
             region_open: false,
             files: pages::files(),
@@ -544,6 +550,8 @@ impl Kit {
             pro_color: Hsv::from_color(Color::rgba8(59, 130, 246, 255)),
             pro_color_model: ColorInputModel::new(),
             pro_dock_active: 0,
+            pro_doc_title: "Weft Render Pipeline".into(),
+            pro_title_edit: InlineEditModel::new(),
         }
     }
 
@@ -674,8 +682,14 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                 .fill(c.line)
                 .margin_xy(0.0, t.spacing.s1),
         )
-        .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page)))
-        .child(weft::el().grow(1.0))
+        .child(
+            col()
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll_y()
+                .gap(2.0)
+                .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page))),
+        )
         .child(
             weft::el()
                 .w_full()
