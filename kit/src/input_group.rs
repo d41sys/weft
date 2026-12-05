@@ -179,6 +179,7 @@ impl<S: 'static> InputGroup<S> {
             );
         }
         bar = bar.child(field);
+        let has_suffix = self.suffix.is_some();
         if let Some(suf) = self.suffix {
             bar = bar.child(el().w(1.0).h_full().fill(c.line)).child(
                 row()
@@ -190,7 +191,10 @@ impl<S: 'static> InputGroup<S> {
             );
         }
         if let Some(tr) = self.trailing {
-            bar = bar.child(row().pad_end(3.0).center().child(tr));
+            if has_suffix {
+                bar = bar.child(el().w(1.0).h_full().fill(c.line));
+            }
+            bar = bar.child(row().pad_xy(3.0, 0.0).center().child(tr));
         }
         if self.disabled {
             bar = bar.opacity(0.5);

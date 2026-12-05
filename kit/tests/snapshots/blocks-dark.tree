@@ -243,11 +243,12 @@ generic @0,0,1100,900
         generic @615.89,347,67.01,34
          text @627.89,356,43.01,16 t="https://"
         generic @682.89,347,1,34
-        textbox #blk-url:input @683.89,347,296.48,34 lb="Domain" v="weft" sel=[4,4] caret=4 tab sc=0,0,0,0 end
-        generic @980.37,347,1,34
-        generic @981.37,347,49.63,34
-         text @993.37,356,25.63,16 t=".dev"
-        generic @1031,350,31,28
+        textbox #blk-url:input @683.89,347,292.48,34 lb="Domain" v="weft" sel=[4,4] caret=4 tab sc=0,0,0,0 end
+        generic @976.37,347,1,34
+        generic @977.37,347,49.63,34
+         text @989.37,356,25.63,16 t=".dev"
+        generic @1027,347,1,34
+        generic @1028,350,34,28
          button #blk-copy @1031,350,28,28 lb="Copy URL" tab
           image @1038,357,14,14 deco
        generic #blk-bio @614.89,394,448.11,81
