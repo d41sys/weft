@@ -243,14 +243,20 @@ fn the_thumb_sits_in_the_track_at_the_ends_and_in_between() {
     assert!((fill.w - room / 2.0).abs() < 1.0);
     rt.focus("sl");
     key(&mut rt, "End");
-    rt.advance(0.0);
+    rt.advance(0.06);
+    let mid = rect(&mut rt, "sl");
+    assert!(
+        mid.x > thumb.x && mid.x + mid.w < root.x + root.w,
+        "thumb glides smoothly on keyboard step: {mid:?}"
+    );
+    rt.advance(0.8);
     let thumb = rect(&mut rt, "sl");
     assert!(
         (thumb.x + thumb.w - (root.x + root.w)).abs() < 0.5,
         "{thumb:?}"
     );
     key(&mut rt, "Home");
-    rt.advance(0.0);
+    rt.advance(0.8);
     assert!((rect(&mut rt, "sl").x - root.x).abs() < 0.5);
 }
 

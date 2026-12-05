@@ -6,7 +6,7 @@ use weft::{
     Act, Adjust, Align, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, el, row,
 };
 
-use crate::look::{Handler, pressable, snap};
+use crate::look::{Handler, pressable, slip_spring, snap};
 
 /// The thumb's width: the track's ends are half of it in from the slider's own.
 const THUMB: f32 = 20.0;
@@ -225,14 +225,18 @@ impl<S: 'static> Slider<S> {
                     adjust_h(s, a, SliderEvent::Step(snap(to, min, max, step)));
                 });
         }
-        // No `animate`: the thumb is where the pointer is, not behind it.
+        // Smooth spring slide on click / keyboard steps; instant 1:1 tracking while dragging.
         thumb = pressable(t, thumb, self.disabled).cursor(Cursor::Grab);
-        let fill = el()
+        let mut fill = el()
             .key(format!("{key}:fill"))
             .grow(frac)
             .h(4.0)
             .radius(2.0)
             .fill(c.accent);
+        if !self.dragging {
+            thumb = thumb.animate(slip_spring());
+            fill = fill.animate(slip_spring());
+        }
 
         let mut root = row()
             .min_w(96.0)
