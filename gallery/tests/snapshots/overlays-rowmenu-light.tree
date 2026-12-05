@@ -108,14 +108,14 @@ generic @0,0,1100,760 hov
          text @813.67,559,197.26,16 t="Conversation 1"
          button #row-more-1 @1010.92,549,44.08,36 lb="..." tab tip="More"
           text @1026.92,559,12.08,16 t="..."
-          menu #row-menu @932,589,160,106 ovl side="bottom"
-           generic @932,589,160,106
-            menuitem #row-menu:0 @937,594,150,32 lb="Rename" foc tab
-             text @949,602,126,16 t="Rename"
-            menuitem #row-menu:1 @937,626,150,32 lb="Duplicate" tab
-             text @949,634,126,16 t="Duplicate"
-            menuitem #row-menu:2 @937,658,150,32 lb="Delete" tab
-             text @949,666,126,16 t="Delete"
+          menu #row-menu @932,589,160,94 ovl side="bottom"
+           generic @932,589,160,94
+            menuitem #row-menu:0 @937,594,150,28 lb="Rename" foc tab
+             text @947,600,130,16 t="Rename"
+            menuitem #row-menu:1 @937,622,150,28 lb="Duplicate" tab
+             text @947,628,130,16 t="Duplicate"
+            menuitem #row-menu:2 @937,650,150,28 lb="Delete" tab
+             text @947,656,130,16 t="Delete"
         generic #2 @813.67,583,241.33,32 i=2
          text @813.67,591,197.26,16 t="Conversation 2"
          button #row-more-2 @1010.92,581,44.08,36 lb="..." tab tip="More"

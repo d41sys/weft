@@ -338,6 +338,14 @@ impl<S> El<S> {
         self
     }
 
+    /// Hides the horizontal overlay scrollbar while still allowing wheel/trackpad/programmatic
+    /// horizontal scrolling (useful for tab strips and compact single-row scrollers).
+    #[track_caller]
+    pub fn hide_bar_x(mut self) -> Self {
+        self.p().scroll.hide_bar_x = true;
+        self
+    }
+
     /// The content scrolls along both axes.
     #[track_caller]
     pub fn scroll(self) -> Self {

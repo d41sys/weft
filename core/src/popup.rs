@@ -184,12 +184,26 @@ const CHECK_SLOT: f32 = 16.0;
 
 fn panel<S>(cx: &Cx) -> El<S> {
     let t = cx.theme();
+    let border = if t.scheme.is_dark() {
+        t.colors.line_strong
+    } else {
+        t.colors.line
+    };
     col()
         .pad(t.spacing.s1)
-        .fill(t.colors.overlay)
-        .border(1.0, t.colors.line)
+        .fill(t.colors.raised)
+        .border(1.0, border)
         .radius(t.radii.medium)
         .min_w(160.0)
+}
+
+/// Neutral elevated hover/focus fill for menu and select items (never clashes with `raised`).
+fn menu_focus_fill(t: &crate::Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.overlay
+    } else {
+        t.colors.sunken
+    }
 }
 
 /// The look of a line that holds the focus: what a menu or a list shows as the item under the
@@ -205,10 +219,10 @@ fn line<S>(cx: &Cx, key: &str, role: Role, label: &str) -> El<S> {
         .focus_ring(Color::TRANSPARENT)
         .align(Align::Center)
         .gap(t.spacing.s2)
-        .pad_xy(t.spacing.s3, t.spacing.s2)
+        .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 2.0)
         .radius(t.radii.small)
         .fill(if on {
-            t.colors.accent
+            menu_focus_fill(t)
         } else {
             Color::TRANSPARENT
         })
@@ -306,8 +320,9 @@ const ICON_SLOT: f32 = 16.0;
 /// submenus they open written inside them.
 fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -> RawEl {
     let t = cx.theme();
-    let have_check = items.iter().any(|i| i.checked == Some(true));
-    let have_icon = items.iter().any(|i| i.icon.is_some());
+    let have_lead = items
+        .iter()
+        .any(|i| i.checked == Some(true) || i.icon.is_some());
     let mut shown = Vec::new();
     for (i, item) in items.into_iter().enumerate() {
         if item.separator {
@@ -322,7 +337,7 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
             shown.push(
                 text(item.label)
                     .role(Role::Heading)
-                    .pad_xy(t.spacing.s3, t.spacing.s1)
+                    .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(t.colors.text_muted),
@@ -342,37 +357,41 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
             Some(b) => cx.format(key::LABEL_STATUS, &[("label", &item.label), ("status", b)]),
             None => item.label.clone(),
         };
-        let accent = if item.danger {
-            t.colors.danger
+        let active_bg = if item.danger {
+            t.colors
+                .danger
+                .with_alpha(if t.scheme.is_dark() { 0.16 } else { 0.10 })
         } else {
-            t.colors.accent
+            menu_focus_fill(t)
         };
         let mut row = line::<()>(cx, &ikey, Role::MenuItem, &name)
             .disabled(item.disabled)
-            .fill(if on { accent } else { Color::TRANSPARENT });
-        let ink = if on {
-            t.colors.on_accent
-        } else if item.disabled {
+            .fill(if on { active_bg } else { Color::TRANSPARENT });
+        let ink = if item.disabled {
             t.colors.text_faint
         } else if item.danger {
             t.colors.danger
         } else {
             t.colors.text_strong
         };
-        if have_check {
-            let mark = if item.checked == Some(true) {
+        if have_lead {
+            let lead = if item.checked == Some(true) {
                 icon(Builtin::Check).size(CHECK_SLOT - 2.0).color(ink).el()
+            } else if let Some(g) = item.icon {
+                icon(g)
+                    .size(ICON_SLOT - 2.0)
+                    .color(if item.danger {
+                        ink
+                    } else if on {
+                        t.colors.text_strong
+                    } else {
+                        t.colors.text_muted
+                    })
+                    .el()
             } else {
                 el()
             };
-            row = row.child(mark.w(CHECK_SLOT).h(CHECK_SLOT));
-        }
-        if have_icon {
-            let glyph = match item.icon {
-                Some(g) => icon(g).size(ICON_SLOT - 2.0).color(ink).el(),
-                None => el(),
-            };
-            row = row.child(glyph.w(ICON_SLOT).h(ICON_SLOT));
+            row = row.child(lead.w(ICON_SLOT).h(ICON_SLOT).center());
         }
         row = row.child(
             text(item.label.clone())
@@ -383,25 +402,18 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
         if let Some(badge) = item.badge {
             row = row.child(
                 text(badge)
-                    .pad_xy(t.spacing.s2, 1.0)
+                    .pad_xy(6.0, 1.0)
                     .radius(t.radii.pill)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
-                    .color(if on {
-                        t.colors.on_accent
-                    } else {
-                        t.colors.text_muted
-                    })
-                    .fill(if on {
-                        t.colors.on_accent.with_alpha(0.22)
-                    } else {
-                        t.colors.line
-                    }),
+                    .color(t.colors.text_muted)
+                    .fill(t.colors.sunken)
+                    .border(1.0, t.colors.line),
             );
         }
         if let Some(chord) = item.shortcut {
-            row = row.child(text(chord).font_size(t.text.menu).color(if on {
-                t.colors.on_accent
+            row = row.child(text(chord).font_size(t.text.xs.size).color(if on {
+                t.colors.text_body
             } else {
                 t.colors.text_muted
             }));
@@ -411,7 +423,7 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
                 icon(Builtin::ChevronRight)
                     .size(12.0)
                     .color(if on {
-                        t.colors.on_accent
+                        t.colors.text_strong
                     } else {
                         t.colors.text_muted
                     })
@@ -698,10 +710,7 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
                 SelectKind::Option => {}
             }
             let okey = format!("{list_key}:{i}");
-            let on = cx.is_focused(&okey);
-            let ink = if on {
-                t.colors.on_accent
-            } else if option.disabled {
+            let ink = if option.disabled {
                 t.colors.text_faint
             } else {
                 t.colors.text_strong
@@ -714,7 +723,7 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
             let mut item = line::<S>(cx, &okey, Role::Option, &option.label)
                 .selected(selected == Some(i))
                 .disabled(option.disabled)
-                .child(mark.w(CHECK_SLOT).h(CHECK_SLOT))
+                .child(mark.w(CHECK_SLOT).h(CHECK_SLOT).center())
                 .child(
                     text(option.label.clone())
                         .font_size(t.text.select)

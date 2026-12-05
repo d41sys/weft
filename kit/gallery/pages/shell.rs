@@ -3,8 +3,8 @@
 
 use weft::{Builtin, Cx, El, Side, col, move_item, row, text, wrap_row};
 use weft_kit::{
-    Breadcrumb, Card, Dialog, Edge, HoverCard, Sheet, Shortcut, Sidebar, SidebarRow,
-    SidebarSection, Split, TabItem, Tabs, Tone, Toolbar, ToolbarItem,
+    Breadcrumb, Button, ButtonVariant, Card, Dialog, Edge, HoverCard, Sheet, Shortcut, Sidebar,
+    SidebarRow, SidebarSection, Split, TabItem, Tabs, Tone, Toolbar, ToolbarItem,
 };
 
 use super::{button, readout, specimen};
@@ -284,10 +284,16 @@ pub fn shell_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {
                     .gap(t.spacing.s2)
                     .justify(weft::Justify::End)
                     .child(button(cx, "dialog-cancel", "Cancel", |s| s.dialog = false))
-                    .child(button(cx, "dialog-confirm", "Delete", |s| {
-                        s.dialog = false;
-                        s.last = "Deleted".into();
-                    })),
+                    .child(
+                        Button::new("dialog-confirm", "Delete")
+                            .variant(ButtonVariant::Primary)
+                            .danger(true)
+                            .on_press(|s: &mut Kit, _| {
+                                s.dialog = false;
+                                s.last = "Deleted".into();
+                            })
+                            .build(cx),
+                    ),
             )
             .on_dismiss(|s: &mut Kit, _| s.dialog = false)
             .build(cx);
@@ -297,7 +303,12 @@ pub fn shell_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {
         let [dim, panel] = Sheet::new("sheet", "Details", edge)
             .description("A sheet comes from an edge of the window.")
             .close_label("Close")
-            .child(button(cx, "sheet-done", "Done", |s| s.sheet = None))
+            .child(row().w_full().justify(weft::Justify::End).child(button(
+                cx,
+                "sheet-done",
+                "Done",
+                |s| s.sheet = None,
+            )))
             .on_dismiss(|s: &mut Kit, _| s.sheet = None)
             .build(cx);
         root = root.child(dim).child(panel);

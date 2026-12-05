@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, el, row, text};
+use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
 use crate::look::{Handler, hover, pressable, quick};
 
@@ -225,12 +225,12 @@ impl<S: 'static> InputOtp<S> {
                 };
                 let key_prefix = self.key.clone();
                 let complete = on_complete.clone();
-                let mut cell = row()
+                let mut cell = col()
                     .key(slot_key.clone())
                     .role(Role::Button)
                     .label(format!("Digit {}", i + 1))
                     .size(36.0, 38.0)
-                    .center()
+                    .align(Align::Center)
                     .fill(if focused {
                         hover(t)
                     } else {
@@ -261,8 +261,9 @@ impl<S: 'static> InputOtp<S> {
                         true
                     });
 
+                let mut body = row().grow(1.0).w_full().center();
                 if !glyph.is_empty() {
-                    cell = cell.child(
+                    body = body.child(
                         text(glyph)
                             .family(Family::Mono)
                             .font_size(t.text.md.size)
@@ -270,9 +271,16 @@ impl<S: 'static> InputOtp<S> {
                             .color(c.text_strong),
                     );
                 } else if focused {
-                    cell = cell.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent));
+                    body = body.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent));
                 }
-                strip = strip.child(pressable(t, cell, false));
+                cell = cell
+                    .child(body)
+                    .child(el().w_full().h(2.0).fill(if focused {
+                        c.accent
+                    } else {
+                        weft::Color::TRANSPARENT
+                    }));
+                strip = strip.child(pressable(t, cell, false).focus_ring(weft::Color::TRANSPARENT));
             }
             root = root.child(strip);
             start = end;

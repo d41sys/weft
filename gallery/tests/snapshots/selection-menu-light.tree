@@ -120,13 +120,13 @@ generic @0,0,1100,800 sel={"anchor":{"offset":18,"path":"page-selection > #1 > #
       generic @663,659,400,33
        text #talk-q2 @675,667,376,17 t="Thanks, that is what I needed to know."
     text @257,704,806,16 t="Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy."
- menu #weft-context-menu @830,195,247.87,115 lb="Text" hov ovl side="bottom"
-  generic @830,195,247.87,115 hov
-   menuitem #weft-context-menu:0 @835,200,237.87,32 lb="Copy" foc tab
-    text @847,208,213.87,16 t="Copy"
-   generic @835,232,237.87,9
-    generic @835,236,237.87,1
-   menuitem #weft-context-menu:2 @835,241,237.87,32 lb="Look Up “on keep its place while …”" tab
-    text @847,249,213.87,16 t="Look Up “on keep its place while …”"
-   menuitem #weft-context-menu:3 @835,273,237.87,32 lb="Share…" tab
-    text @847,281,213.87,16 t="Share…"
+ menu #weft-context-menu @830,195,243.87,103 lb="Text" hov ovl side="bottom"
+  generic @830,195,243.87,103 hov
+   menuitem #weft-context-menu:0 @835,200,233.87,28 lb="Copy" foc tab
+    text @845,206,213.87,16 t="Copy"
+   generic @835,228,233.87,9
+    generic @835,232,233.87,1
+   menuitem #weft-context-menu:2 @835,237,233.87,28 lb="Look Up “on keep its place while …”" tab
+    text @845,243,213.87,16 t="Look Up “on keep its place while …”"
+   menuitem #weft-context-menu:3 @835,265,233.87,28 lb="Share…" tab
+    text @845,271,213.87,16 t="Share…"

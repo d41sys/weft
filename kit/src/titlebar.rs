@@ -11,6 +11,7 @@ pub struct WindowTitlebar<S> {
     leading: Vec<El<S>>,
     trailing: Vec<El<S>>,
     centered: bool,
+    divider: bool,
     height: f32,
 }
 
@@ -24,6 +25,7 @@ impl<S: 'static> WindowTitlebar<S> {
             leading: Vec::new(),
             trailing: Vec::new(),
             centered: false,
+            divider: true,
             height: 44.0,
         }
     }
@@ -52,6 +54,12 @@ impl<S: 'static> WindowTitlebar<S> {
         self
     }
 
+    /// Shows or hides the `1 px` bottom divider (default `true`; disable inside bordered frames).
+    pub fn divider(mut self, on: bool) -> Self {
+        self.divider = on;
+        self
+    }
+
     /// Sets the bar height in logical px (default `44.0`).
     pub fn height(mut self, px: f32) -> Self {
         self.height = px.max(28.0);
@@ -63,8 +71,8 @@ impl<S: 'static> WindowTitlebar<S> {
         let t = cx.theme();
         let c = &t.colors;
         let inset = cx.window().inset;
-        let lead_pad = inset.leading.max(t.spacing.s3);
-        let trail_pad = inset.trailing.max(t.spacing.s3);
+        let lead_pad = inset.leading.max(t.spacing.s2);
+        let trail_pad = inset.trailing.max(t.spacing.s2);
         let h = self.height.max(inset.height);
 
         let mut heading = col()
@@ -122,10 +130,10 @@ impl<S: 'static> WindowTitlebar<S> {
                 .child(el().grow(1.0))
                 .child(trail_row);
         }
-        col()
-            .w_full()
-            .shrink(0.0)
-            .child(bar)
-            .child(el().w_full().h(1.0).fill(c.line))
+        let mut out = col().w_full().shrink(0.0).child(bar);
+        if self.divider {
+            out = out.child(el().w_full().h(1.0).fill(c.line));
+        }
+        out
     }
 }

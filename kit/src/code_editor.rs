@@ -8,7 +8,7 @@ use weft::{
 };
 use weft_md::highlight::{self, Lang};
 
-use crate::look::{Handler, hover, pressable, quick};
+use crate::look::{Handler, pressable, quick};
 
 /// Indentation unit inserted on Tab in a [`CodeEditor`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -153,20 +153,27 @@ impl<S: 'static> CodeEditor<S> {
         };
         let copy_src = self.source.clone();
 
+        let copy_hover = if t.scheme.is_dark() {
+            c.overlay
+        } else {
+            c.line.with_alpha(0.65)
+        };
         let copy_btn = pressable(
             t,
             row()
                 .key(format!("{}:copy", self.key))
                 .role(Role::Button)
                 .label("Copy code")
-                .pad_xy(t.spacing.s2, 3.0)
+                .h(24.0)
+                .pad_xy(t.spacing.s2, 0.0)
                 .gap(5.0)
                 .align(Align::Center)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
+                .radius(4.0)
+                .fill(weft::Color::TRANSPARENT)
+                .hover_fill(copy_hover)
                 .animate(quick(t))
                 .child(icon(Builtin::Copy).size(12.0).color(c.text_muted).el())
-                .child(text("Copy").font_size(t.text.xs.size).color(c.text_muted))
+                .child(text("Copy").font_size(t.text.xs.size).color(c.text_body))
                 .on_press_with(move |_, a| {
                     a.copy(copy_src.clone());
                 }),
@@ -178,8 +185,9 @@ impl<S: 'static> CodeEditor<S> {
             .child(
                 row()
                     .w_full()
+                    .h(36.0)
                     .align(Align::Center)
-                    .pad_xy(t.spacing.s3, t.spacing.s1 + 2.0)
+                    .pad_xy(t.spacing.s3, 0.0)
                     .gap(t.spacing.s2)
                     .fill(c.sunken)
                     .child(icon(Builtin::CodeXml).size(13.0).color(c.text_muted).el())

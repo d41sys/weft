@@ -73,23 +73,26 @@ generic @0,0,1100,1000
   generic @232,20,848,50
    heading @232,20,848,30 t="Feedback"
    text @232,54,848,16 t="Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."
-  generic @232,86,848,687
+  generic @232,86,848,630
    generic @232,86,848,188
     alert #banner-warning @232,86,848,44
-     image @249,99,18,18 deco
-     generic @279,100,784,16
-      text @279,100,784,16 t="Your storage is almost full."
+     generic @249,99,16,18
+      image @249,100,16,16 deco
+     generic @277,100,786,16
+      text @277,100,786,16 t="Your storage is almost full."
     alert #banner-danger @232,138,848,60
-     image @249,151,18,18 deco
-     generic @279,151,784,34
-      text @279,151,784,16 t="Offline"
-      text @279,169,784,16 t="The connection was lost. Changes are kept here."
+     generic @249,151,16,18
+      image @249,152,16,16 deco
+     generic @277,151,786,34
+      text @277,151,786,16 t="Offline"
+      text @277,169,786,16 t="The connection was lost. Changes are kept here."
     status #banner-success @232,206,848,44
-     image @249,219,18,18 deco
-     generic @279,220,784,16
-      text @279,220,784,16 t="Everything is up to date."
+     generic @249,219,16,18
+      image @249,220,16,16 deco
+     generic @277,220,786,16
+      text @277,220,786,16 t="Everything is up to date."
     text #banner-readout @232,258,848,16 t="Last: Filter cleared"
-   generic @232,290,848,483
+   generic @232,290,848,426
     generic @232,290,270,160
      heading @249,307,236,18 t="Progress bar"
      generic @249,337,236,96
@@ -153,7 +156,7 @@ generic @0,0,1100,1000
       generic @821,395,236,16
        image @821,399,8,8 lb="Online"
        text @837,395,151.68,16 t="Dot with a name for tools"
-    generic @232,466,270,307
+    generic @232,466,270,250
      heading @249,483,236,18 t="Avatar"
      generic @249,513,236,40
       image #avatar-ada @249,517,32,32 lb="Ada Lovelace"
@@ -162,14 +165,15 @@ generic @0,0,1100,1000
       image #avatar-grace @293,517,32,32 lb="Grace Hopper, Online"
        generic @293,517,32,32
         text @299.74,525.5,18.51,15 t="GH"
-       generic @318,542,8,8
+       generic @315,539,12,12
+        generic @317,541,8,8
       image #avatar-linus @337,513,40,40 lb="Linus"
        generic @337,513,40,40
         text @352.68,524,8.65,18 t="L"
       image #avatar-margaret @389,521,24,24 lb="Margaret Hamilton"
        generic @389,521,24,24
         text @393.26,527.5,15.48,11 t="MH"
-    generic @518,466,270,307
+    generic @518,466,270,250
      heading @535,483,236,18 t="Toast"
      generic @535,513,236,104
       generic @535,513,236,36
@@ -183,13 +187,13 @@ generic @0,0,1100,1000
        button #toast-clear @602.2,557,66.66,36 lb="Clear" tab
         text @619.2,567,32.66,16 t="Clear"
       text #toast-readout @535,601,236,16 t="0 waiting, 0 shown, 0 undone"
-    generic @804,466,270,307
+    generic @804,466,270,250
      heading @821,483,236,18 t="Empty state"
-     group #empty @821,513,236,243 lb="No results"
-      generic @915,545,48,48
-       image @928,558,22,22 deco
-      text @896.37,601,85.25,21 t="No results"
-      text @859.83,630,158.34,54 t="Nothing matches this search. Try a shorter word, or clear the filter."
-      button #empty:action @893.43,692,91.15,32 lb="Clear filter" tab
-       text @906.43,700,65.15,16 t="Clear filter"
+     group #empty @821,513,236,186 lb="No results"
+      generic @919,529,40,40
+       image @930,540,18,18 deco
+      text @902.63,577,72.75,18 t="No results"
+      text @839.21,603,199.57,32 t="Nothing matches this search. Try a shorter word, or clear the filter."
+      button #empty:action @893.43,647,91.15,32 lb="Clear filter" tab
+       text @906.43,655,65.15,16 t="Clear filter"
  group #toasts @1084,984,0,0 lb="Notifications"

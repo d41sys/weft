@@ -154,13 +154,13 @@ generic @0,0,1100,760 hov
     button #pop-bottom @240,708,70.92,36 lb="Above" tab
      text @256,718,38.92,16 t="Above"
     text @322.92,708,147.71,36 t="at the bottom of the window"
- menu #ctx-menu @900,300,160,115 hov ovl side="bottom"
-  generic @900,300,160,115 hov
-   menuitem #ctx-menu:0 @905,305,150,32 lb="Reply" foc tab
-    text @917,313,126,16 t="Reply"
-   menuitem #ctx-menu:1 @905,337,150,32 lb="Copy text" tab
-    text @917,345,126,16 t="Copy text"
-   generic @905,369,150,9
-    generic @905,373,150,1
-   menuitem #ctx-menu:3 @905,378,150,32 lb="Delete" tab
-    text @917,386,126,16 t="Delete"
+ menu #ctx-menu @900,300,160,103 hov ovl side="bottom"
+  generic @900,300,160,103 hov
+   menuitem #ctx-menu:0 @905,305,150,28 lb="Reply" foc tab
+    text @915,311,130,16 t="Reply"
+   menuitem #ctx-menu:1 @905,333,150,28 lb="Copy text" tab
+    text @915,339,130,16 t="Copy text"
+   generic @905,361,150,9
+    generic @905,365,150,1
+   menuitem #ctx-menu:3 @905,370,150,28 lb="Delete" tab
+    text @915,376,130,16 t="Delete"

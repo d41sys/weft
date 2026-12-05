@@ -292,15 +292,21 @@ pub fn display(s: &Kit, cx: &Cx) -> El<Kit> {
                     WindowTitlebar::new("ds-titlebar", "Weft Workspace")
                         .subtitle("main · 0 warnings")
                         .centered(true)
+                        .divider(false)
                         .leading(
                             IconButton::new("ds-tb-side", "Toggle sidebar", Builtin::Sidebar)
+                                .size(ButtonSize::Small)
                                 .build(cx),
                         )
                         .trailing(
-                            IconButton::new("ds-tb-search", "Search", Builtin::Search).build(cx),
+                            IconButton::new("ds-tb-search", "Search", Builtin::Search)
+                                .size(ButtonSize::Small)
+                                .build(cx),
                         )
                         .trailing(
-                            IconButton::new("ds-tb-gear", "Settings", Builtin::Settings).build(cx),
+                            IconButton::new("ds-tb-gear", "Settings", Builtin::Settings)
+                                .size(ButtonSize::Small)
+                                .build(cx),
                         )
                         .build(cx),
                 ),

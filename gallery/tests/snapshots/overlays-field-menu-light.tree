@@ -154,19 +154,19 @@ generic @0,0,1100,760 hov
     button #pop-bottom @240,708,70.92,36 lb="Above" tab
      text @256,718,38.92,16 t="Above"
     text @322.92,708,147.71,36 t="at the bottom of the window"
- menu #weft-field-menu @896,377,160,147 lb="Edit" hov ovl side="bottom"
-  generic @896,377,160,147 hov
-   menuitem #weft-field-menu:0 @901,382,150,32 lb="Cut" foc tab
-    text @913,390,97.38,16 t="Cut"
-    text @1018.38,390,20.62,16 t="⌘X"
-   menuitem #weft-field-menu:1 @901,414,150,32 lb="Copy" tab
-    text @913,422,96.9,16 t="Copy"
-    text @1017.9,422,21.1,16 t="⌘C"
-   menuitem #weft-field-menu:2 @901,446,150,32 lb="Paste" tab
-    text @913,454,97.45,16 t="Paste"
-    text @1018.45,454,20.55,16 t="⌘V"
-   generic @901,478,150,9
-    generic @901,482,150,1
-   menuitem #weft-field-menu:4 @901,487,150,32 lb="Select All" tab
-    text @913,495,97.45,16 t="Select All"
-    text @1018.45,495,20.55,16 t="⌘A"
+ menu #weft-field-menu @896,377,160,131 lb="Edit" hov ovl side="bottom"
+  generic @896,377,160,131 hov
+   menuitem #weft-field-menu:0 @901,382,150,28 lb="Cut" foc tab
+    text @911,388,104.3,16 t="Cut"
+    text @1023.3,389.5,17.7,13 t="⌘X"
+   menuitem #weft-field-menu:1 @901,410,150,28 lb="Copy" tab
+    text @911,416,103.89,16 t="Copy"
+    text @1022.89,417.5,18.11,13 t="⌘C"
+   menuitem #weft-field-menu:2 @901,438,150,28 lb="Paste" tab
+    text @911,444,104.35,16 t="Paste"
+    text @1023.35,445.5,17.65,13 t="⌘V"
+   generic @901,466,150,9
+    generic @901,470,150,1
+   menuitem #weft-field-menu:4 @901,475,150,28 lb="Select All" tab
+    text @911,481,104.35,16 t="Select All"
+    text @1023.35,482.5,17.65,13 t="⌘A"

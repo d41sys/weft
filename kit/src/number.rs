@@ -263,14 +263,17 @@ impl<S: 'static> Stepper<S> {
             base < max,
         );
 
+        let focused = cx.focus_within(&key);
         let mut field = text_field(format!("{key}:field"))
             .label(self.label.clone())
             .value(&shown)
             .invalid(self.invalid)
+            .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
+            .h_full()
             .min_w(48.0)
-            .pad_xy(t.spacing.s1, t.spacing.s2)
-            .font_size(t.text.md.size)
+            .pad_xy(t.spacing.s2, 0.0)
+            .font_size(t.text.sm.size)
             .color(c.text_strong)
             .disabled(self.disabled);
         if let Some(h) = &emit {
@@ -296,6 +299,13 @@ impl<S: 'static> Stepper<S> {
                 });
         }
 
+        let border_col = if self.invalid {
+            c.danger
+        } else if focused {
+            c.accent
+        } else {
+            c.line
+        };
         let mut group = row()
             .key(key.clone())
             .role(Role::Group)
@@ -307,13 +317,16 @@ impl<S: 'static> Stepper<S> {
             .gap(t.spacing.s1)
             .pad_xy(3.0, 0.0)
             .fill(c.raised)
-            .border(1.0, if self.invalid { c.danger } else { c.line })
+            .border(1.0, border_col)
             .hover_border(if self.invalid {
                 c.danger
+            } else if focused {
+                c.accent
             } else {
                 c.line_strong
             })
             .radius(t.radii.medium)
+            .clip()
             .animate(quick(t))
             .child(minus)
             .child(field)

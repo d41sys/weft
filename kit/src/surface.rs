@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{
@@ -180,6 +180,11 @@ impl<S: 'static> Banner<S> {
                     t.colors.text_body
                 }),
         );
+        let mark_slot = row()
+            .h(t.text.sm.line)
+            .align(Align::Center)
+            .shrink(0.0)
+            .child(mark);
         let mut b = row()
             .key(key.clone())
             .role(match self.tone {
@@ -203,7 +208,7 @@ impl<S: 'static> Banner<S> {
                     tone_color(t, self.tone).with_alpha(0.32)
                 },
             )
-            .child(mark)
+            .child(mark_slot)
             .child(words);
         if let Some((label, f)) = self.action {
             b = b.child(text_button(t, format!("{key}:action"), &label, ink, f));
@@ -222,14 +227,14 @@ impl<S: 'static> Banner<S> {
     }
 }
 
-/// The picture that says a tone: a warning triangle, a check, or a dot.
+/// The picture that says a tone: a warning triangle, a check circle, or an info circle.
 pub(crate) fn tone_mark<S>(tone: Tone, ink: weft::Color, _on: weft::Color) -> El<S> {
-    match tone {
-        Tone::Warning | Tone::Danger => icon(Builtin::Warning).size(18.0).color(ink).el(),
-        Tone::Success => icon(Builtin::Check).size(18.0).color(ink).el(),
-        Tone::Accent | Tone::Neutral => el().size(8.0, 8.0).radius(4.0).fill(ink),
-    }
-    .shrink(0.0)
+    let glyph = match tone {
+        Tone::Warning | Tone::Danger => Builtin::Warning,
+        Tone::Success => Builtin::CircleCheck,
+        Tone::Accent | Tone::Neutral => Builtin::CircleAlert,
+    };
+    icon(glyph).size(16.0).color(ink).el().shrink(0.0)
 }
 
 /// What a place says when it has nothing to show: a picture, a title, a line, and an action.
@@ -286,35 +291,36 @@ impl<S: 'static> EmptyState<S> {
             .label(self.title.clone())
             .align(Align::Center)
             .gap(t.spacing.s2)
-            .pad(t.spacing.s6);
+            .pad_xy(t.spacing.s4, t.spacing.s4);
         if let Some(g) = self.glyph {
             e = e.child(
                 row()
-                    .size(48.0, 48.0)
-                    .radius(24.0)
+                    .size(40.0, 40.0)
+                    .radius(20.0)
                     .fill(c.sunken)
                     .center()
-                    .child(icon(g).size(22.0).color(c.text_muted).el()),
+                    .child(icon(g).size(18.0).color(c.text_muted).el()),
             );
         }
         e = e.child(
             text(self.title)
-                .font_size(t.text.lg.size)
+                .font_size(t.text.md.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_strong),
         );
         if let Some(m) = self.message {
             e = e.child(
                 text(m)
-                    .font_size(t.text.md.size)
+                    .font_size(t.text.sm.size)
                     .color(c.text_muted)
                     .text_align(weft::TextAlign::Center)
-                    .max_w(360.0),
+                    .max_w(320.0),
             );
         }
         if let Some((label, f)) = self.action {
             e = e.child(
                 text_button(t, format!("{key}:action"), &label, c.text_strong, f)
+                    .margin_xy(0.0, t.spacing.s1)
                     .h(32.0)
                     .pad_xy(t.spacing.s3, 0.0)
                     .fill(c.raised)

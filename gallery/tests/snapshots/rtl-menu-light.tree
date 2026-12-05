@@ -139,19 +139,19 @@ generic @0,0,1100,1300 hov
       button #files-11 @607.95,1245,44.36,36 lb="11" tab
        text @623.95,1255,12.36,16 t="11"
       text #rtl-files @540.47,1253.5,59.48,19 t="ملف واحد"
- menu #weft-field-menu @140,860,160,147 lb="تحرير" ovl side="bottom"
-  generic @140,860,160,147
-   menuitem #weft-field-menu:0 @145,865,150,32 lb="قص" dis
-    text @185.62,873,97.38,16 t="قص" dis
-    text @157,873,20.62,16 t="⌘X" dis
-   menuitem #weft-field-menu:1 @145,897,150,32 lb="نسخ" dis
-    text @186.1,905,96.9,16 t="نسخ" dis
-    text @157,905,21.1,16 t="⌘C" dis
-   menuitem #weft-field-menu:2 @145,929,150,32 lb="لصق" foc tab
-    text @185.55,937,97.45,16 t="لصق"
-    text @157,937,20.55,16 t="⌘V"
-   generic @145,961,150,9
-    generic @145,965,150,1
-   menuitem #weft-field-menu:4 @145,970,150,32 lb="تحديد الكل" tab
-    text @185.55,978,97.45,16 t="تحديد الكل"
-    text @157,978,20.55,16 t="⌘A"
+ menu #weft-field-menu @140,860,160,131 lb="تحرير" ovl side="bottom"
+  generic @140,860,160,131
+   menuitem #weft-field-menu:0 @145,865,150,28 lb="قص" dis
+    text @180.7,871,104.3,16 t="قص" dis
+    text @155,872.5,17.7,13 t="⌘X" dis
+   menuitem #weft-field-menu:1 @145,893,150,28 lb="نسخ" dis
+    text @181.11,899,103.89,16 t="نسخ" dis
+    text @155,900.5,18.11,13 t="⌘C" dis
+   menuitem #weft-field-menu:2 @145,921,150,28 lb="لصق" foc tab
+    text @180.65,927,104.35,16 t="لصق"
+    text @155,928.5,17.65,13 t="⌘V"
+   generic @145,949,150,9
+    generic @145,953,150,1
+   menuitem #weft-field-menu:4 @145,958,150,28 lb="تحديد الكل" tab
+    text @180.65,964,104.35,16 t="تحديد الكل"
+    text @155,965.5,17.65,13 t="⌘A"

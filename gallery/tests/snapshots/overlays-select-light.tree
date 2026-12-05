@@ -154,20 +154,20 @@ generic @0,0,1100,760 hov
     button #pop-bottom @240,708,70.92,36 lb="Above" tab
      text @256,718,38.92,16 t="Above"
     text @322.92,708,147.71,36 t="at the bottom of the window"
- listbox #fruit:list @347.62,315,200,170 ovl side="bottom"
-  generic @347.62,315,200,170
-   option #fruit:list:0 @352.62,320,190,32 lb="Apple" tab
-    generic @364.62,328,16,16
-    text @388.62,328,142,16 t="Apple"
-   option #fruit:list:1 @352.62,352,190,32 lb="Banana" tab
-    generic @364.62,360,16,16
-    text @388.62,360,142,16 t="Banana"
-   option #fruit:list:2 @352.62,384,190,32 lb="Cherry" foc tab
-    image @364.62,392,16,16 deco
-    text @388.62,392,142,16 t="Cherry"
-   option #fruit:list:3 @352.62,416,190,32 lb="Damson" tab
-    generic @364.62,424,16,16
-    text @388.62,424,142,16 t="Damson"
-   option #fruit:list:4 @352.62,448,190,32 lb="Elderberry" tab
-    generic @364.62,456,16,16
-    text @388.62,456,142,16 t="Elderberry"
+ listbox #fruit:list @347.62,315,200,150 ovl side="bottom"
+  generic @347.62,315,200,150
+   option #fruit:list:0 @352.62,320,190,28 lb="Apple" tab
+    generic @362.62,326,16,16
+    text @386.62,326,146,16 t="Apple"
+   option #fruit:list:1 @352.62,348,190,28 lb="Banana" tab
+    generic @362.62,354,16,16
+    text @386.62,354,146,16 t="Banana"
+   option #fruit:list:2 @352.62,376,190,28 lb="Cherry" foc tab
+    image @362.62,382,16,16 deco
+    text @386.62,382,146,16 t="Cherry"
+   option #fruit:list:3 @352.62,404,190,28 lb="Damson" tab
+    generic @362.62,410,16,16
+    text @386.62,410,146,16 t="Damson"
+   option #fruit:list:4 @352.62,432,190,28 lb="Elderberry" tab
+    generic @362.62,438,16,16
+    text @386.62,438,146,16 t="Elderberry"

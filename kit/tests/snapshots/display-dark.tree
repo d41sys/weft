@@ -74,291 +74,290 @@ generic @0,0,1160,1020
    heading @232,20,908,30 t="Display"
    text @232,54,908,32 t="Progress rings, loaders, skeletons, rolling odometer text, dividers, keybinds, tooltips, collapsible sections, accordion, styled list, scrollbar and window titlebar."
   generic @232,102,908,898 sc=0,0,0,0 end
-   generic @232,102,908,73
+   generic @232,102,908,72
     text @232,102,908,18 t="Window titlebar"
-    generic @232,128,908,47
-     generic @233,129,906,45
+    generic @232,128,908,46
+     generic @233,129,906,44
       banner #ds-titlebar @233,129,906,44 lb="Weft Workspace"
-       generic @245,133,355.32,36
-        button #ds-tb-side @245,133,36,36 lb="Toggle sidebar" tab
-         image @255,143,16,16 deco
-       generic @612.32,136,103.37,30
-        text @612.32,136,103.37,16 t="Weft Workspace"
-        text @617.96,153,92.09,13 t="main · 0 warnings"
-       generic @727.68,133,399.32,36
-        generic @727.68,133,319.32,36
-        generic @1047,133,80,36
-         button #ds-tb-search @1047,133,36,36 lb="Search" tab
-          image @1057,143,16,16 deco
-         button #ds-tb-gear @1091,133,36,36 lb="Settings" tab
-          image @1101,143,16,16 deco
-      generic @233,173,906,1
-   generic @232,191,908,734
-    generic @232,191,270,140
-     heading @249,208,236,18 t="Progress rings & loaders"
-     generic @249,238,236,76
-      generic @249,238,236,44
-       progressbar #ds-pc-accent @249,238,44,44 lb="Sync"
-        image @249,238,44,44 deco trim_end=1 trim_start=0
-        image #ds-pc-accent:arc @249,238,44,44 deco trim_end=0.62 trim_start=0
-        generic @249,238,44,44
-         text @258.31,253.5,25.38,13 t="62%"
-       progressbar #ds-pc-ok @305,238,44,44 lb="Complete"
-        image @305,238,44,44 deco trim_end=1 trim_start=0
-        image #ds-pc-ok:arc @305,238,44,44 deco trim_end=0.92 trim_start=0
-        generic @305,238,44,44
-         text @314.31,253.5,25.38,13 t="92%"
-       progressbar #ds-pc-busy @361,242,36,36 lb="Loading"
-        image @361,242,36,36 deco trim_end=1 trim_start=0
-        image #ds-pc-busy:arc @361,242,36,36 deco trim_end=0.9 trim_start=0.6
-      generic @249,294,236,1
-      generic @249,307,236,7
-       progressbar #ds-loader-a @249,307.5,26.4,6 lb="Thinking"
-        generic @249,307.5,6,6
-        generic @259.2,307.5,6,6
-        generic @269.4,307.5,6,6
-       progressbar #ds-loader-b @291.4,307,30.8,7 lb="Streaming"
-        generic @291.4,307,7,7
-        generic @303.3,307,7,7
-        generic @315.2,307,7,7
-    generic @518,191,270,160
-     heading @535,208,236,18 t="Skeleton placeholders"
-     generic @535,238,236,96
-      generic @535,238,236,36
-       generic @535,238,36,36
-       generic @583,241,188,30
-        generic @583,241,188,11
-        generic @583,260,188,11
-         generic @583,260,127.84,11
-         generic @710.84,260,60.16,11
-      generic @535,286,236,48
-    generic @804,191,270,139
-     heading @821,208,236,18 t="Rolling text"
-     generic @821,238,236,75
-      generic @821,238,236,31
-       text #ds-roll @821,238,99.04,31 lb="$145.00"
-        generic @821,238,15.33,31
-         text @821,239.5,15.33,28 t="$"
-        generic @836.33,238,15.53,31
-         generic #ds-roll:d1 @836.33,207,15.53,310
-          generic @836.33,207,15.53,31
-           text @836.35,208.5,15.49,28 t="0"
-          generic @836.33,238,15.53,31
-           text @838.4,239.5,11.39,28 t="1"
-          generic @836.33,269,15.53,31
-           text @836.9,270.5,14.39,28 t="2"
-          generic @836.33,300,15.53,31
-           text @836.59,301.5,15.01,28 t="3"
-          generic @836.33,331,15.53,31
-           text @836.4,332.5,15.4,28 t="4"
-          generic @836.33,362,15.53,31
-           text @836.66,363.5,14.88,28 t="5"
-          generic @836.33,393,15.53,31
-           text @836.33,394.5,15.53,28 t="6"
-          generic @836.33,424,15.53,31
-           text @837.25,425.5,13.7,28 t="7"
-          generic @836.33,455,15.53,31
-           text @836.4,456.5,15.4,28 t="8"
-          generic @836.33,486,15.53,31
-           text @836.33,487.5,15.53,28 t="9"
-        generic @851.86,238,15.53,31
-         generic #ds-roll:d2 @851.86,114,15.53,310
-          generic @851.86,114,15.53,31
-           text @851.88,115.5,15.49,28 t="0"
-          generic @851.86,145,15.53,31
-           text @853.94,146.5,11.39,28 t="1"
-          generic @851.86,176,15.53,31
-           text @852.44,177.5,14.39,28 t="2"
-          generic @851.86,207,15.53,31
-           text @852.12,208.5,15.01,28 t="3"
-          generic @851.86,238,15.53,31
-           text @851.93,239.5,15.4,28 t="4"
-          generic @851.86,269,15.53,31
-           text @852.19,270.5,14.88,28 t="5"
-          generic @851.86,300,15.53,31
-           text @851.86,301.5,15.53,28 t="6"
-          generic @851.86,331,15.53,31
-           text @852.78,332.5,13.7,28 t="7"
-          generic @851.86,362,15.53,31
-           text @851.93,363.5,15.4,28 t="8"
-          generic @851.86,393,15.53,31
-           text @851.86,394.5,15.53,28 t="9"
-        generic @867.4,238,15.53,31
-         generic #ds-roll:d3 @867.4,83,15.53,310
-          generic @867.4,83,15.53,31
-           text @867.42,84.5,15.49,28 t="0"
-          generic @867.4,114,15.53,31
-           text @869.47,115.5,11.39,28 t="1"
-          generic @867.4,145,15.53,31
-           text @867.97,146.5,14.39,28 t="2"
-          generic @867.4,176,15.53,31
-           text @867.65,177.5,15.01,28 t="3"
-          generic @867.4,207,15.53,31
-           text @867.46,208.5,15.4,28 t="4"
-          generic @867.4,238,15.53,31
-           text @867.72,239.5,14.88,28 t="5"
-          generic @867.4,269,15.53,31
-           text @867.4,270.5,15.53,28 t="6"
-          generic @867.4,300,15.53,31
-           text @868.31,301.5,13.7,28 t="7"
-          generic @867.4,331,15.53,31
-           text @867.46,332.5,15.4,28 t="8"
-          generic @867.4,362,15.53,31
-           text @867.4,363.5,15.53,28 t="9"
-        generic @882.93,238,6.05,31
-         text @882.93,239.5,6.05,28 t="."
-        generic @888.97,238,15.53,31
-         generic #ds-roll:d5 @888.97,238,15.53,310
-          generic @888.97,238,15.53,31
-           text @888.99,239.5,15.49,28 t="0"
-          generic @888.97,269,15.53,31
-           text @891.05,270.5,11.39,28 t="1"
-          generic @888.97,300,15.53,31
-           text @889.55,301.5,14.39,28 t="2"
-          generic @888.97,331,15.53,31
-           text @889.23,332.5,15.01,28 t="3"
-          generic @888.97,362,15.53,31
-           text @889.04,363.5,15.4,28 t="4"
-          generic @888.97,393,15.53,31
-           text @889.3,394.5,14.88,28 t="5"
-          generic @888.97,424,15.53,31
-           text @888.97,425.5,15.53,28 t="6"
-          generic @888.97,455,15.53,31
-           text @889.89,456.5,13.7,28 t="7"
-          generic @888.97,486,15.53,31
-           text @889.04,487.5,15.4,28 t="8"
-          generic @888.97,517,15.53,31
-           text @888.97,518.5,15.53,28 t="9"
-        generic @904.51,238,15.53,31
-         generic #ds-roll:d6 @904.51,238,15.53,310
-          generic @904.51,238,15.53,31
-           text @904.53,239.5,15.49,28 t="0"
-          generic @904.51,269,15.53,31
-           text @906.58,270.5,11.39,28 t="1"
-          generic @904.51,300,15.53,31
-           text @905.08,301.5,14.39,28 t="2"
-          generic @904.51,331,15.53,31
-           text @904.76,332.5,15.01,28 t="3"
-          generic @904.51,362,15.53,31
-           text @904.57,363.5,15.4,28 t="4"
-          generic @904.51,393,15.53,31
-           text @904.83,394.5,14.88,28 t="5"
-          generic @904.51,424,15.53,31
-           text @904.51,425.5,15.53,28 t="6"
-          generic @904.51,455,15.53,31
-           text @905.42,456.5,13.7,28 t="7"
-          generic @904.51,486,15.53,31
-           text @904.57,487.5,15.4,28 t="8"
-          generic @904.51,517,15.53,31
-           text @904.51,518.5,15.53,28 t="9"
-      generic @821,281,236,32
-       button #ds-roll-1 @821,281,38.49,32 lb="+1" tab
-        text @833,289,14.49,16 t="+1"
-       button #ds-roll-17 @867.49,281,45.99,32 lb="+17" tab
-        text @879.49,289,21.99,16 t="+17"
-       button #ds-roll-0 @921.48,281,59.21,32 lb="Reset" tab
-        text @933.48,289,35.21,16 t="Reset"
-    generic @232,367,310,153
-     heading @249,384,276,18 t="Keybinds, dividers & tooltip"
-     generic @249,414,276,89
-      generic @249,414,276,20
-       group @249,414,45.25,20 lb="⌘ K"
-        generic @249,414,22.25,20
-         text @255,417.5,10.25,13 t="⌘"
-        generic @274.25,414,20,20
-         text @280.49,417.5,7.51,13 t="K"
-       group @306.25,414,67.25,20 lb="⇧ ⌘ P"
-        generic @306.25,414,21,20
-         text @311.25,417.5,11,13 t="⇧"
-        generic @330.25,414,20.25,20
-         text @335.25,417.5,10.25,13 t="⌘"
-        generic @353.49,414,20,20
-         text @359.89,417.5,7.21,13 t="P"
-       group @385.49,417.5,19.05,13 lb="Esc" t="Esc"
-      generic @249,446,276,13
-       generic @249,452,117.99,1
-       text @378.99,446,16.03,13 t="OR"
-       generic @407.01,452,117.99,1
-      generic @249,471,276,32
-       button #ds-tip:anchor @249,471,101.4,32 lb="Hover for tip" tab
-        text @261,479,77.4,16 t="Hover for tip"
-       generic @362.4,480.75,7.5,12.5
-        generic @362.4,480.75,2.5,12.5
-         generic @362.4,480.75,2.5,2.5
-         generic @362.4,485.75,2.5,2.5
-         generic @362.4,490.75,2.5,2.5
-        generic @367.4,480.75,2.5,12.5
-         generic @367.4,480.75,2.5,2.5
-         generic @367.4,485.75,2.5,2.5
-         generic @367.4,490.75,2.5,2.5
-       generic #ds-sb-demo @381.9,482,90,10
-        generic @396.9,484,33.75,6
-    generic @558,367,380,321
-     heading @575,384,346,18 t="Collapsible & accordion"
-     generic @575,414,346,257
-      generic #ds-col @575,414,346,110
-       button #ds-col:header @576,415,344,51 lb="Release notes" tab
-        image @588,433.5,14,14 deco
-        generic @610,425,248.36,31
-         text @610,425,248.36,16 t="Release notes"
-         text @610,443,248.36,13 t="v0.1.0 · Solar Icons + Metal"
-        generic @866.36,431,41.64,19
-         text @875.36,434,23.64,13 t="New"
-       generic @576,466,344,1
-       generic @576,467,344,56
-        text @588,479,320,32 t="Unified Solar Icons (Linear) set and Apple Silicon native Metal backend."
-      generic #ds-acc @575,536,346,135
-       generic #ds-acc:sec @576,537,344,96
-        button #ds-acc:sec:header @576,537,344,39 lb="Zero-unsafe non-host crates" tab
-         image @588,549.5,14,14 deco
-         generic @610,548.5,230.41,16
-          text @610,548.5,230.41,16 t="Zero-unsafe non-host crates"
-         generic @848.41,547,59.59,19
-          text @857.41,550,41.59,13 t="Verified"
-        generic @576,576,344,1
-        generic @576,577,344,56
-         text @588,589,320,32 t="All 10 non-host crates enforce #![forbid(unsafe_code)]."
-       generic @576,633,344,1
-       generic #ds-acc:perf @576,634,344,36
-        button #ds-acc:perf:header @576,634,344,36 lb="120 Hz Metal scroll" tab
-         image @588,645,14,14 deco
-         generic @610,644,298,16
-          text @610,644,298,16 t="120 Hz Metal scroll"
-    generic @232,704,380,221
-     heading @249,721,346,18 t="Styled list"
-     list #ds-list @249,751,346,157 lb="Quick actions"
-      listitem #ds-list:i0 @250,752,344,51 lb="Assistant" tab
-       image @262,769.5,16,16 deco
-       generic @290,762,147.31,31
-        text @290,762,147.31,16 t="Assistant"
-        text @290,780,147.31,13 t="Claude & Gemini models"
-       generic @449.31,768,51.45,19
-        text @458.31,771,33.45,13 t="Active"
-       group @512.75,767.5,43.25,20 lb="⌘ 1"
-        generic @512.75,767.5,20.25,20
-         text @517.75,771,10.25,13 t="⌘"
-        generic @536,767.5,20,20
-         text @543.32,771,5.36,13 t="1"
-       image @568,770.5,14,14 deco
-      generic @250,803,344,1
-      listitem #ds-list:i1 @250,804,344,51 lb="Terminal" tab
-       image @262,821.5,16,16 deco
-       generic @290,814,210.75,31
-        text @290,814,210.75,16 t="Terminal"
-        text @290,832,210.75,13 t="Zero-latency PTY host"
-       group @512.75,819.5,43.25,20 lb="⌘ 2"
-        generic @512.75,819.5,20.25,20
-         text @517.75,823,10.25,13 t="⌘"
-        generic @536,819.5,20,20
-         text @542.57,823,6.86,13 t="2"
-       image @568,822.5,14,14 deco
-      generic @250,855,344,1
-      listitem #ds-list:i2 @250,856,344,51 lb="Branches" tab
-       image @262,873.5,16,16 deco
-       generic @290,866,205.53,31
-        text @290,866,205.53,16 t="Branches"
-        text @290,884,205.53,13 t="phase-6-design-system"
-       generic @507.53,872,48.47,19
-        text @516.53,875,30.47,13 t="Clean"
-       image @568,874.5,14,14 deco
+       generic @241,135,361.32,32
+        button #ds-tb-side @241,135,32,32 lb="Toggle sidebar" tab
+         image @250,144,14,14 deco
+       generic @614.32,136,103.37,30
+        text @614.32,136,103.37,16 t="Weft Workspace"
+        text @619.96,153,92.09,13 t="main · 0 warnings"
+       generic @729.68,135,401.32,32
+        generic @729.68,135,329.32,32
+        generic @1059,135,72,32
+         button #ds-tb-search @1059,135,32,32 lb="Search" tab
+          image @1068,144,14,14 deco
+         button #ds-tb-gear @1099,135,32,32 lb="Settings" tab
+          image @1108,144,14,14 deco
+   generic @232,190,908,734
+    generic @232,190,270,140
+     heading @249,207,236,18 t="Progress rings & loaders"
+     generic @249,237,236,76
+      generic @249,237,236,44
+       progressbar #ds-pc-accent @249,237,44,44 lb="Sync"
+        image @249,237,44,44 deco trim_end=1 trim_start=0
+        image #ds-pc-accent:arc @249,237,44,44 deco trim_end=0.62 trim_start=0
+        generic @249,237,44,44
+         text @258.31,252.5,25.38,13 t="62%"
+       progressbar #ds-pc-ok @305,237,44,44 lb="Complete"
+        image @305,237,44,44 deco trim_end=1 trim_start=0
+        image #ds-pc-ok:arc @305,237,44,44 deco trim_end=0.92 trim_start=0
+        generic @305,237,44,44
+         text @314.31,252.5,25.38,13 t="92%"
+       progressbar #ds-pc-busy @361,241,36,36 lb="Loading"
+        image @361,241,36,36 deco trim_end=1 trim_start=0
+        image #ds-pc-busy:arc @361,241,36,36 deco trim_end=0.9 trim_start=0.6
+      generic @249,293,236,1
+      generic @249,306,236,7
+       progressbar #ds-loader-a @249,306.5,26.4,6 lb="Thinking"
+        generic @249,306.5,6,6
+        generic @259.2,306.5,6,6
+        generic @269.4,306.5,6,6
+       progressbar #ds-loader-b @291.4,306,30.8,7 lb="Streaming"
+        generic @291.4,306,7,7
+        generic @303.3,306,7,7
+        generic @315.2,306,7,7
+    generic @518,190,270,160
+     heading @535,207,236,18 t="Skeleton placeholders"
+     generic @535,237,236,96
+      generic @535,237,236,36
+       generic @535,237,36,36
+       generic @583,240,188,30
+        generic @583,240,188,11
+        generic @583,259,188,11
+         generic @583,259,127.84,11
+         generic @710.84,259,60.16,11
+      generic @535,285,236,48
+    generic @804,190,270,139
+     heading @821,207,236,18 t="Rolling text"
+     generic @821,237,236,75
+      generic @821,237,236,31
+       text #ds-roll @821,237,99.04,31 lb="$145.00"
+        generic @821,237,15.33,31
+         text @821,238.5,15.33,28 t="$"
+        generic @836.33,237,15.53,31
+         generic #ds-roll:d1 @836.33,206,15.53,310
+          generic @836.33,206,15.53,31
+           text @836.35,207.5,15.49,28 t="0"
+          generic @836.33,237,15.53,31
+           text @838.4,238.5,11.39,28 t="1"
+          generic @836.33,268,15.53,31
+           text @836.9,269.5,14.39,28 t="2"
+          generic @836.33,299,15.53,31
+           text @836.59,300.5,15.01,28 t="3"
+          generic @836.33,330,15.53,31
+           text @836.4,331.5,15.4,28 t="4"
+          generic @836.33,361,15.53,31
+           text @836.66,362.5,14.88,28 t="5"
+          generic @836.33,392,15.53,31
+           text @836.33,393.5,15.53,28 t="6"
+          generic @836.33,423,15.53,31
+           text @837.25,424.5,13.7,28 t="7"
+          generic @836.33,454,15.53,31
+           text @836.4,455.5,15.4,28 t="8"
+          generic @836.33,485,15.53,31
+           text @836.33,486.5,15.53,28 t="9"
+        generic @851.86,237,15.53,31
+         generic #ds-roll:d2 @851.86,113,15.53,310
+          generic @851.86,113,15.53,31
+           text @851.88,114.5,15.49,28 t="0"
+          generic @851.86,144,15.53,31
+           text @853.94,145.5,11.39,28 t="1"
+          generic @851.86,175,15.53,31
+           text @852.44,176.5,14.39,28 t="2"
+          generic @851.86,206,15.53,31
+           text @852.12,207.5,15.01,28 t="3"
+          generic @851.86,237,15.53,31
+           text @851.93,238.5,15.4,28 t="4"
+          generic @851.86,268,15.53,31
+           text @852.19,269.5,14.88,28 t="5"
+          generic @851.86,299,15.53,31
+           text @851.86,300.5,15.53,28 t="6"
+          generic @851.86,330,15.53,31
+           text @852.78,331.5,13.7,28 t="7"
+          generic @851.86,361,15.53,31
+           text @851.93,362.5,15.4,28 t="8"
+          generic @851.86,392,15.53,31
+           text @851.86,393.5,15.53,28 t="9"
+        generic @867.4,237,15.53,31
+         generic #ds-roll:d3 @867.4,82,15.53,310
+          generic @867.4,82,15.53,31
+           text @867.42,83.5,15.49,28 t="0"
+          generic @867.4,113,15.53,31
+           text @869.47,114.5,11.39,28 t="1"
+          generic @867.4,144,15.53,31
+           text @867.97,145.5,14.39,28 t="2"
+          generic @867.4,175,15.53,31
+           text @867.65,176.5,15.01,28 t="3"
+          generic @867.4,206,15.53,31
+           text @867.46,207.5,15.4,28 t="4"
+          generic @867.4,237,15.53,31
+           text @867.72,238.5,14.88,28 t="5"
+          generic @867.4,268,15.53,31
+           text @867.4,269.5,15.53,28 t="6"
+          generic @867.4,299,15.53,31
+           text @868.31,300.5,13.7,28 t="7"
+          generic @867.4,330,15.53,31
+           text @867.46,331.5,15.4,28 t="8"
+          generic @867.4,361,15.53,31
+           text @867.4,362.5,15.53,28 t="9"
+        generic @882.93,237,6.05,31
+         text @882.93,238.5,6.05,28 t="."
+        generic @888.97,237,15.53,31
+         generic #ds-roll:d5 @888.97,237,15.53,310
+          generic @888.97,237,15.53,31
+           text @888.99,238.5,15.49,28 t="0"
+          generic @888.97,268,15.53,31
+           text @891.05,269.5,11.39,28 t="1"
+          generic @888.97,299,15.53,31
+           text @889.55,300.5,14.39,28 t="2"
+          generic @888.97,330,15.53,31
+           text @889.23,331.5,15.01,28 t="3"
+          generic @888.97,361,15.53,31
+           text @889.04,362.5,15.4,28 t="4"
+          generic @888.97,392,15.53,31
+           text @889.3,393.5,14.88,28 t="5"
+          generic @888.97,423,15.53,31
+           text @888.97,424.5,15.53,28 t="6"
+          generic @888.97,454,15.53,31
+           text @889.89,455.5,13.7,28 t="7"
+          generic @888.97,485,15.53,31
+           text @889.04,486.5,15.4,28 t="8"
+          generic @888.97,516,15.53,31
+           text @888.97,517.5,15.53,28 t="9"
+        generic @904.51,237,15.53,31
+         generic #ds-roll:d6 @904.51,237,15.53,310
+          generic @904.51,237,15.53,31
+           text @904.53,238.5,15.49,28 t="0"
+          generic @904.51,268,15.53,31
+           text @906.58,269.5,11.39,28 t="1"
+          generic @904.51,299,15.53,31
+           text @905.08,300.5,14.39,28 t="2"
+          generic @904.51,330,15.53,31
+           text @904.76,331.5,15.01,28 t="3"
+          generic @904.51,361,15.53,31
+           text @904.57,362.5,15.4,28 t="4"
+          generic @904.51,392,15.53,31
+           text @904.83,393.5,14.88,28 t="5"
+          generic @904.51,423,15.53,31
+           text @904.51,424.5,15.53,28 t="6"
+          generic @904.51,454,15.53,31
+           text @905.42,455.5,13.7,28 t="7"
+          generic @904.51,485,15.53,31
+           text @904.57,486.5,15.4,28 t="8"
+          generic @904.51,516,15.53,31
+           text @904.51,517.5,15.53,28 t="9"
+      generic @821,280,236,32
+       button #ds-roll-1 @821,280,38.49,32 lb="+1" tab
+        text @833,288,14.49,16 t="+1"
+       button #ds-roll-17 @867.49,280,45.99,32 lb="+17" tab
+        text @879.49,288,21.99,16 t="+17"
+       button #ds-roll-0 @921.48,280,59.21,32 lb="Reset" tab
+        text @933.48,288,35.21,16 t="Reset"
+    generic @232,366,310,153
+     heading @249,383,276,18 t="Keybinds, dividers & tooltip"
+     generic @249,413,276,89
+      generic @249,413,276,20
+       group @249,413,45.25,20 lb="⌘ K"
+        generic @249,413,22.25,20
+         text @255,416.5,10.25,13 t="⌘"
+        generic @274.25,413,20,20
+         text @280.49,416.5,7.51,13 t="K"
+       group @306.25,413,67.25,20 lb="⇧ ⌘ P"
+        generic @306.25,413,21,20
+         text @311.25,416.5,11,13 t="⇧"
+        generic @330.25,413,20.25,20
+         text @335.25,416.5,10.25,13 t="⌘"
+        generic @353.49,413,20,20
+         text @359.89,416.5,7.21,13 t="P"
+       group @385.49,416.5,19.05,13 lb="Esc" t="Esc"
+      generic @249,445,276,13
+       generic @249,451,117.99,1
+       text @378.99,445,16.03,13 t="OR"
+       generic @407.01,451,117.99,1
+      generic @249,470,276,32
+       button #ds-tip:anchor @249,470,101.4,32 lb="Hover for tip" tab
+        text @261,478,77.4,16 t="Hover for tip"
+       generic @362.4,479.75,7.5,12.5
+        generic @362.4,479.75,2.5,12.5
+         generic @362.4,479.75,2.5,2.5
+         generic @362.4,484.75,2.5,2.5
+         generic @362.4,489.75,2.5,2.5
+        generic @367.4,479.75,2.5,12.5
+         generic @367.4,479.75,2.5,2.5
+         generic @367.4,484.75,2.5,2.5
+         generic @367.4,489.75,2.5,2.5
+       generic #ds-sb-demo @381.9,481,90,10
+        generic @396.9,483,33.75,6
+    generic @558,366,380,321
+     heading @575,383,346,18 t="Collapsible & accordion"
+     generic @575,413,346,257
+      generic #ds-col @575,413,346,110
+       button #ds-col:header @576,414,344,51 lb="Release notes" tab
+        image @588,432.5,14,14 deco
+        generic @610,424,248.36,31
+         text @610,424,248.36,16 t="Release notes"
+         text @610,442,248.36,13 t="v0.1.0 · Solar Icons + Metal"
+        generic @866.36,430,41.64,19
+         text @875.36,433,23.64,13 t="New"
+       generic @576,465,344,1
+       generic @576,466,344,56
+        text @588,478,320,32 t="Unified Solar Icons (Linear) set and Apple Silicon native Metal backend."
+      generic #ds-acc @575,535,346,135
+       generic #ds-acc:sec @576,536,344,96
+        button #ds-acc:sec:header @576,536,344,39 lb="Zero-unsafe non-host crates" tab
+         image @588,548.5,14,14 deco
+         generic @610,547.5,230.41,16
+          text @610,547.5,230.41,16 t="Zero-unsafe non-host crates"
+         generic @848.41,546,59.59,19
+          text @857.41,549,41.59,13 t="Verified"
+        generic @576,575,344,1
+        generic @576,576,344,56
+         text @588,588,320,32 t="All 10 non-host crates enforce #![forbid(unsafe_code)]."
+       generic @576,632,344,1
+       generic #ds-acc:perf @576,633,344,36
+        button #ds-acc:perf:header @576,633,344,36 lb="120 Hz Metal scroll" tab
+         image @588,644,14,14 deco
+         generic @610,643,298,16
+          text @610,643,298,16 t="120 Hz Metal scroll"
+    generic @232,703,380,221
+     heading @249,720,346,18 t="Styled list"
+     list #ds-list @249,750,346,157 lb="Quick actions"
+      listitem #ds-list:i0 @250,751,344,51 lb="Assistant" tab
+       image @262,768.5,16,16 deco
+       generic @290,761,147.31,31
+        text @290,761,147.31,16 t="Assistant"
+        text @290,779,147.31,13 t="Claude & Gemini models"
+       generic @449.31,767,51.45,19
+        text @458.31,770,33.45,13 t="Active"
+       group @512.75,766.5,43.25,20 lb="⌘ 1"
+        generic @512.75,766.5,20.25,20
+         text @517.75,770,10.25,13 t="⌘"
+        generic @536,766.5,20,20
+         text @543.32,770,5.36,13 t="1"
+       image @568,769.5,14,14 deco
+      generic @250,802,344,1
+      listitem #ds-list:i1 @250,803,344,51 lb="Terminal" tab
+       image @262,820.5,16,16 deco
+       generic @290,813,210.75,31
+        text @290,813,210.75,16 t="Terminal"
+        text @290,831,210.75,13 t="Zero-latency PTY host"
+       group @512.75,818.5,43.25,20 lb="⌘ 2"
+        generic @512.75,818.5,20.25,20
+         text @517.75,822,10.25,13 t="⌘"
+        generic @536,818.5,20,20
+         text @542.57,822,6.86,13 t="2"
+       image @568,821.5,14,14 deco
+      generic @250,854,344,1
+      listitem #ds-list:i2 @250,855,344,51 lb="Branches" tab
+       image @262,872.5,16,16 deco
+       generic @290,865,205.53,31
+        text @290,865,205.53,16 t="Branches"
+        text @290,883,205.53,13 t="phase-6-design-system"
+       generic @507.53,871,48.47,19
+        text @516.53,874,30.47,13 t="Clean"
+       image @568,873.5,14,14 deco
  group #toasts @1144,1004,0,0 lb="Notifications"

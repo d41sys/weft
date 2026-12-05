@@ -183,12 +183,15 @@ impl<S: 'static> Combobox<S> {
         let words: Vec<String> = shown.iter().map(|&i| self.options[i].clone()).collect();
         let emit = self.on_event;
 
+        let focused = cx.focus_within(&key);
         let mut field = text_field(format!("{key}:field"))
             .label(self.label.clone())
             .value(&self.text)
+            .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
-            .pad_xy(t.spacing.s3, t.spacing.s2)
-            .font_size(t.text.md.size)
+            .h_full()
+            .pad_xy(t.spacing.s3, 0.0)
+            .font_size(t.text.sm.size)
             .color(c.text_strong)
             .disabled(self.disabled);
         if let Some(p) = &self.placeholder {
@@ -236,6 +239,7 @@ impl<S: 'static> Combobox<S> {
                 });
         }
 
+        let bar_border = if focused { c.accent } else { c.line };
         let mut bar = row()
             .key(key.clone())
             .role(Role::ComboBox)
@@ -244,11 +248,12 @@ impl<S: 'static> Combobox<S> {
             .h(36.0)
             .align(Align::Center)
             .gap(t.spacing.s1)
-            .pad_end(t.spacing.s2)
+            .pad_end(t.spacing.s3)
             .fill(c.raised)
-            .border(1.0, c.line)
-            .hover_border(c.line_strong)
+            .border(1.0, bar_border)
+            .hover_border(if focused { c.accent } else { c.line_strong })
             .radius(t.radii.medium)
+            .clip()
             .animate(quick(t))
             .child(field)
             .child(
@@ -309,11 +314,16 @@ impl<S: 'static> Combobox<S> {
                 }
                 rows.push(item);
             }
+            let panel_border = if t.scheme.is_dark() {
+                c.line_strong
+            } else {
+                c.line
+            };
             let mut panel = col()
                 .pad(t.spacing.s1)
                 .gap(1.0)
-                .fill(c.overlay)
-                .border(1.0, c.line)
+                .fill(c.raised)
+                .border(1.0, panel_border)
                 .radius(t.radii.medium)
                 .max_h(232.0)
                 .scroll_y();

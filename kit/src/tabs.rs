@@ -252,13 +252,19 @@ impl<S: 'static> Tabs<S> {
             let name = self.name(i);
             let can_close = tab.closable && !tab.pinned && !tab.disabled && self.on_close.is_some();
             let ink = if on { c.text_strong } else { c.text_muted };
-            let mut head = row().align(Align::Center);
+            let mut head = row()
+                .align(Align::Center)
+                .margin_xy(0.0, 4.0)
+                .radius(t.radii.small)
+                .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
+                .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
+                .animate(quick(t));
             if tab.pinned {
                 head = head.child(
-                    el().w(6.0)
-                        .h(6.0)
+                    el().w(5.0)
+                        .h(5.0)
                         .shrink(0.0)
-                        .radius(3.0)
+                        .radius(2.5)
                         .fill(if on { c.accent } else { c.text_faint })
                         .margin_start(t.spacing.s2),
                 );
@@ -269,14 +275,14 @@ impl<S: 'static> Tabs<S> {
                 } else {
                     t.spacing.s3
                 },
-                t.spacing.s2,
+                t.spacing.s1,
             );
             if can_close {
                 label = label.pad_end(t.spacing.s1);
             }
             head = head.child(
                 label
-                    .font_size(t.text.md.size)
+                    .font_size(t.text.sm.size)
                     .weight(if on {
                         t.text.weight.semibold
                     } else {
@@ -293,14 +299,14 @@ impl<S: 'static> Tabs<S> {
                         .label(label(&tab.label))
                         .size(18.0, 18.0)
                         .shrink(0.0)
-                        .margin_end(t.spacing.s2)
+                        .margin_end(t.spacing.s1 + 2.0)
                         .radius(t.radii.small)
                         .hover_fill(hover(t))
                         .pressed_fill(crate::look::held(t))
                         .animate(quick(t))
                         .cursor(weft::Cursor::Pointer)
                         .center()
-                        .child(icon(Builtin::Close).size(12.0).color(ink).el())
+                        .child(icon(Builtin::Close).size(11.0).color(ink).el())
                         .on_press_with(move |s, a| close(s, a, i)),
                 );
             }
@@ -308,10 +314,6 @@ impl<S: 'static> Tabs<S> {
                 .role(Role::Tab)
                 .label(tab.label.clone())
                 .selected(on)
-                .radius(t.radii.small)
-                .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
-                .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
-                .animate(quick(t))
                 .cursor(if tab.disabled {
                     weft::Cursor::NotAllowed
                 } else {
@@ -410,6 +412,7 @@ impl<S: 'static> Tabs<S> {
             .grow(1.0)
             .min_w(0.0)
             .scroll_x()
+            .hide_bar_x()
             .on_scroll(move |s, view| get(s).seen(view));
         let mut bar = row().align(Align::Center).gap(t.spacing.s1).child(strip);
         if self.model.overflowing {

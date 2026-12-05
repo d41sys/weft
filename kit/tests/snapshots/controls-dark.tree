@@ -167,7 +167,7 @@ generic @0,0,1100,900
     heading @249,503,236,18 t="Combobox"
     generic @249,533,236,60
      combobox #fruit @249,533,236,36 lb="Fruit"
-      textbox #fruit:field @250,534,208,34 lb="Fruit" v="" ph="Type a fruit" tab sc=0,0,0,0 end
-      image @462,544,14,14 deco
+      textbox #fruit:field @250,534,204,34 lb="Fruit" v="" ph="Type a fruit" tab sc=0,0,0,0 end
+      image @458,544,14,14 deco
      text #fruit-readout @249,577,236,16 t="Text: "
  group #toasts @1084,884,0,0 lb="Notifications"

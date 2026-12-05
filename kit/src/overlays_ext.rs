@@ -142,8 +142,15 @@ impl<S: 'static> AlertDialog<S> {
             .w(self.width)
             .max_w((w - 32.0).max(220.0))
             .pad(t.spacing.s5)
-            .fill(c.overlay)
-            .border(1.0, c.line)
+            .fill(c.raised)
+            .border(
+                1.0,
+                if t.scheme.is_dark() {
+                    c.line_strong
+                } else {
+                    c.line
+                },
+            )
             .radius(t.radii.large)
             .initial_focus(format!("{key}:cancel"))
             .enter(dialog_enter(t))
@@ -280,8 +287,15 @@ impl<S: 'static> Drawer<S> {
             )
             .size(w, self.height.min(h - 40.0))
             .pad_xy(t.spacing.s5, t.spacing.s4)
-            .fill(c.overlay)
-            .border(1.0, c.line)
+            .fill(c.raised)
+            .border(
+                1.0,
+                if t.scheme.is_dark() {
+                    c.line_strong
+                } else {
+                    c.line
+                },
+            )
             .radius(t.radii.large)
             .enter(Transition::fade(gentle(t)).offset(0.0, 32.0))
             .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, 24.0))

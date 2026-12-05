@@ -65,23 +65,23 @@ generic @0,0,1100,760 hov
     generic @257,390,806,71
      textbox #spell-vi @257,390,806,54 v="Xin chào, tiêng Việt" sel=[20,20] caret=20 multi tab sc=0,0,0,0 end
      text @257,448,806,13 t="text_area with spell_lang(\"vi\"): tiếng Việt is right, tiêng is not"
- menu #weft-field-menu @270,150,160,188 lb="Edit" hov ovl side="bottom"
-  generic @270,150,160,188 hov
-   menuitem #weft-field-menu:0 @275,155,150,32 lb="The" foc tab
-    text @287,163,126,16 t="The"
-   generic @275,187,150,9
-    generic @275,191,150,1
-   menuitem #weft-field-menu:2 @275,196,150,32 lb="Cut" dis
-    text @287,204,97.38,16 t="Cut" dis
-    text @392.38,204,20.62,16 t="⌘X" dis
-   menuitem #weft-field-menu:3 @275,228,150,32 lb="Copy" dis
-    text @287,236,96.9,16 t="Copy" dis
-    text @391.9,236,21.1,16 t="⌘C" dis
-   menuitem #weft-field-menu:4 @275,260,150,32 lb="Paste" tab
-    text @287,268,97.45,16 t="Paste"
-    text @392.45,268,20.55,16 t="⌘V"
-   generic @275,292,150,9
-    generic @275,296,150,1
-   menuitem #weft-field-menu:6 @275,301,150,32 lb="Select All" tab
-    text @287,309,97.45,16 t="Select All"
-    text @392.45,309,20.55,16 t="⌘A"
+ menu #weft-field-menu @270,150,160,168 lb="Edit" hov ovl side="bottom"
+  generic @270,150,160,168 hov
+   menuitem #weft-field-menu:0 @275,155,150,28 lb="The" foc tab
+    text @285,161,130,16 t="The"
+   generic @275,183,150,9
+    generic @275,187,150,1
+   menuitem #weft-field-menu:2 @275,192,150,28 lb="Cut" dis
+    text @285,198,104.3,16 t="Cut" dis
+    text @397.3,199.5,17.7,13 t="⌘X" dis
+   menuitem #weft-field-menu:3 @275,220,150,28 lb="Copy" dis
+    text @285,226,103.89,16 t="Copy" dis
+    text @396.89,227.5,18.11,13 t="⌘C" dis
+   menuitem #weft-field-menu:4 @275,248,150,28 lb="Paste" tab
+    text @285,254,104.35,16 t="Paste"
+    text @397.35,255.5,17.65,13 t="⌘V"
+   generic @275,276,150,9
+    generic @275,280,150,1
+   menuitem #weft-field-menu:6 @275,285,150,28 lb="Select All" tab
+    text @285,291,104.35,16 t="Select All"
+    text @397.35,292.5,17.65,13 t="⌘A"

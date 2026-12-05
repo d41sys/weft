@@ -188,8 +188,15 @@ impl<S: 'static> HoverCard<S> {
                 )
                 .no_focus()
                 .pad(t.spacing.s4)
-                .fill(t.colors.overlay)
-                .border(1.0, t.colors.line)
+                .fill(t.colors.raised)
+                .border(
+                    1.0,
+                    if t.scheme.is_dark() {
+                        t.colors.line_strong
+                    } else {
+                        t.colors.line
+                    },
+                )
                 .radius(t.radii.medium)
                 .enter(popover_enter(t))
                 .exit(popover_exit(t))

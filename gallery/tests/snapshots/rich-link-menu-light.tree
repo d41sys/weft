@@ -146,9 +146,9 @@ generic @0,0,1100,1000 hov
       text #mixed-latin @797,437,266,44 t="Latin, tiếng Việt and tiếng Việt (the same, with marks apart)"
       text #mixed-cjk @797,489,266,22 t="日本語の文章, 中文, 한국어, and العربية"
       text #mixed-emoji @797,519,266,44 t="Emoji stay in colour: 😀 🚀 👍🏽 🇻🇳 next to monospace 🦀"
- menu #weft-context-menu @257,342,160,74 lb="Link" ovl side="bottom"
-  generic @257,342,160,74
-   menuitem #weft-context-menu:0 @262,347,150,32 lb="Open Link" foc tab
-    text @274,355,126,16 t="Open Link"
-   menuitem #weft-context-menu:1 @262,379,150,32 lb="Copy Link" tab
-    text @274,387,126,16 t="Copy Link"
+ menu #weft-context-menu @257,342,160,66 lb="Link" ovl side="bottom"
+  generic @257,342,160,66
+   menuitem #weft-context-menu:0 @262,347,150,28 lb="Open Link" foc tab
+    text @272,353,130,16 t="Open Link"
+   menuitem #weft-context-menu:1 @262,375,150,28 lb="Copy Link" tab
+    text @272,381,130,16 t="Copy Link"

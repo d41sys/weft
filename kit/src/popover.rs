@@ -146,8 +146,15 @@ impl<S: 'static> Popover<S> {
             .press_through(true)
             .w(self.width)
             .pad(t.spacing.s4)
-            .fill(c.overlay)
-            .border(1.0, c.line)
+            .fill(c.raised)
+            .border(
+                1.0,
+                if t.scheme.is_dark() {
+                    c.line_strong
+                } else {
+                    c.line
+                },
+            )
             .radius(t.radii.medium)
             .enter(popover_enter(t))
             .exit(popover_exit(t))

@@ -147,14 +147,19 @@ impl<S: 'static> Dialog<S> {
         let body = col().gap(t.spacing.s4).child(head).children(self.children);
 
         let sheet = self.edge;
+        let border_col = if t.scheme.is_dark() {
+            c.line_strong
+        } else {
+            c.line
+        };
         let mut panel = overlay()
             .key(self.key.clone())
             .role(Role::Dialog)
             .label(self.title)
             .modal()
             .pad(t.spacing.s5)
-            .fill(c.overlay)
-            .border(1.0, c.line)
+            .fill(c.raised)
+            .border(1.0, border_col)
             .child(body);
         if let Some(d) = described {
             panel = panel.describe(d);

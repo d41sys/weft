@@ -108,19 +108,28 @@ fn the_words_line_up_when_some_items_have_a_picture_and_a_check_has_the_same_roo
 #[test]
 fn a_danger_item_is_lit_in_the_danger_colour_when_it_has_the_focus_and_not_otherwise() {
     let mut rt = rt();
-    let danger = rt.theme().colors.danger;
-    let accent = rt.theme().colors.accent;
-    let lit = |rt: &mut Runtime<App>, c| {
+    let danger_tint = rt.theme().colors.danger.with_alpha(0.10);
+    let hover_bg = rt.theme().colors.sunken;
+    let count = |rt: &mut Runtime<App>, c| {
         rt.frame()
             .cmds
             .iter()
-            .any(|cmd| matches!(cmd, Cmd::Rect { paint: Paint::Solid(p), .. } if *p == c))
+            .filter(|cmd| matches!(cmd, Cmd::Rect { paint: Paint::Solid(p), .. } if *p == c))
+            .count()
     };
-    assert!(lit(&mut rt, accent), "the first item is lit in the accent");
-    assert!(!lit(&mut rt, danger));
+    let initial_sunken = count(&mut rt, hover_bg);
+    assert!(
+        initial_sunken >= 1,
+        "the first item is lit in the neutral hover fill"
+    );
+    assert_eq!(count(&mut rt, danger_tint), 0);
     rt.key_down(&KeyEvent::new("End"));
-    assert!(lit(&mut rt, danger), "the danger item is lit in its colour");
-    assert!(!lit(&mut rt, accent));
+    assert_eq!(
+        count(&mut rt, danger_tint),
+        1,
+        "the danger item is lit in its tinted danger colour"
+    );
+    assert_eq!(count(&mut rt, hover_bg), initial_sunken - 1);
     assert!(rt.press_key("m:6"));
     assert_eq!(rt.state().log, ["delete"]);
 }

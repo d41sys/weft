@@ -154,31 +154,31 @@ generic @0,0,1100,760 hov
     button #pop-bottom @240,708,70.92,36 lb="Above" tab
      text @256,718,38.92,16 t="Above"
     text @322.92,708,147.71,36 t="at the bottom of the window"
- menu #menu @257,315,160,211 ovl side="bottom"
-  generic @257,315,160,211
-   menuitem #menu:0 @262,320,150,32 lb="New" tab
-    text @274,328,96.56,16 t="New"
-    text @378.56,328,21.44,16 t="⌘N"
-   menuitem #menu:1 @262,352,150,32 lb="Open…" tab
-    text @274,360,96.18,16 t="Open…"
-    text @378.18,360,21.82,16 t="⌘O"
-   menuitem #menu:2 @262,384,150,32 lb="Show grid" ck=false tab
-    text @274,392,96.5,16 t="Show grid"
-    text @378.5,392,21.5,16 t="⌘G"
-   generic @262,416,150,9
-    generic @262,420,150,1
-   menuitem #menu:4 @262,425,150,32 lb="Delete" dis
-    text @274,433,126,16 t="Delete" dis
-   menuitem #menu:5 @262,457,150,32 lb="Quit" tab
-    text @274,465,126,16 t="Quit"
-   menuitem #menu:6 @262,489,150,32 lb="Share" tab
-    text @274,497,106,16 t="Share"
-    image @388,499,12,12 deco
- menu #menu:6:sub @414,489,160,106 lb="Share" ovl side="right"
-  generic @414,489,160,106
-   menuitem #menu:6:sub:0 @419,494,150,32 lb="Mail" foc tab
-    text @431,502,126,16 t="Mail"
-   menuitem #menu:6:sub:1 @419,526,150,32 lb="Messages" tab
-    text @431,534,126,16 t="Messages"
-   menuitem #menu:6:sub:2 @419,558,150,32 lb="Copy Link" tab
-    text @431,566,126,16 t="Copy Link"
+ menu #menu @257,315,160,187 ovl side="bottom"
+  generic @257,315,160,187
+   menuitem #menu:0 @262,320,150,28 lb="New" tab
+    text @272,326,103.6,16 t="New"
+    text @383.6,327.5,18.4,13 t="⌘N"
+   menuitem #menu:1 @262,348,150,28 lb="Open…" tab
+    text @272,354,103.28,16 t="Open…"
+    text @383.28,355.5,18.72,13 t="⌘O"
+   menuitem #menu:2 @262,376,150,28 lb="Show grid" ck=false tab
+    text @272,382,103.55,16 t="Show grid"
+    text @383.55,383.5,18.45,13 t="⌘G"
+   generic @262,404,150,9
+    generic @262,408,150,1
+   menuitem #menu:4 @262,413,150,28 lb="Delete" dis
+    text @272,419,130,16 t="Delete" dis
+   menuitem #menu:5 @262,441,150,28 lb="Quit" tab
+    text @272,447,130,16 t="Quit"
+   menuitem #menu:6 @262,469,150,28 lb="Share" tab
+    text @272,475,110,16 t="Share"
+    image @390,477,12,12 deco
+ menu #menu:6:sub @414,469,160,94 lb="Share" ovl side="right"
+  generic @414,469,160,94
+   menuitem #menu:6:sub:0 @419,474,150,28 lb="Mail" foc tab
+    text @429,480,130,16 t="Mail"
+   menuitem #menu:6:sub:1 @419,502,150,28 lb="Messages" tab
+    text @429,508,130,16 t="Messages"
+   menuitem #menu:6:sub:2 @419,530,150,28 lb="Copy Link" tab
+    text @429,536,130,16 t="Copy Link"

@@ -73,8 +73,8 @@ generic @0,0,1160,980
   generic @232,20,908,50
    heading @232,20,908,30 t="Charts and code"
    text @232,54,908,16 t="Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
-  generic @232,86,908,874 sc=0,0,0,0 end
-   generic @232,86,908,870
+  generic @232,86,908,874 sc=0,0,0,1
+   generic @232,86,908,875
     generic @232,86,340,271
      heading @249,103,306,18 t="Bar chart (p99 GPU scroll ms)"
      image #ds-bars @249,133,306,207 lb="GPU scroll p99 latency"
@@ -146,34 +146,34 @@ generic @0,0,1160,980
        text @879.3,325,12.97,13 t="4s"
        generic @892.27,331.5,53.05,0
        text @945.31,325,12.69,13 t="5s"
-    generic @232,384,430,298
+    generic @232,384,430,303
      heading @249,401,396,18 t="Code editor"
-     group #ds-code @249,431,396,234 lb="Rust snippet"
-      generic @250,432,394,32
-       generic @250,432,394,31
-        image @262,441,13,13 deco
-        text @283,441,24.81,13 t="Rust"
-        text @315.81,441,103.16,13 t="· 10 lines · 4 spaces"
-        generic @426.98,447.5,136.92,0
-        button #ds-code:copy @571.9,438,60.1,19 lb="Copy code" tab
-         image @579.9,441.5,12,12 deco
-         text @596.9,441,27.1,13 t="Copy"
-       generic @250,463,394,1
-      generic @250,464,394,200
-       generic @250,464,36.07,200
-        text @268.04,474,8.04,18 t="1"
-        text @268.04,492,8.04,18 t="2"
-        text @268.04,510,8.04,18 t="3"
-        text @268.04,528,8.04,18 t="4"
-        text @268.04,546,8.04,18 t="5"
-        text @268.04,564,8.04,18 t="6"
-        text @268.04,582,8.04,18 t="7"
-        text @268.04,600,8.04,18 t="8"
-        text @268.04,618,8.04,18 t="9"
-        text @260,636,16.07,18 t="10"
-       generic @286.07,464,0.76,200
-       generic @286.84,464,357.16,200 sc=0,0,0,0 end
-        text @296.84,474,337.16,180 t="use weft::prelude::*;\n\nfn card(cx: &Cx, label: &str) -> El<()> {\n    let t = cx.theme();\n    col().pad(t.spacing.s4)\n        .fill(t.colors.raised)\n        .border(1.0, t.colors.line)\n        .radius(t.radii.medium)\n        .child(text(label).color(t.colors.text_strong))\n}"
+     group #ds-code @249,431,396,239 lb="Rust snippet"
+      generic @250,432,394,37
+       generic @250,432,394,36
+        image @262,443.5,13,13 deco
+        text @283,443.5,24.81,13 t="Rust"
+        text @315.81,443.5,103.16,13 t="· 10 lines · 4 spaces"
+        generic @426.98,450,136.92,0
+        button #ds-code:copy @571.9,438,60.1,24 lb="Copy code" tab
+         image @579.9,444,12,12 deco
+         text @596.9,443.5,27.1,13 t="Copy"
+       generic @250,468,394,1
+      generic @250,469,394,200
+       generic @250,469,36.07,200
+        text @268.04,479,8.04,18 t="1"
+        text @268.04,497,8.04,18 t="2"
+        text @268.04,515,8.04,18 t="3"
+        text @268.04,533,8.04,18 t="4"
+        text @268.04,551,8.04,18 t="5"
+        text @268.04,569,8.04,18 t="6"
+        text @268.04,587,8.04,18 t="7"
+        text @268.04,605,8.04,18 t="8"
+        text @268.04,623,8.04,18 t="9"
+        text @260,641,16.07,18 t="10"
+       generic @286.07,469,0.76,200
+       generic @286.84,469,357.16,200 sc=0,0,0,0 end
+        text @296.84,479,337.16,180 t="use weft::prelude::*;\n\nfn card(cx: &Cx, label: &str) -> El<()> {\n    let t = cx.theme();\n    col().pad(t.spacing.s4)\n        .fill(t.colors.raised)\n        .border(1.0, t.colors.line)\n        .radius(t.radii.medium)\n        .child(text(label).color(t.colors.text_strong))\n}"
     generic @678,384,340,221
      heading @695,401,306,18 t="Sortable list"
      list #ds-sortable @695,431,306,157 lb="Pipeline stages"
@@ -239,56 +239,56 @@ generic @0,0,1160,980
          image @943.5,555,13,13 deco
         button #"ds-sortable:Metal encode:down" @964,549.5,24,24 lb="Move down" dis
          image @969.5,555,13,13 deco dis
-    generic @232,698,430,254
-     heading @249,715,396,18 t="Zoom & pan canvas"
-     group #ds-canvas @249,745,396,190 lb="Interactive diagram"
-      generic @200.75,722.5,492.5,235
-       generic @222.9,773.13,448.2,133.75
-        generic @252.9,803.13,144.39,73.75
-         generic @269.15,819.38,111.89,20
-          image @269.15,820.63,17.5,17.5 deco
-          text @294.15,819.38,86.89,20 t="DisplayList"
-         text @269.15,844.38,111.89,16.25 t="128 B PrimInst"
-        image @422.29,830,20,20 deco
-        generic @467.29,803.13,173.81,73.75
-         generic @483.54,819.38,141.31,20
-          image @483.54,820.63,17.5,17.5 deco
-          text @508.54,819.38,116.31,20 t="MetalRenderer"
-         text @483.54,844.38,141.31,16.25 t="Unified memory"
-      generic @532.04,892,101.96,32
-       button #ds-canvas:out @536.04,896,24,24 lb="Zoom out" tab
-        text @543.99,900,8.11,16 t="−"
-       button #ds-canvas:reset @562.04,896,41.96,24 lb="Reset zoom" tab
-        text @568.04,901.5,29.96,13 t="125%"
-       button #ds-canvas:in @606,896,24,24 lb="Zoom in" tab
-        image @612,902,12,12 deco
-    generic @678,698,340,258
-     heading @695,715,306,18 t="Structured note"
-     group #ds-note @695,745,306,194
-      generic @695,745,306,67
-       generic @696,746,304,32
-        text @708,755.5,120,13 t="Icons"
-        text @840,754,148,16 t="Solar Linear 1.5px"
-       generic @696,778,304,1
-       generic @696,779,304,32
-        text @708,788.5,120,13 t="Crates"
-        text @840,787,148,16 t="151 native"
-      generic @695,824,306,69
-       generic @708,837,280,16
-        image @708,837.5,15,15 deco
-        text @731,837,88.02,16 t="Design tokens"
-        text @827.02,838.5,160.98,13 t="zero unsafe"
-       generic @708,861,280,19
-        image @708,863,15,15 deco
-        text @731,862.5,72.33,16 t="Visual audit"
-        generic @811.33,870.5,106.76,0
-        generic @926.09,861,61.91,19
-         text @935.09,864,43.91,13 t="Running"
-      generic @695,905,306,34
-       text @708,914,132.4,16 t="kit/src"
-       text @852.4,915.5,27.2,13 t="+384"
-       text @891.6,915.5,20.4,13 t="-18"
-       generic @924,919,64,6
-        generic @924,919,61.13,6
-        generic @985.13,919,2.87,6
+    generic @232,703,430,254
+     heading @249,720,396,18 t="Zoom & pan canvas"
+     group #ds-canvas @249,750,396,190 lb="Interactive diagram"
+      generic @200.75,727.5,492.5,235
+       generic @222.9,778.13,448.2,133.75
+        generic @252.9,808.13,144.39,73.75
+         generic @269.15,824.38,111.89,20
+          image @269.15,825.63,17.5,17.5 deco
+          text @294.15,824.38,86.89,20 t="DisplayList"
+         text @269.15,849.38,111.89,16.25 t="128 B PrimInst"
+        image @422.29,835,20,20 deco
+        generic @467.29,808.13,173.81,73.75
+         generic @483.54,824.38,141.31,20
+          image @483.54,825.63,17.5,17.5 deco
+          text @508.54,824.38,116.31,20 t="MetalRenderer"
+         text @483.54,849.38,141.31,16.25 t="Unified memory"
+      generic @532.04,897,101.96,32
+       button #ds-canvas:out @536.04,901,24,24 lb="Zoom out" tab
+        text @543.99,905,8.11,16 t="−"
+       button #ds-canvas:reset @562.04,901,41.96,24 lb="Reset zoom" tab
+        text @568.04,906.5,29.96,13 t="125%"
+       button #ds-canvas:in @606,901,24,24 lb="Zoom in" tab
+        image @612,907,12,12 deco
+    generic @678,703,340,258
+     heading @695,720,306,18 t="Structured note"
+     group #ds-note @695,750,306,194
+      generic @695,750,306,67
+       generic @696,751,304,32
+        text @708,760.5,120,13 t="Icons"
+        text @840,759,148,16 t="Solar Linear 1.5px"
+       generic @696,783,304,1
+       generic @696,784,304,32
+        text @708,793.5,120,13 t="Crates"
+        text @840,792,148,16 t="151 native"
+      generic @695,829,306,69
+       generic @708,842,280,16
+        image @708,842.5,15,15 deco
+        text @731,842,88.02,16 t="Design tokens"
+        text @827.02,843.5,160.98,13 t="zero unsafe"
+       generic @708,866,280,19
+        image @708,868,15,15 deco
+        text @731,867.5,72.33,16 t="Visual audit"
+        generic @811.33,875.5,106.76,0
+        generic @926.09,866,61.91,19
+         text @935.09,869,43.91,13 t="Running"
+      generic @695,910,306,34
+       text @708,919,132.4,16 t="kit/src"
+       text @852.4,920.5,27.2,13 t="+384"
+       text @891.6,920.5,20.4,13 t="-18"
+       generic @924,924,64,6
+        generic @924,924,61.13,6
+        generic @985.13,924,2.87,6
  group #toasts @1144,964,0,0 lb="Notifications"

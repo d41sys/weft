@@ -113,7 +113,7 @@ generic @0,0,1100,900
        group #blk-cmd @249,277,315.89,258 lb="Command menu"
         generic @250,278,313.89,40
          image @262,290.5,15,15 deco
-         textbox #blk-cmd:search @285,290,266.89,16 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
+         textbox #blk-cmd:search @285,278,266.89,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
         generic @250,318,313.89,1
         generic @250,319,313.89,215 sc=0,0,0,0 end
          generic @254,323,305.89,21
@@ -185,25 +185,37 @@ generic @0,0,1100,900
         group #blk-otp @614.89,294,448.11,40 lb="Verification code"
          generic @614.89,294,112,40
           button #blk-otp:s0 @615.89,295,36,38 lb="Digit 1" tab
-           text @629.25,305,9.27,18 t="4"
+           generic @615.89,295,36,36
+            text @629.25,304,9.27,18 t="4"
+           generic @615.89,331,36,2
           generic @651.89,295,1,38
           button #blk-otp:s1 @652.89,295,36,38 lb="Digit 2" tab
-           text @666.25,305,9.27,18 t="8"
+           generic @652.89,295,36,36
+            text @666.25,304,9.27,18 t="8"
+           generic @652.89,331,36,2
           generic @688.89,295,1,38
           button #blk-otp:s2 @689.89,295,36,38 lb="Digit 3" tab
-           text @703.25,305,9.27,18 t="2"
+           generic @689.89,295,36,36
+            text @703.25,304,9.27,18 t="2"
+           generic @689.89,331,36,2
          generic @734.89,313.25,8,1.5
          generic @750.89,294,112,40
           button #blk-otp:s3 @751.89,295,36,38 lb="Digit 4" tab
+           generic @751.89,295,36,36
+           generic @751.89,331,36,2
           generic @787.89,295,1,38
           button #blk-otp:s4 @788.89,295,36,38 lb="Digit 5" tab
+           generic @788.89,295,36,36
+           generic @788.89,331,36,2
           generic @824.89,295,1,38
           button #blk-otp:s5 @825.89,295,36,38 lb="Digit 6" tab
+           generic @825.89,295,36,36
+           generic @825.89,331,36,2
        group #blk-url @614.89,346,448.11,36 lb="Domain"
         generic @615.89,347,67.01,34
          text @627.89,356,43.01,16 t="https://"
         generic @682.89,347,1,34
-        textbox #blk-url:input @683.89,356,295.48,16 lb="Domain" v="weft" sel=[4,4] caret=4 tab sc=0,0,0,0 end
+        textbox #blk-url:input @683.89,347,295.48,34 lb="Domain" v="weft" sel=[4,4] caret=4 tab sc=0,0,0,0 end
         generic @979.37,347,1,34
         generic @980.37,347,49.63,34
          text @992.37,356,25.63,16 t=".dev"

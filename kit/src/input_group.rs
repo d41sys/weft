@@ -107,14 +107,18 @@ impl<S: 'static> InputGroup<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let mut field = text_field(format!("{}:input", self.key))
+        let field_key = format!("{}:input", self.key);
+        let focused = cx.focus_within(self.key.as_str());
+        let mut field = text_field(field_key)
             .label(self.label.clone())
             .value(&self.value)
             .invalid(self.invalid)
             .disabled(self.disabled)
+            .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .min_w(0.0)
-            .pad_xy(t.spacing.s2, 0.0)
+            .h_full()
+            .pad_xy(t.spacing.s3, 0.0)
             .font_size(t.text.sm.size)
             .color(c.text_strong);
         if let Some(p) = &self.placeholder {
@@ -127,6 +131,13 @@ impl<S: 'static> InputGroup<S> {
             field = field.on_submit(move |s, a| sub(s, a));
         }
 
+        let border_col = if self.invalid {
+            c.danger
+        } else if focused {
+            c.accent
+        } else {
+            c.line
+        };
         let mut bar = row()
             .key(self.key)
             .role(Role::Group)
@@ -135,9 +146,11 @@ impl<S: 'static> InputGroup<S> {
             .h(36.0)
             .align(Align::Center)
             .fill(c.raised)
-            .border(1.0, if self.invalid { c.danger } else { c.line })
+            .border(1.0, border_col)
             .hover_border(if self.invalid {
                 c.danger
+            } else if focused {
+                c.accent
             } else {
                 c.line_strong
             })

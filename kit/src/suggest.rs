@@ -534,8 +534,15 @@ impl<S: 'static> Suggest<S> {
             .w(self.width)
             .h(rows_h + 2.0 * t.spacing.s1)
             .pad(t.spacing.s1)
-            .fill(t.colors.overlay)
-            .border(1.0, t.colors.line)
+            .fill(t.colors.raised)
+            .border(
+                1.0,
+                if t.scheme.is_dark() {
+                    t.colors.line_strong
+                } else {
+                    t.colors.line
+                },
+            )
             .radius(t.radii.medium)
             .scroll_y()
             .child(body);

@@ -82,11 +82,11 @@ pub fn input(t: &Theme, field: El<Kit>) -> El<Kit> {
     let c = &t.colors;
     field
         .h(36.0)
-        .pad_xy(t.spacing.s3, t.spacing.s2)
+        .pad_xy(t.spacing.s3, 0.0)
         .fill(c.raised)
         .border(1.0, c.line)
         .hover_border(c.line_strong)
         .radius(t.radii.medium)
-        .font_size(t.text.md.size)
+        .font_size(t.text.sm.size)
         .color(c.text_strong)
 }

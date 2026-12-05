@@ -183,15 +183,17 @@ impl Avatar {
             .shrink(0.0)
             .child(face);
         if let Some((tone, _)) = self.status {
-            let d = (s / 4.0).max(6.0);
+            let d = (s / 4.0).max(7.0);
+            let ring = d + 4.0;
             out = out.child(
                 el().absolute()
-                    .end(-1.0)
-                    .bottom(-1.0)
-                    .size(d, d)
-                    .radius(d / 2.0)
-                    .fill(tone_color(t, tone))
-                    .border(1.5, c.raised),
+                    .end(-2.0)
+                    .bottom(-2.0)
+                    .size(ring, ring)
+                    .radius(ring / 2.0)
+                    .fill(c.raised)
+                    .center()
+                    .child(el().size(d, d).radius(d / 2.0).fill(tone_color(t, tone))),
             );
         }
         if let Some(k) = self.key {

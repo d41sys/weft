@@ -319,8 +319,15 @@ impl<S: 'static> ToastStack<S> {
                 .align(Align::Center)
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s4, t.spacing.s3 + 2.0)
-                .fill(c.overlay)
-                .border(1.0, c.line)
+                .fill(c.raised)
+                .border(
+                    1.0,
+                    if t.scheme.is_dark() {
+                        c.line_strong
+                    } else {
+                        c.line
+                    },
+                )
                 .radius(t.radii.medium)
                 .enter(
                     Transition::fade(Motion::spring(900.0, 60.0))
