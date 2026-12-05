@@ -8,7 +8,7 @@ use weft::{
     col, el, icon, path, row, text,
 };
 
-use crate::look::{Action, held, hover, pressable, quick};
+use crate::look::{Action, held_surface, hover_surface, pressable, quick};
 
 /// Persistent multi-stroke vector ink state for [`SignaturePad`].
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -213,8 +213,8 @@ impl<S: 'static> SignaturePad<S> {
             .radius(4.0)
             .fill(c.sunken)
             .border(1.0, c.line)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
+            .hover_fill(hover_surface(t, c.sunken))
+            .pressed_fill(held_surface(t, c.sunken))
             .animate(quick(t))
             .child(icon(Builtin::RotateCcw).size(12.0).color(c.text_body).el())
             .child(text("Undo").font_size(t.text.xs.size).color(c.text_body));
@@ -229,8 +229,8 @@ impl<S: 'static> SignaturePad<S> {
             .radius(4.0)
             .fill(c.sunken)
             .border(1.0, c.line)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
+            .hover_fill(hover_surface(t, c.sunken))
+            .pressed_fill(held_surface(t, c.sunken))
             .animate(quick(t))
             .child(icon(Builtin::Trash).size(12.0).color(c.text_muted).el())
             .child(text("Clear").font_size(t.text.xs.size).color(c.text_body));

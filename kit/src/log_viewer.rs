@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_tint};
 
 /// Severity level of a [`LogEntry`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -183,8 +183,16 @@ impl<S: 'static> LogViewer<S> {
                 .radius(4.0)
                 .fill(if active { c.accent } else { c.raised })
                 .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active { c.accent_hover } else { hover(t) })
-                .pressed_fill(held(t))
+                .hover_fill(if active {
+                    c.accent_hover
+                } else {
+                    hover_surface(t, c.raised)
+                })
+                .pressed_fill(if active {
+                    c.accent_hover
+                } else {
+                    held_surface(t, c.raised)
+                })
                 .animate(quick(t))
                 .child(
                     text(lbl)

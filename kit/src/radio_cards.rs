@@ -9,7 +9,7 @@ use weft::{
 
 use crate::badge::Badge;
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
-use crate::look::{Handler, held, hover, pop_spring, pressable, quick, snappy};
+use crate::look::{Handler, held_surface, hover_surface, pop_spring, pressable, quick, snappy};
 
 /// One selectable option inside a [`RadioCards`] group.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -204,7 +204,11 @@ impl<S: 'static> RadioCards<S> {
                 .radius(t.radii.medium)
                 .fill(fill)
                 .border(if on { 1.5 } else { 1.0 }, border)
-                .hover_fill(if off || on { fill } else { hover(t) })
+                .hover_fill(if off || on {
+                    fill
+                } else {
+                    hover_surface(t, fill)
+                })
                 .hover_border(if off {
                     border
                 } else if on {
@@ -212,7 +216,7 @@ impl<S: 'static> RadioCards<S> {
                 } else {
                     c.line_strong
                 })
-                .pressed_fill(if off { fill } else { held(t) })
+                .pressed_fill(if off { fill } else { held_surface(t, fill) })
                 .animate(quick(t))
                 .child(head);
 

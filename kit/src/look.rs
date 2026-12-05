@@ -13,30 +13,62 @@ pub(crate) type Handler<S, T> = Rc<dyn Fn(&mut S, &mut Act, T)>;
 /// What a part runs when it is pressed.
 pub(crate) type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
 
-/// The fill of a quiet thing under the pointer (shadcn `--accent`: zinc-100 / zinc-800).
+/// Translucent hover veil for transparent / ghost controls (rows, icon buttons, tabs, menus).
+/// Composites cleanly over any parent surface (`page`, `raised`, `sunken`, `overlay`) so hover
+/// never duplicates the background color.
 pub(crate) fn hover(t: &Theme) -> Color {
     if t.scheme.is_dark() {
-        t.colors.overlay
+        Color::WHITE.with_alpha(0.07)
     } else {
-        t.colors.sunken
+        Color::BLACK.with_alpha(0.05)
     }
 }
 
-/// The fill of a thing that is held down (tactile active step: zinc-200 / zinc-700).
+/// Translucent pressed veil for transparent / ghost controls.
 pub(crate) fn held(t: &Theme) -> Color {
     if t.scheme.is_dark() {
-        t.colors.line_strong
+        Color::WHITE.with_alpha(0.13)
     } else {
-        t.colors.line
+        Color::BLACK.with_alpha(0.10)
     }
 }
 
-/// Subtle neutral fill for a selected row or item (shadcn active sidebar/list look).
+/// Translucent active/selected fill for list, sidebar, tab, and menu items.
+/// Clearly stronger than [`hover`] and distinct on every parent surface.
 pub(crate) fn selected_fill(t: &Theme) -> Color {
     if t.scheme.is_dark() {
-        t.colors.overlay
+        Color::WHITE.with_alpha(0.11)
     } else {
-        t.colors.sunken
+        Color::BLACK.with_alpha(0.085)
+    }
+}
+
+/// Hover fill for an already-selected item (steps noticeably above [`selected_fill`]).
+pub(crate) fn hover_selected(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        Color::WHITE.with_alpha(0.15)
+    } else {
+        Color::BLACK.with_alpha(0.115)
+    }
+}
+
+/// Opaque hover fill shifted cleanly away from an opaque resting `base` surface (`c.raised`,
+/// `c.sunken`, `c.overlay`, etc.) so hover never duplicates the resting fill or swallows child
+/// badges and dividers.
+pub(crate) fn hover_surface(t: &Theme, base: Color) -> Color {
+    if t.scheme.is_dark() {
+        base.mix(Color::WHITE, 0.065)
+    } else {
+        base.mix(Color::BLACK, 0.055)
+    }
+}
+
+/// Opaque pressed fill shifted cleanly further than [`hover_surface`] from an opaque `base`.
+pub(crate) fn held_surface(t: &Theme, base: Color) -> Color {
+    if t.scheme.is_dark() {
+        base.mix(Color::WHITE, 0.12)
+    } else {
+        base.mix(Color::BLACK, 0.10)
     }
 }
 

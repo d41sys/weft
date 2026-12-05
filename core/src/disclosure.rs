@@ -52,7 +52,11 @@ pub fn disclosure<S: 'static>(
         .gap(t.spacing.s2)
         .pad_xy(t.spacing.s2, t.spacing.s2)
         .radius(t.radii.small)
-        .hover_fill(t.colors.sunken)
+        .hover_fill(if t.scheme.is_dark() {
+            crate::Color::WHITE.with_alpha(0.07)
+        } else {
+            crate::Color::BLACK.with_alpha(0.05)
+        })
         .cursor(crate::el::Cursor::Pointer)
         .child(icon(chevron).size(14.0).color(t.colors.text_muted).el())
         .child(summary.into());

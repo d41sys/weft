@@ -86,8 +86,8 @@ impl<S: 'static> Carousel<S> {
                     .fill(c.raised)
                     .border(1.0, c.line)
                     .hover_border(c.line_strong)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
+                    .hover_fill(crate::look::hover_surface(t, c.raised))
+                    .pressed_fill(crate::look::held_surface(t, c.raised))
                     .pressed_scale(0.94)
                     .animate(quick(t))
                     .child(icon(glyph).size(14.0).color(c.text_strong).el());

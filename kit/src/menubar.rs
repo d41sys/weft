@@ -146,7 +146,11 @@ impl<S: 'static> Menubar<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if is_open { selected_fill(t) } else { hover(t) })
+                .hover_fill(if is_open {
+                    crate::look::hover_selected(t)
+                } else {
+                    hover(t)
+                })
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(

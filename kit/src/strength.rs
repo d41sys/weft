@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, gentle, held, hover, pressable, quick, tone_color};
+use crate::look::{Action, gentle, held_surface, hover_surface, pressable, quick, tone_color};
 
 /// Evaluated password strength summary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -248,6 +248,7 @@ impl<S: 'static> Spoiler<S> {
             lbl = lbl.family(Family::Mono);
         }
 
+        let reveal_bg = if self.revealed { c.raised } else { c.sunken };
         let mut pill = row()
             .key(self.key)
             .role(Role::Button)
@@ -262,9 +263,9 @@ impl<S: 'static> Spoiler<S> {
             .gap(7.0)
             .pad_xy(10.0, 0.0)
             .radius(t.radii.small)
-            .fill(if self.revealed { c.raised } else { c.sunken })
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
+            .fill(reveal_bg)
+            .hover_fill(hover_surface(t, reveal_bg))
+            .pressed_fill(held_surface(t, reveal_bg))
             .pressed_scale(0.98)
             .border(1.0, c.line)
             .animate(quick(t))

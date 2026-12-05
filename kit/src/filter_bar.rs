@@ -4,7 +4,10 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row, text, wrap_row};
 
-use crate::look::{Action, Handler, held, hover, pressable, quick, selected_fill, snappy};
+use crate::look::{
+    Action, Handler, held, held_surface, hover, hover_surface, pressable, quick, selected_fill,
+    snappy,
+};
 
 /// One interactive filter facet pill inside a [`FilterBar`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -107,8 +110,8 @@ impl<S: 'static> FilterBar<S> {
                 })
                 .radius(t.radii.medium)
                 .fill(c.raised)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
+                .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
                 .pressed_scale(0.97)
                 .border(1.0, if active { c.line_strong } else { c.line })
                 .animate(quick(t));
@@ -133,7 +136,7 @@ impl<S: 'static> FilterBar<S> {
             );
 
             if active {
-                pill = pill.child(el().w(1.0).h(14.0).fill(c.line));
+                pill = pill.child(el().w(1.0).h(14.0).fill(c.text_muted.with_alpha(0.32)));
                 let summary = if facet.selected.len() <= 2 {
                     facet.selected.join(", ")
                 } else {

@@ -7,7 +7,7 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row
 
 use crate::choice::Tone;
 use crate::date_picker::{DateValue, days_in_month};
-use crate::look::{Handler, held, hover, pressable, quick, tone_tint};
+use crate::look::{Handler, held, hover, hover_surface, pressable, quick, tone_tint};
 
 /// An inclusive calendar date range (`start <= end`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -419,7 +419,11 @@ impl<S: 'static> DateRangePicker<S> {
                     .radius(t.radii.small)
                     .fill(if active { c.accent } else { c.sunken })
                     .border(1.0, if active { c.accent } else { c.line })
-                    .hover_fill(if active { c.accent_hover } else { hover(t) })
+                    .hover_fill(if active {
+                        c.accent_hover
+                    } else {
+                        hover_surface(t, c.sunken)
+                    })
                     .animate(quick(t))
                     .child(
                         text(label)
