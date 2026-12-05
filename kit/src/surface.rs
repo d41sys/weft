@@ -5,7 +5,9 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Role, col, icon, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, icon_button, pressable, text_button, tone_color, tone_ink};
+use crate::look::{
+    Action, held_surface, hover_surface, icon_button, pressable, text_button, tone_color, tone_ink,
+};
 
 /// A card: a raised surface with an edge and room inside. Given a press it is a button as a
 /// whole (a hover, a press and a ring show it), named `label`.
@@ -89,9 +91,9 @@ impl<S: 'static> Card<S> {
                 t,
                 card.role(Role::Button)
                     .label(self.label.unwrap_or_default())
-                    .hover_fill(hover(t))
+                    .hover_fill(hover_surface(t, c.raised))
                     .hover_border(c.line_strong)
-                    .pressed_fill(held(t))
+                    .pressed_fill(held_surface(t, c.raised))
                     .pressed_scale(0.99)
                     .animate(crate::look::quick(t))
                     .on_press_with(move |s, a| f(s, a)),

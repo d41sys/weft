@@ -231,6 +231,10 @@ pub fn shell(s: &Kit, cx: &Cx) -> El<Kit> {
         }));
 
     col()
+        .w_full()
+        .h(0.0)
+        .grow(1.0)
+        .scroll_y()
         .gap(gap)
         .child(toolbar)
         .child(crumbs)
@@ -256,6 +260,7 @@ pub fn shell(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(specimen(t, "Split view", col().h(160.0).child(split)).w(556.0))
                 .child(specimen(t, "Sidebar", col().h(330.0).child(side))),
         )
+        .child(weft::el().h(16.0).shrink(0.0))
 }
 
 /// A pane of the split view demo.

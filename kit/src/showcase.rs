@@ -10,7 +10,9 @@ use weft::{
 
 use crate::badge::{Avatar, Badge};
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, slide_slip, slip_spring, tone_color};
+use crate::look::{
+    Handler, held, hover, pressable, quick, slide_exit, slide_slip, slip_spring, tone_color,
+};
 
 // ---- Carousel ----
 
@@ -84,8 +86,8 @@ impl<S: 'static> Carousel<S> {
                     .fill(c.raised)
                     .border(1.0, c.line)
                     .hover_border(c.line_strong)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
+                    .hover_fill(crate::look::hover_surface(t, c.raised))
+                    .pressed_fill(crate::look::held_surface(t, c.raised))
                     .pressed_scale(0.94)
                     .animate(quick(t))
                     .child(icon(glyph).size(14.0).color(c.text_strong).el());
@@ -131,6 +133,7 @@ impl<S: 'static> Carousel<S> {
                             .key(format!("{}:slide:{current}", self.key))
                             .align(Align::Center)
                             .enter(slide_slip())
+                            .exit(slide_exit(t))
                             .child(active_slide),
                     ),
             )

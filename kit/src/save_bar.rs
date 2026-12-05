@@ -101,8 +101,13 @@ impl<S: 'static> ContextualSaveBar<S> {
             .role(Role::Status)
             .label(self.message.clone())
             .w_full()
-            .h(48.0)
-            .pad_xy(t.spacing.s4, 0.0)
+            .h(46.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 6.0,
+                bottom: 0.0,
+                left: 12.0,
+            })
             .gap(t.spacing.s2)
             .align(Align::Center)
             .fill(c.raised)

@@ -172,7 +172,7 @@ impl<S: 'static> MultiSelect<S> {
         if self.selected.is_empty() {
             chips = chips.child(
                 text(self.placeholder.clone())
-                    .font_size(t.text.sm.size)
+                    .font_size(crate::look::input_font_size(t))
                     .color(c.text_muted),
             );
         } else {
@@ -216,7 +216,12 @@ impl<S: 'static> MultiSelect<S> {
             .min_h(38.0)
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(9.0, 5.0)
+            .pad_edges(weft::Edges {
+                top: 6.0,
+                right: 10.0,
+                bottom: 6.0,
+                left: if self.selected.is_empty() { 10.0 } else { 6.0 },
+            })
             .fill(c.raised)
             .border(1.0, if focused { c.accent } else { c.line })
             .hover_border(if focused { c.accent } else { c.line_strong })
@@ -262,7 +267,7 @@ impl<S: 'static> MultiSelect<S> {
             .h(30.0)
             .align(Align::Center)
             .pad_xy(8.0, 0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
 

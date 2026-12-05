@@ -48,10 +48,10 @@ generic @0,0,1100,1000
    generic @25,777,174,45
     text @25,777,174,13 t="Design"
     radiogroup #gallery-design @25,794,174,28 lb="Design style"
-     generic @27,796,170,24
-      generic @27,796,0,24
-      generic #gallery-design:pill @27,796,56.67,24
-      generic @83.67,796,113.33,24
+     generic #gallery-design:glide @27,796,170,24
+      generic #gallery-design:pre @27,796,0,24
+      generic #gallery-design:pill @27,796,58,24
+      generic #gallery-design:post @85,796,112,24
      radio #gallery-design:0 @27,796,56.67,24 lb="Zinc" ck tab
       text @43.67,801.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,796,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,1000
    generic @25,830,174,45
     text @25,830,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,847,174,28 lb="Color scheme"
-     generic @27,849,170,24
-      generic @27,849,0,24
-      generic #gallery-scheme:pill @27,849,85,24
-      generic @112,849,85,24
+     generic #gallery-scheme:glide @27,849,170,24
+      generic #gallery-scheme:pre @27,849,0,24
+      generic #gallery-scheme:pill @27,849,86,24
+      generic #gallery-scheme:post @113,849,84,24
      radio #gallery-scheme:0 @27,849,85,24 lb="Light" ck tab
       text @55.88,854.5,27.25,13 t="Light"
      radio #gallery-scheme:1 @112,849,85,24 lb="Dark" ck=false tab
@@ -87,10 +87,10 @@ generic @0,0,1100,1000
    generic @25,930,174,45
     text @25,930,174,13 t="Corners"
     radiogroup #gallery-corners @25,947,174,28 lb="Corner style"
-     generic @27,949,170,24
-      generic @27,949,113.33,24
-      generic #gallery-corners:pill @140.33,949,56.67,24
-      generic @197,949,0,24
+     generic #gallery-corners:glide @27,949,170,24
+      generic #gallery-corners:pre @27,949,112,24
+      generic #gallery-corners:pill @139,949,58,24
+      generic #gallery-corners:post @197,949,0,24
      radio #gallery-corners:0 @27,949,56.67,24 lb="Sharp" ck=false tab
       text @39.89,954.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,949,56.67,24 lb="Soft" ck=false tab
@@ -187,9 +187,9 @@ generic @0,0,1100,1000
         text @870.08,1067,31.88,16 t="10:13"
    group #composer @232,522,760,42 lb="Message"
     generic @233,523,758,40
-     textbox #composer:field @239,531,708,26 lb="Message" v="hi @Cabal Ops" ph="Message the team: @ mentions, / commands" sel=[13,13] caret=13 multi foc tab sc=0,0,0,0 end marks=[{"from":3,"kind":"mention","name":"Cabal Ops","payload":"cabal-ops","to":13}]
-     button #composer:send @955,529,28,28 lb="Send" tab
-      image @962,536,14,14 deco
+     textbox #composer:field @239,532,710,25 lb="Message" v="hi @Cabal Ops" ph="Message the team: @ mentions, / commands" sel=[13,13] caret=13 multi foc tab sc=0,0,0,0 end marks=[{"from":3,"kind":"mention","name":"Cabal Ops","payload":"cabal-ops","to":13}]
+     button #composer:send @957,529,28,28 lb="Send" tab
+      image @964,536,14,14 deco
    generic @232,576,760,36
     button #chat-attach @232,576,108.05,36 lb="Attach a file" tab
      text @249,586,74.05,16 t="Attach a file"

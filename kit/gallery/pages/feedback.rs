@@ -105,20 +105,28 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
     let toasts = col()
         .gap(t.spacing.s2)
         .child(
-            row()
+            wrap_row()
                 .gap(t.spacing.s2)
+                .line_gap(t.spacing.s2)
                 .child(button(cx, "toast-saved", "Saved", |s| s.notify_saved()))
+                .child(button(cx, "toast-info", "Info", |s| {
+                    s.toasts.push(
+                        Toast::new(Tone::Accent, "A background sync finished.")
+                            .title("Sync complete"),
+                    );
+                }))
+                .child(button(cx, "toast-warn", "Warning", |s| {
+                    s.toasts.push(
+                        Toast::new(Tone::Warning, "Disk usage reached 90%.").title("Storage low"),
+                    );
+                }))
                 .child(button(cx, "toast-error", "Error", |s| {
                     s.toasts.push(
                         Toast::new(Tone::Danger, "The upload failed.")
                             .title("Could not upload")
                             .sticky(),
                     );
-                })),
-        )
-        .child(
-            row()
-                .gap(t.spacing.s2)
+                }))
                 .child(button(cx, "toast-many", "Five", |s| {
                     for i in 1..=5 {
                         s.toasts
@@ -181,17 +189,25 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(Banner::new("banner-success", Tone::Success, "Everything is up to date.").build(cx))
         .child(readout(t, "banner-readout", format!("Last: {}", s.last)));
 
-    col().gap(gap).child(banners).child(
-        wrap_row()
-            .gap(gap)
-            .line_gap(gap)
-            .child(specimen(t, "Progress bar", progress))
-            .child(specimen(t, "Spinner", spinners))
-            .child(specimen(t, "Badge", badges))
-            .child(specimen(t, "Avatar", avatars))
-            .child(specimen(t, "Toast", toasts))
-            .child(specimen(t, "Empty state", empty)),
-    )
+    col()
+        .w_full()
+        .h(0.0)
+        .grow(1.0)
+        .scroll_y()
+        .gap(gap)
+        .child(banners)
+        .child(
+            wrap_row()
+                .gap(gap)
+                .line_gap(gap)
+                .child(specimen(t, "Progress bar", progress))
+                .child(specimen(t, "Spinner", spinners))
+                .child(specimen(t, "Badge", badges))
+                .child(specimen(t, "Avatar", avatars))
+                .child(specimen(t, "Toast", toasts))
+                .child(specimen(t, "Empty state", empty)),
+        )
+        .child(weft::el().h(16.0).shrink(0.0))
 }
 
 /// The toasts, in a corner of the window.

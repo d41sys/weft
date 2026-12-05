@@ -121,7 +121,7 @@ impl<S: 'static> Menubar<S> {
             .shrink(0.0)
             .align(Align::Center)
             .gap(2.0)
-            .pad_xy(4.0, 0.0)
+            .pad_xy(3.0, 0.0)
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.medium);
@@ -146,7 +146,11 @@ impl<S: 'static> Menubar<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if is_open { selected_fill(t) } else { hover(t) })
+                .hover_fill(if is_open {
+                    crate::look::hover_selected(t)
+                } else {
+                    hover(t)
+                })
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(

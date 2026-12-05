@@ -7,7 +7,8 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, te
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, held, hover, pressable, quick, slip_spring, tone_color, tone_ink, tone_tint,
+    Handler, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color,
+    tone_ink, tone_tint,
 };
 
 /// One tab inside a [`TabGroups`] strip.
@@ -131,7 +132,7 @@ impl<S: 'static> TabGroups<S> {
         let c = &t.colors;
         let mut strip = row()
             .w_full()
-            .align(Align::Center)
+            .align(Align::End)
             .gap(4.0)
             .scroll_x()
             .hide_bar_x();
@@ -161,7 +162,7 @@ impl<S: 'static> TabGroups<S> {
                         .role(Role::Button)
                         .label(format!("Toggle group {}", spec.label))
                         .expanded(!spec.collapsed)
-                        .h(24.0)
+                        .h(28.0)
                         .shrink(0.0)
                         .align(Align::Center)
                         .gap(5.0)
@@ -174,7 +175,7 @@ impl<S: 'static> TabGroups<S> {
                         })
                         .radius(t.radii.small)
                         .fill(tone_tint(t, spec.tone))
-                        .border(1.0, gcolor.with_alpha(0.32))
+                        .hover_fill(gcolor.with_alpha(if t.scheme.is_dark() { 0.26 } else { 0.16 }))
                         .pressed_scale(0.96)
                         .animate(quick(t))
                         .child(el().size(6.0, 6.0).radius(3.0).fill(gcolor))
@@ -183,13 +184,36 @@ impl<S: 'static> TabGroups<S> {
                                 .font_size(11.5)
                                 .weight(t.text.weight.semibold)
                                 .color(gink),
+                        )
+                        .child(
+                            icon(Builtin::ChevronRight)
+                                .size(11.0)
+                                .color(gink)
+                                .el()
+                                .key(format!("{}:grp:{}:chev", self.key, spec.id))
+                                .rotate(if spec.collapsed { 0.0 } else { 90.0 })
+                                .animate(slip_spring()),
                         );
                     if let Some(ref on_tg) = self.on_toggle_group {
                         let f = Rc::clone(on_tg);
                         let id = spec.id.clone();
                         gpill = gpill.on_press_with(move |s, a| f(s, a, id.clone()));
                     }
-                    strip = strip.child(pressable(t, gpill, false).focus_ring(Color::TRANSPARENT));
+                    let gpill_wrap = col()
+                        .shrink(0.0)
+                        .child(pressable(t, gpill, false).focus_ring(Color::TRANSPARENT))
+                        .child(
+                            el().w_full()
+                                .h(2.0)
+                                .radius(1.0)
+                                .fill(if spec.collapsed {
+                                    Color::TRANSPARENT
+                                } else {
+                                    gcolor.with_alpha(0.55)
+                                })
+                                .animate(slip_spring()),
+                        );
+                    strip = strip.child(gpill_wrap);
                 }
                 if spec.collapsed {
                     continue;
@@ -205,7 +229,7 @@ impl<S: 'static> TabGroups<S> {
             let indicator = if is_active {
                 group_color.unwrap_or(c.accent)
             } else if let Some(gc) = group_color {
-                gc.with_alpha(0.35)
+                gc.with_alpha(0.4)
             } else {
                 Color::TRANSPARENT
             };
@@ -214,7 +238,12 @@ impl<S: 'static> TabGroups<S> {
                 .h(28.0)
                 .align(Align::Center)
                 .gap(6.0)
-                .pad_xy(10.0, 0.0)
+                .pad_edges(weft::Edges {
+                    top: 0.0,
+                    right: if self.on_close.is_some() { 6.0 } else { 10.0 },
+                    bottom: 0.0,
+                    left: 10.0,
+                })
                 .margin_edges(weft::Edges {
                     top: 0.0,
                     right: 0.0,
@@ -222,8 +251,16 @@ impl<S: 'static> TabGroups<S> {
                     left: 0.0,
                 })
                 .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
+                .fill(if is_active {
+                    selected_fill(t)
+                } else {
+                    Color::TRANSPARENT
+                })
+                .hover_fill(if is_active {
+                    crate::look::hover_selected(t)
+                } else {
+                    hover(t)
+                })
                 .pressed_fill(held(t))
                 .animate(quick(t));
             if let Some(g) = tab.icon {
@@ -281,9 +318,11 @@ impl<S: 'static> TabGroups<S> {
                 .label(tab.label.clone())
                 .selected(is_active)
                 .shrink(0.0)
+                .enter(reveal_slip(-3.0))
                 .child(head)
                 .child(
-                    el().w_full()
+                    el().key(format!("{}:bar:{}", self.key, tab.id))
+                        .w_full()
                         .h(2.0)
                         .radius(1.0)
                         .fill(indicator)

@@ -147,7 +147,9 @@ mod waveform;
 mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
-pub use agent_ui::{ReasoningCard, SourceCitation, ToolCallCard, ToolStatus};
+pub use agent_ui::{
+    ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
+};
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
 pub use badge::{Avatar, Badge};

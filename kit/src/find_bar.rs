@@ -8,7 +8,10 @@ use weft::{
     text_field,
 };
 
-use crate::look::{Action, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring};
+use crate::look::{
+    Action, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
+    reveal_slip, selected_fill, slip_spring,
+};
 
 /// State for an editor [`FindBar`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -200,7 +203,7 @@ impl<S: 'static> FindBar<S> {
             .grow(1.0)
             .h(28.0)
             .align(Align::Center)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
         if let Some(get) = get {
@@ -244,7 +247,7 @@ impl<S: 'static> FindBar<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if active { selected_fill(t) } else { hover(t) })
+                .hover_fill(if active { hover_selected(t) } else { hover(t) })
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(
@@ -273,7 +276,12 @@ impl<S: 'static> FindBar<S> {
             .h(30.0)
             .align(Align::Center)
             .gap(4.0)
-            .pad_xy(8.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 3.0,
+                bottom: 0.0,
+                left: 8.0,
+            })
             .fill(c.sunken)
             .border(1.0, if find_focused { c.accent } else { c.line })
             .radius(t.radii.small)
@@ -380,7 +388,7 @@ impl<S: 'static> FindBar<S> {
                 .grow(1.0)
                 .h(28.0)
                 .align(Align::Center)
-                .font_size(t.text.sm.size)
+                .font_size(crate::look::input_font_size(t))
                 .color(c.text_strong)
                 .focus_ring(Color::TRANSPARENT);
             if let Some(get) = get {
@@ -410,8 +418,8 @@ impl<S: 'static> FindBar<S> {
                     .center()
                     .radius(t.radii.small)
                     .fill(c.sunken)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
+                    .hover_fill(hover_surface(t, c.sunken))
+                    .pressed_fill(held_surface(t, c.sunken))
                     .border(1.0, c.line)
                     .animate(quick(t))
                     .child(

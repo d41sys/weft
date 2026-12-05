@@ -187,7 +187,12 @@ impl<S: 'static> CodeEditor<S> {
                     .w_full()
                     .h(36.0)
                     .align(Align::Center)
-                    .pad_xy(t.spacing.s3, 0.0)
+                    .pad_edges(weft::Edges {
+                        top: 0.0,
+                        right: 6.0,
+                        bottom: 0.0,
+                        left: t.spacing.s3,
+                    })
                     .gap(t.spacing.s2)
                     .fill(c.sunken)
                     .child(icon(Builtin::CodeXml).size(13.0).color(c.text_muted).el())

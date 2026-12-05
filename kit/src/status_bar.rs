@@ -173,7 +173,7 @@ impl<S: 'static> StatusBar<S> {
             .h(28.0)
             .shrink(0.0)
             .align(Align::Center)
-            .pad_xy(6.0, 0.0)
+            .pad_xy(3.0, 0.0)
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.medium)

@@ -48,10 +48,10 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic @27,696,170,24
-      generic @27,696,0,24
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
       generic #gallery-design:pill @27,696,58,24
-      generic @85,696,112,24
+      generic #gallery-design:post @85,696,112,24
      radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
       text @43.67,701.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,900
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic @27,749,170,24
-      generic @27,749,84,24
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,84,24
       generic #gallery-scheme:pill @111,749,86,24
-      generic @197,749,0,24
+      generic #gallery-scheme:post @197,749,0,24
      radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
       text @56.27,754.5,26.46,13 t="Light"
      radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
@@ -87,10 +87,10 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic @27,849,170,24
-      generic @27,849,112,24
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
       generic #gallery-corners:pill @139,849,58,24
-      generic @197,849,0,24
+      generic #gallery-corners:post @197,849,0,24
      radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
       text @39.89,854.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
@@ -276,7 +276,8 @@ generic @0,0,1100,900
        group #sys-p-ada @249,447,382,36 lb="Ada Lovelace, Available"
         generic @249,447,36,36
          text @258.65,457,16.69,16 t="AL"
-         generic @275,473,10,10
+         generic @272.5,470.5,13,13
+          generic @274.5,472.5,9,9
         generic @295,450,264.97,30
          text @295,450,264.97,16 t="Ada Lovelace"
          text @295,467,264.97,13 t="Graphics Lead · Metal"
@@ -286,7 +287,8 @@ generic @0,0,1100,900
        group #sys-p-ken @249,493,382,36 lb="Ken Thompson, Busy"
         generic @249,493,36,36
          text @258.36,503,17.28,16 t="KT"
-         generic @275,519,10,10
+         generic @272.5,516.5,13,13
+          generic @274.5,518.5,9,9
         generic @295,496,232.38,30
          text @295,496,232.38,16 t="Ken Thompson"
          text @295,513,232.38,13 t="Systems · CoreText"
@@ -296,7 +298,8 @@ generic @0,0,1100,900
        group #sys-p-mh @249,539,382,36 lb="Margaret Hamilton, Away"
         generic @249,539,36,36
          text @256.27,549,21.46,16 t="MH"
-         generic @275,565,10,10
+         generic @272.5,562.5,13,13
+          generic @274.5,564.5,9,9
         generic @295,542,252.4,30
          text @295,542,252.4,16 t="Margaret Hamilton"
          text @295,559,252.4,13 t="Reliability · CI"
@@ -326,25 +329,25 @@ generic @0,0,1100,900
      generic @681,389,382,46
       heading @681,389,382,18 t="TeachingBubble (Guided Tour)"
       text @681,409,382,26 t="Contextual step-by-step onboarding coachmark with Back / Next / Done navigation."
-     generic @681,447,382,148
-      region #sys-tour @681,447,382,148 lb="Interactive console"
-       generic @698,464,348,26
-        generic @698,464,26,26
-         image @704,470,14,14 deco
-        text @732,468,282,18 t="Interactive console"
-        button #sys-tour:close @1022,465,24,24 lb="Dismiss tip" tab
-         image @1028,471,12,12 deco
-       text @698,502,348,32 t="Run help, status, version, or clear in the terminal prompt and recall history with ↑ / ↓."
-       generic @698,546,348,32
-        generic @698,559,38,6
-         generic @698,559,6,6
-         generic @709,559,16,6
-         generic @730,559,6,6
-        text @744,555.5,178.68,13 t="2 / 3"
-        button #sys-tour:back @930.68,546,54.51,32 lb="Back" tab
-         text @942.68,554,30.51,16 t="Back"
-        button #sys-tour:next @993.19,546,52.81,32 lb="Next" tab
-         text @1005.19,554,28.81,16 t="Next"
+     generic @681,447,382,150
+      region #sys-tour @681,447,382,150 lb="Interactive console"
+       generic @698,464,348,28
+        generic @698,464,28,28
+         image @704.5,470.5,15,15 deco
+        text @736,469,276,18 t="Interactive console"
+        button #sys-tour:close @1022,466,24,24 lb="Dismiss tip" tab
+         image @1028,472,12,12 deco
+       text @698,504,348,32 t="Run help, status, version, or clear in the terminal prompt and recall history with ↑ / ↓."
+       generic @698,548,348,32
+        generic @698,561,38,6
+         generic #sys-tour:dot:0 @698,561,6,6
+         generic #sys-tour:dot:1 @709,561,16,6
+         generic #sys-tour:dot:2 @730,561,6,6
+        text @744,557.5,178.68,13 t="2 / 3"
+        button #sys-tour:back @930.68,548,54.51,32 lb="Back" tab
+         text @942.68,556,30.51,16 t="Back"
+        button #sys-tour:next @993.19,548,52.81,32 lb="Next" tab
+         text @1005.19,556,28.81,16 t="Next"
    generic @232,678,848,354
     generic @232,678,416,354
      generic @249,695,382,46
@@ -353,7 +356,7 @@ generic @0,0,1100,900
      region #sys-hotkeys @249,753,382,262 lb="Keyboard shortcuts"
       generic @249,753,382,34
        image @262,763.5,13,13 deco
-       textbox #sys-hotkeys:search @283,762,335,16 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
+       textbox #sys-hotkeys:search @283,762.5,335,15 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
       generic @249,799,382,216 sc=0,0,0,7
        generic @249,799,382,125
         text @249,799,382,13 t="Navigation"

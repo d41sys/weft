@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, icon, row, text};
 
-use crate::look::{Action, held, hover, pressable, quick};
+use crate::look::{Action, held, held_surface, hover, hover_surface, pressable, quick};
 use crate::progress::Spinner;
 
 /// How a button is drawn, from the one that asks most to the one that asks least.
@@ -118,28 +118,24 @@ pub(crate) fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
         }
         ButtonVariant::Secondary => Skin {
             fill: c.sunken,
-            hover: if t.scheme.is_dark() {
-                c.overlay
-            } else {
-                c.sunken.mix(c.line, 0.65)
-            },
-            pressed: held(t),
+            hover: hover_surface(t, c.sunken),
+            pressed: held_surface(t, c.sunken),
             border: None,
             ink: if danger { c.danger } else { c.text_strong },
         },
         ButtonVariant::Outline => Skin {
             fill: c.raised,
             hover: if danger {
-                c.danger
-                    .with_alpha(if t.scheme.is_dark() { 0.16 } else { 0.08 })
+                c.raised
+                    .mix(c.danger, if t.scheme.is_dark() { 0.16 } else { 0.08 })
             } else {
-                hover(t)
+                hover_surface(t, c.raised)
             },
             pressed: if danger {
-                c.danger
-                    .with_alpha(if t.scheme.is_dark() { 0.26 } else { 0.14 })
+                c.raised
+                    .mix(c.danger, if t.scheme.is_dark() { 0.26 } else { 0.14 })
             } else {
-                held(t)
+                held_surface(t, c.raised)
             },
             border: Some(if danger {
                 c.danger.with_alpha(0.55)

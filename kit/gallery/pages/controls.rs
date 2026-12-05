@@ -156,14 +156,22 @@ pub fn controls(s: &Kit, cx: &Cx) -> El<Kit> {
             format!("Text: {}", s.fruit.text()),
         ));
 
-    wrap_row()
-        .gap(gap)
-        .line_gap(gap)
-        .child(specimen(t, "Checkbox", checks))
-        .child(specimen(t, "Radio group and segmented control", choosing))
-        .child(specimen(t, "Switch", switches))
-        .child(specimen(t, "Slider", slider))
-        .child(specimen(t, "Stepper", stepper))
-        .child(specimen(t, "Labelled field", field))
-        .child(specimen(t, "Combobox", combo))
+    col()
+        .w_full()
+        .h(0.0)
+        .grow(1.0)
+        .scroll_y()
+        .child(
+            wrap_row()
+                .gap(gap)
+                .line_gap(gap)
+                .child(specimen(t, "Checkbox", checks))
+                .child(specimen(t, "Radio group and segmented control", choosing))
+                .child(specimen(t, "Switch", switches))
+                .child(specimen(t, "Slider", slider))
+                .child(specimen(t, "Stepper", stepper))
+                .child(specimen(t, "Labelled field", field))
+                .child(specimen(t, "Combobox", combo)),
+        )
+        .child(weft::el().h(16.0).shrink(0.0))
 }

@@ -48,10 +48,10 @@ generic @0,0,1160,1020
    generic @25,797,174,45
     text @25,797,174,13 t="Design"
     radiogroup #gallery-design @25,814,174,28 lb="Design style"
-     generic @27,816,170,24
-      generic @27,816,0,24
+     generic #gallery-design:glide @27,816,170,24
+      generic #gallery-design:pre @27,816,0,24
       generic #gallery-design:pill @27,816,58,24
-      generic @85,816,112,24
+      generic #gallery-design:post @85,816,112,24
      radio #gallery-design:0 @27,816,56.67,24 lb="Zinc" ck tab
       text @43.67,821.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,816,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1160,1020
    generic @25,850,174,45
     text @25,850,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,867,174,28 lb="Color scheme"
-     generic @27,869,170,24
-      generic @27,869,84,24
+     generic #gallery-scheme:glide @27,869,170,24
+      generic #gallery-scheme:pre @27,869,84,24
       generic #gallery-scheme:pill @111,869,86,24
-      generic @197,869,0,24
+      generic #gallery-scheme:post @197,869,0,24
      radio #gallery-scheme:0 @27,869,85,24 lb="Light" ck=false tab
       text @56.27,874.5,26.46,13 t="Light"
      radio #gallery-scheme:1 @112,869,85,24 lb="Dark" ck tab
@@ -87,10 +87,10 @@ generic @0,0,1160,1020
    generic @25,950,174,45
     text @25,950,174,13 t="Corners"
     radiogroup #gallery-corners @25,967,174,28 lb="Corner style"
-     generic @27,969,170,24
-      generic @27,969,112,24
+     generic #gallery-corners:glide @27,969,170,24
+      generic #gallery-corners:pre @27,969,112,24
       generic #gallery-corners:pill @139,969,58,24
-      generic @197,969,0,24
+      generic #gallery-corners:post @197,969,0,24
      radio #gallery-corners:0 @27,969,56.67,24 lb="Sharp" ck=false tab
       text @39.89,974.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,969,56.67,24 lb="Soft" ck=false tab
@@ -107,19 +107,19 @@ generic @0,0,1160,1020
     generic @232,128,908,46
      generic @233,129,906,44
       banner #ds-titlebar @233,129,906,44 lb="Weft Workspace"
-       generic @241,135,361.32,32
-        button #ds-tb-side @241,135,32,32 lb="Toggle sidebar" tab
-         image @250,144,14,14 deco
+       generic @239,135,363.32,32
+        button #ds-tb-side @239,135,32,32 lb="Toggle sidebar" tab
+         image @248,144,14,14 deco
        generic @614.32,136,103.37,30
         text @614.32,136,103.37,16 t="Weft Workspace"
         text @619.96,153,92.09,13 t="main · 0 warnings"
-       generic @729.68,135,401.32,32
-        generic @729.68,135,329.32,32
-        generic @1059,135,72,32
-         button #ds-tb-search @1059,135,32,32 lb="Search" tab
-          image @1068,144,14,14 deco
-         button #ds-tb-gear @1099,135,32,32 lb="Settings" tab
-          image @1108,144,14,14 deco
+       generic @729.68,135,403.32,32
+        generic @729.68,135,331.32,32
+        generic @1061,135,72,32
+         button #ds-tb-search @1061,135,32,32 lb="Search" tab
+          image @1070,144,14,14 deco
+         button #ds-tb-gear @1101,135,32,32 lb="Settings" tab
+          image @1110,144,14,14 deco
    generic @232,190,908,734
     generic @232,190,270,140
      heading @249,207,236,18 t="Progress rings & loaders"
@@ -137,7 +137,7 @@ generic @0,0,1160,1020
          text @314.31,252.5,25.38,13 t="92%"
        progressbar #ds-pc-busy @361,241,36,36 lb="Loading"
         image @361,241,36,36 deco trim_end=1 trim_start=0
-        image #ds-pc-busy:arc @361,241,36,36 deco trim_end=0.28 trim_start=0.98
+        image #ds-pc-busy:arc @361,241,36,36 deco trim_end=0.2 trim_start=0.9
       generic @249,293,236,1
       generic @249,306,236,7
        progressbar #ds-loader-a @249,306.5,26.4,6 lb="Thinking"
@@ -331,9 +331,11 @@ generic @0,0,1160,1020
          text @610,442,248.36,13 t="v0.1.0 · Solar Icons + Metal"
         generic @866.36,430,41.64,19
          text @875.36,433,23.64,13 t="New"
-       generic @576,465,344,1
-       generic #ds-col:body @576,466,344,56
-        text @588,478,320,32 t="Unified Solar Icons (Linear) set and Apple Silicon native Metal backend."
+       generic #ds-col:wrap @576,465,344,57
+        generic #ds-col:body @576,465,344,57
+         generic @576,465,344,1
+         generic @576,466,344,56
+          text @588,478,320,32 t="Unified Solar Icons (Linear) set and Apple Silicon native Metal backend."
       generic #ds-acc @575,535,346,135
        generic #ds-acc:sec @576,536,344,96
         button #ds-acc:sec:header @576,536,344,39 lb="Zero-unsafe non-host crates" tab
@@ -342,50 +344,59 @@ generic @0,0,1160,1020
           text @610,547.5,230.41,16 t="Zero-unsafe non-host crates"
          generic @848.41,546,59.59,19
           text @857.41,549,41.59,13 t="Verified"
-        generic @576,575,344,1
-        generic #ds-acc:sec:body @576,576,344,56
-         text @588,588,320,32 t="All 10 non-host crates enforce #![forbid(unsafe_code)]."
+        generic #ds-acc:sec:wrap @576,575,344,57
+         generic #ds-acc:sec:body @576,575,344,57
+          generic @576,575,344,1
+          generic @576,576,344,56
+           text @588,588,320,32 t="All 10 non-host crates enforce #![forbid(unsafe_code)]."
        generic @576,632,344,1
        generic #ds-acc:perf @576,633,344,36
         button #ds-acc:perf:header @576,633,344,36 lb="120 Hz Metal scroll" tab
          image #ds-acc:perf:chevron @588,644,14,14 deco
          generic @610,643,298,16
           text @610,643,298,16 t="120 Hz Metal scroll"
+        generic #ds-acc:perf:wrap @576,669,344,0
     generic @232,703,380,221
      heading @249,720,346,18 t="Styled list"
      list #ds-list @249,750,346,157 lb="Quick actions"
       listitem #ds-list:i0 @250,751,344,51 lb="Assistant" tab
        image @262,768.5,16,16 deco
-       generic @290,761,147.31,31
-        text @290,761,147.31,16 t="Assistant"
-        text @290,779,147.31,13 t="Claude & Gemini models"
-       generic @449.31,767,51.45,19
-        text @458.31,770,33.45,13 t="Active"
-       group @512.75,766.5,43.25,20 lb="⌘ 1"
-        generic @512.75,766.5,20.25,20
-         text @517.75,770,10.25,13 t="⌘"
-        generic @536,766.5,20,20
-         text @543.32,770,5.36,13 t="1"
-       image @568,769.5,14,14 deco
+       generic @290,761,146.55,31
+        text @290,761,146.55,16 t="Assistant"
+        text @290,779,146.55,13 t="Claude & Gemini models"
+       generic @448.55,767,51.45,19
+        text @457.55,770,33.45,13 t="Active"
+       generic @512,766.5,44,20
+        group @512.75,766.5,43.25,20 lb="⌘ 1"
+         generic @512.75,766.5,20.25,20
+          text @517.75,770,10.25,13 t="⌘"
+         generic @536,766.5,20,20
+          text @543.32,770,5.36,13 t="1"
+       generic @568,769.5,14,14
+        image @568,769.5,14,14 deco
       generic @250,802,344,1
       listitem #ds-list:i1 @250,803,344,51 lb="Terminal" tab
        image @262,820.5,16,16 deco
-       generic @290,813,210.75,31
-        text @290,813,210.75,16 t="Terminal"
-        text @290,831,210.75,13 t="Zero-latency PTY host"
-       group @512.75,818.5,43.25,20 lb="⌘ 2"
-        generic @512.75,818.5,20.25,20
-         text @517.75,822,10.25,13 t="⌘"
-        generic @536,818.5,20,20
-         text @542.57,822,6.86,13 t="2"
-       image @568,821.5,14,14 deco
+       generic @290,813,210,31
+        text @290,813,210,16 t="Terminal"
+        text @290,831,210,13 t="Zero-latency PTY host"
+       generic @512,818.5,44,20
+        group @512.75,818.5,43.25,20 lb="⌘ 2"
+         generic @512.75,818.5,20.25,20
+          text @517.75,822,10.25,13 t="⌘"
+         generic @536,818.5,20,20
+          text @542.57,822,6.86,13 t="2"
+       generic @568,821.5,14,14
+        image @568,821.5,14,14 deco
       generic @250,854,344,1
       listitem #ds-list:i2 @250,855,344,51 lb="Branches" tab
        image @262,872.5,16,16 deco
-       generic @290,865,205.53,31
-        text @290,865,205.53,16 t="Branches"
-        text @290,883,205.53,13 t="phase-6-design-system"
-       generic @507.53,871,48.47,19
-        text @516.53,874,30.47,13 t="Clean"
-       image @568,873.5,14,14 deco
+       generic @290,865,149.53,31
+        text @290,865,149.53,16 t="Branches"
+        text @290,883,149.53,13 t="phase-6-design-system"
+       generic @451.53,871,48.47,19
+        text @460.53,874,30.47,13 t="Clean"
+       generic @512,880.5,44,0
+       generic @568,873.5,14,14
+        image @568,873.5,14,14 deco
  group #toasts @1144,1004,0,0 lb="Notifications"

@@ -310,8 +310,12 @@ impl<S: 'static> CalendarMonth<S> {
                     .selected(is_sel)
                     .size(32.0, 32.0)
                     .radius(t.radii.small)
-                    .fill(if is_sel { c.accent } else { c.raised })
-                    .hover_fill(if is_sel { c.accent } else { hover(t) })
+                    .fill(if is_sel {
+                        c.accent
+                    } else {
+                        weft::Color::TRANSPARENT
+                    })
+                    .hover_fill(if is_sel { c.accent_hover } else { hover(t) })
                     .animate(quick(t))
                     .center()
                     .child(
@@ -479,14 +483,14 @@ impl<S: 'static> DatePicker<S> {
             .fill(c.raised)
             .border(1.0, if self.model.open { c.accent } else { c.line })
             .hover_border(c.line_strong)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
+            .hover_fill(crate::look::hover_surface(t, c.raised))
+            .pressed_fill(crate::look::held_surface(t, c.raised))
             .pressed_scale(0.99)
             .animate(quick(t))
             .child(icon(Builtin::Calendar).size(14.0).color(c.text_muted).el())
             .child(
                 text(display)
-                    .font_size(t.text.sm.size)
+                    .font_size(crate::look::input_font_size(t))
                     .color(if has_val { c.text_strong } else { c.text_muted })
                     .grow(1.0),
             )
@@ -620,7 +624,12 @@ impl<S: 'static> DateField<S> {
             .shrink(0.0)
             .align(Align::Center)
             .gap(2.0)
-            .pad_xy(10.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 5.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .fill(if self.disabled { c.sunken } else { c.raised })
             .border(1.0, if focused { c.accent } else { c.line })
             .radius(t.radii.medium)
@@ -645,7 +654,7 @@ impl<S: 'static> DateField<S> {
             if idx > 0 {
                 shell = shell.child(
                     text("/")
-                        .font_size(t.text.sm.size)
+                        .font_size(crate::look::input_font_size(t))
                         .family(Family::Mono)
                         .color(c.text_muted.with_alpha(0.6)),
                 );
@@ -664,8 +673,8 @@ impl<S: 'static> DateField<S> {
                 .label(name)
                 .value_text(digits.clone())
                 .h(24.0)
-                .pad_xy(5.0, 0.0)
-                .align(Align::Center)
+                .pad_xy(6.0, 0.0)
+                .center()
                 .radius(t.radii.small)
                 .fill(if seg_focused {
                     selected_fill(t)
@@ -674,6 +683,8 @@ impl<S: 'static> DateField<S> {
                 })
                 .hover_fill(if self.disabled {
                     Color::TRANSPARENT
+                } else if seg_focused {
+                    crate::look::hover_selected(t)
                 } else {
                     hover(t)
                 })
@@ -681,7 +692,7 @@ impl<S: 'static> DateField<S> {
                 .animate(quick(t))
                 .child(
                     text(digits)
-                        .font_size(t.text.md.size)
+                        .font_size(crate::look::input_font_size(t))
                         .family(Family::Mono)
                         .weight(if seg_focused {
                             t.text.weight.medium

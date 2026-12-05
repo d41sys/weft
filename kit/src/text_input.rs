@@ -214,13 +214,31 @@ impl<S: 'static> TextInput<S> {
             c.raised
         };
 
+        let has_trailing =
+            (self.clearable && !self.value.is_empty() && !self.disabled && !self.read_only)
+                || (self.password && !self.disabled && self.on_toggle_reveal.is_some())
+                || (self.copyable && !self.disabled)
+                || self.trailing.is_some();
+        let h = self.size.height();
+        let pad_left = self.size.pad_x();
+        let pad_right = if has_trailing {
+            (((h - 2.0) - 24.0) * 0.5).max(3.0)
+        } else {
+            pad_left
+        };
+
         let mut shell = row()
             .key(self.key.clone())
             .w_full()
-            .h(self.size.height())
+            .h(h)
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(self.size.pad_x(), 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: pad_right,
+                bottom: 0.0,
+                left: pad_left,
+            })
             .fill(fill)
             .border(1.0, border_color)
             .radius(t.radii.medium)
@@ -249,10 +267,15 @@ impl<S: 'static> TextInput<S> {
             } else {
                 self.value.clone()
             };
+            let text_size = match self.size {
+                InputSize::Small => (crate::look::input_font_size(t) - 0.5).max(11.0),
+                InputSize::Medium => crate::look::input_font_size(t),
+                InputSize::Large => crate::look::input_font_size(t) + 1.0,
+            };
             shell = shell.child(
                 text(shown)
                     .grow(1.0)
-                    .font_size(t.text.md.size)
+                    .font_size(text_size)
                     .color(if self.value.is_empty() {
                         c.text_muted
                     } else {
@@ -261,6 +284,11 @@ impl<S: 'static> TextInput<S> {
                     .max_lines(1),
             );
         } else {
+            let text_size = match self.size {
+                InputSize::Small => (crate::look::input_font_size(t) - 0.5).max(11.0),
+                InputSize::Medium => crate::look::input_font_size(t),
+                InputSize::Large => crate::look::input_font_size(t) + 1.0,
+            };
             let mut field = text_field(input_key.clone())
                 .label(self.label.clone())
                 .value(&self.value)
@@ -269,7 +297,7 @@ impl<S: 'static> TextInput<S> {
                 .grow(1.0)
                 .h_full()
                 .align(Align::Center)
-                .font_size(t.text.md.size)
+                .font_size(text_size)
                 .color(c.text_strong)
                 .focus_ring(Color::TRANSPARENT)
                 .invalid(self.invalid)
@@ -291,16 +319,16 @@ impl<S: 'static> TextInput<S> {
                 el().key(format!("{}:clear", self.key))
                     .role(Role::Button)
                     .label("Clear")
-                    .size(20.0, 20.0)
+                    .size(24.0, 24.0)
                     .shrink(0.0)
                     .center()
-                    .radius(10.0)
+                    .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.90)
+                    .pressed_scale(0.92)
                     .animate(snappy(t))
-                    .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
+                    .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
                     .on_press_with(move |s, a| {
                         if let Some(ref f) = on_change {
                             f(s, a, String::new());
@@ -382,12 +410,12 @@ impl<S: 'static> TextInput<S> {
         }
 
         if let Some(glyph) = self.trailing {
+            let tint = if self.invalid { c.danger } else { c.text_muted };
             shell = shell.child(
-                icon(glyph)
-                    .size(self.size.icon_size())
-                    .color(c.text_muted)
-                    .el()
-                    .shrink(0.0),
+                el().size(24.0, 24.0)
+                    .shrink(0.0)
+                    .center()
+                    .child(icon(glyph).size(self.size.icon_size()).color(tint).el()),
             );
         }
 

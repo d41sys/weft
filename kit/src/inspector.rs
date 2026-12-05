@@ -5,7 +5,10 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
 
-use crate::look::{Action, Handler, held, hover, pressable, quick, reveal_slip, slip_spring};
+use crate::look::{
+    Action, Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip,
+    slip_spring,
+};
 use crate::search::fuzzy_match;
 
 /// One typed property row inside an [`InspectorSection`].
@@ -142,7 +145,12 @@ impl<S: 'static> Inspector<S> {
             .h(34.0)
             .align(Align::Center)
             .gap(8.0)
-            .pad_xy(10.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 6.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .fill(c.sunken)
             .child(icon(Builtin::Wrench).size(13.0).color(c.text_muted).el())
             .child(
@@ -196,25 +204,20 @@ impl<S: 'static> Inspector<S> {
             filter_input = filter_input.on_change(move |s, a, q| on_filter(s, a, q.to_string()));
         }
 
-        let filter_row = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(6.0)
-            .pad_xy(10.0, 6.0)
-            .child(
-                row()
-                    .w_full()
-                    .h(28.0)
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .pad_xy(8.0, 0.0)
-                    .fill(c.sunken)
-                    .border(1.0, if filter_focused { c.accent } else { c.line })
-                    .radius(t.radii.small)
-                    .animate(quick(t))
-                    .child(icon(Builtin::Search).size(12.0).color(c.text_muted).el())
-                    .child(filter_input),
-            );
+        let filter_row = row().w_full().align(Align::Center).gap(6.0).pad(8.0).child(
+            row()
+                .w_full()
+                .h(28.0)
+                .align(Align::Center)
+                .gap(6.0)
+                .pad_xy(8.0, 0.0)
+                .fill(c.sunken)
+                .border(1.0, if filter_focused { c.accent } else { c.line })
+                .radius(t.radii.small)
+                .animate(quick(t))
+                .child(icon(Builtin::Search).size(12.0).color(c.text_muted).el())
+                .child(filter_input),
+        );
 
         let mut body = col().w_full();
         let filtering = !self.filter.trim().is_empty();
@@ -271,6 +274,11 @@ impl<S: 'static> Inspector<S> {
             }
             body = body.child(sec_head);
 
+            let mut sec_wrap = col()
+                .key(format!("{}:sec:{}:wrap", self.key, sec.id))
+                .w_full()
+                .clip()
+                .ease_height(expand_spring());
             if open {
                 let mut rows_col = col()
                     .key(format!("{}:sec:{}:body", self.key, sec.id))
@@ -282,7 +290,8 @@ impl<S: 'static> Inspector<S> {
                         bottom: 10.0,
                         left: 10.0,
                     })
-                    .enter(reveal_slip(-4.0));
+                    .enter(reveal_slip(-4.0))
+                    .exit(collapse_exit(t));
                 for (ri, r) in matching_rows.into_iter().enumerate() {
                     let mut left = row().w(108.0).shrink(0.0).align(Align::Center).gap(5.0);
                     if r.modified {
@@ -335,8 +344,9 @@ impl<S: 'static> Inspector<S> {
                     }
                     rows_col = rows_col.child(prop_row);
                 }
-                body = body.child(rows_col);
+                sec_wrap = sec_wrap.child(rows_col);
             }
+            body = body.child(sec_wrap);
         }
 
         col()

@@ -155,7 +155,11 @@ impl<S: 'static> Toolbar<S> {
                         } else {
                             weft::Color::TRANSPARENT
                         })
-                        .hover_fill(if on { selected_fill(t) } else { hover(t) })
+                        .hover_fill(if on {
+                            crate::look::hover_selected(t)
+                        } else {
+                            hover(t)
+                        })
                         .pressed_fill(held(t))
                         .pressed_scale(0.96)
                         .animate(quick(t));

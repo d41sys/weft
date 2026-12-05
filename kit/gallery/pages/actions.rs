@@ -178,8 +178,11 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
                     .icon(Builtin::Pencil)
                     .on_press(said("Rename")),
                 MenuItem::new("Share").icon(Builtin::Send).submenu(vec![
-                    MenuItem::new("Mail").on_press(said("Mail")),
+                    MenuItem::new("Mail")
+                        .icon(Builtin::Mail)
+                        .on_press(said("Mail")),
                     MenuItem::new("Messages")
+                        .icon(Builtin::Inbox)
                         .badge("New")
                         .on_press(said("Messages")),
                     MenuItem::new("Copy Link")
@@ -187,6 +190,7 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
                         .on_press(said("Copy Link")),
                 ]),
                 MenuItem::new("Upgrade")
+                    .icon(Builtin::Zap)
                     .badge("Pro")
                     .on_press(said("Upgrade")),
                 MenuItem::separator(),
@@ -384,20 +388,27 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
         .radius(t.radii.large)
         .child(page.grow(1.0));
 
-    col().gap(gap).child(
-        wrap_row()
-            .gap(gap)
-            .line_gap(gap)
-            .child(specimen(t, "Variants, danger and disabled", looks).w(430.0))
-            .child(specimen(t, "Sizes and icon buttons", sizes))
-            .child(specimen(t, "Loading", loading))
-            .child(specimen(t, "Menu", menus))
-            .child(specimen(t, "Popover", popover))
-            .child(specimen(t, "Split button", split_btn))
-            .child(specimen(t, "Grouped select", selecting))
-            .child(specimen(t, "Tabs: close, pin, overflow", tabs).w(556.0))
-            .child(specimen(t, "Page", page).w(556.0)),
-    )
+    col()
+        .w_full()
+        .h(0.0)
+        .grow(1.0)
+        .scroll_y()
+        .gap(gap)
+        .child(
+            wrap_row()
+                .gap(gap)
+                .line_gap(gap)
+                .child(specimen(t, "Variants, danger and disabled", looks).w(430.0))
+                .child(specimen(t, "Sizes and icon buttons", sizes))
+                .child(specimen(t, "Loading", loading))
+                .child(specimen(t, "Menu", menus))
+                .child(specimen(t, "Popover", popover))
+                .child(specimen(t, "Split button", split_btn))
+                .child(specimen(t, "Grouped select", selecting))
+                .child(specimen(t, "Tabs: close, pin, overflow", tabs).w(556.0))
+                .child(specimen(t, "Page", page).w(556.0)),
+        )
+        .child(weft::el().h(16.0).shrink(0.0))
 }
 
 fn capital(s: &str) -> String {

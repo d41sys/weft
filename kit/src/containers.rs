@@ -8,8 +8,8 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text
 use crate::badge::Badge;
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring,
-    snappy, tone_ink,
+    Action, Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip,
+    selected_fill, slip_spring, snappy, tone_ink,
 };
 
 // ---- Divider ----
@@ -316,6 +316,7 @@ impl<S: 'static> Collapsible<S> {
         let header = pressable(t, header, self.disabled);
 
         let body_key = format!("{}:body", self.key);
+        let wrap_key = format!("{}:wrap", self.key);
         let mut root = col().key(self.key).w_full();
         if self.bordered {
             root = root
@@ -325,19 +326,25 @@ impl<S: 'static> Collapsible<S> {
                 .clip();
         }
         root = root.child(header);
+        let mut wrap = col()
+            .key(wrap_key)
+            .w_full()
+            .clip()
+            .ease_height(expand_spring());
         if self.open
             && let Some(body) = self.body
         {
-            root = root.child(el().w_full().h(1.0).fill(c.line)).child(
+            wrap = wrap.child(
                 col()
                     .key(body_key)
                     .w_full()
-                    .pad(t.spacing.s3)
-                    .enter(reveal_slip(-6.0))
-                    .child(body),
+                    .enter(reveal_slip(-4.0))
+                    .exit(collapse_exit(t))
+                    .child(el().w_full().h(1.0).fill(c.line))
+                    .child(col().w_full().pad(t.spacing.s3).child(body)),
             );
         }
-        root
+        root.child(wrap)
     }
 }
 
@@ -596,6 +603,8 @@ impl<S: 'static> List<S> {
             .map(|it| format!("{}:{}", self.key, it.key))
             .collect();
         let count = self.items.len();
+        let any_shortcut = self.items.iter().any(|it| it.shortcut.is_some());
+        let any_chevron = self.items.iter().any(|it| it.chevron);
 
         let mut container = col()
             .key(self.key.clone())
@@ -640,10 +649,10 @@ impl<S: 'static> List<S> {
                 .fill(if item.selected {
                     selected_fill(t)
                 } else {
-                    c.raised
+                    weft::Color::TRANSPARENT
                 })
                 .hover_fill(if item.selected {
-                    selected_fill(t)
+                    crate::look::hover_selected(t)
                 } else {
                     hover(t)
                 })
@@ -666,16 +675,29 @@ impl<S: 'static> List<S> {
             if let Some((w, tone)) = item.badge {
                 line = line.child(Badge::new(w).tone(tone).build(cx));
             }
-            if let Some(sc) = item.shortcut {
-                line = line.child(Keybind::new(sc).variant(KeybindVariant::Subtle).build(cx));
+            if any_shortcut {
+                let mut sc_slot = row()
+                    .w(44.0)
+                    .shrink(0.0)
+                    .justify(weft::Justify::End)
+                    .align(Align::Center);
+                if let Some(sc) = item.shortcut {
+                    sc_slot =
+                        sc_slot.child(Keybind::new(sc).variant(KeybindVariant::Subtle).build(cx));
+                }
+                line = line.child(sc_slot);
             }
-            if item.chevron {
-                line = line.child(
-                    icon(Builtin::ChevronRight)
-                        .size(14.0)
-                        .color(c.text_muted)
-                        .el(),
-                );
+            if any_chevron {
+                let mut chev_slot = row().w(14.0).shrink(0.0).center();
+                if item.chevron {
+                    chev_slot = chev_slot.child(
+                        icon(Builtin::ChevronRight)
+                            .size(14.0)
+                            .color(c.text_muted)
+                            .el(),
+                    );
+                }
+                line = line.child(chev_slot);
             }
             if let Some(cb) = item.on_press
                 && !item.disabled

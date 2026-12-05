@@ -195,7 +195,7 @@ impl<S: 'static> SearchBar<S> {
             .gap(6.0)
             .pad_xy(10.0, 0.0)
             .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
+            .border(1.0, c.line)
             .radius(t.radii.medium)
             .animate(quick(t))
             .child(
@@ -213,7 +213,7 @@ impl<S: 'static> SearchBar<S> {
             .grow(1.0)
             .h_full()
             .align(Align::Center)
-            .font_size(t.text.md.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
 

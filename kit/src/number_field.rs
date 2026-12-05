@@ -7,7 +7,7 @@ use weft::{
     Act, Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, row, text, text_field,
 };
 
-use crate::look::{Handler, hover, quick};
+use crate::look::{Handler, hover_surface, quick};
 
 /// Interaction state for a [`NumberField`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -241,7 +241,11 @@ impl<S: 'static> NumberField<S> {
             .pad_xy(10.0, 0.0)
             .shrink(0.0)
             .fill(handle_bg)
-            .hover_fill(if self.disabled { handle_bg } else { hover(t) })
+            .hover_fill(if self.disabled {
+                handle_bg
+            } else {
+                hover_surface(t, handle_bg)
+            })
             .cursor(if self.disabled {
                 Cursor::Default
             } else {
@@ -304,7 +308,7 @@ impl<S: 'static> NumberField<S> {
             .h_full()
             .align(Align::Center)
             .pad_xy(10.0, 0.0)
-            .font_size(t.text.md.size)
+            .font_size(crate::look::input_font_size(t))
             .family(weft::Family::Mono)
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT)

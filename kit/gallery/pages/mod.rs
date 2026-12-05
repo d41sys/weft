@@ -106,6 +106,6 @@ pub fn input(cx: &Cx, key: &str, field: El<Kit>) -> El<Kit> {
         .hover_border(if focused { c.accent } else { c.line_strong })
         .focus_ring(Color::TRANSPARENT)
         .radius(t.radii.medium)
-        .font_size(t.text.sm.size)
+        .font_size((t.text.sm.size - 1.0).max(11.0))
         .color(c.text_strong)
 }

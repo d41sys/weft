@@ -137,7 +137,8 @@ fn segment<S: 'static>(
         .key(key)
         .role(Role::Button)
         .label(label.to_string())
-        .pad_xy(5.0, 2.0)
+        .h(24.0)
+        .pad_xy(6.0, 0.0)
         .radius(t.radii.small)
         .hover_fill(hover(t))
         .pressed_fill(held(t))
@@ -145,7 +146,7 @@ fn segment<S: 'static>(
         .center()
         .child(
             text(display)
-                .font_size(t.text.sm.size)
+                .font_size(crate::look::input_font_size(t))
                 .weight(t.text.weight.medium)
                 .color(c.text_strong),
         );
@@ -236,7 +237,11 @@ impl<S: 'static> TimeField<S> {
             }
         };
 
-        let colon = || text(":").font_size(t.text.sm.size).color(c.text_muted);
+        let colon = || {
+            text(":")
+                .font_size(crate::look::input_font_size(t))
+                .color(c.text_muted)
+        };
 
         let hour_cb = self.on_change.as_ref().map(|cb| {
             let cb = Rc::clone(cb);
@@ -254,7 +259,12 @@ impl<S: 'static> TimeField<S> {
             .role(Role::Group)
             .label(self.label)
             .h(36.0)
-            .pad_xy(t.spacing.s3, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 5.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .gap(2.0)
             .align(Align::Center)
             .radius(t.radii.medium)
@@ -358,7 +368,11 @@ impl<S: 'static> DateTimeField<S> {
         let t = cx.theme();
         let c = &t.colors;
         let v = self.value;
-        let dash = || text("-").font_size(t.text.sm.size).color(c.text_muted);
+        let dash = || {
+            text("-")
+                .font_size(crate::look::input_font_size(t))
+                .color(c.text_muted)
+        };
 
         let year_cb = self.on_change.as_ref().map(|cb| {
             let cb = Rc::clone(cb);
@@ -401,7 +415,12 @@ impl<S: 'static> DateTimeField<S> {
             .child(
                 row()
                     .h(36.0)
-                    .pad_xy(t.spacing.s3, 0.0)
+                    .pad_edges(weft::Edges {
+                        top: 0.0,
+                        right: 5.0,
+                        bottom: 0.0,
+                        left: 10.0,
+                    })
                     .gap(2.0)
                     .align(Align::Center)
                     .radius(t.radii.medium)

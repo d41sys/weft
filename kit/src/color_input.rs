@@ -9,7 +9,9 @@ use weft::{
 };
 
 use crate::color_picker::{ColorPicker, Hsv};
-use crate::look::{Handler, held, hover, popover_enter, popover_exit, pressable, quick};
+use crate::look::{
+    Handler, held_surface, hover_surface, popover_enter, popover_exit, pressable, quick,
+};
 
 /// Display & parse format for [`ColorInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -200,7 +202,7 @@ impl<S: 'static> ColorInput<S> {
             .grow(1.0)
             .h_full()
             .align(Align::Center)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .family(Family::Mono)
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT);
@@ -228,8 +230,8 @@ impl<S: 'static> ColorInput<S> {
             .center()
             .radius(t.radii.small)
             .fill(c.sunken)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
+            .hover_fill(hover_surface(t, c.sunken))
+            .pressed_fill(held_surface(t, c.sunken))
             .border(1.0, c.line)
             .animate(quick(t))
             .child(
@@ -250,7 +252,7 @@ impl<S: 'static> ColorInput<S> {
             .h(36.0)
             .align(Align::Center)
             .gap(8.0)
-            .pad_xy(7.0, 0.0)
+            .pad_xy(6.0, 0.0)
             .fill(c.raised)
             .border(1.0, if focused { c.accent } else { c.line })
             .hover_border(if focused { c.accent } else { c.line_strong })

@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::file_kind::FileKind;
-use crate::look::{Action, Handler, gentle, held, hover, pressable, quick, snappy};
+use crate::look::{Action, Handler, gentle, held, hover, hover_surface, pressable, quick, snappy};
 
 /// One queued or uploading file displayed inside a [`FileDropzone`].
 #[derive(Clone, Debug, PartialEq)]
@@ -130,7 +130,11 @@ impl<S: 'static> FileDropzone<S> {
             .pad_xy(16.0, 20.0)
             .radius(t.radii.medium)
             .fill(zone_fill)
-            .hover_fill(if self.disabled { zone_fill } else { hover(t) })
+            .hover_fill(if self.disabled {
+                zone_fill
+            } else {
+                hover_surface(t, zone_fill)
+            })
             .border(1.0, zone_border)
             .hover_border(if self.disabled { zone_border } else { c.accent })
             .animate(quick(t))

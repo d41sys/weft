@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
-use crate::look::{Action, held, hover, pressable, quick, selected_fill, slip_spring};
+use crate::look::{Action, held_surface, hover_surface, pressable, quick, slip_spring};
 
 /// One icon tile or separator inside a [`Dock`].
 pub struct DockItem<S> {
@@ -97,7 +97,7 @@ impl<S: 'static> Dock<S> {
             .shrink(0.0)
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(8.0, 7.0)
+            .pad(8.0)
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large + 4.0);
@@ -114,6 +114,11 @@ impl<S: 'static> Dock<S> {
                 continue;
             };
 
+            let tile_bg = if item.active {
+                hover_surface(t, c.sunken)
+            } else {
+                c.sunken
+            };
             let mut tile = el()
                 .key(format!("{}:{}", self.key, item.id))
                 .role(Role::Button)
@@ -122,13 +127,9 @@ impl<S: 'static> Dock<S> {
                 .shrink(0.0)
                 .center()
                 .radius(t.radii.medium + 2.0)
-                .fill(if item.active {
-                    selected_fill(t)
-                } else {
-                    c.sunken
-                })
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
+                .fill(tile_bg)
+                .hover_fill(hover_surface(t, tile_bg))
+                .pressed_fill(held_surface(t, tile_bg))
                 .border(1.0, if item.active { c.line_strong } else { c.line })
                 .hover_border(c.line_strong)
                 .pressed_scale(0.90)
@@ -145,23 +146,30 @@ impl<S: 'static> Dock<S> {
                 );
 
             if let Some(badge) = item.badge {
+                // Nested raised cutout avoids SDF inner-fill bleed around the danger pill.
                 tile = tile.child(
                     row()
                         .absolute()
-                        .top(-4.0)
-                        .right(-4.0)
-                        .h(16.0)
-                        .min_w(16.0)
-                        .pad_xy(4.0, 0.0)
+                        .top(-5.5)
+                        .right(-5.5)
+                        .pad(1.5)
+                        .radius(9.5)
+                        .fill(c.raised)
                         .center()
-                        .radius(8.0)
-                        .fill(c.danger)
-                        .border(1.5, c.raised)
                         .child(
-                            text(badge)
-                                .font_size(9.5)
-                                .weight(t.text.weight.bold)
-                                .color(Color::WHITE),
+                            row()
+                                .h(16.0)
+                                .min_w(16.0)
+                                .pad_xy(4.0, 0.0)
+                                .center()
+                                .radius(8.0)
+                                .fill(c.danger)
+                                .child(
+                                    text(badge)
+                                        .font_size(9.5)
+                                        .weight(t.text.weight.bold)
+                                        .color(Color::WHITE),
+                                ),
                         ),
                 );
             }

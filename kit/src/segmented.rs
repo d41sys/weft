@@ -68,6 +68,7 @@ impl<S: 'static> Segmented<S> {
             .pad(3.0)
             .fill(c.sunken)
             .radius(t.radii.medium)
+            .clip()
             .disabled(self.disabled);
         let active_bg = if t.scheme.is_dark() {
             c.overlay
@@ -77,27 +78,37 @@ impl<S: 'static> Segmented<S> {
         if let Some(sel) = self.selected.filter(|&s| s < count)
             && count > 0
         {
-            let mut pill = el()
+            let pill = el()
                 .key(format!("{key}:pill"))
                 .w(0.0)
                 .grow(1.0)
                 .h_full()
                 .radius(t.radii.small)
                 .fill(active_bg)
+                .border(
+                    1.0,
+                    if t.scheme.is_dark() {
+                        c.line_strong
+                    } else {
+                        c.line
+                    },
+                )
                 .animate(slip_spring());
-            if t.scheme.is_dark() {
-                pill = pill.border(1.0, c.line_strong);
-            }
             let glide = row()
+                .key(format!("{key}:glide"))
                 .absolute()
                 .left(3.0)
                 .right(3.0)
                 .top(3.0)
                 .bottom(3.0)
                 .a11y_hidden(true)
-                .child(el().w(0.0).grow(sel as f32))
+                .child(el().key(format!("{key}:pre")).w(0.0).grow(sel as f32))
                 .child(pill)
-                .child(el().w(0.0).grow((count - 1 - sel) as f32));
+                .child(
+                    el().key(format!("{key}:post"))
+                        .w(0.0)
+                        .grow((count - 1 - sel) as f32),
+                );
             track = track.child(glide);
         }
         let min_seg_w = self

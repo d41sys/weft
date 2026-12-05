@@ -4,7 +4,10 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row, text, wrap_row};
 
-use crate::look::{Action, Handler, held, hover, pressable, quick, selected_fill, snappy};
+use crate::look::{
+    Action, Handler, held, held_surface, hover, hover_surface, pressable, quick, selected_fill,
+    snappy,
+};
 
 /// One interactive filter facet pill inside a [`FilterBar`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -98,12 +101,17 @@ impl<S: 'static> FilterBar<S> {
                 .h(30.0)
                 .shrink(0.0)
                 .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(10.0, 0.0)
+                .gap(7.0)
+                .pad_edges(weft::Edges {
+                    top: 0.0,
+                    right: if active { 4.0 } else { 10.0 },
+                    bottom: 0.0,
+                    left: 10.0,
+                })
                 .radius(t.radii.medium)
-                .fill(if active { selected_fill(t) } else { c.raised })
-                .hover_fill(if active { selected_fill(t) } else { hover(t) })
-                .pressed_fill(held(t))
+                .fill(c.raised)
+                .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
                 .pressed_scale(0.97)
                 .border(1.0, if active { c.line_strong } else { c.line })
                 .animate(quick(t));
@@ -128,7 +136,7 @@ impl<S: 'static> FilterBar<S> {
             );
 
             if active {
-                pill = pill.child(el().w(1.0).h(12.0).fill(c.line_strong));
+                pill = pill.child(el().w(1.0).h(14.0).fill(c.text_muted.with_alpha(0.32)));
                 let summary = if facet.selected.len() <= 2 {
                     facet.selected.join(", ")
                 } else {
@@ -136,9 +144,11 @@ impl<S: 'static> FilterBar<S> {
                 };
                 pill = pill.child(
                     row()
-                        .pad_xy(6.0, 2.0)
+                        .h(20.0)
+                        .pad_xy(7.0, 0.0)
+                        .center()
                         .radius(t.radii.small)
-                        .fill(c.raised)
+                        .fill(selected_fill(t))
                         .child(
                             text(summary)
                                 .font_size(11.0)

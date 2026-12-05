@@ -14,7 +14,7 @@ use weft::{
 use weft_md::highlight::{Kind, Token};
 
 use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Side, VRow};
-use crate::look::{Handler, hover};
+use crate::look::{Handler, hover, hover_surface};
 
 /// The words the diff says, which the app gives (the kit has none of its own): what tools are told
 /// about a row, and what a fold says.
@@ -506,7 +506,7 @@ impl<S: 'static> View<S> {
             .pad_start(self.gutter_w)
             .align(Align::Center)
             .fill(c.sunken)
-            .hover_fill(hover(t))
+            .hover_fill(hover_surface(t, c.sunken))
             .cursor(Cursor::Pointer)
             .focusable()
             .focus_ring(c.focus_ring)

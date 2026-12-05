@@ -13,6 +13,7 @@ use crate::nav::Nav;
 use crate::overlay::overlay;
 use crate::place::{Cross, Placement, Side};
 use crate::strings::key;
+use crate::theme::ColorExt;
 use weft_base::{Color, Point, Rect};
 
 /// Type-erased menu item consumed by [`menu_at_raw`].
@@ -197,12 +198,12 @@ fn panel<S>(cx: &Cx) -> El<S> {
         .min_w(160.0)
 }
 
-/// Neutral elevated hover/focus fill for menu and select items (never clashes with `raised`).
+/// Translucent hover/focus veil for menu and select items (composites cleanly over any surface).
 fn menu_focus_fill(t: &crate::Theme) -> Color {
     if t.scheme.is_dark() {
-        t.colors.overlay
+        Color::WHITE.with_alpha(0.08)
     } else {
-        t.colors.sunken
+        Color::BLACK.with_alpha(0.06)
     }
 }
 
@@ -402,13 +403,16 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
         if let Some(badge) = item.badge {
             row = row.child(
                 text(badge)
-                    .pad_xy(6.0, 1.0)
+                    .pad_xy(6.0, 2.0)
                     .radius(t.radii.pill)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(t.colors.text_muted)
-                    .fill(t.colors.sunken)
-                    .border(1.0, t.colors.line),
+                    .fill(if t.scheme.is_dark() {
+                        Color::WHITE.with_alpha(0.09)
+                    } else {
+                        Color::BLACK.with_alpha(0.06)
+                    }),
             );
         }
         if let Some(chord) = item.shortcut {
@@ -624,9 +628,14 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
     let toggle = Rc::clone(&on_open);
     let arrows = Rc::clone(&on_open);
     let hover_bg = if t.scheme.is_dark() {
-        t.colors.overlay
+        t.colors.raised.mix(Color::WHITE, 0.065)
     } else {
-        t.colors.sunken
+        t.colors.raised.mix(Color::BLACK, 0.055)
+    };
+    let pressed_bg = if t.scheme.is_dark() {
+        t.colors.raised.mix(Color::WHITE, 0.12)
+    } else {
+        t.colors.raised.mix(Color::BLACK, 0.10)
     };
     let mut trigger = row()
         .key(key.clone())
@@ -643,7 +652,7 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
         .fill(t.colors.raised)
         .hover_fill(hover_bg)
         .hover_border(t.colors.line_strong)
-        .pressed_fill(t.colors.line)
+        .pressed_fill(pressed_bg)
         .border(1.0, t.colors.line)
         .radius(t.radii.medium)
         .animate(crate::motion::Motion::ease(t.motion.fast))

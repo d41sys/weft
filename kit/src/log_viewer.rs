@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_tint};
 
 /// Severity level of a [`LogEntry`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -177,14 +177,22 @@ impl<S: 'static> LogViewer<S> {
                 .key(format!("{key_str}:lvl:{slug}"))
                 .role(Role::Button)
                 .label(format!("Filter {lbl}"))
-                .h(22.0)
+                .h(24.0)
                 .pad_xy(7.0, 0.0)
                 .align(Align::Center)
                 .radius(4.0)
                 .fill(if active { c.accent } else { c.raised })
                 .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active { c.accent_hover } else { hover(t) })
-                .pressed_fill(held(t))
+                .hover_fill(if active {
+                    c.accent_hover
+                } else {
+                    hover_surface(t, c.raised)
+                })
+                .pressed_fill(if active {
+                    c.accent_hover
+                } else {
+                    held_surface(t, c.raised)
+                })
                 .animate(quick(t))
                 .child(
                     text(lbl)
@@ -217,8 +225,8 @@ impl<S: 'static> LogViewer<S> {
 
         let toolbar = row()
             .w_full()
-            .h(38.0)
-            .pad_xy(t.spacing.s3, 0.0)
+            .h(36.0)
+            .pad_xy(6.0, 0.0)
             .gap(8.0)
             .align(Align::Center)
             .fill(c.sunken)
@@ -227,7 +235,7 @@ impl<S: 'static> LogViewer<S> {
                 row()
                     .grow(1.0)
                     .min_w(100.0)
-                    .h(26.0)
+                    .h(24.0)
                     .pad_xy(8.0, 0.0)
                     .gap(6.0)
                     .align(Align::Center)

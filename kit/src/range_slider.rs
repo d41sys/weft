@@ -6,7 +6,7 @@ use weft::{
     Act, Adjust, Align, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, el, row,
 };
 
-use crate::look::{Handler, pressable, snap};
+use crate::look::{Handler, pressable, slip_spring, snap};
 
 const THUMB: f32 = 20.0;
 
@@ -251,11 +251,25 @@ impl<S: 'static> RangeSlider<S> {
                         );
                     });
             }
-            pressable(t, thumb, self.disabled).cursor(Cursor::Grab)
+            let built = pressable(t, thumb, self.disabled).cursor(Cursor::Grab);
+            if !dragging {
+                built.animate(slip_spring())
+            } else {
+                built
+            }
         };
 
         let lo_thumb = make_thumb(RangeHandle::Start, lo, min, hi);
         let hi_thumb = make_thumb(RangeHandle::End, hi, lo, max);
+        let mut span_fill = el()
+            .key(format!("{}:span", self.key))
+            .grow((f_hi - f_lo).max(0.0))
+            .h(4.0)
+            .radius(2.0)
+            .fill(c.accent);
+        if !dragging {
+            span_fill = span_fill.animate(slip_spring());
+        }
 
         let mut root = row()
             .key(self.key.clone())
@@ -276,16 +290,14 @@ impl<S: 'static> RangeSlider<S> {
                     .radius(2.0)
                     .fill(c.line_strong),
             )
-            .child(el().grow(f_lo))
+            .child(el().key(format!("{}:pre", self.key)).grow(f_lo))
             .child(lo_thumb)
-            .child(
-                el().grow((f_hi - f_lo).max(0.0))
-                    .h(4.0)
-                    .radius(2.0)
-                    .fill(c.accent),
-            )
+            .child(span_fill)
             .child(hi_thumb)
-            .child(el().grow((1.0 - f_hi).max(0.0)));
+            .child(
+                el().key(format!("{}:post", self.key))
+                    .grow((1.0 - f_hi).max(0.0)),
+            );
 
         if let (Some(h), false) = (emit, self.disabled) {
             let start_key = format!("{}:start", self.key);

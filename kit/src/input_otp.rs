@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
-use crate::look::{Handler, hover, pressable, quick};
+use crate::look::{Handler, hover, hover_selected, pressable, quick, selected_fill};
 
 /// State for an [`InputOtp`] verification code field.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -232,11 +232,11 @@ impl<S: 'static> InputOtp<S> {
                     .size(36.0, 38.0)
                     .align(Align::Center)
                     .fill(if focused {
-                        hover(t)
+                        selected_fill(t)
                     } else {
                         weft::Color::TRANSPARENT
                     })
-                    .hover_fill(hover(t))
+                    .hover_fill(if focused { hover_selected(t) } else { hover(t) })
                     .animate(quick(t))
                     .on_press_with(move |s, a| {
                         get(s).select(i);
@@ -266,7 +266,7 @@ impl<S: 'static> InputOtp<S> {
                     body = body.child(
                         text(glyph)
                             .family(Family::Mono)
-                            .font_size(t.text.md.size)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     );

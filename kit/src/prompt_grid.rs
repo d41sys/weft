@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text, wrap_row};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::look::{Handler, held_surface, hover_surface, pressable, quick};
 
 /// One clickable prompt starter card in a [`PromptGrid`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -91,9 +91,9 @@ impl<S: 'static> PromptGrid<S> {
                 .gap(6.0)
                 .fill(c.sunken)
                 .border(1.0, c.line)
-                .hover_fill(hover(t))
+                .hover_fill(hover_surface(t, c.sunken))
                 .hover_border(c.line_strong)
-                .pressed_fill(held(t))
+                .pressed_fill(held_surface(t, c.sunken))
                 .pressed_scale(0.98)
                 .animate(quick(t))
                 .radius(t.radii.medium)

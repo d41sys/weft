@@ -48,10 +48,10 @@ generic @0,0,1160,980
    generic @25,757,174,45
     text @25,757,174,13 t="Design"
     radiogroup #gallery-design @25,774,174,28 lb="Design style"
-     generic @27,776,170,24
-      generic @27,776,0,24
+     generic #gallery-design:glide @27,776,170,24
+      generic #gallery-design:pre @27,776,0,24
       generic #gallery-design:pill @27,776,58,24
-      generic @85,776,112,24
+      generic #gallery-design:post @85,776,112,24
      radio #gallery-design:0 @27,776,56.67,24 lb="Zinc" ck tab
       text @43.67,781.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,776,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1160,980
    generic @25,810,174,45
     text @25,810,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,827,174,28 lb="Color scheme"
-     generic @27,829,170,24
-      generic @27,829,84,24
+     generic #gallery-scheme:glide @27,829,170,24
+      generic #gallery-scheme:pre @27,829,84,24
       generic #gallery-scheme:pill @111,829,86,24
-      generic @197,829,0,24
+      generic #gallery-scheme:post @197,829,0,24
      radio #gallery-scheme:0 @27,829,85,24 lb="Light" ck=false tab
       text @56.27,834.5,26.46,13 t="Light"
      radio #gallery-scheme:1 @112,829,85,24 lb="Dark" ck tab
@@ -87,10 +87,10 @@ generic @0,0,1160,980
    generic @25,910,174,45
     text @25,910,174,13 t="Corners"
     radiogroup #gallery-corners @25,927,174,28 lb="Corner style"
-     generic @27,929,170,24
-      generic @27,929,112,24
+     generic #gallery-corners:glide @27,929,170,24
+      generic #gallery-corners:pre @27,929,112,24
       generic #gallery-corners:pill @139,929,58,24
-      generic @197,929,0,24
+      generic #gallery-corners:post @197,929,0,24
      radio #gallery-corners:0 @27,929,56.67,24 lb="Sharp" ck=false tab
       text @39.89,934.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,929,56.67,24 lb="Soft" ck=false tab
@@ -113,18 +113,18 @@ generic @0,0,1160,980
         generic @262,252,300,1
         generic @262,305,300,1
        generic @262,146,300,160
-        generic @270,146,86.71,160
-         generic @313.36,146,0,99.41
-         text @304.69,249.41,17.32,13 t="2.4"
-         generic #ds-bars:b0 @291.36,266.41,44,39.59
-        generic @368.71,146,86.64,160
-         generic @412.03,146,0,64.62
-         text @403.41,214.62,17.25,13 t="4.5"
-         generic #ds-bars:b1 @390.03,231.62,44,74.38
-        generic @467.35,146,86.65,160
-         generic @510.68,146,0,1
-         text @502.05,151,17.26,13 t="8.3"
-         generic #ds-bars:b2 @488.68,168,44,138
+        generic #ds-bars:col0 @270,146,86.67,160
+         generic @313.33,146,0,99.98
+         text @299.73,249.98,27.2,13 t="2.39"
+         generic #ds-bars:b0 @291.33,266.98,44,39.02
+        generic #ds-bars:col1 @368.67,146,86.67,160
+         generic @412,146,0,65.69
+         text @398.4,215.69,27.2,13 t="4.49"
+         generic #ds-bars:b1 @390,232.69,44,73.31
+        generic #ds-bars:col2 @467.33,146,86.67,160
+         generic @510.67,146,0,3
+         text @497.07,153,27.2,13 t="8.33"
+         generic #ds-bars:b2 @488.67,170,44,136
       generic @262,314,300,13
        generic @270,314,83.99,13
         text @297.46,314,29.07,13 t="Metal"
@@ -143,37 +143,45 @@ generic @0,0,1160,980
         generic @717.8,148.5,8,8
         text @731.8,146,80.58,13 t="CPU headroom"
       generic @638,167,356,150
-       generic @638,175,356,1
-       generic @638,219.67,356,1
-       generic @638,264.33,356,1
-       generic @638,309,356,1
+       generic @638,177,356,1
+       generic @638,220.33,356,1
+       generic @638,263.67,356,1
+       generic @638,307,356,1
        image @638,167,356,150 deco trim_end=1 trim_start=0
        image @638,167,356,150 deco trim_end=1 trim_start=0
-       generic @643,181.57,6,6
-       generic @711,172,6,6
-       generic @779,172,6,6
-       generic @847,172.96,6,6
-       generic @915,172,6,6
-       generic @983,172,6,6
+       generic @645.5,189.76,5,5
+       generic @712.7,181.46,5,5
+       generic @779.9,181.46,5,5
+       generic @847.1,182.29,5,5
+       generic @914.3,181.46,5,5
+       generic @981.5,181.46,5,5
        image @638,167,356,150 deco trim_end=1 trim_start=0
-       generic @643,306,6,6
-       generic @711,296.43,6,6
-       generic @779,286.86,6,6
-       generic @847,289.25,6,6
-       generic @915,282.07,6,6
-       generic @983,277.29,6,6
+       generic @645.5,297.54,5,5
+       generic @712.7,289.24,5,5
+       generic @779.9,280.95,5,5
+       generic @847.1,283.03,5,5
+       generic @914.3,276.81,5,5
+       generic @981.5,272.66,5,5
+       generic @638,167,356,150
+        generic #ds-lines:hit:0 @638,167,59.33,150
+        generic #ds-lines:hit:1 @697.33,167,59.33,150
+        generic #ds-lines:hit:2 @756.67,167,59.33,150
+        generic #ds-lines:hit:3 @816,167,59.33,150
+        generic #ds-lines:hit:4 @875.33,167,59.33,150
+        generic #ds-lines:hit:5 @934.67,167,59.33,150
       generic @638,325,356,13
-       text @638,325,12.82,13 t="0s"
-       generic @650.82,331.5,56.25,0
-       text @707.06,325,10.99,13 t="1s"
-       generic @718.05,331.5,56.25,0
-       text @774.3,325,12.53,13 t="2s"
-       generic @786.82,331.5,56.25,0
-       text @843.07,325,12.78,13 t="3s"
-       generic @855.85,331.5,56.25,0
-       text @912.1,325,12.97,13 t="4s"
-       generic @925.07,331.5,56.25,0
-       text @981.31,325,12.69,13 t="5s"
+       generic @648,325,56,13
+        text @669.2,325,13.6,13 t="0s"
+       generic @704,325,56,13
+        text @725.2,325,13.6,13 t="1s"
+       generic @760,325,56,13
+        text @781.2,325,13.6,13 t="2s"
+       generic @816,325,56,13
+        text @837.2,325,13.6,13 t="3s"
+       generic @872,325,56,13
+        text @893.2,325,13.6,13 t="4s"
+       generic @928,325,56,13
+        text @949.2,325,13.6,13 t="5s"
     generic @232,384,464,321
      heading @249,401,430,18 t="Code editor"
      group #ds-code @249,431,430,257 lb="Rust snippet"
@@ -182,10 +190,10 @@ generic @0,0,1160,980
         image @262,443.5,13,13 deco
         text @283,443.5,24.81,13 t="Rust"
         text @315.81,443.5,101.34,13 t="· 11 lines · 4 spaces"
-        generic @425.15,450,172.75,0
-        button #ds-code:copy @605.9,438,60.1,24 lb="Copy code" tab
-         image @613.9,444,12,12 deco
-         text @630.9,443.5,27.1,13 t="Copy"
+        generic @425.15,450,178.75,0
+        button #ds-code:copy @611.9,438,60.1,24 lb="Copy code" tab
+         image @619.9,444,12,12 deco
+         text @636.9,443.5,27.1,13 t="Copy"
        generic @250,468,428,1
       generic @250,469,428,218
        generic @250,469,36.07,218

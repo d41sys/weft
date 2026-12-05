@@ -48,10 +48,10 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic @27,696,170,24
-      generic @27,696,0,24
-      generic #gallery-design:pill @27,696,56.67,24
-      generic @83.67,696,113.33,24
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic #gallery-design:post @85,696,112,24
      radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
       text @43.67,701.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,900
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic @27,749,170,24
-      generic @27,749,0,24
-      generic #gallery-scheme:pill @27,749,85,24
-      generic @112,749,85,24
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,0,24
+      generic #gallery-scheme:pill @27,749,86,24
+      generic #gallery-scheme:post @113,749,84,24
      radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck tab
       text @55.88,754.5,27.25,13 t="Light"
      radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck=false tab
@@ -87,10 +87,10 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic @27,849,170,24
-      generic @27,849,113.33,24
-      generic #gallery-corners:pill @140.33,849,56.67,24
-      generic @197,849,0,24
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic #gallery-corners:post @197,849,0,24
      radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
       text @39.89,854.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
@@ -107,31 +107,31 @@ generic @0,0,1100,900
      heading @249,119,635.36,18 t="Menubar & StatusBar"
      text #ws-note @884.36,120,178.64,16 t="Click any menu or status item"
     toolbar #ws-menubar @249,149,814,34 lb="Menu bar"
-     button #ws-menubar:m:0 @254,153,41.71,26 lb="File" tab
-      text @264,158,21.71,16 t="File"
-     button #ws-menubar:m:1 @297.71,153,44.09,26 lb="Edit" tab
-      text @307.71,158,24.09,16 t="Edit"
-     button #ws-menubar:m:2 @343.8,153,50.02,26 lb="View" tab
-      text @353.8,158,30.02,16 t="View"
-     button #ws-menubar:m:3 @395.82,153,48.7,26 lb="Help" tab
-      text @405.82,158,28.7,16 t="Help"
+     button #ws-menubar:m:0 @253,153,41.71,26 lb="File" tab
+      text @263,158,21.71,16 t="File"
+     button #ws-menubar:m:1 @296.71,153,44.09,26 lb="Edit" tab
+      text @306.71,158,24.09,16 t="Edit"
+     button #ws-menubar:m:2 @342.8,153,50.02,26 lb="View" tab
+      text @352.8,158,30.02,16 t="View"
+     button #ws-menubar:m:3 @394.82,153,48.7,26 lb="Help" tab
+      text @404.82,158,28.7,16 t="Help"
     contentinfo #ws-statusbar @249,195,814,28
-     generic @256,198,125.54,22
-      button #ws-sb-branch @256,198,57.44,22 lb="main" tab
-       image @262,203,12,12 deco
-       text @279,202.5,28.44,13 t="main"
-      button #ws-sb-ok @315.44,198,66.1,22 lb="0 errors" tab
-       generic @321.44,206,6,6
-       text @332.44,202.5,43.1,13 t="0 errors"
-     generic @381.54,209,410.2,0
-     generic @791.73,198,264.27,22
-      generic @791.73,198,104.42,22
-       text @797.73,202.5,92.42,13 t="Ln 42, Col 18"
-      generic @898.15,198,47.54,22
-       text @904.15,202.5,35.54,13 t="UTF-8"
-      button #ws-sb-fps @947.69,198,108.31,22 lb="120 Hz Metal" tab
-       generic @953.69,206,6,6
-       text @964.69,202.5,85.31,13 t="120 Hz Metal"
+     generic @253,198,125.54,22
+      button #ws-sb-branch @253,198,57.44,22 lb="main" tab
+       image @259,203,12,12 deco
+       text @276,202.5,28.44,13 t="main"
+      button #ws-sb-ok @312.44,198,66.1,22 lb="0 errors" tab
+       generic @318.44,206,6,6
+       text @329.44,202.5,43.1,13 t="0 errors"
+     generic @378.54,209,416.2,0
+     generic @794.73,198,264.27,22
+      generic @794.73,198,104.42,22
+       text @800.73,202.5,92.42,13 t="Ln 42, Col 18"
+      generic @901.15,198,47.54,22
+       text @907.15,202.5,35.54,13 t="UTF-8"
+      button #ws-sb-fps @950.69,198,108.31,22 lb="120 Hz Metal" tab
+       generic @956.69,206,6,6
+       text @967.69,202.5,85.31,13 t="120 Hz Metal"
    generic @232,256,848,233
     generic @232,256,416,233
      generic @249,273,382,33
@@ -140,35 +140,35 @@ generic @0,0,1100,900
      generic @249,318,382,116
       generic #ws-multi @249,318,382,38
        combobox #ws-multi:trigger @249,318,382,38 lb="Target platforms" tab
-        generic @259,325,342,24
-         generic #ws-multi:chip:macos @259,325,107.24,24
-          text @269,330.5,71.24,13 t="macOS Metal"
-          button #ws-multi:chip:macos:remove @345.24,329,16,16 lb="Remove macOS Metal" tab
-           image @348.24,332,10,10 deco
-         generic #ws-multi:chip:linux @371.24,325,103.93,24
-          text @381.24,330.5,67.93,13 t="Linux Vulkan"
-          button #ws-multi:chip:linux:remove @454.17,329,16,16 lb="Remove Linux Vulkan" tab
-           image @457.17,332,10,10 deco
-        image @607,330,14,14 deco
+        generic @256,325,344,24
+         generic #ws-multi:chip:macos @256,325,106.24,24
+          text @266,330.5,71.24,13 t="macOS Metal"
+          button #ws-multi:chip:macos:remove @342.24,329,16,16 lb="Remove macOS Metal" tab
+           image @345.24,332,10,10 deco
+         generic #ws-multi:chip:linux @367.24,325,102.93,24
+          text @377.24,330.5,67.93,13 t="Linux Vulkan"
+          button #ws-multi:chip:linux:remove @450.17,329,16,16 lb="Remove Linux Vulkan" tab
+           image @453.17,332,10,10 deco
+        image @606,330,14,14 deco
       toolbar #ws-filters @249,368,382,66 lb="Filters"
-       button #ws-filters:f:status @249,368,173.97,30 lb="Status" tab
+       button #ws-filters:f:status @249,368,172.97,30 lb="Status" tab
         image @260,376.5,13,13 deco
-        text @279,376.5,34.69,13 t="Status"
-        generic @319.69,377,1,12
-        generic @326.69,374.5,85.29,17
-         text @332.69,376.5,73.29,13 t="Open, Review"
-       button #ws-filters:f:priority @428.97,368,130.2,30 lb="Priority" tab
-        image @439.97,376.5,13,13 deco
+        text @280,376.5,34.69,13 t="Status"
+        generic @321.69,376,1,14
+        generic @329.69,373,87.29,20
+         text @336.69,376.5,73.29,13 t="Open, Review"
+       button #ws-filters:f:priority @427.97,368,129.2,30 lb="Priority" tab
+        image @438.97,376.5,13,13 deco
         text @458.97,376.5,39.23,13 t="Priority"
-        generic @504.21,377,1,12
-        generic @511.21,374.5,36.96,17
-         text @517.21,376.5,24.96,13 t="High"
-       button #ws-filters:f:owner @249,404,76.09,30 lb="Owner" tab
+        generic @505.21,376,1,14
+        generic @513.21,373,38.96,20
+         text @520.21,376.5,24.96,13 t="High"
+       button #ws-filters:f:owner @249,404,77.09,30 lb="Owner" tab
         image @260,412.5,13,13 deco
-        text @279,412.5,35.09,13 t="Owner"
-       button #ws-filters:reset @331.09,404,65.44,30 lb="Reset filters" tab
-        text @340.09,412.5,30.44,13 t="Reset"
-        image @375.52,413,12,12 deco
+        text @280,412.5,35.09,13 t="Owner"
+       button #ws-filters:reset @332.09,404,65.44,30 lb="Reset filters" tab
+        text @341.09,412.5,30.44,13 t="Reset"
+        image @376.52,413,12,12 deco
     generic @664,256,416,233
      generic @681,273,382,33
       heading @681,273,382,18 t="PasswordStrength & Spoiler"
@@ -176,9 +176,9 @@ generic @0,0,1100,900
      generic @681,318,382,154
       generic #ws-pw @681,318,382,36
        image @693,328.5,15,15 deco
-       textbox #ws-pw:input @714,319,311,34 lb="New passphrase" v="Weft!2026" ph="Type a passphrase…" sel=[9,9] caret=9 tab sc=0,0,0,0 end
-       button #ws-pw:clear @1031,326,20,20 lb="Clear" tab
-        image @1035,330,12,12 deco
+       textbox #ws-pw:input @714,319,313,34 lb="New passphrase" v="Weft!2026" ph="Type a passphrase…" sel=[9,9] caret=9 tab sc=0,0,0,0 end
+       button #ws-pw:clear @1033,324,24,24 lb="Clear" tab
+        image @1038.5,329.5,13,13 deco
       generic @681,366,382,64
        generic @681,366,382,13
         text @681,366,345.94,13 t="Password strength"
@@ -223,23 +223,23 @@ generic @0,0,1100,900
        generic @276.06,615.5,77.89,35
         text @276.06,615.5,77.89,21 t="2.39 ms"
         text @287.76,637.5,54.49,13 t="p99 frame"
-      generic @399,590.5,232,85
-       generic @399,590.5,232,16
-        generic @399,594.5,8,8
-        text @415,590.5,187.6,16 t="Text shaping"
-        text @610.6,592,20.4,13 t="38%"
-       generic @399,613.5,232,16
-        generic @399,617.5,8,8
-        text @415,613.5,187.6,16 t="Layout pass"
-        text @610.6,615,20.4,13 t="27%"
-       generic @399,636.5,232,16
-        generic @399,640.5,8,8
-        text @415,636.5,187.6,16 t="Metal encode"
-        text @610.6,638,20.4,13 t="22%"
-       generic @399,659.5,232,16
-        generic @399,663.5,8,8
-        text @415,659.5,187.6,16 t="Idle overhead"
-        text @610.6,661,20.4,13 t="13%"
+      generic @399,583,232,100
+       generic #ws-donut:leg:0 @399,583,232,22
+        generic @405,590,8,8
+        text @421,586,164,16 t="Text shaping"
+        text @593,587.5,32,13 t="38%"
+       generic #ws-donut:leg:1 @399,609,232,22
+        generic @405,616,8,8
+        text @421,612,164,16 t="Layout pass"
+        text @593,613.5,32,13 t="27%"
+       generic #ws-donut:leg:2 @399,635,232,22
+        generic @405,642,8,8
+        text @421,638,164,16 t="Metal encode"
+        text @593,639.5,32,13 t="22%"
+       generic #ws-donut:leg:3 @399,661,232,22
+        generic @405,668,8,8
+        text @421,664,164,16 t="Idle overhead"
+        text @593,665.5,32,13 t="13%"
     generic @664,505,416,211
      generic @681,522,382,33
       heading @681,522,382,18 t="Activity Heatmap"
