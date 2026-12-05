@@ -172,33 +172,59 @@ impl<S: 'static> DateRangePicker<S> {
         let month = m.view_month;
         let month_name = MONTH_NAMES[(month.saturating_sub(1) as usize).min(11)];
 
-        // Summary header showing `YYYY-MM-DD → YYYY-MM-DD` and day count
+        // Summary header showing `YYYY-MM-DD → YYYY-MM-DD`, anchor prompt, and day count
+        let summary_text = if let Some(anchor) = m.pending_start {
+            format!("{}  →  pick end…", anchor.to_iso())
+        } else {
+            format!(
+                "{}  →  {}",
+                self.value.start.to_iso(),
+                self.value.end.to_iso()
+            )
+        };
         let summary = row()
             .w_full()
-            .h(32.0)
+            .h(34.0)
             .pad_xy(t.spacing.s2 + 2.0, 0.0)
             .gap(6.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .border(1.0, c.line)
+            .border(
+                1.0,
+                if m.pending_start.is_some() {
+                    c.accent
+                } else {
+                    c.line
+                },
+            )
             .radius(t.radii.small)
             .child(icon(Builtin::Calendar).size(13.0).color(c.text_muted).el())
             .child(
-                text(format!(
-                    "{}  →  {}",
-                    self.value.start.to_iso(),
-                    self.value.end.to_iso()
-                ))
-                .family(Family::Mono)
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.medium)
-                .color(c.text_strong)
-                .grow(1.0),
+                text(summary_text)
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_strong)
+                    .grow(1.0),
             )
             .child(
-                text(format!("{}d", self.value.len_days()))
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted),
+                row()
+                    .h(20.0)
+                    .pad_xy(6.0, 0.0)
+                    .radius(t.radii.pill)
+                    .fill(c.raised)
+                    .center()
+                    .child(
+                        text(if m.pending_start.is_some() {
+                            "Start".to_string()
+                        } else {
+                            format!("{}d", self.value.len_days())
+                        })
+                        .family(Family::Mono)
+                        .font_size(10.5)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_muted),
+                    ),
             );
 
         // Month navigation bar
@@ -283,27 +309,40 @@ impl<S: 'static> DateRangePicker<S> {
                 let day = start_cell.add_days(wk * 7 + col_i);
                 let in_month = day.month == month;
                 let is_anchor = m.pending_start == Some(day);
-                let is_edge = if let Some(p) = m.pending_start {
-                    day == p
-                } else {
-                    day == self.value.start || day == self.value.end
-                };
+                let is_start = m.pending_start.is_none() && day == self.value.start;
+                let is_end = m.pending_start.is_none() && day == self.value.end;
+                let is_single = is_start && is_end;
+                let is_edge = is_anchor || is_start || is_end;
                 let in_span = m.pending_start.is_none() && self.value.contains(day);
                 let is_today = self.today == Some(day);
 
-                let bg = if is_edge || is_anchor {
+                let bg = if is_edge {
                     c.accent
                 } else if in_span {
                     span_tint
                 } else {
                     Color::TRANSPARENT
                 };
-                let ink = if is_edge || is_anchor {
+                let ink = if is_edge {
                     c.on_accent
                 } else if in_month {
                     c.text_strong
                 } else {
                     c.text_faint
+                };
+                let r = t.radii.small;
+                let cell_radii = if is_anchor || is_single || !in_span {
+                    [r, r, r, r]
+                } else if is_start {
+                    [r, 0.0, 0.0, r]
+                } else if is_end {
+                    [0.0, r, r, 0.0]
+                } else if col_i == 0 {
+                    [r * 0.5, 0.0, 0.0, r * 0.5]
+                } else if col_i == 6 {
+                    [0.0, r * 0.5, r * 0.5, 0.0]
+                } else {
+                    [0.0, 0.0, 0.0, 0.0]
                 };
                 let mut cell = row()
                     .key(format!("{key_str}:d:{}", day.to_iso()))
@@ -312,17 +351,9 @@ impl<S: 'static> DateRangePicker<S> {
                     .w(0.0)
                     .grow(1.0)
                     .h(30.0)
-                    .radius(if is_edge || is_anchor || !in_span {
-                        t.radii.small
-                    } else {
-                        0.0
-                    })
+                    .radius_corners(cell_radii)
                     .fill(bg)
-                    .hover_fill(if is_edge || is_anchor {
-                        c.accent_hover
-                    } else {
-                        hover(t)
-                    })
+                    .hover_fill(if is_edge { c.accent_hover } else { hover(t) })
                     .pressed_fill(held(t))
                     .animate(quick(t))
                     .center()
@@ -337,7 +368,7 @@ impl<S: 'static> DateRangePicker<S> {
                             .color(ink),
                     );
                 if is_today && !is_edge {
-                    cell = cell.border(1.0, c.line_strong);
+                    cell = cell.border(1.0, c.accent.with_alpha(0.65));
                 }
                 if let Some(get) = get {
                     let cb = self.on_change.clone();

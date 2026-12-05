@@ -6,7 +6,7 @@
 use weft::{Align, Builtin, Color, Cx, El, Role, col, el, row, text};
 use weft_kit::{
     CompareSlider, GanttChart, GanttTask, GraphEdge, GraphNode, NodeGraph, PromptCard, PromptGrid,
-    ReasoningCard, SourceCitation, Tone, ToolCallCard, ToolStatus, Waveform,
+    ReasoningCard, ReasoningStep, SourceCitation, Tone, ToolCallCard, ToolStatus, Waveform,
 };
 
 use super::readout;
@@ -62,8 +62,15 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
                 ReasoningCard::new(
                     "ai-reason",
                     "Thought for 1.8s · 3 steps",
-                    "1. Audited layout constraints across 18 pages.\n2. Verified zero-unsafe GPU path rendering.\n3. Confirmed 120 Hz Metal pacing under 2.4 ms.",
+                    "Audited layout, verified GPU paths, and confirmed 120 Hz pacing.",
                 )
+                .steps([
+                    ReasoningStep::done("Audited spacing & borders across 19 pages")
+                        .duration("0.5s"),
+                    ReasoningStep::done("Verified zero-unsafe GPU path rendering").duration("0.7s"),
+                    ReasoningStep::done("Confirmed 120 Hz Metal pacing under 2.4 ms")
+                        .duration("0.6s"),
+                ])
                 .open(s.ai_reason_open)
                 .on_toggle(|k: &mut Kit, _| k.ai_reason_open = !k.ai_reason_open)
                 .build(cx),
@@ -149,6 +156,15 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
                 Waveform::new("ai-wave", "Voice memo", WAVE_PEAKS, s.ai_wave_pos)
                     .height(54.0)
                     .duration_secs(142.0)
+                    .playing(s.ai_wave_playing)
+                    .on_toggle_play(|k: &mut Kit, _| {
+                        k.ai_wave_playing = !k.ai_wave_playing;
+                        k.ai_note = if k.ai_wave_playing {
+                            "Playing audio".into()
+                        } else {
+                            "Paused audio".into()
+                        };
+                    })
                     .on_seek(|k: &mut Kit, _, p| {
                         k.ai_wave_pos = p;
                         k.ai_note = format!("Seek {:.0}%", p * 100.0);
@@ -221,9 +237,18 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
             "ai-gantt",
             ["W1", "W2", "W3", "W4"],
             [
-                GanttTask::new("g-core", "Core & Layout", 0.0, 1.8, 1.0).tone(Tone::Success),
-                GanttTask::new("g-kit", "weft-kit 100+ parts", 1.1, 3.2, 0.82).tone(Tone::Accent),
-                GanttTask::new("g-audit", "Visual QA & Bench", 2.4, 3.9, 0.45).tone(Tone::Warning),
+                GanttTask::new("g-core", "Core & Layout", 0.0, 1.8, 1.0)
+                    .owner("Engine")
+                    .tone(Tone::Success),
+                GanttTask::new("g-kit", "weft-kit 100+ parts", 1.1, 3.2, 0.82)
+                    .owner("Design")
+                    .tone(Tone::Accent),
+                GanttTask::new("g-audit", "Visual QA & Bench", 2.4, 3.9, 0.45)
+                    .owner("Perf")
+                    .tone(Tone::Warning),
+                GanttTask::milestone("g-ship", "v1.0 Release", 3.85)
+                    .owner("Release")
+                    .tone(Tone::Danger),
             ],
         )
         .today(2.65)

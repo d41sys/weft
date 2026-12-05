@@ -48,10 +48,10 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic @27,696,170,24
-      generic @27,696,0,24
-      generic #gallery-design:pill @27,696,56.67,24
-      generic @83.67,696,113.33,24
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic #gallery-design:post @85,696,112,24
      radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
       text @43.67,701.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,900
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic @27,749,170,24
-      generic @27,749,0,24
-      generic #gallery-scheme:pill @27,749,85,24
-      generic @112,749,85,24
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,0,24
+      generic #gallery-scheme:pill @27,749,86,24
+      generic #gallery-scheme:post @113,749,84,24
      radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck tab
       text @55.88,754.5,27.25,13 t="Light"
      radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck=false tab
@@ -87,10 +87,10 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic @27,849,170,24
-      generic @27,849,113.33,24
-      generic #gallery-corners:pill @140.33,849,56.67,24
-      generic @197,849,0,24
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic #gallery-corners:post @197,849,0,24
      radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
       text @39.89,854.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
@@ -153,22 +153,22 @@ generic @0,0,1100,900
       toolbar #ws-filters @249,368,382,66 lb="Filters"
        button #ws-filters:f:status @249,368,173.97,30 lb="Status" tab
         image @260,376.5,13,13 deco
-        text @279,376.5,34.69,13 t="Status"
-        generic @319.69,377,1,12
-        generic @326.69,374.5,85.29,17
-         text @332.69,376.5,73.29,13 t="Open, Review"
+        text @280,376.5,34.69,13 t="Status"
+        generic @321.69,376,1,14
+        generic @329.69,373,87.29,20
+         text @336.69,376.5,73.29,13 t="Open, Review"
        button #ws-filters:f:priority @428.97,368,130.2,30 lb="Priority" tab
         image @439.97,376.5,13,13 deco
-        text @458.97,376.5,39.23,13 t="Priority"
-        generic @504.21,377,1,12
-        generic @511.21,374.5,36.96,17
-         text @517.21,376.5,24.96,13 t="High"
-       button #ws-filters:f:owner @249,404,76.09,30 lb="Owner" tab
+        text @459.97,376.5,39.23,13 t="Priority"
+        generic @506.21,376,1,14
+        generic @514.21,373,38.96,20
+         text @521.21,376.5,24.96,13 t="High"
+       button #ws-filters:f:owner @249,404,77.09,30 lb="Owner" tab
         image @260,412.5,13,13 deco
-        text @279,412.5,35.09,13 t="Owner"
-       button #ws-filters:reset @331.09,404,65.44,30 lb="Reset filters" tab
-        text @340.09,412.5,30.44,13 t="Reset"
-        image @375.52,413,12,12 deco
+        text @280,412.5,35.09,13 t="Owner"
+       button #ws-filters:reset @332.09,404,65.44,30 lb="Reset filters" tab
+        text @341.09,412.5,30.44,13 t="Reset"
+        image @376.52,413,12,12 deco
     generic @664,256,416,233
      generic @681,273,382,33
       heading @681,273,382,18 t="PasswordStrength & Spoiler"
@@ -176,9 +176,9 @@ generic @0,0,1100,900
      generic @681,318,382,154
       generic #ws-pw @681,318,382,36
        image @693,328.5,15,15 deco
-       textbox #ws-pw:input @714,319,311,34 lb="New passphrase" v="Weft!2026" ph="Type a passphrase…" sel=[9,9] caret=9 tab sc=0,0,0,0 end
-       button #ws-pw:clear @1031,326,20,20 lb="Clear" tab
-        image @1035,330,12,12 deco
+       textbox #ws-pw:input @714,319,307,34 lb="New passphrase" v="Weft!2026" ph="Type a passphrase…" sel=[9,9] caret=9 tab sc=0,0,0,0 end
+       button #ws-pw:clear @1027,324,24,24 lb="Clear" tab
+        image @1032.5,329.5,13,13 deco
       generic @681,366,382,64
        generic @681,366,382,13
         text @681,366,345.94,13 t="Password strength"
@@ -223,23 +223,23 @@ generic @0,0,1100,900
        generic @276.06,615.5,77.89,35
         text @276.06,615.5,77.89,21 t="2.39 ms"
         text @287.76,637.5,54.49,13 t="p99 frame"
-      generic @399,590.5,232,85
-       generic @399,590.5,232,16
-        generic @399,594.5,8,8
-        text @415,590.5,187.6,16 t="Text shaping"
-        text @610.6,592,20.4,13 t="38%"
-       generic @399,613.5,232,16
-        generic @399,617.5,8,8
-        text @415,613.5,187.6,16 t="Layout pass"
-        text @610.6,615,20.4,13 t="27%"
-       generic @399,636.5,232,16
-        generic @399,640.5,8,8
-        text @415,636.5,187.6,16 t="Metal encode"
-        text @610.6,638,20.4,13 t="22%"
-       generic @399,659.5,232,16
-        generic @399,663.5,8,8
-        text @415,659.5,187.6,16 t="Idle overhead"
-        text @610.6,661,20.4,13 t="13%"
+      generic @399,583,232,100
+       generic #ws-donut:leg:0 @399,583,232,22
+        generic @405,590,8,8
+        text @421,586,175.6,16 t="Text shaping"
+        text @604.6,587.5,20.4,13 t="38%"
+       generic #ws-donut:leg:1 @399,609,232,22
+        generic @405,616,8,8
+        text @421,612,175.6,16 t="Layout pass"
+        text @604.6,613.5,20.4,13 t="27%"
+       generic #ws-donut:leg:2 @399,635,232,22
+        generic @405,642,8,8
+        text @421,638,175.6,16 t="Metal encode"
+        text @604.6,639.5,20.4,13 t="22%"
+       generic #ws-donut:leg:3 @399,661,232,22
+        generic @405,668,8,8
+        text @421,664,175.6,16 t="Idle overhead"
+        text @604.6,665.5,20.4,13 t="13%"
     generic @664,505,416,211
      generic @681,522,382,33
       heading @681,522,382,18 t="Activity Heatmap"

@@ -48,10 +48,10 @@ generic @0,0,1160,980
    generic @25,757,174,45
     text @25,757,174,13 t="Design"
     radiogroup #gallery-design @25,774,174,28 lb="Design style"
-     generic @27,776,170,24
-      generic @27,776,0,24
-      generic #gallery-design:pill @27,776,56.67,24
-      generic @83.67,776,113.33,24
+     generic #gallery-design:glide @27,776,170,24
+      generic #gallery-design:pre @27,776,0,24
+      generic #gallery-design:pill @27,776,58,24
+      generic #gallery-design:post @85,776,112,24
      radio #gallery-design:0 @27,776,56.67,24 lb="Zinc" ck tab
       text @43.67,781.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,776,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1160,980
    generic @25,810,174,45
     text @25,810,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,827,174,28 lb="Color scheme"
-     generic @27,829,170,24
-      generic @27,829,0,24
-      generic #gallery-scheme:pill @27,829,85,24
-      generic @112,829,85,24
+     generic #gallery-scheme:glide @27,829,170,24
+      generic #gallery-scheme:pre @27,829,0,24
+      generic #gallery-scheme:pill @27,829,86,24
+      generic #gallery-scheme:post @113,829,84,24
      radio #gallery-scheme:0 @27,829,85,24 lb="Light" ck tab
       text @55.88,834.5,27.25,13 t="Light"
      radio #gallery-scheme:1 @112,829,85,24 lb="Dark" ck=false tab
@@ -87,10 +87,10 @@ generic @0,0,1160,980
    generic @25,910,174,45
     text @25,910,174,13 t="Corners"
     radiogroup #gallery-corners @25,927,174,28 lb="Corner style"
-     generic @27,929,170,24
-      generic @27,929,113.33,24
-      generic #gallery-corners:pill @140.33,929,56.67,24
-      generic @197,929,0,24
+     generic #gallery-corners:glide @27,929,170,24
+      generic #gallery-corners:pre @27,929,112,24
+      generic #gallery-corners:pill @139,929,58,24
+      generic #gallery-corners:post @197,929,0,24
      radio #gallery-corners:0 @27,929,56.67,24 lb="Sharp" ck=false tab
       text @39.89,934.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,929,56.67,24 lb="Soft" ck=false tab
@@ -108,11 +108,11 @@ generic @0,0,1160,980
      generic @249,133,412,56
       generic #ds-range @249,133,412,28
        generic @249,145,412,4
-       generic @249,147,74.4,0
+       generic #ds-range:pre @249,147,74.4,0
        slider #ds-range:start @323.4,137,20,20 lb="Price range (start)" tab
-       generic @343.4,145,204.6,4
+       generic #ds-range:span @343.4,145,204.6,4
        slider #ds-range:end @548,137,20,20 lb="Price range (end)" tab
-       generic @568,147,93,0
+       generic #ds-range:post @568,147,93,0
       text #ds-range-out @249,173,412,16 t="20 – 75"
     generic @694,86,446,128
      heading @711,103,412,18 t="Shortcut recorder"

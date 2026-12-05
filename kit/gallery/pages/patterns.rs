@@ -68,10 +68,16 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
                 .size(106.0)
                 .build(cx),
         );
-    let spark_row = |label: &str, key: &str, data: [f64; 9], delta: &str, tone: Tone| {
+    let spark_row = |idx: usize,
+                     label: &str,
+                     key: &str,
+                     data: [f64; 9],
+                     delta: &str,
+                     tone: Tone,
+                     stepped: bool| {
         row()
             .w_full()
-            .h(32.0)
+            .h(34.0)
             .pad_xy(t.spacing.s2, 0.0)
             .align(Align::Center)
             .fill(c.sunken)
@@ -86,20 +92,24 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
             )
             .child(
                 Sparkline::new(key, label, data)
-                    .size(108.0, 22.0)
+                    .size(116.0, 24.0)
+                    .stepped(stepped)
                     .tone(tone)
                     .delta(delta)
+                    .active(s.spark_hover[idx])
+                    .on_hover(move |k: &mut Kit, _, h| k.spark_hover[idx] = h)
                     .build(cx),
             )
     };
     let telemetry_panel = panel(
         "Gauge & Sparkline",
-        "220° GPU arc gauges with threshold tones and compact inline trendlines.",
+        "220° GPU arc gauges with scale ticks and interactive ezcross-curve sparklines.",
         col().w_full().gap(t.spacing.s3).child(gauges_row).child(
             col()
                 .w_full()
                 .gap(6.0)
                 .child(spark_row(
+                    0,
                     "Metal FPS",
                     "pat-sp-fps",
                     [
@@ -107,20 +117,25 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
                     ],
                     "+3.4%",
                     Tone::Success,
+                    false,
                 ))
                 .child(spark_row(
+                    1,
                     "Frame p99",
                     "pat-sp-p99",
                     [4.8, 4.4, 3.9, 3.5, 3.1, 2.9, 2.7, 2.5, 2.39],
                     "2.39ms",
                     Tone::Accent,
+                    true,
                 ))
                 .child(spark_row(
+                    2,
                     "Drop spikes",
                     "pat-sp-err",
                     [1.0, 1.0, 2.0, 1.0, 3.0, 4.0, 3.0, 5.0, 6.0],
                     "+4",
                     Tone::Danger,
+                    false,
                 )),
         ),
     );

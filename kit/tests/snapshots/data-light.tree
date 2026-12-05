@@ -48,10 +48,10 @@ generic @0,0,1100,1500
    generic @25,1277,174,45
     text @25,1277,174,13 t="Design"
     radiogroup #gallery-design @25,1294,174,28 lb="Design style"
-     generic @27,1296,170,24
-      generic @27,1296,0,24
-      generic #gallery-design:pill @27,1296,56.67,24
-      generic @83.67,1296,113.33,24
+     generic #gallery-design:glide @27,1296,170,24
+      generic #gallery-design:pre @27,1296,0,24
+      generic #gallery-design:pill @27,1296,58,24
+      generic #gallery-design:post @85,1296,112,24
      radio #gallery-design:0 @27,1296,56.67,24 lb="Zinc" ck tab
       text @43.67,1301.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,1296,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,1500
    generic @25,1330,174,45
     text @25,1330,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,1347,174,28 lb="Color scheme"
-     generic @27,1349,170,24
-      generic @27,1349,0,24
-      generic #gallery-scheme:pill @27,1349,85,24
-      generic @112,1349,85,24
+     generic #gallery-scheme:glide @27,1349,170,24
+      generic #gallery-scheme:pre @27,1349,0,24
+      generic #gallery-scheme:pill @27,1349,86,24
+      generic #gallery-scheme:post @113,1349,84,24
      radio #gallery-scheme:0 @27,1349,85,24 lb="Light" ck tab
       text @55.88,1354.5,27.25,13 t="Light"
      radio #gallery-scheme:1 @112,1349,85,24 lb="Dark" ck=false tab
@@ -87,10 +87,10 @@ generic @0,0,1100,1500
    generic @25,1430,174,45
     text @25,1430,174,13 t="Corners"
     radiogroup #gallery-corners @25,1447,174,28 lb="Corner style"
-     generic @27,1449,170,24
-      generic @27,1449,113.33,24
-      generic #gallery-corners:pill @140.33,1449,56.67,24
-      generic @197,1449,0,24
+     generic #gallery-corners:glide @27,1449,170,24
+      generic #gallery-corners:pre @27,1449,112,24
+      generic #gallery-corners:pill @139,1449,58,24
+      generic #gallery-corners:post @197,1449,0,24
      radio #gallery-corners:0 @27,1449,56.67,24 lb="Sharp" ck=false tab
       text @39.89,1454.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,1449,56.67,24 lb="Soft" ck=false tab
@@ -662,10 +662,10 @@ generic @0,0,1100,1500
     generic @249,957,814,468
      generic @249,957,814,36
       radiogroup #diff-mode @249,957,233.6,36 lb="Layout"
-       generic @252,960,227.6,30
-        generic @252,960,0,30
-        generic #diff-mode:pill @252,960,113.8,30
-        generic @365.8,960,113.8,30
+       generic #diff-mode:glide @252,960,227.6,30
+        generic #diff-mode:pre @252,960,0,30
+        generic #diff-mode:pill @252,960,114.8,30
+        generic #diff-mode:post @366.8,960,112.8,30
        radio #diff-mode:0 @252,960,113.8,30 lb="One column" ck tab
         text @271.82,967,74.15,16 t="One column"
        radio #diff-mode:1 @365.8,960,113.8,30 lb="Two columns" ck=false tab

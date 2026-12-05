@@ -275,6 +275,8 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
             ],
         )
         .center("2.39 ms", "p99 frame")
+        .active(s.donut_hover)
+        .on_hover(|k: &mut Kit, _, idx| k.donut_hover = idx)
         .build(cx),
     );
 
