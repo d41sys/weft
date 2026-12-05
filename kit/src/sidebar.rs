@@ -8,9 +8,11 @@ use weft::{
     text, text_field,
 };
 
-use crate::badge::Badge;
 use crate::choice::Tone;
-use crate::look::{gentle, held, hover, icon_button, quick, selected_fill, tone_color};
+use crate::look::{
+    collapse_exit, expand_spring, gentle, held, hover, icon_button, quick, reveal_slip,
+    selected_fill, slip_spring, tone_color,
+};
 
 /// Widths of the pane: open, and collapsed to the rail.
 const OPEN: f32 = 232.0;
@@ -286,14 +288,13 @@ impl<S: 'static> Sidebar<S> {
                     .radius(t.radii.small)
                     .hover_fill(hover(t))
                     .child(
-                        icon(if folded {
-                            Builtin::ChevronRight
-                        } else {
-                            Builtin::ChevronDown
-                        })
-                        .size(12.0)
-                        .color(c.text_muted)
-                        .el(),
+                        icon(Builtin::ChevronRight)
+                            .size(12.0)
+                            .color(c.text_muted)
+                            .el()
+                            .key(format!("{key}:sec:{}:chev", section.id))
+                            .rotate(if folded { 0.0 } else { 90.0 })
+                            .animate(slip_spring()),
                     )
                     .child(
                         text(section.title.clone())
@@ -311,39 +312,50 @@ impl<S: 'static> Sidebar<S> {
                 body = body.child(el().h(1.0).fill(c.line));
             }
             first = false;
-            if folded {
-                continue;
-            }
-            let order = self.on_move.as_ref().map(|m| {
-                let (m, section_id) = (Rc::clone(m), section.id.clone());
-                Reorder::new(
-                    format!("{key}:{}", section.id),
-                    section.rows.len(),
-                    move |s: &mut S, from, to| m(s, &section_id, from, to),
-                )
-            });
-            let mut rows = col().role(Role::List).label(section.title.clone()).gap(2.0);
-            for (i, r) in section.rows.iter().enumerate() {
-                let name = row_key(&r.id);
-                let on = self.selected.as_deref() == Some(r.id.as_str());
-                if cx.is_focused(&name) {
-                    focused_row = Some((r.id.clone(), r.label.clone()));
-                }
-                let renaming = if rail {
-                    None
-                } else {
-                    self.model
-                        .renaming()
-                        .filter(|(id, _)| *id == r.id)
-                        .map(|(_, draft)| draft.to_string())
-                };
-                let item = self.row(cx, r, on, rail, renaming, &name);
-                rows = rows.child(match &order {
-                    Some(order) => order.item(cx, i, name, item).focus_ring(c.focus_ring),
-                    None => item.key(name).focusable().focus_ring(c.focus_ring),
+            let mut sec_wrap = col()
+                .key(format!("{key}:sec:{}:wrap", section.id))
+                .w_full()
+                .clip()
+                .ease_height(expand_spring());
+            if !folded {
+                let order = self.on_move.as_ref().map(|m| {
+                    let (m, section_id) = (Rc::clone(m), section.id.clone());
+                    Reorder::new(
+                        format!("{key}:{}", section.id),
+                        section.rows.len(),
+                        move |s: &mut S, from, to| m(s, &section_id, from, to),
+                    )
                 });
+                let mut rows = col()
+                    .key(format!("{key}:sec:{}:rows", section.id))
+                    .role(Role::List)
+                    .label(section.title.clone())
+                    .gap(2.0)
+                    .enter(reveal_slip(-3.0))
+                    .exit(collapse_exit(t));
+                for (i, r) in section.rows.iter().enumerate() {
+                    let name = row_key(&r.id);
+                    let on = self.selected.as_deref() == Some(r.id.as_str());
+                    if cx.is_focused(&name) {
+                        focused_row = Some((r.id.clone(), r.label.clone()));
+                    }
+                    let renaming = if rail {
+                        None
+                    } else {
+                        self.model
+                            .renaming()
+                            .filter(|(id, _)| *id == r.id)
+                            .map(|(_, draft)| draft.to_string())
+                    };
+                    let item = self.row(cx, r, on, rail, renaming, &name);
+                    rows = rows.child(match &order {
+                        Some(order) => order.item(cx, i, name, item).focus_ring(c.focus_ring),
+                        None => item.key(name).focusable().focus_ring(c.focus_ring),
+                    });
+                }
+                sec_wrap = sec_wrap.child(rows);
             }
-            body = body.child(rows);
+            body = body.child(sec_wrap);
         }
         body = body.arrow_nav(Nav::Vertical);
         if let (Some(get), Some(_), false) = (get, &self.on_rename, rail) {
@@ -466,8 +478,14 @@ impl<S: 'static> Sidebar<S> {
                     .label(r.label.clone())
                     .value(&draft)
                     .grow(1.0)
-                    .pad_xy(t.spacing.s1, 2.0)
-                    .font_size(t.text.md.size)
+                    .min_w(0.0)
+                    .h(24.0)
+                    .pad_xy(6.0, 2.0)
+                    .fill(c.raised)
+                    .border(1.0, c.accent)
+                    .radius(t.radii.small)
+                    .focus_ring(Color::TRANSPARENT)
+                    .font_size(t.text.sm.size)
                     .color(c.text_strong);
                 if let Some(get) = get {
                     let commit = self.commit();
@@ -532,7 +550,22 @@ impl<S: 'static> Sidebar<S> {
             );
         }
         if let Some(b) = &r.badge {
-            item = item.child(Badge::new(b.clone()).tone(Tone::Accent).build::<S>(cx));
+            item = item.child(
+                row()
+                    .h(18.0)
+                    .min_w(18.0)
+                    .shrink(0.0)
+                    .pad_xy(6.0, 0.0)
+                    .radius(t.radii.pill)
+                    .fill(if t.scheme.is_dark() { c.raised } else { c.page })
+                    .center()
+                    .child(
+                        text(b.clone())
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_muted),
+                    ),
+            );
         }
         self.wire(item, r, name, true)
     }

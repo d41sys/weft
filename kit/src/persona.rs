@@ -176,19 +176,26 @@ impl<S: 'static> Persona<S> {
 
         if let Some(pres) = self.presence {
             let dot_sz = self.size.dot_px();
+            let ring_sz = dot_sz + 3.0;
+            let inner_sz = (dot_sz - 1.0).max(5.0);
             let colr = tone_color(t, pres.tone());
-            let mut badge = el()
-                .absolute()
-                .right(-1.0)
-                .bottom(-1.0)
-                .size(dot_sz, dot_sz)
-                .radius(dot_sz * 0.5)
+            let mut inner = el()
+                .size(inner_sz, inner_sz)
+                .radius(inner_sz * 0.5)
                 .fill(colr)
-                .border(2.0, c.raised)
                 .center();
             if pres == Presence::DoNotDisturb {
-                badge = badge.child(el().size(dot_sz * 0.45, 1.5).fill(Color::WHITE));
+                inner = inner.child(el().size(inner_sz * 0.5, 1.5).fill(Color::WHITE));
             }
+            let badge = el()
+                .absolute()
+                .right(-1.5)
+                .bottom(-1.5)
+                .size(ring_sz, ring_sz)
+                .radius(ring_sz * 0.5)
+                .fill(c.raised)
+                .center()
+                .child(inner);
             coin = coin.child(badge);
         }
 

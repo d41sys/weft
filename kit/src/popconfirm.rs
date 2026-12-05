@@ -115,18 +115,18 @@ impl<S: 'static> Popconfirm<S> {
         let header = row()
             .w_full()
             .align(Align::Start)
-            .gap(8.0)
+            .gap(10.0)
             .child(
-                icon(if self.danger {
-                    Builtin::Warning
-                } else {
-                    Builtin::CircleAlert
-                })
-                .size(16.0)
-                .color(icon_col)
-                .el()
-                .shrink(0.0)
-                .margin_xy(0.0, 2.0),
+                weft::el().size(18.0, 18.0).shrink(0.0).center().child(
+                    icon(if self.danger {
+                        Builtin::Warning
+                    } else {
+                        Builtin::CircleAlert
+                    })
+                    .size(16.0)
+                    .color(icon_col)
+                    .el(),
+                ),
             )
             .child(text_col);
 
@@ -164,17 +164,14 @@ impl<S: 'static> Popconfirm<S> {
                     .cross(Cross::Center)
                     .gap(6.0),
             )
-            .w(268.0)
-            .pad(t.spacing.s3)
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
+            .w(280.0)
+            .pad(t.spacing.s4)
+            .fill(if t.scheme.is_dark() {
+                c.overlay
+            } else {
+                c.raised
+            })
+            .border(1.0, c.line_strong)
             .radius(t.radii.medium)
             .enter(popover_enter(t))
             .exit(popover_exit(t))

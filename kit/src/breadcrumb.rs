@@ -93,7 +93,9 @@ impl<S: 'static> Breadcrumb<S> {
                         .role(Role::Text)
                         .label(crumb.label)
                         .current()
-                        .pad_xy(t.spacing.s1, 2.0)
+                        .h(22.0)
+                        .align(Align::Center)
+                        .pad_xy(t.spacing.s2, 0.0)
                         .child(words.weight(t.text.weight.medium).color(c.text_strong)),
                 );
                 continue;
@@ -102,7 +104,9 @@ impl<S: 'static> Breadcrumb<S> {
                 .key(format!("{key}:{i}"))
                 .role(Role::Link)
                 .label(crumb.label)
-                .pad_xy(t.spacing.s1 + 2.0, 2.0)
+                .h(22.0)
+                .align(Align::Center)
+                .pad_xy(t.spacing.s2, 0.0)
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
