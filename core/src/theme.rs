@@ -286,6 +286,30 @@ pub struct Motion {
     pub spring_bouncy: SpringSpec,
 }
 
+/// Corner-radius preset (concentric inner/outer pairings inspired by Penta / Rune).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CornerStyle {
+    /// Crisp minimal radii (`2 / 4 / 4 px`) for dense pro workspaces.
+    Sharp,
+    /// Balanced subtle radii (`4 / 6 / 8 px`).
+    Soft,
+    /// Rounded modern radii (`6 / 8 / 12 px`, the default).
+    #[default]
+    Round,
+}
+
+/// Spacing density preset for toolbars, cards, and form controls.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Density {
+    /// Tighter padding and gaps for information-dense tools.
+    Compact,
+    /// Balanced default 4 px rhythm.
+    #[default]
+    Default,
+    /// Generous breathing room for editorial or relaxed workspaces.
+    Comfortable,
+}
+
 /// Elevation shadow tokens.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shadows {
@@ -998,6 +1022,191 @@ impl Theme {
             Scheme::Light => Theme::classic_light(),
             Scheme::Dark => Theme::classic_dark(),
         }
+    }
+
+    /// Returns the Penta "Kami Light" theme: warm porcelain surfaces (`#F3F1EC` / `#FAF9F5`),
+    /// cool slate ink, hairline slate borders, Tern Cyan accent (`#0E85B8`), and OKLCH-balanced
+    /// semantic and syntax colors.
+    pub fn penta_light() -> Theme {
+        let hex = Color::hex;
+        let accent = hex(0x0E85B8);
+        let on_accent = on_fill(accent);
+        Theme {
+            scheme: Scheme::Light,
+            colors: Colors {
+                page: hex(0xF3F1EC),
+                raised: hex(0xFAF9F5),
+                sunken: hex(0xEEECE5),
+                overlay: hex(0xFAF9F5),
+                text_strong: hex(0x11141A),
+                text_body: hex(0x1F2430),
+                text_muted: hex(0x4B5262),
+                text_faint: hex(0x646C7B),
+                on_accent,
+                line: hex(0xE1DFD8),
+                line_strong: hex(0xCFCBC1),
+                accent,
+                accent_hover: hex(0x0A6D98),
+                danger: hex(0xB93829),
+                warning: hex(0x9A6012),
+                success: hex(0x227942),
+                focus_ring: accent.with_alpha(0.50),
+                selection: accent.with_alpha(0.12),
+                misspelled: hex(0xB93829),
+            },
+            spacing: shared_spacing(),
+            radii: shared_radii(),
+            text: shared_type(),
+            motion: shared_motion(),
+            shadows: Shadows {
+                low: Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.06, 0.09, 0.16, 0.06)),
+                mid: Shadow::new(0.0, 4.0, 12.0, -2.0, Color::new(0.06, 0.09, 0.16, 0.10)),
+                high: Shadow::new(0.0, 12.0, 24.0, -4.0, Color::new(0.06, 0.09, 0.16, 0.16)),
+            },
+            scrollbar: shared_scrollbar(
+                Color::new(0.06, 0.09, 0.16, 0.16),
+                Color::new(0.06, 0.09, 0.16, 0.30),
+                Color::new(0.06, 0.09, 0.16, 0.04),
+            ),
+            prose: shared_prose(),
+            code: Code {
+                surface: hex(0xF3F1EC),
+                strip: hex(0xEEECE5),
+                plain: hex(0x1F2430),
+                keyword: hex(0x6F3F99),
+                string: hex(0x2B6D36),
+                number: hex(0x8A5612),
+                comment: hex(0x5A6270),
+                function: hex(0x255B9C),
+                ty: hex(0x0D698A),
+                punctuation: hex(0x4B5262),
+                added: hex(0x227942),
+                removed: hex(0xB93829),
+            },
+        }
+    }
+
+    /// Returns the Penta "Dark Glass" theme: deep midnight slate surfaces (`#12151D` / `#151820`
+    /// / `#1C202A` / `#242936`), crisp cool ink (`#ECEEF2`), hairline borders, Tern Cyan accent
+    /// (`#1BA6E0`), and OKLCH-balanced semantic and syntax colors.
+    pub fn penta_dark() -> Theme {
+        let hex = Color::hex;
+        let accent = hex(0x1BA6E0);
+        let on_accent = on_fill(accent);
+        Theme {
+            scheme: Scheme::Dark,
+            colors: Colors {
+                page: hex(0x12151D),
+                raised: hex(0x151820),
+                sunken: hex(0x1C202A),
+                overlay: hex(0x242936),
+                text_strong: hex(0xECEEF2),
+                text_body: hex(0xD0D4DC),
+                text_muted: hex(0x9BA3B1),
+                text_faint: hex(0x767F8E),
+                on_accent,
+                line: hex(0x252A36),
+                line_strong: hex(0x343B4C),
+                accent,
+                accent_hover: hex(0x38BDF8),
+                danger: hex(0xE86E5C),
+                warning: hex(0xE0AE4F),
+                success: hex(0x56C785),
+                focus_ring: accent.with_alpha(0.55),
+                selection: accent.with_alpha(0.16),
+                misspelled: hex(0xE86E5C),
+            },
+            spacing: shared_spacing(),
+            radii: shared_radii(),
+            text: shared_type(),
+            motion: shared_motion(),
+            shadows: Shadows {
+                low: Shadow::new(0.0, 1.0, 2.0, 0.0, Color::new(0.0, 0.0, 0.0, 0.24)),
+                mid: Shadow::new(0.0, 6.0, 16.0, -3.0, Color::new(0.0, 0.0, 0.0, 0.45)),
+                high: Shadow::new(0.0, 12.0, 24.0, -6.0, Color::new(0.0, 0.0, 0.0, 0.60)),
+            },
+            scrollbar: shared_scrollbar(
+                Color::new(1.0, 1.0, 1.0, 0.14),
+                Color::new(1.0, 1.0, 1.0, 0.28),
+                Color::new(1.0, 1.0, 1.0, 0.04),
+            ),
+            prose: shared_prose(),
+            code: Code {
+                surface: hex(0x12151D),
+                strip: hex(0x181C26),
+                plain: hex(0xD8DCE4),
+                keyword: hex(0xBF9CE3),
+                string: hex(0x78C484),
+                number: hex(0xD4A86A),
+                comment: hex(0x8E97A6),
+                function: hex(0x7FB4EA),
+                ty: hex(0x5EC0DD),
+                punctuation: hex(0x8E97A6),
+                added: hex(0x56C785),
+                removed: hex(0xE86E5C),
+            },
+        }
+    }
+
+    /// Returns the Penta theme for the given color scheme (`Kami Light` or `Dark Glass`).
+    pub fn penta_for_scheme(scheme: Scheme) -> Theme {
+        match scheme {
+            Scheme::Light => Theme::penta_light(),
+            Scheme::Dark => Theme::penta_dark(),
+        }
+    }
+
+    /// Applies a mathematically concentric [`CornerStyle`] preset (`Sharp`, `Soft`, or `Round`).
+    pub fn with_corners(mut self, style: CornerStyle) -> Theme {
+        self.radii = match style {
+            CornerStyle::Sharp => Radii {
+                small: 2.0,
+                medium: 4.0,
+                large: 4.0,
+                pill: 999.0,
+            },
+            CornerStyle::Soft => Radii {
+                small: 4.0,
+                medium: 6.0,
+                large: 8.0,
+                pill: 999.0,
+            },
+            CornerStyle::Round => Radii {
+                small: 6.0,
+                medium: 8.0,
+                large: 12.0,
+                pill: 999.0,
+            },
+        };
+        self
+    }
+
+    /// Applies a [`Density`] spacing preset (`Compact`, `Default`, or `Comfortable`).
+    pub fn with_density(mut self, density: Density) -> Theme {
+        self.spacing = match density {
+            Density::Compact => Spacing {
+                s1: 3.0,
+                s2: 6.0,
+                s3: 8.0,
+                s4: 12.0,
+                s5: 16.0,
+                s6: 24.0,
+                s7: 36.0,
+                s8: 48.0,
+            },
+            Density::Default => shared_spacing(),
+            Density::Comfortable => Spacing {
+                s1: 4.0,
+                s2: 10.0,
+                s3: 16.0,
+                s4: 20.0,
+                s5: 28.0,
+                s6: 36.0,
+                s7: 52.0,
+                s8: 68.0,
+            },
+        };
+        self
     }
 
     /// The same theme with another accent. The text on it, its hover colour, the

@@ -10,11 +10,14 @@
 mod pages;
 
 use weft::motion::Motion;
-use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, Scheme, Theme, col, row, text};
+use weft::{
+    Act, Align, Args, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key, KeyEvent, Role,
+    Scheme, Theme, col, row, text,
+};
 use weft_kit::{
-    Check, Choice, ComboModel, CommandModel, ComposerModel, DatePickerModel, DateTimeValue,
-    DateValue, Edge, HoverModel, Hsv, InputOtpModel, NumberModel, RangeSliderModel, Segmented,
-    ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, TabsModel,
+    Check, ComboModel, CommandModel, ComposerModel, DatePickerModel, DateTimeValue, DateValue,
+    Edge, HoverModel, Hsv, InputOtpModel, NumberModel, RangeSliderModel, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
     TimeValue, Toast, Toasts, Tone, TooltipModel, ZoomPanModel,
 };
 
@@ -122,10 +125,68 @@ impl Page {
     }
 }
 
+/// Theme preset selectable live from the gallery sidebar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum DesignPreset {
+    Zinc,
+    Penta,
+    Classic,
+}
+
+/// Penta-inspired accent override presets (`default` keeps the design preset's native accent).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AccentPreset {
+    Native,
+    Cyan,
+    Cobalt,
+    Emerald,
+    Amber,
+    Rose,
+}
+
+impl AccentPreset {
+    fn id(self) -> &'static str {
+        match self {
+            AccentPreset::Native => "native",
+            AccentPreset::Cyan => "cyan",
+            AccentPreset::Cobalt => "cobalt",
+            AccentPreset::Emerald => "emerald",
+            AccentPreset::Amber => "amber",
+            AccentPreset::Rose => "rose",
+        }
+    }
+
+    fn from_id(id: &str) -> AccentPreset {
+        match id {
+            "cyan" => AccentPreset::Cyan,
+            "cobalt" => AccentPreset::Cobalt,
+            "emerald" => AccentPreset::Emerald,
+            "amber" => AccentPreset::Amber,
+            "rose" => AccentPreset::Rose,
+            _ => AccentPreset::Native,
+        }
+    }
+
+    fn color(self, scheme: Scheme) -> Option<Color> {
+        let dark = scheme.is_dark();
+        match self {
+            AccentPreset::Native => None,
+            AccentPreset::Cyan => Some(Color::hex(if dark { 0x1BA6E0 } else { 0x0E85B8 })),
+            AccentPreset::Cobalt => Some(Color::hex(if dark { 0x4F8DF7 } else { 0x2563EB })),
+            AccentPreset::Emerald => Some(Color::hex(if dark { 0x34C174 } else { 0x15803D })),
+            AccentPreset::Amber => Some(Color::hex(if dark { 0xE8A33D } else { 0xB45309 })),
+            AccentPreset::Rose => Some(Color::hex(if dark { 0xF06285 } else { 0xBE123C })),
+        }
+    }
+}
+
 /// What the pages keep.
 pub(crate) struct Kit {
     pub page: Page,
-    pub classic_design: bool,
+    pub design: DesignPreset,
+    pub accent: AccentPreset,
+    pub corners: CornerStyle,
+    pub callout_open: bool,
     // Actions
     pub acted: String,
     pub loading: bool,
@@ -223,7 +284,10 @@ impl Kit {
         toasts.clear();
         Kit {
             page: Page::Controls,
-            classic_design: false,
+            design: DesignPreset::Zinc,
+            accent: AccentPreset::Native,
+            corners: CornerStyle::Round,
+            callout_open: true,
             acted: String::new(),
             loading: false,
             saves: 0,
@@ -453,10 +517,10 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                         .color(c.text_strong),
                 )
                 .child(
-                    text(if s.classic_design {
-                        "Classic Weft · Solar Icons"
-                    } else {
-                        "Zinc tokens · Solar Icons"
+                    text(match s.design {
+                        DesignPreset::Zinc => "Zinc tokens · Solar Icons",
+                        DesignPreset::Penta => "Penta Glass · Solar Icons",
+                        DesignPreset::Classic => "Classic Weft · Solar Icons",
                     })
                     .font_size(t.text.xs.size)
                     .color(c.text_muted),
@@ -481,22 +545,148 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(sidebar_theme_controls(s, cx))
 }
 
-fn apply_design(classic: bool, scheme: Scheme, a: &mut Act) {
+fn apply_appearance(
+    design: DesignPreset,
+    accent: AccentPreset,
+    corners: CornerStyle,
+    scheme: Scheme,
+    a: &mut Act,
+) {
     a.set_scheme(scheme);
-    let theme = if classic {
-        Theme::classic_for_scheme(scheme)
-    } else {
-        Theme::for_scheme(scheme)
+    let mut theme = match design {
+        DesignPreset::Zinc => Theme::for_scheme(scheme),
+        DesignPreset::Penta => Theme::penta_for_scheme(scheme),
+        DesignPreset::Classic => Theme::classic_for_scheme(scheme),
     };
+    if let Some(color) = accent.color(scheme) {
+        theme = theme.with_accent(color);
+    }
+    if design != DesignPreset::Classic || corners != CornerStyle::Round {
+        theme = theme.with_corners(corners);
+    }
     a.set_theme(theme);
+}
+
+fn compact_seg<const N: usize>(
+    cx: &Cx,
+    key: &str,
+    label: &str,
+    items: [&str; N],
+    selected: usize,
+    on_pick: impl Fn(&mut Kit, &mut Act, usize) + 'static,
+) -> El<Kit> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let active_bg = if t.scheme.is_dark() {
+        c.overlay
+    } else {
+        c.raised
+    };
+    let on_pick = std::rc::Rc::new(on_pick);
+    let mut strip = row()
+        .key(key)
+        .role(Role::RadioGroup)
+        .label(label)
+        .w_full()
+        .h(28.0)
+        .pad(2.0)
+        .gap(2.0)
+        .fill(c.sunken)
+        .radius(t.radii.medium)
+        .align(Align::Center);
+    for (i, name) in items.into_iter().enumerate() {
+        let on = i == selected;
+        let cb = std::rc::Rc::clone(&on_pick);
+        let mut cell = row()
+            .key(format!("{key}:{i}"))
+            .role(Role::Radio)
+            .label(name)
+            .checked(on)
+            .grow(1.0)
+            .h_full()
+            .radius(t.radii.small)
+            .fill(if on { active_bg } else { Color::TRANSPARENT })
+            .hover_fill(if on { active_bg } else { pages::hover(t) })
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .cursor(Cursor::Pointer)
+            .focusable()
+            .focus_ring(c.focus_ring)
+            .animate(Motion::ease(t.motion.fast))
+            .on_press_with(move |s, a| cb(s, a, i))
+            .child(
+                text(name)
+                    .font_size(t.text.xs.size)
+                    .weight(if on {
+                        t.text.weight.medium
+                    } else {
+                        t.text.weight.regular
+                    })
+                    .color(if on { c.text_strong } else { c.text_muted }),
+            );
+        if on && t.scheme.is_dark() {
+            cell = cell.border(1.0, c.line_strong);
+        }
+        strip = strip.child(cell);
+    }
+    strip
 }
 
 fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
     let scheme = t.scheme;
-    let design_idx = usize::from(s.classic_design);
+    let design_idx = match s.design {
+        DesignPreset::Zinc => 0,
+        DesignPreset::Penta => 1,
+        DesignPreset::Classic => 2,
+    };
     let scheme_idx = usize::from(scheme.is_dark());
+    let corner_idx = match s.corners {
+        CornerStyle::Sharp => 0,
+        CornerStyle::Soft => 1,
+        CornerStyle::Round => 2,
+    };
+    let native_dot = match s.design {
+        DesignPreset::Zinc => {
+            if scheme.is_dark() {
+                Color::hex(0xFAFAFA)
+            } else {
+                Color::hex(0x18181B)
+            }
+        }
+        DesignPreset::Penta => Color::hex(if scheme.is_dark() { 0x1BA6E0 } else { 0x0E85B8 }),
+        DesignPreset::Classic => Color::hex(if scheme.is_dark() { 0x4C9BFF } else { 0x0A60D0 }),
+    };
+    let swatches = [
+        Swatch::new("native", "Default accent", native_dot),
+        Swatch::new(
+            "cyan",
+            "Tern Cyan",
+            Color::hex(if scheme.is_dark() { 0x1BA6E0 } else { 0x0E85B8 }),
+        ),
+        Swatch::new(
+            "cobalt",
+            "Cobalt",
+            Color::hex(if scheme.is_dark() { 0x4F8DF7 } else { 0x2563EB }),
+        ),
+        Swatch::new(
+            "emerald",
+            "Emerald",
+            Color::hex(if scheme.is_dark() { 0x34C174 } else { 0x15803D }),
+        ),
+        Swatch::new(
+            "amber",
+            "Amber",
+            Color::hex(if scheme.is_dark() { 0xE8A33D } else { 0xB45309 }),
+        ),
+        Swatch::new(
+            "rose",
+            "Rose",
+            Color::hex(if scheme.is_dark() { 0xF06285 } else { 0xBE123C }),
+        ),
+    ];
+
     col()
         .w_full()
         .pad_xy(t.spacing.s1, t.spacing.s1)
@@ -511,19 +701,21 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
                         .weight(t.text.weight.medium)
                         .color(c.text_muted),
                 )
-                .child(
-                    Segmented::new(
-                        "gallery-design",
-                        "Design style",
-                        [Choice::new("Modern"), Choice::new("Classic")],
-                    )
-                    .selected(Some(design_idx))
-                    .on_select(move |k: &mut Kit, a, idx| {
-                        k.classic_design = idx == 1;
-                        apply_design(k.classic_design, scheme, a);
-                    })
-                    .build(cx),
-                ),
+                .child(compact_seg(
+                    cx,
+                    "gallery-design",
+                    "Design style",
+                    ["Zinc", "Penta", "Classic"],
+                    design_idx,
+                    move |k, a, idx| {
+                        k.design = match idx {
+                            1 => DesignPreset::Penta,
+                            2 => DesignPreset::Classic,
+                            _ => DesignPreset::Zinc,
+                        };
+                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
+                    },
+                )),
         )
         .child(
             col()
@@ -535,23 +727,72 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
                         .weight(t.text.weight.medium)
                         .color(c.text_muted),
                 )
-                .child(
-                    Segmented::new(
-                        "gallery-scheme",
-                        "Color scheme",
-                        [Choice::new("Light"), Choice::new("Dark")],
-                    )
-                    .selected(Some(scheme_idx))
-                    .on_select(move |k: &mut Kit, a, idx| {
+                .child(compact_seg(
+                    cx,
+                    "gallery-scheme",
+                    "Color scheme",
+                    ["Light", "Dark"],
+                    scheme_idx,
+                    move |k, a, idx| {
                         let next = if idx == 1 {
                             Scheme::Dark
                         } else {
                             Scheme::Light
                         };
-                        apply_design(k.classic_design, next, a);
+                        apply_appearance(k.design, k.accent, k.corners, next, a);
+                    },
+                )),
+        )
+        .child(
+            col()
+                .w_full()
+                .gap(4.0)
+                .child(
+                    text("Accent")
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted),
+                )
+                .child(
+                    SwatchPicker::new(
+                        "gallery-accent",
+                        "Accent color",
+                        swatches,
+                        Some(s.accent.id()),
+                    )
+                    .size(16.0)
+                    .on_select(move |k: &mut Kit, a, id| {
+                        k.accent = AccentPreset::from_id(&id);
+                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
                     })
                     .build(cx),
                 ),
+        )
+        .child(
+            col()
+                .w_full()
+                .gap(4.0)
+                .child(
+                    text("Corners")
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted),
+                )
+                .child(compact_seg(
+                    cx,
+                    "gallery-corners",
+                    "Corner style",
+                    ["Sharp", "Soft", "Round"],
+                    corner_idx,
+                    move |k, a, idx| {
+                        k.corners = match idx {
+                            0 => CornerStyle::Sharp,
+                            1 => CornerStyle::Soft,
+                            _ => CornerStyle::Round,
+                        };
+                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
+                    },
+                )),
         )
 }
 

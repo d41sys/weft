@@ -64,6 +64,7 @@ mod scroll_bar;
 mod segmented;
 mod select;
 mod selection;
+mod settings;
 mod shortcut;
 mod shortcut_recorder;
 mod showcase;
@@ -127,6 +128,7 @@ pub use scroll_bar::ScrollBar;
 pub use segmented::Segmented;
 pub use select::Select;
 pub use selection::Selection;
+pub use settings::{Callout, SettingsCard, SettingsRow, Swatch, SwatchPicker};
 pub use shortcut::Shortcut;
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{

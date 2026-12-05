@@ -2,21 +2,22 @@
 //! responds to pointer/keyboard interaction inside a live `weft::Runtime`.
 
 use weft::{
-    Builtin, Color, Cx, El, KeyEvent, Mods, Picture, Point, Runtime, ScrollState, Size, col,
-    move_item, text,
+    Builtin, Color, ColorExt, CornerStyle, Cx, Density, El, KeyEvent, Mods, Picture, Point,
+    Runtime, ScrollState, Size, Theme, col, move_item, text,
 };
 use weft_kit::{
     Accordion, AccordionItem, AlertDialog, AspectRatio, AvatarGroup, BarChart, BarPoint,
-    ButtonGroup, CalendarMonth, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
+    ButtonGroup, CalendarMonth, Callout, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
     CommandGroup, CommandItem, CommandModel, CopyButton, DatePicker, DatePickerModel,
     DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Drawer, Grip, HourCycle,
     Hsv, ImageZoom, IndentStyle, InputGroup, InputOtp, InputOtpModel, Keybind, KeybindVariant,
     LineChart, LineSeries, List, ListItem, ListNav, Loader, Note, NoteStepStatus, Pagination,
     PopupItem, PopupList, ProgressCircle, RangeSlider, RangeSliderModel, Rating, RollingText,
-    RovingAxis, RovingFocus, RovingOutcome, ScrollBar, ShortcutChord, ShortcutRecorder,
-    ShortcutRecorderModel, Skeleton, SortableItem, SortableList, SplitAxis, SplitPane, StatCard,
-    StepItem, StepState, Steps, Textarea, TimeField, TimeValue, Toggle, ToggleGroup,
-    ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
+    RovingAxis, RovingFocus, RovingOutcome, ScrollBar, SettingsCard, SettingsRow, ShortcutChord,
+    ShortcutRecorder, ShortcutRecorderModel, Skeleton, SortableItem, SortableList, SplitAxis,
+    SplitPane, StatCard, StepItem, StepState, Steps, Swatch, SwatchPicker, Textarea, TimeField,
+    TimeValue, Toggle, ToggleGroup, ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar,
+    ZoomPan, ZoomPanModel,
 };
 
 struct State {
@@ -502,4 +503,79 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     assert_eq!(rt.state().slide, 1);
     assert!(rt.press_key("rat:s5"));
     assert_eq!(rt.state().stars, 5);
+}
+
+#[test]
+fn penta_presets_and_settings_components_work() {
+    #[derive(Default)]
+    struct Prefs {
+        accent: String,
+        dismissed: bool,
+    }
+    fn view(s: &Prefs, cx: &Cx) -> El<Prefs> {
+        col()
+            .gap(8.0)
+            .child(
+                SettingsCard::new()
+                    .key("sc")
+                    .title("Appearance")
+                    .row(
+                        SettingsRow::new(
+                            "Accent",
+                            SwatchPicker::new(
+                                "sw",
+                                "Accent",
+                                [
+                                    Swatch::new("cyan", "Cyan", Color::hex(0x1BA6E0)),
+                                    Swatch::new("rose", "Rose", Color::hex(0xF06285)),
+                                ],
+                                Some(s.accent.as_str()),
+                            )
+                            .on_select(|st: &mut Prefs, _, id| st.accent = id)
+                            .build(cx),
+                        )
+                        .hint("Focus rings and active pills."),
+                    )
+                    .build(cx),
+            )
+            .child(
+                Callout::new(Tone::Success)
+                    .key("co")
+                    .title("Saved")
+                    .description("Workspace preferences updated.")
+                    .on_dismiss(|st: &mut Prefs, _| st.dismissed = true)
+                    .build(cx),
+            )
+    }
+
+    let mut rt = Runtime::new(
+        Prefs {
+            accent: "cyan".into(),
+            dismissed: false,
+        },
+        view,
+        (600.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.set_theme(
+        Theme::penta_dark()
+            .with_corners(CornerStyle::Soft)
+            .with_density(Density::Compact),
+    );
+    rt.frame();
+
+    assert!(rt.press_key("sw:rose"));
+    assert_eq!(rt.state().accent, "rose");
+    assert!(rt.press_key("co:dismiss"));
+    assert!(rt.state().dismissed);
+
+    // Verify Penta & Classic presets and concentric CornerStyle / Density builders
+    let pl = Theme::penta_light().with_corners(CornerStyle::Sharp);
+    assert_eq!(pl.radii.small, 2.0);
+    assert_eq!(pl.radii.large, 4.0);
+    let cl = Theme::classic_light().with_density(Density::Comfortable);
+    assert_eq!(cl.spacing.s4, 20.0);
+    assert!(Theme::penta_dark().scheme.is_dark());
+    assert!(Theme::classic_dark().scheme.is_dark());
 }

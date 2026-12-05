@@ -38,29 +38,30 @@ pub use weft_md as md;
 /// Common types, layout builders, and widgets for everyday Weft applications.
 pub mod prelude {
     pub use weft_core::{
-        Act, Align, Args, Builtin, Color, ColorExt, Cx, Edges, El, Family, Gradient, ImageFit,
-        Justify, Key, KeyEvent, Mods, Picture, Point, Rect, Role, Runtime, RuntimeCore, Scheme,
-        SchemeChoice, ScrollState, Shadow, Side, Size, Span, SpringSpec, Theme, Track, Transition,
-        Window, col, disclosure, el, icon, image, list, memo, motion, overlay, path, rich, row,
-        run, run_with, span, text, text_area, text_field, wrap_row,
+        Act, Align, Args, Builtin, Color, ColorExt, CornerStyle, Cx, Density, Edges, El, Family,
+        Gradient, ImageFit, Justify, Key, KeyEvent, Mods, Picture, Point, Rect, Role, Runtime,
+        RuntimeCore, Scheme, SchemeChoice, ScrollState, Shadow, Side, Size, Span, SpringSpec,
+        Theme, Track, Transition, Window, col, disclosure, el, icon, image, list, memo, motion,
+        overlay, path, rich, row, run, run_with, span, text, text_area, text_field, wrap_row,
     };
 
     #[cfg(feature = "kit")]
     pub use weft_kit::{
         Accordion, AccordionItem, AlertDialog, AspectRatio, Avatar, AvatarGroup, Badge, Banner,
-        BarChart, BarPoint, Button, ButtonGroup, CalendarMonth, Canvas, Card, Carousel, Checkbox,
-        CodeEditor, Collapsible, ColorPicker, Command, CommandGroup, CommandItem, CommandModel,
-        CommandPalette, CopyButton, DatePicker, DatePickerModel, DateTimeField, DateTimeValue,
-        DateValue, Dialog, DisclosureState, Divider, Drawer, EmptyState, Grip, HourCycle, Hsv,
-        ImageZoom, InputGroup, InputOtp, InputOtpModel, Keybind, KeybindVariant, LineChart,
-        LineSeries, List, ListItem, ListNav, Loader, Note, NoteBlock, NoteStepStatus, Pagination,
-        Popover, PopupItem, PopupList, ProgressBar, ProgressCircle, RadioGroup, RangeSlider,
-        RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome, ScrollBar,
-        Segmented, Select, Sheet, ShortcutChord, ShortcutRecorder, ShortcutRecorderModel, Sidebar,
-        Skeleton, Slider, SortableItem, SortableList, SortableMove, Spinner, Split, SplitAxis,
-        SplitPane, StatCard, StepItem, StepState, Steps, Switch, Tabs, Textarea, TimeField,
-        TimeValue, ToastStack, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant,
-        Tooltip, TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
+        BarChart, BarPoint, Button, ButtonGroup, CalendarMonth, Callout, Canvas, Card, Carousel,
+        Checkbox, CodeEditor, Collapsible, ColorPicker, Command, CommandGroup, CommandItem,
+        CommandModel, CommandPalette, CopyButton, DatePicker, DatePickerModel, DateTimeField,
+        DateTimeValue, DateValue, Dialog, DisclosureState, Divider, Drawer, EmptyState, Grip,
+        HourCycle, Hsv, ImageZoom, InputGroup, InputOtp, InputOtpModel, Keybind, KeybindVariant,
+        LineChart, LineSeries, List, ListItem, ListNav, Loader, Note, NoteBlock, NoteStepStatus,
+        Pagination, Popover, PopupItem, PopupList, ProgressBar, ProgressCircle, RadioGroup,
+        RangeSlider, RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome,
+        ScrollBar, Segmented, Select, SettingsCard, SettingsRow, Sheet, ShortcutChord,
+        ShortcutRecorder, ShortcutRecorderModel, Sidebar, Skeleton, Slider, SortableItem,
+        SortableList, SortableMove, Spinner, Split, SplitAxis, SplitPane, StatCard, StepItem,
+        StepState, Steps, Swatch, SwatchPicker, Switch, Tabs, Textarea, TimeField, TimeValue,
+        ToastStack, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant, Tooltip,
+        TooltipModel, WindowTitlebar, ZoomPan, ZoomPanModel,
     };
 
     #[cfg(feature = "md")]

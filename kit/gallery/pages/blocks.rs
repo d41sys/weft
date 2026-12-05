@@ -4,10 +4,10 @@
 
 use weft::{Align, Builtin, Cx, El, col, icon, row, text};
 use weft_kit::{
-    AlertDialog, AspectRatio, AvatarGroup, Button, ButtonGroup, ButtonVariant, Carousel, Command,
-    CommandGroup, CommandItem, CommandPalette, CopyButton, Drawer, InputGroup, InputOtp,
-    Pagination, Rating, StatCard, StepItem, StepState, Steps, Textarea, Toggle, ToggleGroup,
-    ToggleGroupItem, ToggleVariant, Tone,
+    AlertDialog, AspectRatio, AvatarGroup, Button, ButtonGroup, ButtonVariant, Callout, Carousel,
+    Command, CommandGroup, CommandItem, CommandPalette, CopyButton, Drawer, InputGroup, InputOtp,
+    Pagination, Rating, SettingsCard, SettingsRow, StatCard, StepItem, StepState, Steps, Switch,
+    Textarea, Toggle, ToggleGroup, ToggleGroupItem, ToggleVariant, Tone,
 };
 
 use crate::Kit;
@@ -342,7 +342,7 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     )
     .w_full();
 
-    col()
+    let mut out = col()
         .w_full()
         .grow(1.0)
         .scroll_y()
@@ -367,7 +367,65 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
                         .child(inputs_card)
                         .child(patterns_card),
                 ),
-        )
+        );
+
+    if s.callout_open {
+        out = out.child(
+            Callout::new(Tone::Accent)
+                .key("blk-callout")
+                .title("Penta-inspired settings & callout surface")
+                .description(
+                    "Try Design -> Penta in the sidebar to switch between Dark Glass, warm Kami Light, live accent swatches, and Sharp / Soft / Round corners.",
+                )
+                .on_dismiss(|k: &mut Kit, _| k.callout_open = false)
+                .build(cx),
+        );
+    }
+
+    out.child(
+        SettingsCard::new()
+            .key("blk-settings")
+            .title("Workspace preferences")
+            .description("Grouped hairline-divided rows modelled after Penta's SettingsCard.")
+            .row(
+                SettingsRow::new(
+                    "Live preview",
+                    Switch::new("blk-set-live", "Live preview")
+                        .on(s.pinned)
+                        .on_change(|k: &mut Kit, _, on| k.pinned = on)
+                        .build(cx),
+                )
+                .hint("Apply theme, accent swatch, and corner presets immediately."),
+            )
+            .row(
+                SettingsRow::new(
+                    "Notifications",
+                    Switch::new("blk-set-notify", "Notifications")
+                        .on(s.notify)
+                        .on_change(|k: &mut Kit, _, on| k.notify = on)
+                        .build(cx),
+                )
+                .hint("Show inline status notices and toast feedback."),
+            )
+            .footer(
+                row()
+                    .w_full()
+                    .align(Align::Center)
+                    .child(
+                        text("All tokens resolve live from cx.theme()")
+                            .grow(1.0)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    )
+                    .child(
+                        Button::new("blk-set-reset", "Restore notice")
+                            .variant(ButtonVariant::Ghost)
+                            .on_press(|k: &mut Kit, _| k.callout_open = true)
+                            .build(cx),
+                    ),
+            )
+            .build(cx),
+    )
 }
 
 pub fn blocks_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {

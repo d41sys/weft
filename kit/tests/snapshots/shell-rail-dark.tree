@@ -26,23 +26,49 @@ generic @0,0,1100,1200 hov
    text @33,400,101.62,16 t="Video and sound"
   listitem #nav-data @21,426,182,32 lb="Data" tab
    text @33,434,28.21,16 t="Data"
-  generic @21,460,182,584
-  generic @21,1050,182,1
-  generic @21,1057,182,122
-   generic @25,1061,174,53
-    text @25,1061,174,13 t="Design"
-    radiogroup #gallery-design @25,1078,174,36 lb="Design style"
-     radio #gallery-design:0 @28,1081,85.64,30 lb="Modern" ck tab
-      text @46.96,1088,47.71,16 t="Modern"
-     radio #gallery-design:1 @115.64,1081,80.36,30 lb="Classic" ck=false tab
-      text @133.6,1088,44.44,16 t="Classic"
-   generic @25,1122,174,53
-    text @25,1122,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,1139,174,36 lb="Color scheme"
-     radio #gallery-scheme:0 @28,1142,83.16,30 lb="Light" ck=false tab
-      text @53.86,1149,31.44,16 t="Light"
-     radio #gallery-scheme:1 @113.16,1142,82.84,30 lb="Dark" ck tab
-      text @140.02,1149,29.12,16 t="Dark"
+  generic @21,460,182,500
+  generic @21,966,182,1
+  generic @21,973,182,206
+   generic @25,977,174,45
+    text @25,977,174,13 t="Design"
+    radiogroup #gallery-design @25,994,174,28 lb="Design style"
+     radio #gallery-design:0 @27,996,49.76,24 lb="Zinc" ck tab
+      text @40.22,1001.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @78.76,996,54.35,24 lb="Penta" ck=false tab
+      text @90.98,1001.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @135.11,996,61.89,24 lb="Classic" ck=false tab
+      text @147.33,1001.5,37.46,13 t="Classic"
+   generic @25,1030,174,45
+    text @25,1030,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,1047,174,28 lb="Color scheme"
+     radio #gallery-scheme:0 @27,1049,83.65,24 lb="Light" ck=false tab
+      text @55.6,1054.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112.65,1049,84.35,24 lb="Dark" ck tab
+      text @142.25,1054.5,25.15,13 t="Dark"
+   generic @25,1083,174,39
+    text @25,1083,174,13 t="Accent"
+    group #gallery-accent @25,1100,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,1100,22,22 lb="Default accent" ck tab
+      generic @28,1103,16,16
+     radio #gallery-accent:cyan @55,1100,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,1103,16,16
+     radio #gallery-accent:cobalt @85,1100,22,22 lb="Cobalt" ck=false tab
+      generic @88,1103,16,16
+     radio #gallery-accent:emerald @115,1100,22,22 lb="Emerald" ck=false tab
+      generic @118,1103,16,16
+     radio #gallery-accent:amber @145,1100,22,22 lb="Amber" ck=false tab
+      generic @148,1103,16,16
+     radio #gallery-accent:rose @175,1100,22,22 lb="Rose" ck=false tab
+      generic @178,1103,16,16
+   generic @25,1130,174,45
+    text @25,1130,174,13 t="Corners"
+    radiogroup #gallery-corners @25,1147,174,28 lb="Corner style"
+     radio #gallery-corners:0 @27,1149,56.6,24 lb="Sharp" ck=false tab
+      text @39.86,1154.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @85.6,1149,47.46,24 lb="Soft" ck=false tab
+      text @98.46,1154.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @135.07,1149,61.93,24 lb="Round" ck tab
+      text @148.93,1154.5,34.21,13 t="Round"
  generic #page-shell @224,12,864,1176 hov
   generic @232,20,848,50
    heading @232,20,848,30 t="Containers and shell"
