@@ -79,7 +79,6 @@ expect-a11y outline:index level = 1
 
 # A branch that was never opened is asked for when it is: a spinner shows until it comes.
 press outline:later
-key ArrowRight
 settle
 expect-a11y outline:later:loading role = progress-indicator
 expect-a11y outline:later:loading name = Loading
@@ -95,6 +94,7 @@ snapshot data-lazy
 # The keys of a tree: Right goes in, Left goes out and shuts; Enter opens and shuts.
 key ArrowLeft
 expect-a11y outline:later states contains collapsed
+press outline:parts
 press outline:parts
 settle
 key ArrowDown
@@ -115,6 +115,7 @@ settle
 expect-a11y outline:parts states contains collapsed
 
 # Windows, Linux and the web: * opens everything under the item. Apple's systems have Option and Right.
+press files-tree:src
 press files-tree:src
 key *
 settle

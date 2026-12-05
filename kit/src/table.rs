@@ -18,7 +18,7 @@ use weft::{
     Role, SortOrder, el, icon, list, row, text,
 };
 
-use crate::look::{Handler, hover, quick};
+use crate::look::{Handler, hover, quick, selected_fill};
 use crate::selection::Selection;
 
 /// A column: what it is called and how wide it may be.
@@ -700,15 +700,17 @@ impl<S: 'static> Shared<S> {
         let mut head = row()
             .key(format!("{key}:head"))
             .role(Role::Row)
+            .w_full()
             .h(self.row_h)
             .min_w(*m.edges.last().unwrap())
-            .fill(c.raised)
+            .fill(c.sunken)
             .align(Align::Center);
         let keep = m
             .editing
             .map(|(_, c)| c)
             .or_else(|| self.editor.as_ref().map(|_| m.active_col));
         let mut end = 0;
+        let last_col = m.order.len().saturating_sub(1);
         for (d, gap_from) in self.column_slots(m, keep) {
             head = Self::spacer(head, m.edges[d] - m.edges[gap_from]);
             end = d + 1;
@@ -719,14 +721,14 @@ impl<S: 'static> Shared<S> {
             let mut label = row()
                 .gap(t.spacing.s1)
                 .align(Align::Center)
-                .pad_xy(t.spacing.s2, 0.0)
+                .pad_xy(t.spacing.s3, 0.0)
                 .grow(1.0)
                 .min_w(0.0)
                 .h_full()
                 .child(
                     text(column.title.clone())
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.semibold)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
                         .color(if sorted.is_some() {
                             c.text_strong
                         } else {
@@ -755,15 +757,19 @@ impl<S: 'static> Shared<S> {
                 .role(Role::ColumnHeader)
                 .label(column.title.clone())
                 .a11y_column_index(d)
-                .radius(t.radii.small)
                 .animate(quick(t));
             if let Some(order) = sorted {
                 label = label.sort_order(order);
             }
             if column.sortable {
                 let (get_mut, on_sort) = (self.get_mut, self.on_sort.clone());
+                let head_hover = if t.scheme.is_dark() {
+                    c.overlay
+                } else {
+                    c.line.with_alpha(0.55)
+                };
                 label = label
-                    .hover_fill(hover(t))
+                    .hover_fill(head_hover)
                     .cursor(Cursor::Pointer)
                     .on_press_with(move |s, a| {
                         let now = get_mut(s).toggle_sort(ci);
@@ -775,15 +781,19 @@ impl<S: 'static> Shared<S> {
             let item = cols
                 .item(cx, d, format!("{key}:h:{}", column.id), label)
                 .role(Role::ColumnHeader)
-                .focus_ring(c.focus_ring);
+                .focus_ring(Color::TRANSPARENT);
             let mut cell = row()
                 .key(format!("{key}:head-cell:{}", column.id))
                 .w(width)
                 .shrink(0.0)
                 .h_full()
                 .child(item);
-            if column.resizable {
+            if column.resizable && d < last_col {
                 cell = cell.child(self.resizer(cx, m, ci, column));
+            } else if column.resizable {
+                cell = cell.child(self.resizer_quiet(cx, m, ci, column));
+            }
+            if column.resizable {
                 let (get_mut, rtl_step) = (self.get_mut, 16.0f32);
                 cell = cell.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
                     let m = ev.mods;
@@ -816,6 +826,22 @@ impl<S: 'static> Shared<S> {
 
     /// The edge of a column's header, which is dragged to resize it.
     fn resizer(&self, cx: &Cx, m: &TableModel, ci: usize, column: &Column) -> El<S> {
+        self.resizer_inner(cx, m, ci, column, true)
+    }
+
+    /// Resizer for the trailing column: keeps resize drag without a dangling right pipe.
+    fn resizer_quiet(&self, cx: &Cx, m: &TableModel, ci: usize, column: &Column) -> El<S> {
+        self.resizer_inner(cx, m, ci, column, false)
+    }
+
+    fn resizer_inner(
+        &self,
+        cx: &Cx,
+        m: &TableModel,
+        ci: usize,
+        column: &Column,
+        show_rule: bool,
+    ) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let name = match &self.resize_label {
@@ -824,7 +850,8 @@ impl<S: 'static> Shared<S> {
         };
         let (get_mut, min, max) = (self.get_mut, m.mins[ci], m.maxs[ci]);
         let held = m.grab.is_some_and(|(g, _)| g == ci);
-        el().key(format!("{}:h:{}:resize", self.key, column.id))
+        let mut handle = el()
+            .key(format!("{}:h:{}:resize", self.key, column.id))
             .role(Role::Splitter)
             .label(name)
             .range(
@@ -839,15 +866,18 @@ impl<S: 'static> Shared<S> {
             .h_full()
             .cursor(Cursor::ResizeX)
             .hover_fill(c.accent.with_alpha(0.12))
-            .animate(quick(t))
-            .child(
+            .animate(quick(t));
+        if show_rule || held {
+            handle = handle.child(
                 el().absolute()
-                    .top(6.0)
-                    .bottom(6.0)
+                    .top(8.0)
+                    .bottom(8.0)
                     .right(3.0)
                     .w(1.0)
                     .fill(if held { c.accent } else { c.line }),
-            )
+            );
+        }
+        handle
             .on_drag_with(move |s, _, ev| {
                 let at = if ev.rtl { -ev.at.x } else { ev.at.x };
                 get_mut(s).resize(ci, ev.phase, at);
@@ -891,13 +921,14 @@ impl<S: 'static> Shared<S> {
         let mut line = row()
             .key(self.row_key(id))
             .role(Role::Row)
+            .w_full()
             .h(self.row_h)
             .min_w(*m.edges.last().unwrap())
             .align(Align::Center)
             .selected(chosen)
-            .hover_fill(if chosen { Color::TRANSPARENT } else { hover(t) });
+            .hover_fill(if chosen { selected_fill(t) } else { hover(t) });
         if chosen {
-            line = line.fill(c.accent.with_alpha(0.16));
+            line = line.fill(selected_fill(t));
         }
         let keep = editing
             .map(|(_, c)| c)
@@ -929,22 +960,32 @@ impl<S: 'static> Shared<S> {
                 .w(m.widths[ci])
                 .shrink(0.0)
                 .h_full()
-                .pad_xy(t.spacing.s2, 0.0)
+                .pad_xy(t.spacing.s3, 0.0)
                 .align(Align::Center)
                 .clip()
                 .child(inner);
             if column.numeric {
                 cell = cell.justify(weft::Justify::End);
             }
-            if cells && on && ci == m.active_column() && editing.is_none() {
-                cell = cell.child(Self::ring(c.focus_ring, t.radii.small));
+            if cells
+                && on
+                && ci == m.active_column()
+                && editing.is_none()
+                && cx.is_focused(&self.key)
+            {
+                cell = cell.child(Self::ring(c.line_strong, 0.0));
             }
             line = line.child(cell);
         }
         line = Self::spacer(line, m.edges[m.order.len()] - m.edges[end]);
-        if on && !cells && cx.is_focused(&self.key) {
-            line = line.child(Self::ring(c.focus_ring, 0.0));
-        }
+        line = line.child(
+            el().absolute()
+                .left(0.0)
+                .right(0.0)
+                .bottom(0.0)
+                .h(1.0)
+                .fill(c.line.with_alpha(0.65)),
+        );
         let this = Rc::clone(self);
         let double = Rc::clone(self);
         line.on_press_with(move |s, a| {
@@ -1173,9 +1214,13 @@ impl<S: 'static> Table<S> {
         .a11y_grid(rows + 1, ncols)
         .estimate(move |_| row_h)
         .sticky_header_rows(1, |_| 0)
+        .w_full()
+        .fill(t.colors.raised)
+        .border(1.0, t.colors.line)
+        .radius(t.radii.medium)
         .scroll()
         .focusable()
-        .focus_ring(t.colors.focus_ring)
+        .focus_ring(Color::TRANSPARENT)
         .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| key_shared.key(s, a, ev));
         if self.multi {
             grid = grid.multiselectable();

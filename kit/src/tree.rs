@@ -14,7 +14,7 @@ use weft::{
 };
 
 use crate::file_kind::FileKind;
-use crate::look::{Handler, hover, quick};
+use crate::look::{Handler, hover, quick, selected_fill};
 use crate::progress::Spinner;
 use crate::selection::Selection;
 
@@ -1026,6 +1026,7 @@ impl<S: 'static> Shared<S> {
             .as_ref()
             .and_then(|d| d.payload.strip_prefix(&format!("{DRAG}{}:", self.key)))
             .map(str::to_string);
+        let highlighted = chosen || (on && cx.is_focused(&self.key));
         let mut line = row()
             .key(key.clone())
             .role(Role::TreeItem)
@@ -1035,16 +1036,21 @@ impl<S: 'static> Shared<S> {
             .selected(chosen)
             .h(self.row_h)
             .align(Align::Center)
-            .gap(t.spacing.s1)
+            .gap(t.spacing.s1 + 2.0)
             .pad_start(t.spacing.s2 + self.indent * r.depth as f32)
             .pad_end(t.spacing.s2)
             .radius(t.radii.small)
-            .hover_fill(if chosen { Color::TRANSPARENT } else { hover(t) });
+            .cursor(weft::Cursor::Pointer)
+            .hover_fill(if highlighted {
+                selected_fill(t)
+            } else {
+                hover(t)
+            });
         if node.branch {
             line = line.expanded(open);
         }
-        if chosen {
-            line = line.fill(c.accent.with_alpha(0.16));
+        if highlighted {
+            line = line.fill(selected_fill(t));
         }
         // The disclosure triangle, or a spinner while the children come, or room for one.
         let slot = if loading {
@@ -1052,8 +1058,6 @@ impl<S: 'static> Shared<S> {
                 .size(12.0)
                 .build::<S>(cx)
         } else if node.branch {
-            let toggle = Rc::clone(self);
-            let at = node.id.to_string();
             icon(Builtin::ChevronRight)
                 .size(12.0)
                 .color(c.text_muted)
@@ -1061,15 +1065,10 @@ impl<S: 'static> Shared<S> {
                 .rotate(if open { 90.0 } else { 0.0 })
                 .animate(quick(t))
                 .a11y_hidden(true)
-                .on_press_with(move |s, a| {
-                    let open = !(toggle.get)(s).is_expanded(&at);
-                    toggle.open(s, a, &at, open);
-                    (toggle.get_mut)(s).active = Some(at.clone());
-                })
         } else {
             el()
         };
-        line = line.child(slot.w(14.0).h(14.0).shrink(0.0));
+        line = line.child(slot.w(14.0).h(14.0).shrink(0.0).center());
         let picture = if files {
             node.kind.map(|k| k.icon(open))
         } else {
@@ -1078,12 +1077,21 @@ impl<S: 'static> Shared<S> {
         .or_else(|| node.icon.clone())
         .or_else(|| files.then(|| FileKind::Other.icon(false)));
         if let Some(i) = picture {
-            line = line.child(icon(i).size(16.0).color(c.text_muted).el().shrink(0.0));
+            line = line.child(icon(i).size(15.0).color(c.text_muted).el().shrink(0.0));
         }
         line = line.child(
             text(node.label.clone())
-                .font_size(t.text.md.size)
-                .color(c.text_body)
+                .font_size(t.text.sm.size)
+                .weight(if highlighted {
+                    t.text.weight.medium
+                } else {
+                    t.text.weight.regular
+                })
+                .color(if highlighted {
+                    c.text_strong
+                } else {
+                    c.text_body
+                })
                 .max_lines(1)
                 .shrink(1.0)
                 .min_w(0.0),
@@ -1091,22 +1099,11 @@ impl<S: 'static> Shared<S> {
         if let Some(d) = &node.detail {
             line = line.child(
                 text(d.clone())
-                    .font_size(t.text.sm.size)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .max_lines(1)
                     .shrink(0.0)
                     .margin_start(t.spacing.s2),
-            );
-        }
-        if on && cx.is_focused(&self.key) {
-            line = line.child(
-                el().absolute()
-                    .left(0.0)
-                    .right(0.0)
-                    .top(0.0)
-                    .bottom(0.0)
-                    .border(2.0, c.focus_ring)
-                    .radius(t.radii.small),
             );
         }
         // Where a held item would land: a line between rows, or a wash over the branch.
@@ -1168,6 +1165,7 @@ impl<S: 'static> Shared<S> {
         let double = Rc::clone(self);
         let at = node.id.to_string();
         let again = node.id.to_string();
+        let is_branch = node.branch;
         line.on_press_with(move |s, a| {
             let before = (press.get)(s).revision;
             let mods: Mods = a.mods();
@@ -1184,10 +1182,17 @@ impl<S: 'static> Shared<S> {
                 Pick::Replace
             };
             model.pick(p, how);
+            // Single-click on a branch expands/collapses it immediately unless selecting a range.
+            if is_branch && !mods.shift && !mods.cmd && !mods.ctrl {
+                let want = !(press.get)(s).is_expanded(&at);
+                press.open(s, a, &at, want);
+            }
             press.selection_changed(s, a, before);
         })
         .on_double_click_with(move |s, a| {
-            double.activate(s, a, &again);
+            if double.on_activate.is_some() {
+                double.activate(s, a, &again);
+            }
         })
         .on_expand_with({
             let this = Rc::clone(self);
@@ -1369,7 +1374,7 @@ impl<S: 'static> Tree<S> {
         .estimate(move |_| row_h)
         .scroll_y()
         .focusable()
-        .focus_ring(t.colors.focus_ring)
+        .focus_ring(Color::TRANSPARENT)
         .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| key_shared.key(s, a, ev));
         if self.multi {
             tree = tree.multiselectable();

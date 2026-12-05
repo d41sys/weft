@@ -3,7 +3,7 @@
 
 use std::cmp::Ordering;
 
-use weft::{Align, Cx, El, col, row, text, text_field};
+use weft::{Align, Cx, El, Family, col, row, text, text_field};
 use weft_kit::{
     Column, Comment, Diff, DiffLabels, DiffMode, DiffModel, FileTree, Segmented, Side, Table,
     TableEdit, TableModel, Tree, TreeModel, TreeNode, sort_rows,
@@ -83,12 +83,12 @@ fn date_text(day: u32) -> String {
 fn columns() -> Vec<Column> {
     vec![
         Column::new("name", "Name")
-            .width(240.0)
-            .range(90.0, 420.0)
+            .width(300.0)
+            .range(110.0, 460.0)
             .editable(true),
-        Column::new("kind", "Kind").width(120.0),
-        Column::new("size", "Size").width(110.0).numeric(),
-        Column::new("modified", "Modified").width(130.0),
+        Column::new("kind", "Kind").width(150.0),
+        Column::new("size", "Size").width(130.0).numeric(),
+        Column::new("modified", "Modified").width(180.0),
     ]
 }
 
@@ -361,14 +361,26 @@ fn table(s: &Kit, cx: &Cx) -> El<Kit> {
         &columns(),
         d.order.len(),
         move |pos| ids[pos] as u64,
-        move |s: &Kit, _: &Cx, pos, c| {
+        move |s: &Kit, cx: &Cx, pos, c| {
+            let t = cx.theme();
             let item = &s.data.items[order[pos]];
-            text(match c {
-                0 => item.name.clone(),
-                1 => item.kind.to_string(),
-                2 => size_text(item.size),
-                _ => date_text(item.day),
-            })
+            match c {
+                0 => text(item.name.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
+                    .color(t.colors.text_strong),
+                1 => text(item.kind.to_string())
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_body),
+                2 => text(size_text(item.size))
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(t.colors.text_muted),
+                _ => text(date_text(item.day))
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(t.colors.text_muted),
+            }
         },
         &d.table,
         |s: &Kit| &s.data.table,
@@ -380,7 +392,8 @@ fn table(s: &Kit, cx: &Cx) -> El<Kit> {
         let t = cx.theme();
         text_field("cell-edit")
             .value(&s.data.edit)
-            .font_size(t.text.md.size)
+            .focus_ring(weft::Color::TRANSPARENT)
+            .font_size(t.text.sm.size)
             .color(t.colors.text_strong)
             .on_change(|s: &mut Kit, _, v: &str| s.data.edit = v.to_string())
             .on_submit(|s: &mut Kit, a| {

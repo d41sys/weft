@@ -219,15 +219,16 @@ fn a_press_on_the_triangle_opens_an_item_and_a_press_on_the_row_chooses_it() {
     rt.pointer_down(row.x + 10.0, row.y + row.h / 2.0);
     rt.pointer_up(row.x + 10.0, row.y + row.h / 2.0);
     rt.frame();
-    assert!(rt.state().tree.is_expanded("src"), "the triangle opens it");
+    assert!(rt.state().tree.is_expanded("src"), "single click opens it");
     assert_eq!(rt.state().tree.active(), Some("src"));
+    assert!(rt.state().tree.selection().contains(&"src".to_string()));
     rt.pointer_down(row.x + 120.0, row.y + row.h / 2.0);
     rt.pointer_up(row.x + 120.0, row.y + row.h / 2.0);
     rt.frame();
     assert!(rt.state().tree.selection().contains(&"src".to_string()));
     assert!(
-        rt.state().tree.is_expanded("src"),
-        "a press on the row does not shut it"
+        !rt.state().tree.is_expanded("src"),
+        "a single press on the branch row toggles it shut"
     );
 }
 

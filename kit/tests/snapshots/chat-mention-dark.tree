@@ -73,7 +73,7 @@ generic @0,0,1100,1000
   generic @232,20,848,50
    heading @232,20,848,30 t="Chat"
    text @232,54,848,16 t="A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
-  generic @232,86,560,506
+  generic @232,86,560,502
    generic @232,86,560,400
     generic #chat-scroll @233,87,558,398 sc=0,0,0,4564
      list #chat-list @233,87,554.26,4962 ls=80,0,19
@@ -157,10 +157,13 @@ generic @0,0,1100,1000
        text @245,1167,530.26,16 t="Abel"
        text #body-19 @245,1183,530.26,18 t="Sure, I will attach the café report as well."
         text @743.38,1185,31.88,16 t="10:13"
-   group #composer @232,498,560,46 lb="Message"
-    textbox #composer:field @233,499,558,44 lb="Message" v="hi @Cabal Ops" ph="Message the team: @ mentions, / commands" sel=[13,13] caret=13 multi foc tab sc=0,0,0,0 end marks=[{"from":3,"kind":"mention","name":"Cabal Ops","payload":"cabal-ops","to":13}]
-   generic @232,556,560,36
-    button #chat-attach @232,556,108.05,36 lb="Attach a file" tab
-     text @249,566,74.05,16 t="Attach a file"
-    text #chat-readout @352.05,566,154.78,16 t="80 messages, 0 files sent"
+   group #composer @232,498,560,42 lb="Message"
+    generic @233,499,558,40
+     textbox #composer:field @239,507,508,26 lb="Message" v="hi @Cabal Ops" ph="Message the team: @ mentions, / commands" sel=[13,13] caret=13 multi foc tab sc=0,0,0,0 end marks=[{"from":3,"kind":"mention","name":"Cabal Ops","payload":"cabal-ops","to":13}]
+     button #composer:send @755,505,28,28 lb="Send" tab
+      image @762,512,14,14 deco
+   generic @232,552,560,36
+    button #chat-attach @232,552,108.05,36 lb="Attach a file" tab
+     text @249,562,74.05,16 t="Attach a file"
+    text #chat-readout @352.05,562,154.78,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"

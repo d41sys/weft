@@ -73,7 +73,7 @@ generic @0,0,1100,1000
   generic @232,20,848,50
    heading @232,20,848,30 t="Chat"
    text @232,54,848,16 t="A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
-  generic @232,86,560,506
+  generic @232,86,560,502
    generic @232,86,560,400
     generic #chat-scroll @233,87,558,398 sc=0,0,0,4564
      list #chat-list @233,87,554.26,4962 ls=80,0,19
@@ -157,25 +157,28 @@ generic @0,0,1100,1000
        text @245,1167,530.26,16 t="Abel"
        text #body-19 @245,1183,530.26,18 t="Sure, I will attach the café report as well."
         text @743.38,1185,31.88,16 t="10:13"
-   group #composer @232,498,560,46 lb="Message"
-    textbox #composer:field @233,499,558,44 lb="Message" v="hi @ab" ph="Message the team: @ mentions, / commands" sel=[6,6] caret=6 multi foc tab sc=0,0,0,0 end
-   generic @232,556,560,36
-    button #chat-attach @232,556,108.05,36 lb="Attach a file" tab
-     text @249,566,74.05,16 t="Attach a file"
-    text #chat-readout @352.05,566,154.78,16 t="80 messages, 0 files sent"
+   group #composer @232,498,560,42 lb="Message"
+    generic @233,499,558,40
+     textbox #composer:field @239,507,508,26 lb="Message" v="hi @ab" ph="Message the team: @ mentions, / commands" sel=[6,6] caret=6 multi foc tab sc=0,0,0,0 end
+     button #composer:send @755,505,28,28 lb="Send" tab
+      image @762,512,14,14 deco
+   generic @232,552,560,36
+    button #chat-attach @232,552,108.05,36 lb="Attach a file" tab
+     text @249,562,74.05,16 t="Attach a file"
+    text #chat-readout @352.05,562,154.78,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"
- listbox #composer:field:suggest:popup @293.6,529,300,104 lb="Suggestions" ovl side="bottom"
-  generic @293.6,529,300,104 sc=0,0,0,2
-   list #composer:field:suggest @298.6,534,290,96 ls=3,0,2
-    option #composer:field:suggest:0 @298.6,534,290,32 lb="Abel Tasman, Design" i=0
-     image @310.6,542,16,16 deco
-     text @334.6,542,192.06,16 lb="Abel Tasman" t="Abel Tasman"
-     text @534.67,542,41.94,16 t="Design"
-    option #composer:field:suggest:1 @298.6,566,290,32 lb="Cabal Ops, Bot" i=1
-     image @310.6,574,16,16 deco
-     text @334.6,574,213.28,16 lb="Cabal Ops" t="Cabal Ops"
-     text @555.89,574,20.72,16 t="Bot"
-    option #composer:field:suggest:2 @298.6,598,290,32 lb="Anna Brown, Design" i=2
-     image @310.6,606,16,16 deco
-     text @334.6,606,192.06,16 lb="Anna Brown" t="Anna Brown"
-     text @534.67,606,41.94,16 t="Design"
+ listbox #composer:field:suggest:popup @290.15,532,300,104 lb="Suggestions" ovl side="bottom"
+  generic @290.15,532,300,104 sc=0,0,0,2
+   list #composer:field:suggest @295.15,537,290,96 ls=3,0,2
+    option #composer:field:suggest:0 @295.15,537,290,32 lb="Abel Tasman, Design" i=0
+     image @307.15,545,16,16 deco
+     text @331.15,545,192.06,16 lb="Abel Tasman" t="Abel Tasman"
+     text @531.21,545,41.94,16 t="Design"
+    option #composer:field:suggest:1 @295.15,569,290,32 lb="Cabal Ops, Bot" i=1
+     image @307.15,577,16,16 deco
+     text @331.15,577,213.28,16 lb="Cabal Ops" t="Cabal Ops"
+     text @552.43,577,20.72,16 t="Bot"
+    option #composer:field:suggest:2 @295.15,601,290,32 lb="Anna Brown, Design" i=2
+     image @307.15,609,16,16 deco
+     text @331.15,609,192.06,16 lb="Anna Brown" t="Anna Brown"
+     text @531.21,609,41.94,16 t="Design"

@@ -359,20 +359,21 @@ impl<S: 'static> Composer<S> {
             }
         };
 
+        let focused = cx.focus_within(&key);
         let mut field = text_area(field_key.as_str())
             .label(self.label.clone())
             .value(&self.text)
             .marks(&self.marks)
             .plain()
+            .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
-            .pad_xy(t.spacing.s3, t.spacing.s2)
-            .font_size(t.text.md.size)
+            .pad_xy(t.spacing.s2, 5.0)
+            .font_size(t.text.sm.size)
             .color(c.text_strong)
             .min_rows(self.min_rows)
             .max_rows(self.max_rows)
             .submit_on_enter(true)
-            .disabled(self.disabled)
-            .trailing(send_btn);
+            .disabled(self.disabled);
         if let Some(p) = &self.placeholder {
             field = field.placeholder(p);
         }
@@ -417,14 +418,20 @@ impl<S: 'static> Composer<S> {
             .role(Role::Group)
             .label(self.label.clone())
             .fill(c.raised)
-            .border(1.0, c.line_strong)
+            .border(1.0, if focused { c.accent } else { c.line })
+            .hover_border(if focused { c.accent } else { c.line_strong })
             .radius(t.radii.large)
-            .gap(t.spacing.s1);
+            .clip();
         if !self.attachments.is_empty() {
             let mut chips = wrap_row()
                 .key(format!("{key}:attachments"))
-                .gap(t.spacing.s1)
-                .pad_xy(t.spacing.s2, t.spacing.s2);
+                .gap(t.spacing.s1 + 2.0)
+                .pad_edges(weft::Edges {
+                    top: t.spacing.s2,
+                    right: t.spacing.s3,
+                    bottom: 0.0,
+                    left: t.spacing.s3,
+                });
             for att in &self.attachments {
                 let remove: Action<S> = {
                     let (emit, id) = (emit.clone(), att.id.clone());
@@ -439,30 +446,53 @@ impl<S: 'static> Composer<S> {
                         .key(format!("{key}:att:{}", att.id))
                         .role(Role::Group)
                         .label(att.name.clone())
+                        .h(26.0)
                         .align(Align::Center)
-                        .gap(t.spacing.s1)
-                        .pad_xy(t.spacing.s2, 2.0)
+                        .gap(5.0)
+                        .pad_edges(weft::Edges {
+                            top: 0.0,
+                            right: 3.0,
+                            bottom: 0.0,
+                            left: 9.0,
+                        })
                         .fill(c.sunken)
                         .border(1.0, c.line)
                         .radius(t.radii.pill)
-                        .child(icon(Builtin::File).size(14.0).color(c.text_muted).el())
+                        .child(icon(Builtin::File).size(13.0).color(c.text_muted).el())
                         .child(
                             text(att.name.clone())
-                                .font_size(t.text.sm.size)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_body),
                         )
-                        .child(icon_button(
-                            t,
-                            format!("{key}:att:{}:remove", att.id),
-                            &format!("{} {}", self.remove_label, att.name),
-                            Builtin::Close,
-                            c.text_muted,
-                            remove,
-                        )),
+                        .child(
+                            icon_button(
+                                t,
+                                format!("{key}:att:{}:remove", att.id),
+                                &format!("{} {}", self.remove_label, att.name),
+                                Builtin::Close,
+                                c.text_muted,
+                                remove,
+                            )
+                            .size(20.0, 20.0)
+                            .radius(t.radii.pill),
+                        ),
                 );
             }
             shell = shell.child(chips);
         }
-        shell.child(field)
+        shell.child(
+            row()
+                .w_full()
+                .align(Align::End)
+                .gap(t.spacing.s2)
+                .pad_edges(weft::Edges {
+                    top: 6.0,
+                    right: 8.0,
+                    bottom: 6.0,
+                    left: 6.0,
+                })
+                .child(field)
+                .child(send_btn),
+        )
     }
 }
