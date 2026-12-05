@@ -1,6 +1,7 @@
 //! One function for each page of the gallery; each returns the body under the page's title.
 
 mod actions;
+mod ai_spatial;
 mod blocks;
 mod chat;
 mod controls;
@@ -20,6 +21,7 @@ mod systems;
 mod workspace;
 
 pub use actions::{actions, files};
+pub use ai_spatial::ai_spatial;
 pub use blocks::{blocks, blocks_overlays};
 pub use chat::{Msg, chat, conversation, open_find};
 pub use controls::controls;

@@ -37,7 +37,7 @@ macro_rules! scripts {
 
 scripts!(
     actions, blocks, controls, inputs, display, feedback, shell, studio, rune, workspace, pro,
-    patterns, systems, devtools, creative, chat, media, data
+    patterns, systems, devtools, creative, ai_spatial, chat, media, data
 );
 
 #[test]

@@ -23,8 +23,8 @@ use weft_kit::{
     KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel,
     NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel,
     SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
-    TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, TooltipModel, TransferModel,
-    UploadFile, ZoomPanModel,
+    TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel,
+    TransferModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -45,13 +45,14 @@ pub(crate) enum Page {
     Systems,
     DevTools,
     Creative,
+    AiSpatial,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 18] = [
+    pub(crate) const ALL: [Page; 19] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -67,6 +68,7 @@ impl Page {
         Page::Systems,
         Page::DevTools,
         Page::Creative,
+        Page::AiSpatial,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -89,6 +91,7 @@ impl Page {
             Page::Systems => "Systems & studio",
             Page::DevTools => "DevTools & data",
             Page::Creative => "Creative studio",
+            Page::AiSpatial => "AI & spatial",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -114,6 +117,7 @@ impl Page {
             Page::Systems => "systems",
             Page::DevTools => "devtools",
             Page::Creative => "creative",
+            Page::AiSpatial => "ai",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -166,6 +170,9 @@ impl Page {
             }
             Page::Creative => {
                 "Blender/After Effects cubic-Bézier CurveEditor, multi-stop GradientEditor color ramp, DiceUI directional AngleSlider, and ReUI freehand vector SignaturePad."
+            }
+            Page::AiSpatial => {
+                "Agentic ReasoningCard, ToolCallCard & SourceCitation, Ant Design X PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -422,6 +429,14 @@ pub(crate) struct Kit {
     pub cre_light_angle: f32,
     pub cre_sig: SignatureModel,
     pub cre_note: String,
+    // AI & spatial
+    pub ai_reason_open: bool,
+    pub ai_tool_status: ToolStatus,
+    pub ai_wave_pos: f32,
+    pub ai_compare: f32,
+    pub ai_gantt_sel: Option<String>,
+    pub ai_node_sel: Option<String>,
+    pub ai_note: String,
 }
 
 impl Kit {
@@ -691,6 +706,13 @@ impl Kit {
                 ],
             ]),
             cre_note: String::new(),
+            ai_reason_open: false,
+            ai_tool_status: ToolStatus::Pending,
+            ai_wave_pos: 0.42,
+            ai_compare: 0.48,
+            ai_gantt_sel: Some("g-kit".into()),
+            ai_node_sel: Some("lay".into()),
+            ai_note: String::new(),
         }
     }
 
@@ -732,7 +754,7 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
         .role(Role::ListItem)
         .label(page.name())
         .selected(selected)
-        .h(28.0)
+        .h(26.0)
         .pad_xy(t.spacing.s3, 0.0)
         .radius(t.radii.small)
         .fill(if selected {
@@ -1133,6 +1155,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Systems => pages::systems(s, cx),
         Page::DevTools => pages::devtools(s, cx),
         Page::Creative => pages::creative(s, cx),
+        Page::AiSpatial => pages::ai_spatial(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
