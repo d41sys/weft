@@ -170,12 +170,35 @@ impl<S: 'static> Checkbox<S> {
     }
 }
 
+/// Track & thumb size scale for [`Switch`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SwitchSize {
+    /// Compact 28 × 16 px switch.
+    Small,
+    /// Standard 36 × 20 px switch (default).
+    #[default]
+    Medium,
+    /// Prominent 44 × 24 px switch.
+    Large,
+}
+
+impl SwitchSize {
+    fn dims(self) -> (f32, f32, f32) {
+        match self {
+            SwitchSize::Small => (28.0, 16.0, 12.0),
+            SwitchSize::Medium => (36.0, 20.0, 16.0),
+            SwitchSize::Large => (44.0, 24.0, 20.0),
+        }
+    }
+}
+
 /// An on/off switch: a track that takes the accent and a knob that slides with a spring (a
 /// reduced-motion window moves it at once).
 pub struct Switch<S> {
     key: Key,
     label: String,
     on: bool,
+    size: SwitchSize,
     disabled: bool,
     hide_label: bool,
     on_change: Option<Handler<S, bool>>,
@@ -188,10 +211,17 @@ impl<S: 'static> Switch<S> {
             key: key.into(),
             label: label.into(),
             on: false,
+            size: SwitchSize::Medium,
             disabled: false,
             hide_label: false,
             on_change: None,
         }
+    }
+
+    /// Sets the track & thumb size (`Small`, `Medium`, or `Large`).
+    pub fn size(mut self, size: SwitchSize) -> Self {
+        self.size = size;
+        self
     }
 
     /// Sets whether the switch is on.
@@ -229,8 +259,9 @@ impl<S: 'static> Switch<S> {
         };
         let knob_fill = if self.on { c.on_accent } else { c.raised };
         let key = self.key.clone();
+        let (track_w, track_h, knob_d) = self.size.dims();
         let switch = row()
-            .size(36.0, 20.0)
+            .size(track_w, track_h)
             .shrink(0.0)
             .pad(2.0)
             .radius(t.radii.pill)
@@ -246,8 +277,8 @@ impl<S: 'static> Switch<S> {
             })
             .child(
                 el().key(format!("{key}:knob"))
-                    .size(16.0, 16.0)
-                    .radius(8.0)
+                    .size(knob_d, knob_d)
+                    .radius(knob_d * 0.5)
                     .fill(knob_fill)
                     .animate(switch_spring()),
             );
@@ -261,7 +292,7 @@ impl<S: 'static> Switch<S> {
             .radius(t.radii.pill)
             .child(switch);
         if self.hide_label {
-            r = r.w(36.0);
+            r = r.w(track_w);
         } else {
             r = r.child(
                 text(self.label)

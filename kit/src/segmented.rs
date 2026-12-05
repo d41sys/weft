@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Justify, Key, KeyEvent, Role, el, row, text};
+use weft::{Act, Align, Cx, El, Justify, Key, KeyEvent, Role, el, icon, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{Handler, held, hover, pressable, quick, slip_spring};
@@ -127,12 +127,17 @@ impl<S: 'static> Segmented<S> {
                 .animate(quick(t))
                 .align(Align::Center)
                 .justify(Justify::Center)
-                .child(
-                    text(choice.label.clone())
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(if on { c.text_strong } else { c.text_muted }),
-                );
+                .gap(6.0);
+            let ink = if on { c.text_strong } else { c.text_muted };
+            if let Some(g) = choice.icon {
+                seg = seg.child(icon(g).size(14.0).color(ink).el().shrink(0.0));
+            }
+            seg = seg.child(
+                text(choice.label.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
+                    .color(ink),
+            );
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
                 seg = seg.on_press_with(move |s, a| h(s, a, i));

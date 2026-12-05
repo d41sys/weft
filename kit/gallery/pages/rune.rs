@@ -4,9 +4,9 @@
 
 use weft::{Align, Builtin, Cx, El, Family, MenuItem, Role, col, el, icon, row, text, wrap_row};
 use weft_kit::{
-    ContextMenu, DateField, DateOrder, FileKind, InputSize, Link, LinkUnderline, LinkVariant,
-    Meter, NumberField, Radar, RadioCard, RadioCards, SearchBar, TextInput, Tone, Tooltip,
-    fuzzy_match,
+    Choice, ContextMenu, DateField, DateOrder, FileKind, InputSize, Knob, Link, LinkUnderline,
+    LinkVariant, Meter, NumberField, Radar, RadioCard, RadioCards, SearchBar, Segmented, Switch,
+    SwitchSize, TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip, fuzzy_match,
 };
 
 use super::readout;
@@ -361,6 +361,129 @@ pub fn rune(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
     );
 
+    // 4b. Studio Knobs, Switch sizes, Rich Segmented, TagInput & Timeline
+    let knobs_and_switches = panel(
+        "Knobs, Switch Sizes & Rich Segmented",
+        "Drag rotary knobs vertically, switch sizes (Small / Medium / Large), and icon segmented pill.",
+        col()
+            .w_full()
+            .gap(14.0)
+            .child(
+                row()
+                    .w_full()
+                    .justify(weft::Justify::SpaceAround)
+                    .child(
+                        Knob::new("rune-knob-gain", "Gain", s.rune_gain)
+                            .range(0.0, 100.0)
+                            .unit("%")
+                            .bind(&s.rune_gain_model, |k: &mut Kit| &mut k.rune_gain_model)
+                            .on_change(|k: &mut Kit, _, v| k.rune_gain = v)
+                            .build(cx),
+                    )
+                    .child(
+                        Knob::new("rune-knob-cut", "Cutoff", s.rune_cutoff)
+                            .range(80.0, 2000.0)
+                            .step(20.0)
+                            .unit(" Hz")
+                            .bind(&s.rune_cutoff_model, |k: &mut Kit| &mut k.rune_cutoff_model)
+                            .on_change(|k: &mut Kit, _, v| k.rune_cutoff = v)
+                            .build(cx),
+                    )
+                    .child(
+                        Knob::new("rune-knob-mix", "Mix", s.rune_mix)
+                            .range(0.0, 100.0)
+                            .unit("%")
+                            .bind(&s.rune_mix_model, |k: &mut Kit| &mut k.rune_mix_model)
+                            .on_change(|k: &mut Kit, _, v| k.rune_mix = v)
+                            .build(cx),
+                    ),
+            )
+            .child(
+                Segmented::new(
+                    "rune-rich-seg",
+                    "Canvas view",
+                    [
+                        Choice::new("Design").icon(Builtin::Blocks),
+                        Choice::new("Code").icon(Builtin::CodeXml),
+                        Choice::new("Preview").icon(Builtin::Eye),
+                    ],
+                )
+                .selected(Some(s.rune_rich_seg))
+                .on_select(|k: &mut Kit, _, i| k.rune_rich_seg = i)
+                .build(cx),
+            )
+            .child(
+                wrap_row()
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(16.0)
+                    .child(
+                        Switch::new("rune-sw-sm", "Small")
+                            .size(SwitchSize::Small)
+                            .on(s.rune_sw_sizes[0])
+                            .on_change(|k: &mut Kit, _, v| k.rune_sw_sizes[0] = v)
+                            .build(cx),
+                    )
+                    .child(
+                        Switch::new("rune-sw-md", "Medium")
+                            .size(SwitchSize::Medium)
+                            .on(s.rune_sw_sizes[1])
+                            .on_change(|k: &mut Kit, _, v| k.rune_sw_sizes[1] = v)
+                            .build(cx),
+                    )
+                    .child(
+                        Switch::new("rune-sw-lg", "Large")
+                            .size(SwitchSize::Large)
+                            .on(s.rune_sw_sizes[2])
+                            .on_change(|k: &mut Kit, _, v| k.rune_sw_sizes[2] = v)
+                            .build(cx),
+                    ),
+            ),
+    );
+
+    let tags_and_timeline = panel(
+        "TagInput & Timeline",
+        "Type a tag and press Enter/comma (Backspace removes); vertical activity timeline.",
+        col()
+            .w_full()
+            .gap(14.0)
+            .child(
+                TagInput::new("rune-tags", "Project tags", &s.rune_tags, &s.rune_tag_draft)
+                    .placeholder("Add tag…")
+                    .on_draft(|k: &mut Kit, _, d| k.rune_tag_draft = d)
+                    .on_add(|k: &mut Kit, _, tag| {
+                        if !k.rune_tags.contains(&tag) {
+                            k.rune_tags.push(tag);
+                        }
+                    })
+                    .on_remove(|k: &mut Kit, _, idx| {
+                        if idx < k.rune_tags.len() {
+                            k.rune_tags.remove(idx);
+                        }
+                    })
+                    .build(cx),
+            )
+            .child(
+                Timeline::new([
+                    TimelineItem::new("Metal 120 Hz pipeline verified")
+                        .detail("2.39 ms p99 across 6,000 markdown rows")
+                        .time("just now")
+                        .tone(Tone::Success)
+                        .icon(Builtin::CircleCheck),
+                    TimelineItem::new("Rune parity kit landed")
+                        .detail("Knobs, NumberField, DateField, SearchBar, RadioCards")
+                        .time("5m ago")
+                        .tone(Tone::Accent)
+                        .icon(Builtin::Rocket),
+                    TimelineItem::new("Zero-unsafe workspace check")
+                        .detail("151 release crates, 0 [patch.crates-io]")
+                        .time("1h ago")
+                        .tone(Tone::Neutral),
+                ])
+                .build(cx),
+            ),
+    );
+
     // 5. SearchBar + Live Fuzzy-Filtered Solar Icons (72 icons) + FileKind catalog
     let mut matched_icons: Vec<(i32, Builtin)> = Builtin::ALL
         .iter()
@@ -537,6 +660,13 @@ pub fn rune(s: &Kit, cx: &Cx) -> El<Kit> {
                 .gap(t.spacing.s4)
                 .child(radar_and_meters)
                 .child(links_and_ctx),
+        )
+        .child(
+            row()
+                .w_full()
+                .gap(t.spacing.s4)
+                .child(knobs_and_switches)
+                .child(tags_and_timeline),
         )
         .child(catalog)
 }

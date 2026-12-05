@@ -16,9 +16,10 @@ use weft::{
 };
 use weft_kit::{
     Check, ComboModel, CommandModel, ComposerModel, ContextMenuModel, DatePickerModel,
-    DateTimeValue, DateValue, Edge, HoverModel, Hsv, InputOtpModel, NumberFieldModel, NumberModel,
-    RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel,
-    Swatch, SwatchPicker, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel, ZoomPanModel,
+    DateTimeValue, DateValue, Edge, HoverModel, Hsv, InputOtpModel, KnobModel, NumberFieldModel,
+    NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel,
+    SplitModel, Swatch, SwatchPicker, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel,
+    ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -299,6 +300,16 @@ pub(crate) struct Kit {
     pub rune_icon_query: String,
     pub rune_icon_case: bool,
     pub rune_icon_idx: usize,
+    pub rune_gain: f64,
+    pub rune_gain_model: KnobModel,
+    pub rune_cutoff: f64,
+    pub rune_cutoff_model: KnobModel,
+    pub rune_mix: f64,
+    pub rune_mix_model: KnobModel,
+    pub rune_rich_seg: usize,
+    pub rune_sw_sizes: [bool; 3],
+    pub rune_tags: Vec<String>,
+    pub rune_tag_draft: String,
 }
 
 impl Kit {
@@ -444,6 +455,16 @@ impl Kit {
             rune_icon_query: String::new(),
             rune_icon_case: false,
             rune_icon_idx: 0,
+            rune_gain: 72.0,
+            rune_gain_model: KnobModel::new(),
+            rune_cutoff: 640.0,
+            rune_cutoff_model: KnobModel::new(),
+            rune_mix: 35.0,
+            rune_mix_model: KnobModel::new(),
+            rune_rich_seg: 0,
+            rune_sw_sizes: [true, true, false],
+            rune_tags: vec!["metal".into(), "120hz".into(), "zero-unsafe".into()],
+            rune_tag_draft: String::new(),
         }
     }
 

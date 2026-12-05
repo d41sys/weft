@@ -1,6 +1,6 @@
 //! What a group of choices shares: a choice, a tone, and the keys that walk a group.
 
-use weft::KeyEvent;
+use weft::{Builtin, KeyEvent};
 
 /// How serious a notice, a badge or a status is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -24,6 +24,8 @@ pub enum Tone {
 pub struct Choice {
     /// Visible and accessible label for this choice.
     pub label: String,
+    /// Optional leading Solar icon (rendered by controls like [`Segmented`](crate::Segmented)).
+    pub icon: Option<Builtin>,
     /// Whether this choice cannot be selected.
     pub disabled: bool,
 }
@@ -33,8 +35,15 @@ impl Choice {
     pub fn new(label: impl Into<String>) -> Choice {
         Choice {
             label: label.into(),
+            icon: None,
             disabled: false,
         }
+    }
+
+    /// Sets an optional leading Solar icon for rich segmented controls.
+    pub fn icon(mut self, glyph: Builtin) -> Choice {
+        self.icon = Some(glyph);
+        self
     }
 
     /// Marks the choice disabled when `true`.
