@@ -402,13 +402,12 @@ fn menu_panel(cx: &Cx, prefix: &str, items: Vec<RawMenuItem>, close: &Handler) -
         if let Some(badge) = item.badge {
             row = row.child(
                 text(badge)
-                    .pad_xy(6.0, 1.0)
+                    .pad_xy(6.0, 2.0)
                     .radius(t.radii.pill)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(t.colors.text_muted)
-                    .fill(t.colors.sunken)
-                    .border(1.0, t.colors.line),
+                    .fill(t.colors.sunken),
             );
         }
         if let Some(chord) = item.shortcut {

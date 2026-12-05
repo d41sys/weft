@@ -8,7 +8,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{Action, held, hover, pressable, quick, slip_spring, tone_color, tone_tint};
 
 /// A step-by-step guided onboarding coachmark card.
 pub struct TeachingBubble<S> {
@@ -104,16 +104,15 @@ impl<S: 'static> TeachingBubble<S> {
             .unwrap_or_else(|| if is_last { "Done" } else { "Next" }.to_string());
         let tone_col = tone_color(t, self.tone);
 
-        let mut header = row().w_full().align(Align::Center).gap(8.0);
+        let mut header = row().w_full().align(Align::Center).gap(10.0);
         if let Some(g) = self.icon {
             header = header.child(
-                el().size(26.0, 26.0)
+                el().size(28.0, 28.0)
                     .shrink(0.0)
                     .radius(t.radii.small)
                     .fill(tone_tint(t, self.tone))
-                    .border(1.0, tone_col.with_alpha(0.35))
                     .center()
-                    .child(icon(g).size(14.0).color(tone_col).el()),
+                    .child(icon(g).size(15.0).color(tone_col).el()),
             );
         }
         header = header.child(
@@ -145,9 +144,11 @@ impl<S: 'static> TeachingBubble<S> {
         for i in 0..self.total_steps {
             let active = i == self.step;
             dots = dots.child(
-                el().size(if active { 16.0 } else { 6.0 }, 6.0)
+                el().key(format!("{key_str}:dot:{i}"))
+                    .size(if active { 16.0 } else { 6.0 }, 6.0)
                     .radius(3.0)
-                    .fill(if active { c.accent } else { c.line_strong }),
+                    .fill(if active { c.accent } else { c.line_strong })
+                    .animate(slip_spring()),
             );
         }
 

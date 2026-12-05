@@ -291,16 +291,16 @@ impl<S: 'static> TextInput<S> {
                 el().key(format!("{}:clear", self.key))
                     .role(Role::Button)
                     .label("Clear")
-                    .size(20.0, 20.0)
+                    .size(24.0, 24.0)
                     .shrink(0.0)
                     .center()
-                    .radius(10.0)
+                    .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.90)
+                    .pressed_scale(0.92)
                     .animate(snappy(t))
-                    .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
+                    .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
                     .on_press_with(move |s, a| {
                         if let Some(ref f) = on_change {
                             f(s, a, String::new());
@@ -382,12 +382,12 @@ impl<S: 'static> TextInput<S> {
         }
 
         if let Some(glyph) = self.trailing {
+            let tint = if self.invalid { c.danger } else { c.text_muted };
             shell = shell.child(
-                icon(glyph)
-                    .size(self.size.icon_size())
-                    .color(c.text_muted)
-                    .el()
-                    .shrink(0.0),
+                el().size(24.0, 24.0)
+                    .shrink(0.0)
+                    .center()
+                    .child(icon(glyph).size(self.size.icon_size()).color(tint).el()),
             );
         }
 

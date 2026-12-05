@@ -620,7 +620,12 @@ impl<S: 'static> DateField<S> {
             .shrink(0.0)
             .align(Align::Center)
             .gap(2.0)
-            .pad_xy(10.0, 0.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: 8.0,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .fill(if self.disabled { c.sunken } else { c.raised })
             .border(1.0, if focused { c.accent } else { c.line })
             .radius(t.radii.medium)
@@ -664,8 +669,8 @@ impl<S: 'static> DateField<S> {
                 .label(name)
                 .value_text(digits.clone())
                 .h(24.0)
-                .pad_xy(5.0, 0.0)
-                .align(Align::Center)
+                .pad_xy(6.0, 0.0)
+                .center()
                 .radius(t.radii.small)
                 .fill(if seg_focused {
                     selected_fill(t)
@@ -681,7 +686,7 @@ impl<S: 'static> DateField<S> {
                 .animate(quick(t))
                 .child(
                     text(digits)
-                        .font_size(t.text.md.size)
+                        .font_size(t.text.sm.size)
                         .family(Family::Mono)
                         .weight(if seg_focused {
                             t.text.weight.medium

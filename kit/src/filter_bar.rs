@@ -98,11 +98,16 @@ impl<S: 'static> FilterBar<S> {
                 .h(30.0)
                 .shrink(0.0)
                 .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(10.0, 0.0)
+                .gap(7.0)
+                .pad_edges(weft::Edges {
+                    top: 0.0,
+                    right: if active { 5.0 } else { 10.0 },
+                    bottom: 0.0,
+                    left: 10.0,
+                })
                 .radius(t.radii.medium)
-                .fill(if active { selected_fill(t) } else { c.raised })
-                .hover_fill(if active { selected_fill(t) } else { hover(t) })
+                .fill(c.raised)
+                .hover_fill(hover(t))
                 .pressed_fill(held(t))
                 .pressed_scale(0.97)
                 .border(1.0, if active { c.line_strong } else { c.line })
@@ -128,7 +133,7 @@ impl<S: 'static> FilterBar<S> {
             );
 
             if active {
-                pill = pill.child(el().w(1.0).h(12.0).fill(c.line_strong));
+                pill = pill.child(el().w(1.0).h(14.0).fill(c.line));
                 let summary = if facet.selected.len() <= 2 {
                     facet.selected.join(", ")
                 } else {
@@ -136,9 +141,11 @@ impl<S: 'static> FilterBar<S> {
                 };
                 pill = pill.child(
                     row()
-                        .pad_xy(6.0, 2.0)
+                        .h(20.0)
+                        .pad_xy(7.0, 0.0)
+                        .center()
                         .radius(t.radii.small)
-                        .fill(c.raised)
+                        .fill(selected_fill(t))
                         .child(
                             text(summary)
                                 .font_size(11.0)

@@ -251,12 +251,12 @@ impl<S: 'static> Command<S> {
 
         let on_select = self.on_select.clone();
         let nav_ids = visible_ids.clone();
-        let focused = cx.focus_within(self.key.as_str());
         let search_input = text_field(format!("{}:search", self.key))
             .label("Command search")
             .placeholder(&self.placeholder)
             .value(&self.model.query)
             .focus_ring(weft::Color::TRANSPARENT)
+            .pad_xy(2.0, 0.0)
             .grow(1.0)
             .h_full()
             .min_w(0.0)
@@ -389,8 +389,19 @@ impl<S: 'static> Command<S> {
             .role(Role::Group)
             .label("Command menu")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
+            .fill(if t.scheme.is_dark() {
+                c.overlay
+            } else {
+                c.raised
+            })
+            .border(
+                1.0,
+                if t.scheme.is_dark() {
+                    c.line_strong
+                } else {
+                    c.line
+                },
+            )
             .radius(t.radii.large)
             .clip()
             .child(header)
