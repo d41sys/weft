@@ -436,6 +436,8 @@ impl<S: 'static> Tabs<S> {
                 m.open = !m.open;
             })
             .build(cx)
+            .size(28.0, 26.0)
+            .pad_edges(weft::Edges::all(0.0))
             .has_popup(Popup::Menu)
             .expanded(self.model.open);
             if self.model.open {
@@ -460,7 +462,17 @@ impl<S: 'static> Tabs<S> {
                     .collect();
                 button = button.child(menu(cx, list, more, items, move |s| get(s).open = false));
             }
-            bar = bar.child(button);
+            bar = bar.child(
+                col()
+                    .shrink(0.0)
+                    .pad_edges(weft::Edges {
+                        top: 0.0,
+                        right: 0.0,
+                        bottom: 4.0,
+                        left: 0.0,
+                    })
+                    .child(button),
+            );
         }
         col().gap(0.0).child(bar).child(el().h(1.0).fill(c.line))
     }

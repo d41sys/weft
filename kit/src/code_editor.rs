@@ -260,6 +260,7 @@ impl<S: 'static> CodeEditor<S> {
                 .family(Family::Mono)
                 .font_size(t.text.sm.size)
                 .color(c.text_strong)
+                .focus_ring(weft::Color::TRANSPARENT)
                 .min_h(self.min_height)
                 .grow(1.0)
                 .pad(t.spacing.s2 + 2.0)
@@ -274,13 +275,14 @@ impl<S: 'static> CodeEditor<S> {
         }
         content = content.child(editor_body);
 
+        let focused = cx.focus_within(self.key.as_str());
         col()
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .w_full()
             .fill(c.raised)
-            .border(1.0, c.line)
+            .border(1.0, if focused { c.accent } else { c.line })
             .radius(t.radii.medium)
             .clip()
             .child(header)

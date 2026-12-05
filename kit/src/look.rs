@@ -102,17 +102,6 @@ pub(crate) fn gentle(t: &Theme) -> Motion {
     t.motion.spring_gentle.into()
 }
 
-/// Opaque or translucent tone tint respecting the system's reduced-transparency preference.
-pub(crate) fn tone_tint_for(cx: &Cx, tone: Tone) -> Color {
-    let t = cx.theme();
-    let tint = tone_tint(t, tone);
-    if cx.reduce_transparency() {
-        t.colors.page.mix(tint.with_alpha(1.0), tint.a)
-    } else {
-        tint
-    }
-}
-
 /// Dialog/sheet scrim respecting the system's reduced-transparency preference.
 pub(crate) fn scrim_for(cx: &Cx) -> Color {
     let t = cx.theme();

@@ -182,6 +182,7 @@ generic @0,0,1100,1200
         text @261,696,156,18 t="Pane A"
        splitter #split:divider @429,684,8,160 lb="Resize the panes" tab
         generic @432.5,684,1,160
+        generic @431.5,752,3,24
        generic #pane-b @437,684,334,160
         text @449,696,310,18 t="Pane B"
     generic @804,637,270,394

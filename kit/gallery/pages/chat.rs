@@ -85,13 +85,14 @@ fn find_status_words(status: &Option<FindStatus>) -> String {
 fn find_bar(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
+    let focused = cx.focus_within("chat-findbar");
     row()
         .key("chat-findbar")
         .align(Align::Center)
         .gap(t.spacing.s2)
         .pad(t.spacing.s2)
         .fill(c.raised)
-        .border(1.0, c.line)
+        .border(1.0, if focused { c.accent } else { c.line })
         .radius(t.radii.medium)
         .child(
             text_field("chat-find")
@@ -103,6 +104,7 @@ fn find_bar(s: &Kit, cx: &Cx) -> El<Kit> {
                 .font_size(t.text.md.size)
                 .color(c.text_strong)
                 .fill(c.sunken)
+                .focus_ring(weft::Color::TRANSPARENT)
                 .radius(t.radii.small)
                 .on_change(|s: &mut Kit, a, q: &str| {
                     s.find_query = q.to_string();

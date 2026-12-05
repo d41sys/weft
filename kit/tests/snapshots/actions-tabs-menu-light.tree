@@ -184,7 +184,7 @@ generic @0,0,1100,1120 hov
      generic @535,613,522,63
       generic @535,613,522,35
        generic @535,613,522,34
-        tablist #files @535,613,486,34 lb="Open files" sc=0,0,85.93,0 end
+        tablist #files @535,613,490,34 lb="Open files" sc=0,0,81.93,0 end
          tab #files:readme @535,613,83.07,34 lb="README" tab
           generic @535,617,83.07,24
            generic @543,626.5,5,5
@@ -219,8 +219,9 @@ generic @0,0,1100,1120 hov
            button #files:select:close @1082.93,620,18,18 lb="Close select.rs"
             image @1086.43,623.5,11,11 deco
           generic @1013.33,645,93.6,2
-        button #files:more @1025,614,32,32 lb="All files" tab
-         image @1034,623,14,14 deco
+        generic @1029,615,28,30
+         button #files:more @1029,615,28,26 lb="All files" tab
+          image @1036,621,14,14 deco
        generic @535,647,522,1
       text #files-readout @535,660,522,16 t="Open: runtime.rs · 6 tabs"
     generic @232,710,556,364
@@ -265,23 +266,23 @@ generic @0,0,1100,1120 hov
         generic @274,1538.23,472,42
          text @286,1550.23,68.03,18 t="Project 12"
  group #toasts @1084,1104,0,0 lb="Notifications"
- menu #files:menu @932,650,160,178 ovl side="bottom"
-  generic @932,650,160,178
-   menuitem #files:menu:0 @937,655,150,28 lb="README" ck=false foc tab
-    generic @947,661,16,16
-    text @971,661,106,16 t="README"
-   menuitem #files:menu:1 @937,683,150,28 lb="main.rs" ck=false tab
-    generic @947,689,16,16
-    text @971,689,106,16 t="main.rs"
-   menuitem #files:menu:2 @937,711,150,28 lb="runtime.rs" ck tab
-    image @947,717,16,16 deco
-    text @971,717,106,16 t="runtime.rs"
-   menuitem #files:menu:3 @937,739,150,28 lb="overlay.rs" ck=false tab
-    generic @947,745,16,16
-    text @971,745,106,16 t="overlay.rs"
-   menuitem #files:menu:4 @937,767,150,28 lb="popup.rs" ck=false tab
-    generic @947,773,16,16
-    text @971,773,106,16 t="popup.rs"
-   menuitem #files:menu:5 @937,795,150,28 lb="select.rs" ck=false tab
-    generic @947,801,16,16
-    text @971,801,106,16 t="select.rs"
+ menu #files:menu @932,645,160,178 ovl side="bottom"
+  generic @932,645,160,178
+   menuitem #files:menu:0 @937,650,150,28 lb="README" ck=false foc tab
+    generic @947,656,16,16
+    text @971,656,106,16 t="README"
+   menuitem #files:menu:1 @937,678,150,28 lb="main.rs" ck=false tab
+    generic @947,684,16,16
+    text @971,684,106,16 t="main.rs"
+   menuitem #files:menu:2 @937,706,150,28 lb="runtime.rs" ck tab
+    image @947,712,16,16 deco
+    text @971,712,106,16 t="runtime.rs"
+   menuitem #files:menu:3 @937,734,150,28 lb="overlay.rs" ck=false tab
+    generic @947,740,16,16
+    text @971,740,106,16 t="overlay.rs"
+   menuitem #files:menu:4 @937,762,150,28 lb="popup.rs" ck=false tab
+    generic @947,768,16,16
+    text @971,768,106,16 t="popup.rs"
+   menuitem #files:menu:5 @937,790,150,28 lb="select.rs" ck=false tab
+    generic @947,796,16,16
+    text @971,796,106,16 t="select.rs"

@@ -210,7 +210,7 @@ generic @0,0,1100,1120
      generic @535,613,522,63
       generic @535,613,522,35
        generic @535,613,522,34
-        tablist #files @535,613,486,34 lb="Open files" sc=0,0,258.97,0 end
+        tablist #files @535,613,490,34 lb="Open files" sc=0,0,254.97,0 end
          tab #files:readme @535,613,83.07,34 lb="README" tab
           generic @535,617,83.07,24
            generic @543,626.5,5,5
@@ -257,8 +257,9 @@ generic @0,0,1100,1120
            button #files:select:close @1255.97,620,18,18 lb="Close select.rs"
             image @1259.47,623.5,11,11 deco
           generic @1186.37,645,93.6,2
-        button #files:more @1025,614,32,32 lb="All files" tab
-         image @1034,623,14,14 deco
+        generic @1029,615,28,30
+         button #files:more @1029,615,28,26 lb="All files" tab
+          image @1036,621,14,14 deco
        generic @535,647,522,1
       text #files-readout @535,660,522,16 t="Open: lib.rs · 8 tabs"
     generic @232,710,556,364

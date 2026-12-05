@@ -277,7 +277,17 @@ impl<S: 'static> Textarea<S> {
         let over = self.max_chars.is_some_and(|m| used > m);
         let invalid = self.invalid || over;
 
-        let mut area = text_area(format!("{}:area", self.key))
+        let area_key = format!("{}:area", self.key);
+        let focused = !self.disabled && cx.is_focused(&area_key);
+        let border = if invalid {
+            c.danger
+        } else if focused {
+            c.accent
+        } else {
+            c.line
+        };
+
+        let mut area = text_area(area_key)
             .label(self.label)
             .value(&self.value)
             .invalid(invalid)
@@ -286,8 +296,15 @@ impl<S: 'static> Textarea<S> {
             .min_h(self.min_height)
             .pad_xy(t.spacing.s3, t.spacing.s2)
             .fill(c.raised)
-            .border(1.0, if invalid { c.danger } else { c.line })
-            .hover_border(if invalid { c.danger } else { c.line_strong })
+            .border(1.0, border)
+            .hover_border(if invalid {
+                c.danger
+            } else if focused {
+                c.accent
+            } else {
+                c.line_strong
+            })
+            .focus_ring(weft::Color::TRANSPARENT)
             .radius(t.radii.medium)
             .font_size(t.text.sm.size)
             .color(c.text_strong)

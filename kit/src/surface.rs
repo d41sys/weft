@@ -2,12 +2,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, icon, row, text};
+use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Role, col, icon, row, text};
 
 use crate::choice::Tone;
-use crate::look::{
-    Action, held, hover, icon_button, pressable, text_button, tone_color, tone_ink, tone_tint_for,
-};
+use crate::look::{Action, held, hover, icon_button, pressable, text_button, tone_color, tone_ink};
 
 /// A card: a raised surface with an edge and room inside. Given a press it is a button as a
 /// whole (a hover, a press and a ring show it), named `label`.
@@ -158,9 +156,15 @@ impl<S: 'static> Banner<S> {
     /// Builds the banner element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
+        let c = &t.colors;
         let key = self.key.as_str().to_string();
-        let ink = tone_ink(t, self.tone);
-        let mark = tone_mark(self.tone, ink, t.colors.on_accent);
+        let monochrome_accent = self.tone == Tone::Accent && c.accent == c.text_strong;
+        let ink = if monochrome_accent {
+            c.text_strong
+        } else {
+            tone_ink(t, self.tone)
+        };
+        let mark = tone_mark(self.tone, ink, c.on_accent);
         let has_title = self.title.is_some();
         let mut words = col().grow(1.0).gap(2.0);
         if let Some(title) = self.title {
@@ -168,60 +172,64 @@ impl<S: 'static> Banner<S> {
                 text(title)
                     .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
-                    .color(t.colors.text_strong),
+                    .color(c.text_strong),
             );
         }
         words = words.child(
             text(self.message)
                 .font_size(t.text.sm.size)
-                .color(if has_title {
-                    t.colors.text_muted
-                } else {
-                    t.colors.text_body
-                }),
+                .color(if has_title { c.text_muted } else { c.text_body }),
         );
         let mark_slot = row()
             .h(t.text.sm.line)
             .align(Align::Center)
             .shrink(0.0)
             .child(mark);
+        let (bg, border) = if self.tone == Tone::Neutral || monochrome_accent {
+            (c.raised, c.line)
+        } else {
+            let base = tone_color(t, self.tone);
+            let alpha = if t.scheme.is_dark() { 0.08 } else { 0.06 };
+            let fill = if cx.reduce_transparency() {
+                c.page.mix(base, alpha)
+            } else {
+                base.with_alpha(alpha)
+            };
+            (
+                fill,
+                base.with_alpha(if t.scheme.is_dark() { 0.24 } else { 0.20 }),
+            )
+        };
         let mut b = row()
             .key(key.clone())
             .role(match self.tone {
                 Tone::Warning | Tone::Danger => Role::Alert,
                 _ => Role::Status,
             })
-            .align(if has_title {
-                Align::Start
-            } else {
-                Align::Center
-            })
+            .align(Align::Center)
             .gap(t.spacing.s3)
             .pad_xy(t.spacing.s4, t.spacing.s3)
             .radius(t.radii.medium)
-            .fill(tone_tint_for(cx, self.tone))
-            .border(
-                1.0,
-                if self.tone == Tone::Neutral {
-                    t.colors.line
-                } else {
-                    tone_color(t, self.tone).with_alpha(0.32)
-                },
-            )
+            .fill(bg)
+            .border(1.0, border)
             .child(mark_slot)
             .child(words);
-        if let Some((label, f)) = self.action {
-            b = b.child(text_button(t, format!("{key}:action"), &label, ink, f));
-        }
-        if let Some((label, f)) = self.dismiss {
-            b = b.child(icon_button(
-                t,
-                format!("{key}:dismiss"),
-                &label,
-                Builtin::Close,
-                t.colors.text_muted,
-                f,
-            ));
+        if self.action.is_some() || self.dismiss.is_some() {
+            let mut trailing = row().align(Align::Center).gap(t.spacing.s1).shrink(0.0);
+            if let Some((label, f)) = self.action {
+                trailing = trailing.child(text_button(t, format!("{key}:action"), &label, ink, f));
+            }
+            if let Some((label, f)) = self.dismiss {
+                trailing = trailing.child(icon_button(
+                    t,
+                    format!("{key}:dismiss"),
+                    &label,
+                    Builtin::Close,
+                    c.text_muted,
+                    f,
+                ));
+            }
+            b = b.child(trailing);
         }
         b
     }

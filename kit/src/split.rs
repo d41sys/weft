@@ -158,10 +158,13 @@ impl<S: 'static> Split<S> {
             self.second.grow(1.0).shrink(0.0).min_w(self.min_second)
         };
 
+        let divider_key = format!("{key}:divider");
         let held = m.is_dragging();
-        let line = if held { c.accent } else { c.line };
+        let focused = cx.is_focused(&divider_key);
+        let active = held || focused;
+        let line = if active { c.accent } else { c.line };
         let mut bar = el()
-            .key(format!("{key}:divider"))
+            .key(divider_key)
             .role(Role::Splitter)
             .label(self.label)
             .range(
@@ -173,22 +176,30 @@ impl<S: 'static> Split<S> {
             .vertical(!stacked)
             .shrink(0.0)
             .focusable()
-            .focus_ring(c.focus_ring)
+            .focus_ring(weft::Color::TRANSPARENT)
+            .center()
             .cursor(if stacked {
                 Cursor::ResizeY
             } else {
                 Cursor::ResizeX
             })
-            .hover_fill(c.accent.with_alpha(0.12))
             .animate(crate::look::quick(t));
         bar = if stacked { bar.h(8.0) } else { bar.w(8.0) };
-        // The line in the middle of the hit area.
+        // Clean 1px hairline in the middle of the transparent hit area, plus a subtle centered grip pill.
         let rule = if stacked {
             el().absolute().left(0.0).right(0.0).top(3.5).h(1.0)
         } else {
             el().absolute().top(0.0).bottom(0.0).left(3.5).w(1.0)
         };
-        bar = bar.child(rule.fill(line));
+        let grip = if stacked {
+            el().w(24.0).h(3.0).radius(1.5)
+        } else {
+            el().w(3.0).h(24.0).radius(1.5)
+        }
+        .fill(if active { c.accent } else { c.line_strong })
+        .hover_fill(c.accent)
+        .animate(crate::look::quick(t));
+        bar = bar.child(rule.fill(line)).child(grip);
         if let Some(get) = self.get {
             bar = bar
                 .on_drag_with(move |s, _, ev| {

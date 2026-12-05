@@ -129,7 +129,8 @@ pub fn controls(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let short = !s.name.is_empty() && s.name.trim().chars().count() < 3;
     let name = input(
-        t,
+        cx,
+        "name",
         text_field("name")
             .value(&s.name)
             .placeholder("Your name")

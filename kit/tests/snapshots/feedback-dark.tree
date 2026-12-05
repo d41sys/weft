@@ -95,8 +95,8 @@ generic @0,0,1100,1000
      generic @277,100,786,16
       text @277,100,786,16 t="Your storage is almost full."
     alert #banner-danger @232,138,848,60
-     generic @249,151,16,18
-      image @249,152,16,16 deco
+     generic @249,159,16,18
+      image @249,160,16,16 deco
      generic @277,151,786,34
       text @277,151,786,16 t="Offline"
       text @277,169,786,16 t="The connection was lost. Changes are kept here."
