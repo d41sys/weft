@@ -4,10 +4,10 @@
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Act, Align, Builtin, Cx, El, Key, Live, Role, col, row, text};
+use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Live, Role, col, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, icon_button, text_button, tone_ink};
+use crate::look::{Action, icon_button, text_button, tone_color, tone_ink};
 use crate::surface::tone_mark;
 
 /// How often a stack with a toast to time looks at the clock, in seconds.
@@ -295,19 +295,50 @@ impl<S: 'static> ToastStack<S> {
         }
         for (id, toast) in self.shown {
             let ink = tone_ink(t, toast.tone);
+            let tone_col = tone_color(t, toast.tone);
+            let dark = t.scheme.is_dark();
+            let (card_fill, card_border) = match toast.tone {
+                Tone::Neutral => (if dark { c.overlay } else { c.raised }, c.line_strong),
+                Tone::Accent => (
+                    c.raised.mix(c.accent, if dark { 0.15 } else { 0.08 }),
+                    c.accent.with_alpha(if dark { 0.42 } else { 0.30 }),
+                ),
+                Tone::Success => (
+                    c.raised.mix(c.success, if dark { 0.17 } else { 0.10 }),
+                    c.success.with_alpha(if dark { 0.48 } else { 0.36 }),
+                ),
+                Tone::Warning => (
+                    c.raised.mix(c.warning, if dark { 0.17 } else { 0.11 }),
+                    c.warning.with_alpha(if dark { 0.48 } else { 0.38 }),
+                ),
+                Tone::Danger => (
+                    c.raised.mix(c.danger, if dark { 0.17 } else { 0.10 }),
+                    c.danger.with_alpha(if dark { 0.48 } else { 0.36 }),
+                ),
+            };
+            let msg_color = if toast.tone == Tone::Neutral {
+                c.text_muted
+            } else {
+                c.text_body
+            };
+            let action_color = if toast.tone == Tone::Neutral {
+                c.accent
+            } else {
+                tone_col
+            };
             let mut words = col().grow(1.0).gap(2.0);
             if let Some(title) = toast.title {
                 words = words.child(
                     text(title)
                         .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
+                        .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 );
             }
             words = words.child(
                 text(toast.message)
                     .font_size(t.text.sm.size)
-                    .color(c.text_muted),
+                    .color(msg_color),
             );
             let mut item = row()
                 .key(format!("{key}:{id}"))
@@ -319,22 +350,19 @@ impl<S: 'static> ToastStack<S> {
                 .align(Align::Center)
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s4, t.spacing.s3 + 2.0)
-                .fill(c.raised)
-                .border(
-                    1.0,
-                    if t.scheme.is_dark() {
-                        c.line_strong
-                    } else {
-                        c.line
-                    },
-                )
+                .fill(card_fill)
+                .border(1.0, card_border)
                 .radius(t.radii.medium)
                 .enter(
-                    Transition::fade(Motion::spring(900.0, 60.0))
+                    Transition::fade(Motion::spring_bouncy(0.24, 0.04))
                         .scale(0.96)
                         .offset(0.0, slide),
                 )
-                .exit(Transition::fade(Motion::ease(t.motion.fast)).scale(0.96))
+                .exit(
+                    Transition::fade(Motion::ease(t.motion.fast))
+                        .scale(0.96)
+                        .offset(0.0, slide * 0.5),
+                )
                 .child(tone_mark(toast.tone, ink, c.on_accent))
                 .child(words);
             if let Some(label) = toast.action {
@@ -349,7 +377,7 @@ impl<S: 'static> ToastStack<S> {
                     t,
                     format!("{key}:{id}:action"),
                     &label,
-                    c.accent,
+                    action_color,
                     run,
                 ));
             }
