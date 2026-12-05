@@ -48,10 +48,10 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic @27,696,170,24
-      generic @27,696,0,24
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
       generic #gallery-design:pill @27,696,58,24
-      generic @85,696,112,24
+      generic #gallery-design:post @85,696,112,24
      radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
       text @43.67,701.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,900
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic @27,749,170,24
-      generic @27,749,84,24
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,84,24
       generic #gallery-scheme:pill @111,749,86,24
-      generic @197,749,0,24
+      generic #gallery-scheme:post @197,749,0,24
      radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
       text @56.27,754.5,26.46,13 t="Light"
      radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
@@ -87,10 +87,10 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic @27,849,170,24
-      generic @27,849,112,24
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
       generic #gallery-corners:pill @139,849,58,24
-      generic @197,849,0,24
+      generic #gallery-corners:post @197,849,0,24
      radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
       text @39.89,854.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
@@ -108,27 +108,33 @@ generic @0,0,1100,900
      text #pro-tab-note @949.42,120,113.58,16 t="Active tab: paint.rs"
     tablist #pro-tgroups @249,149,814,35
      generic @249,149,814,34 sc=0,0,0,0 end
-      button #pro-tgroups:grp:core @249,152,75.86,24 lb="Toggle group Core" tab
-       generic @258,161,6,6
-       text @269,157.5,46.86,13 t="Core (2)"
-      button #pro-tgroups:grp:kit @328.86,152,44.71,24 lb="Toggle group Kit" tab
-       generic @337.86,161,6,6
-       text @348.86,157.5,15.71,13 t="Kit"
-      tab #pro-tgroups:t:knob.rs @377.57,149,85.61,34 lb="knob.rs" tab
-       generic @377.57,149,85.61,28
-        image @387.57,156.5,13,13 deco
-        text @406.57,155,46.61,16 t="knob.rs"
-       generic @377.57,181,85.61,2
-      tab #pro-tgroups:t:dock.rs @467.18,149,85.37,34 lb="dock.rs" tab
-       generic @467.18,149,85.37,28
-        image @477.18,156.5,13,13 deco
-        text @496.18,155,46.37,16 t="dock.rs"
-       generic @467.18,181,85.37,2
-      tab #pro-tgroups:t:README.md @556.55,149,116.71,34 lb="README.md" tab
-       generic @556.55,149,116.71,28
-        image @566.55,156.5,13,13 deco
-        text @585.55,155,77.71,16 t="README.md"
-       generic @556.55,181,116.71,2
+      generic @249,150,91.86,32
+       button #pro-tgroups:grp:core @249,150,89.86,26 lb="Toggle group Core" tab
+        generic @257,160,6,6
+        text @268,156.5,46.86,13 t="Core (2)"
+        image #pro-tgroups:grp:core:chev @319.86,157.5,11,11 deco
+       generic @249,180,91.86,2
+      generic @344.86,150,60.71,32
+       button #pro-tgroups:grp:kit @344.86,150,58.71,26 lb="Toggle group Kit" tab
+        generic @352.86,160,6,6
+        text @363.86,156.5,15.71,13 t="Kit"
+        image #pro-tgroups:grp:kit:chev @384.57,157.5,11,11 deco
+       generic @344.86,180,60.71,2
+      tab #pro-tgroups:t:knob.rs @409.57,149,85.61,34 lb="knob.rs" tab
+       generic @409.57,149,85.61,28
+        image @419.57,156.5,13,13 deco
+        text @438.57,155,46.61,16 t="knob.rs"
+       generic #pro-tgroups:bar:knob.rs @409.57,181,85.61,2
+      tab #pro-tgroups:t:dock.rs @499.18,149,85.37,34 lb="dock.rs" tab
+       generic @499.18,149,85.37,28
+        image @509.18,156.5,13,13 deco
+        text @528.18,155,46.37,16 t="dock.rs"
+       generic #pro-tgroups:bar:dock.rs @499.18,181,85.37,2
+      tab #pro-tgroups:t:README.md @588.55,149,116.71,34 lb="README.md" tab
+       generic @588.55,149,116.71,28
+        image @598.55,156.5,13,13 deco
+        text @617.55,155,77.71,16 t="README.md"
+       generic #pro-tgroups:bar:README.md @588.55,181,116.71,2
      generic @249,183,814,1
    generic @232,217,848,393
     generic @249,234,814,18
@@ -362,44 +368,48 @@ generic @0,0,1100,900
        button #pro-inspector:sec:geom @250,1133,380,30 lb="Geometry" tab
         image @260,1142,12,12 deco
         text @278,1141.5,342,13 t="Geometry"
-       generic #pro-inspector:sec:geom:body @250,1163,380,84
-        generic @260,1165,360,36
-         generic @260,1176.5,108,13
-          generic @260,1180.5,5,5
-          text @270,1176.5,71.4,13 t="Corner radius"
-         generic @376,1165,216,36
-          generic #pro-insp-r @376,1165,216,36
-           generic #pro-insp-r:scrub @377,1166,27.42,34
-            text @387,1176.5,7.42,13 t="R"
-           generic @404.42,1166,1,34
-           textbox #pro-insp-r:input @405.42,1166,155.98,34 lb="Corner radius" v="12" sel=[2,2] caret=2 tab sc=0,0,0,0 end
-           generic @561.4,1166,29.6,34
-            text @569.4,1176.5,13.6,13 t="px"
-         button #pro-inspector:rst:geom:0 @600,1173,20,20 lb="Reset Corner radius" tab
-          image @604.5,1177.5,11,11 deco
-        generic @260,1207,360,30
-         generic @260,1215.5,108,13
-          text @260,1215.5,57.7,13 t="Spring blur"
-         generic @376,1213,244,18
-          switch #pro-insp-blur @376,1213,83.33,18 lb="Enable" ck tab
-           generic @376,1214,28,16
-            generic #pro-insp-blur:knob @390,1216,12,12
-           text @412,1213,47.33,18 t="Enable"
+       generic #pro-inspector:sec:geom:wrap @250,1163,380,84
+        generic #pro-inspector:sec:geom:body @250,1163,380,84
+         generic @260,1165,360,36
+          generic @260,1176.5,108,13
+           generic @260,1180.5,5,5
+           text @270,1176.5,71.4,13 t="Corner radius"
+          generic @376,1165,216,36
+           generic #pro-insp-r @376,1165,216,36
+            generic #pro-insp-r:scrub @377,1166,27.42,34
+             text @387,1176.5,7.42,13 t="R"
+            generic @404.42,1166,1,34
+            textbox #pro-insp-r:input @405.42,1166,155.98,34 lb="Corner radius" v="12" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+            generic @561.4,1166,29.6,34
+             text @569.4,1176.5,13.6,13 t="px"
+          button #pro-inspector:rst:geom:0 @600,1173,20,20 lb="Reset Corner radius" tab
+           image @604.5,1177.5,11,11 deco
+         generic @260,1207,360,30
+          generic @260,1215.5,108,13
+           text @260,1215.5,57.7,13 t="Spring blur"
+          generic @376,1213,244,18
+           switch #pro-insp-blur @376,1213,83.33,18 lb="Enable" ck tab
+            generic @376,1214,28,16
+             generic #pro-insp-blur:pre @378,1222,12,0
+             generic #pro-insp-blur:knob @390,1216,12,12
+             generic #pro-insp-blur:post @402,1222,0,0
+            text @412,1213,47.33,18 t="Enable"
        generic @250,1247,380,1
        button #pro-inspector:sec:fill @250,1248,380,30 lb="Appearance" tab
         image @260,1257,12,12 deco
         text @278,1256.5,342,13 t="Appearance"
-       generic #pro-inspector:sec:fill:body @250,1278,380,48
-        generic @260,1280,360,36
-         generic @260,1291.5,108,13
-          text @260,1291.5,57.03,13 t="Accent tint"
-         generic @376,1280,244,36
-          generic #pro-color-input @376,1280,244,36
-           generic #pro-color-input:shell @376,1280,244,36
-            button #pro-color-input:swatch @384,1287,22,22 lb="Open color picker" tab
-            textbox #pro-color-input:input @414,1281,156.53,34 lb="Accent tint" v="rgb(59, 130, 246)" sel=[17,17] caret=17 tab sc=0,0,0,0 end
-            button #pro-color-input:fmt @578.53,1287,33.47,22 lb="Switch color format" tab
-             text @585.53,1292,19.47,12 t="RGB"
+       generic #pro-inspector:sec:fill:wrap @250,1278,380,48
+        generic #pro-inspector:sec:fill:body @250,1278,380,48
+         generic @260,1280,360,36
+          generic @260,1291.5,108,13
+           text @260,1291.5,57.03,13 t="Accent tint"
+          generic @376,1280,244,36
+           generic #pro-color-input @376,1280,244,36
+            generic #pro-color-input:shell @376,1280,244,36
+             button #pro-color-input:swatch @384,1287,22,22 lb="Open color picker" tab
+             textbox #pro-color-input:input @414,1281,156.53,34 lb="Accent tint" v="rgb(59, 130, 246)" sel=[17,17] caret=17 tab sc=0,0,0,0 end
+             button #pro-color-input:fmt @578.53,1287,33.47,22 lb="Switch color format" tab
+              text @585.53,1292,19.47,12 t="RGB"
     generic @664,994,416,350
      generic @681,1011,382,46
       heading @681,1011,382,18 t="InlineEdit, ColorInput & Dock"

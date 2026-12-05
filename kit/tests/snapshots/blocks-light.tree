@@ -48,10 +48,10 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic @27,696,170,24
-      generic @27,696,0,24
-      generic #gallery-design:pill @27,696,56.67,24
-      generic @83.67,696,113.33,24
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic #gallery-design:post @85,696,112,24
      radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
       text @43.67,701.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,900
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic @27,749,170,24
-      generic @27,749,0,24
-      generic #gallery-scheme:pill @27,749,85,24
-      generic @112,749,85,24
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,0,24
+      generic #gallery-scheme:pill @27,749,86,24
+      generic #gallery-scheme:post @113,749,84,24
      radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck tab
       text @55.88,754.5,27.25,13 t="Light"
      radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck=false tab
@@ -87,10 +87,10 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic @27,849,170,24
-      generic @27,849,113.33,24
-      generic #gallery-corners:pill @140.33,849,56.67,24
-      generic @197,849,0,24
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic #gallery-corners:post @197,849,0,24
      radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
       text @39.89,854.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
@@ -361,7 +361,9 @@ generic @0,0,1100,900
        text @249,1011,666.66,13 t="Apply theme, accent swatch, and corner presets immediately."
       switch #blk-set-live @931.66,998.5,131.34,20 lb="Live preview" ck tab
        generic @931.66,998.5,36,20
+        generic #blk-set-live:pre @933.66,1008.5,16,0
         generic #blk-set-live:knob @949.66,1000.5,16,16
+        generic #blk-set-live:post @965.66,1008.5,0,0
        text @975.66,999.5,87.34,18 t="Live preview"
      generic @233,1036,846,1
      generic @233,1037,846,55
@@ -370,7 +372,9 @@ generic @0,0,1100,900
        text @249,1067,664.72,13 t="Show inline status notices and toast feedback."
       switch #blk-set-notify @929.72,1054.5,133.28,20 lb="Notifications" ck tab
        generic @929.72,1054.5,36,20
+        generic #blk-set-notify:pre @931.72,1064.5,16,0
         generic #blk-set-notify:knob @947.72,1056.5,16,16
+        generic #blk-set-notify:post @963.72,1064.5,0,0
        text @973.72,1055.5,89.28,18 t="Notifications"
      generic @233,1092,846,1
      generic @233,1093,846,52

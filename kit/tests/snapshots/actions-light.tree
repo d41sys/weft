@@ -48,10 +48,10 @@ generic @0,0,1100,1120
    generic @25,897,174,45
     text @25,897,174,13 t="Design"
     radiogroup #gallery-design @25,914,174,28 lb="Design style"
-     generic @27,916,170,24
-      generic @27,916,0,24
-      generic #gallery-design:pill @27,916,56.67,24
-      generic @83.67,916,113.33,24
+     generic #gallery-design:glide @27,916,170,24
+      generic #gallery-design:pre @27,916,0,24
+      generic #gallery-design:pill @27,916,58,24
+      generic #gallery-design:post @85,916,112,24
      radio #gallery-design:0 @27,916,56.67,24 lb="Zinc" ck tab
       text @43.67,921.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,916,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,1120
    generic @25,950,174,45
     text @25,950,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,967,174,28 lb="Color scheme"
-     generic @27,969,170,24
-      generic @27,969,0,24
-      generic #gallery-scheme:pill @27,969,85,24
-      generic @112,969,85,24
+     generic #gallery-scheme:glide @27,969,170,24
+      generic #gallery-scheme:pre @27,969,0,24
+      generic #gallery-scheme:pill @27,969,86,24
+      generic #gallery-scheme:post @113,969,84,24
      radio #gallery-scheme:0 @27,969,85,24 lb="Light" ck tab
       text @55.88,974.5,27.25,13 t="Light"
      radio #gallery-scheme:1 @112,969,85,24 lb="Dark" ck=false tab
@@ -87,10 +87,10 @@ generic @0,0,1100,1120
    generic @25,1050,174,45
     text @25,1050,174,13 t="Corners"
     radiogroup #gallery-corners @25,1067,174,28 lb="Corner style"
-     generic @27,1069,170,24
-      generic @27,1069,113.33,24
-      generic #gallery-corners:pill @140.33,1069,56.67,24
-      generic @197,1069,0,24
+     generic #gallery-corners:glide @27,1069,170,24
+      generic #gallery-corners:pre @27,1069,112,24
+      generic #gallery-corners:pill @139,1069,58,24
+      generic #gallery-corners:post @197,1069,0,24
      radio #gallery-corners:0 @27,1069,56.67,24 lb="Sharp" ck=false tab
       text @39.89,1074.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,1069,56.67,24 lb="Soft" ck=false tab
@@ -101,7 +101,7 @@ generic @0,0,1100,1120
   generic @232,20,848,66
    heading @232,20,848,30 t="Buttons and menus"
    text @232,54,848,32 t="Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
-  generic @232,102,848,1115
+  generic @232,102,848,998 sc=0,0,0,149
    generic @232,102,848,1115
     generic @232,102,430,256
      heading @249,119,396,18 t="Variants, danger and disabled"
@@ -214,48 +214,48 @@ generic @0,0,1100,1120
           generic @249,761,83.07,24
            generic @257,770.5,5,5
            text @262,761,70.07,24 t="README"
-          generic @249,789,83.07,2
+          generic #files:readme:bar @273.92,789.6,33.23,0.8
          tab #files:main @336.07,757,74.81,34 lb="main.rs" tab
           generic @336.07,761,74.81,24
            generic @344.07,770.5,5,5
            text @349.07,761,61.81,24 t="main.rs"
-          generic @336.07,789,74.81,2
+          generic #files:main:bar @358.51,789.6,29.92,0.8
          tab #files:lib @414.88,757,71.53,34 lb="lib.rs" tab
           generic @414.88,761,71.53,24
            text @414.88,761,47.53,24 t="lib.rs"
            button #files:lib:close @462.4,764,18,18 lb="Close lib.rs"
             image @465.9,767.5,11,11 deco
-          generic @414.88,789,71.53,2
+          generic #files:lib:bar @414.88,789,71.53,2
          tab #files:theme @490.4,757,95.13,34 lb="theme.rs" tab
           generic @490.4,761,95.13,24
            text @490.4,761,71.13,24 t="theme.rs"
            button #files:theme:close @561.53,764,18,18 lb="Close theme.rs"
             image @565.03,767.5,11,11 deco
-          generic @490.4,789,95.13,2
+          generic #files:theme:bar @518.94,789.6,38.05,0.8
          tab #files:runtime @589.53,757,103.75,34 lb="runtime.rs" tab
           generic @589.53,761,103.75,24
            text @589.53,761,79.75,24 t="runtime.rs"
            button #files:runtime:close @669.29,764,18,18 lb="Close runtime.rs"
             image @672.79,767.5,11,11 deco
-          generic @589.53,789,103.75,2
+          generic #files:runtime:bar @620.66,789.6,41.5,0.8
          tab #files:overlay @697.29,757,99.72,34 lb="overlay.rs" tab
           generic @697.29,761,99.72,24
            text @697.29,761,75.72,24 t="overlay.rs"
            button #files:overlay:close @773.01,764,18,18 lb="Close overlay.rs"
             image @776.51,767.5,11,11 deco
-          generic @697.29,789,99.72,2
+          generic #files:overlay:bar @727.2,789.6,39.89,0.8
          tab #files:popup @801.01,757,95.36,34 lb="popup.rs" tab
           generic @801.01,761,95.36,24
            text @801.01,761,71.36,24 t="popup.rs"
            button #files:popup:close @872.37,764,18,18 lb="Close popup.rs"
             image @875.87,767.5,11,11 deco
-          generic @801.01,789,95.36,2
+          generic #files:popup:bar @829.62,789.6,38.14,0.8
          tab #files:select @900.37,757,93.6,34 lb="select.rs" tab
           generic @900.37,761,93.6,24
            text @900.37,761,69.6,24 t="select.rs"
            button #files:select:close @969.97,764,18,18 lb="Close select.rs"
             image @973.47,767.5,11,11 deco
-          generic @900.37,789,93.6,2
+          generic #files:select:bar @928.45,789.6,37.44,0.8
         generic @743,759,28,30
          button #files:more @743,759,28,26 lb="All files" tab
           image @750,765,14,14 deco
@@ -302,4 +302,5 @@ generic @0,0,1100,1120
          text @286,1635.23,65.93,18 t="Project 11"
         generic @274,1681.23,472,42
          text @286,1693.23,68.03,18 t="Project 12"
+   generic @232,1233,848,16
  group #toasts @1084,1104,0,0 lb="Notifications"

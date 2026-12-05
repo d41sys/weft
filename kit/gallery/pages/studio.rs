@@ -37,7 +37,10 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
                 BarPoint::new("Budget", 8.33).color(c.text_muted),
             ],
         )
+        .unit("ms")
         .height(160.0)
+        .active(s.bar_hover)
+        .on_hover(|k: &mut Kit, _, idx| k.bar_hover = idx)
         .build(cx),
     )
     .w(360.0);
@@ -55,6 +58,8 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
         )
         .x_labels(["0s", "1s", "2s", "3s", "4s", "5s"])
         .size(356.0, 150.0)
+        .active(s.line_hover)
+        .on_hover(|k: &mut Kit, _, idx| k.line_hover = idx)
         .build(cx),
     )
     .w(416.0);

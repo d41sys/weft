@@ -48,10 +48,10 @@ generic @0,0,1100,900
    generic @25,677,174,45
     text @25,677,174,13 t="Design"
     radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic @27,696,170,24
-      generic @27,696,0,24
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
       generic #gallery-design:pill @27,696,58,24
-      generic @85,696,112,24
+      generic #gallery-design:post @85,696,112,24
      radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
       text @43.67,701.5,23.33,13 t="Zinc"
      radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
@@ -61,10 +61,10 @@ generic @0,0,1100,900
    generic @25,730,174,45
     text @25,730,174,13 t="Appearance"
     radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic @27,749,170,24
-      generic @27,749,84,24
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,84,24
       generic #gallery-scheme:pill @111,749,86,24
-      generic @197,749,0,24
+      generic #gallery-scheme:post @197,749,0,24
      radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
       text @56.27,754.5,26.46,13 t="Light"
      radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
@@ -87,10 +87,10 @@ generic @0,0,1100,900
    generic @25,830,174,45
     text @25,830,174,13 t="Corners"
     radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic @27,849,170,24
-      generic @27,849,112,24
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
       generic #gallery-corners:pill @139,849,58,24
-      generic @197,849,0,24
+      generic #gallery-corners:post @197,849,0,24
      radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
       text @39.89,854.5,30.88,13 t="Sharp"
      radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
@@ -101,41 +101,65 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="AI & spatial"
    text @232,54,848,32 t="Agentic ReasoningCard, ToolCallCard & SourceCitation, Ant Design X PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
-  generic @232,102,848,778 sc=0,0,0,146
-   generic @232,102,848,355
-    generic @232,102,416,355
+  generic @232,102,848,778 sc=0,0,0,211
+   generic @232,102,848,405
+    generic @232,102,416,405
      generic @249,119,382,46
       heading @249,119,382,18 t="Agent UI (Reasoning, ToolCall & Citations)"
       text @249,139,382,26 t="Collapsible chain-of-thought, human-in-the-loop tool approval, and source pills."
-     generic @249,177,382,263
-      generic #ai-reason @249,177,382,100
-       button #ai-reason:toggle @250,178,380,34 lb="Thought for 1.8s · 3 steps" tab
-        image @262,188,14,14 deco
-        text @284,188.5,314,13 t="Thought for 1.8s · 3 steps"
-        image @606,189,12,12 deco
-       generic @250,212,380,1
-       generic @250,213,380,63
-        text @262,225,356,39 t="1. Audited layout constraints across 18 pages.\n2. Verified zero-unsafe GPU path rendering.\n3. Confirmed 120 Hz Metal pacing under 2.4 ms."
-      region #ai-tool @249,287,382,93 lb="Tool call deploy_release"
-       generic @250,288,380,34
-        image @262,298.5,13,13 deco
-        text @283,298.5,248.12,13 t="deploy_release"
-        text @539.12,299,30.91,12 t="42 ms"
-        generic @578.03,295,39.97,20
-         text @585.03,299,25.97,12 t="Done"
-       generic @250,322,380,1
-       generic @250,323,380,56
-        text @262,335,356,13 t="target = \"macos-arm64\", strip = true"
-        text @262,354,356,13 t="Signed & verified 151 native crates."
-      generic @249,390,382,24
-       button #ai-src-1 @249,390,78.27,24 lb="Source 1: weft-core" tab
-        text @257,396,6.18,12 t="1"
-        text @268.18,395.5,51.08,13 t="weft-core"
-       button #ai-src-2 @333.27,390,85.83,24 lb="Source 2: Metal Spec" tab
-        text @341.27,396,6.18,12 t="2"
-        text @352.45,395.5,58.65,13 t="Metal Spec"
-      text #ai-note @249,424,382,16 t="Selected graph node `mtl`"
-    generic @664,102,416,355
+     generic @249,177,382,313
+      generic #ai-reason @249,177,382,150
+       button #ai-reason:toggle @250,178,380,36 lb="Thought for 1.8s · 3 steps" tab
+        image @262,189,14,14 deco
+        text @284,189.5,314,13 t="Thought for 1.8s · 3 steps"
+        image #ai-reason:chev @606,190,12,12 deco
+       generic #ai-reason:wrap @250,214,380,112
+        generic #ai-reason:body @250,214,380,112
+         generic @250,214,380,1
+         generic @250,215,380,111
+          generic @262,227,356,87
+           generic @262,227,356,30
+            generic @262,227,14,30
+             generic @265.5,231,7,7
+             generic @268.5,245,1,12
+            text @284,227,301.27,13 t="Audited spacing & borders across 19 pages"
+            text @593.27,227,24.73,12 t="0.5s"
+           generic @262,263,356,30
+            generic @262,263,14,30
+             generic @265.5,267,7,7
+             generic @268.5,281,1,12
+            text @284,263,301.27,13 t="Verified zero-unsafe GPU path rendering"
+            text @593.27,263,24.73,12 t="0.7s"
+           generic @262,299,356,15
+            generic @262,299,14,15
+             generic @265.5,303,7,7
+            text @284,299,301.27,13 t="Confirmed 120 Hz Metal pacing under 2.4 ms"
+            text @593.27,299,24.73,12 t="0.6s"
+      region #ai-tool @249,337,382,93 lb="Tool deploy_release"
+       generic @250,338,380,34
+        image @262,348.5,13,13 deco
+        text @283,348.5,238.12,13 t="deploy_release"
+        text @529.12,349,30.91,12 t="42 ms"
+        generic @568.03,345,49.97,20
+         generic @575.03,352.5,5,5
+         text @585.03,349,25.97,12 t="Done"
+       generic @250,372,380,1
+       generic @250,373,380,56
+        generic @262,385,356,13
+         text @262,385,36,11 t="ARGS"
+         text @306,385,312,13 t="target = \"macos-arm64\", strip = true"
+        generic @262,404,356,13
+         text @262,404,36,11 t="OUT"
+         text @306,404,312,13 t="Signed & verified 151 native crates."
+      generic @249,440,382,24
+       button #ai-src-1 @249,440,80.27,24 lb="Source 1: weft-core" tab
+        text @258,446,6.18,12 t="1"
+        text @269.18,445.5,51.08,13 t="weft-core"
+       button #ai-src-2 @335.27,440,87.83,24 lb="Source 2: Metal Spec" tab
+        text @344.27,446,6.18,12 t="2"
+        text @355.45,445.5,58.65,13 t="Metal Spec"
+      text #ai-note @249,474,382,16 t="Selected graph node `mtl`"
+    generic @664,102,416,405
      generic @681,119,382,46
       heading @681,119,382,18 t="PromptGrid & Audio Waveform"
       text @681,139,382,26 t="Ant Design X starter prompt tiles paired with a mirrored audio waveform scrubber."
@@ -154,195 +178,270 @@ generic @0,0,1100,900
          text @904,194.5,62.71,13 t="Profile GPU"
         text @876,218,146,26 t="Capture 120 Hz Metal frame trace"
       generic @681,269,382,72
-       slider #ai-wave @681,269,382,54 lb="Voice memo" tab
-        generic @690,292.4,6.23,7.2
-        generic @698.73,289.2,6.23,13.6
-        generic @707.45,284.8,6.23,22.4
-        generic @716.18,287.6,6.23,16.8
-        generic @724.9,280.4,6.23,31.2
-        generic @733.63,277.6,6.23,36.8
-        generic @742.36,283,6.23,26
-        generic @751.08,286.4,6.23,19.2
-        generic @759.81,290,6.23,12
-        generic @768.54,283.6,6.23,24.8
-        generic @777.26,278.8,6.23,34.4
-        generic @785.99,276.4,6.23,39.2
-        generic @794.71,281.2,6.23,29.6
-        generic @803.44,285.6,6.23,20.8
-        generic @812.17,288.4,6.23,15.2
-        generic @820.89,287,6.23,18
-        generic @829.62,281.6,6.23,28.8
-        generic @838.35,278.4,6.23,35.2
-        generic @847.07,283.2,6.23,25.6
-        generic @855.8,288,6.23,16
-        generic @864.52,291,6.23,10
-        generic @873.25,286,6.23,20
-        generic @881.98,279.6,6.23,32.8
-        generic @890.7,277,6.23,38
-        generic @899.43,280.8,6.23,30.4
-        generic @908.15,284,6.23,24
-        generic @916.88,287.2,6.23,17.6
-        generic @925.61,282.4,6.23,27.2
-        generic @934.33,278,6.23,36
-        generic @943.06,280.4,6.23,31.2
-        generic @951.79,285.2,6.23,21.6
-        generic @960.51,288.8,6.23,14.4
-        generic @969.24,286.4,6.23,19.2
-        generic @977.96,282,6.23,28
-        generic @986.69,279.2,6.23,33.6
-        generic @995.42,283.6,6.23,24.8
-        generic @1004.14,287.6,6.23,16.8
-        generic @1012.87,289.6,6.23,12.8
-        generic @1021.6,285,6.23,22
-        generic @1030.32,288,6.23,16
-        generic @1039.05,290.8,6.23,10.4
-        generic @1047.77,292.8,6.23,6.4
+       generic @681,269,382,54
+        button #ai-wave:play @681,279,34,34 lb="Play" tab
+         image @691,289,14,14 deco
+        slider #ai-wave @725,269,338,54 lb="Voice memo" tab
+         generic @736,296.5,316,1
+         generic @736,292.58,5.08,6.84
+         generic @743.58,289.54,5.08,12.92
+         generic @751.17,285.36,5.08,21.28
+         generic @758.75,288.02,5.08,15.96
+         generic @766.33,281.18,5.08,29.64
+         generic @773.92,278.52,5.08,34.96
+         generic @781.5,283.65,5.08,24.7
+         generic @789.08,286.88,5.08,18.24
+         generic @796.67,290.3,5.08,11.4
+         generic @804.25,284.22,5.08,23.56
+         generic @811.83,279.66,5.08,32.68
+         generic @819.42,277.38,5.08,37.24
+         generic @827,281.94,5.08,28.12
+         generic @834.58,286.12,5.08,19.76
+         generic @842.17,288.78,5.08,14.44
+         generic @849.75,287.45,5.08,17.1
+         generic @857.33,282.32,5.08,27.36
+         generic @864.92,279.28,5.08,33.44
+         generic @872.5,283.84,5.08,24.32
+         generic @880.08,288.4,5.08,15.2
+         generic @887.67,291.25,5.08,9.5
+         generic @895.25,286.5,5.08,19
+         generic @902.83,280.42,5.08,31.16
+         generic @910.42,277.95,5.08,36.1
+         generic @918,281.56,5.08,28.88
+         generic @925.58,284.6,5.08,22.8
+         generic @933.17,287.64,5.08,16.72
+         generic @940.75,283.08,5.08,25.84
+         generic @948.33,278.9,5.08,34.2
+         generic @955.92,281.18,5.08,29.64
+         generic @963.5,285.74,5.08,20.52
+         generic @971.08,289.16,5.08,13.68
+         generic @978.67,286.88,5.08,18.24
+         generic @986.25,282.7,5.08,26.6
+         generic @993.83,280.04,5.08,31.92
+         generic @1001.42,284.22,5.08,23.56
+         generic @1009,288.02,5.08,15.96
+         generic @1016.58,289.92,5.08,12.16
+         generic @1024.17,285.55,5.08,20.9
+         generic @1031.75,288.4,5.08,15.2
+         generic @1039.33,291.06,5.08,9.88
+         generic @1046.92,292.96,5.08,6.08
+         generic @736,274,316,44
+          generic #ai-wave:ph-pre @736,274,131.88,44
+          generic #ai-wave:ph @867.88,274,2,44
+           generic @865.88,274,6,4
+           generic @868.13,278,1.5,40
+          generic #ai-wave:ph-post @869.88,274,182.12,44
        generic @681,328,382,13
-        text @681,328,348,13 t="01:00"
-        text @1029,328,34,13 t="02:22"
-   generic @232,473,848,244
-    generic @232,473,416,244
-     generic @249,490,382,46
-      heading @249,490,382,18 t="CompareSlider (Before / After)"
-      text @249,510,382,26 t="Draggable split comparator for visual regression, shaders, and media grading."
-     slider #ai-compare @249,548,360,152 lb="Shader comparison" tab
-      generic @250,549,360,152
-       generic @250,549,360,152
-        generic @496.37,676,101.63,13
-         text @496.37,676,101.63,13 t="Metal PBR · 120 Hz"
-      generic @250,549,173,152
-       generic @250,549,360,152
-        generic @250,549,360,152
-         generic @262,676,100.26,13
-          text @262,676,100.26,13 t="Unshaded · 0.4 ms"
-      generic @422,549,2,152
-      generic @409,611,28,28
-       image @413,620,10,10 deco
-       image @423,620,10,10 deco
-      generic @260,559,68.39,20
-       text @268,563,52.39,12 t="Wireframe"
-      generic @530.75,559,67.25,20
-       text @538.75,563,51.25,12 t="Metal PBR"
-    generic @664,473,416,244
-     generic @681,490,382,33
-      heading @681,490,382,18 t="GanttChart (Roadmap)"
-      text @681,510,382,13 t="Schedule timeline with completion fill bars and vertical today marker."
-     region #ai-gantt @681,535,382,129 lb="Project roadmap"
-      generic @682,536,380,28
-       text @694,543.5,156,13 t="Milestone"
-       generic @850,536,200,28
-        generic @850,536,50,28
-         generic @850,544,1,12
-         text @857,544,12.36,12 t="W1"
-        generic @900,536,50,28
-         generic @900,544,1,12
-         text @907,544,12.36,12 t="W2"
-        generic @950,536,50,28
-         generic @950,544,1,12
-         text @957,544,12.36,12 t="W3"
-        generic @1000,536,50,28
-         generic @1000,544,1,12
-         text @1007,544,12.36,12 t="W4"
-      generic @682,564,380,1
-      generic @682,565,380,98
-       listitem #ai-gantt:task:g-core @682,565,380,32 lb="Core & Layout (100%)" tab
-        text @694,574.5,156,13 t="Core & Layout"
-        generic @858,569,192,24
-         generic @858,581,0,0
-         generic @858,572,87.5,18
-          generic @859,573,85.5,16
-          generic @944.5,573,0,16
-         generic @945.5,581,104.5,0
-         generic @858,569,192,24
-          generic @858,569,126.21,24
-          generic @984.21,569,1.5,24
-          generic @985.71,569,64.29,24
-       generic @682,597,380,1
-       listitem #ai-gantt:task:g-kit @682,598,380,32 lb="weft-kit 100+ parts (82%)" tab
-        text @694,607.5,156,13 t="weft-kit 100+ parts"
-        generic @858,602,192,24
-         generic @858,614,52.25,0
-         generic @910.25,605,101.75,18
-          generic @911.25,606,81.79,16
-          generic @993.04,606,17.95,16
-         generic @1012,614,38,0
-         generic @858,602,192,24
-          generic @858,602,126.21,24
-          generic @984.21,602,1.5,24
-          generic @985.71,602,64.29,24
-       generic @682,630,380,1
-       listitem #ai-gantt:task:g-audit @682,631,380,32 lb="Visual QA & Bench (45%)" tab
-        text @694,640.5,156,13 t="Visual QA & Bench"
-        generic @858,635,192,24
-         generic @858,647,114,0
-         generic @972,638,73.25,18
-          generic @973,639,32.06,16
-          generic @1005.06,639,39.19,16
-         generic @1045.25,647,4.75,0
-         generic @858,635,192,24
-          generic @858,635,126.21,24
-          generic @984.21,635,1.5,24
-          generic @985.71,635,64.29,24
-   generic @232,733,848,293
-    generic @249,750,814,33
-     heading @249,750,814,18 t="NodeGraph (Visual Pipeline Canvas)"
-     text @249,770,814,13 t="Positioned shader/workflow nodes with typed ports and GPU cubic-Bézier wires."
-    region #ai-graph @249,795,720,214 lb="Node graph"
-     image @250,796,720,214 deco trim_end=1 trim_start=0
-     image @250,796,720,214 deco trim_end=1 trim_start=0
-     button #ai-graph:node:src @274,820,148,97 lb="Scene Tree" tab
-      generic @275,821,146,26
-       generic @285,831,6,6
-       text @297,827.5,60.77,13 t="Scene Tree"
-      generic @275,847,146,1
-      generic @275,848,146,68
-       generic @285,854,126,18
-        text @285,857,95.09,12 t=""
-        text @380.09,857,30.91,12 t="nodes"
-       generic @285,876,126,18
-        text @285,879,95.09,12 t=""
-        text @380.09,879,30.91,12 t="theme"
-       text @285,898,126,12 t="100+ kit widgets"
-     generic @418,856,8,8
-     generic @418,878,8,8
-     button #ai-graph:node:lay @518,814,148,75 lb="Taffy Layout" tab
-      generic @519,815,146,26
-       generic @529,825,6,6
-       text @541,821.5,67.59,13 t="Taffy Layout"
-      generic @519,841,146,1
-      generic @519,842,146,46
-       generic @529,848,126,18
-        text @529,851,95.09,12 t="nodes"
-        text @624.09,851,30.91,12 t="rects"
-       text @529,870,126,12 t="0.46 ms compute"
-     generic @514,850,8,8
-     generic @662,850,8,8
-     button #ai-graph:node:txt @518,914,148,75 lb="CoreText Atlas" tab
-      generic @519,915,146,26
-       generic @529,925,6,6
-       text @541,921.5,78.67,13 t="CoreText Atlas"
-      generic @519,941,146,1
-      generic @519,942,146,46
-       generic @529,948,126,18
-        text @529,951,88.91,12 t="theme"
-        text @617.91,951,37.09,12 t="glyphs"
-       text @529,970,126,12 t="2x Retina cache"
-     generic @514,950,8,8
-     generic @662,950,8,8
-     button #ai-graph:node:mtl @774,858,148,98 lb="Metal Encoder" tab
-      generic @775.5,859.5,145,26
-       generic @785.5,869.5,6,6
-       text @797.5,866,78.42,13 t="Metal Encoder"
-      generic @775.5,885.5,145,1
-      generic @775.5,886.5,145,68
-       generic @785.5,892.5,125,18
-        text @785.5,895.5,94.09,12 t="rects"
-        text @879.59,895.5,30.91,12 t="frame"
-       generic @785.5,914.5,125,18
-        text @785.5,917.5,125,12 t="glyphs"
-        text @910.5,917.5,0,12 t=""
-       text @785.5,936.5,125,12 t="120 Hz unified"
-     generic @770,894,8,8
-     generic @770,916,8,8
-     generic @918,894,8,8
+        text @681,328,286.8,13 t="01:00"
+        text @967.8,328,95.2,13 t="-01:22 / 02:22"
+   generic @232,523,848,259
+    generic @232,523,416,259
+     generic @249,540,382,46
+      heading @249,540,382,18 t="CompareSlider (Before / After)"
+      text @249,560,382,26 t="Draggable split comparator for visual regression, shaders, and media grading."
+     slider #ai-compare @249,598,360,152 lb="Shader comparison" tab
+      generic @250,599,360,152
+       generic @250,599,360,152
+        generic @496.37,726,101.63,13
+         text @496.37,726,101.63,13 t="Metal PBR · 120 Hz"
+      generic @250,599,173,152
+       generic @250,599,360,152
+        generic @250,599,360,152
+         generic @262,726,100.26,13
+          text @262,726,100.26,13 t="Unshaded · 0.4 ms"
+      generic @422,599,2,152
+      generic @409,661,28,28
+       image @413,670,10,10 deco
+       image @423,670,10,10 deco
+      generic @260,609,68.39,20
+       text @268,613,52.39,12 t="Wireframe"
+      generic @530.75,609,67.25,20
+       text @538.75,613,51.25,12 t="Metal PBR"
+    generic @664,523,416,259
+     generic @681,540,382,33
+      heading @681,540,382,18 t="GanttChart (Roadmap)"
+      text @681,560,382,13 t="Schedule timeline with completion fill bars and vertical today marker."
+     region #ai-gantt @681,585,382,180 lb="Project roadmap"
+      generic @682,586,380,30
+       text @694,594.5,152,13 t="Milestone"
+       generic @854,586,196,30
+        generic @854,586,49,30
+         generic @854,586,1,30
+         text @861,595,12.98,12 t="W1"
+        generic @903,586,49,30
+         generic @903,586,1,30
+         text @910,595,12.98,12 t="W2"
+        generic @952,586,49,30
+         generic @952,586,1,30
+         text @959,595,12.98,12 t="W3"
+        generic @1001,586,49,30
+         generic @1001,586,1,30
+         text @1008,595,12.98,12 t="W4"
+        generic @854,608,196,8
+         generic @854,616,125.88,0
+         generic @979.88,610,6,6
+         generic @985.88,616,64.12,0
+      generic @682,616,380,1
+      generic @682,617,380,147
+       listitem #ai-gantt:task:g-core @682,617,380,36 lb="Core & Layout (100%)" tab
+        generic @694,622,152,26
+         text @694,622,152,13 t="Core & Layout"
+         text @694,636,152,12 t="Engine"
+        generic @854,617,196,36
+         generic @854,617,196,36
+          generic @854,617,49,36
+           generic @854,617,1,36
+          generic @903,617,49,36
+           generic @903,617,1,36
+          generic @952,617,49,36
+           generic @952,617,1,36
+          generic @1001,617,49,36
+           generic @1001,617,1,36
+         generic @854,635,0,0
+         generic @854,625,89.3,20
+          generic @855,626,87.3,18
+          generic @942.3,635,0,0
+          generic @861,626,23.49,18
+           text @861,629.5,23.49,11 t="100%"
+         generic @943.3,635,106.7,0
+         generic @854,617,196,36
+          generic @854,617,128.86,36
+          generic @982.86,617,1.5,36
+          generic @984.36,617,65.64,36
+       generic @682,653,380,1
+       listitem #ai-gantt:task:g-kit @682,654,380,36 lb="weft-kit 100+ parts (82%)" tab
+        generic @694,659,152,26
+         text @694,659,152,13 t="weft-kit 100+ parts"
+         text @694,673,152,12 t="Design"
+        generic @854,654,196,36
+         generic @854,654,196,36
+          generic @854,654,49,36
+           generic @854,654,1,36
+          generic @903,654,49,36
+           generic @903,654,1,36
+          generic @952,654,49,36
+           generic @952,654,1,36
+          generic @1001,654,49,36
+           generic @1001,654,1,36
+         generic @854,672,53.35,0
+         generic @907.35,662,103.85,20
+          generic @908.35,663,83.52,18
+          generic @991.87,672,18.33,0
+          generic @914.35,663,17.62,18
+           text @914.35,666.5,17.62,11 t="82%"
+         generic @1011.2,672,38.8,0
+         generic @854,654,196,36
+          generic @854,654,128.86,36
+          generic @982.86,654,1.5,36
+          generic @984.36,654,65.64,36
+       generic @682,690,380,1
+       listitem #ai-gantt:task:g-audit @682,691,380,36 lb="Visual QA & Bench (45%)" tab
+        generic @694,696,152,26
+         text @694,696,152,13 t="Visual QA & Bench"
+         text @694,710,152,12 t="Perf"
+        generic @854,691,196,36
+         generic @854,691,196,36
+          generic @854,691,49,36
+           generic @854,691,1,36
+          generic @903,691,49,36
+           generic @903,691,1,36
+          generic @952,691,49,36
+           generic @952,691,1,36
+          generic @1001,691,49,36
+           generic @1001,691,1,36
+         generic @854,709,116.4,0
+         generic @970.4,699,74.75,20
+          generic @971.4,700,32.74,18
+          generic @1004.14,709,40.01,0
+          generic @977.4,700,17.62,18
+           text @977.4,703.5,17.62,11 t="45%"
+         generic @1045.15,709,4.85,0
+         generic @854,691,196,36
+          generic @854,691,128.86,36
+          generic @982.86,691,1.5,36
+          generic @984.36,691,65.64,36
+       generic @682,727,380,1
+       listitem #ai-gantt:task:g-ship @682,728,380,36 lb="v1.0 Release (100%)" tab
+        generic @694,733,152,26
+         text @694,733,152,13 t="v1.0 Release"
+         text @694,747,152,12 t="Release"
+        generic @854,728,196,36
+         generic @854,728,196,36
+          generic @854,728,49,36
+           generic @854,728,1,36
+          generic @903,728,49,36
+           generic @903,728,1,36
+          generic @952,728,49,36
+           generic @952,728,1,36
+          generic @1001,728,49,36
+           generic @1001,728,1,36
+         generic @854,746,177.6,0
+         generic @1029.32,738.22,15.56,15.56
+         generic @1042.6,746,7.4,0
+         generic @854,728,196,36
+          generic @854,728,128.86,36
+          generic @982.86,728,1.5,36
+          generic @984.36,728,65.64,36
+   generic @232,798,848,293
+    generic @249,815,814,33
+     heading @249,815,814,18 t="NodeGraph (Visual Pipeline Canvas)"
+     text @249,835,814,13 t="Positioned shader/workflow nodes with typed ports and GPU cubic-Bézier wires."
+    region #ai-graph @249,860,720,214 lb="Node graph"
+     image @250,861,720,214 deco trim_end=1 trim_start=0
+     image @250,861,720,214 deco trim_end=1 trim_start=0
+     button #ai-graph:node:src @274,885,148,97 lb="Scene Tree" tab
+      generic @275,886,146,26
+       generic @285,896,6,6
+       text @297,892.5,60.77,13 t="Scene Tree"
+      generic @275,912,146,1
+      generic @275,913,146,68
+       generic @285,919,126,18
+        text @285,922,95.09,12 t=""
+        text @380.09,922,30.91,12 t="nodes"
+       generic @285,941,126,18
+        text @285,944,95.09,12 t=""
+        text @380.09,944,30.91,12 t="theme"
+       text @285,963,126,12 t="100+ kit widgets"
+     generic @418,921,8,8
+     generic @418,943,8,8
+     button #ai-graph:node:lay @518,879,148,75 lb="Taffy Layout" tab
+      generic @519,880,146,26
+       generic @529,890,6,6
+       text @541,886.5,67.59,13 t="Taffy Layout"
+      generic @519,906,146,1
+      generic @519,907,146,46
+       generic @529,913,126,18
+        text @529,916,95.09,12 t="nodes"
+        text @624.09,916,30.91,12 t="rects"
+       text @529,935,126,12 t="0.46 ms compute"
+     generic @514,915,8,8
+     generic @662,915,8,8
+     button #ai-graph:node:txt @518,979,148,75 lb="CoreText Atlas" tab
+      generic @519,980,146,26
+       generic @529,990,6,6
+       text @541,986.5,78.67,13 t="CoreText Atlas"
+      generic @519,1006,146,1
+      generic @519,1007,146,46
+       generic @529,1013,126,18
+        text @529,1016,88.91,12 t="theme"
+        text @617.91,1016,37.09,12 t="glyphs"
+       text @529,1035,126,12 t="2x Retina cache"
+     generic @514,1015,8,8
+     generic @662,1015,8,8
+     button #ai-graph:node:mtl @774,923,148,98 lb="Metal Encoder" tab
+      generic @775.5,924.5,145,26
+       generic @785.5,934.5,6,6
+       text @797.5,931,78.42,13 t="Metal Encoder"
+      generic @775.5,950.5,145,1
+      generic @775.5,951.5,145,68
+       generic @785.5,957.5,125,18
+        text @785.5,960.5,94.09,12 t="rects"
+        text @879.59,960.5,30.91,12 t="frame"
+       generic @785.5,979.5,125,18
+        text @785.5,982.5,125,12 t="glyphs"
+        text @910.5,982.5,0,12 t=""
+       text @785.5,1001.5,125,12 t="120 Hz unified"
+     generic @770,959,8,8
+     generic @770,981,8,8
+     generic @918,959,8,8
  group #toasts @1084,884,0,0 lb="Notifications"

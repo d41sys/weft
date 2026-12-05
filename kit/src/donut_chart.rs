@@ -1,11 +1,14 @@
 //! GPU vector [`DonutChart`] and [`DonutSlice`] breakdown ring with centered KPI label and legend.
 
+use std::rc::Rc;
+
 use weft::{
-    Align, Cap, Color, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, path, row, text,
+    Act, Align, Cap, Color, Cursor, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, path,
+    row, text,
 };
 
 use crate::choice::Tone;
-use crate::look::{gentle, tone_color};
+use crate::look::{Handler, gentle, hover, quick, tone_color};
 
 /// One weighted slice inside a [`DonutChart`].
 #[derive(Clone, Debug, PartialEq)]
@@ -39,8 +42,8 @@ impl DonutSlice {
 }
 
 /// A vector donut ring chart rendered with [`weft::Path::arc`] segments, centered total KPI text,
-/// and a clean right-hand percentage legend.
-pub struct DonutChart {
+/// interactive hover slice highlighting, and a right-hand percentage legend.
+pub struct DonutChart<S = ()> {
     key: Key,
     label: String,
     slices: Vec<DonutSlice>,
@@ -49,15 +52,17 @@ pub struct DonutChart {
     center_value: Option<String>,
     center_caption: Option<String>,
     show_legend: bool,
+    active: Option<usize>,
+    on_hover: Option<Handler<S, Option<usize>>>,
 }
 
-impl DonutChart {
+impl<S: 'static> DonutChart<S> {
     /// Creates a donut chart from `slices`.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
         slices: impl IntoIterator<Item = DonutSlice>,
-    ) -> DonutChart {
+    ) -> DonutChart<S> {
         DonutChart {
             key: key.into(),
             label: label.into(),
@@ -67,6 +72,8 @@ impl DonutChart {
             center_value: None,
             center_caption: None,
             show_legend: true,
+            active: None,
+            on_hover: None,
         }
     }
 
@@ -95,8 +102,20 @@ impl DonutChart {
         self
     }
 
+    /// Highlights the active/hovered slice index (updates center readout and dims other slices).
+    pub fn active(mut self, idx: Option<usize>) -> Self {
+        self.active = idx;
+        self
+    }
+
+    /// Called with `Some(index)` when hovering a legend row and `None` on leave.
+    pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
+        self.on_hover = Some(Rc::new(f));
+        self
+    }
+
     /// Builds the donut chart element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let s = self.size;
@@ -104,6 +123,7 @@ impl DonutChart {
         let r = (s - sw) * 0.5;
         let view = Rect::new(0.0, 0.0, s, s);
         let total: f64 = self.slices.iter().map(|sl| sl.value).sum();
+        let active_idx = self.active.filter(|&i| i < self.slices.len());
 
         let mut base_circle = Path::new();
         base_circle.arc(
@@ -127,7 +147,7 @@ impl DonutChart {
                     .left(0.0)
                     .top(0.0)
                     .size(s, s)
-                    .path_stroke(c.sunken, sw),
+                    .path_stroke(if t.scheme.is_dark() { c.sunken } else { c.line }, sw),
             );
 
         let spans = slice_spans(&self.slices);
@@ -135,6 +155,8 @@ impl DonutChart {
             if *end <= *start {
                 continue;
             }
+            let is_act = active_idx == Some(i);
+            let dimmed = active_idx.is_some() && !is_act;
             let color = self.slices[i]
                 .color
                 .unwrap_or_else(|| tone_color(t, self.slices[i].tone));
@@ -146,14 +168,27 @@ impl DonutChart {
                     .left(0.0)
                     .top(0.0)
                     .size(s, s)
-                    .path_stroke(color, sw)
+                    .path_stroke(color, if is_act { sw + 2.5 } else { sw })
                     .stroke_cap(Cap::Butt)
                     .trim(*start, *end)
+                    .opacity(if dimmed { 0.35 } else { 1.0 })
                     .animate(gentle(t)),
             );
         }
 
-        if let Some(val) = self.center_value {
+        let center_display = if let Some(idx) = active_idx {
+            let sl = &self.slices[idx];
+            let pct = if total > 0.0 {
+                (sl.value / total * 100.0).round() as i32
+            } else {
+                0
+            };
+            Some((format!("{pct}%"), Some(sl.label.clone())))
+        } else {
+            self.center_value.map(|v| (v, self.center_caption))
+        };
+
+        if let Some((val, cap)) = center_display {
             let mut center = col().align(Align::Center).gap(1.0).child(
                 text(val)
                     .font_size(t.text.lg.size)
@@ -161,7 +196,7 @@ impl DonutChart {
                     .weight(t.text.weight.bold)
                     .color(c.text_strong),
             );
-            if let Some(cap) = self.center_caption {
+            if let Some(cap) = cap {
                 center = center.child(text(cap).font_size(11.0).color(c.text_muted));
             }
             ring = ring.child(center);
@@ -171,34 +206,62 @@ impl DonutChart {
             return el().key(self.key).child(ring);
         }
 
-        let mut legend = col().grow(1.0).gap(7.0);
-        for slice in &self.slices {
+        let mut legend = col().grow(1.0).gap(4.0);
+        for (i, slice) in self.slices.iter().enumerate() {
             let color = slice.color.unwrap_or_else(|| tone_color(t, slice.tone));
             let pct = if total > 0.0 {
                 (slice.value / total * 100.0).round() as i32
             } else {
                 0
             };
-            legend = legend.child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .child(el().size(8.0, 8.0).shrink(0.0).radius(4.0).fill(color))
-                    .child(
-                        text(slice.label.clone())
-                            .grow(1.0)
-                            .font_size(t.text.sm.size)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(format!("{pct}%"))
-                            .shrink(0.0)
-                            .font_size(t.text.xs.size)
-                            .family(Family::Mono)
-                            .color(c.text_muted),
-                    ),
-            );
+            let is_act = active_idx == Some(i);
+            let mut entry = row()
+                .key(format!("{}:leg:{i}", self.key))
+                .w_full()
+                .align(Align::Center)
+                .gap(8.0)
+                .pad_xy(6.0, 3.0)
+                .radius(t.radii.small)
+                .fill(if is_act { hover(t) } else { Color::TRANSPARENT })
+                .animate(quick(t))
+                .child(el().size(8.0, 8.0).shrink(0.0).radius(4.0).fill(color))
+                .child(
+                    text(slice.label.clone())
+                        .grow(1.0)
+                        .font_size(t.text.sm.size)
+                        .weight(if is_act {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.regular
+                        })
+                        .color(if is_act { c.text_strong } else { c.text_body }),
+                )
+                .child(
+                    text(format!("{pct}%"))
+                        .shrink(0.0)
+                        .font_size(t.text.xs.size)
+                        .family(Family::Mono)
+                        .weight(t.text.weight.medium)
+                        .color(if is_act { c.text_strong } else { c.text_muted }),
+                );
+            if let Some(ref on_h) = self.on_hover {
+                let f = Rc::clone(on_h);
+                entry = entry
+                    .cursor(Cursor::Pointer)
+                    .on_hover_with(move |s, a, over| {
+                        if over {
+                            f(s, a, Some(i));
+                        }
+                    });
+            }
+            legend = legend.child(entry);
+        }
+        if let Some(on_h) = self.on_hover {
+            legend = legend.on_hover_with(move |s, a, over| {
+                if !over {
+                    on_h(s, a, None);
+                }
+            });
         }
 
         row()

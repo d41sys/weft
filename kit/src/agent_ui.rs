@@ -1,8 +1,9 @@
 //! Agentic & AI interface primitives (inspired by Vercel AI Elements, assistant-ui & Ant Design
 //! X):
-//! - [`ReasoningCard`]: collapsible chain-of-thought block (`"Thought for 1.8s"`)
+//! - [`ReasoningCard`]: collapsible Chain-of-Thought block with structured [`ReasoningStep`]
+//!   timeline, smooth `ease_height` expand/collapse, and optional live thinking badge
 //! - [`ToolCallCard`]: structured tool invocation card (`Pending` / `Running` / `Done` / `Error`)
-//!   with optional human-in-the-loop Approve / Deny controls
+//!   with framed input/output previews and human-in-the-loop Approve / Deny controls
 //! - [`SourceCitation`]: compact numbered citation pill (`[1] weft-core`)
 
 use std::rc::Rc;
@@ -11,19 +12,84 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon,
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{
+    Action, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, slip_spring,
+    tone_color, tone_tint,
+};
 
-/// Collapsible chain-of-thought reasoning block (`"Thought for 1.8s"`).
+/// Status of an individual step inside a [`ReasoningCard`] Chain-of-Thought timeline.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ReasoningStepStatus {
+    /// Step finished cleanly.
+    #[default]
+    Done,
+    /// Step currently executing.
+    Active,
+    /// Step queued behind active work.
+    Pending,
+}
+
+/// One structured Chain-of-Thought step shown inside [`ReasoningCard`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReasoningStep {
+    /// Step description.
+    pub label: String,
+    /// Optional timing readout (e.g. `"0.4s"`).
+    pub duration: Option<String>,
+    /// Execution status.
+    pub status: ReasoningStepStatus,
+}
+
+impl ReasoningStep {
+    /// Creates a completed reasoning step with `label`.
+    pub fn done(label: impl Into<String>) -> ReasoningStep {
+        ReasoningStep {
+            label: label.into(),
+            duration: None,
+            status: ReasoningStepStatus::Done,
+        }
+    }
+
+    /// Creates an active in-progress reasoning step with `label`.
+    pub fn active(label: impl Into<String>) -> ReasoningStep {
+        ReasoningStep {
+            label: label.into(),
+            duration: None,
+            status: ReasoningStepStatus::Active,
+        }
+    }
+
+    /// Creates a pending reasoning step with `label`.
+    pub fn pending(label: impl Into<String>) -> ReasoningStep {
+        ReasoningStep {
+            label: label.into(),
+            duration: None,
+            status: ReasoningStepStatus::Pending,
+        }
+    }
+
+    /// Attaches a short duration badge (e.g. `"0.4s"`).
+    pub fn duration(mut self, words: impl Into<String>) -> Self {
+        self.duration = Some(words.into());
+        self
+    }
+}
+
+/// Collapsible Chain-of-Thought reasoning block (`"Thought for 1.8s · 3 steps"`) with smooth
+/// `ease_height` expand/collapse, optional live thinking badge, and either plain text content
+/// or structured [`ReasoningStep`] timeline items.
 pub struct ReasoningCard<S> {
     key: Key,
     summary: String,
     content: String,
+    steps: Vec<ReasoningStep>,
+    thinking: bool,
     open: bool,
     on_toggle: Option<Action<S>>,
 }
 
 impl<S: 'static> ReasoningCard<S> {
-    /// Creates a reasoning card with header `summary` and body `content`.
+    /// Creates a reasoning card with header `summary` and fallback prose `content`.
     pub fn new(
         key: impl Into<Key>,
         summary: impl Into<String>,
@@ -33,9 +99,23 @@ impl<S: 'static> ReasoningCard<S> {
             key: key.into(),
             summary: summary.into(),
             content: content.into(),
+            steps: Vec::new(),
+            thinking: false,
             open: false,
             on_toggle: None,
         }
+    }
+
+    /// Populates a structured Chain-of-Thought step timeline inside the collapsible body.
+    pub fn steps(mut self, steps: impl IntoIterator<Item = ReasoningStep>) -> Self {
+        self.steps = steps.into_iter().collect();
+        self
+    }
+
+    /// Shows a subtle live thinking status indicator on the header when `true`.
+    pub fn thinking(mut self, on: bool) -> Self {
+        self.thinking = on;
+        self
     }
 
     /// Controls whether the reasoning body is expanded.
@@ -62,7 +142,7 @@ impl<S: 'static> ReasoningCard<S> {
             .label(self.summary.clone())
             .expanded(self.open)
             .w_full()
-            .h(34.0)
+            .h(36.0)
             .pad_xy(t.spacing.s3, 0.0)
             .gap(8.0)
             .align(Align::Center)
@@ -70,47 +150,147 @@ impl<S: 'static> ReasoningCard<S> {
             .hover_fill(hover(t))
             .pressed_fill(held(t))
             .animate(quick(t))
-            .child(icon(Builtin::Brain).size(14.0).color(c.text_muted).el())
+            .child(
+                icon(Builtin::Brain)
+                    .size(14.0)
+                    .color(if self.thinking {
+                        c.accent
+                    } else {
+                        c.text_muted
+                    })
+                    .el()
+                    .shrink(0.0),
+            )
             .child(
                 text(self.summary)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
-                    .color(c.text_body)
+                    .color(c.text_strong)
                     .grow(1.0),
-            )
-            .child(
-                icon(if self.open {
-                    Builtin::ChevronDown
-                } else {
-                    Builtin::ChevronRight
-                })
+            );
+
+        if self.thinking {
+            trigger = trigger.child(
+                row()
+                    .h(18.0)
+                    .pad_xy(6.0, 0.0)
+                    .radius(t.radii.pill)
+                    .fill(tone_tint(t, Tone::Accent))
+                    .center()
+                    .child(
+                        text("Thinking")
+                            .font_size(10.0)
+                            .weight(t.text.weight.semibold)
+                            .color(c.accent),
+                    ),
+            );
+        }
+
+        trigger = trigger.child(
+            icon(Builtin::ChevronRight)
                 .size(12.0)
                 .color(c.text_muted)
-                .el(),
-            );
+                .el()
+                .key(format!("{key_str}:chev"))
+                .rotate(if self.open { 90.0 } else { 0.0 })
+                .animate(slip_spring()),
+        );
         if let Some(cb) = self.on_toggle {
             trigger = trigger.on_press_with(move |s, a| cb(s, a));
         }
 
-        let mut card = col()
+        let mut wrap = col()
+            .key(format!("{key_str}:wrap"))
+            .w_full()
+            .clip()
+            .ease_height(expand_spring());
+
+        if self.open {
+            let inner = if !self.steps.is_empty() {
+                let total = self.steps.len();
+                let mut timeline = col().w_full().gap(6.0);
+                for (i, st) in self.steps.into_iter().enumerate() {
+                    let dot_col = match st.status {
+                        ReasoningStepStatus::Done => c.success,
+                        ReasoningStepStatus::Active => c.accent,
+                        ReasoningStepStatus::Pending => c.line_strong,
+                    };
+                    let mut rail = col().w(14.0).shrink(0.0).align(Align::Center).gap(3.0);
+                    rail = rail.child(
+                        el().size(7.0, 7.0)
+                            .radius(3.5)
+                            .fill(if st.status == ReasoningStepStatus::Pending {
+                                Color::TRANSPARENT
+                            } else {
+                                dot_col
+                            })
+                            .border(
+                                if st.status == ReasoningStepStatus::Pending {
+                                    1.5
+                                } else {
+                                    0.0
+                                },
+                                dot_col,
+                            )
+                            .margin_xy(0.0, 4.0),
+                    );
+                    if i + 1 < total {
+                        rail = rail.child(el().w(1.0).h(12.0).fill(c.line));
+                    }
+                    let mut line = row()
+                        .w_full()
+                        .align(Align::Start)
+                        .gap(8.0)
+                        .child(rail)
+                        .child(
+                            text(st.label)
+                                .font_size(t.text.xs.size)
+                                .color(if st.status == ReasoningStepStatus::Pending {
+                                    c.text_muted
+                                } else {
+                                    c.text_body
+                                })
+                                .grow(1.0),
+                        );
+                    if let Some(dur) = st.duration {
+                        line = line.child(
+                            text(dur)
+                                .family(Family::Mono)
+                                .font_size(10.0)
+                                .color(c.text_faint),
+                        );
+                    }
+                    timeline = timeline.child(line);
+                }
+                timeline
+            } else {
+                col().w_full().child(
+                    text(self.content)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                )
+            };
+
+            wrap = wrap.child(
+                col()
+                    .key(format!("{key_str}:body"))
+                    .w_full()
+                    .enter(reveal_slip(-4.0))
+                    .exit(collapse_exit(t))
+                    .child(el().w_full().h(1.0).fill(c.line))
+                    .child(col().w_full().pad(t.spacing.s3).child(inner)),
+            );
+        }
+
+        col()
             .key(self.key)
             .w_full()
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.medium)
             .clip()
-            .child(pressable(t, trigger, false));
-
-        if self.open {
-            card = card.child(el().w_full().h(1.0).fill(c.line)).child(
-                col().w_full().pad(t.spacing.s3).child(
-                    text(self.content)
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                ),
-            );
-        }
-        card
+            .child(pressable(t, trigger, false))
+            .child(wrap)
     }
 }
 
@@ -246,9 +426,11 @@ impl<S: 'static> ToolCallCard<S> {
             row()
                 .h(20.0)
                 .pad_xy(7.0, 0.0)
+                .gap(5.0)
                 .radius(t.radii.pill)
                 .fill(tone_tint(t, tone))
-                .center()
+                .align(Align::Center)
+                .child(el().size(5.0, 5.0).radius(2.5).fill(badge_ink))
                 .child(
                     text(self.status.label())
                         .font_size(10.0)
@@ -260,7 +442,7 @@ impl<S: 'static> ToolCallCard<S> {
         let mut card = col()
             .key(self.key)
             .role(Role::Region)
-            .label(format!("Tool call {}", self.tool_name))
+            .label(format!("Tool {}", self.tool_name))
             .w_full()
             .fill(c.raised)
             .border(1.0, c.line)
@@ -270,62 +452,97 @@ impl<S: 'static> ToolCallCard<S> {
 
         if self.args.is_some() || self.result.is_some() {
             let mut body = col().w_full().pad(t.spacing.s3).gap(6.0);
-            if let Some(a) = self.args {
+            if let Some(args) = self.args {
                 body = body.child(
-                    text(a)
-                        .family(Family::Mono)
-                        .font_size(11.0)
-                        .color(c.text_muted),
+                    row()
+                        .w_full()
+                        .align(Align::Start)
+                        .gap(8.0)
+                        .child(
+                            text("ARGS")
+                                .family(Family::Mono)
+                                .font_size(9.5)
+                                .weight(t.text.weight.semibold)
+                                .color(c.text_faint)
+                                .w(36.0)
+                                .shrink(0.0),
+                        )
+                        .child(
+                            text(args)
+                                .family(Family::Mono)
+                                .font_size(11.0)
+                                .color(c.text_muted)
+                                .grow(1.0),
+                        ),
                 );
             }
-            if let Some(r) = self.result {
+            if let Some(res) = self.result {
                 body = body.child(
-                    text(r)
-                        .family(Family::Mono)
-                        .font_size(11.0)
-                        .color(c.text_body),
+                    row()
+                        .w_full()
+                        .align(Align::Start)
+                        .gap(8.0)
+                        .child(
+                            text("OUT")
+                                .family(Family::Mono)
+                                .font_size(9.5)
+                                .weight(t.text.weight.semibold)
+                                .color(c.text_faint)
+                                .w(36.0)
+                                .shrink(0.0),
+                        )
+                        .child(
+                            text(res)
+                                .family(Family::Mono)
+                                .font_size(11.0)
+                                .color(c.text_body)
+                                .grow(1.0),
+                        ),
                 );
             }
             card = card.child(el().w_full().h(1.0).fill(c.line)).child(body);
         }
 
         if self.status == ToolStatus::Pending
-            && let (Some(app), Some(den)) = (self.on_approve, self.on_deny)
+            && (self.on_approve.is_some() || self.on_deny.is_some())
         {
-            card = card.child(el().w_full().h(1.0).fill(c.line)).child(
-                row()
-                    .w_full()
-                    .pad_xy(t.spacing.s3, t.spacing.s2)
-                    .gap(8.0)
-                    .align(Align::Center)
-                    .child(
-                        text("Allow this tool call?")
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted)
-                            .grow(1.0),
-                    )
-                    .child(
-                        Button::new(format!("{key_str}:deny"), "Deny")
-                            .variant(ButtonVariant::Outline)
-                            .size(ButtonSize::Small)
-                            .on_press(move |s, a| den(s, a))
-                            .build(cx),
-                    )
-                    .child(
-                        Button::new(format!("{key_str}:approve"), "Approve")
-                            .variant(ButtonVariant::Primary)
-                            .size(ButtonSize::Small)
-                            .on_press(move |s, a| app(s, a))
-                            .build(cx),
-                    ),
-            );
+            let mut actions = row()
+                .w_full()
+                .pad_xy(t.spacing.s3, t.spacing.s2)
+                .gap(8.0)
+                .align(Align::Center)
+                .child(
+                    text("Allow this tool call?")
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .grow(1.0),
+                );
+            if let Some(deny) = self.on_deny {
+                actions = actions.child(
+                    Button::new(format!("{key_str}:deny"), "Deny")
+                        .variant(ButtonVariant::Outline)
+                        .size(ButtonSize::Small)
+                        .on_press(move |s, a| deny(s, a))
+                        .build(cx),
+                );
+            }
+            if let Some(approve) = self.on_approve {
+                actions = actions.child(
+                    Button::new(format!("{key_str}:approve"), "Approve")
+                        .variant(ButtonVariant::Primary)
+                        .size(ButtonSize::Small)
+                        .on_press(move |s, a| approve(s, a))
+                        .build(cx),
+                );
+            }
+            card = card.child(el().w_full().h(1.0).fill(c.line)).child(actions);
         }
 
         card
     }
 }
 
-/// Compact inline numbered source citation pill (`[1] weft-core`).
+/// Compact numbered source citation pill (`[1] weft-core`) for grounded AI answers.
 pub struct SourceCitation<S> {
     key: Key,
     index: usize,
@@ -334,7 +551,7 @@ pub struct SourceCitation<S> {
 }
 
 impl<S: 'static> SourceCitation<S> {
-    /// Creates a numbered citation pill.
+    /// Creates a citation pill numbered `index` titled `title`.
     pub fn new(key: impl Into<Key>, index: usize, title: impl Into<String>) -> SourceCitation<S> {
         SourceCitation {
             key: key.into(),
@@ -359,27 +576,26 @@ impl<S: 'static> SourceCitation<S> {
             .role(Role::Button)
             .label(format!("Source {}: {}", self.index, self.title))
             .h(24.0)
-            .pad_xy(7.0, 0.0)
+            .pad_xy(8.0, 0.0)
             .gap(5.0)
             .align(Align::Center)
-            .radius(t.radii.pill)
             .fill(c.sunken)
-            .border(1.0, c.line)
             .hover_fill(hover(t))
             .pressed_fill(held(t))
+            .border(1.0, c.line)
+            .radius(t.radii.pill)
             .animate(quick(t))
             .child(
                 text(self.index.to_string())
                     .family(Family::Mono)
                     .font_size(10.0)
-                    .weight(t.text.weight.semibold)
+                    .weight(t.text.weight.bold)
                     .color(c.accent),
             )
             .child(
                 text(self.title)
                     .font_size(t.text.xs.size)
-                    .color(c.text_body)
-                    .wrap(false),
+                    .color(c.text_body),
             );
         if let Some(cb) = self.on_press {
             pill = pill.on_press_with(move |s, a| cb(s, a));
@@ -397,5 +613,8 @@ mod tests {
         assert_eq!(ToolStatus::Pending.tone(), Tone::Warning);
         assert_eq!(ToolStatus::Done.tone(), Tone::Success);
         assert_eq!(ToolStatus::Error.label(), "Failed");
+        let step = ReasoningStep::done("Audit layout").duration("0.4s");
+        assert_eq!(step.duration.as_deref(), Some("0.4s"));
+        assert_eq!(step.status, ReasoningStepStatus::Done);
     }
 }
