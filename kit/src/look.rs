@@ -60,30 +60,47 @@ pub(crate) fn dialog_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t)).scale(0.95)
 }
 
-/// Crisp physical spring for gliding pill indicators, tabs, and rotating chevrons.
+/// Crisp physical spring for gliding pill indicators, tabs, sliders, and rotating chevrons.
 pub(crate) fn slip_spring() -> Motion {
-    Motion::spring_bouncy(0.28, 0.14)
+    Motion::spring_bouncy(0.19, 0.02)
 }
 
-/// Tactile physical spring with light bounce for switch thumbs.
+/// Tactile physical spring for switch thumbs (tight deceleration, never overshoots track).
 pub(crate) fn switch_spring() -> Motion {
-    Motion::spring_bouncy(0.24, 0.22)
+    Motion::spring_bouncy(0.18, 0.04)
+}
+
+/// Critically damped zero-overshoot spring for smooth `ease_height` expand/collapse animations.
+pub(crate) fn expand_spring() -> Motion {
+    Motion::spring_bouncy(0.24, 0.0)
 }
 
 /// Lively spring for checkmark, radio dot, and star pops.
 pub(crate) fn pop_spring() -> Motion {
-    Motion::spring_bouncy(0.22, 0.26)
+    Motion::spring_bouncy(0.20, 0.22)
 }
 
 /// Smooth slip-and-fade entrance for tab panels, pages, and collapsible reveals.
 pub(crate) fn reveal_slip(dy: f32) -> Transition {
-    Transition::fade(Motion::spring_bouncy(0.24, 0.06)).offset(0.0, dy)
+    Transition::fade(Motion::spring_bouncy(0.22, 0.0)).offset(0.0, dy)
+}
+
+/// Crisp exit transition paired with [`reveal_slip`] for switching & collapsing panels.
+pub(crate) fn collapse_exit(t: &Theme) -> Transition {
+    Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, -4.0)
 }
 
 /// Crisp horizontal slip-and-fade entrance for carousel slides.
 pub(crate) fn slide_slip() -> Transition {
-    Transition::fade(Motion::spring_bouncy(0.28, 0.10))
-        .offset(22.0, 0.0)
+    Transition::fade(Motion::spring_bouncy(0.24, 0.02))
+        .offset(24.0, 0.0)
+        .scale(0.98)
+}
+
+/// Matching horizontal slip-and-fade exit for outgoing carousel slides.
+pub(crate) fn slide_exit(t: &Theme) -> Transition {
+    Transition::fade(Motion::ease(t.motion.fast))
+        .offset(-20.0, 0.0)
         .scale(0.98)
 }
 

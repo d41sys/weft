@@ -329,9 +329,12 @@ impl<S: 'static> Tabs<S> {
                 .opacity(if tab.disabled { 0.5 } else { 1.0 })
                 .child(head)
                 .child(
-                    el().h(2.0)
+                    el().key(format!("{name}:bar"))
+                        .h(2.0)
                         .radius(1.0)
                         .fill(if on { c.accent } else { Color::TRANSPARENT })
+                        .scale(if on { 1.0 } else { 0.4 })
+                        .opacity(if on { 1.0 } else { 0.0 })
                         .animate(slip_spring()),
                 );
             if tab.pinned

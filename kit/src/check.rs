@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use weft::motion::Transition;
-use weft::{Act, Align, Builtin, Cx, El, Justify, Key, KeyEvent, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{Handler, held, hover, pop_spring, pressable, quick, snappy, switch_spring};
@@ -265,22 +265,29 @@ impl<S: 'static> Switch<S> {
             .shrink(0.0)
             .pad(2.0)
             .radius(t.radii.pill)
+            .clip()
             .fill(track)
             .hover_fill(hover_track)
-            .pressed_scale(0.94)
+            .pressed_scale(0.95)
             .animate(quick(t))
             .align(Align::Center)
-            .justify(if self.on {
-                Justify::End
-            } else {
-                Justify::Start
-            })
+            .child(
+                el().key(format!("{key}:pre"))
+                    .w(0.0)
+                    .grow(if self.on { 1.0 } else { 0.0 }),
+            )
             .child(
                 el().key(format!("{key}:knob"))
                     .size(knob_d, knob_d)
+                    .shrink(0.0)
                     .radius(knob_d * 0.5)
                     .fill(knob_fill)
                     .animate(switch_spring()),
+            )
+            .child(
+                el().key(format!("{key}:post"))
+                    .w(0.0)
+                    .grow(if self.on { 0.0 } else { 1.0 }),
             );
         let mut r = row()
             .key(self.key)
