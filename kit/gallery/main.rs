@@ -433,10 +433,16 @@ pub(crate) struct Kit {
     pub ai_reason_open: bool,
     pub ai_tool_status: ToolStatus,
     pub ai_wave_pos: f32,
+    pub ai_wave_playing: bool,
     pub ai_compare: f32,
     pub ai_gantt_sel: Option<String>,
     pub ai_node_sel: Option<String>,
     pub ai_note: String,
+    // Interactive chart hover state
+    pub bar_hover: Option<usize>,
+    pub line_hover: Option<usize>,
+    pub donut_hover: Option<usize>,
+    pub spark_hover: [Option<usize>; 3],
 }
 
 impl Kit {
@@ -709,10 +715,15 @@ impl Kit {
             ai_reason_open: false,
             ai_tool_status: ToolStatus::Pending,
             ai_wave_pos: 0.42,
+            ai_wave_playing: false,
             ai_compare: 0.48,
             ai_gantt_sel: Some("g-kit".into()),
             ai_node_sel: Some("lay".into()),
             ai_note: String::new(),
+            bar_hover: None,
+            line_hover: None,
+            donut_hover: None,
+            spark_hover: [None; 3],
         }
     }
 
@@ -899,27 +910,43 @@ fn compact_seg<const N: usize>(
         c.raised
     };
     let on_pick = std::rc::Rc::new(on_pick);
-    let mut pill = weft::el()
+    let pill = weft::el()
         .key(format!("{key}:pill"))
         .w(0.0)
         .grow(1.0)
         .h_full()
         .radius(t.radii.small)
         .fill(active_bg)
-        .animate(Motion::spring_bouncy(0.28, 0.14));
-    if t.scheme.is_dark() {
-        pill = pill.border(1.0, c.line_strong);
-    }
+        .border(
+            1.0,
+            if t.scheme.is_dark() {
+                c.line_strong
+            } else {
+                c.line
+            },
+        )
+        .animate(Motion::spring_bouncy(0.18, 0.02));
     let glide = row()
+        .key(format!("{key}:glide"))
         .absolute()
         .left(2.0)
         .right(2.0)
         .top(2.0)
         .bottom(2.0)
         .a11y_hidden(true)
-        .child(weft::el().w(0.0).grow(selected as f32))
+        .child(
+            weft::el()
+                .key(format!("{key}:pre"))
+                .w(0.0)
+                .grow(selected as f32),
+        )
         .child(pill)
-        .child(weft::el().w(0.0).grow((N - 1 - selected) as f32));
+        .child(
+            weft::el()
+                .key(format!("{key}:post"))
+                .w(0.0)
+                .grow((N - 1 - selected) as f32),
+        );
     let mut strip = row()
         .key(key)
         .role(Role::RadioGroup)
@@ -929,6 +956,7 @@ fn compact_seg<const N: usize>(
         .pad(2.0)
         .fill(c.sunken)
         .radius(t.radii.medium)
+        .clip()
         .align(Align::Center)
         .child(glide);
     for (i, name) in items.into_iter().enumerate() {
@@ -1164,9 +1192,11 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         .key(format!("page-{}", s.page.id()))
         .w(0.0)
         .grow(1.0)
+        .h_full()
+        .min_h(0.0)
         .pad(t.spacing.s2)
         .gap(t.spacing.s4)
-        .enter(Transition::fade(Motion::spring_bouncy(0.24, 0.06)).offset(0.0, 8.0))
+        .enter(Transition::fade(Motion::spring_bouncy(0.20, 0.0)).offset(0.0, 6.0))
         .child(
             col()
                 .gap(4.0)

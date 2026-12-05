@@ -115,8 +115,16 @@ pub fn media(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(readout(t, "mic-note", s.mic_note.clone())),
     );
 
-    row()
-        .gap(t.spacing.s4)
-        .child(player_card)
-        .child(col().w(0.0).grow(1.0).child(mic))
+    col()
+        .w_full()
+        .h(0.0)
+        .grow(1.0)
+        .scroll_y()
+        .child(
+            row()
+                .gap(t.spacing.s4)
+                .child(player_card)
+                .child(col().w(0.0).grow(1.0).child(mic)),
+        )
+        .child(weft::el().h(16.0).shrink(0.0))
 }
