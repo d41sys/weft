@@ -173,7 +173,7 @@ impl<S: 'static> FindBar<S> {
             .role(Role::Button)
             .label("Toggle replace")
             .expanded(self.model.show_replace)
-            .size(24.0, 28.0)
+            .size(30.0, 30.0)
             .shrink(0.0)
             .center()
             .radius(t.radii.small)

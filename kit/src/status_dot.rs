@@ -146,7 +146,7 @@ impl StatusDot {
                 .a11y_hidden(true),
         );
 
-        let mut r = row().role(Role::Status).align(Align::Center).gap(6.0);
+        let mut r = row().role(Role::Status).align(Align::Center).gap(4.0);
         if let Some(k) = self.key {
             r = r.key(k);
         }
@@ -161,7 +161,12 @@ impl StatusDot {
             r = r.child(indicator);
         }
         if let Some(det) = self.detail {
-            r = r.child(text(det).font_size(t.text.xs.size).color(c.text_muted));
+            r = r.child(
+                text(det)
+                    .margin_start(2.0)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            );
         }
         r
     }

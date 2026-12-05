@@ -813,6 +813,7 @@ impl Walk<'_> {
         let thick = tb.width_active + tb.inset;
         let s = self.scale;
         let hide_x = n.props.scroll.hide_bar_x;
+        let hide_y = n.props.scroll.hide_bar_y;
         for (k, vertical) in [true, false].into_iter().enumerate() {
             let (max, now, track) = if vertical {
                 (
@@ -827,7 +828,7 @@ impl Walk<'_> {
                     Rect::new(r.x, r.y + r.h - thick, r.w, thick),
                 )
             };
-            if max <= 0.0 || (!vertical && hide_x) {
+            if max <= 0.0 || (!vertical && hide_x) || (vertical && hide_y) {
                 continue;
             }
             let mut bar = Node::new(AkRole::ScrollBar);

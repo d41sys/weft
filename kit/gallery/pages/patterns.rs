@@ -143,7 +143,8 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
     // 2. StatusDot & Snippet (Vercel Geist)
     let statuses = wrap_row()
         .w_full()
-        .gap(t.spacing.s3)
+        .gap(14.0)
+        .line_gap(8.0)
         .child(
             StatusDot::state(StatusState::Online)
                 .key("pat-st-online")

@@ -204,46 +204,46 @@ generic @0,0,1100,900
      generic @681,119,382,46
       heading @681,119,382,18 t="StatusDot & Snippet"
       text @681,139,382,26 t="Semantic live pulse dots and copyable monospace CLI command snippets."
-     generic @681,177,382,184
-      generic @681,177,382,44
-       status #pat-st-online @681,177,106.7,16 lb="Online"
+     generic @681,177,382,186
+      generic @681,177,382,40
+       status #pat-st-online @681,177,104.7,16 lb="Online"
         generic @681,178,14,14
          generic @683.4,180.4,9.2,9.2
          generic @684,181,8,8
-        text @701,177,39.69,16 t="Online"
-        text @746.69,178.5,41.01,13 t="99.98%"
-       status #pat-st-build @799.7,177,113.87,16 lb="Building"
+        text @699,177,39.69,16 t="Online"
+        text @744.69,178.5,41.01,13 t="99.98%"
+       status #pat-st-build @799.7,177,111.87,16 lb="Building"
         generic @799.7,178,14,14
          generic @802.1,180.4,9.2,9.2
          generic @802.7,181,8,8
-        text @819.7,177,50.24,16 t="Building"
-        text @875.94,178.5,37.63,13 t="2m 14s"
-       status #pat-st-deg @925.57,177,81,16 lb="Degraded"
+        text @817.7,177,50.24,16 t="Building"
+        text @873.94,178.5,37.63,13 t="2m 14s"
+       status #pat-st-deg @925.57,177,79,16 lb="Degraded"
         generic @925.57,178,14,14
          generic @928.57,181,8,8
-        text @945.57,177,61,16 t="Degraded"
-       status #pat-st-off @681,205,61.69,16 lb="Offline"
-        generic @681,206,14,14
-         generic @684,209,8,8
-        text @701,205,41.69,16 t="Offline"
-      group #pat-snip-1 @681,233,382,40 lb="Command snippet"
-       generic @694,245,327,16 sc=0,0,0,0 end
-        generic @694,245,327,16
-         text @694,245,8.04,16 t="$"
-         text @710.04,245,144.65,16 t="cargo add weft-kit"
-       button #pat-snip-1:copy @1029,239,28,28 lb="Copy command" tab
-        image @1036.5,246.5,13,13 deco
-      group #pat-snip-2 @681,285,382,48 lb="Command snippet"
-       generic @694,291,327,36 sc=0,0,0,0 end
-        generic @694,291,327,16
-         text @694,291,8.04,16 t="$"
-         text @710.04,291,176.79,16 t="cargo test -p weft-kit"
-        generic @694,311,327,16
-         text @694,311,8.04,16 t="$"
-         text @710.04,311,216.98,16 t="cargo run --bin kit-gallery"
-       button #pat-snip-2:copy @1029,291,28,28 lb="Copy command" tab
-        image @1036.5,298.5,13,13 deco
-      text #pat-note @681,345,382,16 t="Click a snippet, chip, or confirmation trigger"
+        text @943.57,177,61,16 t="Degraded"
+       status #pat-st-off @681,201,59.69,16 lb="Offline"
+        generic @681,202,14,14
+         generic @684,205,8,8
+        text @699,201,41.69,16 t="Offline"
+      group #pat-snip-1 @681,229,382,40 lb="Command snippet"
+       generic @694,241,327,16 sc=0,0,0,0 end
+        generic @694,241,327,16
+         text @694,241,8.04,16 t="$"
+         text @710.04,241,144.65,16 t="cargo add weft-kit"
+       button #pat-snip-1:copy @1029,235,28,28 lb="Copy command" tab
+        image @1036.5,242.5,13,13 deco
+      group #pat-snip-2 @681,281,382,54 lb="Command snippet"
+       generic @694,290,324,36 sc=0,0,0,0 end
+        generic @694,290,324,16
+         text @694,290,8.04,16 t="$"
+         text @710.04,290,176.79,16 t="cargo test -p weft-kit"
+        generic @694,310,324,16
+         text @694,310,8.04,16 t="$"
+         text @710.04,310,216.98,16 t="cargo run --bin kit-gallery"
+       button #pat-snip-2:copy @1026,290,28,28 lb="Copy command" tab
+        image @1033.5,297.5,13,13 deco
+      text #pat-note @681,347,382,16 t="Click a snippet, chip, or confirmation trigger"
    generic @232,432.68,848,420
     generic @232,432.68,416,420
      generic @249,449.68,382,46

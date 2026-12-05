@@ -202,67 +202,75 @@ generic @0,0,1100,900
      generic @249,454,345.62,46
       heading @249,454,345.62,18 t="JsonViewer (Typed Tree)"
       text @249,474,345.62,26 t="Collapsible JSON payload inspector with syntax-colored primitives and path copy."
-     tree #dev-json @249,512,345.62,228 lb="JSON viewer" sc=0,0,0,14
-      treeitem #"dev-json:$" @258,521,327.62,24 lb="root: $" tab
-       image @264,527.5,11,11 deco
-       text @280,526.5,54.4,13 t="{ 5 keys"
-       generic @339.4,533,240.22,0
-      treeitem #"dev-json:$.event" @258,546,327.62,24 lb="event: $.event" tab
-       generic @264,557.5,14,1
-       generic @283,557.5,11,1
-       text @299,551.5,47.6,13 t="\"event\""
-       text @351.6,551.5,6.8,13 t=":"
-       text @363.4,551.5,115.6,13 t="\"frame.committed\""
-       generic @484,558,95.62,0
-      treeitem #"dev-json:$.fps" @258,571,327.62,24 lb="fps: $.fps" tab
-       generic @264,582.5,14,1
-       generic @283,582.5,11,1
-       text @299,576.5,34,13 t="\"fps\""
-       text @338,576.5,6.8,13 t=":"
-       text @349.8,576.5,20.4,13 t="120"
-       generic @375.2,583,204.42,0
-      treeitem #"dev-json:$.zero_unsafe" @258,596,327.62,24 lb="zero_unsafe: $.zero_unsafe" tab
-       generic @264,607.5,14,1
-       generic @283,607.5,11,1
-       text @299,601.5,88.4,13 t="\"zero_unsafe\""
-       text @392.4,601.5,6.8,13 t=":"
-       text @404.2,601.5,27.2,13 t="true"
-       generic @436.4,608,143.22,0
-      treeitem #"dev-json:$.metrics" @258,621,327.62,24 lb="metrics: $.metrics" tab
-       generic @264,632.5,14,1
-       image @283,627.5,11,11 deco
-       text @299,626.5,61.2,13 t="\"metrics\""
-       text @365.2,626.5,6.8,13 t=":"
-       text @377,626.5,54.4,13 t="{ 3 keys"
-       generic @436.4,633,143.22,0
-      treeitem #"dev-json:$.metrics.p99_ms" @258,646,327.62,24 lb="p99_ms: $.metrics.p99_ms" tab
-       generic @264,657.5,28,1
-       generic @297,657.5,11,1
-       text @313,651.5,54.4,13 t="\"p99_ms\""
-       text @372.4,651.5,6.8,13 t=":"
-       text @384.2,651.5,27.2,13 t="2.39"
-       generic @416.4,658,163.22,0
-      treeitem #"dev-json:$.metrics.crates" @258,671,327.62,24 lb="crates: $.metrics.crates" tab
-       generic @264,682.5,28,1
-       generic @297,682.5,11,1
-       text @313,676.5,54.4,13 t="\"crates\""
-       text @372.4,676.5,6.8,13 t=":"
-       text @384.2,676.5,20.4,13 t="151"
-       generic @409.6,683,170.02,0
-      treeitem #"dev-json:$.metrics.backend" @258,696,327.62,24 lb="backend: $.metrics.backend" tab
-       generic @264,707.5,28,1
-       generic @297,707.5,11,1
-       text @313,701.5,61.2,13 t="\"backend\""
-       text @379.2,701.5,6.8,13 t=":"
-       text @391,701.5,47.6,13 t="\"Metal\""
-       generic @443.6,708,136.02,0
-      treeitem #"dev-json:$.themes" @258,721,327.62,24 lb="themes: $.themes" tab
-       generic @264,732.5,14,1
-       image @283,727.5,11,11 deco
-       text @299,726.5,54.4,13 t="\"themes\""
-       text @358.4,726.5,6.8,13 t=":"
-       text @370.2,726.5,88.4,13 t="[ … 3 items ]"
-       generic @463.6,733,116.02,0
+     tree #dev-json @249,512,345.62,228 lb="JSON viewer" sc=0,0,0,15
+      generic @258,521,327.62,225
+       treeitem #"dev-json:$" @258,521,327.62,24 lb="root: $" tab
+        image #"dev-json:$:chev" @264,527.5,11,11 deco
+        text @280,526.5,54.4,13 t="{ 5 keys"
+        generic @339.4,533,240.22,0
+       generic #"dev-json:$:wrap" @258,546,327.62,200
+        generic #"dev-json:$:kids" @258,546,327.62,200
+         treeitem #"dev-json:$.event" @258,546,327.62,24 lb="event: $.event" tab
+          generic @264,557.5,14,1
+          generic @283,557.5,11,1
+          text @299,551.5,47.6,13 t="\"event\""
+          text @351.6,551.5,6.8,13 t=":"
+          text @363.4,551.5,115.6,13 t="\"frame.committed\""
+          generic @484,558,95.62,0
+         treeitem #"dev-json:$.fps" @258,571,327.62,24 lb="fps: $.fps" tab
+          generic @264,582.5,14,1
+          generic @283,582.5,11,1
+          text @299,576.5,34,13 t="\"fps\""
+          text @338,576.5,6.8,13 t=":"
+          text @349.8,576.5,20.4,13 t="120"
+          generic @375.2,583,204.42,0
+         treeitem #"dev-json:$.zero_unsafe" @258,596,327.62,24 lb="zero_unsafe: $.zero_unsafe" tab
+          generic @264,607.5,14,1
+          generic @283,607.5,11,1
+          text @299,601.5,88.4,13 t="\"zero_unsafe\""
+          text @392.4,601.5,6.8,13 t=":"
+          text @404.2,601.5,27.2,13 t="true"
+          generic @436.4,608,143.22,0
+         generic @258,621,327.62,99
+          treeitem #"dev-json:$.metrics" @258,621,327.62,24 lb="metrics: $.metrics" tab
+           generic @264,632.5,14,1
+           image #"dev-json:$.metrics:chev" @283,627.5,11,11 deco
+           text @299,626.5,61.2,13 t="\"metrics\""
+           text @365.2,626.5,6.8,13 t=":"
+           text @377,626.5,54.4,13 t="{ 3 keys"
+           generic @436.4,633,143.22,0
+          generic #"dev-json:$.metrics:wrap" @258,646,327.62,74
+           generic #"dev-json:$.metrics:kids" @258,646,327.62,74
+            treeitem #"dev-json:$.metrics.p99_ms" @258,646,327.62,24 lb="p99_ms: $.metrics.p99_ms" tab
+             generic @264,657.5,28,1
+             generic @297,657.5,11,1
+             text @313,651.5,54.4,13 t="\"p99_ms\""
+             text @372.4,651.5,6.8,13 t=":"
+             text @384.2,651.5,27.2,13 t="2.39"
+             generic @416.4,658,163.22,0
+            treeitem #"dev-json:$.metrics.crates" @258,671,327.62,24 lb="crates: $.metrics.crates" tab
+             generic @264,682.5,28,1
+             generic @297,682.5,11,1
+             text @313,676.5,54.4,13 t="\"crates\""
+             text @372.4,676.5,6.8,13 t=":"
+             text @384.2,676.5,20.4,13 t="151"
+             generic @409.6,683,170.02,0
+            treeitem #"dev-json:$.metrics.backend" @258,696,327.62,24 lb="backend: $.metrics.backend" tab
+             generic @264,707.5,28,1
+             generic @297,707.5,11,1
+             text @313,701.5,61.2,13 t="\"backend\""
+             text @379.2,701.5,6.8,13 t=":"
+             text @391,701.5,47.6,13 t="\"Metal\""
+             generic @443.6,708,136.02,0
+         generic @258,721,327.62,25
+          treeitem #"dev-json:$.themes" @258,721,327.62,24 lb="themes: $.themes" tab
+           generic @264,732.5,14,1
+           image #"dev-json:$.themes:chev" @283,727.5,11,11 deco
+           text @299,726.5,54.4,13 t="\"themes\""
+           text @358.4,726.5,6.8,13 t=":"
+           text @370.2,726.5,88.4,13 t="[ … 3 items ]"
+           generic @463.6,733,116.02,0
+          generic #"dev-json:$.themes:wrap" @258,746,327.62,0
     generic @627.62,437,452.38,320
      generic @644.62,454,418.38,33
       heading @644.62,454,418.38,18 t="LogViewer (Filterable Stream)"

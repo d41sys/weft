@@ -298,7 +298,7 @@ impl<S: 'static> ToastStack<S> {
             let tone_col = tone_color(t, toast.tone);
             let dark = t.scheme.is_dark();
             let (card_fill, card_border) = match toast.tone {
-                Tone::Neutral => (if dark { c.overlay } else { c.raised }, c.line_strong),
+                Tone::Neutral => (c.raised, if dark { c.line_strong } else { c.line }),
                 Tone::Accent => (
                     c.raised.mix(c.accent, if dark { 0.15 } else { 0.08 }),
                     c.accent.with_alpha(if dark { 0.42 } else { 0.30 }),

@@ -188,11 +188,10 @@ generic @0,0,1100,1200 hov
       generic #split @249,686,522,160
        generic #pane-a @249,686,180,160
         text @261,698,156,18 t="Pane A"
-       splitter #split:divider @429,686,8,160 lb="Resize the panes" tab
-        generic @432.5,686,1,160
-        generic @431.5,754,3,24
-       generic #pane-b @437,686,334,160
-        text @449,698,310,18 t="Pane B"
+       splitter #split:divider @429,686,10,160 lb="Resize the panes" tab
+        generic @432.5,752,3,28
+       generic #pane-b @439,686,332,160
+        text @451,698,308,18 t="Pane B"
     generic @804,639,270,394
      heading @821,656,236,18 t="Sidebar"
      generic @821,686,236,330

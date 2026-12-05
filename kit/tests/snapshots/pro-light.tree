@@ -151,12 +151,12 @@ generic @0,0,1100,900
      heading @249,234,574.65,18 t="FindBar & CodeView (LineNumberGutter + LineSelection)"
      text #pro-find-note @823.65,235,239.35,16 t="Click any line number or toggle Replace"
     search #pro-findbar @249,264,814,48 lb="Find and replace"
-     button #pro-findbar:toggle-rep @258,273,24,28 lb="Toggle replace" tab
-      image @263.5,280.5,13,13 deco
-     generic @288,273,766,30
-      generic @288,273,766,30
-       generic @288,273,628,30
-        textbox #pro-findbar:find @297,274,532.2,28 lb="Find" v="scene" ph="Find…" sel=[5,5] caret=5 tab sc=0,0,0,0 end
+     button #pro-findbar:toggle-rep @258,273,30,30 lb="Toggle replace" tab
+      image @266.5,281.5,13,13 deco
+     generic @294,273,760,30
+      generic @294,273,760,30
+       generic @294,273,622,30
+        textbox #pro-findbar:find @303,274,526.2,28 lb="Find" v="scene" ph="Find…" sel=[5,5] caret=5 tab sc=0,0,0,0 end
         button #pro-findbar:case @833.2,277,23.6,22 lb="Match case" ck=false tab
          text @838.2,281.5,13.6,13 t="Aa"
         button #pro-findbar:word @860.8,277,23.6,22 lb="Whole word" ck=false tab

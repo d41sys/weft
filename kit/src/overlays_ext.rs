@@ -296,7 +296,7 @@ impl<S: 'static> Drawer<S> {
                     c.line
                 },
             )
-            .radius(t.radii.large)
+            .radius_corners([t.radii.large, t.radii.large, 0.0, 0.0])
             .enter(Transition::fade(gentle(t)).offset(0.0, 32.0))
             .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, 24.0))
             .child(content);

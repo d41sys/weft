@@ -159,6 +159,7 @@ impl<S: 'static> HotkeySheet<S> {
             .w_full()
             .max_h(self.max_height)
             .scroll_y()
+            .hide_bar_y()
             .gap(t.spacing.s3);
 
         if visible.is_empty() {
