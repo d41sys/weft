@@ -2,13 +2,16 @@
 
 mod actions;
 mod ai_spatial;
+mod app_patterns;
 mod blocks;
 mod chat;
 mod controls;
 mod creative;
 mod data;
+mod dataviz;
 mod devtools;
 mod display;
+mod enterprise;
 mod feedback;
 mod inputs;
 mod media;
@@ -22,13 +25,16 @@ mod workspace;
 
 pub use actions::{actions, files};
 pub use ai_spatial::ai_spatial;
+pub use app_patterns::app_patterns;
 pub use blocks::{blocks, blocks_overlays};
 pub use chat::{Msg, chat, conversation, open_find};
 pub use controls::controls;
 pub use creative::creative;
 pub use data::{DataState, data};
+pub use dataviz::dataviz;
 pub use devtools::devtools;
 pub use display::display;
+pub use enterprise::enterprise;
 pub use feedback::{feedback, toasts};
 pub use inputs::inputs;
 pub use media::{full_window, media};

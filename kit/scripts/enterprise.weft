@@ -1,0 +1,35 @@
+# Enterprise & workflows page: QueryBuilder, CronBuilder, Wizard, CurrencyInput, RichTextToolbar, Equalizer, PinPad.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/enterprise.weft
+
+press nav-enterprise
+settle
+snapshot enterprise-light
+
+# Toggle combinator, switch cron preset, advance wizard, switch currency, enter PIN
+press ent-qb:comb
+settle
+expect ent-note text = "Combinator: OR"
+
+press ent-cron:p3
+settle
+expect ent-note text = "Cron: 0 9 * * 1-5"
+
+press ent-wiz:next
+settle
+expect ent-note text = "Wizard step 3"
+
+press ent-curr:curr
+settle
+expect ent-note text = "Currency: EUR"
+
+press ent-pin:4
+settle
+expect ent-note text = "PIN length: 3"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot enterprise-dark
+dark off
+settle

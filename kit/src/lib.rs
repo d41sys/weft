@@ -30,6 +30,7 @@ mod action_bar;
 mod agent_ui;
 mod alignment_matrix;
 mod angle_slider;
+mod app_patterns;
 mod badge;
 mod breadcrumb;
 mod button;
@@ -49,6 +50,7 @@ mod composer;
 mod containers;
 mod context_menu;
 mod curve_editor;
+mod dataviz;
 mod date_picker;
 mod date_range;
 mod description_list;
@@ -58,6 +60,7 @@ mod diff_view;
 mod dock;
 mod donut_chart;
 mod dropzone;
+mod enterprise;
 mod field;
 mod file_kind;
 mod filter_bar;
@@ -152,6 +155,11 @@ pub use agent_ui::{
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
+pub use app_patterns::{
+    AnchorToc, BillingCycle, CommentEntry, CommentThread, Countdown, NavigationRail, NotifFilter,
+    NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
+    ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
+};
 pub use badge::{Avatar, Badge};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -174,6 +182,11 @@ pub use containers::{
 };
 pub use context_menu::{ContextMenu, ContextMenuModel};
 pub use curve_editor::{CubicBezier, CurveEditor};
+pub use dataviz::{
+    CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
+    RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
+    radar_polygon,
+};
 pub use date_picker::{
     CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue, days_in_month,
     is_leap_year,
@@ -186,6 +199,11 @@ pub use diff_view::{Diff, DiffLabels};
 pub use dock::{Dock, DockItem};
 pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
 pub use dropzone::{FileDropzone, UploadFile};
+pub use enterprise::{
+    CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
+    QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron, format_currency,
+    format_query,
+};
 pub use field::Field;
 pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};

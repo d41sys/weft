@@ -37,12 +37,18 @@ generic @0,0,1100,1000
     text @33,483,91.26,16 t="Creative studio"
    listitem #nav-ai @21,506,182,26 lb="AI & spatial" tab
     text @33,511,68.19,16 t="AI & spatial"
-   listitem #nav-chat @21,534,182,26 lb="Chat" tab
-    text @33,539,29.29,16 t="Chat"
-   listitem #nav-media @21,562,182,26 lb="Video and sound" tab
-    text @33,567,101.62,16 t="Video and sound"
-   listitem #nav-data @21,590,182,26 lb="Data" tab
-    text @33,595,28.21,16 t="Data"
+   listitem #nav-dataviz @21,534,182,26 lb="DataViz & analytics" tab
+    text @33,539,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,562,182,26 lb="Enterprise & audio" tab
+    text @33,567,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,590,182,26 lb="App patterns" tab
+    text @33,595,78.72,16 t="App patterns"
+   listitem #nav-chat @21,618,182,26 lb="Chat" tab
+    text @33,623,29.29,16 t="Chat"
+   listitem #nav-media @21,646,182,26 lb="Video and sound" tab
+    text @33,651,101.62,16 t="Video and sound"
+   listitem #nav-data @21,674,182,26 lb="Data" tab
+    text @33,679,28.21,16 t="Data"
   generic @21,766,182,1
   generic @21,773,182,206
    generic @25,777,174,45
