@@ -14,6 +14,7 @@ mod pro;
 mod rune;
 mod shell;
 mod studio;
+mod systems;
 mod workspace;
 
 pub use actions::{actions, files};
@@ -30,6 +31,7 @@ pub use pro::pro;
 pub use rune::rune;
 pub use shell::{shell, shell_overlays};
 pub use studio::studio;
+pub use systems::systems;
 pub use workspace::workspace;
 
 use weft::{Color, Cx, El, Role, Theme, col, text};

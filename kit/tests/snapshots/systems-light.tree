@@ -1,0 +1,414 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  generic @21,79,182,1
+  generic @21,86,182,574 sc=0,0,0,0 end
+   listitem #nav-actions @21,86,182,32 lb="Buttons and menus" tab
+    text @33,94,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,120,182,32 lb="Form controls" tab
+    text @33,128,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,154,182,32 lb="Pickers and inputs" tab
+    text @33,162,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,188,182,32 lb="Display" tab
+    text @33,196,44.13,16 t="Display"
+   listitem #nav-feedback @21,222,182,32 lb="Feedback" tab
+    text @33,230,59.16,16 t="Feedback"
+   listitem #nav-shell @21,256,182,32 lb="Containers and shell" tab
+    text @33,264,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,290,182,32 lb="Charts and code" tab
+    text @33,298,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,324,182,32 lb="Blocks and patterns" tab
+    text @33,332,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,358,182,32 lb="Rune & icons" tab
+    text @33,366,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,392,182,32 lb="Workspace & viz" tab
+    text @33,400,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
+    text @33,434,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,460,182,32 lb="Patterns & ops" tab
+    text @33,468,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,494,182,32 lb="Systems & studio" tab
+    text @33,502,107.98,16 t="Systems & studio"
+   listitem #nav-chat @21,528,182,32 lb="Chat" tab
+    text @33,536,28.55,16 t="Chat"
+   listitem #nav-media @21,562,182,32 lb="Video and sound" tab
+    text @33,570,101.62,16 t="Video and sound"
+   listitem #nav-data @21,596,182,32 lb="Data" tab
+    text @33,604,28.21,16 t="Data"
+  generic @21,666,182,1
+  generic @21,673,182,206
+   generic @25,677,174,45
+    text @25,677,174,13 t="Design"
+    radiogroup #gallery-design @25,694,174,28 lb="Design style"
+     generic @27,696,170,24
+      generic @27,696,0,24
+      generic #gallery-design:pill @27,696,56.67,24
+      generic @83.67,696,113.33,24
+     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
+      text @43.67,701.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
+      text @97.04,701.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
+      text @149.94,701.5,37.46,13 t="Classic"
+   generic @25,730,174,45
+    text @25,730,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
+     generic @27,749,170,24
+      generic @27,749,0,24
+      generic #gallery-scheme:pill @27,749,85,24
+      generic @112,749,85,24
+     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck tab
+      text @55.88,754.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck=false tab
+      text @142.26,754.5,24.48,13 t="Dark"
+   generic @25,783,174,39
+    text @25,783,174,13 t="Accent"
+    group #gallery-accent @25,800,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,800,22,22 lb="Default accent" ck tab
+      generic @28,803,16,16
+     radio #gallery-accent:cyan @55,800,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,803,16,16
+     radio #gallery-accent:cobalt @85,800,22,22 lb="Cobalt" ck=false tab
+      generic @88,803,16,16
+     radio #gallery-accent:emerald @115,800,22,22 lb="Emerald" ck=false tab
+      generic @118,803,16,16
+     radio #gallery-accent:amber @145,800,22,22 lb="Amber" ck=false tab
+      generic @148,803,16,16
+     radio #gallery-accent:rose @175,800,22,22 lb="Rose" ck=false tab
+      generic @178,803,16,16
+   generic @25,830,174,45
+    text @25,830,174,13 t="Corners"
+    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
+     generic @27,849,170,24
+      generic @27,849,113.33,24
+      generic #gallery-corners:pill @140.33,849,56.67,24
+      generic @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,854.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.13,854.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.56,854.5,34.21,13 t="Round"
+ generic #page-systems @224,12,864,876
+  generic @232,20,848,66
+   heading @232,20,848,30 t="Systems & studio"
+   text @232,54,848,32 t="Tremor Tracker, DeltaBar & CategoryBar, Spectrum ColorWheel, Figma AlignmentMatrix, Fluent Persona & TeachingBubble, Primer StateLabel, Blueprint HotkeySheet, and interactive Terminal."
+  generic @232,102,848,778 sc=0,0,0,168
+   generic @232,102,848,270
+    generic @232,102,416,270
+     generic @249,119,382,46
+      heading @249,119,382,18 t="Tracker, DeltaBar & CategoryBar"
+      text @249,139,382,26 t="30-day uptime strip, bidirectional delta bars, and macOS-style proportional storage bar."
+     generic @249,177,382,162
+      group #sys-tracker @249,177,382,41 lb="API Gateway · 30 days"
+       generic @249,177,382,13
+        text @249,177,293.6,13 t="API Gateway · 30 days"
+        text @542.6,177,88.4,13 t="99.94% uptime"
+       generic @249,196,382,22
+        generic #sys-tracker:s0 @249,196,9.83,22 lb="Day 1"
+        generic #sys-tracker:s1 @261.83,196,9.83,22 lb="Day 2"
+        generic #sys-tracker:s2 @274.67,196,9.83,22 lb="Day 3"
+        generic #sys-tracker:s3 @287.5,196,9.83,22 lb="Day 4"
+        generic #sys-tracker:s4 @300.33,196,9.83,22 lb="Day 5"
+        generic #sys-tracker:s5 @313.17,196,9.83,22 lb="Day 6"
+        generic #sys-tracker:s6 @326,196,9.83,22 lb="Day 7"
+        generic #sys-tracker:s7 @338.83,196,9.83,22 lb="Day 8"
+        generic #sys-tracker:s8 @351.67,196,9.83,22 lb="Day 9"
+        generic #sys-tracker:s9 @364.5,196,9.83,22 lb="Day 10"
+        generic #sys-tracker:s10 @377.33,196,9.83,22 lb="Day 11"
+        generic #sys-tracker:s11 @390.17,196,9.83,22 lb="Day 12"
+        generic #sys-tracker:s12 @403,196,9.83,22 lb="Day 13"
+        generic #sys-tracker:s13 @415.83,196,9.83,22 lb="Day 14"
+        generic #sys-tracker:s14 @428.67,196,9.83,22 lb="Day 15"
+        generic #sys-tracker:s15 @441.5,196,9.83,22 lb="Day 16"
+        generic #sys-tracker:s16 @454.33,196,9.83,22 lb="Day 17"
+        generic #sys-tracker:s17 @467.17,196,9.83,22 lb="Day 18"
+        generic #sys-tracker:s18 @480,196,9.83,22 lb="Day 19"
+        generic #sys-tracker:s19 @492.83,196,9.83,22 lb="Day 20"
+        generic #sys-tracker:s20 @505.67,196,9.83,22 lb="Day 21"
+        generic #sys-tracker:s21 @518.5,196,9.83,22 lb="Day 22"
+        generic #sys-tracker:s22 @531.33,196,9.83,22 lb="Day 23"
+        generic #sys-tracker:s23 @544.17,196,9.83,22 lb="Day 24"
+        generic #sys-tracker:s24 @557,196,9.83,22 lb="Day 25"
+        generic #sys-tracker:s25 @569.83,196,9.83,22 lb="Day 26"
+        generic #sys-tracker:s26 @582.67,196,9.83,22 lb="Day 27"
+        generic #sys-tracker:s27 @595.5,196,9.83,22 lb="Day 28"
+        generic #sys-tracker:s28 @608.33,196,9.83,22 lb="Day 29"
+        generic #sys-tracker:s29 @621.17,196,9.83,22 lb="Day 30"
+      generic @249,230,382,66
+       group #sys-delta-fps @249,230,382,29 lb="Throughput vs baseline"
+        generic @249,230,382,13
+         text @249,230,341.2,13 t="Throughput vs baseline"
+         text @590.2,230,40.8,13 t="+42.5%"
+        generic @249,247,382,12
+         generic @252,249,187.25,8
+          generic @252,249,187.25,8
+          generic @439.25,249,0,8
+         generic @439.25,247,1.5,12
+         generic @440.75,249,187.25,8
+          generic @440.75,249,79.58,8
+          generic @520.33,249,107.67,8
+       group #sys-delta-lat @249,267,382,29 lb="Frame p99 latency change"
+        generic @249,267,382,13
+         text @249,267,341.2,13 t="Frame p99 latency change"
+         text @590.2,267,40.8,13 t="-28.0%"
+        generic @249,284,382,12
+         generic @252,286,187.25,8
+          generic @252,286,134.82,8
+          generic @386.82,286,52.43,8
+         generic @439.25,284,1.5,12
+         generic @440.75,286,187.25,8
+          generic @440.75,286,0,8
+          generic @440.75,286,187.25,8
+      group #sys-catbar @249,308,382,31 lb="Bundle footprint"
+       generic @249,308,382,10
+        generic @249,308,172.96,10
+        generic @423.96,308,90.24,10
+        generic @516.2,308,71.44,10
+        generic @589.64,308,41.36,10
+       generic @249,326,382,13
+        generic @249,326,86.19,13
+         generic @249,328.5,8,8
+         text @262,326,47.79,13 t="Renderer"
+         text @314.79,326,20.4,13 t="46%"
+        generic @347.19,326,60.39,13
+         generic @347.19,328.5,8,8
+         text @360.19,326,21.99,13 t="Text"
+         text @387.18,326,20.4,13 t="24%"
+        generic @419.57,326,52.55,13
+         generic @419.57,328.5,8,8
+         text @432.57,326,14.15,13 t="Kit"
+         text @451.73,326,20.4,13 t="19%"
+        generic @484.13,326,70.16,13
+         generic @484.13,328.5,8,8
+         text @497.13,326,31.76,13 t="Media"
+         text @533.89,326,20.4,13 t="11%"
+    generic @664,102,416,270
+     generic @681,119,382,46
+      heading @681,119,382,18 t="ColorWheel & AlignmentMatrix"
+      text @681,139,382,26 t="Adobe Spectrum circular GPU hue wheel and Figma 9-dot spatial alignment matrix."
+     generic @681,177,382,178
+      generic @681,177,382,134
+       slider #sys-wheel @681,177,134,134 lb="Accent hue" tab
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        image @681,177,134,134 deco trim_end=1 trim_start=0
+        generic @706,202,84,84
+         generic @739,227,18,18
+         text @734.4,248,27.2,13 t="217°"
+        generic @694.28,201.3,18,18
+       generic @831,187.5,232,113
+        radiogroup #sys-align @831,187.5,90,90 lb="Frame anchor"
+         generic @836,192.5,80,27
+          radio #sys-align:0-0 @836,192.5,26.67,27 lb="Top left" ck=false tab
+           generic @847.33,204,4,4
+          radio #sys-align:1-0 @862.67,192.5,26.67,27 lb="Top center" ck=false tab
+           generic @874,204,4,4
+          radio #sys-align:2-0 @889.33,192.5,26.67,27 lb="Top right" ck=false tab
+           generic @900.67,204,4,4
+         generic @836,219.5,80,27
+          radio #sys-align:0-1 @836,219.5,26.67,27 lb="Center left" ck=false tab
+           generic @847.33,231,4,4
+          radio #sys-align:1-1 @862.67,219.5,26.67,27 lb="Center" ck tab
+           generic @870,228,12,10
+            generic @870,228,12,2
+            generic @872,232,8,2
+            generic @871,236,10,2
+          radio #sys-align:2-1 @889.33,219.5,26.67,27 lb="Center right" ck=false tab
+           generic @900.67,231,4,4
+         generic @836,246.5,80,27
+          radio #sys-align:0-2 @836,246.5,26.67,27 lb="Bottom left" ck=false tab
+           generic @847.33,258,4,4
+          radio #sys-align:1-2 @862.67,246.5,26.67,27 lb="Bottom center" ck=false tab
+           generic @874,258,4,4
+          radio #sys-align:2-2 @889.33,246.5,26.67,27 lb="Bottom right" ck=false tab
+           generic @900.67,258,4,4
+        text @831,287.5,102,13 t="Anchor · Center"
+      text #sys-note @681,323,382,32 t="Drag the hue wheel, pick an anchor, or run a terminal command"
+   generic @232,388,848,290
+    generic @232,388,416,290
+     generic @249,405,382,46
+      heading @249,405,382,18 t="Persona & StateLabel"
+      text @249,425,382,26 t="Fluent UI presence-ring identity rows paired with GitHub Primer workflow state pills."
+     generic @249,463,382,198
+      generic @249,463,382,128
+       group #sys-p-ada @249,463,382,36 lb="Ada Lovelace, Available"
+        generic @249,463,36,36
+         text @258.65,473,16.69,16 t="AL"
+         generic @275,489,10,10
+        generic @295,466,264.97,30
+         text @295,466,264.97,16 t="Ada Lovelace"
+         text @295,483,264.97,13 t="Graphics Lead · Metal"
+        status @569.97,470,61.03,22 lb="Open"
+         image @577.97,475.5,11,11 deco
+         text @593.97,474.5,29.03,13 t="Open"
+       group #sys-p-ken @249,509,382,36 lb="Ken Thompson, Busy"
+        generic @249,509,36,36
+         text @258.36,519,17.28,16 t="KT"
+         generic @275,535,10,10
+        generic @295,512,232.38,30
+         text @295,512,232.38,16 t="Ken Thompson"
+         text @295,529,232.38,13 t="Systems · CoreText"
+        status @537.38,516,93.62,22 lb="In progress"
+         image @545.38,521.5,11,11 deco
+         text @561.38,520.5,61.62,13 t="In progress"
+       group #sys-p-mh @249,555,382,36 lb="Margaret Hamilton, Away"
+        generic @249,555,36,36
+         text @256.27,565,21.46,16 t="MH"
+         generic @275,581,10,10
+        generic @295,558,252.4,30
+         text @295,558,252.4,16 t="Margaret Hamilton"
+         text @295,575,252.4,13 t="Reliability · CI"
+        status @557.4,562,73.6,22 lb="Merged"
+         image @565.4,567.5,11,11 deco
+         text @581.4,566.5,41.6,13 t="Merged"
+      generic @249,603,382,58
+       status @249,603,67.03,26 lb="Open"
+        image @259,609.5,13,13 deco
+        text @277,609.5,29.03,13 t="Open"
+       status @322.03,603,99.62,26 lb="In progress"
+        image @332.03,609.5,13,13 deco
+        text @350.03,609.5,61.62,13 t="In progress"
+       status @427.65,603,79.6,26 lb="Merged"
+        image @437.65,609.5,13,13 deco
+        text @455.65,609.5,41.6,13 t="Merged"
+       status @513.25,603,75.77,26 lb="Closed"
+        image @523.25,609.5,13,13 deco
+        text @541.25,609.5,37.77,13 t="Closed"
+       status @249,635,65.97,26 lb="Draft"
+        image @259,641.5,13,13 deco
+        text @277,641.5,27.97,13 t="Draft"
+       status @320.97,635,81.62,26 lb="Blocked"
+        image @330.97,641.5,13,13 deco
+        text @348.97,641.5,43.62,13 t="Blocked"
+    generic @664,388,416,290
+     generic @681,405,382,46
+      heading @681,405,382,18 t="TeachingBubble (Guided Tour)"
+      text @681,425,382,26 t="Contextual step-by-step onboarding coachmark with Back / Next / Done navigation."
+     generic @681,463,382,148
+      region #sys-tour @681,463,382,148 lb="Spatial layout controls"
+       generic @698,480,348,26
+        generic @698,480,26,26
+         image @704,486,14,14 deco
+        text @732,484,282,18 t="Spatial layout controls"
+        button #sys-tour:close @1022,481,24,24 lb="Dismiss tip" tab
+         image @1028,487,12,12 deco
+       text @698,518,348,32 t="Click any cell in the 9-dot Figma matrix or use arrow keys to snap anchor alignment."
+       generic @698,562,348,32
+        generic @698,575,38,6
+         generic @698,575,16,6
+         generic @719,575,6,6
+         generic @730,575,6,6
+        text @744,571.5,241.19,13 t="1 / 3"
+        button #sys-tour:next @993.19,562,52.81,32 lb="Next" tab
+         text @1005.19,570,28.81,16 t="Next"
+   generic @232,694,848,354
+    generic @232,694,416,354
+     generic @249,711,382,46
+      heading @249,711,382,18 t="HotkeySheet"
+      text @249,731,382,26 t="Searchable categorized keyboard-shortcut reference sheet (Blueprint / Linear)."
+     region #sys-hotkeys @249,769,382,262 lb="Keyboard shortcuts"
+      generic @249,769,382,34
+       image @262,779.5,13,13 deco
+       textbox #sys-hotkeys:search @283,778,335,16 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
+      generic @249,815,382,216 sc=0,0,0,7
+       generic @249,815,382,125
+        text @249,815,382,13 t="Navigation"
+        generic @249,832,382,30
+         text @249,839,328.75,16 t="Command palette"
+         group @585.75,837,45.25,20 lb="⌘ K"
+          generic @585.75,837,22.25,20
+           text @591.75,840.5,10.25,13 t="⌘"
+          generic @611,837,20,20
+           text @617.24,840.5,7.51,13 t="K"
+        generic @249,866,382,1
+        generic @249,871,382,30
+         text @249,878,328.75,16 t="Quick file switcher"
+         group @585.75,876,45.25,20 lb="⌘ P"
+          generic @585.75,876,22.25,20
+           text @591.75,879.5,10.25,13 t="⌘"
+          generic @611,876,20,20
+           text @617.4,879.5,7.21,13 t="P"
+        generic @249,905,382,1
+        generic @249,910,382,30
+         text @249,917,328.75,16 t="Toggle sidebar"
+         group @585.75,915,45.25,20 lb="⌘ B"
+          generic @585.75,915,22.25,20
+           text @591.75,918.5,10.25,13 t="⌘"
+          generic @611,915,20,20
+           text @617.28,918.5,7.44,13 t="B"
+       generic @249,952,382,86
+        text @249,952,382,13 t="Studio & Canvas"
+        generic @249,969,382,30
+         text @249,976,328,16 t="Zoom to fit"
+         group @585,974,46,20 lb="⇧ 1"
+          generic @585,974,23,20
+           text @591,977.5,11,13 t="⇧"
+          generic @611,974,20,20
+           text @618.32,977.5,5.36,13 t="1"
+        generic @249,1003,382,1
+        generic @249,1008,382,30
+         text @249,1015,302.87,16 t="Inspect frame"
+         group @559.87,1013,71.13,20 lb="⌘ ⌥ I"
+          generic @559.87,1013,22.25,20
+           text @565.87,1016.5,10.25,13 t="⌘"
+          generic @585.12,1013,22.88,20
+           text @591.12,1016.5,10.88,13 t="⌥"
+          generic @611,1013,20,20
+           text @619.39,1016.5,3.21,13 t="I"
+    generic @664,694,416,354
+     generic @681,711,382,46
+      heading @681,711,382,18 t="Terminal (Interactive Console)"
+      text @681,731,382,26 t="Command console with tonal output, Enter submission, and ↑ / ↓ command history."
+     region #sys-term @681,769,382,252 lb="weft-cli · local"
+      generic @682,770,380,34
+       image @694,780.5,13,13 deco
+       text @715,780.5,279.4,13 t="weft-cli · local"
+       text @1002.4,780.5,47.6,13 t="3 lines"
+      generic @682,804,380,1
+      generic @682,805,380,180 sc=0,0,0,0 end
+       generic @694,817,356,13
+        text @694,817,40.8,13 t="weft $"
+        text @740.8,817,122.4,13 t="weft bench --metal"
+       text @694,834,356,13 t="120.0 FPS · 2.39 ms p99 · 0 frame drops"
+       text @694,851,356,13 t="Type `help`, `status`, `version`, or `clear`."
+      generic @682,985,380,1
+      generic @682,986,380,34
+       text @694,996.5,40.8,13 t="weft $"
+       textbox #sys-term:input @742.8,996.5,307.2,13 lb="Terminal command" v="" ph="Type help, status, or clear…" tab sc=0,0,0,0 end
+ group #toasts @1084,884,0,0 lb="Notifications"

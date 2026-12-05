@@ -17,12 +17,13 @@ use weft::{
     Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
+    AlignPos, Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
     DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge, FindBarModel,
     HoverModel, Hsv, InlineEditModel, InputOtpModel, KnobModel, LineSelection, MenubarModel,
     MultiSelectModel, NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord,
     ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
-    TimeValue, Toast, Toasts, Tone, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
+    TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, TooltipModel, TransferModel,
+    UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -40,13 +41,14 @@ pub(crate) enum Page {
     Workspace,
     Pro,
     Patterns,
+    Systems,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 15] = [
+    pub(crate) const ALL: [Page; 16] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -59,6 +61,7 @@ impl Page {
         Page::Workspace,
         Page::Pro,
         Page::Patterns,
+        Page::Systems,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -78,6 +81,7 @@ impl Page {
             Page::Workspace => "Workspace & viz",
             Page::Pro => "Editor & pro",
             Page::Patterns => "Patterns & ops",
+            Page::Systems => "Systems & studio",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -100,6 +104,7 @@ impl Page {
             Page::Workspace => "workspace",
             Page::Pro => "pro",
             Page::Patterns => "patterns",
+            Page::Systems => "systems",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -143,6 +148,9 @@ impl Page {
             }
             Page::Patterns => {
                 "GPU Gauge & Sparkline telemetry, live StatusDot, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
+            }
+            Page::Systems => {
+                "Tremor Tracker, DeltaBar & CategoryBar, Spectrum ColorWheel, Figma AlignmentMatrix, Fluent Persona & TeachingBubble, Primer StateLabel, Blueprint HotkeySheet, and interactive Terminal."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -376,6 +384,13 @@ pub(crate) struct Kit {
     pub pat_range_model: DateRangeModel,
     pub pat_transfer: TransferModel,
     pub pat_transfer_target: Vec<String>,
+    // Systems & studio
+    pub sys_hue: f32,
+    pub sys_align: AlignPos,
+    pub sys_tour_step: usize,
+    pub sys_hotkey_query: String,
+    pub sys_term: TerminalModel,
+    pub sys_note: String,
 }
 
 impl Kit {
@@ -576,6 +591,16 @@ impl Kit {
             pat_range_model: DateRangeModel::new(2026, 12),
             pat_transfer: TransferModel::new(),
             pat_transfer_target: vec!["metal".into(), "a11y".into()],
+            sys_hue: 217.0,
+            sys_align: AlignPos::Center,
+            sys_tour_step: 0,
+            sys_hotkey_query: String::new(),
+            sys_term: TerminalModel::with_lines([
+                TerminalLine::command("weft bench --metal"),
+                TerminalLine::toned(Tone::Success, "120.0 FPS · 2.39 ms p99 · 0 frame drops"),
+                TerminalLine::output("Type `help`, `status`, `version`, or `clear`."),
+            ]),
+            sys_note: String::new(),
         }
     }
 
@@ -1015,6 +1040,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Workspace => pages::workspace(s, cx),
         Page::Pro => pages::pro(s, cx),
         Page::Patterns => pages::patterns(s, cx),
+        Page::Systems => pages::systems(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

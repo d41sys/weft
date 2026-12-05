@@ -1,0 +1,32 @@
+# Systems & studio page: Tracker, DeltaBar, CategoryBar, ColorWheel, AlignmentMatrix, Persona,
+# StateLabel, TeachingBubble, HotkeySheet, and interactive Terminal.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/systems.weft
+
+press nav-systems
+settle
+snapshot systems-light
+
+# Click bottom-right anchor in AlignmentMatrix
+press sys-align:2-2
+settle
+expect sys-note text = "Anchor: Bottom right"
+
+# Advance TeachingBubble tour step
+press sys-tour:next
+settle
+expect sys-note text = "Tour step 2"
+
+# Run a command inside Terminal
+focus sys-term:input
+type status
+key Enter
+settle
+expect sys-note text = "Ran status"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot systems-dark
+dark off
+settle
