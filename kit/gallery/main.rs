@@ -13,18 +13,19 @@ use std::collections::BTreeSet;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Args, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key, KeyEvent, Point,
-    Role, Scheme, Theme, col, row, text,
+    Act, Align, Args, Builtin, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key,
+    KeyEvent, Point, Role, Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    AlignPos, Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
-    CubicBezier, DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge,
-    FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, KanbanCard,
-    KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel,
-    NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel,
-    SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
-    TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel,
-    TransferModel, UploadFile, ZoomPanModel,
+    AlignPos, BillingCycle, Check, ColorInputModel, ComboModel, CommandModel, CommentEntry,
+    ComposerModel, ContextMenuModel, CubicBezier, Currency, DatePickerModel, DateRange,
+    DateRangeModel, DateTimeValue, DateValue, Edge, FindBarModel, GradientStop, HoverModel, Hsv,
+    InlineEditModel, InputOtpModel, KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel,
+    MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel,
+    QueryCombinator, QueryRule, RangeSliderModel, ReactionItem, RichFormat, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch,
+    SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone,
+    ToolStatus, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -46,13 +47,16 @@ pub(crate) enum Page {
     DevTools,
     Creative,
     AiSpatial,
+    DataViz,
+    Enterprise,
+    AppPatterns,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 19] = [
+    pub(crate) const ALL: [Page; 22] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -69,6 +73,9 @@ impl Page {
         Page::DevTools,
         Page::Creative,
         Page::AiSpatial,
+        Page::DataViz,
+        Page::Enterprise,
+        Page::AppPatterns,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -92,6 +99,9 @@ impl Page {
             Page::DevTools => "DevTools & data",
             Page::Creative => "Creative studio",
             Page::AiSpatial => "AI & spatial",
+            Page::DataViz => "DataViz & analytics",
+            Page::Enterprise => "Enterprise & audio",
+            Page::AppPatterns => "App patterns",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -118,6 +128,9 @@ impl Page {
             Page::DevTools => "devtools",
             Page::Creative => "creative",
             Page::AiSpatial => "ai",
+            Page::DataViz => "dataviz",
+            Page::Enterprise => "enterprise",
+            Page::AppPatterns => "app_patterns",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -173,6 +186,15 @@ impl Page {
             }
             Page::AiSpatial => {
                 "Agentic ReasoningCard, ToolCallCard & SourceCitation, Ant Design X PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
+            }
+            Page::DataViz => {
+                "Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
+            }
+            Page::Enterprise => {
+                "Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, WYSIWYG RichTextToolbar, 5-band Equalizer, and tactile PinPad."
+            }
+            Page::AppPatterns => {
+                "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, Material NavigationRail, AnchorToc, Countdown, and expandable SpeedDial."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -443,6 +465,36 @@ pub(crate) struct Kit {
     pub line_hover: Option<usize>,
     pub donut_hover: Option<usize>,
     pub spark_hover: [Option<usize>; 3],
+    // DataViz & analytics
+    pub dv_radar_axis: Option<usize>,
+    pub dv_candle_hover: Option<usize>,
+    pub dv_stacked_hover: Option<usize>,
+    pub dv_cal_day: u8,
+    pub dv_note: String,
+    // Enterprise & audio
+    pub ent_combinator: QueryCombinator,
+    pub ent_rules: Vec<QueryRule>,
+    pub ent_cron: String,
+    pub ent_wiz_step: usize,
+    pub ent_currency: Currency,
+    pub ent_amount: String,
+    pub ent_rich: RichFormat,
+    pub ent_eq: [f32; 5],
+    pub ent_pin: String,
+    pub ent_note: String,
+    // App patterns & social
+    pub app_notifs: Vec<NotificationItem>,
+    pub app_notif_filter: NotifFilter,
+    pub app_comments: Vec<CommentEntry>,
+    pub app_reactions: Vec<ReactionItem>,
+    pub app_thread_resolved: bool,
+    pub app_reply_draft: String,
+    pub app_billing: BillingCycle,
+    pub app_plan: String,
+    pub app_rail_active: String,
+    pub app_toc_active: String,
+    pub app_fab_open: bool,
+    pub app_note: String,
 }
 
 impl Kit {
@@ -724,6 +776,84 @@ impl Kit {
             line_hover: None,
             donut_hover: None,
             spark_hover: [None; 3],
+            dv_radar_axis: None,
+            dv_candle_hover: None,
+            dv_stacked_hover: None,
+            dv_cal_day: 4,
+            dv_note: String::new(),
+            ent_combinator: QueryCombinator::And,
+            ent_rules: vec![
+                QueryRule::new("region", "=", "us-west-2"),
+                QueryRule::new("latency_ms", ">", "4.0"),
+            ],
+            ent_cron: "0 9 * * 1-5".into(),
+            ent_wiz_step: 1,
+            ent_currency: Currency::Usd,
+            ent_amount: "2490.00".into(),
+            ent_rich: RichFormat {
+                bold: true,
+                italic: false,
+                underline: false,
+                code: false,
+                heading: 1,
+                quote: false,
+                list: false,
+            },
+            ent_eq: [3.0, 1.0, -2.0, 4.0, 2.0],
+            ent_pin: "42".into(),
+            ent_note: String::new(),
+            app_notifs: vec![
+                NotificationItem::new(
+                    "n1",
+                    "PR #188 checks passed",
+                    "All 23 visual regression scripts green on Metal 120 Hz.",
+                    "2m",
+                    Tone::Success,
+                ),
+                NotificationItem::new(
+                    "n2",
+                    "Design review requested",
+                    "Linh tagged you on Zinc light-mode border contrast.",
+                    "18m",
+                    Tone::Accent,
+                ),
+                NotificationItem::new(
+                    "n3",
+                    "Release v0.2 tagged",
+                    "Workspace binary built with zero warnings.",
+                    "1h",
+                    Tone::Neutral,
+                )
+                .unread(false),
+            ],
+            app_notif_filter: NotifFilter::All,
+            app_comments: vec![
+                CommentEntry::new(
+                    "Linh Tran",
+                    "14m ago",
+                    "RadarChart and FunnelChart match the Zinc token spec cleanly.",
+                    Tone::Accent,
+                ),
+                CommentEntry::new(
+                    "Kai Sato",
+                    "6m ago",
+                    "Verified zero unsafe and 4-way symmetric insets across every card.",
+                    Tone::Success,
+                ),
+            ],
+            app_reactions: vec![
+                ReactionItem::new("rocket", "Ship", Builtin::Rocket, 5, true),
+                ReactionItem::new("zap", "Fast", Builtin::Zap, 3, false),
+                ReactionItem::new("check", "LGTM", Builtin::Check, 4, true),
+            ],
+            app_thread_resolved: false,
+            app_reply_draft: String::new(),
+            app_billing: BillingCycle::Annual,
+            app_plan: "pro".into(),
+            app_rail_active: "inbox".into(),
+            app_toc_active: "tokens".into(),
+            app_fab_open: false,
+            app_note: String::new(),
         }
     }
 
@@ -859,6 +989,7 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                 .grow(1.0)
                 .min_h(0.0)
                 .scroll_y()
+                .hide_bar_y()
                 .gap(2.0)
                 .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page))),
         )
@@ -1184,6 +1315,9 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::DevTools => pages::devtools(s, cx),
         Page::Creative => pages::creative(s, cx),
         Page::AiSpatial => pages::ai_spatial(s, cx),
+        Page::DataViz => pages::dataviz(s, cx),
+        Page::Enterprise => pages::enterprise(s, cx),
+        Page::AppPatterns => pages::app_patterns(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

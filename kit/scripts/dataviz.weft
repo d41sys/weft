@@ -1,0 +1,19 @@
+# DataViz & analytics page: RadarChart, FunnelChart, CandlestickChart, StackedBarChart, CalendarSchedule.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/dataviz.weft
+
+press nav-dataviz
+settle
+snapshot dataviz-light
+
+# Select day 12 on CalendarSchedule
+press dv-cal:d12
+settle
+expect dv-note text = "Selected Dec 12"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot dataviz-dark
+dark off
+settle
