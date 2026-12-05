@@ -12,6 +12,7 @@ mod media;
 mod rune;
 mod shell;
 mod studio;
+mod workspace;
 
 pub use actions::{actions, files};
 pub use blocks::{blocks, blocks_overlays};
@@ -25,6 +26,7 @@ pub use media::{full_window, media};
 pub use rune::rune;
 pub use shell::{shell, shell_overlays};
 pub use studio::studio;
+pub use workspace::workspace;
 
 use weft::{Color, Cx, El, Role, Theme, col, text};
 use weft_kit::{Button, ButtonVariant};

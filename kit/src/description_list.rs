@@ -1,0 +1,127 @@
+//! Structured key-value metadata panel: [`DescriptionList`] and [`DescriptionRow`].
+
+use weft::{Align, Cx, El, Family, Key, Role, col, el, row, text};
+
+use crate::badge::Badge;
+use crate::choice::Tone;
+
+/// One key-value metadata row inside a [`DescriptionList`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DescriptionRow {
+    /// Muted metadata key label.
+    pub label: String,
+    /// Primary value text.
+    pub value: String,
+    /// Uses monospace typography for the value when `true`.
+    pub mono: bool,
+    /// Renders the value as a semantic [`Badge`] pill when set.
+    pub badge_tone: Option<Tone>,
+}
+
+impl DescriptionRow {
+    /// Creates a key-value row.
+    pub fn new(label: impl Into<String>, value: impl Into<String>) -> DescriptionRow {
+        DescriptionRow {
+            label: label.into(),
+            value: value.into(),
+            mono: false,
+            badge_tone: None,
+        }
+    }
+
+    /// Formats the value in monospace (for commits, IDs, timings, URLs).
+    pub fn mono(mut self, on: bool) -> Self {
+        self.mono = on;
+        self
+    }
+
+    /// Displays the value inside a semantic [`Badge`] pill.
+    pub fn badge(mut self, tone: Tone) -> Self {
+        self.badge_tone = Some(tone);
+        self
+    }
+}
+
+/// A bordered structured key-value inspector list with aligned label column and 1 px hairlines.
+pub struct DescriptionList {
+    key: Option<Key>,
+    label_width: f32,
+    rows: Vec<DescriptionRow>,
+}
+
+impl DescriptionList {
+    /// Creates a description list from `rows`.
+    pub fn new(rows: impl IntoIterator<Item = DescriptionRow>) -> DescriptionList {
+        DescriptionList {
+            key: None,
+            label_width: 120.0,
+            rows: rows.into_iter().collect(),
+        }
+    }
+
+    /// Sets an element key.
+    pub fn key(mut self, key: impl Into<Key>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// Sets the fixed width of the muted key label column (default `120.0`).
+    pub fn label_width(mut self, px: f32) -> Self {
+        self.label_width = px.max(64.0);
+        self
+    }
+
+    /// Builds the description list element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+
+        let mut list = col()
+            .w_full()
+            .role(Role::List)
+            .fill(c.raised)
+            .border(1.0, c.line)
+            .radius(t.radii.medium)
+            .clip();
+        if let Some(k) = self.key {
+            list = list.key(k);
+        }
+
+        for (i, item) in self.rows.into_iter().enumerate() {
+            if i > 0 {
+                list = list.child(el().w_full().h(1.0).fill(c.line));
+            }
+            let val_el: El<S> = if let Some(tone) = item.badge_tone {
+                Badge::new(item.value).tone(tone).build(cx)
+            } else {
+                let mut v = text(item.value)
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_strong);
+                if item.mono {
+                    v = v.family(Family::Mono);
+                }
+                v
+            };
+
+            list = list.child(
+                row()
+                    .w_full()
+                    .role(Role::ListItem)
+                    .align(Align::Center)
+                    .gap(12.0)
+                    .pad_xy(12.0, 9.0)
+                    .child(
+                        text(item.label)
+                            .w(self.label_width)
+                            .shrink(0.0)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    )
+                    .child(row().grow(1.0).align(Align::Center).child(val_el)),
+            );
+        }
+
+        list
+    }
+}

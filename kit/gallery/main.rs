@@ -16,10 +16,10 @@ use weft::{
 };
 use weft_kit::{
     Check, ComboModel, CommandModel, ComposerModel, ContextMenuModel, DatePickerModel,
-    DateTimeValue, DateValue, Edge, HoverModel, Hsv, InputOtpModel, KnobModel, NumberFieldModel,
-    NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel,
-    SplitModel, Swatch, SwatchPicker, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel,
-    ZoomPanModel,
+    DateTimeValue, DateValue, Edge, HoverModel, Hsv, InputOtpModel, KnobModel, MenubarModel,
+    MultiSelectModel, NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
+    TimeValue, Toast, Toasts, Tone, TooltipModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -34,13 +34,14 @@ pub(crate) enum Page {
     Studio,
     Blocks,
     Rune,
+    Workspace,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 12] = [
+    pub(crate) const ALL: [Page; 13] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -50,6 +51,7 @@ impl Page {
         Page::Studio,
         Page::Blocks,
         Page::Rune,
+        Page::Workspace,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -66,6 +68,7 @@ impl Page {
             Page::Studio => "Charts and code",
             Page::Blocks => "Blocks and patterns",
             Page::Rune => "Rune & icons",
+            Page::Workspace => "Workspace & viz",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -85,6 +88,7 @@ impl Page {
             Page::Studio => "studio",
             Page::Blocks => "blocks",
             Page::Rune => "rune",
+            Page::Workspace => "workspace",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -119,6 +123,9 @@ impl Page {
             }
             Page::Rune => {
                 "TextInput, drag-to-scrub NumberField, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon Solar Linear catalog."
+            }
+            Page::Workspace => {
+                "Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU DonutChart, contribution Heatmap, PasswordStrength, and Spoiler."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -310,6 +317,17 @@ pub(crate) struct Kit {
     pub rune_sw_sizes: [bool; 3],
     pub rune_tags: Vec<String>,
     pub rune_tag_draft: String,
+    // Workspace & viz
+    pub ws_menubar: MenubarModel,
+    pub ws_note: String,
+    pub ws_multi: MultiSelectModel,
+    pub ws_targets: Vec<String>,
+    pub ws_f_status: Vec<String>,
+    pub ws_f_prio: Vec<String>,
+    pub ws_f_owner: Vec<String>,
+    pub ws_password: String,
+    pub ws_spoiler: bool,
+    pub ws_uploads: Vec<UploadFile>,
 }
 
 impl Kit {
@@ -465,6 +483,19 @@ impl Kit {
             rune_sw_sizes: [true, true, false],
             rune_tags: vec!["metal".into(), "120hz".into(), "zero-unsafe".into()],
             rune_tag_draft: String::new(),
+            ws_menubar: MenubarModel::new(),
+            ws_note: String::new(),
+            ws_multi: MultiSelectModel::new(),
+            ws_targets: vec!["macos".into(), "linux".into()],
+            ws_f_status: vec!["Open".into(), "Review".into()],
+            ws_f_prio: vec!["High".into()],
+            ws_f_owner: Vec::new(),
+            ws_password: "Weft!2026".into(),
+            ws_spoiler: false,
+            ws_uploads: vec![
+                UploadFile::new("weft-kit-0.1.0.crate", "1.4 MB").progress(1.0),
+                UploadFile::new("metal-shaders.zip", "6.8 MB").progress(0.64),
+            ],
         }
     }
 
@@ -895,6 +926,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Studio => pages::studio(s, cx),
         Page::Blocks => pages::blocks(s, cx),
         Page::Rune => pages::rune(s, cx),
+        Page::Workspace => pages::workspace(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

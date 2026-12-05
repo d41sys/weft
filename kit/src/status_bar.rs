@@ -1,0 +1,189 @@
+//! Compact workspace footer [`StatusBar`] and [`StatusBarItem`] (IDE / desktop app status strip).
+
+use std::rc::Rc;
+
+use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row, text};
+
+use crate::choice::Tone;
+use crate::look::{Action, held, hover, pressable, quick, tone_color};
+
+/// One item displayed on the leading or trailing side of a [`StatusBar`].
+pub struct StatusBarItem<S> {
+    key: Option<Key>,
+    label: String,
+    icon: Option<Builtin>,
+    dot: Option<Tone>,
+    mono: bool,
+    on_press: Option<Action<S>>,
+}
+
+impl<S: 'static> StatusBarItem<S> {
+    /// Creates a status bar item displaying `label`.
+    pub fn new(label: impl Into<String>) -> StatusBarItem<S> {
+        StatusBarItem {
+            key: None,
+            label: label.into(),
+            icon: None,
+            dot: None,
+            mono: false,
+            on_press: None,
+        }
+    }
+
+    /// Sets an element key (recommended on interactive items).
+    pub fn key(mut self, key: impl Into<Key>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// Sets a leading Solar icon.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.icon = Some(glyph);
+        self
+    }
+
+    /// Prepends a crisp 6 px semantic status dot.
+    pub fn dot(mut self, tone: Tone) -> Self {
+        self.dot = Some(tone);
+        self
+    }
+
+    /// Uses monospace font (ideal for line/column numbers, FPS, branch SHAs).
+    pub fn mono(mut self, on: bool) -> Self {
+        self.mono = on;
+        self
+    }
+
+    /// Makes the item interactive with subtle hover feedback.
+    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_press = Some(Rc::new(f));
+        self
+    }
+
+    fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+
+        let mut item = row()
+            .h(22.0)
+            .shrink(0.0)
+            .align(Align::Center)
+            .gap(5.0)
+            .pad_xy(6.0, 0.0)
+            .radius(t.radii.small);
+
+        if let Some(k) = self.key {
+            item = item.key(k);
+        }
+        if let Some(tone) = self.dot {
+            item = item.child(
+                el().size(6.0, 6.0)
+                    .shrink(0.0)
+                    .radius(3.0)
+                    .fill(tone_color(t, tone)),
+            );
+        }
+        if let Some(g) = self.icon {
+            item = item.child(icon(g).size(12.0).color(c.text_muted).el().shrink(0.0));
+        }
+
+        let mut lbl = text(self.label.clone()).font_size(11.5).color(c.text_muted);
+        if self.mono {
+            lbl = lbl.family(Family::Mono);
+        }
+        item = item.child(lbl);
+
+        if let Some(f) = self.on_press {
+            item = pressable(
+                t,
+                item.role(Role::Button)
+                    .label(self.label)
+                    .fill(Color::TRANSPARENT)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .animate(quick(t))
+                    .on_press_with(move |s, a| f(s, a)),
+                false,
+            )
+            .focus_ring(Color::TRANSPARENT);
+        }
+
+        item
+    }
+}
+
+/// A compact 28 px workspace footer status bar with leading and trailing item groups.
+pub struct StatusBar<S> {
+    key: Option<Key>,
+    leading: Vec<StatusBarItem<S>>,
+    trailing: Vec<StatusBarItem<S>>,
+}
+
+impl<S: 'static> Default for StatusBar<S> {
+    fn default() -> Self {
+        StatusBar::new()
+    }
+}
+
+impl<S: 'static> StatusBar<S> {
+    /// Creates an empty status bar.
+    pub fn new() -> StatusBar<S> {
+        StatusBar {
+            key: None,
+            leading: Vec::new(),
+            trailing: Vec::new(),
+        }
+    }
+
+    /// Sets an element key.
+    pub fn key(mut self, key: impl Into<Key>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// Appends an item to the leading (left) side.
+    pub fn leading(mut self, item: StatusBarItem<S>) -> Self {
+        self.leading.push(item);
+        self
+    }
+
+    /// Appends an item to the trailing (right) side.
+    pub fn trailing(mut self, item: StatusBarItem<S>) -> Self {
+        self.trailing.push(item);
+        self
+    }
+
+    /// Builds the status bar element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+
+        let mut left = row().align(Align::Center).gap(2.0);
+        for item in self.leading {
+            left = left.child(item.build(cx));
+        }
+
+        let mut right = row().align(Align::Center).gap(2.0);
+        for item in self.trailing {
+            right = right.child(item.build(cx));
+        }
+
+        let mut bar = row()
+            .w_full()
+            .h(28.0)
+            .shrink(0.0)
+            .align(Align::Center)
+            .pad_xy(6.0, 0.0)
+            .fill(c.sunken)
+            .border(1.0, c.line)
+            .radius(t.radii.medium)
+            .role(Role::ContentInfo)
+            .child(left)
+            .child(el().grow(1.0))
+            .child(right);
+        if let Some(k) = self.key {
+            bar = bar.key(k);
+        }
+        bar
+    }
+}
