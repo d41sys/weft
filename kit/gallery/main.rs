@@ -9,17 +9,20 @@
 
 mod pages;
 
+use std::collections::BTreeSet;
+
 use weft::motion::{Motion, Transition};
 use weft::{
     Act, Align, Args, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key, KeyEvent, Role,
     Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    Check, ComboModel, CommandModel, ComposerModel, ContextMenuModel, DatePickerModel,
-    DateTimeValue, DateValue, Edge, HoverModel, Hsv, InputOtpModel, KnobModel, MenubarModel,
-    MultiSelectModel, NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
-    TimeValue, Toast, Toasts, Tone, TooltipModel, UploadFile, ZoomPanModel,
+    Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
+    DatePickerModel, DateTimeValue, DateValue, Edge, FindBarModel, HoverModel, Hsv, InputOtpModel,
+    KnobModel, LineSelection, MenubarModel, MultiSelectModel, NumberFieldModel, NumberModel,
+    RangeSliderModel, ShortcutChord, ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel,
+    Swatch, SwatchPicker, TabsModel, TimeValue, Toast, Toasts, Tone, TooltipModel, UploadFile,
+    ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -35,13 +38,14 @@ pub(crate) enum Page {
     Blocks,
     Rune,
     Workspace,
+    Pro,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 13] = [
+    pub(crate) const ALL: [Page; 14] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -52,6 +56,7 @@ impl Page {
         Page::Blocks,
         Page::Rune,
         Page::Workspace,
+        Page::Pro,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -69,6 +74,7 @@ impl Page {
             Page::Blocks => "Blocks and patterns",
             Page::Rune => "Rune & icons",
             Page::Workspace => "Workspace & viz",
+            Page::Pro => "Editor & pro",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -89,6 +95,7 @@ impl Page {
             Page::Blocks => "blocks",
             Page::Rune => "rune",
             Page::Workspace => "workspace",
+            Page::Pro => "pro",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -126,6 +133,9 @@ impl Page {
             }
             Page::Workspace => {
                 "Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU DonutChart, contribution Heatmap, PasswordStrength, and Spoiler."
+            }
+            Page::Pro => {
+                "Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector (rune-knobs), Dock, and TabGroups."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -328,6 +338,24 @@ pub(crate) struct Kit {
     pub ws_password: String,
     pub ws_spoiler: bool,
     pub ws_uploads: Vec<UploadFile>,
+    // Editor & pro
+    pub pro_active_tab: String,
+    pub pro_grp_collapsed: [bool; 2],
+    pub pro_find: FindBarModel,
+    pub pro_note: String,
+    pub pro_line_sel: LineSelection,
+    pub pro_code_copied: bool,
+    pub pro_tt_expanded: Vec<String>,
+    pub pro_ct_expanded: Vec<String>,
+    pub pro_ct_checked: BTreeSet<String>,
+    pub pro_insp_filter: String,
+    pub pro_insp_open: [bool; 2],
+    pub pro_insp_radius: f64,
+    pub pro_insp_r_model: NumberFieldModel,
+    pub pro_insp_blur: bool,
+    pub pro_color: Hsv,
+    pub pro_color_model: ColorInputModel,
+    pub pro_dock_active: usize,
 }
 
 impl Kit {
@@ -496,6 +524,26 @@ impl Kit {
                 UploadFile::new("weft-kit-0.1.0.crate", "1.4 MB").progress(1.0),
                 UploadFile::new("metal-shaders.zip", "6.8 MB").progress(0.64),
             ],
+            pro_active_tab: "paint.rs".into(),
+            pro_grp_collapsed: [false, false],
+            pro_find: FindBarModel::with_query("scene"),
+            pro_note: String::new(),
+            pro_line_sel: LineSelection::range(3, 4),
+            pro_code_copied: false,
+            pro_tt_expanded: vec!["core".into()],
+            pro_ct_expanded: vec!["perms-ui".into(), "perms-targets".into()],
+            pro_ct_checked: ["c-core", "c-kit", "t-metal"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
+            pro_insp_filter: String::new(),
+            pro_insp_open: [true, true],
+            pro_insp_radius: 12.0,
+            pro_insp_r_model: NumberFieldModel::new(),
+            pro_insp_blur: true,
+            pro_color: Hsv::from_color(Color::rgba8(59, 130, 246, 255)),
+            pro_color_model: ColorInputModel::new(),
+            pro_dock_active: 0,
         }
     }
 
@@ -927,6 +975,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Blocks => pages::blocks(s, cx),
         Page::Rune => pages::rune(s, cx),
         Page::Workspace => pages::workspace(s, cx),
+        Page::Pro => pages::pro(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

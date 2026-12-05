@@ -1,0 +1,21 @@
+# Editor & pro page: FindBar, CodeView (LineNumberGutter + LineSelection), ColorInput,
+# TreeTable, CheckTree, Inspector (rune-knobs), Dock, and TabGroups.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/pro.weft
+
+press nav-pro
+settle
+snapshot pro-light
+
+# Expand Replace row, collapse Core tab group, and cycle ColorInput format
+press pro-findbar:toggle-rep
+press pro-tgroups:grp:core
+press pro-color-standalone:fmt
+settle
+
+# Dark mode snapshot
+dark on
+settle
+snapshot pro-dark
+dark off
+settle
