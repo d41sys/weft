@@ -27,12 +27,14 @@ generic @0,0,1100,900
     text @33,400,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,426,182,32 lb="Editor & pro" tab
     text @33,434,72.22,16 t="Editor & pro"
-   listitem #nav-chat @21,460,182,32 lb="Chat" tab
-    text @33,468,28.55,16 t="Chat"
-   listitem #nav-media @21,494,182,32 lb="Video and sound" tab
-    text @33,502,103.77,16 t="Video and sound"
-   listitem #nav-data @21,528,182,32 lb="Data" tab
-    text @33,536,28.21,16 t="Data"
+   listitem #nav-patterns @21,460,182,32 lb="Patterns & ops" tab
+    text @33,468,89.34,16 t="Patterns & ops"
+   listitem #nav-chat @21,494,182,32 lb="Chat" tab
+    text @33,502,28.55,16 t="Chat"
+   listitem #nav-media @21,528,182,32 lb="Video and sound" tab
+    text @33,536,103.77,16 t="Video and sound"
+   listitem #nav-data @21,562,182,32 lb="Data" tab
+    text @33,570,28.21,16 t="Data"
   generic @21,666,182,1
   generic @21,673,182,206
    generic @25,677,174,45

@@ -18,11 +18,11 @@ use weft::{
 };
 use weft_kit::{
     Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
-    DatePickerModel, DateTimeValue, DateValue, Edge, FindBarModel, HoverModel, Hsv,
-    InlineEditModel, InputOtpModel, KnobModel, LineSelection, MenubarModel, MultiSelectModel,
-    NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel,
-    SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel, TimeValue, Toast,
-    Toasts, Tone, TooltipModel, UploadFile, ZoomPanModel,
+    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge, FindBarModel,
+    HoverModel, Hsv, InlineEditModel, InputOtpModel, KnobModel, LineSelection, MenubarModel,
+    MultiSelectModel, NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
+    TimeValue, Toast, Toasts, Tone, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -39,13 +39,14 @@ pub(crate) enum Page {
     Rune,
     Workspace,
     Pro,
+    Patterns,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 14] = [
+    pub(crate) const ALL: [Page; 15] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -57,6 +58,7 @@ impl Page {
         Page::Rune,
         Page::Workspace,
         Page::Pro,
+        Page::Patterns,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -75,6 +77,7 @@ impl Page {
             Page::Rune => "Rune & icons",
             Page::Workspace => "Workspace & viz",
             Page::Pro => "Editor & pro",
+            Page::Patterns => "Patterns & ops",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -96,6 +99,7 @@ impl Page {
             Page::Rune => "rune",
             Page::Workspace => "workspace",
             Page::Pro => "pro",
+            Page::Patterns => "patterns",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -136,6 +140,9 @@ impl Page {
             }
             Page::Pro => {
                 "Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector (rune-knobs), Dock, and TabGroups."
+            }
+            Page::Patterns => {
+                "GPU Gauge & Sparkline telemetry, live StatusDot, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -360,6 +367,15 @@ pub(crate) struct Kit {
     pub pro_dock_active: usize,
     pub pro_doc_title: String,
     pub pro_title_edit: InlineEditModel,
+    // Patterns & ops
+    pub pat_snip_copied: bool,
+    pub pat_note: String,
+    pub pat_selected: Vec<usize>,
+    pub pat_popconfirm: bool,
+    pub pat_range: DateRange,
+    pub pat_range_model: DateRangeModel,
+    pub pat_transfer: TransferModel,
+    pub pat_transfer_target: Vec<String>,
 }
 
 impl Kit {
@@ -552,6 +568,14 @@ impl Kit {
             pro_dock_active: 0,
             pro_doc_title: "Weft Render Pipeline".into(),
             pro_title_edit: InlineEditModel::new(),
+            pat_snip_copied: false,
+            pat_note: String::new(),
+            pat_selected: vec![0, 2],
+            pat_popconfirm: false,
+            pat_range: DateRange::new(DateValue::new(2026, 12, 5), DateValue::new(2026, 12, 11)),
+            pat_range_model: DateRangeModel::new(2026, 12),
+            pat_transfer: TransferModel::new(),
+            pat_transfer_target: vec!["metal".into(), "a11y".into()],
         }
     }
 
@@ -990,6 +1014,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Rune => pages::rune(s, cx),
         Page::Workspace => pages::workspace(s, cx),
         Page::Pro => pages::pro(s, cx),
+        Page::Patterns => pages::patterns(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
