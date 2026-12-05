@@ -603,6 +603,8 @@ impl<S: 'static> List<S> {
             .map(|it| format!("{}:{}", self.key, it.key))
             .collect();
         let count = self.items.len();
+        let any_shortcut = self.items.iter().any(|it| it.shortcut.is_some());
+        let any_chevron = self.items.iter().any(|it| it.chevron);
 
         let mut container = col()
             .key(self.key.clone())
@@ -647,7 +649,7 @@ impl<S: 'static> List<S> {
                 .fill(if item.selected {
                     selected_fill(t)
                 } else {
-                    c.raised
+                    weft::Color::TRANSPARENT
                 })
                 .hover_fill(if item.selected {
                     crate::look::hover_selected(t)
@@ -673,16 +675,29 @@ impl<S: 'static> List<S> {
             if let Some((w, tone)) = item.badge {
                 line = line.child(Badge::new(w).tone(tone).build(cx));
             }
-            if let Some(sc) = item.shortcut {
-                line = line.child(Keybind::new(sc).variant(KeybindVariant::Subtle).build(cx));
+            if any_shortcut {
+                let mut sc_slot = row()
+                    .w(44.0)
+                    .shrink(0.0)
+                    .justify(weft::Justify::End)
+                    .align(Align::Center);
+                if let Some(sc) = item.shortcut {
+                    sc_slot =
+                        sc_slot.child(Keybind::new(sc).variant(KeybindVariant::Subtle).build(cx));
+                }
+                line = line.child(sc_slot);
             }
-            if item.chevron {
-                line = line.child(
-                    icon(Builtin::ChevronRight)
-                        .size(14.0)
-                        .color(c.text_muted)
-                        .el(),
-                );
+            if any_chevron {
+                let mut chev_slot = row().w(14.0).shrink(0.0).center();
+                if item.chevron {
+                    chev_slot = chev_slot.child(
+                        icon(Builtin::ChevronRight)
+                            .size(14.0)
+                            .color(c.text_muted)
+                            .el(),
+                    );
+                }
+                line = line.child(chev_slot);
             }
             if let Some(cb) = item.on_press
                 && !item.disabled

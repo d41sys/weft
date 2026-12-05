@@ -255,6 +255,9 @@ impl<S: 'static> ReasoningCard<S> {
                     if let Some(dur) = st.duration {
                         line = line.child(
                             text(dur)
+                                .w(36.0)
+                                .shrink(0.0)
+                                .text_align(weft::TextAlign::End)
                                 .family(Family::Mono)
                                 .font_size(10.0)
                                 .color(c.text_faint),

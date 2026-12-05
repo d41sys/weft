@@ -144,6 +144,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .w_full()
             .h(28.0)
             .pad_xy(t.spacing.s3, 0.0)
+            .gap(8.0)
             .align(Align::Center)
             .fill(c.sunken)
             .child(
@@ -157,11 +158,13 @@ impl<S: 'static> TraceWaterfall<S> {
             .child(ruler)
             .child(
                 text(format!("{total:.2}ms"))
+                    .w(54.0)
+                    .shrink(0.0)
+                    .text_align(weft::TextAlign::End)
                     .family(Family::Mono)
                     .font_size(10.0)
                     .weight(t.text.weight.semibold)
-                    .color(c.text_strong)
-                    .shrink(0.0),
+                    .color(c.text_strong),
             );
 
         let mut rows_col = col().w_full();
@@ -250,11 +253,12 @@ impl<S: 'static> TraceWaterfall<S> {
                 .child(timeline)
                 .child(
                     text(format!("{:.2}ms", sp.duration_ms))
+                        .w(54.0)
+                        .shrink(0.0)
+                        .text_align(weft::TextAlign::End)
                         .family(Family::Mono)
                         .font_size(11.0)
-                        .color(c.text_muted)
-                        .w(54.0)
-                        .shrink(0.0),
+                        .color(c.text_muted),
                 );
 
             if let Some(cb) = &self.on_select {

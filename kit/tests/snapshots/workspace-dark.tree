@@ -229,20 +229,20 @@ generic @0,0,1100,900
       generic @399,583,232,100
        generic #ws-donut:leg:0 @399,583,232,22
         generic @405,590,8,8
-        text @421,586,175.6,16 t="Text shaping"
-        text @604.6,587.5,20.4,13 t="38%"
+        text @421,586,164,16 t="Text shaping"
+        text @593,587.5,32,13 t="38%"
        generic #ws-donut:leg:1 @399,609,232,22
         generic @405,616,8,8
-        text @421,612,175.6,16 t="Layout pass"
-        text @604.6,613.5,20.4,13 t="27%"
+        text @421,612,164,16 t="Layout pass"
+        text @593,613.5,32,13 t="27%"
        generic #ws-donut:leg:2 @399,635,232,22
         generic @405,642,8,8
-        text @421,638,175.6,16 t="Metal encode"
-        text @604.6,639.5,20.4,13 t="22%"
+        text @421,638,164,16 t="Metal encode"
+        text @593,639.5,32,13 t="22%"
        generic #ws-donut:leg:3 @399,661,232,22
         generic @405,668,8,8
-        text @421,664,175.6,16 t="Idle overhead"
-        text @604.6,665.5,20.4,13 t="13%"
+        text @421,664,164,16 t="Idle overhead"
+        text @593,665.5,32,13 t="13%"
     generic @664,505,416,211
      generic @681,522,382,33
       heading @681,522,382,18 t="Activity Heatmap"
