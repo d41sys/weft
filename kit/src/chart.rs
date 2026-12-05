@@ -10,7 +10,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{Handler, gentle, hover, quick, slip_spring, tone_color};
+use crate::look::{Handler, gentle, slip_spring, tone_color};
 
 /// Replaces every interior vertex of `pts` with a quadratic-Bézier rounded corner
 /// (`corner_px` logical px either side, clamped to 48% of the adjacent segment lengths),
@@ -271,31 +271,19 @@ impl<S: 'static> BarChart<S> {
             .pad_xy(t.spacing.s2, 0.0);
 
         let mut labels = row().w_full().gap(t.spacing.s3).pad_xy(t.spacing.s2, 0.0);
-        let active_pt = self
-            .active
-            .and_then(|idx| self.points.get(idx))
-            .map(|pt| (pt.label.clone(), pt.value, pt.color.unwrap_or(default_fill)));
 
         for (i, pt) in self.points.into_iter().enumerate() {
             let frac = (pt.value / max_v).clamp(0.0, 1.0) as f32;
             let bar_h = (frac * (plot_h - 24.0)).max(if pt.value > 0.0 { 3.0 } else { 0.0 });
             let fill = pt.color.unwrap_or(default_fill);
             let is_active = self.active == Some(i);
-            let dimmed = self.active.is_some() && !is_active;
 
             let mut slot = col()
                 .key(format!("{}:col{i}", self.key))
                 .grow(1.0)
                 .h(plot_h)
                 .align(Align::Center)
-                .gap(4.0)
-                .radius(t.radii.small)
-                .fill(if is_active {
-                    hover(t).with_alpha(0.65)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .animate(quick(t));
+                .gap(4.0);
             if interactive {
                 slot = slot.cursor(Cursor::Pointer);
             }
@@ -312,7 +300,7 @@ impl<S: 'static> BarChart<S> {
                 slot = slot.on_press_with(move |s, a| f(s, a, i));
             }
             slot = slot.child(el().grow(1.0));
-            if self.show_values || is_active {
+            if self.show_values {
                 let txt = fmt_chart_val(pt.value);
                 slot = slot.child(
                     text(txt)
@@ -337,7 +325,6 @@ impl<S: 'static> BarChart<S> {
                     .h(bar_h)
                     .radius(t.radii.small)
                     .fill(fill)
-                    .opacity(if dimmed { 0.42 } else { 1.0 })
                     .animate(gentle(t)),
             );
             bars = bars.child(slot);
@@ -369,7 +356,7 @@ impl<S: 'static> BarChart<S> {
             });
         }
 
-        let mut root = col()
+        col()
             .key(self.key)
             .role(Role::Image)
             .label(self.label)
@@ -378,39 +365,9 @@ impl<S: 'static> BarChart<S> {
             .gap(t.spacing.s2)
             .fill(c.raised)
             .border(1.0, c.line)
-            .radius(t.radii.medium);
-
-        if let Some((lbl, val, colr)) = active_pt {
-            let suffix = if self.unit.is_empty() {
-                String::new()
-            } else {
-                format!(" {}", self.unit)
-            };
-            root = root.child(
-                row()
-                    .w_full()
-                    .h(20.0)
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .child(el().size(7.0, 7.0).radius(3.5).fill(colr))
-                    .child(
-                        text(lbl)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_body)
-                            .grow(1.0),
-                    )
-                    .child(
-                        text(format!("{}{suffix}", fmt_chart_val(val)))
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    ),
-            );
-        }
-
-        root.child(plot_wrap).child(labels)
+            .radius(t.radii.medium)
+            .child(plot_wrap)
+            .child(labels)
     }
 }
 

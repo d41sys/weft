@@ -354,7 +354,13 @@ fn build_pane<S: 'static>(
         .child(icon(Builtin::Search).size(12.0).color(c.text_muted).el())
         .child(input);
 
-    let mut list_col = col().w_full().h(height).scroll_y().pad(4.0).gap(2.0);
+    let mut list_col = col()
+        .w_full()
+        .h(height)
+        .scroll_y()
+        .hide_bar_y()
+        .pad(4.0)
+        .gap(2.0);
     if filtered.is_empty() {
         list_col = list_col.child(
             row().w_full().h(height - 16.0).center().child(

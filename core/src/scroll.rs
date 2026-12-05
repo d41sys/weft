@@ -32,6 +32,8 @@ pub(crate) struct ScrollProps {
     pub stick: bool,
     /// The sideways bar is not drawn (a text field scrolls sideways without one).
     pub hide_bar_x: bool,
+    /// The vertical bar is not drawn (a compact list scrolls vertically without one).
+    pub hide_bar_y: bool,
 }
 
 impl ScrollProps {
@@ -244,7 +246,7 @@ pub(crate) fn bars(
     let make = |axis: Axis| {
         let (on, max) = match axis {
             Axis::X => (props.x && !props.hide_bar_x, sc.max_x),
-            Axis::Y => (props.y, sc.max_y),
+            Axis::Y => (props.y && !props.hide_bar_y, sc.max_y),
         };
         if !on || max.is_nan() || max <= 0.0 {
             return None;
@@ -343,6 +345,14 @@ impl<S> El<S> {
     #[track_caller]
     pub fn hide_bar_x(mut self) -> Self {
         self.p().scroll.hide_bar_x = true;
+        self
+    }
+
+    /// Hides the vertical overlay scrollbar while still allowing wheel/trackpad/programmatic
+    /// vertical scrolling (useful for dual transfer lists and shortcut sheets).
+    #[track_caller]
+    pub fn hide_bar_y(mut self) -> Self {
+        self.p().scroll.hide_bar_y = true;
         self
     }
 

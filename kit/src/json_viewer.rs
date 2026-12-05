@@ -7,7 +7,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::look::{
+    Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, slip_spring,
+};
 
 /// Typed JSON-like value tree rendered by [`JsonViewer`].
 #[derive(Clone, Debug, PartialEq)]
@@ -98,8 +100,7 @@ impl<S: 'static> JsonViewer<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
-        let mut rows = Vec::new();
-        render_node(
+        let root_node = render_node(
             cx,
             &key_str,
             "$",
@@ -109,7 +110,6 @@ impl<S: 'static> JsonViewer<S> {
             &self.expanded,
             &self.on_toggle,
             &self.on_copy_path,
-            &mut rows,
         );
 
         col()
@@ -124,7 +124,7 @@ impl<S: 'static> JsonViewer<S> {
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .children(rows)
+            .child(root_node)
     }
 }
 
@@ -139,8 +139,7 @@ fn render_node<S: 'static>(
     expanded: &BTreeSet<String>,
     on_toggle: &Option<Handler<S, String>>,
     on_copy_path: &Option<Handler<S, String>>,
-    out: &mut Vec<El<S>>,
-) {
+) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
     let indent = (depth as f32 * 14.0).min(84.0);
@@ -168,15 +167,14 @@ fn render_node<S: 'static>(
 
     if is_container {
         line = line.child(
-            icon(if is_open {
-                Builtin::ChevronDown
-            } else {
-                Builtin::ChevronRight
-            })
-            .size(11.0)
-            .color(c.text_muted)
-            .el()
-            .shrink(0.0),
+            icon(Builtin::ChevronRight)
+                .size(11.0)
+                .color(c.text_muted)
+                .el()
+                .key(format!("{root_key}:{path}:chev"))
+                .rotate(if is_open { 90.0 } else { 0.0 })
+                .animate(slip_spring())
+                .shrink(0.0),
         );
     } else {
         line = line.child(weft::el().w(11.0).h(1.0).shrink(0.0));
@@ -280,14 +278,28 @@ fn render_node<S: 'static>(
         });
     }
 
-    out.push(pressable(t, line, false));
+    let header_row = pressable(t, line, false);
+    if !is_container {
+        return header_row;
+    }
 
+    let mut wrap = col()
+        .key(format!("{root_key}:{path}:wrap"))
+        .w_full()
+        .clip()
+        .ease_height(expand_spring());
     if is_open {
+        let mut kids = col()
+            .key(format!("{root_key}:{path}:kids"))
+            .w_full()
+            .gap(1.0)
+            .enter(reveal_slip(-3.0))
+            .exit(collapse_exit(t));
         match val {
             JsonValue::Object(entries) => {
                 for (k, v) in entries {
                     let child_path = format!("{path}.{k}");
-                    render_node(
+                    kids = kids.child(render_node(
                         cx,
                         root_key,
                         &child_path,
@@ -297,15 +309,14 @@ fn render_node<S: 'static>(
                         expanded,
                         on_toggle,
                         on_copy_path,
-                        out,
-                    );
+                    ));
                 }
             }
             JsonValue::Array(items) => {
                 for (i, v) in items.iter().enumerate() {
                     let child_path = format!("{path}[{i}]");
                     let idx_lbl = i.to_string();
-                    render_node(
+                    kids = kids.child(render_node(
                         cx,
                         root_key,
                         &child_path,
@@ -315,13 +326,14 @@ fn render_node<S: 'static>(
                         expanded,
                         on_toggle,
                         on_copy_path,
-                        out,
-                    );
+                    ));
                 }
             }
             _ => {}
         }
+        wrap = wrap.child(kids);
     }
+    col().w_full().gap(1.0).child(header_row).child(wrap)
 }
 
 #[cfg(test)]

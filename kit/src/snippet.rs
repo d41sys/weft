@@ -140,6 +140,8 @@ impl<S: 'static> Snippet<S> {
                 }
             });
 
+        let multi = self.lines.len() > 1;
+        let pad_v = if multi { 8.0 } else { 5.0 };
         row()
             .key(self.key)
             .role(Role::Group)
@@ -147,17 +149,13 @@ impl<S: 'static> Snippet<S> {
             .w_full()
             .min_h(40.0)
             .pad_edges(weft::Edges {
-                top: 5.0,
-                right: 5.0,
-                bottom: 5.0,
+                top: pad_v,
+                right: pad_v,
+                bottom: pad_v,
                 left: 12.0,
             })
             .gap(t.spacing.s2)
-            .align(if self.lines.len() > 1 {
-                Align::Start
-            } else {
-                Align::Center
-            })
+            .align(if multi { Align::Start } else { Align::Center })
             .fill(bg)
             .border(1.0, border_col)
             .radius(t.radii.medium)

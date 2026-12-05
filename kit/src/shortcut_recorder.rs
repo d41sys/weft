@@ -194,15 +194,7 @@ impl<S: 'static> ShortcutRecorder<S> {
             .pad_xy(t.spacing.s3, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .radius(t.radii.medium)
             .fill(weft::Color::TRANSPARENT)
-            .hover_fill(if recording {
-                weft::Color::TRANSPARENT
-            } else {
-                hover(t)
-            })
-            .pressed_fill(held(t))
-            .animate(quick(t))
             .child(
                 icon(Builtin::KeyRound)
                     .size(14.0)
@@ -234,6 +226,11 @@ impl<S: 'static> ShortcutRecorder<S> {
                 });
         }
 
+        let frame_bg = if recording {
+            tone_tint(t, Tone::Accent)
+        } else {
+            c.raised
+        };
         let mut frame = row()
             .key(format!("{}:box", self.key))
             .w_full()
@@ -241,10 +238,11 @@ impl<S: 'static> ShortcutRecorder<S> {
             .h(36.0)
             .align(Align::Center)
             .radius(t.radii.medium)
-            .fill(if recording {
-                tone_tint(t, Tone::Accent)
+            .fill(frame_bg)
+            .hover_fill(if recording {
+                frame_bg
             } else {
-                c.raised
+                crate::look::hover_surface(t, c.raised)
             })
             .border(
                 1.0,

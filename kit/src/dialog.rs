@@ -173,30 +173,35 @@ impl<S: 'static> Dialog<S> {
                 .enter(dialog_enter(t))
                 .exit(dialog_exit(t)),
             Some(edge) => {
-                let (anchor, side, size, away) = match edge {
+                let r = t.radii.large;
+                let (anchor, side, size, away, corners) = match edge {
                     Edge::Right => (
                         Rect::new(w, 0.0, 0.0, h),
                         Side::Left,
                         (self.width, h),
                         (travel, 0.0),
+                        [r, 0.0, 0.0, r],
                     ),
                     Edge::Left => (
                         Rect::new(0.0, 0.0, 0.0, h),
                         Side::Right,
                         (self.width, h),
                         (-travel, 0.0),
+                        [0.0, r, r, 0.0],
                     ),
                     Edge::Bottom => (
                         Rect::new(0.0, h, w, 0.0),
                         Side::Top,
                         (w, self.width),
                         (0.0, travel),
+                        [r, r, 0.0, 0.0],
                     ),
                     Edge::Top => (
                         Rect::new(0.0, 0.0, w, 0.0),
                         Side::Bottom,
                         (w, self.width),
                         (0.0, -travel),
+                        [0.0, 0.0, r, r],
                     ),
                 };
                 panel
@@ -209,6 +214,7 @@ impl<S: 'static> Dialog<S> {
                             .margin(0.0),
                     )
                     .size(size.0, size.1)
+                    .radius_corners(corners)
                     .enter(Transition::fade(spring).offset(away.0, away.1))
                     .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(away.0, away.1))
             }

@@ -148,21 +148,28 @@ impl<S: 'static> Split<S> {
         let size = m.size;
 
         let first = if stacked {
-            self.first.h(size).grow(0.0).shrink(1.0).min_h(m.min)
+            self.first.h(size).grow(0.0).shrink(1.0).min_h(m.min).clip()
         } else {
-            self.first.w(size).grow(0.0).shrink(1.0).min_w(m.min)
+            self.first.w(size).grow(0.0).shrink(1.0).min_w(m.min).clip()
         };
         let second = if stacked {
-            self.second.grow(1.0).shrink(0.0).min_h(self.min_second)
+            self.second
+                .grow(1.0)
+                .shrink(0.0)
+                .min_h(self.min_second)
+                .clip()
         } else {
-            self.second.grow(1.0).shrink(0.0).min_w(self.min_second)
+            self.second
+                .grow(1.0)
+                .shrink(0.0)
+                .min_w(self.min_second)
+                .clip()
         };
 
         let divider_key = format!("{key}:divider");
         let held = m.is_dragging();
         let focused = cx.is_focused(&divider_key);
         let active = held || focused;
-        let line = if active { c.accent } else { c.line };
         let mut bar = el()
             .key(divider_key)
             .role(Role::Splitter)
@@ -182,24 +189,22 @@ impl<S: 'static> Split<S> {
                 Cursor::ResizeY
             } else {
                 Cursor::ResizeX
-            })
-            .animate(crate::look::quick(t));
-        bar = if stacked { bar.h(8.0) } else { bar.w(8.0) };
-        // Clean 1px hairline in the middle of the transparent hit area, plus a subtle centered grip pill.
-        let rule = if stacked {
-            el().absolute().left(0.0).right(0.0).top(3.5).h(1.0)
-        } else {
-            el().absolute().top(0.0).bottom(0.0).left(3.5).w(1.0)
+            });
+        bar = if stacked { bar.h(10.0) } else { bar.w(10.0) };
+        // Clean centered pill handle with zero drag lag (no outer layout animation, no protruding hairline).
+        let (gw, gh) = match (stacked, active) {
+            (true, true) => (36.0, 4.0),
+            (true, false) => (28.0, 3.0),
+            (false, true) => (4.0, 36.0),
+            (false, false) => (3.0, 28.0),
         };
-        let grip = if stacked {
-            el().w(24.0).h(3.0).radius(1.5)
-        } else {
-            el().w(3.0).h(24.0).radius(1.5)
-        }
-        .fill(if active { c.accent } else { c.line_strong })
-        .hover_fill(c.accent)
-        .animate(crate::look::quick(t));
-        bar = bar.child(rule.fill(line)).child(grip);
+        let grip = el()
+            .size(gw, gh)
+            .radius(2.0)
+            .fill(if active { c.accent } else { c.line_strong })
+            .hover_fill(c.text_muted)
+            .animate(crate::look::quick(t));
+        bar = bar.child(grip);
         if let Some(get) = self.get {
             bar = bar
                 .on_drag_with(move |s, _, ev| {
