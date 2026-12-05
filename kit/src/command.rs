@@ -256,7 +256,6 @@ impl<S: 'static> Command<S> {
             .placeholder(&self.placeholder)
             .value(&self.model.query)
             .focus_ring(weft::Color::TRANSPARENT)
-            .pad_xy(2.0, 0.0)
             .grow(1.0)
             .h_full()
             .min_w(0.0)
@@ -389,19 +388,8 @@ impl<S: 'static> Command<S> {
             .role(Role::Group)
             .label("Command menu")
             .w_full()
-            .fill(if t.scheme.is_dark() {
-                c.overlay
-            } else {
-                c.raised
-            })
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
+            .fill(c.raised)
+            .border(1.0, c.line)
             .radius(t.radii.large)
             .clip()
             .child(header)
