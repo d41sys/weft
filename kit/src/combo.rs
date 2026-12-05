@@ -191,7 +191,7 @@ impl<S: 'static> Combobox<S> {
             .grow(1.0)
             .h_full()
             .pad_xy(t.spacing.s3, 0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .disabled(self.disabled);
         if let Some(p) = &self.placeholder {

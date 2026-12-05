@@ -259,7 +259,7 @@ impl<S: 'static> Command<S> {
             .grow(1.0)
             .h_full()
             .min_w(0.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .on_change(move |s, _, v: &str| get(s).set_query(v))
             .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {

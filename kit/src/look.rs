@@ -72,6 +72,12 @@ pub(crate) fn held_surface(t: &Theme, base: Color) -> Color {
     }
 }
 
+/// Crisp input typography size inside text boxes, pickers, steppers, and editable fields
+/// (`12 px` on the default `13 px` `sm` scale — 1–2 px tighter than body copy).
+pub(crate) fn input_font_size(t: &Theme) -> f32 {
+    (t.text.sm.size - 1.0).max(11.0)
+}
+
 /// shadcn `animate-in fade-in-0 zoom-in-95 slide-in-from-top-2` for popovers and menus.
 pub(crate) fn popover_enter(t: &Theme) -> Transition {
     Transition::fade(snappy(t)).scale(0.95).offset(0.0, 4.0)

@@ -146,7 +146,7 @@ fn segment<S: 'static>(
         .center()
         .child(
             text(display)
-                .font_size(t.text.sm.size)
+                .font_size(crate::look::input_font_size(t))
                 .weight(t.text.weight.medium)
                 .color(c.text_strong),
         );
@@ -237,7 +237,11 @@ impl<S: 'static> TimeField<S> {
             }
         };
 
-        let colon = || text(":").font_size(t.text.sm.size).color(c.text_muted);
+        let colon = || {
+            text(":")
+                .font_size(crate::look::input_font_size(t))
+                .color(c.text_muted)
+        };
 
         let hour_cb = self.on_change.as_ref().map(|cb| {
             let cb = Rc::clone(cb);
@@ -364,7 +368,11 @@ impl<S: 'static> DateTimeField<S> {
         let t = cx.theme();
         let c = &t.colors;
         let v = self.value;
-        let dash = || text("-").font_size(t.text.sm.size).color(c.text_muted);
+        let dash = || {
+            text("-")
+                .font_size(crate::look::input_font_size(t))
+                .color(c.text_muted)
+        };
 
         let year_cb = self.on_change.as_ref().map(|cb| {
             let cb = Rc::clone(cb);

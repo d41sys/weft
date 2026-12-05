@@ -368,7 +368,7 @@ impl<S: 'static> Composer<S> {
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .pad_xy(t.spacing.s2, 5.0)
-            .font_size(t.text.sm.size)
+            .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .min_rows(self.min_rows)
             .max_rows(self.max_rows)
