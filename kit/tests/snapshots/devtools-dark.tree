@@ -110,20 +110,20 @@ generic @0,0,1100,900
      region #dev-trace @249,164,814,216 lb="Trace waterfall"
       generic @250,165,812,28
        text @262,172.5,210,13 t="Span / Service"
-       generic @472,165,540.91,28
-        generic @472,165,135.23,28
-         generic @472,173,1,12
-         text @477,173,30.91,12 t="0.0ms"
-        generic @607.23,165,135.23,28
-         generic @607.23,173,1,12
-         text @612.23,173,30.91,12 t="0.6ms"
-        generic @742.46,165,135.23,28
-         generic @742.46,173,1,12
-         text @747.46,173,30.91,12 t="1.2ms"
-        generic @877.68,165,135.23,28
-         generic @877.68,173,1,12
-         text @882.68,173,30.91,12 t="1.8ms"
-       text @1012.91,173,37.09,12 t="2.39ms"
+       generic @480,165,508,28
+        generic @480,165,127,28
+         generic @480,173,1,12
+         text @485,173,30.91,12 t="0.0ms"
+        generic @607,165,127,28
+         generic @607,173,1,12
+         text @612,173,30.91,12 t="0.6ms"
+        generic @734,165,127,28
+         generic @734,173,1,12
+         text @739,173,30.91,12 t="1.2ms"
+        generic @861,165,127,28
+         generic @861,173,1,12
+         text @866,173,30.91,12 t="1.8ms"
+       text @996,173,54,12 t="2.39ms"
       generic @250,193,812,1
       generic @250,194,812,185
        listitem #dev-trace:span:req @250,194,812,30 lb="frame.render (2.39ms)" tab

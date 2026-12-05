@@ -122,19 +122,19 @@ generic @0,0,1100,900
             generic @262,227,14,30
              generic @265.5,231,7,7
              generic @268.5,245,1,12
-            text @284,227,301.27,13 t="Audited spacing & borders across 19 pages"
-            text @593.27,227,24.73,12 t="0.5s"
+            text @284,227,290,13 t="Audited spacing & borders across 19 pages"
+            text @582,227,36,12 t="0.5s"
            generic @262,263,356,30
             generic @262,263,14,30
              generic @265.5,267,7,7
              generic @268.5,281,1,12
-            text @284,263,301.27,13 t="Verified zero-unsafe GPU path rendering"
-            text @593.27,263,24.73,12 t="0.7s"
+            text @284,263,290,13 t="Verified zero-unsafe GPU path rendering"
+            text @582,263,36,12 t="0.7s"
            generic @262,299,356,15
             generic @262,299,14,15
              generic @265.5,303,7,7
-            text @284,299,301.27,13 t="Confirmed 120 Hz Metal pacing under 2.4 ms"
-            text @593.27,299,24.73,12 t="0.6s"
+            text @284,299,290,13 t="Confirmed 120 Hz Metal pacing under 2.4 ms"
+            text @582,299,36,12 t="0.6s"
       region #ai-tool @249,337,382,93 lb="Tool deploy_release"
        generic @250,338,380,34
         image @262,348.5,13,13 deco

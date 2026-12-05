@@ -238,7 +238,9 @@ impl<S: 'static> DonutChart<S> {
                 )
                 .child(
                     text(format!("{pct}%"))
+                        .w(32.0)
                         .shrink(0.0)
+                        .text_align(weft::TextAlign::End)
                         .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .weight(t.text.weight.medium)

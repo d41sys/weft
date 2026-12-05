@@ -147,59 +147,59 @@ generic @0,0,1100,900
          text @563.98,261.68,18.54,12 t="100"
       generic @249,285.68,382,114
        generic @249,285.68,382,34
-        text @258,296.18,206,13 t="Metal FPS"
-        image #pat-sp-fps @464,290.68,158,24 lb="Metal FPS"
-         generic @464,290.68,116,24
-          image @464,290.68,116,24 deco trim_end=1 trim_start=0
-          image @464,290.68,116,24 deco trim_end=1 trim_start=0
-          generic @573,291.68,6,6
-          generic @464,290.68,116,24
-           generic #pat-sp-fps:h:0 @464,290.68,12.89,24
-           generic #pat-sp-fps:h:1 @476.89,290.68,12.89,24
-           generic #pat-sp-fps:h:2 @489.78,290.68,12.89,24
-           generic #pat-sp-fps:h:3 @502.67,290.68,12.89,24
-           generic #pat-sp-fps:h:4 @515.56,290.68,12.89,24
-           generic #pat-sp-fps:h:5 @528.45,290.68,12.89,24
-           generic #pat-sp-fps:h:6 @541.33,290.68,12.89,24
-           generic #pat-sp-fps:h:7 @554.22,290.68,12.89,24
-           generic #pat-sp-fps:h:8 @567.11,290.68,12.89,24
-         text @588,296.18,34,13 t="+3.4%"
+        text @258,296.18,186,13 t="Metal FPS"
+        image #pat-sp-fps @444,290.68,178,24 lb="Metal FPS"
+         generic @444,290.68,116,24
+          image @444,290.68,116,24 deco trim_end=1 trim_start=0
+          image @444,290.68,116,24 deco trim_end=1 trim_start=0
+          generic @553,291.68,6,6
+          generic @444,290.68,116,24
+           generic #pat-sp-fps:h:0 @444,290.68,12.89,24
+           generic #pat-sp-fps:h:1 @456.89,290.68,12.89,24
+           generic #pat-sp-fps:h:2 @469.78,290.68,12.89,24
+           generic #pat-sp-fps:h:3 @482.67,290.68,12.89,24
+           generic #pat-sp-fps:h:4 @495.56,290.68,12.89,24
+           generic #pat-sp-fps:h:5 @508.44,290.68,12.89,24
+           generic #pat-sp-fps:h:6 @521.33,290.68,12.89,24
+           generic #pat-sp-fps:h:7 @534.22,290.68,12.89,24
+           generic #pat-sp-fps:h:8 @547.11,290.68,12.89,24
+         text @568,296.18,54,13 t="+3.4%"
        generic @249,325.68,382,34
-        text @258,336.18,199.2,13 t="Frame p99"
-        image #pat-sp-p99 @457.2,330.68,164.8,24 lb="Frame p99"
-         generic @457.2,330.68,116,24
-          image @457.2,330.68,116,24 deco trim_end=1 trim_start=0
-          image @457.2,330.68,116,24 deco trim_end=1 trim_start=0
-          generic @566.2,347.68,6,6
-          generic @457.2,330.68,116,24
-           generic #pat-sp-p99:h:0 @457.2,330.68,12.89,24
-           generic #pat-sp-p99:h:1 @470.09,330.68,12.89,24
-           generic #pat-sp-p99:h:2 @482.98,330.68,12.89,24
-           generic #pat-sp-p99:h:3 @495.87,330.68,12.89,24
-           generic #pat-sp-p99:h:4 @508.76,330.68,12.89,24
-           generic #pat-sp-p99:h:5 @521.65,330.68,12.89,24
-           generic #pat-sp-p99:h:6 @534.53,330.68,12.89,24
-           generic #pat-sp-p99:h:7 @547.42,330.68,12.89,24
-           generic #pat-sp-p99:h:8 @560.31,330.68,12.89,24
-         text @581.2,336.18,40.8,13 t="2.39ms"
+        text @258,336.18,186,13 t="Frame p99"
+        image #pat-sp-p99 @444,330.68,178,24 lb="Frame p99"
+         generic @444,330.68,116,24
+          image @444,330.68,116,24 deco trim_end=1 trim_start=0
+          image @444,330.68,116,24 deco trim_end=1 trim_start=0
+          generic @553,347.68,6,6
+          generic @444,330.68,116,24
+           generic #pat-sp-p99:h:0 @444,330.68,12.89,24
+           generic #pat-sp-p99:h:1 @456.89,330.68,12.89,24
+           generic #pat-sp-p99:h:2 @469.78,330.68,12.89,24
+           generic #pat-sp-p99:h:3 @482.67,330.68,12.89,24
+           generic #pat-sp-p99:h:4 @495.56,330.68,12.89,24
+           generic #pat-sp-p99:h:5 @508.44,330.68,12.89,24
+           generic #pat-sp-p99:h:6 @521.33,330.68,12.89,24
+           generic #pat-sp-p99:h:7 @534.22,330.68,12.89,24
+           generic #pat-sp-p99:h:8 @547.11,330.68,12.89,24
+         text @568,336.18,54,13 t="2.39ms"
        generic @249,365.68,382,34
-        text @258,376.18,226.4,13 t="Drop spikes"
-        image #pat-sp-err @484.4,370.68,137.6,24 lb="Drop spikes"
-         generic @484.4,370.68,116,24
-          image @484.4,370.68,116,24 deco trim_end=1 trim_start=0
-          image @484.4,370.68,116,24 deco trim_end=1 trim_start=0
-          generic @593.4,371.68,6,6
-          generic @484.4,370.68,116,24
-           generic #pat-sp-err:h:0 @484.4,370.68,12.89,24
-           generic #pat-sp-err:h:1 @497.29,370.68,12.89,24
-           generic #pat-sp-err:h:2 @510.18,370.68,12.89,24
-           generic #pat-sp-err:h:3 @523.07,370.68,12.89,24
-           generic #pat-sp-err:h:4 @535.96,370.68,12.89,24
-           generic #pat-sp-err:h:5 @548.84,370.68,12.89,24
-           generic #pat-sp-err:h:6 @561.73,370.68,12.89,24
-           generic #pat-sp-err:h:7 @574.62,370.68,12.89,24
-           generic #pat-sp-err:h:8 @587.51,370.68,12.89,24
-         text @608.4,376.18,13.6,13 t="+4"
+        text @258,376.18,186,13 t="Drop spikes"
+        image #pat-sp-err @444,370.68,178,24 lb="Drop spikes"
+         generic @444,370.68,116,24
+          image @444,370.68,116,24 deco trim_end=1 trim_start=0
+          image @444,370.68,116,24 deco trim_end=1 trim_start=0
+          generic @553,371.68,6,6
+          generic @444,370.68,116,24
+           generic #pat-sp-err:h:0 @444,370.68,12.89,24
+           generic #pat-sp-err:h:1 @456.89,370.68,12.89,24
+           generic #pat-sp-err:h:2 @469.78,370.68,12.89,24
+           generic #pat-sp-err:h:3 @482.67,370.68,12.89,24
+           generic #pat-sp-err:h:4 @495.56,370.68,12.89,24
+           generic #pat-sp-err:h:5 @508.44,370.68,12.89,24
+           generic #pat-sp-err:h:6 @521.33,370.68,12.89,24
+           generic #pat-sp-err:h:7 @534.22,370.68,12.89,24
+           generic #pat-sp-err:h:8 @547.11,370.68,12.89,24
+         text @568,376.18,54,13 t="+4"
     generic @664,102,416,314.68
      generic @681,119,382,46
       heading @681,119,382,18 t="StatusDot & Snippet"

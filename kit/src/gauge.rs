@@ -502,6 +502,9 @@ impl<S: 'static> Sparkline<S> {
             };
             r = r.child(
                 text(txt)
+                    .w(54.0)
+                    .shrink(0.0)
+                    .text_align(weft::TextAlign::End)
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
@@ -510,6 +513,9 @@ impl<S: 'static> Sparkline<S> {
         } else if let Some(delta) = self.delta {
             r = r.child(
                 text(delta)
+                    .w(54.0)
+                    .shrink(0.0)
+                    .text_align(weft::TextAlign::End)
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)

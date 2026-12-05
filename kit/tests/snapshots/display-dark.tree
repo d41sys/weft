@@ -361,36 +361,42 @@ generic @0,0,1160,1020
      list #ds-list @249,750,346,157 lb="Quick actions"
       listitem #ds-list:i0 @250,751,344,51 lb="Assistant" tab
        image @262,768.5,16,16 deco
-       generic @290,761,147.31,31
-        text @290,761,147.31,16 t="Assistant"
-        text @290,779,147.31,13 t="Claude & Gemini models"
-       generic @449.31,767,51.45,19
-        text @458.31,770,33.45,13 t="Active"
-       group @512.75,766.5,43.25,20 lb="⌘ 1"
-        generic @512.75,766.5,20.25,20
-         text @517.75,770,10.25,13 t="⌘"
-        generic @536,766.5,20,20
-         text @543.32,770,5.36,13 t="1"
-       image @568,769.5,14,14 deco
+       generic @290,761,146.55,31
+        text @290,761,146.55,16 t="Assistant"
+        text @290,779,146.55,13 t="Claude & Gemini models"
+       generic @448.55,767,51.45,19
+        text @457.55,770,33.45,13 t="Active"
+       generic @512,766.5,44,20
+        group @512.75,766.5,43.25,20 lb="⌘ 1"
+         generic @512.75,766.5,20.25,20
+          text @517.75,770,10.25,13 t="⌘"
+         generic @536,766.5,20,20
+          text @543.32,770,5.36,13 t="1"
+       generic @568,769.5,14,14
+        image @568,769.5,14,14 deco
       generic @250,802,344,1
       listitem #ds-list:i1 @250,803,344,51 lb="Terminal" tab
        image @262,820.5,16,16 deco
-       generic @290,813,210.75,31
-        text @290,813,210.75,16 t="Terminal"
-        text @290,831,210.75,13 t="Zero-latency PTY host"
-       group @512.75,818.5,43.25,20 lb="⌘ 2"
-        generic @512.75,818.5,20.25,20
-         text @517.75,822,10.25,13 t="⌘"
-        generic @536,818.5,20,20
-         text @542.57,822,6.86,13 t="2"
-       image @568,821.5,14,14 deco
+       generic @290,813,210,31
+        text @290,813,210,16 t="Terminal"
+        text @290,831,210,13 t="Zero-latency PTY host"
+       generic @512,818.5,44,20
+        group @512.75,818.5,43.25,20 lb="⌘ 2"
+         generic @512.75,818.5,20.25,20
+          text @517.75,822,10.25,13 t="⌘"
+         generic @536,818.5,20,20
+          text @542.57,822,6.86,13 t="2"
+       generic @568,821.5,14,14
+        image @568,821.5,14,14 deco
       generic @250,854,344,1
       listitem #ds-list:i2 @250,855,344,51 lb="Branches" tab
        image @262,872.5,16,16 deco
-       generic @290,865,205.53,31
-        text @290,865,205.53,16 t="Branches"
-        text @290,883,205.53,13 t="phase-6-design-system"
-       generic @507.53,871,48.47,19
-        text @516.53,874,30.47,13 t="Clean"
-       image @568,873.5,14,14 deco
+       generic @290,865,149.53,31
+        text @290,865,149.53,16 t="Branches"
+        text @290,883,149.53,13 t="phase-6-design-system"
+       generic @451.53,871,48.47,19
+        text @460.53,874,30.47,13 t="Clean"
+       generic @512,880.5,44,0
+       generic @568,873.5,14,14
+        image @568,873.5,14,14 deco
  group #toasts @1144,1004,0,0 lb="Notifications"
