@@ -13,15 +13,16 @@ use std::collections::BTreeSet;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Args, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key, KeyEvent, Role,
-    Scheme, Theme, col, row, text,
+    Act, Align, Args, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key, KeyEvent, Point,
+    Role, Scheme, Theme, col, row, text,
 };
 use weft_kit::{
     AlignPos, Check, ColorInputModel, ComboModel, CommandModel, ComposerModel, ContextMenuModel,
-    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge, FindBarModel,
-    HoverModel, Hsv, InlineEditModel, InputOtpModel, KnobModel, LineSelection, MenubarModel,
-    MultiSelectModel, NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
+    CubicBezier, DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge,
+    FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, KanbanCard,
+    KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel,
+    NumberFieldModel, NumberModel, RangeSliderModel, ShortcutChord, ShortcutRecorderModel,
+    SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
     TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, TooltipModel, TransferModel,
     UploadFile, ZoomPanModel,
 };
@@ -42,13 +43,15 @@ pub(crate) enum Page {
     Pro,
     Patterns,
     Systems,
+    DevTools,
+    Creative,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 16] = [
+    pub(crate) const ALL: [Page; 18] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -62,6 +65,8 @@ impl Page {
         Page::Pro,
         Page::Patterns,
         Page::Systems,
+        Page::DevTools,
+        Page::Creative,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -82,6 +87,8 @@ impl Page {
             Page::Pro => "Editor & pro",
             Page::Patterns => "Patterns & ops",
             Page::Systems => "Systems & studio",
+            Page::DevTools => "DevTools & data",
+            Page::Creative => "Creative studio",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -105,6 +112,8 @@ impl Page {
             Page::Pro => "pro",
             Page::Patterns => "patterns",
             Page::Systems => "systems",
+            Page::DevTools => "devtools",
+            Page::Creative => "creative",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -151,6 +160,12 @@ impl Page {
             }
             Page::Systems => {
                 "Tremor Tracker, DeltaBar & CategoryBar, Spectrum ColorWheel, Figma AlignmentMatrix, Fluent Persona & TeachingBubble, Primer StateLabel, Blueprint HotkeySheet, and interactive Terminal."
+            }
+            Page::DevTools => {
+                "Datadog/Sentry TraceWaterfall, Stripe collapsible JsonViewer, PatternFly filterable LogViewer, Notion/Linear KanbanBoard, and Polaris ContextualSaveBar."
+            }
+            Page::Creative => {
+                "Blender/After Effects cubic-Bézier CurveEditor, multi-stop GradientEditor color ramp, DiceUI directional AngleSlider, and ReUI freehand vector SignaturePad."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -391,6 +406,22 @@ pub(crate) struct Kit {
     pub sys_hotkey_query: String,
     pub sys_term: TerminalModel,
     pub sys_note: String,
+    // DevTools & data
+    pub dev_trace_sel: Option<String>,
+    pub dev_json_open: BTreeSet<String>,
+    pub dev_log_level: Option<LogLevel>,
+    pub dev_log_query: String,
+    pub dev_kanban: Vec<KanbanColumn>,
+    pub dev_dirty: bool,
+    pub dev_note: String,
+    // Creative studio
+    pub cre_curve: CubicBezier,
+    pub cre_grad: Vec<GradientStop>,
+    pub cre_grad_sel: usize,
+    pub cre_angle: f32,
+    pub cre_light_angle: f32,
+    pub cre_sig: SignatureModel,
+    pub cre_note: String,
 }
 
 impl Kit {
@@ -601,6 +632,65 @@ impl Kit {
                 TerminalLine::output("Type `help`, `status`, `version`, or `clear`."),
             ]),
             sys_note: String::new(),
+            dev_trace_sel: Some("text".into()),
+            dev_json_open: ["$", "$.metrics"].into_iter().map(String::from).collect(),
+            dev_log_level: None,
+            dev_log_query: String::new(),
+            dev_kanban: vec![
+                KanbanColumn::new(
+                    "todo",
+                    "Backlog",
+                    Tone::Neutral,
+                    [KanbanCard::new("WFT-101", "Vulkan swapchain pacing")
+                        .tag("GPU", Tone::Accent)
+                        .assignee("KT")],
+                ),
+                KanbanColumn::new(
+                    "doing",
+                    "In Progress",
+                    Tone::Warning,
+                    [KanbanCard::new("WFT-102", "Trace waterfall spans")
+                        .tag("APM", Tone::Warning)
+                        .assignee("AL")],
+                ),
+                KanbanColumn::new(
+                    "done",
+                    "Shipped",
+                    Tone::Success,
+                    [KanbanCard::new("WFT-100", "Solar Icons 1.5px pass")
+                        .tag("Design", Tone::Success)
+                        .assignee("MH")],
+                ),
+            ],
+            dev_dirty: true,
+            dev_note: String::new(),
+            cre_curve: CubicBezier::EASE_OUT,
+            cre_grad: vec![
+                GradientStop::new(0.0, Color::rgba8(59, 130, 246, 255)),
+                GradientStop::new(0.55, Color::rgba8(20, 184, 166, 255)),
+                GradientStop::new(1.0, Color::rgba8(16, 185, 129, 255)),
+            ],
+            cre_grad_sel: 1,
+            cre_angle: 135.0,
+            cre_light_angle: 315.0,
+            cre_sig: SignatureModel::with_strokes(vec![
+                vec![
+                    Point::new(34.0, 96.0),
+                    Point::new(52.0, 46.0),
+                    Point::new(72.0, 94.0),
+                    Point::new(98.0, 52.0),
+                    Point::new(124.0, 92.0),
+                    Point::new(152.0, 68.0),
+                    Point::new(186.0, 82.0),
+                    Point::new(222.0, 64.0),
+                ],
+                vec![
+                    Point::new(42.0, 108.0),
+                    Point::new(136.0, 104.0),
+                    Point::new(244.0, 100.0),
+                ],
+            ]),
+            cre_note: String::new(),
         }
     }
 
@@ -642,7 +732,7 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
         .role(Role::ListItem)
         .label(page.name())
         .selected(selected)
-        .h(32.0)
+        .h(28.0)
         .pad_xy(t.spacing.s3, 0.0)
         .radius(t.radii.small)
         .fill(if selected {
@@ -1041,6 +1131,8 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Pro => pages::pro(s, cx),
         Page::Patterns => pages::patterns(s, cx),
         Page::Systems => pages::systems(s, cx),
+        Page::DevTools => pages::devtools(s, cx),
+        Page::Creative => pages::creative(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

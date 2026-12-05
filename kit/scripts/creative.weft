@@ -1,0 +1,33 @@
+# Creative studio page: CurveEditor, GradientEditor, AngleSlider, and SignaturePad.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/creative.weft
+
+press nav-creative
+settle
+snapshot creative-light
+
+# Pick Spring easing preset, Sunset gradient preset, and step AngleSlider
+press cre-curve:pre:2
+settle
+expect cre-note text contains "0.34, 1.30"
+
+press cre-grad:pre:1
+settle
+expect cre-note text = "Updated gradient ramp"
+
+focus cre-angle
+key ArrowRight shift
+settle
+expect cre-note text = "Gradient angle 150°"
+
+# Undo one stroke on SignaturePad
+press cre-sig:undo
+settle
+expect cre-note text = "Signature: 1 strokes"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot creative-dark
+dark off
+settle

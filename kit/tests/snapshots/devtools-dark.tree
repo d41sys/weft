@@ -1,0 +1,352 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  generic @21,79,182,1
+  generic @21,86,182,574 sc=0,0,0,0 end
+   listitem #nav-actions @21,86,182,28 lb="Buttons and menus" tab
+    text @33,92,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,116,182,28 lb="Form controls" tab
+    text @33,122,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,146,182,28 lb="Pickers and inputs" tab
+    text @33,152,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,176,182,28 lb="Display" tab
+    text @33,182,44.13,16 t="Display"
+   listitem #nav-feedback @21,206,182,28 lb="Feedback" tab
+    text @33,212,59.16,16 t="Feedback"
+   listitem #nav-shell @21,236,182,28 lb="Containers and shell" tab
+    text @33,242,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,266,182,28 lb="Charts and code" tab
+    text @33,272,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,296,182,28 lb="Blocks and patterns" tab
+    text @33,302,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,326,182,28 lb="Rune & icons" tab
+    text @33,332,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,356,182,28 lb="Workspace & viz" tab
+    text @33,362,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,386,182,28 lb="Editor & pro" tab
+    text @33,392,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,416,182,28 lb="Patterns & ops" tab
+    text @33,422,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,446,182,28 lb="Systems & studio" tab
+    text @33,452,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,476,182,28 lb="DevTools & data" tab
+    text @33,482,99.96,16 t="DevTools & data"
+   listitem #nav-creative @21,506,182,28 lb="Creative studio" tab
+    text @33,512,91.26,16 t="Creative studio"
+   listitem #nav-chat @21,536,182,28 lb="Chat" tab
+    text @33,542,28.55,16 t="Chat"
+   listitem #nav-media @21,566,182,28 lb="Video and sound" tab
+    text @33,572,101.62,16 t="Video and sound"
+   listitem #nav-data @21,596,182,28 lb="Data" tab
+    text @33,602,28.21,16 t="Data"
+  generic @21,666,182,1
+  generic @21,673,182,206
+   generic @25,677,174,45
+    text @25,677,174,13 t="Design"
+    radiogroup #gallery-design @25,694,174,28 lb="Design style"
+     generic @27,696,170,24
+      generic @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic @85,696,112,24
+     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
+      text @43.67,701.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
+      text @97.04,701.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
+      text @149.94,701.5,37.46,13 t="Classic"
+   generic @25,730,174,45
+    text @25,730,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
+     generic @27,749,170,24
+      generic @27,749,84,24
+      generic #gallery-scheme:pill @111,749,86,24
+      generic @197,749,0,24
+     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
+      text @56.27,754.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
+      text @141.92,754.5,25.15,13 t="Dark"
+   generic @25,783,174,39
+    text @25,783,174,13 t="Accent"
+    group #gallery-accent @25,800,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,800,22,22 lb="Default accent" ck tab
+      generic @28,803,16,16
+     radio #gallery-accent:cyan @55,800,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,803,16,16
+     radio #gallery-accent:cobalt @85,800,22,22 lb="Cobalt" ck=false tab
+      generic @88,803,16,16
+     radio #gallery-accent:emerald @115,800,22,22 lb="Emerald" ck=false tab
+      generic @118,803,16,16
+     radio #gallery-accent:amber @145,800,22,22 lb="Amber" ck=false tab
+      generic @148,803,16,16
+     radio #gallery-accent:rose @175,800,22,22 lb="Rose" ck=false tab
+      generic @178,803,16,16
+   generic @25,830,174,45
+    text @25,830,174,13 t="Corners"
+    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
+     generic @27,849,170,24
+      generic @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,854.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.13,854.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.56,854.5,34.21,13 t="Round"
+ generic #page-devtools @224,12,864,876
+  generic @232,20,848,66
+   heading @232,20,848,30 t="DevTools & data"
+   text @232,54,848,32 t="Datadog/Sentry TraceWaterfall, Stripe collapsible JsonViewer, PatternFly filterable LogViewer, Notion/Linear KanbanBoard, and Polaris ContextualSaveBar."
+  generic @232,102,848,778 sc=0,0,0,204
+   generic @232,102,848,319
+    generic @249,119,814,33
+     heading @249,119,814,18 t="TraceWaterfall (APM Distributed Trace)"
+     text @249,139,814,13 t="Hierarchical span timing waterfall with ruler, duration bars, and span selection."
+    generic @249,164,814,240
+     region #dev-trace @249,164,814,216 lb="Trace waterfall"
+      generic @250,165,812,28
+       text @262,172.5,210,13 t="Span / Service"
+       generic @472,165,540.91,28
+        generic @472,165,135.23,28
+         generic @472,173,1,12
+         text @477,173,30.91,12 t="0.0ms"
+        generic @607.23,165,135.23,28
+         generic @607.23,173,1,12
+         text @612.23,173,30.91,12 t="0.6ms"
+        generic @742.46,165,135.23,28
+         generic @742.46,173,1,12
+         text @747.46,173,30.91,12 t="1.2ms"
+        generic @877.68,165,135.23,28
+         generic @877.68,173,1,12
+         text @882.68,173,30.91,12 t="1.8ms"
+       text @1012.91,173,37.09,12 t="2.39ms"
+      generic @250,193,812,1
+      generic @250,194,812,185
+       listitem #dev-trace:span:req @250,194,812,30 lb="frame.render (2.39ms)" tab
+        generic @262,202.5,210,13
+         generic @262,206,6,6
+         text @274,202.5,81.6,13 t="frame.render"
+         text @361.6,203,20.98,12 t="weft"
+        generic @480,199,508,20
+         generic @480,209,0,0
+         generic @480,203,508,12
+         generic @988,209,0,0
+        text @996,202.5,54,13 t="2.39ms"
+       generic @250,224,812,1
+       listitem #dev-trace:span:diff @250,225,812,30 lb="tree.reconcile (0.34ms)" tab
+        generic @262,233.5,210,13
+         generic @262,239.5,12,1
+         generic @280,237,6,6
+         text @292,233.5,95.2,13 t="tree.reconcile"
+         text @393.2,234,21.35,12 t="core"
+        generic @480,230,508,20
+         generic @480,240,17,0
+         generic @497,234,72.27,12
+         generic @569.27,240,418.73,0
+        text @996,233.5,54,13 t="0.34ms"
+       generic @250,255,812,1
+       listitem #dev-trace:span:text @250,256,812,30 lb="text.shape (0.62ms)" tab
+        generic @262,264.5,210,13
+         generic @262,270.5,12,1
+         generic @280,268,6,6
+         text @292,264.5,68,13 t="text.shape"
+         text @366,265,39.77,12 t="coretext"
+        generic @480,261,508,20
+         generic @480,271,89.27,0
+         generic @569.27,265,131.78,12
+         generic @701.05,271,286.95,0
+        text @996,264.5,54,13 t="0.62ms"
+       generic @250,286,812,1
+       listitem #dev-trace:span:layout @250,287,812,30 lb="taffy.compute (0.46ms)" tab
+        generic @262,295.5,210,13
+         generic @262,301.5,12,1
+         generic @280,299,6,6
+         text @292,295.5,88.4,13 t="taffy.compute"
+         text @386.4,296,29.17,12 t="layout"
+        generic @480,292,508,20
+         generic @480,302,221.05,0
+         generic @701.05,296,97.77,12
+         generic @798.83,302,189.17,0
+        text @996,295.5,54,13 t="0.46ms"
+       generic @250,317,812,1
+       listitem #dev-trace:span:metal @250,318,812,30 lb="metal.encode (0.78ms)" tab
+        generic @262,326.5,210,13
+         generic @262,332.5,12,1
+         generic @280,330,6,6
+         text @292,326.5,81.6,13 t="metal.encode"
+         text @379.6,327,18.38,12 t="gpu"
+        generic @480,323,508,20
+         generic @480,333,318.83,0
+         generic @798.83,327,165.79,12
+         generic @964.62,333,23.38,0
+        text @996,326.5,54,13 t="0.78ms"
+       generic @250,348,812,1
+       listitem #dev-trace:span:present @250,349,812,30 lb="drawable.present (0.27ms)" tab
+        generic @262,357.5,210,13
+         generic @262,363.5,24,1
+         generic @292,361,6,6
+         text @304,357.5,108.8,13 t="drawable.present"
+         text @418.8,358,34.05,12 t="display"
+        generic @480,354,508,20
+         generic @480,364,450.61,0
+         generic @930.61,358,57.39,12
+         generic @988,364,0,0
+        text @996,357.5,54,13 t="0.27ms"
+     text #dev-note @249,388,814,16 t="Saved board changes"
+   generic @232,437,848,320
+    generic @232,437,379.62,320
+     generic @249,454,345.62,46
+      heading @249,454,345.62,18 t="JsonViewer (Typed Tree)"
+      text @249,474,345.62,26 t="Collapsible JSON payload inspector with syntax-colored primitives and path copy."
+     tree #dev-json @249,512,345.62,228 lb="JSON viewer" sc=0,0,0,14
+      treeitem #"dev-json:$" @258,521,327.62,24 lb="root: $" tab
+       image @264,527.5,11,11 deco
+       text @280,526.5,54.4,13 t="{ 5 keys"
+       generic @339.4,533,240.22,0
+      treeitem #"dev-json:$.event" @258,546,327.62,24 lb="event: $.event" tab
+       generic @264,557.5,14,1
+       generic @283,557.5,11,1
+       text @299,551.5,47.6,13 t="\"event\""
+       text @351.6,551.5,6.8,13 t=":"
+       text @363.4,551.5,115.6,13 t="\"frame.committed\""
+       generic @484,558,95.62,0
+      treeitem #"dev-json:$.fps" @258,571,327.62,24 lb="fps: $.fps" tab
+       generic @264,582.5,14,1
+       generic @283,582.5,11,1
+       text @299,576.5,34,13 t="\"fps\""
+       text @338,576.5,6.8,13 t=":"
+       text @349.8,576.5,20.4,13 t="120"
+       generic @375.2,583,204.42,0
+      treeitem #"dev-json:$.zero_unsafe" @258,596,327.62,24 lb="zero_unsafe: $.zero_unsafe" tab
+       generic @264,607.5,14,1
+       generic @283,607.5,11,1
+       text @299,601.5,88.4,13 t="\"zero_unsafe\""
+       text @392.4,601.5,6.8,13 t=":"
+       text @404.2,601.5,27.2,13 t="true"
+       generic @436.4,608,143.22,0
+      treeitem #"dev-json:$.metrics" @258,621,327.62,24 lb="metrics: $.metrics" tab
+       generic @264,632.5,14,1
+       image @283,627.5,11,11 deco
+       text @299,626.5,61.2,13 t="\"metrics\""
+       text @365.2,626.5,6.8,13 t=":"
+       text @377,626.5,54.4,13 t="{ 3 keys"
+       generic @436.4,633,143.22,0
+      treeitem #"dev-json:$.metrics.p99_ms" @258,646,327.62,24 lb="p99_ms: $.metrics.p99_ms" tab
+       generic @264,657.5,28,1
+       generic @297,657.5,11,1
+       text @313,651.5,54.4,13 t="\"p99_ms\""
+       text @372.4,651.5,6.8,13 t=":"
+       text @384.2,651.5,27.2,13 t="2.39"
+       generic @416.4,658,163.22,0
+      treeitem #"dev-json:$.metrics.crates" @258,671,327.62,24 lb="crates: $.metrics.crates" tab
+       generic @264,682.5,28,1
+       generic @297,682.5,11,1
+       text @313,676.5,54.4,13 t="\"crates\""
+       text @372.4,676.5,6.8,13 t=":"
+       text @384.2,676.5,20.4,13 t="151"
+       generic @409.6,683,170.02,0
+      treeitem #"dev-json:$.metrics.backend" @258,696,327.62,24 lb="backend: $.metrics.backend" tab
+       generic @264,707.5,28,1
+       generic @297,707.5,11,1
+       text @313,701.5,61.2,13 t="\"backend\""
+       text @379.2,701.5,6.8,13 t=":"
+       text @391,701.5,47.6,13 t="\"Metal\""
+       generic @443.6,708,136.02,0
+      treeitem #"dev-json:$.themes" @258,721,327.62,24 lb="themes: $.themes" tab
+       generic @264,732.5,14,1
+       image @283,727.5,11,11 deco
+       text @299,726.5,54.4,13 t="\"themes\""
+       text @358.4,726.5,6.8,13 t=":"
+       text @370.2,726.5,88.4,13 t="[ … 3 items ]"
+       generic @463.6,733,116.02,0
+    generic @627.62,437,452.38,320
+     generic @644.62,454,418.38,33
+      heading @644.62,454,418.38,18 t="LogViewer (Filterable Stream)"
+      text @644.62,474,418.38,13 t="Severity filter chips, search bar, line numbers, and color-coded log lines."
+     region #dev-logs @644.62,499,418.38,217 lb="Log viewer"
+      generic @645.62,500,416.38,38
+       generic @657.62,508,174.91,22
+        button #dev-logs:lvl:all @657.62,508,34.54,22 lb="Filter ALL" tab
+         text @665.62,513,18.54,12 t="ALL"
+        button #dev-logs:lvl:info @696.16,508,40.73,22 lb="Filter INFO" tab
+         text @704.16,513,24.73,12 t="INFO"
+        button #dev-logs:lvl:warn @740.89,508,40.73,22 lb="Filter WARN" tab
+         text @748.89,513,24.73,12 t="WARN"
+        button #dev-logs:lvl:err @785.62,508,46.91,22 lb="Filter ERROR" tab
+         text @793.62,513,30.91,12 t="ERROR"
+       generic @840.53,506,182.93,26
+        image @849.53,513.5,11,11 deco
+        textbox #dev-logs:search @866.53,512.5,147.93,13 lb="Filter logs" v="" ph="Search logs…" tab sc=0,0,0,0 end
+       text @1031.46,513,18.54,12 t="1/5"
+      generic @645.62,538,416.38,1
+      generic @645.62,539,416.38,176 sc=0,0,0,0 end
+       generic @653.62,547,400.38,32
+        text @659.62,557,22,12 t="  4"
+        text @689.62,557,74.18,12 t="15:04:10.219"
+        generic @771.8,554,42,18
+         text @778.12,557.5,29.36,11 t="ERROR"
+        text @821.8,556.5,20.4,13 t="net"
+        text @850.2,550,197.8,26 t="Telemetry endpoint unreachable"
+   generic @232,773,848,311
+    generic @249,790,814,33
+     heading @249,790,814,18 t="KanbanBoard & ContextualSaveBar"
+     text @249,810,814,13 t="Multi-column workflow board with card movement and dirty-state contextual save bar."
+    generic @249,835,814,232
+     region #dev-kanban @249,835,814,220 lb="Kanban board"
+      generic @249,835,263.33,220
+       generic @260,846,241.33,18
+        generic @260,851.5,7,7
+        text @273,848.5,203.58,13 t="Backlog"
+        generic @482.58,846,18.76,18
+         text @489.58,849,4.76,12 t="1"
+       generic #dev-kanban:card:WFT-101 @260,872,241.33,82
+        text @271,883,219.33,12 t="WFT-101"
+        text @271,901,219.33,16 t="Vulkan swapchain pacing"
+        generic @271,923,219.33,20
+         generic @271,924,33.82,18
+          text @277,927,21.82,12 t="GPU"
+         generic @310.82,933,127.52,0
+         generic @444.33,923,20,20
+          text @447.82,927.5,13.03,11 t="KT"
+         button #dev-kanban:mv-r:WFT-101 @470.33,923,20,20 lb="Move Vulkan swapchain pacing right" tab
+          image @474.83,927.5,11,11 deco
+      generic @524.33,835,263.33,220
+       generic @535.33,846,241.33,18
+        generic @535.33,851.5,7,7
+        text @548.33,848.5,201.92,13 t="In Progress"
+        generic @756.25,846,20.42,18
+         text @763.25,849,6.42,12 t="0"
+       generic @535.33,872,241.33,56
+        text @632.74,893.5,46.52,13 t="No items"
+      generic @799.67,835,263.33,220
+       generic @810.67,846,241.33,18
+        generic @810.67,851.5,7,7
+        text @823.67,848.5,202.18,13 t="Shipped"
+        generic @1031.85,846,20.15,18
+         text @1038.85,849,6.15,12 t="2"
+       generic #dev-kanban:card:WFT-100 @810.67,872,241.33,82
+        text @821.67,883,219.33,12 t="WFT-100"
+        text @821.67,901,219.33,16 t="Solar Icons 1.5px pass"
+        generic @821.67,923,219.33,20
+         generic @821.67,924,46.1,18
+          text @827.67,927,34.1,12 t="Design"
+         generic @873.76,933,115.24,0
+         generic @995,923,20,20
+          text @996.96,927.5,16.08,11 t="MH"
+         button #dev-kanban:mv-l:WFT-100 @1021,923,20,20 lb="Move Solar Icons 1.5px pass left" tab
+          image @1025.5,927.5,11,11 deco
+       generic #dev-kanban:card:WFT-102 @810.67,962,241.33,82
+        text @821.67,973,219.33,12 t="WFT-102"
+        text @821.67,991,219.33,16 t="Trace waterfall spans"
+        generic @821.67,1013,219.33,20
+         generic @821.67,1014,34.66,18
+          text @827.67,1017,22.66,12 t="APM"
+         generic @862.32,1023,126.68,0
+         generic @995,1013,20,20
+          text @998.7,1017.5,12.6,11 t="AL"
+         button #dev-kanban:mv-l:WFT-102 @1021,1013,20,20 lb="Move Trace waterfall spans left" tab
+          image @1025.5,1017.5,11,11 deco
+     generic #dev-savebar @249,1067,814,0
+ group #toasts @1084,884,0,0 lb="Notifications"

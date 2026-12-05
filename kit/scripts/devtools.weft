@@ -1,0 +1,31 @@
+# DevTools & data page: TraceWaterfall, JsonViewer, LogViewer, KanbanBoard, ContextualSaveBar.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/devtools.weft
+
+press nav-devtools
+settle
+snapshot devtools-light
+
+# Select a trace span, filter logs to ERROR, move a Kanban card, and save
+press dev-trace:span:metal
+settle
+expect dev-note text = "Selected span `metal`"
+
+press dev-logs:lvl:err
+settle
+expect dev-note text contains Error
+
+press dev-kanban:mv-r:WFT-102
+settle
+expect dev-note text = "Moved WFT-102 to column 3"
+
+press dev-savebar:save
+settle
+expect dev-note text = "Saved board changes"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot devtools-dark
+dark off
+settle
