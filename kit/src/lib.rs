@@ -133,6 +133,7 @@ mod split_button;
 mod status_bar;
 mod status_dot;
 mod strength;
+mod studio_collab;
 mod suggest;
 mod surface;
 mod tab_group;
@@ -337,6 +338,12 @@ pub use split_button::SplitButton;
 pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_dot::{StatusDot, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
+pub use studio_collab::{
+    CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
+    PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
+    ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
+    fmt_timecode, snap_canvas_box,
+};
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, Card, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};

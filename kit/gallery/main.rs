@@ -17,17 +17,18 @@ use weft::{
     KeyEvent, Point, Role, Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    AlignPos, ApiKeyEntry, AuthMode, AutonomyLevel, BillingCycle, Check, ColorInputModel,
-    ComboModel, CommandModel, CommentEntry, ComposerModel, ContextAttachment, ContextMenuModel,
-    CoworkerTask, CubicBezier, Currency, DatePickerModel, DateRange, DateRangeModel, DateTimeValue,
-    DateValue, DirectoryItem, DownloadState, Edge, EmojiCategory, FeedbackMood, FindBarModel,
-    GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel, Hsv, InlineEditModel,
-    InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel, LedgerEntry, LedgerStatus,
-    LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem,
-    NumberFieldModel, NumberModel, PlanLine, PlanMark, PopoverFormState, QueryCombinator,
-    QueryRule, RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
-    ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
-    StackAlert, StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
+    AlignPos, ApiKeyEntry, AuthMode, AutonomyLevel, BillingCycle, CanvasBox, Check,
+    ColorInputModel, ComboModel, CommandModel, CommentEntry, ComposerModel, ContextAttachment,
+    ContextMenuModel, CoworkerTask, CubicBezier, Currency, DatePickerModel, DateRange,
+    DateRangeModel, DateTimeValue, DateValue, DirectoryItem, DownloadState, Edge, EmojiCategory,
+    FeedbackMood, FindBarModel, GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel,
+    Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
+    LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode, MenubarModel,
+    MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel, PeerCursorData,
+    PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel,
+    ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert,
+    StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
     TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
     ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
 };
@@ -70,10 +71,11 @@ pub(crate) enum Page {
     Media,
     Data,
     OnceCore,
+    OnceStudio,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 35] = [
+    pub(crate) const ALL: [Page; 36] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -109,6 +111,7 @@ impl Page {
         Page::Media,
         Page::Data,
         Page::OnceCore,
+        Page::OnceStudio,
     ];
 
     pub(crate) fn name(self) -> &'static str {
@@ -148,6 +151,7 @@ impl Page {
             Page::Media => "Video and sound",
             Page::Data => "Data",
             Page::OnceCore => "Once: Data & Chat",
+            Page::OnceStudio => "Once: Studio & Media",
         }
     }
 
@@ -190,6 +194,7 @@ impl Page {
             Page::Media => "media",
             Page::Data => "data",
             Page::OnceCore => "once_core",
+            Page::OnceStudio => "once_studio",
         }
     }
 
@@ -299,6 +304,9 @@ impl Page {
             }
             Page::OnceCore => {
                 "Once UI Tier 1 DataViz, WCAG forms, and Chat/AI status: Treemap, LineBarChart, DivergingBars, FormErrorSummary, EmojiPicker, ChatMessage, ConversationItem, TypingIndicator, WorkingIndicator, and VoiceVisualizer."
+            }
+            Page::OnceStudio => {
+                "Once UI Tier 2 Studio, Media, and Collab: TransformHandles, SnapGuides, multi-track Scrubber, PhotoViewer lightbox, PeerCursorStage, OgCard, and MediaLibrary."
             }
         }
     }
@@ -727,6 +735,23 @@ pub(crate) struct Kit {
     pub oc_working_active: bool,
     pub oc_voice_state: VoiceState,
     pub oc_note: String,
+    // Once: Studio & Media (Tier 2)
+    pub os_box: CanvasBox,
+    pub os_playhead_ms: f64,
+    pub os_scrubber_zoom: f32,
+    pub os_scrubber_playing: bool,
+    pub os_scrubber_block: Option<String>,
+    pub os_peers: Vec<PeerCursorData>,
+    pub os_peer_sel: Option<String>,
+    pub os_og_loading: bool,
+    pub os_photo_idx: usize,
+    pub os_photo_zoom: f32,
+    pub os_photo_open: bool,
+    pub os_media_query: String,
+    pub os_media_kind: Option<MediaKind>,
+    pub os_media_view: MediaViewMode,
+    pub os_media_selected: BTreeSet<String>,
+    pub os_note: String,
 }
 
 impl Kit {
@@ -1440,6 +1465,22 @@ impl Kit {
             oc_working_active: true,
             oc_voice_state: VoiceState::Listening,
             oc_note: String::new(),
+            os_box: CanvasBox::new(286.0, 58.0, 184.0, 74.0),
+            os_playhead_ms: 11_400.0,
+            os_scrubber_zoom: 1.0,
+            os_scrubber_playing: false,
+            os_scrubber_block: Some("v-hero".into()),
+            os_peers: pages::sample_peer_cursors(),
+            os_peer_sel: Some("ada".into()),
+            os_og_loading: false,
+            os_photo_idx: 0,
+            os_photo_zoom: 1.0,
+            os_photo_open: false,
+            os_media_query: String::new(),
+            os_media_kind: None,
+            os_media_view: MediaViewMode::Grid,
+            os_media_selected: BTreeSet::from(["hero".to_string()]),
+            os_note: String::new(),
         }
     }
 
@@ -1913,6 +1954,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
         Page::OnceCore => pages::once_core(s, cx),
+        Page::OnceStudio => pages::once_studio(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
@@ -1958,6 +2000,9 @@ fn view(s: &Kit, cx: &Cx) -> El<Kit> {
     }
     if s.page == Page::Blocks {
         root = pages::blocks_overlays(root, s, cx);
+    }
+    if s.page == Page::OnceStudio {
+        root = pages::once_studio_overlays(root, s, cx);
     }
     root = root.child(pages::toasts(s, cx));
     root
