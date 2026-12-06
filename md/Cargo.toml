@@ -9,7 +9,7 @@ description = "Markdown as elements: finished blocks are kept, only the open one
 name = "weft_md"
 
 [dependencies]
-weft = { package = "weft-core", path = "../core", default-features = false }
+weft = { package = "weft-core", version = "0.1.0", path = "../core", default-features = false }
 pulldown-cmark = { version = "0.13", default-features = false }
 
 [dev-dependencies]
