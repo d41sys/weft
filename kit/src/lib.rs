@@ -95,6 +95,7 @@ mod notes;
 mod number;
 mod number_field;
 mod overlays_ext;
+mod oversight;
 mod page;
 mod pagination;
 mod persona;
@@ -259,6 +260,11 @@ pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number::{NumberEvent, NumberModel, Stepper};
 pub use number_field::{NumberField, NumberFieldModel, snap_and_clamp};
 pub use overlays_ext::{AlertDialog, Drawer};
+pub use oversight::{
+    ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
+    RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart,
+    ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency, petal_endpoint, uptime_pct,
+};
 pub use page::Page;
 pub use pagination::Pagination;
 pub use persona::{Persona, PersonaSize, Presence, derive_initials};

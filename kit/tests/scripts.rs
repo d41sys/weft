@@ -62,6 +62,7 @@ scripts!(
     shaders,
     beui,
     agent_studio,
+    oversight,
     chat,
     media,
     data

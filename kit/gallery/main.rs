@@ -20,13 +20,14 @@ use weft_kit::{
     AlignPos, ApiKeyEntry, AuthMode, BillingCycle, Check, ColorInputModel, ComboModel,
     CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CoworkerTask, CubicBezier,
     Currency, DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem,
-    DownloadState, Edge, FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel,
-    InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel,
-    MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel,
-    PlanLine, PlanMark, QueryCombinator, QueryRule, RangeSliderModel, ReactionItem, RichFormat,
-    SettingsTab, ShaderPreset, ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel,
-    SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel, TerminalLine, TerminalModel,
-    TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile,
+    DownloadState, Edge, FindBarModel, GradientStop, HealthCheck, HealthState, HoverModel, Hsv,
+    InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
+    LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem,
+    NumberFieldModel, NumberModel, PlanLine, PlanMark, QueryCombinator, QueryRule,
+    RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
+    ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
+    StackAlert, Swatch, SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast,
+    Toasts, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset,
     ZoomPanModel,
 };
 
@@ -59,13 +60,14 @@ pub(crate) enum Page {
     Shaders,
     BeUi,
     AgentStudio,
+    Oversight,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 29] = [
+    pub(crate) const ALL: [Page; 30] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -92,6 +94,7 @@ impl Page {
         Page::Shaders,
         Page::BeUi,
         Page::AgentStudio,
+        Page::Oversight,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -125,6 +128,7 @@ impl Page {
             Page::Shaders => "Shaders",
             Page::BeUi => "Tactile & beUI",
             Page::AgentStudio => "Agent Review & GenUI",
+            Page::Oversight => "Oversight & 60fps",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -161,6 +165,7 @@ impl Page {
             Page::Shaders => "shaders",
             Page::BeUi => "beui",
             Page::AgentStudio => "agent_studio",
+            Page::Oversight => "oversight",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -246,6 +251,9 @@ impl Page {
             }
             Page::AgentStudio => {
                 "Visual coding-agent plan review (PlanAnnotator), OpenUI streaming generative UI renderer, local desktop CoworkerQueue, and interactive PrototypePinStage."
+            }
+            Page::Oversight => {
+                "Interactive components and responsive sections inspired by Oversight Supply and 60fps.design: PetalChart, RotationRuler, ApiHealthMonitor, TokenUsageChart, NotificationStack, and SectionPreview."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -612,6 +620,20 @@ pub(crate) struct Kit {
     pub as_proto_mobile: bool,
     pub as_proto_pin: u8,
     pub as_note: String,
+    // Oversight & 60fps
+    pub ov_petal: Option<usize>,
+    pub ov_rotation: f32,
+    pub ov_checks: Vec<HealthCheck>,
+    pub ov_check_idx: Option<usize>,
+    pub ov_incident: bool,
+    pub ov_model_mask: Vec<bool>,
+    pub ov_token_day: usize,
+    pub ov_alerts: Vec<StackAlert>,
+    pub ov_stack_open: bool,
+    pub ov_section: SectionKind,
+    pub ov_viewport: ViewportPreset,
+    pub ov_chapter: usize,
+    pub ov_note: String,
 }
 
 impl Kit {
@@ -1130,6 +1152,56 @@ impl Kit {
             as_proto_mobile: false,
             as_proto_pin: 1,
             as_note: String::new(),
+            ov_petal: Some(0),
+            ov_rotation: -6.0,
+            ov_checks: [
+                22, 19, 25, 18, 21, 24, 20, 17, 29, 23, 21, 18, 19, 84, 96, 26, 21, 19, 18, 20, 22,
+                17, 19, 24, 21, 18, 16, 19, 20, 18,
+            ]
+            .into_iter()
+            .enumerate()
+            .map(|(i, ms)| {
+                let state = if ms >= 80 {
+                    HealthState::Degraded
+                } else {
+                    HealthState::Healthy
+                };
+                let code = if ms >= 80 { 429 } else { 200 };
+                HealthCheck::new(format!("{}m ago", 30 - i), ms, code, state)
+            })
+            .collect(),
+            ov_check_idx: Some(14),
+            ov_incident: false,
+            ov_model_mask: vec![true, true, true],
+            ov_token_day: 4,
+            ov_alerts: vec![
+                StackAlert::new(
+                    "al-1",
+                    "Release v0.2 signed",
+                    "Universal macOS arm64 binary verified with zero warnings.",
+                    "2m ago",
+                    Tone::Success,
+                ),
+                StackAlert::new(
+                    "al-2",
+                    "Latency spike recovered",
+                    "EU edge node returned to 18 ms p95.",
+                    "14m ago",
+                    Tone::Warning,
+                ),
+                StackAlert::new(
+                    "al-3",
+                    "Snapshot suite green",
+                    "All 30 dark and light visual tests matched goldens.",
+                    "28m ago",
+                    Tone::Accent,
+                ),
+            ],
+            ov_stack_open: false,
+            ov_section: SectionKind::PortfolioOpener,
+            ov_viewport: ViewportPreset::Desktop,
+            ov_chapter: 0,
+            ov_note: String::new(),
         }
     }
 
@@ -1601,6 +1673,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Shaders => pages::shaders(s, cx),
         Page::BeUi => pages::beui(s, cx),
         Page::AgentStudio => pages::agent_studio(s, cx),
+        Page::Oversight => pages::oversight(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
