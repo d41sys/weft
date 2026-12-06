@@ -5,8 +5,9 @@
 
 use weft::{Color, ColorExt, Cx, El, Runtime, SystemSettings, col};
 use weft_kit::{
-    Button, Check, Checkbox, ProgressBar, Segmented, Sidebar, SidebarModel, SidebarRow,
-    SidebarSection, Slider, SliderModel, Switch, TabItem, Tabs,
+    Button, CardFolder, Check, Checkbox, DesignSystemGallery, DynamicIsland, IslandState,
+    OpenUiRenderer, ProgressBar, Segmented, Sidebar, SidebarModel, SidebarRow, SidebarSection,
+    Slider, SliderModel, Switch, SystemProfile, TabItem, Tabs,
 };
 
 struct State {
@@ -193,4 +194,94 @@ fn system_settings_apply_accent_contrast_text_scale_transparency_and_wide_color(
     assert!(min_contrast(t.colors.warning) >= 4.5 - 0.05);
     assert!(min_contrast(t.colors.success) >= 4.5 - 0.05);
     assert!(t.colors.focus_ring.a >= 0.9);
+}
+
+#[test]
+fn text_scale_scales_token_scaled_widgets_in_ingot_kinetic_beui_and_agent_studio() {
+    fn find_by_key<'a>(node: &'a serde_json::Value, key: &str) -> Option<&'a serde_json::Value> {
+        if node.get("key").and_then(|v| v.as_str()) == Some(key) {
+            return Some(node);
+        }
+        node.get("children")?
+            .as_array()?
+            .iter()
+            .find_map(|c| find_by_key(c, key))
+    }
+
+    fn collect_text_heights(node: &serde_json::Value, out: &mut Vec<(String, f64)>) {
+        if let Some(txt) = node.get("text").and_then(|v| v.as_str())
+            && !txt.is_empty()
+            && let Some(h) = node.pointer("/bounds/h").and_then(|v| v.as_f64())
+        {
+            out.push((txt.to_string(), h));
+        }
+        if let Some(children) = node.get("children").and_then(|v| v.as_array()) {
+            for c in children {
+                collect_text_heights(c, out);
+            }
+        }
+    }
+
+    fn scaled_view(_: &(), cx: &Cx) -> El<()> {
+        let t = cx.theme();
+        col()
+            .fill(t.colors.page)
+            .pad(12.0)
+            .gap(16.0)
+            .child(DesignSystemGallery::new("in-sys", SystemProfile::presets(), 0).build(cx))
+            .child(
+                DynamicIsland::new(
+                    "kin-island",
+                    IslandState::Expanded,
+                    "Metal Build",
+                    "All tests passing",
+                    "82%",
+                )
+                .build(cx),
+            )
+            .child(CardFolder::new("be-folder", "Weft Core", "3 Rust crates", true).build(cx))
+            .child(
+                OpenUiRenderer::new(
+                    "as-genui",
+                    "metric|Release v0.2|Ready|190+ parts\ncallout|success|Zero warnings.\nkv|Target|macOS Metal\nactions|Ship|Export",
+                    0,
+                )
+                .build(cx),
+            )
+    }
+
+    let mut rt = Runtime::new((), scaled_view, (1000.0, 2200.0), 1.0, false);
+    rt.frame();
+    let tree_1x = rt.tree();
+
+    rt.set_system(SystemSettings {
+        text_scale: 2.0,
+        ..SystemSettings::default()
+    });
+    rt.frame();
+    let tree_2x = rt.tree();
+
+    for key in ["in-sys", "kin-island", "be-folder", "as-genui"] {
+        let n1 = find_by_key(&tree_1x, key).unwrap_or_else(|| panic!("missing {key} at 1.0x"));
+        let n2 = find_by_key(&tree_2x, key).unwrap_or_else(|| panic!("missing {key} at 2.0x"));
+        let mut h1 = Vec::new();
+        let mut h2 = Vec::new();
+        collect_text_heights(n1, &mut h1);
+        collect_text_heights(n2, &mut h2);
+        assert!(!h1.is_empty(), "{key}: expected text nodes at 1.0x");
+        assert_eq!(
+            h1.len(),
+            h2.len(),
+            "{key}: text node count changed between 1.0x and 2.0x"
+        );
+        for ((txt1, height1), (txt2, height2)) in h1.iter().zip(h2.iter()) {
+            assert_eq!(txt1, txt2, "{key}: text mismatch");
+            let ratio = height2 / height1;
+            assert!(
+                ratio > 1.5,
+                "{key} text {:?} failed WCAG 1.4.4 scaling: 1x={height1:.2}px, 2x={height2:.2}px (ratio={ratio:.2}x)",
+                txt1
+            );
+        }
+    }
 }
