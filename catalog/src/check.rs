@@ -207,6 +207,7 @@ impl Check {
             }
         };
         paths.sort();
+        let mut base_invalid = false;
         for path in paths {
             let language = path
                 .file_stem()
@@ -220,31 +221,40 @@ impl Check {
                     catalogs.push(c);
                     files.push(path);
                 }
-                Err(why) => problems.push(Problem {
-                    file: names(&path),
-                    key: None,
-                    kind: Kind::Invalid(why),
-                }),
+                Err(why) => {
+                    if language == self.base {
+                        base_invalid = true;
+                    }
+                    problems.push(Problem {
+                        file: names(&path),
+                        key: None,
+                        kind: Kind::Invalid(why),
+                    });
+                }
             }
         }
         let engine =
             Catalog::parse("en", ENGINE_ENGLISH).expect("the toolkit's words are a catalog");
 
         let Some(base_at) = catalogs.iter().position(|c| c.language == self.base) else {
-            problems.push(Problem {
-                file: names(&self.dir),
-                key: None,
-                kind: Kind::NoBase(self.base.clone()),
-            });
+            if !base_invalid {
+                problems.push(Problem {
+                    file: names(&self.dir),
+                    key: None,
+                    kind: Kind::NoBase(self.base.clone()),
+                });
+            }
             return Err(Report { problems });
         };
-        // What every language says: the first language's keys, and the toolkit's unless the
-        // first has its own.
-        let mut wanted: BTreeMap<String, Message> = catalogs[base_at].messages.clone();
+        // What every language says: the toolkit's keys (when enabled) and the first language's
+        // keys, with the toolkit's schema authoritative for any toolkit key.
+        let mut wanted: BTreeMap<String, Message> = BTreeMap::new();
         if self.engine {
-            for (k, m) in &engine.messages {
-                wanted.entry(k.clone()).or_insert_with(|| m.clone());
-            }
+            wanted.extend(engine.messages.iter().map(|(k, m)| (k.clone(), m.clone())));
+        }
+        for (k, m) in &catalogs[base_at].messages {
+            let schema = engine.messages.get(k).unwrap_or(m);
+            wanted.entry(k.clone()).or_insert_with(|| schema.clone());
         }
 
         for (c, path) in catalogs.iter().zip(&files) {
@@ -259,19 +269,20 @@ impl Check {
                     });
                     continue;
                 }
-                let Some(want) = wanted.get(key).or_else(|| engine.messages.get(key)) else {
-                    if own {
-                        problems.push(Problem {
-                            file: file.clone(),
-                            key: Some(key.clone()),
-                            kind: Kind::ExtraKey,
-                        });
+                if !own {
+                    if let Some(eng) = engine.messages.get(key) {
+                        compare(&file, key, eng, m, &c.language, &mut problems);
                     }
                     continue;
-                };
-                if !own {
-                    continue;
                 }
+                let Some(want) = wanted.get(key).or_else(|| engine.messages.get(key)) else {
+                    problems.push(Problem {
+                        file: file.clone(),
+                        key: Some(key.clone()),
+                        kind: Kind::ExtraKey,
+                    });
+                    continue;
+                };
                 compare(&file, key, want, m, &c.language, &mut problems);
             }
             if own {
@@ -285,6 +296,11 @@ impl Check {
             } else {
                 // The first language's own forms must be ones its language has words for.
                 for (key, m) in &c.messages {
+                    if let Some(eng) = engine.messages.get(key)
+                        && (matches!(eng, Message::Text(_)) || m.placeholders().is_ok())
+                    {
+                        continue;
+                    }
                     forms_present(&file, key, m, &c.language, &mut problems);
                 }
             }
@@ -358,7 +374,7 @@ impl Check {
     }
 }
 
-/// `m` against what the first language says, for a language of its own.
+/// `m` against the expected schema `want`, for `language`.
 fn compare(
     file: &str,
     key: &str,
@@ -382,22 +398,21 @@ fn compare(
             expected_forms: true,
         }),
         _ => {
-            let (Ok(expected), Ok(found)) = (want.placeholders(), m.placeholders()) else {
-                return;
-            };
-            // A count may be left out of a form that is for one (`"one": "a file"`).
-            let found_ok = match m {
-                Message::Forms(_) => {
-                    let missing: Vec<&String> = expected.difference(&found).collect();
-                    found.is_subset(&expected) && missing.iter().all(|n| n.as_str() == "count")
+            if let (Ok(expected), Ok(found)) = (want.placeholders(), m.placeholders()) {
+                // A count may be left out of a form that is for one (`"one": "a file"`).
+                let found_ok = match m {
+                    Message::Forms(_) => {
+                        let missing: Vec<&String> = expected.difference(&found).collect();
+                        found.is_subset(&expected) && missing.iter().all(|n| n.as_str() == "count")
+                    }
+                    Message::Text(_) => expected == found,
+                };
+                if !found_ok {
+                    push(Kind::Placeholders {
+                        expected: expected.into_iter().collect(),
+                        found: found.into_iter().collect(),
+                    });
                 }
-                Message::Text(_) => expected == found,
-            };
-            if !found_ok {
-                push(Kind::Placeholders {
-                    expected: expected.into_iter().collect(),
-                    found: found.into_iter().collect(),
-                });
             }
             forms_present(file, key, m, language, problems);
         }
@@ -419,7 +434,7 @@ fn forms_present(file: &str, key: &str, m: &Message, language: &str, problems: &
     }
 }
 
-/// Every `.rs` file in `dir` and below it, but not a `target` folder or a hidden one.
+/// Every `.rs` file in `dir` and below it, but not a `target` folder, a hidden one, or a symlink.
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(rd) = std::fs::read_dir(dir) else {
         // A file named as a source is a source.
@@ -429,14 +444,17 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
         return;
     };
     for entry in rd.filter_map(Result::ok) {
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
         let path = entry.path();
-        let name = entry.file_name();
-        let name = name.to_string_lossy();
-        if path.is_dir() {
+        if file_type.is_dir() {
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
             if name != "target" && !name.starts_with('.') {
                 rust_files(&path, out);
             }
-        } else if path.extension().is_some_and(|e| e == "rs") {
+        } else if file_type.is_file() && path.extension().is_some_and(|e| e == "rs") {
             out.push(path);
         }
     }
