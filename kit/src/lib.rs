@@ -27,6 +27,7 @@
 #![forbid(unsafe_code)]
 
 mod action_bar;
+mod agent_studio;
 mod agent_ui;
 mod alignment_matrix;
 mod angle_slider;
@@ -156,6 +157,10 @@ mod waveform;
 mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
+pub use agent_studio::{
+    CoworkerQueue, CoworkerTask, GenBlock, OpenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
+    PrototypePinStage, ReviewPin, parse_openui_dsl,
+};
 pub use agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
 };

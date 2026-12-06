@@ -18,15 +18,16 @@ use weft::{
 };
 use weft_kit::{
     AlignPos, ApiKeyEntry, AuthMode, BillingCycle, Check, ColorInputModel, ComboModel,
-    CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CubicBezier, Currency,
-    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem,
+    CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CoworkerTask, CubicBezier,
+    Currency, DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem,
     DownloadState, Edge, FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel,
     InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel,
     MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel,
-    QueryCombinator, QueryRule, RangeSliderModel, ReactionItem, RichFormat, SettingsTab,
-    ShaderPreset, ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel,
-    SplitModel, Swatch, SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast,
-    Toasts, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
+    PlanLine, PlanMark, QueryCombinator, QueryRule, RangeSliderModel, ReactionItem, RichFormat,
+    SettingsTab, ShaderPreset, ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel,
+    SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel, TerminalLine, TerminalModel,
+    TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile,
+    ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -57,13 +58,14 @@ pub(crate) enum Page {
     Kinetic,
     Shaders,
     BeUi,
+    AgentStudio,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 28] = [
+    pub(crate) const ALL: [Page; 29] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -89,6 +91,7 @@ impl Page {
         Page::Kinetic,
         Page::Shaders,
         Page::BeUi,
+        Page::AgentStudio,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -121,6 +124,7 @@ impl Page {
             Page::Kinetic => "Kinetic & Agents",
             Page::Shaders => "Shaders",
             Page::BeUi => "Tactile & beUI",
+            Page::AgentStudio => "Agent Review & GenUI",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -156,6 +160,7 @@ impl Page {
             Page::Kinetic => "kinetic",
             Page::Shaders => "shaders",
             Page::BeUi => "beui",
+            Page::AgentStudio => "agent_studio",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -238,6 +243,9 @@ impl Page {
             }
             Page::BeUi => {
                 "Tactile micro-interactions inspired by beui.dev: BloomMenu, CardFolder, WheelPicker, WaveSlider, DownloadButton, HoldToConfirm, RankingChart, and MicroActionBar."
+            }
+            Page::AgentStudio => {
+                "Visual coding-agent plan review (PlanAnnotator), OpenUI streaming generative UI renderer, local desktop CoworkerQueue, and interactive PrototypePinStage."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -597,6 +605,13 @@ pub(crate) struct Kit {
     pub be_saved: bool,
     pub be_shared: bool,
     pub be_note: String,
+    // Agent Review & GenUI
+    pub as_plan_lines: Vec<PlanLine>,
+    pub as_genui_preset: usize,
+    pub as_cowork_tasks: Vec<CoworkerTask>,
+    pub as_proto_mobile: bool,
+    pub as_proto_pin: u8,
+    pub as_note: String,
 }
 
 impl Kit {
@@ -1074,6 +1089,47 @@ impl Kit {
             be_saved: true,
             be_shared: false,
             be_note: String::new(),
+            as_plan_lines: vec![
+                PlanLine::new(
+                    "p1",
+                    "Batch SDF rounded-rect and conic-gradient instances into one Metal pass",
+                    PlanMark::Approved,
+                ),
+                PlanLine::new(
+                    "p2",
+                    "Expose hardware Gaussian backdrop_blur radius cap via Theme tokens",
+                    PlanMark::Comment,
+                )
+                .note("Clamp radius <= 32px to guarantee 120 Hz on integrated GPUs."),
+                PlanLine::new(
+                    "p3",
+                    "Add headless visual regression scripts for dark & light snapshots",
+                    PlanMark::None,
+                ),
+                PlanLine::new(
+                    "p4",
+                    "Drop legacy software-raster fallback path",
+                    PlanMark::Delete,
+                ),
+            ],
+            as_genui_preset: 0,
+            as_cowork_tasks: vec![
+                CoworkerTask::new(
+                    "cw1",
+                    "Summarize Q4 architecture notes",
+                    ["Read: ~/docs", "Net: off"],
+                    true,
+                ),
+                CoworkerTask::new(
+                    "cw2",
+                    "Generate Metal frame-time CSV report",
+                    ["Shell: sandbox", "Write: ./reports"],
+                    false,
+                ),
+            ],
+            as_proto_mobile: false,
+            as_proto_pin: 1,
+            as_note: String::new(),
         }
     }
 
@@ -1544,6 +1600,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Kinetic => pages::kinetic(s, cx),
         Page::Shaders => pages::shaders(s, cx),
         Page::BeUi => pages::beui(s, cx),
+        Page::AgentStudio => pages::agent_studio(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

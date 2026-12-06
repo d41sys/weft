@@ -61,6 +61,7 @@ scripts!(
     kinetic,
     shaders,
     beui,
+    agent_studio,
     chat,
     media,
     data
