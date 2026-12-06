@@ -30,12 +30,16 @@ impl LineBox {
     }
 }
 
+fn valid_line_height(line_height: Option<f32>) -> Option<f32> {
+    line_height.filter(|h| h.is_finite() && *h > 0.0)
+}
+
 /// CSS inline box of a font: its content area plus half-leading, with integer ascent and
 /// descent like browsers use so baselines land on whole pixels.
 fn line_box(fonts: &Fonts, face: u32, size: f32, line_height: Option<f32>) -> LineBox {
     let (a, d, l) = fonts.face(face).vertical(size);
     let (a, d, l) = (a.round(), d.round(), l.round());
-    let height = line_height.unwrap_or(a + d + l);
+    let height = valid_line_height(line_height).unwrap_or(a + d + l);
     let above = a + ((height - (a + d)) / 2.0).floor();
     LineBox {
         above,
@@ -258,10 +262,10 @@ fn prepare(
         let mut opps = opportunities(&text[hs..he]);
         // A run that is kept whole is not broken inside, only at its edges.
         for r in para.runs.iter().filter(|r| r.style.no_break) {
-            for at in r.range.start + 1..r.range.end {
-                if at > hs && at <= he {
-                    opps[at - hs] = false;
-                }
+            let lo = r.range.start.saturating_add(1).max(hs.saturating_add(1));
+            let hi = r.range.end.min(he.saturating_add(1));
+            for at in lo..hi {
+                opps[at - hs] = false;
             }
         }
         let base_level = para.base_level(hs);
@@ -403,7 +407,7 @@ impl Layouter<'_, '_> {
 
     fn run(&mut self, opts: &LayoutOptions) -> TextLayout {
         let text = self.text;
-        let mw = opts.max_width.map(|w| w.max(0.0));
+        let mw = opts.max_width.filter(|w| w.is_finite()).map(|w| w.max(0.0));
         let (pieces, truncated) = self.build_pieces(opts, mw);
 
         let mut lines: Vec<LineInfo> = Vec::with_capacity(pieces.len());
@@ -414,7 +418,9 @@ impl Layouter<'_, '_> {
             let mut bx = self.intrinsic_box(piece.range.start, piece.range.end);
             for c in &piece.clusters {
                 let span = self.prep.span_at(c.byte as usize).unwrap_or(0);
-                if !self.prep.spans.is_empty() && self.style_of_span(span).line_height.is_none() {
+                if !self.prep.spans.is_empty()
+                    && valid_line_height(self.style_of_span(span).line_height).is_none()
+                {
                     bx = bx.max(line_box(self.fonts, c.font, c.size, None));
                 }
             }
@@ -502,7 +508,12 @@ impl Layouter<'_, '_> {
                     truncated = true;
                     if opts.ellipsis {
                         let rest = &clusters[pos.min(n)..];
-                        let kept = mw.map(|m| (m - opts.end_reserve).max(0.0));
+                        let end_reserve = if opts.end_reserve.is_finite() {
+                            opts.end_reserve.max(0.0)
+                        } else {
+                            0.0
+                        };
+                        let kept = mw.map(|m| (m - end_reserve).max(0.0));
                         self.ellipsize_tail(&mut piece, he, kept, wrapping, rest);
                     }
                     pieces.push(piece);
