@@ -172,6 +172,7 @@ pub struct Drawer<S> {
     height: f32,
     children: Vec<El<S>>,
     footer: Option<El<S>>,
+    initial_focus: Option<Key>,
     on_dismiss: Option<Action<S>>,
 }
 
@@ -185,6 +186,7 @@ impl<S: 'static> Drawer<S> {
             height: 320.0,
             children: Vec::new(),
             footer: None,
+            initial_focus: None,
             on_dismiss: None,
         }
     }
@@ -210,6 +212,12 @@ impl<S: 'static> Drawer<S> {
     /// Sets an optional footer row pinned beneath the body.
     pub fn footer(mut self, footer: El<S>) -> Self {
         self.footer = Some(footer);
+        self
+    }
+
+    /// Sets the key of the element that receives focus when the drawer opens.
+    pub fn initial_focus(mut self, key: impl Into<Key>) -> Self {
+        self.initial_focus = Some(key.into());
         self
     }
 
@@ -250,6 +258,7 @@ impl<S: 'static> Drawer<S> {
                 .weight(t.text.weight.semibold)
                 .color(c.text_strong),
         );
+        let described = self.description.clone();
         if let Some(d) = self.description {
             header = header.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
         }
@@ -300,6 +309,12 @@ impl<S: 'static> Drawer<S> {
             .enter(Transition::fade(gentle(t)).offset(0.0, 32.0))
             .exit(Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, 24.0))
             .child(content);
+        if let Some(d) = described {
+            panel = panel.describe(d);
+        }
+        if let Some(k) = self.initial_focus {
+            panel = panel.initial_focus(k);
+        }
         if let Some(cb) = self.on_dismiss {
             panel = panel.on_dismiss_with(move |s, a| cb(s, a));
         }

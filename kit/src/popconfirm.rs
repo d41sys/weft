@@ -108,6 +108,7 @@ impl<S: 'static> Popconfirm<S> {
                 .weight(t.text.weight.semibold)
                 .color(c.text_strong),
         );
+        let described = self.description.clone();
         if let Some(desc) = self.description {
             text_col = text_col.child(text(desc).font_size(t.text.xs.size).color(c.text_muted));
         }
@@ -181,6 +182,9 @@ impl<S: 'static> Popconfirm<S> {
             .initial_focus(format!("{key_str}:cancel"))
             .child(col().w_full().gap(t.spacing.s3).child(header).child(footer));
 
+        if let Some(d) = described {
+            panel = panel.describe(d);
+        }
         if let Some(dismiss) = self.on_cancel {
             panel = panel.on_dismiss_with(move |s, a| dismiss(s, a));
         }

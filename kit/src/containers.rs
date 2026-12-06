@@ -205,6 +205,8 @@ impl Keybind {
 
 // ---- Collapsible ----
 
+type HeaderKeyHandler<S> = Rc<dyn Fn(&mut S, &mut weft::Act, &KeyEvent) -> bool>;
+
 /// A clean expandable section with a clickable header, chevron indicator, and hidden body.
 pub struct Collapsible<S> {
     key: Key,
@@ -216,6 +218,7 @@ pub struct Collapsible<S> {
     bordered: bool,
     body: Option<El<S>>,
     on_toggle: Option<Handler<S, bool>>,
+    on_header_key: Option<HeaderKeyHandler<S>>,
 }
 
 impl<S: 'static> Collapsible<S> {
@@ -231,6 +234,7 @@ impl<S: 'static> Collapsible<S> {
             bordered: true,
             body: None,
             on_toggle: None,
+            on_header_key: None,
         }
     }
 
@@ -270,6 +274,14 @@ impl<S: 'static> Collapsible<S> {
         self
     }
 
+    pub(crate) fn on_header_key(
+        mut self,
+        f: impl Fn(&mut S, &mut weft::Act, &KeyEvent) -> bool + 'static,
+    ) -> Self {
+        self.on_header_key = Some(Rc::new(f));
+        self
+    }
+
     /// Builds the collapsible element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -285,6 +297,8 @@ impl<S: 'static> Collapsible<S> {
             title_col = title_col.child(text(sub).font_size(t.text.xs.size).color(c.text_muted));
         }
 
+        let body_key = format!("{}:body", self.key);
+        let wrap_key = format!("{}:wrap", self.key);
         let mut header = row()
             .key(format!("{}:header", self.key))
             .role(Role::Button)
@@ -308,6 +322,10 @@ impl<S: 'static> Collapsible<S> {
             )
             .child(title_col);
 
+        if self.open && self.body.is_some() {
+            header = header.controls(body_key.clone());
+        }
+
         if let Some((words, tone)) = self.badge {
             header = header.child(Badge::new(words).tone(tone).build(cx));
         }
@@ -317,10 +335,11 @@ impl<S: 'static> Collapsible<S> {
         {
             header = header.on_press_with(move |s, a| cb(s, a, next));
         }
+        if let Some(kh) = self.on_header_key {
+            header = header.on_key_with(move |s, a, k| kh(s, a, k));
+        }
         let header = pressable(t, header, self.disabled);
 
-        let body_key = format!("{}:body", self.key);
-        let wrap_key = format!("{}:wrap", self.key);
         let mut root = col().key(self.key).w_full();
         if self.bordered {
             root = root
@@ -463,21 +482,26 @@ impl<S: 'static> Accordion<S> {
             if let Some(cb) = cb {
                 sec = sec.on_toggle(move |s, a, _| cb(s, a, item_id.clone()));
             }
-            let built = sec.build(cx).on_key_with(move |_, a, k: &KeyEvent| {
-                let target = match k.key.as_str() {
-                    "ArrowDown" => Some((idx + 1) % count),
-                    "ArrowUp" => Some((idx + count - 1) % count),
-                    "Home" => Some(0),
-                    "End" => Some(count.saturating_sub(1)),
-                    _ => None,
-                };
-                if let Some(next_i) = target {
-                    a.focus(nav_ids[next_i].clone());
-                    true
-                } else {
-                    false
-                }
-            });
+            let built = sec
+                .on_header_key(move |_, a, k: &KeyEvent| {
+                    if k.mods.ctrl || k.mods.alt || k.mods.cmd {
+                        return false;
+                    }
+                    let target = match k.key.as_str() {
+                        "ArrowDown" => Some((idx + 1) % count),
+                        "ArrowUp" => Some((idx + count - 1) % count),
+                        "Home" => Some(0),
+                        "End" => Some(count.saturating_sub(1)),
+                        _ => None,
+                    };
+                    if let Some(next_i) = target {
+                        a.focus(nav_ids[next_i].clone());
+                        true
+                    } else {
+                        false
+                    }
+                })
+                .build(cx);
             stack = stack.child(built);
         }
         stack
