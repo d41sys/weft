@@ -560,6 +560,7 @@ pub struct SourceCitation<S> {
     key: Key,
     index: usize,
     title: String,
+    active: bool,
     on_press: Option<Action<S>>,
 }
 
@@ -570,8 +571,15 @@ impl<S: 'static> SourceCitation<S> {
             key: key.into(),
             index,
             title: title.into(),
+            active: false,
             on_press: None,
         }
+    }
+
+    /// Highlights the citation pill as the active/selected source when `true`.
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
+        self
     }
 
     /// Runs when the citation pill is clicked.
@@ -584,6 +592,7 @@ impl<S: 'static> SourceCitation<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let is_active = self.active;
         let mut pill = row()
             .key(self.key)
             .role(Role::Button)
@@ -592,10 +601,18 @@ impl<S: 'static> SourceCitation<S> {
             .pad_xy(8.0, 0.0)
             .gap(5.0)
             .align(Align::Center)
-            .fill(c.sunken)
-            .hover_fill(crate::look::hover_surface(t, c.sunken))
-            .pressed_fill(crate::look::held_surface(t, c.sunken))
-            .border(1.0, c.line)
+            .fill(if is_active { c.accent } else { c.sunken })
+            .hover_fill(if is_active {
+                c.accent_hover
+            } else {
+                crate::look::hover_surface(t, c.sunken)
+            })
+            .pressed_fill(if is_active {
+                crate::look::held_surface(t, c.accent)
+            } else {
+                crate::look::held_surface(t, c.sunken)
+            })
+            .border(1.0, if is_active { c.accent } else { c.line })
             .radius(t.radii.pill)
             .animate(quick(t))
             .child(
@@ -603,13 +620,16 @@ impl<S: 'static> SourceCitation<S> {
                     .family(Family::Mono)
                     .font_size(11.0)
                     .weight(t.text.weight.bold)
-                    .color(c.accent),
+                    .color(if is_active { c.on_accent } else { c.accent }),
             )
             .child(
                 text(self.title)
                     .font_size(t.text.xs.size)
-                    .color(c.text_body),
+                    .color(if is_active { c.on_accent } else { c.text_body }),
             );
+        if is_active {
+            pill = pill.selected(true);
+        }
         if let Some(cb) = self.on_press {
             pill = pill.on_press_with(move |s, a| cb(s, a));
         }

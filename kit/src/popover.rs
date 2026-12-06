@@ -19,6 +19,7 @@ pub struct Popover<S> {
     anchor: Key,
     title: String,
     description: Option<String>,
+    leading: Option<El<S>>,
     side: Side,
     cross: Cross,
     width: f32,
@@ -40,6 +41,7 @@ impl<S: 'static> Popover<S> {
             anchor: anchor.into(),
             title: title.into(),
             description: None,
+            leading: None,
             side: Side::Bottom,
             cross: Cross::Start,
             width: 280.0,
@@ -53,6 +55,12 @@ impl<S: 'static> Popover<S> {
     /// Sets descriptive text shown beneath the popover title.
     pub fn description(mut self, words: impl Into<String>) -> Self {
         self.description = Some(words.into());
+        self
+    }
+
+    /// Places a leading visual element (such as a status or warning icon) beside the header.
+    pub fn leading(mut self, el: El<S>) -> Self {
+        self.leading = Some(el);
         self
     }
 
@@ -117,10 +125,11 @@ impl<S: 'static> Popover<S> {
         if let Some(d) = self.description {
             header_text = header_text.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
         }
-        let mut head = row()
-            .align(Align::Start)
-            .gap(t.spacing.s2)
-            .child(header_text);
+        let mut head = row().align(Align::Start).gap(t.spacing.s2);
+        if let Some(lead) = self.leading {
+            head = head.child(lead);
+        }
+        head = head.child(header_text);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
             head = head.child(icon_button(
                 t,

@@ -3,7 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
+use weft::{
+    Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, rich, row, span, text,
+};
+use weft_md::highlight::{self, Lang};
 
 use crate::button::CopyButton;
 use crate::look::{Handler, held, hover, pressable, quick};
@@ -191,6 +194,9 @@ pub struct CodeView<S> {
     selection: LineSelection,
     marks: Vec<(usize, LineMark)>,
     copied: bool,
+    line_numbers: bool,
+    embedded: bool,
+    highlight: bool,
     on_select_line: Option<Handler<S, usize>>,
     on_copy: Option<crate::look::Action<S>>,
 }
@@ -206,6 +212,9 @@ impl<S: 'static> CodeView<S> {
             selection: LineSelection::new(),
             marks: Vec::new(),
             copied: false,
+            line_numbers: true,
+            embedded: false,
+            highlight: false,
             on_select_line: None,
             on_copy: None,
         }
@@ -241,6 +250,25 @@ impl<S: 'static> CodeView<S> {
         self
     }
 
+    /// Toggles the [`LineNumberGutter`] column (enabled by default).
+    pub fn line_numbers(mut self, show: bool) -> Self {
+        self.line_numbers = show;
+        self
+    }
+
+    /// Omits the outer border, rounded shell, and built-in header bar when `true` so the code
+    /// pane embeds cleanly inside composite containers such as [`crate::CodeTabs`].
+    pub fn embedded(mut self, embedded: bool) -> Self {
+        self.embedded = embedded;
+        self
+    }
+
+    /// Enables syntax highlighting using [`Self::language`] when recognized by `weft_md::highlight`.
+    pub fn highlight(mut self, on: bool) -> Self {
+        self.highlight = on;
+        self
+    }
+
     /// Called with the clicked 1-based line number.
     pub fn on_select_line(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
         self.on_select_line = Some(Rc::new(f));
@@ -258,8 +286,143 @@ impl<S: 'static> CodeView<S> {
         let t = cx.theme();
         let c = &t.colors;
         let dark = t.scheme.is_dark();
-        let lines: Vec<&str> = self.source.lines().collect();
-        let line_count = lines.len().max(1);
+
+        let mut line_slices: Vec<(usize, usize, &str)> = Vec::new();
+        let mut offset = 0usize;
+        for raw in self.source.split('\n') {
+            let trimmed = raw.strip_suffix('\r').unwrap_or(raw);
+            let end = offset + trimmed.len();
+            line_slices.push((offset, end, trimmed));
+            offset += raw.len() + 1;
+        }
+        if self.source.ends_with('\n') && line_slices.len() > 1 {
+            line_slices.pop();
+        }
+        if self.source.is_empty() {
+            line_slices.clear();
+        }
+        let line_count = line_slices.len().max(1);
+
+        let highlight_runs = if self.highlight {
+            self.language
+                .as_deref()
+                .and_then(Lang::from_name)
+                .map(|lang| highlight::highlight(lang, &self.source))
+        } else {
+            None
+        };
+
+        let show_prefix = !self.embedded || !self.marks.is_empty();
+        let mut code_col = col().grow(1.0).min_w(0.0).pad_xy(0.0, 8.0);
+        for (i, &(line_start, line_end, line_text)) in line_slices.iter().enumerate() {
+            let num = i + 1;
+            let selected = self.selection.contains(num);
+            let mark = self.marks.iter().find(|(n, _)| *n == num).map(|(_, m)| *m);
+            let row_bg = if selected {
+                c.accent.with_alpha(if dark { 0.14 } else { 0.08 })
+            } else {
+                match mark {
+                    Some(LineMark::Highlight) => {
+                        c.accent.with_alpha(if dark { 0.10 } else { 0.06 })
+                    }
+                    Some(LineMark::Added) => c.success.with_alpha(if dark { 0.14 } else { 0.10 }),
+                    Some(LineMark::Removed) => c.danger.with_alpha(if dark { 0.14 } else { 0.10 }),
+                    None => Color::TRANSPARENT,
+                }
+            };
+            let prefix = match mark {
+                Some(LineMark::Added) => ("+", c.success),
+                Some(LineMark::Removed) => ("-", c.danger),
+                _ => (" ", c.text_faint),
+            };
+            let content: El<S> = if let Some(ref runs) = highlight_runs {
+                let mut spans = Vec::new();
+                let mut pos = line_start;
+                for (kind, r) in runs {
+                    if r.end <= line_start {
+                        continue;
+                    }
+                    if r.start >= line_end {
+                        break;
+                    }
+                    let seg_start = r.start.max(line_start);
+                    let seg_end = r.end.min(line_end);
+                    if seg_start > pos {
+                        spans.push(span(&self.source[pos..seg_start]).color(c.text_strong));
+                    }
+                    if seg_end > seg_start {
+                        spans.push(span(&self.source[seg_start..seg_end]).color(kind.color(t)));
+                        pos = seg_end;
+                    }
+                }
+                if pos < line_end {
+                    spans.push(span(&self.source[pos..line_end]).color(c.text_strong));
+                }
+                if spans.is_empty() {
+                    spans.push(span("").color(c.text_strong));
+                }
+                rich(spans).font_size(12.0).family(Family::Mono).wrap(false)
+            } else {
+                text(line_text)
+                    .font_size(12.0)
+                    .family(Family::Mono)
+                    .color(c.text_strong)
+                    .wrap(false)
+            };
+
+            let mut line_row = row()
+                .w_full()
+                .h(20.0)
+                .align(Align::Center)
+                .pad_xy(if show_prefix { 8.0 } else { 12.0 }, 0.0)
+                .gap(6.0)
+                .fill(row_bg)
+                .hover_fill(if selected { row_bg } else { hover(t) })
+                .animate(quick(t));
+            if show_prefix {
+                line_row = line_row.child(
+                    text(prefix.0)
+                        .w(10.0)
+                        .shrink(0.0)
+                        .font_size(12.0)
+                        .family(Family::Mono)
+                        .color(prefix.1),
+                );
+            }
+            line_row = line_row.child(content);
+            if let Some(ref cb) = self.on_select_line {
+                let f = Rc::clone(cb);
+                line_row = line_row
+                    .cursor(weft::Cursor::Pointer)
+                    .pressed_fill(held(t))
+                    .on_press_with(move |s, a| f(s, a, num));
+            }
+            code_col = code_col.child(line_row);
+        }
+
+        let mut body = row().w_full();
+        if self.line_numbers {
+            let mut gutter = LineNumberGutter::new(format!("{}:gutter", self.key), line_count)
+                .selection(self.selection);
+            if let Some(cb) = self.on_select_line {
+                gutter = gutter.on_select(move |s, a, line| cb(s, a, line));
+            }
+            body = body
+                .child(gutter.build(cx))
+                .child(el().w(1.0).h_full().fill(c.line));
+        }
+        body = body.child(
+            row()
+                .grow(1.0)
+                .min_w(0.0)
+                .scroll_x()
+                .hide_bar_x()
+                .child(code_col),
+        );
+
+        if self.embedded {
+            return body.key(self.key).fill(c.raised);
+        }
 
         let mut header = row()
             .w_full()
@@ -319,68 +482,6 @@ impl<S: 'static> CodeView<S> {
         }
         header = header.child(copy_btn.build(cx));
 
-        let mut gutter = LineNumberGutter::new(format!("{}:gutter", self.key), line_count)
-            .selection(self.selection);
-        if let Some(cb) = self.on_select_line.clone() {
-            gutter = gutter.on_select(move |s, a, line| cb(s, a, line));
-        }
-
-        let mut code_col = col().grow(1.0).min_w(0.0).pad_xy(0.0, 8.0);
-        for (i, line_text) in lines.iter().enumerate() {
-            let num = i + 1;
-            let selected = self.selection.contains(num);
-            let mark = self.marks.iter().find(|(n, _)| *n == num).map(|(_, m)| *m);
-            let row_bg = if selected {
-                c.accent.with_alpha(if dark { 0.14 } else { 0.08 })
-            } else {
-                match mark {
-                    Some(LineMark::Highlight) => {
-                        c.accent.with_alpha(if dark { 0.10 } else { 0.06 })
-                    }
-                    Some(LineMark::Added) => c.success.with_alpha(if dark { 0.14 } else { 0.10 }),
-                    Some(LineMark::Removed) => c.danger.with_alpha(if dark { 0.14 } else { 0.10 }),
-                    None => Color::TRANSPARENT,
-                }
-            };
-            let prefix = match mark {
-                Some(LineMark::Added) => ("+", c.success),
-                Some(LineMark::Removed) => ("-", c.danger),
-                _ => (" ", c.text_faint),
-            };
-            let mut line_row = row()
-                .w_full()
-                .h(20.0)
-                .align(Align::Center)
-                .pad_xy(8.0, 0.0)
-                .gap(6.0)
-                .fill(row_bg)
-                .hover_fill(if selected { row_bg } else { hover(t) })
-                .animate(quick(t))
-                .child(
-                    text(prefix.0)
-                        .w(10.0)
-                        .shrink(0.0)
-                        .font_size(12.0)
-                        .family(Family::Mono)
-                        .color(prefix.1),
-                )
-                .child(
-                    text(*line_text)
-                        .font_size(12.0)
-                        .family(Family::Mono)
-                        .color(c.text_strong)
-                        .wrap(false),
-                );
-            if let Some(ref cb) = self.on_select_line {
-                let f = Rc::clone(cb);
-                line_row = line_row
-                    .cursor(weft::Cursor::Pointer)
-                    .pressed_fill(held(t))
-                    .on_press_with(move |s, a| f(s, a, num));
-            }
-            code_col = code_col.child(line_row);
-        }
-
         col()
             .key(self.key)
             .role(Role::Group)
@@ -391,20 +492,7 @@ impl<S: 'static> CodeView<S> {
             .clip()
             .child(header)
             .child(el().w_full().h(1.0).fill(c.line))
-            .child(
-                row()
-                    .w_full()
-                    .child(gutter.build(cx))
-                    .child(el().w(1.0).h_full().fill(c.line))
-                    .child(
-                        row()
-                            .grow(1.0)
-                            .min_w(0.0)
-                            .scroll_x()
-                            .hide_bar_x()
-                            .child(code_col),
-                    ),
-            )
+            .child(body)
     }
 }
 

@@ -1,10 +1,10 @@
 //! User identity [`Persona`] with live [`Presence`] badge ring (inspired by Microsoft Fluent UI
 //! `Persona` & Slack/Linear user rows).
 
-use weft::{Align, Color, Cx, El, Key, Role, col, el, row, text};
+use weft::{Align, Cx, El, Key, Role, col, row, text};
 
+use crate::badge::Avatar;
 use crate::choice::Tone;
-use crate::look::{tone_color, tone_tint};
 
 /// Live availability presence state overlaid on a [`Persona`] avatar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -61,14 +61,6 @@ impl PersonaSize {
             PersonaSize::Small => 28.0,
             PersonaSize::Medium => 36.0,
             PersonaSize::Large => 44.0,
-        }
-    }
-
-    fn dot_px(self) -> f32 {
-        match self {
-            PersonaSize::Small => 9.0,
-            PersonaSize::Medium => 10.0,
-            PersonaSize::Large => 12.0,
         }
     }
 }
@@ -147,57 +139,18 @@ impl<S: 'static> Persona<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let av_sz = self.size.avatar_px();
         let letters = self.initials.unwrap_or_else(|| derive_initials(&self.name));
 
-        let (av_bg, av_ink) = if self.tone == Tone::Neutral {
-            (c.sunken, c.text_strong)
-        } else {
-            (tone_tint(t, self.tone), tone_color(t, self.tone))
-        };
-
-        let mut coin = el()
-            .size(av_sz, av_sz)
-            .shrink(0.0)
-            .radius(av_sz * 0.5)
-            .fill(av_bg)
-            .border(1.0, c.line)
-            .center()
-            .child(
-                text(letters)
-                    .font_size(match self.size {
-                        PersonaSize::Small => 11.0,
-                        PersonaSize::Medium => 13.0,
-                        PersonaSize::Large => 15.0,
-                    })
-                    .weight(t.text.weight.semibold)
-                    .color(av_ink),
-            );
-
+        let mut avatar = Avatar::new(self.name.clone(), letters)
+            .size(self.size.avatar_px())
+            .tone(self.tone);
         if let Some(pres) = self.presence {
-            let dot_sz = self.size.dot_px();
-            let ring_sz = dot_sz + 3.0;
-            let inner_sz = (dot_sz - 1.0).max(5.0);
-            let colr = tone_color(t, pres.tone());
-            let mut inner = el()
-                .size(inner_sz, inner_sz)
-                .radius(inner_sz * 0.5)
-                .fill(colr)
-                .center();
+            avatar = avatar.status(pres.tone(), pres.label());
             if pres == Presence::DoNotDisturb {
-                inner = inner.child(el().size(inner_sz * 0.5, 1.5).fill(Color::WHITE));
+                avatar = avatar.status_bar(true);
             }
-            let badge = el()
-                .absolute()
-                .right(-1.5)
-                .bottom(-1.5)
-                .size(ring_sz, ring_sz)
-                .radius(ring_sz * 0.5)
-                .fill(c.raised)
-                .center()
-                .child(inner);
-            coin = coin.child(badge);
         }
+        let coin = avatar.build(cx);
 
         let mut info = col().grow(1.0).min_w(0.0).gap(1.0).child(
             text(self.name.clone())

@@ -8,8 +8,9 @@ use weft::{
     el, icon, overlay, row, text,
 };
 
+use crate::choice::Tone;
 use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill,
+    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill, tone_tint,
 };
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
@@ -162,13 +163,16 @@ fn month_name(month: u8) -> &'static str {
     }
 }
 
-/// Inline single-month calendar grid with month navigation, today ring, and selected day pill.
+/// Inline single-month calendar grid with month navigation, today ring, selected day pill,
+/// and optional continuous date-range highlight.
 pub struct CalendarMonth<S> {
     key: Key,
     visible_year: i32,
     visible_month: u8,
     selected: Option<DateValue>,
+    range: Option<(DateValue, DateValue)>,
     today: Option<DateValue>,
+    embedded: bool,
     on_select: Option<Handler<S, DateValue>>,
     on_navigate: Option<Handler<S, (i32, u8)>>,
 }
@@ -181,7 +185,9 @@ impl<S: 'static> CalendarMonth<S> {
             visible_year: year,
             visible_month: month.clamp(1, 12),
             selected: None,
+            range: None,
             today: None,
+            embedded: false,
             on_select: None,
             on_navigate: None,
         }
@@ -193,9 +199,23 @@ impl<S: 'static> CalendarMonth<S> {
         self
     }
 
+    /// Highlights an inclusive `(start, end)` date range with shaded interior span and accented
+    /// start/end endpoints.
+    pub fn range(mut self, range: Option<(DateValue, DateValue)>) -> Self {
+        self.range = range.map(|(a, b)| if a <= b { (a, b) } else { (b, a) });
+        self
+    }
+
     /// Marks `date` with a subtle today ring.
     pub fn today(mut self, date: Option<DateValue>) -> Self {
         self.today = date;
+        self
+    }
+
+    /// Omits the outer card border/padding and stretches cells to fill parent width when `true`
+    /// (for embedding inside composite cards like [`crate::DateRangePicker`]).
+    pub fn embedded(mut self, embedded: bool) -> Self {
+        self.embedded = embedded;
         self
     }
 
@@ -221,6 +241,12 @@ impl<S: 'static> CalendarMonth<S> {
         let leading = usize::from(first.weekday());
         let days = days_in_month(self.visible_year, self.visible_month);
         let prev_days = days_in_month(prev.year, prev.month);
+        let span_tint = tone_tint(t, Tone::Accent);
+        let total_rows = if self.embedded && leading + usize::from(days) <= 35 {
+            5
+        } else {
+            6
+        };
 
         let nav_btn = |suffix: &str, glyph: Builtin, label: &str, target: (i32, u8)| -> El<S> {
             let mut btn = el()
@@ -270,21 +296,26 @@ impl<S: 'static> CalendarMonth<S> {
                 (next.year, next.month),
             ));
 
-        let mut weekdays = row().w_full().gap(2.0);
+        let cell_gap = if self.range.is_some() { 0.0 } else { 2.0 };
+        let mut weekdays = row().w_full().gap(cell_gap);
         for wd in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
-            weekdays = weekdays.child(
-                el().size(32.0, 24.0).center().child(
-                    text(wd)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                ),
+            let mut hdr_cell = el().h(24.0).center().child(
+                text(wd)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_muted),
             );
+            hdr_cell = if self.embedded {
+                hdr_cell.w(0.0).grow(1.0)
+            } else {
+                hdr_cell.w(32.0)
+            };
+            weekdays = weekdays.child(hdr_cell);
         }
 
-        let mut grid = col().gap(2.0);
-        for week in 0..6usize {
-            let mut line = row().gap(2.0);
+        let mut grid = col().w_full().gap(2.0);
+        for week in 0..total_rows {
+            let mut line = row().w_full().gap(cell_gap);
             for col_i in 0..7usize {
                 let cell_idx = week * 7 + col_i;
                 let (date, in_month) = if cell_idx < leading {
@@ -302,39 +333,75 @@ impl<S: 'static> CalendarMonth<S> {
                 };
 
                 let is_sel = self.selected == Some(date);
+                let (is_start, is_end, in_span) = match self.range {
+                    Some((start, end)) => {
+                        (date == start, date == end, date >= start && date <= end)
+                    }
+                    None => (false, false, false),
+                };
+                let is_single = is_start && is_end;
+                let is_edge = is_sel || is_start || is_end;
                 let is_today = self.today == Some(date);
+
+                let bg = if is_edge {
+                    c.accent
+                } else if in_span {
+                    span_tint
+                } else {
+                    Color::TRANSPARENT
+                };
+                let ink = if is_edge {
+                    c.on_accent
+                } else if in_month {
+                    c.text_strong
+                } else {
+                    c.text_muted
+                };
+
                 let mut cell = el()
                     .key(format!("{}:{}", self.key, date.to_iso()))
                     .role(Role::Button)
                     .label(date.to_iso())
-                    .selected(is_sel)
-                    .size(32.0, 32.0)
-                    .radius(t.radii.small)
-                    .fill(if is_sel {
-                        c.accent
-                    } else {
-                        weft::Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { c.accent_hover } else { hover(t) })
+                    .selected(is_edge)
+                    .fill(bg)
+                    .hover_fill(if is_edge { c.accent_hover } else { hover(t) })
                     .animate(quick(t))
                     .center()
                     .child(
                         text(date.day.to_string())
                             .font_size(t.text.xs.size)
-                            .weight(if is_sel || is_today {
+                            .weight(if is_edge || is_today {
                                 t.text.weight.semibold
                             } else {
                                 t.text.weight.regular
                             })
-                            .color(if is_sel {
-                                c.on_accent
-                            } else if in_month {
-                                c.text_strong
-                            } else {
-                                c.text_muted
-                            }),
+                            .color(ink),
                     );
-                if is_today && !is_sel {
+                cell = if self.embedded {
+                    cell.w(0.0).grow(1.0).h(30.0)
+                } else {
+                    cell.size(32.0, 32.0)
+                };
+                if self.range.is_some() {
+                    let r = t.radii.small;
+                    let cell_radii = if is_sel || is_single || !in_span {
+                        [r, r, r, r]
+                    } else if is_start {
+                        [r, 0.0, 0.0, r]
+                    } else if is_end {
+                        [0.0, r, r, 0.0]
+                    } else if col_i == 0 {
+                        [r * 0.5, 0.0, 0.0, r * 0.5]
+                    } else if col_i == 6 {
+                        [0.0, r * 0.5, r * 0.5, 0.0]
+                    } else {
+                        [0.0, 0.0, 0.0, 0.0]
+                    };
+                    cell = cell.radius_corners(cell_radii);
+                } else {
+                    cell = cell.radius(t.radii.small);
+                }
+                if is_today && !is_edge {
                     cell = cell.border(1.0, c.accent);
                 }
                 if let Some(cb) = &self.on_select {
@@ -346,20 +413,26 @@ impl<S: 'static> CalendarMonth<S> {
             grid = grid.child(line);
         }
 
-        col()
+        let inner = col()
             .key(self.key)
             .role(Role::Group)
             .label("Calendar")
-            .w(260.0)
-            .shrink(0.0)
-            .pad(t.spacing.s3)
             .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(header)
             .child(weekdays)
-            .child(grid)
+            .child(grid);
+
+        if self.embedded {
+            inner.w_full()
+        } else {
+            inner
+                .w(260.0)
+                .shrink(0.0)
+                .pad(t.spacing.s3)
+                .fill(c.raised)
+                .border(1.0, c.line)
+                .radius(t.radii.medium)
+        }
     }
 }
 

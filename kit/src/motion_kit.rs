@@ -8,11 +8,11 @@ use std::rc::Rc;
 
 use weft::{
     Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, icon,
-    path, rich, row, span, text, wrap_row,
+    path, row, text, wrap_row,
 };
-use weft_md::highlight::{self, Lang};
 
 use crate::choice::Tone;
+use crate::code_view::CodeView;
 use crate::look::{
     Action, Handler, collapse_exit, control_border, gentle, held, held_surface, hover,
     hover_surface, pressable, quick, reveal_slip, slide_exit, slide_slip, slip_spring, tone_color,
@@ -247,65 +247,13 @@ impl<S: 'static> CodeTabs<S> {
             header = header.child(copy_btn);
         }
 
-        let line_count = active_code.lines().count().max(1);
-        let lang_opt = Lang::from_name(active_lang);
-        let mut spans = Vec::new();
-        if let Some(lang) = lang_opt {
-            let runs = highlight::highlight(lang, active_code);
-            let mut pos = 0usize;
-            for (kind, r) in runs {
-                if r.start > pos {
-                    spans.push(span(&active_code[pos..r.start]).color(c.text_strong));
-                }
-                spans.push(span(&active_code[r.clone()]).color(kind.color(t)));
-                pos = r.end;
-            }
-            if pos < active_code.len() {
-                spans.push(span(&active_code[pos..]).color(c.text_strong));
-            }
-        } else {
-            spans.push(span(active_code.to_string()).color(c.text_strong));
-        }
-
-        let mut body = row()
-            .key(format!("{k}-panel-{idx}"))
-            .w_full()
-            .fill(c.raised)
+        let body = CodeView::new(format!("{k}-panel-{idx}"), active_code)
+            .language(active_lang)
+            .line_numbers(self.line_numbers)
+            .embedded(true)
+            .highlight(true)
+            .build(cx)
             .enter(reveal_slip(3.0));
-
-        if self.line_numbers {
-            let mut gutter = col()
-                .pad_xy(10.0, 10.0)
-                .align(Align::End)
-                .fill(c.sunken.with_alpha(0.55))
-                .shrink(0.0);
-            for n in 1..=line_count {
-                gutter = gutter.child(
-                    text(n.to_string())
-                        .family(Family::Mono)
-                        .font_size(12.0)
-                        .line_height(19.0)
-                        .color(c.text_muted),
-                );
-            }
-            body = body.child(gutter);
-        }
-
-        body = body.child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .scroll_x()
-                .hide_bar_x()
-                .pad_xy(12.0, 10.0)
-                .child(
-                    rich(spans)
-                        .family(Family::Mono)
-                        .font_size(12.0)
-                        .line_height(19.0)
-                        .wrap(false),
-                ),
-        );
 
         col()
             .key(self.key)

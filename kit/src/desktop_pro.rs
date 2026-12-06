@@ -12,9 +12,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, collapse_exit, expand_spring, gentle, held, held_surface, hover,
-    hover_selected, hover_surface, pressable, quick, reveal_slip, selected_fill, tone_color,
-    tone_ink, tone_tint,
+    Action, Handler, collapse_exit, expand_spring, held, held_surface, hover, hover_selected,
+    hover_surface, pressable, quick, reveal_slip, selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -737,7 +736,6 @@ impl<S: 'static> UsageMeter<S> {
         let mut rows = col().w_full().gap(10.0);
         for q in self.quotas {
             let (ratio, tone) = usage_ratio_and_tone(q.used, q.limit);
-            let bar_col = tone_color(t, tone);
             let pct = (ratio * 100.0).round() as u32;
             let fmt_num = |v: f64| {
                 if (v - v.round()).abs() < 1e-2 {
@@ -747,6 +745,13 @@ impl<S: 'static> UsageMeter<S> {
                 }
             };
             let usage_lbl = format!("{} / {} {}", fmt_num(q.used), fmt_num(q.limit), q.unit);
+            let bar = crate::meter::Meter::new(q.label.clone(), ratio)
+                .thresholds(0.78, 0.92)
+                .base_tone(Tone::Accent)
+                .readout(usage_lbl.clone())
+                .height(6.0)
+                .bar_only(true)
+                .build(cx);
 
             rows = rows.child(
                 col()
@@ -785,23 +790,7 @@ impl<S: 'static> UsageMeter<S> {
                                     }),
                             ),
                     )
-                    .child(
-                        row()
-                            .w_full()
-                            .h(6.0)
-                            .radius(3.0)
-                            .fill(c.sunken)
-                            .clip()
-                            .child(
-                                el().w(0.0)
-                                    .grow(ratio.max(0.001))
-                                    .h_full()
-                                    .radius(3.0)
-                                    .fill(bar_col)
-                                    .animate(gentle(t)),
-                            )
-                            .child(el().w(0.0).grow((1.0 - ratio).max(0.0001))),
-                    ),
+                    .child(bar),
             );
         }
 

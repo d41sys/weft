@@ -784,7 +784,7 @@ impl StackedSeries {
 }
 
 /// Multi-series stacked column chart with legend, proportional stacked bars,
-/// and interactive hover breakdown readout.
+/// and interactive hover or click selection.
 pub struct StackedBarChart<S> {
     key: Key,
     label: String,
@@ -792,7 +792,10 @@ pub struct StackedBarChart<S> {
     bars: Vec<StackedBar>,
     height: f32,
     active: Option<usize>,
+    show_legend: bool,
+    show_totals: bool,
     on_hover: Option<Handler<S, Option<usize>>>,
+    on_select: Option<Handler<S, usize>>,
 }
 
 impl<S: 'static> StackedBarChart<S> {
@@ -810,7 +813,10 @@ impl<S: 'static> StackedBarChart<S> {
             bars: bars.into_iter().collect(),
             height: 140.0,
             active: None,
+            show_legend: true,
+            show_totals: true,
             on_hover: None,
+            on_select: None,
         }
     }
 
@@ -820,15 +826,33 @@ impl<S: 'static> StackedBarChart<S> {
         self
     }
 
-    /// Sets the hovered column index.
+    /// Sets the hovered or selected column index.
     pub fn active(mut self, idx: Option<usize>) -> Self {
         self.active = idx;
+        self
+    }
+
+    /// Shows or hides the top series legend (default `true`).
+    pub fn show_legend(mut self, show: bool) -> Self {
+        self.show_legend = show;
+        self
+    }
+
+    /// Shows or hides numeric total readouts above each stacked column (default `true`).
+    pub fn show_totals(mut self, show: bool) -> Self {
+        self.show_totals = show;
         self
     }
 
     /// Called with `Some(index)` while hovering a column and `None` on leave.
     pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
         self.on_hover = Some(Rc::new(f));
+        self
+    }
+
+    /// Called with the clicked column index when a column is pressed.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
         self
     }
 
@@ -844,6 +868,70 @@ impl<S: 'static> StackedBarChart<S> {
             .map(StackedBar::total)
             .fold(0.0_f64, f64::max)
             .max(1e-6);
+
+        if self.on_select.is_some() {
+            let mut chart_row = row()
+                .key(self.key.clone())
+                .role(Role::Group)
+                .label(self.label)
+                .w_full()
+                .gap(8.0)
+                .align(Align::End);
+            for (ci, bar) in self.bars.iter().enumerate() {
+                let is_sel = active_idx == Some(ci);
+                let mut stack = col().w_full().h(plot_h).justify(Justify::End).gap(2.0);
+                for (si, ser) in self.series.iter().enumerate().rev() {
+                    let v = bar.values.get(si).copied().unwrap_or(0.0);
+                    if v <= 0.0 {
+                        continue;
+                    }
+                    let seg_h = ((v / max_total) as f32 * (plot_h - 8.0)).max(4.0).round();
+                    let seg_col = tone_color(t, ser.tone);
+                    stack = stack.child(
+                        el().w_full()
+                            .h(seg_h)
+                            .radius(3.0)
+                            .fill(if is_sel {
+                                seg_col
+                            } else {
+                                seg_col.with_alpha(0.75)
+                            })
+                            .animate(gentle(t)),
+                    );
+                }
+                let mut col_btn = pressable(
+                    t,
+                    col()
+                        .key(format!("{}:sb{ci}", self.key))
+                        .role(Role::Button)
+                        .label(format!("Inspect {}", bar.label))
+                        .grow(1.0)
+                        .gap(6.0)
+                        .pad_xy(4.0, 4.0)
+                        .radius(t.radii.medium)
+                        .fill(if is_sel { hover(t) } else { Color::TRANSPARENT })
+                        .hover_fill(hover(t))
+                        .align(Align::Center)
+                        .child(stack)
+                        .child(
+                            text(bar.label.clone())
+                                .font_size(11.0)
+                                .weight(if is_sel {
+                                    t.text.weight.semibold
+                                } else {
+                                    t.text.weight.regular
+                                })
+                                .color(if is_sel { c.text_strong } else { c.text_muted }),
+                        ),
+                    false,
+                );
+                if let Some(cb) = self.on_select.clone() {
+                    col_btn = col_btn.on_press_with(move |s, a| cb(s, a, ci));
+                }
+                chart_row = chart_row.child(col_btn);
+            }
+            return chart_row;
+        }
 
         let mut legend = row().w_full().gap(t.spacing.s3).align(Align::Center);
         for (si, ser) in self.series.iter().enumerate() {
@@ -920,8 +1008,9 @@ impl<S: 'static> StackedBarChart<S> {
                 .h(plot_h)
                 .align(Align::Center)
                 .gap(4.0)
-                .child(el().grow(1.0))
-                .child(
+                .child(el().grow(1.0));
+            if self.show_totals {
+                slot = slot.child(
                     text(format!("{tot:.0}"))
                         .family(Family::Mono)
                         .font_size(11.0)
@@ -931,8 +1020,9 @@ impl<S: 'static> StackedBarChart<S> {
                             t.text.weight.regular
                         })
                         .color(if is_hi { c.text_strong } else { c.text_muted }),
-                )
-                .child(stack_box);
+                );
+            }
+            slot = slot.child(stack_box);
             if let Some(ref on_h) = self.on_hover {
                 let f = Rc::clone(on_h);
                 slot = slot
@@ -968,15 +1058,16 @@ impl<S: 'static> StackedBarChart<S> {
             });
         }
 
-        col()
+        let mut root = col()
             .key(self.key)
             .role(Role::Image)
             .label(self.label)
             .w_full()
-            .gap(8.0)
-            .child(legend)
-            .child(plot_wrap)
-            .child(x_labels)
+            .gap(8.0);
+        if self.show_legend {
+            root = root.child(legend);
+        }
+        root.child(plot_wrap).child(x_labels)
     }
 }
 

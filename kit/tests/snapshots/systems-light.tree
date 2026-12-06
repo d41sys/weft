@@ -303,10 +303,11 @@ generic @0,0,1100,900
      generic @249,447,382,198
       generic @249,447,382,128
        group #sys-p-ada @249,447,382,36 lb="Ada Lovelace, Available"
-        generic @249,447,36,36
-         text @258.65,457,16.69,16 t="AL"
-         generic @272.5,470.5,13,13
-          generic @274.5,472.5,9,9
+        image @249,447,36,36 lb="Ada Lovelace, Available"
+         generic @249,447,36,36
+          text @258.26,457,17.49,16 t="AL"
+         generic @274,472,13,13
+          generic @276,474,9,9
         generic @295,450,264.97,30
          text @295,450,264.97,16 t="Ada Lovelace"
          text @295,467,264.97,13 t="Graphics Lead · Metal"
@@ -314,10 +315,11 @@ generic @0,0,1100,900
          image @577.97,459.5,11,11 deco
          text @593.97,458.5,29.03,13 t="Open"
        group #sys-p-ken @249,493,382,36 lb="Ken Thompson, Busy"
-        generic @249,493,36,36
-         text @258.36,503,17.28,16 t="KT"
-         generic @272.5,516.5,13,13
-          generic @274.5,518.5,9,9
+        image @249,493,36,36 lb="Ken Thompson, Busy"
+         generic @249,493,36,36
+          text @257.95,503,18.11,16 t="KT"
+         generic @274,518,13,13
+          generic @276,520,9,9
         generic @295,496,232.38,30
          text @295,496,232.38,16 t="Ken Thompson"
          text @295,513,232.38,13 t="Systems · CoreText"
@@ -325,10 +327,11 @@ generic @0,0,1100,900
          image @545.38,505.5,11,11 deco
          text @561.38,504.5,61.62,13 t="In progress"
        group #sys-p-mh @249,539,382,36 lb="Margaret Hamilton, Away"
-        generic @249,539,36,36
-         text @256.27,549,21.46,16 t="MH"
-         generic @272.5,562.5,13,13
-          generic @274.5,564.5,9,9
+        image @249,539,36,36 lb="Margaret Hamilton, Away"
+         generic @249,539,36,36
+          text @255.75,549,22.51,16 t="MH"
+         generic @274,564,13,13
+          generic @276,566,9,9
         generic @295,542,252.4,30
          text @295,542,252.4,16 t="Margaret Hamilton"
          text @295,559,252.4,13 t="Reliability · CI"

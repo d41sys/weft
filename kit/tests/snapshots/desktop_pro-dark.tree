@@ -293,7 +293,7 @@ generic @0,0,1100,900
           text @748.26,536,183.74,13 t="AI Tokens"
           text @940,536,68,13 t="6.4 / 10 M"
           text @1016,536,34,13 t="64%"
-         generic @748.26,554,301.74,6
+         progressbar @748.26,554,301.74,6 lb="AI Tokens"
           generic @748.26,554,193.11,6
           generic @941.37,554,108.63,6
         generic @748.26,570,301.74,24
@@ -301,7 +301,7 @@ generic @0,0,1100,900
           text @748.26,570,156.54,13 t="GPU Build Minutes"
           text @912.8,570,95.2,13 t="840 / 1000 min"
           text @1016,570,34,13 t="84%"
-         generic @748.26,588,301.74,6
+         progressbar @748.26,588,301.74,6 lb="GPU Build Minutes"
           generic @748.26,588,253.46,6
           generic @1001.72,588,48.28,6
         generic @748.26,604,301.74,24
@@ -309,7 +309,7 @@ generic @0,0,1100,900
           text @748.26,604,170.14,13 t="Artifact Storage"
           text @926.4,604,81.6,13 t="48.2 / 50 GB"
           text @1016,604,34,13 t="96%"
-         generic @748.26,622,301.74,6
+         progressbar @748.26,622,301.74,6 lb="Artifact Storage"
           generic @748.26,622,290.88,6
           generic @1039.14,622,10.86,6
        generic @748.26,640,301.74,1

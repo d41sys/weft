@@ -5,12 +5,14 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cx, El, Family, Key, Role, TextAlign, col, el, row, text, wrap_row};
+use weft::{
+    Act, Align, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, row, text, wrap_row,
+};
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, gentle, held, hover, hover_selected, pressable, selected_fill, tone_color, tone_ink,
-    tone_tint,
+    Handler, gentle, held, hover, hover_selected, pressable, quick, selected_fill, tone_color,
+    tone_ink, tone_tint,
 };
 
 /// One day / bucket inside a [`Tracker`] uptime strip.
@@ -33,27 +35,35 @@ impl TrackerSlice {
 }
 
 /// Horizontal uptime / health status bar strip (like Tremor `Tracker` and Statuspage).
-pub struct Tracker {
+pub struct Tracker<S = ()> {
     key: Key,
     label: String,
     summary: Option<String>,
     slices: Vec<TrackerSlice>,
+    height_ratios: Vec<f32>,
     height: f32,
+    show_header: bool,
+    selected: Option<usize>,
+    on_select: Option<Handler<S, usize>>,
 }
 
-impl Tracker {
+impl<S: 'static> Tracker<S> {
     /// Creates a tracker strip with `label` and ordered `slices`.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
         slices: impl IntoIterator<Item = TrackerSlice>,
-    ) -> Tracker {
+    ) -> Tracker<S> {
         Tracker {
             key: key.into(),
             label: label.into(),
             summary: None,
             slices: slices.into_iter().collect(),
+            height_ratios: Vec::new(),
             height: 26.0,
+            show_header: true,
+            selected: None,
+            on_select: None,
         }
     }
 
@@ -65,14 +75,114 @@ impl Tracker {
 
     /// Sets the vertical pill height in logical px (default `26.0`).
     pub fn height(mut self, px: f32) -> Self {
-        self.height = px.clamp(12.0, 48.0);
+        self.height = px.clamp(12.0, 80.0);
+        self
+    }
+
+    /// Sets optional per-slice relative bar heights in `0.15..=1.0` (useful for latency strips).
+    pub fn height_ratios(mut self, ratios: impl IntoIterator<Item = f32>) -> Self {
+        self.height_ratios = ratios.into_iter().collect();
+        self
+    }
+
+    /// Shows or hides the built-in title and summary header row (default `true`).
+    pub fn show_header(mut self, show: bool) -> Self {
+        self.show_header = show;
+        self
+    }
+
+    /// Highlights the slice at `index` as active/inspected.
+    pub fn selected(mut self, index: Option<usize>) -> Self {
+        self.selected = index;
+        self
+    }
+
+    /// Called when a slice bar is clicked.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
         self
     }
 
     /// Builds the tracker element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let interactive =
+            self.on_select.is_some() || self.selected.is_some() || !self.height_ratios.is_empty();
+
+        let mut bars = row()
+            .w_full()
+            .h(self.height)
+            .gap(3.0)
+            .align(if interactive {
+                Align::End
+            } else {
+                Align::Stretch
+            });
+        for (i, sl) in self.slices.into_iter().enumerate() {
+            let base_col = if sl.tone == Tone::Neutral {
+                c.line_strong
+            } else {
+                tone_color(t, sl.tone)
+            };
+            if interactive {
+                let is_sel = self.selected == Some(i);
+                let frac = self
+                    .height_ratios
+                    .get(i)
+                    .copied()
+                    .unwrap_or(1.0)
+                    .clamp(0.15, 1.0);
+                let bh = (frac * self.height).round();
+                let fill_col = if is_sel {
+                    base_col
+                } else {
+                    base_col.with_alpha(if t.scheme.is_dark() { 0.80 } else { 0.85 })
+                };
+                let mut slot = col()
+                    .key(format!("{}:s{i}", self.key))
+                    .role(Role::Button)
+                    .label(sl.label)
+                    .grow(1.0)
+                    .h(self.height)
+                    .justify(Justify::End)
+                    .child(
+                        el().w_full()
+                            .h(bh)
+                            .radius(2.5)
+                            .fill(fill_col)
+                            .hover_fill(base_col)
+                            .border(
+                                if is_sel { 1.5 } else { 0.0 },
+                                if is_sel {
+                                    c.text_strong
+                                } else {
+                                    Color::TRANSPARENT
+                                },
+                            )
+                            .animate(quick(t)),
+                    );
+                if let Some(cb) = self.on_select.clone() {
+                    slot = slot.on_press_with(move |s, a| cb(s, a, i));
+                }
+                bars = bars.child(pressable(t, slot, false));
+            } else {
+                bars = bars.child(
+                    el().key(format!("{}:s{i}", self.key))
+                        .label(sl.label)
+                        .w(0.0)
+                        .grow(1.0)
+                        .h_full()
+                        .radius(2.5)
+                        .fill(base_col),
+                );
+            }
+        }
+
+        if !self.show_header {
+            return bars.key(self.key).role(Role::Group).label(self.label);
+        }
+
         let mut head = row().w_full().align(Align::Center).child(
             text(self.label.clone())
                 .font_size(t.text.xs.size)
@@ -86,24 +196,6 @@ impl Tracker {
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
                     .color(c.text_muted),
-            );
-        }
-
-        let mut bars = row().w_full().h(self.height).gap(3.0).align(Align::Stretch);
-        for (i, sl) in self.slices.into_iter().enumerate() {
-            let fill = if sl.tone == Tone::Neutral {
-                c.line_strong
-            } else {
-                tone_color(t, sl.tone)
-            };
-            bars = bars.child(
-                el().key(format!("{}:s{i}", self.key))
-                    .label(sl.label)
-                    .w(0.0)
-                    .grow(1.0)
-                    .h_full()
-                    .radius(2.5)
-                    .fill(fill),
             );
         }
 
@@ -325,6 +417,8 @@ pub struct CategoryBar<S = ()> {
     height: f32,
     custom_height: bool,
     cap: Option<f32>,
+    total: Option<f64>,
+    show_legend: bool,
     currency: Option<String>,
     unit: Option<String>,
     selected: Option<usize>,
@@ -345,6 +439,8 @@ impl<S: 'static> CategoryBar<S> {
             height: 10.0,
             custom_height: false,
             cap: None,
+            total: None,
+            show_legend: true,
             currency: None,
             unit: None,
             selected: None,
@@ -363,6 +459,19 @@ impl<S: 'static> CategoryBar<S> {
     /// header telemetry and headroom track scaling.
     pub fn cap(mut self, cap: f32) -> Self {
         self.cap = Some(cap.max(1.0));
+        self
+    }
+
+    /// Sets an explicit denominator for the compact strip so remaining headroom is rendered on a
+    /// sunken track without wrapping the bar in the full [`Self::cap`] card.
+    pub fn total(mut self, total: f64) -> Self {
+        self.total = Some(total.max(1.0));
+        self
+    }
+
+    /// Shows or hides the legend beneath the compact strip (default `true`).
+    pub fn show_legend(mut self, show: bool) -> Self {
+        self.show_legend = show;
         self
     }
 
@@ -604,7 +713,8 @@ impl<S: 'static> CategoryBar<S> {
                 .child(rows);
         }
 
-        let total: f64 = self.slices.iter().map(|s| s.value).sum::<f64>().max(1e-9);
+        let sum: f64 = self.slices.iter().map(|s| s.value).sum();
+        let total = self.total.map_or_else(|| sum.max(1e-9), |cap| cap.max(sum));
         let interactive = self.on_select.is_some() || self.selected.is_some();
         let cur = self.currency.as_deref();
         let unit = self.unit.as_deref();
@@ -615,6 +725,9 @@ impl<S: 'static> CategoryBar<S> {
             .gap(2.0)
             .radius(t.radii.pill)
             .clip();
+        if self.total.is_some() {
+            strip = strip.fill(c.sunken).border(1.0, c.line);
+        }
         let mut legend = wrap_row().w_full().gap(t.spacing.s3);
 
         for (i, sl) in self.slices.iter().enumerate() {
@@ -622,11 +735,18 @@ impl<S: 'static> CategoryBar<S> {
             let active = self.selected.is_none() || self.selected == Some(i);
             let frac = (sl.value / total) as f32;
             if frac > 0.0 {
-                strip = strip.child(el().w(0.0).grow(frac).h_full().fill(if active {
+                let mut seg = el().w(0.0).grow(frac).h_full().fill(if active {
                     colr
                 } else {
                     colr.with_alpha(0.28)
-                }));
+                });
+                if self.total.is_some() {
+                    seg = seg.animate(gentle(t));
+                }
+                strip = strip.child(seg);
+            }
+            if !self.show_legend {
+                continue;
             }
             let detail = sl.detail.clone().unwrap_or_else(|| {
                 if cur.is_some() || unit.is_some() {
@@ -677,15 +797,24 @@ impl<S: 'static> CategoryBar<S> {
                 legend = legend.child(chip);
             }
         }
+        if self.total.is_some() && sum < total {
+            let rem = ((total - sum) / total) as f32;
+            if rem > 0.001 {
+                strip = strip.child(el().w(0.0).grow(rem).h_full());
+            }
+        }
 
-        col()
+        let mut root = col()
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .w_full()
             .gap(8.0)
-            .child(strip)
-            .child(legend)
+            .child(strip);
+        if self.show_legend {
+            root = root.child(legend);
+        }
+        root
     }
 }
 

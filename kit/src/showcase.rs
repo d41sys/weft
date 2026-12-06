@@ -350,26 +350,34 @@ impl StepItem {
 }
 
 /// Horizontal multi-step wizard progress indicator with connecting hairline tracks.
-pub struct Steps {
+pub struct Steps<S = ()> {
     key: Key,
     items: Vec<StepItem>,
+    on_select: Option<Handler<S, usize>>,
 }
 
-impl Steps {
+impl<S: 'static> Steps<S> {
     /// Creates a horizontal stepper from `items`.
-    pub fn new(key: impl Into<Key>, items: impl IntoIterator<Item = StepItem>) -> Steps {
+    pub fn new(key: impl Into<Key>, items: impl IntoIterator<Item = StepItem>) -> Steps<S> {
         Steps {
             key: key.into(),
             items: items.into_iter().collect(),
+            on_select: None,
         }
     }
 
+    /// Makes each step clickable and invokes `f` with the selected 0-based step index.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
     /// Builds the stepper element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let mut bar = row()
-            .key(self.key)
+            .key(self.key.clone())
             .role(Role::Group)
             .label("Progress steps")
             .w_full()
@@ -413,6 +421,7 @@ impl Steps {
                             .color(c.text_muted),
                     ),
             };
+            let title_text = step.title.clone();
             let mut label_col = col().gap(1.0).child(
                 text(step.title)
                     .font_size(t.text.xs.size)
@@ -430,13 +439,32 @@ impl Steps {
             if let Some(cap) = step.caption {
                 label_col = label_col.child(text(cap).font_size(11.0).color(c.text_muted));
             }
-            bar = bar.child(
-                row()
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .child(dot)
-                    .child(label_col),
-            );
+            let item_row = row()
+                .align(Align::Center)
+                .gap(6.0)
+                .child(dot)
+                .child(label_col);
+            let node = if let Some(ref cb) = self.on_select {
+                let f = Rc::clone(cb);
+                pressable(
+                    t,
+                    item_row
+                        .key(format!("{}:st{i}", self.key))
+                        .role(Role::Button)
+                        .label(title_text)
+                        .pad_xy(4.0, 2.0)
+                        .radius(t.radii.small)
+                        .hover_fill(hover(t))
+                        .pressed_fill(held(t))
+                        .animate(quick(t))
+                        .on_press_with(move |s, a| f(s, a, i)),
+                    false,
+                )
+                .focus_ring(weft::Color::TRANSPARENT)
+            } else {
+                item_row
+            };
+            bar = bar.child(node);
             if i + 1 < total {
                 bar = bar.child(el().grow(1.0).min_w(12.0).h(1.5).radius(1.0).fill(
                     if step.state == StepState::Done {

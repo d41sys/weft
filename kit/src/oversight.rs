@@ -8,15 +8,17 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, Cx, El, Family, Justify, Key, Path, Point, Rect, Role,
-    TextAlign, col, el, icon, path, row, text,
+    Act, Align, Builtin, Cap, Color, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign, col,
+    el, icon, path, row, text,
 };
 
 use crate::choice::Tone;
+use crate::dataviz::{StackedBar, StackedBarChart, StackedSeries};
 use crate::look::{
-    Action, Handler, expand_spring, gentle, held_surface, hover, hover_surface, pressable, quick,
-    slip_spring, tone_color, tone_tint,
+    Action, Handler, expand_spring, held_surface, hover, hover_surface, pressable, slip_spring,
+    tone_color, tone_tint,
 };
+use crate::telemetry::{Tracker, TrackerSlice};
 
 // ---------------------------------------------------------------------------
 // 1. PetalChart (Oversight Supply — Radial Bar Chart on Ruler-Ringed Tracks)
@@ -791,50 +793,35 @@ impl<S: 'static> ApiHealthMonitor<S> {
             inc_btn = inc_btn.on_press_with(move |s, a| cb(s, a));
         }
 
-        let bar_h_max = 56.0_f32;
-        let mut bars = row().w_full().h(bar_h_max).gap(3.0).align(Align::End);
-        for (i, ch) in self.checks.iter().enumerate() {
-            let is_sel = self.selected == Some(i);
-            let frac = (ch.latency_ms as f32 / max_ms).clamp(0.18, 1.0);
-            let bh = (frac * bar_h_max).round();
-            let base_col = tone_color(t, ch.state.tone());
-            let fill_col = if is_sel {
-                base_col
-            } else {
-                base_col.with_alpha(if t.scheme.is_dark() { 0.80 } else { 0.85 })
-            };
-            let mut slot = pressable(
-                t,
-                col()
-                    .key(format!("{}-bar-{i}", self.key))
-                    .role(Role::Button)
-                    .label(format!("Check {}: {} ms", i + 1, ch.latency_ms))
-                    .grow(1.0)
-                    .h(bar_h_max)
-                    .justify(Justify::End)
-                    .child(
-                        el().w_full()
-                            .h(bh)
-                            .radius(2.5)
-                            .fill(fill_col)
-                            .hover_fill(base_col)
-                            .border(
-                                if is_sel { 1.5 } else { 0.0 },
-                                if is_sel {
-                                    c.text_strong
-                                } else {
-                                    Color::TRANSPARENT
-                                },
-                            )
-                            .animate(quick(t)),
-                    ),
-                false,
-            );
-            if let Some(cb) = self.on_select.clone() {
-                slot = slot.on_press_with(move |s, a| cb(s, a, i));
-            }
-            bars = bars.child(slot);
+        let slices: Vec<TrackerSlice> = self
+            .checks
+            .iter()
+            .enumerate()
+            .map(|(i, ch)| {
+                TrackerSlice::new(
+                    ch.state.tone(),
+                    format!("Check {}: {} ms", i + 1, ch.latency_ms),
+                )
+            })
+            .collect();
+        let ratios: Vec<f32> = self
+            .checks
+            .iter()
+            .map(|ch| (ch.latency_ms as f32 / max_ms).clamp(0.18, 1.0))
+            .collect();
+        let mut tracker = Tracker::new(
+            format!("{}-bars", self.key),
+            format!("{} health history", self.endpoint),
+            slices,
+        )
+        .height(56.0)
+        .height_ratios(ratios)
+        .show_header(false)
+        .selected(self.selected);
+        if let Some(cb) = self.on_select {
+            tracker = tracker.on_select(move |s, a, i| cb(s, a, i));
         }
+        let bars = tracker.build(cx);
 
         let inspect = self
             .selected
@@ -1119,77 +1106,44 @@ impl<S: 'static> TokenUsageChart<S> {
             pills = pills.child(pill);
         }
 
-        let max_day = self
+        let enabled_indices: Vec<usize> = (0..self.models.len())
+            .filter(|&mi| self.enabled.get(mi).copied().unwrap_or(true))
+            .collect();
+        let series: Vec<StackedSeries> = enabled_indices
+            .iter()
+            .map(|&mi| {
+                let m = &self.models[mi];
+                StackedSeries::new(m.name.clone(), m.tone)
+            })
+            .collect();
+        let bars: Vec<StackedBar> = self
             .days
             .iter()
             .map(|d| {
-                d.thousands_by_model
+                let vals = enabled_indices
                     .iter()
-                    .enumerate()
-                    .filter(|(mi, _)| self.enabled.get(*mi).copied().unwrap_or(true))
-                    .map(|(_, &v)| v)
-                    .sum::<f32>()
+                    .map(|&mi| f64::from(d.thousands_by_model.get(mi).copied().unwrap_or(0.0)))
+                    .collect::<Vec<_>>();
+                StackedBar::new(d.day.clone(), vals)
             })
-            .fold(1.0_f32, f32::max);
-
-        let bar_area_h = 96.0_f32;
-        let mut chart_row = row().w_full().gap(8.0).align(Align::End);
-        for (di, d) in self.days.iter().enumerate() {
-            let is_sel = di == self.selected_day;
-            let mut stack = col().w_full().h(bar_area_h).justify(Justify::End).gap(2.0);
-            for (mi, &val) in d.thousands_by_model.iter().enumerate().rev() {
-                if !self.enabled.get(mi).copied().unwrap_or(true) || val <= 0.0 {
-                    continue;
-                }
-                let seg_h = ((val / max_day) * (bar_area_h - 8.0)).max(4.0).round();
-                let seg_col = self
-                    .models
-                    .get(mi)
-                    .map_or(c.accent, |m| tone_color(t, m.tone));
-                stack = stack.child(
-                    el().w_full()
-                        .h(seg_h)
-                        .radius(3.0)
-                        .fill(if is_sel {
-                            seg_col
-                        } else {
-                            seg_col.with_alpha(0.75)
-                        })
-                        .animate(gentle(t)),
-                );
+            .collect();
+        let on_sel = self.on_select_day;
+        let chart_row = StackedBarChart::new(
+            format!("{}-chart", self.key),
+            "Daily token usage",
+            series,
+            bars,
+        )
+        .height(96.0)
+        .show_legend(false)
+        .show_totals(false)
+        .active(Some(self.selected_day))
+        .on_select(move |s, a, di| {
+            if let Some(ref cb) = on_sel {
+                cb(s, a, di);
             }
-
-            let mut day_col = pressable(
-                t,
-                col()
-                    .key(format!("{}-day-{di}", self.key))
-                    .role(Role::Button)
-                    .label(format!("Inspect {}", d.day))
-                    .grow(1.0)
-                    .gap(6.0)
-                    .pad_xy(4.0, 4.0)
-                    .radius(t.radii.medium)
-                    .fill(if is_sel { hover(t) } else { Color::TRANSPARENT })
-                    .hover_fill(hover(t))
-                    .align(Align::Center)
-                    .child(stack)
-                    .child(
-                        text(d.day.clone())
-                            .font_size(11.0)
-                            .weight(if is_sel {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(if is_sel { c.text_strong } else { c.text_muted }),
-                    ),
-                false,
-            );
-            if let Some(cb) = self.on_select_day.clone() {
-                day_col = day_col.on_press_with(move |s, a| cb(s, a, di));
-            }
-            chart_row = chart_row.child(day_col);
-        }
+        })
+        .build(cx);
 
         let day_footer = self.days.get(self.selected_day).map_or_else(row, |d| {
             let day_k: f32 = d

@@ -234,8 +234,10 @@ pub struct Avatar {
     label: String,
     initials: String,
     size: f32,
+    tone: Option<Tone>,
     picture: Option<Picture>,
     status: Option<(Tone, String)>,
+    status_bar: bool,
     key: Option<Key>,
 }
 
@@ -246,8 +248,10 @@ impl Avatar {
             label: label.into(),
             initials: initials.into(),
             size: 32.0,
+            tone: None,
             picture: None,
             status: None,
+            status_bar: false,
             key: None,
         }
     }
@@ -255,6 +259,12 @@ impl Avatar {
     /// Sets the diameter in pixels (clamped to at least 12).
     pub fn size(mut self, px: f32) -> Self {
         self.size = px.max(12.0);
+        self
+    }
+
+    /// Overrides the automatic label-derived tint with an explicit semantic [`Tone`].
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
         self
     }
 
@@ -267,6 +277,12 @@ impl Avatar {
     /// A dot at the corner; its name ("Online") is said after the person's.
     pub fn status(mut self, tone: Tone, label: impl Into<String>) -> Self {
         self.status = Some((tone, label.into()));
+        self
+    }
+
+    /// Draws a horizontal white bar inside the status dot (for do-not-disturb badges).
+    pub fn status_bar(mut self, on: bool) -> Self {
+        self.status_bar = on;
         self
     }
 
@@ -287,8 +303,10 @@ impl Avatar {
             Tone::Danger,
             Tone::Neutral,
         ];
-        let pick = self.label.bytes().map(usize::from).sum::<usize>() % tones.len();
-        let tone = tones[pick];
+        let tone = self.tone.unwrap_or_else(|| {
+            let pick = self.label.bytes().map(usize::from).sum::<usize>() % tones.len();
+            tones[pick]
+        });
         let s = self.size;
         let mut face = match &self.picture {
             Some(p) => image(p).size(s, s).radius(s / 2.0).clip(),
@@ -322,6 +340,14 @@ impl Avatar {
         if let Some((tone, _)) = self.status {
             let d = (s / 4.0).max(7.0);
             let ring = d + 4.0;
+            let mut dot = el()
+                .size(d, d)
+                .radius(d / 2.0)
+                .fill(tone_color(t, tone))
+                .center();
+            if self.status_bar {
+                dot = dot.child(el().size(d * 0.5, 1.5).fill(weft::Color::WHITE));
+            }
             out = out.child(
                 el().absolute()
                     .end(-2.0)
@@ -330,7 +356,7 @@ impl Avatar {
                     .radius(ring / 2.0)
                     .fill(c.raised)
                     .center()
-                    .child(el().size(d, d).radius(d / 2.0).fill(tone_color(t, tone))),
+                    .child(dot),
             );
         }
         if let Some(k) = self.key {
