@@ -41,11 +41,11 @@ impl IRect {
     }
 
     pub fn w(&self) -> u32 {
-        (self.x1 - self.x0).max(0) as u32
+        (i64::from(self.x1) - i64::from(self.x0)).clamp(0, i64::from(u32::MAX)) as u32
     }
 
     pub fn h(&self) -> u32 {
-        (self.y1 - self.y0).max(0) as u32
+        (i64::from(self.y1) - i64::from(self.y0)).clamp(0, i64::from(u32::MAX)) as u32
     }
 
     pub fn intersect(&self, o: &IRect) -> IRect {
@@ -59,14 +59,22 @@ impl IRect {
 
     pub fn outset(&self, d: i32) -> IRect {
         IRect {
-            x0: self.x0 - d,
-            y0: self.y0 - d,
-            x1: self.x1 + d,
-            y1: self.y1 + d,
+            x0: self.x0.saturating_sub(d),
+            y0: self.y0.saturating_sub(d),
+            x1: self.x1.saturating_add(d),
+            y1: self.y1.saturating_add(d),
         }
     }
 
     pub fn round_out(r: &Rect) -> IRect {
+        if r.x.is_nan() || r.y.is_nan() || r.w.is_nan() || r.h.is_nan() {
+            return IRect {
+                x0: 0,
+                y0: 0,
+                x1: 0,
+                y1: 0,
+            };
+        }
         IRect {
             x0: r.x.floor() as i32,
             y0: r.y.floor() as i32,
@@ -76,6 +84,14 @@ impl IRect {
     }
 
     pub fn round(r: &Rect) -> IRect {
+        if r.x.is_nan() || r.y.is_nan() || r.w.is_nan() || r.h.is_nan() {
+            return IRect {
+                x0: 0,
+                y0: 0,
+                x1: 0,
+                y1: 0,
+            };
+        }
         IRect {
             x0: r.x.round() as i32,
             y0: r.y.round() as i32,
@@ -88,10 +104,99 @@ impl IRect {
         Rect::new(
             self.x0 as f32,
             self.y0 as f32,
-            (self.x1 - self.x0) as f32,
-            (self.y1 - self.y0) as f32,
+            (i64::from(self.x1) - i64::from(self.x0)).max(0) as f32,
+            (i64::from(self.y1) - i64::from(self.y0)).max(0) as f32,
         )
     }
+}
+
+/// Safe texture dimension clamp: guards `NaN` (which `f32::clamp` passes through as `0`) to `1`.
+fn clamp_dim(v: f32, max: u32) -> u32 {
+    if v.is_nan() {
+        1
+    } else {
+        v.clamp(1.0, max.max(1) as f32) as u32
+    }
+}
+
+/// Safe integer pixel reach for backdrop filter expansion, bounded by target dimensions.
+fn backdrop_reach(outset_logical: f32, scale: f32, pw: u32, ph: u32) -> i32 {
+    let max_reach = pw.max(ph).min((i32::MAX / 4) as u32) as i32;
+    if !outset_logical.is_finite() || !scale.is_finite() || outset_logical <= 0.0 || scale <= 0.0 {
+        return 0;
+    }
+    let px = f64::from(outset_logical) * f64::from(scale);
+    if !px.is_finite() {
+        return max_reach;
+    }
+    px.ceil().clamp(0.0, f64::from(max_reach)) as i32
+}
+
+/// Downsample factor, padding, and pre-downsample texture extents for a Gaussian blur,
+/// guaranteed overflow-free and bounded by `max_dim`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct BlurPlan {
+    sigma: f32,
+    factor: u32,
+    pad: u32,
+    dims: (u32, u32),
+}
+
+fn blur_plan(
+    img_w: u32,
+    img_h: u32,
+    img_ts: f32,
+    sigma_l: f32,
+    clamp: bool,
+    max_dim: u32,
+) -> Option<BlurPlan> {
+    if !sigma_l.is_finite()
+        || !img_ts.is_finite()
+        || sigma_l <= 0.0
+        || img_ts <= 0.0
+        || img_w == 0
+        || img_h == 0
+        || max_dim == 0
+    {
+        return None;
+    }
+    let sigma_src = f64::from(sigma_l) * f64::from(img_ts);
+    if !sigma_src.is_finite() || sigma_src < 0.05 {
+        return None;
+    }
+    let mut sigma = sigma_src;
+    let mut factor = 1u32;
+    while sigma > 4.0 && factor < 32 && factor.saturating_mul(2) <= max_dim {
+        sigma *= 0.5;
+        factor *= 2;
+    }
+    // Cap per-pass kernel sigma at downsampled resolution so huge finite sigmas cannot TDR the GPU.
+    let sigma = sigma.min(64.0) as f32;
+    let f64_u = u64::from(factor);
+    let max_aligned = (u64::from(max_dim) / f64_u) * f64_u;
+    if max_aligned < f64_u {
+        return None;
+    }
+    let pad = if clamp {
+        0u32
+    } else {
+        let room = max_aligned.saturating_sub(u64::from(img_w.max(img_h)));
+        let max_pad = (room / 2 / f64_u) * f64_u;
+        let raw = (3.0 * sigma_src).ceil().clamp(0.0, max_pad as f64) as u64;
+        let aligned = raw.saturating_add(1).div_ceil(f64_u).saturating_mul(f64_u);
+        aligned.min(max_pad) as u32
+    };
+    let dim = |size: u32| -> u32 {
+        let total = u64::from(size).saturating_add(2u64.saturating_mul(u64::from(pad)));
+        let aligned = total.div_ceil(f64_u).saturating_mul(f64_u);
+        aligned.clamp(f64_u, max_aligned) as u32
+    };
+    Some(BlurPlan {
+        sigma,
+        factor,
+        pad,
+        dims: (dim(img_w), dim(img_h)),
+    })
 }
 
 /// The group-1 bind group a draw needs.
@@ -1213,10 +1318,10 @@ impl<'a> Planner<'a> {
         let mut inst = PrimInst::zeroed();
         inst.quad = [0.0, 0.0, w as f32, h as f32];
         inst.rect = [
-            (mask.x0 - region.x0) as f32,
-            (mask.y0 - region.y0) as f32,
-            (mask.x1 - mask.x0) as f32,
-            (mask.y1 - mask.y0) as f32,
+            (i64::from(mask.x0) - i64::from(region.x0)) as f32,
+            (i64::from(mask.y0) - i64::from(region.y0)) as f32,
+            mask.w() as f32,
+            mask.h() as f32,
         ];
         inst.p[0] = [if invert { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0];
         let mut draws = Vec::with_capacity(1);
@@ -1277,8 +1382,8 @@ impl<'a> Planner<'a> {
         let sc_l = Rect::new(
             scissor.x0 as f32 / s + origin.x,
             scissor.y0 as f32 / s + origin.y,
-            (scissor.x1 - scissor.x0) as f32 / s,
-            (scissor.y1 - scissor.y0) as f32 / s,
+            scissor.w() as f32 / s,
+            scissor.h() as f32 / s,
         );
         let pre = if identity {
             sc_l
@@ -1302,11 +1407,16 @@ impl<'a> Planner<'a> {
             (a * d - b * c).abs().sqrt().clamp(1.0, 2.0)
         };
         let rs = s * k;
-        let max = self.gpu.max_dim as f32;
         let lo_x = ((vis.x - origin.x) * rs).floor();
         let lo_y = ((vis.y - origin.y) * rs).floor();
-        let w = (((vis.right() - origin.x) * rs).ceil() - lo_x).clamp(1.0, max) as u32;
-        let h = (((vis.bottom() - origin.y) * rs).ceil() - lo_y).clamp(1.0, max) as u32;
+        let w = clamp_dim(
+            ((vis.right() - origin.x) * rs).ceil() - lo_x,
+            self.gpu.max_dim,
+        );
+        let h = clamp_dim(
+            ((vis.bottom() - origin.y) * rs).ceil() - lo_y,
+            self.gpu.max_dim,
+        );
         let lorigin = Point::new(origin.x + lo_x / rs, origin.y + lo_y / rs);
         let tex = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
         let mut frame = Frame::new(
@@ -1524,25 +1634,9 @@ impl<'a> Planner<'a> {
     /// otherwise the image is padded by 3σ of transparent texels so the blur can spread.
     /// Returns `None` when the blur is negligible. The source texture is left to the caller.
     fn blur_image(&mut self, img: &LayerImage, sigma_l: f32, clamp: bool) -> Option<LayerImage> {
-        let sigma_src = sigma_l * img.ts;
-        if sigma_src < 0.05 {
-            return None;
-        }
-        let mut sigma = sigma_src;
-        let mut f = 1u32;
-        while sigma > 4.0 && f < 32 {
-            sigma *= 0.5;
-            f *= 2;
-        }
-        let pad = if clamp {
-            0
-        } else {
-            ((3.0 * sigma_src).ceil() as u32 + 1).div_ceil(f) * f
-        };
-        let mut dims = (
-            (img.w + 2 * pad).div_ceil(f) * f,
-            (img.h + 2 * pad).div_ceil(f) * f,
-        );
+        let plan = blur_plan(img.w, img.h, img.ts, sigma_l, clamp, self.gpu.max_dim)?;
+        let (sigma, f, pad) = (plan.sigma, plan.factor, plan.pad);
+        let mut dims = plan.dims;
         let (mut src, mut owned, mut valid, mut off, mut k) =
             (img.tex, false, (img.w, img.h), pad, f);
         while k > 1 {
@@ -1616,11 +1710,16 @@ impl<'a> Planner<'a> {
         };
         let u = extent(&img).union(&extent(&sh).translate(Point::new(x, y)));
         let ts = img.ts;
-        let max = self.gpu.max_dim as f32;
         let lo_x = ((u.x - img.origin.x) * ts).floor();
         let lo_y = ((u.y - img.origin.y) * ts).floor();
-        let w = (((u.right() - img.origin.x) * ts).ceil() - lo_x).clamp(1.0, max) as u32;
-        let h = (((u.bottom() - img.origin.y) * ts).ceil() - lo_y).clamp(1.0, max) as u32;
+        let w = clamp_dim(
+            ((u.right() - img.origin.x) * ts).ceil() - lo_x,
+            self.gpu.max_dim,
+        );
+        let h = clamp_dim(
+            ((u.bottom() - img.origin.y) * ts).ceil() - lo_y,
+            self.gpu.max_dim,
+        );
         let origin = Point::new(img.origin.x + lo_x / ts, img.origin.y + lo_y / ts);
         let out = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
         let sc = Self::full_scissor(w, h);
@@ -1755,8 +1854,11 @@ impl<'a> Planner<'a> {
         if bi.is_empty() {
             return;
         }
-        let reach = (filters::outset(&l.backdrop) * ps).ceil() as i32;
+        let reach = backdrop_reach(filters::outset(&l.backdrop), ps, pw, ph);
         let r = bi.outset(reach).intersect(&Self::full_scissor(pw, ph));
+        if r.is_empty() {
+            return;
+        }
         self.flush_top();
         let tex = self
             .pool
@@ -1909,5 +2011,114 @@ mod pack_tests {
             assert!(!f32::from_bits((u32::from(hi) << 16) | 0xffff).is_nan());
             assert!(!f32::from_bits((u32::from(hi | 0x8000) << 16) | 0xffff).is_nan());
         }
+    }
+
+    #[test]
+    fn irect_extreme_coords_and_outset_never_overflow() {
+        let huge = IRect::round_out(&Rect::new(-1e12, 0.0, 2e12, 100.0));
+        assert_eq!(huge.w(), u32::MAX);
+        assert_eq!(huge.h(), 100);
+        let r = huge.to_rect();
+        assert!(r.w.is_finite() && r.w > 0.0, "{r:?}");
+        assert_eq!(r.h, 100.0);
+
+        let full_range = IRect {
+            x0: i32::MIN,
+            y0: i32::MIN,
+            x1: i32::MAX,
+            y1: i32::MAX,
+        };
+        assert_eq!(full_range.w(), u32::MAX);
+        assert_eq!(full_range.h(), u32::MAX);
+        assert!(full_range.to_rect().w > 0.0);
+
+        let bi = IRect {
+            x0: 10,
+            y0: 20,
+            x1: 110,
+            y1: 220,
+        };
+        let out = bi.outset(i32::MAX);
+        assert_eq!(out.x0, i32::MIN + 11);
+        assert_eq!(out.y0, i32::MIN + 21);
+        assert_eq!(out.x1, i32::MAX);
+        assert_eq!(out.y1, i32::MAX);
+        assert_eq!(out.w(), u32::MAX - 11);
+
+        // NaN rect rounds to empty rather than fabricating a negative-to-zero span.
+        assert!(IRect::round_out(&Rect::new(-10.0, 0.0, f32::NAN, 100.0)).is_empty());
+        assert!(IRect::round(&Rect::new(-10.0, 0.0, f32::NAN, 100.0)).is_empty());
+    }
+
+    #[test]
+    fn backdrop_reach_clamps_extreme_and_non_finite_outsets() {
+        let bi = IRect {
+            x0: 40,
+            y0: 50,
+            x1: 200,
+            y1: 300,
+        };
+        let full = IRect {
+            x0: 0,
+            y0: 0,
+            x1: 1920,
+            y1: 1080,
+        };
+        for &blur in &[f32::INFINITY, f32::NAN, f32::NEG_INFINITY, 1e9, 5000.0] {
+            let outset = filters::outset(&[weft_base::Filter::Blur(blur)]);
+            let reach = backdrop_reach(outset, 2.0, 1920, 1080);
+            assert!((0..=1920).contains(&reach), "blur={blur} reach={reach}");
+            let r = bi.outset(reach).intersect(&full);
+            assert!(!r.is_empty() && r.w() <= 1920 && r.h() <= 1080, "{r:?}");
+        }
+        assert_eq!(backdrop_reach(f32::INFINITY, 2.0, 1920, 1080), 0);
+        assert_eq!(backdrop_reach(f32::NAN, 2.0, 1920, 1080), 0);
+        assert_eq!(backdrop_reach(1e9, 2.0, 1920, 1080), 1920);
+    }
+
+    #[test]
+    fn blur_plan_guards_non_finite_overflow_and_caps_to_max_dim() {
+        let max_dim = 8192;
+        for &sigma in &[f32::INFINITY, f32::NEG_INFINITY, f32::NAN, 0.0, -5.0] {
+            assert_eq!(
+                blur_plan(64, 64, 1.0, sigma, false, max_dim),
+                None,
+                "sigma={sigma}"
+            );
+        }
+
+        // Exact repros from #308: 1e9 (u32::MAX + 1 / 2 * pad overflow) and 5000.0 (30,064px OOM).
+        for &sigma in &[1e9f32, 5000.0, f32::MAX] {
+            let p = blur_plan(64, 64, 1.0, sigma, false, max_dim).expect("valid large blur");
+            assert!(p.dims.0 <= max_dim && p.dims.1 <= max_dim, "{p:?}");
+            assert!(p.dims.0 >= p.factor && p.dims.1 >= p.factor, "{p:?}");
+            assert_eq!(p.dims.0 % p.factor, 0, "{p:?}");
+            assert_eq!(p.dims.1 % p.factor, 0, "{p:?}");
+            assert!(
+                p.sigma.is_finite() && p.sigma > 0.0 && p.sigma <= 64.0,
+                "{p:?}"
+            );
+            // Verify every downsample step stays in 1..=max_dim.
+            let (mut w, mut h, mut k) = (p.dims.0, p.dims.1, p.factor);
+            while k > 1 {
+                w /= 2;
+                h /= 2;
+                assert!((1..=max_dim).contains(&w) && (1..=max_dim).contains(&h));
+                k /= 2;
+            }
+            assert!((1..=max_dim).contains(&w) && (1..=max_dim).contains(&h));
+        }
+
+        // Ordinary blur keeps exact layout.
+        let p = blur_plan(100, 100, 1.0, 8.0, false, max_dim).unwrap();
+        assert_eq!(p.factor, 2);
+        assert_eq!(p.pad, 26);
+        assert_eq!(p.dims, (152, 152));
+        assert_eq!(p.sigma, 4.0);
+
+        // clamp_dim never produces 0 on NaN.
+        assert_eq!(clamp_dim(f32::NAN, max_dim), 1);
+        assert_eq!(clamp_dim(f32::INFINITY, max_dim), max_dim);
+        assert_eq!(clamp_dim(f32::NEG_INFINITY, max_dim), 1);
     }
 }
