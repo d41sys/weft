@@ -710,7 +710,7 @@ impl RuntimeCore {
                 .as_deref()
                 .and_then(|t| t.get(*lo..*hi))
                 .unwrap_or("")
-                .to_string(),
+                .replace(crate::rich::OBJECT, ""),
             Item::Rows {
                 list,
                 rows,
@@ -771,18 +771,19 @@ impl RuntimeCore {
             return whole_src.to_string();
         }
         // The text of the block in order, and where in it the selection is, in characters.
+        // Leave out inline object placeholders (and a thin space directly after one, as emitted
+        // beside a link favicon) so alignment against Markdown source stays in sync.
         let mut plain = String::new();
         let mut chars_before = HashMap::new();
         let mut count = 0;
         for &u in &units {
             chars_before.insert(u, count);
             let t = self.nodes[u].props.text.as_deref().unwrap_or("");
-            plain.push_str(t);
-            count += t.chars().count();
+            count += push_align_text(&mut plain, t);
         }
         let char_at = |n: usize, byte: usize| {
             let t = self.nodes[n].props.text.as_deref().unwrap_or("");
-            chars_before[&n] + t[..byte.min(t.len())].chars().count()
+            chars_before[&n] + count_align_chars(t, byte)
         };
         let (from, to) = (char_at(*n0, *lo0), char_at(*n1, *hi1));
         let at = align(whole_src, &plain);
@@ -1292,4 +1293,48 @@ impl RuntimeCore {
             }
         }
     }
+}
+
+/// Appends `text` to `out` leaving out inline object placeholders (`OBJECT`, and a thin space
+/// directly after one, as emitted beside a link favicon). Returns how many characters were kept.
+fn push_align_text(out: &mut String, text: &str) -> usize {
+    let mut kept = 0;
+    let mut after_object = false;
+    for c in text.chars() {
+        if c == crate::rich::OBJECT {
+            after_object = true;
+            continue;
+        }
+        if after_object && c == '\u{2009}' {
+            after_object = false;
+            continue;
+        }
+        after_object = false;
+        out.push(c);
+        kept += 1;
+    }
+    kept
+}
+
+/// How many characters `push_align_text` keeps before `byte` in `text`.
+fn count_align_chars(text: &str, byte: usize) -> usize {
+    let mut end = byte.min(text.len());
+    while end > 0 && !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    let mut kept = 0;
+    let mut after_object = false;
+    for c in text[..end].chars() {
+        if c == crate::rich::OBJECT {
+            after_object = true;
+            continue;
+        }
+        if after_object && c == '\u{2009}' {
+            after_object = false;
+            continue;
+        }
+        after_object = false;
+        kept += 1;
+    }
+    kept
 }
