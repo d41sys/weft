@@ -226,17 +226,17 @@ generic @0,0,1100,900
       generic @249,606,382,26.8
        generic @249,606,62.6,26.8
         status @258,611,16.8,16.8 lb="Live"
-         generic @256.32,609.32,20.16,20.16
+         generic @258.67,611.67,15.46,15.46
          generic @262.4,615.4,8,8
         text @280.8,612.9,21.8,13 t="Live"
        generic @327.6,606,83.79,26.8
         status @336.6,611,16.8,16.8 lb="Syncing"
-         generic @334.92,609.32,20.16,20.16
+         generic @337.27,611.67,15.46,15.46
          generic @341,615.4,8,8
         text @359.4,612.9,42.99,13 t="Syncing"
        generic @427.39,606,66.85,26.8
         status @436.39,611,16.8,16.8 lb="Alert"
-         generic @434.71,609.32,20.16,20.16
+         generic @437.06,611.67,15.46,15.46
          generic @440.79,615.4,8,8
         text @459.19,612.9,26.05,13 t="Alert"
        generic @510.23,606,60.47,26.8
@@ -299,8 +299,9 @@ generic @0,0,1100,900
          text @683,656,93.92,18 t="Revoke token"
         generic @683,675,93.92,1
       generic @681,689,382,27
-       generic #rune-rich-tip:anchor @681,689,133.26,27
-        text @692,696,111.26,13 t="Hover for rich tooltip"
+       generic #rune-rich-tip @681,689,133.26,27
+        generic #rune-rich-tip:anchor @681,689,133.26,27
+         text @692,696,111.26,13 t="Hover for rich tooltip"
       generic #rune-ctx-target @681,728,382,46
        generic @696,743,352,16
         image @696,743.5,15,15 deco

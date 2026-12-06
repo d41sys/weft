@@ -11,3 +11,14 @@ snapshot display-light
 dark on
 settle
 snapshot display-dark
+
+# WCAG 1.4.13 & APG Tooltip: focus opens immediately with described_by, Escape dismisses.
+a11y on
+focus ds-tip:anchor
+settle
+expect ds-tip:tip overlay = true
+expect-a11y ds-tip:anchor described_by contains ds-tip:tip
+expect-a11y ds-tip:tip role = tooltip
+key Escape
+settle
+expect-missing ds-tip:tip

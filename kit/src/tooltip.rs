@@ -1,7 +1,7 @@
 //! Floating tooltip: a short explanation (and optional shortcut hint) shown on hover or keyboard
 //! focus after a brief delay.
 
-use weft::{Align, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text};
+use weft::{Align, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text};
 
 use crate::containers::{Keybind, KeybindVariant};
 use crate::hover::HoverModel;
@@ -37,6 +37,7 @@ pub struct Tooltip<S> {
     side: Side,
     delay: f32,
     open: bool,
+    waiting: bool,
     bind: Option<fn(&mut S) -> &mut TooltipModel>,
 }
 
@@ -52,6 +53,7 @@ impl<S: 'static> Tooltip<S> {
             side: Side::Top,
             delay: DELAY,
             open: false,
+            waiting: false,
             bind: None,
         }
     }
@@ -89,6 +91,7 @@ impl<S: 'static> Tooltip<S> {
     /// Binds this tooltip to a [`TooltipModel`] stored in state `S`.
     pub fn bind(mut self, model: &TooltipModel, get: fn(&mut S) -> &mut TooltipModel) -> Self {
         self.open = model.is_open();
+        self.waiting = model.0.waiting();
         self.bind = Some(get);
         self
     }
@@ -99,23 +102,44 @@ impl<S: 'static> Tooltip<S> {
         let c = &t.colors;
         let delay = self.delay;
         let anchor_key = format!("{}:anchor", self.key);
+        let tip_key = format!("{}:tip", self.key);
         let mut trig = self.trigger.key(anchor_key.clone());
+        if self.open {
+            trig = trig.described_by(tip_key.clone());
+        }
 
+        let mut wrap = row().key(self.key).child(trig);
         if let Some(get) = self.bind {
-            trig = trig
+            wrap = wrap
                 .on_hover_with(move |s, _, on| {
                     get(s).0.hover_trigger(on, delay);
                 })
                 .on_focus_change_with(move |s, _, within| {
                     get(s).0.focus(within, delay);
-                })
-                .on_interval_with(TICK, move |s, a| {
+                });
+            if self.waiting {
+                wrap = wrap.on_interval_with(TICK, move |s, a| {
                     get(s).0.tick(a.elapsed());
                 });
+            }
+            if self.open {
+                wrap = wrap.on_key_with(move |s, _, ev: &KeyEvent| {
+                    if ev.key == "Escape"
+                        && !ev.mods.shift
+                        && !ev.mods.ctrl
+                        && !ev.mods.alt
+                        && !ev.mods.cmd
+                    {
+                        get(s).0.close();
+                        return true;
+                    }
+                    false
+                });
+            }
         }
 
         if !self.open {
-            return trig;
+            return wrap;
         }
 
         let rich = self.description.is_some();
@@ -123,7 +147,7 @@ impl<S: 'static> Tooltip<S> {
         let ink = if rich { c.text_strong } else { c.page };
 
         let mut bubble = overlay()
-            .key(format!("{}:tip", self.key))
+            .key(tip_key)
             .role(Role::Tooltip)
             .label(self.words.clone())
             .anchor(anchor_key)
@@ -146,6 +170,16 @@ impl<S: 'static> Tooltip<S> {
             .fill(surface)
             .enter(popover_enter(t))
             .exit(popover_exit(t));
+
+        if let Some(get) = self.bind {
+            bubble = bubble
+                .on_hover_with(move |s, _, on| {
+                    get(s).0.hover_card(on, delay);
+                })
+                .on_dismiss(move |s| {
+                    get(s).0.close();
+                });
+        }
 
         if rich {
             bubble = bubble.max_w(240.0).border(
@@ -186,6 +220,6 @@ impl<S: 'static> Tooltip<S> {
             bubble = bubble.child(head);
         }
 
-        row().key(self.key).child(trig).child(bubble)
+        wrap.child(bubble)
     }
 }

@@ -49,7 +49,7 @@ impl RuntimeCore {
 
     /// Seconds until the next timer is due or the next step of a `Cx::phase` begins; `None`
     /// when nothing waits for time. The window wakes then and calls `advance`.
-    pub(crate) fn timer_delay(&self) -> Option<f32> {
+    pub fn timer_delay(&self) -> Option<f32> {
         let clock = self.clock;
         let mut least: Option<f64> = None;
         let mut note = |left: f64| least = Some(least.map_or(left, |l| l.min(left)));

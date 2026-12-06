@@ -15,6 +15,7 @@ pub struct Radar {
     tone: Tone,
     size: f32,
     active: bool,
+    pulse: bool,
 }
 
 impl Radar {
@@ -26,6 +27,7 @@ impl Radar {
             tone: Tone::Success,
             size: 10.0,
             active: true,
+            pulse: true,
         }
     }
 
@@ -47,9 +49,15 @@ impl Radar {
         self
     }
 
-    /// Controls whether the outer sonar wave pulses (`true`) or rests idle (`false`).
+    /// Controls whether the indicator is active (`true`) or rests idle (`false`).
     pub fn active(mut self, on: bool) -> Self {
         self.active = on;
+        self
+    }
+
+    /// Enables or disables the animated sonar wave halo while active (respects `reduced_motion`).
+    pub fn pulse(mut self, on: bool) -> Self {
+        self.pulse = on;
         self
     }
 
@@ -60,8 +68,9 @@ impl Radar {
         let halo_size = self.size * 2.1;
         let core_size = self.size;
         let reduced = cx.reduced_motion();
-        // 16 smooth sonar frames driven by `cx.phase` (no `.animate()` so `settle` completes).
-        let step = if self.active && !reduced {
+        let animate = self.active && self.pulse && !reduced;
+        // 14 smooth sonar frames driven by `cx.phase` (no `.animate()` so `settle` completes).
+        let step = if animate {
             (cx.phase(0.12) % 14) as f32 / 13.0
         } else {
             0.35
@@ -78,11 +87,11 @@ impl Radar {
         }
 
         if self.active {
-            let ring_scale = if reduced { 0.92 } else { 0.55 + step * 0.65 };
-            let ring_alpha = if reduced {
-                0.24
-            } else {
+            let ring_scale = if animate { 0.55 + step * 0.65 } else { 0.92 };
+            let ring_alpha = if animate {
                 (1.0 - step).powf(1.4) * 0.45
+            } else {
+                0.24
             };
             box_el = box_el.child(
                 el().absolute()

@@ -22,3 +22,15 @@ settle
 snapshot rune-dark
 dark off
 settle
+
+# WCAG 1.4.13 & APG Rich Tooltip: hover opens with described_by, Escape dismisses.
+a11y on
+hover rune-rich-tip:anchor
+tick 500
+settle
+expect rune-rich-tip:tip overlay = true
+expect-a11y rune-rich-tip:anchor described_by contains rune-rich-tip:tip
+expect-a11y rune-rich-tip:tip role = tooltip
+key Escape
+settle
+expect-missing rune-rich-tip:tip

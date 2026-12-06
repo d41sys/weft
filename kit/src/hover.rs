@@ -49,7 +49,7 @@ impl HoverModel {
     }
 
     /// Whether a timer is needed: the card is about to open or to close.
-    fn waiting(&self) -> bool {
+    pub(crate) fn waiting(&self) -> bool {
         matches!(self.phase, Phase::Opening { .. } | Phase::Closing { .. })
     }
 

@@ -681,6 +681,7 @@ fn radar_pill(cx: &Cx, label: &str, tone: Tone, active: bool) -> El<Kit> {
                 .tone(tone)
                 .size(8.0)
                 .active(active)
+                .pulse(false)
                 .build(cx),
         )
         .child(
