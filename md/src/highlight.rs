@@ -376,6 +376,13 @@ impl<'a> Lexer<'a> {
         }
     }
 
+    /// Advances past the next UTF-8 character at `self.i`, or does nothing at the end of the line.
+    fn advance_char(&mut self) {
+        if let Some(ch) = self.line[self.i..].chars().next() {
+            self.i += ch.len_utf8();
+        }
+    }
+
     fn done(&self) -> bool {
         self.i >= self.b.len()
     }
@@ -499,8 +506,13 @@ impl<'a> Lexer<'a> {
                 return State::Str(quote, close);
             }
             let c = self.b[self.i];
+            if c >= 0x80 {
+                self.advance_char();
+                continue;
+            }
             if c == b'\\' && !matches!(close, Close::Raw(_)) {
-                self.i = (self.i + 2).min(self.b.len());
+                self.i += 1;
+                self.advance_char();
                 continue;
             }
             if c == quote {
@@ -1441,7 +1453,7 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
             } else if is_ident_start(lx.at(0)) {
                 lx.word();
             } else {
-                lx.i = (lx.i + 1).min(lx.b.len());
+                lx.advance_char();
             }
             lx.push(at, lx.i, Kind::Type);
             command = false;
@@ -1457,22 +1469,23 @@ fn code(spec: &Spec, lx: &mut Lexer, mut state: State) -> State {
                 && !(spec.rust && w == "f")
             {
                 let raw = w.contains('r');
-                let mut hashes = 0u8;
+                let mut hashes = 0usize;
                 if spec.rust && raw {
-                    while lx.at(hashes as usize) == b'#' {
+                    while lx.at(hashes) == b'#' && hashes <= usize::from(u8::MAX) {
                         hashes += 1;
                     }
                 }
-                let q = lx.at(hashes as usize);
-                if spec.quotes.contains(&q) {
-                    let close = if spec.rust && raw {
-                        Close::Raw(hashes)
+                let q = lx.at(hashes);
+                if spec.quotes.contains(&q)
+                    && let Some(close) = if spec.rust && raw {
+                        u8::try_from(hashes).ok().map(Close::Raw)
                     } else if spec.triple && lx.at(1) == q && lx.at(2) == q {
-                        Close::Triple
+                        Some(Close::Triple)
                     } else {
-                        Close::Quote
-                    };
-                    lx.i += hashes as usize;
+                        Some(Close::Quote)
+                    }
+                {
+                    lx.i += hashes;
                     let multi = spec.multi.contains(&q);
                     state = lx.string(close, at, multi);
                     prev_word = "";
@@ -1623,7 +1636,7 @@ fn block_comment(spec: &Spec, lx: &mut Lexer, start: usize, mut depth: u8, close
     while !lx.done() {
         if lx.starts_with(close) {
             lx.i += close.len();
-            depth -= 1;
+            depth = depth.saturating_sub(1);
             if depth == 0 {
                 lx.push(start, lx.i, Kind::Comment);
                 return State::Normal;
@@ -1687,7 +1700,7 @@ fn json(lx: &mut Lexer, mut state: State) -> State {
                 lx.i += 1;
                 lx.push(at, lx.i, Kind::Punct);
             }
-            _ => lx.i += 1,
+            _ => lx.advance_char(),
         }
     }
     State::Normal
@@ -1942,7 +1955,7 @@ fn html(lx: &mut Lexer, mut state: State) -> State {
                     lx.push(at, lx.i, Kind::Number);
                 }
             }
-            _ => lx.i += 1,
+            _ => lx.advance_char(),
         }
     }
     state
@@ -2040,7 +2053,7 @@ fn html_tag(lx: &mut Lexer, quote: u8) -> State {
                 }
                 lx.push(at, lx.i, Kind::Type);
             }
-            _ => lx.i += 1,
+            _ => lx.advance_char(),
         }
     }
     State::Tag(0)
@@ -2257,7 +2270,7 @@ fn markdown(lx: &mut Lexer, state: State) -> State {
                     lx.i += 1;
                 }
             }
-            _ => lx.i += 1,
+            _ => lx.advance_char(),
         }
     }
     State::Normal
@@ -2498,5 +2511,246 @@ mod tests {
         let runs = h.update("// a\nb\nc */\nd\n");
         assert_eq!(h.lines_highlighted, 8, "the same text again kept its lines");
         assert_eq!(runs.iter().filter(|r| r.0 == Kind::Comment).count(), 1);
+    }
+
+    fn assert_valid_tokens(lang: Lang, state: State, line: &str, tokens: &[Token]) {
+        let mut prev_end = 0;
+        for t in tokens {
+            let r = t.range();
+            assert!(
+                r.start <= r.end && r.end <= line.len(),
+                "{lang:?} {state:?}: out-of-bounds token {r:?} for {line:?} (len {})",
+                line.len()
+            );
+            assert!(
+                r.start >= prev_end,
+                "{lang:?} {state:?}: overlapping token {r:?} after {prev_end} for {line:?}"
+            );
+            assert!(
+                line.is_char_boundary(r.start) && line.is_char_boundary(r.end),
+                "{lang:?} {state:?}: mid-UTF-8 token {r:?} for {line:?}"
+            );
+            let _ = &line[r.clone()];
+            prev_end = r.end;
+        }
+    }
+
+    #[test]
+    fn rust_raw_string_255_and_256_hashes_do_not_overflow_or_hang() {
+        let h255 = "#".repeat(255);
+        let valid = format!("r{h255}\"ok\"{h255}");
+        let (toks, end) = tokenize(Lang::Rust, &valid, State::Normal);
+        assert_valid_tokens(Lang::Rust, State::Normal, &valid, &toks);
+        assert_eq!(end, State::Normal);
+        assert_eq!(toks.len(), 1);
+        assert_eq!(toks[0].kind, Kind::String);
+        assert_eq!(&valid[toks[0].range()], valid);
+
+        for prefix in ["r", "br", "rb"] {
+            for count in [256usize, 260, 512] {
+                let hashes = "#".repeat(count);
+                for suffix in ["\"", "\"x\"", ""] {
+                    let line = format!("{prefix}{hashes}{suffix}");
+                    let (toks, _) = tokenize(Lang::Rust, &line, State::Normal);
+                    assert_valid_tokens(Lang::Rust, State::Normal, &line, &toks);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn makefile_dollar_and_latex_backslash_respect_utf8_boundaries() {
+        let mk = kinds(Lang::Makefile, "all: $é $🦀 $@ $\n\techo $é");
+        assert!(mk.contains(&(Kind::Type, "$é")));
+        assert!(mk.contains(&(Kind::Type, "$🦀")));
+        assert!(mk.contains(&(Kind::Type, "$@")));
+        assert!(mk.contains(&(Kind::Type, "$")));
+
+        let tex = kinds(Lang::Latex, "\\é \\🦀 \\\\ \\begin{é} \\");
+        assert!(tex.contains(&(Kind::Punct, "\\é")));
+        assert!(tex.contains(&(Kind::Punct, "\\🦀")));
+        assert!(tex.contains(&(Kind::Punct, "\\\\")));
+        assert!(tex.contains(&(Kind::Keyword, "\\begin")));
+        assert!(tex.contains(&(Kind::Type, "é")));
+        assert!(tex.contains(&(Kind::Punct, "\\")));
+    }
+
+    #[test]
+    fn block_comment_depth_zero_does_not_underflow() {
+        let (toks, end) = tokenize(Lang::Rust, "*/", State::Block(0));
+        assert_valid_tokens(Lang::Rust, State::Block(0), "*/", &toks);
+        assert_eq!(end, State::Normal);
+        assert_eq!(toks.len(), 1);
+        assert_eq!(toks[0].kind, Kind::Comment);
+        assert_eq!(&"*/"[toks[0].range()], "*/");
+
+        let (toks, end) = tokenize(Lang::Rust, "/* a */ */", State::Block(0));
+        assert_valid_tokens(Lang::Rust, State::Block(0), "/* a */ */", &toks);
+        assert_eq!(end, State::Normal);
+
+        let (toks, end) = tokenize(Lang::Html, "*/", State::Embed(2, 0));
+        assert_valid_tokens(Lang::Html, State::Embed(2, 0), "*/", &toks);
+        assert_eq!(end, State::Embed(0, 0));
+    }
+
+    #[test]
+    fn string_body_escape_and_non_ascii_quote_state_respect_utf8_boundaries() {
+        let s = "\"\\é\" \"\\🦀\"";
+        let k = kinds(Lang::Rust, s);
+        assert!(k.contains(&(Kind::String, "\"\\é\"")));
+        assert!(k.contains(&(Kind::String, "\"\\🦀\"")));
+
+        for state in [State::Str(0xC3, Close::Quote), State::Tag(0xC3)] {
+            for &lang in &[Lang::Rust, Lang::Html, Lang::Json, Lang::Toml] {
+                let line = "é🦀";
+                let (toks, _) = tokenize(lang, line, state);
+                assert_valid_tokens(lang, state, line, &toks);
+            }
+        }
+    }
+
+    #[test]
+    fn all_languages_utf8_char_boundary_and_state_sweep() {
+        let raw_260 = format!("r{}\"x\"", "#".repeat(260));
+        let br_260 = format!("br{}\"x\"", "#".repeat(260));
+        let raw_255 = format!("r{}\"é\"{}", "#".repeat(255), "#".repeat(255));
+        let cases: Vec<&str> = vec![
+            "",
+            "é",
+            "🦀",
+            "$é",
+            "$🦀",
+            "$",
+            "$(é)",
+            "${é}",
+            "$aé",
+            "\\é",
+            "\\🦀",
+            "\\\\",
+            "\\",
+            "\\begin{é}",
+            "\\end{é}",
+            "'é'",
+            "'é",
+            "'\\é'",
+            "\"é\"",
+            "\"\\é\"",
+            "\"\\🦀\"",
+            "`é`",
+            "`\\é`",
+            "\"\"\"é\"\"\"",
+            "'''é'''",
+            "\"\"\"\\é\"\"\"",
+            &raw_260,
+            &br_260,
+            &raw_255,
+            "#é",
+            "%é",
+            "@é",
+            ":é",
+            "!é",
+            "?é",
+            "&é",
+            "*é",
+            "-é",
+            "+é",
+            ".é",
+            "~é",
+            "=é",
+            "//é",
+            "/*é*/",
+            "*/",
+            "<!--é-->",
+            "--é",
+            ";é",
+            "#[é]",
+            "#![é]",
+            "[é]",
+            "[[é]]",
+            "é: val",
+            "é = val",
+            "\"é\": \"é\"",
+            "'é': 'é'",
+            "GET /é HTTP/1.1",
+            "HTTP/1.1 200 é",
+            "X-é: \"é\" 123",
+            "**é**",
+            "__é__",
+            "[é](é)",
+            "<é>",
+            "</é>",
+            "<script>é</script>",
+            "<style>é</style>",
+            "\u{00a0}é",
+            "\u{3000}---",
+            "\t$é",
+            " $é",
+            "é\\",
+            "a\u{00a0}: é",
+            "@@ -1 +1 @@ é",
+        ];
+        let states = [
+            State::Normal,
+            State::Block(0),
+            State::Block(1),
+            State::Block(u8::MAX),
+            State::Str(b'"', Close::Quote),
+            State::Str(b'\'', Close::Triple),
+            State::Str(b'"', Close::Raw(0)),
+            State::Str(b'"', Close::Raw(u8::MAX)),
+            State::Str(0xC3, Close::Quote),
+            State::Tag(0),
+            State::Tag(b'"'),
+            State::Tag(0xC3),
+            State::Rule(0),
+            State::Rule(1),
+            State::Rule(u8::MAX),
+            State::Fence,
+            State::Long(0),
+            State::Long(u8::MAX),
+            State::Cont,
+            State::Embed(0, 0),
+            State::Embed(1, 0),
+            State::Embed(2, 0),
+            State::Embed(3, 0),
+        ];
+
+        for &lang in Lang::ALL {
+            for &line in &cases {
+                for &state in &states {
+                    let (toks, _) = tokenize(lang, line, state);
+                    assert_valid_tokens(lang, state, line, &toks);
+                }
+            }
+        }
+
+        // Deterministic pseudo-random UTF-8 soup across every language.
+        let frags = [
+            "é", "🦀", "日本", "\u{00a0}", "$", "\\", "\"", "'", "`", "#", "%", "@", ":", "!", "?",
+            "/", "*", "<", ">", "{", "}", "(", ")", "[", "]", "-", "=", "r", "br", "&", ";", "~",
+            "_", "\t", " ",
+        ];
+        let mut seed = 0x517C_C1B7_2722_0A95u64;
+        let mut next = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        let mut soup = Vec::with_capacity(64);
+        for _ in 0..64 {
+            let len = 1 + (next() as usize % 18);
+            let mut s = String::new();
+            for _ in 0..len {
+                s.push_str(frags[next() as usize % frags.len()]);
+            }
+            soup.push(s);
+        }
+        for &lang in Lang::ALL {
+            for line in &soup {
+                let (toks, _) = tokenize(lang, line, State::Normal);
+                assert_valid_tokens(lang, State::Normal, line, &toks);
+            }
+        }
     }
 }
