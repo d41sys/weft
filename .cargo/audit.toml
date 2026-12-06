@@ -1,0 +1,7 @@
+# Advisory allowlist matching `deny.toml` (`cargo audit`).
+
+[advisories]
+ignore = [
+    # rustybuzz is pinned for weft-text portable shaping pending harfrust migration
+    "RUSTSEC-2026-0206",
+]
