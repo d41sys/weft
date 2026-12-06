@@ -151,3 +151,28 @@ fn a_message_that_has_grown_since_a_block_was_built_still_copies_that_block_as_w
         Some("First block\n\nSecond block")
     );
 }
+
+#[test]
+fn copy_as_markdown_after_streaming_rule_or_display_math_matches_whole_parse() {
+    for (chunks, whole) in [
+        (&["Hello\n\n---\n\n", "World"][..], "Hello\n\n---\n\nWorld"),
+        (
+            &["Before\n$$x^2$$\n", "After"][..],
+            "Before\n$$x^2$$\nAfter",
+        ),
+        (&["Before $$x^2$$", " After"][..], "Before $$x^2$$ After"),
+    ] {
+        let mut md: Markdown<Page> = Markdown::new();
+        for chunk in chunks {
+            md.push_str(chunk);
+        }
+        let mut rt = Runtime::new(Page { md }, view, (600.0, 900.0), 1.0, false);
+        select_all(&mut rt);
+        assert!(rt.copy_selection_markdown());
+        assert_eq!(
+            rt.clipboard().as_deref(),
+            Some(all_markdown(whole).as_str()),
+            "{chunks:?}"
+        );
+    }
+}
