@@ -1,0 +1,44 @@
+# Oversight & 60fps page: PetalChart, RotationRuler, ApiHealthMonitor, TokenUsageChart,
+# NotificationStack, and interactive SectionPreview.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/oversight.weft
+
+press nav-oversight
+settle
+snapshot oversight-light
+
+# Focus petal, nudge rotation, ping endpoint, toggle model, expand stack, switch section & viewport
+press ov-petal-leg-2
+settle
+expect ov-note text = "Focused petal #2"
+
+press ov-ruler-nudge-2
+settle
+expect ov-note text = "Rotation angle: 0.0°"
+
+press ov-health-ping
+settle
+expect ov-note text contains "HTTP 200"
+
+press ov-tokens-mod-0
+settle
+expect ov-note text = "Active model series: 2"
+
+press ov-stack-tog
+settle
+expect ov-note text = "Notification stack expanded"
+
+press ov-preview-sec-EditorialSplit
+settle
+expect ov-note text = "Section: Editorial split"
+
+press ov-preview-vp-Tablet
+settle
+expect ov-note text = "Viewport: Tablet"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot oversight-dark
+dark off
+settle
