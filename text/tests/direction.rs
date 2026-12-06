@@ -250,6 +250,7 @@ fn caret_stops_ascend_across_ltr_word_in_rtl_paragraph() {
             .unwrap_or_else(|| panic!("missing stop for offset {offset} in {stops:?}"))
             .1
     };
+    let space = text.find(' ').unwrap();
     let h = text.find('h').unwrap();
     let i = text.find('i').unwrap();
     let end = text.len();
@@ -258,4 +259,9 @@ fn caret_stops_ascend_across_ltr_word_in_rtl_paragraph() {
         xh < xi && xi < xend,
         "expected strictly ascending caret stops for \"hi\" in RTL paragraph: h={xh}, i={xi}, end={xend}, stops={stops:?}"
     );
+    // Visual order from left to right: h(9), i(10), end(11), space(8), ם(6), ו(4), ל(2), ש(0).
+    assert_eq!(walk_right(&l, h), [h, i, end, space, 6, 4, 2, 0]);
+    assert_eq!(l.move_visual(end, false), Some(i));
+    assert_eq!(l.move_visual(i, false), Some(h));
+    assert_eq!(l.move_visual(h, false), None);
 }
