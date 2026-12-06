@@ -781,7 +781,7 @@ impl<S: 'static> Shared<S> {
             let item = cols
                 .item(cx, d, format!("{key}:h:{}", column.id), label)
                 .role(Role::ColumnHeader)
-                .focus_ring(Color::TRANSPARENT);
+                .focus_ring(c.focus_ring);
             let mut cell = row()
                 .key(format!("{key}:head-cell:{}", column.id))
                 .w(width)
@@ -1220,7 +1220,7 @@ impl<S: 'static> Table<S> {
         .radius(t.radii.medium)
         .scroll()
         .focusable()
-        .focus_ring(Color::TRANSPARENT)
+        .focus_ring(t.colors.focus_ring)
         .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| key_shared.key(s, a, ev));
         if self.multi {
             grid = grid.multiselectable();

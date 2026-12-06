@@ -187,7 +187,7 @@ impl<S: 'static> FileDropzone<S> {
                 zone = zone.on_press_with(move |s, a| cb(s, a));
             }
         }
-        let zone = pressable(t, zone, self.disabled).focus_ring(Color::TRANSPARENT);
+        let zone = pressable(t, zone, self.disabled);
 
         let mut root = col().key(self.key.clone()).w_full().gap(8.0).child(zone);
         if !self.files.is_empty() {
@@ -228,27 +228,24 @@ impl<S: 'static> FileDropzone<S> {
                     && let Some(ref on_remove) = self.on_remove
                 {
                     let f = Rc::clone(on_remove);
-                    header = header.child(
-                        pressable(
-                            t,
-                            el().key(format!("{}:rm:{i}", self.key))
-                                .role(Role::Button)
-                                .label(format!("Remove {}", file.name))
-                                .size(20.0, 20.0)
-                                .shrink(0.0)
-                                .center()
-                                .radius(10.0)
-                                .fill(Color::TRANSPARENT)
-                                .hover_fill(hover(t))
-                                .pressed_fill(held(t))
-                                .pressed_scale(0.90)
-                                .animate(snappy(t))
-                                .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
-                                .on_press_with(move |s, a| f(s, a, i)),
-                            false,
-                        )
-                        .focus_ring(Color::TRANSPARENT),
-                    );
+                    header = header.child(pressable(
+                        t,
+                        el().key(format!("{}:rm:{i}", self.key))
+                            .role(Role::Button)
+                            .label(format!("Remove {}", file.name))
+                            .size(20.0, 20.0)
+                            .shrink(0.0)
+                            .center()
+                            .radius(10.0)
+                            .fill(Color::TRANSPARENT)
+                            .hover_fill(hover(t))
+                            .pressed_fill(held(t))
+                            .pressed_scale(0.90)
+                            .animate(snappy(t))
+                            .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
+                            .on_press_with(move |s, a| f(s, a, i)),
+                        false,
+                    ));
                 }
 
                 let mut card = col()

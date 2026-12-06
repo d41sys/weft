@@ -2,9 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, MenuItem, Popup, Role, el, icon, menu, row, text,
-};
+use weft::{Act, Align, Builtin, Cx, El, Key, MenuItem, Popup, Role, el, icon, menu, row, text};
 
 use crate::button::{ButtonSize, ButtonVariant, skin};
 use crate::look::{Action, pressable, quick};
@@ -195,9 +193,9 @@ impl<S: 'static> SplitButton<S> {
             .radius(rad)
             .clip()
             .align(Align::Center)
-            .child(pressable(t, primary, self.disabled).focus_ring(Color::TRANSPARENT))
+            .child(pressable(t, primary, self.disabled))
             .child(sep)
-            .child(pressable(t, trigger, self.disabled).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, trigger, self.disabled));
 
         if let Some(line) = sk.border {
             group = group.border(1.0, if focused { c.accent } else { line });
