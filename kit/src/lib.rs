@@ -114,6 +114,7 @@ mod settings;
 mod shortcut;
 mod shortcut_recorder;
 mod showcase;
+mod showcase_blocks;
 mod sidebar;
 mod signature_pad;
 mod slider;
@@ -263,6 +264,11 @@ pub use shortcut::Shortcut;
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{
     AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
+};
+pub use showcase_blocks::{
+    CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FaqAccordion, FaqItem, FooterBlock,
+    FooterColumn, LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase,
+    Testimonial, TestimonialGrid, filter_directory,
 };
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use signature_pad::{SignatureModel, SignaturePad};

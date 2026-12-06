@@ -1,0 +1,31 @@
+# Showcase & CTA page: CtaBanner, LogoCloud, SplitShowcase, ResourceDirectory, SlideDeckPreview, TestimonialGrid, FaqAccordion, FooterBlock.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/showcase_blocks.weft
+
+press nav-showcase_blocks
+settle
+snapshot showcase_blocks-light
+
+# Step feature tour, filter directory, bookmark item, switch slide, open FAQ
+press sc-tour:step:1
+settle
+expect sc-note text = "Tour step 2"
+
+press sc-dir:cat:Motion
+settle
+expect sc-note text = "Category: Motion"
+
+press sc-deck:next
+settle
+expect sc-note text = "Slide 2"
+
+press sc-faq:q:themes
+settle
+expect sc-note text = "FAQ toggled: themes"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot showcase_blocks-dark
+dark off
+settle

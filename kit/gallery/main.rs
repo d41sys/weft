@@ -19,9 +19,9 @@ use weft::{
 use weft_kit::{
     AlignPos, ApiKeyEntry, AuthMode, BillingCycle, Check, ColorInputModel, ComboModel,
     CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CubicBezier, Currency,
-    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge, FindBarModel,
-    GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, KanbanCard, KanbanColumn,
-    KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter,
+    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem, Edge,
+    FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, KanbanCard,
+    KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter,
     NotificationItem, NumberFieldModel, NumberModel, QueryCombinator, QueryRule, RangeSliderModel,
     ReactionItem, RichFormat, SettingsTab, ShortcutChord, ShortcutRecorderModel, SidebarModel,
     SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel, TerminalLine,
@@ -53,13 +53,14 @@ pub(crate) enum Page {
     AppPatterns,
     DesktopPro,
     Templates,
+    ShowcaseBlocks,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 24] = [
+    pub(crate) const ALL: [Page; 25] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -81,6 +82,7 @@ impl Page {
         Page::AppPatterns,
         Page::DesktopPro,
         Page::Templates,
+        Page::ShowcaseBlocks,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -109,6 +111,7 @@ impl Page {
             Page::AppPatterns => "App patterns",
             Page::DesktopPro => "Desktop Pro",
             Page::Templates => "Pages & heroes",
+            Page::ShowcaseBlocks => "Showcase & CTA",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -140,6 +143,7 @@ impl Page {
             Page::AppPatterns => "app_patterns",
             Page::DesktopPro => "desktop_pro",
             Page::Templates => "templates",
+            Page::ShowcaseBlocks => "showcase_blocks",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -210,6 +214,9 @@ impl Page {
             }
             Page::Templates => {
                 "Composed full-page blocks and heroes: HeroSection, DashboardBlock, AuthCard, OnboardingBlock, AiWorkspaceBlock, and SettingsPageBlock."
+            }
+            Page::ShowcaseBlocks => {
+                "Curated conversion & editorial blocks: CtaBanner, LogoCloud, SplitShowcase, ResourceDirectory, SlideDeckPreview, TestimonialGrid, FaqAccordion, and FooterBlock."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -535,6 +542,14 @@ pub(crate) struct Kit {
     pub tpl_set_tab: SettingsTab,
     pub tpl_set_flags: [bool; 3],
     pub tpl_note: String,
+    // Showcase & CTA blocks
+    pub sc_cta_email: String,
+    pub sc_tour_step: usize,
+    pub sc_dir_cat: String,
+    pub sc_dir_items: Vec<DirectoryItem>,
+    pub sc_slide: usize,
+    pub sc_faq_open: Option<String>,
+    pub sc_note: String,
 }
 
 impl Kit {
@@ -932,6 +947,63 @@ impl Kit {
             tpl_set_tab: SettingsTab::General,
             tpl_set_flags: [true, true, false],
             tpl_note: String::new(),
+            sc_cta_email: "team@weft.dev".into(),
+            sc_tour_step: 0,
+            sc_dir_cat: "All".into(),
+            sc_dir_items: vec![
+                DirectoryItem::new(
+                    "d1",
+                    "Solar Linear Icons",
+                    "Icons",
+                    "72 built-in 1.5px vector strokes tuned for crisp Retina rendering.",
+                    Builtin::Blocks,
+                    Tone::Accent,
+                )
+                .saved(true),
+                DirectoryItem::new(
+                    "d2",
+                    "Motionin Springs",
+                    "Motion",
+                    "Interruptible critically-damped springs & slip transitions.",
+                    Builtin::Zap,
+                    Tone::Success,
+                ),
+                DirectoryItem::new(
+                    "d3",
+                    "Wonderlist Layouts",
+                    "Templates",
+                    "Hero, dashboard, auth, and onboarding compositions.",
+                    Builtin::Compass,
+                    Tone::Warning,
+                ),
+                DirectoryItem::new(
+                    "d4",
+                    "Scrolltide Stories",
+                    "Motion",
+                    "Scroll-linked storytelling stages and device mockups.",
+                    Builtin::Camera,
+                    Tone::Accent,
+                ),
+                DirectoryItem::new(
+                    "d5",
+                    "Modulify Sections",
+                    "Templates",
+                    "Modular CTA banners, pricing tables, and footer blocks.",
+                    Builtin::Globe,
+                    Tone::Success,
+                ),
+                DirectoryItem::new(
+                    "d6",
+                    "NeatIcons Pack",
+                    "Icons",
+                    "Multi-style UI glyphs with instant search & token tinting.",
+                    Builtin::KeyRound,
+                    Tone::Warning,
+                ),
+            ],
+            sc_slide: 0,
+            sc_faq_open: Some("native".into()),
+            sc_note: String::new(),
         }
     }
 
@@ -1398,6 +1470,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::AppPatterns => pages::app_patterns(s, cx),
         Page::DesktopPro => pages::desktop_pro(s, cx),
         Page::Templates => pages::templates(s, cx),
+        Page::ShowcaseBlocks => pages::showcase_blocks(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
