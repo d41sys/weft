@@ -197,3 +197,112 @@ fn a_picture_that_cannot_be_read_is_its_description_as_text() {
         texts(&tree)
     );
 }
+
+#[test]
+fn a_linked_picture_is_keyboard_focusable_shows_pointer_and_focus_ring_and_activates_on_enter_and_space()
+ {
+    use weft::{Cursor, KeyEvent};
+    use weft_gfx::Cmd;
+
+    let (doc, _, _) = allowing("[![a cat](img/cat.png)](https://example.org/page)");
+    let mut rt = runtime(doc, 300.0);
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+
+    let tree = rt.tree();
+    let imgs = by_role(&tree, "image");
+    assert_eq!(imgs.len(), 1);
+    assert_eq!(imgs[0]["focusable"], true);
+    let (x, y, w, h) = bounds(imgs[0]);
+
+    // Pointer affordance over the linked image.
+    rt.pointer_move(x + w / 2.0, y + h / 2.0);
+    assert_eq!(rt.cursor(), Cursor::Pointer);
+
+    // Keyboard Tab focuses the linked image and paints the theme focus ring.
+    assert!(rt.key_down(&KeyEvent::new("Tab")));
+    assert_eq!(
+        rt.focused().map(|k| k.to_string()).as_deref(),
+        Some("md/b1")
+    );
+    let ring = rt.theme().colors.focus_ring;
+    assert!(
+        rt.frame()
+            .cmds
+            .iter()
+            .any(|c| matches!(c, Cmd::Border { colors, .. } if colors.top == ring)),
+        "expected focus ring border with theme focus_ring color"
+    );
+
+    // Enter and Space both activate on_link.
+    assert!(rt.key_down(&KeyEvent::new("Enter")));
+    assert!(rt.key_down(&KeyEvent::new("Space")));
+    assert_eq!(
+        rt.state().followed,
+        ["https://example.org/page", "https://example.org/page"]
+    );
+
+    // An unlinked image is not focusable and keeps the default cursor.
+    let (plain, _, _) = allowing("![a cat](img/cat.png)");
+    let mut plain_rt = runtime(plain, 300.0);
+    assert!(plain_rt.wait_for_pictures(Duration::from_secs(10)));
+    let plain_tree = plain_rt.tree();
+    let plain_img = by_role(&plain_tree, "image")[0];
+    assert!(plain_img.get("focusable").is_none());
+    let (px, py, pw, ph) = bounds(plain_img);
+    plain_rt.pointer_move(px + pw / 2.0, py + ph / 2.0);
+    assert_eq!(plain_rt.cursor(), Cursor::Default);
+    assert!(!plain_rt.key_down(&KeyEvent::new("Tab")));
+    assert_eq!(plain_rt.focused(), None);
+}
+
+#[test]
+fn whitespace_only_alt_text_falls_back_to_localized_image_label() {
+    let (doc, _, _) = allowing("![   ](img/a.png)");
+    let mut rt = runtime(doc, 300.0);
+    let tree = rt.tree();
+    assert_eq!(by_role(&tree, "image")[0]["label"], "Image");
+
+    rt.set_a11y_active(true);
+    let update = rt.a11y_update().expect("the whole tree");
+    let named: Vec<_> = update
+        .nodes
+        .iter()
+        .filter(|(_, n)| n.role() == accesskit::Role::Image)
+        .map(|(_, n)| n.label().map(str::to_string))
+        .collect();
+    assert_eq!(named, [Some("Image".to_string())]);
+
+    let (padded, _, _) = allowing("![  a cat  ](img/cat.png)");
+    let mut padded_rt = runtime(padded, 300.0);
+    let padded_tree = padded_rt.tree();
+    assert_eq!(by_role(&padded_tree, "image")[0]["label"], "a cat");
+}
+
+#[test]
+fn non_finite_or_non_positive_image_max_height_keeps_finite_non_negative_layout() {
+    for bad in [-10.0_f32, 0.0, f32::NAN, f32::NEG_INFINITY, f32::INFINITY] {
+        let pic = Picture::from_bytes(png());
+        let mut md: Markdown<Doc> = markdown()
+            .on_image(move |_| Some(pic.clone()))
+            .image_max_height(bad);
+        md.set("![a](img/a.png)");
+        let mut rt = runtime(Doc::new(md), 300.0);
+
+        // Loading stand-in before decode.
+        let loading_tree = rt.tree();
+        let (_, _, lw, lh) = bounds(by_role(&loading_tree, "image")[0]);
+        assert!(
+            lw.is_finite() && lh.is_finite() && lw > 0.0 && lh > 0.0,
+            "loading bounds invalid for image_max_height({bad}): {lw} x {lh}"
+        );
+
+        // Decoded picture bounds.
+        assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+        let ready_tree = rt.tree();
+        let (_, _, rw, rh) = bounds(by_role(&ready_tree, "image")[0]);
+        assert!(
+            rw.is_finite() && rh.is_finite() && rw == 40.0 && rh == 20.0,
+            "ready bounds invalid for image_max_height({bad}): {rw} x {rh}"
+        );
+    }
+}

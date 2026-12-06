@@ -61,6 +61,13 @@ fn app_supplied_favicon_is_drawn_and_preview_is_optional() {
     let tree = rt.tree();
     assert!(find(&tree, "md/b1/link-0").is_some());
     assert!(find(&tree, "md/b1/link-1").is_some());
+    assert!(find(&tree, "md/b1/link-2").is_none());
+    let links = by_role(&tree, "link");
+    assert_eq!(links.len(), 2, "favicon merges into one link: {tree}");
+    assert_eq!(links[0]["key"], "md/b1/link-0");
+    assert_eq!(links[0]["url"], "/a");
+    assert_eq!(links[1]["key"], "md/b1/link-1");
+    assert_eq!(links[1]["url"], "/b");
     let theme = Theme::light();
     let cx = Cx::new(&theme, (500.0, 500.0), 1.0, false);
     let hover = LinkHover {
@@ -80,5 +87,68 @@ fn app_supplied_favicon_is_drawn_and_preview_is_optional() {
                 })
             )
             .is_none()
+    );
+}
+
+#[test]
+fn favicon_link_is_a_single_tab_stop_and_keeps_following_link_indices() {
+    use weft::{KeyEvent, Picture, RgbaImage};
+    use weft_gfx::encode_png;
+    use weft_md::Markdown;
+
+    let png = encode_png(&RgbaImage {
+        width: 16,
+        height: 16,
+        data: [200, 80, 40, 255].repeat(16 * 16),
+        space: Default::default(),
+    });
+    let picture = Picture::from_bytes(png);
+    let mut md: Markdown<Doc> =
+        markdown().on_favicon(move |url| (url == "/a").then(|| picture.clone()));
+    md.set("[A](/a) and [B](/b)");
+    let mut rt = runtime(Doc::new(md), 500.0);
+    assert!(rt.wait_for_pictures(std::time::Duration::from_secs(10)));
+
+    let tree = rt.tree();
+    let links = by_role(&tree, "link");
+    assert_eq!(links.len(), 2, "{tree}");
+    assert_eq!(links[0]["key"], "md/b1/link-0");
+    assert_eq!(links[0]["url"], "/a");
+    assert_eq!(links[1]["key"], "md/b1/link-1");
+    assert_eq!(links[1]["url"], "/b");
+
+    assert!(rt.key_down(&KeyEvent::new("Tab")));
+    assert_eq!(
+        rt.focused().map(|k| k.to_string()).as_deref(),
+        Some("md/b1/link-0")
+    );
+    assert!(rt.key_down(&KeyEvent::new("Enter")));
+
+    assert!(rt.key_down(&KeyEvent::new("Tab")));
+    assert_eq!(
+        rt.focused().map(|k| k.to_string()).as_deref(),
+        Some("md/b1/link-1")
+    );
+    assert!(rt.key_down(&KeyEvent::new("Enter")));
+
+    assert_eq!(rt.state().followed, ["/a", "/b"]);
+}
+
+#[test]
+fn inline_code_clamps_tiny_font_size_to_at_least_one_px() {
+    use weft::Theme;
+
+    let mut rt = from_text("Use `x` here.", 400.0);
+    let mut t = Theme::light();
+    t.text.md.size = 0.5;
+    t.text.md.line = 2.0;
+    rt.set_theme(t);
+
+    let tree = rt.tree();
+    let para = find(&tree, "md/b1").expect("paragraph");
+    let (x, y, w, h) = bounds(para);
+    assert!(
+        x.is_finite() && y.is_finite() && w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0,
+        "non-finite or empty layout for tiny inline code: ({x}, {y}, {w}, {h})"
     );
 }
