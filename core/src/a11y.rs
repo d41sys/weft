@@ -837,7 +837,6 @@ impl Track {
         out: &mut Vec<(Live, String)>,
     ) {
         self.live = live;
-        self.said.truncate(blocks.len());
         self.pending = false;
         for (i, b) in blocks.iter().enumerate() {
             let heard = self.said.get(i).cloned();
@@ -850,14 +849,20 @@ impl Track {
                 } else {
                     told(heard.as_deref().unwrap_or(""), b)
                 };
-                self.said.truncate(i);
-                self.said.push(b.clone());
+                if i < self.said.len() {
+                    self.said[i] = b.clone();
+                } else {
+                    self.said.push(b.clone());
+                }
                 if !text.is_empty() {
                     out.push((live, text));
                 }
             } else {
                 self.pending = true;
             }
+        }
+        if blocks.len() < self.said.len() {
+            self.said.truncate(blocks.len());
         }
         let last = blocks.last().cloned().unwrap_or_default();
         if last != self.last {
@@ -876,8 +881,11 @@ impl Track {
         let Some(b) = self.blocks.last() else { return };
         let i = self.blocks.len() - 1;
         let text = told(self.said.get(i).map_or("", String::as_str), b);
-        self.said.truncate(i);
-        self.said.push(b.clone());
+        if i < self.said.len() {
+            self.said[i] = b.clone();
+        } else {
+            self.said.push(b.clone());
+        }
         if !text.is_empty() {
             out.push((self.live, text));
         }
@@ -1071,14 +1079,14 @@ pub(crate) fn dump(
         }
         if let Some(p) = node.position_in_set() {
             // Counted from 1, as it is spoken.
-            o.insert("position".into(), json!(p + 1));
+            o.insert("position".into(), json!(p.saturating_add(1)));
         }
         // Places in a grid are counted from 1 too.
         if let Some(n) = node.row_index() {
-            o.insert("row_index".into(), json!(n + 1));
+            o.insert("row_index".into(), json!(n.saturating_add(1)));
         }
         if let Some(n) = node.column_index() {
-            o.insert("column_index".into(), json!(n + 1));
+            o.insert("column_index".into(), json!(n.saturating_add(1)));
         }
         if let Some(n) = node.row_count() {
             o.insert("row_count".into(), json!(n));
@@ -1240,5 +1248,75 @@ pub(crate) fn check(
         Err(format!(
             "expected {key}.{field} {op} {want:?}, but it is {actual}"
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn track_observe_updates_leading_block_without_reannouncing_trailing_blocks() {
+        let mut track = Track::new(
+            vec!["alpha".into(), "beta".into(), "gamma".into()],
+            Live::Polite,
+            0.0,
+        );
+        let mut out = Vec::new();
+        track.observe(
+            vec!["ALPHA".into(), "beta".into(), "gamma".into()],
+            Live::Polite,
+            0.1,
+            &mut out,
+        );
+        assert_eq!(out, [(Live::Polite, "ALPHA".to_string())]);
+        assert!(track.due(0.1).is_none());
+
+        track.tick(10.0, &mut out);
+        assert_eq!(out, [(Live::Polite, "ALPHA".to_string())]);
+
+        // Shrinking truncates `said` after the loop so re-adding a trailing block announces it.
+        out.clear();
+        track.observe(
+            vec!["ALPHA".into(), "beta".into()],
+            Live::Polite,
+            11.0,
+            &mut out,
+        );
+        assert!(out.is_empty());
+        track.observe(
+            vec!["ALPHA".into(), "beta".into(), "gamma".into()],
+            Live::Polite,
+            12.0,
+            &mut out,
+        );
+        assert!(out.is_empty());
+        track.tick(12.0 + QUIET + 0.1, &mut out);
+        assert_eq!(out, [(Live::Polite, "gamma".to_string())]);
+    }
+
+    #[test]
+    fn dump_saturates_usize_max_indices() {
+        let child_id = NodeId(42);
+        let mut root = Node::new(Role::Window);
+        root.set_children(vec![child_id]);
+
+        let mut cell = Node::new(Role::Cell);
+        cell.set_position_in_set(usize::MAX);
+        cell.set_row_index(usize::MAX);
+        cell.set_column_index(usize::MAX);
+
+        let mut sent = HashMap::new();
+        sent.insert(ROOT, root);
+        sent.insert(child_id, cell);
+
+        let mut keys = HashMap::new();
+        keys.insert(child_id, "extreme".to_string());
+
+        let tree = dump(&sent, &keys, ROOT, 1.0);
+        let dumped = &tree["children"][0];
+        assert_eq!(dumped["position"], json!(usize::MAX));
+        assert_eq!(dumped["row_index"], json!(usize::MAX));
+        assert_eq!(dumped["column_index"], json!(usize::MAX));
     }
 }

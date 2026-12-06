@@ -415,7 +415,11 @@ impl<'a> Cx<'a> {
     /// what is drawn from it moves `1 / period` times a second and not at the display's rate
     /// (a spinner of eight spokes that is lit in turn). Under a script, `tick` moves it.
     pub fn phase(&self, period: f32) -> u64 {
-        let period = period.max(0.001);
+        const MAX_PHASE_PERIOD: f32 = 86_400.0;
+        if !period.is_finite() {
+            return 0;
+        }
+        let period = period.clamp(0.001, MAX_PHASE_PERIOD);
         let step = (self.clock / f64::from(period)).floor().max(0.0) as u64;
         let mut asked = self.phased.borrow_mut();
         if !asked.iter().any(|(p, _)| *p == period) {
@@ -735,5 +739,34 @@ impl<'a> Cx<'a> {
     /// What the view asked about the focus, and was told.
     pub(crate) fn take_asked(&self) -> Vec<Ask> {
         std::mem::take(&mut *self.asked.borrow_mut())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn phase_ignores_non_finite_periods_and_clamps_finite_extremes() {
+        let theme = Theme::light();
+        let cx = Cx::new(&theme, (100.0, 100.0), 1.0, false).with_clock(1.0);
+
+        assert_eq!(cx.phase(f32::NAN), 0);
+        assert_eq!(cx.phase(f32::INFINITY), 0);
+        assert_eq!(cx.phase(f32::NEG_INFINITY), 0);
+        assert!(
+            cx.take_phased().is_empty(),
+            "non-finite periods must not schedule wakes"
+        );
+
+        assert_eq!(cx.phase(f32::MAX), 0);
+        let extreme = cx.take_phased();
+        assert_eq!(extreme, [(86_400.0, 0)]);
+        let _ = std::time::Duration::from_secs_f32(extreme[0].0);
+
+        let expected_min = (1.0 / f64::from(0.001_f32)).floor() as u64;
+        assert_eq!(cx.phase(0.0), expected_min);
+        assert_eq!(cx.phase(-1.0), expected_min);
+        assert_eq!(cx.take_phased(), [(0.001, expected_min)]);
     }
 }
