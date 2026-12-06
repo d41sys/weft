@@ -32,6 +32,7 @@ mod alignment_matrix;
 mod angle_slider;
 mod app_patterns;
 mod badge;
+mod beui;
 mod breadcrumb;
 mod button;
 mod chart;
@@ -166,6 +167,11 @@ pub use app_patterns::{
     ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
 };
 pub use badge::{Avatar, Badge};
+pub use beui::{
+    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
+    MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
+    wave_track_points,
+};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};

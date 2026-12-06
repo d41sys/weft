@@ -19,14 +19,14 @@ use weft::{
 use weft_kit::{
     AlignPos, ApiKeyEntry, AuthMode, BillingCycle, Check, ColorInputModel, ComboModel,
     CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CubicBezier, Currency,
-    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem, Edge,
-    FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, IslandState,
-    KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel,
-    NotifFilter, NotificationItem, NumberFieldModel, NumberModel, QueryCombinator, QueryRule,
-    RangeSliderModel, ReactionItem, RichFormat, SettingsTab, ShaderPreset, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch,
-    SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone,
-    ToolStatus, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
+    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem,
+    DownloadState, Edge, FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel,
+    InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel,
+    MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel,
+    QueryCombinator, QueryRule, RangeSliderModel, ReactionItem, RichFormat, SettingsTab,
+    ShaderPreset, ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel,
+    SplitModel, Swatch, SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast,
+    Toasts, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -56,13 +56,14 @@ pub(crate) enum Page {
     ShowcaseBlocks,
     Kinetic,
     Shaders,
+    BeUi,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 27] = [
+    pub(crate) const ALL: [Page; 28] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -87,6 +88,7 @@ impl Page {
         Page::ShowcaseBlocks,
         Page::Kinetic,
         Page::Shaders,
+        Page::BeUi,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -118,6 +120,7 @@ impl Page {
             Page::ShowcaseBlocks => "Showcase & CTA",
             Page::Kinetic => "Kinetic & Agents",
             Page::Shaders => "Shaders",
+            Page::BeUi => "Tactile & beUI",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -152,6 +155,7 @@ impl Page {
             Page::ShowcaseBlocks => "showcase_blocks",
             Page::Kinetic => "kinetic",
             Page::Shaders => "shaders",
+            Page::BeUi => "beui",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -231,6 +235,9 @@ impl Page {
             }
             Page::Shaders => {
                 "Scrolltide-inspired GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
+            }
+            Page::BeUi => {
+                "Tactile micro-interactions inspired by beui.dev: BloomMenu, CardFolder, WheelPicker, WaveSlider, DownloadButton, HoldToConfirm, RankingChart, and MicroActionBar."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -578,6 +585,18 @@ pub(crate) struct Kit {
     pub sh_playing: bool,
     pub sh_copied: bool,
     pub sh_note: String,
+    // Tactile & beUI
+    pub be_bloom_open: bool,
+    pub be_folder_open: bool,
+    pub be_wheel_idx: usize,
+    pub be_wave_val: f32,
+    pub be_dl_state: DownloadState,
+    pub be_hold_prog: f32,
+    pub be_likes: u32,
+    pub be_liked: bool,
+    pub be_saved: bool,
+    pub be_shared: bool,
+    pub be_note: String,
 }
 
 impl Kit {
@@ -1044,6 +1063,17 @@ impl Kit {
             sh_playing: false,
             sh_copied: false,
             sh_note: String::new(),
+            be_bloom_open: false,
+            be_folder_open: false,
+            be_wheel_idx: 2,
+            be_wave_val: 0.65,
+            be_dl_state: DownloadState::Idle,
+            be_hold_prog: 0.34,
+            be_likes: 128,
+            be_liked: false,
+            be_saved: true,
+            be_shared: false,
+            be_note: String::new(),
         }
     }
 
@@ -1513,6 +1543,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::ShowcaseBlocks => pages::showcase_blocks(s, cx),
         Page::Kinetic => pages::kinetic(s, cx),
         Page::Shaders => pages::shaders(s, cx),
+        Page::BeUi => pages::beui(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
