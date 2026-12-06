@@ -28,10 +28,15 @@ struct FO {
 }
 
 fn load_src(ix: vec2<i32>, valid: vec2<i32>, edge_clamp: bool) -> vec4<f32> {
-    if edge_clamp {
-        return textureLoad(src, clamp(ix, vec2<i32>(0), valid - vec2<i32>(1)), 0);
+    let bound = min(valid, vec2<i32>(textureDimensions(src)));
+    if bound.x <= 0 || bound.y <= 0 {
+        return vec4<f32>(0.0);
     }
-    if ix.x < 0 || ix.y < 0 || ix.x >= valid.x || ix.y >= valid.y {
+    if edge_clamp {
+        let hi = max(bound - vec2<i32>(1), vec2<i32>(0));
+        return textureLoad(src, clamp(ix, vec2<i32>(0), hi), 0);
+    }
+    if ix.x < 0 || ix.y < 0 || ix.x >= bound.x || ix.y >= bound.y {
         return vec4<f32>(0.0);
     }
     return textureLoad(src, ix, 0);
@@ -44,6 +49,9 @@ fn load_src(ix: vec2<i32>, valid: vec2<i32>, edge_clamp: bool) -> vec4<f32> {
     let sigma = in.b.x;
     let dir = vec2<i32>(i32(in.b.y), i32(in.b.z));
     let clampm = in.b.w > 0.5;
+    if !(sigma > 0.0001) {
+        return load_src(d - off, valid, clampm);
+    }
     let r = i32(ceil(3.0 * sigma));
     var acc = vec4<f32>(0.0);
     var wsum = 0.0;

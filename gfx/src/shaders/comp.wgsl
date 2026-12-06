@@ -57,7 +57,9 @@ struct CO {
 }
 
 fn shade(in: CO) -> vec4<f32> {
-    let uv = clamp(in.q, vec2<f32>(0.5), in.region - vec2<f32>(0.5)) / in.tex.xy;
+    let lo = min(vec2<f32>(0.5), max(in.region * 0.5, vec2<f32>(0.0)));
+    let hi = max(in.region - vec2<f32>(0.5), lo);
+    let uv = clamp(in.q, lo, hi) / max(in.tex.xy, vec2<f32>(1.0));
     var c = textureSampleLevel(src, samp, uv, 0.0);
     if (in.mt.y & 1u) != 0u {
         let a = c.a;
@@ -95,7 +97,13 @@ fn blend_fn(mode: u32, cb: vec3<f32>, cs: vec3<f32>) -> vec3<f32> {
 // destination gives Cr = (1 - ab) Cs + ab B(Cb, Cs) with alpha sa + ab (1 - sa).
 @fragment fn fs_adv(in: CO) -> @location(0) vec4<f32> {
     let s = shade(in);
-    let d = textureLoad(dstc, vec2<i32>(in.pos.xy) - vec2<i32>(bitcast<i32>(in.mt.z), bitcast<i32>(in.mt.w)), 0);
+    let dst_dims = vec2<i32>(textureDimensions(dstc));
+    var d = vec4<f32>(0.0);
+    if dst_dims.x > 0 && dst_dims.y > 0 {
+        let dc = vec2<i32>(in.pos.xy) - vec2<i32>(bitcast<i32>(in.mt.z), bitcast<i32>(in.mt.w));
+        let hi = max(dst_dims - vec2<i32>(1), vec2<i32>(0));
+        d = textureLoad(dstc, clamp(dc, vec2<i32>(0), hi), 0);
+    }
     let sa = s.a;
     let ba = d.a;
     let cs = select(vec3<f32>(0.0), s.rgb / sa, sa > 0.0);
