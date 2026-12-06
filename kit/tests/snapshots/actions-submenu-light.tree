@@ -51,12 +51,14 @@ generic @0,0,1100,1120
     text @33,679,102.25,16 t="Showcase & CTA"
    listitem #nav-kinetic @21,702,182,26 lb="Kinetic & Agents" tab
     text @33,707,100.05,16 t="Kinetic & Agents"
-   listitem #nav-chat @21,730,182,26 lb="Chat" tab
-    text @33,735,28.55,16 t="Chat"
-   listitem #nav-media @21,758,182,26 lb="Video and sound" tab
-    text @33,763,101.62,16 t="Video and sound"
-   listitem #nav-data @21,786,182,26 lb="Data" tab
-    text @33,791,28.21,16 t="Data"
+   listitem #nav-shaders @21,730,182,26 lb="Shaders" tab
+    text @33,735,49.61,16 t="Shaders"
+   listitem #nav-chat @21,758,182,26 lb="Chat" tab
+    text @33,763,28.55,16 t="Chat"
+   listitem #nav-media @21,786,182,26 lb="Video and sound" tab
+    text @33,791,101.62,16 t="Video and sound"
+   listitem #nav-data @21,814,182,26 lb="Data" tab
+    text @33,819,28.21,16 t="Data"
   generic @21,886,182,1
   generic @21,893,182,206
    generic @25,897,174,45

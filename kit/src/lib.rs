@@ -112,6 +112,7 @@ mod segmented;
 mod select;
 mod selection;
 mod settings;
+mod shaders;
 mod shortcut;
 mod shortcut_recorder;
 mod showcase;
@@ -266,6 +267,10 @@ pub use segmented::Segmented;
 pub use select::Select;
 pub use selection::Selection;
 pub use settings::{Callout, SettingsCard, SettingsRow, Swatch, SwatchPicker};
+pub use shaders::{
+    ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
+    shader_snippet,
+};
 pub use shortcut::Shortcut;
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{

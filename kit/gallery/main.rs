@@ -23,10 +23,10 @@ use weft_kit::{
     FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, IslandState,
     KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel,
     NotifFilter, NotificationItem, NumberFieldModel, NumberModel, QueryCombinator, QueryRule,
-    RangeSliderModel, ReactionItem, RichFormat, SettingsTab, ShortcutChord, ShortcutRecorderModel,
-    SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
-    TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel,
-    TransferModel, UploadFile, ZoomPanModel,
+    RangeSliderModel, ReactionItem, RichFormat, SettingsTab, ShaderPreset, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch,
+    SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone,
+    ToolStatus, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -55,13 +55,14 @@ pub(crate) enum Page {
     Templates,
     ShowcaseBlocks,
     Kinetic,
+    Shaders,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 26] = [
+    pub(crate) const ALL: [Page; 27] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -85,6 +86,7 @@ impl Page {
         Page::Templates,
         Page::ShowcaseBlocks,
         Page::Kinetic,
+        Page::Shaders,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -115,6 +117,7 @@ impl Page {
             Page::Templates => "Pages & heroes",
             Page::ShowcaseBlocks => "Showcase & CTA",
             Page::Kinetic => "Kinetic & Agents",
+            Page::Shaders => "Shaders",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -148,6 +151,7 @@ impl Page {
             Page::Templates => "templates",
             Page::ShowcaseBlocks => "showcase_blocks",
             Page::Kinetic => "kinetic",
+            Page::Shaders => "shaders",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -224,6 +228,9 @@ impl Page {
             }
             Page::Kinetic => {
                 "Kinetic, motion-first & agent visualization UI: DynamicIsland, AnimatedBeam, AgentFleet, CostWaterfall, GuardrailFunnel, BorderBeamCard, MorphingTabs, and InteractiveGrid."
+            }
+            Page::Shaders => {
+                "Scrolltide-inspired GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -563,6 +570,14 @@ pub(crate) struct Kit {
     pub kin_tab: usize,
     pub kin_grid_cell: Option<usize>,
     pub kin_note: String,
+    // Shaders studio
+    pub sh_preset: ShaderPreset,
+    pub sh_phase: f32,
+    pub sh_intensity: f32,
+    pub sh_frost: bool,
+    pub sh_playing: bool,
+    pub sh_copied: bool,
+    pub sh_note: String,
 }
 
 impl Kit {
@@ -1022,6 +1037,13 @@ impl Kit {
             kin_tab: 0,
             kin_grid_cell: Some(14),
             kin_note: String::new(),
+            sh_preset: ShaderPreset::Borealis,
+            sh_phase: 0.28,
+            sh_intensity: 1.0,
+            sh_frost: false,
+            sh_playing: false,
+            sh_copied: false,
+            sh_note: String::new(),
         }
     }
 
@@ -1490,6 +1512,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Templates => pages::templates(s, cx),
         Page::ShowcaseBlocks => pages::showcase_blocks(s, cx),
         Page::Kinetic => pages::kinetic(s, cx),
+        Page::Shaders => pages::shaders(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
