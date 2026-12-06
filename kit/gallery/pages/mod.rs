@@ -3,6 +3,7 @@
 mod actions;
 mod ai_spatial;
 mod app_patterns;
+mod beui;
 mod blocks;
 mod chat;
 mod controls;
@@ -31,6 +32,7 @@ mod workspace;
 pub use actions::{actions, files};
 pub use ai_spatial::ai_spatial;
 pub use app_patterns::app_patterns;
+pub use beui::beui;
 pub use blocks::{blocks, blocks_overlays};
 pub use chat::{Msg, chat, conversation, open_find};
 pub use controls::controls;

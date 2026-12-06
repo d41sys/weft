@@ -60,6 +60,7 @@ scripts!(
     showcase_blocks,
     kinetic,
     shaders,
+    beui,
     chat,
     media,
     data
