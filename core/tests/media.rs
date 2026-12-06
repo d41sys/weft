@@ -545,3 +545,32 @@ fn the_poster_is_drawn_until_the_first_frame_and_then_the_video() {
     assert_ne!(after[0].1.stream, 0);
     assert_eq!((after[0].1.width, after[0].1.height), (64, 36));
 }
+
+#[test]
+fn video_with_nan_volume_settles_to_idle_with_finite_volume() {
+    let mut rt = Runtime::new(
+        App {
+            clip: Video::from_bytes(vec![0; 4], "mp4").volume(f32::NAN),
+            sound: Sound::from_bytes(vec![0; 4], "wav"),
+            show: true,
+            captions: false,
+            size: None,
+            heard: Vec::new(),
+            recording: None,
+            poster: None,
+        },
+        view,
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    run(&mut rt, 1.5);
+    let clip = rt.update(|s, _| s.clip.clone());
+    let st = rt.video_state(&clip).expect("opened");
+    assert_eq!(st.volume, 1.0);
+    assert!(st.progress().is_finite());
+    // Must reach 0 Hz idle rather than looping forever on NaN != NaN state diffs.
+    run(&mut rt, 1.5);
+    assert!(!rt.is_animating());
+}
