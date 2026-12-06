@@ -131,7 +131,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Patterns & ops"
    text @232,54,848,32 t="GPU Gauge & Sparkline telemetry, live StatusDot, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
-  generic @232,102,848,778 sc=0,0,0,404.68
+  generic @232,102,848,778 sc=0,0,0,406.68
    generic @232,102,848,315.68
     generic @232,102,416,315.68
      generic @249,119,382,46
@@ -273,8 +273,8 @@ generic @0,0,1100,900
          text @710.04,310,216.98,16 t="cargo run --bin kit-gallery"
        button #pat-snip-2:copy @1026,290,28,28 lb="Copy command" tab
         image @1033.5,297.5,13,13 deco
-   generic @232,433.68,848,420
-    generic @232,433.68,416,420
+   generic @232,433.68,848,422
+    generic @232,433.68,416,422
      generic @249,450.68,382,46
       heading @249,450.68,382,18 t="ActionBar & Popconfirm"
       text @249,470.68,382,26 t="Contextual bulk-selection command bar and lightweight inline confirmation popover."
@@ -308,199 +308,200 @@ generic @0,0,1100,900
        button #pat-pop-trigger @527.21,619.68,90.79,32 lb="Revoke" tab
         image @540.21,628.68,14,14 deco
         text @560.21,627.68,44.79,16 t="Revoke"
-    generic @664,433.68,416,420
+    generic @664,433.68,416,422
      generic @681,450.68,382,46
       heading @681,450.68,382,18 t="DateRangePicker"
       text @681,470.68,382,26 t="Two-click Gregorian range selection with continuous span tint and quick presets."
-     group #pat-range @681,508.68,382,328 lb="Date range picker"
+     group #pat-range @681,508.68,382,330 lb="Date range picker"
       generic @694,521.68,356,34
        image @705,532.18,13,13 deco
        text @724,532.18,280.6,13 t="2026-12-07  →  2026-12-18"
        generic @1010.6,528.68,32.4,20
         text @1016.6,532.18,20.4,13 t="12d"
-      generic @694,563.68,356,26
-       button #pat-range:prev @694,563.68,26,26 lb="Previous month" tab
-        image @700.5,570.18,13,13 deco
-       generic @720,568.68,304,16
-        text @821.12,568.68,101.76,16 t="December 2026"
-       button #pat-range:next @1024,563.68,26,26 lb="Next month" tab
-        image @1030.5,570.18,13,13 deco
-      generic @694,597.68,356,24
-       generic @694,597.68,50.86,24
-        text @712.49,603.18,13.89,13 t="Su"
-       generic @744.86,597.68,50.86,24
-        text @762.04,603.18,16.49,13 t="Mo"
-       generic @795.71,597.68,50.86,24
-        text @814.6,603.18,13.08,13 t="Tu"
-       generic @846.57,597.68,50.86,24
-        text @863.62,603.18,16.77,13 t="We"
-       generic @897.43,597.68,50.86,24
-        text @915.93,603.18,13.86,13 t="Th"
-       generic @948.29,597.68,50.86,24
-        text @968.25,603.18,10.93,13 t="Fr"
-       generic @999.14,597.68,50.86,24
-        text @1017.83,603.18,13.48,13 t="Sa"
-      generic @694,629.68,356,158
-       generic @694,629.68,356,30
-        button #pat-range:d:2026-11-29 @694,629.68,50.57,30 lb="2026-11-29" tab
-         text @712.4,638.18,13.77,13 t="29"
-        button #pat-range:d:2026-11-30 @744.57,629.68,50.57,30 lb="2026-11-30" tab
-         text @762.88,638.18,13.95,13 t="30"
-        button #pat-range:d:2026-12-01 @795.14,629.68,50.57,30 lb="2026-12-01" tab
-         text @817.85,638.18,5.17,13 t="1"
-        button #pat-range:d:2026-12-02 @845.71,629.68,50.57,30 lb="2026-12-02" tab
-         text @867.65,638.18,6.7,13 t="2"
-        button #pat-range:d:2026-12-03 @896.29,629.68,50.57,30 lb="2026-12-03" tab
-         text @918.09,638.18,6.96,13 t="3"
-        button #pat-range:d:2026-12-04 @946.86,629.68,50.57,30 lb="2026-12-04" tab
-         text @968.57,638.18,7.14,13 t="4"
-        button #pat-range:d:2026-12-05 @997.43,629.68,52.57,30 lb="2026-12-05" tab
-         text @1020.12,638.18,7.18,13 t="5"
-       generic @694,661.68,356,30
-        button #pat-range:d:2026-12-06 @694,661.68,50.86,30 lb="2026-12-06" tab
-         text @715.89,670.18,7.07,13 t="6"
-        button #pat-range:d:2026-12-07 @744.86,661.68,50.86,30 lb="2026-12-07" tab
-         text @767,670.18,6.57,13 t="7"
-        button #pat-range:d:2026-12-08 @795.71,661.68,50.86,30 lb="2026-12-08" tab
-         text @817.6,670.18,7.09,13 t="8"
-        button #pat-range:d:2026-12-09 @846.57,661.68,50.86,30 lb="2026-12-09" tab
-         text @868.47,670.18,7.07,13 t="9"
-        button #pat-range:d:2026-12-10 @897.43,661.68,50.86,30 lb="2026-12-10" tab
-         text @916.78,670.18,12.16,13 t="10"
-        button #pat-range:d:2026-12-11 @948.29,661.68,50.86,30 lb="2026-12-11" tab
-         text @968.55,670.18,10.33,13 t="11"
-        button #pat-range:d:2026-12-12 @999.14,661.68,50.86,30 lb="2026-12-12" tab
-         text @1018.64,670.18,11.87,13 t="12"
-       generic @694,693.68,356,30
-        button #pat-range:d:2026-12-13 @694,693.68,50.86,30 lb="2026-12-13" tab
-         text @713.36,702.18,12.13,13 t="13"
-        button #pat-range:d:2026-12-14 @744.86,693.68,50.86,30 lb="2026-12-14" tab
-         text @764.13,702.18,12.31,13 t="14"
-        button #pat-range:d:2026-12-15 @795.71,693.68,50.86,30 lb="2026-12-15" tab
-         text @815.13,702.18,12.03,13 t="15"
-        button #pat-range:d:2026-12-16 @846.57,693.68,50.86,30 lb="2026-12-16" tab
-         text @865.88,702.18,12.24,13 t="16"
-        button #pat-range:d:2026-12-17 @897.43,693.68,50.86,30 lb="2026-12-17" tab
-         text @917.11,702.18,11.49,13 t="17"
-        button #pat-range:d:2026-12-18 @948.29,693.68,50.86,30 lb="2026-12-18" tab
-         text @967.23,702.18,12.97,13 t="18"
-        button #pat-range:d:2026-12-19 @999.14,693.68,50.86,30 lb="2026-12-19" tab
-         text @1018.45,702.18,12.24,13 t="19"
-       generic @694,725.68,356,30
-        button #pat-range:d:2026-12-20 @694,725.68,50.86,30 lb="2026-12-20" tab
-         text @712.58,734.18,13.7,13 t="20"
-        button #pat-range:d:2026-12-21 @744.86,725.68,50.86,30 lb="2026-12-21" tab
-         text @764.35,734.18,11.87,13 t="21"
-        button #pat-range:d:2026-12-22 @795.71,725.68,50.86,30 lb="2026-12-22" tab
-         text @814.44,734.18,13.41,13 t="22"
-        button #pat-range:d:2026-12-23 @846.57,725.68,50.86,30 lb="2026-12-23" tab
-         text @865.17,734.18,13.66,13 t="23"
-        button #pat-range:d:2026-12-24 @897.43,725.68,50.86,30 lb="2026-12-24" tab
-         text @916.01,734.18,13.69,13 t="24"
-        button #pat-range:d:2026-12-25 @948.29,725.68,50.86,30 lb="2026-12-25" tab
-         text @966.93,734.18,13.57,13 t="25"
-        button #pat-range:d:2026-12-26 @999.14,725.68,50.86,30 lb="2026-12-26" tab
-         text @1017.69,734.18,13.77,13 t="26"
-       generic @694,757.68,356,30
-        button #pat-range:d:2026-12-27 @694,757.68,50.86,30 lb="2026-12-27" tab
-         text @712.91,766.18,13.03,13 t="27"
-        button #pat-range:d:2026-12-28 @744.86,757.68,50.86,30 lb="2026-12-28" tab
-         text @763.39,766.18,13.79,13 t="28"
-        button #pat-range:d:2026-12-29 @795.71,757.68,50.86,30 lb="2026-12-29" tab
-         text @814.26,766.18,13.77,13 t="29"
-        button #pat-range:d:2026-12-30 @846.57,757.68,50.86,30 lb="2026-12-30" tab
-         text @865.02,766.18,13.95,13 t="30"
-        button #pat-range:d:2026-12-31 @897.43,757.68,50.86,30 lb="2026-12-31" tab
-         text @916.79,766.18,12.13,13 t="31"
-        button #pat-range:d:2027-01-01 @948.29,757.68,50.86,30 lb="2027-01-01" tab
-         text @971.13,766.18,5.17,13 t="1"
-        button #pat-range:d:2027-01-02 @999.14,757.68,50.86,30 lb="2027-01-02" tab
-         text @1021.22,766.18,6.7,13 t="2"
-      generic @694,797.68,356,24
-       button #pat-range:preset:0 @694,797.68,30.98,24 lb="7d" tab
-        text @703,803.18,12.98,13 t="7d"
-       button #pat-range:preset:1 @730.98,797.68,50.49,24 lb="Sprint" tab
-        text @739.98,803.18,32.49,13 t="Sprint"
-       button #pat-range:preset:2 @787.47,797.68,58.35,24 lb="Holiday" tab
-        text @796.47,803.18,40.35,13 t="Holiday"
-   generic @232,869.68,848,383
-    generic @232,869.68,477.85,383
-     generic @249,886.68,443.85,33
-      heading @249,886.68,443.85,18 t="Transfer (Dual-Pane List)"
-      text @249,906.68,443.85,13 t="Searchable shuttling list for permissions, columns, and workspace roles."
-     group #pat-transfer @249,931.68,443.85,251 lb="Transfer list"
-      generic @249,931.68,199.92,251
-       generic @250,932.68,197.92,34
-        text @262,943.18,156.55,13 t="Available"
-        text @418.55,943.18,17.37,13 t="0/3"
-       generic @250,966.68,197.92,1
-       generic @250,967.68,197.92,42
-        generic @256,973.68,185.92,30
-         image @265,982.68,12,12 deco
-         textbox #pat-transfer:left:search @283,982.18,149.92,13 lb="Filter Available" v="" ph="Filter…" tab sc=0,0,0,0 end
-       generic @250,1009.68,197.92,172 sc=0,0,0,0 end
-        checkbox #pat-transfer:left:md @254,1013.68,189.92,30 lb="Markdown" ck=false tab
-         generic @262,1021.68,14,14
-          generic @269,1028.68,0,0
-         text @284,1020.68,99.61,16 t="Markdown"
-         text @391.61,1022.18,44.32,13 t="weft-md"
-        checkbox #pat-transfer:left:media @254,1045.68,189.92,30 lb="Video" ck=false tab
-         generic @262,1053.68,14,14
-          generic @269,1060.68,0,0
-         text @284,1052.68,96.96,16 t="Video"
-         text @388.96,1054.18,46.96,13 t="AVFound"
-        checkbox #pat-transfer:left:ime @254,1077.68,189.92,30 lb="IME / CJK" ck=false tab
-         generic @262,1085.68,14,14
-          generic @269,1092.68,0,0
-         text @284,1084.68,117.11,16 t="IME / CJK"
-         text @409.11,1086.18,26.81,13 t="Input"
-      generic @456.92,1026.18,28,62
-       button #pat-transfer:to-right @456.92,1026.18,28,28 lb="Move selected to right" dis
-        image @463.92,1033.18,14,14 deco dis
-       button #pat-transfer:to-left @456.92,1060.18,28,28 lb="Move selected to left" dis
-        image @463.92,1067.18,14,14 deco dis
-      generic @492.92,931.68,199.92,251
-       generic @493.92,932.68,197.92,34
-        text @505.92,943.18,156.55,13 t="Enabled"
-        text @662.48,943.18,17.37,13 t="0/3"
-       generic @493.92,966.68,197.92,1
-       generic @493.92,967.68,197.92,42
-        generic @499.92,973.68,185.92,30
-         image @508.92,982.68,12,12 deco
-         textbox #pat-transfer:right:search @526.92,982.18,149.92,13 lb="Filter Enabled" v="" ph="Filter…" tab sc=0,0,0,0 end
-       generic @493.92,1009.68,197.92,172 sc=0,0,0,0 end
-        checkbox #pat-transfer:right:metal @497.92,1013.68,189.92,30 lb="Metal GPU" ck=false tab
-         generic @505.92,1021.68,14,14
-          generic @512.92,1028.68,0,0
-         text @527.92,1020.68,106.31,16 t="Metal GPU"
-         text @642.23,1022.18,37.61,13 t="macOS"
-        checkbox #pat-transfer:right:vulkan @497.92,1045.68,189.92,30 lb="Vulkan" ck=false tab
-         generic @505.92,1053.68,14,14
-          generic @512.92,1060.68,0,0
-         text @527.92,1052.68,116.03,16 t="Vulkan"
-         text @651.96,1054.18,27.89,13 t="Linux"
-        checkbox #pat-transfer:right:a11y @497.92,1077.68,189.92,30 lb="AccessKit" ck=false tab
-         generic @505.92,1085.68,14,14
-          generic @512.92,1092.68,0,0
-         text @527.92,1084.68,121.85,16 t="AccessKit"
-         text @657.77,1086.18,22.08,13 t="a11y"
-    generic @725.85,869.68,354.15,383
-     generic @742.85,886.68,320.15,46
-      heading @742.85,886.68,320.15,18 t="ResultView"
-      text @742.85,906.68,320.15,26 t="Structured outcome state with tonal medallion, detail summary, and actions."
-     region #pat-result @742.85,944.68,320.15,291 lb="Release published"
-      generic @878.92,969.68,48,48
-       image @890.92,981.68,24,24 deco
-      text @826.61,1029.68,152.62,21 t="Release published"
-      text @780.46,1062.68,244.92,32 t="weft-kit v0.1.0 passed all 15 visual suites and zero-unsafe checks."
-      generic @767.85,1106.68,270.15,52
-       generic @780.85,1119.68,244.15,26
-        text @780.85,1119.68,161.35,26 t="macOS Metal · 151 crates"
-        text @950.2,1126.18,74.8,13 t="2.39 ms p99"
-      generic @827.92,1174.68,150.01,32
-       button #pat-res-logs @827.92,1174.68,85.59,32 lb="View logs" tab
-        text @840.92,1182.68,59.59,16 t="View logs"
-       button #pat-res-done @921.51,1174.68,56.42,32 lb="Done" tab
-        text @933.51,1182.68,32.42,16 t="Done"
-   text #pat-note @232,1268.68,848,16 t="Enabled 3 modules"
+      group #pat-range:cal @694,563.68,356,226 lb="Calendar"
+       generic @694,563.68,356,28
+        button #pat-range:cal:prev @694,563.68,28,28 lb="Previous month" tab
+         image @701,570.68,14,14 deco
+        generic @722,569.68,300,16
+         text @821.12,569.68,101.76,16 t="December 2026"
+        button #pat-range:cal:next @1022,563.68,28,28 lb="Next month" tab
+         image @1029,570.68,14,14 deco
+       generic @694,599.68,356,24
+        generic @694,599.68,50.86,24
+         text @712.49,605.18,13.89,13 t="Su"
+        generic @744.86,599.68,50.86,24
+         text @762.04,605.18,16.49,13 t="Mo"
+        generic @795.71,599.68,50.86,24
+         text @814.6,605.18,13.08,13 t="Tu"
+        generic @846.57,599.68,50.86,24
+         text @863.62,605.18,16.77,13 t="We"
+        generic @897.43,599.68,50.86,24
+         text @915.93,605.18,13.86,13 t="Th"
+        generic @948.29,599.68,50.86,24
+         text @968.25,605.18,10.93,13 t="Fr"
+        generic @999.14,599.68,50.86,24
+         text @1017.83,605.18,13.48,13 t="Sa"
+       generic @694,631.68,356,158
+        generic @694,631.68,356,30
+         button #pat-range:cal:2026-11-29 @694,631.68,50.57,30 lb="2026-11-29" tab
+          text @712.4,640.18,13.77,13 t="29"
+         button #pat-range:cal:2026-11-30 @744.57,631.68,50.57,30 lb="2026-11-30" tab
+          text @762.88,640.18,13.95,13 t="30"
+         button #pat-range:cal:2026-12-01 @795.14,631.68,50.57,30 lb="2026-12-01" tab
+          text @817.85,640.18,5.17,13 t="1"
+         button #pat-range:cal:2026-12-02 @845.71,631.68,50.57,30 lb="2026-12-02" tab
+          text @867.65,640.18,6.7,13 t="2"
+         button #pat-range:cal:2026-12-03 @896.29,631.68,50.57,30 lb="2026-12-03" tab
+          text @918.09,640.18,6.96,13 t="3"
+         button #pat-range:cal:2026-12-04 @946.86,631.68,50.57,30 lb="2026-12-04" tab
+          text @968.57,640.18,7.14,13 t="4"
+         button #pat-range:cal:2026-12-05 @997.43,631.68,52.57,30 lb="2026-12-05" tab
+          text @1020.12,640.18,7.18,13 t="5"
+        generic @694,663.68,356,30
+         button #pat-range:cal:2026-12-06 @694,663.68,50.86,30 lb="2026-12-06" tab
+          text @715.89,672.18,7.07,13 t="6"
+         button #pat-range:cal:2026-12-07 @744.86,663.68,50.86,30 lb="2026-12-07" tab
+          text @767,672.18,6.57,13 t="7"
+         button #pat-range:cal:2026-12-08 @795.71,663.68,50.86,30 lb="2026-12-08" tab
+          text @817.6,672.18,7.09,13 t="8"
+         button #pat-range:cal:2026-12-09 @846.57,663.68,50.86,30 lb="2026-12-09" tab
+          text @868.47,672.18,7.07,13 t="9"
+         button #pat-range:cal:2026-12-10 @897.43,663.68,50.86,30 lb="2026-12-10" tab
+          text @916.78,672.18,12.16,13 t="10"
+         button #pat-range:cal:2026-12-11 @948.29,663.68,50.86,30 lb="2026-12-11" tab
+          text @968.55,672.18,10.33,13 t="11"
+         button #pat-range:cal:2026-12-12 @999.14,663.68,50.86,30 lb="2026-12-12" tab
+          text @1018.64,672.18,11.87,13 t="12"
+        generic @694,695.68,356,30
+         button #pat-range:cal:2026-12-13 @694,695.68,50.86,30 lb="2026-12-13" tab
+          text @713.36,704.18,12.13,13 t="13"
+         button #pat-range:cal:2026-12-14 @744.86,695.68,50.86,30 lb="2026-12-14" tab
+          text @764.13,704.18,12.31,13 t="14"
+         button #pat-range:cal:2026-12-15 @795.71,695.68,50.86,30 lb="2026-12-15" tab
+          text @815.13,704.18,12.03,13 t="15"
+         button #pat-range:cal:2026-12-16 @846.57,695.68,50.86,30 lb="2026-12-16" tab
+          text @865.88,704.18,12.24,13 t="16"
+         button #pat-range:cal:2026-12-17 @897.43,695.68,50.86,30 lb="2026-12-17" tab
+          text @917.11,704.18,11.49,13 t="17"
+         button #pat-range:cal:2026-12-18 @948.29,695.68,50.86,30 lb="2026-12-18" tab
+          text @967.23,704.18,12.97,13 t="18"
+         button #pat-range:cal:2026-12-19 @999.14,695.68,50.86,30 lb="2026-12-19" tab
+          text @1018.45,704.18,12.24,13 t="19"
+        generic @694,727.68,356,30
+         button #pat-range:cal:2026-12-20 @694,727.68,50.86,30 lb="2026-12-20" tab
+          text @712.58,736.18,13.7,13 t="20"
+         button #pat-range:cal:2026-12-21 @744.86,727.68,50.86,30 lb="2026-12-21" tab
+          text @764.35,736.18,11.87,13 t="21"
+         button #pat-range:cal:2026-12-22 @795.71,727.68,50.86,30 lb="2026-12-22" tab
+          text @814.44,736.18,13.41,13 t="22"
+         button #pat-range:cal:2026-12-23 @846.57,727.68,50.86,30 lb="2026-12-23" tab
+          text @865.17,736.18,13.66,13 t="23"
+         button #pat-range:cal:2026-12-24 @897.43,727.68,50.86,30 lb="2026-12-24" tab
+          text @916.01,736.18,13.69,13 t="24"
+         button #pat-range:cal:2026-12-25 @948.29,727.68,50.86,30 lb="2026-12-25" tab
+          text @966.93,736.18,13.57,13 t="25"
+         button #pat-range:cal:2026-12-26 @999.14,727.68,50.86,30 lb="2026-12-26" tab
+          text @1017.69,736.18,13.77,13 t="26"
+        generic @694,759.68,356,30
+         button #pat-range:cal:2026-12-27 @694,759.68,50.86,30 lb="2026-12-27" tab
+          text @712.91,768.18,13.03,13 t="27"
+         button #pat-range:cal:2026-12-28 @744.86,759.68,50.86,30 lb="2026-12-28" tab
+          text @763.39,768.18,13.79,13 t="28"
+         button #pat-range:cal:2026-12-29 @795.71,759.68,50.86,30 lb="2026-12-29" tab
+          text @814.26,768.18,13.77,13 t="29"
+         button #pat-range:cal:2026-12-30 @846.57,759.68,50.86,30 lb="2026-12-30" tab
+          text @865.02,768.18,13.95,13 t="30"
+         button #pat-range:cal:2026-12-31 @897.43,759.68,50.86,30 lb="2026-12-31" tab
+          text @916.79,768.18,12.13,13 t="31"
+         button #pat-range:cal:2027-01-01 @948.29,759.68,50.86,30 lb="2027-01-01" tab
+          text @971.13,768.18,5.17,13 t="1"
+         button #pat-range:cal:2027-01-02 @999.14,759.68,50.86,30 lb="2027-01-02" tab
+          text @1021.22,768.18,6.7,13 t="2"
+      generic @694,799.68,356,24
+       button #pat-range:preset:0 @694,799.68,30.98,24 lb="7d" tab
+        text @703,805.18,12.98,13 t="7d"
+       button #pat-range:preset:1 @730.98,799.68,50.49,24 lb="Sprint" tab
+        text @739.98,805.18,32.49,13 t="Sprint"
+       button #pat-range:preset:2 @787.47,799.68,58.35,24 lb="Holiday" tab
+        text @796.47,805.18,40.35,13 t="Holiday"
+   generic @232,871.68,848,383
+    generic @232,871.68,477.85,383
+     generic @249,888.68,443.85,33
+      heading @249,888.68,443.85,18 t="Transfer (Dual-Pane List)"
+      text @249,908.68,443.85,13 t="Searchable shuttling list for permissions, columns, and workspace roles."
+     group #pat-transfer @249,933.68,443.85,251 lb="Transfer list"
+      generic @249,933.68,199.92,251
+       generic @250,934.68,197.92,34
+        text @262,945.18,156.55,13 t="Available"
+        text @418.55,945.18,17.37,13 t="0/3"
+       generic @250,968.68,197.92,1
+       generic @250,969.68,197.92,42
+        generic @256,975.68,185.92,30
+         image @265,984.68,12,12 deco
+         textbox #pat-transfer:left:search @283,984.18,149.92,13 lb="Filter Available" v="" ph="Filter…" tab sc=0,0,0,0 end
+       generic @250,1011.68,197.92,172 sc=0,0,0,0 end
+        checkbox #pat-transfer:left:md @254,1015.68,189.92,30 lb="Markdown" ck=false tab
+         generic @262,1023.68,14,14
+          generic @269,1030.68,0,0
+         text @284,1022.68,99.61,16 t="Markdown"
+         text @391.61,1024.18,44.32,13 t="weft-md"
+        checkbox #pat-transfer:left:media @254,1047.68,189.92,30 lb="Video" ck=false tab
+         generic @262,1055.68,14,14
+          generic @269,1062.68,0,0
+         text @284,1054.68,96.96,16 t="Video"
+         text @388.96,1056.18,46.96,13 t="AVFound"
+        checkbox #pat-transfer:left:ime @254,1079.68,189.92,30 lb="IME / CJK" ck=false tab
+         generic @262,1087.68,14,14
+          generic @269,1094.68,0,0
+         text @284,1086.68,117.11,16 t="IME / CJK"
+         text @409.11,1088.18,26.81,13 t="Input"
+      generic @456.92,1028.18,28,62
+       button #pat-transfer:to-right @456.92,1028.18,28,28 lb="Move selected to right" dis
+        image @463.92,1035.18,14,14 deco dis
+       button #pat-transfer:to-left @456.92,1062.18,28,28 lb="Move selected to left" dis
+        image @463.92,1069.18,14,14 deco dis
+      generic @492.92,933.68,199.92,251
+       generic @493.92,934.68,197.92,34
+        text @505.92,945.18,156.55,13 t="Enabled"
+        text @662.48,945.18,17.37,13 t="0/3"
+       generic @493.92,968.68,197.92,1
+       generic @493.92,969.68,197.92,42
+        generic @499.92,975.68,185.92,30
+         image @508.92,984.68,12,12 deco
+         textbox #pat-transfer:right:search @526.92,984.18,149.92,13 lb="Filter Enabled" v="" ph="Filter…" tab sc=0,0,0,0 end
+       generic @493.92,1011.68,197.92,172 sc=0,0,0,0 end
+        checkbox #pat-transfer:right:metal @497.92,1015.68,189.92,30 lb="Metal GPU" ck=false tab
+         generic @505.92,1023.68,14,14
+          generic @512.92,1030.68,0,0
+         text @527.92,1022.68,106.31,16 t="Metal GPU"
+         text @642.23,1024.18,37.61,13 t="macOS"
+        checkbox #pat-transfer:right:vulkan @497.92,1047.68,189.92,30 lb="Vulkan" ck=false tab
+         generic @505.92,1055.68,14,14
+          generic @512.92,1062.68,0,0
+         text @527.92,1054.68,116.03,16 t="Vulkan"
+         text @651.96,1056.18,27.89,13 t="Linux"
+        checkbox #pat-transfer:right:a11y @497.92,1079.68,189.92,30 lb="AccessKit" ck=false tab
+         generic @505.92,1087.68,14,14
+          generic @512.92,1094.68,0,0
+         text @527.92,1086.68,121.85,16 t="AccessKit"
+         text @657.77,1088.18,22.08,13 t="a11y"
+    generic @725.85,871.68,354.15,383
+     generic @742.85,888.68,320.15,46
+      heading @742.85,888.68,320.15,18 t="ResultView"
+      text @742.85,908.68,320.15,26 t="Structured outcome state with tonal medallion, detail summary, and actions."
+     region #pat-result @742.85,946.68,320.15,291 lb="Release published"
+      generic @878.92,971.68,48,48
+       image @890.92,983.68,24,24 deco
+      text @826.61,1031.68,152.62,21 t="Release published"
+      text @780.46,1064.68,244.92,32 t="weft-kit v0.1.0 passed all 15 visual suites and zero-unsafe checks."
+      generic @767.85,1108.68,270.15,52
+       generic @780.85,1121.68,244.15,26
+        text @780.85,1121.68,161.35,26 t="macOS Metal · 151 crates"
+        text @950.2,1128.18,74.8,13 t="2.39 ms p99"
+      generic @827.92,1176.68,150.01,32
+       button #pat-res-logs @827.92,1176.68,85.59,32 lb="View logs" tab
+        text @840.92,1184.68,59.59,16 t="View logs"
+       button #pat-res-done @921.51,1176.68,56.42,32 lb="Done" tab
+        text @933.51,1184.68,32.42,16 t="Done"
+   text #pat-note @232,1270.68,848,16 t="Enabled 3 modules"
  group #toasts @1084,884,0,0 lb="Notifications"

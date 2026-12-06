@@ -3,11 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, icon, row, text};
 
-use crate::choice::Tone;
-use crate::date_picker::{DateValue, days_in_month};
-use crate::look::{Handler, held, hover, hover_surface, pressable, quick, tone_tint};
+use crate::date_picker::{CalendarMonth, DateValue};
+use crate::look::{Handler, hover_surface, pressable, quick};
 
 /// An inclusive calendar date range (`start <= end`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -170,7 +169,6 @@ impl<S: 'static> DateRangePicker<S> {
         };
         let year = m.view_year;
         let month = m.view_month;
-        let month_name = MONTH_NAMES[(month.saturating_sub(1) as usize).min(11)];
 
         // Summary header showing `YYYY-MM-DD → YYYY-MM-DD`, anchor prompt, and day count
         let summary_text = if let Some(anchor) = m.pending_start {
@@ -232,162 +230,29 @@ impl<S: 'static> DateRangePicker<S> {
                     ),
             );
 
-        // Month navigation bar
-        let mut prev_btn = row()
-            .key(format!("{key_str}:prev"))
-            .role(Role::Button)
-            .label("Previous month")
-            .size(26.0, 26.0)
-            .radius(t.radii.small)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .center()
-            .child(
-                icon(Builtin::ChevronLeft)
-                    .size(13.0)
-                    .color(c.text_body)
-                    .el(),
-            );
-        let mut next_btn = row()
-            .key(format!("{key_str}:next"))
-            .role(Role::Button)
-            .label("Next month")
-            .size(26.0, 26.0)
-            .radius(t.radii.small)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .center()
-            .child(
-                icon(Builtin::ChevronRight)
-                    .size(13.0)
-                    .color(c.text_body)
-                    .el(),
-            );
-        if let Some(get) = get {
-            prev_btn = prev_btn.on_press_with(move |s, _| get(s).prev_month());
-            next_btn = next_btn.on_press_with(move |s, _| get(s).next_month());
-        }
-        let nav = row()
-            .w_full()
-            .align(Align::Center)
-            .child(pressable(t, prev_btn, false))
-            .child(
-                row().grow(1.0).center().child(
-                    text(format!("{month_name} {year}"))
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                ),
-            )
-            .child(pressable(t, next_btn, false));
-
-        // Weekday headers
-        let mut dow = row().w_full();
-        for w in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
-            dow = dow.child(
-                row().w(0.0).grow(1.0).h(24.0).center().child(
-                    text(w)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                ),
-            );
-        }
-
-        // 42-cell Gregorian grid (6 weeks)
-        let first = DateValue::new(year, month, 1);
-        let lead = i32::from(first.weekday());
-        let start_cell = first.add_days(-lead);
-        let days_in_cur = days_in_month(year, month);
-        let total_rows = if (lead as u8) + days_in_cur > 35 {
-            6
+        let mut cal = CalendarMonth::new(format!("{key_str}:cal"), year, month)
+            .embedded(true)
+            .today(self.today);
+        if let Some(anchor) = m.pending_start {
+            cal = cal.selected(Some(anchor));
         } else {
-            5
-        };
-        let span_tint = tone_tint(t, Tone::Accent);
-        let mut grid = col().w_full().gap(2.0);
-        for wk in 0..total_rows {
-            let mut week_row = row().w_full();
-            for col_i in 0..7 {
-                let day = start_cell.add_days(wk * 7 + col_i);
-                let in_month = day.month == month;
-                let is_anchor = m.pending_start == Some(day);
-                let is_start = m.pending_start.is_none() && day == self.value.start;
-                let is_end = m.pending_start.is_none() && day == self.value.end;
-                let is_single = is_start && is_end;
-                let is_edge = is_anchor || is_start || is_end;
-                let in_span = m.pending_start.is_none() && self.value.contains(day);
-                let is_today = self.today == Some(day);
-
-                let bg = if is_edge {
-                    c.accent
-                } else if in_span {
-                    span_tint
-                } else {
-                    Color::TRANSPARENT
-                };
-                let ink = if is_edge {
-                    c.on_accent
-                } else if in_month {
-                    c.text_strong
-                } else {
-                    c.text_muted
-                };
-                let r = t.radii.small;
-                let cell_radii = if is_anchor || is_single || !in_span {
-                    [r, r, r, r]
-                } else if is_start {
-                    [r, 0.0, 0.0, r]
-                } else if is_end {
-                    [0.0, r, r, 0.0]
-                } else if col_i == 0 {
-                    [r * 0.5, 0.0, 0.0, r * 0.5]
-                } else if col_i == 6 {
-                    [0.0, r * 0.5, r * 0.5, 0.0]
-                } else {
-                    [0.0, 0.0, 0.0, 0.0]
-                };
-                let mut cell = row()
-                    .key(format!("{key_str}:d:{}", day.to_iso()))
-                    .role(Role::Button)
-                    .label(day.to_iso())
-                    .w(0.0)
-                    .grow(1.0)
-                    .h(30.0)
-                    .radius_corners(cell_radii)
-                    .fill(bg)
-                    .hover_fill(if is_edge { c.accent_hover } else { hover(t) })
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .center()
-                    .child(
-                        text(day.day.to_string())
-                            .font_size(t.text.xs.size)
-                            .weight(if is_edge || is_today {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(ink),
-                    );
-                if is_today && !is_edge {
-                    cell = cell.border(1.0, c.accent.with_alpha(0.65));
-                }
-                if let Some(get) = get {
-                    let cb = self.on_change.clone();
-                    cell = cell.on_press_with(move |s, a| {
-                        if let Some(completed) = get(s).pick_day(day)
-                            && let Some(cb) = &cb
-                        {
-                            cb(s, a, completed);
-                        }
-                    });
-                }
-                week_row = week_row.child(pressable(t, cell, false));
-            }
-            grid = grid.child(week_row);
+            cal = cal.range(Some((self.value.start, self.value.end)));
+        }
+        if let Some(get) = get {
+            let cb = self.on_change.clone();
+            cal = cal
+                .on_select(move |s, a, day| {
+                    if let Some(completed) = get(s).pick_day(day)
+                        && let Some(cb) = &cb
+                    {
+                        cb(s, a, completed);
+                    }
+                })
+                .on_navigate(move |s, _, (next_y, next_m)| {
+                    let model = get(s);
+                    model.view_year = next_y;
+                    model.view_month = next_m;
+                });
         }
 
         let mut card = col()
@@ -401,9 +266,7 @@ impl<S: 'static> DateRangePicker<S> {
             .border(1.0, c.line)
             .radius(t.radii.medium)
             .child(summary)
-            .child(nav)
-            .child(dow)
-            .child(grid);
+            .child(cal.build(cx));
 
         if !self.presets.is_empty() {
             let mut chips = row().w_full().gap(6.0).margin_xy(0.0, 2.0);
@@ -448,21 +311,6 @@ impl<S: 'static> DateRangePicker<S> {
         card
     }
 }
-
-const MONTH_NAMES: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
 
 #[cfg(test)]
 mod tests {

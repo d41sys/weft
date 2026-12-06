@@ -13,29 +13,53 @@ pub struct Meter {
     value: f32,
     warn_at: f32,
     danger_at: f32,
+    base_tone: Tone,
     readout: Option<String>,
     segments: Option<usize>,
+    height: f32,
+    bar_only: bool,
+    animated: bool,
     key: Option<Key>,
 }
 
 impl Meter {
     /// Creates a meter gauge with `label` and normalized `value` in `0.0..=1.0`.
     pub fn new(label: impl Into<String>, value: f32) -> Meter {
+        let value = if value.is_finite() {
+            value.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
         Meter {
             label: label.into(),
-            value: value.clamp(0.0, 1.0),
+            value,
             warn_at: 0.70,
             danger_at: 0.90,
+            base_tone: Tone::Success,
             readout: None,
             segments: None,
+            height: 7.0,
+            bar_only: false,
+            animated: true,
             key: None,
         }
     }
 
-    /// Sets custom warning and danger thresholds in `0.0..=1.0`.
+    /// Sets custom warning and danger thresholds in `0.0..=1.0` (pass `danger_at > 1.0` to disable
+    /// the danger band).
     pub fn thresholds(mut self, warn_at: f32, danger_at: f32) -> Self {
         self.warn_at = warn_at.clamp(0.0, 1.0);
-        self.danger_at = danger_at.clamp(self.warn_at, 1.0);
+        self.danger_at = if danger_at > 1.0 {
+            1.01
+        } else {
+            danger_at.clamp(self.warn_at, 1.0)
+        };
+        self
+    }
+
+    /// Sets the semantic tone used below the warning threshold (default [`Tone::Success`]).
+    pub fn base_tone(mut self, tone: Tone) -> Self {
+        self.base_tone = tone;
         self
     }
 
@@ -51,6 +75,27 @@ impl Meter {
         self
     }
 
+    /// Sets the bar track height in logical pixels (default `7.0`).
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = px.clamp(4.0, 24.0);
+        self
+    }
+
+    /// Renders only the gauge track (omitting the label/readout header row) when `true`.
+    ///
+    /// When keyed, the track carries the meter's key, `Role::ProgressBar`, accessible label,
+    /// numeric range (`0..=100`), and its fill segment carries `{key}:fill`.
+    pub fn bar_only(mut self, bar_only: bool) -> Self {
+        self.bar_only = bar_only;
+        self
+    }
+
+    /// Enables or disables smooth transition animation on the fill bar (default `true`).
+    pub fn animated(mut self, animated: bool) -> Self {
+        self.animated = animated;
+        self
+    }
+
     /// Sets an element key.
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.key = Some(key.into());
@@ -61,48 +106,93 @@ impl Meter {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let tone = if self.value >= self.danger_at {
+        let tone = if self.danger_at <= 1.0 && self.value >= self.danger_at {
             Tone::Danger
         } else if self.value >= self.warn_at {
             Tone::Warning
         } else {
-            Tone::Success
+            self.base_tone
         };
         let fill = tone_color(t, tone);
+        let radius = self.height * 0.5;
         let pct = (self.value * 100.0).round() as i32;
+        let custom_readout = self.readout.clone();
         let readout = self.readout.unwrap_or_else(|| format!("{pct}%"));
 
         let track: El<S> = if let Some(n) = self.segments {
             let filled = ((self.value * n as f32).round() as usize).min(n);
-            let mut seg_row = row().w_full().h(7.0).gap(3.0);
+            let mut seg_row = row().w_full().h(self.height).gap(3.0);
             for i in 0..n {
-                seg_row = seg_row.child(
-                    el().w(0.0)
-                        .grow(1.0)
-                        .h_full()
-                        .radius(3.5)
-                        .fill(if i < filled { fill } else { c.sunken })
-                        .animate(gentle(t)),
-                );
+                let mut seg = el()
+                    .w(0.0)
+                    .grow(1.0)
+                    .h_full()
+                    .radius(radius)
+                    .fill(if i < filled { fill } else { c.sunken });
+                if self.animated {
+                    seg = seg.animate(gentle(t));
+                }
+                seg_row = seg_row.child(seg);
             }
             seg_row
         } else {
-            let mut bar = row().w_full().h(7.0).radius(3.5).fill(c.sunken).clip();
-            if self.value > 0.0 {
-                bar = bar.child(
-                    el().w(0.0)
+            let mut bar = row()
+                .w_full()
+                .h(self.height)
+                .radius(radius)
+                .fill(c.sunken)
+                .clip();
+            if self.bar_only {
+                let mut fill_el = el()
+                    .w(0.0)
+                    .grow(self.value)
+                    .h_full()
+                    .radius(radius)
+                    .fill(fill);
+                if let Some(ref k) = self.key {
+                    fill_el = fill_el.key(format!("{k}:fill"));
+                }
+                if self.animated {
+                    fill_el = fill_el.animate(gentle(t));
+                }
+                bar = bar
+                    .child(fill_el)
+                    .child(el().w(0.0).grow(1.0 - self.value).h_full());
+            } else {
+                if self.value > 0.0 {
+                    let mut fill_el = el()
+                        .w(0.0)
                         .grow(self.value)
                         .h_full()
-                        .radius(3.5)
-                        .fill(fill)
-                        .animate(gentle(t)),
-                );
-            }
-            if self.value < 1.0 {
-                bar = bar.child(el().w(0.0).grow(1.0 - self.value).h_full());
+                        .radius(radius)
+                        .fill(fill);
+                    if self.animated {
+                        fill_el = fill_el.animate(gentle(t));
+                    }
+                    bar = bar.child(fill_el);
+                }
+                if self.value < 1.0 {
+                    bar = bar.child(el().w(0.0).grow(1.0 - self.value).h_full());
+                }
             }
             bar
         };
+
+        if self.bar_only {
+            let mut root = track.role(Role::ProgressBar).label(self.label).range(
+                f64::from(self.value) * 100.0,
+                0.0,
+                100.0,
+                1.0,
+            );
+            if let Some(val_text) = custom_readout {
+                root = root.value_text(val_text);
+            }
+            if let Some(k) = self.key {
+                root = root.key(k);
+            }
+            return root;
+        }
 
         let mut root = col()
             .w_full()

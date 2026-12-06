@@ -243,66 +243,66 @@ generic @0,0,1100,900
        text @904.88,460.5,24.67,13 t="Ping"
       button #ov-health-inc @950.54,454,112.46,26 lb="Simulate incident" tab
        text @961.54,460.5,90.46,13 t="Simulate outage"
-     generic @249,495,814,56
-      button #ov-health-bar-0 @249,495,24.13,56 lb="Check 1: 22 ms" tab
+     group #ov-health-bars @249,495,814,56 lb="api.weft.dev/v2/render health history"
+      button #ov-health-bars:s0 @249,495,24.13,56 lb="Check 1: 22 ms" tab
        generic @249,538,24.13,13
-      button #ov-health-bar-1 @276.13,495,24.13,56 lb="Check 2: 19 ms" tab
+      button #ov-health-bars:s1 @276.13,495,24.13,56 lb="Check 2: 19 ms" tab
        generic @276.13,540,24.13,11
-      button #ov-health-bar-2 @303.27,495,24.13,56 lb="Check 3: 25 ms" tab
+      button #ov-health-bars:s2 @303.27,495,24.13,56 lb="Check 3: 25 ms" tab
        generic @303.27,536,24.13,15
-      button #ov-health-bar-3 @330.4,495,24.13,56 lb="Check 4: 18 ms" tab
+      button #ov-health-bars:s3 @330.4,495,24.13,56 lb="Check 4: 18 ms" tab
        generic @330.4,540,24.13,11
-      button #ov-health-bar-4 @357.53,495,24.13,56 lb="Check 5: 21 ms" tab
+      button #ov-health-bars:s4 @357.53,495,24.13,56 lb="Check 5: 21 ms" tab
        generic @357.53,539,24.13,12
-      button #ov-health-bar-5 @384.67,495,24.13,56 lb="Check 6: 24 ms" tab
+      button #ov-health-bars:s5 @384.67,495,24.13,56 lb="Check 6: 24 ms" tab
        generic @384.67,537,24.13,14
-      button #ov-health-bar-6 @411.8,495,24.13,56 lb="Check 7: 20 ms" tab
+      button #ov-health-bars:s6 @411.8,495,24.13,56 lb="Check 7: 20 ms" tab
        generic @411.8,539,24.13,12
-      button #ov-health-bar-7 @438.93,495,24.13,56 lb="Check 8: 17 ms" tab
+      button #ov-health-bars:s7 @438.93,495,24.13,56 lb="Check 8: 17 ms" tab
        generic @438.93,541,24.13,10
-      button #ov-health-bar-8 @466.07,495,24.13,56 lb="Check 9: 29 ms" tab
+      button #ov-health-bars:s8 @466.07,495,24.13,56 lb="Check 9: 29 ms" tab
        generic @466.07,534,24.13,17
-      button #ov-health-bar-9 @493.2,495,24.13,56 lb="Check 10: 23 ms" tab
+      button #ov-health-bars:s9 @493.2,495,24.13,56 lb="Check 10: 23 ms" tab
        generic @493.2,538,24.13,13
-      button #ov-health-bar-10 @520.33,495,24.13,56 lb="Check 11: 21 ms" tab
+      button #ov-health-bars:s10 @520.33,495,24.13,56 lb="Check 11: 21 ms" tab
        generic @520.33,539,24.13,12
-      button #ov-health-bar-11 @547.47,495,24.13,56 lb="Check 12: 18 ms" tab
+      button #ov-health-bars:s11 @547.47,495,24.13,56 lb="Check 12: 18 ms" tab
        generic @547.47,540,24.13,11
-      button #ov-health-bar-12 @574.6,495,24.13,56 lb="Check 13: 19 ms" tab
+      button #ov-health-bars:s12 @574.6,495,24.13,56 lb="Check 13: 19 ms" tab
        generic @574.6,540,24.13,11
-      button #ov-health-bar-13 @601.73,495,24.13,56 lb="Check 14: 84 ms" tab
+      button #ov-health-bars:s13 @601.73,495,24.13,56 lb="Check 14: 84 ms" tab
        generic @601.73,502,24.13,49
-      button #ov-health-bar-14 @628.87,495,27.13,56 lb="Check 15: 96 ms" tab
+      button #ov-health-bars:s14 @628.87,495,27.13,56 lb="Check 15: 96 ms" tab
        generic @628.87,495,27.13,56
-      button #ov-health-bar-15 @659,495,24.13,56 lb="Check 16: 26 ms" tab
+      button #ov-health-bars:s15 @659,495,24.13,56 lb="Check 16: 26 ms" tab
        generic @659,536,24.13,15
-      button #ov-health-bar-16 @686.13,495,24.13,56 lb="Check 17: 21 ms" tab
+      button #ov-health-bars:s16 @686.13,495,24.13,56 lb="Check 17: 21 ms" tab
        generic @686.13,539,24.13,12
-      button #ov-health-bar-17 @713.27,495,24.13,56 lb="Check 18: 19 ms" tab
+      button #ov-health-bars:s17 @713.27,495,24.13,56 lb="Check 18: 19 ms" tab
        generic @713.27,540,24.13,11
-      button #ov-health-bar-18 @740.4,495,24.13,56 lb="Check 19: 18 ms" tab
+      button #ov-health-bars:s18 @740.4,495,24.13,56 lb="Check 19: 18 ms" tab
        generic @740.4,540,24.13,11
-      button #ov-health-bar-19 @767.53,495,24.13,56 lb="Check 20: 20 ms" tab
+      button #ov-health-bars:s19 @767.53,495,24.13,56 lb="Check 20: 20 ms" tab
        generic @767.53,539,24.13,12
-      button #ov-health-bar-20 @794.67,495,24.13,56 lb="Check 21: 22 ms" tab
+      button #ov-health-bars:s20 @794.67,495,24.13,56 lb="Check 21: 22 ms" tab
        generic @794.67,538,24.13,13
-      button #ov-health-bar-21 @821.8,495,24.13,56 lb="Check 22: 17 ms" tab
+      button #ov-health-bars:s21 @821.8,495,24.13,56 lb="Check 22: 17 ms" tab
        generic @821.8,541,24.13,10
-      button #ov-health-bar-22 @848.93,495,24.13,56 lb="Check 23: 19 ms" tab
+      button #ov-health-bars:s22 @848.93,495,24.13,56 lb="Check 23: 19 ms" tab
        generic @848.93,540,24.13,11
-      button #ov-health-bar-23 @876.07,495,24.13,56 lb="Check 24: 24 ms" tab
+      button #ov-health-bars:s23 @876.07,495,24.13,56 lb="Check 24: 24 ms" tab
        generic @876.07,537,24.13,14
-      button #ov-health-bar-24 @903.2,495,24.13,56 lb="Check 25: 21 ms" tab
+      button #ov-health-bars:s24 @903.2,495,24.13,56 lb="Check 25: 21 ms" tab
        generic @903.2,539,24.13,12
-      button #ov-health-bar-25 @930.33,495,24.13,56 lb="Check 26: 18 ms" tab
+      button #ov-health-bars:s25 @930.33,495,24.13,56 lb="Check 26: 18 ms" tab
        generic @930.33,540,24.13,11
-      button #ov-health-bar-26 @957.47,495,24.13,56 lb="Check 27: 16 ms" tab
+      button #ov-health-bars:s26 @957.47,495,24.13,56 lb="Check 27: 16 ms" tab
        generic @957.47,541,24.13,10
-      button #ov-health-bar-27 @984.6,495,24.13,56 lb="Check 28: 19 ms" tab
+      button #ov-health-bars:s27 @984.6,495,24.13,56 lb="Check 28: 19 ms" tab
        generic @984.6,540,24.13,11
-      button #ov-health-bar-28 @1011.73,495,24.13,56 lb="Check 29: 20 ms" tab
+      button #ov-health-bars:s28 @1011.73,495,24.13,56 lb="Check 29: 20 ms" tab
        generic @1011.73,539,24.13,12
-      button #ov-health-bar-29 @1038.87,495,24.13,56 lb="Check 30: 18 ms" tab
+      button #ov-health-bars:s29 @1038.87,495,24.13,56 lb="Check 30: 18 ms" tab
        generic @1038.87,540,24.13,11
      generic @249,563,814,1
      generic @249,576,814,13
@@ -331,44 +331,44 @@ generic @0,0,1100,900
         button #ov-tokens-mod-2 @571.54,706,59.46,23 lb="Toggle Local" tab
          generic @580.54,714,7,7
          text @593.54,711,28.46,13 t="Local"
-      generic @249,746,382,123
-       button #ov-tokens-day-0 @249,746,50.91,123 lb="Inspect Mon" tab
+      group #ov-tokens-chart @249,746,382,123 lb="Daily token usage"
+       button #ov-tokens-chart:sb0 @249,746,50.91,123 lb="Inspect Mon" tab
         generic @253,750,42.91,96
          generic @253,779,42.91,17
          generic @253,798,42.91,32
          generic @253,832,42.91,14
         text @263.09,852,22.73,13 t="Mon"
-       button #ov-tokens-day-1 @307.91,746,47.24,123 lb="Inspect Tue" tab
+       button #ov-tokens-chart:sb1 @307.91,746,47.24,123 lb="Inspect Tue" tab
         generic @311.91,750,39.24,96
          generic @311.91,768,39.24,15
          generic @311.91,785,39.24,40
          generic @311.91,827,39.24,19
         text @322,852,19.06,13 t="Tue"
-       button #ov-tokens-day-2 @363.15,746,51.53,123 lb="Inspect Wed" tab
+       button #ov-tokens-chart:sb2 @363.15,746,51.53,123 lb="Inspect Wed" tab
         generic @367.15,750,43.53,96
          generic @367.15,769,43.53,20
          generic @367.15,791,43.53,37
          generic @367.15,830,43.53,16
         text @377.24,852,23.34,13 t="Wed"
-       button #ov-tokens-day-3 @422.68,746,48.24,123 lb="Inspect Thu" tab
+       button #ov-tokens-chart:sb3 @422.68,746,48.24,123 lb="Inspect Thu" tab
         generic @426.68,750,40.24,96
          generic @426.68,759,40.24,16
          generic @426.68,777,40.24,43
          generic @426.68,822,40.24,24
         text @436.77,852,20.06,13 t="Thu"
-       button #ov-tokens-day-4 @478.92,746,42.41,123 lb="Inspect Fri" tab
+       button #ov-tokens-chart:sb4 @478.92,746,42.41,123 lb="Inspect Fri" tab
         generic @482.92,750,34.41,96
          generic @482.92,754,34.41,19
          generic @482.92,775,34.41,47
          generic @482.92,824,34.41,22
         text @493.01,852,14.23,13 t="Fri"
-       button #ov-tokens-day-5 @529.33,746,45.45,123 lb="Inspect Sat" tab
+       button #ov-tokens-chart:sb5 @529.33,746,45.45,123 lb="Inspect Sat" tab
         generic @533.33,750,37.45,96
          generic @533.33,792,37.45,14
          generic @533.33,808,37.45,25
          generic @533.33,835,37.45,11
         text @543.42,852,17.27,13 t="Sat"
-       button #ov-tokens-day-6 @582.78,746,48.22,123 lb="Inspect Sun" tab
+       button #ov-tokens-chart:sb6 @582.78,746,48.22,123 lb="Inspect Sun" tab
         generic @586.78,750,40.22,96
          generic @586.78,781,40.22,16
          generic @586.78,799,40.22,30

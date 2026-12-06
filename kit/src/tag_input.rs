@@ -4,21 +4,24 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, el, icon, row, text, text_field,
-    wrap_row,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, el, icon, row, text,
+    text_field, wrap_row,
 };
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, held, hover, pressable, quick, snappy, tone_color, tone_ink, tone_tint,
+    Action, Handler, held, hover, hover_surface, pressable, quick, snappy, tone_color, tone_ink,
+    tone_tint,
 };
 
 /// A compact pill chip with optional leading icon, semantic tone, and removable `×` button.
 pub struct Chip<S> {
     key: Option<Key>,
     label: String,
+    detail: Option<String>,
     tone: Tone,
     leading: Option<Builtin>,
+    press_to_remove: bool,
     on_remove: Option<Action<S>>,
 }
 
@@ -28,8 +31,10 @@ impl<S: 'static> Chip<S> {
         Chip {
             key: None,
             label: label.into(),
+            detail: None,
             tone: Tone::Neutral,
             leading: None,
+            press_to_remove: false,
             on_remove: None,
         }
     }
@@ -37,6 +42,12 @@ impl<S: 'static> Chip<S> {
     /// Sets an element key.
     pub fn key(mut self, key: impl Into<Key>) -> Self {
         self.key = Some(key.into());
+        self
+    }
+
+    /// Sets optional secondary monospace metadata shown beside the chip label (e.g. token count).
+    pub fn detail(mut self, words: impl Into<String>) -> Self {
+        self.detail = Some(words.into());
         self
     }
 
@@ -49,6 +60,13 @@ impl<S: 'static> Chip<S> {
     /// Sets a leading Solar icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.leading = Some(glyph);
+        self
+    }
+
+    /// When `true` and [`Self::on_remove`] is set, makes the entire chip a single pressable
+    /// remove button carrying the chip's key rather than a nested inner `×` button.
+    pub fn press_to_remove(mut self, whole: bool) -> Self {
+        self.press_to_remove = whole;
         self
     }
 
@@ -81,7 +99,11 @@ impl<S: 'static> Chip<S> {
             .gap(5.0)
             .pad_edges(weft::Edges {
                 top: 0.0,
-                right: if self.on_remove.is_some() { 3.0 } else { 9.0 },
+                right: if self.on_remove.is_some() && !self.press_to_remove {
+                    3.0
+                } else {
+                    9.0
+                },
                 bottom: 0.0,
                 left: 9.0,
             })
@@ -100,30 +122,52 @@ impl<S: 'static> Chip<S> {
                 .weight(t.text.weight.medium)
                 .color(ink),
         );
+        if let Some(det) = self.detail {
+            pill = pill.child(
+                text(det)
+                    .family(Family::Mono)
+                    .font_size(11.0)
+                    .color(c.text_muted),
+            );
+        }
 
         if let Some(remove) = self.on_remove {
-            let rm_key = self
-                .key
-                .map(|k| format!("{k}:remove"))
-                .unwrap_or_else(|| format!("chip-rm:{}", self.label));
-            pill = pill.child(pressable(
-                t,
-                el().key(rm_key)
-                    .role(Role::Button)
-                    .label(format!("Remove {}", self.label))
-                    .size(16.0, 16.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(8.0)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(0.88)
-                    .animate(snappy(t))
-                    .child(icon(Builtin::Close).size(10.0).color(ink).el())
-                    .on_press_with(move |s, a| remove(s, a)),
-                false,
-            ));
+            if self.press_to_remove {
+                pill = pressable(
+                    t,
+                    pill.role(Role::Button)
+                        .label(format!("Remove {}", self.label))
+                        .hover_fill(hover_surface(t, fill))
+                        .pressed_fill(held(t))
+                        .animate(quick(t))
+                        .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
+                        .on_press_with(move |s, a| remove(s, a)),
+                    false,
+                );
+            } else {
+                let rm_key = self
+                    .key
+                    .map(|k| format!("{k}:remove"))
+                    .unwrap_or_else(|| format!("chip-rm:{}", self.label));
+                pill = pill.child(pressable(
+                    t,
+                    el().key(rm_key)
+                        .role(Role::Button)
+                        .label(format!("Remove {}", self.label))
+                        .size(16.0, 16.0)
+                        .shrink(0.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(Color::TRANSPARENT)
+                        .hover_fill(hover(t))
+                        .pressed_fill(held(t))
+                        .pressed_scale(0.88)
+                        .animate(snappy(t))
+                        .child(icon(Builtin::Close).size(10.0).color(ink).el())
+                        .on_press_with(move |s, a| remove(s, a)),
+                    false,
+                ));
+            }
         }
 
         pill

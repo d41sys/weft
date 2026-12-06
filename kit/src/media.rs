@@ -4,13 +4,13 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, Video, VideoPhase, VideoState, col, el,
+    Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, Video, VideoPhase, VideoState, col,
     format_time, icon, row, text,
 };
 
 use crate::look::{held, hover, pressable, quick};
+use crate::meter::Meter;
 use crate::slider::{Slider, SliderEvent, SliderModel};
-use crate::{Tone, look};
 
 /// How far an arrow key moves a video, in seconds, and how much one moves the volume.
 const SEEK_KEY: f64 = 5.0;
@@ -497,31 +497,13 @@ impl LevelMeter {
 
     /// Builds the level meter element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let tone = if self.level >= 0.9 {
-            Tone::Warning
-        } else {
-            Tone::Success
-        };
-        let color = look::tone_color(t, tone);
-        let level = self.level;
-        row()
-            .key(self.key.clone())
-            .role(Role::ProgressBar)
-            .label(self.label)
-            .range(f64::from(level) * 100.0, 0.0, 100.0, 1.0)
-            .h(8.0)
+        Meter::new(self.label, self.level)
+            .key(self.key)
+            .thresholds(0.9, 1.01)
+            .height(8.0)
+            .bar_only(true)
+            .animated(false)
+            .build(cx)
             .min_w(48.0)
-            .radius(t.radii.pill)
-            .fill(t.colors.line)
-            .clip()
-            // No `animate`: the bar is where the level is, at each frame.
-            .child(
-                el().key(format!("{}:fill", self.key))
-                    .grow(level)
-                    .radius(t.radii.pill)
-                    .fill(color),
-            )
-            .child(el().grow(1.0 - level))
     }
 }

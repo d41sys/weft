@@ -14,6 +14,7 @@ use crate::look::{
     Action, Handler, held, held_surface, hover, hover_selected, hover_surface, input_font_size,
     pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_tint,
 };
+use crate::showcase::{StepItem, StepState, Steps};
 
 // ---------------------------------------------------------------------------
 // 1. QueryBuilder (Visual AND/OR boolean rule builder + live SQL expression)
@@ -525,67 +526,27 @@ impl<S: 'static> Wizard<S> {
         let cur = self.current.min(total - 1);
         let frac = (cur + 1) as f32 / total as f32;
 
-        let mut head = row().w_full().align(Align::Center).gap(6.0);
-        for (i, st) in self.steps.iter().enumerate() {
-            let done = i < cur;
-            let active = i == cur;
-            let badge_bg = if done {
-                c.success
-            } else if active {
-                c.accent
-            } else {
-                c.sunken
-            };
-            let mut pill = row()
-                .key(format!("{}:st{i}", self.key))
-                .role(Role::Button)
-                .label(st.title.clone())
-                .h(26.0)
-                .pad_xy(8.0, 0.0)
-                .gap(6.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if active {
-                    selected_fill(t)
+        let step_items: Vec<StepItem> = self
+            .steps
+            .iter()
+            .enumerate()
+            .map(|(i, st)| {
+                let state = if i < cur {
+                    StepState::Done
+                } else if i == cur {
+                    StepState::Current
                 } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .animate(quick(t))
-                .child(
-                    el().size(16.0, 16.0)
-                        .radius(8.0)
-                        .fill(badge_bg)
-                        .center()
-                        .child(if done {
-                            icon(Builtin::Check).size(10.0).color(Color::WHITE).el()
-                        } else {
-                            text(format!("{}", i + 1))
-                                .font_size(11.0)
-                                .weight(t.text.weight.semibold)
-                                .color(if active { c.on_accent } else { c.text_muted })
-                        }),
-                )
-                .child(
-                    text(st.title.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active || done {
-                            c.text_strong
-                        } else {
-                            c.text_muted
-                        }),
-                );
-            if let Some(ref cb) = self.on_step {
-                let f = Rc::clone(cb);
-                pill = pill.on_press_with(move |s, a| f(s, a, i));
-            }
-            head = head.child(pressable(t, pill, false).focus_ring(Color::TRANSPARENT));
+                    StepState::Upcoming
+                };
+                StepItem::new(st.title.clone(), state)
+            })
+            .collect();
+        let mut steps_bar = Steps::new(format!("{}:steps", self.key), step_items);
+        if let Some(ref cb) = self.on_step {
+            let f = Rc::clone(cb);
+            steps_bar = steps_bar.on_select(move |s, a, idx| f(s, a, idx));
         }
+        let head = steps_bar.build(cx);
 
         let bar = row()
             .w_full()

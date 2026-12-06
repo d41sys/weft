@@ -4,14 +4,12 @@
 
 use std::rc::Rc;
 
-use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Justify, Key, Placement, Role, Side, col, icon, overlay,
-    row, text,
-};
+use weft::{Act, Builtin, Cross, Cx, El, Justify, Key, Side, icon, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::look::{Action, popover_enter, popover_exit, tone_color};
+use crate::look::{Action, tone_color};
+use crate::popover::Popover;
 
 /// A compact confirmation popover anchored to an element (`anchor`), ideal for lightweight
 /// destructive or irreversible confirmations without a full-screen modal scrim.
@@ -102,33 +100,16 @@ impl<S: 'static> Popconfirm<S> {
             c.accent
         };
 
-        let mut text_col = col().grow(1.0).gap(3.0).child(
-            text(self.title.clone())
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_strong),
+        let lead = weft::el().size(18.0, 18.0).shrink(0.0).center().child(
+            icon(if self.danger {
+                Builtin::Warning
+            } else {
+                Builtin::CircleAlert
+            })
+            .size(16.0)
+            .color(icon_col)
+            .el(),
         );
-        if let Some(desc) = self.description {
-            text_col = text_col.child(text(desc).font_size(t.text.xs.size).color(c.text_muted));
-        }
-
-        let header = row()
-            .w_full()
-            .align(Align::Start)
-            .gap(10.0)
-            .child(
-                weft::el().size(18.0, 18.0).shrink(0.0).center().child(
-                    icon(if self.danger {
-                        Builtin::Warning
-                    } else {
-                        Builtin::CircleAlert
-                    })
-                    .size(16.0)
-                    .color(icon_col)
-                    .el(),
-                ),
-            )
-            .child(text_col);
 
         let cancel_cb = self.on_cancel.clone();
         let mut cancel_btn = Button::new(format!("{key_str}:cancel"), self.cancel_label)
@@ -153,38 +134,19 @@ impl<S: 'static> Popconfirm<S> {
             .child(cancel_btn.build(cx))
             .child(ok_btn.build(cx));
 
-        let mut panel = overlay()
-            .key(self.key)
-            .role(Role::Dialog)
-            .label(self.title)
-            .anchor(self.anchor)
-            .placement(
-                Placement::default()
-                    .side(self.side)
-                    .cross(Cross::Center)
-                    .gap(6.0),
-            )
-            .w(280.0)
-            .pad(t.spacing.s4)
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
-            .radius(t.radii.medium)
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
+        let mut pop = Popover::new(self.key, self.anchor, self.title)
+            .placement(self.side, Cross::Center)
+            .width(280.0)
+            .leading(lead)
             .initial_focus(format!("{key_str}:cancel"))
-            .child(col().w_full().gap(t.spacing.s3).child(header).child(footer));
-
-        if let Some(dismiss) = self.on_cancel {
-            panel = panel.on_dismiss_with(move |s, a| dismiss(s, a));
+            .child(footer);
+        if let Some(desc) = self.description {
+            pop = pop.description(desc);
         }
-        panel
+        if let Some(dismiss) = self.on_cancel {
+            pop = pop.on_dismiss(move |s, a| dismiss(s, a));
+        }
+        pop.build(cx)
     }
 }
 

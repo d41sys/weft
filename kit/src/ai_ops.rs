@@ -9,12 +9,15 @@ use weft::{
     Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Role, col, el, icon, row, text, wrap_row,
 };
 
+use crate::agent_ui::SourceCitation;
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, collapse_exit, control_border, gentle, held, held_surface, hover,
-    hover_selected, hover_surface, pressable, quick, reveal_slip, selected_fill, slip_spring,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, collapse_exit, control_border, held, held_surface, hover, hover_selected,
+    hover_surface, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink,
+    tone_tint,
 };
+use crate::tag_input::Chip;
+use crate::telemetry::{CategoryBar, CategorySlice};
 
 // ---------------------------------------------------------------------------
 // 1. ContextMeter (LLM Context-Window Token Breakdown + Attached File Pills)
@@ -212,71 +215,32 @@ impl<S: 'static> ContextMeter<S> {
             header = header.child(btn);
         }
 
-        // Stacked breakdown track (flex grow proportions animated smoothly)
-        let mut bar_track = row()
-            .w_full()
-            .h(10.0)
-            .radius(t.radii.pill)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .clip()
-            .gap(1.5);
-
-        let denom = self.capacity.max(total_used).max(1) as f32;
-        for (idx, seg) in self.segments.iter().enumerate() {
-            let frac = (seg.tokens as f32 / denom).clamp(0.0, 1.0);
-            if frac > 0.002 {
-                let fill = if seg.tone == Tone::Neutral {
-                    c.text_muted.with_alpha(0.55)
+        // Stacked breakdown track and legend delegated to CategoryBar
+        let mut slices: Vec<CategorySlice> = self
+            .segments
+            .iter()
+            .map(|seg| {
+                let mut sl = CategorySlice::new(seg.label.clone(), f64::from(seg.tokens))
+                    .detail(fmt_tokens(seg.tokens));
+                if seg.tone == Tone::Neutral {
+                    sl = sl.color(c.text_muted.with_alpha(0.55));
                 } else {
-                    tone_color(t, seg.tone)
-                };
-                bar_track = bar_track.child(
-                    el().key(format!("{k}-seg-{idx}"))
-                        .h_full()
-                        .grow(frac)
-                        .fill(fill)
-                        .animate(gentle(t)),
-                );
-            }
-        }
+                    sl = sl.tone(seg.tone);
+                }
+                sl
+            })
+            .collect();
         if att_sum > 0 {
-            let att_frac = (att_sum as f32 / denom).clamp(0.0, 1.0);
-            bar_track = bar_track.child(
-                el().key(format!("{k}-seg-att"))
-                    .h_full()
-                    .grow(att_frac)
-                    .fill(c.accent.mix(c.success, 0.45))
-                    .animate(gentle(t)),
+            slices.push(
+                CategorySlice::new("Attachments", f64::from(att_sum))
+                    .color(c.accent.mix(c.success, 0.45))
+                    .detail(fmt_tokens(att_sum)),
             );
         }
-        let free_frac = (1.0 - (total_used as f32 / denom)).max(0.0);
-        if free_frac > 0.001 {
-            bar_track = bar_track.child(el().h_full().grow(free_frac));
-        }
-
-        // Legend row
-        let mut legend = wrap_row().w_full().gap(12.0).align(Align::Center);
-        for seg in &self.segments {
-            let dot_col = if seg.tone == Tone::Neutral {
-                c.text_muted
-            } else {
-                tone_color(t, seg.tone)
-            };
-            legend = legend.child(
-                row()
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(dot_col))
-                    .child(text(seg.label.clone()).font_size(11.5).color(c.text_body))
-                    .child(
-                        text(fmt_tokens(seg.tokens))
-                            .family(Family::Mono)
-                            .font_size(11.0)
-                            .color(c.text_muted),
-                    ),
-            );
-        }
+        let breakdown = CategoryBar::new(format!("{k}-bar"), "Context breakdown", slices)
+            .height(10.0)
+            .total(f64::from(self.capacity))
+            .build(cx);
 
         let mut root = col()
             .key(self.key)
@@ -287,49 +251,21 @@ impl<S: 'static> ContextMeter<S> {
             .border(1.0, c.line)
             .radius(t.radii.large)
             .child(header)
-            .child(bar_track)
-            .child(legend);
+            .child(breakdown);
 
         if !self.attachments.is_empty() {
             let mut pills = wrap_row().w_full().gap(8.0).align(Align::Center);
             for att in self.attachments {
                 let att_id = att.id.clone();
-                let on_rm = self.on_remove.clone();
-                let mut pill = row()
+                let mut chip = Chip::new(att.name)
                     .key(format!("{k}-att-{}", att.id))
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .pad_xy(10.0, 5.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .hover_fill(hover_surface(t, c.sunken))
-                    .animate(quick(t))
-                    .child(icon(Builtin::File).size(12.0).color(c.text_muted).el())
-                    .child(
-                        text(att.name)
-                            .family(Family::Mono)
-                            .font_size(11.5)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(fmt_tokens(att.tokens))
-                            .family(Family::Mono)
-                            .font_size(11.0)
-                            .color(c.text_muted),
-                    );
-                if let Some(rm) = on_rm {
-                    let id_c = att_id.clone();
-                    pill = pressable(
-                        t,
-                        pill.role(Role::Button)
-                            .label(format!("Remove context file {att_id}"))
-                            .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
-                            .on_press_with(move |s, a| rm(s, a, id_c.clone())),
-                        false,
-                    );
+                    .icon(Builtin::File)
+                    .detail(fmt_tokens(att.tokens))
+                    .press_to_remove(true);
+                if let Some(rm) = self.on_remove.clone() {
+                    chip = chip.on_remove(move |s, a| rm(s, a, att_id.clone()));
                 }
-                pills = pills.child(pill);
+                pills = pills.child(chip.build(cx));
             }
             root = root.child(el().w_full().h(1.0).fill(c.line)).child(pills);
         }
@@ -1673,39 +1609,13 @@ impl<S: 'static> InlineCitationCard<S> {
         let mut chips = wrap_row().w_full().align(Align::Center).gap(6.0);
         for (idx, src) in self.sources.iter().enumerate() {
             let is_active = idx == active;
-            let on_sel = self.on_select.clone();
-            let mut chip = row()
-                .key(format!("{k}-cite-{idx}"))
-                .role(Role::Button)
-                .label(format!("Citation {} {}", idx + 1, src.domain))
-                .align(Align::Center)
-                .gap(5.0)
-                .pad_xy(8.0, 4.0)
-                .radius(t.radii.pill)
-                .fill(if is_active { c.accent } else { c.sunken })
-                .hover_fill(if is_active {
-                    c.accent.mix(Color::WHITE, 0.08)
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(1.0, if is_active { c.accent } else { c.line })
-                .animate(slip_spring())
-                .child(
-                    text(format!("[{}]", idx + 1))
-                        .family(Family::Mono)
-                        .font_size(11.0)
-                        .weight(t.text.weight.semibold)
-                        .color(if is_active { c.on_accent } else { c.accent }),
-                )
-                .child(
-                    text(src.domain.clone())
-                        .font_size(11.5)
-                        .color(if is_active { c.on_accent } else { c.text_body }),
-                );
-            if let Some(cb) = on_sel {
-                chip = chip.on_press_with(move |s, a| cb(s, a, idx));
+            let mut chip =
+                SourceCitation::new(format!("{k}-cite-{idx}"), idx + 1, src.domain.clone())
+                    .active(is_active);
+            if let Some(cb) = self.on_select.clone() {
+                chip = chip.on_press(move |s, a| cb(s, a, idx));
             }
-            chips = chips.child(pressable(t, chip, false));
+            chips = chips.child(chip.build(cx));
         }
 
         let mut root = col()

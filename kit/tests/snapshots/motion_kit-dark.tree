@@ -152,13 +152,30 @@ generic @0,0,1100,900
        text @1019.44,143,39.56,13 t="Copied"
      generic @233,171,846,1
      generic #mk-code-panel-1 @233,172,846,96
-      generic @233,172,27.42,96
-       text @243,182,7.42,19 t="1"
-       text @243,201,7.42,19 t="2"
-       text @243,220,7.42,19 t="3"
-       text @243,239,7.42,19 t="4"
-      generic @260.42,172,818.58,96 sc=0,0,0,0 end
-       text @272.42,182,794.58,76 t="[dependencies]\nweft = { path = \"core\" }\nweft-kit = { path = \"kit\" }\nweft-md = { path = \"md\" }"
+      generic #mk-code-panel-1:gutter @233,172,36,96
+       generic #mk-code-panel-1:gutter:l:1 @233,180,36,20
+        generic @241,190,12.89,0
+        text @253.89,183.5,7.11,13 t="1"
+       generic #mk-code-panel-1:gutter:l:2 @233,200,36,20
+        generic @241,210,12.89,0
+        text @253.89,203.5,7.11,13 t="2"
+       generic #mk-code-panel-1:gutter:l:3 @233,220,36,20
+        generic @241,230,12.89,0
+        text @253.89,223.5,7.11,13 t="3"
+       generic #mk-code-panel-1:gutter:l:4 @233,240,36,20
+        generic @241,250,12.89,0
+        text @253.89,243.5,7.11,13 t="4"
+      generic @269,172,1,96
+      generic @270,172,809,96 sc=0,0,0,0 end
+       generic @270,172,809,96
+        generic @270,180,809,20
+         text @282,182.5,103.85,15 t="[dependencies]"
+        generic @270,200,809,20
+         text @282,202.5,178.03,15 t="weft = { path = \"core\" }"
+        generic @270,220,809,20
+         text @282,222.5,200.29,15 t="weft-kit = { path = \"kit\" }"
+        generic @270,240,809,20
+         text @282,242.5,185.45,15 t="weft-md = { path = \"md\" }"
    generic @232,293,848,218
     generic @232,293,416,218
      generic @232,293,416,218
