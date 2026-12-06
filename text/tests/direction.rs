@@ -237,3 +237,25 @@ fn a_selection_across_two_directions_is_two_boxes() {
     let all: f32 = l.selection_rects(0..text.len()).iter().map(|r| r.w).sum();
     assert!(covered > 0.0 && covered < all);
 }
+
+#[test]
+fn caret_stops_ascend_across_ltr_word_in_rtl_paragraph() {
+    let text = "\u{5E9}\u{5DC}\u{5D5}\u{5DD} hi";
+    let l = lay(text, with(Direction::Rtl, TextAlign::Start, None));
+    let stops = l.caret_stops(0);
+    let x_of = |offset: usize| {
+        stops
+            .iter()
+            .find(|s| s.0 == offset)
+            .unwrap_or_else(|| panic!("missing stop for offset {offset} in {stops:?}"))
+            .1
+    };
+    let h = text.find('h').unwrap();
+    let i = text.find('i').unwrap();
+    let end = text.len();
+    let (xh, xi, xend) = (x_of(h), x_of(i), x_of(end));
+    assert!(
+        xh < xi && xi < xend,
+        "expected strictly ascending caret stops for \"hi\" in RTL paragraph: h={xh}, i={xi}, end={xend}, stops={stops:?}"
+    );
+}
