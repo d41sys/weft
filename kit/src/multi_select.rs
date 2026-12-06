@@ -241,7 +241,7 @@ impl<S: 'static> MultiSelect<S> {
         if let Some(get) = self.get {
             trig = trig.on_press_with(move |s, _| get(s).toggle());
         }
-        let trig = pressable(t, trig, false).focus_ring(Color::TRANSPARENT);
+        let trig = pressable(t, trig, false);
 
         if !self.model.open {
             return el().key(self.key).w_full().child(trig);
@@ -259,7 +259,9 @@ impl<S: 'static> MultiSelect<S> {
             self.model.highlighted.min(count - 1)
         };
 
-        let mut search = text_field(format!("{}:search", self.key))
+        let search_key = format!("{}:search", self.key);
+        let search_focused = cx.is_focused(&search_key);
+        let mut search = text_field(search_key)
             .label("Filter options")
             .value(&self.model.query)
             .placeholder("Filter…")
@@ -364,7 +366,7 @@ impl<S: 'static> MultiSelect<S> {
                     let next = toggle_value(&self.selected, &opt.value);
                     item = item.on_press_with(move |s, a| f(s, a, next.clone()));
                 }
-                list = list.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+                list = list.child(pressable(t, item, false));
             }
         }
 
@@ -383,27 +385,24 @@ impl<S: 'static> MultiSelect<S> {
             && let Some(ref on_change) = self.on_change
         {
             let f = Rc::clone(on_change);
-            footer = footer.child(
-                pressable(
-                    t,
-                    row()
-                        .key(format!("{}:clear", self.key))
-                        .role(Role::Button)
-                        .label("Clear all")
-                        .pad_xy(6.0, 3.0)
-                        .radius(t.radii.small)
-                        .hover_fill(hover(t))
-                        .child(
-                            text("Clear")
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        )
-                        .on_press_with(move |s, a| f(s, a, Vec::new())),
-                    false,
-                )
-                .focus_ring(Color::TRANSPARENT),
-            );
+            footer = footer.child(pressable(
+                t,
+                row()
+                    .key(format!("{}:clear", self.key))
+                    .role(Role::Button)
+                    .label("Clear all")
+                    .pad_xy(6.0, 3.0)
+                    .radius(t.radii.small)
+                    .hover_fill(hover(t))
+                    .child(
+                        text("Clear")
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_strong),
+                    )
+                    .on_press_with(move |s, a| f(s, a, Vec::new())),
+                false,
+            ));
         }
 
         let panel = col()
@@ -425,6 +424,16 @@ impl<S: 'static> MultiSelect<S> {
                     .align(Align::Center)
                     .gap(6.0)
                     .pad_xy(8.0, 4.0)
+                    .radius(t.radii.small)
+                    .border(
+                        1.0,
+                        if search_focused {
+                            c.accent
+                        } else {
+                            Color::TRANSPARENT
+                        },
+                    )
+                    .animate(quick(t))
                     .child(icon(Builtin::Search).size(13.0).color(c.text_muted).el())
                     .child(search),
             )

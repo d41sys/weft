@@ -140,6 +140,7 @@ impl<S: 'static> InlineEdit<S> {
         let on_commit = self.on_commit;
 
         if self.editing && !self.disabled {
+            let input_focused = cx.is_focused(&input_key);
             let mut field = text_field(input_key.clone())
                 .label(self.label.clone())
                 .value(&self.draft)
@@ -225,10 +226,11 @@ impl<S: 'static> InlineEdit<S> {
                 .align(Align::Center)
                 .radius(t.radii.small)
                 .fill(c.raised)
-                .border(1.0, c.accent)
+                .border(1.0, if input_focused { c.accent } else { c.line })
+                .animate(quick(t))
                 .child(field)
-                .child(pressable(t, ok_btn, false).focus_ring(Color::TRANSPARENT))
-                .child(pressable(t, cancel_btn, false).focus_ring(Color::TRANSPARENT));
+                .child(pressable(t, ok_btn, false))
+                .child(pressable(t, cancel_btn, false));
         }
 
         let shown = if self.value.is_empty() {

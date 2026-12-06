@@ -199,20 +199,17 @@ impl<S: 'static> TabGroups<S> {
                         let id = spec.id.clone();
                         gpill = gpill.on_press_with(move |s, a| f(s, a, id.clone()));
                     }
-                    let gpill_wrap = col()
-                        .shrink(0.0)
-                        .child(pressable(t, gpill, false).focus_ring(Color::TRANSPARENT))
-                        .child(
-                            el().w_full()
-                                .h(2.0)
-                                .radius(1.0)
-                                .fill(if spec.collapsed {
-                                    Color::TRANSPARENT
-                                } else {
-                                    gcolor.with_alpha(0.55)
-                                })
-                                .animate(slip_spring()),
-                        );
+                    let gpill_wrap = col().shrink(0.0).child(pressable(t, gpill, false)).child(
+                        el().w_full()
+                            .h(2.0)
+                            .radius(1.0)
+                            .fill(if spec.collapsed {
+                                Color::TRANSPARENT
+                            } else {
+                                gcolor.with_alpha(0.55)
+                            })
+                            .animate(slip_spring()),
+                    );
                     strip = strip.child(gpill_wrap);
                 }
                 if spec.collapsed {
@@ -293,23 +290,20 @@ impl<S: 'static> TabGroups<S> {
             if let Some(ref on_close) = self.on_close {
                 let f = Rc::clone(on_close);
                 let id = tab.id.clone();
-                head = head.child(
-                    pressable(
-                        t,
-                        el().key(format!("{}:x:{}", self.key, tab.id))
-                            .role(Role::Button)
-                            .label(format!("Close {}", tab.label))
-                            .size(16.0, 16.0)
-                            .shrink(0.0)
-                            .center()
-                            .radius(4.0)
-                            .hover_fill(hover(t))
-                            .child(icon(Builtin::Close).size(10.0).color(c.text_muted).el())
-                            .on_press_with(move |s, a| f(s, a, id.clone())),
-                        false,
-                    )
-                    .focus_ring(Color::TRANSPARENT),
-                );
+                head = head.child(pressable(
+                    t,
+                    el().key(format!("{}:x:{}", self.key, tab.id))
+                        .role(Role::Button)
+                        .label(format!("Close {}", tab.label))
+                        .size(16.0, 16.0)
+                        .shrink(0.0)
+                        .center()
+                        .radius(4.0)
+                        .hover_fill(hover(t))
+                        .child(icon(Builtin::Close).size(10.0).color(c.text_muted).el())
+                        .on_press_with(move |s, a| f(s, a, id.clone())),
+                    false,
+                ));
             }
 
             let mut item = col()
@@ -333,7 +327,7 @@ impl<S: 'static> TabGroups<S> {
                 let id = tab.id.clone();
                 item = item.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            strip = strip.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+            strip = strip.child(pressable(t, item, false));
         }
 
         col()

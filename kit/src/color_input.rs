@@ -173,7 +173,8 @@ impl<S: 'static> ColorInput<S> {
         let t = cx.theme();
         let c = &t.colors;
         let anchor_key = format!("{}:shell", self.key);
-        let focused = self.model.open || cx.focus_within(self.key.as_str());
+        let input_key = format!("{}:input", self.key);
+        let focused = self.model.open || cx.is_focused(&input_key);
         let shown = self
             .model
             .draft
@@ -194,9 +195,9 @@ impl<S: 'static> ColorInput<S> {
         if let Some(get) = self.get {
             swatch = swatch.on_press_with(move |s, _| get(s).toggle());
         }
-        let swatch = pressable(t, swatch, false).focus_ring(Color::TRANSPARENT);
+        let swatch = pressable(t, swatch, false);
 
-        let mut field = text_field(format!("{}:input", self.key))
+        let mut field = text_field(input_key)
             .label(self.label.clone())
             .value(&shown)
             .grow(1.0)
@@ -244,7 +245,7 @@ impl<S: 'static> ColorInput<S> {
         if let Some(get) = self.get {
             fmt_pill = fmt_pill.on_press_with(move |s, _| get(s).cycle_format());
         }
-        let fmt_pill = pressable(t, fmt_pill, false).focus_ring(Color::TRANSPARENT);
+        let fmt_pill = pressable(t, fmt_pill, false);
 
         let shell = row()
             .key(anchor_key.clone())

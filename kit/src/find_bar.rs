@@ -192,7 +192,7 @@ impl<S: 'static> FindBar<S> {
         if let Some(get) = get {
             toggle_rep = toggle_rep.on_press_with(move |s, _| get(s).toggle_replace());
         }
-        let toggle_rep = pressable(t, toggle_rep, false).focus_ring(Color::TRANSPARENT);
+        let toggle_rep = pressable(t, toggle_rep, false);
 
         let find_key = format!("{}:find", self.key);
         let find_focused = cx.is_focused(&find_key);
@@ -268,7 +268,7 @@ impl<S: 'static> FindBar<S> {
                     m.current = 0;
                 });
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, b, false)
         };
 
         let find_box = row()
@@ -329,7 +329,7 @@ impl<S: 'static> FindBar<S> {
             if let Some(get) = get {
                 b = b.on_press_with(move |s, _| get(s).step(delta, total));
             }
-            pressable(t, b, total == 0).focus_ring(Color::TRANSPARENT)
+            pressable(t, b, total == 0)
         };
 
         let mut find_row = row()
@@ -353,27 +353,24 @@ impl<S: 'static> FindBar<S> {
             .child(step_btn("next", "Next match", Builtin::ArrowDown, 1));
 
         if let Some(on_close) = self.on_close {
-            find_row = find_row.child(
-                pressable(
-                    t,
-                    el().key(format!("{}:close", self.key))
-                        .role(Role::Button)
-                        .label("Close find bar")
-                        .size(26.0, 26.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(Color::TRANSPARENT)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .pressed_scale(0.92)
-                        .animate(quick(t))
-                        .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
-                        .on_press_with(move |s, a| on_close(s, a)),
-                    false,
-                )
-                .focus_ring(Color::TRANSPARENT),
-            );
+            find_row = find_row.child(pressable(
+                t,
+                el().key(format!("{}:close", self.key))
+                    .role(Role::Button)
+                    .label("Close find bar")
+                    .size(26.0, 26.0)
+                    .shrink(0.0)
+                    .center()
+                    .radius(t.radii.small)
+                    .fill(Color::TRANSPARENT)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .pressed_scale(0.92)
+                    .animate(quick(t))
+                    .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
+                    .on_press_with(move |s, a| on_close(s, a)),
+                false,
+            ));
         }
 
         let mut rows = col().grow(1.0).gap(6.0).child(find_row);
@@ -431,7 +428,7 @@ impl<S: 'static> FindBar<S> {
                 if let Some(f) = cb {
                     b = b.on_press_with(move |s, a| f(s, a));
                 }
-                pressable(t, b, disabled).focus_ring(Color::TRANSPARENT)
+                pressable(t, b, disabled)
             };
 
             rows = rows.child(
