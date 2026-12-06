@@ -187,7 +187,7 @@ impl Node {
     }
 
     /// Makes the state the props call for: a scroll view or a list has its own, anything else none.
-    fn sync_state(&mut self) {
+    fn sync_state(&mut self, disabled: bool) {
         if self.props.ease_height.is_none() {
             self.ease = None;
         }
@@ -207,11 +207,11 @@ impl Node {
             (Some(f), Some(state)) => {
                 state.sync(f);
                 // A text the view set moves the marks too.
-                state.spell_note(f.checks_spelling(self.props.disabled), None);
+                state.spell_note(f.checks_spelling(disabled), None);
             }
             (Some(f), None) => {
                 let mut state = FieldState::new(f);
-                state.spell_note(f.checks_spelling(self.props.disabled), None);
+                state.spell_note(f.checks_spelling(disabled), None);
                 self.field = Some(Box::new(state));
             }
             (None, _) => self.field = None,
@@ -333,6 +333,9 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
             _ => false,
         }
         && a.part == b.part
+        && a.trailing == b.trailing
+        && a.sticky == b.sticky
+        && a.sticky_rows == b.sticky_rows
         && a.image == b.image
         && a.video == b.video
         && match (&a.overlay, &b.overlay) {
@@ -515,10 +518,15 @@ impl Recon<'_> {
                 .and_then(|i| self.old[i].as_ref())
                 .is_some_and(|n| n.memo_version == Some(m.version));
             if kept {
-                return Settled::Done(
-                    self.keep(parent, old_i.expect("a kept node was found")),
-                    false,
-                );
+                let at = self.keep(parent, old_i.expect("a kept node was found"));
+                if self.out[at].leaving {
+                    self.out[at].leaving = false;
+                    self.out[at].relayout = true;
+                    self.out[at].paint = None;
+                    self.changed = true;
+                    return Settled::Done(at, true);
+                }
+                return Settled::Done(at, false);
             }
             version = Some(m.version);
             let key = props.key.take();
@@ -566,7 +574,8 @@ impl Recon<'_> {
         };
         node.parent = parent;
         node.memo_version = version;
-        node.sync_state();
+        let effective_disabled = node.props.disabled || self.ancestor_disabled(parent);
+        node.sync_state(effective_disabled);
         let is_text = node.props.text.is_some();
         let is_list = node.props.list.is_some();
         let at = self.out.len();
@@ -715,6 +724,17 @@ impl Recon<'_> {
         (at, dirty)
     }
 
+    /// Whether any ancestor of `parent` (inclusive) is disabled.
+    fn ancestor_disabled(&self, mut parent: Option<usize>) -> bool {
+        while let Some(i) = parent {
+            if self.out[i].props.disabled {
+                return true;
+            }
+            parent = self.out[i].parent;
+        }
+        false
+    }
+
     /// Moves a kept subtree, as it is, into the new frame.
     fn keep(&mut self, parent: Option<usize>, old_i: usize) -> usize {
         let mut node = self.old[old_i].take().expect("a kept node is taken once");
@@ -753,5 +773,140 @@ impl Recon<'_> {
         let mut parts = field::part_els(&self.out[at].props, state);
         parts.append(&mut children);
         parts
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{col, el, text, text_field};
+
+    fn dummy_paint() -> Box<PaintCache> {
+        Box::new(PaintCache {
+            cmds: Vec::new(),
+            env_hash: 0,
+            disabled: false,
+            hovered: false,
+            pressed: false,
+            off: (0.0, 0.0),
+            has_layer: false,
+        })
+    }
+
+    #[test]
+    fn ancestor_disabled_clears_and_rearms_field_spellcheck() {
+        let mut next_id = 1;
+        let mut stats = Stats::default();
+
+        // Enabled container with a spellchecked field: spell state is armed.
+        let root = col::<()>()
+            .disabled(false)
+            .child(col().child(text_field("f").value("helo").spellcheck(true)))
+            .into_raw();
+        let (mut nodes, _) = reconcile(Vec::new(), root, &mut next_id, &mut stats);
+        let field_node = nodes.iter_mut().find(|n| n.field.is_some()).expect("field");
+        let st = field_node.field.as_mut().unwrap();
+        assert!(
+            st.spell.delay(0.0, false).is_some(),
+            "enabled field should schedule spellcheck"
+        );
+        let rev = st.buf.revision();
+        assert!(st.spell.apply(rev, std::iter::once(0..4).collect()));
+        assert!(st.spell.is_marked(&st.buf, &(0..4)));
+
+        // Disabling an ancestor clears spellcheck marks and pending state even when the field
+        // itself has disabled == false.
+        let root = col::<()>()
+            .disabled(true)
+            .child(col().child(text_field("f").value("helo").spellcheck(true)))
+            .into_raw();
+        let (nodes, _) = reconcile(nodes, root, &mut next_id, &mut stats);
+        let field_node = nodes.iter().find(|n| n.field.is_some()).expect("field");
+        let st = field_node.field.as_ref().unwrap();
+        assert!(
+            st.spell.delay(0.0, false).is_none(),
+            "ancestor-disabled field must not schedule spellcheck"
+        );
+        assert!(
+            !st.spell.is_marked(&st.buf, &(0..4)),
+            "ancestor-disabled field must clear existing spellcheck marks"
+        );
+
+        // A freshly mounted field inside a disabled container also starts cleared.
+        let fresh = col::<()>()
+            .disabled(true)
+            .child(text_field("g").value("helo").spellcheck(true))
+            .into_raw();
+        let (fresh_nodes, _) = reconcile(Vec::new(), fresh, &mut next_id, &mut stats);
+        let fresh_field = fresh_nodes
+            .iter()
+            .find(|n| n.field.is_some())
+            .expect("fresh field");
+        assert!(
+            fresh_field
+                .field
+                .as_ref()
+                .unwrap()
+                .spell
+                .delay(0.0, false)
+                .is_none()
+        );
+
+        // Re-enabling the ancestor re-arms spellcheck on the kept field.
+        let root = col::<()>()
+            .disabled(false)
+            .child(col().child(text_field("f").value("helo").spellcheck(true)))
+            .into_raw();
+        let (nodes, _) = reconcile(nodes, root, &mut next_id, &mut stats);
+        let field_node = nodes.iter().find(|n| n.field.is_some()).expect("field");
+        assert!(
+            field_node
+                .field
+                .as_ref()
+                .unwrap()
+                .spell
+                .delay(0.0, false)
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn layout_eq_detects_trailing_sticky_and_sticky_rows_changes() {
+        let mut next_id = 1;
+        let mut stats = Stats::default();
+
+        // trailing toggle on a text node
+        let t0 = text::<()>("hello").key("t").into_raw();
+        let (mut nodes, _) = reconcile(Vec::new(), t0, &mut next_id, &mut stats);
+        nodes[0].relayout = false;
+        nodes[0].paint = Some(dummy_paint());
+        let mut t1 = text::<()>("hello").key("t").into_raw();
+        t1.props.trailing = true;
+        let (nodes, changed) = reconcile(nodes, t1, &mut next_id, &mut stats);
+        assert!(changed);
+        assert!(nodes[0].relayout);
+        assert!(nodes[0].paint.is_none());
+
+        // sticky toggle
+        let s0 = el::<()>().key("s").into_raw();
+        let (mut nodes, _) = reconcile(Vec::new(), s0, &mut next_id, &mut stats);
+        nodes[0].relayout = false;
+        nodes[0].paint = Some(dummy_paint());
+        let s1 = el::<()>().key("s").sticky_top().into_raw();
+        let (nodes, changed) = reconcile(nodes, s1, &mut next_id, &mut stats);
+        assert!(changed);
+        assert!(nodes[0].relayout);
+        assert!(nodes[0].paint.is_none());
+
+        // sticky_rows change
+        let g0 = el::<()>().key("g").sticky_rows(0).into_raw();
+        let (mut nodes, _) = reconcile(Vec::new(), g0, &mut next_id, &mut stats);
+        nodes[0].relayout = false;
+        nodes[0].paint = Some(dummy_paint());
+        let g1 = el::<()>().key("g").sticky_rows(1).into_raw();
+        let (nodes, changed) = reconcile(nodes, g1, &mut next_id, &mut stats);
+        assert!(changed);
+        assert!(nodes[0].relayout);
+        assert!(nodes[0].paint.is_none());
     }
 }

@@ -39,6 +39,8 @@ pub(crate) struct Media {
     on_recording: Option<RecordingHandler>,
     /// A start was asked while the person had not been asked: it goes on when they answer.
     start_after: bool,
+    /// A microphone permission prompt is already in flight.
+    asking_permission: bool,
     /// What the view asked, and was told.
     pub asks: Vec<MediaAsk>,
 }
@@ -55,8 +57,34 @@ impl Media {
             rec: RecorderState::default(),
             on_recording: None,
             start_after: false,
+            asking_permission: false,
             asks: Vec::new(),
         }
+    }
+}
+
+/// Whether `s` matches the state a view sees for a video that is not open.
+fn video_is_unloaded(s: &crate::media::VideoState) -> bool {
+    s.phase == crate::media::Phase::Loading
+        && s.position == 0.0
+        && s.duration.is_none()
+        && s.size.is_none()
+        && s.captions.is_empty()
+        && s.caption.is_none()
+        && s.caption_text.is_none()
+        && s.error.is_none()
+        && !s.has_frame
+}
+
+/// The state a view sees for a sound that is not open.
+fn sound_unloaded() -> crate::media::SoundState {
+    crate::media::SoundState {
+        phase: crate::media::SoundPhase::Idle,
+        position: 0.0,
+        duration: None,
+        volume: 1.0,
+        looping: false,
+        error: None,
     }
 }
 
@@ -149,8 +177,11 @@ impl RuntimeCore {
     pub(super) fn sync_videos(&mut self) {
         let now = self.clock;
         let mut shown: Vec<crate::media::Video> = Vec::new();
-        for n in self.nodes.iter().filter(|n| !n.leaving) {
-            if let Some(spec) = n.props.video.as_deref()
+        for i in 0..self.nodes.len() {
+            if self.is_leaving(i) {
+                continue;
+            }
+            if let Some(spec) = self.nodes[i].props.video.as_deref()
                 && !shown.iter().any(|v| v.id == spec.video.id)
             {
                 shown.push(spec.video.clone());
@@ -216,7 +247,18 @@ impl RuntimeCore {
     pub(super) fn video_asked(&mut self, call: VideoCall) {
         let now = self.clock;
         if call.cmd == VideoCmd::Close {
-            self.media.videos.remove(&call.video.id);
+            if self.media.videos.remove(&call.video.id).is_some() {
+                let unloaded = crate::media::VideoState::loading(&call.video);
+                let closed_differs = self.media.asks.iter().any(|a| match a {
+                    MediaAsk::Video(id, old) => {
+                        *id == call.video.id && video_differs(old, &unloaded)
+                    }
+                    _ => false,
+                });
+                if closed_differs {
+                    self.view_asked();
+                }
+            }
             self.media_changed();
             return;
         }
@@ -300,8 +342,13 @@ impl RuntimeCore {
                     return;
                 }
                 let start = cmd == RecordCmd::Start;
+                if self.media.asking_permission {
+                    self.media.start_after |= start;
+                    return;
+                }
                 match self.media.backend.microphone_permission() {
                     MicrophonePermission::Undetermined => {
+                        self.media.asking_permission = true;
                         self.media.start_after |= start;
                         let events = Arc::clone(&self.shell.events);
                         self.media.backend.request_microphone(Box::new(move |p| {
@@ -317,6 +364,7 @@ impl RuntimeCore {
     /// The person's answer (or what they had said): remembered, told, and a start that waited for
     /// it goes on when it is yes.
     pub(super) fn microphone_answered(&mut self, p: MicrophonePermission, start: bool) {
+        self.media.asking_permission = false;
         self.media.rec.permission = p;
         self.recording_event(RecordingEvent::Permission(p));
         let start = start || std::mem::take(&mut self.media.start_after);
@@ -452,17 +500,18 @@ impl RuntimeCore {
     /// The view runs again when what it asked about media is not what it was told.
     pub(super) fn media_changed(&mut self) {
         let differs = self.media.asks.iter().any(|a| match a {
-            MediaAsk::Video(id, old) => self
-                .media
-                .videos
-                .get(id)
-                .is_some_and(|p| video_differs(old, &p.state)),
-            MediaAsk::Caption(id, old) => self
-                .media
-                .videos
-                .get(id)
-                .is_some_and(|p| p.state.caption_text != *old),
-            MediaAsk::Sound(id, old) => self.media.sounds.get(id).is_some_and(|s| s.state != *old),
+            MediaAsk::Video(id, old) => match self.media.videos.get(id) {
+                Some(p) => video_differs(old, &p.state),
+                None => !video_is_unloaded(old),
+            },
+            MediaAsk::Caption(id, old) => match self.media.videos.get(id) {
+                Some(p) => p.state.caption_text != *old,
+                None => old.is_some(),
+            },
+            MediaAsk::Sound(id, old) => match self.media.sounds.get(id) {
+                Some(s) => s.state != *old,
+                None => *old != sound_unloaded(),
+            },
             MediaAsk::Recorder(old) => recorder_differs(old, &self.media.rec),
         });
         if differs {
@@ -479,5 +528,249 @@ impl RuntimeCore {
             }
             None => false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    use weft_platform::media::{AudioPlayer, Backend, Source, VideoDecoder};
+
+    use crate::media::{Fake, MediaError, MicrophonePermission, Recorder, RecordingEvent};
+    use crate::{Cx, El, Runtime, col};
+
+    type MicCallback = Box<dyn FnOnce(MicrophonePermission) + Send>;
+
+    struct AsyncMicBackend {
+        fake: Fake,
+        permission: Arc<Mutex<MicrophonePermission>>,
+        asked: Arc<AtomicUsize>,
+        pending: Arc<Mutex<Vec<MicCallback>>>,
+    }
+
+    impl Backend for AsyncMicBackend {
+        fn open_video(&self, source: &Source) -> Result<Box<dyn VideoDecoder>, MediaError> {
+            self.fake.open_video(source)
+        }
+
+        fn open_audio(&self, source: &Source) -> Result<Box<dyn AudioPlayer>, MediaError> {
+            self.fake.open_audio(source)
+        }
+
+        fn microphone_permission(&self) -> MicrophonePermission {
+            *self.permission.lock().unwrap()
+        }
+
+        fn request_microphone(&self, done: MicCallback) {
+            self.asked.fetch_add(1, Ordering::SeqCst);
+            self.pending.lock().unwrap().push(done);
+        }
+
+        fn start_recording(&self, now: f64) -> Result<Box<dyn Recorder>, MediaError> {
+            self.fake.start_recording(now)
+        }
+    }
+
+    #[test]
+    fn concurrent_record_start_coalesces_async_microphone_prompt() {
+        let fake = Fake::new();
+        let permission = Arc::new(Mutex::new(MicrophonePermission::Undetermined));
+        let asked = Arc::new(AtomicUsize::new(0));
+        let pending: Arc<Mutex<Vec<MicCallback>>> = Arc::new(Mutex::new(Vec::new()));
+        let backend = AsyncMicBackend {
+            fake: fake.clone(),
+            permission: Arc::clone(&permission),
+            asked: Arc::clone(&asked),
+            pending: Arc::clone(&pending),
+        };
+
+        let mut rt = Runtime::new(
+            Vec::<String>::new(),
+            |_: &Vec<String>, _: &Cx| -> El<Vec<String>> { col() },
+            (100.0, 100.0),
+            1.0,
+            false,
+        );
+        rt.use_media_backend(Box::new(backend));
+        rt.on_recording(|log, _, ev| {
+            log.push(match ev {
+                RecordingEvent::Permission(p) => format!("permission {p:?}"),
+                RecordingEvent::Started => "started".into(),
+                RecordingEvent::Finished(_) => "finished".into(),
+                RecordingEvent::Failed(e) => format!("failed {e:?}"),
+            });
+        });
+
+        // Two duplicate starts + a permission ask while permission is still Undetermined
+        // must coalesce into a single request_microphone call.
+        rt.update(|_, a| {
+            a.record_start();
+            a.record_start();
+            a.request_microphone();
+        });
+        assert_eq!(asked.load(Ordering::SeqCst), 1);
+        assert_eq!(pending.lock().unwrap().len(), 1);
+        assert!(!rt.recorder_state().active);
+
+        // Answering the single prompt clears asking_permission and starts recording once.
+        fake.set_permission(MicrophonePermission::Granted);
+        *permission.lock().unwrap() = MicrophonePermission::Granted;
+        let done = pending.lock().unwrap().pop().unwrap();
+        done(MicrophonePermission::Granted);
+        rt.advance(0.05);
+        rt.advance(0.05);
+        assert_eq!(*rt.state(), ["permission Granted", "started"]);
+        assert!(rt.recorder_state().active);
+
+        // Stop, revert permission to Undetermined, and verify asking_permission was cleared
+        // so a fresh prompt can be issued later.
+        rt.update(|_, a| a.record_stop());
+        rt.advance(0.05);
+        *permission.lock().unwrap() = MicrophonePermission::Undetermined;
+        rt.update(|_, a| a.record_start());
+        assert_eq!(asked.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn media_changed_invalidates_view_on_video_close_caption_drop_and_sound_release() {
+        use crate::media::{Sound, SoundCall, SoundCmd, Video, VideoCall, VideoCmd, fake};
+
+        struct State {
+            clip: Video,
+            muted_clip: Video,
+            sound: Sound,
+            ask_video: bool,
+            ask_caption: bool,
+            ask_sound: bool,
+        }
+
+        fn view(s: &State, cx: &Cx) -> El<State> {
+            if s.ask_video {
+                let _ = cx.video(&s.clip);
+                let _ = cx.video(&s.muted_clip);
+            }
+            if s.ask_caption {
+                let _ = cx.video_caption(&s.clip);
+            }
+            if s.ask_sound {
+                let _ = cx.sound(&s.sound);
+            }
+            col()
+        }
+
+        let clip = Video::from_bytes(vec![1; 4], "mp4");
+        let muted_clip = Video::from_bytes(vec![2; 4], "mp4").muted(true);
+        let sound = Sound::from_bytes(vec![1; 4], "wav");
+        let mut rt = Runtime::new(
+            State {
+                clip: clip.clone(),
+                muted_clip,
+                sound: sound.clone(),
+                ask_video: true,
+                ask_caption: false,
+                ask_sound: false,
+            },
+            view,
+            (100.0, 100.0),
+            1.0,
+            false,
+        );
+        rt.fake_media().unwrap().set_clip(fake::Clip {
+            captions: vec![fake::Captions {
+                label: "English".into(),
+                language: Some("en".into()),
+                cues: vec![(0.0, 3.0, "Line one".into())],
+            }],
+            ..fake::Clip::default()
+        });
+        rt.advance(0.0);
+
+        // Unopened videos (including one with .muted(true)) must NOT trigger spurious reruns.
+        assert!(!rt.core.view_stale);
+        rt.core.media_changed();
+        assert!(!rt.core.view_stale);
+
+        // 1. Video ask: open + play, re-render so MediaAsk::Video records Playing, then close
+        // directly (bypassing act/state_changed) -> media_changed must mark view_stale.
+        rt.core.video_asked(VideoCall {
+            video: clip.clone(),
+            cmd: VideoCmd::Play,
+        });
+        rt.frame();
+        assert!(!rt.core.view_stale);
+        rt.core.video_asked(VideoCall {
+            video: clip.clone(),
+            cmd: VideoCmd::Close,
+        });
+        assert!(
+            rt.core.view_stale,
+            "VideoCmd::Close must invalidate view that asked cx.video"
+        );
+        rt.frame();
+        assert!(!rt.core.view_stale);
+        rt.core.media_changed();
+        assert!(
+            !rt.core.view_stale,
+            "closed video must stay idle after view updates"
+        );
+
+        // 2. Caption ask only: open + select caption, re-render so MediaAsk::Caption records Some,
+        // then close directly -> media_changed must mark view_stale.
+        rt.update(|s, _| {
+            s.ask_video = false;
+            s.ask_caption = true;
+        });
+        rt.core.video_asked(VideoCall {
+            video: clip.clone(),
+            cmd: VideoCmd::Play,
+        });
+        rt.core.video_asked(VideoCall {
+            video: clip.clone(),
+            cmd: VideoCmd::Caption(Some(0)),
+        });
+        rt.frame();
+        assert!(!rt.core.view_stale);
+        rt.core.video_asked(VideoCall {
+            video: clip.clone(),
+            cmd: VideoCmd::Close,
+        });
+        assert!(
+            rt.core.view_stale,
+            "VideoCmd::Close must invalidate view that asked cx.video_caption"
+        );
+        rt.frame();
+        assert!(!rt.core.view_stale);
+        rt.core.media_changed();
+        assert!(!rt.core.view_stale);
+
+        // 3. Sound ask only: play sound, re-render so MediaAsk::Sound records Playing, then
+        // release directly -> media_changed must mark view_stale.
+        rt.update(|s, _| {
+            s.ask_caption = false;
+            s.ask_sound = true;
+        });
+        rt.core.sound_asked(SoundCall {
+            sound: sound.clone(),
+            cmd: SoundCmd::Play,
+        });
+        rt.frame();
+        assert!(!rt.core.view_stale);
+        rt.core.sound_asked(SoundCall {
+            sound: sound.clone(),
+            cmd: SoundCmd::Release,
+        });
+        assert!(
+            rt.core.view_stale,
+            "SoundCmd::Release must invalidate view that asked cx.sound"
+        );
+        rt.frame();
+        assert!(!rt.core.view_stale);
+        rt.core.media_changed();
+        assert!(
+            !rt.core.view_stale,
+            "released sound must stay idle after view updates"
+        );
     }
 }
