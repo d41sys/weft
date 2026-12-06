@@ -57,6 +57,10 @@ pub(crate) struct ClipPathSpec {
     pub invert: bool,
 }
 
+fn rect_is_finite(r: Rect) -> bool {
+    r.x.is_finite() && r.y.is_finite() && r.w.is_finite() && r.h.is_finite()
+}
+
 impl PathSpec {
     fn view(&self) -> Rect {
         self.view.unwrap_or_else(|| self.path.bounds())
@@ -65,19 +69,35 @@ impl PathSpec {
     /// How far the drawing may reach past the content box, in px at a box that is `inner`.
     pub(crate) fn reach(&self, inner: Rect) -> f32 {
         let Some(st) = &self.stroke else { return 0.0 };
-        let k = fit(self.view(), inner).map_or(1.0, |(s, _)| s);
+        if !st.width.is_finite() || st.width <= 0.0 {
+            return 0.0;
+        }
+        let Some((k, _)) = fit(self.view(), inner) else {
+            return 0.0;
+        };
         let miter = if st.join == Join::Miter {
-            st.miter_limit.max(1.5)
+            if st.miter_limit.is_finite() {
+                st.miter_limit.max(1.5)
+            } else {
+                4.0
+            }
         } else {
             1.5
         };
-        st.width * 0.5 * miter * k
+        let r = st.width * 0.5 * miter * k;
+        if r.is_finite() && r > 0.0 { r } else { 0.0 }
     }
 }
 
 /// The scale and the offset that put `view` in `inner`, whole and in the middle.
 fn fit(view: Rect, inner: Rect) -> Option<(f32, Point)> {
-    if view.w <= 0.0 && view.h <= 0.0 {
+    if !rect_is_finite(view) || !rect_is_finite(inner) {
+        return None;
+    }
+    if view.w < 0.0 || view.h < 0.0 || inner.w < 0.0 || inner.h < 0.0 {
+        return None;
+    }
+    if view.w == 0.0 && view.h == 0.0 {
         return None;
     }
     // A straight line has a view box of no height: only its width fits.
@@ -99,6 +119,9 @@ fn fit(view: Rect, inner: Rect) -> Option<(f32, Point)> {
         inner.x + (inner.w - view.w * s) / 2.0 - view.x * s,
         inner.y + (inner.h - view.h * s) / 2.0 - view.y * s,
     );
+    if !at.x.is_finite() || !at.y.is_finite() {
+        return None;
+    }
     Some((s, at))
 }
 
@@ -161,15 +184,23 @@ pub(crate) fn clip_command(spec: &ClipPathSpec, rect: Rect) -> Cmd {
 
 /// `view` stretched over all of `rect`.
 fn stretch(view: Rect, rect: Rect) -> Option<Transform> {
-    if view.w <= 0.0 || view.h <= 0.0 {
+    if !rect_is_finite(view) || !rect_is_finite(rect) {
+        return None;
+    }
+    if view.w <= 0.0 || view.h <= 0.0 || rect.w < 0.0 || rect.h < 0.0 {
         return None;
     }
     let (sx, sy) = (rect.w / view.w, rect.h / view.h);
-    Some(
-        Transform::translate(-view.x, -view.y)
-            .then(&Transform::scale(sx, sy))
-            .then(&Transform::translate(rect.x, rect.y)),
-    )
+    if !sx.is_finite() || !sy.is_finite() {
+        return None;
+    }
+    let xf = Transform::translate(-view.x, -view.y)
+        .then(&Transform::scale(sx, sy))
+        .then(&Transform::translate(rect.x, rect.y));
+    if !xf.m.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    Some(xf)
 }
 
 /// A shape: the path drawn in the element's box, fitted in proportion into the part of its
@@ -351,5 +382,151 @@ impl<S> El<S> {
             c.rule = rule;
         }
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn spec_with_stroke(width: f32, join: Join, miter_limit: f32, view: Option<Rect>) -> PathSpec {
+        PathSpec {
+            path: Arc::new(Path::rect(Rect::new(0.0, 0.0, 10.0, 10.0))),
+            view,
+            fill: None,
+            rule: FillRule::NonZero,
+            stroke: Some(StrokeSpec {
+                paint: PathPaint::Color(Color::BLACK),
+                width,
+                cap: Cap::Butt,
+                join,
+                miter_limit,
+                dash: Vec::new(),
+                dash_offset: 0.0,
+            }),
+            trim: (0.0, 1.0),
+        }
+    }
+
+    #[test]
+    fn fit_rejects_negative_and_non_finite_view_box_and_inner() {
+        let inner = Rect::new(0.0, 0.0, 100.0, 100.0);
+        let valid_view = Rect::new(0.0, 0.0, 10.0, 10.0);
+
+        // SVG 2 §8.2: negative viewBox width or height disables rendering.
+        assert!(fit(Rect::new(0.0, 0.0, -10.0, 10.0), inner).is_none());
+        assert!(fit(Rect::new(0.0, 0.0, 10.0, -10.0), inner).is_none());
+        assert!(fit(Rect::new(0.0, 0.0, -10.0, -10.0), inner).is_none());
+        assert!(fit(Rect::new(0.0, 0.0, 0.0, 0.0), inner).is_none());
+
+        // Non-finite coordinates in view or inner are rejected.
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert!(fit(Rect::new(bad, 0.0, 10.0, 10.0), inner).is_none());
+            assert!(fit(Rect::new(0.0, bad, 10.0, 10.0), inner).is_none());
+            assert!(fit(Rect::new(0.0, 0.0, bad, 10.0), inner).is_none());
+            assert!(fit(Rect::new(0.0, 0.0, 10.0, bad), inner).is_none());
+            assert!(fit(valid_view, Rect::new(bad, 0.0, 100.0, 100.0)).is_none());
+            assert!(fit(valid_view, Rect::new(0.0, bad, 100.0, 100.0)).is_none());
+            assert!(fit(valid_view, Rect::new(0.0, 0.0, bad, 100.0)).is_none());
+            assert!(fit(valid_view, Rect::new(0.0, 0.0, 100.0, bad)).is_none());
+        }
+
+        // Negative inner box dimensions are rejected.
+        assert!(fit(valid_view, Rect::new(0.0, 0.0, -10.0, 100.0)).is_none());
+        assert!(
+            fit(
+                Rect::new(0.0, 0.0, 10.0, 0.0),
+                Rect::new(0.0, 0.0, 100.0, -5.0)
+            )
+            .is_none()
+        );
+
+        // Overflowing translation is rejected.
+        assert!(
+            fit(
+                Rect::new(1e30, 0.0, 1e-20, 1e-20),
+                Rect::new(0.0, 0.0, 1.0, 1.0)
+            )
+            .is_none()
+        );
+
+        // Straight line (one axis zero) still fits validly.
+        let (s, at) = fit(
+            Rect::new(0.0, 5.0, 10.0, 0.0),
+            Rect::new(0.0, 0.0, 100.0, 20.0),
+        )
+        .expect("horizontal line fits");
+        assert_eq!(s, 10.0);
+        assert!(at.x.is_finite() && at.y.is_finite());
+    }
+
+    #[test]
+    fn stretch_rejects_negative_zero_and_non_finite_rects() {
+        let rect = Rect::new(10.0, 20.0, 100.0, 50.0);
+        let valid_view = Rect::new(0.0, 0.0, 10.0, 10.0);
+
+        assert!(stretch(Rect::new(0.0, 0.0, -10.0, 10.0), rect).is_none());
+        assert!(stretch(Rect::new(0.0, 0.0, 10.0, -10.0), rect).is_none());
+        assert!(stretch(Rect::new(0.0, 0.0, 0.0, 10.0), rect).is_none());
+        assert!(stretch(Rect::new(0.0, 0.0, 10.0, 0.0), rect).is_none());
+
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert!(stretch(Rect::new(bad, 0.0, 10.0, 10.0), rect).is_none());
+            assert!(stretch(Rect::new(0.0, 0.0, bad, 10.0), rect).is_none());
+            assert!(stretch(Rect::new(0.0, 0.0, 10.0, bad), rect).is_none());
+            assert!(stretch(valid_view, Rect::new(bad, 0.0, 100.0, 50.0)).is_none());
+            assert!(stretch(valid_view, Rect::new(0.0, 0.0, bad, 50.0)).is_none());
+        }
+
+        // Overflowing translation is rejected.
+        assert!(
+            stretch(
+                Rect::new(1e30, 0.0, 1e-20, 1e-20),
+                Rect::new(0.0, 0.0, 1.0, 1.0)
+            )
+            .is_none()
+        );
+
+        let xf = stretch(valid_view, rect).expect("valid stretch");
+        assert!(xf.m.iter().all(|v| v.is_finite()));
+        assert_eq!(xf.m[0], 10.0);
+        assert_eq!(xf.m[3], 5.0);
+        assert_eq!((xf.m[4], xf.m[5]), (10.0, 20.0));
+    }
+
+    #[test]
+    fn path_spec_reach_guards_non_finite_and_negative_stroke() {
+        let inner = Rect::new(0.0, 0.0, 100.0, 100.0);
+
+        for bad_w in [0.0, -2.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let spec = spec_with_stroke(bad_w, Join::Miter, 4.0, None);
+            assert_eq!(spec.reach(inner), 0.0, "width={bad_w}");
+        }
+
+        for bad_miter in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let spec = spec_with_stroke(2.0, Join::Miter, bad_miter, None);
+            let r = spec.reach(inner);
+            assert!(r.is_finite() && r >= 0.0, "miter={bad_miter} -> {r}");
+            // Fallback miter 4.0: 2.0 * 0.5 * 4.0 * 10.0 = 40.0
+            assert_eq!(r, 40.0);
+        }
+
+        // Overflowing product is caught instead of returning INFINITY.
+        let huge = spec_with_stroke(f32::MAX, Join::Miter, 4.0, None);
+        let r = huge.reach(inner);
+        assert!(r.is_finite() && r >= 0.0, "huge stroke -> {r}");
+
+        // Invalid viewBox yields 0.0 reach.
+        let bad_view = spec_with_stroke(
+            2.0,
+            Join::Miter,
+            4.0,
+            Some(Rect::new(0.0, 0.0, -10.0, 10.0)),
+        );
+        assert_eq!(bad_view.reach(inner), 0.0);
+
+        // Normal reach: view 10x10 in 100x100 => k = 10, width 2, miter 4 => 2 * 0.5 * 4 * 10 = 40.
+        let ok = spec_with_stroke(2.0, Join::Miter, 4.0, None);
+        assert_eq!(ok.reach(inner), 40.0);
     }
 }
