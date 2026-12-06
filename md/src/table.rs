@@ -9,20 +9,28 @@
 
 use weft::{CopySep, El, Track, col, el, row};
 
-use crate::block::{Cell, Table};
+use crate::block::{Cell, MAX_TABLE_CELLS, Table};
 use crate::style::TableRules;
 use crate::view::{Ctx, align_of, runs_el};
+
+fn grid_dims(tb: &Table) -> (usize, usize) {
+    let max_row_len = tb.rows.iter().map(Vec::len).max().unwrap_or(0);
+    let columns = tb
+        .aligns
+        .len()
+        .max(tb.head.len())
+        .max(max_row_len)
+        .clamp(1, MAX_TABLE_CELLS);
+    let max_body_rows = (MAX_TABLE_CELLS / columns).saturating_sub(1);
+    let body_rows = tb.rows.len().min(max_body_rows);
+    (columns, body_rows)
+}
 
 pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
     let t = cx.t;
     let p = &t.prose;
     let c = &t.colors;
-    let columns = tb
-        .aligns
-        .len()
-        .max(tb.head.len())
-        .max(tb.rows.iter().map(Vec::len).max().unwrap_or(0))
-        .max(1);
+    let (columns, body_rows) = grid_dims(tb);
     let size = p.cell_text.unwrap_or(t.text.sm);
     let rules = cx.opts.style.table_rules;
     let cell = |cells: &[Cell], j: usize, head: bool, row: usize| -> El<S> {
@@ -68,11 +76,11 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         }
         cell.child(text)
     };
-    let mut cells = Vec::with_capacity(columns * (tb.rows.len() + 1));
+    let mut cells = Vec::with_capacity(columns.saturating_mul(body_rows + 1));
     for j in 0..columns {
         cells.push(cell(&tb.head, j, true, 0));
     }
-    for (i, row) in tb.rows.iter().enumerate() {
+    for (i, row) in tb.rows.iter().take(body_rows).enumerate() {
         for j in 0..columns {
             cells.push(cell(row, j, false, i + 1));
         }
@@ -99,4 +107,97 @@ pub(crate) fn table<S: 'static>(tb: &Table, key: String, cx: &Ctx<S>) -> El<S> {
         .copy_after(CopySep::Blank)
         .scroll_x()
         .child(row().child(boxed.child(grid)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::block::{Align, Run};
+    use crate::view::{Favicons, Opts, Pictures, Words};
+
+    fn run(text: &str) -> Cell {
+        vec![Run {
+            text: text.to_string(),
+            flags: 0,
+            link: None,
+        }]
+    }
+
+    #[test]
+    fn grid_dims_caps_adversarial_columns_and_sparse_rows() {
+        let wide = Table {
+            aligns: vec![Align::Start; 250_000],
+            head: vec![run("a"); 2],
+            rows: vec![vec![run("x")]; 100],
+        };
+        let (cols, rows) = grid_dims(&wide);
+        assert_eq!(cols, MAX_TABLE_CELLS);
+        assert_eq!(rows, 0);
+        assert!(cols * (rows + 1) <= MAX_TABLE_CELLS);
+
+        let sparse = Table {
+            aligns: vec![Align::Start; 10_000],
+            head: vec![run("h"); 10_000],
+            rows: vec![vec![run("x")]; 10_000],
+        };
+        let (cols, rows) = grid_dims(&sparse);
+        assert_eq!(cols, 10_000);
+        assert_eq!(rows, 1);
+        assert_eq!(cols * (rows + 1), MAX_TABLE_CELLS);
+
+        let empty_body = Table {
+            aligns: vec![Align::Start; 4],
+            head: Vec::new(),
+            rows: Vec::new(),
+        };
+        assert_eq!(grid_dims(&empty_body), (4, 0));
+    }
+
+    #[test]
+    fn adversarial_sparse_table_view_builds_within_cell_cap() {
+        let sparse = Table {
+            aligns: vec![Align::Start; 10_000],
+            head: vec![run("h"); 10_000],
+            rows: vec![vec![run("x")]; 10_000],
+        };
+        let theme = weft::Theme::light();
+        let words = Words::default();
+        let opts: Opts<()> = Opts {
+            key: "md".to_string(),
+            on_link: None,
+            on_link_hover: None,
+            on_task: None,
+            on_image: None,
+            on_favicon: None,
+            image_max_height: None,
+            wrap_code: false,
+            code_max_height: None,
+            readable_width: None,
+            break_words: true,
+            style: crate::style::MdStyle::default(),
+        };
+        let pics = Pictures::new();
+        let favicons = Favicons::new();
+        let cx = Ctx::new(&theme, &words, &opts, 0, &pics, &favicons);
+        let t0 = std::time::Instant::now();
+        let _el = table(&sparse, "md/b1".to_string(), &cx);
+        assert!(
+            t0.elapsed().as_secs() < 2,
+            "sparse table view took {:?}",
+            t0.elapsed()
+        );
+
+        let wide = Table {
+            aligns: vec![Align::Start; 250_000],
+            head: vec![run("a"); 2],
+            rows: vec![vec![run("x")]; 100],
+        };
+        let t1 = std::time::Instant::now();
+        let _el = table(&wide, "md/b2".to_string(), &cx);
+        assert!(
+            t1.elapsed().as_secs() < 2,
+            "250k-column table view took {:?}",
+            t1.elapsed()
+        );
+    }
 }

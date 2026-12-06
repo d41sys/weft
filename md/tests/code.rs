@@ -205,6 +205,24 @@ fn the_strip_names_the_language_and_the_max_height_clips() {
 }
 
 #[test]
+fn invalid_code_max_height_is_ignored() {
+    let body: String = (0..20).map(|i| format!("let x{i} = {i};\n")).collect();
+    let src = format!("```rust\n{body}```");
+    let mut free = from_text(&src, 600.0);
+    let natural = bounds(find(&free.tree(), "md/b1").unwrap()).3;
+    for bad in [-50.0, 0.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        let mut md = markdown().code_max_height(bad);
+        md.set(&src);
+        let mut rt = runtime(Doc::new(md), 600.0);
+        let h = bounds(find(&rt.tree(), "md/b1").unwrap()).3;
+        assert!(
+            (h - natural).abs() < 0.5,
+            "code_max_height({bad}) produced height {h}, expected natural {natural}"
+        );
+    }
+}
+
+#[test]
 fn long_lines_scroll_or_wrap_as_asked() {
     let line = "let value = compute(".to_string() + &"argument, ".repeat(30) + ");";
     let src = format!("```rust\n{line}\n```");
