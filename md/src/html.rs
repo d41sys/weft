@@ -14,11 +14,16 @@ pub fn to_html(markdown: &str) -> String {
         | Options::ENABLE_STRIKETHROUGH
         | Options::ENABLE_TASKLISTS
         | Options::ENABLE_FOOTNOTES;
-    let mut out = String::with_capacity(markdown.len() * 2);
+    render_events(Parser::new_ext(markdown, options), markdown.len() * 2)
+}
+
+fn render_events<'a>(events: impl Iterator<Item = Event<'a>>, capacity: usize) -> String {
+    let mut out = String::with_capacity(capacity);
     let mut aligns: Vec<Alignment> = Vec::new();
     let mut head = false;
+    let mut in_tbody = false;
     let mut column = 0;
-    for event in Parser::new_ext(markdown, options) {
+    for event in events {
         match event {
             Event::Start(tag) => match tag {
                 Tag::Paragraph => out.push_str("<p>"),
@@ -45,6 +50,7 @@ pub fn to_html(markdown: &str) -> String {
                 Tag::Item => out.push_str("<li>"),
                 Tag::Table(a) => {
                     aligns = a;
+                    in_tbody = false;
                     out.push_str("<table>\n");
                 }
                 Tag::TableHead => {
@@ -78,6 +84,11 @@ pub fn to_html(markdown: &str) -> String {
                         out.push_str("<a>");
                     }
                 }
+                Tag::FootnoteDefinition(label) => {
+                    out.push_str("<div><strong>[");
+                    escape(&mut out, &label);
+                    out.push_str("]</strong>\n");
+                }
                 // The label of a picture comes as its text events; the picture is not fetched.
                 _ => {}
             },
@@ -89,9 +100,16 @@ pub fn to_html(markdown: &str) -> String {
                 TagEnd::HtmlBlock => out.push_str("</pre>\n"),
                 TagEnd::List(ordered) => out.push_str(if ordered { "</ol>\n" } else { "</ul>\n" }),
                 TagEnd::Item => out.push_str("</li>\n"),
-                TagEnd::Table => out.push_str("</tbody>\n</table>\n"),
+                TagEnd::Table => {
+                    if in_tbody {
+                        out.push_str("</tbody>\n");
+                        in_tbody = false;
+                    }
+                    out.push_str("</table>\n");
+                }
                 TagEnd::TableHead => {
                     head = false;
+                    in_tbody = true;
                     out.push_str("</tr>\n</thead>\n<tbody>\n");
                 }
                 TagEnd::TableRow => out.push_str("</tr>\n"),
@@ -103,6 +121,7 @@ pub fn to_html(markdown: &str) -> String {
                 TagEnd::Strong => out.push_str("</strong>"),
                 TagEnd::Strikethrough => out.push_str("</del>"),
                 TagEnd::Link => out.push_str("</a>"),
+                TagEnd::FootnoteDefinition => out.push_str("</div>\n"),
                 _ => {}
             },
             Event::Text(t) | Event::Html(t) | Event::InlineHtml(t) => escape(&mut out, &t),
@@ -125,16 +144,25 @@ pub fn to_html(markdown: &str) -> String {
     out
 }
 
-/// Whether a link's address may be written: a web or mail address, or one with no scheme
-/// (relative, or within the page). The scheme is read as a browser reads it, with white space
-/// and control characters inside it ignored and no regard for case.
+/// Whether a link's address may be written: a web or mail address, or a non-empty relative or
+/// same-page reference (never a protocol-relative `//`, `\\`, `/\`, or `\/` network-path URL).
+/// The scheme is read as a browser reads it, with white space and control characters inside it
+/// ignored and no regard for case.
 fn safe_address(url: &str) -> bool {
     let cleaned: String = url
         .chars()
         .filter(|c| !c.is_whitespace() && !c.is_control())
         .collect::<String>()
         .to_ascii_lowercase();
-    match cleaned.find([':', '/', '?', '#']) {
+    if cleaned.is_empty()
+        || cleaned.starts_with("//")
+        || cleaned.starts_with("\\\\")
+        || cleaned.starts_with("/\\")
+        || cleaned.starts_with("\\/")
+    {
+        return false;
+    }
+    match cleaned.find([':', '/', '\\', '?', '#']) {
         Some(p) if cleaned.as_bytes()[p] == b':' => {
             matches!(&cleaned[..p], "http" | "https" | "mailto")
         }
@@ -233,5 +261,106 @@ mod tests {
         assert!(!h.contains("<div"), "{h}");
         // A picture is its label.
         assert_eq!(to_html("![a cat](http://x/cat.png)"), "<p>a cat</p>\n");
+    }
+
+    #[test]
+    fn protocol_relative_and_empty_urls_are_blocked() {
+        for bad in [
+            "//evil.example/x",
+            "\\\\evil.example/x",
+            "/\\evil.example/x",
+            "\\/evil.example/x",
+            "  //evil.example/x",
+            "/\t/evil.example/x",
+            "",
+            "   ",
+        ] {
+            assert!(
+                !safe_address(bad),
+                "expected safe_address({bad:?}) == false"
+            );
+        }
+        for md in [
+            "[x](//evil.example/x)",
+            "[x](  //evil.example/x)",
+            "[x](<\\\\\\\\evil.example/x>)",
+            "[x](</\\\\evil.example/x>)",
+            "[x](<\\\\/evil.example/x>)",
+            "[x]()",
+            "[x](   )",
+        ] {
+            let h = to_html(md);
+            assert!(!h.contains("href"), "{md}: {h}");
+            assert_eq!(h, "<p><a>x</a></p>\n", "{md}: {h}");
+        }
+    }
+
+    #[test]
+    fn legitimate_relative_and_allowed_scheme_urls_keep_href() {
+        for good in [
+            "/docs/guide.md",
+            "docs/a.md#top",
+            "#section",
+            "./foo",
+            "../bar",
+            "http://example.com/a",
+            "https://example.com/a",
+            "mailto:user@example.com",
+        ] {
+            assert!(
+                safe_address(good),
+                "expected safe_address({good:?}) == true"
+            );
+            let h = to_html(&format!("[x]({good})"));
+            assert_eq!(
+                h,
+                format!("<p><a href=\"{good}\">x</a></p>\n"),
+                "{good}: {h}"
+            );
+        }
+        // Backslash before colon acts as a path separator, not a scheme delimiter.
+        assert!(safe_address("foo\\bar:baz"));
+        assert!(!safe_address("javascript:alert(1)"));
+        assert!(!safe_address("javascript:\\foo"));
+    }
+
+    #[test]
+    fn footnote_definition_preserves_label_in_valid_html() {
+        let h = to_html("Body[^1].\n\n[^1]: Footnote body\n");
+        assert!(h.contains("<p>Body[1].</p>\n"), "{h}");
+        assert!(
+            h.contains("<div><strong>[1]</strong>\n<p>Footnote body</p>\n</div>\n"),
+            "{h}"
+        );
+        assert!(!h.contains("<p><p>"), "{h}");
+
+        let escaped = to_html("Ref[^a&b].\n\n[^a&b]: Note\n");
+        assert!(
+            escaped.contains("<div><strong>[a&amp;b]</strong>\n<p>Note</p>\n</div>\n"),
+            "{escaped}"
+        );
+    }
+
+    #[test]
+    fn table_tbody_is_only_closed_when_opened() {
+        let h = to_html("| a |\n|---|\n| 1 |\n\n| b |\n|---|\n| 2 |\n");
+        assert_eq!(h.matches("<tbody>\n").count(), 2, "{h}");
+        assert_eq!(h.matches("</tbody>\n").count(), 2, "{h}");
+
+        let headless = render_events(
+            [
+                Event::Start(Tag::Table(Vec::new())),
+                Event::Start(Tag::TableRow),
+                Event::Start(Tag::TableCell),
+                Event::Text("x".into()),
+                Event::End(TagEnd::TableCell),
+                Event::End(TagEnd::TableRow),
+                Event::End(TagEnd::Table),
+            ]
+            .into_iter(),
+            64,
+        );
+        assert!(!headless.contains("</tbody>"), "{headless}");
+        assert_eq!(headless, "<table>\n<tr>\n<td>x</td>\n</tr>\n</table>\n");
     }
 }
