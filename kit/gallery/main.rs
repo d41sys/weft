@@ -17,15 +17,16 @@ use weft::{
     KeyEvent, Point, Role, Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    AlignPos, BillingCycle, Check, ColorInputModel, ComboModel, CommandModel, CommentEntry,
-    ComposerModel, ContextMenuModel, CubicBezier, Currency, DatePickerModel, DateRange,
-    DateRangeModel, DateTimeValue, DateValue, Edge, FindBarModel, GradientStop, HoverModel, Hsv,
-    InlineEditModel, InputOtpModel, KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel,
-    MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel,
-    QueryCombinator, QueryRule, RangeSliderModel, ReactionItem, RichFormat, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch,
-    SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone,
-    ToolStatus, TooltipModel, TransferModel, UploadFile, ZoomPanModel,
+    AlignPos, ApiKeyEntry, AuthMode, BillingCycle, Check, ColorInputModel, ComboModel,
+    CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CubicBezier, Currency,
+    DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, Edge, FindBarModel,
+    GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, KanbanCard, KanbanColumn,
+    KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter,
+    NotificationItem, NumberFieldModel, NumberModel, QueryCombinator, QueryRule, RangeSliderModel,
+    ReactionItem, RichFormat, SettingsTab, ShortcutChord, ShortcutRecorderModel, SidebarModel,
+    SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel, TerminalLine,
+    TerminalModel, TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel, TransferModel,
+    UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -50,13 +51,15 @@ pub(crate) enum Page {
     DataViz,
     Enterprise,
     AppPatterns,
+    DesktopPro,
+    Templates,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 22] = [
+    pub(crate) const ALL: [Page; 24] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -76,6 +79,8 @@ impl Page {
         Page::DataViz,
         Page::Enterprise,
         Page::AppPatterns,
+        Page::DesktopPro,
+        Page::Templates,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -102,6 +107,8 @@ impl Page {
             Page::DataViz => "DataViz & analytics",
             Page::Enterprise => "Enterprise & audio",
             Page::AppPatterns => "App patterns",
+            Page::DesktopPro => "Desktop Pro",
+            Page::Templates => "Pages & heroes",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -131,6 +138,8 @@ impl Page {
             Page::DataViz => "dataviz",
             Page::Enterprise => "enterprise",
             Page::AppPatterns => "app_patterns",
+            Page::DesktopPro => "desktop_pro",
+            Page::Templates => "templates",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -195,6 +204,12 @@ impl Page {
             }
             Page::AppPatterns => {
                 "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, Material NavigationRail, AnchorToc, Countdown, and expandable SpeedDial."
+            }
+            Page::DesktopPro => {
+                "21st-century desktop pro patterns: WorkspaceSwitcher, ModelSelector, ApiKeyManager, UsageMeter, ActivityBar, FloatingToolbar, ChangelogFeed, and BentoGrid."
+            }
+            Page::Templates => {
+                "Composed full-page blocks and heroes: HeroSection, DashboardBlock, AuthCard, OnboardingBlock, AiWorkspaceBlock, and SettingsPageBlock."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -495,6 +510,31 @@ pub(crate) struct Kit {
     pub app_toc_active: String,
     pub app_fab_open: bool,
     pub app_note: String,
+    // Desktop Pro
+    pub dp_ws_active: String,
+    pub dp_ws_open: bool,
+    pub dp_model: String,
+    pub dp_keys: Vec<ApiKeyEntry>,
+    pub dp_copied_key: Option<String>,
+    pub dp_activity: String,
+    pub dp_ft_flags: [bool; 3],
+    pub dp_note: String,
+    // Pages & heroes templates
+    pub tpl_hero_copied: bool,
+    pub tpl_dash_range: usize,
+    pub tpl_auth_mode: AuthMode,
+    pub tpl_auth_email: String,
+    pub tpl_auth_pass: String,
+    pub tpl_auth_show_pass: bool,
+    pub tpl_onb_ws: String,
+    pub tpl_onb_role: String,
+    pub tpl_ai_rail: String,
+    pub tpl_ai_thread: usize,
+    pub tpl_ai_reason_open: bool,
+    pub tpl_ai_draft: String,
+    pub tpl_set_tab: SettingsTab,
+    pub tpl_set_flags: [bool; 3],
+    pub tpl_note: String,
 }
 
 impl Kit {
@@ -854,6 +894,44 @@ impl Kit {
             app_toc_active: "tokens".into(),
             app_fab_open: false,
             app_note: String::new(),
+            dp_ws_active: "weft".into(),
+            dp_ws_open: false,
+            dp_model: "gemini-pro".into(),
+            dp_keys: vec![
+                ApiKeyEntry::new(
+                    "k1",
+                    "Production Metal CI",
+                    "wft_live_8392ab199a3f",
+                    "read/write",
+                    "2m ago",
+                ),
+                ApiKeyEntry::new(
+                    "k2",
+                    "Telemetry Ingest",
+                    "wft_live_4410de00c81b",
+                    "read-only",
+                    "3h ago",
+                ),
+            ],
+            dp_copied_key: None,
+            dp_activity: "files".into(),
+            dp_ft_flags: [true, false, false],
+            dp_note: String::new(),
+            tpl_hero_copied: false,
+            tpl_dash_range: 0,
+            tpl_auth_mode: AuthMode::SignIn,
+            tpl_auth_email: "linh@weft.dev".into(),
+            tpl_auth_pass: "metal120hz".into(),
+            tpl_auth_show_pass: false,
+            tpl_onb_ws: "Weft Studio".into(),
+            tpl_onb_role: "eng".into(),
+            tpl_ai_rail: "chat".into(),
+            tpl_ai_thread: 0,
+            tpl_ai_reason_open: false,
+            tpl_ai_draft: String::new(),
+            tpl_set_tab: SettingsTab::General,
+            tpl_set_flags: [true, true, false],
+            tpl_note: String::new(),
         }
     }
 
@@ -1318,6 +1396,8 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::DataViz => pages::dataviz(s, cx),
         Page::Enterprise => pages::enterprise(s, cx),
         Page::AppPatterns => pages::app_patterns(s, cx),
+        Page::DesktopPro => pages::desktop_pro(s, cx),
+        Page::Templates => pages::templates(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),

@@ -43,12 +43,16 @@ generic @0,0,1160,1020
     text @33,567,111.62,16 t="Enterprise & audio"
    listitem #nav-app_patterns @21,590,182,26 lb="App patterns" tab
     text @33,595,78.72,16 t="App patterns"
-   listitem #nav-chat @21,618,182,26 lb="Chat" tab
-    text @33,623,28.55,16 t="Chat"
-   listitem #nav-media @21,646,182,26 lb="Video and sound" tab
-    text @33,651,101.62,16 t="Video and sound"
-   listitem #nav-data @21,674,182,26 lb="Data" tab
-    text @33,679,28.21,16 t="Data"
+   listitem #nav-desktop_pro @21,618,182,26 lb="Desktop Pro" tab
+    text @33,623,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,646,182,26 lb="Pages & heroes" tab
+    text @33,651,94.57,16 t="Pages & heroes"
+   listitem #nav-chat @21,674,182,26 lb="Chat" tab
+    text @33,679,28.55,16 t="Chat"
+   listitem #nav-media @21,702,182,26 lb="Video and sound" tab
+    text @33,707,101.62,16 t="Video and sound"
+   listitem #nav-data @21,730,182,26 lb="Data" tab
+    text @33,735,28.21,16 t="Data"
   generic @21,786,182,1
   generic @21,793,182,206
    generic @25,797,174,45
