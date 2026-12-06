@@ -6,10 +6,11 @@
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Role, col, el, icon, row, text, wrap_row,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, KeyEvent, Role, col, el, icon, row,
+    text, wrap_row,
 };
 
-use crate::choice::Tone;
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
     Action, Handler, collapse_exit, control_border, gentle, held, held_surface, hover,
     hover_selected, hover_surface, pressable, quick, reveal_slip, selected_fill, slip_spring,
@@ -457,6 +458,7 @@ impl<S: 'static> CheckpointBar<S> {
                 .key(format!("{k}-cp-{}", cp.id))
                 .role(Role::Button)
                 .label(format!("Checkpoint {} {}", cp.rev, cp.summary))
+                .selected(is_active)
                 .align(Align::Center)
                 .gap(6.0)
                 .pad_xy(10.0, 6.0)
@@ -504,6 +506,33 @@ impl<S: 'static> CheckpointBar<S> {
             if idx + 1 < self.checkpoints.len() {
                 rail = rail.child(el().w(14.0).h(1.5).fill(c.line_strong));
             }
+        }
+
+        if !self.checkpoints.is_empty() {
+            let ids: Vec<String> = self.checkpoints.iter().map(|cp| cp.id.clone()).collect();
+            let keys: Vec<String> = ids.iter().map(|id| format!("{k}-cp-{id}")).collect();
+            let choices: Vec<Choice> = ids.iter().map(|id| Choice::new(id.clone())).collect();
+            let active_idx = active
+                .as_ref()
+                .and_then(|a| ids.iter().position(|id| id == &a.id))
+                .unwrap_or(0);
+            let from = (0..keys.len())
+                .find(|&i| cx.is_focused(&keys[i]))
+                .unwrap_or(active_idx);
+            let on_sel = self.on_select.clone();
+            rail = rail.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, Some(from), mv) else {
+                    return false;
+                };
+                if let Some(ref cb) = on_sel {
+                    cb(s, a, ids[to].clone());
+                }
+                a.focus(keys[to].clone());
+                true
+            });
         }
 
         let mut root = col()
@@ -747,6 +776,9 @@ impl<S: 'static> AutonomyDial<S> {
             );
 
         let mut track = row()
+            .key(format!("{k}-group"))
+            .role(Role::RadioGroup)
+            .label("Agent autonomy")
             .w_full()
             .pad(3.0)
             .gap(4.0)
@@ -759,8 +791,9 @@ impl<S: 'static> AutonomyDial<S> {
             let on_ch = self.on_change.clone();
             let mut seg = row()
                 .key(format!("{k}-lvl-{idx}"))
-                .role(Role::Button)
+                .role(Role::Radio)
                 .label(lvl.label())
+                .checked(active)
                 .grow(1.0)
                 .min_w(0.0)
                 .center()
@@ -795,6 +828,31 @@ impl<S: 'static> AutonomyDial<S> {
                 seg = seg.on_press_with(move |s, a| cb(s, a, lvl));
             }
             track = track.child(pressable(t, seg, false));
+        }
+
+        {
+            let choices: Vec<Choice> = AutonomyLevel::ALL
+                .iter()
+                .map(|lvl| Choice::new(lvl.label()))
+                .collect();
+            let from = (0..AutonomyLevel::ALL.len())
+                .find(|i| cx.is_focused(&format!("{k}-lvl-{i}")))
+                .unwrap_or(self.level as usize);
+            let on_ch = self.on_change;
+            let k_nav = k.clone();
+            track = track.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Both, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, Some(from), mv) else {
+                    return false;
+                };
+                if let Some(ref cb) = on_ch {
+                    cb(s, a, AutonomyLevel::ALL[to]);
+                }
+                a.focus(format!("{k_nav}-lvl-{to}"));
+                true
+            });
         }
 
         let capabilities = [
@@ -1498,6 +1556,10 @@ impl<S: 'static> TestResultsPanel<S> {
                 );
 
             if has_detail {
+                head = head.expanded(expanded);
+                if expanded {
+                    head = head.controls(format!("{k}-trace-{}", tc.id));
+                }
                 head = head.child(
                     icon(if expanded {
                         Builtin::ChevronUp
@@ -1523,6 +1585,18 @@ impl<S: 'static> TestResultsPanel<S> {
 
             let mut item = col().w_full().gap(4.0).child(head);
             if expanded && has_detail {
+                if let Some(on_tog) = self.on_toggle.clone() {
+                    let id_esc = tc.id.clone();
+                    let row_key = format!("{k}-row-{}", tc.id);
+                    item = item.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                        if ev.key == "Escape" && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.cmd {
+                            on_tog(s, a, id_esc.clone());
+                            a.focus(row_key.clone());
+                            return true;
+                        }
+                        false
+                    });
+                }
                 let mut trace_box = col()
                     .key(format!("{k}-trace-{}", tc.id))
                     .w_full()
@@ -1678,6 +1752,7 @@ impl<S: 'static> InlineCitationCard<S> {
                 .key(format!("{k}-cite-{idx}"))
                 .role(Role::Button)
                 .label(format!("Citation {} {}", idx + 1, src.domain))
+                .selected(is_active)
                 .align(Align::Center)
                 .gap(5.0)
                 .pad_xy(8.0, 4.0)
@@ -1706,6 +1781,32 @@ impl<S: 'static> InlineCitationCard<S> {
                 chip = chip.on_press_with(move |s, a| cb(s, a, idx));
             }
             chips = chips.child(pressable(t, chip, false));
+        }
+
+        if total > 0 {
+            let choices: Vec<Choice> = self
+                .sources
+                .iter()
+                .map(|src| Choice::new(src.domain.clone()))
+                .collect();
+            let from = (0..total)
+                .find(|i| cx.is_focused(&format!("{k}-cite-{i}")))
+                .unwrap_or(active);
+            let on_sel = self.on_select.clone();
+            let k_nav = k.clone();
+            chips = chips.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, Some(from), mv) else {
+                    return false;
+                };
+                if let Some(ref cb) = on_sel {
+                    cb(s, a, to);
+                }
+                a.focus(format!("{k_nav}-cite-{to}"));
+                true
+            });
         }
 
         let mut root = col()

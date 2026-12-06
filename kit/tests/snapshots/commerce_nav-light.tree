@@ -137,7 +137,7 @@ generic @0,0,1100,900
      heading @232,102,848,18 t="NavigationMenu"
      text @232,122,848,13 t="Horizontal top-level navigation bar with spring-animated rich dropdown panels."
     generic #cn-nav @232,143,848,273
-     generic @249,160,814,47
+     navigation #cn-nav-bar @249,160,814,47 lb="Primary navigation"
       button #cn-nav-trig-0 @260,169,93.51,29 lb="Platform" tab
        text @272,176,52.51,15 t="Platform"
        image @329.51,177.5,12,12 deco
@@ -215,8 +215,8 @@ generic @0,0,1100,900
         button #cn-pay-add @973.77,498,89.23,25 lb="Add card" tab
          image @984.77,504.5,12,12 deco
          text @1001.77,504,50.23,13 t="Add card"
-       generic @681,535,382,172
-        button #cn-pay-card-pm-visa @681,535,382,52 lb="Visa ending in 4242" tab
+       radiogroup #cn-pay-group @681,535,382,172 lb="Payment methods"
+        radio #cn-pay-card-pm-visa @681,535,382,52 lb="Visa ending in 4242" ck tab
          image @694,553.5,15,15 deco
          generic @719,550.5,39.39,21
           text @727,554.5,23.39,13 t="Visa"
@@ -225,14 +225,14 @@ generic @0,0,1100,900
           text @768.39,563,216.72,13 t="Platform Infra  Expires 08/28"
          generic @995.11,552.5,54.89,17
           text @1003.11,554.5,38.89,13 t="Default"
-        button #cn-pay-card-pm-mc @681,595,382,52 lb="Mastercard ending in 8819" tab
+        radio #cn-pay-card-pm-mc @681,595,382,52 lb="Mastercard ending in 8819" ck=false tab
          image @694,613.5,15,15 deco
          generic @719,610.5,78.16,21
           text @727,614.5,62.16,13 t="Mastercard"
          generic @807.16,606,242.84,30
           text @807.16,606,242.84,15 t="•••• •••• •••• 8819"
           text @807.16,623,242.84,13 t="Design Ops  Expires 11/27"
-        button #cn-pay-card-pm-amex @681,655,382,52 lb="Amex ending in 1004" tab
+        radio #cn-pay-card-pm-amex @681,655,382,52 lb="Amex ending in 1004" ck=false tab
          image @694,673.5,15,15 deco
          generic @719,670.5,46.5,21
           text @727,674.5,30.5,13 t="Amex"

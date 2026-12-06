@@ -7,6 +7,16 @@ press nav-ai_ops
 settle
 snapshot ai_ops-light
 
+# Verify WAI-ARIA APG roles and initial states
+a11y on
+expect-a11y ao-auto-group role = radio-group
+expect-a11y ao-auto-group name = "Agent autonomy"
+expect-a11y ao-auto-lvl-1 role = radio-button
+expect-a11y ao-auto-lvl-1 states contains checked
+expect-a11y ao-tests-row-tc-2 states contains expanded
+expect-a11y ao-tests-row-tc-2 controls contains ao-tests-trace-tc-2
+expect-a11y ao-cite-cite-0 states contains selected
+
 # Exercise context removal, checkpoint rewind, autonomy dial, handoff decision, test filter, and citation nav
 press ao-ctx-att-att-3
 settle
@@ -15,10 +25,12 @@ expect ao-note text = "Removed context attachment att-3"
 press ao-cp-cp-cp-2
 settle
 expect ao-note text = "Selected checkpoint cp-2"
+expect-a11y ao-cp-cp-cp-2 states contains selected
 
 press ao-auto-lvl-2
 settle
 expect ao-note text = "Autonomy level: Supervised"
+expect-a11y ao-auto-lvl-2 states contains checked
 
 press ao-handoff-accept
 settle
@@ -31,6 +43,7 @@ expect ao-note text = "Test filter: Failed"
 press ao-cite-next
 settle
 expect ao-note text = "Inspecting citation #2"
+expect-a11y ao-cite-cite-1 states contains selected
 
 # Dark mode snapshot
 dark on
@@ -38,3 +51,40 @@ settle
 snapshot ai_ops-dark
 dark off
 settle
+
+# WAI-ARIA APG keyboard navigation: AutonomyDial, CheckpointBar, TestResultsPanel, InlineCitationCard
+focus ao-auto-lvl-2
+key ArrowRight
+settle
+expect ao-note text = "Autonomy level: Autonomous"
+expect-a11y ao-auto-lvl-3 states contains checked
+key Home
+settle
+expect ao-note text = "Autonomy level: Ask always"
+expect-a11y ao-auto-lvl-0 states contains checked
+
+focus ao-cp-cp-cp-2
+key ArrowRight
+settle
+expect ao-note text = "Selected checkpoint cp-3"
+expect-a11y ao-cp-cp-cp-3 states contains selected
+key Home
+settle
+expect ao-note text = "Selected checkpoint cp-1"
+expect-a11y ao-cp-cp-cp-1 states contains selected
+
+focus ao-tests-row-tc-2
+key Escape
+settle
+expect ao-note text = "Collapsed test tc-2"
+expect-a11y ao-tests-row-tc-2 states contains collapsed
+
+focus ao-cite-cite-1
+key ArrowRight
+settle
+expect ao-note text = "Inspecting citation #3"
+expect-a11y ao-cite-cite-2 states contains selected
+key Home
+settle
+expect ao-note text = "Inspecting citation #1"
+expect-a11y ao-cite-cite-0 states contains selected

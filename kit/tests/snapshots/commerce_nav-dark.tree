@@ -137,7 +137,7 @@ generic @0,0,1100,900
      heading @232,102,848,18 t="NavigationMenu"
      text @232,122,848,13 t="Horizontal top-level navigation bar with spring-animated rich dropdown panels."
     generic #cn-nav @232,143,848,219
-     generic @249,160,814,47
+     navigation #cn-nav-bar @249,160,814,47 lb="Primary navigation"
       button #cn-nav-trig-0 @260,169,92.3,29 lb="Platform" tab
        text @272,176,51.3,15 t="Platform"
        image @328.3,177.5,12,12 deco
@@ -212,15 +212,15 @@ generic @0,0,1100,900
         button #cn-pay-add @973.77,444,89.23,25 lb="Add card" tab
          image @984.77,450.5,12,12 deco
          text @1001.77,450,50.23,13 t="Add card"
-       generic @681,481,382,172
-        button #cn-pay-card-pm-visa @681,481,382,52 lb="Visa ending in 4242" tab
+       radiogroup #cn-pay-group @681,481,382,172 lb="Payment methods"
+        radio #cn-pay-card-pm-visa @681,481,382,52 lb="Visa ending in 4242" ck=false tab
          image @694,499.5,15,15 deco
          generic @719,496.5,39.39,21
           text @727,500.5,23.39,13 t="Visa"
          generic @768.39,492,281.61,30
           text @768.39,492,281.61,15 t="•••• •••• •••• 4242"
           text @768.39,509,281.61,13 t="Platform Infra  Expires 08/28"
-        button #cn-pay-card-pm-mc @681,541,382,52 lb="Mastercard ending in 8819" tab
+        radio #cn-pay-card-pm-mc @681,541,382,52 lb="Mastercard ending in 8819" ck tab
          image @694,559.5,15,15 deco
          generic @719,556.5,78.16,21
           text @727,560.5,62.16,13 t="Mastercard"
@@ -229,7 +229,7 @@ generic @0,0,1100,900
           text @807.16,569,177.95,13 t="Design Ops  Expires 11/27"
          generic @995.11,558.5,54.89,17
           text @1003.11,560.5,38.89,13 t="Default"
-        button #cn-pay-card-pm-amex @681,601,382,52 lb="Amex ending in 1004" tab
+        radio #cn-pay-card-pm-amex @681,601,382,52 lb="Amex ending in 1004" ck=false tab
          image @694,619.5,15,15 deco
          generic @719,616.5,46.5,21
           text @727,620.5,30.5,13 t="Amex"
