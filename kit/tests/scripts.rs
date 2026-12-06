@@ -64,6 +64,9 @@ scripts!(
     agent_studio,
     oversight,
     ingot,
+    ai_ops,
+    motion_kit,
+    commerce_nav,
     chat,
     media,
     data

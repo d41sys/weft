@@ -1,0 +1,40 @@
+# Navigation & Billing page: NavigationMenu, Questionnaire, FeatureMatrix,
+# PaymentMethodCard, TeamRoster, and MarqueeStrip.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/commerce_nav.weft
+
+press nav-commerce_nav
+settle
+snapshot commerce_nav-light
+
+# Switch navigation menu, advance survey, toggle payment card, highlight plan tier, filter team, shift marquee
+press cn-nav-trig-1
+settle
+expect cn-note text = "Opened navigation section #1"
+
+press cn-quiz-next
+settle
+expect cn-note text = "Moved to survey step 2"
+
+press cn-pay-card-pm-mc
+settle
+expect cn-note text = "Default payment method: pm-mc"
+
+press cn-matrix-tier-2
+settle
+expect cn-note text = "Highlighted plan: Enterprise"
+
+press cn-roster-role-eng
+settle
+expect cn-note text = "Roster filter: Engineering"
+
+press cn-marquee-right
+settle
+expect cn-note text = "Shifted marquee window to #1"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot commerce_nav-dark
+dark off
+settle

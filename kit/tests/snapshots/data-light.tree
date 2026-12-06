@@ -61,12 +61,18 @@ generic @0,0,1100,1500
     text @33,823,110.56,16 t="Oversight & 60fps"
    listitem #nav-ingot @21,846,182,26 lb="Ingot Systems" tab
     text @33,851,86.12,16 t="Ingot Systems"
-   listitem #nav-chat @21,874,182,26 lb="Chat" tab
-    text @33,879,28.55,16 t="Chat"
-   listitem #nav-media @21,902,182,26 lb="Video and sound" tab
-    text @33,907,101.62,16 t="Video and sound"
-   listitem #nav-data @21,930,182,26 lb="Data" tab
-    text @33,935,28.88,16 t="Data"
+   listitem #nav-ai_ops @21,874,182,26 lb="AI Ops & Eval" tab
+    text @33,879,81.23,16 t="AI Ops & Eval"
+   listitem #nav-motion_kit @21,902,182,26 lb="Motion & Primitives" tab
+    text @33,907,117.26,16 t="Motion & Primitives"
+   listitem #nav-commerce_nav @21,930,182,26 lb="Navigation & Billing" tab
+    text @33,935,117.21,16 t="Navigation & Billing"
+   listitem #nav-chat @21,958,182,26 lb="Chat" tab
+    text @33,963,28.55,16 t="Chat"
+   listitem #nav-media @21,986,182,26 lb="Video and sound" tab
+    text @33,991,101.62,16 t="Video and sound"
+   listitem #nav-data @21,1014,182,26 lb="Data" tab
+    text @33,1019,28.88,16 t="Data"
   generic @21,1254,182,1
   generic @21,1263,182,216
    generic @25,1269,174,45

@@ -29,6 +29,7 @@
 mod action_bar;
 mod agent_studio;
 mod agent_ui;
+mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
 mod app_patterns;
@@ -47,6 +48,7 @@ mod color_picker;
 mod color_wheel;
 mod combo;
 mod command;
+mod commerce_nav;
 mod compare_slider;
 mod composer;
 mod containers;
@@ -90,6 +92,7 @@ mod log_viewer;
 mod look;
 mod media;
 mod menubar;
+mod motion_kit;
 mod multi_select;
 mod node_graph;
 mod notes;
@@ -166,6 +169,12 @@ pub use agent_studio::{
 pub use agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
 };
+pub use ai_ops::{
+    AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
+    ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
+    TestCaseEntry, TestCaseStatus, TestResultsPanel, checkpoint_delta_summary,
+    context_utilization_pct, filter_test_cases, fmt_tokens, test_pass_rate,
+};
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
 pub use app_patterns::{
@@ -192,6 +201,12 @@ pub use color_picker::{ColorPicker, Hsv};
 pub use color_wheel::{ColorWheel, angle_from_point};
 pub use combo::{ComboEvent, ComboModel, Combobox};
 pub use command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
+pub use commerce_nav::{
+    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
+    NavMenuSection, NavigationMenu, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire,
+    SavedCard, TeamMember, TeamRole, TeamRoster, filter_team_members, mask_card_last4,
+    questionnaire_progress_pct,
+};
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
 pub use containers::{
@@ -260,6 +275,11 @@ pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
+pub use motion_kit::{
+    CardStack, CodeTabItem, CodeTabs, ExpandableToolbar, FeedbackMood, MultiViewSheet,
+    OrbitDiagram, OrbitNode, PopoverForm, PopoverFormState, SheetAction, SheetView, StackCardItem,
+    ToolbarSection, card_stack_offset, orbit_node_position,
+};
 pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};

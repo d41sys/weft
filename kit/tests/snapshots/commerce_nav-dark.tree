@@ -1,0 +1,365 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  generic @21,81,182,0.59
+  generic @21,89.59,182,556.83 sc=0,317.17,0,393.17
+   listitem #nav-actions @21,-227.59,182,26 lb="Buttons and menus" tab
+    text @33,-222.59,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,-199.59,182,26 lb="Form controls" tab
+    text @33,-194.59,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,-171.59,182,26 lb="Pickers and inputs" tab
+    text @33,-166.59,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,-143.59,182,26 lb="Display" tab
+    text @33,-138.59,44.13,16 t="Display"
+   listitem #nav-feedback @21,-115.59,182,26 lb="Feedback" tab
+    text @33,-110.59,59.16,16 t="Feedback"
+   listitem #nav-shell @21,-87.59,182,26 lb="Containers and shell" tab
+    text @33,-82.59,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,-59.59,182,26 lb="Charts and code" tab
+    text @33,-54.59,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,-31.59,182,26 lb="Blocks and patterns" tab
+    text @33,-26.59,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,-3.59,182,26 lb="Rune & icons" tab
+    text @33,1.41,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,24.41,182,26 lb="Workspace & viz" tab
+    text @33,29.41,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,52.41,182,26 lb="Editor & pro" tab
+    text @33,57.41,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,80.41,182,26 lb="Patterns & ops" tab
+    text @33,85.41,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,108.41,182,26 lb="Systems & studio" tab
+    text @33,113.41,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,136.41,182,26 lb="DevTools & data" tab
+    text @33,141.41,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,164.41,182,26 lb="Creative studio" tab
+    text @33,169.41,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,192.41,182,26 lb="AI & spatial" tab
+    text @33,197.41,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,220.41,182,26 lb="DataViz & analytics" tab
+    text @33,225.41,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,248.41,182,26 lb="Enterprise & audio" tab
+    text @33,253.41,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,276.41,182,26 lb="App patterns" tab
+    text @33,281.41,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,304.41,182,26 lb="Desktop Pro" tab
+    text @33,309.41,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,332.41,182,26 lb="Pages & heroes" tab
+    text @33,337.41,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,360.41,182,26 lb="Showcase & CTA" tab
+    text @33,365.41,102.25,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,388.41,182,26 lb="Kinetic & Agents" tab
+    text @33,393.41,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,416.41,182,26 lb="Shaders" tab
+    text @33,421.41,49.61,16 t="Shaders"
+   listitem #nav-beui @21,444.41,182,26 lb="Tactile & beUI" tab
+    text @33,449.41,84.1,16 t="Tactile & beUI"
+   listitem #nav-agent_studio @21,472.41,182,26 lb="Agent Review & GenUI" tab
+    text @33,477.41,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-oversight @21,500.41,182,26 lb="Oversight & 60fps" tab
+    text @33,505.41,110.56,16 t="Oversight & 60fps"
+   listitem #nav-ingot @21,528.41,182,26 lb="Ingot Systems" tab
+    text @33,533.41,86.12,16 t="Ingot Systems"
+   listitem #nav-ai_ops @21,556.41,182,26 lb="AI Ops & Eval" tab
+    text @33,561.41,81.23,16 t="AI Ops & Eval"
+   listitem #nav-motion_kit @21,584.41,182,26 lb="Motion & Primitives" tab
+    text @33,589.41,117.26,16 t="Motion & Primitives"
+   listitem #nav-commerce_nav @21,612.41,182,26 lb="Navigation & Billing" tab
+    text @33,617.41,120.31,16 t="Navigation & Billing"
+   listitem #nav-chat @21,640.41,182,26 lb="Chat" tab
+    text @33,645.41,28.55,16 t="Chat"
+   listitem #nav-media @21,668.41,182,26 lb="Video and sound" tab
+    text @33,673.41,101.62,16 t="Video and sound"
+   listitem #nav-data @21,696.41,182,26 lb="Data" tab
+    text @33,701.41,28.21,16 t="Data"
+  generic @21,654.41,182,0.59
+  generic @21,663,182,216
+   generic @25,669,174,45
+    text @25,669,174,13 t="Design"
+    radiogroup #gallery-design @25,686,174,28 lb="Design style"
+     generic #gallery-design:glide @27,688,170,24
+      generic #gallery-design:pre @27,688,0,24
+      generic #gallery-design:pill @27,688,58,24
+      generic #gallery-design:post @85,688,112,24
+     radio #gallery-design:0 @27,688,56.67,24 lb="Zinc" ck tab
+      text @43.67,693.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,688,56.67,24 lb="Penta" ck=false tab
+      text @97.04,693.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,688,56.67,24 lb="Classic" ck=false tab
+      text @149.94,693.5,37.46,13 t="Classic"
+   generic @25,724,174,45
+    text @25,724,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,741,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,743,170,24
+      generic #gallery-scheme:pre @27,743,84,24
+      generic #gallery-scheme:pill @111,743,86,24
+      generic #gallery-scheme:post @197,743,0,24
+     radio #gallery-scheme:0 @27,743,85,24 lb="Light" ck=false tab
+      text @56.27,748.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,743,85,24 lb="Dark" ck tab
+      text @141.92,748.5,25.15,13 t="Dark"
+   generic @25,779,174,39
+    text @25,779,174,13 t="Accent"
+    group #gallery-accent @25,796,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,796,22,22 lb="Default accent" ck tab
+      generic @28,799,16,16
+     radio #gallery-accent:cyan @55,796,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,799,16,16
+     radio #gallery-accent:cobalt @85,796,22,22 lb="Cobalt" ck=false tab
+      generic @88,799,16,16
+     radio #gallery-accent:emerald @115,796,22,22 lb="Emerald" ck=false tab
+      generic @118,799,16,16
+     radio #gallery-accent:amber @145,796,22,22 lb="Amber" ck=false tab
+      generic @148,799,16,16
+     radio #gallery-accent:rose @175,796,22,22 lb="Rose" ck=false tab
+      generic @178,799,16,16
+   generic @25,828,174,45
+    text @25,828,174,13 t="Corners"
+    radiogroup #gallery-corners @25,845,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,847,170,24
+      generic #gallery-corners:pre @27,847,112,24
+      generic #gallery-corners:pill @139,847,58,24
+      generic #gallery-corners:post @197,847,0,24
+     radio #gallery-corners:0 @27,847,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,852.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,847,56.67,24 lb="Soft" ck=false tab
+      text @101.13,852.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
+      text @151.56,852.5,34.21,13 t="Round"
+ generic #page-commerce_nav @224,12,864,876
+  generic @232,20,848,66
+   heading @232,20,848,30 t="Navigation & Billing"
+   text @232,54,848,32 t="Navigation, onboarding, and billing patterns: NavigationMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
+  generic @232,102,848,778 sc=0,0,0,662
+   generic @232,102,848,260
+    generic @232,102,848,33
+     heading @232,102,848,18 t="NavigationMenu"
+     text @232,122,848,13 t="Horizontal top-level navigation bar with spring-animated rich dropdown panels."
+    generic #cn-nav @232,143,848,219
+     generic @249,160,814,47
+      button #cn-nav-trig-0 @260,169,92.3,29 lb="Platform" tab
+       text @272,176,51.3,15 t="Platform"
+       image @328.3,177.5,12,12 deco
+      button #cn-nav-trig-1 @358.3,169,109.64,29 lb="Developers" tab
+       text @370.3,176,68.64,15 t="Developers"
+       image @443.94,177.5,12,12 deco
+      button #cn-nav-trig-2 @473.94,169,97.66,29 lb="Company" tab
+       text @485.94,176,56.66,15 t="Company"
+       image @547.6,177.5,12,12 deco
+     generic #cn-nav-panel-1 @249,217,814,128
+      button #cn-nav-feat @262,230,210,102 lb="Typed Rust SDK" tab
+       image @277,245,16,16 deco
+       text @277,267,180,16 t="Typed Rust SDK"
+       text @277,289,180,26 t="Strict clippy, rustdoc, and zero-dependency token ergonomics."
+      generic @484,230,566,102
+       button #cn-nav-link-docs @484,230,566,48 lb="API Reference" tab
+        image @495,247,14,14 deco
+        generic @519,239,520,30
+         text @519,239,520,15 t="API Reference"
+         text @519,256,520,13 t="Builder signatures and motion primitives"
+       button #cn-nav-link-cli @484,284,566,48 lb="Gallery CLI" tab
+        image @495,301,14,14 deco
+        generic @519,293,520,30
+         text @519,293,520,15 t="Gallery CLI"
+         text @519,310,520,13 t="Run interactive scripts and export PNG baselines"
+   generic @232,386,848,334
+    generic @232,386,416,334
+     generic @232,386,416,334
+      generic @232,386,416,46
+       heading @232,386,416,18 t="Questionnaire"
+       text @232,406,416,26 t="Multi-step interactive survey flow with progress bar, choice toggles, and recorded summary."
+      generic #cn-quiz @232,440,416,280
+       generic @249,457,382,15
+        image @249,457,15,15 deco
+        text @272,457,63.97,15 t="Step 2 of 2"
+        generic @343.97,464.5,251.83,0
+        text @603.8,458,27.2,13 t="100%"
+       generic @249,484,382,6
+        generic @249,484,382,6
+        generic @631,484,0,6
+       generic #cn-quiz-step-1 @249,502,382,201
+        generic @249,502,382,33
+         text @249,502,382,17 t="Which toolkit modules will you enable?"
+         text @249,522,382,13 t="Pick any combination for your workspace template (Select any)"
+        generic @249,545,382,117
+         button #cn-quiz-opt-0 @249,545,382,35 lb="AI Ops & Eval" tab
+          image @262,555.5,14,14 deco
+          text @286,555,81.08,15 t="AI Ops & Eval"
+         button #cn-quiz-opt-1 @249,586,382,35 lb="Data Visualization" tab
+          image @262,596.5,14,14 deco
+          text @286,596,104.71,15 t="Data Visualization"
+         button #cn-quiz-opt-2 @249,627,382,35 lb="Billing & Navigation" tab
+          image @262,637.5,14,14 deco
+          text @286,637,118.59,15 t="Billing & Navigation"
+        generic @249,672,382,31
+         button #cn-quiz-back @249,672,53.74,31 lb="Back" tab
+          text @262,680,27.74,15 t="Back"
+         generic @310.74,687.5,232.33,0
+         button #cn-quiz-next @551.07,673,79.93,29 lb="Finish" tab
+          text @565.07,680,34.93,15 t="Finish"
+          image @605,681.5,12,12 deco
+    generic @664,386,416,334
+     generic @664,386,416,284
+      generic @664,386,416,33
+       heading @664,386,416,18 t="PaymentMethodCard"
+       text @664,406,416,13 t="Saved corporate payment cards with default selection and inline vault drawer."
+      generic #cn-pay @664,427,416,243
+       generic @681,444,382,25
+        image @681,449,15,15 deco
+        text @704,448.5,113.98,16 t="Payment methods"
+        generic @825.98,456.5,139.79,0
+        button #cn-pay-add @973.77,444,89.23,25 lb="Add card" tab
+         image @984.77,450.5,12,12 deco
+         text @1001.77,450,50.23,13 t="Add card"
+       generic @681,481,382,172
+        button #cn-pay-card-pm-visa @681,481,382,52 lb="Visa ending in 4242" tab
+         image @694,499.5,15,15 deco
+         generic @719,496.5,39.39,21
+          text @727,500.5,23.39,13 t="Visa"
+         generic @768.39,492,281.61,30
+          text @768.39,492,281.61,15 t="•••• •••• •••• 4242"
+          text @768.39,509,281.61,13 t="Platform Infra  Expires 08/28"
+        button #cn-pay-card-pm-mc @681,541,382,52 lb="Mastercard ending in 8819" tab
+         image @694,559.5,15,15 deco
+         generic @719,556.5,78.16,21
+          text @727,560.5,62.16,13 t="Mastercard"
+         generic @807.16,552,177.95,30
+          text @807.16,552,177.95,15 t="•••• •••• •••• 8819"
+          text @807.16,569,177.95,13 t="Design Ops  Expires 11/27"
+         generic @995.11,558.5,54.89,17
+          text @1003.11,560.5,38.89,13 t="Default"
+        button #cn-pay-card-pm-amex @681,601,382,52 lb="Amex ending in 1004" tab
+         image @694,619.5,15,15 deco
+         generic @719,616.5,46.5,21
+          text @727,620.5,30.5,13 t="Amex"
+         generic @775.5,612,274.5,30
+          text @775.5,612,274.5,15 t="•••• •••• •••• 1004"
+          text @775.5,629,274.5,13 t="Research Lab  Expires 04/29"
+   generic @232,744,848,272
+    generic @232,744,848,33
+     heading @232,744,848,18 t="FeatureMatrix"
+     text @232,764,848,13 t="Grouped multi-tier capability comparison table with interactive tier highlight."
+    generic #cn-matrix @232,785,848,231
+     generic @233,786,846,64
+      text @245,810.5,258.78,15 t="Capability"
+      button #cn-matrix-tier-0 @511.78,796,179.74,44 lb="Select Starter plan" tab
+       text @580.2,803,42.9,15 t="Starter"
+       text @577.85,820,47.6,13 t="$0 / mo"
+      button #cn-matrix-tier-1 @699.52,796,179.74,44 lb="Select Growth plan" tab
+       text @767.15,803,44.48,15 t="Growth"
+       text @762.19,820,54.4,13 t="$49 / mo"
+      button #cn-matrix-tier-2 @887.26,796,179.74,44 lb="Select Enterprise plan" tab
+       text @945.52,803,63.22,15 t="Enterprise"
+       text @956.73,820,40.8,13 t="Custom"
+     generic @233,850,846,1
+     generic @233,851,846,39
+      text @245,863,265.04,15 t="Visual QA snapshots"
+      generic @518.04,860,177.65,21
+       text @581.99,864,49.76,13 t="25 / mo"
+      generic @703.7,860,177.65,21
+       text @760.53,864,63.98,13 t="Unlimited"
+      generic @889.35,860,177.65,21
+       text @946.18,864,63.98,13 t="Unlimited"
+     generic @233,890,846,1
+     generic @233,891,846,40
+      text @245,903.5,265.04,15 t="GPU shader presets"
+      generic @518.04,900,177.65,22
+       image @599.87,904,14,14 deco
+      generic @703.7,900,177.65,22
+       image @785.52,904,14,14 deco
+      generic @889.35,900,177.65,22
+       image @971.17,904,14,14 deco
+     generic @233,931,846,1
+     generic @233,932,846,41
+      text @245,945,265.04,15 t="SAML SSO and audit logs"
+      generic @518.04,941,177.65,23
+       text @604.04,945,5.66,15 t="-"
+      generic @703.7,941.5,177.65,22
+       image @785.52,945.5,14,14 deco
+      generic @889.35,941.5,177.65,22
+       image @971.17,945.5,14,14 deco
+     generic @233,973,846,1
+     generic @233,974,846,41
+      text @245,987,265.04,15 t="Dedicated Metal runners"
+      generic @518.04,983,177.65,23
+       text @604.04,987,5.66,15 t="-"
+      generic @703.7,983,177.65,23
+       text @789.69,987,5.66,15 t="-"
+      generic @889.35,983.5,177.65,22
+       image @971.17,987.5,14,14 deco
+   generic @232,1040,848,240
+    generic @232,1040,848,33
+     heading @232,1040,848,18 t="TeamRoster"
+     text @232,1060,848,13 t="Role-filterable workspace directory with initials avatars, live presence dots, and selection."
+    generic #cn-roster @232,1081,848,199
+     generic @249,1098,814,16
+      text @249,1098,131.16,16 t="Workspace directory"
+      generic @388.16,1106,623.59,0
+      text @1019.75,1099.5,43.25,13 t="3 online"
+     generic @249,1124,814,23
+      button #cn-roster-role-all @249,1124,55.22,23 lb="All roles" tab
+       text @260,1129,33.22,13 t="All (4)"
+      button #cn-roster-role-eng @310.22,1124,89.65,23 lb="Engineering" tab
+       text @321.22,1129,67.65,13 t="Engineering"
+      button #cn-roster-role-des @405.87,1124,59.71,23 lb="Design" tab
+       text @416.87,1129,37.71,13 t="Design"
+      button #cn-roster-role-ops @471.57,1124,82.07,23 lb="Operations" tab
+       text @482.57,1129,60.07,13 t="Operations"
+     generic @249,1157,814,106
+      button #cn-roster-member-m-1 @249,1157,814,50 lb="Hana Sato" tab
+       generic @260,1166,32,32
+        generic @260,1166,32,32
+         text @267.75,1175.5,16.5,13 t="HS"
+        generic @283,1189,9,9
+       generic @302,1167,602.18,30
+        text @302,1167,602.18,15 t="Hana Sato"
+        text @302,1184,602.18,13 t="Principal Graphics Engineer"
+       generic @914.18,1173.5,79.82,17
+        text @922.18,1175.5,63.82,13 t="Engineering"
+       text @1004,1175.5,48,13 t="UTC+9"
+      button #cn-roster-member-m-4 @249,1213,814,50 lb="Tariq Mansour" tab
+       generic @260,1222,32,32
+        generic @260,1222,32,32
+         text @267.08,1231.5,17.84,13 t="TM"
+        generic @283,1245,9,9
+       generic @302,1223,602.18,30
+        text @302,1223,602.18,15 t="Tariq Mansour"
+        text @302,1240,602.18,13 t="Core Layout Architect"
+       generic @914.18,1229.5,79.82,17
+        text @922.18,1231.5,63.82,13 t="Engineering"
+       text @1004,1231.5,48,13 t="UTC+0"
+   generic @232,1304,848,198
+    generic @232,1304,848,33
+     heading @232,1304,848,18 t="MarqueeStrip"
+     text @232,1324,848,13 t="Interactive showcase card strip with smooth spring step controls at 0 Hz idle CPU."
+    generic #cn-marquee @232,1345,848,157
+     generic @249,1362,814,28
+      text @249,1368,106.79,16 t="Live benchmarks"
+      text @363.79,1369.5,81.6,13 t="Window 2 / 5"
+      generic @453.39,1376,537.61,0
+      button #cn-marquee-left @999,1362,28,28 lb="Shift left" tab
+       image @1006.5,1369.5,13,13 deco
+      button #cn-marquee-right @1035,1362,28,28 lb="Shift right" tab
+       image @1042.5,1369.5,13,13 deco
+     generic #cn-marquee-window-1 @249,1402,814,83
+      button #cn-marquee-card-1 @249,1402,269,83 lb="Idle resident set" tab
+       generic @262,1415,243,14
+        image @262,1415,14,14 deco
+        text @282,1415.5,42.57,13 t="Memory"
+       text @262,1435,243,16 t="Idle resident set"
+       text @262,1457,243,15 t="24 MB"
+      button #cn-marquee-card-2 @528,1402,256.39,83 lb="Unsafe blocks" tab
+       generic @541,1415,230.39,14
+        image @541,1415,14,14 deco
+        text @561,1415.5,33.46,13 t="Safety"
+       text @541,1435,230.39,16 t="Unsafe blocks"
+       text @541,1457,230.39,15 t="0 total"
+      button #cn-marquee-card-3 @794.38,1402,268.62,83 lb="Snapshot suites" tab
+       generic @807.38,1415,242.62,14
+        image @807.38,1415,14,14 deco
+        text @827.38,1415.5,49.95,13 t="Coverage"
+       text @807.38,1435,242.62,16 t="Snapshot suites"
+       text @807.38,1457,242.62,15 t="35 green"
+   text #cn-note @232,1526,848,16 t="Shifted marquee window to #1"
+ group #toasts @1084,884,0,0 lb="Notifications"

@@ -1,0 +1,44 @@
+# Motion & Primitives page: CodeTabs, ExpandableToolbar, PopoverForm, CardStack,
+# OrbitDiagram, and MultiViewSheet.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_kit.weft
+
+press nav-motion_kit
+settle
+snapshot motion_kit-light
+
+# Switch code tab, copy snippet, switch toolbar panel, submit feedback, cycle card stack, navigate multi-view sheet
+press mk-code-tab-1
+settle
+expect mk-note text = "Switched code tab #1"
+
+press mk-code-copy
+settle
+expect mk-note text = "Copied active code snippet"
+
+press mk-bar-tool-1
+settle
+expect mk-note text = "Expanded toolbar section #1"
+
+press mk-form-submit
+settle
+expect mk-note text = "Popover form state: Submitted"
+
+press mk-stack-next
+settle
+expect mk-note text = "Active stack card #2"
+
+press mk-sheet-item-security
+settle
+expect mk-note text = "Opened nested view: security"
+
+press mk-orbit-node-2
+settle
+expect mk-note text = "Focused orbit node #2"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot motion_kit-dark
+dark off
+settle
