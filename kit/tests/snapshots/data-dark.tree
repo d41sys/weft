@@ -73,6 +73,8 @@ generic @0,0,1100,1500
     text @33,991,101.62,16 t="Video and sound"
    listitem #nav-data @21,1014,182,26 lb="Data" tab
     text @33,1019,28.88,16 t="Data"
+   listitem #nav-once_core @21,1042,182,26 lb="Once: Data & Chat" tab
+    text @33,1047,112.46,16 t="Once: Data & Chat"
   generic @21,1254,182,1
   generic @21,1263,182,216
    generic @25,1269,174,45

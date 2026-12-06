@@ -20,16 +20,16 @@ use weft_kit::{
     AlignPos, ApiKeyEntry, AuthMode, AutonomyLevel, BillingCycle, Check, ColorInputModel,
     ComboModel, CommandModel, CommentEntry, ComposerModel, ContextAttachment, ContextMenuModel,
     CoworkerTask, CubicBezier, Currency, DatePickerModel, DateRange, DateRangeModel, DateTimeValue,
-    DateValue, DirectoryItem, DownloadState, Edge, FeedbackMood, FindBarModel, GradientStop,
-    HandoffStatus, HealthCheck, HealthState, HoverModel, Hsv, InlineEditModel, InputOtpModel,
-    IslandState, KanbanCard, KanbanColumn, KnobModel, LedgerEntry, LedgerStatus, LineSelection,
-    LogLevel, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel,
-    NumberModel, PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule,
-    RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
+    DateValue, DirectoryItem, DownloadState, Edge, EmojiCategory, FeedbackMood, FindBarModel,
+    GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel, Hsv, InlineEditModel,
+    InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel, LedgerEntry, LedgerStatus,
+    LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem,
+    NumberFieldModel, NumberModel, PlanLine, PlanMark, PopoverFormState, QueryCombinator,
+    QueryRule, RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
     ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
     StackAlert, StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
     TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
-    ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, ZoomPanModel,
+    ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -69,10 +69,11 @@ pub(crate) enum Page {
     Chat,
     Media,
     Data,
+    OnceCore,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 34] = [
+    pub(crate) const ALL: [Page; 35] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -107,6 +108,7 @@ impl Page {
         Page::Chat,
         Page::Media,
         Page::Data,
+        Page::OnceCore,
     ];
 
     pub(crate) fn name(self) -> &'static str {
@@ -145,6 +147,7 @@ impl Page {
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
+            Page::OnceCore => "Once: Data & Chat",
         }
     }
 
@@ -186,6 +189,7 @@ impl Page {
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
+            Page::OnceCore => "once_core",
         }
     }
 
@@ -292,6 +296,9 @@ impl Page {
             }
             Page::Chat => {
                 "A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
+            }
+            Page::OnceCore => {
+                "Once UI Tier 1 DataViz, WCAG forms, and Chat/AI status: Treemap, LineBarChart, DivergingBars, FormErrorSummary, EmojiPicker, ChatMessage, ConversationItem, TypingIndicator, WorkingIndicator, and VoiceVisualizer."
             }
         }
     }
@@ -706,6 +713,20 @@ pub(crate) struct Kit {
     pub cn_roster_sel: Option<String>,
     pub cn_marquee_offset: usize,
     pub cn_note: String,
+    // Once: Data & Chat (Tier 1)
+    pub oc_treemap_sel: Option<String>,
+    pub oc_linebar_idx: Option<usize>,
+    pub oc_div_sel: Option<String>,
+    pub oc_email: String,
+    pub oc_budget: String,
+    pub oc_emoji_cat: EmojiCategory,
+    pub oc_emoji_query: String,
+    pub oc_emoji_sel: Option<String>,
+    pub oc_conv_id: String,
+    pub oc_typing_active: bool,
+    pub oc_working_active: bool,
+    pub oc_voice_state: VoiceState,
+    pub oc_note: String,
 }
 
 impl Kit {
@@ -1406,6 +1427,19 @@ impl Kit {
             cn_roster_sel: Some("m-1".into()),
             cn_marquee_offset: 0,
             cn_note: String::new(),
+            oc_treemap_sel: Some("gpu".into()),
+            oc_linebar_idx: Some(2),
+            oc_div_sel: Some("atlas".into()),
+            oc_email: "ada@invalid".into(),
+            oc_budget: "40".into(),
+            oc_emoji_cat: EmojiCategory::Smileys,
+            oc_emoji_query: String::new(),
+            oc_emoji_sel: Some("🚀".into()),
+            oc_conv_id: "design".into(),
+            oc_typing_active: true,
+            oc_working_active: true,
+            oc_voice_state: VoiceState::Listening,
+            oc_note: String::new(),
         }
     }
 
@@ -1878,6 +1912,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
+        Page::OnceCore => pages::once_core(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
