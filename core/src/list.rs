@@ -225,7 +225,11 @@ impl<S> El<S> {
     /// How far past the view, in px, a `list` builds rows (240 by default).
     #[track_caller]
     pub fn overscan(mut self, px: f32) -> Self {
-        self.list_spec().overscan = px.max(0.0);
+        self.list_spec().overscan = if px.is_finite() {
+            px.max(0.0)
+        } else {
+            OVERSCAN
+        };
         self
     }
 
@@ -348,12 +352,20 @@ impl Heights {
         self.vals.len()
     }
 
+    fn safe_gap(&self) -> f64 {
+        if self.gap.is_finite() && self.gap >= 0.0 {
+            self.gap
+        } else {
+            0.0
+        }
+    }
+
     /// What a row with no height of its own counts as.
     pub fn average(&self) -> f64 {
-        if self.measured_n == 0 {
+        if self.measured_n == 0 || !self.measured_sum.is_finite() {
             FIRST_ESTIMATE
         } else {
-            self.measured_sum / self.measured_n as f64
+            (self.measured_sum / self.measured_n as f64).max(0.0)
         }
     }
 
@@ -376,6 +388,11 @@ impl Heights {
     }
 
     fn push(&mut self, val: f32, kind: u8) {
+        let (val, kind) = if val.is_finite() {
+            (val.max(0.0), kind)
+        } else {
+            (0.0, UNSET)
+        };
         let n = self.vals.len() + 1;
         let low = n & n.wrapping_neg();
         let flag = f64::from(u8::from(kind != UNSET));
@@ -406,6 +423,9 @@ impl Heights {
                     self.measured_n -= 1;
                 }
             }
+            if self.measured_n == 0 {
+                self.measured_sum = 0.0;
+            }
             self.vals.truncate(count);
             self.kind.truncate(count);
             self.a.truncate(count + 1);
@@ -414,8 +434,14 @@ impl Heights {
             for i in have..count {
                 match estimate {
                     Some(f) => {
-                        self.vals.push(f(i).max(0.0));
-                        self.kind.push(GUESS);
+                        let est = f(i);
+                        if est.is_finite() {
+                            self.vals.push(est.max(0.0));
+                            self.kind.push(GUESS);
+                        } else {
+                            self.vals.push(0.0);
+                            self.kind.push(UNSET);
+                        }
                     }
                     None => {
                         self.vals.push(0.0);
@@ -427,7 +453,14 @@ impl Heights {
         } else {
             for i in have..count {
                 match estimate {
-                    Some(f) => self.push(f(i).max(0.0), GUESS),
+                    Some(f) => {
+                        let est = f(i);
+                        if est.is_finite() {
+                            self.push(est.max(0.0), GUESS);
+                        } else {
+                            self.push(0.0, UNSET);
+                        }
+                    }
                     None => self.push(0.0, UNSET),
                 }
             }
@@ -444,8 +477,14 @@ impl Heights {
         for i in 0..k {
             match estimate {
                 Some(f) => {
-                    vals.push(f(i).max(0.0));
-                    kind.push(GUESS);
+                    let est = f(i);
+                    if est.is_finite() {
+                        vals.push(est.max(0.0));
+                        kind.push(GUESS);
+                    } else {
+                        vals.push(0.0);
+                        kind.push(UNSET);
+                    }
                 }
                 None => {
                     vals.push(0.0);
@@ -469,6 +508,9 @@ impl Heights {
                 self.measured_n -= 1;
             }
         }
+        if self.measured_n == 0 {
+            self.measured_sum = 0.0;
+        }
         self.vals.drain(..k);
         self.kind.drain(..k);
         self.rebuild();
@@ -476,6 +518,10 @@ impl Heights {
 
     /// Row `i` measured `h`. True when that is not what it was taken to be.
     pub fn set(&mut self, i: usize, h: f32) -> bool {
+        if !h.is_finite() {
+            return false;
+        }
+        let h = h.max(0.0);
         let Some(&old) = self.vals.get(i) else {
             return false;
         };
@@ -507,6 +553,10 @@ impl Heights {
     /// built, so that what the list says matches what is on screen when the average of the rows
     /// measured moves. It does not count as measured. A row that is measured is left alone.
     pub fn guess(&mut self, i: usize, h: f32) {
+        if !h.is_finite() {
+            return;
+        }
+        let h = h.max(0.0);
         let Some(&old) = self.vals.get(i) else {
             return;
         };
@@ -545,7 +595,8 @@ impl Heights {
             return 0.0;
         }
         let known = prefix(&self.b, i);
-        prefix(&self.a, i) + (i as f64 - known) * self.average() + i as f64 * self.gap
+        (prefix(&self.a, i) + (i as f64 - known) * self.average() + i as f64 * self.safe_gap())
+            .max(0.0)
     }
 
     /// The length of the whole list.
@@ -553,24 +604,28 @@ impl Heights {
         if self.vals.is_empty() {
             0.0
         } else {
-            (self.offset(self.vals.len()) - self.gap).max(0.0)
+            (self.offset(self.vals.len()) - self.safe_gap()).max(0.0)
         }
     }
 
     /// The row that is at `y` from the start (the last one past the end, the first before it).
     pub fn row_at(&self, y: f64) -> usize {
         let n = self.vals.len();
-        if n == 0 || y <= 0.0 {
+        if n == 0 || y.is_nan() || y <= 0.0 {
             return 0;
         }
+        if !y.is_finite() {
+            return n - 1;
+        }
         let avg = self.average();
+        let gap = self.safe_gap();
         let mut pos = 0usize;
         let mut rem = y;
         let mut step = 1usize << (usize::BITS - 1 - n.leading_zeros());
         while step > 0 {
             let next = pos + step;
             if next <= n {
-                let w = self.a[next] + (step as f64 - self.b[next]) * avg + step as f64 * self.gap;
+                let w = self.a[next] + (step as f64 - self.b[next]) * avg + step as f64 * gap;
                 if w <= rem {
                     pos = next;
                     rem -= w;
@@ -766,5 +821,57 @@ mod tests {
         assert_eq!(h.average(), (10.0 + 90.0 + 30.0) / 3.0);
         h.guess(2, 99.0);
         assert_eq!(h.height(2), 30.0);
+    }
+
+    #[test]
+    fn non_finite_and_negative_heights_never_poison_the_fenwick_tree() {
+        let mut h = Heights {
+            gap: 4.0,
+            ..Heights::default()
+        };
+        // Both small (<=64) and large (>64) resize paths with pathological estimates.
+        let bad_est = |i: usize| match i % 5 {
+            0 => f32::INFINITY,
+            1 => f32::NEG_INFINITY,
+            2 => f32::NAN,
+            3 => -25.0,
+            _ => 20.0,
+        };
+        h.resize(10, Some(&bad_est));
+        h.resize(100, Some(&bad_est));
+        h.prepend(5, Some(&bad_est));
+        assert_eq!(h.len(), 105);
+
+        // Attempt to poison via set() and guess().
+        assert!(h.set(0, 30.0));
+        assert!(!h.set(0, f32::NAN));
+        assert!(!h.set(1, f32::INFINITY));
+        assert!(!h.set(2, f32::NEG_INFINITY));
+        assert!(h.set(3, -15.0)); // clamped to 0.0
+        assert_eq!(h.height(3), 0.0);
+        h.guess(4, f32::NAN);
+        h.guess(5, f32::INFINITY);
+        h.guess(6, -10.0);
+        assert_eq!(h.height(6), 0.0);
+
+        // Tree remains finite across all queries.
+        assert!(h.average().is_finite() && h.average() >= 0.0);
+        assert!(h.total().is_finite() && h.total() >= 0.0);
+        for i in 0..=h.len() {
+            let off = h.offset(i);
+            assert!(off.is_finite() && off >= 0.0, "offset({i}) = {off}");
+        }
+        assert_eq!(h.row_at(f64::NAN), 0);
+        assert_eq!(h.row_at(f64::NEG_INFINITY), 0);
+        assert_eq!(h.row_at(f64::INFINITY), h.len() - 1);
+        assert!(h.row_at(h.total() * 0.5) < h.len());
+
+        // Even a corrupted gap stays finite.
+        h.gap = f64::NAN;
+        assert!(h.total().is_finite());
+        assert!(h.offset(50).is_finite());
+        h.gap = f64::INFINITY;
+        assert!(h.total().is_finite());
+        assert!(h.offset(50).is_finite());
     }
 }

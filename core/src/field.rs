@@ -442,7 +442,13 @@ impl<S> El<S> {
     pub fn resizable(mut self, min: f32, max: f32) -> Self {
         let f = self.field_props("resizable");
         assert!(f.multiline, "`resizable` is for `text_area`");
-        f.resize = Some((min.min(max), max.max(min)));
+        if min.is_finite() && max.is_finite() {
+            let a = min.max(0.0);
+            let b = max.max(0.0);
+            f.resize = Some((a.min(b), a.max(b)));
+        } else {
+            f.resize = None;
+        }
         self
     }
 
