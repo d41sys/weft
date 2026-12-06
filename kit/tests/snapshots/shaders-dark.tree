@@ -1,0 +1,593 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  generic @21,79,182,0.76
+  generic @21,85.76,182,574.48 sc=0,0,0,179.52
+   listitem #nav-actions @21,85.76,182,26 lb="Buttons and menus" tab
+    text @33,90.76,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,113.76,182,26 lb="Form controls" tab
+    text @33,118.76,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,141.76,182,26 lb="Pickers and inputs" tab
+    text @33,146.76,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,169.76,182,26 lb="Display" tab
+    text @33,174.76,44.13,16 t="Display"
+   listitem #nav-feedback @21,197.76,182,26 lb="Feedback" tab
+    text @33,202.76,59.16,16 t="Feedback"
+   listitem #nav-shell @21,225.76,182,26 lb="Containers and shell" tab
+    text @33,230.76,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,253.76,182,26 lb="Charts and code" tab
+    text @33,258.76,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,281.76,182,26 lb="Blocks and patterns" tab
+    text @33,286.76,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,309.76,182,26 lb="Rune & icons" tab
+    text @33,314.76,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,337.76,182,26 lb="Workspace & viz" tab
+    text @33,342.76,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,365.76,182,26 lb="Editor & pro" tab
+    text @33,370.76,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,393.76,182,26 lb="Patterns & ops" tab
+    text @33,398.76,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,421.76,182,26 lb="Systems & studio" tab
+    text @33,426.76,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,449.76,182,26 lb="DevTools & data" tab
+    text @33,454.76,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,477.76,182,26 lb="Creative studio" tab
+    text @33,482.76,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,505.76,182,26 lb="AI & spatial" tab
+    text @33,510.76,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,533.76,182,26 lb="DataViz & analytics" tab
+    text @33,538.76,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,561.76,182,26 lb="Enterprise & audio" tab
+    text @33,566.76,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,589.76,182,26 lb="App patterns" tab
+    text @33,594.76,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,617.76,182,26 lb="Desktop Pro" tab
+    text @33,622.76,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,645.76,182,26 lb="Pages & heroes" tab
+    text @33,650.76,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,673.76,182,26 lb="Showcase & CTA" tab
+    text @33,678.76,102.25,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,701.76,182,26 lb="Kinetic & Agents" tab
+    text @33,706.76,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,729.76,182,26 lb="Shaders" tab
+    text @33,734.76,50.95,16 t="Shaders"
+   listitem #nav-chat @21,757.76,182,26 lb="Chat" tab
+    text @33,762.76,28.55,16 t="Chat"
+   listitem #nav-media @21,785.76,182,26 lb="Video and sound" tab
+    text @33,790.76,101.62,16 t="Video and sound"
+   listitem #nav-data @21,813.76,182,26 lb="Data" tab
+    text @33,818.76,28.21,16 t="Data"
+  generic @21,666.24,182,0.76
+  generic @21,673,182,206
+   generic @25,677,174,45
+    text @25,677,174,13 t="Design"
+    radiogroup #gallery-design @25,694,174,28 lb="Design style"
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic #gallery-design:post @85,696,112,24
+     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
+      text @43.67,701.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
+      text @97.04,701.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
+      text @149.94,701.5,37.46,13 t="Classic"
+   generic @25,730,174,45
+    text @25,730,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,84,24
+      generic #gallery-scheme:pill @111,749,86,24
+      generic #gallery-scheme:post @197,749,0,24
+     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
+      text @56.27,754.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
+      text @141.92,754.5,25.15,13 t="Dark"
+   generic @25,783,174,39
+    text @25,783,174,13 t="Accent"
+    group #gallery-accent @25,800,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,800,22,22 lb="Default accent" ck tab
+      generic @28,803,16,16
+     radio #gallery-accent:cyan @55,800,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,803,16,16
+     radio #gallery-accent:cobalt @85,800,22,22 lb="Cobalt" ck=false tab
+      generic @88,803,16,16
+     radio #gallery-accent:emerald @115,800,22,22 lb="Emerald" ck=false tab
+      generic @118,803,16,16
+     radio #gallery-accent:amber @145,800,22,22 lb="Amber" ck=false tab
+      generic @148,803,16,16
+     radio #gallery-accent:rose @175,800,22,22 lb="Rose" ck=false tab
+      generic @178,803,16,16
+   generic @25,830,174,45
+    text @25,830,174,13 t="Corners"
+    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic #gallery-corners:post @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,854.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.13,854.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.56,854.5,34.21,13 t="Round"
+ generic #page-shaders @224,12,864,876
+  generic @232,20,848,66
+   heading @232,20,848,30 t="Shaders"
+   text @232,54,848,32 t="Scrolltide-inspired GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
+  generic @232,102,848,778 sc=0,0,0,95
+   generic @232,102,848,641
+    generic @249,119,814,34
+     heading @249,119,814,18 t="ShaderStudio (scrolltide.co/shaders)"
+     text @249,140,814,13 t="8 GPU-native procedural presets with live Metal animation, glass frost, intensity control, and copyable Rust snippets."
+    region #sh-studio @249,165,814,561 lb="GPU Shader Studio"
+     region #sh-studio:stage @249,165,814,210 lb="Borealis shader backdrop"
+      generic @250,166,812,208
+       generic @250,166,812,208
+       generic @250,166,812,208
+       generic @250,166,812,208
+       generic @250,166,812,208
+       image @250,166,480,91.78 deco trim_end=1 trim_start=0
+       generic @250,166,812,208
+      generic @250,166,812,208
+       generic @467.7,214.5,376.59,111
+        generic @574.12,231.5,163.76,20
+         text @582.12,235.5,147.76,12 t="Aurora & Mesh · Metal 120 Hz"
+        text @614.62,259.5,82.76,26 t="Borealis"
+        text @488.7,293.5,334.59,15 t="Polar emerald & violet curtains with sweeping light ribbons."
+     generic @249,387,814,30
+      button #sh-studio:play @249,388,83.92,28 lb="Play shader" tab
+       image @259,396,12,12 deco
+       text @276,395.5,46.92,13 t="Animate"
+      button #sh-studio:step @340.92,388,100.2,28 lb="Advance phase" tab
+       image @351.92,396,12,12 deco
+       text @368.92,395.5,61.2,13 t="Phase 43%"
+      button #sh-studio:frost @449.11,388,71.54,28 lb="Toggle glass frost" tab
+       text @460.11,395.5,49.54,13 t="Frost: On"
+      generic @528.66,402,379.92,0
+      generic @916.57,387,146.43,30
+       tab #sh-studio:int:Subtle @920.57,391,49.21,22 lb="Subtle" tab
+        text @928.57,396,33.21,12 t="Subtle"
+       tab #sh-studio:int:Vivid @971.79,391,42.23,22 lb="Vivid" tab
+        text @979.79,396,26.23,12 t="Vivid"
+       tab #sh-studio:int:Neon @1016.02,391,42.98,22 lb="Neon" tab
+        text @1024.02,396,26.98,12 t="Neon"
+     generic @249,429,814,245
+      generic @249,429,814,119
+       generic @249,429,197.5,119
+        option #sh-studio:sw:Borealis @249,429,197.5,119 lb="Borealis" tab
+         generic @250.5,430.5,194.5,68
+          generic @250.5,430.5,194.5,68
+           generic @250.5,430.5,194.5,68
+           generic @250.5,430.5,194.5,68
+           generic @250.5,430.5,194.5,68
+           generic @250.5,430.5,194.5,68
+           image @250.5,430.5,480,91.95 deco trim_end=1 trim_start=0
+         generic @250.5,498.5,194.5,48
+          generic @259.5,507.5,176.5,15
+           text @259.5,507.5,157.5,15 t="Borealis"
+           image @423,508.5,13,13 deco
+          text @259.5,525.5,176.5,12 t="Aurora & Mesh"
+       generic @454.5,429,197.5,119
+        option #sh-studio:sw:SilkMesh @454.5,429,197.5,118 lb="Silk Mesh" tab
+         generic @455.5,430,195.5,68
+          generic @455.5,430,195.5,68
+           generic @455.5,430,195.5,68
+           generic @455.5,430,195.5,68
+           generic @455.5,430,195.5,68
+           generic @455.5,430,195.5,68
+         generic @455.5,498,195.5,48
+          generic @464.5,507,177.5,15
+           text @464.5,507,171.5,15 t="Silk Mesh"
+           generic @642,514.5,0,0
+          text @464.5,525,177.5,12 t="Aurora & Mesh"
+       generic @660,429,197.5,119
+        option #sh-studio:sw:Mercury @660,429,197.5,118 lb="Mercury" tab
+         generic @661,430,195.5,68
+          generic @661,430,195.5,68
+           generic @661,430,195.5,68
+           generic @661,430,195.5,68
+         generic @661,498,195.5,48
+          generic @670,507,177.5,15
+           text @670,507,171.5,15 t="Mercury"
+           generic @847.5,514.5,0,0
+          text @670,525,177.5,12 t="Liquid & Glass"
+       generic @865.5,429,197.5,119
+        option #sh-studio:sw:SunsetGlass @865.5,429,197.5,118 lb="Sunset Glass" tab
+         generic @866.5,430,195.5,68
+          generic @866.5,430,195.5,68
+           generic @866.5,430,195.5,68
+           generic @866.5,430,195.5,68
+           generic @866.5,430,195.5,68
+            generic @866.5,430,12.22,68
+            generic @878.72,430,12.22,68
+            generic @890.94,430,12.22,68
+            generic @903.16,430,12.22,68
+            generic @915.38,430,12.22,68
+            generic @927.59,430,12.22,68
+            generic @939.81,430,12.22,68
+            generic @952.03,430,12.22,68
+            generic @964.25,430,12.22,68
+            generic @976.47,430,12.22,68
+            generic @988.69,430,12.22,68
+            generic @1000.91,430,12.22,68
+            generic @1013.13,430,12.22,68
+            generic @1025.34,430,12.22,68
+            generic @1037.56,430,12.22,68
+            generic @1049.78,430,12.22,68
+         generic @866.5,498,195.5,48
+          generic @875.5,507,177.5,15
+           text @875.5,507,171.5,15 t="Sunset Glass"
+           generic @1053,514.5,0,0
+          text @875.5,525,177.5,12 t="Liquid & Glass"
+      generic @249,556,814,118
+       generic @249,556,197.5,118
+        option #sh-studio:sw:Contour @249,556,197.5,118 lb="Contour" tab
+         generic @250,557,195.5,68
+          generic @250,557,195.5,68
+           generic @250,557,195.5,68
+           image @250,557,480,178.44 deco trim_end=1 trim_start=0
+           image @250,557,480,161.73 deco trim_end=1 trim_start=0
+         generic @250,625,195.5,48
+          generic @259,634,177.5,15
+           text @259,634,171.5,15 t="Contour"
+           generic @436.5,641.5,0,0
+          text @259,652,177.5,12 t="Warp & 3D"
+       generic @454.5,556,197.5,118
+        option #sh-studio:sw:IrisOrb @454.5,556,197.5,118 lb="Iris Orb" tab
+         generic @455.5,557,195.5,68
+          generic @455.5,557,195.5,68
+           generic @455.5,557,195.5,68
+           generic @455.5,557,195.5,68
+           generic @455.5,557,195.5,68
+            generic @505.25,543,96,96
+         generic @455.5,625,195.5,48
+          generic @464.5,634,177.5,15
+           text @464.5,634,171.5,15 t="Iris Orb"
+           generic @642,641.5,0,0
+          text @464.5,652,177.5,12 t="Warp & 3D"
+       generic @660,556,197.5,118
+        option #sh-studio:sw:BayerDrift @660,556,197.5,118 lb="Bayer Drift" tab
+         generic @661,557,195.5,68
+          generic @661,557,195.5,68
+           generic @661,557,195.5,68
+           generic @661,557,195.5,68
+            generic @667,563,183.5,5
+             generic @667,563,7.72,5
+              generic @668.36,563,5,5
+             generic @678.72,563,7.72,5
+              generic @680.08,563,5,5
+             generic @690.44,563,7.72,5
+              generic @691.8,563,5,5
+             generic @702.16,564.25,7.72,2.5
+              generic @704.77,564.25,2.5,2.5
+             generic @713.88,563,7.72,5
+              generic @715.23,563,5,5
+             generic @725.59,564.25,7.72,2.5
+              generic @728.2,564.25,2.5,2.5
+             generic @737.31,563,7.72,5
+              generic @738.67,563,5,5
+             generic @749.03,564.25,7.72,2.5
+              generic @751.64,564.25,2.5,2.5
+             generic @760.75,563,7.72,5
+              generic @762.11,563,5,5
+             generic @772.47,564.25,7.72,2.5
+              generic @775.08,564.25,2.5,2.5
+             generic @784.19,563,7.72,5
+              generic @785.55,563,5,5
+             generic @795.91,564.25,7.72,2.5
+              generic @798.52,564.25,2.5,2.5
+             generic @807.63,563,7.72,5
+              generic @808.98,563,5,5
+             generic @819.34,564.25,7.72,2.5
+              generic @821.95,564.25,2.5,2.5
+             generic @831.06,563,7.72,5
+              generic @832.42,563,5,5
+             generic @842.78,564.25,7.72,2.5
+              generic @845.39,564.25,2.5,2.5
+            generic @667,572,183.5,5
+             generic @667,572,7.72,5
+              generic @668.36,572,5,5
+             generic @678.72,572,7.72,5
+              generic @680.08,572,5,5
+             generic @690.44,573.25,7.72,2.5
+              generic @693.05,573.25,2.5,2.5
+             generic @702.16,572,7.72,5
+              generic @703.52,572,5,5
+             generic @713.88,573.25,7.72,2.5
+              generic @716.48,573.25,2.5,2.5
+             generic @725.59,572,7.72,5
+              generic @726.95,572,5,5
+             generic @737.31,573.25,7.72,2.5
+              generic @739.92,573.25,2.5,2.5
+             generic @749.03,573.25,7.72,2.5
+              generic @751.64,573.25,2.5,2.5
+             generic @760.75,573.25,7.72,2.5
+              generic @763.36,573.25,2.5,2.5
+             generic @772.47,573.25,7.72,2.5
+              generic @775.08,573.25,2.5,2.5
+             generic @784.19,573.25,7.72,2.5
+              generic @786.8,573.25,2.5,2.5
+             generic @795.91,573.25,7.72,2.5
+              generic @798.52,573.25,2.5,2.5
+             generic @807.63,573.25,7.72,2.5
+              generic @810.23,573.25,2.5,2.5
+             generic @819.34,572,7.72,5
+              generic @820.7,572,5,5
+             generic @831.06,573.25,7.72,2.5
+              generic @833.67,573.25,2.5,2.5
+             generic @842.78,572,7.72,5
+              generic @844.14,572,5,5
+            generic @667,581,183.5,5
+             generic @667,581,7.72,5
+              generic @668.36,581,5,5
+             generic @678.72,581,7.72,5
+              generic @680.08,581,5,5
+             generic @690.44,581,7.72,5
+              generic @691.8,581,5,5
+             generic @702.16,581,7.72,5
+              generic @703.52,581,5,5
+             generic @713.88,581,7.72,5
+              generic @715.23,581,5,5
+             generic @725.59,582.25,7.72,2.5
+              generic @728.2,582.25,2.5,2.5
+             generic @737.31,581,7.72,5
+              generic @738.67,581,5,5
+             generic @749.03,582.25,7.72,2.5
+              generic @751.64,582.25,2.5,2.5
+             generic @760.75,582.25,7.72,2.5
+              generic @763.36,582.25,2.5,2.5
+             generic @772.47,582.25,7.72,2.5
+              generic @775.08,582.25,2.5,2.5
+             generic @784.19,582.25,7.72,2.5
+              generic @786.8,582.25,2.5,2.5
+             generic @795.91,582.25,7.72,2.5
+              generic @798.52,582.25,2.5,2.5
+             generic @807.63,581,7.72,5
+              generic @808.98,581,5,5
+             generic @819.34,582.25,7.72,2.5
+              generic @821.95,582.25,2.5,2.5
+             generic @831.06,581,7.72,5
+              generic @832.42,581,5,5
+             generic @842.78,581,7.72,5
+              generic @844.14,581,5,5
+            generic @667,590,183.5,5
+             generic @667,591.25,7.72,2.5
+              generic @669.61,591.25,2.5,2.5
+             generic @678.72,590,7.72,5
+              generic @680.08,590,5,5
+             generic @690.44,591.25,7.72,2.5
+              generic @693.05,591.25,2.5,2.5
+             generic @702.16,590,7.72,5
+              generic @703.52,590,5,5
+             generic @713.88,591.25,7.72,2.5
+              generic @716.48,591.25,2.5,2.5
+             generic @725.59,591.25,7.72,2.5
+              generic @728.2,591.25,2.5,2.5
+             generic @737.31,591.25,7.72,2.5
+              generic @739.92,591.25,2.5,2.5
+             generic @749.03,591.25,7.72,2.5
+              generic @751.64,591.25,2.5,2.5
+             generic @760.75,591.25,7.72,2.5
+              generic @763.36,591.25,2.5,2.5
+             generic @772.47,591.25,7.72,2.5
+              generic @775.08,591.25,2.5,2.5
+             generic @784.19,591.25,7.72,2.5
+              generic @786.8,591.25,2.5,2.5
+             generic @795.91,591.25,7.72,2.5
+              generic @798.52,591.25,2.5,2.5
+             generic @807.63,591.25,7.72,2.5
+              generic @810.23,591.25,2.5,2.5
+             generic @819.34,591.25,7.72,2.5
+              generic @821.95,591.25,2.5,2.5
+             generic @831.06,591.25,7.72,2.5
+              generic @833.67,591.25,2.5,2.5
+             generic @842.78,590,7.72,5
+              generic @844.14,590,5,5
+            generic @667,599,183.5,5
+             generic @667,599,7.72,5
+              generic @668.36,599,5,5
+             generic @678.72,599,7.72,5
+              generic @680.08,599,5,5
+             generic @690.44,599,7.72,5
+              generic @691.8,599,5,5
+             generic @702.16,600.25,7.72,2.5
+              generic @704.77,600.25,2.5,2.5
+             generic @713.88,599,7.72,5
+              generic @715.23,599,5,5
+             generic @725.59,600.25,7.72,2.5
+              generic @728.2,600.25,2.5,2.5
+             generic @737.31,599,7.72,5
+              generic @738.67,599,5,5
+             generic @749.03,600.25,7.72,2.5
+              generic @751.64,600.25,2.5,2.5
+             generic @760.75,599,7.72,5
+              generic @762.11,599,5,5
+             generic @772.47,600.25,7.72,2.5
+              generic @775.08,600.25,2.5,2.5
+             generic @784.19,599,7.72,5
+              generic @785.55,599,5,5
+             generic @795.91,600.25,7.72,2.5
+              generic @798.52,600.25,2.5,2.5
+             generic @807.63,599,7.72,5
+              generic @808.98,599,5,5
+             generic @819.34,600.25,7.72,2.5
+              generic @821.95,600.25,2.5,2.5
+             generic @831.06,599,7.72,5
+              generic @832.42,599,5,5
+             generic @842.78,600.25,7.72,2.5
+              generic @845.39,600.25,2.5,2.5
+            generic @667,608,183.5,5
+             generic @667,609.25,7.72,2.5
+              generic @669.61,609.25,2.5,2.5
+             generic @678.72,608,7.72,5
+              generic @680.08,608,5,5
+             generic @690.44,609.25,7.72,2.5
+              generic @693.05,609.25,2.5,2.5
+             generic @702.16,608,7.72,5
+              generic @703.52,608,5,5
+             generic @713.88,609.25,7.72,2.5
+              generic @716.48,609.25,2.5,2.5
+             generic @725.59,608,7.72,5
+              generic @726.95,608,5,5
+             generic @737.31,609.25,7.72,2.5
+              generic @739.92,609.25,2.5,2.5
+             generic @749.03,608,7.72,5
+              generic @750.39,608,5,5
+             generic @760.75,609.25,7.72,2.5
+              generic @763.36,609.25,2.5,2.5
+             generic @772.47,608,7.72,5
+              generic @773.83,608,5,5
+             generic @784.19,609.25,7.72,2.5
+              generic @786.8,609.25,2.5,2.5
+             generic @795.91,608,7.72,5
+              generic @797.27,608,5,5
+             generic @807.63,609.25,7.72,2.5
+              generic @810.23,609.25,2.5,2.5
+             generic @819.34,608,7.72,5
+              generic @820.7,608,5,5
+             generic @831.06,609.25,7.72,2.5
+              generic @833.67,609.25,2.5,2.5
+             generic @842.78,608,7.72,5
+              generic @844.14,608,5,5
+            generic @667,617,183.5,5
+             generic @667,617,7.72,5
+              generic @668.36,617,5,5
+             generic @678.72,618.25,7.72,2.5
+              generic @681.33,618.25,2.5,2.5
+             generic @690.44,617,7.72,5
+              generic @691.8,617,5,5
+             generic @702.16,618.25,7.72,2.5
+              generic @704.77,618.25,2.5,2.5
+             generic @713.88,617,7.72,5
+              generic @715.23,617,5,5
+             generic @725.59,618.25,7.72,2.5
+              generic @728.2,618.25,2.5,2.5
+             generic @737.31,617,7.72,5
+              generic @738.67,617,5,5
+             generic @749.03,617,7.72,5
+              generic @750.39,617,5,5
+             generic @760.75,617,7.72,5
+              generic @762.11,617,5,5
+             generic @772.47,618.25,7.72,2.5
+              generic @775.08,618.25,2.5,2.5
+             generic @784.19,617,7.72,5
+              generic @785.55,617,5,5
+             generic @795.91,617,7.72,5
+              generic @797.27,617,5,5
+             generic @807.63,617,7.72,5
+              generic @808.98,617,5,5
+             generic @819.34,618.25,7.72,2.5
+              generic @821.95,618.25,2.5,2.5
+             generic @831.06,617,7.72,5
+              generic @832.42,617,5,5
+             generic @842.78,618.25,7.72,2.5
+              generic @845.39,618.25,2.5,2.5
+            generic @667,626,183.5,5
+             generic @667,627.25,7.72,2.5
+              generic @669.61,627.25,2.5,2.5
+             generic @678.72,627.25,7.72,2.5
+              generic @681.33,627.25,2.5,2.5
+             generic @690.44,627.25,7.72,2.5
+              generic @693.05,627.25,2.5,2.5
+             generic @702.16,626,7.72,5
+              generic @703.52,626,5,5
+             generic @713.88,627.25,7.72,2.5
+              generic @716.48,627.25,2.5,2.5
+             generic @725.59,626,7.72,5
+              generic @726.95,626,5,5
+             generic @737.31,627.25,7.72,2.5
+              generic @739.92,627.25,2.5,2.5
+             generic @749.03,626,7.72,5
+              generic @750.39,626,5,5
+             generic @760.75,627.25,7.72,2.5
+              generic @763.36,627.25,2.5,2.5
+             generic @772.47,626,7.72,5
+              generic @773.83,626,5,5
+             generic @784.19,626,7.72,5
+              generic @785.55,626,5,5
+             generic @795.91,626,7.72,5
+              generic @797.27,626,5,5
+             generic @807.63,627.25,7.72,2.5
+              generic @810.23,627.25,2.5,2.5
+             generic @819.34,626,7.72,5
+              generic @820.7,626,5,5
+             generic @831.06,627.25,7.72,2.5
+              generic @833.67,627.25,2.5,2.5
+             generic @842.78,626,7.72,5
+              generic @844.14,626,5,5
+         generic @661,625,195.5,48
+          generic @670,634,177.5,15
+           text @670,634,171.5,15 t="Bayer Drift"
+           generic @847.5,641.5,0,0
+          text @670,652,177.5,12 t="Dither & Retro"
+       generic @865.5,556,197.5,118
+        option #sh-studio:sw:EmberBloom @865.5,556,197.5,118 lb="Ember Bloom" tab
+         generic @866.5,557,195.5,68
+          generic @866.5,557,195.5,68
+           generic @866.5,557,195.5,68
+           generic @866.5,557,195.5,68
+           generic @925.3,620.51,4,4
+           generic @975.7,644.18,4,4
+           generic @1026.1,667.84,4,4
+           generic @1076.5,609.9,4,4
+           generic @1126.9,633.57,4,4
+           generic @1177.3,657.23,4,4
+           generic @1227.7,599.3,4,4
+         generic @866.5,625,195.5,48
+          generic @875.5,634,177.5,15
+           text @875.5,634,171.5,15 t="Ember Bloom"
+           generic @1053,641.5,0,0
+          text @875.5,652,177.5,12 t="Dither & Retro"
+     group #sh-studio:code @249,686,814,40 lb="Command snippet"
+      generic @262,698,759,16 sc=0,0,0,0 end
+       generic @262,698,759,16
+        text @262,698,16.07,16 t="rs"
+        text @286.07,698,586.64,16 t="ShaderBackdrop::new(\"hero\", ShaderPreset::Borealis).phase(0.43).build(cx)"
+      button #sh-studio:code:copy @1029,692,28,28 lb="Copy command" tab
+       image @1036.5,699.5,13,13 deco
+   generic @232,759,848,152
+    generic @232,759,416,152
+     region #sh-card-sunset @232,759,416,152 lb="Sunset Glass shader backdrop"
+      generic @233,760,414,150
+       generic @233,760,414,150
+       generic @233,760,414,150
+       generic @233,760,414,150
+        generic @233,760,25.88,150
+        generic @258.88,760,25.88,150
+        generic @284.75,760,25.88,150
+        generic @310.63,760,25.88,150
+        generic @336.5,760,25.88,150
+        generic @362.38,760,25.88,150
+        generic @388.25,760,25.88,150
+        generic @414.13,760,25.88,150
+        generic @440,760,25.88,150
+        generic @465.88,760,25.88,150
+        generic @491.75,760,25.88,150
+        generic @517.63,760,25.88,150
+        generic @543.5,760,25.88,150
+        generic @569.38,760,25.88,150
+        generic @595.25,760,25.88,150
+        generic @621.13,760,25.88,150
+      generic @233,760,414,150
+       generic @340.44,797,199.11,76
+        text @403.27,810,73.46,11 t="FLUTED GLASS"
+        text @392.39,825,95.21,18 t="Sunset Glass"
+        text @357.44,847,165.11,13 t="Refractive ribs + backdrop_blur"
+    generic @664,759,416,152
+     region #sh-card-iris @664,759,416,152 lb="Iris Orb shader backdrop"
+      generic @665,760,414,150
+       generic @665,760,414,150
+       generic @665,760,414,150
+       generic @665,760,414,150
+        generic @824,787,96,96
+      generic @665,760,414,150
+       generic @774.93,797,194.14,76
+        text @831.96,810,80.08,11 t="CONIC + RADIAL"
+        text @844.91,825,54.19,18 t="Iris Orb"
+        text @791.93,847,160.14,13 t="Luminous glass core at 120 Hz"
+   text #sh-note @232,927,848,16 t="Shader: Borealis"
+   generic @232,959,848,16
+ group #toasts @1084,884,0,0 lb="Notifications"

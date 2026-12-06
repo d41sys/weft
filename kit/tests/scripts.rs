@@ -59,6 +59,7 @@ scripts!(
     templates,
     showcase_blocks,
     kinetic,
+    shaders,
     chat,
     media,
     data
