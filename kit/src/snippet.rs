@@ -95,7 +95,9 @@ impl<S: 'static> Snippet<S> {
                         .family(Family::Mono)
                         .font_size(t.text.sm.size)
                         .color(prompt_col)
-                        .shrink(0.0),
+                        .shrink(0.0)
+                        .unselectable()
+                        .a11y_hidden(true),
                 );
             }
             r = r.child(
@@ -135,6 +137,7 @@ impl<S: 'static> Snippet<S> {
             .child(icon(copy_glyph).size(13.0).color(copy_ink).el())
             .on_press_with(move |s, a| {
                 a.copy(payload.clone());
+                a.announce("Copied to clipboard", weft::Live::Polite);
                 if let Some(cb) = &copy_cb {
                     cb(s, a);
                 }

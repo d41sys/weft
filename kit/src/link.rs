@@ -120,12 +120,6 @@ impl<S: 'static> Link<S> {
             base_ink
         };
 
-        let show_rule = match self.underline {
-            LinkUnderline::Always => true,
-            LinkUnderline::Hover => focused,
-            LinkUnderline::None => false,
-        };
-
         let mut content = row().align(Align::Center).gap(5.0);
         if let Some(glyph) = self.leading {
             content = content.child(icon(glyph).size(14.0).color(ink).el());
@@ -146,17 +140,26 @@ impl<S: 'static> Link<S> {
             );
         }
 
-        let rule_color = if show_rule {
-            ink.with_alpha(if self.disabled { 0.35 } else { 0.72 })
-        } else {
-            Color::TRANSPARENT
-        };
-        let hover_rule = match self.underline {
-            LinkUnderline::None => Color::TRANSPARENT,
-            LinkUnderline::Hover | LinkUnderline::Always => {
-                ink.with_alpha(if self.disabled { 0.35 } else { 0.80 })
+        let mut rule = el().w_full().h(1.0);
+        match self.underline {
+            LinkUnderline::Always => {
+                rule = rule
+                    .fill(ink.with_alpha(if self.disabled { 0.35 } else { 0.72 }))
+                    .animate(quick(t));
             }
-        };
+            LinkUnderline::Hover if !self.disabled && !focused => {
+                rule = rule
+                    .fill(ink.with_alpha(0.75))
+                    .show_on_hover()
+                    .animate(quick(t));
+            }
+            LinkUnderline::Hover if !self.disabled => {
+                rule = rule.fill(ink.with_alpha(0.72)).animate(quick(t));
+            }
+            LinkUnderline::Hover | LinkUnderline::None => {
+                rule = rule.fill(Color::TRANSPARENT);
+            }
+        }
 
         let mut node = col()
             .key(self.key)
@@ -167,14 +170,12 @@ impl<S: 'static> Link<S> {
             .pad_xy(2.0, 1.0)
             .radius(t.radii.small)
             .child(content)
-            .child(
-                el().w_full()
-                    .h(1.0)
-                    .fill(rule_color)
-                    .hover_fill(hover_rule)
-                    .animate(quick(t)),
-            )
+            .child(rule)
             .animate(quick(t));
+
+        if self.external {
+            node = node.describe("Opens externally");
+        }
 
         if !self.disabled {
             node = node.pressed_scale(0.98);
