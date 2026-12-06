@@ -49,12 +49,14 @@ generic @0,0,1100,1200
     text @33,651,94.57,16 t="Pages & heroes"
    listitem #nav-showcase_blocks @21,674,182,26 lb="Showcase & CTA" tab
     text @33,679,102.25,16 t="Showcase & CTA"
-   listitem #nav-chat @21,702,182,26 lb="Chat" tab
-    text @33,707,28.55,16 t="Chat"
-   listitem #nav-media @21,730,182,26 lb="Video and sound" tab
-    text @33,735,101.62,16 t="Video and sound"
-   listitem #nav-data @21,758,182,26 lb="Data" tab
-    text @33,763,28.21,16 t="Data"
+   listitem #nav-kinetic @21,702,182,26 lb="Kinetic & Agents" tab
+    text @33,707,100.05,16 t="Kinetic & Agents"
+   listitem #nav-chat @21,730,182,26 lb="Chat" tab
+    text @33,735,28.55,16 t="Chat"
+   listitem #nav-media @21,758,182,26 lb="Video and sound" tab
+    text @33,763,101.62,16 t="Video and sound"
+   listitem #nav-data @21,786,182,26 lb="Data" tab
+    text @33,791,28.21,16 t="Data"
   generic @21,966,182,1
   generic @21,973,182,206
    generic @25,977,174,45

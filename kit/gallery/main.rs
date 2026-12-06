@@ -20,13 +20,13 @@ use weft_kit::{
     AlignPos, ApiKeyEntry, AuthMode, BillingCycle, Check, ColorInputModel, ComboModel,
     CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CubicBezier, Currency,
     DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem, Edge,
-    FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, KanbanCard,
-    KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter,
-    NotificationItem, NumberFieldModel, NumberModel, QueryCombinator, QueryRule, RangeSliderModel,
-    ReactionItem, RichFormat, SettingsTab, ShortcutChord, ShortcutRecorderModel, SidebarModel,
-    SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel, TerminalLine,
-    TerminalModel, TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel, TransferModel,
-    UploadFile, ZoomPanModel,
+    FindBarModel, GradientStop, HoverModel, Hsv, InlineEditModel, InputOtpModel, IslandState,
+    KanbanCard, KanbanColumn, KnobModel, LineSelection, LogLevel, MenubarModel, MultiSelectModel,
+    NotifFilter, NotificationItem, NumberFieldModel, NumberModel, QueryCombinator, QueryRule,
+    RangeSliderModel, ReactionItem, RichFormat, SettingsTab, ShortcutChord, ShortcutRecorderModel,
+    SidebarModel, SignatureModel, SliderModel, SplitModel, Swatch, SwatchPicker, TabsModel,
+    TerminalLine, TerminalModel, TimeValue, Toast, Toasts, Tone, ToolStatus, TooltipModel,
+    TransferModel, UploadFile, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -54,13 +54,14 @@ pub(crate) enum Page {
     DesktopPro,
     Templates,
     ShowcaseBlocks,
+    Kinetic,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 25] = [
+    pub(crate) const ALL: [Page; 26] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -83,6 +84,7 @@ impl Page {
         Page::DesktopPro,
         Page::Templates,
         Page::ShowcaseBlocks,
+        Page::Kinetic,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -112,6 +114,7 @@ impl Page {
             Page::DesktopPro => "Desktop Pro",
             Page::Templates => "Pages & heroes",
             Page::ShowcaseBlocks => "Showcase & CTA",
+            Page::Kinetic => "Kinetic & Agents",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -144,6 +147,7 @@ impl Page {
             Page::DesktopPro => "desktop_pro",
             Page::Templates => "templates",
             Page::ShowcaseBlocks => "showcase_blocks",
+            Page::Kinetic => "kinetic",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -217,6 +221,9 @@ impl Page {
             }
             Page::ShowcaseBlocks => {
                 "Curated conversion & editorial blocks: CtaBanner, LogoCloud, SplitShowcase, ResourceDirectory, SlideDeckPreview, TestimonialGrid, FaqAccordion, and FooterBlock."
+            }
+            Page::Kinetic => {
+                "Kinetic, motion-first & agent visualization UI: DynamicIsland, AnimatedBeam, AgentFleet, CostWaterfall, GuardrailFunnel, BorderBeamCard, MorphingTabs, and InteractiveGrid."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -550,6 +557,12 @@ pub(crate) struct Kit {
     pub sc_slide: usize,
     pub sc_faq_open: Option<String>,
     pub sc_note: String,
+    // Kinetic & Agents
+    pub kin_island: IslandState,
+    pub kin_agent: Option<String>,
+    pub kin_tab: usize,
+    pub kin_grid_cell: Option<usize>,
+    pub kin_note: String,
 }
 
 impl Kit {
@@ -1004,6 +1017,11 @@ impl Kit {
             sc_slide: 0,
             sc_faq_open: Some("native".into()),
             sc_note: String::new(),
+            kin_island: IslandState::Activity,
+            kin_agent: Some("bld".into()),
+            kin_tab: 0,
+            kin_grid_cell: Some(14),
+            kin_note: String::new(),
         }
     }
 
@@ -1471,6 +1489,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::DesktopPro => pages::desktop_pro(s, cx),
         Page::Templates => pages::templates(s, cx),
         Page::ShowcaseBlocks => pages::showcase_blocks(s, cx),
+        Page::Kinetic => pages::kinetic(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
