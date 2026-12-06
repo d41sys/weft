@@ -171,7 +171,6 @@ generic @0,0,1100,900
        text @247,531,696.07,18 t="Weft Cloud Telemetry"
        status @247,551,696.07,16 lb="Live telemetry · 120 Hz Metal"
         generic @247,552,14,14
-         generic @247.6,552.6,12.8,12.8
          generic @250,555,8,8
         text @265,551,179.93,16 t="Live telemetry · 120 Hz Metal"
       generic @953.07,534,111.93,30

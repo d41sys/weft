@@ -385,7 +385,6 @@ generic @0,0,1100,900
      text @249,1970.5,651.85,13 t="© 2026 Weft Studio · MIT License"
      status @900.85,1969,162.15,16 lb="All systems operational"
       generic @900.85,1970,14,14
-       generic @901.05,1970.2,13.6,13.6
        generic @903.85,1973,8,8
       text @918.85,1969,144.15,16 t="All systems operational"
    text #sc-note @232,2018,848,16 t="FAQ toggled: themes"

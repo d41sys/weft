@@ -1551,6 +1551,7 @@ impl<S: 'static> FooterBlock<S> {
                     )
                     .child(
                         StatusDot::state(StatusState::Online)
+                            .pulse(false)
                             .label("All systems operational")
                             .build(cx),
                     ),

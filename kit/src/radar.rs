@@ -62,7 +62,7 @@ impl Radar {
         let reduced = cx.reduced_motion();
         // 16 smooth sonar frames driven by `cx.phase` (no `.animate()` so `settle` completes).
         let step = if self.active && !reduced {
-            (cx.phase(0.08) % 16) as f32 / 15.0
+            (cx.phase(0.12) % 14) as f32 / 13.0
         } else {
             0.35
         };

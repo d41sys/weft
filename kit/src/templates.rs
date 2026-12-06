@@ -736,6 +736,7 @@ impl<S: 'static> DashboardBlock<S> {
                     )
                     .child(
                         StatusDot::state(StatusState::Online)
+                            .pulse(false)
                             .label("Live telemetry · 120 Hz Metal")
                             .build(cx),
                     ),
