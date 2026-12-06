@@ -4,7 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, row, text, text_field,
+    Act, Adjust, Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, row,
+    text, text_field,
 };
 
 use crate::look::{Handler, hover_surface, quick};
@@ -199,11 +200,16 @@ impl<S: 'static> NumberField<S> {
         let c = &t.colors;
         let focused = !self.disabled && cx.focus_within(self.key.as_str());
         let scrubbing = self.model.as_ref().is_some_and(|(m, _)| m.is_scrubbing());
+        let written = format_num(self.value, self.decimals);
+        let value_text = match &self.unit {
+            Some(u) if !u.is_empty() => format!("{written} {u}"),
+            _ => written.clone(),
+        };
         let shown = self
             .model
             .as_ref()
             .and_then(|(m, _)| m.draft.clone())
-            .unwrap_or_else(|| format_num(self.value, self.decimals));
+            .unwrap_or(written);
 
         let border_color = if scrubbing || focused {
             c.accent
@@ -213,6 +219,10 @@ impl<S: 'static> NumberField<S> {
 
         let mut shell = row()
             .key(self.key.clone())
+            .role(Role::Group)
+            .label(self.label.clone())
+            .range(self.value, self.min, self.max, self.step)
+            .value_text(value_text)
             .w_full()
             .h(36.0)
             .align(Align::Center)
@@ -223,6 +233,27 @@ impl<S: 'static> NumberField<S> {
             .animate(quick(t));
         if self.disabled {
             shell = shell.disabled(true).opacity(0.55);
+        } else if let Some(ref on_adjust) = self.on_change {
+            let on_adjust = Rc::clone(on_adjust);
+            let value = self.value;
+            let step = self.step;
+            let min = self.min;
+            let max = self.max;
+            let decimals = self.decimals;
+            let get_opt = self.model.as_ref().map(|(_, get)| *get);
+            shell = shell.on_adjust_with(move |s, a, adjust| {
+                let raw = match adjust {
+                    Adjust::Increment => value + step,
+                    Adjust::Decrement => value - step,
+                    Adjust::Set(v) if v.is_finite() => v,
+                    Adjust::Set(_) => return,
+                };
+                let next = snap_and_clamp(raw, min, max, decimals);
+                if let Some(get) = get_opt {
+                    get(s).revert();
+                }
+                on_adjust(s, a, next);
+            });
         }
 
         // Leading scrub handle

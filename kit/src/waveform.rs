@@ -6,8 +6,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Role, col, el, icon,
-    row, text,
+    Act, Adjust, Align, Builtin, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Role, col, el,
+    icon, row, text,
 };
 
 use crate::look::{Action, Handler, pressable, quick, slip_spring};
@@ -71,7 +71,8 @@ impl<S: 'static> Waveform<S> {
         self
     }
 
-    /// Called with normalized seek position (`0.0..=1.0`) when dragged or stepped via arrow keys.
+    /// Called with normalized seek position (`0.0..=1.0`) when dragged, stepped via arrow keys,
+    /// or adjusted via assistive tools.
     pub fn on_seek(mut self, f: impl Fn(&mut S, &mut Act, f32) + 'static) -> Self {
         self.on_seek = Some(Rc::new(f));
         self
@@ -89,6 +90,7 @@ impl<S: 'static> Waveform<S> {
             .key(self.key)
             .role(Role::Slider)
             .label(self.label)
+            .range(f64::from(self.progress), 0.0, 1.0, 0.05)
             .value_text(format!("{:.0}%", self.progress * 100.0))
             .w(0.0)
             .grow(1.0)
@@ -155,6 +157,7 @@ impl<S: 'static> Waveform<S> {
 
         if let Some(cb) = self.on_seek {
             let cb_d = Rc::clone(&cb);
+            let cb_a = Rc::clone(&cb);
             let cur = self.progress;
             bars = bars
                 .on_drag_with(move |s, a, ev: DragEvent| {
@@ -172,6 +175,15 @@ impl<S: 'static> Waveform<S> {
                     };
                     cb(s, a, next);
                     true
+                })
+                .on_adjust_with(move |s, a, adjust| {
+                    let next = match adjust {
+                        Adjust::Increment => cur + 0.05,
+                        Adjust::Decrement => cur - 0.05,
+                        Adjust::Set(v) if v.is_finite() => v as f32,
+                        Adjust::Set(_) => return,
+                    };
+                    cb_a(s, a, next.clamp(0.0, 1.0));
                 });
         }
 
