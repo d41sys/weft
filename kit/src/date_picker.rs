@@ -331,7 +331,7 @@ impl<S: 'static> CalendarMonth<S> {
                             } else if in_month {
                                 c.text_strong
                             } else {
-                                c.text_muted.with_alpha(0.45)
+                                c.text_muted
                             }),
                     );
                 if is_today && !is_sel {

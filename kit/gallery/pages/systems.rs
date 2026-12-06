@@ -119,54 +119,42 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
     let studio_panel = panel(
         "ColorWheel & AlignmentMatrix",
         "Adobe Spectrum circular GPU hue wheel and Figma 9-dot spatial alignment matrix.",
-        col()
-            .w_full()
-            .gap(t.spacing.s3)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(t.spacing.s4)
-                    .child(
-                        ColorWheel::new("sys-wheel", "Accent hue", s.sys_hue)
-                            .size(134.0)
-                            .on_change(|k: &mut Kit, _, deg| {
-                                k.sys_hue = deg;
-                                k.sys_note = format!("Hue {:.0}°", deg);
-                            })
-                            .build(cx),
-                    )
-                    .child(
-                        col()
-                            .grow(1.0)
-                            .gap(10.0)
-                            .align(Align::Start)
-                            .child(
-                                AlignmentMatrix::new("sys-align", "Frame anchor", s.sys_align)
-                                    .size(90.0)
-                                    .on_change(|k: &mut Kit, _, pos| {
-                                        k.sys_align = pos;
-                                        k.sys_note = format!("Anchor: {}", pos.label());
-                                    })
-                                    .build(cx),
-                            )
-                            .child(
-                                text(format!("Anchor · {}", s.sys_align.label()))
-                                    .family(Family::Mono)
-                                    .font_size(t.text.xs.size)
-                                    .color(c.text_muted),
-                            ),
-                    ),
-            )
-            .child(readout(
-                t,
-                "sys-note",
-                if s.sys_note.is_empty() {
-                    "Drag the hue wheel, pick an anchor, or run a terminal command".into()
-                } else {
-                    s.sys_note.clone()
-                },
-            )),
+        col().w_full().gap(t.spacing.s3).child(
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s4)
+                .child(
+                    ColorWheel::new("sys-wheel", "Accent hue", s.sys_hue)
+                        .size(134.0)
+                        .on_change(|k: &mut Kit, _, deg| {
+                            k.sys_hue = deg;
+                            k.sys_note = format!("Hue {:.0}°", deg);
+                        })
+                        .build(cx),
+                )
+                .child(
+                    col()
+                        .grow(1.0)
+                        .gap(10.0)
+                        .align(Align::Start)
+                        .child(
+                            AlignmentMatrix::new("sys-align", "Frame anchor", s.sys_align)
+                                .size(90.0)
+                                .on_change(|k: &mut Kit, _, pos| {
+                                    k.sys_align = pos;
+                                    k.sys_note = format!("Anchor: {}", pos.label());
+                                })
+                                .build(cx),
+                        )
+                        .child(
+                            text(format!("Anchor · {}", s.sys_align.label()))
+                                .family(Family::Mono)
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
+                ),
+        ),
     );
 
     // 3. Persona (Fluent UI) + StateLabel (GitHub Primer)
@@ -307,7 +295,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
             "status" => {
                 k.sys_term.push(TerminalLine::toned(
                     Tone::Success,
-                    "Metal 120 Hz · 0 unsafe · 151 native crates",
+                    "Metal 120 Hz, 0 unsafe, 151 native crates",
                 ));
                 k.sys_note = "Ran status".into();
             }
@@ -364,4 +352,13 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(hotkey_panel)
                 .child(terminal_panel),
         )
+        .child(readout(
+            t,
+            "sys-note",
+            if s.sys_note.is_empty() {
+                "Drag the hue wheel, pick an anchor, or run a terminal command".into()
+            } else {
+                s.sys_note.clone()
+            },
+        ))
 }

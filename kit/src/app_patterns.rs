@@ -265,7 +265,7 @@ impl<S: 'static> NotificationCenter<S> {
                             .w(44.0)
                             .shrink(0.0)
                             .text_align(TextAlign::End)
-                            .font_size(10.5)
+                            .font_size(11.0)
                             .color(c.text_faint),
                     );
                 if let Some(ref cb) = self.on_mark_read {
@@ -616,7 +616,7 @@ impl<S: 'static> CommentThread<S> {
                 .center()
                 .child(
                     text(initials)
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, e.tone)),
                 );
@@ -640,7 +640,7 @@ impl<S: 'static> CommentThread<S> {
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     )
-                                    .child(text(e.time).font_size(10.5).color(c.text_faint)),
+                                    .child(text(e.time).font_size(11.0).color(c.text_muted)),
                             )
                             .child(text(e.body).font_size(t.text.xs.size).color(c.text_body)),
                     ),
@@ -683,17 +683,18 @@ impl<S: 'static> CommentThread<S> {
             .shrink(0.0)
             .center()
             .radius(t.radii.small)
-            .fill(if can_send {
-                c.accent
+            .fill(if can_send { c.accent } else { c.raised })
+            .border(1.0, if can_send { c.accent } else { c.line })
+            .hover_fill(if can_send {
+                c.accent_hover
             } else {
-                Color::TRANSPARENT
+                hover_surface(t, c.raised)
             })
-            .hover_fill(if can_send { c.accent_hover } else { hover(t) })
             .animate(quick(t))
             .child(
                 icon(Builtin::Send)
                     .size(12.0)
-                    .color(if can_send { c.on_accent } else { c.text_faint })
+                    .color(if can_send { c.on_accent } else { c.text_body })
                     .el(),
             );
         if can_send && let Some(cb) = self.on_submit {
@@ -889,7 +890,7 @@ impl<S: 'static> PricingTable<S> {
                     .fill(tone_tint(t, Tone::Success))
                     .child(
                         text("Save 20%")
-                            .font_size(10.5)
+                            .font_size(11.0)
                             .weight(t.text.weight.semibold)
                             .color(tone_ink(t, Tone::Success)),
                     ),
@@ -919,7 +920,7 @@ impl<S: 'static> PricingTable<S> {
                         .fill(tone_tint(t, Tone::Accent))
                         .child(
                             text(badge)
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .weight(t.text.weight.semibold)
                                 .color(c.accent),
                         ),
@@ -986,15 +987,22 @@ impl<S: 'static> PricingTable<S> {
                     .child(
                         row()
                             .align(Align::End)
-                            .gap(2.0)
+                            .gap(4.0)
                             .child(
                                 text(format!("${price}"))
                                     .family(Family::Mono)
                                     .font_size(20.0)
                                     .weight(t.text.weight.bold)
-                                    .color(c.text_strong),
+                                    .color(c.text_strong)
+                                    .wrap(false),
                             )
-                            .child(text("/mo").font_size(11.0).color(c.text_muted)),
+                            .child(
+                                text("/mo")
+                                    .font_size(11.0)
+                                    .color(c.text_muted)
+                                    .pad_xy(0.0, 2.0)
+                                    .wrap(false),
+                            ),
                     )
                     .child(feats)
                     .child(pressable(t, cta, false).focus_ring(Color::TRANSPARENT)),
@@ -1127,7 +1135,7 @@ impl<S: 'static> NavigationRail<S> {
                         .fill(c.danger)
                         .child(
                             text(n.to_string())
-                                .font_size(9.0)
+                                .font_size(11.0)
                                 .weight(t.text.weight.bold)
                                 .color(Color::WHITE),
                         ),
@@ -1146,7 +1154,7 @@ impl<S: 'static> NavigationRail<S> {
                 .child(pill)
                 .child(
                     text(it.label)
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(if on {
                             t.text.weight.semibold
                         } else {
@@ -1451,7 +1459,7 @@ impl Countdown {
         let t = cx.theme();
         let c = &t.colors;
         let (d, h, m, s) = split_countdown(self.remaining_secs);
-        let units = [(d, "DAYS"), (h, "HRS"), (m, "MIN"), (s, "SEC")];
+        let units = [(d, "Days"), (h, "Hrs"), (m, "Min"), (s, "Sec")];
 
         let mut strip = row()
             .key(self.key)
@@ -1487,7 +1495,7 @@ impl Countdown {
                     )
                     .child(
                         text(unit)
-                            .font_size(9.5)
+                            .font_size(11.0)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted),
                     ),

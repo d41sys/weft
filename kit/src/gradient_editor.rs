@@ -153,8 +153,8 @@ impl<S: 'static> GradientEditor<S> {
                 "Sunset",
                 vec![
                     GradientStop::new(0.0, Color::rgba8(245, 158, 11, 255)),
-                    GradientStop::new(0.5, Color::rgba8(236, 72, 153, 255)),
-                    GradientStop::new(1.0, Color::rgba8(139, 92, 246, 255)),
+                    GradientStop::new(0.5, Color::rgba8(234, 88, 12, 255)),
+                    GradientStop::new(1.0, Color::rgba8(185, 28, 28, 255)),
                 ],
             ),
             (

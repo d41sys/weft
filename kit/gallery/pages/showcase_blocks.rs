@@ -38,17 +38,17 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     };
 
     let split_cta = section(
-        "CtaBanner — Split Conversion & Waitlist (cta.gallery)",
+        "CtaBanner: Split Conversion & Waitlist (cta.gallery)",
         "High-contrast conversion block with trust checkmarks, inline email capture, and primary CTA.",
         CtaBanner::new(
             "sc-cta-split",
-            "SHIP FASTER",
+            "Release ready",
             "Ready to build native 120 Hz apps?",
             "Drop 170+ accessible components and full-page blocks straight into your Rust workspace.",
             "Join waitlist",
         )
         .layout(CtaLayout::Split)
-        .bullets(["Zero unsafe code", "MIT licensed", "macOS · Linux · Web"])
+        .bullets(["Zero unsafe code", "MIT licensed", "macOS, Linux, Web"])
         .email_input(&s.sc_cta_email)
         .on_email(|k: &mut Kit, _, v| k.sc_cta_email = v)
         .on_primary(|k: &mut Kit, _| {
@@ -59,7 +59,7 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let logos = LogoCloud::new(
         "sc-logos",
-        "INSPIRED BY & BUILT FOR MODERN DESIGN SYSTEMS",
+        "Designed for native desktop design systems",
         [
             (Builtin::Blocks, "Modulify"),
             (Builtin::Zap, "Motionin"),
@@ -72,7 +72,7 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let split_tour = section(
         "SplitShowcase (wonderlist.design / shotreel.app / godly.website)",
-        "Selectable feature tour steps driving a live framed desktop device preview.",
+        "Selectable feature tour steps driving a live frameless native token preview.",
         SplitShowcase::new(
             "sc-tour",
             [
@@ -92,7 +92,7 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
                 ),
                 ShowcaseStep::new(
                     "Composed Blocks",
-                    "Combine charts, AI CoT, auth, dashboards, and CTA sections effortlessly.",
+                    "Combine charts, AI CoT, auth, dashboards, and CTA sections in one pass.",
                     "templates.rs",
                     "170+ Components",
                     Tone::Warning,
@@ -166,18 +166,18 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let testimonials = TestimonialGrid::new(
         "sc-test",
-        "4.9 / 5.0 · 240+ teams",
+        "Verified by desktop product teams",
         [
             Testimonial::new(
                 "Replaced our Electron shell in two weeks. Scroll latency dropped from 18 ms to 2.3 ms.",
-                "Elena Park",
-                "Staff Engineer, Linear-style IDE",
+                "Nadia Okafor",
+                "Staff Engineer, Desktop IDE",
                 5,
                 Tone::Accent,
             ),
             Testimonial::new(
                 "The Zinc tokens, Solar icons, and 4-way symmetric padding look hand-crafted out of the box.",
-                "Marcus Vance",
+                "David Lindholm",
                 "Design Systems Lead",
                 5,
                 Tone::Success,
@@ -230,10 +230,10 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let centered_cta = CtaBanner::new(
         "sc-cta-center",
-        "OPEN SOURCE",
+        "Open source",
         "Start shipping native Rust interfaces today.",
-        "Explore all 25 gallery pages, test live themes, and compose your own desktop app.",
-        "Get started free",
+        "Explore all 31 gallery pages, test live themes, and compose your own desktop app.",
+        "Start with Weft",
     )
     .layout(CtaLayout::Centered)
     .secondary_cta("View GitHub")

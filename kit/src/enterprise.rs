@@ -356,7 +356,7 @@ impl<S: 'static> CronBuilder<S> {
         let t = cx.theme();
         let c = &t.colors;
         let parts: Vec<&str> = self.expression.split_whitespace().collect();
-        let fields = ["MIN", "HOUR", "DOM", "MON", "DOW"];
+        let fields = ["Min", "Hour", "Day", "Month", "Weekday"];
 
         let mut cells = row().w_full().gap(6.0);
         for (i, label) in fields.iter().enumerate() {
@@ -380,7 +380,7 @@ impl<S: 'static> CronBuilder<S> {
                     )
                     .child(
                         text(*label)
-                            .font_size(9.5)
+                            .font_size(11.0)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted),
                     ),
@@ -561,7 +561,7 @@ impl<S: 'static> Wizard<S> {
                             icon(Builtin::Check).size(10.0).color(Color::WHITE).el()
                         } else {
                             text(format!("{}", i + 1))
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .weight(t.text.weight.semibold)
                                 .color(if active { c.on_accent } else { c.text_muted })
                         }),
@@ -857,7 +857,7 @@ impl<S: 'static> CurrencyInput<S> {
             .child(
                 text(self.currency.code())
                     .family(Family::Mono)
-                    .font_size(10.5)
+                    .font_size(11.0)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
@@ -908,7 +908,7 @@ impl<S: 'static> CurrencyInput<S> {
                 .child(
                     text(format!("{}{}", self.currency.symbol(), amt as i32))
                         .family(Family::Mono)
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .color(c.text_body),
                 );
             if let Some(ref cb) = self.on_preset {
@@ -1239,7 +1239,7 @@ impl<S: 'static> Equalizer<S> {
                     .child(
                         text(db_lbl)
                             .family(Family::Mono)
-                            .font_size(10.5)
+                            .font_size(11.0)
                             .weight(t.text.weight.semibold)
                             .color(if band.db.abs() > 0.5 {
                                 c.accent
@@ -1251,7 +1251,7 @@ impl<S: 'static> Equalizer<S> {
                     .child(
                         text(band.freq.clone())
                             .family(Family::Mono)
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .color(c.text_muted),
                     ),
             );

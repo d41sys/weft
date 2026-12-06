@@ -203,7 +203,12 @@ impl<S: 'static> CodeEditor<S> {
                             .color(c.text_strong),
                     )
                     .child(
-                        text(format!("· {line_count} lines · {indent_label}"))
+                        text(format!("{line_count} lines"))
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    )
+                    .child(
+                        text(indent_label)
                             .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     )

@@ -173,7 +173,7 @@ impl<S: 'static> KanbanBoard<S> {
                         .center()
                         .child(
                             text(col_spec.cards.len().to_string())
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .color(c.text_muted),
                         ),
                 );
@@ -222,7 +222,7 @@ impl<S: 'static> KanbanBoard<S> {
                             .center()
                             .child(
                                 text(tag.clone())
-                                    .font_size(10.0)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.medium)
                                     .color(t_col),
                             ),
@@ -238,7 +238,7 @@ impl<S: 'static> KanbanBoard<S> {
                             .center()
                             .child(
                                 text(who.clone())
-                                    .font_size(9.5)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_body),
                             ),
@@ -321,7 +321,7 @@ impl<S: 'static> KanbanBoard<S> {
                     .hover_border(c.line_strong)
                     .radius(t.radii.small)
                     .animate(quick(t))
-                    .child(text(card.id).font_size(10.0).color(c.text_muted))
+                    .child(text(card.id).font_size(11.0).color(c.text_muted))
                     .child(
                         text(card.title)
                             .font_size(t.text.sm.size)

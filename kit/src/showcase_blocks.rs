@@ -8,8 +8,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, Role, TextAlign, col, el, icon, row, text,
-    text_field, wrap_row,
+    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Key, Path, Point, Rect, Role, TextAlign,
+    col, el, icon, path, row, text, text_field, wrap_row,
 };
 
 use crate::choice::Tone;
@@ -133,7 +133,7 @@ impl<S: 'static> CtaBanner<S> {
             .fill(tone_tint(t, Tone::Accent))
             .child(
                 text(self.eyebrow)
-                    .font_size(10.0)
+                    .font_size(11.0)
                     .weight(t.text.weight.semibold)
                     .color(tone_ink(t, Tone::Accent)),
             );
@@ -156,12 +156,6 @@ impl<S: 'static> CtaBanner<S> {
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.on_accent),
-            )
-            .child(
-                icon(Builtin::ArrowRight)
-                    .size(12.0)
-                    .color(c.on_accent)
-                    .into(),
             );
         if let Some(cb) = self.on_primary {
             pri = pri.on_press_with(move |s, a| cb(s, a));
@@ -441,8 +435,19 @@ impl TestimonialGrid {
         let c = &t.colors;
 
         let mut cards = row().w_full().gap(10.0);
+        let star_view = Rect::new(0.0, 0.0, 24.0, 24.0);
         for item in self.items {
-            let stars_str = "★".repeat(item.stars as usize);
+            let mut stars_row = row().align(Align::Center).gap(2.0);
+            for _ in 0..item.stars {
+                stars_row = stars_row.child(
+                    path(crate::showcase::star_path())
+                        .view_box(star_view)
+                        .size(13.0, 13.0)
+                        .path_fill(c.warning)
+                        .path_stroke(c.warning, 1.0)
+                        .stroke_join(Join::Round),
+                );
+            }
             cards = cards.child(
                 col()
                     .w(0.0)
@@ -452,7 +457,7 @@ impl TestimonialGrid {
                     .fill(c.sunken)
                     .border(1.0, c.line)
                     .radius(t.radii.medium)
-                    .child(text(stars_str).font_size(12.0).color(c.warning))
+                    .child(stars_row)
                     .child(
                         text(format!("\"{}\"", item.quote))
                             .font_size(t.text.xs.size)
@@ -473,7 +478,7 @@ impl TestimonialGrid {
                                     .fill(tone_tint(t, item.tone))
                                     .child(
                                         text(derive_initials(&item.author))
-                                            .font_size(10.0)
+                                            .font_size(11.0)
                                             .weight(t.text.weight.bold)
                                             .color(tone_ink(t, item.tone)),
                                     ),
@@ -487,7 +492,7 @@ impl TestimonialGrid {
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     )
-                                    .child(text(item.role).font_size(10.5).color(c.text_muted)),
+                                    .child(text(item.role).font_size(11.0).color(c.text_muted)),
                             ),
                     ),
             );
@@ -901,7 +906,7 @@ impl<S: 'static> ResourceDirectory<S> {
                                 )
                                 .child(
                                     text(item.category.clone())
-                                        .font_size(10.0)
+                                        .font_size(11.0)
                                         .weight(t.text.weight.semibold)
                                         .color(tone_ink(t, item.tone))
                                         .grow(1.0),
@@ -1066,7 +1071,7 @@ impl<S: 'static> SplitShowcase<S> {
                         .child(
                             text(format!("{}", i + 1))
                                 .family(Family::Mono)
-                                .font_size(10.5)
+                                .font_size(11.0)
                                 .weight(t.text.weight.bold)
                                 .color(if active { c.on_accent } else { c.text_muted }),
                         ),
@@ -1091,93 +1096,147 @@ impl<S: 'static> SplitShowcase<S> {
         }
 
         let cur = self.steps.get(self.active);
-        let (p_title, p_badge, p_tone) = cur
-            .map(|s| (s.preview_title.clone(), s.preview_badge.clone(), s.tone))
-            .unwrap_or_else(|| ("Preview".into(), "Ready".into(), Tone::Accent));
+        let (p_title, p_badge, p_tone, p_step_title) = cur
+            .map(|s| {
+                (
+                    s.preview_title.clone(),
+                    s.preview_badge.clone(),
+                    s.tone,
+                    s.title.clone(),
+                )
+            })
+            .unwrap_or_else(|| {
+                (
+                    "Preview".into(),
+                    "Ready".into(),
+                    Tone::Accent,
+                    "Overview".into(),
+                )
+            });
 
-        // Framed desktop window mockup (shotreel.app / godly.website)
-        let mockup = col()
+        // Clean frameless native token & vector UI preview (zero fake window chrome or blank boxes)
+        let accent_col = tone_color(t, p_tone);
+        let mut spark = Path::new();
+        let samples: &[f32] = match self.active % 3 {
+            0 => &[0.42, 0.56, 0.52, 0.68, 0.74, 0.88, 0.94],
+            1 => &[0.22, 0.86, 0.78, 0.95, 0.92, 0.97, 0.96],
+            _ => &[0.34, 0.48, 0.64, 0.72, 0.81, 0.89, 0.96],
+        };
+        let (sw, sh) = (212.0_f32, 34.0_f32);
+        for (idx, &v) in samples.iter().enumerate() {
+            let x = 4.0 + (idx as f32 / (samples.len() - 1) as f32) * (sw - 8.0);
+            let y = sh - 4.0 - v * (sh - 8.0);
+            if idx == 0 {
+                spark.move_to(Point::new(x, y));
+            } else {
+                spark.line_to(Point::new(x, y));
+            }
+        }
+        let metrics: [(&str, &str); 2] = match self.active % 3 {
+            0 => [("Contrast", "WCAG AA"), ("Themes", "3 presets")],
+            1 => [("Frame p99", "2.39 ms"), ("Cadence", "120 Hz")],
+            _ => [("Blocks", "170+ parts"), ("Unsafe", "0 blocks")],
+        };
+
+        let preview = col()
             .w(0.0)
             .grow(1.25)
+            .pad(14.0)
+            .gap(12.0)
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .clip()
             .child(
                 row()
                     .w_full()
-                    .h(30.0)
-                    .pad_xy(10.0, 0.0)
-                    .gap(6.0)
                     .align(Align::Center)
-                    .fill(c.raised)
-                    .child(
-                        el().size(8.0, 8.0)
-                            .radius(4.0)
-                            .fill(c.danger.with_alpha(0.75)),
-                    )
-                    .child(
-                        el().size(8.0, 8.0)
-                            .radius(4.0)
-                            .fill(c.warning.with_alpha(0.75)),
-                    )
-                    .child(
-                        el().size(8.0, 8.0)
-                            .radius(4.0)
-                            .fill(c.success.with_alpha(0.75)),
-                    )
+                    .gap(8.0)
+                    .child(icon(Builtin::Blocks).size(14.0).color(accent_col).into())
                     .child(
                         text(p_title)
                             .family(Family::Mono)
-                            .font_size(10.5)
-                            .color(c.text_muted)
-                            .grow(1.0)
-                            .text_align(TextAlign::Center),
-                    ),
-            )
-            .child(el().w_full().h(1.0).fill(c.line))
-            .child(
-                col()
-                    .w_full()
-                    .h(156.0)
-                    .center()
-                    .pad(16.0)
-                    .gap(10.0)
-                    .child(
-                        row()
-                            .h(26.0)
-                            .pad_xy(12.0, 0.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, p_tone))
-                            .border(1.0, tone_color(t, p_tone).with_alpha(0.4))
-                            .child(
-                                text(p_badge)
-                                    .family(Family::Mono)
-                                    .font_size(12.0)
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, p_tone)),
-                            ),
+                            .font_size(11.0)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_strong)
+                            .grow(1.0),
                     )
                     .child(
                         row()
-                            .w(210.0)
-                            .gap(6.0)
+                            .h(22.0)
+                            .pad_xy(8.0, 0.0)
+                            .center()
+                            .radius(t.radii.pill)
+                            .fill(tone_tint(t, p_tone))
+                            .border(1.0, accent_col.with_alpha(0.4))
                             .child(
-                                el().grow(1.0)
-                                    .h(42.0)
-                                    .radius(6.0)
-                                    .fill(c.raised)
-                                    .border(1.0, c.line),
-                            )
-                            .child(
-                                el().grow(1.4)
-                                    .h(42.0)
-                                    .radius(6.0)
-                                    .fill(tone_tint(t, p_tone))
-                                    .border(1.0, tone_color(t, p_tone).with_alpha(0.35)),
+                                text(p_badge)
+                                    .family(Family::Mono)
+                                    .font_size(11.0)
+                                    .weight(t.text.weight.semibold)
+                                    .color(tone_ink(t, p_tone)),
                             ),
                     ),
+            )
+            .child(
+                col()
+                    .w_full()
+                    .pad(10.0)
+                    .gap(6.0)
+                    .fill(c.raised)
+                    .border(1.0, c.line)
+                    .radius(t.radii.small)
+                    .child(
+                        row()
+                            .w_full()
+                            .align(Align::Center)
+                            .child(
+                                text(p_step_title)
+                                    .font_size(11.5)
+                                    .weight(t.text.weight.semibold)
+                                    .color(c.text_strong)
+                                    .grow(1.0),
+                            )
+                            .child(
+                                row()
+                                    .gap(4.0)
+                                    .align(Align::Center)
+                                    .child(el().size(11.0, 11.0).radius(2.5).fill(c.accent))
+                                    .child(el().size(11.0, 11.0).radius(2.5).fill(c.success))
+                                    .child(el().size(11.0, 11.0).radius(2.5).fill(c.warning)),
+                            ),
+                    )
+                    .child(
+                        path(spark)
+                            .view_box(Rect::new(0.0, 0.0, sw, sh))
+                            .w_full()
+                            .h(sh)
+                            .path_stroke(accent_col, 2.0)
+                            .stroke_cap(Cap::Round)
+                            .stroke_join(Join::Round),
+                    ),
+            )
+            .child(
+                row()
+                    .w_full()
+                    .gap(8.0)
+                    .children(metrics.into_iter().map(|(k, v)| {
+                        col()
+                            .w(0.0)
+                            .grow(1.0)
+                            .pad_xy(10.0, 8.0)
+                            .gap(2.0)
+                            .fill(c.raised)
+                            .border(1.0, c.line)
+                            .radius(t.radii.small)
+                            .child(text(k).font_size(11.0).color(c.text_muted))
+                            .child(
+                                text(v)
+                                    .family(Family::Mono)
+                                    .font_size(12.0)
+                                    .weight(t.text.weight.semibold)
+                                    .color(c.text_strong),
+                            )
+                    })),
             );
 
         row()
@@ -1192,7 +1251,7 @@ impl<S: 'static> SplitShowcase<S> {
             .border(1.0, c.line)
             .radius(t.radii.large)
             .child(left)
-            .child(mockup)
+            .child(preview)
     }
 }
 
@@ -1289,7 +1348,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                 .child(
                     text(format!("{:02}", i + 1))
                         .family(Family::Mono)
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .color(if active { c.accent } else { c.text_faint }),
                 )
                 .child(
@@ -1358,9 +1417,9 @@ impl<S: 'static> SlideDeckPreview<S> {
                             .radius(t.radii.pill)
                             .fill(tone_tint(t, s_tone))
                             .child(
-                                text(format!("SLIDE {:02} / {:02}", self.active + 1, total))
+                                text(format!("Slide {:02} / {:02}", self.active + 1, total))
                                     .family(Family::Mono)
-                                    .font_size(9.5)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, s_tone)),
                             ),

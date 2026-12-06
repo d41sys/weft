@@ -225,14 +225,14 @@ impl Gauge {
                     .child(
                         text(format!("{:.0}", self.min))
                             .family(Family::Mono)
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .color(c.text_faint)
                             .grow(1.0),
                     )
                     .child(
                         text(format!("{:.0}", self.max))
                             .family(Family::Mono)
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .color(c.text_faint),
                     ),
             );

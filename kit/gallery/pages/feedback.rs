@@ -186,8 +186,7 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
             .title("Offline")
             .build(cx),
         )
-        .child(Banner::new("banner-success", Tone::Success, "Everything is up to date.").build(cx))
-        .child(readout(t, "banner-readout", format!("Last: {}", s.last)));
+        .child(Banner::new("banner-success", Tone::Success, "Everything is up to date.").build(cx));
 
     col()
         .w_full()
@@ -207,6 +206,7 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(specimen(t, "Toast", toasts))
                 .child(specimen(t, "Empty state", empty)),
         )
+        .child(readout(t, "banner-readout", format!("Last: {}", s.last)))
         .child(weft::el().h(16.0).shrink(0.0))
 }
 

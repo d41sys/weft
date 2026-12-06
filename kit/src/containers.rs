@@ -186,10 +186,14 @@ impl Keybind {
                     text(k)
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
-                        .color(c.text_muted),
+                        .color(if self.variant == KeybindVariant::Boxed {
+                            c.text_body
+                        } else {
+                            c.text_muted
+                        }),
                 );
             cap = match self.variant {
-                KeybindVariant::Boxed => cap.fill(c.raised).border(1.0, c.line),
+                KeybindVariant::Boxed => cap.fill(c.raised).border(1.0, c.line_strong),
                 KeybindVariant::Subtle => cap.fill(c.sunken),
                 KeybindVariant::Inline => cap,
             };
@@ -682,8 +686,12 @@ impl<S: 'static> List<S> {
                     .justify(weft::Justify::End)
                     .align(Align::Center);
                 if let Some(sc) = item.shortcut {
-                    sc_slot =
-                        sc_slot.child(Keybind::new(sc).variant(KeybindVariant::Subtle).build(cx));
+                    let variant = if item.selected {
+                        KeybindVariant::Boxed
+                    } else {
+                        KeybindVariant::Subtle
+                    };
+                    sc_slot = sc_slot.child(Keybind::new(sc).variant(variant).build(cx));
                 }
                 line = line.child(sc_slot);
             }

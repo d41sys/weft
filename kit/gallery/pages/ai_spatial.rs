@@ -111,16 +111,7 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
                             .on_press(|k: &mut Kit, _| k.ai_note = "Opened citation [2]".into())
                             .build(cx),
                     ),
-            )
-            .child(readout(
-                t,
-                "ai-note",
-                if s.ai_note.is_empty() {
-                    "Approve a tool call, pick a prompt, scrub audio, or click a node".into()
-                } else {
-                    s.ai_note.clone()
-                },
-            )),
+            ),
     );
 
     // 2. PromptGrid + Waveform
@@ -149,7 +140,7 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
                     ],
                 )
                 .card_width(172.0)
-                .on_select(|k: &mut Kit, _, id| k.ai_note = format!("Selected prompt `{id}`"))
+                .on_select(|k: &mut Kit, _, id| k.ai_note = format!("Selected prompt {id}"))
                 .build(cx),
             )
             .child(
@@ -198,17 +189,17 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
         .linear_gradient(
             135.0,
             [
-                (0.0, Color::rgba8(37, 99, 235, 255)),
-                (0.55, Color::rgba8(16, 185, 129, 255)),
-                (1.0, Color::rgba8(139, 92, 246, 255)),
+                (0.0, Color::rgba8(15, 76, 92, 255)),
+                (0.55, Color::rgba8(6, 95, 70, 255)),
+                (1.0, Color::rgba8(146, 64, 14, 255)),
             ],
         )
         .child(
             el().absolute().right(12.0).bottom(12.0).child(
                 text("Metal PBR · 120 Hz")
                     .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(Color::WHITE.with_alpha(0.92)),
+                    .weight(t.text.weight.semibold)
+                    .color(Color::WHITE),
             ),
         );
     let compare_panel = panel(
@@ -255,7 +246,7 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
         .selected(s.ai_gantt_sel.clone())
         .on_select(|k: &mut Kit, _, id| {
             k.ai_gantt_sel = Some(id.clone());
-            k.ai_note = format!("Selected milestone `{id}`");
+            k.ai_note = format!("Selected milestone {id}");
         })
         .build(cx),
     );
@@ -319,7 +310,7 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
             .selected(s.ai_node_sel.clone())
             .on_select(|k: &mut Kit, _, id| {
                 k.ai_node_sel = Some(id.clone());
-                k.ai_note = format!("Selected graph node `{id}`");
+                k.ai_note = format!("Selected graph node {id}");
             })
             .build(cx),
         );
@@ -347,4 +338,13 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(gantt_panel),
         )
         .child(node_panel)
+        .child(readout(
+            t,
+            "ai-note",
+            if s.ai_note.is_empty() {
+                "Approve a tool call, pick a prompt, scrub audio, or click a node".into()
+            } else {
+                s.ai_note.clone()
+            },
+        ))
 }

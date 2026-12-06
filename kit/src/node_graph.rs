@@ -281,20 +281,20 @@ impl<S: 'static> NodeGraph<S> {
                         .child(
                             text(in_lbl)
                                 .family(Family::Mono)
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .color(c.text_muted)
                                 .grow(1.0),
                         )
                         .child(
                             text(out_lbl)
                                 .family(Family::Mono)
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .color(c.text_body),
                         ),
                 );
             }
             if let Some(sub) = &node.subtitle {
-                body = body.child(text(sub.clone()).font_size(10.0).color(c.text_faint));
+                body = body.child(text(sub.clone()).font_size(11.0).color(c.text_faint));
             }
 
             let mut card = col()

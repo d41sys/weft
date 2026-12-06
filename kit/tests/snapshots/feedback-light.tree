@@ -3,130 +3,130 @@ generic @0,0,1100,1000
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
-  generic @21,79,182,0.78
-  generic @21,85.78,182,674.44 sc=0,0,0,191.56
-   listitem #nav-actions @21,85.78,182,26 lb="Buttons and menus" tab
-    text @33,90.78,117.03,16 t="Buttons and menus"
-   listitem #nav-controls @21,113.78,182,26 lb="Form controls" tab
-    text @33,118.78,83.97,16 t="Form controls"
-   listitem #nav-inputs @21,141.78,182,26 lb="Pickers and inputs" tab
-    text @33,146.78,110.94,16 t="Pickers and inputs"
-   listitem #nav-display @21,169.78,182,26 lb="Display" tab
-    text @33,174.78,44.13,16 t="Display"
-   listitem #nav-feedback @21,197.78,182,26 lb="Feedback" tab
-    text @33,202.78,60.51,16 t="Feedback"
-   listitem #nav-shell @21,225.78,182,26 lb="Containers and shell" tab
-    text @33,230.78,123.31,16 t="Containers and shell"
-   listitem #nav-studio @21,253.78,182,26 lb="Charts and code" tab
-    text @33,258.78,99.89,16 t="Charts and code"
-   listitem #nav-blocks @21,281.78,182,26 lb="Blocks and patterns" tab
-    text @33,286.78,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,309.78,182,26 lb="Rune & icons" tab
-    text @33,314.78,79.29,16 t="Rune & icons"
-   listitem #nav-workspace @21,337.78,182,26 lb="Workspace & viz" tab
-    text @33,342.78,100.68,16 t="Workspace & viz"
-   listitem #nav-pro @21,365.78,182,26 lb="Editor & pro" tab
-    text @33,370.78,72.22,16 t="Editor & pro"
-   listitem #nav-patterns @21,393.78,182,26 lb="Patterns & ops" tab
-    text @33,398.78,89.34,16 t="Patterns & ops"
-   listitem #nav-systems @21,421.78,182,26 lb="Systems & studio" tab
-    text @33,426.78,105.33,16 t="Systems & studio"
-   listitem #nav-devtools @21,449.78,182,26 lb="DevTools & data" tab
-    text @33,454.78,97.86,16 t="DevTools & data"
-   listitem #nav-creative @21,477.78,182,26 lb="Creative studio" tab
-    text @33,482.78,91.26,16 t="Creative studio"
-   listitem #nav-ai @21,505.78,182,26 lb="AI & spatial" tab
-    text @33,510.78,68.19,16 t="AI & spatial"
-   listitem #nav-dataviz @21,533.78,182,26 lb="DataViz & analytics" tab
-    text @33,538.78,116.26,16 t="DataViz & analytics"
-   listitem #nav-enterprise @21,561.78,182,26 lb="Enterprise & audio" tab
-    text @33,566.78,111.62,16 t="Enterprise & audio"
-   listitem #nav-app_patterns @21,589.78,182,26 lb="App patterns" tab
-    text @33,594.78,78.72,16 t="App patterns"
-   listitem #nav-desktop_pro @21,617.78,182,26 lb="Desktop Pro" tab
-    text @33,622.78,74.5,16 t="Desktop Pro"
-   listitem #nav-templates @21,645.78,182,26 lb="Pages & heroes" tab
-    text @33,650.78,94.57,16 t="Pages & heroes"
-   listitem #nav-showcase_blocks @21,673.78,182,26 lb="Showcase & CTA" tab
-    text @33,678.78,102.25,16 t="Showcase & CTA"
-   listitem #nav-kinetic @21,701.78,182,26 lb="Kinetic & Agents" tab
-    text @33,706.78,100.05,16 t="Kinetic & Agents"
-   listitem #nav-shaders @21,729.78,182,26 lb="Shaders" tab
-    text @33,734.78,49.61,16 t="Shaders"
-   listitem #nav-beui @21,757.78,182,26 lb="Tactile & beUI" tab
-    text @33,762.78,84.1,16 t="Tactile & beUI"
-   listitem #nav-agent_studio @21,785.78,182,26 lb="Agent Review & GenUI" tab
-    text @33,790.78,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,813.78,182,26 lb="Oversight & 60fps" tab
-    text @33,818.78,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,841.78,182,26 lb="Ingot Systems" tab
-    text @33,846.78,86.12,16 t="Ingot Systems"
-   listitem #nav-chat @21,869.78,182,26 lb="Chat" tab
-    text @33,874.78,28.55,16 t="Chat"
-   listitem #nav-media @21,897.78,182,26 lb="Video and sound" tab
-    text @33,902.78,101.62,16 t="Video and sound"
-   listitem #nav-data @21,925.78,182,26 lb="Data" tab
-    text @33,930.78,28.21,16 t="Data"
-  generic @21,766.22,182,0.78
-  generic @21,773,182,206
-   generic @25,777,174,45
-    text @25,777,174,13 t="Design"
-    radiogroup #gallery-design @25,794,174,28 lb="Design style"
-     generic #gallery-design:glide @27,796,170,24
-      generic #gallery-design:pre @27,796,0,24
-      generic #gallery-design:pill @27,796,58,24
-      generic #gallery-design:post @85,796,112,24
-     radio #gallery-design:0 @27,796,56.67,24 lb="Zinc" ck tab
-      text @43.67,801.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @83.67,796,56.67,24 lb="Penta" ck=false tab
-      text @97.04,801.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @140.33,796,56.67,24 lb="Classic" ck=false tab
-      text @149.94,801.5,37.46,13 t="Classic"
-   generic @25,830,174,45
-    text @25,830,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,847,174,28 lb="Color scheme"
-     generic #gallery-scheme:glide @27,849,170,24
-      generic #gallery-scheme:pre @27,849,0,24
-      generic #gallery-scheme:pill @27,849,86,24
-      generic #gallery-scheme:post @113,849,84,24
-     radio #gallery-scheme:0 @27,849,85,24 lb="Light" ck tab
-      text @55.88,854.5,27.25,13 t="Light"
-     radio #gallery-scheme:1 @112,849,85,24 lb="Dark" ck=false tab
-      text @142.26,854.5,24.48,13 t="Dark"
-   generic @25,883,174,39
-    text @25,883,174,13 t="Accent"
-    group #gallery-accent @25,900,174,22 lb="Accent color"
-     radio #gallery-accent:native @25,900,22,22 lb="Default accent" ck tab
-      generic @28,903,16,16
-     radio #gallery-accent:cyan @55,900,22,22 lb="Tern Cyan" ck=false tab
-      generic @58,903,16,16
-     radio #gallery-accent:cobalt @85,900,22,22 lb="Cobalt" ck=false tab
-      generic @88,903,16,16
-     radio #gallery-accent:emerald @115,900,22,22 lb="Emerald" ck=false tab
-      generic @118,903,16,16
-     radio #gallery-accent:amber @145,900,22,22 lb="Amber" ck=false tab
-      generic @148,903,16,16
-     radio #gallery-accent:rose @175,900,22,22 lb="Rose" ck=false tab
-      generic @178,903,16,16
-   generic @25,930,174,45
-    text @25,930,174,13 t="Corners"
-    radiogroup #gallery-corners @25,947,174,28 lb="Corner style"
-     generic #gallery-corners:glide @27,949,170,24
-      generic #gallery-corners:pre @27,949,112,24
-      generic #gallery-corners:pill @139,949,58,24
-      generic #gallery-corners:post @197,949,0,24
-     radio #gallery-corners:0 @27,949,56.67,24 lb="Sharp" ck=false tab
-      text @39.89,954.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @83.67,949,56.67,24 lb="Soft" ck=false tab
-      text @101.13,954.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @140.33,949,56.67,24 lb="Round" ck tab
-      text @151.56,954.5,34.21,13 t="Round"
+  generic @21,81,182,0.76
+  generic @21,89.76,182,656.48 sc=0,0,0,209.52
+   listitem #nav-actions @21,89.76,182,26 lb="Buttons and menus" tab
+    text @33,94.76,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,117.76,182,26 lb="Form controls" tab
+    text @33,122.76,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,145.76,182,26 lb="Pickers and inputs" tab
+    text @33,150.76,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,173.76,182,26 lb="Display" tab
+    text @33,178.76,44.13,16 t="Display"
+   listitem #nav-feedback @21,201.76,182,26 lb="Feedback" tab
+    text @33,206.76,60.51,16 t="Feedback"
+   listitem #nav-shell @21,229.76,182,26 lb="Containers and shell" tab
+    text @33,234.76,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,257.76,182,26 lb="Charts and code" tab
+    text @33,262.76,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,285.76,182,26 lb="Blocks and patterns" tab
+    text @33,290.76,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,313.76,182,26 lb="Rune & icons" tab
+    text @33,318.76,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,341.76,182,26 lb="Workspace & viz" tab
+    text @33,346.76,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,369.76,182,26 lb="Editor & pro" tab
+    text @33,374.76,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,397.76,182,26 lb="Patterns & ops" tab
+    text @33,402.76,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,425.76,182,26 lb="Systems & studio" tab
+    text @33,430.76,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,453.76,182,26 lb="DevTools & data" tab
+    text @33,458.76,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,481.76,182,26 lb="Creative studio" tab
+    text @33,486.76,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,509.76,182,26 lb="AI & spatial" tab
+    text @33,514.76,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,537.76,182,26 lb="DataViz & analytics" tab
+    text @33,542.76,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,565.76,182,26 lb="Enterprise & audio" tab
+    text @33,570.76,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,593.76,182,26 lb="App patterns" tab
+    text @33,598.76,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,621.76,182,26 lb="Desktop Pro" tab
+    text @33,626.76,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,649.76,182,26 lb="Pages & heroes" tab
+    text @33,654.76,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,677.76,182,26 lb="Showcase & CTA" tab
+    text @33,682.76,102.25,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,705.76,182,26 lb="Kinetic & Agents" tab
+    text @33,710.76,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,733.76,182,26 lb="Shaders" tab
+    text @33,738.76,49.61,16 t="Shaders"
+   listitem #nav-beui @21,761.76,182,26 lb="Tactile & beUI" tab
+    text @33,766.76,84.1,16 t="Tactile & beUI"
+   listitem #nav-agent_studio @21,789.76,182,26 lb="Agent Review & GenUI" tab
+    text @33,794.76,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-oversight @21,817.76,182,26 lb="Oversight & 60fps" tab
+    text @33,822.76,110.56,16 t="Oversight & 60fps"
+   listitem #nav-ingot @21,845.76,182,26 lb="Ingot Systems" tab
+    text @33,850.76,86.12,16 t="Ingot Systems"
+   listitem #nav-chat @21,873.76,182,26 lb="Chat" tab
+    text @33,878.76,28.55,16 t="Chat"
+   listitem #nav-media @21,901.76,182,26 lb="Video and sound" tab
+    text @33,906.76,101.62,16 t="Video and sound"
+   listitem #nav-data @21,929.76,182,26 lb="Data" tab
+    text @33,934.76,28.21,16 t="Data"
+  generic @21,754.24,182,0.76
+  generic @21,763,182,216
+   generic @25,769,174,45
+    text @25,769,174,13 t="Design"
+    radiogroup #gallery-design @25,786,174,28 lb="Design style"
+     generic #gallery-design:glide @27,788,170,24
+      generic #gallery-design:pre @27,788,0,24
+      generic #gallery-design:pill @27,788,58,24
+      generic #gallery-design:post @85,788,112,24
+     radio #gallery-design:0 @27,788,56.67,24 lb="Zinc" ck tab
+      text @43.67,793.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,788,56.67,24 lb="Penta" ck=false tab
+      text @97.04,793.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,788,56.67,24 lb="Classic" ck=false tab
+      text @149.94,793.5,37.46,13 t="Classic"
+   generic @25,824,174,45
+    text @25,824,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,841,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,843,170,24
+      generic #gallery-scheme:pre @27,843,0,24
+      generic #gallery-scheme:pill @27,843,86,24
+      generic #gallery-scheme:post @113,843,84,24
+     radio #gallery-scheme:0 @27,843,85,24 lb="Light" ck tab
+      text @55.88,848.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,843,85,24 lb="Dark" ck=false tab
+      text @142.26,848.5,24.48,13 t="Dark"
+   generic @25,879,174,39
+    text @25,879,174,13 t="Accent"
+    group #gallery-accent @25,896,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,896,22,22 lb="Default accent" ck tab
+      generic @28,899,16,16
+     radio #gallery-accent:cyan @55,896,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,899,16,16
+     radio #gallery-accent:cobalt @85,896,22,22 lb="Cobalt" ck=false tab
+      generic @88,899,16,16
+     radio #gallery-accent:emerald @115,896,22,22 lb="Emerald" ck=false tab
+      generic @118,899,16,16
+     radio #gallery-accent:amber @145,896,22,22 lb="Amber" ck=false tab
+      generic @148,899,16,16
+     radio #gallery-accent:rose @175,896,22,22 lb="Rose" ck=false tab
+      generic @178,899,16,16
+   generic @25,928,174,45
+    text @25,928,174,13 t="Corners"
+    radiogroup #gallery-corners @25,945,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,947,170,24
+      generic #gallery-corners:pre @27,947,112,24
+      generic #gallery-corners:pill @139,947,58,24
+      generic #gallery-corners:post @197,947,0,24
+     radio #gallery-corners:0 @27,947,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,952.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,947,56.67,24 lb="Soft" ck=false tab
+      text @101.13,952.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,947,56.67,24 lb="Round" ck tab
+      text @151.56,952.5,34.21,13 t="Round"
  generic #page-feedback @224,12,864,976
   generic @232,20,848,50
    heading @232,20,848,30 t="Feedback"
    text @232,54,848,16 t="Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."
   generic @232,86,848,894 sc=0,0,0,0 end
-   generic @232,86,848,188
+   generic @232,86,848,164
     alert #banner-warning @232,86,848,44
      generic @249,99,16,18
       image @249,100,16,16 deco
@@ -143,113 +143,113 @@ generic @0,0,1100,1000
       image @249,220,16,16 deco
      generic @277,220,786,16
       text @277,220,786,16 t="Everything is up to date."
-    text #banner-readout @232,258,848,16 t="Last: Filter cleared"
-   generic @232,290,848,426
-    generic @232,290,270,160
-     heading @249,307,236,18 t="Progress bar"
-     generic @249,337,236,96
-      progressbar #upload @249,337,236,8 lb="Upload"
-       generic #upload:fill @249,337,141.6,8
-       generic @390.6,337,94.4,8
-      progressbar #loading @249,357,236,8 lb="Loading"
-       generic @249,357,76.7,8
-       generic #loading:run @325.7,357,82.6,8
-       generic @408.3,357,76.7,8
-      progressbar #failed @249,377,236,8 lb="Sync"
-       generic #failed:fill @249,377,70.8,8
-       generic @319.8,377,165.2,8
-      generic @249,397,236,36
-       button #progress-more @249,397,65.63,36 lb="More" tab
-        text @266,407,31.63,16 t="More"
-    generic @518,290,270,160
-     heading @535,307,236,18 t="Spinner"
-     generic @535,337,236,36
-      progressbar #spin-small @535,347,16,16 lb="Loading"
-       generic @541.4,347,3.2,3.2
-       generic @545.93,348.87,3.2,3.2
-       generic @547.8,353.4,3.2,3.2
-       generic @545.93,357.93,3.2,3.2
-       generic @541.4,359.8,3.2,3.2
-       generic @536.87,357.93,3.2,3.2
-       generic @535,353.4,3.2,3.2
-       generic @536.87,348.87,3.2,3.2
-      progressbar #spin @567,343,24,24 lb="Working"
-       generic @576.6,343,4.8,4.8
-       generic @583.39,345.81,4.8,4.8
-       generic @586.2,352.6,4.8,4.8
-       generic @583.39,359.39,4.8,4.8
-       generic @576.6,362.2,4.8,4.8
-       generic @569.81,359.39,4.8,4.8
-       generic @567,352.6,4.8,4.8
-       generic @569.81,345.81,4.8,4.8
-      progressbar #spin-large @607,337,36,36 lb="Syncing"
-       generic @621.4,337,7.2,7.2
-       generic @631.58,341.22,7.2,7.2
-       generic @635.8,351.4,7.2,7.2
-       generic @631.58,361.58,7.2,7.2
-       generic @621.4,365.8,7.2,7.2
-       generic @611.22,361.58,7.2,7.2
-       generic @607,351.4,7.2,7.2
-       generic @611.22,341.22,7.2,7.2
-    generic @804,290,270,160
-     heading @821,307,236,18 t="Badge"
-     generic @821,337,236,74
-      generic @821,337,236,46
-       generic @821,337,41.64,19
-        text @830,340,23.64,13 t="New"
-       generic @870.64,337,42.45,19
-        text @879.64,340,24.45,13 t="Beta"
-       generic @921.09,337,39.8,19
-        text @930.09,340,21.8,13 t="Live"
-       generic @968.89,337,43.57,19
-        text @977.89,340,25.57,13 t="Slow"
-       generic @821,364,39.68,19
-        text @830,367,21.68,13 t="99+"
-      generic @821,395,236,16
-       image @821,399,8,8 lb="Online"
-       text @837,395,151.68,16 t="Dot with a name for tools"
-    generic @232,466,270,250
-     heading @249,483,236,18 t="Avatar"
-     generic @249,513,236,40
-      image #avatar-ada @249,517,32,32 lb="Ada Lovelace"
-       generic @249,517,32,32
-        text @257.13,525.5,15.75,15 t="AL"
-      image #avatar-grace @293,517,32,32 lb="Grace Hopper, Online"
-       generic @293,517,32,32
-        text @299.74,525.5,18.51,15 t="GH"
-       generic @315,539,12,12
-        generic @317,541,8,8
-      image #avatar-linus @337,513,40,40 lb="Linus"
-       generic @337,513,40,40
-        text @352.68,524,8.65,18 t="L"
-      image #avatar-margaret @389,521,24,24 lb="Margaret Hamilton"
-       generic @389,521,24,24
-        text @393.26,527.5,15.48,11 t="MH"
-    generic @518,466,270,250
-     heading @535,483,236,18 t="Toast"
-     generic @535,513,236,104
-      generic @535,513,236,80
-       button #toast-saved @535,513,71.88,36 lb="Saved" tab
-        text @552,523,37.88,16 t="Saved"
-       button #toast-info @614.88,513,57.68,36 lb="Info" tab
-        text @631.88,523,23.68,16 t="Info"
-       button #toast-warn @680.56,513,85.3,36 lb="Warning" tab
-        text @697.56,523,51.3,16 t="Warning"
-       button #toast-error @535,557,64.86,36 lb="Error" tab
-        text @552,567,30.86,16 t="Error"
-       button #toast-many @607.86,557,59.2,36 lb="Five" tab
-        text @624.86,567,25.2,16 t="Five"
-       button #toast-clear @675.06,557,66.66,36 lb="Clear" tab
-        text @692.06,567,32.66,16 t="Clear"
-      text #toast-readout @535,601,236,16 t="0 waiting, 0 shown, 0 undone"
-    generic @804,466,270,250
-     heading @821,483,236,18 t="Empty state"
-     group #empty @821,513,236,186 lb="No results"
-      generic @919,529,40,40
-       image @930,540,18,18 deco
-      text @902.63,577,72.75,18 t="No results"
-      text @839.21,603,199.57,32 t="Nothing matches this search. Try a shorter word, or clear the filter."
-      button #empty:action @893.43,647,91.15,32 lb="Clear filter" tab
-       text @906.43,655,65.15,16 t="Clear filter"
-   generic @232,732,848,16
+   generic @232,266,848,426
+    generic @232,266,270,160
+     heading @249,283,236,18 t="Progress bar"
+     generic @249,313,236,96
+      progressbar #upload @249,313,236,8 lb="Upload"
+       generic #upload:fill @249,313,141.6,8
+       generic @390.6,313,94.4,8
+      progressbar #loading @249,333,236,8 lb="Loading"
+       generic @249,333,76.7,8
+       generic #loading:run @325.7,333,82.6,8
+       generic @408.3,333,76.7,8
+      progressbar #failed @249,353,236,8 lb="Sync"
+       generic #failed:fill @249,353,70.8,8
+       generic @319.8,353,165.2,8
+      generic @249,373,236,36
+       button #progress-more @249,373,65.63,36 lb="More" tab
+        text @266,383,31.63,16 t="More"
+    generic @518,266,270,160
+     heading @535,283,236,18 t="Spinner"
+     generic @535,313,236,36
+      progressbar #spin-small @535,323,16,16 lb="Loading"
+       generic @541.4,323,3.2,3.2
+       generic @545.93,324.87,3.2,3.2
+       generic @547.8,329.4,3.2,3.2
+       generic @545.93,333.93,3.2,3.2
+       generic @541.4,335.8,3.2,3.2
+       generic @536.87,333.93,3.2,3.2
+       generic @535,329.4,3.2,3.2
+       generic @536.87,324.87,3.2,3.2
+      progressbar #spin @567,319,24,24 lb="Working"
+       generic @576.6,319,4.8,4.8
+       generic @583.39,321.81,4.8,4.8
+       generic @586.2,328.6,4.8,4.8
+       generic @583.39,335.39,4.8,4.8
+       generic @576.6,338.2,4.8,4.8
+       generic @569.81,335.39,4.8,4.8
+       generic @567,328.6,4.8,4.8
+       generic @569.81,321.81,4.8,4.8
+      progressbar #spin-large @607,313,36,36 lb="Syncing"
+       generic @621.4,313,7.2,7.2
+       generic @631.58,317.22,7.2,7.2
+       generic @635.8,327.4,7.2,7.2
+       generic @631.58,337.58,7.2,7.2
+       generic @621.4,341.8,7.2,7.2
+       generic @611.22,337.58,7.2,7.2
+       generic @607,327.4,7.2,7.2
+       generic @611.22,317.22,7.2,7.2
+    generic @804,266,270,160
+     heading @821,283,236,18 t="Badge"
+     generic @821,313,236,74
+      generic @821,313,236,46
+       generic @821,313,41.64,19
+        text @830,316,23.64,13 t="New"
+       generic @870.64,313,42.45,19
+        text @879.64,316,24.45,13 t="Beta"
+       generic @921.09,313,39.8,19
+        text @930.09,316,21.8,13 t="Live"
+       generic @968.89,313,43.57,19
+        text @977.89,316,25.57,13 t="Slow"
+       generic @821,340,39.68,19
+        text @830,343,21.68,13 t="99+"
+      generic @821,371,236,16
+       image @821,375,8,8 lb="Online"
+       text @837,371,151.68,16 t="Dot with a name for tools"
+    generic @232,442,270,250
+     heading @249,459,236,18 t="Avatar"
+     generic @249,489,236,40
+      image #avatar-ada @249,493,32,32 lb="Ada Lovelace"
+       generic @249,493,32,32
+        text @257.13,501.5,15.75,15 t="AL"
+      image #avatar-grace @293,493,32,32 lb="Grace Hopper, Online"
+       generic @293,493,32,32
+        text @299.74,501.5,18.51,15 t="GH"
+       generic @315,515,12,12
+        generic @317,517,8,8
+      image #avatar-linus @337,489,40,40 lb="Linus"
+       generic @337,489,40,40
+        text @352.68,500,8.65,18 t="L"
+      image #avatar-margaret @389,497,24,24 lb="Margaret Hamilton"
+       generic @389,497,24,24
+        text @391.79,502.5,18.42,13 t="MH"
+    generic @518,442,270,250
+     heading @535,459,236,18 t="Toast"
+     generic @535,489,236,104
+      generic @535,489,236,80
+       button #toast-saved @535,489,71.88,36 lb="Saved" tab
+        text @552,499,37.88,16 t="Saved"
+       button #toast-info @614.88,489,57.68,36 lb="Info" tab
+        text @631.88,499,23.68,16 t="Info"
+       button #toast-warn @680.56,489,85.3,36 lb="Warning" tab
+        text @697.56,499,51.3,16 t="Warning"
+       button #toast-error @535,533,64.86,36 lb="Error" tab
+        text @552,543,30.86,16 t="Error"
+       button #toast-many @607.86,533,59.2,36 lb="Five" tab
+        text @624.86,543,25.2,16 t="Five"
+       button #toast-clear @675.06,533,66.66,36 lb="Clear" tab
+        text @692.06,543,32.66,16 t="Clear"
+      text #toast-readout @535,577,236,16 t="0 waiting, 0 shown, 0 undone"
+    generic @804,442,270,250
+     heading @821,459,236,18 t="Empty state"
+     group #empty @821,489,236,186 lb="No results"
+      generic @919,505,40,40
+       image @930,516,18,18 deco
+      text @902.63,553,72.75,18 t="No results"
+      text @839.21,579,199.57,32 t="Nothing matches this search. Try a shorter word, or clear the filter."
+      button #empty:action @893.43,623,91.15,32 lb="Clear filter" tab
+       text @906.43,631,65.15,16 t="Clear filter"
+   text #banner-readout @232,708,848,16 t="Last: Filter cleared"
+   generic @232,740,848,16
  group #toasts @1084,984,0,0 lb="Notifications"

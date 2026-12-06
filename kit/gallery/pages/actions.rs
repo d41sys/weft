@@ -110,6 +110,7 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
         );
 
     let loading = col()
+        .align(weft::Align::Start)
         .gap(t.spacing.s3)
         .child(
             row()
@@ -206,7 +207,7 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
         t,
         "menu-readout",
         format!(
-            "{} · lines {} · wrap {}",
+            "{}, lines {}, wrap {}",
             if s.acted.is_empty() {
                 "Nothing yet"
             } else {
@@ -405,7 +406,7 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(specimen(t, "Popover", popover))
                 .child(specimen(t, "Split button", split_btn))
                 .child(specimen(t, "Grouped select", selecting))
-                .child(specimen(t, "Tabs: close, pin, overflow", tabs).w(556.0))
+                .child(specimen(t, "Tabs: close, pin, overflow", tabs).w(512.0))
                 .child(specimen(t, "Page", page).w(556.0)),
         )
         .child(weft::el().h(16.0).shrink(0.0))

@@ -162,7 +162,7 @@ impl Avatar {
                 .center()
                 .child(
                     text(self.initials)
-                        .font_size((s * 0.38).max(9.0))
+                        .font_size((s * 0.38).max(11.0))
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, tone)),
                 ),

@@ -3,394 +3,415 @@ generic @0,0,1100,900
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
-  generic @21,79,182,0.66
-  generic @21,85.66,182,574.67 sc=0,0,0,291.33
-   listitem #nav-actions @21,85.66,182,26 lb="Buttons and menus" tab
-    text @33,90.66,117.03,16 t="Buttons and menus"
-   listitem #nav-controls @21,113.66,182,26 lb="Form controls" tab
-    text @33,118.66,83.97,16 t="Form controls"
-   listitem #nav-inputs @21,141.66,182,26 lb="Pickers and inputs" tab
-    text @33,146.66,110.94,16 t="Pickers and inputs"
-   listitem #nav-display @21,169.66,182,26 lb="Display" tab
-    text @33,174.66,44.13,16 t="Display"
-   listitem #nav-feedback @21,197.66,182,26 lb="Feedback" tab
-    text @33,202.66,59.16,16 t="Feedback"
-   listitem #nav-shell @21,225.66,182,26 lb="Containers and shell" tab
-    text @33,230.66,123.31,16 t="Containers and shell"
-   listitem #nav-studio @21,253.66,182,26 lb="Charts and code" tab
-    text @33,258.66,99.89,16 t="Charts and code"
-   listitem #nav-blocks @21,281.66,182,26 lb="Blocks and patterns" tab
-    text @33,286.66,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,309.66,182,26 lb="Rune & icons" tab
-    text @33,314.66,79.29,16 t="Rune & icons"
-   listitem #nav-workspace @21,337.66,182,26 lb="Workspace & viz" tab
-    text @33,342.66,100.68,16 t="Workspace & viz"
-   listitem #nav-pro @21,365.66,182,26 lb="Editor & pro" tab
-    text @33,370.66,72.22,16 t="Editor & pro"
-   listitem #nav-patterns @21,393.66,182,26 lb="Patterns & ops" tab
-    text @33,398.66,89.34,16 t="Patterns & ops"
-   listitem #nav-systems @21,421.66,182,26 lb="Systems & studio" tab
-    text @33,426.66,105.33,16 t="Systems & studio"
-   listitem #nav-devtools @21,449.66,182,26 lb="DevTools & data" tab
-    text @33,454.66,97.86,16 t="DevTools & data"
-   listitem #nav-creative @21,477.66,182,26 lb="Creative studio" tab
-    text @33,482.66,91.26,16 t="Creative studio"
-   listitem #nav-ai @21,505.66,182,26 lb="AI & spatial" tab
-    text @33,510.66,68.19,16 t="AI & spatial"
-   listitem #nav-dataviz @21,533.66,182,26 lb="DataViz & analytics" tab
-    text @33,538.66,116.26,16 t="DataViz & analytics"
-   listitem #nav-enterprise @21,561.66,182,26 lb="Enterprise & audio" tab
-    text @33,566.66,111.62,16 t="Enterprise & audio"
-   listitem #nav-app_patterns @21,589.66,182,26 lb="App patterns" tab
-    text @33,594.66,78.72,16 t="App patterns"
-   listitem #nav-desktop_pro @21,617.66,182,26 lb="Desktop Pro" tab
-    text @33,622.66,74.5,16 t="Desktop Pro"
-   listitem #nav-templates @21,645.66,182,26 lb="Pages & heroes" tab
-    text @33,650.66,94.57,16 t="Pages & heroes"
-   listitem #nav-showcase_blocks @21,673.66,182,26 lb="Showcase & CTA" tab
-    text @33,678.66,104.3,16 t="Showcase & CTA"
-   listitem #nav-kinetic @21,701.66,182,26 lb="Kinetic & Agents" tab
-    text @33,706.66,100.05,16 t="Kinetic & Agents"
-   listitem #nav-shaders @21,729.66,182,26 lb="Shaders" tab
-    text @33,734.66,49.61,16 t="Shaders"
-   listitem #nav-beui @21,757.66,182,26 lb="Tactile & beUI" tab
-    text @33,762.66,84.1,16 t="Tactile & beUI"
-   listitem #nav-agent_studio @21,785.66,182,26 lb="Agent Review & GenUI" tab
-    text @33,790.66,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,813.66,182,26 lb="Oversight & 60fps" tab
-    text @33,818.66,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,841.66,182,26 lb="Ingot Systems" tab
-    text @33,846.66,86.12,16 t="Ingot Systems"
-   listitem #nav-chat @21,869.66,182,26 lb="Chat" tab
-    text @33,874.66,28.55,16 t="Chat"
-   listitem #nav-media @21,897.66,182,26 lb="Video and sound" tab
-    text @33,902.66,101.62,16 t="Video and sound"
-   listitem #nav-data @21,925.66,182,26 lb="Data" tab
-    text @33,930.66,28.21,16 t="Data"
-  generic @21,666.34,182,0.66
-  generic @21,673,182,206
-   generic @25,677,174,45
-    text @25,677,174,13 t="Design"
-    radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic #gallery-design:glide @27,696,170,24
-      generic #gallery-design:pre @27,696,0,24
-      generic #gallery-design:pill @27,696,58,24
-      generic #gallery-design:post @85,696,112,24
-     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
-      text @43.67,701.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
-      text @97.04,701.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
-      text @149.94,701.5,37.46,13 t="Classic"
-   generic @25,730,174,45
-    text @25,730,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic #gallery-scheme:glide @27,749,170,24
-      generic #gallery-scheme:pre @27,749,84,24
-      generic #gallery-scheme:pill @111,749,86,24
-      generic #gallery-scheme:post @197,749,0,24
-     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck=false tab
-      text @56.27,754.5,26.46,13 t="Light"
-     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck tab
-      text @141.92,754.5,25.15,13 t="Dark"
-   generic @25,783,174,39
-    text @25,783,174,13 t="Accent"
-    group #gallery-accent @25,800,174,22 lb="Accent color"
-     radio #gallery-accent:native @25,800,22,22 lb="Default accent" ck tab
-      generic @28,803,16,16
-     radio #gallery-accent:cyan @55,800,22,22 lb="Tern Cyan" ck=false tab
-      generic @58,803,16,16
-     radio #gallery-accent:cobalt @85,800,22,22 lb="Cobalt" ck=false tab
-      generic @88,803,16,16
-     radio #gallery-accent:emerald @115,800,22,22 lb="Emerald" ck=false tab
-      generic @118,803,16,16
-     radio #gallery-accent:amber @145,800,22,22 lb="Amber" ck=false tab
-      generic @148,803,16,16
-     radio #gallery-accent:rose @175,800,22,22 lb="Rose" ck=false tab
-      generic @178,803,16,16
-   generic @25,830,174,45
-    text @25,830,174,13 t="Corners"
-    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic #gallery-corners:glide @27,849,170,24
-      generic #gallery-corners:pre @27,849,112,24
-      generic #gallery-corners:pill @139,849,58,24
-      generic #gallery-corners:post @197,849,0,24
-     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
-      text @39.89,854.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
-      text @101.13,854.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
-      text @151.56,854.5,34.21,13 t="Round"
+  generic @21,81,182,0.64
+  generic @21,89.64,182,556.71 sc=0,65.29,0,309.29
+   listitem #nav-actions @21,24.36,182,26 lb="Buttons and menus" tab
+    text @33,29.36,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,52.36,182,26 lb="Form controls" tab
+    text @33,57.36,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,80.36,182,26 lb="Pickers and inputs" tab
+    text @33,85.36,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,108.36,182,26 lb="Display" tab
+    text @33,113.36,44.13,16 t="Display"
+   listitem #nav-feedback @21,136.36,182,26 lb="Feedback" tab
+    text @33,141.36,59.16,16 t="Feedback"
+   listitem #nav-shell @21,164.36,182,26 lb="Containers and shell" tab
+    text @33,169.36,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,192.36,182,26 lb="Charts and code" tab
+    text @33,197.36,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,220.36,182,26 lb="Blocks and patterns" tab
+    text @33,225.36,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,248.36,182,26 lb="Rune & icons" tab
+    text @33,253.36,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,276.36,182,26 lb="Workspace & viz" tab
+    text @33,281.36,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,304.36,182,26 lb="Editor & pro" tab
+    text @33,309.36,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,332.36,182,26 lb="Patterns & ops" tab
+    text @33,337.36,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,360.36,182,26 lb="Systems & studio" tab
+    text @33,365.36,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,388.36,182,26 lb="DevTools & data" tab
+    text @33,393.36,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,416.36,182,26 lb="Creative studio" tab
+    text @33,421.36,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,444.36,182,26 lb="AI & spatial" tab
+    text @33,449.36,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,472.36,182,26 lb="DataViz & analytics" tab
+    text @33,477.36,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,500.36,182,26 lb="Enterprise & audio" tab
+    text @33,505.36,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,528.36,182,26 lb="App patterns" tab
+    text @33,533.36,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,556.36,182,26 lb="Desktop Pro" tab
+    text @33,561.36,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,584.36,182,26 lb="Pages & heroes" tab
+    text @33,589.36,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,612.36,182,26 lb="Showcase & CTA" tab
+    text @33,617.36,104.3,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,640.36,182,26 lb="Kinetic & Agents" tab
+    text @33,645.36,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,668.36,182,26 lb="Shaders" tab
+    text @33,673.36,49.61,16 t="Shaders"
+   listitem #nav-beui @21,696.36,182,26 lb="Tactile & beUI" tab
+    text @33,701.36,84.1,16 t="Tactile & beUI"
+   listitem #nav-agent_studio @21,724.36,182,26 lb="Agent Review & GenUI" tab
+    text @33,729.36,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-oversight @21,752.36,182,26 lb="Oversight & 60fps" tab
+    text @33,757.36,110.56,16 t="Oversight & 60fps"
+   listitem #nav-ingot @21,780.36,182,26 lb="Ingot Systems" tab
+    text @33,785.36,86.12,16 t="Ingot Systems"
+   listitem #nav-chat @21,808.36,182,26 lb="Chat" tab
+    text @33,813.36,28.55,16 t="Chat"
+   listitem #nav-media @21,836.36,182,26 lb="Video and sound" tab
+    text @33,841.36,101.62,16 t="Video and sound"
+   listitem #nav-data @21,864.36,182,26 lb="Data" tab
+    text @33,869.36,28.21,16 t="Data"
+  generic @21,654.36,182,0.64
+  generic @21,663,182,216
+   generic @25,669,174,45
+    text @25,669,174,13 t="Design"
+    radiogroup #gallery-design @25,686,174,28 lb="Design style"
+     generic #gallery-design:glide @27,688,170,24
+      generic #gallery-design:pre @27,688,0,24
+      generic #gallery-design:pill @27,688,58,24
+      generic #gallery-design:post @85,688,112,24
+     radio #gallery-design:0 @27,688,56.67,24 lb="Zinc" ck tab
+      text @43.67,693.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,688,56.67,24 lb="Penta" ck=false tab
+      text @97.04,693.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,688,56.67,24 lb="Classic" ck=false tab
+      text @149.94,693.5,37.46,13 t="Classic"
+   generic @25,724,174,45
+    text @25,724,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,741,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,743,170,24
+      generic #gallery-scheme:pre @27,743,84,24
+      generic #gallery-scheme:pill @111,743,86,24
+      generic #gallery-scheme:post @197,743,0,24
+     radio #gallery-scheme:0 @27,743,85,24 lb="Light" ck=false tab
+      text @56.27,748.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,743,85,24 lb="Dark" ck tab
+      text @141.92,748.5,25.15,13 t="Dark"
+   generic @25,779,174,39
+    text @25,779,174,13 t="Accent"
+    group #gallery-accent @25,796,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,796,22,22 lb="Default accent" ck tab
+      generic @28,799,16,16
+     radio #gallery-accent:cyan @55,796,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,799,16,16
+     radio #gallery-accent:cobalt @85,796,22,22 lb="Cobalt" ck=false tab
+      generic @88,799,16,16
+     radio #gallery-accent:emerald @115,796,22,22 lb="Emerald" ck=false tab
+      generic @118,799,16,16
+     radio #gallery-accent:amber @145,796,22,22 lb="Amber" ck=false tab
+      generic @148,799,16,16
+     radio #gallery-accent:rose @175,796,22,22 lb="Rose" ck=false tab
+      generic @178,799,16,16
+   generic @25,828,174,45
+    text @25,828,174,13 t="Corners"
+    radiogroup #gallery-corners @25,845,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,847,170,24
+      generic #gallery-corners:pre @27,847,112,24
+      generic #gallery-corners:pill @139,847,58,24
+      generic #gallery-corners:post @197,847,0,24
+     radio #gallery-corners:0 @27,847,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,852.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,847,56.67,24 lb="Soft" ck=false tab
+      text @101.13,852.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
+      text @151.56,852.5,34.21,13 t="Round"
  generic #page-showcase_blocks @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Showcase & CTA"
    text @232,54,848,32 t="Curated conversion & editorial blocks: CtaBanner, LogoCloud, SplitShowcase, ResourceDirectory, SlideDeckPreview, TestimonialGrid, FaqAccordion, and FooterBlock."
-  generic @232,102,848,778 sc=0,0,0,1186
-   generic @232,102,848,176
+  generic @232,102,848,778 sc=0,0,0,1172
+   generic @232,102,848,163
     generic @232,102,848,33
-     heading @232,102,848,18 t="CtaBanner — Split Conversion & Waitlist (cta.gallery)"
+     heading @232,102,848,18 t="CtaBanner: Split Conversion & Waitlist (cta.gallery)"
      text @232,122,848,13 t="High-contrast conversion block with trust checkmarks, inline email capture, and primary CTA."
-    region #sc-cta-split @232,143,848,135 lb="Call to action"
-     generic @251,162,472.57,97
-      generic @251,162,82.49,20
-       text @259,166,66.49,12 t="SHIP FASTER"
+    region #sc-cta-split @232,143,848,122 lb="Call to action"
+     generic @251,162,490.57,84
+      generic @251,162,92.61,20
+       text @259,165.5,76.61,13 t="Release ready"
       text @251,188,282.45,20 t="Ready to build native 120 Hz apps?"
-      text @251,214,410.39,26 t="Drop 170+ accessible components and full-page blocks straight into your Rust workspace."
-      generic @251,246,331.22,13
-       generic @251,246,106.53,13
-        image @251,247,11,11 deco
-        text @266,246,91.53,13 t="Zero unsafe code"
-       generic @367.53,246,81.55,13
-        image @367.53,247,11,11 deco
-        text @382.53,246,66.55,13 t="MIT licensed"
-       generic @459.08,246,123.14,13
-        image @459.08,247,11,11 deco
-        text @474.08,246,108.14,13 t="macOS · Linux · Web"
-     generic @739.57,193.5,321.43,34
-      generic @739.57,193.5,202,34
-       textbox #sc-cta-split:email @750.57,203,180,15 v="" ph="work@studio.dev" tab sc=0,0,0,0 end
-      generic @949.57,193.5,111.43,34
-       button #sc-cta-split:pri @949.57,193.5,111.43,34 lb="Join waitlist" tab
-        text @963.57,204,65.43,13 t="Join waitlist"
-        image @1035,204.5,12,12 deco
-   region #sc-logos @232,294,848,91 lb="Customer logos"
-    text @509.45,309,293.1,13 t="INSPIRED BY & BUILT FOR MODERN DESIGN SYSTEMS"
-    generic @247,332,818,38
-     generic @247,332,157.2,38
-      image @291.34,344,14,14 deco
-      text @312.34,344.5,47.52,13 t="Modulify"
-     generic @412.2,332,157.2,38
-      image @456.53,344,14,14 deco
-      text @477.53,344.5,47.53,13 t="Motionin"
-     generic @577.4,332,157.2,38
-      image @622.46,344,14,14 deco
-      text @643.46,344.5,46.08,13 t="Shotreel"
-     generic @742.6,332,157.2,38
-      image @794.82,344,14,14 deco
-      text @815.82,344.5,31.77,13 t="Godly"
-     generic @907.8,332,157.2,38
-      image @947.01,344,14,14 deco
-      text @968.01,344.5,57.79,13 t="Landdding"
-   generic @232,401,848,272
-    generic @232,401,848,33
-     heading @232,401,848,18 t="SplitShowcase (wonderlist.design / shotreel.app / godly.website)"
-     text @232,421,848,13 t="Selectable feature tour steps driving a live framed desktop device preview."
-    region #sc-tour @232,442,848,231 lb="Split feature showcase"
-     generic @247,457,356.44,201
-      tab #sc-tour:step:0 @247,457,356.44,63 lb="Design Tokens" tab
-       generic @258,468,22,22
-        text @265.75,473,6.49,12 t="1"
-       generic @290,468,302.44,41
-        text @290,468,302.44,13 t="Design Tokens"
-        text @290,483,302.44,26 t="Switch Zinc, Penta, Classic, accents, and corner radii in one frame."
-      tab #sc-tour:step:1 @247,526,356.44,63 lb="Spring Physics" tab
-       generic @258,537,22,22
-        text @265.75,542,6.49,12 t="2"
-       generic @290,537,302.44,41
-        text @290,537,302.44,13 t="Spring Physics"
-        text @290,552,302.44,26 t="Interruptible critically-damped springs at 120 Hz Metal pacing."
-      tab #sc-tour:step:2 @247,595,356.44,63 lb="Composed Blocks" tab
-       generic @258,606,22,22
-        text @265.75,611,6.49,12 t="3"
-       generic @290,606,302.44,41
-        text @290,606,302.44,13 t="Composed Blocks"
-        text @290,621,302.44,26 t="Combine charts, AI CoT, auth, dashboards, and CTA sections effortlessly."
-     generic @617.44,463,447.56,189
-      generic @618.44,464,445.56,30
-       generic @628.44,475,8,8
-       generic @642.44,475,8,8
-       generic @656.44,475,8,8
-       text @670.44,473,383.56,12 t="motion-studio.weft"
-      generic @618.44,494,445.56,1
-      generic @618.44,495,445.56,156
-       generic @787.42,534,107.6,26
-        text @800.42,539.5,81.6,15 t="2.39 ms p99"
-       generic @736.22,570,210,42
-        generic @736.22,570,85.33,42
-        generic @827.56,570,118.67,42
-   generic @232,689,848,216
-    generic @232,689,848,33
-     heading @232,689,848,18 t="ResourceDirectory (designbookmark.com / neaticons.com / theinternetdesigns.com)"
-     text @232,709,848,13 t="Filterable curated resource directory with instant category chips and bookmark toggles."
-    region #sc-dir @232,730,848,175 lb="Resource directory"
-     generic @247,745,818,26
-      tab #sc-dir:cat:All @247,745,35.75,26 lb="All" tab
-       text @258,751.5,13.75,13 t="All"
-      tab #sc-dir:cat:Icons @288.75,745,50.88,26 lb="Icons" tab
-       text @299.75,751.5,28.88,13 t="Icons"
-      tab #sc-dir:cat:Motion @345.62,745,59.03,26 lb="Motion" tab
-       text @356.62,751.5,37.03,13 t="Motion"
-      tab #sc-dir:cat:Templates @410.66,745,77.33,26 lb="Templates" tab
-       text @421.66,751.5,55.33,13 t="Templates"
-      generic @493.98,758,503.82,0
-      text @1003.8,751.5,61.2,13 t="2 curated"
-     generic @247,783,818,107
-      generic @247,783,818,107
-       generic @247,783,276,107
-        generic @260,796,250,26
-         generic @260,796,26,26
-          image @266.5,802.5,13,13 deco
-         text @294,803,184,12 t="Motion"
-         button #sc-dir:save:d2 @486,797,24,24 lb="Save bookmark" tab
-          image @492,803,12,12 deco
-        text @260,830,250,13 t="Motionin Springs"
-        text @260,851,250,26 t="Interruptible critically-damped springs & slip transitions."
-       generic @531,783,276,107
-        generic @544,796,250,26
-         generic @544,796,26,26
-          image @550.5,802.5,13,13 deco
-         text @578,803,184,12 t="Motion"
-         button #sc-dir:save:d4 @770,797,24,24 lb="Save bookmark" tab
-          image @776,803,12,12 deco
-        text @544,830,250,13 t="Scrolltide Stories"
-        text @544,851,250,26 t="Scroll-linked storytelling stages and device mockups."
-       generic @815,783,250,107
-   generic @232,921,848,253
-    generic @232,921,848,33
-     heading @232,921,848,18 t="SlideDeckPreview (slidshift.com / shotreel.app)"
-     text @232,941,848,13 t="Global token-synced presentation storyboard with thumbnail rail and previous/next stage."
-    region #sc-deck @232,962,848,212 lb="Slide deck preview"
-     generic @247,977,136,138
-      tab #sc-deck:s:0 @247,977,136,42 lb="Weft Design System" tab
-       text @256,992,12.36,12 t="01"
-       text @275.36,985,98.64,26 t="Weft Design System"
-      tab #sc-deck:s:1 @247,1025,136,42 lb="Motion & Micro-Interactions" tab
-       text @256,1040,12.36,12 t="02"
-       text @275.36,1033,101.61,26 t="Motion & Micro-Interactions"
-      tab #sc-deck:s:2 @247,1073,136,42 lb="Ship Full Desktop Apps" tab
-       text @256,1088,12.36,12 t="03"
-       text @275.36,1081,98.64,26 t="Ship Full Desktop Apps"
-     generic @395,977,670,182
-      generic @395,977,670,148
-       generic @683.83,1015.5,92.34,20
-        text @691.83,1020,76.34,11 t="SLIDE 02 / 03"
-       text @603.11,1043.5,253.78,22 t="Motion & Micro-Interactions"
-       text @559.63,1073.5,340.73,13 t="Sub-150 ms spring transitions with reduced-motion accessibility."
-      generic @395,1133,670,26
-       text @395,1139.5,606,13 t="16:9 · Global design tokens synced"
-       button #sc-deck:prev @1007,1133,26,26 lb="Previous slide" tab
-        image @1014,1140,12,12 deco
-       button #sc-deck:next @1039,1133,26,26 lb="Next slide" tab
-        image @1046,1140,12,12 deco
-   region #sc-test @232,1190,848,188 lb="Testimonials"
-    generic @247,1205,818,16
-     text @247,1205,668.4,16 t="Loved by product & systems teams"
-     text @915.4,1206.5,149.6,13 t="4.9 / 5.0 · 240+ teams"
-    generic @247,1233,818,130
-     generic @247,1233,266,130
-      text @262,1248,236,15 t="★★★★★"
-      text @262,1273,236,39 t="\"Replaced our Electron shell in two weeks. Scroll latency dropped from 18 ms to 2.3 ms.\""
-      generic @262,1322,236,26
-       generic @262,1322,26,26
-        text @268.41,1329,13.19,12 t="EP"
-       generic @296,1322,156.98,26
-        text @296,1322,156.98,13 t="Elena Park"
-        text @296,1336,156.98,12 t="Staff Engineer, Linear-style IDE"
-     generic @523,1233,266,130
-      text @538,1248,236,15 t="★★★★★"
-      text @538,1273,236,39 t="\"The Zinc tokens, Solar icons, and 4-way symmetric padding look hand-crafted out of the box.\""
-      generic @538,1322,236,26
-       generic @538,1322,26,26
-        text @542.74,1329,16.51,12 t="MV"
-       generic @572,1322,107.9,26
-        text @572,1322,107.9,13 t="Marcus Vance"
-        text @572,1336,107.9,12 t="Design Systems Lead"
-     generic @799,1233,266,130
-      text @814,1248,236,15 t="★★★★★"
-      text @814,1273,236,39 t="\"Having composed Auth, Dashboard, AI Workspace, and CTA blocks saved us months.\""
-      generic @814,1322,236,26
-       generic @814,1322,26,26
-        text @820.21,1329,13.59,12 t="ST"
-       generic @848,1322,101.11,26
-        text @848,1322,101.11,13 t="Sora Takahashi"
-        text @848,1336,101.11,12 t="Founder, Studio Lab"
-   generic @232,1394,848,196
-    generic @232,1394,848,33
-     heading @232,1394,848,18 t="FaqAccordion (landdding.com / wedoflow.com / modulify.ai)"
-     text @232,1414,848,13 t="Smooth spring-animated Q&A section with rotating chevron indicators."
-    region #sc-faq @232,1435,848,155 lb="Frequently asked questions"
-     generic @233,1436,846,42
-      button #sc-faq:q:native @233,1436,846,42 lb="Is weft-kit a native Rust UI framework or a webview wrapper?" tab
-       text @247,1450.5,788,13 t="Is weft-kit a native Rust UI framework or a webview wrapper?"
-       generic @1045,1447,20,20
-        image @1048.5,1450.5,13,13 deco
-     generic @233,1478,846,1
-     generic @233,1479,846,67
-      button #sc-faq:q:themes @233,1479,846,42 lb="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?" tab
-       text @247,1493.5,788,13 t="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?"
-       generic @1045,1490,20,20
-        image @1048.5,1493.5,13,13 deco
-      generic @233,1521,846,25
-       text @247,1521,818,13 t="Yes. Every color, border, radius, typography step, and motion curve is read live from Cx::theme() so dark/light and accent changes propagate immediately."
-     generic @233,1546,846,1
-     generic @233,1547,846,42
-      button #sc-faq:q:a11y @233,1547,846,42 lb="Are keyboard navigation and screen readers built in?" tab
-       text @247,1561.5,788,13 t="Are keyboard navigation and screen readers built in?"
-       generic @1045,1558,20,20
-        image @1048.5,1561.5,13,13 deco
-   region #sc-cta-center @232,1606,848,188 lb="Call to action"
-    generic @610.88,1629,90.24,20
-     text @618.88,1633,74.24,12 t="OPEN SOURCE"
-    text @460.85,1659,390.29,22 t="Start shipping native Rust interfaces today."
-    text @439.4,1691,433.2,13 t="Explore all 25 gallery pages, test live themes, and compose your own desktop app."
-    generic @539.28,1714,233.45,34
-     button #sc-cta-center:pri @539.28,1714,132.91,34 lb="Get started free" tab
-      text @553.28,1724.5,86.91,13 t="Get started free"
-      image @646.18,1725,12,12 deco
-     button #sc-cta-center:sec @680.18,1714,92.54,34 lb="View GitHub" tab
-      text @693.18,1724.5,66.54,13 t="View GitHub"
-    generic @501.84,1758,308.33,13
-     generic @501.84,1758,102.58,13
-      image @501.84,1759,11,11 deco
-      text @516.84,1758,87.58,13 t="No runtime bloat"
-     generic @614.42,1758,108.33,13
-      image @614.42,1759,11,11 deco
-      text @629.42,1758,93.33,13 t="170+ components"
-     generic @732.75,1758,77.42,13
-      image @732.75,1759,11,11 deco
-      text @747.75,1758,62.42,13 t="Zero unsafe"
-   region #sc-footer @232,1810,848,192 lb="Footer"
-    generic @249,1827,814,113
-     generic @249,1827,243.73,50
-      text @249,1827,243.73,18 t="Weft Studio"
-      text @249,1851,243.73,26 t="Pure-Rust 120 Hz native UI engine and component kit."
-     generic @508.73,1827,174.09,113
-      text @508.73,1827,174.09,13 t="Product"
-      link #sc-footer:l:Components @508.73,1845,174.09,20 lb="Components" tab
-       text @508.73,1848.5,66.57,13 t="Components"
-      link #sc-footer:l:Templates @508.73,1870,174.09,20 lb="Templates" tab
-       text @508.73,1873.5,53.86,13 t="Templates"
-      link #sc-footer:l:Themes @508.73,1895,174.09,20 lb="Themes" tab
-       text @508.73,1898.5,41.73,13 t="Themes"
-      link #sc-footer:l:Changelog @508.73,1920,174.09,20 lb="Changelog" tab
-       text @508.73,1923.5,56.39,13 t="Changelog"
-     generic @698.82,1827,174.09,113
-      text @698.82,1827,174.09,13 t="Resources"
-      link #sc-footer:l:Documentation @698.82,1845,174.09,20 lb="Documentation" tab
-       text @698.82,1848.5,79.87,13 t="Documentation"
-      link #sc-footer:l:Icons @698.82,1870,174.09,20 lb="Icons" tab
-       text @698.82,1873.5,28.1,13 t="Icons"
-      link #sc-footer:l:Benchmarks @698.82,1895,174.09,20 lb="Benchmarks" tab
-       text @698.82,1898.5,64.55,13 t="Benchmarks"
-      link #sc-footer:l:GitHub @698.82,1920,174.09,20 lb="GitHub" tab
-       text @698.82,1923.5,36.65,13 t="GitHub"
-     generic @888.91,1827,174.09,113
-      text @888.91,1827,174.09,13 t="Community"
-      link #sc-footer:l:Showcase @888.91,1845,174.09,20 lb="Showcase" tab
-       text @888.91,1848.5,52.85,13 t="Showcase"
-      link #sc-footer:l:Discord @888.91,1870,174.09,20 lb="Discord" tab
-       text @888.91,1873.5,40.36,13 t="Discord"
-      link #sc-footer:l:Sponsors @888.91,1895,174.09,20 lb="Sponsors" tab
-       text @888.91,1898.5,49.25,13 t="Sponsors"
-      link #sc-footer:l:License @888.91,1920,174.09,20 lb="License" tab
-       text @888.91,1923.5,40.32,13 t="License"
-    generic @249,1954,814,1
-    generic @249,1969,814,16
-     text @249,1970.5,651.85,13 t="© 2026 Weft Studio · MIT License"
-     status @900.85,1969,162.15,16 lb="All systems operational"
-      generic @900.85,1970,14,14
-       generic @903.85,1973,8,8
-      text @918.85,1969,144.15,16 t="All systems operational"
-   text #sc-note @232,2018,848,16 t="FAQ toggled: themes"
-   generic @232,2050,848,16
+      text @251,214,473.19,13 t="Drop 170+ accessible components and full-page blocks straight into your Rust workspace."
+      generic @251,233,324.91,13
+       generic @251,233,106.53,13
+        image @251,234,11,11 deco
+        text @266,233,91.53,13 t="Zero unsafe code"
+       generic @367.53,233,81.55,13
+        image @367.53,234,11,11 deco
+        text @382.53,233,66.55,13 t="MIT licensed"
+       generic @459.08,233,116.83,13
+        image @459.08,234,11,11 deco
+        text @474.08,233,101.83,13 t="macOS, Linux, Web"
+     generic @757.57,187,303.43,34
+      generic @757.57,187,202,34
+       textbox #sc-cta-split:email @768.57,196.5,180,15 v="" ph="work@studio.dev" tab sc=0,0,0,0 end
+      generic @967.57,187,93.43,34
+       button #sc-cta-split:pri @967.57,187,93.43,34 lb="Join waitlist" tab
+        text @981.57,197.5,65.43,13 t="Join waitlist"
+   region #sc-logos @232,281,848,91 lb="Customer logos"
+    text @537.27,296,237.45,13 t="Designed for native desktop design systems"
+    generic @247,319,818,38
+     generic @247,319,157.2,38
+      image @291.34,331,14,14 deco
+      text @312.34,331.5,47.52,13 t="Modulify"
+     generic @412.2,319,157.2,38
+      image @456.53,331,14,14 deco
+      text @477.53,331.5,47.53,13 t="Motionin"
+     generic @577.4,319,157.2,38
+      image @622.46,331,14,14 deco
+      text @643.46,331.5,46.08,13 t="Shotreel"
+     generic @742.6,319,157.2,38
+      image @794.82,331,14,14 deco
+      text @815.82,331.5,31.77,13 t="Godly"
+     generic @907.8,319,157.2,38
+      image @947.01,331,14,14 deco
+      text @968.01,331.5,57.79,13 t="Landdding"
+   generic @232,388,848,272
+    generic @232,388,848,33
+     heading @232,388,848,18 t="SplitShowcase (wonderlist.design / shotreel.app / godly.website)"
+     text @232,408,848,13 t="Selectable feature tour steps driving a live frameless native token preview."
+    region #sc-tour @232,429,848,231 lb="Split feature showcase"
+     generic @247,444,344,201
+      tab #sc-tour:step:0 @247,444,344,63 lb="Design Tokens" tab
+       generic @258,455,22,22
+        text @265.6,459.5,6.8,13 t="1"
+       generic @290,455,290,41
+        text @290,455,290,13 t="Design Tokens"
+        text @290,470,290,26 t="Switch Zinc, Penta, Classic, accents, and corner radii in one frame."
+      tab #sc-tour:step:1 @247,513,344,63 lb="Spring Physics" tab
+       generic @258,524,22,22
+        text @265.6,528.5,6.8,13 t="2"
+       generic @290,524,290,41
+        text @290,524,290,13 t="Spring Physics"
+        text @290,539,290,26 t="Interruptible critically-damped springs at 120 Hz Metal pacing."
+      tab #sc-tour:step:2 @247,582,344,63 lb="Composed Blocks" tab
+       generic @258,593,22,22
+        text @265.6,597.5,6.8,13 t="3"
+       generic @290,593,290,41
+        text @290,593,290,13 t="Composed Blocks"
+        text @290,608,290,26 t="Combine charts, AI CoT, auth, dashboards, and CTA sections in one pass."
+     generic @605,445,460,199
+      generic @620,460,430,22
+       image @620,464,14,14 deco
+       text @642,464.5,307.2,13 t="motion-studio.weft"
+       generic @957.2,460,92.8,22
+        text @966.2,464.5,74.8,13 t="2.39 ms p99"
+      generic @620,494,430,75
+       generic @631,505,408,13
+        text @631,505,367,13 t="Spring Physics"
+        generic @998,506,41,11
+         generic @998,506,11,11
+         generic @1013,506,11,11
+         generic @1028,506,11,11
+       image @631,524,408,34 deco trim_end=1 trim_start=0
+      generic @620,581,430,48
+       generic @620,581,211,48
+        text @631,590,189,13 t="Frame p99"
+        text @631,605,189,15 t="2.39 ms"
+       generic @839,581,211,48
+        text @850,590,189,13 t="Cadence"
+        text @850,605,189,15 t="120 Hz"
+   generic @232,676,848,216
+    generic @232,676,848,33
+     heading @232,676,848,18 t="ResourceDirectory (designbookmark.com / neaticons.com / theinternetdesigns.com)"
+     text @232,696,848,13 t="Filterable curated resource directory with instant category chips and bookmark toggles."
+    region #sc-dir @232,717,848,175 lb="Resource directory"
+     generic @247,732,818,26
+      tab #sc-dir:cat:All @247,732,35.75,26 lb="All" tab
+       text @258,738.5,13.75,13 t="All"
+      tab #sc-dir:cat:Icons @288.75,732,50.88,26 lb="Icons" tab
+       text @299.75,738.5,28.88,13 t="Icons"
+      tab #sc-dir:cat:Motion @345.62,732,59.03,26 lb="Motion" tab
+       text @356.62,738.5,37.03,13 t="Motion"
+      tab #sc-dir:cat:Templates @410.66,732,77.33,26 lb="Templates" tab
+       text @421.66,738.5,55.33,13 t="Templates"
+      generic @493.98,745,503.82,0
+      text @1003.8,738.5,61.2,13 t="2 curated"
+     generic @247,770,818,107
+      generic @247,770,818,107
+       generic @247,770,276,107
+        generic @260,783,250,26
+         generic @260,783,26,26
+          image @266.5,789.5,13,13 deco
+         text @294,789.5,184,13 t="Motion"
+         button #sc-dir:save:d2 @486,784,24,24 lb="Save bookmark" tab
+          image @492,790,12,12 deco
+        text @260,817,250,13 t="Motionin Springs"
+        text @260,838,250,26 t="Interruptible critically-damped springs & slip transitions."
+       generic @531,770,276,107
+        generic @544,783,250,26
+         generic @544,783,26,26
+          image @550.5,789.5,13,13 deco
+         text @578,789.5,184,13 t="Motion"
+         button #sc-dir:save:d4 @770,784,24,24 lb="Save bookmark" tab
+          image @776,790,12,12 deco
+        text @544,817,250,13 t="Scrolltide Stories"
+        text @544,838,250,26 t="Scroll-linked storytelling stages and device mockups."
+       generic @815,770,250,107
+   generic @232,908,848,253
+    generic @232,908,848,33
+     heading @232,908,848,18 t="SlideDeckPreview (slidshift.com / shotreel.app)"
+     text @232,928,848,13 t="Global token-synced presentation storyboard with thumbnail rail and previous/next stage."
+    region #sc-deck @232,949,848,212 lb="Slide deck preview"
+     generic @247,964,136,138
+      tab #sc-deck:s:0 @247,964,136,42 lb="Weft Design System" tab
+       text @256,978.5,13.6,13 t="01"
+       text @276.6,972,97.4,26 t="Weft Design System"
+      tab #sc-deck:s:1 @247,1012,136,42 lb="Motion & Micro-Interactions" tab
+       text @256,1026.5,13.6,13 t="02"
+       text @276.6,1020,101.61,26 t="Motion & Micro-Interactions"
+      tab #sc-deck:s:2 @247,1060,136,42 lb="Ship Full Desktop Apps" tab
+       text @256,1074.5,13.6,13 t="03"
+       text @276.6,1068,97.4,26 t="Ship Full Desktop Apps"
+     generic @395,964,670,182
+      generic @395,964,670,148
+       generic @677.8,1002.5,104.4,20
+        text @685.8,1006,88.4,13 t="Slide 02 / 03"
+       text @603.11,1030.5,253.78,22 t="Motion & Micro-Interactions"
+       text @559.63,1060.5,340.73,13 t="Sub-150 ms spring transitions with reduced-motion accessibility."
+      generic @395,1120,670,26
+       text @395,1126.5,606,13 t="16:9 · Global design tokens synced"
+       button #sc-deck:prev @1007,1120,26,26 lb="Previous slide" tab
+        image @1014,1127,12,12 deco
+       button #sc-deck:next @1039,1120,26,26 lb="Next slide" tab
+        image @1046,1127,12,12 deco
+   region #sc-test @232,1177,848,187 lb="Testimonials"
+    generic @247,1192,818,16
+     text @247,1192,593.61,16 t="Loved by product & systems teams"
+     text @840.61,1193.5,224.39,13 t="Verified by desktop product teams"
+    generic @247,1220,818,129
+     generic @247,1220,266,129
+      generic @262,1235,236,13
+       image @262,1235,13,13 deco trim_end=1 trim_start=0
+       image @277,1235,13,13 deco trim_end=1 trim_start=0
+       image @292,1235,13,13 deco trim_end=1 trim_start=0
+       image @307,1235,13,13 deco trim_end=1 trim_start=0
+       image @322,1235,13,13 deco trim_end=1 trim_start=0
+      text @262,1258,236,39 t="\"Replaced our Electron shell in two weeks. Scroll latency dropped from 18 ms to 2.3 ms.\""
+      generic @262,1307,236,27
+       generic @262,1307.5,26,26
+        text @266.39,1314,17.23,13 t="NO"
+       generic @296,1307,144.82,27
+        text @296,1307,144.82,13 t="Nadia Okafor"
+        text @296,1321,144.82,13 t="Staff Engineer, Desktop IDE"
+     generic @523,1220,266,129
+      generic @538,1235,236,13
+       image @538,1235,13,13 deco trim_end=1 trim_start=0
+       image @553,1235,13,13 deco trim_end=1 trim_start=0
+       image @568,1235,13,13 deco trim_end=1 trim_start=0
+       image @583,1235,13,13 deco trim_end=1 trim_start=0
+       image @598,1235,13,13 deco trim_end=1 trim_start=0
+      text @538,1258,236,39 t="\"The Zinc tokens, Solar icons, and 4-way symmetric padding look hand-crafted out of the box.\""
+      generic @538,1307,236,27
+       generic @538,1307.5,26,26
+        text @543.55,1314,14.89,13 t="DL"
+       generic @572,1307,112.43,27
+        text @572,1307,112.43,13 t="David Lindholm"
+        text @572,1321,112.43,13 t="Design Systems Lead"
+     generic @799,1220,266,129
+      generic @814,1235,236,13
+       image @814,1235,13,13 deco trim_end=1 trim_start=0
+       image @829,1235,13,13 deco trim_end=1 trim_start=0
+       image @844,1235,13,13 deco trim_end=1 trim_start=0
+       image @859,1235,13,13 deco trim_end=1 trim_start=0
+       image @874,1235,13,13 deco trim_end=1 trim_start=0
+      text @814,1258,236,39 t="\"Having composed Auth, Dashboard, AI Workspace, and CTA blocks saved us months.\""
+      generic @814,1307,236,27
+       generic @814,1307.5,26,26
+        text @819.59,1314,14.82,13 t="ST"
+       generic @848,1307,105.31,27
+        text @848,1307,105.31,13 t="Sora Takahashi"
+        text @848,1321,105.31,13 t="Founder, Studio Lab"
+   generic @232,1380,848,196
+    generic @232,1380,848,33
+     heading @232,1380,848,18 t="FaqAccordion (landdding.com / wedoflow.com / modulify.ai)"
+     text @232,1400,848,13 t="Smooth spring-animated Q&A section with rotating chevron indicators."
+    region #sc-faq @232,1421,848,155 lb="Frequently asked questions"
+     generic @233,1422,846,42
+      button #sc-faq:q:native @233,1422,846,42 lb="Is weft-kit a native Rust UI framework or a webview wrapper?" tab
+       text @247,1436.5,788,13 t="Is weft-kit a native Rust UI framework or a webview wrapper?"
+       generic @1045,1433,20,20
+        image @1048.5,1436.5,13,13 deco
+     generic @233,1464,846,1
+     generic @233,1465,846,67
+      button #sc-faq:q:themes @233,1465,846,42 lb="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?" tab
+       text @247,1479.5,788,13 t="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?"
+       generic @1045,1476,20,20
+        image @1048.5,1479.5,13,13 deco
+      generic @233,1507,846,25
+       text @247,1507,818,13 t="Yes. Every color, border, radius, typography step, and motion curve is read live from Cx::theme() so dark/light and accent changes propagate immediately."
+     generic @233,1532,846,1
+     generic @233,1533,846,42
+      button #sc-faq:q:a11y @233,1533,846,42 lb="Are keyboard navigation and screen readers built in?" tab
+       text @247,1547.5,788,13 t="Are keyboard navigation and screen readers built in?"
+       generic @1045,1544,20,20
+        image @1048.5,1547.5,13,13 deco
+   region #sc-cta-center @232,1592,848,188 lb="Call to action"
+    generic @613.42,1615,85.15,20
+     text @621.42,1618.5,69.15,13 t="Open source"
+    text @460.85,1645,390.29,22 t="Start shipping native Rust interfaces today."
+    text @440.12,1677,431.76,13 t="Explore all 31 gallery pages, test live themes, and compose your own desktop app."
+    generic @550.51,1700,210.98,34
+     button #sc-cta-center:pri @550.51,1700,110.44,34 lb="Start with Weft" tab
+      text @564.51,1710.5,82.44,13 t="Start with Weft"
+     button #sc-cta-center:sec @668.95,1700,92.54,34 lb="View GitHub" tab
+      text @681.95,1710.5,66.54,13 t="View GitHub"
+    generic @501.84,1744,308.33,13
+     generic @501.84,1744,102.58,13
+      image @501.84,1745,11,11 deco
+      text @516.84,1744,87.58,13 t="No runtime bloat"
+     generic @614.42,1744,108.33,13
+      image @614.42,1745,11,11 deco
+      text @629.42,1744,93.33,13 t="170+ components"
+     generic @732.75,1744,77.42,13
+      image @732.75,1745,11,11 deco
+      text @747.75,1744,62.42,13 t="Zero unsafe"
+   region #sc-footer @232,1796,848,192 lb="Footer"
+    generic @249,1813,814,113
+     generic @249,1813,243.73,50
+      text @249,1813,243.73,18 t="Weft Studio"
+      text @249,1837,243.73,26 t="Pure-Rust 120 Hz native UI engine and component kit."
+     generic @508.73,1813,174.09,113
+      text @508.73,1813,174.09,13 t="Product"
+      link #sc-footer:l:Components @508.73,1831,174.09,20 lb="Components" tab
+       text @508.73,1834.5,66.57,13 t="Components"
+      link #sc-footer:l:Templates @508.73,1856,174.09,20 lb="Templates" tab
+       text @508.73,1859.5,53.86,13 t="Templates"
+      link #sc-footer:l:Themes @508.73,1881,174.09,20 lb="Themes" tab
+       text @508.73,1884.5,41.73,13 t="Themes"
+      link #sc-footer:l:Changelog @508.73,1906,174.09,20 lb="Changelog" tab
+       text @508.73,1909.5,56.39,13 t="Changelog"
+     generic @698.82,1813,174.09,113
+      text @698.82,1813,174.09,13 t="Resources"
+      link #sc-footer:l:Documentation @698.82,1831,174.09,20 lb="Documentation" tab
+       text @698.82,1834.5,79.87,13 t="Documentation"
+      link #sc-footer:l:Icons @698.82,1856,174.09,20 lb="Icons" tab
+       text @698.82,1859.5,28.1,13 t="Icons"
+      link #sc-footer:l:Benchmarks @698.82,1881,174.09,20 lb="Benchmarks" tab
+       text @698.82,1884.5,64.55,13 t="Benchmarks"
+      link #sc-footer:l:GitHub @698.82,1906,174.09,20 lb="GitHub" tab
+       text @698.82,1909.5,36.65,13 t="GitHub"
+     generic @888.91,1813,174.09,113
+      text @888.91,1813,174.09,13 t="Community"
+      link #sc-footer:l:Showcase @888.91,1831,174.09,20 lb="Showcase" tab
+       text @888.91,1834.5,52.85,13 t="Showcase"
+      link #sc-footer:l:Discord @888.91,1856,174.09,20 lb="Discord" tab
+       text @888.91,1859.5,40.36,13 t="Discord"
+      link #sc-footer:l:Sponsors @888.91,1881,174.09,20 lb="Sponsors" tab
+       text @888.91,1884.5,49.25,13 t="Sponsors"
+      link #sc-footer:l:License @888.91,1906,174.09,20 lb="License" tab
+       text @888.91,1909.5,40.32,13 t="License"
+    generic @249,1940,814,1
+    generic @249,1955,814,16
+     text @249,1956.5,651.85,13 t="© 2026 Weft Studio · MIT License"
+     status @900.85,1955,162.15,16 lb="All systems operational"
+      generic @900.85,1956,14,14
+       generic @903.85,1959,8,8
+      text @918.85,1955,144.15,16 t="All systems operational"
+   text #sc-note @232,2004,848,16 t="FAQ toggled: themes"
+   generic @232,2036,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

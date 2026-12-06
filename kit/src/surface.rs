@@ -167,7 +167,6 @@ impl<S: 'static> Banner<S> {
             tone_ink(t, self.tone)
         };
         let mark = tone_mark(self.tone, ink, c.on_accent);
-        let has_title = self.title.is_some();
         let mut words = col().grow(1.0).gap(2.0);
         if let Some(title) = self.title {
             words = words.child(
@@ -180,7 +179,7 @@ impl<S: 'static> Banner<S> {
         words = words.child(
             text(self.message)
                 .font_size(t.text.sm.size)
-                .color(if has_title { c.text_muted } else { c.text_body }),
+                .color(c.text_body),
         );
         let mark_slot = row()
             .h(t.text.sm.line)

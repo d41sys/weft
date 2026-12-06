@@ -91,7 +91,7 @@ pub fn shaders(s: &Kit, cx: &Cx) -> El<Kit> {
             .radius(t.radii.medium)
             .child(
                 text(tag)
-                    .font_size(9.5)
+                    .font_size(11.0)
                     .weight(t.text.weight.semibold)
                     .color(Color::rgba8(255, 255, 255, 195)),
             )
@@ -117,7 +117,7 @@ pub fn shaders(s: &Kit, cx: &Cx) -> El<Kit> {
                     .phase(0.35)
                     .height(152.0)
                     .child(glass_overlay(
-                        "FLUTED GLASS",
+                        "Fluted glass",
                         "Sunset Glass",
                         "Refractive ribs + backdrop_blur",
                     ))
@@ -130,7 +130,7 @@ pub fn shaders(s: &Kit, cx: &Cx) -> El<Kit> {
                     .phase(0.18)
                     .height(152.0)
                     .child(glass_overlay(
-                        "CONIC + RADIAL",
+                        "Conic & radial",
                         "Iris Orb",
                         "Luminous glass core at 120 Hz",
                     ))

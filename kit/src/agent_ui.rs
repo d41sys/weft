@@ -179,7 +179,7 @@ impl<S: 'static> ReasoningCard<S> {
                     .center()
                     .child(
                         text("Thinking")
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .weight(t.text.weight.semibold)
                             .color(c.accent),
                     ),
@@ -259,7 +259,7 @@ impl<S: 'static> ReasoningCard<S> {
                                 .shrink(0.0)
                                 .text_align(weft::TextAlign::End)
                                 .family(Family::Mono)
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .color(c.text_faint),
                         );
                     }
@@ -426,7 +426,7 @@ impl<S: 'static> ToolCallCard<S> {
             header = header.child(
                 text(lat)
                     .family(Family::Mono)
-                    .font_size(10.0)
+                    .font_size(11.0)
                     .color(c.text_muted),
             );
         }
@@ -441,7 +441,7 @@ impl<S: 'static> ToolCallCard<S> {
                 .child(el().size(5.0, 5.0).radius(2.5).fill(badge_ink))
                 .child(
                     text(self.status.label())
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
                         .color(badge_ink),
                 ),
@@ -467,11 +467,11 @@ impl<S: 'static> ToolCallCard<S> {
                         .align(Align::Start)
                         .gap(8.0)
                         .child(
-                            text("ARGS")
+                            text("Args")
                                 .family(Family::Mono)
-                                .font_size(9.5)
+                                .font_size(11.0)
                                 .weight(t.text.weight.semibold)
-                                .color(c.text_faint)
+                                .color(c.text_muted)
                                 .w(36.0)
                                 .shrink(0.0),
                         )
@@ -491,11 +491,11 @@ impl<S: 'static> ToolCallCard<S> {
                         .align(Align::Start)
                         .gap(8.0)
                         .child(
-                            text("OUT")
+                            text("Out")
                                 .family(Family::Mono)
-                                .font_size(9.5)
+                                .font_size(11.0)
                                 .weight(t.text.weight.semibold)
-                                .color(c.text_faint)
+                                .color(c.text_muted)
                                 .w(36.0)
                                 .shrink(0.0),
                         )
@@ -601,7 +601,7 @@ impl<S: 'static> SourceCitation<S> {
             .child(
                 text(self.index.to_string())
                     .family(Family::Mono)
-                    .font_size(10.0)
+                    .font_size(11.0)
                     .weight(t.text.weight.bold)
                     .color(c.accent),
             )

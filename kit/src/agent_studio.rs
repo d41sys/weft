@@ -169,7 +169,7 @@ impl<S: 'static> PlanAnnotator<S> {
                     .child(
                         text(self.revision)
                             .family(Family::Mono)
-                            .font_size(9.5)
+                            .font_size(11.0)
                             .weight(t.text.weight.semibold)
                             .color(tone_ink(t, Tone::Accent)),
                     ),
@@ -177,7 +177,7 @@ impl<S: 'static> PlanAnnotator<S> {
             .child(
                 text(format!("{annotated} marked"))
                     .family(Family::Mono)
-                    .font_size(10.5)
+                    .font_size(11.0)
                     .color(c.text_muted),
             );
 
@@ -228,7 +228,7 @@ impl<S: 'static> PlanAnnotator<S> {
                 .animate(quick(t))
                 .child(
                     text(line.mark.label())
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
                         .color(if line.mark == PlanMark::None {
                             c.text_muted
@@ -248,7 +248,7 @@ impl<S: 'static> PlanAnnotator<S> {
                     .gap(4.0)
                     .child(text(line.text).font_size(12.0).color(
                         if line.mark == PlanMark::Delete {
-                            c.text_faint
+                            tone_ink(t, Tone::Danger)
                         } else {
                             c.text_strong
                         },
@@ -265,7 +265,7 @@ impl<S: 'static> PlanAnnotator<S> {
                         .fill(c.raised)
                         .border(1.0, c.warning.with_alpha(0.45))
                         .child(icon(Builtin::PenLine).size(11.0).color(c.warning).into())
-                        .child(text(note).font_size(10.5).color(c.text_body)),
+                        .child(text(note).font_size(11.0).color(c.text_body)),
                 );
             }
 
@@ -285,8 +285,8 @@ impl<S: 'static> PlanAnnotator<S> {
                                     .w(20.0)
                                     .shrink(0.0)
                                     .family(Family::Mono)
-                                    .font_size(10.5)
-                                    .color(c.text_faint),
+                                    .font_size(11.0)
+                                    .color(c.text_muted),
                             )
                             .child(line_col)
                             .child(pressable(t, mark_btn, false).focus_ring(Color::TRANSPARENT)),
@@ -336,7 +336,7 @@ impl<S: 'static> PlanAnnotator<S> {
             .gap(6.0)
             .child(
                 text("Review plan before agent edits files")
-                    .font_size(10.5)
+                    .font_size(11.0)
                     .color(c.text_muted)
                     .grow(1.0),
             )
@@ -513,7 +513,7 @@ impl<S: 'static> OpenUiRenderer<S> {
                 .animate(quick(t))
                 .child(
                     text(*lbl)
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -541,16 +541,16 @@ impl<S: 'static> OpenUiRenderer<S> {
                     .w_full()
                     .align(Align::Center)
                     .child(
-                        text("OPENUI LANG STREAM")
-                            .font_size(9.5)
+                        text("OpenUI stream")
+                            .font_size(11.0)
                             .weight(t.text.weight.semibold)
-                            .color(c.text_faint)
+                            .color(c.text_muted)
                             .grow(1.0),
                     )
                     .child(
                         text(format!("~{approx_tokens} tok"))
                             .family(Family::Mono)
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .color(c.accent),
                     ),
             );
@@ -558,7 +558,7 @@ impl<S: 'static> OpenUiRenderer<S> {
             dsl_pane = dsl_pane.child(
                 text(line.to_string())
                     .family(Family::Mono)
-                    .font_size(10.5)
+                    .font_size(11.0)
                     .color(c.text_body),
             );
         }
@@ -572,10 +572,10 @@ impl<S: 'static> OpenUiRenderer<S> {
             .border(1.0, c.line_strong)
             .radius(t.radii.medium)
             .child(
-                text("LIVE RENDERED NATIVE UI")
-                    .font_size(9.5)
+                text("Rendered native UI")
+                    .font_size(11.0)
                     .weight(t.text.weight.semibold)
-                    .color(c.text_faint),
+                    .color(c.text_muted),
             );
 
         for (i, blk) in blocks.into_iter().enumerate() {
@@ -598,7 +598,7 @@ impl<S: 'static> OpenUiRenderer<S> {
                                 col()
                                     .grow(1.0)
                                     .gap(1.0)
-                                    .child(text(label).font_size(10.5).color(c.text_muted))
+                                    .child(text(label).font_size(11.0).color(c.text_muted))
                                     .child(
                                         text(value)
                                             .family(Family::Mono)
@@ -617,7 +617,7 @@ impl<S: 'static> OpenUiRenderer<S> {
                                     .child(
                                         text(delta)
                                             .family(Family::Mono)
-                                            .font_size(10.0)
+                                            .font_size(11.0)
                                             .weight(t.text.weight.semibold)
                                             .color(tone_ink(t, Tone::Success)),
                                     ),
@@ -813,7 +813,7 @@ impl<S: 'static> CoworkerQueue<S> {
                         .child(
                             text(sc)
                                 .family(Family::Mono)
-                                .font_size(9.5)
+                                .font_size(11.0)
                                 .color(c.text_muted),
                         ),
                 );
@@ -844,7 +844,7 @@ impl<S: 'static> CoworkerQueue<S> {
                 .animate(quick(t))
                 .child(
                     text(if task.approved { "Running" } else { "Allow" })
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
                         .color(if task.approved {
                             tone_ink(t, Tone::Success)
@@ -999,7 +999,7 @@ impl<S: 'static> PrototypePinStage<S> {
                     "Desktop 1280px"
                 })
                 .family(Family::Mono)
-                .font_size(10.0)
+                .font_size(11.0)
                 .color(c.text_strong),
             );
         if let Some(cb) = self.on_toggle_viewport {
@@ -1082,7 +1082,7 @@ impl<S: 'static> PrototypePinStage<S> {
                 .child(
                     text(format!("{}", pin.number))
                         .family(Family::Mono)
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(t.text.weight.bold)
                         .color(if active { c.on_accent } else { c.accent }),
                 );
