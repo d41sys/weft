@@ -56,6 +56,9 @@ impl Insets {
     /// The same room with the keyboard over the bottom: the bottom is the larger of the two,
     /// since the keyboard covers the gesture bar it sits on.
     pub fn with_keyboard(self, keyboard: f32) -> Insets {
+        if !keyboard.is_finite() || keyboard <= 0.0 {
+            return self;
+        }
         Insets {
             bottom: self.bottom.max(keyboard),
             ..self
@@ -89,7 +92,11 @@ pub struct AndroidInsets {
 /// `[left, top, right, bottom]`; `scale` is the display's density. The keyboard is what the
 /// system's bottom inset has more than the stable one.
 pub fn android(insets: AndroidInsets, scale: f32) -> (Insets, f32) {
-    let s = scale.max(f32::EPSILON);
+    let s = if scale.is_finite() && scale > 0.0 {
+        scale
+    } else {
+        1.0
+    };
     let px = |v: i32| v as f32 / s;
     let [sl, st, sr, sb] = insets.stable;
     let [cl, ct, cr, cb] = insets.cutout;
@@ -100,7 +107,10 @@ pub fn android(insets: AndroidInsets, scale: f32) -> (Insets, f32) {
         px(sb.max(cb)),
         px(sr.max(cr)),
     );
-    let keyboard = (px(system_bottom) - px(sb)).max(0.0);
+    let keyboard = {
+        let k = px(system_bottom) - px(sb);
+        if k.is_finite() { k.max(0.0) } else { 0.0 }
+    };
     (safe, keyboard)
 }
 
@@ -121,6 +131,13 @@ pub fn from_inner_rect(screen: Size, inner_at: Point, inner: Size) -> Insets {
 /// `UIKeyboardFrameEndUserInfoKey`, in the window's logical px): the part of the frame that is on
 /// the screen. A keyboard that is off the screen (below it) has no height.
 pub fn keyboard_over(screen_height: f32, frame_y: f32, frame_height: f32) -> f32 {
+    if !screen_height.is_finite()
+        || screen_height <= 0.0
+        || !frame_y.is_finite()
+        || !frame_height.is_finite()
+    {
+        return 0.0;
+    }
     let top = frame_y.clamp(0.0, screen_height);
     let bottom = (frame_y + frame_height).clamp(0.0, screen_height);
     (bottom - top).max(0.0)
@@ -222,5 +239,37 @@ mod tests {
             Insets::new(-3.0, f32::NAN, f32::INFINITY, 4.0),
             Insets::new(0.0, 0.0, 0.0, 4.0)
         );
+    }
+
+    #[test]
+    fn keyboard_over_returns_zero_for_invalid_or_non_positive_inputs() {
+        assert_eq!(keyboard_over(-10.0, 0.0, 300.0), 0.0);
+        assert_eq!(keyboard_over(0.0, 0.0, 300.0), 0.0);
+        assert_eq!(keyboard_over(f32::NAN, 0.0, 300.0), 0.0);
+        assert_eq!(keyboard_over(f32::INFINITY, 0.0, 300.0), 0.0);
+        assert_eq!(keyboard_over(844.0, f32::NAN, 300.0), 0.0);
+        assert_eq!(keyboard_over(844.0, f32::INFINITY, 300.0), 0.0);
+        assert_eq!(keyboard_over(844.0, 544.0, f32::NAN), 0.0);
+        assert_eq!(keyboard_over(844.0, 544.0, f32::INFINITY), 0.0);
+    }
+
+    #[test]
+    fn android_invalid_scale_defaults_to_one_and_with_keyboard_ignores_non_finite() {
+        let bars = AndroidInsets {
+            system: [0, 72, 0, 1035],
+            stable: [0, 72, 0, 135],
+            cutout: [0, 0, 0, 0],
+        };
+        for bad_scale in [0.0, -2.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let (safe, keyboard) = android(bars, bad_scale);
+            assert_eq!(safe, Insets::new(72.0, 0.0, 135.0, 0.0));
+            assert_eq!(keyboard, 900.0);
+        }
+
+        let safe = Insets::new(47.0, 0.0, 34.0, 0.0);
+        assert_eq!(safe.with_keyboard(f32::INFINITY), safe);
+        assert_eq!(safe.with_keyboard(f32::NEG_INFINITY), safe);
+        assert_eq!(safe.with_keyboard(f32::NAN), safe);
+        assert_eq!(safe.with_keyboard(-50.0), safe);
     }
 }
