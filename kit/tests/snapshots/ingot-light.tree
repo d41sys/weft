@@ -1,0 +1,357 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  generic @21,79,182,0.66
+  generic @21,85.66,182,574.67 sc=0,0,0,291.33
+   listitem #nav-actions @21,85.66,182,26 lb="Buttons and menus" tab
+    text @33,90.66,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,113.66,182,26 lb="Form controls" tab
+    text @33,118.66,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,141.66,182,26 lb="Pickers and inputs" tab
+    text @33,146.66,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,169.66,182,26 lb="Display" tab
+    text @33,174.66,44.13,16 t="Display"
+   listitem #nav-feedback @21,197.66,182,26 lb="Feedback" tab
+    text @33,202.66,59.16,16 t="Feedback"
+   listitem #nav-shell @21,225.66,182,26 lb="Containers and shell" tab
+    text @33,230.66,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,253.66,182,26 lb="Charts and code" tab
+    text @33,258.66,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,281.66,182,26 lb="Blocks and patterns" tab
+    text @33,286.66,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,309.66,182,26 lb="Rune & icons" tab
+    text @33,314.66,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,337.66,182,26 lb="Workspace & viz" tab
+    text @33,342.66,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,365.66,182,26 lb="Editor & pro" tab
+    text @33,370.66,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,393.66,182,26 lb="Patterns & ops" tab
+    text @33,398.66,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,421.66,182,26 lb="Systems & studio" tab
+    text @33,426.66,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,449.66,182,26 lb="DevTools & data" tab
+    text @33,454.66,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,477.66,182,26 lb="Creative studio" tab
+    text @33,482.66,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,505.66,182,26 lb="AI & spatial" tab
+    text @33,510.66,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,533.66,182,26 lb="DataViz & analytics" tab
+    text @33,538.66,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,561.66,182,26 lb="Enterprise & audio" tab
+    text @33,566.66,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,589.66,182,26 lb="App patterns" tab
+    text @33,594.66,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,617.66,182,26 lb="Desktop Pro" tab
+    text @33,622.66,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,645.66,182,26 lb="Pages & heroes" tab
+    text @33,650.66,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,673.66,182,26 lb="Showcase & CTA" tab
+    text @33,678.66,102.25,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,701.66,182,26 lb="Kinetic & Agents" tab
+    text @33,706.66,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,729.66,182,26 lb="Shaders" tab
+    text @33,734.66,49.61,16 t="Shaders"
+   listitem #nav-beui @21,757.66,182,26 lb="Tactile & beUI" tab
+    text @33,762.66,84.1,16 t="Tactile & beUI"
+   listitem #nav-agent_studio @21,785.66,182,26 lb="Agent Review & GenUI" tab
+    text @33,790.66,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-oversight @21,813.66,182,26 lb="Oversight & 60fps" tab
+    text @33,818.66,110.56,16 t="Oversight & 60fps"
+   listitem #nav-ingot @21,841.66,182,26 lb="Ingot Systems" tab
+    text @33,846.66,88.55,16 t="Ingot Systems"
+   listitem #nav-chat @21,869.66,182,26 lb="Chat" tab
+    text @33,874.66,28.55,16 t="Chat"
+   listitem #nav-media @21,897.66,182,26 lb="Video and sound" tab
+    text @33,902.66,101.62,16 t="Video and sound"
+   listitem #nav-data @21,925.66,182,26 lb="Data" tab
+    text @33,930.66,28.21,16 t="Data"
+  generic @21,666.34,182,0.66
+  generic @21,673,182,206
+   generic @25,677,174,45
+    text @25,677,174,13 t="Design"
+    radiogroup #gallery-design @25,694,174,28 lb="Design style"
+     generic #gallery-design:glide @27,696,170,24
+      generic #gallery-design:pre @27,696,0,24
+      generic #gallery-design:pill @27,696,58,24
+      generic #gallery-design:post @85,696,112,24
+     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
+      text @43.67,701.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
+      text @97.04,701.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
+      text @149.94,701.5,37.46,13 t="Classic"
+   generic @25,730,174,45
+    text @25,730,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,749,170,24
+      generic #gallery-scheme:pre @27,749,0,24
+      generic #gallery-scheme:pill @27,749,86,24
+      generic #gallery-scheme:post @113,749,84,24
+     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck tab
+      text @55.88,754.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck=false tab
+      text @142.26,754.5,24.48,13 t="Dark"
+   generic @25,783,174,39
+    text @25,783,174,13 t="Accent"
+    group #gallery-accent @25,800,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,800,22,22 lb="Default accent" ck tab
+      generic @28,803,16,16
+     radio #gallery-accent:cyan @55,800,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,803,16,16
+     radio #gallery-accent:cobalt @85,800,22,22 lb="Cobalt" ck=false tab
+      generic @88,803,16,16
+     radio #gallery-accent:emerald @115,800,22,22 lb="Emerald" ck=false tab
+      generic @118,803,16,16
+     radio #gallery-accent:amber @145,800,22,22 lb="Amber" ck=false tab
+      generic @148,803,16,16
+     radio #gallery-accent:rose @175,800,22,22 lb="Rose" ck=false tab
+      generic @178,803,16,16
+   generic @25,830,174,45
+    text @25,830,174,13 t="Corners"
+    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,849,170,24
+      generic #gallery-corners:pre @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic #gallery-corners:post @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,854.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.13,854.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.56,854.5,34.21,13 t="Round"
+ generic #page-ingot @224,12,864,876
+  generic @232,20,848,66
+   heading @232,20,848,30 t="Ingot Systems"
+   text @232,54,848,32 t="Multi-system design tokens and enterprise dashboard widgets inspired by Ingot UI: DesignSystemGallery, TokenParityTable, BudgetAllocationBar, TransactionLedger, and McpCatalogCard."
+  generic @232,102,848,1219
+   generic @232,102,848,230
+    generic @232,102,848,33
+     heading @232,102,848,18 t="DesignSystemGallery"
+     text @232,122,848,13 t="Switch between distinct Ingot-inspired system families to inspect palette, radius, and live controls."
+    region #in-sys @232,143,848,189 lb="Design system gallery"
+     generic @249,160,814,28
+      tab #in-sys-sys-0 @249,160,70.45,28 lb="Select Loopo design system" tab
+       generic @260,170,8,8
+       text @274,167.5,34.45,13 t="Loopo"
+      tab #in-sys-sys-1 @325.45,160,81.85,28 lb="Select Spendix design system" tab
+       generic @336.45,170,8,8
+       text @350.45,167.5,45.85,13 t="Spendix"
+      tab #in-sys-sys-2 @413.3,160,63.84,28 lb="Select Axon design system" tab
+       generic @424.3,170,8,8
+       text @438.3,167.5,27.84,13 t="Axon"
+      tab #in-sys-sys-3 @483.14,160,89.43,28 lb="Select MailPulse design system" tab
+       generic @494.14,170,8,8
+       text @508.14,167.5,53.43,13 t="MailPulse"
+      tab #in-sys-sys-4 @578.57,160,81.71,28 lb="Select Vantage design system" tab
+       generic @589.57,170,8,8
+       text @603.57,167.5,45.71,13 t="Vantage"
+     generic @249,200,814,45
+      generic @249,200,251.37,45
+       generic @260,213.5,18,18
+       generic @286,209,47.6,27
+        text @286,209,47.6,13 t="Primary"
+        text @286,223,47.6,13 t="#15803D"
+      generic @508.37,200,261.2,45
+       generic @519.37,213.5,18,18
+       generic @545.37,209,57.42,27
+        text @545.37,209,57.42,13 t="Secondary"
+        text @545.37,223,57.42,13 t="#B45309"
+      generic @777.57,200,285.43,45
+       generic @788.57,209,107.65,27
+        text @788.57,209,107.65,13 t="Type voice"
+        text @788.57,223,107.65,13 t="Tabular finance sans"
+     generic @249,257,814,58
+      generic @264,270.5,520.38,31
+       text @264,270.5,520.38,16 t="Spendix system"
+       text @264,288.5,520.38,13 t="Treasury, ledger, and corporate spend controls"
+      generic @796.38,275.5,84,21
+       text @804.38,279.5,68,13 t="6 px crisp"
+      button #in-sys-apply @892.38,270,155.62,32 lb="Apply Spendix tokens" tab
+       text @906.38,278.5,127.62,15 t="Apply Spendix tokens"
+   generic @232,356,848,345
+    generic @232,356,462.22,345
+     generic @232,356,462.22,46
+      heading @232,356,462.22,18 t="TokenParityTable"
+      text @232,376,462.22,26 t="Figma-to-Rust variable inspector with category filters and Synced or Override parity toggles."
+     region #in-parity @232,410,462.22,291 lb="Token parity table"
+      generic @249,427,428.22,26
+       generic @249,427,308.95,26
+        button #in-parity-flt-0 @249,427,34.16,26 lb="Filter All tokens" tab
+         text @259,433.5,14.16,13 t="All"
+        button #in-parity-flt-1 @287.16,427,48.89,26 lb="Filter Color tokens" tab
+         text @297.16,433.5,28.89,13 t="Color"
+        button #in-parity-flt-2 @340.05,427,63.29,26 lb="Filter Spacing tokens" tab
+         text @350.05,433.5,43.29,13 t="Spacing"
+        button #in-parity-flt-3 @407.34,427,56.26,26 lb="Filter Radius tokens" tab
+         text @417.34,433.5,36.26,13 t="Radius"
+        button #in-parity-flt-4 @467.6,427,46.22,26 lb="Filter Type tokens" tab
+         text @477.6,433.5,26.22,13 t="Type"
+       text @567.95,433.5,47.87,13 t="4 synced"
+       text @625.82,433.5,51.4,13 t="1 override"
+      generic @249,463,428.22,221
+       generic @249,463,428.22,1
+       generic @249,464,428.22,25
+        text @259,470,158.22,13 t="Variable"
+        text @427.22,470,74,13 t="Light"
+        text @511.22,470,74,13 t="Dark"
+        text @595.22,470,72,13 t="Parity"
+       generic @249,489,428.22,1
+       generic @249,490,428.22,194
+        generic @249,490,428.22,38
+         text @259,502.5,158.22,13 t="color.surface.raised"
+         text @427.22,502.5,74,13 t="#FFFFFF"
+         text @511.22,502.5,74,13 t="#18181B"
+         button #in-parity-tok-color.surface.raised @595.22,498,72,22 lb="Toggle sync for color.surface.raised" tab
+          text @611.27,502.5,39.91,13 t="Synced"
+        generic @249,528,428.22,1
+        generic @249,529,428.22,38
+         text @259,541.5,158.22,13 t="color.accent.primary"
+         text @427.22,541.5,74,13 t="#15803D"
+         text @511.22,541.5,74,13 t="#22C55E"
+         button #in-parity-tok-color.accent.primary @595.22,537,72,22 lb="Toggle sync for color.accent.primary" tab
+          text @611.27,541.5,39.91,13 t="Synced"
+        generic @249,567,428.22,1
+        generic @249,568,428.22,38
+         text @259,580.5,158.22,13 t="radius.control"
+         text @427.22,580.5,74,13 t="6 px"
+         text @511.22,580.5,74,13 t="6 px"
+         button #in-parity-tok-radius.control @595.22,576,72,22 lb="Toggle sync for radius.control" tab
+          text @607.99,580.5,46.46,13 t="Override"
+        generic @249,606,428.22,1
+        generic @249,607,428.22,38
+         text @259,619.5,158.22,13 t="spacing.panel"
+         text @427.22,619.5,74,13 t="16 px"
+         text @511.22,619.5,74,13 t="16 px"
+         button #in-parity-tok-spacing.panel @595.22,615,72,22 lb="Toggle sync for spacing.panel" tab
+          text @611.27,619.5,39.91,13 t="Synced"
+        generic @249,645,428.22,1
+        generic @249,646,428.22,38
+         text @259,658.5,158.22,13 t="text.body.md"
+         text @427.22,658.5,74,13 t="14 px"
+         text @511.22,658.5,74,13 t="14 px"
+         button #in-parity-tok-text.body.md @595.22,654,72,22 lb="Toggle sync for text.body.md" tab
+          text @611.27,658.5,39.91,13 t="Synced"
+    generic @710.22,356,369.78,345
+     generic @710.22,356,369.78,46
+      heading @710.22,356,369.78,18 t="BudgetAllocationBar"
+      text @710.22,376,369.78,26 t="Multi-segment monthly spend allocation with cap utilization and category highlighting."
+     region #in-budget @710.22,410,369.78,231 lb="Monthly cloud budget"
+      generic @727.22,427,335.78,31
+       generic @727.22,427,239.02,31
+        text @727.22,427,239.02,16 t="Monthly cloud budget"
+        text @727.22,445,239.02,13 t="$1160 remaining of $5000 cap"
+       text @974.24,433.5,46.36,18 t="$3840"
+       generic @1028.6,434,34.4,17
+        text @1035.6,436,20.4,13 t="77%"
+      generic @727.22,470,335.78,14
+       generic @730.22,473,108.12,8
+       generic @840.34,473,79.8,8
+       generic @922.14,473,39.9,8
+       generic @964.04,473,19.31,8
+       generic @985.35,473,74.65,8
+      generic @727.22,496,335.78,128
+       button #in-budget-cat-0 @727.22,496,335.78,29 lb="Highlight Metal CI runners" tab
+        generic @736.22,506.5,8,8
+        text @752.22,503,189.78,15 t="Metal CI runners"
+        text @950,504,36,13 t="34%"
+        text @994,504,60,13 t="$1680"
+       button #in-budget-cat-1 @727.22,529,335.78,29 lb="Highlight Model inference" tab
+        generic @736.22,539.5,8,8
+        text @752.22,536,189.78,15 t="Model inference"
+        text @950,537,36,13 t="25%"
+        text @994,537,60,13 t="$1240"
+       button #in-budget-cat-2 @727.22,562,335.78,29 lb="Highlight Edge artifacts" tab
+        generic @736.22,572.5,8,8
+        text @752.22,569,189.78,15 t="Edge artifacts"
+        text @950,570,36,13 t="12%"
+        text @994,570,60,13 t="$620"
+       button #in-budget-cat-3 @727.22,595,335.78,29 lb="Highlight Telemetry store" tab
+        generic @736.22,605.5,8,8
+        text @752.22,602,189.78,15 t="Telemetry store"
+        text @950,603,36,13 t="6%"
+        text @994,603,60,13 t="$300"
+   generic @232,725,848,313
+    generic @232,725,848,33
+     heading @232,725,848,18 t="TransactionLedger"
+     text @232,745,848,13 t="Enterprise spend and settlement ledger with status filters, row inspection, and net totals."
+    region #in-ledger @232,766,848,272 lb="Transaction ledger"
+     generic @249,783,814,26
+      generic @249,783,676.25,26
+       tab #in-ledger-st-0 @249,783,34.16,26 lb="Filter All" tab
+        text @259,789.5,14.16,13 t="All"
+       tab #in-ledger-st-1 @287.16,783,58.69,26 lb="Filter Settled" tab
+        text @297.16,789.5,38.69,13 t="Settled"
+       tab #in-ledger-st-2 @349.85,783,63.66,26 lb="Filter Pending" tab
+        text @359.85,789.5,43.66,13 t="Pending"
+       tab #in-ledger-st-3 @417.51,783,63.03,26 lb="Filter Flagged" tab
+        text @427.51,789.5,43.03,13 t="Flagged"
+      text @935.25,789.5,48.21,13 t="4 entries"
+      text @993.46,788.5,69.54,15 t="+$3051.50"
+     generic @249,819,814,1
+     generic @249,830,814,191
+      button #in-ledger-row-tx-101 @249,830,814,47 lb="Inspect Enterprise annual renewal" tab
+       generic @259,839,564,29
+        text @259,839,564,15 t="Enterprise annual renewal"
+        text @259,855,564,13 t="Subscription"
+       text @833,847,52,13 t="Dec 05"
+       generic @895,842.5,66,22
+        text @908.66,847,38.69,13 t="Settled"
+       text @971,846,82,15 t="+$4800.00"
+      generic @249,877,814,1
+      button #in-ledger-row-tx-102 @249,878,814,47 lb="Inspect Mac Studio CI cluster" tab
+       generic @259,887,564,29
+        text @259,887,564,15 t="Mac Studio CI cluster"
+        text @259,903,564,13 t="Compute"
+       text @833,895,52,13 t="Dec 05"
+       generic @895,890.5,66,22
+        text @908.66,895,38.69,13 t="Settled"
+       text @971,894,82,15 t="-$640.00"
+      generic @249,925,814,1
+      button #in-ledger-row-tx-103 @249,926,814,47 lb="Inspect Inference API batch" tab
+       generic @259,935,564,29
+        text @259,935,564,15 t="Inference API batch"
+        text @259,951,564,13 t="AI workload"
+       text @833,943,52,13 t="Dec 04"
+       generic @895,938.5,66,22
+        text @906.17,943,43.66,13 t="Pending"
+       text @971,942,82,15 t="-$218.50"
+      generic @249,973,814,1
+      button #in-ledger-row-tx-104 @249,974,814,47 lb="Inspect Unrecognized seat spike" tab
+       generic @259,983,564,29
+        text @259,983,564,15 t="Unrecognized seat spike"
+        text @259,999,564,13 t="Security review"
+       text @833,991,52,13 t="Dec 03"
+       generic @895,986.5,66,22
+        text @906.49,991,43.03,13 t="Flagged"
+       text @971,990,82,15 t="-$890.00"
+   generic @232,1062,848,219
+    generic @232,1062,848,33
+     heading @232,1062,848,18 t="McpCatalogCard"
+     text @232,1082,848,13 t="Queryable AI-agent MCP component contract browser with deterministic QA verification."
+    region #in-mcp @232,1103,848,178 lb="MCP design system catalog"
+     generic @249,1120,205,101
+      button #in-mcp-tool-0 @249,1120,205,31 lb="Inspect MCP tool get_design_tokens" tab
+       image @260,1129,13,13 deco
+       text @281,1129,120.85,13 t="get_design_tokens"
+      button #in-mcp-tool-1 @249,1155,205,31 lb="Inspect MCP tool scaffold_screen" tab
+       image @260,1164,13,13 deco
+       text @281,1164,106.63,13 t="scaffold_screen"
+      button #in-mcp-tool-2 @249,1190,205,31 lb="Inspect MCP tool verify_visual_qa" tab
+       image @260,1199,13,13 deco
+       text @281,1199,113.74,13 t="verify_visual_qa"
+     generic @468,1120,595,144
+      generic @481,1133,569,28
+       text @481,1139,440,16 t="get_design_tokens"
+       button #in-mcp-verify @929,1133,121,28 lb="Run visual QA check" tab
+        image @941,1141,12,12 deco
+        text @959,1140.5,79,13 t="Run QA check"
+      text @481,1171,569,15 t="Returns resolved light and dark theme variables for the selected Ingot system."
+      generic @481,1196,569,31
+       text @492,1205,412.32,13 t="mcp.call(\"ingot/get_design_tokens\", { system: \"spendix\" })"
+      generic @481,1237,569,14
+       image @481,1237,14,14 deco
+       text @503,1237.5,300.67,13 t="Ready to verify token contract and contrast thresholds."
+   text #in-note @232,1305,848,16 t="Switch design systems, toggle token parity, inspect budget slices, filter ledger rows, or run MCP QA."
+ group #toasts @1084,884,0,0 lb="Notifications"

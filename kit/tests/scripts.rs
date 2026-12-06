@@ -63,6 +63,7 @@ scripts!(
     beui,
     agent_studio,
     oversight,
+    ingot,
     chat,
     media,
     data

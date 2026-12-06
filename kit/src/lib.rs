@@ -76,6 +76,7 @@ mod heatmap;
 mod hotkey_sheet;
 mod hover;
 mod image_zoom;
+mod ingot;
 mod inline_edit;
 mod input_group;
 mod input_otp;
@@ -238,6 +239,11 @@ pub use heatmap::{Heatmap, bucket_level};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
 pub use image_zoom::ImageZoom;
+pub use ingot::{
+    BudgetAllocationBar, BudgetSlice, DesignSystemGallery, LedgerEntry, LedgerStatus,
+    McpCatalogCard, McpToolSpec, SystemProfile, TokenGroup, TokenParityTable, TokenVariable,
+    TransactionLedger, budget_summary, ledger_net_total, token_parity_counts,
+};
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_group::{CopyButton, InputGroup, Textarea};
 pub use input_otp::{InputOtp, InputOtpModel};

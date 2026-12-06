@@ -59,12 +59,14 @@ generic @0,0,1100,1500
     text @33,791,135.67,16 t="Agent Review & GenUI"
    listitem #nav-oversight @21,814,182,26 lb="Oversight & 60fps" tab
     text @33,819,110.56,16 t="Oversight & 60fps"
-   listitem #nav-chat @21,842,182,26 lb="Chat" tab
-    text @33,847,28.55,16 t="Chat"
-   listitem #nav-media @21,870,182,26 lb="Video and sound" tab
-    text @33,875,101.62,16 t="Video and sound"
-   listitem #nav-data @21,898,182,26 lb="Data" tab
-    text @33,903,28.88,16 t="Data"
+   listitem #nav-ingot @21,842,182,26 lb="Ingot Systems" tab
+    text @33,847,86.12,16 t="Ingot Systems"
+   listitem #nav-chat @21,870,182,26 lb="Chat" tab
+    text @33,875,28.55,16 t="Chat"
+   listitem #nav-media @21,898,182,26 lb="Video and sound" tab
+    text @33,903,101.62,16 t="Video and sound"
+   listitem #nav-data @21,926,182,26 lb="Data" tab
+    text @33,931,28.88,16 t="Data"
   generic @21,1266,182,1
   generic @21,1273,182,206
    generic @25,1277,174,45
