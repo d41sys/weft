@@ -9,10 +9,15 @@ pub(crate) fn is_rtl_char(c: char) -> bool {
     matches!(c as u32, 0x0590..=0x08FF | 0xFB1D..=0xFDFF | 0xFE70..=0xFEFF | 0x10800..=0x10FFF | 0x1E800..=0x1EFFF)
 }
 
-/// Whether any letter of `text` is of a script written right to left.
+/// Whether `text` contains any right-to-left letter or directional control.
 pub fn contains_rtl(text: &str) -> bool {
-    text.chars()
-        .any(|c| c.is_alphabetic() && is_rtl_char(c) || c == '\u{200F}')
+    text.chars().any(|c| {
+        c.is_alphabetic() && is_rtl_char(c)
+            || matches!(
+                c,
+                '\u{061C}' | '\u{200F}' | '\u{202B}' | '\u{202E}' | '\u{2067}'
+            )
+    })
 }
 
 /// The direction of the first strong character of `text`: `Rtl` for a letter of a script written
@@ -73,7 +78,16 @@ pub(crate) fn align_lines(
     max_width: Option<f64>,
     opts: &LayoutOptions,
 ) {
-    let container = max_width.map_or(widest, |m| m as f32);
+    let widest = if widest.is_finite() {
+        widest.max(0.0)
+    } else {
+        0.0
+    };
+    let container = max_width
+        .filter(|m| m.is_finite())
+        .map(|m| (m as f32).max(0.0))
+        .filter(|m| m.is_finite())
+        .unwrap_or(widest);
     for line in lines {
         let align = match (opts.align, line.rtl) {
             (TextAlign::Start, false) | (TextAlign::End, true) | (TextAlign::Justify, false) => {
@@ -84,7 +98,12 @@ pub(crate) fn align_lines(
             }
             (a, _) => a,
         };
-        let free = (container - line.width).max(0.0);
+        let free = if line.width.is_finite() {
+            let diff = (container - line.width).max(0.0);
+            if diff.is_finite() { diff } else { 0.0 }
+        } else {
+            0.0
+        };
         let x = match align {
             TextAlign::Right => free,
             TextAlign::Center => free * 0.5,
@@ -96,5 +115,123 @@ pub(crate) fn align_lines(
                 g.x += x;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::FontKey;
+
+    fn sample_line(width: f32, rtl: bool) -> (Vec<LineInfo>, Vec<GlyphPos>) {
+        let lines = vec![LineInfo {
+            range: 0..3,
+            y: 0.0,
+            height: 20.0,
+            baseline: 16.0,
+            rtl,
+            x: 0.0,
+            width,
+            glyphs: 0..2,
+        }];
+        let glyphs = vec![
+            GlyphPos {
+                font: FontKey(0),
+                size: 16.0,
+                id: 1,
+                x: 0.0,
+                y: 16.0,
+                advance: 10.0,
+                cluster: 0,
+                run: 0,
+            },
+            GlyphPos {
+                font: FontKey(0),
+                size: 16.0,
+                id: 2,
+                x: 10.0,
+                y: 16.0,
+                advance: 10.0,
+                cluster: 1,
+                run: 0,
+            },
+        ];
+        (lines, glyphs)
+    }
+
+    #[test]
+    fn align_lines_treats_non_finite_max_width_as_unconstrained() {
+        let alignments = [
+            (TextAlign::Center, false),
+            (TextAlign::Right, false),
+            (TextAlign::End, false),
+            (TextAlign::Start, true),
+        ];
+        let bad_widths = [
+            Some(f64::INFINITY),
+            Some(f64::NEG_INFINITY),
+            Some(f64::NAN),
+            Some(1e300),
+        ];
+        for (align, rtl) in alignments {
+            let opts = LayoutOptions {
+                align,
+                ..LayoutOptions::default()
+            };
+            let (mut expected_lines, mut expected_glyphs) = sample_line(20.0, rtl);
+            align_lines(
+                &mut expected_lines,
+                &mut expected_glyphs,
+                100.0,
+                None,
+                &opts,
+            );
+            for mw in bad_widths {
+                let (mut lines, mut glyphs) = sample_line(20.0, rtl);
+                align_lines(&mut lines, &mut glyphs, 100.0, mw, &opts);
+                assert!(
+                    lines[0].x.is_finite(),
+                    "align={align:?} rtl={rtl} mw={mw:?}"
+                );
+                assert_eq!(lines[0].x, expected_lines[0].x);
+                for (g, eg) in glyphs.iter().zip(&expected_glyphs) {
+                    assert!(g.x.is_finite(), "align={align:?} rtl={rtl} mw={mw:?}");
+                    assert_eq!(g.x, eg.x);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn align_lines_guards_non_finite_widest_and_line_width() {
+        let opts = LayoutOptions {
+            align: TextAlign::Center,
+            ..LayoutOptions::default()
+        };
+        for widest in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let (mut lines, mut glyphs) = sample_line(20.0, false);
+            align_lines(&mut lines, &mut glyphs, widest, None, &opts);
+            assert!(lines[0].x.is_finite());
+            assert!(glyphs.iter().all(|g| g.x.is_finite()));
+        }
+        for line_width in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let (mut lines, mut glyphs) = sample_line(line_width, true);
+            align_lines(&mut lines, &mut glyphs, 100.0, Some(200.0), &opts);
+            assert!(lines[0].x.is_finite());
+            assert!(glyphs.iter().all(|g| g.x.is_finite()));
+        }
+    }
+
+    #[test]
+    fn contains_rtl_detects_alm_and_rtl_directional_controls() {
+        assert_eq!(first_strong("\u{061C}123"), Some(Direction::Rtl));
+        assert!(contains_rtl("\u{061C}123"));
+        assert_eq!(first_strong("\u{200F}123"), Some(Direction::Rtl));
+        assert!(contains_rtl("\u{200F}123"));
+        assert!(contains_rtl("\u{202B}a"));
+        assert!(contains_rtl("\u{202E}a"));
+        assert!(contains_rtl("\u{2067}a"));
+        assert!(!contains_rtl("hello 123"));
+        assert!(!contains_rtl("\u{200E}123"));
     }
 }
