@@ -8,6 +8,8 @@ use weft::{
 };
 
 use crate::look::{Handler, hover_surface, quick};
+pub use crate::number::snap_and_clamp;
+use crate::number::{parse_number, step_value};
 
 /// Interaction state for a [`NumberField`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -46,8 +48,8 @@ impl NumberFieldModel {
         decimals: usize,
         multiplier: f64,
     ) -> f64 {
-        let raw = self.scrub_origin + (f64::from(dx) / 4.0) * step * multiplier;
-        snap_and_clamp(raw, min, max, decimals)
+        let delta = (f64::from(dx) / 4.0) * step * multiplier;
+        step_value(self.scrub_origin, delta, min, max, decimals)
     }
 
     /// Ends an active scrub gesture.
@@ -73,10 +75,7 @@ impl NumberFieldModel {
     /// Commits the current draft if valid, returning the parsed clamped number.
     pub fn commit(&mut self, min: f64, max: f64, decimals: usize) -> Option<f64> {
         let draft = self.draft.take()?;
-        let parsed: f64 = draft.trim().parse().ok()?;
-        if !parsed.is_finite() {
-            return None;
-        }
+        let parsed = parse_number(&draft)?;
         Some(snap_and_clamp(parsed, min, max, decimals))
     }
 
@@ -84,14 +83,6 @@ impl NumberFieldModel {
     pub fn revert(&mut self) {
         self.draft = None;
     }
-}
-
-/// Rounds `value` to `decimals` fractional digits and clamps into `[min, max]`.
-pub fn snap_and_clamp(value: f64, min: f64, max: f64, decimals: usize) -> f64 {
-    let clamped = value.clamp(min, max);
-    let factor = 10f64.powi(decimals as i32);
-    let rounded = (clamped * factor).round() / factor;
-    if rounded == -0.0 { 0.0 } else { rounded }
 }
 
 type NumberFieldGetter<S> = fn(&mut S) -> &mut NumberFieldModel;
@@ -341,7 +332,7 @@ impl<S: 'static> NumberField<S> {
             input = input.on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
                 "ArrowUp" => {
                     let mult = if ev.mods.shift { 10.0 } else { 1.0 };
-                    let next = snap_and_clamp(value + step * mult, min, max, decimals);
+                    let next = step_value(value, step * mult, min, max, decimals);
                     if let Some(get) = get_opt {
                         get(s).revert();
                     }
@@ -352,7 +343,7 @@ impl<S: 'static> NumberField<S> {
                 }
                 "ArrowDown" => {
                     let mult = if ev.mods.shift { 10.0 } else { 1.0 };
-                    let next = snap_and_clamp(value - step * mult, min, max, decimals);
+                    let next = step_value(value, -step * mult, min, max, decimals);
                     if let Some(get) = get_opt {
                         get(s).revert();
                     }
@@ -437,6 +428,8 @@ mod tests {
         assert_eq!(m.commit(0.0, 100.0, 1), Some(100.0));
         m.edit("not-a-number");
         assert_eq!(m.commit(0.0, 100.0, 1), None);
+        m.edit(" 12,35 ");
+        assert_eq!(m.commit(0.0, 100.0, 1), Some(12.4));
         assert_eq!(snap_and_clamp(-0.0001, -10.0, 10.0, 2), 0.0);
     }
 }

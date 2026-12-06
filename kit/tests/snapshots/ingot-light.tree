@@ -258,22 +258,22 @@ generic @0,0,1100,900
        generic @964.04,473,19.31,8
        generic @985.35,473,74.65,8
       generic @727.22,496,335.78,128
-       button #in-budget-cat-0 @727.22,496,335.78,29 lb="Highlight Metal CI runners" tab
+       button #in-budget:cat:0 @727.22,496,335.78,29 lb="Highlight Metal CI runners" tab
         generic @736.22,506.5,8,8
         text @752.22,503,189.78,15 t="Metal CI runners"
         text @950,504,36,13 t="34%"
         text @994,504,60,13 t="$1680"
-       button #in-budget-cat-1 @727.22,529,335.78,29 lb="Highlight Model inference" tab
+       button #in-budget:cat:1 @727.22,529,335.78,29 lb="Highlight Model inference" tab
         generic @736.22,539.5,8,8
         text @752.22,536,189.78,15 t="Model inference"
         text @950,537,36,13 t="25%"
         text @994,537,60,13 t="$1240"
-       button #in-budget-cat-2 @727.22,562,335.78,29 lb="Highlight Edge artifacts" tab
+       button #in-budget:cat:2 @727.22,562,335.78,29 lb="Highlight Edge artifacts" tab
         generic @736.22,572.5,8,8
         text @752.22,569,189.78,15 t="Edge artifacts"
         text @950,570,36,13 t="12%"
         text @994,570,60,13 t="$620"
-       button #in-budget-cat-3 @727.22,595,335.78,29 lb="Highlight Telemetry store" tab
+       button #in-budget:cat:3 @727.22,595,335.78,29 lb="Highlight Telemetry store" tab
         generic @736.22,605.5,8,8
         text @752.22,602,189.78,15 t="Telemetry store"
         text @950,603,36,13 t="6%"

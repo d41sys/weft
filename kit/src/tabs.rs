@@ -10,7 +10,19 @@ use weft::{
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, held, hover, quick, reveal_slip, slip_spring};
+use crate::look::{
+    Handler, held, held_surface, hover, hover_surface, quick, reveal_slip, slip_spring,
+};
+
+/// Visual style of a [`Tabs`] strip.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TabsVariant {
+    /// Classic tab strip with an animated accent underline and bottom hairline divider.
+    #[default]
+    Underline,
+    /// Recessed pill track with a spring-animated raised active pill.
+    Pill,
+}
 
 /// What a strip of tabs keeps for the app: whether its tabs are wider than the strip, and whether
 /// the menu of them is open. Keep one in the state and bind the strip to it ([`Tabs::bind`]).
@@ -64,6 +76,8 @@ pub struct TabItem {
     pub closable: bool,
     /// The tab is kept: it is marked, has no close button, and is to be put before the others.
     pub pinned: bool,
+    /// Optional leading Solar Linear icon rendered before the label.
+    pub icon: Option<Builtin>,
 }
 
 impl TabItem {
@@ -75,7 +89,14 @@ impl TabItem {
             id: None,
             closable: false,
             pinned: false,
+            icon: None,
         }
+    }
+
+    /// Sets a leading Solar Linear icon rendered before the tab label.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.icon = Some(glyph);
+        self
     }
 
     /// A close button on the tab, and Delete on it: for a strip that has [`Tabs::on_close`].
@@ -119,15 +140,17 @@ impl From<String> for TabItem {
 
 type MoveHandler<S> = Rc<dyn Fn(&mut S, usize, usize)>;
 
-/// A strip of tabs with a line under it. Left and Right walk it and open the tab they reach
-/// (Home and End the first and last), skipping those that are disabled; one tab at a time has
-/// the Tab key, the open one. Given [`Tabs::on_move`], a tab can be dragged to another place
-/// and moved with Alt and the arrows. Put [`Tabs::panel`] around what a tab opens.
+/// A strip of tabs with an underline or recessed pill track ([`TabsVariant`]). Left and Right
+/// walk it and open the tab they reach (Home and End the first and last), skipping those that are
+/// disabled; one tab at a time has the Tab key, the open one. Given [`Tabs::on_move`], a tab can
+/// be dragged to another place and moved with Alt and the arrows. Put [`Tabs::panel`] around what
+/// a tab opens.
 pub struct Tabs<S> {
     key: Key,
     label: String,
     tabs: Vec<TabItem>,
     selected: usize,
+    variant: TabsVariant,
     on_select: Option<Handler<S, usize>>,
     on_move: Option<MoveHandler<S>>,
     on_close: Option<(CloseLabel, Handler<S, usize>)>,
@@ -152,6 +175,7 @@ impl<S: 'static> Tabs<S> {
             label: label.into(),
             tabs: tabs.into_iter().map(Into::into).collect(),
             selected: 0,
+            variant: TabsVariant::Underline,
             on_select: None,
             on_move: None,
             on_close: None,
@@ -160,6 +184,19 @@ impl<S: 'static> Tabs<S> {
             model: TabsModel::default(),
             get: None,
         }
+    }
+
+    /// Sets the visual style of the tab strip ([`TabsVariant::Underline`] or
+    /// [`TabsVariant::Pill`]).
+    pub fn variant(mut self, variant: TabsVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    /// Shorthand for `.variant(TabsVariant::Pill)` — renders a recessed pill track with a
+    /// spring-animated active pill.
+    pub fn pill(self) -> Self {
+        self.variant(TabsVariant::Pill)
     }
 
     /// Lets the closable tabs be closed: `name` gives the name of the close button of the tab
@@ -248,95 +285,198 @@ impl<S: 'static> Tabs<S> {
             })
             .horizontal()
         });
-        let mut strip = row()
-            .key(self.key.clone())
-            .role(Role::TabList)
-            .label(self.label.clone())
-            .gap(t.spacing.s1);
+        let is_pill = self.variant == TabsVariant::Pill;
+        let mut strip = if is_pill {
+            row()
+                .key(self.key.clone())
+                .role(Role::TabList)
+                .label(self.label.clone())
+                .align(Align::Center)
+                .pad(3.0)
+                .gap(2.0)
+                .fill(c.sunken)
+                .border(1.0, c.line)
+                .radius(t.radii.medium)
+        } else {
+            row()
+                .key(self.key.clone())
+                .role(Role::TabList)
+                .label(self.label.clone())
+                .gap(t.spacing.s1)
+        };
         for (i, tab) in self.tabs.iter().enumerate() {
             let on = i == selected;
             let name = self.name(i);
             let can_close = tab.closable && !tab.pinned && !tab.disabled && self.on_close.is_some();
             let ink = if on { c.text_strong } else { c.text_muted };
-            let mut head = row()
-                .align(Align::Center)
-                .margin_xy(0.0, 4.0)
-                .radius(t.radii.small)
-                .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
-                .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
-                .animate(quick(t));
-            if tab.pinned {
-                head = head.child(
-                    el().w(5.0)
-                        .h(5.0)
-                        .shrink(0.0)
-                        .radius(2.5)
-                        .fill(if on { c.accent } else { c.text_faint })
-                        .margin_start(t.spacing.s2),
-                );
-            }
-            let mut label = text(tab.label.clone()).pad_xy(
-                if tab.pinned {
-                    t.spacing.s2
-                } else {
-                    t.spacing.s3
-                },
-                t.spacing.s1,
-            );
-            if can_close {
-                label = label.pad_end(t.spacing.s1);
-            }
-            head = head.child(
-                label
-                    .font_size(t.text.sm.size)
-                    .weight(if on {
-                        t.text.weight.semibold
+            let mut item = if is_pill {
+                let mut pill = row()
+                    .role(Role::Tab)
+                    .label(tab.label.clone())
+                    .selected(on)
+                    .h(26.0)
+                    .pad_xy(10.0, 0.0)
+                    .gap(5.0)
+                    .center()
+                    .radius(t.radii.small)
+                    .fill(if on { c.raised } else { Color::TRANSPARENT })
+                    .hover_fill(if on {
+                        hover_surface(t, c.raised)
                     } else {
-                        t.text.weight.medium
+                        hover(t)
                     })
-                    .color(ink),
-            );
-            if can_close && let Some((label, close)) = &self.on_close {
-                let close = Rc::clone(close);
+                    .pressed_fill(if on {
+                        held_surface(t, c.raised)
+                    } else {
+                        held(t)
+                    })
+                    .border(1.0, if on { c.line } else { Color::TRANSPARENT })
+                    .animate(slip_spring())
+                    .cursor(if tab.disabled {
+                        weft::Cursor::NotAllowed
+                    } else {
+                        weft::Cursor::Pointer
+                    })
+                    .disabled(tab.disabled)
+                    .opacity(if tab.disabled { 0.5 } else { 1.0 });
+                if tab.pinned {
+                    pill = pill.child(el().w(5.0).h(5.0).shrink(0.0).radius(2.5).fill(if on {
+                        c.accent
+                    } else {
+                        c.text_faint
+                    }));
+                }
+                if let Some(glyph) = tab.icon {
+                    pill = pill.child(
+                        icon(glyph)
+                            .size(12.0)
+                            .color(if on { c.accent } else { c.text_muted })
+                            .el()
+                            .shrink(0.0),
+                    );
+                }
+                pill = pill.child(
+                    text(tab.label.clone())
+                        .font_size(11.5)
+                        .weight(if on {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(ink)
+                        .wrap(false),
+                );
+                if can_close && let Some((label, close)) = &self.on_close {
+                    let close = Rc::clone(close);
+                    pill = pill.child(
+                        row()
+                            .key(format!("{name}:close"))
+                            .role(Role::Button)
+                            .label(label(&tab.label))
+                            .size(18.0, 18.0)
+                            .shrink(0.0)
+                            .radius(t.radii.small)
+                            .hover_fill(hover(t))
+                            .pressed_fill(held(t))
+                            .animate(quick(t))
+                            .cursor(weft::Cursor::Pointer)
+                            .center()
+                            .child(icon(Builtin::Close).size(11.0).color(ink).el())
+                            .on_press_with(move |s, a| close(s, a, i)),
+                    );
+                }
+                pill
+            } else {
+                let mut head = row()
+                    .align(Align::Center)
+                    .margin_xy(0.0, 4.0)
+                    .radius(t.radii.small)
+                    .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
+                    .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
+                    .animate(quick(t));
+                if tab.pinned {
+                    head = head.child(
+                        el().w(5.0)
+                            .h(5.0)
+                            .shrink(0.0)
+                            .radius(2.5)
+                            .fill(if on { c.accent } else { c.text_faint })
+                            .margin_start(t.spacing.s2),
+                    );
+                }
+                if let Some(glyph) = tab.icon {
+                    head = head.child(
+                        icon(glyph)
+                            .size(12.0)
+                            .color(if on { c.accent } else { c.text_muted })
+                            .el()
+                            .shrink(0.0)
+                            .margin_start(t.spacing.s2),
+                    );
+                }
+                let mut label = text(tab.label.clone()).pad_xy(
+                    if tab.pinned || tab.icon.is_some() {
+                        t.spacing.s2
+                    } else {
+                        t.spacing.s3
+                    },
+                    t.spacing.s1,
+                );
+                if can_close {
+                    label = label.pad_end(t.spacing.s1);
+                }
                 head = head.child(
-                    row()
-                        .key(format!("{name}:close"))
-                        .role(Role::Button)
-                        .label(label(&tab.label))
-                        .size(18.0, 18.0)
-                        .shrink(0.0)
-                        .margin_end(t.spacing.s1 + 2.0)
-                        .radius(t.radii.small)
-                        .hover_fill(hover(t))
-                        .pressed_fill(crate::look::held(t))
-                        .animate(quick(t))
-                        .cursor(weft::Cursor::Pointer)
-                        .center()
-                        .child(icon(Builtin::Close).size(11.0).color(ink).el())
-                        .on_press_with(move |s, a| close(s, a, i)),
+                    label
+                        .font_size(t.text.sm.size)
+                        .weight(if on {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(ink),
                 );
-            }
-            let mut item = col()
-                .role(Role::Tab)
-                .label(tab.label.clone())
-                .selected(on)
-                .cursor(if tab.disabled {
-                    weft::Cursor::NotAllowed
-                } else {
-                    weft::Cursor::Pointer
-                })
-                .disabled(tab.disabled)
-                .opacity(if tab.disabled { 0.5 } else { 1.0 })
-                .child(head)
-                .child(
-                    el().key(format!("{name}:bar"))
-                        .h(2.0)
-                        .radius(1.0)
-                        .fill(if on { c.accent } else { Color::TRANSPARENT })
-                        .scale(if on { 1.0 } else { 0.4 })
-                        .opacity(if on { 1.0 } else { 0.0 })
-                        .animate(slip_spring()),
-                );
+                if can_close && let Some((label, close)) = &self.on_close {
+                    let close = Rc::clone(close);
+                    head = head.child(
+                        row()
+                            .key(format!("{name}:close"))
+                            .role(Role::Button)
+                            .label(label(&tab.label))
+                            .size(18.0, 18.0)
+                            .shrink(0.0)
+                            .margin_end(t.spacing.s1 + 2.0)
+                            .radius(t.radii.small)
+                            .hover_fill(hover(t))
+                            .pressed_fill(held(t))
+                            .animate(quick(t))
+                            .cursor(weft::Cursor::Pointer)
+                            .center()
+                            .child(icon(Builtin::Close).size(11.0).color(ink).el())
+                            .on_press_with(move |s, a| close(s, a, i)),
+                    );
+                }
+                col()
+                    .role(Role::Tab)
+                    .label(tab.label.clone())
+                    .selected(on)
+                    .cursor(if tab.disabled {
+                        weft::Cursor::NotAllowed
+                    } else {
+                        weft::Cursor::Pointer
+                    })
+                    .disabled(tab.disabled)
+                    .opacity(if tab.disabled { 0.5 } else { 1.0 })
+                    .child(head)
+                    .child(
+                        el().key(format!("{name}:bar"))
+                            .h(2.0)
+                            .radius(1.0)
+                            .fill(if on { c.accent } else { Color::TRANSPARENT })
+                            .scale(if on { 1.0 } else { 0.4 })
+                            .opacity(if on { 1.0 } else { 0.0 })
+                            .animate(slip_spring()),
+                    )
+            };
             if tab.pinned
                 && let Some(words) = &self.pinned_label
             {
@@ -414,7 +554,11 @@ impl<S: 'static> Tabs<S> {
             });
         }
         let Some(get) = self.get else {
-            return col().gap(0.0).child(strip).child(el().h(1.0).fill(c.line));
+            return if is_pill {
+                strip
+            } else {
+                col().gap(0.0).child(strip).child(el().h(1.0).fill(c.line))
+            };
         };
         // The strip scrolls sideways, and tells the model when its tabs are wider than it.
         let strip = strip
@@ -477,6 +621,33 @@ impl<S: 'static> Tabs<S> {
                     .child(button),
             );
         }
-        col().gap(0.0).child(bar).child(el().h(1.0).fill(c.line))
+        if is_pill {
+            bar
+        } else {
+            col().gap(0.0).child(bar).child(el().h(1.0).fill(c.line))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tabs_pill_variant_and_item_icon_configure_cleanly() {
+        let tabs: Tabs<()> = Tabs::new(
+            "t",
+            "Views",
+            [
+                TabItem::new("Springs").icon(Builtin::Zap),
+                TabItem::new("Shaders").icon(Builtin::FlaskConical),
+            ],
+        )
+        .pill()
+        .selected(1);
+        assert_eq!(tabs.variant, TabsVariant::Pill);
+        assert_eq!(tabs.selected, 1);
+        assert_eq!(tabs.tabs[0].icon, Some(Builtin::Zap));
+        assert_eq!(tabs.tabs[1].icon, Some(Builtin::FlaskConical));
     }
 }

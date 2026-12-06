@@ -1,10 +1,10 @@
 //! Ingot UI multi-system & enterprise dashboard gallery page: DesignSystemGallery,
-//! TokenParityTable, BudgetAllocationBar, TransactionLedger, and McpCatalogCard.
+//! TokenParityTable, CategoryBar (budget cap mode), TransactionLedger, and McpCatalogCard.
 
 use weft::{Cx, El, Role, col, row, text};
 use weft_kit::{
-    BudgetAllocationBar, BudgetSlice, DesignSystemGallery, McpCatalogCard, McpToolSpec,
-    SystemProfile, TokenParityTable, Tone, TransactionLedger,
+    CategoryBar, CategorySlice, DesignSystemGallery, McpCatalogCard, McpToolSpec, SystemProfile,
+    TokenParityTable, Tone, TransactionLedger,
 };
 
 use super::readout;
@@ -79,17 +79,18 @@ pub fn ingot(s: &Kit, cx: &Cx) -> El<Kit> {
     let budget_sec = section(
         "BudgetAllocationBar",
         "Multi-segment monthly spend allocation with cap utilization and category highlighting.",
-        BudgetAllocationBar::new(
+        CategoryBar::new(
             "in-budget",
             "Monthly cloud budget",
-            5000.0,
             [
-                BudgetSlice::new("Metal CI runners", 1680.0, Tone::Accent),
-                BudgetSlice::new("Model inference", 1240.0, Tone::Success),
-                BudgetSlice::new("Edge artifacts", 620.0, Tone::Warning),
-                BudgetSlice::new("Telemetry store", 300.0, Tone::Neutral),
+                CategorySlice::new("Metal CI runners", 1680.0).tone(Tone::Accent),
+                CategorySlice::new("Model inference", 1240.0).tone(Tone::Success),
+                CategorySlice::new("Edge artifacts", 620.0).tone(Tone::Warning),
+                CategorySlice::new("Telemetry store", 300.0).tone(Tone::Neutral),
             ],
         )
+        .cap(5000.0)
+        .currency("$")
         .selected(s.in_budget_cat)
         .on_select(|k: &mut Kit, _, idx| {
             k.in_budget_cat = idx;

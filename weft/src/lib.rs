@@ -67,10 +67,10 @@ pub mod prelude {
         ShortcutRecorderModel, Sidebar, Skeleton, Slider, SortableItem, SortableList, SortableMove,
         Spinner, SpinnerVariant, Split, SplitAxis, Spoiler, StatCard, StatusBar, StatusBarItem,
         StepItem, StepState, Steps, StrengthScore, Swatch, SwatchPicker, Switch, SwitchSize,
-        TabGroupSpec, TabGroups, Tabs, TagInput, TextInput, Textarea, TimeField, TimeValue,
-        Timeline, TimelineItem, ToastStack, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize,
-        ToggleVariant, Tooltip, TooltipModel, TreeTable, TreeTableRow, UploadFile, WindowTitlebar,
-        ZoomPan, ZoomPanModel, fuzzy_match,
+        TabGroupSpec, TabGroups, Tabs, TabsVariant, TagInput, TextInput, Textarea, TimeField,
+        TimeValue, Timeline, TimelineItem, ToastStack, Toggle, ToggleGroup, ToggleGroupItem,
+        ToggleSize, ToggleVariant, Tooltip, TooltipModel, TreeTable, TreeTableRow, UploadFile,
+        WindowTitlebar, WorkflowState, ZoomPan, ZoomPanModel, fuzzy_match,
     };
 
     #[cfg(feature = "md")]
