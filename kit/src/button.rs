@@ -1,5 +1,5 @@
-//! Buttons: with words and with a picture, in the four looks and three sizes the kit has, with a
-//! state for work in progress and a danger tone.
+//! Buttons: [`Button`], [`IconButton`], and [`CopyButton`], in the four looks and three sizes
+//! the kit has, with a state for work in progress and a danger tone.
 
 use std::rc::Rc;
 
@@ -388,5 +388,72 @@ impl<S: 'static> IconButton<S> {
                     .el(),
             )
         }
+    }
+}
+
+/// One-click clipboard copy button that copies `text` via [`Act::copy`] and shows a checkmark
+/// confirmation while `copied` is `true`.
+pub struct CopyButton<S> {
+    key: Key,
+    label: String,
+    payload: String,
+    copied: bool,
+    on_copy: Option<Action<S>>,
+}
+
+impl<S: 'static> CopyButton<S> {
+    /// Creates a copy button that copies `payload` to the system clipboard when pressed.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        payload: impl Into<String>,
+        copied: bool,
+    ) -> CopyButton<S> {
+        CopyButton {
+            key: key.into(),
+            label: label.into(),
+            payload: payload.into(),
+            copied,
+            on_copy: None,
+        }
+    }
+
+    /// Optional callback invoked after copying (e.g. to flip `copied = true`).
+    pub fn on_copy(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_copy = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the copy button element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let payload = self.payload;
+        let cb = self.on_copy;
+        let (glyph, ink) = if self.copied {
+            (Builtin::Check, c.success)
+        } else {
+            (Builtin::Copy, c.text_muted)
+        };
+        let btn = row()
+            .key(self.key)
+            .role(Role::Button)
+            .label(self.label)
+            .size(28.0, 28.0)
+            .shrink(0.0)
+            .radius(t.radii.small)
+            .hover_fill(hover(t))
+            .pressed_fill(held(t))
+            .pressed_scale(0.94)
+            .animate(quick(t))
+            .center()
+            .child(icon(glyph).size(14.0).color(ink).el())
+            .on_press_with(move |s, a| {
+                a.copy(payload.clone());
+                if let Some(f) = &cb {
+                    f(s, a);
+                }
+            });
+        pressable(t, btn, false)
     }
 }

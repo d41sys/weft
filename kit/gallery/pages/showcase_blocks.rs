@@ -5,9 +5,9 @@
 
 use weft::{Builtin, Cx, El, Role, col, text};
 use weft_kit::{
-    CtaBanner, CtaLayout, DeckSlide, FaqAccordion, FaqItem, FooterBlock, FooterColumn, LogoCloud,
-    ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid,
-    Tone,
+    Accordion, AccordionItem, CtaBanner, CtaLayout, DeckSlide, FooterBlock, FooterColumn,
+    LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+    TestimonialGrid, Tone,
 };
 
 use super::readout;
@@ -196,36 +196,31 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     let faq = section(
         "FaqAccordion (landdding.com / wedoflow.com / modulify.ai)",
         "Smooth spring-animated Q&A section with rotating chevron indicators.",
-        FaqAccordion::new(
-            "sc-faq",
-            [
-                FaqItem::new(
-                    "native",
-                    "Is weft-kit a native Rust UI framework or a webview wrapper?",
-                    "100% native Rust rendered directly on GPU (Metal on macOS, wgpu on Linux/Windows) with zero HTML, CSS, or Chromium runtime.",
-                ),
-                FaqItem::new(
-                    "themes",
-                    "Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?",
-                    "Yes. Every color, border, radius, typography step, and motion curve is read live from Cx::theme() so dark/light and accent changes propagate immediately.",
-                ),
-                FaqItem::new(
-                    "a11y",
-                    "Are keyboard navigation and screen readers built in?",
-                    "Every interactive part exposes semantic roles, labels, states, focus rings, and roving keyboard navigation tested in headless integration tests.",
-                ),
-            ],
-            s.sc_faq_open.clone(),
-        )
-        .on_toggle(|k: &mut Kit, _, id| {
-            if k.sc_faq_open.as_deref() == Some(id.as_str()) {
-                k.sc_faq_open = None;
-            } else {
-                k.sc_faq_open = Some(id.clone());
-            }
-            k.sc_note = format!("FAQ toggled: {id}");
-        })
-        .build(cx),
+        Accordion::new("sc-faq", s.sc_faq_open.iter().cloned())
+            .item(AccordionItem::text(
+                "native",
+                "Is weft-kit a native Rust UI framework or a webview wrapper?",
+                "100% native Rust rendered directly on GPU (Metal on macOS, wgpu on Linux/Windows) with zero HTML, CSS, or Chromium runtime.",
+            ))
+            .item(AccordionItem::text(
+                "themes",
+                "Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?",
+                "Yes. Every color, border, radius, typography step, and motion curve is read live from Cx::theme() so dark/light and accent changes propagate immediately.",
+            ))
+            .item(AccordionItem::text(
+                "a11y",
+                "Are keyboard navigation and screen readers built in?",
+                "Every interactive part exposes semantic roles, labels, states, focus rings, and roving keyboard navigation tested in headless integration tests.",
+            ))
+            .on_toggle(|k: &mut Kit, _, id| {
+                if k.sc_faq_open.as_deref() == Some(id.as_str()) {
+                    k.sc_faq_open = None;
+                } else {
+                    k.sc_faq_open = Some(id.clone());
+                }
+                k.sc_note = format!("FAQ toggled: {id}");
+            })
+            .build(cx),
     );
 
     let centered_cta = CtaBanner::new(

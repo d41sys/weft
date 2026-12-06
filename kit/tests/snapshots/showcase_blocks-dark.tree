@@ -131,7 +131,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Showcase & CTA"
    text @232,54,848,32 t="Curated conversion & editorial blocks: CtaBanner, LogoCloud, SplitShowcase, ResourceDirectory, SlideDeckPreview, TestimonialGrid, FaqAccordion, and FooterBlock."
-  generic @232,102,848,778 sc=0,0,0,1172
+  generic @232,102,848,778 sc=0,0,0,1186
    generic @232,102,848,163
     generic @232,102,848,33
      heading @232,102,848,18 t="CtaBanner: Split Conversion & Waitlist (cta.gallery)"
@@ -332,92 +332,97 @@ generic @0,0,1100,900
        generic @848,1307,105.31,27
         text @848,1307,105.31,13 t="Sora Takahashi"
         text @848,1321,105.31,13 t="Founder, Studio Lab"
-   generic @232,1380,848,196
+   generic @232,1380,848,210
     generic @232,1380,848,33
      heading @232,1380,848,18 t="FaqAccordion (landdding.com / wedoflow.com / modulify.ai)"
      text @232,1400,848,13 t="Smooth spring-animated Q&A section with rotating chevron indicators."
-    region #sc-faq @232,1421,848,155 lb="Frequently asked questions"
-     generic @233,1422,846,42
-      button #sc-faq:q:native @233,1422,846,42 lb="Is weft-kit a native Rust UI framework or a webview wrapper?" tab
-       text @247,1436.5,788,13 t="Is weft-kit a native Rust UI framework or a webview wrapper?"
-       generic @1045,1433,20,20
-        image @1048.5,1436.5,13,13 deco
-     generic @233,1464,846,1
-     generic @233,1465,846,67
-      button #sc-faq:q:themes @233,1465,846,42 lb="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?" tab
-       text @247,1479.5,788,13 t="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?"
-       generic @1045,1476,20,20
-        image @1048.5,1479.5,13,13 deco
-      generic @233,1507,846,25
-       text @247,1507,818,13 t="Yes. Every color, border, radius, typography step, and motion curve is read live from Cx::theme() so dark/light and accent changes propagate immediately."
-     generic @233,1532,846,1
-     generic @233,1533,846,42
-      button #sc-faq:q:a11y @233,1533,846,42 lb="Are keyboard navigation and screen readers built in?" tab
-       text @247,1547.5,788,13 t="Are keyboard navigation and screen readers built in?"
-       generic @1045,1544,20,20
-        image @1048.5,1547.5,13,13 deco
-   region #sc-cta-center @232,1592,848,188 lb="Call to action"
-    generic @613.42,1615,85.15,20
-     text @621.42,1618.5,69.15,13 t="Open source"
-    text @460.85,1645,390.29,22 t="Start shipping native Rust interfaces today."
-    text @440.12,1677,431.76,13 t="Explore all 31 gallery pages, test live themes, and compose your own desktop app."
-    generic @550.51,1700,210.98,34
-     button #sc-cta-center:pri @550.51,1700,110.44,34 lb="Start with Weft" tab
-      text @564.51,1710.5,82.44,13 t="Start with Weft"
-     button #sc-cta-center:sec @668.95,1700,92.54,34 lb="View GitHub" tab
-      text @681.95,1710.5,66.54,13 t="View GitHub"
-    generic @501.84,1744,308.33,13
-     generic @501.84,1744,102.58,13
-      image @501.84,1745,11,11 deco
-      text @516.84,1744,87.58,13 t="No runtime bloat"
-     generic @614.42,1744,108.33,13
-      image @614.42,1745,11,11 deco
-      text @629.42,1744,93.33,13 t="170+ components"
-     generic @732.75,1744,77.42,13
-      image @732.75,1745,11,11 deco
-      text @747.75,1744,62.42,13 t="Zero unsafe"
-   region #sc-footer @232,1796,848,192 lb="Footer"
-    generic @249,1813,814,113
-     generic @249,1813,243.73,50
-      text @249,1813,243.73,18 t="Weft Studio"
-      text @249,1837,243.73,26 t="Pure-Rust 120 Hz native UI engine and component kit."
-     generic @508.73,1813,174.09,113
-      text @508.73,1813,174.09,13 t="Product"
-      link #sc-footer:l:Components @508.73,1831,174.09,20 lb="Components" tab
-       text @508.73,1834.5,66.57,13 t="Components"
-      link #sc-footer:l:Templates @508.73,1856,174.09,20 lb="Templates" tab
-       text @508.73,1859.5,53.86,13 t="Templates"
-      link #sc-footer:l:Themes @508.73,1881,174.09,20 lb="Themes" tab
-       text @508.73,1884.5,41.73,13 t="Themes"
-      link #sc-footer:l:Changelog @508.73,1906,174.09,20 lb="Changelog" tab
-       text @508.73,1909.5,56.39,13 t="Changelog"
-     generic @698.82,1813,174.09,113
-      text @698.82,1813,174.09,13 t="Resources"
-      link #sc-footer:l:Documentation @698.82,1831,174.09,20 lb="Documentation" tab
-       text @698.82,1834.5,79.87,13 t="Documentation"
-      link #sc-footer:l:Icons @698.82,1856,174.09,20 lb="Icons" tab
-       text @698.82,1859.5,28.1,13 t="Icons"
-      link #sc-footer:l:Benchmarks @698.82,1881,174.09,20 lb="Benchmarks" tab
-       text @698.82,1884.5,64.55,13 t="Benchmarks"
-      link #sc-footer:l:GitHub @698.82,1906,174.09,20 lb="GitHub" tab
-       text @698.82,1909.5,36.65,13 t="GitHub"
-     generic @888.91,1813,174.09,113
-      text @888.91,1813,174.09,13 t="Community"
-      link #sc-footer:l:Showcase @888.91,1831,174.09,20 lb="Showcase" tab
-       text @888.91,1834.5,52.85,13 t="Showcase"
-      link #sc-footer:l:Discord @888.91,1856,174.09,20 lb="Discord" tab
-       text @888.91,1859.5,40.36,13 t="Discord"
-      link #sc-footer:l:Sponsors @888.91,1881,174.09,20 lb="Sponsors" tab
-       text @888.91,1884.5,49.25,13 t="Sponsors"
-      link #sc-footer:l:License @888.91,1906,174.09,20 lb="License" tab
-       text @888.91,1909.5,40.32,13 t="License"
-    generic @249,1940,814,1
-    generic @249,1955,814,16
-     text @249,1956.5,651.85,13 t="© 2026 Weft Studio · MIT License"
-     status @900.85,1955,162.15,16 lb="All systems operational"
-      generic @900.85,1956,14,14
-       generic @903.85,1959,8,8
-      text @918.85,1955,144.15,16 t="All systems operational"
-   text #sc-note @232,2004,848,16 t="FAQ toggled: themes"
-   generic @232,2036,848,16
+    generic #sc-faq @232,1421,848,169
+     generic #sc-faq:native @233,1422,846,36
+      button #sc-faq:native:header @233,1422,846,36 lb="Is weft-kit a native Rust UI framework or a webview wrapper?" tab
+       image #sc-faq:native:chevron @245,1433,14,14 deco
+       generic @267,1432,800,16
+        text @267,1432,800,16 t="Is weft-kit a native Rust UI framework or a webview wrapper?"
+      generic #sc-faq:native:wrap @233,1458,846,0
+     generic @233,1458,846,1
+     generic #sc-faq:themes @233,1459,846,93
+      button #sc-faq:themes:header @233,1459,846,36 lb="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?" tab
+       image #sc-faq:themes:chevron @245,1470,14,14 deco
+       generic @267,1469,800,16
+        text @267,1469,800,16 t="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?"
+      generic #sc-faq:themes:wrap @233,1495,846,57
+       generic #sc-faq:themes:body @233,1495,846,57
+        generic @233,1495,846,1
+        generic @233,1496,846,56
+         text @245,1508,822,32 t="Yes. Every color, border, radius, typography step, and motion curve is read live from Cx::theme() so dark/light and accent changes propagate immediately."
+     generic @233,1552,846,1
+     generic #sc-faq:a11y @233,1553,846,36
+      button #sc-faq:a11y:header @233,1553,846,36 lb="Are keyboard navigation and screen readers built in?" tab
+       image #sc-faq:a11y:chevron @245,1564,14,14 deco
+       generic @267,1563,800,16
+        text @267,1563,800,16 t="Are keyboard navigation and screen readers built in?"
+      generic #sc-faq:a11y:wrap @233,1589,846,0
+   region #sc-cta-center @232,1606,848,188 lb="Call to action"
+    generic @613.42,1629,85.15,20
+     text @621.42,1632.5,69.15,13 t="Open source"
+    text @460.85,1659,390.29,22 t="Start shipping native Rust interfaces today."
+    text @440.12,1691,431.76,13 t="Explore all 31 gallery pages, test live themes, and compose your own desktop app."
+    generic @550.51,1714,210.98,34
+     button #sc-cta-center:pri @550.51,1714,110.44,34 lb="Start with Weft" tab
+      text @564.51,1724.5,82.44,13 t="Start with Weft"
+     button #sc-cta-center:sec @668.95,1714,92.54,34 lb="View GitHub" tab
+      text @681.95,1724.5,66.54,13 t="View GitHub"
+    generic @501.84,1758,308.33,13
+     generic @501.84,1758,102.58,13
+      image @501.84,1759,11,11 deco
+      text @516.84,1758,87.58,13 t="No runtime bloat"
+     generic @614.42,1758,108.33,13
+      image @614.42,1759,11,11 deco
+      text @629.42,1758,93.33,13 t="170+ components"
+     generic @732.75,1758,77.42,13
+      image @732.75,1759,11,11 deco
+      text @747.75,1758,62.42,13 t="Zero unsafe"
+   region #sc-footer @232,1810,848,192 lb="Footer"
+    generic @249,1827,814,113
+     generic @249,1827,243.73,50
+      text @249,1827,243.73,18 t="Weft Studio"
+      text @249,1851,243.73,26 t="Pure-Rust 120 Hz native UI engine and component kit."
+     generic @508.73,1827,174.09,113
+      text @508.73,1827,174.09,13 t="Product"
+      link #sc-footer:l:Components @508.73,1845,174.09,20 lb="Components" tab
+       text @508.73,1848.5,66.57,13 t="Components"
+      link #sc-footer:l:Templates @508.73,1870,174.09,20 lb="Templates" tab
+       text @508.73,1873.5,53.86,13 t="Templates"
+      link #sc-footer:l:Themes @508.73,1895,174.09,20 lb="Themes" tab
+       text @508.73,1898.5,41.73,13 t="Themes"
+      link #sc-footer:l:Changelog @508.73,1920,174.09,20 lb="Changelog" tab
+       text @508.73,1923.5,56.39,13 t="Changelog"
+     generic @698.82,1827,174.09,113
+      text @698.82,1827,174.09,13 t="Resources"
+      link #sc-footer:l:Documentation @698.82,1845,174.09,20 lb="Documentation" tab
+       text @698.82,1848.5,79.87,13 t="Documentation"
+      link #sc-footer:l:Icons @698.82,1870,174.09,20 lb="Icons" tab
+       text @698.82,1873.5,28.1,13 t="Icons"
+      link #sc-footer:l:Benchmarks @698.82,1895,174.09,20 lb="Benchmarks" tab
+       text @698.82,1898.5,64.55,13 t="Benchmarks"
+      link #sc-footer:l:GitHub @698.82,1920,174.09,20 lb="GitHub" tab
+       text @698.82,1923.5,36.65,13 t="GitHub"
+     generic @888.91,1827,174.09,113
+      text @888.91,1827,174.09,13 t="Community"
+      link #sc-footer:l:Showcase @888.91,1845,174.09,20 lb="Showcase" tab
+       text @888.91,1848.5,52.85,13 t="Showcase"
+      link #sc-footer:l:Discord @888.91,1870,174.09,20 lb="Discord" tab
+       text @888.91,1873.5,40.36,13 t="Discord"
+      link #sc-footer:l:Sponsors @888.91,1895,174.09,20 lb="Sponsors" tab
+       text @888.91,1898.5,49.25,13 t="Sponsors"
+      link #sc-footer:l:License @888.91,1920,174.09,20 lb="License" tab
+       text @888.91,1923.5,40.32,13 t="License"
+    generic @249,1954,814,1
+    generic @249,1969,814,16
+     text @249,1970.5,651.85,13 t="© 2026 Weft Studio · MIT License"
+     status @900.85,1969,162.15,16 lb="All systems operational"
+      generic @900.85,1970,14,14
+       generic @903.85,1973,8,8
+      text @918.85,1969,144.15,16 t="All systems operational"
+   text #sc-note @232,2018,848,16 t="FAQ toggled: themes"
+   generic @232,2050,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

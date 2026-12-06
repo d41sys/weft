@@ -80,7 +80,6 @@ mod hover;
 mod image_zoom;
 mod ingot;
 mod inline_edit;
-mod input_group;
 mod input_otp;
 mod inspector;
 mod json_viewer;
@@ -92,13 +91,13 @@ mod log_viewer;
 mod look;
 mod media;
 mod menubar;
+mod meter;
 mod motion_kit;
 mod multi_select;
 mod node_graph;
 mod notes;
 mod number;
 mod number_field;
-mod overlays_ext;
 mod oversight;
 mod page;
 mod pagination;
@@ -108,7 +107,6 @@ mod popover;
 mod popup_list;
 mod progress;
 mod prompt_grid;
-mod radar;
 mod radio_cards;
 mod range_slider;
 mod result_view;
@@ -120,7 +118,6 @@ mod select;
 mod selection;
 mod settings;
 mod shaders;
-mod shortcut;
 mod shortcut_recorder;
 mod showcase;
 mod showcase_blocks;
@@ -131,7 +128,6 @@ mod snippet;
 mod sortable;
 mod split;
 mod split_button;
-mod split_pane;
 mod state_label;
 mod status_bar;
 mod status_dot;
@@ -189,7 +185,7 @@ pub use beui::{
     wave_track_points,
 };
 pub use breadcrumb::{Breadcrumb, Crumb};
-pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
+pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
@@ -227,11 +223,11 @@ pub use date_picker::{
 pub use date_range::{DateRange, DateRangeModel, DateRangePicker};
 pub use description_list::{DescriptionList, DescriptionRow};
 pub use desktop_pro::{
-    ActivityBar, ActivityBarItem, AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid,
-    ChangeKind, ChangelogEntry, ChangelogFeed, FloatingToolAction, FloatingToolbar, ModelSelector,
-    UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher, mask_api_key, usage_ratio_and_tone,
+    AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
+    ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
+    mask_api_key, usage_ratio_and_tone,
 };
-pub use dialog::{Dialog, Edge, Sheet};
+pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
 pub use dock::{Dock, DockItem};
@@ -260,7 +256,6 @@ pub use ingot::{
     TransactionLedger, budget_summary, ledger_net_total, token_parity_counts,
 };
 pub use inline_edit::{InlineEdit, InlineEditModel};
-pub use input_group::{CopyButton, InputGroup, Textarea};
 pub use input_otp::{InputOtp, InputOtpModel};
 pub use inspector::{Inspector, InspectorRow, InspectorSection};
 pub use json_viewer::{JsonValue, JsonViewer};
@@ -275,6 +270,7 @@ pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
+pub use meter::Meter;
 pub use motion_kit::{
     CardStack, CodeTabItem, CodeTabs, ExpandableToolbar, FeedbackMood, MultiViewSheet,
     OrbitDiagram, OrbitNode, PopoverForm, PopoverFormState, SheetAction, SheetView, StackCardItem,
@@ -285,7 +281,6 @@ pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number::{NumberEvent, NumberModel, Stepper};
 pub use number_field::{NumberField, NumberFieldModel, snap_and_clamp};
-pub use overlays_ext::{AlertDialog, Drawer};
 pub use oversight::{
     ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
     RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart,
@@ -297,9 +292,8 @@ pub use persona::{Persona, PersonaSize, Presence, derive_initials};
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
 pub use popup_list::{PopupItem, PopupList};
-pub use progress::{Loader, ProgressBar, ProgressCircle, Skeleton, Spinner};
+pub use progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
 pub use prompt_grid::{PromptCard, PromptGrid};
-pub use radar::{Meter, Radar};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
@@ -309,35 +303,33 @@ pub use search::{SearchBar, SearchMatch, fuzzy_match};
 pub use segmented::Segmented;
 pub use select::Select;
 pub use selection::Selection;
-pub use settings::{Callout, SettingsCard, SettingsRow, Swatch, SwatchPicker};
+pub use settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
 pub use shaders::{
     ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
     shader_snippet,
 };
-pub use shortcut::Shortcut;
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{
     AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
 };
 pub use showcase_blocks::{
-    CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FaqAccordion, FaqItem, FooterBlock,
-    FooterColumn, LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase,
-    Testimonial, TestimonialGrid, filter_directory,
+    CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
+    ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid,
+    filter_directory,
 };
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use signature_pad::{SignatureModel, SignaturePad};
 pub use slider::{Slider, SliderEvent, SliderModel};
 pub use snippet::Snippet;
 pub use sortable::{SortableItem, SortableList, SortableMove};
-pub use split::{Split, SplitModel};
+pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
-pub use split_pane::{SplitAxis, SplitPane};
 pub use state_label::{StateLabel, WorkflowState};
 pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_dot::{StatusDot, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
-pub use surface::{Banner, Card, EmptyState};
+pub use surface::{Banner, BannerVariant, Card, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel};
@@ -349,7 +341,7 @@ pub use templates::{
     OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
-pub use text_input::{InputSize, TextInput};
+pub use text_input::{InputSize, TextInput, Textarea};
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
 pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
@@ -362,4 +354,4 @@ pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
 pub use waveform::{Waveform, fmt_mmss};
-pub use zoom_pan::{Canvas, ZoomPan, ZoomPanModel};
+pub use zoom_pan::{ZoomPan, ZoomPanModel};

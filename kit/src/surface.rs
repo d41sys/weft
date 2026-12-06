@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Role, col, icon, row, text};
+use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{
@@ -104,34 +104,72 @@ impl<S: 'static> Card<S> {
     }
 }
 
-/// A banner: a message in a tint of its tone across the width of what it sits in, with a title,
-/// an action and a way to close it when asked. Warning and danger are an alert for tools, the
-/// others a status.
+/// Visual surface style of a [`Banner`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BannerVariant {
+    /// Tinted semantic wash with a subtle matching border (default).
+    #[default]
+    Tinted,
+    /// Raised card surface with a neutral border and a crisp 2 px vertical left tone rule.
+    Callout,
+}
+
+/// A banner: a message in a tint of its tone (or a raised [`BannerVariant::Callout`] card with a
+/// 2 px vertical accent rule) across the width of what it sits in, with a title, optional body
+/// children, an action, and a way to close it when asked. Warning and danger are an alert for
+/// tools, the others a status.
 pub struct Banner<S> {
     key: Key,
     tone: Tone,
+    variant: BannerVariant,
     title: Option<String>,
     message: String,
+    children: Vec<El<S>>,
     action: Option<(String, Action<S>)>,
     dismiss: Option<(String, Action<S>)>,
 }
 
 impl<S: 'static> Banner<S> {
-    /// Creates a banner with semantic `tone` and body `message`.
+    /// Creates a tinted banner with semantic `tone` and body `message`.
     pub fn new(key: impl Into<Key>, tone: Tone, message: impl Into<String>) -> Banner<S> {
         Banner {
             key: key.into(),
             tone,
+            variant: BannerVariant::Tinted,
             title: None,
             message: message.into(),
+            children: Vec::new(),
             action: None,
             dismiss: None,
         }
     }
 
+    /// Creates a flat bordered callout banner with a 2 px vertical tone rule.
+    pub fn callout(key: impl Into<Key>, tone: Tone, message: impl Into<String>) -> Banner<S> {
+        Banner::new(key, tone, message).variant(BannerVariant::Callout)
+    }
+
+    /// Sets the visual variant ([`BannerVariant::Tinted`] or [`BannerVariant::Callout`]).
+    pub fn variant(mut self, variant: BannerVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
     /// Sets an optional bold title line above the message.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
+        self
+    }
+
+    /// Appends an extra body element below the message.
+    pub fn child(mut self, child: El<S>) -> Self {
+        self.children.push(child);
+        self
+    }
+
+    /// Appends multiple extra body elements below the message.
+    pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
+        self.children.extend(children);
         self
     }
 
@@ -160,12 +198,93 @@ impl<S: 'static> Banner<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
+        let role = match self.tone {
+            Tone::Warning | Tone::Danger => Role::Alert,
+            _ => Role::Status,
+        };
         let monochrome_accent = self.tone == Tone::Accent && c.accent == c.text_strong;
         let ink = if monochrome_accent {
             c.text_strong
         } else {
             tone_ink(t, self.tone)
         };
+
+        if self.variant == BannerVariant::Callout {
+            let accent = tone_color(t, self.tone);
+            let glyph = match self.tone {
+                Tone::Success => Builtin::CircleCheck,
+                Tone::Warning | Tone::Danger => Builtin::Warning,
+                Tone::Accent | Tone::Neutral => Builtin::CircleAlert,
+            };
+
+            let mut head_left = row()
+                .grow(1.0)
+                .min_w(0.0)
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(icon(glyph).size(15.0).color(accent).el());
+
+            let has_title = self.title.is_some();
+            if let Some(title) = self.title {
+                head_left = head_left.child(
+                    text(title)
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                );
+            } else if !self.message.is_empty() {
+                head_left = head_left.child(
+                    text(self.message.clone())
+                        .grow(1.0)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_body),
+                );
+            }
+
+            let mut head = row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(head_left);
+            if let Some((label, f)) = self.action {
+                head = head.child(text_button(t, format!("{key}:action"), &label, ink, f));
+            }
+            if let Some((label, f)) = self.dismiss {
+                head = head.child(icon_button(
+                    t,
+                    format!("{key}:dismiss"),
+                    &label,
+                    Builtin::Close,
+                    c.text_muted,
+                    f,
+                ));
+            }
+
+            let mut body = col().grow(1.0).min_w(0.0).gap(4.0).child(head);
+            if has_title && !self.message.is_empty() {
+                body = body.child(
+                    text(self.message)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_body),
+                );
+            }
+            for child in self.children {
+                body = body.child(child);
+            }
+
+            return row()
+                .key(key)
+                .role(role)
+                .w_full()
+                .pad(t.spacing.s3)
+                .gap(t.spacing.s3)
+                .fill(c.raised)
+                .border(1.0, c.line)
+                .radius(t.radii.medium)
+                .child(el().w(2.0).shrink(0.0).radius(t.radii.pill).fill(accent))
+                .child(body);
+        }
+
         let mark = tone_mark(self.tone, ink, c.on_accent);
         let mut words = col().grow(1.0).gap(2.0);
         if let Some(title) = self.title {
@@ -181,6 +300,9 @@ impl<S: 'static> Banner<S> {
                 .font_size(t.text.sm.size)
                 .color(c.text_body),
         );
+        for child in self.children {
+            words = words.child(child);
+        }
         let mark_slot = row()
             .h(t.text.sm.line)
             .align(Align::Center)
@@ -203,10 +325,7 @@ impl<S: 'static> Banner<S> {
         };
         let mut b = row()
             .key(key.clone())
-            .role(match self.tone {
-                Tone::Warning | Tone::Danger => Role::Alert,
-                _ => Role::Status,
-            })
+            .role(role)
             .align(Align::Center)
             .gap(t.spacing.s3)
             .pad_xy(t.spacing.s4, t.spacing.s3)

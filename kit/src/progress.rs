@@ -1,4 +1,4 @@
-//! How things are going: progress bars, circular progress rings, spinners, loaders, and skeletons.
+//! How things are going: progress bars, circular progress rings, spinners, and skeletons.
 
 use weft::{
     Align, Cap, Color, ColorExt, Cx, El, Key, Path, Point, Rect, Role, col, el, path, row, text,
@@ -120,31 +120,62 @@ impl ProgressBar {
     }
 }
 
-/// A spinner: eight dots round a ring, lit in turn, ten steps a second. Reduced motion draws it
+/// Visual style of a [`Spinner`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SpinnerVariant {
+    /// Eight dots arranged around a ring, lit in turn (default).
+    #[default]
+    Ring,
+    /// Minimal three-dot pulsing horizontal loader for inline or compact busy states.
+    Dots,
+}
+
+/// A spinner: either eight dots round a ring ([`SpinnerVariant::Ring`]) or three pulsing inline
+/// dots ([`SpinnerVariant::Dots`], constructed via [`Spinner::dots`]). Reduced motion draws it
 /// still. Tools are told it is busy, by `label`.
 pub struct Spinner {
     key: Key,
     label: String,
+    variant: SpinnerVariant,
     size: f32,
     tone: Tone,
     ink: Option<Color>,
 }
 
 impl Spinner {
-    /// Creates a spinner with the given key and accessible label.
+    /// Creates a ring spinner with the given key and accessible label.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Spinner {
         Spinner {
             key: key.into(),
             label: label.into(),
+            variant: SpinnerVariant::Ring,
             size: 20.0,
             tone: Tone::Accent,
             ink: None,
         }
     }
 
-    /// Sets the spinner diameter in pixels (clamped to at least 8).
+    /// Creates a three-dot pulsing inline spinner with accessible `label`.
+    pub fn dots(key: impl Into<Key>, label: impl Into<String>) -> Spinner {
+        Spinner {
+            key: key.into(),
+            label: label.into(),
+            variant: SpinnerVariant::Dots,
+            size: 6.0,
+            tone: Tone::Accent,
+            ink: None,
+        }
+    }
+
+    /// Sets the spinner visual variant ([`SpinnerVariant::Ring`] or [`SpinnerVariant::Dots`]).
+    pub fn variant(mut self, variant: SpinnerVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    /// Sets the diameter in pixels (ring diameter, clamped to ≥ 8; or dot diameter, clamped to ≥ 3).
     pub fn size(mut self, px: f32) -> Self {
-        self.size = px.max(8.0);
+        self.size = px.max(3.0);
         self
     }
 
@@ -164,19 +195,49 @@ impl Spinner {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let color = self.ink.unwrap_or_else(|| tone_color(t, self.tone));
+        if self.variant == SpinnerVariant::Dots {
+            let phase = if cx.reduced_motion() {
+                1u64
+            } else {
+                cx.phase(0.18) % 6
+            };
+            let d = self.size.max(3.0);
+            let mut out = row()
+                .key(self.key)
+                .role(Role::ProgressBar)
+                .label(self.label)
+                .busy(true)
+                .align(Align::Center)
+                .gap((d * 0.7).max(3.0))
+                .shrink(0.0);
+            for i in 0..3u64 {
+                let active = (phase == i * 2) || (phase == i * 2 + 1);
+                let opacity = if cx.reduced_motion() {
+                    0.6
+                } else if active {
+                    1.0
+                } else {
+                    0.28
+                };
+                out = out.child(el().size(d, d).radius(d * 0.5).fill(color).opacity(opacity));
+            }
+            return out;
+        }
+
+        let size = self.size.max(8.0);
         let lit = if cx.reduced_motion() {
             0
         } else {
             (cx.phase(SPIN_STEP) % 8) as usize
         };
-        let dot = (self.size / 5.0).max(2.0);
-        let ring = (self.size - dot) / 2.0;
+        let dot = (size / 5.0).max(2.0);
+        let ring = (size - dot) / 2.0;
         let mut spinner = el()
             .key(self.key)
             .role(Role::ProgressBar)
             .label(self.label)
             .busy(true)
-            .size(self.size, self.size)
+            .size(size, size)
             .shrink(0.0);
         for i in 0..8usize {
             let angle = i as f32 * std::f32::consts::FRAC_PI_4;
@@ -341,70 +402,6 @@ impl ProgressCircle {
             }
         }
         root
-    }
-}
-
-/// A minimal three-dot pulsing loader for inline or compact busy states.
-pub struct Loader {
-    key: Key,
-    label: String,
-    dot_size: f32,
-    tone: Tone,
-}
-
-impl Loader {
-    /// Creates a three-dot loader with accessible `label`.
-    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Loader {
-        Loader {
-            key: key.into(),
-            label: label.into(),
-            dot_size: 6.0,
-            tone: Tone::Accent,
-        }
-    }
-
-    /// Sets each dot's diameter in logical px (minimum `3.0`).
-    pub fn size(mut self, px: f32) -> Self {
-        self.dot_size = px.max(3.0);
-        self
-    }
-
-    /// Sets the semantic tone of the dots.
-    pub fn tone(mut self, tone: Tone) -> Self {
-        self.tone = tone;
-        self
-    }
-
-    /// Builds the loader element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let color = tone_color(t, self.tone);
-        let phase = if cx.reduced_motion() {
-            1u64
-        } else {
-            cx.phase(0.18) % 6
-        };
-        let d = self.dot_size;
-        let mut out = row()
-            .key(self.key)
-            .role(Role::ProgressBar)
-            .label(self.label)
-            .busy(true)
-            .align(Align::Center)
-            .gap((d * 0.7).max(3.0))
-            .shrink(0.0);
-        for i in 0..3u64 {
-            let active = (phase == i * 2) || (phase == i * 2 + 1);
-            let opacity = if cx.reduced_motion() {
-                0.6
-            } else if active {
-                1.0
-            } else {
-                0.28
-            };
-            out = out.child(el().size(d, d).radius(d * 0.5).fill(color).opacity(opacity));
-        }
-        out
     }
 }
 

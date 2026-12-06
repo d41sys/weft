@@ -1,4 +1,4 @@
-//! Interactive 2D [`ZoomPan`] viewport (also exported as [`Canvas`]) with wheel-zoom, drag-pan,
+//! Interactive 2D [`ZoomPan`] viewport with wheel-zoom, drag-pan,
 //! and compact floating zoom controls.
 
 use weft::{
@@ -95,9 +95,6 @@ pub struct ZoomPan<S> {
     controls: bool,
     content: El<S>,
 }
-
-/// Type alias matching Rune's `Canvas` naming for [`ZoomPan`].
-pub type Canvas<S> = ZoomPan<S>;
 
 impl<S: 'static> ZoomPan<S> {
     /// Creates a zoom-pan viewport wrapping `content`.

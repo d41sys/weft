@@ -4,10 +4,10 @@
 
 use weft::{Align, Builtin, Cx, El, col, icon, row, text};
 use weft_kit::{
-    AlertDialog, AspectRatio, AvatarGroup, Button, ButtonGroup, ButtonVariant, Callout, Carousel,
-    Command, CommandGroup, CommandItem, CommandPalette, CopyButton, Drawer, InputGroup, InputOtp,
-    Pagination, Rating, SettingsCard, SettingsRow, StatCard, StepItem, StepState, Steps, Switch,
-    Textarea, Toggle, ToggleGroup, ToggleGroupItem, ToggleVariant, Tone,
+    AlertDialog, AspectRatio, AvatarGroup, Banner, Button, ButtonGroup, ButtonVariant, Carousel,
+    Command, CommandGroup, CommandItem, CommandPalette, CopyButton, Edge, InputOtp, Pagination,
+    Rating, SettingsCard, SettingsRow, Sheet, StatCard, StepItem, StepState, Steps, Switch,
+    TextInput, Textarea, Toggle, ToggleGroup, ToggleGroupItem, ToggleVariant, Tone,
 };
 
 use crate::Kit;
@@ -128,7 +128,7 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
                     ),
             )
             .child(
-                InputGroup::new("blk-url", "Domain", &s.domain)
+                TextInput::new("blk-url", "Domain", &s.domain)
                     .prefix("https://")
                     .suffix(".dev")
                     .trailing(
@@ -371,14 +371,14 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
 
     if s.callout_open {
         out = out.child(
-            Callout::new(Tone::Accent)
-                .key("blk-callout")
-                .title("Penta-inspired settings & callout surface")
-                .description(
-                    "Try Design -> Penta in the sidebar to switch between Dark Glass, warm Kami Light, live accent swatches, and Sharp / Soft / Round corners.",
-                )
-                .on_dismiss(|k: &mut Kit, _| k.callout_open = false)
-                .build(cx),
+            Banner::callout(
+                "blk-callout",
+                Tone::Accent,
+                "Try Design -> Penta in the sidebar to switch between Dark Glass, warm Kami Light, live accent swatches, and Sharp / Soft / Round corners.",
+            )
+            .title("Penta-inspired settings & callout surface")
+            .dismiss("Dismiss", |k: &mut Kit, _| k.callout_open = false)
+            .build(cx),
         );
     }
 
@@ -456,9 +456,11 @@ pub fn blocks_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {
         root = root.child(dim).child(panel);
     }
     if s.drawer_open {
-        let [dim, panel] = Drawer::new("blk-drawer-ov", "Workspace quick drawer")
+        let [dim, panel] = Sheet::new("blk-drawer-ov", "Workspace quick drawer", Edge::Bottom)
             .description("Swipe-style bottom drawer with grab handle pill.")
-            .height(260.0)
+            .size(260.0)
+            .grab_handle(true)
+            .scroll_body(true)
             .child(
                 text(
                     "Everything here scrolls inside a rounded top-edge drawer over a dimmed scrim.",

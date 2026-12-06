@@ -322,67 +322,67 @@ generic @0,0,1100,900
      heading @249,742,814,18 t="ActivityBar & FloatingToolbar"
      text @249,763,814,13 t="VS Code / Cursor leftmost 44px icon rail paired with a Notion / Figma contextual selection toolbar."
     generic @249,788,814,224
-     tablist #dp-ab @249,788,44,224 lb="Activity bar"
+     navigation #dp-ab @249,788,44,224 lb="Navigation rail"
       generic @250,795,42,148
        generic @250,795,42,34
         generic @250,802,2.5,20
-        tab #dp-ab:ab:files @254,795,34,34 lb="Explorer" tab
+        tab #dp-ab:r:files @254,795,34,34 lb="Explorer" tab
          image @262.5,803.5,17,17 deco
        generic @250,833,42,34
         generic @250,840,2.5,20
-        tab #dp-ab:ab:git @254,833,34,34 lb="Source control" tab
+        tab #dp-ab:r:git @254,833,34,34 lb="Source control" tab
          image @262.5,841.5,17,17 deco
          generic @272,835,14,14
           text @275.19,835.5,7.62,13 t="4"
        generic @250,871,42,34
         generic @250,878,2.5,20
-        tab #dp-ab:ab:search @254,871,34,34 lb="Search" tab
+        tab #dp-ab:r:search @254,871,34,34 lb="Search" tab
          image @262.5,879.5,17,17 deco
        generic @250,909,42,34
         generic @250,916,2.5,20
-        tab #dp-ab:ab:run @254,909,34,34 lb="Run & debug" tab
+        tab #dp-ab:r:run @254,909,34,34 lb="Run & debug" tab
          image @262.5,917.5,17,17 deco
       generic @250,949,42,16
       generic @250,971,42,34
        generic @250,971,42,34
         generic @250,978,2.5,20
-        tab #dp-ab:ab:prefs @254,971,34,34 lb="Settings" tab
+        tab #dp-ab:r:prefs @254,971,34,34 lb="Settings" tab
          image @262.5,979.5,17,17 deco
-     generic @309,815,754,170
-      toolbar #dp-ft @309,815,213.92,38 lb="Selection toolbar"
-       button #dp-ft:t:edit @314,820,28,28 lb="Edit" tab
-        image @321,827,14,14 deco
-       button #dp-ft:t:code @344,820,28,28 lb="Code" tab
-        image @351,827,14,14 deco
-       button #dp-ft:t:pin @374,820,28,28 lb="Pin" tab
-        image @381,827,14,14 deco
-       button #dp-ft:t:copy @404,820,28,28 lb="Duplicate" tab
-        image @411,827,14,14 deco
-       generic @438,825,1,18
-       button #dp-ft:primary @445,820,72.92,28 lb="Ask AI" tab
-        image @455,828,12,12 deco
-        text @472,827.5,35.92,13 t="Ask AI"
-      region #dp-chg @309,865,754,120 lb="Changelog"
-       generic @322,878,728,94
-        generic @322,878,728,94
-         generic @322,878,728,20
-          generic @322,878,56.8,20
-           text @330,881.5,40.8,13 t="v0.2.4"
-          text @386.8,880,603.95,16 t="Desktop Pro & Composed Templates"
-          text @998.75,881.5,51.25,13 t="Dec 2026"
-         generic @322,906,728,66
-          generic @322,906,728,18
-           generic @322,906,60,18
-            text @340.01,908.5,23.99,13 t="New"
-           text @390,908.5,660,13 t="WorkspaceSwitcher, ApiKeyManager, UsageMeter, and ModelSelector"
-          generic @322,930,728,18
-           generic @322,930,60,18
-            text @326.4,932.5,51.2,13 t="Improved"
-           text @390,932.5,660,13 t="Translucent light-gray BarChart column hover wash"
-          generic @322,954,728,18
-           generic @322,954,60,18
-            text @337.42,956.5,29.15,13 t="Fixed"
-           text @390,956.5,660,13 t="Exact 4-way inset symmetry across all framed shells"
+     generic @309,815.5,754,169
+      toolbar #dp-ft @309,815.5,228.55,37 lb="Selection toolbar"
+       button #dp-ft:t:edit @314,820.5,31,27 lb="Edit" ck tab
+        image @322,826.5,15,15 deco
+       button #dp-ft:t:code @349,820.5,31,27 lb="Code" ck=false tab
+        image @357,826.5,15,15 deco
+       button #dp-ft:t:pin @384,820.5,31,27 lb="Pin" ck=false tab
+        image @392,826.5,15,15 deco
+       button #dp-ft:t:copy @419,820.5,31,27 lb="Duplicate" tab
+        image @427,826.5,15,15 deco
+       separator @454,825,1,18
+       button #dp-ft:primary @459,821.5,73.55,25 lb="Ask AI" tab
+        image @469,827.5,13,13 deco
+        text @488,827.5,34.55,13 t="Ask AI"
+      region #dp-chg @309,864.5,754,120 lb="Changelog"
+       generic @322,877.5,728,94
+        generic @322,877.5,728,94
+         generic @322,877.5,728,20
+          generic @322,877.5,56.8,20
+           text @330,881,40.8,13 t="v0.2.4"
+          text @386.8,879.5,603.95,16 t="Desktop Pro & Composed Templates"
+          text @998.75,881,51.25,13 t="Dec 2026"
+         generic @322,905.5,728,66
+          generic @322,905.5,728,18
+           generic @322,905.5,60,18
+            text @340.01,908,23.99,13 t="New"
+           text @390,908,660,13 t="WorkspaceSwitcher, ApiKeyManager, UsageMeter, and ModelSelector"
+          generic @322,929.5,728,18
+           generic @322,929.5,60,18
+            text @326.4,932,51.2,13 t="Improved"
+           text @390,932,660,13 t="Translucent light-gray BarChart column hover wash"
+          generic @322,953.5,728,18
+           generic @322,953.5,60,18
+            text @337.42,956,29.15,13 t="Fixed"
+           text @390,956,660,13 t="Exact 4-way inset symmetry across all framed shells"
    generic @232,1045,848,356
     generic @249,1062,814,34
      heading @249,1062,814,18 t="BentoGrid (Asymmetric Feature & KPI Grid)"

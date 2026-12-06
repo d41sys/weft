@@ -222,58 +222,62 @@ generic @0,0,1100,900
      generic @249,561,382,33
       heading @249,561,382,18 t="Radar & Meter"
       text @249,581,382,13 t="Live sonar status pulses and semantic threshold gauges."
-     generic @249,606,382,149.8
-      generic @249,606,382,26.8
-       generic @249,606,62.6,26.8
-        status @258,611,16.8,16.8 lb="Live"
-         generic @260.94,613.94,10.92,10.92
-         generic @262.4,615.4,8,8
-        text @280.8,612.9,21.8,13 t="Live"
-       generic @327.6,606,83.79,26.8
-        status @336.6,611,16.8,16.8 lb="Syncing"
-         generic @339.54,613.94,10.92,10.92
-         generic @341,615.4,8,8
-        text @359.4,612.9,42.99,13 t="Syncing"
-       generic @427.39,606,66.85,26.8
-        status @436.39,611,16.8,16.8 lb="Alert"
-         generic @439.33,613.94,10.92,10.92
-         generic @440.79,615.4,8,8
-        text @459.19,612.9,26.05,13 t="Alert"
-       generic @510.23,606,60.47,26.8
-        status @519.23,611,16.8,16.8 lb="Idle"
-         generic @523.63,615.4,8,8
-        text @542.03,612.9,19.67,13 t="Idle"
-      progressbar @249,644.8,382,29 lb="CPU budget"
-       generic @249,644.8,382,16
-        text @249,644.8,334.4,16 t="CPU budget"
-        text @583.4,646.3,47.6,13 t="2.39 ms"
-       generic @249,666.8,382,7
-        generic @249,666.8,160.44,7
-        generic @409.44,666.8,221.56,7
-      progressbar @249,685.8,382,29 lb="Memory pressure"
-       generic @249,685.8,382,16
-        text @249,685.8,341.2,16 t="Memory pressure"
-        text @590.2,687.3,40.8,13 t="56 MiB"
-       generic @249,707.8,382,7
-        generic @249,707.8,29.08,7
-        generic @281.08,707.8,29.08,7
-        generic @313.17,707.8,29.08,7
-        generic @345.25,707.8,29.08,7
-        generic @377.33,707.8,29.08,7
-        generic @409.42,707.8,29.08,7
-        generic @441.5,707.8,29.08,7
-        generic @473.58,707.8,29.08,7
-        generic @505.67,707.8,29.08,7
-        generic @537.75,707.8,29.08,7
-        generic @569.83,707.8,29.08,7
-        generic @601.92,707.8,29.08,7
-      progressbar @249,726.8,382,29 lb="Cache quota"
-       generic @249,726.8,382,16
-        text @249,726.8,361.6,16 t="Cache quota"
-        text @610.6,728.3,20.4,13 t="93%"
-       generic @249,748.8,382,7
-        generic @249,748.8,355.26,7
-        generic @604.26,748.8,26.74,7
+     generic @249,606,382,149
+      generic @249,606,382,26
+       generic @249,606,61.8,26
+        status @258,611,16,16 lb="Live"
+         generic @258,611,16,16
+          generic @260.4,613.4,11.2,11.2
+          generic @261,614,10,10
+        text @280,612.5,21.8,13 t="Live"
+       generic @326.8,606,82.99,26
+        status @335.8,611,16,16 lb="Syncing"
+         generic @335.8,611,16,16
+          generic @338.2,613.4,11.2,11.2
+          generic @338.8,614,10,10
+        text @357.8,612.5,42.99,13 t="Syncing"
+       generic @425.79,606,66.05,26
+        status @434.79,611,16,16 lb="Alert"
+         generic @434.79,611,16,16
+          generic @437.19,613.4,11.2,11.2
+          generic @437.79,614,10,10
+        text @456.79,612.5,26.05,13 t="Alert"
+       generic @507.83,606,59.67,26
+        status @516.83,611,16,16 lb="Idle"
+         generic @516.83,611,16,16
+          generic @519.83,614,10,10
+        text @538.83,612.5,19.67,13 t="Idle"
+      progressbar @249,644,382,29 lb="CPU budget"
+       generic @249,644,382,16
+        text @249,644,334.4,16 t="CPU budget"
+        text @583.4,645.5,47.6,13 t="2.39 ms"
+       generic @249,666,382,7
+        generic @249,666,160.44,7
+        generic @409.44,666,221.56,7
+      progressbar @249,685,382,29 lb="Memory pressure"
+       generic @249,685,382,16
+        text @249,685,341.2,16 t="Memory pressure"
+        text @590.2,686.5,40.8,13 t="56 MiB"
+       generic @249,707,382,7
+        generic @249,707,29.08,7
+        generic @281.08,707,29.08,7
+        generic @313.17,707,29.08,7
+        generic @345.25,707,29.08,7
+        generic @377.33,707,29.08,7
+        generic @409.42,707,29.08,7
+        generic @441.5,707,29.08,7
+        generic @473.58,707,29.08,7
+        generic @505.67,707,29.08,7
+        generic @537.75,707,29.08,7
+        generic @569.83,707,29.08,7
+        generic @601.92,707,29.08,7
+      progressbar @249,726,382,29 lb="Cache quota"
+       generic @249,726,382,16
+        text @249,726,361.6,16 t="Cache quota"
+        text @610.6,727.5,20.4,13 t="93%"
+       generic @249,748,382,7
+        generic @249,748,355.26,7
+        generic @604.26,748,26.74,7
     generic @664,544,416,247
      generic @681,561,382,46
       heading @681,561,382,18 t="Link, ContextMenu & Rich Tooltip"

@@ -1,16 +1,15 @@
-//! Penta-inspired settings & callout primitives: [`SettingsCard`], [`SettingsRow`],
-//! [`SwatchPicker`], [`Swatch`], and [`Callout`].
+//! Penta-inspired settings primitives: [`SettingsCard`], [`SettingsRow`], [`SwatchPicker`],
+//! and [`Swatch`].
 //!
 //! Modelled after clean flat bordered preference surfaces: hairline-divided rows with left
-//! label/hint metadata and right-aligned controls, circular accent swatches with concentric active
-//! rings, and a 2 px vertical-rule callout card.
+//! label/hint metadata and right-aligned controls, and circular accent swatches with concentric
+//! active rings.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Color, Cx, El, Key, Role, col, el, row, text};
 
-use crate::choice::Tone;
-use crate::look::{Action, Handler, icon_button, pressable, quick, tone_color};
+use crate::look::{Handler, pressable, quick};
 
 /// One row inside a [`SettingsCard`]: a label + optional hint on the left and a control on the
 /// right (or stacked below via [`SettingsRow::stacked`]).
@@ -298,141 +297,5 @@ impl<S: 'static> SwatchPicker<S> {
             strip = strip.child(pressable(t, btn, false));
         }
         strip
-    }
-}
-
-/// A flat bordered callout card with a crisp 2 px rounded vertical tone rule, leading Solar status
-/// icon, title, description, optional body children, and optional dismiss button (Penta's
-/// `RuneCallout`).
-pub struct Callout<S> {
-    key: Option<Key>,
-    tone: Tone,
-    title: Option<String>,
-    description: Option<String>,
-    children: Vec<El<S>>,
-    on_dismiss: Option<Action<S>>,
-}
-
-impl<S: 'static> Callout<S> {
-    /// Creates a callout with semantic `tone`.
-    pub fn new(tone: Tone) -> Callout<S> {
-        Callout {
-            key: None,
-            tone,
-            title: None,
-            description: None,
-            children: Vec::new(),
-            on_dismiss: None,
-        }
-    }
-
-    /// Sets the element key on the callout container.
-    pub fn key(mut self, key: impl Into<Key>) -> Self {
-        self.key = Some(key.into());
-        self
-    }
-
-    /// Sets an optional bold title line.
-    pub fn title(mut self, title: impl Into<String>) -> Self {
-        self.title = Some(title.into());
-        self
-    }
-
-    /// Sets the body copy.
-    pub fn description(mut self, description: impl Into<String>) -> Self {
-        self.description = Some(description.into());
-        self
-    }
-
-    /// Appends extra content below the description.
-    pub fn child(mut self, child: El<S>) -> Self {
-        self.children.push(child);
-        self
-    }
-
-    /// Shows a compact close button and runs `f` when pressed.
-    pub fn on_dismiss(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_dismiss = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the callout card.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let accent = tone_color(t, self.tone);
-        let glyph = match self.tone {
-            Tone::Success => Builtin::CircleCheck,
-            Tone::Warning | Tone::Danger => Builtin::Warning,
-            Tone::Accent | Tone::Neutral => Builtin::CircleAlert,
-        };
-
-        let mut head_left = row()
-            .grow(1.0)
-            .min_w(0.0)
-            .align(Align::Center)
-            .gap(t.spacing.s2)
-            .child(icon(glyph).size(15.0).color(accent).el());
-
-        let has_title = self.title.is_some();
-        if let Some(title) = self.title {
-            head_left = head_left.child(
-                text(title)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-            );
-        } else if let Some(desc) = &self.description {
-            head_left = head_left.child(
-                text(desc.clone())
-                    .grow(1.0)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_body),
-            );
-        }
-
-        let mut head = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(t.spacing.s2)
-            .child(head_left);
-        if let Some(dismiss) = self.on_dismiss {
-            let dismiss_key = self
-                .key
-                .as_ref()
-                .map(|k| format!("{k}:dismiss"))
-                .unwrap_or_else(|| "callout:dismiss".into());
-            head = head.child(icon_button(
-                t,
-                dismiss_key,
-                "Dismiss",
-                Builtin::Close,
-                c.text_muted,
-                dismiss,
-            ));
-        }
-
-        let mut body = col().grow(1.0).min_w(0.0).gap(4.0).child(head);
-        if has_title && let Some(desc) = self.description {
-            body = body.child(text(desc).font_size(t.text.xs.size).color(c.text_body));
-        }
-        for child in self.children {
-            body = body.child(child);
-        }
-
-        let mut card = row()
-            .role(Role::Status)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(t.spacing.s3)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .child(el().w(2.0).shrink(0.0).radius(t.radii.pill).fill(accent))
-            .child(body);
-        if let Some(k) = self.key {
-            card = card.key(k);
-        }
-        card
     }
 }

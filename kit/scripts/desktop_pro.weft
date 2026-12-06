@@ -18,7 +18,7 @@ press dp-keys:rev:k1
 settle
 expect dp-note text contains "Revealed"
 
-press dp-ab:ab:git
+press dp-ab:r:git
 settle
 expect dp-note text = "Activity view: git"
 

@@ -11,12 +11,11 @@ use weft::{
 };
 
 use crate::agent_ui::{ReasoningCard, ReasoningStep, ToolCallCard, ToolStatus};
+use crate::app_patterns::{NavigationRail, RailItem};
 use crate::chart::{LineChart, LineSeries};
 use crate::check::Switch;
 use crate::choice::Tone;
-use crate::desktop_pro::{
-    ActivityBar, ActivityBarItem, ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota,
-};
+use crate::desktop_pro::{ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota};
 use crate::donut_chart::{DonutChart, DonutSlice};
 use crate::look::{
     Action, Handler, held, held_surface, hover, hover_selected, hover_surface, input_font_size,
@@ -1046,7 +1045,7 @@ impl<S: 'static> SettingsPageBlock<S> {
 // 5. AiWorkspaceBlock (Cursor / Claude / ChatGPT Desktop Shell)
 // ---------------------------------------------------------------------------
 
-/// Complete 21st-century AI desktop client layout combining [`ActivityBar`], a collapsible
+/// Complete 21st-century AI desktop client layout combining [`NavigationRail`], a collapsible
 /// conversation thread list, an active model badge, live [`ReasoningCard`] + [`ToolCallCard`],
 /// and an inline prompt composer.
 pub struct AiWorkspaceBlock<S> {
@@ -1120,16 +1119,17 @@ impl<S: 'static> AiWorkspaceBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut rail = ActivityBar::new(
+        let mut rail = NavigationRail::new(
             format!("{}:rail", self.key),
             [
-                ActivityBarItem::new("chat", "Chats", Builtin::Bot).badge(2),
-                ActivityBarItem::new("files", "Files", Builtin::Folder),
-                ActivityBarItem::new("search", "Search", Builtin::Search),
+                RailItem::new("chat", "Chats", Builtin::Bot).badge(2),
+                RailItem::new("files", "Files", Builtin::Folder),
+                RailItem::new("search", "Search", Builtin::Search),
             ],
             &self.active_rail,
         )
-        .bottom_items([ActivityBarItem::new("cfg", "Settings", Builtin::Settings)]);
+        .compact(true)
+        .bottom_items([RailItem::new("cfg", "Settings", Builtin::Settings)]);
         if let Some(cb) = self.on_rail {
             rail = rail.on_select(move |s, a, id| cb(s, a, id));
         }

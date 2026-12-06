@@ -3,7 +3,7 @@
 
 use weft::{Builtin, Cx, El, Side, col, move_item, row, text, wrap_row};
 use weft_kit::{
-    Breadcrumb, Button, ButtonVariant, Card, Dialog, Edge, HoverCard, Sheet, Shortcut, Sidebar,
+    Breadcrumb, Button, ButtonVariant, Card, Dialog, Edge, HoverCard, Keybind, Sheet, Sidebar,
     SidebarRow, SidebarSection, Split, TabItem, Tabs, Tone, Toolbar, ToolbarItem,
 };
 
@@ -125,7 +125,7 @@ pub fn shell(s: &Kit, cx: &Cx) -> El<Kit> {
                         .color(c.text_body)
                         .grow(1.0),
                 )
-                .child(Shortcut::new(["Ctrl", "K"]).label("Control K").build(cx)),
+                .child(Keybind::new(["Ctrl", "K"]).label("Control K").build(cx)),
         )
         .child(
             row()
@@ -137,7 +137,7 @@ pub fn shell(s: &Kit, cx: &Cx) -> El<Kit> {
                         .color(c.text_body)
                         .grow(1.0),
                 )
-                .child(Shortcut::new(["Ctrl", "S"]).build(cx)),
+                .child(Keybind::new(["Ctrl", "S"]).build(cx)),
         );
 
     let hover = HoverCard::new(

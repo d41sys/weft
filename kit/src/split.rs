@@ -1,7 +1,22 @@
 //! A split view: two panes with a divider between them that is dragged, moved with the keys,
-//! and put back by a double press.
+//! and put back by a double press. Supports both pixel-sized ([`Split::new`]) and nestable
+//! ratio-based ([`Split::ratio`]) layouts along [`SplitAxis::Horizontal`] or [`SplitAxis::Vertical`].
 
-use weft::{Adjust, Cursor, Cx, DragPhase, El, Key, KeyEvent, Role, col, el, row};
+use std::rc::Rc;
+
+use weft::{Act, Adjust, Cursor, Cx, DragPhase, El, Key, KeyEvent, Role, col, el, row};
+
+use crate::look::Handler;
+
+/// Layout axis of a [`Split`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SplitAxis {
+    /// Side-by-side panes separated by a vertical divider.
+    #[default]
+    Horizontal,
+    /// Top-and-bottom panes separated by a horizontal divider.
+    Vertical,
+}
 
 /// What a split view needs the app to keep: how large the first pane is, the size it goes back
 /// to, the range it moves in, and where on the divider the pointer took hold. Keep one in the
@@ -83,24 +98,38 @@ impl SplitModel {
     }
 }
 
-/// Two panes and a divider. The first has the size the model says; the second has what is left,
-/// and at least `min_second`. The divider takes the focus: the arrow keys along the split move
-/// it by 16 px (Shift: 64), Home and End go to the ends of its range, Enter and a double press
-/// put it back, and a tool can increment, decrement or set it. It is a splitter for tools,
-/// named `label`, with the pane's size as its value.
+enum SplitSizing<S> {
+    Pixels {
+        min_second: f32,
+        model: SplitModel,
+        get: Option<fn(&mut S) -> &mut SplitModel>,
+    },
+    Ratio {
+        ratio: f32,
+        min_ratio: f32,
+        max_ratio: f32,
+        step: f32,
+        on_change: Option<Handler<S, f32>>,
+    },
+}
+
+/// Two panes and a divider. In pixel mode ([`Split::new`]), the first pane has the size the
+/// [`SplitModel`] says and the second takes what is left (at least `min_second`). In ratio mode
+/// ([`Split::ratio`]), panes flex by a normalized `0.0..=1.0` ratio and can be nested recursively
+/// into binary split trees (`A | (B / C)`). The divider takes focus (`Role::Splitter`): arrow keys
+/// step it, Home and End go to the ends of its range, Enter and double press reset it, and
+/// assistive tools can increment, decrement, or set its value.
 pub struct Split<S> {
     key: Key,
     label: String,
     first: El<S>,
     second: El<S>,
     vertical: bool,
-    min_second: f32,
-    model: SplitModel,
-    get: Option<fn(&mut S) -> &mut SplitModel>,
+    sizing: SplitSizing<S>,
 }
 
 impl<S: 'static> Split<S> {
-    /// Panes side by side. `label` names the divider for tools.
+    /// Panes side by side with pixel sizing. `label` names the divider for tools.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -113,9 +142,30 @@ impl<S: 'static> Split<S> {
             first,
             second,
             vertical: false,
-            min_second: 0.0,
-            model: SplitModel::new(240.0),
-            get: None,
+            sizing: SplitSizing::Pixels {
+                min_second: 0.0,
+                model: SplitModel::new(240.0),
+                get: None,
+            },
+        }
+    }
+
+    /// Nestable ratio-based split (`0.0..=1.0`) along [`SplitAxis::Horizontal`] (default) or
+    /// [`SplitAxis::Vertical`] via [`Self::axis`].
+    pub fn ratio(key: impl Into<Key>, ratio: f32, first: El<S>, second: El<S>) -> Split<S> {
+        Split {
+            key: key.into(),
+            label: "Resize panes".to_string(),
+            first,
+            second,
+            vertical: false,
+            sizing: SplitSizing::Ratio {
+                ratio: ratio.clamp(0.05, 0.95),
+                min_ratio: 0.15,
+                max_ratio: 0.85,
+                step: 0.04,
+                on_change: None,
+            },
         }
     }
 
@@ -125,16 +175,59 @@ impl<S: 'static> Split<S> {
         self
     }
 
-    /// Sets the minimum size in pixels for the second pane.
-    pub fn min_second(mut self, px: f32) -> Self {
-        self.min_second = px;
+    /// Sets horizontal (side-by-side) or vertical (top-and-bottom) axis.
+    pub fn axis(mut self, axis: SplitAxis) -> Self {
+        self.vertical = matches!(axis, SplitAxis::Vertical);
         self
     }
 
-    /// The split shows and changes the model `get` finds in the state.
+    /// Sets the accessible divider label.
+    pub fn label(mut self, words: impl Into<String>) -> Self {
+        self.label = words.into();
+        self
+    }
+
+    /// Sets the minimum size in pixels for the second pane (pixel mode).
+    pub fn min_second(mut self, px: f32) -> Self {
+        if let SplitSizing::Pixels { min_second, .. } = &mut self.sizing {
+            *min_second = px;
+        }
+        self
+    }
+
+    /// Clamps allowed split ratios to `[min, max]` (ratio mode).
+    pub fn bounds(mut self, min: f32, max: f32) -> Self {
+        if let SplitSizing::Ratio {
+            min_ratio,
+            max_ratio,
+            ..
+        } = &mut self.sizing
+        {
+            *min_ratio = min.clamp(0.05, 0.9);
+            *max_ratio = max.clamp(*min_ratio, 0.95);
+        }
+        self
+    }
+
+    /// The split shows and changes the model `get` finds in the state (pixel mode).
     pub fn bind(mut self, model: &SplitModel, get: fn(&mut S) -> &mut SplitModel) -> Self {
-        self.model = *model;
-        self.get = Some(get);
+        if let SplitSizing::Pixels {
+            model: slot,
+            get: getter,
+            ..
+        } = &mut self.sizing
+        {
+            *slot = *model;
+            *getter = Some(get);
+        }
+        self
+    }
+
+    /// Called with the next normalized ratio when dragged or adjusted via keyboard (ratio mode).
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, f32) + 'static) -> Self {
+        if let SplitSizing::Ratio { on_change, .. } = &mut self.sizing {
+            *on_change = Some(Rc::new(f));
+        }
         self
     }
 
@@ -143,130 +236,257 @@ impl<S: 'static> Split<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
-        let m = self.model;
         let stacked = self.vertical;
-        let size = m.size;
-
-        let first = if stacked {
-            self.first.h(size).grow(0.0).shrink(1.0).min_h(m.min).clip()
-        } else {
-            self.first.w(size).grow(0.0).shrink(1.0).min_w(m.min).clip()
-        };
-        let second = if stacked {
-            self.second
-                .grow(1.0)
-                .shrink(0.0)
-                .min_h(self.min_second)
-                .clip()
-        } else {
-            self.second
-                .grow(1.0)
-                .shrink(0.0)
-                .min_w(self.min_second)
-                .clip()
-        };
-
         let divider_key = format!("{key}:divider");
-        let held = m.is_dragging();
         let focused = cx.is_focused(&divider_key);
-        let active = held || focused;
-        let mut bar = el()
-            .key(divider_key)
-            .role(Role::Splitter)
-            .label(self.label)
-            .range(
-                f64::from(size),
-                f64::from(m.min),
-                f64::from(m.max.min(1.0e6)),
-                16.0,
-            )
-            .vertical(!stacked)
-            .shrink(0.0)
-            .focusable()
-            .focus_ring(weft::Color::TRANSPARENT)
-            .center()
-            .cursor(if stacked {
-                Cursor::ResizeY
-            } else {
-                Cursor::ResizeX
-            });
-        bar = if stacked { bar.h(10.0) } else { bar.w(10.0) };
-        // Clean centered pill handle with zero drag lag (no outer layout animation, no protruding hairline).
-        let (gw, gh) = match (stacked, active) {
-            (true, true) => (36.0, 4.0),
-            (true, false) => (28.0, 3.0),
-            (false, true) => (4.0, 36.0),
-            (false, false) => (3.0, 28.0),
-        };
-        let grip = el()
-            .size(gw, gh)
-            .radius(2.0)
-            .fill(if active { c.accent } else { c.line_strong })
-            .hover_fill(c.text_muted)
-            .animate(crate::look::quick(t));
-        bar = bar.child(grip);
-        if let Some(get) = self.get {
-            bar = bar
-                .on_drag_with(move |s, _, ev| {
-                    // The first pane is on the right in a split laid out right to left, and
-                    // grows as the divider goes left.
-                    let at = if stacked {
-                        ev.at.y
-                    } else if ev.rtl {
-                        -ev.at.x
-                    } else {
-                        ev.at.x
-                    };
-                    get(s).apply(match ev.phase {
-                        DragPhase::Start => SplitEvent::Begin(at),
-                        DragPhase::Move => SplitEvent::Drag(at),
-                        DragPhase::End => SplitEvent::End,
-                    });
-                })
-                .on_double_click_with(move |s, _| get(s).apply(SplitEvent::Reset))
-                .on_key_with(move |s, a, ev: &KeyEvent| {
-                    let model = *get(s);
-                    let (less, more) = if stacked {
-                        ("ArrowUp", "ArrowDown")
-                    } else if a.rtl() {
-                        ("ArrowRight", "ArrowLeft")
-                    } else {
-                        ("ArrowLeft", "ArrowRight")
-                    };
-                    let m = ev.mods;
-                    if m.cmd || m.ctrl || m.alt {
-                        return false;
-                    }
-                    let jump = if m.shift { 64.0 } else { 16.0 };
-                    let ev = match ev.key.as_str() {
-                        k if k == less => SplitEvent::Resize(model.size - jump),
-                        k if k == more => SplitEvent::Resize(model.size + jump),
-                        "Home" => SplitEvent::Resize(model.min),
-                        "End" => SplitEvent::Resize(model.max),
-                        "Enter" => SplitEvent::Reset,
-                        _ => return false,
-                    };
-                    get(s).apply(ev);
-                    true
-                })
-                .on_adjust_with(move |s, _, adjust| {
-                    let size = get(s).size;
-                    get(s).apply(SplitEvent::Resize(match adjust {
-                        Adjust::Increment => size + 16.0,
-                        Adjust::Decrement => size - 16.0,
-                        Adjust::Set(v) => v as f32,
-                    }));
-                });
-        }
 
-        let mut out = if stacked { col() } else { row() }
-            .key(self.key)
-            .child(first)
-            .child(bar)
-            .child(second);
-        out = if stacked { out.w_full() } else { out.h_full() };
-        out
+        match self.sizing {
+            SplitSizing::Pixels {
+                min_second,
+                model: m,
+                get,
+            } => {
+                let size = m.size;
+                let first = if stacked {
+                    self.first.h(size).grow(0.0).shrink(1.0).min_h(m.min).clip()
+                } else {
+                    self.first.w(size).grow(0.0).shrink(1.0).min_w(m.min).clip()
+                };
+                let second = if stacked {
+                    self.second.grow(1.0).shrink(0.0).min_h(min_second).clip()
+                } else {
+                    self.second.grow(1.0).shrink(0.0).min_w(min_second).clip()
+                };
+
+                let active = m.is_dragging() || focused;
+                let mut bar = divider_shell(
+                    t,
+                    divider_key,
+                    self.label,
+                    stacked,
+                    active,
+                    (
+                        f64::from(size),
+                        f64::from(m.min),
+                        f64::from(m.max.min(1.0e6)),
+                        16.0,
+                    ),
+                );
+                if let Some(get) = get {
+                    bar = bar
+                        .on_drag_with(move |s, _, ev| {
+                            // The first pane is on the right in a split laid out right to left, and
+                            // grows as the divider goes left.
+                            let at = if stacked {
+                                ev.at.y
+                            } else if ev.rtl {
+                                -ev.at.x
+                            } else {
+                                ev.at.x
+                            };
+                            get(s).apply(match ev.phase {
+                                DragPhase::Start => SplitEvent::Begin(at),
+                                DragPhase::Move => SplitEvent::Drag(at),
+                                DragPhase::End => SplitEvent::End,
+                            });
+                        })
+                        .on_double_click_with(move |s, _| get(s).apply(SplitEvent::Reset))
+                        .on_key_with(move |s, a, ev: &KeyEvent| {
+                            let model = *get(s);
+                            let (less, more) = if stacked {
+                                ("ArrowUp", "ArrowDown")
+                            } else if a.rtl() {
+                                ("ArrowRight", "ArrowLeft")
+                            } else {
+                                ("ArrowLeft", "ArrowRight")
+                            };
+                            let m = ev.mods;
+                            if m.cmd || m.ctrl || m.alt {
+                                return false;
+                            }
+                            let jump = if m.shift { 64.0 } else { 16.0 };
+                            let ev = match ev.key.as_str() {
+                                k if k == less => SplitEvent::Resize(model.size - jump),
+                                k if k == more => SplitEvent::Resize(model.size + jump),
+                                "Home" => SplitEvent::Resize(model.min),
+                                "End" => SplitEvent::Resize(model.max),
+                                "Enter" => SplitEvent::Reset,
+                                _ => return false,
+                            };
+                            get(s).apply(ev);
+                            true
+                        })
+                        .on_adjust_with(move |s, _, adjust| {
+                            let size = get(s).size;
+                            get(s).apply(SplitEvent::Resize(match adjust {
+                                Adjust::Increment => size + 16.0,
+                                Adjust::Decrement => size - 16.0,
+                                Adjust::Set(v) => v as f32,
+                            }));
+                        });
+                }
+
+                let mut out = if stacked { col() } else { row() }
+                    .key(self.key)
+                    .child(first)
+                    .child(bar)
+                    .child(second);
+                out = if stacked { out.w_full() } else { out.h_full() };
+                out
+            }
+            SplitSizing::Ratio {
+                ratio,
+                min_ratio,
+                max_ratio,
+                step,
+                on_change,
+            } => {
+                let ratio = ratio.clamp(min_ratio, max_ratio);
+                let (vw, vh) = cx.size();
+                let span = if stacked { vh } else { vw }.max(200.0);
+
+                let first_box = col()
+                    .grow(ratio)
+                    .min_w(0.0)
+                    .min_h(0.0)
+                    .clip()
+                    .child(self.first);
+                let second_box = col()
+                    .grow((1.0 - ratio).max(0.01))
+                    .min_w(0.0)
+                    .min_h(0.0)
+                    .clip()
+                    .child(self.second);
+
+                let mut bar = divider_shell(
+                    t,
+                    divider_key,
+                    self.label,
+                    stacked,
+                    focused,
+                    (
+                        f64::from(ratio),
+                        f64::from(min_ratio),
+                        f64::from(max_ratio),
+                        f64::from(step),
+                    ),
+                );
+                if let Some(cb) = on_change {
+                    let drag_cb = Rc::clone(&cb);
+                    let dbl_cb = Rc::clone(&cb);
+                    let key_cb = Rc::clone(&cb);
+                    let adj_cb = cb;
+                    bar = bar
+                        .on_drag_with(move |s, a, ev| {
+                            if ev.phase != DragPhase::Move {
+                                return;
+                            }
+                            let delta_px = if stacked {
+                                ev.at.y - 5.0
+                            } else if ev.rtl {
+                                5.0 - ev.at.x
+                            } else {
+                                ev.at.x - 5.0
+                            };
+                            let next = (ratio + delta_px / span).clamp(min_ratio, max_ratio);
+                            drag_cb(s, a, next);
+                        })
+                        .on_double_click_with(move |s, a| {
+                            dbl_cb(s, a, 0.5_f32.clamp(min_ratio, max_ratio));
+                        })
+                        .on_key_with(move |s, a, ev: &KeyEvent| {
+                            let m = ev.mods;
+                            if m.cmd || m.ctrl || m.alt {
+                                return false;
+                            }
+                            let (less, more) = if stacked {
+                                ("ArrowUp", "ArrowDown")
+                            } else if a.rtl() {
+                                ("ArrowRight", "ArrowLeft")
+                            } else {
+                                ("ArrowLeft", "ArrowRight")
+                            };
+                            let jump = if m.shift { step * 2.5 } else { step };
+                            let next = match ev.key.as_str() {
+                                k if k == less => (ratio - jump).clamp(min_ratio, max_ratio),
+                                k if k == more => (ratio + jump).clamp(min_ratio, max_ratio),
+                                "Home" => min_ratio,
+                                "End" => max_ratio,
+                                "Enter" => 0.5_f32.clamp(min_ratio, max_ratio),
+                                _ => return false,
+                            };
+                            key_cb(s, a, next);
+                            true
+                        })
+                        .on_adjust_with(move |s, a, adjust| {
+                            let next = match adjust {
+                                Adjust::Increment => (ratio + step).clamp(min_ratio, max_ratio),
+                                Adjust::Decrement => (ratio - step).clamp(min_ratio, max_ratio),
+                                Adjust::Set(v) => (v as f32).clamp(min_ratio, max_ratio),
+                            };
+                            adj_cb(s, a, next);
+                        });
+                }
+
+                // Hairline separator behind the centered pill grip gives nested ratio splits clear bounds.
+                let line = if stacked {
+                    el().w_full().h(1.0).fill(c.line)
+                } else {
+                    el().w(1.0).h_full().fill(c.line)
+                };
+                let bar = bar.child(el().absolute().w_full().h_full().center().child(line));
+
+                if stacked { col() } else { row() }
+                    .key(self.key)
+                    .w_full()
+                    .h_full()
+                    .child(first_box)
+                    .child(bar)
+                    .child(second_box)
+            }
+        }
     }
+}
+
+fn divider_shell<S>(
+    t: &weft::Theme,
+    divider_key: String,
+    label: String,
+    stacked: bool,
+    active: bool,
+    range: (f64, f64, f64, f64),
+) -> El<S> {
+    let c = &t.colors;
+    let mut bar = el()
+        .key(divider_key)
+        .role(Role::Splitter)
+        .label(label)
+        .range(range.0, range.1, range.2, range.3)
+        .vertical(!stacked)
+        .shrink(0.0)
+        .focusable()
+        .focus_ring(weft::Color::TRANSPARENT)
+        .center()
+        .cursor(if stacked {
+            Cursor::ResizeY
+        } else {
+            Cursor::ResizeX
+        });
+    bar = if stacked { bar.h(10.0) } else { bar.w(10.0) };
+    // Clean centered pill handle with zero drag lag (no outer layout animation, no protruding hairline).
+    let (gw, gh) = match (stacked, active) {
+        (true, true) => (36.0, 4.0),
+        (true, false) => (28.0, 3.0),
+        (false, true) => (4.0, 36.0),
+        (false, false) => (3.0, 28.0),
+    };
+    let grip = el()
+        .size(gw, gh)
+        .radius(2.0)
+        .fill(if active { c.accent } else { c.line_strong })
+        .hover_fill(c.text_muted)
+        .animate(crate::look::quick(t));
+    bar.child(grip)
 }
 
 #[cfg(test)]

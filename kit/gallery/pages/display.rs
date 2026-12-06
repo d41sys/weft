@@ -4,8 +4,8 @@
 use weft::{Align, Builtin, Cx, El, Point, ScrollState, Size, col, row, text, wrap_row};
 use weft_kit::{
     Accordion, AccordionItem, Button, ButtonSize, ButtonVariant, Collapsible, Divider, Grip,
-    IconButton, Keybind, KeybindVariant, List, ListItem, Loader, ProgressCircle, RollingText,
-    ScrollBar, Skeleton, Tone, Tooltip, WindowTitlebar,
+    IconButton, Keybind, KeybindVariant, List, ListItem, ProgressCircle, RollingText, ScrollBar,
+    Skeleton, Spinner, Tone, Tooltip, WindowTitlebar,
 };
 
 use crate::Kit;
@@ -52,9 +52,9 @@ pub fn display(s: &Kit, cx: &Cx) -> El<Kit> {
                 row()
                     .align(Align::Center)
                     .gap(t.spacing.s4)
-                    .child(Loader::new("ds-loader-a", "Thinking").build(cx))
+                    .child(Spinner::dots("ds-loader-a", "Thinking").build(cx))
                     .child(
-                        Loader::new("ds-loader-b", "Streaming")
+                        Spinner::dots("ds-loader-b", "Streaming")
                             .tone(Tone::Success)
                             .size(7.0)
                             .build(cx),

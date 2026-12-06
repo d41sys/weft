@@ -19,7 +19,7 @@ press sc-deck:next
 settle
 expect sc-note text = "Slide 2"
 
-press sc-faq:q:themes
+press sc-faq:themes:header
 settle
 expect sc-note text = "FAQ toggled: themes"
 
