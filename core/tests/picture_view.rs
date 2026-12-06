@@ -345,3 +345,47 @@ fn png_size(bytes: &[u8]) -> (u32, u32) {
     let i = r.info();
     (i.width, i.height)
 }
+
+#[test]
+fn non_finite_zoom_inputs_and_infinite_range_never_poison_picture_view() {
+    let mut rt = app(halves(64, 48), (200.0, 150.0), (400.0, 300.0), 1.0);
+    rt.update(|_, a| a.set_zoom("view", 2.0));
+    let before = zoom(&mut rt);
+    assert_eq!(before.scale, 2.0);
+    let count_before = rt.state().zooms.len();
+
+    // Non-finite / non-positive set_zoom calls are ignored and settle cleanly (no spurious on_zoom).
+    for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -1.0] {
+        rt.update(|_, a| a.set_zoom("view", bad));
+        assert_eq!(zoom(&mut rt), before, "set_zoom({bad:?})");
+        assert_eq!(rt.state().zooms.len(), count_before);
+    }
+
+    // Pinch gestures with NaN, Inf, or <= 0.0 scale do not poison state.
+    let at = Point::new(100.0, 75.0);
+    for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -2.0] {
+        rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, at, 1.0));
+        rt.gesture(&GestureEvent::pinch(GesturePhase::Update, at, bad));
+        rt.gesture(&GestureEvent::pinch(GesturePhase::End, at, 1.0));
+        assert_eq!(zoom(&mut rt), before, "pinch({bad:?})");
+    }
+
+    // Infinite zoom_range falls back to finite defaults and still zooms cleanly.
+    let mut inf_rt = Runtime::new(
+        Picture::from_bytes(halves(64, 48)),
+        |pic, _| {
+            picture_view(pic)
+                .key("view")
+                .size(200.0, 150.0)
+                .zoom_range(f32::INFINITY, f32::INFINITY)
+        },
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    assert!(inf_rt.wait_for_pictures(WAIT));
+    inf_rt.update(|_, a| a.set_zoom("view", 3.0));
+    let z = inf_rt.zoom_view("view").unwrap();
+    assert_eq!(z.scale, 3.0);
+    assert!(z.x.is_finite() && z.y.is_finite());
+}
