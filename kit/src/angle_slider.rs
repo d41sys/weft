@@ -6,8 +6,8 @@ use std::f32::consts::TAU;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cap, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Path, Point, Rect, Role,
-    col, el, path, text,
+    Act, Adjust, Align, Cap, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Path, Point, Rect,
+    Role, col, el, path, text,
 };
 
 use crate::color_wheel::angle_from_point;
@@ -89,6 +89,7 @@ impl<S: 'static> AngleSlider<S> {
             .key(self.key)
             .role(Role::Slider)
             .label(self.label.clone())
+            .range(f64::from(self.angle), 0.0, 360.0, 5.0)
             .value_text(format!("{:.0}°", self.angle))
             .size(sz, sz)
             .shrink(0.0)
@@ -136,6 +137,7 @@ impl<S: 'static> AngleSlider<S> {
             && let Some(cb) = self.on_change
         {
             let cb_drag = Rc::clone(&cb);
+            let cb_adj = Rc::clone(&cb);
             let cur = self.angle;
             dial = dial
                 .cursor(Cursor::Pointer)
@@ -152,6 +154,15 @@ impl<S: 'static> AngleSlider<S> {
                     };
                     cb(s, a, next);
                     true
+                })
+                .on_adjust_with(move |s, a, adjust| {
+                    let next = match adjust {
+                        Adjust::Increment => (cur + 5.0).rem_euclid(360.0),
+                        Adjust::Decrement => (cur - 5.0).rem_euclid(360.0),
+                        Adjust::Set(v) if v.is_finite() => (v as f32).rem_euclid(360.0),
+                        Adjust::Set(_) => return,
+                    };
+                    cb_adj(s, a, next);
                 });
         }
 

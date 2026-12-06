@@ -359,17 +359,18 @@ generic @0,0,1100,900
          generic @704.89,749,32,32
           generic @706.89,751,28,28
            text @713.76,758.5,14.26,13 t="+2"
-        slider #blk-rating @752.89,752,138,26 lb="Design quality"
-         button #blk-rating:s1 @752.89,752,26,26 lb="1 of 5" tab
-          image @757.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s2 @780.89,752,26,26 lb="2 of 5" tab
-          image @785.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s3 @808.89,752,26,26 lb="3 of 5" tab
-          image @813.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s4 @836.89,752,26,26 lb="4 of 5" tab
-          image @841.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s5 @864.89,752,26,26 lb="5 of 5" tab
-          image @869.89,757,16,16 deco trim_end=1 trim_start=0
+        slider #blk-rating @752.89,752,138,26 lb="Design quality" tab
+         generic @752.89,752,138,26
+          generic #blk-rating:s1 @752.89,752,26,26
+           image @757.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s2 @780.89,752,26,26
+           image @785.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s3 @808.89,752,26,26
+           image @813.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s4 @836.89,752,26,26
+           image @841.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s5 @864.89,752,26,26
+           image @869.89,757,16,16 deco trim_end=1 trim_start=0
         generic @906.89,747,64,36
          text @927.18,758.5,23.41,13 t="16:9"
    status #blk-callout @232,856,848,67

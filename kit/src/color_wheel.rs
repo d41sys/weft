@@ -6,8 +6,8 @@ use std::f32::consts::TAU;
 use std::rc::Rc;
 
 use weft::{
-    Act, Cap, Color, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Path, Point, Rect, Role,
-    col, el, path, text,
+    Act, Adjust, Cap, Color, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Path, Point, Rect,
+    Role, col, el, path, text,
 };
 
 use crate::color_picker::Hsv;
@@ -83,6 +83,7 @@ impl<S: 'static> ColorWheel<S> {
             .key(self.key)
             .role(Role::Slider)
             .label(self.label)
+            .range(f64::from(self.hue), 0.0, 360.0, 5.0)
             .value_text(format!("{:.0}°", self.hue))
             .size(sz, sz)
             .shrink(0.0)
@@ -163,6 +164,7 @@ impl<S: 'static> ColorWheel<S> {
             && let Some(cb) = self.on_change
         {
             let cb_drag = Rc::clone(&cb);
+            let cb_adj = Rc::clone(&cb);
             let cur_hue = self.hue;
             wheel = wheel
                 .cursor(Cursor::Pointer)
@@ -179,6 +181,15 @@ impl<S: 'static> ColorWheel<S> {
                     };
                     cb(s, a, next);
                     true
+                })
+                .on_adjust_with(move |s, a, adjust| {
+                    let next = match adjust {
+                        Adjust::Increment => (cur_hue + 5.0).rem_euclid(360.0),
+                        Adjust::Decrement => (cur_hue - 5.0).rem_euclid(360.0),
+                        Adjust::Set(v) if v.is_finite() => (v as f32).rem_euclid(360.0),
+                        Adjust::Set(_) => return,
+                    };
+                    cb_adj(s, a, next);
                 });
         }
 
