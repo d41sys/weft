@@ -138,6 +138,7 @@ impl<S: 'static> InputGroup<S> {
         } else {
             c.line
         };
+        let border_w = if self.invalid && focused { 2.0 } else { 1.0 };
         let mut bar = row()
             .key(self.key)
             .role(Role::Group)
@@ -146,7 +147,7 @@ impl<S: 'static> InputGroup<S> {
             .h(36.0)
             .align(Align::Center)
             .fill(c.raised)
-            .border(1.0, border_col)
+            .border(border_w, border_col)
             .hover_border(if self.invalid {
                 c.danger
             } else if focused {
@@ -299,6 +300,7 @@ impl<S: 'static> Textarea<S> {
             c.line
         };
 
+        let border_w = if invalid && focused { 2.0 } else { 1.0 };
         let mut area = text_area(area_key)
             .label(self.label)
             .value(&self.value)
@@ -308,7 +310,7 @@ impl<S: 'static> Textarea<S> {
             .min_h(self.min_height)
             .pad_xy(t.spacing.s3, t.spacing.s2)
             .fill(c.raised)
-            .border(1.0, border)
+            .border(border_w, border)
             .hover_border(if invalid {
                 c.danger
             } else if focused {

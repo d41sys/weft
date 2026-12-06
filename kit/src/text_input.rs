@@ -227,6 +227,7 @@ impl<S: 'static> TextInput<S> {
             pad_left
         };
 
+        let border_w = if self.invalid && focused { 2.0 } else { 1.0 };
         let mut shell = row()
             .key(self.key.clone())
             .w_full()
@@ -240,7 +241,7 @@ impl<S: 'static> TextInput<S> {
                 left: pad_left,
             })
             .fill(fill)
-            .border(1.0, border_color)
+            .border(border_w, border_color)
             .radius(t.radii.medium)
             .animate(quick(t));
         if self.disabled {
