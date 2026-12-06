@@ -310,17 +310,30 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
     // What the screen of the file shows after each frame is drawn on it.
     let mut canvas = vec![0u8; cw * ch * 4];
     let mut frames: Vec<(Vec<u8>, u32)> = Vec::new();
+    let mut frame_count = 0usize;
     let mut pixels = 0u64;
     while let Some(f) = decoder.read_next_frame().map_err(e)? {
+        frame_count += 1;
+        if frame_count > MAX_FRAMES {
+            // Too many frames to keep as an animation: the first frame stands for it.
+            frames.truncate(1);
+            break;
+        }
         let before = (f.dispose == gif::DisposalMethod::Previous).then(|| canvas.clone());
         let (left, top) = (usize::from(f.left), usize::from(f.top));
         let (fw, fh) = (usize::from(f.width), usize::from(f.height));
-        let needed = fw.saturating_mul(fh).saturating_mul(4);
+        let needed = fw
+            .checked_mul(fh)
+            .and_then(|n| n.checked_mul(4))
+            .ok_or_else(|| String::from("truncated GIF frame buffer"))?;
         if f.buffer.len() < needed {
             return Err("truncated GIF frame buffer".into());
         }
-        for y in 0..fh.min(ch.saturating_sub(top)) {
-            for x in 0..fw.min(cw.saturating_sub(left)) {
+        let on_canvas = left < cw && top < ch;
+        let rows = if on_canvas { fh.min(ch - top) } else { 0 };
+        let cols = if on_canvas { fw.min(cw - left) } else { 0 };
+        for y in 0..rows {
+            for x in 0..cols {
                 let from = (y * fw + x) * 4;
                 let px = &f.buffer[from..from + 4];
                 // A transparent pixel leaves what is under it.
@@ -331,15 +344,24 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
             }
         }
         pixels = pixels.saturating_add(u64::from(w) * u64::from(h));
-        if frames.is_empty() || (pixels <= budget && frames.len() < MAX_FRAMES) {
+        if frames.is_empty() || pixels <= budget {
             frames.push((canvas.clone(), u32::from(f.delay) * 10));
+        }
+        if pixels > budget {
+            // Too much to keep as an animation: the first frame stands for it.
+            frames.truncate(1);
+            break;
         }
         match f.dispose {
             gif::DisposalMethod::Background => {
-                for y in 0..fh.min(ch.saturating_sub(top)) {
-                    let from = ((top + y) * cw + left) * 4;
-                    let len = fw.min(cw.saturating_sub(left)) * 4;
-                    canvas[from..from + len].fill(0);
+                if on_canvas && cols > 0 {
+                    let len = cols * 4;
+                    for y in 0..rows {
+                        let from = ((top + y) * cw + left) * 4;
+                        if let Some(row) = canvas.get_mut(from..from + len) {
+                            row.fill(0);
+                        }
+                    }
                 }
             }
             gif::DisposalMethod::Previous => {
@@ -348,11 +370,6 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
                 }
             }
             _ => {}
-        }
-        if pixels > budget || frames.len() >= MAX_FRAMES {
-            // Too much to keep as an animation: the first frame stands for it.
-            frames.truncate(1);
-            break;
         }
     }
     if frames.is_empty() {
@@ -384,7 +401,8 @@ pub(crate) fn exif_orientation(exif: &[u8]) -> u16 {
         _ => return 1,
     };
     let u16_at = |at: usize| {
-        let b = exif.get(at..at + 2)?;
+        let end = at.checked_add(2)?;
+        let b = exif.get(at..end)?;
         Some(if big {
             u16::from_be_bytes([b[0], b[1]])
         } else {
@@ -392,7 +410,8 @@ pub(crate) fn exif_orientation(exif: &[u8]) -> u16 {
         })
     };
     let u32_at = |at: usize| {
-        let b = exif.get(at..at + 4)?;
+        let end = at.checked_add(4)?;
+        let b = exif.get(at..end)?;
         Some(if big {
             u32::from_be_bytes([b[0], b[1], b[2], b[3]])
         } else {
@@ -400,12 +419,16 @@ pub(crate) fn exif_orientation(exif: &[u8]) -> u16 {
         })
     };
     let find = || {
-        let dir = u32_at(4)? as usize;
-        let count = u16_at(dir)? as usize;
-        (0..count).find_map(|k| {
-            let entry = dir + 2 + k * 12;
-            (u16_at(entry)? == 0x0112).then(|| u16_at(entry + 8))?
-        })
+        let dir = usize::try_from(u32_at(4)?).ok()?;
+        let count = usize::from(u16_at(dir)?);
+        let entries = dir.checked_add(2)?;
+        for k in 0..count {
+            let entry = entries.checked_add(k.checked_mul(12)?)?;
+            if u16_at(entry)? == 0x0112 {
+                return u16_at(entry.checked_add(8)?);
+            }
+        }
+        None
     };
     find().filter(|o| (1..=8).contains(o)).unwrap_or(1)
 }
@@ -463,23 +486,34 @@ pub(crate) fn reduce(w: u32, h: u32, rgba: Vec<u8>, want: u32) -> (u32, u32, Vec
         return (w, h, rgba);
     }
     let (nw, nh) = (w.div_ceil(factor), h.div_ceil(factor));
-    let mut out = vec![0u8; (nw * nh * 4) as usize];
-    for y in 0..nh {
-        for x in 0..nw {
-            let mut sum = [0u32; 4];
-            let mut count = 0;
-            for sy in (y * factor)..((y + 1) * factor).min(h) {
-                for sx in (x * factor)..((x + 1) * factor).min(w) {
-                    let at = ((sy * w + sx) * 4) as usize;
-                    for c in 0..4 {
-                        sum[c] += u32::from(rgba[at + c]);
-                    }
-                    count += 1;
+    let (w_usize, h_usize) = (w as usize, h as usize);
+    let (nw_usize, nh_usize) = (nw as usize, nh as usize);
+    let factor_usize = factor as usize;
+    let mut out = vec![0u8; nw_usize * nh_usize * 4];
+    for y in 0..nh_usize {
+        let y0 = y * factor_usize;
+        let y1 = y0.saturating_add(factor_usize).min(h_usize);
+        for x in 0..nw_usize {
+            let x0 = x * factor_usize;
+            let x1 = x0.saturating_add(factor_usize).min(w_usize);
+            let mut sum = [0u64; 4];
+            let mut count = 0u64;
+            for sy in y0..y1 {
+                let row_start = (sy * w_usize + x0) * 4;
+                let row_end = (sy * w_usize + x1) * 4;
+                for px in rgba[row_start..row_end].chunks_exact(4) {
+                    sum[0] += u64::from(px[0]);
+                    sum[1] += u64::from(px[1]);
+                    sum[2] += u64::from(px[2]);
+                    sum[3] += u64::from(px[3]);
                 }
+                count += (x1 - x0) as u64;
             }
-            let to = ((y * nw + x) * 4) as usize;
-            for c in 0..4 {
-                out[to + c] = (sum[c] / count) as u8;
+            let to = (y * nw_usize + x) * 4;
+            if count > 0 {
+                for c in 0..4 {
+                    out[to + c] = (sum[c] / count) as u8;
+                }
             }
         }
     }
@@ -531,5 +565,133 @@ mod tests {
         let d = decode_within(webp, u32::MAX, 191).unwrap();
         assert!(!d.animated());
         assert_eq!((d.width, d.height), (8, 8));
+    }
+
+    #[test]
+    fn gif_off_canvas_disposal_does_not_panic() {
+        let palette = [255, 0, 0, 0, 255, 0];
+        let mut out = Vec::new();
+        {
+            let mut e = gif::Encoder::new(&mut out, 1, 1, &palette).unwrap();
+            let mut f0 = gif::Frame::from_palette_pixels(1, 1, [0u8], palette, None);
+            f0.delay = 10;
+            e.write_frame(&f0).unwrap();
+
+            // Off-canvas to the right (left = 2 >= cw = 1) with Background disposal.
+            let mut f1 = gif::Frame::from_palette_pixels(1, 1, [1u8], palette, None);
+            f1.left = 2;
+            f1.top = 0;
+            f1.delay = 10;
+            f1.dispose = gif::DisposalMethod::Background;
+            e.write_frame(&f1).unwrap();
+
+            // Off-canvas below (top = 2 >= ch = 1) with Background disposal.
+            let mut f2 = gif::Frame::from_palette_pixels(1, 1, [1u8], palette, None);
+            f2.left = 0;
+            f2.top = 2;
+            f2.delay = 10;
+            f2.dispose = gif::DisposalMethod::Background;
+            e.write_frame(&f2).unwrap();
+
+            // Off-canvas both axes with Previous disposal.
+            let mut f3 = gif::Frame::from_palette_pixels(1, 1, [1u8], palette, None);
+            f3.left = 5;
+            f3.top = 5;
+            f3.delay = 10;
+            f3.dispose = gif::DisposalMethod::Previous;
+            e.write_frame(&f3).unwrap();
+        }
+        let d = decode(&out, u32::MAX).unwrap();
+        assert_eq!((d.width, d.height), (1, 1));
+        assert_eq!(d.frames.len(), 4);
+        assert_eq!(d.frames[0].levels[0].rgba[..4], [255, 0, 0, 255]);
+
+        // Partially overhanging frame (2x2 at (1, 1) on a 2x2 canvas) disposes only the
+        // in-bounds bottom-right pixel and leaves (0, 0) intact.
+        let mut overhang = Vec::new();
+        {
+            let mut e = gif::Encoder::new(&mut overhang, 2, 2, &palette).unwrap();
+            let mut f0 = gif::Frame::from_palette_pixels(2, 2, [0u8; 4], palette, None);
+            f0.delay = 10;
+            e.write_frame(&f0).unwrap();
+
+            let mut f1 = gif::Frame::from_palette_pixels(2, 2, [1u8; 4], palette, None);
+            f1.left = 1;
+            f1.top = 1;
+            f1.delay = 10;
+            f1.dispose = gif::DisposalMethod::Background;
+            e.write_frame(&f1).unwrap();
+
+            let mut f2 = gif::Frame::from_palette_pixels(1, 1, [1u8], palette, None);
+            f2.left = 2;
+            f2.top = 0;
+            f2.delay = 10;
+            e.write_frame(&f2).unwrap();
+        }
+        let d = decode(&overhang, u32::MAX).unwrap();
+        assert_eq!(d.frames.len(), 3);
+        // Frame 1 shows green at (1, 1) and red at (0, 0).
+        assert_eq!(d.frames[1].levels[0].rgba[..4], [255, 0, 0, 255]);
+        assert_eq!(d.frames[1].levels[0].rgba[12..16], [0, 255, 0, 255]);
+        // Frame 2 (after Background disposal of frame 1) clears (1, 1) while keeping (0, 0).
+        assert_eq!(d.frames[2].levels[0].rgba[..4], [255, 0, 0, 255]);
+        assert_eq!(d.frames[2].levels[0].rgba[12..16], [0, 0, 0, 0]);
+    }
+
+    #[test]
+    fn reduce_4105x4105_white_does_not_overflow_channel_sums() {
+        let side = 4105u32;
+        let rgba = vec![255u8; (side as usize) * (side as usize) * 4];
+        let (nw, nh, out) = reduce(side, side, rgba, 1);
+        assert_eq!((nw, nh), (1, 1));
+        assert_eq!(out, [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn gif_max_frames_keeps_512_and_truncates_513_to_first_frame() {
+        let gif_1x1 = |count: usize| -> Vec<u8> {
+            let palette = [255, 0, 0, 0, 0, 255];
+            let mut out = Vec::new();
+            {
+                let mut e = gif::Encoder::new(&mut out, 1, 1, &palette).unwrap();
+                for i in 0..count {
+                    let mut f =
+                        gif::Frame::from_palette_pixels(1, 1, [(i % 2) as u8], palette, None);
+                    f.delay = 10;
+                    e.write_frame(&f).unwrap();
+                }
+            }
+            out
+        };
+
+        let at_limit = decode_within(&gif_1x1(MAX_FRAMES), u32::MAX, MAX_ANIMATION_PIXELS).unwrap();
+        assert!(at_limit.animated());
+        assert_eq!(at_limit.frames.len(), MAX_FRAMES);
+
+        let over_limit =
+            decode_within(&gif_1x1(MAX_FRAMES + 1), u32::MAX, MAX_ANIMATION_PIXELS).unwrap();
+        assert!(!over_limit.animated());
+        assert_eq!(over_limit.frames.len(), 1);
+        assert_eq!(over_limit.frames[0].levels[0].rgba[..4], [255, 0, 0, 255]);
+    }
+
+    #[test]
+    fn exif_orientation_rejects_overflowing_offsets_and_huge_counts() {
+        // Crafted TIFF headers with 0xFFFF_FFFF IFD offset (overflows 32-bit usize + 2).
+        assert_eq!(exif_orientation(b"MM\x00\x2a\xff\xff\xff\xff"), 1);
+        assert_eq!(exif_orientation(b"II\x2a\x00\xff\xff\xff\xff"), 1);
+        assert_eq!(exif_orientation(b"Exif\0\0MM\x00\x2a\xff\xff\xff\xfe"), 1);
+        // Valid IFD offset with huge entry count (65535) on a truncated buffer.
+        assert_eq!(exif_orientation(b"MM\x00\x2a\x00\x00\x00\x08\xff\xff"), 1);
+        // Valid orientation 6 (90° CW) still parses cleanly.
+        let valid = [
+            b'M', b'M', 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08, // header + IFD0 offset 8
+            0x00, 0x01, // 1 entry
+            0x01, 0x12, // Orientation tag
+            0x00, 0x03, // SHORT
+            0x00, 0x00, 0x00, 0x01, // count 1
+            0x00, 0x06, 0x00, 0x00, // value 6
+        ];
+        assert_eq!(exif_orientation(&valid), 6);
     }
 }
