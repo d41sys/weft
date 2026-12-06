@@ -59,6 +59,26 @@ impl ButtonSize {
         }
     }
 
+    pub(crate) fn line(self, t: &Theme) -> f32 {
+        match self {
+            ButtonSize::Small | ButtonSize::Medium => t.text.sm.line,
+            ButtonSize::Large => t.text.md.line,
+        }
+    }
+
+    pub(crate) fn resolved_height(self, t: &Theme) -> f32 {
+        let pad_y = match self {
+            ButtonSize::Small => 8.0,
+            ButtonSize::Medium | ButtonSize::Large => 12.0,
+        };
+        let line = self.line(t).max(self.text(t) * 1.35);
+        if line.is_finite() {
+            self.height().max(line + pad_y)
+        } else {
+            self.height()
+        }
+    }
+
     pub(crate) fn pad(self, t: &Theme) -> f32 {
         match self {
             ButtonSize::Small => t.spacing.s3,
@@ -199,7 +219,6 @@ impl<S: 'static> Parts<S> {
             .key(self.key.clone())
             .role(Role::Button)
             .label(self.label.clone())
-            .h(self.size.height())
             .shrink(0.0)
             .center()
             .gap(if self.size == ButtonSize::Small {
@@ -307,7 +326,7 @@ impl<S: 'static> Button<S> {
         let t = cx.theme();
         let (b, skin) = self.parts.frame(cx);
         let size = self.parts.size;
-        let mut b = b.pad_xy(size.pad(t), 0.0);
+        let mut b = b.h(size.resolved_height(t)).pad_xy(size.pad(t), 0.0);
         if self.parts.loading {
             b = b.child(self.parts.spinner(cx, skin.ink));
         } else if let Some(g) = self.glyph {
@@ -377,7 +396,7 @@ impl<S: 'static> IconButton<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let (b, skin) = self.parts.frame(cx);
         let side = self.parts.size.height();
-        let b = b.w(side);
+        let b = b.w(side).h(side);
         if self.parts.loading {
             b.child(self.parts.spinner(cx, skin.ink))
         } else {

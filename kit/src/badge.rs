@@ -115,9 +115,11 @@ impl Avatar {
         }
     }
 
-    /// Sets the diameter in pixels (clamped to at least 12).
+    /// Sets the diameter in pixels (clamped to at least 12; non-finite values are ignored).
     pub fn size(mut self, px: f32) -> Self {
-        self.size = px.max(12.0);
+        if px.is_finite() {
+            self.size = px.max(12.0);
+        }
         self
     }
 
