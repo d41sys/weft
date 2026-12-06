@@ -57,6 +57,7 @@ scripts!(
     app_patterns,
     desktop_pro,
     templates,
+    showcase_blocks,
     chat,
     media,
     data
