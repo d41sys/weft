@@ -58,6 +58,7 @@ scripts!(
     desktop_pro,
     templates,
     showcase_blocks,
+    kinetic,
     chat,
     media,
     data

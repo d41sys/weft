@@ -1,0 +1,31 @@
+# Kinetic & Agents page: DynamicIsland, AnimatedBeam, AgentFleet, CostWaterfall, GuardrailFunnel, BorderBeamCard, MorphingTabs, InteractiveGrid.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/kinetic.weft
+
+press nav-kinetic
+settle
+snapshot kinetic-light
+
+# Expand Dynamic Island, select fleet agent, switch MorphingTabs, click grid cell
+press kin-island:st:Expanded
+settle
+expect kin-note text = "Island state: Expanded"
+
+press kin-fleet:ag:bld
+settle
+expect kin-note text = "Focused agent: bld"
+
+press kin-tabs:t:1
+settle
+expect kin-note text = "Morph tab 2"
+
+press kin-grid:g:14
+settle
+expect kin-note text = "Grid cell #14"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot kinetic-dark
+dark off
+settle

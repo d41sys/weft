@@ -80,6 +80,7 @@ mod input_otp;
 mod inspector;
 mod json_viewer;
 mod kanban;
+mod kinetic;
 mod knob;
 mod link;
 mod log_viewer;
@@ -230,6 +231,11 @@ pub use input_otp::{InputOtp, InputOtpModel};
 pub use inspector::{Inspector, InspectorRow, InspectorSection};
 pub use json_viewer::{JsonValue, JsonViewer};
 pub use kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
+pub use kinetic::{
+    AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland, FleetAgent,
+    FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState, MorphTab,
+    MorphingTabs, beam_curve_points, grid_distance, total_cost_usd,
+};
 pub use knob::{Knob, KnobModel};
 pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
