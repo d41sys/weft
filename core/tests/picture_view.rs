@@ -345,3 +345,162 @@ fn png_size(bytes: &[u8]) -> (u32, u32) {
     let i = r.info();
     (i.width, i.height)
 }
+
+#[test]
+fn a_disabled_or_leaving_ancestor_blocks_zoom_and_gesture_inputs() {
+    use weft_core::Transition;
+    use weft_core::motion::Motion;
+
+    struct Guarded {
+        picture: Picture,
+        disabled: bool,
+        present: bool,
+        gestures: u32,
+    }
+
+    fn guarded_view(s: &Guarded, _: &Cx) -> El<Guarded> {
+        let mut root = col().size(400.0, 300.0);
+        if s.present {
+            root = root.child(
+                col()
+                    .key("wrap")
+                    .disabled(s.disabled)
+                    .exit(Transition::fade(Motion::ease(0.5)))
+                    .child(
+                        picture_view::<Guarded>(&s.picture)
+                            .key("view")
+                            .size(200.0, 150.0)
+                            .focus_when_disabled()
+                            .on_gesture(|s, _| s.gestures += 1),
+                    ),
+            );
+        }
+        root
+    }
+
+    let s = Guarded {
+        picture: Picture::from_bytes(halves(64, 48)),
+        disabled: false,
+        present: true,
+        gestures: 0,
+    };
+    let mut rt = Runtime::new(s, guarded_view, (400.0, 300.0), 1.0, false);
+    assert!(rt.wait_for_pictures(WAIT));
+    rt.update(|_, a| a.set_zoom("view", 2.0));
+    let zoomed = rt.zoom_view("view").unwrap();
+    assert_eq!(zoomed.scale, 2.0);
+
+    // Disable the ancestor: gestures, drag, double-click, wheel, and keys must all be blocked.
+    rt.update(|s, _| s.disabled = true);
+    rt.focus("view");
+    let at = Point::new(100.0, 75.0);
+    assert!(!rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, at, 1.0)));
+    assert!(!rt.gesture(&GestureEvent::pinch(GesturePhase::Update, at, 2.0)));
+    assert!(!rt.gesture(&GestureEvent::smart_zoom(at)));
+    assert!(!rt.wheel(100.0, 75.0, -30.0, 0.0));
+    assert!(!rt.key_down(&KeyEvent::new("+")));
+    assert!(!rt.key_down(&KeyEvent::new("ArrowRight")));
+    rt.pointer_down(100.0, 75.0);
+    rt.pointer_move(140.0, 75.0);
+    rt.pointer_up(140.0, 75.0);
+    rt.pointer_down_with(100.0, 75.0, 2, Mods::default());
+    rt.pointer_up(100.0, 75.0);
+    assert_eq!(rt.zoom_view("view").unwrap(), zoomed);
+    assert_eq!(rt.state().gestures, 0);
+
+    // Re-enable, start a drag and a double-click, then disable mid-interaction.
+    rt.update(|s, _| s.disabled = false);
+    rt.pointer_down(100.0, 75.0);
+    rt.update(|s, _| s.disabled = true);
+    rt.pointer_move(140.0, 75.0);
+    rt.pointer_up(140.0, 75.0);
+    assert_eq!(rt.zoom_view("view").unwrap(), zoomed);
+
+    rt.update(|s, _| s.disabled = false);
+    rt.pointer_down_with(100.0, 75.0, 2, Mods::default());
+    rt.update(|s, _| s.disabled = true);
+    rt.pointer_up(100.0, 75.0);
+    assert_eq!(rt.zoom_view("view").unwrap(), zoomed);
+
+    // Re-enable and start leaving via the ancestor's exit transition.
+    rt.update(|s, _| s.disabled = false);
+    rt.update(|s, _| s.present = false);
+    rt.advance(0.05);
+    assert!(!rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, at, 1.0)));
+    assert!(!rt.gesture(&GestureEvent::smart_zoom(at)));
+    assert!(!rt.wheel(100.0, 75.0, -30.0, 0.0));
+    assert_eq!(rt.state().gestures, 0);
+}
+
+#[test]
+fn stale_gesturing_target_is_dropped_on_begin_disable_or_modal_overlay() {
+    use weft_core::{Role, overlay};
+
+    struct ModalZoom {
+        picture: Picture,
+        disabled: bool,
+        modal: bool,
+        gestures: u32,
+    }
+
+    fn modal_zoom_view(s: &ModalZoom, _: &Cx) -> El<ModalZoom> {
+        let mut root = col().size(400.0, 300.0).child(
+            col().key("wrap").disabled(s.disabled).child(
+                picture_view::<ModalZoom>(&s.picture)
+                    .key("view")
+                    .size(200.0, 150.0)
+                    .on_gesture(|s, _| s.gestures += 1),
+            ),
+        );
+        if s.modal {
+            root = root.child(
+                overlay()
+                    .key("modal")
+                    .role(Role::Dialog)
+                    .size(120.0, 60.0)
+                    .child(el().size(80.0, 24.0)),
+            );
+        }
+        root
+    }
+
+    let s = ModalZoom {
+        picture: Picture::from_bytes(halves(64, 48)),
+        disabled: false,
+        modal: false,
+        gestures: 0,
+    };
+    let mut rt = Runtime::new(s, modal_zoom_view, (400.0, 300.0), 1.0, false);
+    assert!(rt.wait_for_pictures(WAIT));
+    let on_view = Point::new(100.0, 75.0);
+    let empty = Point::new(350.0, 250.0);
+
+    // 1. Begin without End, then open a modal overlay: Update must be blocked and gesturing dropped.
+    assert!(rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, on_view, 1.0)));
+    rt.update(|s, _| s.modal = true);
+    assert!(!rt.gesture(&GestureEvent::pinch(GesturePhase::Update, on_view, 2.0)));
+    assert_eq!(rt.zoom_view("view").unwrap(), ZoomView::FIT);
+    assert_eq!(rt.state().gestures, 1);
+    rt.update(|s, _| s.modal = false);
+    assert!(
+        !rt.gesture(&GestureEvent::pinch(GesturePhase::Update, empty, 2.0)),
+        "dropped target must not resume after modal closes"
+    );
+
+    // 2. Begin without End, then disable ancestor: Update must be blocked and gesturing dropped.
+    assert!(rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, on_view, 1.0)));
+    rt.update(|s, _| s.disabled = true);
+    assert!(!rt.gesture(&GestureEvent::pinch(GesturePhase::Update, on_view, 2.0)));
+    assert_eq!(rt.zoom_view("view").unwrap(), ZoomView::FIT);
+    rt.update(|s, _| s.disabled = false);
+    assert!(
+        !rt.gesture(&GestureEvent::pinch(GesturePhase::Update, empty, 2.0)),
+        "dropped target must not resume after re-enabling"
+    );
+
+    // 3. Begin without End, then a fresh Begin over empty space must not hijack to old target.
+    assert!(rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, on_view, 1.0)));
+    assert!(!rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, empty, 1.0)));
+    assert!(!rt.gesture(&GestureEvent::pinch(GesturePhase::Update, empty, 2.0)));
+    assert_eq!(rt.zoom_view("view").unwrap(), ZoomView::FIT);
+}
