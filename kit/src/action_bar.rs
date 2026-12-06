@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Nav, Role, el, icon, row, text};
 
 use crate::look::{Action, held, hover, pressable, quick, reveal_slip};
 
@@ -148,6 +148,7 @@ impl<S: 'static> ActionBar<S> {
                 },
             )
             .enter(reveal_slip(8.0))
+            .arrow_nav(Nav::Horizontal)
             .child(badge)
             .child(
                 el().w(1.0)
@@ -228,7 +229,8 @@ impl<S: 'static> ActionBar<S> {
                 )
                 .child(pressable(t, clear, false))
                 .on_key_with(move |s, a, ev: &KeyEvent| {
-                    if ev.key == "Escape" {
+                    let m = ev.mods;
+                    if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
                         esc_cb(s, a);
                         return true;
                     }
