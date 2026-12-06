@@ -105,14 +105,10 @@ fn string(units: &[u16]) -> String {
     String::from_utf16_lossy(units)
 }
 
-/// What the keyboard did to get from `prev`, the document it was given, to `next`, the one it
-/// reports. Nothing for a change of the selection alone: the scene has no call to move it, and a
-/// keyboard that moves the caret does it with keys.
-pub(crate) fn edits(prev: &Snapshot, next: &Snapshot) -> Vec<Edit> {
-    let (a, b) = (utf16(&prev.text), utf16(&next.text));
-    // The changed part: what is left when the text both have at each end is taken away, without
-    // cutting a surrogate pair in two.
-    let mut start = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+/// The changed range of `a` between `a` and `b`: what is left when the common prefix and suffix
+/// are taken away, without cutting a surrogate pair in two.
+fn diff_range(a: &[u16], b: &[u16]) -> Range<usize> {
+    let mut start = a.iter().zip(b).take_while(|(x, y)| x == y).count();
     if start > 0 && (0xD800..0xDC00).contains(&a[start - 1]) {
         start -= 1;
     }
@@ -127,51 +123,127 @@ pub(crate) fn edits(prev: &Snapshot, next: &Snapshot) -> Vec<Edit> {
     if tail > 0 && (0xDC00..0xE000).contains(&a[a.len() - tail]) {
         tail -= 1;
     }
-    let changed = start..a.len() - tail;
-    let text_changed = a != b;
+    start..a.len() - tail
+}
 
-    if let Some(c) = &next.compose {
-        let c = c.start.min(b.len())..c.end.min(b.len());
-        if c.is_empty() {
-            return Vec::new();
-        }
-        if !text_changed && prev.compose.as_ref() == Some(&c) {
-            return Vec::new();
-        }
-        let sel = next.selection.start.clamp(c.start, c.end) - c.start
-            ..next.selection.end.clamp(c.start, c.end) - c.start;
-        let replace = match &prev.compose {
-            Some(old) => Some(old.clone()),
-            None if !changed.is_empty() => Some(changed),
-            None => None,
-        };
-        return vec![Edit::Marked {
-            text: string(&b[c]),
-            selected: sel,
-            replace,
-        }];
-    }
-
-    // No composition now. What was composed is final, with whatever the keyboard made of it.
-    if !text_changed {
-        return if prev.compose.is_some() {
+/// Edits that commit any active composition in `a` and leave the document equal to `target` with
+/// no composition.
+fn commit_diff(a: &[u16], prev_compose: Option<&Range<usize>>, target: &[u16]) -> Vec<Edit> {
+    if a == target {
+        return if prev_compose.is_some() {
             vec![Edit::Unmark]
         } else {
             Vec::new()
         };
     }
-    let mut replace = changed;
-    if let Some(old) = &prev.compose {
-        replace = replace.start.min(old.start)..replace.end.max(old.end.min(a.len()));
+    let mut replace = diff_range(a, target);
+    if let Some(old) = prev_compose {
+        replace = replace.start.min(old.start)..replace.end.max(old.end);
     }
     // The new text is what stands in that range of the new document: the range, moved by how much
     // the document grew.
-    let grown = b.len() as isize - a.len() as isize;
-    let end = (replace.end as isize + grown).clamp(replace.start as isize, b.len() as isize);
+    let grown = target.len() as isize - a.len() as isize;
+    let end = (replace.end as isize + grown).clamp(replace.start as isize, target.len() as isize)
+        as usize;
     vec![Edit::Insert {
-        text: string(&b[replace.start.min(b.len())..end as usize]),
+        text: string(&target[replace.start.min(target.len())..end]),
         replace: Some(replace),
     }]
+}
+
+/// What the keyboard did to get from `prev`, the document it was given, to `next`, the one it
+/// reports. Nothing for a change of the selection alone: the scene has no call to move it, and a
+/// keyboard that moves the caret does it with keys.
+pub(crate) fn edits(prev: &Snapshot, next: &Snapshot) -> Vec<Edit> {
+    let (a, b) = (utf16(&prev.text), utf16(&next.text));
+    // Normalize empty compositions to `None` before branching so a commit or unmark with an empty
+    // composing range (e.g. `Some(1..1)`) is never dropped.
+    let prev_compose = prev
+        .compose
+        .as_ref()
+        .map(|c| c.start.min(a.len())..c.end.min(a.len()))
+        .filter(|c| !c.is_empty());
+    let next_compose = next
+        .compose
+        .as_ref()
+        .map(|c| c.start.min(b.len())..c.end.min(b.len()))
+        .filter(|c| !c.is_empty());
+
+    let Some(c) = next_compose else {
+        // No composition now. What was composed is final, with whatever the keyboard made of it.
+        return commit_diff(&a, prev_compose.as_ref(), &b);
+    };
+
+    if a == b && prev_compose.as_ref() == Some(&c) {
+        return Vec::new();
+    }
+
+    let sel = next.selection.start.clamp(c.start, c.end) - c.start
+        ..next.selection.end.clamp(c.start, c.end) - c.start;
+
+    let suffix = b.len() - c.end;
+    let within_c = c.start + suffix <= a.len()
+        && a[..c.start] == b[..c.start]
+        && a[a.len() - suffix..] == b[c.end..];
+
+    if within_c {
+        let rep = c.start..(a.len() - suffix);
+        match &prev_compose {
+            // Fresh composition inserted at the current caret: omit `replace` so the scene
+            // composes at its selection.
+            None if rep.is_empty() && rep == prev.selection => {
+                return vec![Edit::Marked {
+                    text: string(&b[c]),
+                    selected: sel,
+                    replace: None,
+                }];
+            }
+            // No prior composition (tap-to-compose, moved caret, or replacing text), or the prior
+            // composition sits inside `rep`: update the composition directly.
+            None => {
+                return vec![Edit::Marked {
+                    text: string(&b[c]),
+                    selected: sel,
+                    replace: Some(rep),
+                }];
+            }
+            Some(old) if rep.start <= old.start && old.end <= rep.end => {
+                return vec![Edit::Marked {
+                    text: string(&b[c]),
+                    selected: sel,
+                    replace: Some(rep),
+                }];
+            }
+            // Prior composition is disjoint from `rep` while text outside `c` is unchanged: commit
+            // the prior composition first, then mark the new span over `rep`.
+            Some(old) if old.end <= rep.start || old.start >= rep.end => {
+                return vec![
+                    Edit::Unmark,
+                    Edit::Marked {
+                        text: string(&b[c]),
+                        selected: sel,
+                        replace: Some(rep),
+                    },
+                ];
+            }
+            // Prior composition partially overlaps `rep` (e.g. a prefix was committed while the
+            // tail stayed marked): commit the non-composed text first, then mark `c`.
+            Some(_) => {}
+        }
+    }
+
+    // Edits also occurred outside `c` (e.g. commit + recompose in one snapshot): commit the diff
+    // to `b` without `b[c]`, then mark `b[c]` at `c.start`.
+    let mut without_c = Vec::with_capacity(b.len() - (c.end - c.start));
+    without_c.extend_from_slice(&b[..c.start]);
+    without_c.extend_from_slice(&b[c.end..]);
+    let mut out = commit_diff(&a, prev_compose.as_ref(), &without_c);
+    out.push(Edit::Marked {
+        text: string(&b[c.clone()]),
+        selected: sel,
+        replace: Some(c.start..c.start),
+    });
+    out
 }
 
 /// The document of a focused text field, as a keyboard sees it, and the three ways it is changed.
@@ -576,5 +648,338 @@ mod tests {
         assert!(field.changes.is_empty());
         link.reset();
         assert_eq!(link.sync_field(&mut field), Some(snap("abc", 3, None)));
+    }
+
+    /// A model of `weft_edit` + `RuntimeCore::ime_*`: committed text separate from an active
+    /// preedit (`over` in committed UTF-16 units, `text`, and `cursor` inside `text`).
+    struct EditModel {
+        committed: Vec<u16>,
+        selection: Range<usize>,
+        preedit: Option<(Range<usize>, Vec<u16>, Range<usize>)>,
+        changes: Vec<String>,
+    }
+
+    impl EditModel {
+        fn from_snapshot(s: &Snapshot) -> Self {
+            let units = utf16(&s.text);
+            let compose = s
+                .compose
+                .as_ref()
+                .map(|c| c.start.min(units.len())..c.end.min(units.len()))
+                .filter(|c| !c.is_empty());
+            match compose {
+                Some(c) => {
+                    let mut committed = Vec::with_capacity(units.len() - (c.end - c.start));
+                    committed.extend_from_slice(&units[..c.start]);
+                    committed.extend_from_slice(&units[c.end..]);
+                    let marked = units[c.clone()].to_vec();
+                    let cur = s.selection.start.clamp(c.start, c.end) - c.start
+                        ..s.selection.end.clamp(c.start, c.end) - c.start;
+                    Self {
+                        committed,
+                        selection: c.start..c.start,
+                        preedit: Some((c.start..c.start, marked, cur)),
+                        changes: Vec::new(),
+                    }
+                }
+                None => Self {
+                    committed: units,
+                    selection: s.selection.clone(),
+                    preedit: None,
+                    changes: Vec::new(),
+                },
+            }
+        }
+
+        fn display(&self) -> Vec<u16> {
+            let Some((over, text, _)) = &self.preedit else {
+                return self.committed.clone();
+            };
+            let mut out = Vec::with_capacity(self.committed.len() - over.len() + text.len());
+            out.extend_from_slice(&self.committed[..over.start]);
+            out.extend_from_slice(text);
+            out.extend_from_slice(&self.committed[over.end..]);
+            out
+        }
+
+        fn marked_range(&self) -> Option<Range<usize>> {
+            self.preedit
+                .as_ref()
+                .map(|(over, text, _)| over.start..over.start + text.len())
+        }
+
+        fn display_to_committed(&self, at: usize) -> usize {
+            let Some((over, text, _)) = &self.preedit else {
+                return at.min(self.committed.len());
+            };
+            let marked_end = over.start + text.len();
+            if at <= over.start {
+                at
+            } else if at >= marked_end {
+                (over.end + (at - marked_end)).min(self.committed.len())
+            } else {
+                over.start
+            }
+        }
+
+        /// Mirrors `RuntimeCore::ime_region`: maps display UTF-16 `range` into committed UTF-16
+        /// units, expanding to cover `preedit.over` if `range` touches the marked span.
+        fn ime_region(&self, range: Range<usize>) -> Range<usize> {
+            let shown = range.start.min(self.display().len())..range.end.min(self.display().len());
+            let region =
+                self.display_to_committed(shown.start)..self.display_to_committed(shown.end);
+            match (&self.preedit, self.marked_range()) {
+                (Some((over, _, _)), Some(marked))
+                    if shown.start <= marked.end && marked.start <= shown.end =>
+                {
+                    region.start.min(over.start)..region.end.max(over.end)
+                }
+                _ => region,
+            }
+        }
+
+        fn apply_all(&mut self, list: &[Edit]) {
+            for edit in list {
+                match edit {
+                    Edit::Marked {
+                        text,
+                        selected,
+                        replace,
+                    } => self.marked(text, selected.clone(), replace.clone()),
+                    Edit::Insert { text, replace } => self.insert(text, replace.clone()),
+                    Edit::Unmark => self.unmark(),
+                }
+            }
+        }
+    }
+
+    impl Document for EditModel {
+        fn snapshot(&mut self) -> Option<Snapshot> {
+            let selection = match &self.preedit {
+                Some((over, _, cur)) => over.start + cur.start..over.start + cur.end,
+                None => self.selection.clone(),
+            };
+            Some(Snapshot {
+                text: string(&self.display()),
+                selection,
+                compose: self.marked_range(),
+            })
+        }
+
+        fn marked(&mut self, text: &str, selected: Range<usize>, replace: Option<Range<usize>>) {
+            let over = replace
+                .map(|r| self.ime_region(r))
+                .or_else(|| self.preedit.as_ref().map(|(o, _, _)| o.clone()))
+                .unwrap_or_else(|| self.selection.clone());
+            let m = utf16(text);
+            if m.is_empty() {
+                self.preedit = None;
+                return;
+            }
+            let cur = selected.start.min(m.len())..selected.end.min(m.len());
+            self.preedit = Some((over, m, cur));
+        }
+
+        fn insert(&mut self, text: &str, replace: Option<Range<usize>>) {
+            let region = replace
+                .map(|r| self.ime_region(r))
+                .or_else(|| self.preedit.as_ref().map(|(o, _, _)| o.clone()))
+                .unwrap_or_else(|| self.selection.clone());
+            self.preedit = None;
+            let m = utf16(text);
+            self.committed.splice(region.clone(), m.iter().copied());
+            let end = region.start + m.len();
+            self.selection = end..end;
+            self.changes.push(string(&self.committed));
+        }
+
+        fn unmark(&mut self) {
+            if let Some((over, text, _)) = self.preedit.take() {
+                self.committed.splice(over.clone(), text.iter().copied());
+                let end = over.start + text.len();
+                self.selection = end..end;
+                self.changes.push(string(&self.committed));
+            }
+        }
+    }
+
+    fn apply_roundtrip(prev: &Snapshot, next: &Snapshot) -> (Snapshot, Vec<String>) {
+        let e = edits(prev, next);
+        let mut model = EditModel::from_snapshot(prev);
+        model.apply_all(&e);
+        let after = model.snapshot().unwrap();
+        let expected_compose = next
+            .compose
+            .as_ref()
+            .map(|c| {
+                let len = utf16(&next.text).len();
+                c.start.min(len)..c.end.min(len)
+            })
+            .filter(|c| !c.is_empty());
+        assert_eq!(
+            after.text, next.text,
+            "text mismatch for {prev:?} -> {next:?}, edits={e:?}"
+        );
+        assert_eq!(
+            after.compose, expected_compose,
+            "compose mismatch for {prev:?} -> {next:?}, edits={e:?}"
+        );
+        if let Some(c) = &expected_compose
+            && !e.is_empty()
+        {
+            let want_sel = next.selection.start.clamp(c.start, c.end)
+                ..next.selection.end.clamp(c.start, c.end);
+            assert_eq!(
+                after.selection, want_sel,
+                "selection mismatch for {prev:?} -> {next:?}, edits={e:?}"
+            );
+        }
+        (after, model.changes)
+    }
+
+    #[test]
+    fn tap_to_compose_replaces_word_instead_of_duplicating_it() {
+        let prev = snap("hello", 5, None);
+        let next = snap("hello", 5, Some(0..5));
+        assert_eq!(
+            edits(&prev, &next),
+            vec![Edit::Marked {
+                text: "hello".into(),
+                selected: 5..5,
+                replace: Some(0..5),
+            }]
+        );
+        let (after, changes) = apply_roundtrip(&prev, &next);
+        assert_eq!(after.text, "hello");
+        assert_eq!(after.compose, Some(0..5));
+        assert!(
+            changes.is_empty(),
+            "tapping to compose does not fire a change"
+        );
+    }
+
+    #[test]
+    fn commit_and_recompose_in_one_snapshot_preserves_committed_text() {
+        let prev = snap("hi n", 4, Some(3..4));
+        let next = snap("hi 你 h", 6, Some(5..6));
+        assert_eq!(
+            edits(&prev, &next),
+            vec![
+                Edit::Insert {
+                    text: "你 ".into(),
+                    replace: Some(3..4),
+                },
+                Edit::Marked {
+                    text: "h".into(),
+                    selected: 1..1,
+                    replace: Some(5..5),
+                },
+            ]
+        );
+        let (after, changes) = apply_roundtrip(&prev, &next);
+        assert_eq!(after, next);
+        assert_eq!(changes, vec!["hi 你 ".to_string()]);
+    }
+
+    #[test]
+    fn moved_caret_composition_inserts_at_composition_start_not_old_caret() {
+        let prev = snap("hello world", 11, None);
+        let next = snap("helloa world", 6, Some(5..6));
+        assert_eq!(
+            edits(&prev, &next),
+            vec![Edit::Marked {
+                text: "a".into(),
+                selected: 1..1,
+                replace: Some(5..5),
+            }]
+        );
+        let (after, changes) = apply_roundtrip(&prev, &next);
+        assert_eq!(after, next);
+        assert!(changes.is_empty());
+    }
+
+    #[test]
+    fn empty_next_compose_commits_text_and_unmarks() {
+        // Commit with empty composing span `Some(1..1)`.
+        let prev = snap("ni", 2, Some(0..2));
+        let next = snap("你", 1, Some(1..1));
+        assert_eq!(
+            edits(&prev, &next),
+            vec![Edit::Insert {
+                text: "你".into(),
+                replace: Some(0..2),
+            }]
+        );
+        let (after, changes) = apply_roundtrip(&prev, &next);
+        assert_eq!(after, snap("你", 1, None));
+        assert_eq!(changes, vec!["你".to_string()]);
+
+        // Unmark with empty composing span `Some(2..2)` and unchanged text.
+        let next_unmark = snap("ni", 2, Some(2..2));
+        assert_eq!(edits(&prev, &next_unmark), vec![Edit::Unmark]);
+        let (after, changes) = apply_roundtrip(&prev, &next_unmark);
+        assert_eq!(after, snap("ni", 2, None));
+        assert_eq!(changes, vec!["ni".to_string()]);
+    }
+
+    #[test]
+    fn edits_roundtrip_matches_field_semantics_across_all_transitions() {
+        let cases: Vec<(Snapshot, Snapshot)> = vec![
+            // Plain typing and deletion.
+            (snap("hel", 3, None), snap("hell", 4, None)),
+            (snap("hllo", 1, None), snap("hello", 2, None)),
+            (snap("hello", 5, None), snap("hell", 4, None)),
+            (snap("a😀b", 3, None), snap("ab", 1, None)),
+            // Standard composition lifecycle.
+            (snap("", 0, None), snap("n", 1, Some(0..1))),
+            (snap("n", 1, Some(0..1)), snap("ni", 2, Some(0..2))),
+            (snap("ni", 2, Some(0..2)), snap("你", 1, None)),
+            (snap("ni", 2, Some(0..2)), snap("ni", 2, None)),
+            (snap("a teh", 5, Some(2..5)), snap("a the ", 6, None)),
+            // Bug 1: tap-to-compose (full word and middle word).
+            (snap("hello", 5, None), snap("hello", 5, Some(0..5))),
+            (
+                snap("hello world", 11, None),
+                snap("hello world", 5, Some(0..5)),
+            ),
+            // Bug 2: commit + recompose (at end and in middle).
+            (snap("hi n", 4, Some(3..4)), snap("hi 你 h", 6, Some(5..6))),
+            (
+                snap("hi n!", 4, Some(3..4)),
+                snap("hi 你 h!", 6, Some(5..6)),
+            ),
+            // Bug 3: moved caret insert while starting composition.
+            (
+                snap("hello world", 11, None),
+                snap("helloa world", 6, Some(5..6)),
+            ),
+            // Bug 4: empty compose commit & unmark.
+            (snap("ni", 2, Some(0..2)), snap("你", 1, Some(1..1))),
+            (snap("ni", 2, Some(0..2)), snap("ni", 2, Some(2..2))),
+            // Tap another word while composing (disjoint old/new compose).
+            (
+                snap("hello world", 5, Some(0..5)),
+                snap("hello world", 11, Some(6..11)),
+            ),
+            // Partial commit of composition prefix, keeping tail marked.
+            (snap("nihao", 5, Some(0..5)), snap("nihao", 5, Some(2..5))),
+            // Commit + recompose with emoji (UTF-16 surrogate pair).
+            (snap("a n", 3, Some(2..3)), snap("a 😀 b", 6, Some(5..6))),
+            // Replacing non-empty selection with composition.
+            (
+                Snapshot {
+                    text: "hello world".into(),
+                    selection: 0..5,
+                    compose: None,
+                },
+                snap("a world", 1, Some(0..1)),
+            ),
+            // No-op transitions.
+            (snap("hello", 2, Some(0..5)), snap("hello", 4, Some(0..5))),
+            (snap("x", 0, None), snap("x", 1, None)),
+        ];
+        for (prev, next) in &cases {
+            apply_roundtrip(prev, next);
+        }
     }
 }

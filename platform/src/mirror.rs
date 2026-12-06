@@ -25,7 +25,7 @@
 //! scene decides what it tells, block by block (a reply that streams in is told by paragraphs),
 //! and an element that was live to the browser would say every letter.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use accesskit::{
     Action, ActionData, ActionRequest, AriaCurrent, AutoComplete, HasPopup, Invalid, Live, Node,
@@ -94,6 +94,8 @@ struct Entry {
     shown: Vec<u64>,
     /// A node with no element of its own: a message, or a line of a field.
     ghost: bool,
+    /// Whether the page currently holds an element for this node.
+    mounted: bool,
     /// What the node says, when it is a message.
     said: Option<(bool, String)>,
 }
@@ -151,8 +153,13 @@ impl Tree {
                 Entry {
                     desc: describe(id, node, scale),
                     kids,
-                    shown: old.as_ref().map(|o| o.shown.clone()).unwrap_or_default(),
+                    shown: if ghost {
+                        Vec::new()
+                    } else {
+                        old.as_ref().map(|o| o.shown.clone()).unwrap_or_default()
+                    },
                     ghost,
+                    mounted: old.as_ref().is_some_and(|o| o.mounted),
                     said,
                 },
             );
@@ -169,45 +176,65 @@ impl Tree {
         }
 
         // What is new, and what changed in what was.
+        let mut rechild = Vec::new();
         for (id, old) in &touched {
-            let Some(entry) = self.nodes.get(id) else {
+            let Some(entry) = self.nodes.get_mut(id) else {
                 continue;
             };
             if entry.ghost {
+                if entry.mounted {
+                    entry.mounted = false;
+                    gone.push(*id);
+                    if self.focus == Some(*id) {
+                        self.focus = None;
+                    }
+                    if let Some(&parent) = self.parent.get(id) {
+                        rechild.push(parent);
+                    }
+                }
                 continue;
             }
-            match old {
-                Some(old) if !old.ghost => diff(*id, &old.desc, &entry.desc, &mut ops),
-                _ => {
-                    ops.push(Op::Create { id: *id });
-                    if self.root == Some(*id) {
-                        ops.push(Op::Root { id: *id });
-                    }
-                    for (name, value) in &entry.desc.attrs {
-                        ops.push(Op::Attr {
-                            id: *id,
-                            name,
-                            value: value.clone(),
-                        });
-                    }
-                    if !entry.desc.text.is_empty() {
-                        ops.push(Op::Text {
-                            id: *id,
-                            text: entry.desc.text.clone(),
-                        });
-                    }
-                    if !entry.desc.actions.is_empty() {
-                        ops.push(Op::Actions {
-                            id: *id,
-                            names: entry.desc.actions.clone(),
-                        });
-                    }
+            if entry.mounted {
+                if let Some(old) = old {
+                    diff(*id, &old.desc, &entry.desc, &mut ops);
+                }
+            } else {
+                entry.mounted = true;
+                ops.push(Op::Create { id: *id });
+                if self.root == Some(*id) {
+                    ops.push(Op::Root { id: *id });
+                }
+                for (name, value) in &entry.desc.attrs {
+                    ops.push(Op::Attr {
+                        id: *id,
+                        name,
+                        value: value.clone(),
+                    });
+                }
+                if !entry.desc.text.is_empty() {
+                    ops.push(Op::Text {
+                        id: *id,
+                        text: entry.desc.text.clone(),
+                    });
+                }
+                if !entry.desc.actions.is_empty() {
+                    ops.push(Op::Actions {
+                        id: *id,
+                        names: entry.desc.actions.clone(),
+                    });
+                }
+                if let Some(&parent) = self.parent.get(id) {
+                    rechild.push(parent);
                 }
             }
         }
         // Children come after every element they could name is there.
-        for (id, _) in &touched {
-            let shown: Vec<u64> = match self.nodes.get(id) {
+        let mut seen = HashSet::with_capacity(touched.len() + rechild.len());
+        for id in touched.iter().map(|(id, _)| *id).chain(rechild) {
+            if !seen.insert(id) {
+                continue;
+            }
+            let shown: Vec<u64> = match self.nodes.get(&id) {
                 Some(e) if !e.ghost => e
                     .kids
                     .iter()
@@ -216,11 +243,11 @@ impl Tree {
                     .collect(),
                 _ => continue,
             };
-            let entry = self.nodes.get_mut(id).expect("just read");
+            let entry = self.nodes.get_mut(&id).expect("just read");
             if entry.shown != shown {
                 entry.shown = shown.clone();
                 ops.push(Op::Children {
-                    id: *id,
+                    id,
                     children: shown,
                 });
             }
@@ -261,7 +288,7 @@ impl Tree {
         if self.focus == Some(id) {
             self.focus = None;
         }
-        if !entry.ghost {
+        if entry.mounted {
             gone.push(id);
         }
         for k in entry.kids {
@@ -1284,5 +1311,179 @@ mod tests {
         assert_eq!(dom.attr(5, "aria-level"), Some("2"));
         assert_eq!(dom.attr(5, "aria-posinset"), Some("1"));
         assert_eq!(dom.attr(5, "aria-setsize"), Some("4"));
+    }
+
+    #[test]
+    fn non_ghost_to_ghost_and_back_removes_detaches_and_reattaches_without_panic() {
+        let mut tree = Tree::default();
+        let mut dom = Dom::default();
+        let mut label = Node::new(Role::Label);
+        label.set_value("Status");
+        let first = vec![(0, node(Role::Window, &[1])), (1, label.clone())];
+        dom.run(&tree.apply(&update(first, 0, true), 1.0));
+        assert_eq!(dom.reachable(), [0, 1]);
+        assert_eq!(dom.made.len(), 2);
+
+        // Transition 1: non-ghost -> ghost (becomes a live message), parent NOT in update.nodes.
+        let ops = tree.apply(
+            &update(vec![(1, message_node("Saved", Live::Polite))], 0, false),
+            1.0,
+        );
+        assert!(ops.contains(&Op::Remove { id: 1 }), "{ops:?}");
+        assert!(
+            ops.contains(&Op::Children {
+                id: 0,
+                children: vec![]
+            }),
+            "{ops:?}"
+        );
+        dom.run(&ops);
+        assert!(!dom.made.contains_key(&1), "ghost element must not leak");
+        assert_eq!(dom.reachable(), [0]);
+        assert_eq!(dom.made.len(), 1);
+        assert_eq!(dom.said, [(false, "Saved".to_string())]);
+
+        // Transition 2: ghost -> non-ghost again, parent NOT in update.nodes.
+        // Previously panicked with "1 twice" or left node 1 detached from parent 0.
+        let ops = tree.apply(&update(vec![(1, label)], 0, false), 1.0);
+        assert!(ops.contains(&Op::Create { id: 1 }), "{ops:?}");
+        assert!(
+            ops.contains(&Op::Children {
+                id: 0,
+                children: vec![1]
+            }),
+            "{ops:?}"
+        );
+        dom.run(&ops);
+        assert_eq!(dom.reachable(), [0, 1]);
+        assert_eq!(dom.made.len(), 2);
+        assert_eq!(dom.made[&1].text, "Status");
+    }
+
+    #[test]
+    fn ghost_to_non_ghost_without_parent_in_update_attaches_element() {
+        let mut tree = Tree::default();
+        let mut dom = Dom::default();
+        let first = vec![
+            (0, node(Role::Window, &[1, 2])),
+            (1, Node::new(Role::TextRun)),
+            (2, Node::new(Role::Button)),
+        ];
+        dom.run(&tree.apply(&update(first, 0, true), 1.0));
+        assert_eq!(dom.reachable(), [0, 2]);
+        assert!(!dom.made.contains_key(&1));
+
+        // Node 1 becomes a non-ghost label while parent 0 is absent from update.nodes.
+        let mut label = Node::new(Role::Label);
+        label.set_value("Visible");
+        let ops = tree.apply(&update(vec![(1, label)], 0, false), 1.0);
+        assert_eq!(
+            ops.iter()
+                .filter(|o| matches!(o, Op::Children { id: 0, .. }))
+                .count(),
+            1,
+            "parent emits Op::Children exactly once: {ops:?}"
+        );
+        dom.run(&ops);
+        assert_eq!(dom.reachable(), [0, 1, 2]);
+        assert_eq!(dom.made.len(), 3);
+        assert_eq!(dom.made[&1].text, "Visible");
+    }
+
+    #[test]
+    fn dropping_a_node_after_or_during_ghost_transition_does_not_leak_or_double_remove() {
+        // Case A: non-ghost -> ghost in update 1, then dropped in update 2.
+        let mut tree = Tree::default();
+        let mut dom = Dom::default();
+        let first = vec![(0, node(Role::Window, &[1])), (1, Node::new(Role::Button))];
+        dom.run(&tree.apply(&update(first, 0, true), 1.0));
+        dom.run(&tree.apply(&update(vec![(1, Node::new(Role::TextRun))], 0, false), 1.0));
+        assert!(!dom.made.contains_key(&1));
+
+        let ops = tree.apply(&update(vec![(0, node(Role::Window, &[]))], 0, false), 1.0);
+        assert!(
+            !ops.iter().any(|o| matches!(o, Op::Remove { id: 1 })),
+            "already-removed ghost must not emit Op::Remove again: {ops:?}"
+        );
+        dom.run(&ops);
+        assert_eq!(dom.reachable(), [0]);
+        assert_eq!(dom.made.len(), 1);
+
+        // Case B: non-ghost -> ghost AND dropped in the same update.
+        let mut tree = Tree::default();
+        let mut dom = Dom::default();
+        let first = vec![(0, node(Role::Window, &[1])), (1, Node::new(Role::Button))];
+        dom.run(&tree.apply(&update(first, 0, true), 1.0));
+        let ops = tree.apply(
+            &update(
+                vec![(0, node(Role::Window, &[])), (1, Node::new(Role::TextRun))],
+                0,
+                false,
+            ),
+            1.0,
+        );
+        assert_eq!(
+            ops.iter().filter(|o| **o == Op::Remove { id: 1 }).count(),
+            1,
+            "mounted node dropped while turning ghost must be removed once: {ops:?}"
+        );
+        dom.run(&ops);
+        assert!(!dom.made.contains_key(&1));
+        assert_eq!(dom.reachable(), [0]);
+
+        // Case C: ghost -> non-ghost AND dropped in the same update.
+        let mut tree = Tree::default();
+        let mut dom = Dom::default();
+        let first = vec![(0, node(Role::Window, &[1])), (1, Node::new(Role::TextRun))];
+        dom.run(&tree.apply(&update(first, 0, true), 1.0));
+        let ops = tree.apply(
+            &update(
+                vec![(0, node(Role::Window, &[])), (1, Node::new(Role::Button))],
+                0,
+                false,
+            ),
+            1.0,
+        );
+        assert!(
+            !ops.iter()
+                .any(|o| matches!(o, Op::Remove { id: 1 } | Op::Create { id: 1 })),
+            "unmounted ghost dropped while turning non-ghost needs no create or remove: {ops:?}"
+        );
+        dom.run(&ops);
+        assert_eq!(dom.reachable(), [0]);
+        assert_eq!(dom.made.len(), 1);
+    }
+
+    #[test]
+    fn ghost_transition_with_parent_in_update_emits_children_once() {
+        let mut tree = Tree::default();
+        let mut dom = Dom::default();
+        let first = vec![
+            (0, node(Role::Window, &[1, 2])),
+            (1, Node::new(Role::Button)),
+            (2, Node::new(Role::Button)),
+        ];
+        dom.run(&tree.apply(&update(first, 0, true), 1.0));
+        let ops = tree.apply(
+            &update(
+                vec![
+                    (0, node(Role::Window, &[1, 2])),
+                    (1, Node::new(Role::TextRun)),
+                ],
+                0,
+                false,
+            ),
+            1.0,
+        );
+        assert_eq!(
+            ops.iter()
+                .filter(|o| matches!(o, Op::Children { id: 0, .. }))
+                .count(),
+            1,
+            "parent in both touched and rechild must emit Op::Children once: {ops:?}"
+        );
+        dom.run(&ops);
+        assert_eq!(dom.reachable(), [0, 2]);
+        assert_eq!(dom.made.len(), 2);
     }
 }

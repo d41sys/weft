@@ -236,7 +236,7 @@ mod sys {
     const PARAM_DIRECT_OBJECT: u32 = u32::from_be_bytes(*b"----");
     const TYPE_HOT_KEY_ID: u32 = u32::from_be_bytes(*b"hkid");
     const NO_ERR: i32 = 0;
-    const EVENT_NOT_HANDLED: i32 = -9874;
+    pub(super) const EVENT_NOT_HANDLED: i32 = -9874;
     const HOT_KEY_EXISTS: i32 = -9878;
 
     #[repr(C)]
@@ -260,7 +260,7 @@ mod sys {
         fn InstallEventHandler(
             target: *mut c_void,
             handler: EventHandler,
-            count: u32,
+            count: usize,
             types: *const EventTypeSpec,
             user_data: *mut c_void,
             out: *mut *mut c_void,
@@ -284,6 +284,14 @@ mod sys {
             out: *mut *mut c_void,
         ) -> i32;
         fn UnregisterEventHotKey(handle: *mut c_void) -> i32;
+    }
+
+    /// Runs the callback for `id` without letting a panic unwind across the C boundary.
+    pub(super) fn dispatch(id: u32, event: HotKeyEvent) -> i32 {
+        if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fire(id, event))).is_err() {
+            return EVENT_NOT_HANDLED;
+        }
+        NO_ERR
     }
 
     /// The system calls this for every hot key of the application that is pressed or let go.
@@ -314,8 +322,7 @@ mod sys {
             EVENT_HOT_KEY_RELEASED => HotKeyEvent::Released,
             _ => return EVENT_NOT_HANDLED,
         };
-        fire(id.id, event);
-        NO_ERR
+        dispatch(id.id, event)
     }
 
     /// The one handler for the whole application, installed the first time it is asked.
@@ -336,7 +343,7 @@ mod sys {
             InstallEventHandler(
                 GetApplicationEventTarget(),
                 on_event,
-                spec.len() as u32,
+                spec.len(),
                 spec.as_ptr(),
                 ptr::null_mut(),
                 ptr::null_mut(),
@@ -571,6 +578,21 @@ mod tests {
         fire(id, HotKeyEvent::Pressed);
         assert_eq!(done.load(Ordering::SeqCst), 1);
         table().remove(&id);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_panicking_callback_does_not_unwind_past_the_handler() {
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        table().insert(
+            id,
+            Arc::new(|_| {
+                panic!("hotkey callback failure");
+            }),
+        );
+        let status = sys::dispatch(id, HotKeyEvent::Pressed);
+        table().remove(&id);
+        assert_eq!(status, sys::EVENT_NOT_HANDLED);
     }
 
     /// Registers with the system: a chord can be held once, and is free again when its `HotKey`
