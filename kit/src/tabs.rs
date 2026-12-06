@@ -337,6 +337,9 @@ impl<S: 'static> Tabs<S> {
                         .opacity(if on { 1.0 } else { 0.0 })
                         .animate(slip_spring()),
                 );
+            if on {
+                item = item.controls(format!("{}:panel", self.key.as_str()));
+            }
             if tab.pinned
                 && let Some(words) = &self.pinned_label
             {

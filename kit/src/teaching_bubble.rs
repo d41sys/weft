@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
@@ -87,7 +87,8 @@ impl<S: 'static> TeachingBubble<S> {
         self
     }
 
-    /// Runs when the corner close (`×`) button is pressed.
+    /// Runs when the corner close (`×`) button is pressed or plain `Escape` is pressed inside the
+    /// bubble.
     pub fn on_dismiss(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(f));
         self
@@ -122,7 +123,8 @@ impl<S: 'static> TeachingBubble<S> {
                 .color(c.text_strong)
                 .grow(1.0),
         );
-        if let Some(dismiss_cb) = self.on_dismiss {
+        if let Some(dismiss_cb) = &self.on_dismiss {
+            let dismiss_cb = Rc::clone(dismiss_cb);
             let close = row()
                 .key(format!("{key_str}:close"))
                 .role(Role::Button)
@@ -182,10 +184,11 @@ impl<S: 'static> TeachingBubble<S> {
         }
         footer = footer.child(next_btn.build(cx));
 
-        col()
+        let mut root = col()
             .key(self.key)
             .role(Role::Region)
             .label(self.title)
+            .describe(self.body.clone())
             .w_full()
             .pad(t.spacing.s4)
             .gap(t.spacing.s3)
@@ -194,7 +197,19 @@ impl<S: 'static> TeachingBubble<S> {
             .radius(t.radii.medium)
             .child(header)
             .child(text(self.body).font_size(t.text.sm.size).color(c.text_body))
-            .child(footer)
+            .child(footer);
+        if let Some(dismiss_cb) = self.on_dismiss {
+            root = root.on_key_with(move |s, a, ev: &KeyEvent| {
+                if ev.key == "Escape"
+                    && !(ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || ev.mods.shift)
+                {
+                    dismiss_cb(s, a);
+                    return true;
+                }
+                false
+            });
+        }
+        root
     }
 }
 
