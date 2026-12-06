@@ -164,9 +164,9 @@ generic @0,0,1100,900
      group #cre-grad @681,177,356,105 lb="Gradient editor"
       generic @681,177,356,28
       generic @681,211,356,22
-       button #cre-grad:stop:0 @681,214,14,16 lb="Stop 1 at 0%" tab
-       button #cre-grad:stop:1 @852,214,14,16 lb="Stop 2 at 50%" tab
-       button #cre-grad:stop:2 @1023,214,14,16 lb="Stop 3 at 100%" tab
+       slider #cre-grad:stop:0 @681,214,14,16 lb="Stop 1 position" tab
+       slider #cre-grad:stop:1 @852,214,14,16 lb="Stop 2 position" tab
+       slider #cre-grad:stop:2 @1023,214,14,16 lb="Stop 3 position" tab
       generic @681,239,356,13
        text @681,239,316.97,13 t="Stop 2 · 50%"
        text @997.97,239,39.03,13 t="3 stops"

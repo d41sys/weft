@@ -4,7 +4,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cursor, Cx, DragEvent, El, Family, Key, Role, col, el, row, text};
+use weft::{
+    Act, Adjust, Align, Color, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Role, col, el,
+    row, text,
+};
 
 use crate::look::{Handler, held_surface, hover_surface, pressable, quick};
 
@@ -119,8 +122,10 @@ impl<S: 'static> GradientEditor<S> {
             let x = (st.pos * (w - pin_w)).clamp(0.0, w - pin_w);
             let mut pin = el()
                 .key(format!("{key_str}:stop:{i}"))
-                .role(Role::Button)
-                .label(format!("Stop {} at {:.0}%", i + 1, st.pos * 100.0))
+                .role(Role::Slider)
+                .label(format!("Stop {} position", i + 1))
+                .range(f64::from(st.pos), 0.0, 1.0, 0.05)
+                .value_text(format!("{:.0}%", st.pos * 100.0))
                 .absolute()
                 .left(x)
                 .top(3.0)
@@ -134,6 +139,58 @@ impl<S: 'static> GradientEditor<S> {
             if let Some(sel_cb) = &self.on_select {
                 let sel_cb = Rc::clone(sel_cb);
                 pin = pin.on_press_with(move |s, a| sel_cb(s, a, i));
+            }
+            if let Some(cb) = &self.on_change {
+                let cb_key = Rc::clone(cb);
+                let sel_key = self.on_select.clone();
+                let stops_key = stops_orig.clone();
+                let pos = st.pos;
+                pin = pin.on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd {
+                        return false;
+                    }
+                    let step = if ev.mods.shift { 0.01 } else { 0.05 };
+                    let next_pos = match ev.key.as_str() {
+                        "ArrowLeft" | "ArrowDown" => (pos - step).clamp(0.0, 1.0),
+                        "ArrowRight" | "ArrowUp" => (pos + step).clamp(0.0, 1.0),
+                        "Home" => 0.0,
+                        "End" => 1.0,
+                        _ => return false,
+                    };
+                    if let Some(sel) = &sel_key {
+                        sel(s, a, i);
+                    }
+                    let mut next = stops_key.clone();
+                    if let Some(stop) = next.get_mut(i) {
+                        stop.pos = next_pos;
+                    }
+                    cb_key(s, a, next);
+                    true
+                });
+
+                let cb_adj = Rc::clone(cb);
+                let sel_adj = self.on_select.clone();
+                let stops_adj = stops_orig.clone();
+                pin = pin.on_adjust_with(move |s, a, adjust| {
+                    let next_pos = match adjust {
+                        Adjust::Increment => (pos + 0.05).clamp(0.0, 1.0),
+                        Adjust::Decrement => (pos - 0.05).clamp(0.0, 1.0),
+                        Adjust::Set(v) => {
+                            if !v.is_finite() {
+                                return;
+                            }
+                            (v as f32).clamp(0.0, 1.0)
+                        }
+                    };
+                    if let Some(sel) = &sel_adj {
+                        sel(s, a, i);
+                    }
+                    let mut next = stops_adj.clone();
+                    if let Some(stop) = next.get_mut(i) {
+                        stop.pos = next_pos;
+                    }
+                    cb_adj(s, a, next);
+                });
             }
             track = track.child(pressable(t, pin, false));
         }

@@ -127,7 +127,7 @@ impl<S: 'static> HotkeySheet<S> {
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
         let search_key = format!("{key_str}:search");
-        let focused = cx.is_focused(&search_key);
+        let focused = cx.focus_within(&search_key);
 
         let mut field = text_field(search_key)
             .label("Filter shortcuts")
