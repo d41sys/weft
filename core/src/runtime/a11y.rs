@@ -650,10 +650,19 @@ impl Walk<'_> {
         if p.a11y.required {
             node.set_required();
         }
+        if p.a11y.busy {
+            node.set_busy();
+        }
         if let Some(d) = &p.a11y.description {
             node.set_description(d.clone());
         }
         self.extras(&mut node, i, id, disabled);
+        if let Some(e) = p.a11y.expanded {
+            node.set_expanded(e);
+            if (RuntimeCore::presses(n) || p.on_expand.is_some()) && !disabled {
+                node.add_action(if e { Action::Collapse } else { Action::Expand });
+            }
+        }
         if f.read_only {
             node.set_read_only();
         }
