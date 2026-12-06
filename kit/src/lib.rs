@@ -128,7 +128,6 @@ mod snippet;
 mod sortable;
 mod split;
 mod split_button;
-mod state_label;
 mod status_bar;
 mod status_dot;
 mod strength;
@@ -178,7 +177,7 @@ pub use app_patterns::{
     NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
     ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
 };
-pub use badge::{Avatar, Badge};
+pub use badge::{Avatar, Badge, WorkflowState};
 pub use beui::{
     BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
     MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
@@ -251,9 +250,9 @@ pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
 pub use image_zoom::ImageZoom;
 pub use ingot::{
-    BudgetAllocationBar, BudgetSlice, DesignSystemGallery, LedgerEntry, LedgerStatus,
-    McpCatalogCard, McpToolSpec, SystemProfile, TokenGroup, TokenParityTable, TokenVariable,
-    TransactionLedger, budget_summary, ledger_net_total, token_parity_counts,
+    DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
+    TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
+    token_parity_counts,
 };
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
@@ -262,8 +261,8 @@ pub use json_viewer::{JsonValue, JsonViewer};
 pub use kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
 pub use kinetic::{
     AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland, FleetAgent,
-    FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState, MorphTab,
-    MorphingTabs, beam_curve_points, grid_distance, total_cost_usd,
+    FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState, beam_curve_points,
+    grid_distance, total_cost_usd,
 };
 pub use knob::{Knob, KnobModel};
 pub use link::{Link, LinkUnderline, LinkVariant};
@@ -279,8 +278,8 @@ pub use motion_kit::{
 pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
-pub use number::{NumberEvent, NumberModel, Stepper};
-pub use number_field::{NumberField, NumberFieldModel, snap_and_clamp};
+pub use number::{NumberEvent, NumberModel, Stepper, snap_and_clamp};
+pub use number_field::{NumberField, NumberFieldModel};
 pub use oversight::{
     ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
     RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart,
@@ -324,7 +323,6 @@ pub use snippet::Snippet;
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
-pub use state_label::{StateLabel, WorkflowState};
 pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_dot::{StatusDot, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
@@ -332,10 +330,12 @@ pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, Card, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
-pub use tabs::{TabItem, Tabs, TabsModel};
+pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tag_input::{Chip, TagInput};
 pub use teaching_bubble::TeachingBubble;
-pub use telemetry::{CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice};
+pub use telemetry::{
+    CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
+};
 pub use templates::{
     AiWorkspaceBlock, AuthCard, AuthMode, DashboardBlock, DashboardKpi, HeroSection, HeroStat,
     OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,

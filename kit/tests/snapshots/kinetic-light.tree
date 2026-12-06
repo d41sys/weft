@@ -351,20 +351,22 @@ generic @0,0,1100,900
       generic @249,1161.5,382,34
        heading @249,1161.5,382,18 t="MorphingTabs (Motion Primitives / Animate UI)"
        text @249,1182.5,382,13 t="Spring-sliding pill tabs with instant panel switch."
-      generic #kin-tabs @249,1207.5,382,113
-       generic @249,1207.5,243.68,34
-        tab #kin-tabs:t:0 @253,1211.5,82.66,26 lb="Springs" tab
+      generic @249,1207.5,382,113
+       tablist #kin-tabs @249,1207.5,243.68,34 lb="Motion primitives tabs"
+        tab #kin-tabs:0 @253,1211.5,82.66,26 lb="Springs" tab
          image @264,1218.5,12,12 deco
          text @281,1218,43.66,13 t="Springs"
-        tab #kin-tabs:t:1 @337.66,1211.5,84.78,26 lb="Shaders" tab
+        tab #kin-tabs:1 @337.66,1211.5,84.78,26 lb="Shaders"
          image @348.66,1218.5,12,12 deco
          text @365.66,1218,45.78,13 t="Shaders"
-        tab #kin-tabs:t:2 @424.44,1211.5,64.24,26 lb="A11y" tab
+        tab #kin-tabs:2 @424.44,1211.5,64.24,26 lb="A11y"
          image @435.44,1218.5,12,12 deco
          text @452.44,1218,25.24,13 t="A11y"
-       generic @249,1251.5,382,69
-        text @262,1264.5,356,13 t="Critically damped springs"
-        text @262,1281.5,356,26 t="Zero overshoot on drawers and popovers with interruptible velocity retargeting."
+       tabpanel #kin-tabs:panel @249,1251.5,382,69 lb="Springs"
+        generic #kin-tabs:panel:Springs @249,1251.5,382,69
+         generic @249,1251.5,382,69
+          text @262,1264.5,356,13 t="Critically damped springs"
+          text @262,1281.5,356,26 t="Zero overshoot on drawers and popovers with interruptible velocity retargeting."
     generic @664,1144.5,416,202
      generic @664,1144.5,416,202
       generic @681,1161.5,382,34

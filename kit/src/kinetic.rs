@@ -2,7 +2,7 @@
 //! `affectui.com`, `reactbits.dev`, `magicui.design`, `ui.aceternity.com`, `21st.dev`,
 //! `motion-primitives.com`, `cult-ui.com`, and `animate-ui.com`:
 //! [`DynamicIsland`], [`AnimatedBeam`], [`AgentFleet`], [`CostWaterfall`],
-//! [`GuardrailFunnel`], [`BorderBeamCard`], [`MorphingTabs`], and [`InteractiveGrid`].
+//! [`GuardrailFunnel`], [`BorderBeamCard`], and [`InteractiveGrid`].
 
 use std::rc::Rc;
 
@@ -14,7 +14,7 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, expand_spring, gentle, held, hover, hover_selected, hover_surface, pressable,
-    quick, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    quick, selected_fill, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------
@@ -1162,157 +1162,7 @@ impl<S: 'static> BorderBeamCard<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 7. MorphingTabs (Motion Primitives / Animate UI Sliding-Indicator Tabs)
-// ---------------------------------------------------------------------------
-
-/// One tab pane in [`MorphingTabs`].
-pub struct MorphTab {
-    /// Tab title.
-    pub label: String,
-    /// Leading Solar icon.
-    pub glyph: Builtin,
-    /// Content headline.
-    pub heading: String,
-    /// Content body copy.
-    pub body: String,
-}
-
-impl MorphTab {
-    /// Creates a morphing tab definition.
-    pub fn new(
-        label: impl Into<String>,
-        glyph: Builtin,
-        heading: impl Into<String>,
-        body: impl Into<String>,
-    ) -> MorphTab {
-        MorphTab {
-            label: label.into(),
-            glyph,
-            heading: heading.into(),
-            body: body.into(),
-        }
-    }
-}
-
-/// Sliding-indicator morphing tabs (`motion-primitives.com` / `animate-ui.com`) with uniform
-/// `pad(3.0)` pill track, spring-animated active pill, and smooth panel cross-fade.
-pub struct MorphingTabs<S> {
-    key: Key,
-    tabs: Vec<MorphTab>,
-    active: usize,
-    on_select: Option<Handler<S, usize>>,
-}
-
-impl<S: 'static> MorphingTabs<S> {
-    /// Creates a morphing tab switcher.
-    pub fn new(
-        key: impl Into<Key>,
-        tabs: impl IntoIterator<Item = MorphTab>,
-        active: usize,
-    ) -> MorphingTabs<S> {
-        let tabs: Vec<_> = tabs.into_iter().collect();
-        let active = if tabs.is_empty() {
-            0
-        } else {
-            active.min(tabs.len() - 1)
-        };
-        MorphingTabs {
-            key: key.into(),
-            tabs,
-            active,
-            on_select: None,
-        }
-    }
-
-    /// Called when switching tabs.
-    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
-        self.on_select = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the morphing tabs element.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-
-        let mut bar = row()
-            .pad(3.0)
-            .gap(2.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium);
-
-        for (i, tb) in self.tabs.iter().enumerate() {
-            let active = i == self.active;
-            let mut btn = row()
-                .key(format!("{}:t:{i}", self.key))
-                .role(Role::Tab)
-                .label(tb.label.clone())
-                .selected(active)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .gap(5.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active { c.raised } else { hover(t) })
-                .border(1.0, if active { c.line } else { Color::TRANSPARENT })
-                .animate(slip_spring())
-                .child(
-                    icon(tb.glyph)
-                        .size(12.0)
-                        .color(if active { c.accent } else { c.text_muted })
-                        .into(),
-                )
-                .child(
-                    text(tb.label.clone())
-                        .font_size(11.5)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_select {
-                let f = Rc::clone(cb);
-                btn = btn.on_press_with(move |s, a| f(s, a, i));
-            }
-            bar = bar.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
-        }
-
-        let cur = self.tabs.get(self.active);
-        let (hd, bd) = cur
-            .map(|x| (x.heading.clone(), x.body.clone()))
-            .unwrap_or_default();
-
-        col()
-            .key(self.key)
-            .w_full()
-            .align(Align::Start)
-            .gap(10.0)
-            .child(bar)
-            .child(
-                col()
-                    .w_full()
-                    .pad(12.0)
-                    .gap(4.0)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
-                    .child(
-                        text(hd)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(text(bd).font_size(11.0).color(c.text_muted)),
-            )
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 8. InteractiveGrid (React Bits / Aceternity Interactive Tile Matrix)
+// 7. InteractiveGrid (React Bits / Aceternity Interactive Tile Matrix)
 // ---------------------------------------------------------------------------
 
 /// Computes Manhattan distance between two cells in a grid of `cols` columns.

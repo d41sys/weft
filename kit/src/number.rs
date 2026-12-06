@@ -63,8 +63,9 @@ impl NumberModel {
     }
 }
 
-/// The number the text says: a comma stands for the decimal point when there is no point.
-fn parse(text: &str) -> Option<f64> {
+/// Parses numeric text into a finite `f64`, supporting Arabic-Indic and Persian digits and
+/// treating a comma as the decimal separator when no `.` is present.
+pub(crate) fn parse_number(text: &str) -> Option<f64> {
     let t = text.trim();
     // Digits of other scripts (Arabic-Indic, Persian) and their separators, as the number
     // format of a window that writes them would have written them.
@@ -86,13 +87,34 @@ fn parse(text: &str) -> Option<f64> {
     t.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
+/// Rounds `value` to `decimals` fractional digits and clamps into `[min, max]`, normalizing
+/// `-0.0` to `0.0` and guarding against non-finite inputs or scaling overflow.
+pub fn snap_and_clamp(value: f64, min: f64, max: f64, decimals: usize) -> f64 {
+    let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
+    let clamped = if value.is_nan() {
+        lo
+    } else {
+        value.clamp(lo, hi)
+    };
+    let factor = 10f64.powi(decimals.min(12) as i32);
+    let scaled = clamped * factor;
+    let rounded = if scaled.is_finite() {
+        (scaled.round() / factor).clamp(lo, hi)
+    } else {
+        clamped
+    };
+    if rounded == -0.0 { 0.0 } else { rounded }
+}
+
+/// Adds `delta` to `value` and snaps/clamps the result into `[min, max]` at `decimals`.
+pub(crate) fn step_value(value: f64, delta: f64, min: f64, max: f64, decimals: usize) -> f64 {
+    snap_and_clamp(value + delta, min, max, decimals)
+}
+
 /// What committing `text` does: the number in the range at `decimals`, or a revert.
 fn commit(text: &str, min: f64, max: f64, decimals: usize) -> NumberEvent {
-    match parse(text) {
-        Some(v) => {
-            let scale = 10f64.powi(decimals as i32);
-            NumberEvent::Commit(((v * scale).round() / scale).clamp(min, max))
-        }
+    match parse_number(text) {
+        Some(v) => NumberEvent::Commit(snap_and_clamp(v, min, max, decimals)),
         None => NumberEvent::Revert,
     }
 }
@@ -220,12 +242,9 @@ impl<S: 'static> Stepper<S> {
         let base = self
             .draft
             .as_deref()
-            .and_then(parse)
+            .and_then(parse_number)
             .map_or(value, |v| v.clamp(min, max));
-        let stepped = move |to: f64| {
-            let scale = 10f64.powi(decimals as i32);
-            ((to * scale).round() / scale).clamp(min, max)
-        };
+        let stepped = move |to: f64| snap_and_clamp(to, min, max, decimals);
 
         let button = |name: &str, label: &str, glyph: El<S>, to: f64, enabled: bool| {
             let mut b = row()
@@ -297,14 +316,18 @@ impl<S: 'static> Stepper<S> {
                     if m.cmd || m.ctrl || m.alt {
                         return false;
                     }
-                    let to = match ev.key.as_str() {
-                        "ArrowUp" => base + step,
-                        "ArrowDown" => base - step,
-                        "PageUp" => base + 10.0 * step,
-                        "PageDown" => base - 10.0 * step,
+                    let delta = match ev.key.as_str() {
+                        "ArrowUp" => step,
+                        "ArrowDown" => -step,
+                        "PageUp" => 10.0 * step,
+                        "PageDown" => -10.0 * step,
                         _ => return false,
                     };
-                    keys(s, a, NumberEvent::Step(stepped(to)));
+                    keys(
+                        s,
+                        a,
+                        NumberEvent::Step(step_value(base, delta, min, max, decimals)),
+                    );
                     true
                 });
         }
@@ -399,5 +422,16 @@ mod tests {
         m.apply(NumberEvent::Edit("9".into()));
         m.apply(NumberEvent::Commit(9.0));
         assert_eq!((m.value(), m.draft()), (9.0, None));
+    }
+
+    #[test]
+    fn shared_numeric_core_handles_snapping_stepping_and_scripts() {
+        assert_eq!(snap_and_clamp(-0.0001, -10.0, 10.0, 2), 0.0);
+        assert_eq!(snap_and_clamp(f64::NAN, 2.0, 10.0, 1), 2.0);
+        assert_eq!(snap_and_clamp(5.0, 10.0, 0.0, 0), 5.0);
+        assert_eq!(step_value(9.5, 1.0, 0.0, 10.0, 1), 10.0);
+        assert_eq!(step_value(0.25, -0.5, 0.0, 10.0, 2), 0.0);
+        assert_eq!(parse_number("١٢٫٥"), Some(12.5));
+        assert_eq!(parse_number("NaN"), None);
     }
 }

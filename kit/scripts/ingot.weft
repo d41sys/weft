@@ -16,7 +16,7 @@ press in-parity-tok-radius.control
 settle
 expect in-note text = "radius.control: Synced"
 
-press in-budget-cat-1
+press in-budget:cat:1
 settle
 expect in-note text = "Highlighted budget category #1"
 

@@ -15,7 +15,7 @@ press kin-fleet:ag:bld
 settle
 expect kin-note text = "Focused agent: bld"
 
-press kin-tabs:t:1
+press kin-tabs:1
 settle
 expect kin-note text = "Morph tab 2"
 

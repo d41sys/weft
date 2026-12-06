@@ -355,20 +355,22 @@ generic @0,0,1100,900
       generic @249,1161.5,382,34
        heading @249,1161.5,382,18 t="MorphingTabs (Motion Primitives / Animate UI)"
        text @249,1182.5,382,13 t="Spring-sliding pill tabs with instant panel switch."
-      generic #kin-tabs @249,1207.5,382,113
-       generic @249,1207.5,243.65,34
-        tab #kin-tabs:t:0 @253,1211.5,81.77,26 lb="Springs" tab
+      generic @249,1207.5,382,113
+       tablist #kin-tabs @249,1207.5,243.65,34 lb="Motion primitives tabs"
+        tab #kin-tabs:0 @253,1211.5,81.77,26 lb="Springs"
          image @264,1218.5,12,12 deco
          text @281,1218,42.77,13 t="Springs"
-        tab #kin-tabs:t:1 @336.77,1211.5,85.64,26 lb="Shaders" tab
+        tab #kin-tabs:1 @336.77,1211.5,85.64,26 lb="Shaders" tab
          image @347.77,1218.5,12,12 deco
          text @364.77,1218,46.64,13 t="Shaders"
-        tab #kin-tabs:t:2 @424.41,1211.5,64.24,26 lb="A11y" tab
+        tab #kin-tabs:2 @424.41,1211.5,64.24,26 lb="A11y"
          image @435.41,1218.5,12,12 deco
          text @452.41,1218,25.24,13 t="A11y"
-       generic @249,1251.5,382,69
-        text @262,1264.5,356,13 t="Unified SDF Metal pipeline"
-        text @262,1281.5,356,26 t="Rounded rectangles, 1px hairline borders, and subpixel glyphs in one instanced pass."
+       tabpanel #kin-tabs:panel @249,1251.5,382,69 lb="Shaders"
+        generic #kin-tabs:panel:Shaders @249,1251.5,382,69
+         generic @249,1251.5,382,69
+          text @262,1264.5,356,13 t="Unified SDF Metal pipeline"
+          text @262,1281.5,356,26 t="Rounded rectangles, 1px hairline borders, and subpixel glyphs in one instanced pass."
     generic @664,1144.5,416,202
      generic @664,1144.5,416,202
       generic @681,1161.5,382,34

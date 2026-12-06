@@ -1,12 +1,12 @@
 //! Systems & Studio showcase (inspired by Tremor, Figma Desktop, Microsoft Fluent UI, Palantir
 //! Blueprint, GitHub Primer, Adobe React Spectrum & PrimeReact): [`Tracker`], [`DeltaBar`],
-//! [`CategoryBar`], [`AlignmentMatrix`], [`ColorWheel`], [`Persona`], [`StateLabel`],
+//! [`CategoryBar`], [`AlignmentMatrix`], [`ColorWheel`], [`Persona`], [`Badge::workflow`],
 //! [`HotkeySheet`], [`TeachingBubble`], and [`Terminal`].
 
 use weft::{Align, Builtin, Cx, El, Family, Role, col, row, text, wrap_row};
 use weft_kit::{
-    AlignmentMatrix, CategoryBar, CategorySlice, ColorWheel, DeltaBar, HotkeyBinding, HotkeyGroup,
-    HotkeySheet, Persona, PersonaSize, Presence, StateLabel, TeachingBubble, Terminal,
+    AlignmentMatrix, Badge, CategoryBar, CategorySlice, ColorWheel, DeltaBar, HotkeyBinding,
+    HotkeyGroup, HotkeySheet, Persona, PersonaSize, Presence, TeachingBubble, Terminal,
     TerminalLine, Tone, Tracker, TrackerSlice, WorkflowState,
 };
 
@@ -157,7 +157,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 3. Persona (Fluent UI) + StateLabel (GitHub Primer)
+    // 3. Persona (Fluent UI) + Workflow Badges (GitHub Primer)
     let identity_panel = panel(
         "Persona & StateLabel",
         "Fluent UI presence-ring identity rows paired with GitHub Primer workflow state pills.",
@@ -174,7 +174,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .secondary("Graphics Lead · Metal")
                             .presence(Presence::Available)
                             .tone(Tone::Accent)
-                            .trailing(StateLabel::new(WorkflowState::Open).compact(true).build(cx))
+                            .trailing(Badge::workflow(WorkflowState::Open).compact(true).build(cx))
                             .build(cx),
                     )
                     .child(
@@ -184,7 +184,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .presence(Presence::Busy)
                             .tone(Tone::Success)
                             .trailing(
-                                StateLabel::new(WorkflowState::InProgress)
+                                Badge::workflow(WorkflowState::InProgress)
                                     .compact(true)
                                     .build(cx),
                             )
@@ -197,7 +197,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .presence(Presence::Away)
                             .size(PersonaSize::Medium)
                             .trailing(
-                                StateLabel::new(WorkflowState::Merged)
+                                Badge::workflow(WorkflowState::Merged)
                                     .compact(true)
                                     .build(cx),
                             )
@@ -208,12 +208,12 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                 wrap_row()
                     .w_full()
                     .gap(6.0)
-                    .child(StateLabel::new(WorkflowState::Open).build(cx))
-                    .child(StateLabel::new(WorkflowState::InProgress).build(cx))
-                    .child(StateLabel::new(WorkflowState::Merged).build(cx))
-                    .child(StateLabel::new(WorkflowState::Closed).build(cx))
-                    .child(StateLabel::new(WorkflowState::Draft).build(cx))
-                    .child(StateLabel::new(WorkflowState::Blocked).build(cx)),
+                    .child(Badge::workflow(WorkflowState::Open).build(cx))
+                    .child(Badge::workflow(WorkflowState::InProgress).build(cx))
+                    .child(Badge::workflow(WorkflowState::Merged).build(cx))
+                    .child(Badge::workflow(WorkflowState::Closed).build(cx))
+                    .child(Badge::workflow(WorkflowState::Draft).build(cx))
+                    .child(Badge::workflow(WorkflowState::Blocked).build(cx)),
             ),
     );
 

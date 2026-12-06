@@ -5,7 +5,7 @@
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
     AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland, FleetAgent,
-    FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, MorphTab, MorphingTabs, Tone,
+    FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, TabItem, Tabs, Tone,
 };
 
 use super::readout;
@@ -205,6 +205,28 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
     );
 
+    const PILL_PANES: [(&str, Builtin, &str, &str); 3] = [
+        (
+            "Springs",
+            Builtin::Zap,
+            "Critically damped springs",
+            "Zero overshoot on drawers and popovers with interruptible velocity retargeting.",
+        ),
+        (
+            "Shaders",
+            Builtin::FlaskConical,
+            "Unified SDF Metal pipeline",
+            "Rounded rectangles, 1px hairline borders, and subpixel glyphs in one instanced pass.",
+        ),
+        (
+            "A11y",
+            Builtin::Shield,
+            "Reduced-motion native",
+            "Exits run faster than entrances and automatically degrade to instant fades when requested.",
+        ),
+    ];
+    let active_pane = PILL_PANES[s.kin_tab.min(PILL_PANES.len() - 1)];
+
     let tabs_and_grid = row()
         .w_full()
         .align(Align::Start)
@@ -213,35 +235,47 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
             col().w(0.0).grow(1.0).child(panel(
                 "MorphingTabs (Motion Primitives / Animate UI)",
                 "Spring-sliding pill tabs with instant panel switch.",
-                MorphingTabs::new(
-                    "kin-tabs",
-                    [
-                        MorphTab::new(
-                            "Springs",
-                            Builtin::Zap,
-                            "Critically damped springs",
-                            "Zero overshoot on drawers and popovers with interruptible velocity retargeting.",
-                        ),
-                        MorphTab::new(
-                            "Shaders",
-                            Builtin::FlaskConical,
-                            "Unified SDF Metal pipeline",
-                            "Rounded rectangles, 1px hairline borders, and subpixel glyphs in one instanced pass.",
-                        ),
-                        MorphTab::new(
-                            "A11y",
-                            Builtin::Shield,
-                            "Reduced-motion native",
-                            "Exits run faster than entrances and automatically degrade to instant fades when requested.",
-                        ),
-                    ],
-                    s.kin_tab,
-                )
-                .on_select(|k: &mut Kit, _, idx| {
-                    k.kin_tab = idx;
-                    k.kin_note = format!("Morph tab {}", idx + 1);
-                })
-                .build(cx),
+                col()
+                    .w_full()
+                    .align(Align::Start)
+                    .gap(10.0)
+                    .child(
+                        Tabs::new(
+                            "kin-tabs",
+                            "Motion primitives tabs",
+                            PILL_PANES
+                                .iter()
+                                .map(|(lbl, glyph, _, _)| TabItem::new(*lbl).icon(*glyph)),
+                        )
+                        .pill()
+                        .selected(s.kin_tab)
+                        .on_select(|k: &mut Kit, _, idx| {
+                            k.kin_tab = idx;
+                            k.kin_note = format!("Morph tab {}", idx + 1);
+                        })
+                        .build(cx),
+                    )
+                    .child(
+                        Tabs::panel(
+                            "kin-tabs",
+                            active_pane.0,
+                            col()
+                                .w_full()
+                                .pad(12.0)
+                                .gap(4.0)
+                                .fill(c.sunken)
+                                .border(1.0, c.line)
+                                .radius(t.radii.medium)
+                                .child(
+                                    text(active_pane.2)
+                                        .font_size(t.text.xs.size)
+                                        .weight(t.text.weight.semibold)
+                                        .color(c.text_strong),
+                                )
+                                .child(text(active_pane.3).font_size(11.0).color(c.text_muted)),
+                        )
+                        .w_full(),
+                    ),
             )),
         )
         .child(

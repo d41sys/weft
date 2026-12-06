@@ -1,16 +1,75 @@
-//! Small marks of identity and state: a badge, an avatar.
+//! Small marks of identity and state: a badge (including semantic workflow pills via
+//! [`Badge::workflow`] and [`WorkflowState`]) and an avatar.
 
-use weft::{Cx, El, Key, Picture, Role, col, el, image, row, text};
+use weft::{Align, Builtin, Cx, El, Key, Picture, Role, col, el, icon, image, row, text};
 
 use crate::choice::Tone;
 use crate::look::{tone_color, tone_ink, tone_tint};
 
-/// A badge: a short word or number in a pill, tinted by its tone, or a dot. It is text for
-/// assistive tools; a dot has no text, so it needs a name (`label`).
+/// Workflow or repository lifecycle state for [`Badge::workflow`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WorkflowState {
+    /// Active / open issue or PR.
+    Open,
+    /// Work actively underway.
+    InProgress,
+    /// Merged / shipped.
+    Merged,
+    /// Closed / completed.
+    Closed,
+    /// Draft / backlog.
+    Draft,
+    /// Blocked / failing checks.
+    Blocked,
+}
+
+impl WorkflowState {
+    /// Default visible label for this workflow state.
+    pub fn default_label(self) -> &'static str {
+        match self {
+            WorkflowState::Open => "Open",
+            WorkflowState::InProgress => "In progress",
+            WorkflowState::Merged => "Merged",
+            WorkflowState::Closed => "Closed",
+            WorkflowState::Draft => "Draft",
+            WorkflowState::Blocked => "Blocked",
+        }
+    }
+
+    /// Semantic [`Tone`] for this state.
+    pub fn tone(self) -> Tone {
+        match self {
+            WorkflowState::Open => Tone::Success,
+            WorkflowState::InProgress => Tone::Warning,
+            WorkflowState::Merged => Tone::Accent,
+            WorkflowState::Closed | WorkflowState::Blocked => Tone::Danger,
+            WorkflowState::Draft => Tone::Neutral,
+        }
+    }
+
+    /// Leading Solar Linear icon for this workflow state.
+    pub fn icon(self) -> Builtin {
+        match self {
+            WorkflowState::Open => Builtin::CircleDot,
+            WorkflowState::InProgress => Builtin::Clock,
+            WorkflowState::Merged => Builtin::GitFork,
+            WorkflowState::Closed => Builtin::CircleCheck,
+            WorkflowState::Draft => Builtin::Circle,
+            WorkflowState::Blocked => Builtin::CircleAlert,
+        }
+    }
+}
+
+/// A badge: a short word or number in a pill, tinted by its tone, optionally with a leading
+/// Solar Linear icon or workflow state preset, or a status dot. It is text for assistive tools;
+/// a dot has no text, so it needs a name (`label`).
 pub struct Badge {
     words: String,
     tone: Tone,
     dot: bool,
+    glyph: Option<Builtin>,
+    compact: bool,
+    status_role: bool,
     key: Option<Key>,
 }
 
@@ -21,6 +80,23 @@ impl Badge {
             words: words.into(),
             tone: Tone::Neutral,
             dot: false,
+            glyph: None,
+            compact: false,
+            status_role: false,
+            key: None,
+        }
+    }
+
+    /// A semantic workflow pill (GitHub Primer / Linear style) preconfigured with `state`'s
+    /// default label, semantic tone, leading icon, and [`Role::Status`].
+    pub fn workflow(state: WorkflowState) -> Badge {
+        Badge {
+            words: state.default_label().to_string(),
+            tone: state.tone(),
+            dot: false,
+            glyph: Some(state.icon()),
+            compact: false,
+            status_role: true,
             key: None,
         }
     }
@@ -31,6 +107,9 @@ impl Badge {
             words: label.into(),
             tone: Tone::Accent,
             dot: true,
+            glyph: None,
+            compact: false,
+            status_role: false,
             key: None,
         }
     }
@@ -38,6 +117,24 @@ impl Badge {
     /// Sets the semantic tone of the badge.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
+        self
+    }
+
+    /// Overrides the badge copy (useful for customizing [`Badge::workflow`] labels).
+    pub fn label(mut self, words: impl Into<String>) -> Self {
+        self.words = words.into();
+        self
+    }
+
+    /// Sets a leading Solar Linear icon inside the badge pill.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.glyph = Some(glyph);
+        self
+    }
+
+    /// Uses a tighter `22px` pill height when `true`.
+    pub fn compact(mut self, compact: bool) -> Self {
+        self.compact = compact;
         self
     }
 
@@ -50,6 +147,7 @@ impl Badge {
     /// Builds the badge element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
+        let c = &t.colors;
         let mut b = if self.dot {
             el().role(Role::Image)
                 .label(self.words)
@@ -57,6 +155,45 @@ impl Badge {
                 .shrink(0.0)
                 .radius(4.0)
                 .fill(tone_color(t, self.tone))
+        } else if self.glyph.is_some() || self.compact || self.status_role {
+            let ink = if self.tone == Tone::Neutral {
+                c.text_muted
+            } else {
+                tone_color(t, self.tone)
+            };
+            let border_col = if self.tone == Tone::Neutral {
+                c.line
+            } else {
+                ink.with_alpha(0.35)
+            };
+            let mut pill = row()
+                .shrink(0.0)
+                .h(if self.compact { 22.0 } else { 26.0 })
+                .pad_xy(if self.compact { 7.0 } else { 9.0 }, 0.0)
+                .gap(5.0)
+                .align(Align::Center)
+                .radius(t.radii.pill)
+                .fill(tone_tint(t, self.tone))
+                .border(1.0, border_col);
+            if self.status_role {
+                pill = pill.role(Role::Status).label(self.words.clone());
+            }
+            if let Some(glyph) = self.glyph {
+                pill = pill.child(
+                    icon(glyph)
+                        .size(if self.compact { 11.0 } else { 13.0 })
+                        .color(ink)
+                        .el()
+                        .shrink(0.0),
+                );
+            }
+            pill.child(
+                text(self.words)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.semibold)
+                    .color(tone_ink(t, self.tone))
+                    .wrap(false),
+            )
         } else {
             row()
                 .shrink(0.0)
@@ -66,7 +203,7 @@ impl Badge {
                 .border(
                     1.0,
                     if self.tone == Tone::Neutral {
-                        t.colors.line
+                        c.line
                     } else {
                         tone_color(t, self.tone).with_alpha(if t.scheme.is_dark() {
                             0.32
@@ -217,5 +354,33 @@ impl Over for weft::Color {
             self.b + (tint.b - self.b) * a,
             self.a,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn workflow_state_defaults_are_distinct() {
+        assert_eq!(WorkflowState::Open.tone(), Tone::Success);
+        assert_eq!(WorkflowState::InProgress.tone(), Tone::Warning);
+        assert_eq!(WorkflowState::Merged.tone(), Tone::Accent);
+        assert_eq!(WorkflowState::Closed.tone(), Tone::Danger);
+        assert_eq!(WorkflowState::Blocked.tone(), Tone::Danger);
+        assert_eq!(WorkflowState::Draft.default_label(), "Draft");
+        assert_eq!(WorkflowState::Merged.icon(), Builtin::GitFork);
+    }
+
+    #[test]
+    fn badge_workflow_preset_carries_state_defaults() {
+        let b = Badge::workflow(WorkflowState::InProgress)
+            .compact(true)
+            .label("Running");
+        assert_eq!(b.words, "Running");
+        assert_eq!(b.tone, Tone::Warning);
+        assert_eq!(b.glyph, Some(Builtin::Clock));
+        assert!(b.compact);
+        assert!(b.status_role);
     }
 }
