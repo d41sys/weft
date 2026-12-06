@@ -1,0 +1,1824 @@
+//! Accessible form error summaries, searchable emoji picker, reusable chat messaging primitives,
+//! and zero-idle-CPU AI status & voice visualizers:
+//! [`FormErrorSummary`], [`EmojiPicker`], [`ChatMessage`], [`ConversationItem`],
+//! [`TypingIndicator`], [`WorkingIndicator`], and [`VoiceVisualizer`].
+
+use std::f32::consts::{FRAC_PI_2, TAU};
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Builtin, Cap, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, Path, Point,
+    Rect, Role, col, el, icon, path, rich, row, span, text, text_field, wrap_row,
+};
+
+use crate::badge::{Avatar, Badge};
+use crate::choice::Tone;
+use crate::look::{
+    Action, Handler, control_border, gentle, held, hover, hover_selected, hover_surface,
+    input_font_size, pressable, quick, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+};
+use crate::persona::{Presence, derive_initials};
+
+fn presence_tone(p: Presence) -> Tone {
+    match p {
+        Presence::Available => Tone::Success,
+        Presence::Busy | Presence::DoNotDisturb => Tone::Danger,
+        Presence::Away => Tone::Warning,
+        Presence::Offline => Tone::Neutral,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 1. FormErrorSummary (WCAG 2.2 top-of-form alert with focus-jump links)
+// ---------------------------------------------------------------------------
+
+/// One validation error entry in a [`FormErrorSummary`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormErrorItem {
+    /// Element key / identifier of the invalid form control to focus on activation.
+    pub field_id: String,
+    /// Optional field name prepended before the message (e.g. `"Email"`).
+    pub field_label: Option<String>,
+    /// Human-readable validation error message.
+    pub message: String,
+}
+
+impl FormErrorItem {
+    /// Creates a validation error entry targeting `field_id` with `message`.
+    pub fn new(field_id: impl Into<String>, message: impl Into<String>) -> FormErrorItem {
+        FormErrorItem {
+            field_id: field_id.into(),
+            field_label: None,
+            message: message.into(),
+        }
+    }
+
+    /// Sets an optional bold field label prefix shown before `message`.
+    pub fn field_label(mut self, label: impl Into<String>) -> Self {
+        self.field_label = Some(label.into());
+        self
+    }
+}
+
+/// WCAG 2.2 top-of-form [`Role::Alert`] validation summary card.
+///
+/// Renders empty (`h(0.0)`) when `items` is empty. When errors are present, each entry renders
+/// as a keyboard-focusable link/button that focuses the target field (`Act::focus`) and invokes
+/// `on_focus(field_id)`.
+pub struct FormErrorSummary<S> {
+    key: Key,
+    title: Option<String>,
+    items: Vec<FormErrorItem>,
+    on_focus: Option<Handler<S, String>>,
+}
+
+impl<S: 'static> FormErrorSummary<S> {
+    /// Creates a form error summary for `items`.
+    pub fn new(
+        key: impl Into<Key>,
+        items: impl IntoIterator<Item = FormErrorItem>,
+    ) -> FormErrorSummary<S> {
+        FormErrorSummary {
+            key: key.into(),
+            title: None,
+            items: items.into_iter().collect(),
+            on_focus: None,
+        }
+    }
+
+    /// Overrides the default heading (`"{N} errors need attention"`).
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    /// Called with `item.field_id` when the user activates an error jump link.
+    pub fn on_focus(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_focus = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the WCAG error summary card, or a zero-height element when `items` is empty.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        if self.items.is_empty() {
+            return el().key(self.key).h(0.0);
+        }
+
+        let t = cx.theme();
+        let c = &t.colors;
+        let k = self.key.as_str().to_owned();
+        let count = self.items.len();
+        let heading = self.title.unwrap_or_else(|| {
+            if count == 1 {
+                "1 error needs attention".to_string()
+            } else {
+                format!("{count} errors need attention")
+            }
+        });
+        let ink = tone_ink(t, Tone::Danger);
+
+        let mut list = col().w_full().gap(4.0);
+        for item in self.items {
+            let fid = item.field_id.clone();
+            let on_f = self.on_focus.clone();
+            let display = match &item.field_label {
+                Some(lbl) => format!("{lbl}: {}", item.message),
+                None => item.message.clone(),
+            };
+
+            let msg_el = match item.field_label {
+                Some(lbl) => rich([
+                    span(format!("{lbl}: "))
+                        .weight(t.text.weight.semibold)
+                        .color(ink),
+                    span(item.message).weight(t.text.weight.medium).color(ink),
+                ])
+                .grow(1.0)
+                .min_w(0.0)
+                .font_size(12.0),
+                None => text(item.message)
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .font_size(12.0)
+                    .weight(t.text.weight.medium)
+                    .color(ink),
+            };
+
+            let link_row = row()
+                .key(format!("{k}:err-{}", item.field_id))
+                .role(Role::Button)
+                .label(format!("Jump to {display}"))
+                .w_full()
+                .align(Align::Start)
+                .gap(6.0)
+                .pad_xy(8.0, 5.0)
+                .radius(t.radii.small)
+                .fill(Color::TRANSPARENT)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t))
+                .animate(quick(t))
+                .child(
+                    el().pad_xy(0.0, 2.0)
+                        .shrink(0.0)
+                        .child(icon(Builtin::ArrowRight).size(12.0).color(c.danger).el()),
+                )
+                .child(msg_el)
+                .on_press_with(move |s, a| {
+                    a.focus(Key::from(fid.clone()));
+                    if let Some(ref f) = on_f {
+                        f(s, a, fid.clone());
+                    }
+                });
+
+            list = list.child(pressable(t, link_row, false));
+        }
+
+        col()
+            .key(self.key)
+            .role(Role::Alert)
+            .label(heading.clone())
+            .w_full()
+            .pad(t.spacing.s3)
+            .gap(8.0)
+            .fill(tone_tint(t, Tone::Danger))
+            .border(
+                1.0,
+                c.danger
+                    .with_alpha(if t.scheme.is_dark() { 0.50 } else { 0.42 }),
+            )
+            .radius(t.radii.medium)
+            .child(
+                row()
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(8.0)
+                    .child(
+                        icon(Builtin::CircleAlert)
+                            .size(15.0)
+                            .color(c.danger)
+                            .el()
+                            .shrink(0.0),
+                    )
+                    .child(
+                        text(heading)
+                            .font_size(t.text.sm.size)
+                            .weight(t.text.weight.semibold)
+                            .color(ink),
+                    ),
+            )
+            .child(list)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 2. EmojiPicker (Curated zero-dep Unicode catalog + search + categories)
+// ---------------------------------------------------------------------------
+
+/// Category tab inside [`EmojiPicker`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum EmojiCategory {
+    /// Expressive faces and reactions.
+    #[default]
+    Smileys,
+    /// Hand gestures and approvals.
+    Hands,
+    /// Tools, workspaces, and everyday objects.
+    Objects,
+    /// Status marks, sparks, and symbols.
+    Symbols,
+    /// Plants, weather, and nature.
+    Nature,
+}
+
+impl EmojiCategory {
+    /// All five curated categories in display order.
+    pub const ALL: [EmojiCategory; 5] = [
+        EmojiCategory::Smileys,
+        EmojiCategory::Hands,
+        EmojiCategory::Objects,
+        EmojiCategory::Symbols,
+        EmojiCategory::Nature,
+    ];
+
+    /// Short display label for this category.
+    pub fn label(self) -> &'static str {
+        match self {
+            EmojiCategory::Smileys => "Smileys",
+            EmojiCategory::Hands => "Hands",
+            EmojiCategory::Objects => "Objects",
+            EmojiCategory::Symbols => "Symbols",
+            EmojiCategory::Nature => "Nature",
+        }
+    }
+
+    /// Slug used for deterministic element keys.
+    pub fn id(self) -> &'static str {
+        match self {
+            EmojiCategory::Smileys => "smileys",
+            EmojiCategory::Hands => "hands",
+            EmojiCategory::Objects => "objects",
+            EmojiCategory::Symbols => "symbols",
+            EmojiCategory::Nature => "nature",
+        }
+    }
+
+    /// Leading Solar Linear icon for the category tab.
+    pub fn icon(self) -> Builtin {
+        match self {
+            EmojiCategory::Smileys => Builtin::Sun,
+            EmojiCategory::Hands => Builtin::CircleCheck,
+            EmojiCategory::Objects => Builtin::Rocket,
+            EmojiCategory::Symbols => Builtin::Zap,
+            EmojiCategory::Nature => Builtin::Leaf,
+        }
+    }
+}
+
+/// One searchable entry in an [`EmojiPicker`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EmojiItem {
+    /// Unicode emoji grapheme (e.g. `"🚀"`).
+    pub glyph: String,
+    /// Short name / shortcode slug (e.g. `"rocket"`).
+    pub name: String,
+    /// Search keywords associated with this emoji.
+    pub keywords: Vec<String>,
+    /// Curated category group.
+    pub category: EmojiCategory,
+}
+
+impl EmojiItem {
+    /// Creates an emoji catalog entry.
+    pub fn new(
+        glyph: impl Into<String>,
+        name: impl Into<String>,
+        category: EmojiCategory,
+        keywords: impl IntoIterator<Item = impl Into<String>>,
+    ) -> EmojiItem {
+        EmojiItem {
+            glyph: glyph.into(),
+            name: name.into(),
+            keywords: keywords.into_iter().map(Into::into).collect(),
+            category,
+        }
+    }
+}
+
+/// Returns the curated built-in zero-dependency Unicode emoji catalog across all five categories.
+pub fn default_emojis() -> Vec<EmojiItem> {
+    use EmojiCategory::*;
+    let raw: &[(&str, &str, EmojiCategory, &[&str])] = &[
+        // Smileys
+        ("😀", "grinning", Smileys, &["smile", "happy", "joy"]),
+        ("😄", "smile", Smileys, &["happy", "laugh", "cheerful"]),
+        ("😊", "blush", Smileys, &["warm", "thanks", "kind"]),
+        ("🥳", "party", Smileys, &["celebrate", "launch", "tada"]),
+        ("🤔", "thinking", Smileys, &["hmm", "consider", "review"]),
+        ("😎", "cool", Smileys, &["sunglasses", "ship", "smooth"]),
+        ("🤩", "star-struck", Smileys, &["amazing", "wow", "excited"]),
+        ("😅", "sweat-smile", Smileys, &["phew", "relief", "whew"]),
+        // Hands
+        ("👍", "thumbs-up", Hands, &["approve", "lgtm", "yes", "ok"]),
+        ("👏", "clap", Hands, &["applause", "bravo", "congrats"]),
+        ("🙌", "raised-hands", Hands, &["hooray", "win", "celebrate"]),
+        ("🤝", "handshake", Hands, &["deal", "agree", "sync"]),
+        ("👋", "wave", Hands, &["hello", "hi", "welcome"]),
+        (
+            "🙏",
+            "folded-hands",
+            Hands,
+            &["please", "thanks", "grateful"],
+        ),
+        ("👌", "ok-hand", Hands, &["perfect", "nice", "good"]),
+        ("✌️", "victory", Hands, &["peace", "done", "two"]),
+        // Objects
+        (
+            "🚀",
+            "rocket",
+            Objects,
+            &["launch", "deploy", "ship", "fast"],
+        ),
+        ("💡", "bulb", Objects, &["idea", "insight", "tip"]),
+        ("🛠️", "tools", Objects, &["build", "fix", "wrench", "dev"]),
+        ("📦", "package", Objects, &["release", "crate", "bundle"]),
+        ("📌", "pushpin", Objects, &["pin", "note", "important"]),
+        ("🧭", "compass", Objects, &["explore", "roadmap", "guide"]),
+        ("🔒", "lock", Objects, &["security", "auth", "private"]),
+        ("🎯", "target", Objects, &["goal", "focus", "bullseye"]),
+        // Symbols
+        ("✨", "sparkles", Symbols, &["magic", "ai", "polish", "new"]),
+        ("⚡", "zap", Symbols, &["fast", "bolt", "perf", "instant"]),
+        ("🔥", "fire", Symbols, &["hot", "lit", "trending"]),
+        (
+            "✅",
+            "check",
+            Symbols,
+            &["done", "pass", "verified", "green"],
+        ),
+        ("⚠️", "warning", Symbols, &["caution", "alert", "careful"]),
+        ("❤️", "heart", Symbols, &["love", "favorite", "like"]),
+        ("💯", "hundred", Symbols, &["perfect", "score", "full"]),
+        ("🔔", "bell", Symbols, &["notify", "ping", "reminder"]),
+        // Nature
+        ("🌿", "herb", Nature, &["leaf", "green", "fresh", "eco"]),
+        ("🌱", "seedling", Nature, &["grow", "new", "sprout"]),
+        ("☀️", "sun", Nature, &["light", "bright", "day"]),
+        ("🌙", "moon", Nature, &["dark", "night", "sleep"]),
+        ("🌊", "wave-water", Nature, &["ocean", "flow", "calm"]),
+        ("🏔️", "mountain", Nature, &["peak", "summit", "milestone"]),
+        ("🌈", "rainbow", Nature, &["color", "prism", "palette"]),
+        ("⭐", "star", Nature, &["bookmark", "featured", "highlight"]),
+    ];
+    raw.iter()
+        .map(|&(g, name, cat, kws)| EmojiItem::new(g, name, cat, kws.iter().copied()))
+        .collect()
+}
+
+/// Filters `items` by `query` (case-insensitive across name, glyph, and keywords across all
+/// categories when non-empty) or by `category` when `query` is empty.
+pub fn filter_emojis<'a>(
+    items: &'a [EmojiItem],
+    category: Option<EmojiCategory>,
+    query: &str,
+) -> Vec<&'a EmojiItem> {
+    let q = query.trim().to_ascii_lowercase();
+    if !q.is_empty() {
+        items
+            .iter()
+            .filter(|it| {
+                it.glyph.contains(&q)
+                    || it.name.to_ascii_lowercase().contains(&q)
+                    || it
+                        .keywords
+                        .iter()
+                        .any(|kw| kw.to_ascii_lowercase().contains(&q))
+            })
+            .collect()
+    } else if let Some(cat) = category {
+        items.iter().filter(|it| it.category == cat).collect()
+    } else {
+        items.iter().collect()
+    }
+}
+
+/// Searchable categorized emoji picker with a recent strip, category tabs, crisp hover grid,
+/// and selected emoji preview footer.
+pub struct EmojiPicker<S> {
+    key: Key,
+    items: Vec<EmojiItem>,
+    query: String,
+    category: EmojiCategory,
+    recent: Vec<String>,
+    selected: Option<String>,
+    on_query: Option<Handler<S, String>>,
+    on_category: Option<Handler<S, EmojiCategory>>,
+    on_select: Option<Handler<S, String>>,
+}
+
+impl<S: 'static> EmojiPicker<S> {
+    /// Creates an emoji picker initialized with the built-in curated Unicode catalog.
+    pub fn new(
+        key: impl Into<Key>,
+        category: EmojiCategory,
+        query: impl Into<String>,
+    ) -> EmojiPicker<S> {
+        EmojiPicker {
+            key: key.into(),
+            items: default_emojis(),
+            query: query.into(),
+            category,
+            recent: Vec::new(),
+            selected: None,
+            on_query: None,
+            on_category: None,
+            on_select: None,
+        }
+    }
+
+    /// Replaces the emoji catalog with custom items.
+    pub fn items(mut self, items: impl IntoIterator<Item = EmojiItem>) -> Self {
+        self.items = items.into_iter().collect();
+        self
+    }
+
+    /// Sets recently used emoji glyphs displayed in a quick strip above the category grid.
+    pub fn recent(mut self, glyphs: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.recent = glyphs.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Highlights the currently selected emoji glyph and shows it in the footer preview.
+    pub fn selected(mut self, glyph: Option<impl Into<String>>) -> Self {
+        self.selected = glyph.map(Into::into);
+        self
+    }
+
+    /// Called whenever the search query text changes.
+    pub fn on_query(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_query = Some(Rc::new(f));
+        self
+    }
+
+    /// Called when the user switches to a different [`EmojiCategory`] tab.
+    pub fn on_category(mut self, f: impl Fn(&mut S, &mut Act, EmojiCategory) + 'static) -> Self {
+        self.on_category = Some(Rc::new(f));
+        self
+    }
+
+    /// Called with the chosen emoji glyph when clicked or activated via keyboard.
+    pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the emoji picker element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let k = self.key.as_str().to_owned();
+        let searching = !self.query.trim().is_empty();
+        let matches = filter_emojis(&self.items, Some(self.category), &self.query);
+
+        // Search input row
+        let search_key = format!("{k}:search");
+        let focused = cx.is_focused(search_key.as_str());
+        let mut field = text_field(search_key)
+            .label("Search emojis")
+            .value(&self.query)
+            .placeholder("Search emojis…")
+            .grow(1.0)
+            .h_full()
+            .align(Align::Center)
+            .font_size(input_font_size(t))
+            .color(c.text_strong)
+            .focus_ring(Color::TRANSPARENT);
+        if let Some(ref on_q) = self.on_query {
+            let f = Rc::clone(on_q);
+            field = field.on_change(move |s, a, next| f(s, a, next.to_string()));
+        }
+
+        let mut search_bar = row()
+            .w_full()
+            .h(32.0)
+            .align(Align::Center)
+            .gap(6.0)
+            .pad_xy(9.0, 0.0)
+            .radius(t.radii.medium)
+            .fill(c.sunken)
+            .border(1.0, if focused { c.accent } else { control_border(t) })
+            .animate(quick(t))
+            .child(
+                icon(Builtin::Search)
+                    .size(13.0)
+                    .color(if focused { c.text_strong } else { c.text_muted })
+                    .el()
+                    .shrink(0.0),
+            )
+            .child(field);
+
+        if searching && let Some(ref on_q) = self.on_query {
+            let f = Rc::clone(on_q);
+            search_bar = search_bar.child(pressable(
+                t,
+                el().key(format!("{k}:clear"))
+                    .role(Role::Button)
+                    .label("Clear emoji search")
+                    .size(20.0, 20.0)
+                    .shrink(0.0)
+                    .center()
+                    .radius(10.0)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
+                    .on_press_with(move |s, a| f(s, a, String::new())),
+                false,
+            ));
+        }
+
+        // Category tabs
+        let mut tabs = row()
+            .role(Role::TabList)
+            .label("Emoji categories")
+            .w_full()
+            .gap(4.0)
+            .pad(2.0)
+            .radius(t.radii.medium)
+            .fill(c.sunken)
+            .border(1.0, c.line);
+
+        for cat in EmojiCategory::ALL {
+            let active = !searching && self.category == cat;
+            let on_c = self.on_category.clone();
+            let mut tab = row()
+                .key(format!("{k}:cat-{}", cat.id()))
+                .role(Role::Tab)
+                .label(cat.label())
+                .selected(active)
+                .grow(1.0)
+                .min_w(0.0)
+                .h(26.0)
+                .center()
+                .gap(3.0)
+                .pad_xy(4.0, 0.0)
+                .radius(t.radii.small)
+                .fill(if active { c.raised } else { Color::TRANSPARENT })
+                .hover_fill(if active {
+                    hover_surface(t, c.raised)
+                } else {
+                    hover(t)
+                })
+                .border(
+                    1.0,
+                    if active {
+                        control_border(t)
+                    } else {
+                        Color::TRANSPARENT
+                    },
+                )
+                .animate(slip_spring())
+                .child(
+                    icon(cat.icon())
+                        .size(12.0)
+                        .color(if active { c.text_strong } else { c.text_muted })
+                        .el()
+                        .shrink(0.0),
+                )
+                .child(
+                    text(cat.label())
+                        .font_size(11.0)
+                        .weight(if active {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if active { c.text_strong } else { c.text_muted })
+                        .wrap(false),
+                );
+            if let Some(cb) = on_c {
+                tab = tab.on_press_with(move |s, a| cb(s, a, cat));
+            }
+            tabs = tabs.child(pressable(t, tab, false));
+        }
+
+        let mut root = col()
+            .key(self.key)
+            .role(Role::Group)
+            .label("Emoji picker")
+            .w_full()
+            .pad(t.spacing.s3)
+            .gap(8.0)
+            .fill(c.raised)
+            .border(1.0, c.line)
+            .radius(t.radii.large)
+            .child(search_bar)
+            .child(tabs);
+
+        // Recent strip when not searching
+        if !searching && !self.recent.is_empty() {
+            let mut rec_row = row().w_full().align(Align::Center).gap(4.0).child(
+                text("Recent")
+                    .font_size(11.0)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_muted)
+                    .margin_end(4.0),
+            );
+            for (ri, g) in self.recent.iter().enumerate() {
+                let is_sel = self.selected.as_deref() == Some(g.as_str());
+                let glyph_click = g.clone();
+                let on_s = self.on_select.clone();
+                let mut btn = el()
+                    .key(format!("{k}:recent-{ri}"))
+                    .role(Role::Button)
+                    .label(format!("Recent emoji {g}"))
+                    .selected(is_sel)
+                    .size(30.0, 30.0)
+                    .shrink(0.0)
+                    .center()
+                    .radius(t.radii.small)
+                    .fill(if is_sel {
+                        selected_fill(t)
+                    } else {
+                        Color::TRANSPARENT
+                    })
+                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .pressed_fill(held(t))
+                    .animate(quick(t))
+                    .child(text(g.clone()).font_size(16.0));
+                if let Some(cb) = on_s {
+                    btn = btn.on_press_with(move |s, a| cb(s, a, glyph_click.clone()));
+                }
+                rec_row = rec_row.child(pressable(t, btn, false));
+            }
+            root = root.child(rec_row);
+        }
+
+        // Main emoji grid
+        if matches.is_empty() {
+            root = root.child(
+                row().w_full().h(72.0).center().child(
+                    text("No matching emoji")
+                        .font_size(12.0)
+                        .color(c.text_muted),
+                ),
+            );
+        } else {
+            let mut grid = wrap_row().w_full().gap(4.0);
+            for item in &matches {
+                let is_sel = self.selected.as_deref() == Some(item.glyph.as_str());
+                let glyph_click = item.glyph.clone();
+                let on_s = self.on_select.clone();
+                let mut cell = el()
+                    .key(format!("{k}:em-{}", item.name))
+                    .role(Role::Button)
+                    .label(item.name.clone())
+                    .selected(is_sel)
+                    .size(36.0, 34.0)
+                    .shrink(0.0)
+                    .center()
+                    .radius(t.radii.small)
+                    .fill(if is_sel {
+                        selected_fill(t)
+                    } else {
+                        Color::TRANSPARENT
+                    })
+                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .pressed_fill(held(t))
+                    .border(
+                        1.0,
+                        if is_sel {
+                            c.accent.with_alpha(0.55)
+                        } else {
+                            Color::TRANSPARENT
+                        },
+                    )
+                    .animate(quick(t))
+                    .child(text(item.glyph.clone()).font_size(17.0));
+                if let Some(cb) = on_s {
+                    cell = cell.on_press_with(move |s, a| cb(s, a, glyph_click.clone()));
+                }
+                grid = grid.child(pressable(t, cell, false));
+            }
+            root = root.child(grid);
+        }
+
+        // Selected footer preview
+        let sel_item = self
+            .selected
+            .as_deref()
+            .and_then(|g| self.items.iter().find(|it| it.glyph == g));
+        let footer = match sel_item {
+            Some(it) => row()
+                .w_full()
+                .align(Align::Center)
+                .gap(8.0)
+                .pad_xy(8.0, 6.0)
+                .radius(t.radii.small)
+                .fill(c.sunken)
+                .border(1.0, c.line)
+                .child(text(it.glyph.clone()).font_size(16.0))
+                .child(
+                    text(it.name.replace('-', " "))
+                        .font_size(12.0)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_strong),
+                )
+                .child(el().grow(1.0))
+                .child(
+                    text(format!(":{}:", it.name))
+                        .family(Family::Mono)
+                        .font_size(11.0)
+                        .color(c.text_muted),
+                ),
+            None => row()
+                .w_full()
+                .align(Align::Center)
+                .pad_xy(8.0, 6.0)
+                .radius(t.radii.small)
+                .fill(c.sunken)
+                .border(1.0, c.line)
+                .child(
+                    text("Select an emoji to insert")
+                        .font_size(11.5)
+                        .color(c.text_muted),
+                ),
+        };
+
+        root.child(footer)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 3. ChatMessage (Reusable message bubble/row composing canonical Avatar)
+// ---------------------------------------------------------------------------
+
+/// Author role for a [`ChatMessage`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MessageRole {
+    /// Human user message.
+    #[default]
+    User,
+    /// AI assistant or bot reply.
+    Assistant,
+    /// System notice or workflow event.
+    System,
+}
+
+impl MessageRole {
+    /// Short default badge label for this role.
+    pub fn label(self) -> &'static str {
+        match self {
+            MessageRole::User => "You",
+            MessageRole::Assistant => "Assistant",
+            MessageRole::System => "System",
+        }
+    }
+
+    /// Semantic tone paired with this role.
+    pub fn tone(self) -> Tone {
+        match self {
+            MessageRole::User => Tone::Accent,
+            MessageRole::Assistant => Tone::Success,
+            MessageRole::System => Tone::Neutral,
+        }
+    }
+}
+
+/// Reusable chat message row/bubble composing canonical [`Avatar`], sender name, optional role
+/// badge, timestamp, wrapping message body, and optional footer/actions slot.
+pub struct ChatMessage<S> {
+    key: Key,
+    sender: String,
+    role: MessageRole,
+    timestamp: String,
+    body: String,
+    initials: Option<String>,
+    badge_label: Option<String>,
+    show_badge: bool,
+    footer: Option<El<S>>,
+}
+
+impl<S: 'static> ChatMessage<S> {
+    /// Creates a chat message row with `sender`, `role`, `timestamp`, and `body`.
+    pub fn new(
+        key: impl Into<Key>,
+        sender: impl Into<String>,
+        role: MessageRole,
+        timestamp: impl Into<String>,
+        body: impl Into<String>,
+    ) -> ChatMessage<S> {
+        ChatMessage {
+            key: key.into(),
+            sender: sender.into(),
+            role,
+            timestamp: timestamp.into(),
+            body: body.into(),
+            initials: None,
+            badge_label: None,
+            show_badge: role != MessageRole::User,
+            footer: None,
+        }
+    }
+
+    /// Overrides the auto-derived initials shown in the [`Avatar`].
+    pub fn initials(mut self, letters: impl Into<String>) -> Self {
+        self.initials = Some(letters.into());
+        self
+    }
+
+    /// Sets an explicit role badge label and forces it visible.
+    pub fn badge(mut self, label: impl Into<String>) -> Self {
+        self.badge_label = Some(label.into());
+        self.show_badge = true;
+        self
+    }
+
+    /// Controls whether the role badge is shown beside the sender name.
+    pub fn show_badge(mut self, on: bool) -> Self {
+        self.show_badge = on;
+        self
+    }
+
+    /// Attaches an optional footer slot (e.g. reaction bar, copy button, token count).
+    pub fn footer(mut self, footer: El<S>) -> Self {
+        self.footer = Some(footer);
+        self
+    }
+
+    /// Builds the chat message element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let dark = t.scheme.is_dark();
+        let letters = self
+            .initials
+            .unwrap_or_else(|| derive_initials(&self.sender));
+        let avatar = Avatar::new(self.sender.clone(), letters)
+            .size(30.0)
+            .tone(self.role.tone())
+            .build(cx);
+
+        let (bg, border) = match self.role {
+            MessageRole::User => (
+                c.raised.mix(c.accent, if dark { 0.10 } else { 0.05 }),
+                c.accent.with_alpha(if dark { 0.34 } else { 0.24 }),
+            ),
+            MessageRole::Assistant => (c.raised, c.line),
+            MessageRole::System => (c.sunken, c.line),
+        };
+
+        let mut head = row().w_full().align(Align::Center).gap(6.0).child(
+            text(self.sender.clone())
+                .font_size(12.5)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong),
+        );
+        if self.show_badge {
+            let lbl = self
+                .badge_label
+                .unwrap_or_else(|| self.role.label().to_string());
+            head = head.child(
+                Badge::new(lbl)
+                    .tone(self.role.tone())
+                    .compact(true)
+                    .build(cx),
+            );
+        }
+        head = head.child(el().grow(1.0)).child(
+            text(self.timestamp.clone())
+                .font_size(11.0)
+                .color(c.text_muted),
+        );
+
+        let mut content = col().grow(1.0).min_w(0.0).gap(5.0).child(head).child(
+            text(self.body)
+                .w_full()
+                .font_size(t.text.sm.size)
+                .color(c.text_body),
+        );
+        if let Some(foot) = self.footer {
+            content = content.child(foot);
+        }
+
+        row()
+            .key(self.key)
+            .role(Role::ListItem)
+            .label(format!("{}, {}", self.sender, self.timestamp))
+            .w_full()
+            .align(Align::Start)
+            .gap(10.0)
+            .pad_xy(12.0, 10.0)
+            .radius(t.radii.medium)
+            .fill(bg)
+            .border(1.0, border)
+            .child(avatar)
+            .child(content)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 4. ConversationItem (Reusable sidebar thread item)
+// ---------------------------------------------------------------------------
+
+/// Reusable sidebar conversation thread item composing canonical [`Avatar`] + presence dot,
+/// thread title, 1-line preview, timestamp, unread count pill, pinned indicator, and active state.
+pub struct ConversationItem<S> {
+    key: Key,
+    title: String,
+    preview: String,
+    timestamp: String,
+    initials: Option<String>,
+    presence: Option<Presence>,
+    tone: Option<Tone>,
+    unread: u32,
+    pinned: bool,
+    selected: bool,
+    on_press: Option<Action<S>>,
+}
+
+impl<S: 'static> ConversationItem<S> {
+    /// Creates a conversation thread item.
+    pub fn new(
+        key: impl Into<Key>,
+        title: impl Into<String>,
+        preview: impl Into<String>,
+        timestamp: impl Into<String>,
+    ) -> ConversationItem<S> {
+        ConversationItem {
+            key: key.into(),
+            title: title.into(),
+            preview: preview.into(),
+            timestamp: timestamp.into(),
+            initials: None,
+            presence: None,
+            tone: None,
+            unread: 0,
+            pinned: false,
+            selected: false,
+            on_press: None,
+        }
+    }
+
+    /// Overrides the auto-derived initials inside the avatar.
+    pub fn initials(mut self, letters: impl Into<String>) -> Self {
+        self.initials = Some(letters.into());
+        self
+    }
+
+    /// Sets the live [`Presence`] status dot on the avatar.
+    pub fn presence(mut self, state: Presence) -> Self {
+        self.presence = Some(state);
+        self
+    }
+
+    /// Overrides the avatar semantic tone.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
+    }
+
+    /// Displays an unread count pill when `count > 0` (`"99+"` above 99).
+    pub fn unread(mut self, count: u32) -> Self {
+        self.unread = count;
+        self
+    }
+
+    /// Shows a pinned icon beside the timestamp when `true`.
+    pub fn pinned(mut self, pinned: bool) -> Self {
+        self.pinned = pinned;
+        self
+    }
+
+    /// Marks this thread as currently active/selected.
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    /// Called when the thread item is clicked or activated via keyboard.
+    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_press = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the conversation item element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let letters = self
+            .initials
+            .unwrap_or_else(|| derive_initials(&self.title));
+
+        let mut avatar = Avatar::new(self.title.clone(), letters).size(34.0);
+        if let Some(tone) = self.tone {
+            avatar = avatar.tone(tone);
+        }
+        if let Some(pres) = self.presence {
+            avatar = avatar.status(presence_tone(pres), pres.label());
+            if pres == Presence::DoNotDisturb {
+                avatar = avatar.status_bar(true);
+            }
+        }
+
+        let mut top_row = row().w_full().align(Align::Center).gap(6.0).child(
+            text(self.title.clone())
+                .grow(1.0)
+                .min_w(0.0)
+                .font_size(t.text.sm.size)
+                .weight(if self.selected || self.unread > 0 {
+                    t.text.weight.semibold
+                } else {
+                    t.text.weight.medium
+                })
+                .color(c.text_strong)
+                .max_lines(1),
+        );
+        if self.pinned {
+            top_row = top_row.child(
+                icon(Builtin::Pin)
+                    .size(11.0)
+                    .color(c.text_muted)
+                    .el()
+                    .shrink(0.0),
+            );
+        }
+        top_row = top_row.child(
+            text(self.timestamp.clone())
+                .shrink(0.0)
+                .font_size(11.0)
+                .color(c.text_muted)
+                .wrap(false),
+        );
+
+        let mut bot_row = row().w_full().align(Align::Center).gap(6.0).child(
+            text(self.preview.clone())
+                .grow(1.0)
+                .min_w(0.0)
+                .font_size(12.0)
+                .color(if self.unread > 0 {
+                    c.text_body
+                } else {
+                    c.text_muted
+                })
+                .max_lines(1),
+        );
+        if self.unread > 0 {
+            let count_txt = if self.unread > 99 {
+                "99+".to_string()
+            } else {
+                self.unread.to_string()
+            };
+            bot_row = bot_row.child(
+                row()
+                    .shrink(0.0)
+                    .min_w(18.0)
+                    .h(18.0)
+                    .pad_xy(5.0, 0.0)
+                    .radius(t.radii.pill)
+                    .fill(c.accent)
+                    .center()
+                    .child(
+                        text(count_txt)
+                            .family(Family::Mono)
+                            .font_size(11.0)
+                            .weight(t.text.weight.semibold)
+                            .color(c.on_accent)
+                            .wrap(false),
+                    ),
+            );
+        }
+
+        let a11y_label = if self.unread > 0 {
+            format!("{}, {} unread, {}", self.title, self.unread, self.timestamp)
+        } else {
+            format!("{}, {}", self.title, self.timestamp)
+        };
+
+        let mut item = row()
+            .key(self.key)
+            .role(Role::ListItem)
+            .label(a11y_label)
+            .selected(self.selected)
+            .w_full()
+            .align(Align::Center)
+            .gap(10.0)
+            .pad_xy(10.0, 8.0)
+            .radius(t.radii.medium)
+            .fill(if self.selected {
+                selected_fill(t)
+            } else {
+                Color::TRANSPARENT
+            })
+            .hover_fill(if self.selected {
+                hover_selected(t)
+            } else {
+                hover(t)
+            })
+            .pressed_fill(held(t))
+            .animate(quick(t))
+            .child(avatar.build(cx))
+            .child(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(2.0)
+                    .child(top_row)
+                    .child(bot_row),
+            );
+
+        if let Some(on_p) = self.on_press {
+            item = item.on_press_with(move |s, a| on_p(s, a));
+        }
+        pressable(t, item, false)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5. TypingIndicator (Accessible 3-dot status, strictly 0 Hz when idle)
+// ---------------------------------------------------------------------------
+
+/// Accessible [`Role::Status`] 3-dot typing indicator (`"Ana is typing"`), with optional
+/// `.bubble(bool)` wrapper.
+///
+/// Strictly `0 Hz` idle CPU: never calls `cx.phase` when `!active` or when `reduced_motion` is
+/// enabled.
+pub struct TypingIndicator {
+    key: Key,
+    label: String,
+    active: bool,
+    bubble: bool,
+    tone: Tone,
+}
+
+impl TypingIndicator {
+    /// Creates an active typing indicator with accessible status `label`.
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> TypingIndicator {
+        TypingIndicator {
+            key: key.into(),
+            label: label.into(),
+            active: true,
+            bubble: false,
+            tone: Tone::Accent,
+        }
+    }
+
+    /// Toggles active animation; when `false`, renders empty and schedules zero timers.
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
+        self
+    }
+
+    /// Wraps the indicator in a subtle chat bubble surface when `true`.
+    pub fn bubble(mut self, bubble: bool) -> Self {
+        self.bubble = bubble;
+        self
+    }
+
+    /// Sets the semantic tone of the animated dots.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// Builds the typing indicator element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        if !self.active {
+            return el().key(self.key).h(0.0);
+        }
+
+        let t = cx.theme();
+        let c = &t.colors;
+        let dot_col = tone_color(t, self.tone);
+        let reduced = cx.reduced_motion();
+        let phase = if reduced { 1u64 } else { cx.phase(0.22) % 6 };
+
+        let mut dots = row().align(Align::Center).gap(4.0).a11y_hidden(true);
+        for i in 0..3u64 {
+            let lit = (phase == i * 2) || (phase == i * 2 + 1);
+            let op = if reduced {
+                0.70 - (i as f32) * 0.14
+            } else if lit {
+                1.0
+            } else {
+                0.30
+            };
+            dots = dots.child(el().size(6.0, 6.0).radius(3.0).fill(dot_col).opacity(op));
+        }
+
+        let mut out = row()
+            .key(self.key)
+            .role(Role::Status)
+            .label(self.label.clone())
+            .busy(true)
+            .align(Align::Center)
+            .gap(8.0)
+            .child(dots)
+            .child(
+                text(self.label)
+                    .font_size(12.0)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_muted),
+            );
+
+        if self.bubble {
+            out = out
+                .pad_xy(12.0, 7.0)
+                .radius(t.radii.pill)
+                .fill(c.sunken)
+                .border(1.0, c.line);
+        }
+        out
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 6. WorkingIndicator (Agent status pill, strictly 0 Hz when idle)
+// ---------------------------------------------------------------------------
+
+/// Agent working status indicator showing a fixed or cycling verb (`"Inspecting shaders…"`)
+/// with a crisp vector arc indicator.
+///
+/// Strictly `0 Hz` idle CPU: never calls `cx.phase` when `!active` or when `reduced_motion` is
+/// enabled.
+pub struct WorkingIndicator {
+    key: Key,
+    verbs: Vec<String>,
+    idle_label: String,
+    active: bool,
+    tone: Tone,
+}
+
+impl WorkingIndicator {
+    /// Creates an active working indicator with a single verb (e.g. `"Inspecting shaders…"`).
+    pub fn new(key: impl Into<Key>, verb: impl Into<String>) -> WorkingIndicator {
+        WorkingIndicator {
+            key: key.into(),
+            verbs: vec![verb.into()],
+            idle_label: "Ready".to_string(),
+            active: true,
+            tone: Tone::Accent,
+        }
+    }
+
+    /// Replaces the verb list with cycling verbs shown while active.
+    pub fn verbs(mut self, verbs: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        let collected: Vec<String> = verbs.into_iter().map(Into::into).collect();
+        if !collected.is_empty() {
+            self.verbs = collected;
+        }
+        self
+    }
+
+    /// Sets the label shown when `active(false)` (default `"Ready"`).
+    pub fn idle_label(mut self, label: impl Into<String>) -> Self {
+        self.idle_label = label.into();
+        self
+    }
+
+    /// Sets whether the agent is actively working (`false` = `0 Hz` calm idle state).
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
+        self
+    }
+
+    /// Sets the semantic tone of the active indicator.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// Builds the working indicator element.
+    pub fn build<S>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+
+        if !self.active {
+            return row()
+                .key(self.key)
+                .role(Role::Status)
+                .label(self.idle_label.clone())
+                .align(Align::Center)
+                .gap(7.0)
+                .pad_xy(10.0, 6.0)
+                .radius(t.radii.pill)
+                .fill(c.sunken)
+                .border(1.0, c.line)
+                .child(
+                    icon(Builtin::CircleCheck)
+                        .size(13.0)
+                        .color(c.text_muted)
+                        .el()
+                        .shrink(0.0),
+                )
+                .child(
+                    text(self.idle_label)
+                        .font_size(12.0)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted),
+                );
+        }
+
+        let reduced = cx.reduced_motion();
+        let tick = if reduced { 0u64 } else { cx.phase(0.14) };
+        let verb_idx = if self.verbs.len() > 1 && !reduced {
+            ((tick / 14) as usize) % self.verbs.len()
+        } else {
+            0
+        };
+        let label = self
+            .verbs
+            .get(verb_idx)
+            .cloned()
+            .unwrap_or_else(|| "Working…".to_string());
+
+        let accent = tone_color(t, self.tone);
+        let s = 14.0f32;
+        let r = 5.25f32;
+        let view = Rect::new(0.0, 0.0, s, s);
+        let mut ring = Path::new();
+        ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
+
+        let start = if reduced {
+            0.0
+        } else {
+            (tick % 16) as f32 / 16.0
+        };
+        let end = (start + 0.32) % 1.0;
+
+        let spinner = el()
+            .size(s, s)
+            .shrink(0.0)
+            .a11y_hidden(true)
+            .child(
+                path(ring.clone())
+                    .view_box(view)
+                    .size(s, s)
+                    .path_stroke(accent.with_alpha(0.24), 1.75),
+            )
+            .child(
+                path(ring)
+                    .view_box(view)
+                    .size(s, s)
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .path_stroke(accent, 1.75)
+                    .stroke_cap(Cap::Round)
+                    .trim(start, end),
+            );
+
+        row()
+            .key(self.key)
+            .role(Role::Status)
+            .label(label.clone())
+            .busy(true)
+            .align(Align::Center)
+            .gap(8.0)
+            .pad_xy(11.0, 6.0)
+            .radius(t.radii.pill)
+            .fill(tone_tint(t, self.tone))
+            .border(
+                1.0,
+                accent.with_alpha(if t.scheme.is_dark() { 0.40 } else { 0.30 }),
+            )
+            .child(spinner)
+            .child(
+                text(label)
+                    .font_size(12.0)
+                    .weight(t.text.weight.medium)
+                    .color(tone_ink(t, self.tone)),
+            )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 7. VoiceVisualizer (Orb + Bars reactive audio states, 0 Hz when Idle)
+// ---------------------------------------------------------------------------
+
+/// Lifecycle state of a [`VoiceVisualizer`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum VoiceState {
+    /// Resting idle state (strictly `0 Hz`, zero timers).
+    #[default]
+    Idle,
+    /// Capturing live microphone audio.
+    Listening,
+    /// Processing / reasoning on utterance.
+    Thinking,
+    /// Synthesizing spoken reply.
+    Speaking,
+}
+
+impl VoiceState {
+    /// Human-readable status label for this voice state.
+    pub fn label(self) -> &'static str {
+        match self {
+            VoiceState::Idle => "Idle",
+            VoiceState::Listening => "Listening",
+            VoiceState::Thinking => "Thinking",
+            VoiceState::Speaking => "Speaking",
+        }
+    }
+
+    /// Semantic tone for this voice state.
+    pub fn tone(self) -> Tone {
+        match self {
+            VoiceState::Idle => Tone::Neutral,
+            VoiceState::Listening => Tone::Accent,
+            VoiceState::Thinking => Tone::Warning,
+            VoiceState::Speaking => Tone::Success,
+        }
+    }
+
+    /// Center Solar Linear icon corresponding to this voice state.
+    pub fn icon(self) -> Builtin {
+        match self {
+            VoiceState::Idle | VoiceState::Listening => Builtin::Microphone,
+            VoiceState::Thinking => Builtin::Brain,
+            VoiceState::Speaking => Builtin::Volume,
+        }
+    }
+}
+
+/// Visual presentation style of a [`VoiceVisualizer`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum VoiceVariant {
+    /// Concentric GPU vector `Path` reactive rings around a glowing core.
+    #[default]
+    Orb,
+    /// Symmetrical array of reactive vertical audio bars.
+    Bars,
+}
+
+/// Computes normalized symmetrical bar heights (`0.12..=1.0`) for [`VoiceVariant::Bars`] given
+/// finite-guarded `loudness`, `state`, `phase` (radians), and bar `count`.
+pub fn voice_bar_levels(loudness: f32, state: VoiceState, phase: f32, count: usize) -> Vec<f32> {
+    let n = count.clamp(3, 25);
+    let loud = if loudness.is_finite() {
+        loudness.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let ph = if phase.is_finite() { phase } else { 0.0 };
+    let mid = (n - 1) as f32 * 0.5;
+    let denom = mid.max(1.0);
+
+    (0..n)
+        .map(|i| {
+            let dist = ((i as f32 - mid) / denom).abs(); // 0 at center, 1 at edge
+            let env = 1.0 - dist * 0.62;
+            let level = match state {
+                VoiceState::Idle => 0.14 + (1.0 - dist) * 0.08,
+                VoiceState::Listening => {
+                    let ripple = 0.84 + 0.16 * (ph + dist * 3.2).sin();
+                    0.18 + loud * 0.80 * env * ripple
+                }
+                VoiceState::Thinking => {
+                    let wave = 0.5 + 0.5 * (ph - i as f32 * 0.7).sin();
+                    0.20 + (0.25 + loud * 0.45) * env * wave
+                }
+                VoiceState::Speaking => {
+                    let harmonic = 0.76 + 0.24 * (ph * 1.5 + dist * 4.5).cos();
+                    0.22 + (0.28 + loud * 0.72) * env * harmonic
+                }
+            };
+            level.clamp(0.12, 1.0)
+        })
+        .collect()
+}
+
+/// Audio-reactive voice state visualizer in [`VoiceVariant::Orb`] (GPU `Path` concentric rings)
+/// or [`VoiceVariant::Bars`] (symmetrical bar array) form.
+///
+/// Strictly `0 Hz` idle CPU: never calls `cx.phase` when `state == VoiceState::Idle` or when
+/// `reduced_motion` is enabled.
+pub struct VoiceVisualizer<S> {
+    key: Key,
+    state: VoiceState,
+    variant: VoiceVariant,
+    loudness: f32,
+    size: f32,
+    bars: usize,
+    label: Option<String>,
+    on_press: Option<Action<S>>,
+}
+
+impl<S: 'static> VoiceVisualizer<S> {
+    /// Creates a voice visualizer in `state` with `loudness` (`0.0..=1.0`).
+    pub fn new(key: impl Into<Key>, state: VoiceState, loudness: f32) -> VoiceVisualizer<S> {
+        let clamped = if loudness.is_finite() {
+            loudness.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        VoiceVisualizer {
+            key: key.into(),
+            state,
+            variant: VoiceVariant::Orb,
+            loudness: clamped,
+            size: 88.0,
+            bars: 9,
+            label: None,
+            on_press: None,
+        }
+    }
+
+    /// Selects [`VoiceVariant::Orb`] or [`VoiceVariant::Bars`].
+    pub fn variant(mut self, variant: VoiceVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    /// Sets the visualizer diameter (for `Orb`) or stage height (for `Bars`), clamped `44..=180`.
+    pub fn size(mut self, px: f32) -> Self {
+        let v = if px.is_finite() { px } else { 88.0 };
+        self.size = v.clamp(44.0, 180.0);
+        self
+    }
+
+    /// Sets the number of bars in [`VoiceVariant::Bars`] (default `9`, clamped `3..=25`).
+    pub fn bars(mut self, count: usize) -> Self {
+        self.bars = count.clamp(3, 25);
+        self
+    }
+
+    /// Overrides the visible/accessible caption (defaults to `state.label()`).
+    pub fn label(mut self, words: impl Into<String>) -> Self {
+        self.label = Some(words.into());
+        self
+    }
+
+    /// Optional click handler (e.g. to cycle states or toggle listening).
+    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_press = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the voice visualizer element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let dark = t.scheme.is_dark();
+        let tone = self.state.tone();
+        let accent = if self.state == VoiceState::Idle {
+            c.text_muted
+        } else {
+            tone_color(t, tone)
+        };
+        let caption = self.label.unwrap_or_else(|| self.state.label().to_string());
+
+        // Strict 0 Hz idle guarantee: NEVER invoke cx.phase when Idle or reduced_motion.
+        let phase_rad = if self.state == VoiceState::Idle || cx.reduced_motion() {
+            0.0
+        } else {
+            (cx.phase(0.08) % 32) as f32 / 32.0 * TAU
+        };
+
+        let visual = match self.variant {
+            VoiceVariant::Orb => {
+                let sz = self.size;
+                let half = sz * 0.5;
+                let view = Rect::new(0.0, 0.0, sz, sz);
+                let pulse = if self.state == VoiceState::Idle {
+                    0.0
+                } else {
+                    0.06 * phase_rad.sin()
+                };
+                let energy = if self.state == VoiceState::Idle {
+                    0.0
+                } else {
+                    (self.loudness + pulse).clamp(0.08, 1.0)
+                };
+
+                let core_r = (sz * (0.21 + energy * 0.06)).min(half - 4.0);
+                let mid_r = (sz * (0.30 + energy * 0.09)).min(half - 3.0);
+                let outer_r = (sz * (0.37 + energy * 0.11)).min(half - 1.5);
+
+                let circle_path = |r: f32| {
+                    let mut p = Path::new();
+                    p.arc(Point::new(half, half), r, r, -FRAC_PI_2, TAU);
+                    p
+                };
+
+                let outer_alpha = if self.state == VoiceState::Idle {
+                    0.18
+                } else if dark {
+                    0.34
+                } else {
+                    0.28
+                };
+                let mid_alpha = if self.state == VoiceState::Idle {
+                    0.26
+                } else if dark {
+                    0.55
+                } else {
+                    0.46
+                };
+
+                el().size(sz, sz)
+                    .shrink(0.0)
+                    .a11y_hidden(true)
+                    .child(
+                        path(circle_path(outer_r))
+                            .view_box(view)
+                            .size(sz, sz)
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .path_fill(accent.with_alpha(if self.state == VoiceState::Idle {
+                                0.05
+                            } else {
+                                0.10
+                            }))
+                            .path_stroke(accent.with_alpha(outer_alpha), 1.25),
+                    )
+                    .child(
+                        path(circle_path(mid_r))
+                            .view_box(view)
+                            .size(sz, sz)
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .path_fill(accent.with_alpha(if self.state == VoiceState::Idle {
+                                0.08
+                            } else {
+                                0.18
+                            }))
+                            .path_stroke(accent.with_alpha(mid_alpha), 1.5),
+                    )
+                    .child(
+                        path(circle_path(core_r))
+                            .view_box(view)
+                            .size(sz, sz)
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .path_fill(if self.state == VoiceState::Idle {
+                                c.sunken
+                            } else {
+                                accent
+                            })
+                            .path_stroke(accent, 1.5),
+                    )
+                    .child(
+                        el().absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .size(sz, sz)
+                            .center()
+                            .child(
+                                icon(self.state.icon())
+                                    .size((sz * 0.22).clamp(13.0, 22.0))
+                                    .color(if self.state == VoiceState::Idle {
+                                        c.text_muted
+                                    } else {
+                                        c.on_accent
+                                    })
+                                    .el(),
+                            ),
+                    )
+            }
+            VoiceVariant::Bars => {
+                let levels = voice_bar_levels(self.loudness, self.state, phase_rad, self.bars);
+                let stage_h = (self.size * 0.72).clamp(36.0, 120.0);
+                let bar_w = if self.bars <= 9 { 6.0 } else { 4.5 };
+                let bar_gap = if self.bars <= 9 { 5.0 } else { 3.5 };
+                let mut bar_row = row()
+                    .h(stage_h)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .gap(bar_gap)
+                    .a11y_hidden(true);
+
+                for (bi, lvl) in levels.into_iter().enumerate() {
+                    let bh = (lvl * stage_h).max(6.0);
+                    let mut bar = el()
+                        .key(format!("{}:bar{bi}", self.key))
+                        .w(bar_w)
+                        .h(bh)
+                        .radius(bar_w * 0.5)
+                        .fill(if self.state == VoiceState::Idle {
+                            c.line_strong
+                        } else {
+                            accent
+                        });
+                    if self.state == VoiceState::Idle || cx.reduced_motion() {
+                        bar = bar.animate(gentle(t));
+                    }
+                    bar_row = bar_row.child(bar);
+                }
+                row()
+                    .h(self.size)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .child(bar_row)
+            }
+        };
+
+        let status_pill = row()
+            .align(Align::Center)
+            .gap(5.0)
+            .pad_xy(8.0, 3.0)
+            .radius(t.radii.pill)
+            .fill(tone_tint(t, tone))
+            .child(
+                el().size(6.0, 6.0)
+                    .radius(3.0)
+                    .fill(accent)
+                    .a11y_hidden(true),
+            )
+            .child(
+                text(caption.clone())
+                    .font_size(11.5)
+                    .weight(t.text.weight.medium)
+                    .color(tone_ink(t, tone)),
+            );
+
+        let mut card = col()
+            .key(self.key)
+            .role(if self.on_press.is_some() {
+                Role::Button
+            } else {
+                Role::Status
+            })
+            .label(format!("Voice: {caption}"))
+            .busy(self.state != VoiceState::Idle)
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .gap(10.0)
+            .pad_xy(16.0, 12.0)
+            .radius(t.radii.large)
+            .fill(c.raised)
+            .border(1.0, c.line)
+            .child(visual)
+            .child(status_pill);
+
+        if let Some(on_p) = self.on_press {
+            card = card
+                .cursor(Cursor::Pointer)
+                .hover_fill(hover_surface(t, c.raised))
+                .animate(quick(t))
+                .on_press_with(move |s, a| on_p(s, a));
+            pressable(t, card, false)
+        } else {
+            card
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn filter_emojis_searches_across_all_categories_and_by_category() {
+        let catalog = default_emojis();
+        assert!(catalog.len() >= 40);
+
+        // Category filter when query is empty
+        let hands = filter_emojis(&catalog, Some(EmojiCategory::Hands), "");
+        assert!(!hands.is_empty());
+        assert!(hands.iter().all(|e| e.category == EmojiCategory::Hands));
+
+        // Non-empty query ignores active category and matches keywords case-insensitively
+        let deploy = filter_emojis(&catalog, Some(EmojiCategory::Nature), "DEPLOY");
+        assert!(deploy.iter().any(|e| e.name == "rocket"));
+
+        // Non-matching query returns empty
+        assert!(filter_emojis(&catalog, Some(EmojiCategory::Smileys), "zzzz-nope").is_empty());
+    }
+
+    #[test]
+    fn voice_bar_levels_is_finite_guarded_and_symmetrical() {
+        let idle = voice_bar_levels(f32::NAN, VoiceState::Idle, f32::INFINITY, 9);
+        assert_eq!(idle.len(), 9);
+        assert!(
+            idle.iter()
+                .all(|v| v.is_finite() && *v >= 0.12 && *v <= 1.0)
+        );
+        // Symmetrical in Idle
+        assert!((idle[0] - idle[8]).abs() < 1e-5);
+        assert!(idle[4] > idle[0]);
+
+        let active = voice_bar_levels(0.75, VoiceState::Listening, 0.0, 9);
+        assert!(active[4] > idle[4]);
+    }
+
+    #[test]
+    fn voice_state_and_message_role_metadata() {
+        assert_eq!(VoiceState::Idle.tone(), Tone::Neutral);
+        assert_eq!(VoiceState::Listening.tone(), Tone::Accent);
+        assert_eq!(VoiceState::Thinking.tone(), Tone::Warning);
+        assert_eq!(VoiceState::Speaking.tone(), Tone::Success);
+        assert_eq!(MessageRole::Assistant.tone(), Tone::Success);
+        assert_eq!(MessageRole::User.label(), "You");
+    }
+
+    #[test]
+    fn form_error_item_builder_preserves_fields() {
+        let item = FormErrorItem::new("email-input", "Enter a valid email address")
+            .field_label("Work email");
+        assert_eq!(item.field_id, "email-input");
+        assert_eq!(item.field_label.as_deref(), Some("Work email"));
+        assert_eq!(item.message, "Enter a valid email address");
+    }
+}

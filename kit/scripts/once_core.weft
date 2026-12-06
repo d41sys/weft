@@ -1,0 +1,51 @@
+# Once: Data & Chat page (Tier 1): Treemap, LineBarChart, DivergingBars, FormErrorSummary,
+# EmojiPicker, ChatMessage, ConversationItem, TypingIndicator, WorkingIndicator, VoiceVisualizer.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/once_core.weft
+
+size 1100 1660
+press nav-once_core
+reduced on
+settle
+snapshot once_core-light
+
+# Exercise Treemap, LineBarChart, DivergingBars, FormErrorSummary, EmojiPicker, ConversationItem, VoiceVisualizer
+press oc-treemap:tile-shaders
+settle
+expect oc-note text = "Selected treemap tile shaders"
+
+press oc-linebar:col4
+settle
+expect oc-note text = "Selected line-bar column 4"
+
+press oc-diverging:row-blur
+settle
+expect oc-note text = "Selected diverging row blur"
+
+press oc-errors:err-oc-field-email
+settle
+expect oc-note text = "Focused invalid field oc-field-email"
+
+press oc-emoji:cat-objects
+settle
+expect oc-note text = "Emoji category: Objects"
+
+press oc-emoji:em-rocket
+settle
+expect oc-note text = "Picked emoji 🚀"
+
+press oc-conv-shaders
+settle
+expect oc-note text = "Opened conversation shaders"
+
+press oc-voice-orb
+settle
+expect oc-note text = "Voice state: Thinking"
+
+# Dark mode snapshot (after interactions, showing updated live states)
+dark on
+settle
+snapshot once_core-dark
+dark off
+reduced off
+settle

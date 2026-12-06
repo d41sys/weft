@@ -38,6 +38,7 @@ mod beui;
 mod breadcrumb;
 mod button;
 mod chart;
+mod chat_ui;
 mod check;
 mod check_tree;
 mod choice;
@@ -55,6 +56,7 @@ mod containers;
 mod context_menu;
 mod curve_editor;
 mod dataviz;
+mod dataviz_ext;
 mod date_picker;
 mod date_range;
 mod description_list;
@@ -186,6 +188,11 @@ pub use beui::{
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
+pub use chat_ui::{
+    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
+    FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
+    WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+};
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
 pub use choice::{Choice, Tone};
@@ -214,6 +221,10 @@ pub use dataviz::{
     CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
     RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
     radar_polygon,
+};
+pub use dataviz_ext::{
+    DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
+    diverging_max_abs, line_bar_bounds, squarify_tiles,
 };
 pub use date_picker::{
     CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue, days_in_month,

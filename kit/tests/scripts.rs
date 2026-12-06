@@ -69,7 +69,8 @@ scripts!(
     commerce_nav,
     chat,
     media,
-    data
+    data,
+    once_core
 );
 
 #[test]
