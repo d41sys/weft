@@ -6,16 +6,16 @@ use weft::{
     Runtime, ScrollState, Size, Theme, col, move_item, text,
 };
 use weft_kit::{
-    Accordion, AccordionItem, AlertDialog, AspectRatio, AvatarGroup, BarChart, BarPoint,
-    ButtonGroup, CalendarMonth, Callout, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
+    Accordion, AccordionItem, AlertDialog, AspectRatio, AvatarGroup, Banner, BarChart, BarPoint,
+    ButtonGroup, CalendarMonth, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
     CommandGroup, CommandItem, CommandModel, CopyButton, DatePicker, DatePickerModel,
-    DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Drawer, Grip, HourCycle,
-    Hsv, ImageZoom, IndentStyle, InputGroup, InputOtp, InputOtpModel, Keybind, KeybindVariant,
-    LineChart, LineSeries, List, ListItem, ListNav, Loader, Note, NoteStepStatus, Pagination,
-    PopupItem, PopupList, ProgressCircle, RangeSlider, RangeSliderModel, Rating, RollingText,
-    RovingAxis, RovingFocus, RovingOutcome, ScrollBar, SettingsCard, SettingsRow, ShortcutChord,
-    ShortcutRecorder, ShortcutRecorderModel, Skeleton, SortableItem, SortableList, SplitAxis,
-    SplitPane, StatCard, StepItem, StepState, Steps, Swatch, SwatchPicker, Textarea, TimeField,
+    DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Edge, Grip, HourCycle, Hsv,
+    ImageZoom, IndentStyle, InputOtp, InputOtpModel, Keybind, KeybindVariant, LineChart,
+    LineSeries, List, ListItem, ListNav, Note, NoteStepStatus, Pagination, PopupItem, PopupList,
+    ProgressCircle, RangeSlider, RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus,
+    RovingOutcome, ScrollBar, SettingsCard, SettingsRow, Sheet, ShortcutChord, ShortcutRecorder,
+    ShortcutRecorderModel, Skeleton, SortableItem, SortableList, Spinner, Split, SplitAxis,
+    StatCard, StepItem, StepState, Steps, Swatch, SwatchPicker, TextInput, Textarea, TimeField,
     TimeValue, Toggle, ToggleGroup, ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar,
     ZoomPan, ZoomPanModel,
 };
@@ -118,7 +118,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
                 .show_value(true)
                 .build(cx),
         )
-        .child(Loader::new("ld", "Working").build(cx))
+        .child(Spinner::dots("ld", "Working").build(cx))
         .child(Skeleton::text(2).build(cx))
         .child(
             Tooltip::new("tip", text("Hover target"), "More info")
@@ -217,7 +217,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
             .build(cx),
         )
         .child(
-            SplitPane::new("sp", s.split_ratio, text("Left pane"), text("Right pane"))
+            Split::ratio("sp", s.split_ratio, text("Left pane"), text("Right pane"))
                 .axis(SplitAxis::Horizontal)
                 .on_change(|st: &mut State, _, r| st.split_ratio = r)
                 .build(cx)
@@ -264,7 +264,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         )
         .child(InputOtp::new("otp", "Code", &s.otp, |st: &mut State| &mut st.otp).build(cx))
         .child(
-            InputGroup::new("ig", "Host", "weft")
+            TextInput::new("ig", "Host", "weft")
                 .prefix("https://")
                 .suffix(".dev")
                 .trailing(
@@ -328,7 +328,9 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         root = root.child(d).child(p);
     }
     if s.drawer_open {
-        let [d, p] = Drawer::new("dr", "Drawer")
+        let [d, p] = Sheet::new("dr", "Drawer", Edge::Bottom)
+            .grab_handle(true)
+            .scroll_body(true)
             .on_dismiss(|st: &mut State, _| st.drawer_open = false)
             .build(cx);
         root = root.child(d).child(p);
@@ -454,7 +456,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     );
     assert!(!rt.state().date.is_open());
 
-    // Step SplitPane divider via keyboard
+    // Step ratio Split divider via keyboard
     rt.focus("sp:divider");
     rt.key_down(&KeyEvent {
         key: "ArrowRight".into(),
@@ -539,11 +541,9 @@ fn penta_presets_and_settings_components_work() {
                     .build(cx),
             )
             .child(
-                Callout::new(Tone::Success)
-                    .key("co")
+                Banner::callout("co", Tone::Success, "Workspace preferences updated.")
                     .title("Saved")
-                    .description("Workspace preferences updated.")
-                    .on_dismiss(|st: &mut Prefs, _| st.dismissed = true)
+                    .dismiss("Dismiss", |st: &mut Prefs, _| st.dismissed = true)
                     .build(cx),
             )
     }

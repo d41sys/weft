@@ -1,12 +1,12 @@
 //! Rune parity & icon catalog page: [`Link`], [`TextInput`], drag-to-scrub [`NumberField`],
-//! segmented [`DateField`], [`RadioCards`], [`Radar`], [`Meter`], [`ContextMenu`], rich
+//! segmented [`DateField`], [`RadioCards`], [`StatusDot`], [`Meter`], [`ContextMenu`], rich
 //! [`Tooltip`], [`SearchBar`], and the full searchable 72-icon Solar Linear + [`FileKind`] catalog.
 
 use weft::{Align, Builtin, Cx, El, Family, MenuItem, Role, col, el, icon, row, text, wrap_row};
 use weft_kit::{
     Choice, ContextMenu, DateField, DateOrder, FileKind, InputSize, Knob, Link, LinkUnderline,
-    LinkVariant, Meter, NumberField, Radar, RadioCard, RadioCards, SearchBar, Segmented, Switch,
-    SwitchSize, TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip, fuzzy_match,
+    LinkVariant, Meter, NumberField, RadioCard, RadioCards, SearchBar, Segmented, StatusDot,
+    Switch, SwitchSize, TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip, fuzzy_match,
 };
 
 use super::readout;
@@ -677,10 +677,11 @@ fn radar_pill(cx: &Cx, label: &str, tone: Tone, active: bool) -> El<Kit> {
         .fill(t.colors.sunken)
         .border(1.0, t.colors.line)
         .child(
-            Radar::new(label)
-                .tone(tone)
-                .size(8.0)
-                .active(active)
+            StatusDot::tone(tone)
+                .label(label)
+                .size(10.0)
+                .pulse(active)
+                .dot_only()
                 .build(cx),
         )
         .child(

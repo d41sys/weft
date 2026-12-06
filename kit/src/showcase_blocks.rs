@@ -2,7 +2,7 @@
 //! `cta.gallery`, `landdding.com`, `modulify.ai`, `wedoflow.com`, `designbookmark.com`,
 //! `wonderlist.design`, `theinternetdesigns.com`, `neaticons.com`, `slidshift.com`,
 //! `shotreel.app`, `motionin.design`, `scrolltide.co`, and `godly.website`:
-//! [`CtaBanner`], [`LogoCloud`], [`TestimonialGrid`], [`FaqAccordion`],
+//! [`CtaBanner`], [`LogoCloud`], [`TestimonialGrid`],
 //! [`ResourceDirectory`], [`SplitShowcase`], [`SlideDeckPreview`], and [`FooterBlock`].
 
 use std::rc::Rc;
@@ -14,9 +14,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, collapse_exit, expand_spring, held, held_surface, hover, hover_selected,
-    hover_surface, input_font_size, pressable, quick, reveal_slip, selected_fill, tone_color,
-    tone_ink, tone_tint,
+    Action, Handler, held_surface, hover, hover_selected, hover_surface, input_font_size,
+    pressable, quick, selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::status_dot::{StatusDot, StatusState};
@@ -531,157 +530,7 @@ impl TestimonialGrid {
 }
 
 // ---------------------------------------------------------------------------
-// 4. FaqAccordion (landdding.com / wedoflow.com Product Q&A Section)
-// ---------------------------------------------------------------------------
-
-/// One question/answer pair in a [`FaqAccordion`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct FaqItem {
-    /// Unique slug id.
-    pub id: String,
-    /// Question headline.
-    pub question: String,
-    /// Answer body.
-    pub answer: String,
-}
-
-impl FaqItem {
-    /// Creates an FAQ item.
-    pub fn new(
-        id: impl Into<String>,
-        question: impl Into<String>,
-        answer: impl Into<String>,
-    ) -> FaqItem {
-        FaqItem {
-            id: id.into(),
-            question: question.into(),
-            answer: answer.into(),
-        }
-    }
-}
-
-/// Interactive FAQ accordion section (`landdding.com` / `modulify.ai` / `wedoflow.com`) with
-/// smooth spring height transitions and rotating chevron toggles.
-pub struct FaqAccordion<S> {
-    key: Key,
-    items: Vec<FaqItem>,
-    open_id: Option<String>,
-    on_toggle: Option<Handler<S, String>>,
-}
-
-impl<S: 'static> FaqAccordion<S> {
-    /// Creates an FAQ section with `items` and the currently expanded `open_id`.
-    pub fn new(
-        key: impl Into<Key>,
-        items: impl IntoIterator<Item = FaqItem>,
-        open_id: Option<String>,
-    ) -> FaqAccordion<S> {
-        FaqAccordion {
-            key: key.into(),
-            items: items.into_iter().collect(),
-            open_id,
-            on_toggle: None,
-        }
-    }
-
-    /// Called with the clicked FAQ item's id.
-    pub fn on_toggle(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
-        self.on_toggle = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the FAQ accordion element.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-
-        let mut list = col()
-            .key(self.key.clone())
-            .role(Role::Region)
-            .label("Frequently asked questions")
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .clip();
-
-        for (i, item) in self.items.into_iter().enumerate() {
-            if i > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
-            }
-            let open = self.open_id.as_deref() == Some(item.id.as_str());
-            let mut hdr = row()
-                .key(format!("{}:q:{}", self.key, item.id))
-                .role(Role::Button)
-                .label(item.question.clone())
-                .expanded(open)
-                .w_full()
-                .pad_xy(14.0, 11.0)
-                .gap(10.0)
-                .align(Align::Center)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    text(item.question)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong)
-                        .grow(1.0),
-                )
-                .child(
-                    row()
-                        .size(20.0, 20.0)
-                        .shrink(0.0)
-                        .center()
-                        .rotate(if open { 180.0 } else { 0.0 })
-                        .animate(quick(t))
-                        .child(
-                            icon(Builtin::ChevronDown)
-                                .size(13.0)
-                                .color(c.text_muted)
-                                .into(),
-                        ),
-                );
-            if let Some(ref cb) = self.on_toggle {
-                let f = Rc::clone(cb);
-                let id = item.id;
-                hdr = hdr.on_press_with(move |s, a| f(s, a, id.clone()));
-            }
-
-            let mut row_box = col()
-                .w_full()
-                .child(pressable(t, hdr, false).focus_ring(Color::TRANSPARENT));
-            if open {
-                row_box = row_box.child(
-                    col()
-                        .w_full()
-                        .clip()
-                        .enter(reveal_slip(-4.0))
-                        .exit(collapse_exit(t))
-                        .animate(expand_spring())
-                        .pad_edges(weft::Edges {
-                            top: 0.0,
-                            right: 14.0,
-                            bottom: 12.0,
-                            left: 14.0,
-                        })
-                        .child(
-                            text(item.answer)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted),
-                        ),
-                );
-            }
-            list = list.child(row_box);
-        }
-        list
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 5. ResourceDirectory (designbookmark.com / wonderlist.design / neaticons.com)
+// 4. ResourceDirectory (designbookmark.com / wonderlist.design / neaticons.com)
 // ---------------------------------------------------------------------------
 
 /// One curated entry inside a [`ResourceDirectory`].

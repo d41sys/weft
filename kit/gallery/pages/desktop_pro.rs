@@ -3,9 +3,9 @@
 
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
-    ActivityBar, ActivityBarItem, AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid,
-    ChangeKind, ChangelogEntry, ChangelogFeed, FloatingToolAction, FloatingToolbar, ModelSelector,
-    Tone, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
+    AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
+    ChangelogFeed, ModelSelector, NavigationRail, RailItem, Tone, Toolbar, ToolbarItem, UsageMeter,
+    UsageQuota, WorkspaceOption, WorkspaceSwitcher,
 };
 
 use super::readout;
@@ -170,17 +170,18 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
             .align(Align::Center)
             .gap(16.0)
             .child(
-                ActivityBar::new(
+                NavigationRail::new(
                     "dp-ab",
                     [
-                        ActivityBarItem::new("files", "Explorer", Builtin::Folder),
-                        ActivityBarItem::new("git", "Source control", Builtin::GitFork).badge(4),
-                        ActivityBarItem::new("search", "Search", Builtin::Search),
-                        ActivityBarItem::new("run", "Run & debug", Builtin::Play),
+                        RailItem::new("files", "Explorer", Builtin::Folder),
+                        RailItem::new("git", "Source control", Builtin::GitFork).badge(4),
+                        RailItem::new("search", "Search", Builtin::Search),
+                        RailItem::new("run", "Run & debug", Builtin::Play),
                     ],
                     &s.dp_activity,
                 )
-                .bottom_items([ActivityBarItem::new("prefs", "Settings", Builtin::Settings)])
+                .compact(true)
+                .bottom_items([RailItem::new("prefs", "Settings", Builtin::Settings)])
                 .on_select(|k: &mut Kit, _, id| {
                     k.dp_activity = id.clone();
                     k.dp_note = format!("Activity view: {id}");
@@ -193,26 +194,55 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
                     .align(Align::Start)
                     .gap(12.0)
                     .child(
-                        FloatingToolbar::new(
+                        Toolbar::new(
                             "dp-ft",
+                            "Selection toolbar",
                             [
-                                FloatingToolAction::new("edit", "Edit", Builtin::Pencil, s.dp_ft_flags[0]),
-                                FloatingToolAction::new("code", "Code", Builtin::CodeXml, s.dp_ft_flags[1]),
-                                FloatingToolAction::new("pin", "Pin", Builtin::Pin, s.dp_ft_flags[2]),
-                                FloatingToolAction::new("copy", "Duplicate", Builtin::Copy, false),
+                                ToolbarItem::toggle(
+                                    "dp-ft:t:edit",
+                                    "Edit",
+                                    Builtin::Pencil,
+                                    s.dp_ft_flags[0],
+                                )
+                                .on_press(|k: &mut Kit, _| {
+                                    k.dp_ft_flags[0] = !k.dp_ft_flags[0];
+                                    k.dp_note = "Toolbar action: edit".into();
+                                }),
+                                ToolbarItem::toggle(
+                                    "dp-ft:t:code",
+                                    "Code",
+                                    Builtin::CodeXml,
+                                    s.dp_ft_flags[1],
+                                )
+                                .on_press(|k: &mut Kit, _| {
+                                    k.dp_ft_flags[1] = !k.dp_ft_flags[1];
+                                    k.dp_note = "Toolbar action: code".into();
+                                }),
+                                ToolbarItem::toggle(
+                                    "dp-ft:t:pin",
+                                    "Pin",
+                                    Builtin::Pin,
+                                    s.dp_ft_flags[2],
+                                )
+                                .on_press(|k: &mut Kit, _| {
+                                    k.dp_ft_flags[2] = !k.dp_ft_flags[2];
+                                    k.dp_note = "Toolbar action: pin".into();
+                                }),
+                                ToolbarItem::button("dp-ft:t:copy", "Duplicate")
+                                    .icon(Builtin::Copy)
+                                    .show_label(false)
+                                    .on_press(|k: &mut Kit, _| {
+                                        k.dp_note = "Toolbar action: copy".into();
+                                    }),
+                                ToolbarItem::separator(),
+                                ToolbarItem::primary("dp-ft:primary", "Ask AI")
+                                    .icon(Builtin::Zap)
+                                    .on_press(|k: &mut Kit, _| {
+                                        k.dp_note = "Opened inline AI assistant".into();
+                                    }),
                             ],
                         )
-                        .primary("Ask AI")
-                        .on_action(|k: &mut Kit, _, id| {
-                            match id.as_str() {
-                                "edit" => k.dp_ft_flags[0] = !k.dp_ft_flags[0],
-                                "code" => k.dp_ft_flags[1] = !k.dp_ft_flags[1],
-                                "pin" => k.dp_ft_flags[2] = !k.dp_ft_flags[2],
-                                _ => {}
-                            }
-                            k.dp_note = format!("Toolbar action: {id}");
-                        })
-                        .on_primary(|k: &mut Kit, _| k.dp_note = "Opened inline AI assistant".into())
+                        .bordered(true)
                         .build(cx),
                     )
                     .child(

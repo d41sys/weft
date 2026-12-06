@@ -354,13 +354,18 @@ impl<S: 'static> Collapsible<S> {
 
 // ---- Accordion ----
 
+enum AccordionBody<S> {
+    El(Box<El<S>>),
+    Text(String),
+}
+
 /// One entry inside an [`Accordion`].
 pub struct AccordionItem<S> {
     id: String,
     title: String,
     subtitle: Option<String>,
     badge: Option<(String, Tone)>,
-    body: El<S>,
+    body: AccordionBody<S>,
 }
 
 impl<S> AccordionItem<S> {
@@ -371,7 +376,22 @@ impl<S> AccordionItem<S> {
             title: title.into(),
             subtitle: None,
             badge: None,
-            body,
+            body: AccordionBody::El(Box::new(body)),
+        }
+    }
+
+    /// Creates an accordion section whose expandable body is a themed text paragraph.
+    pub fn text(
+        id: impl Into<String>,
+        title: impl Into<String>,
+        body: impl Into<String>,
+    ) -> AccordionItem<S> {
+        AccordionItem {
+            id: id.into(),
+            title: title.into(),
+            subtitle: None,
+            badge: None,
+            body: AccordionBody::Text(body.into()),
         }
     }
 
@@ -450,10 +470,16 @@ impl<S: 'static> Accordion<S> {
             let cb = self.on_toggle.clone();
             let nav_ids = ids.clone();
 
+            let body_el = match item.body {
+                AccordionBody::El(e) => *e,
+                AccordionBody::Text(words) => {
+                    text(words).font_size(t.text.sm.size).color(c.text_muted)
+                }
+            };
             let mut sec =
                 Collapsible::new(format!("{}:{}", self.key, item.id), item.title, is_open)
                     .borderless()
-                    .body(item.body);
+                    .body(body_el);
             if let Some(sub) = item.subtitle {
                 sec = sec.subtitle(sub);
             }

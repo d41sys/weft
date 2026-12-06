@@ -361,27 +361,27 @@ generic @0,0,1100,900
      heading @232,1241,848,18 t="AiWorkspaceBlock (Cursor / Claude Desktop Client)"
      text @232,1261,848,13 t="Combines ActivityBar, thread list, ReasoningCard CoT, ToolCallCard, model badge, and prompt composer."
     region #tpl-ai @232,1282,848,242 lb="AI desktop workspace"
-     tablist #tpl-ai:rail @243,1293,44,186 lb="Activity bar"
+     navigation #tpl-ai:rail @243,1293,44,186 lb="Navigation rail"
       generic @244,1300,42,110
        generic @244,1300,42,34
         generic @244,1307,2.5,20
-        tab #tpl-ai:rail:ab:chat @248,1300,34,34 lb="Chats" tab
+        tab #tpl-ai:rail:r:chat @248,1300,34,34 lb="Chats" tab
          image @256.5,1308.5,17,17 deco
          generic @266,1302,14,14
           text @269.43,1302.5,7.14,13 t="2"
        generic @244,1338,42,34
         generic @244,1345,2.5,20
-        tab #tpl-ai:rail:ab:files @248,1338,34,34 lb="Files" tab
+        tab #tpl-ai:rail:r:files @248,1338,34,34 lb="Files" tab
          image @256.5,1346.5,17,17 deco
        generic @244,1376,42,34
         generic @244,1383,2.5,20
-        tab #tpl-ai:rail:ab:search @248,1376,34,34 lb="Search" tab
+        tab #tpl-ai:rail:r:search @248,1376,34,34 lb="Search" tab
          image @256.5,1384.5,17,17 deco
       generic @244,1416,42,16
       generic @244,1438,42,34
        generic @244,1438,42,34
         generic @244,1445,2.5,20
-        tab #tpl-ai:rail:ab:cfg @248,1438,34,34 lb="Settings" tab
+        tab #tpl-ai:rail:r:cfg @248,1438,34,34 lb="Settings" tab
          image @256.5,1446.5,17,17 deco
      generic @297,1293,156,143
       text @297,1293,156,17 t="Threads"

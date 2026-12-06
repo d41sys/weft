@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
-use crate::input_group::CopyButton;
+use crate::button::CopyButton;
 use crate::look::{Handler, held, hover, pressable, quick};
 
 /// Inclusive 1-based line range selection (`start..=end`) for [`CodeView`] / [`LineNumberGutter`].

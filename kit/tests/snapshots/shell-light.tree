@@ -183,17 +183,17 @@ generic @0,0,1100,1200
      heading @821,227,236,18 t="Keyboard hints"
      generic @821,257,236,52
       generic @821,257,236,20
-       text @821,258,170.21,18 t="Command palette"
-       group @1003.21,257,53.79,20 lb="Control K"
-        generic @1003.21,257,31.79,20
-         text @1009.21,260.5,19.79,13 t="Ctrl"
+       text @821,258,169.21,18 t="Command palette"
+       group @1002.21,257,54.79,20 lb="Control K"
+        generic @1002.21,257,31.79,20
+         text @1008.21,260.5,19.79,13 t="Ctrl"
         generic @1037,257,20,20
          text @1043.24,260.5,7.51,13 t="K"
       generic @821,289,236,20
-       text @821,290,170.21,18 t="Save"
-       group @1003.21,289,53.79,20 lb="Ctrl S"
-        generic @1003.21,289,31.79,20
-         text @1009.21,292.5,19.79,13 t="Ctrl"
+       text @821,290,169.21,18 t="Save"
+       group @1002.21,289,54.79,20 lb="Ctrl S"
+        generic @1002.21,289,31.79,20
+         text @1008.21,292.5,19.79,13 t="Ctrl"
         generic @1037,289,20,20
          text @1043.39,292.5,7.23,13 t="S"
     generic @232,355,556,152

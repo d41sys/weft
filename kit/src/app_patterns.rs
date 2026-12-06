@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, Role, TextAlign, col, el, icon, row, text,
-    text_field, wrap_row,
+    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, icon, row,
+    text, text_field, wrap_row,
 };
 
 use crate::choice::Tone;
@@ -1055,11 +1055,15 @@ impl RailItem {
     }
 }
 
-/// Material Design 3 / VS Code Activity-Bar vertical icon rail with active pill and badge dots.
+/// Material Design 3 / VS Code Activity-Bar vertical icon rail with active pill (or compact
+/// 44 px icon-only strip with left accent bar), badge dots, and optional bottom-pinned utility
+/// items.
 pub struct NavigationRail<S> {
     key: Key,
     items: Vec<RailItem>,
+    bottom_items: Vec<RailItem>,
     active: String,
+    compact: bool,
     on_select: Option<Handler<S, String>>,
 }
 
@@ -1073,9 +1077,24 @@ impl<S: 'static> NavigationRail<S> {
         NavigationRail {
             key: key.into(),
             items: items.into_iter().collect(),
+            bottom_items: Vec::new(),
             active: active.into(),
+            compact: false,
             on_select: None,
         }
+    }
+
+    /// Switches to a slim `44 px` VS Code / Cursor icon-only activity strip with a 2.5 px left
+    /// accent indicator bar.
+    pub fn compact(mut self, on: bool) -> Self {
+        self.compact = on;
+        self
+    }
+
+    /// Sets bottom-pinned utility destinations (e.g. account, settings).
+    pub fn bottom_items(mut self, items: impl IntoIterator<Item = RailItem>) -> Self {
+        self.bottom_items = items.into_iter().collect();
+        self
     }
 
     /// Called when selecting a rail destination.
@@ -1088,20 +1107,102 @@ impl<S: 'static> NavigationRail<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let mut rail = col()
-            .key(self.key.clone())
-            .role(Role::Navigation)
-            .label("Navigation rail")
-            .w(68.0)
-            .shrink(0.0)
-            .pad(6.0)
-            .gap(4.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium);
 
-        for it in self.items {
+        if self.compact {
+            let build_compact_item = |it: RailItem| {
+                let on = it.id == self.active;
+                let mut btn = row()
+                    .key(format!("{}:r:{}", self.key, it.id))
+                    .role(Role::Tab)
+                    .label(it.label)
+                    .selected(on)
+                    .size(34.0, 34.0)
+                    .center()
+                    .radius(t.radii.small)
+                    .fill(if on {
+                        selected_fill(t)
+                    } else {
+                        Color::TRANSPARENT
+                    })
+                    .hover_fill(if on { hover_selected(t) } else { hover(t) })
+                    .pressed_fill(held(t))
+                    .animate(quick(t))
+                    .child(
+                        icon(it.icon)
+                            .size(17.0)
+                            .color(if on { c.text_strong } else { c.text_muted })
+                            .el(),
+                    );
+                if let Some(cnt) = it.badge.filter(|&n| n > 0) {
+                    btn = btn.child(
+                        row()
+                            .absolute()
+                            .right(2.0)
+                            .top(2.0)
+                            .min_w(14.0)
+                            .h(14.0)
+                            .pad_xy(3.0, 0.0)
+                            .center()
+                            .radius(7.0)
+                            .fill(c.accent)
+                            .child(
+                                text(format!("{cnt}"))
+                                    .font_size(11.0)
+                                    .weight(t.text.weight.bold)
+                                    .color(c.on_accent),
+                            ),
+                    );
+                }
+                if let Some(ref cb) = self.on_select {
+                    let f = Rc::clone(cb);
+                    let id = it.id;
+                    btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                }
+
+                row()
+                    .w_full()
+                    .h(34.0)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .child(
+                        el().absolute()
+                            .left(0.0)
+                            .top(7.0)
+                            .w(2.5)
+                            .h(20.0)
+                            .radius(2.0)
+                            .fill(if on { c.accent } else { Color::TRANSPARENT })
+                            .animate(quick(t)),
+                    )
+                    .child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT))
+            };
+
+            let mut top_col = col().w_full().align(Align::Center).gap(4.0);
+            for it in self.items {
+                top_col = top_col.child(build_compact_item(it));
+            }
+            let mut bot_col = col().w_full().align(Align::Center).gap(4.0);
+            for it in self.bottom_items {
+                bot_col = bot_col.child(build_compact_item(it));
+            }
+
+            return col()
+                .key(self.key)
+                .role(Role::Navigation)
+                .label("Navigation rail")
+                .w(44.0)
+                .shrink(0.0)
+                .pad_xy(0.0, 6.0)
+                .gap(6.0)
+                .fill(c.raised)
+                .border(1.0, c.line)
+                .radius(t.radii.medium)
+                .child(top_col)
+                .child(el().grow(1.0).min_h(16.0))
+                .child(bot_col);
+        }
+
+        let build_item = |it: RailItem| {
             let on = it.id == self.active;
             let mut pill = el()
                 .w(44.0)
@@ -1167,7 +1268,30 @@ impl<S: 'static> NavigationRail<S> {
                 let id = it.id;
                 btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            rail = rail.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
+            pressable(t, btn, false).focus_ring(Color::TRANSPARENT)
+        };
+
+        let mut rail = col()
+            .key(self.key.clone())
+            .role(Role::Navigation)
+            .label("Navigation rail")
+            .w(68.0)
+            .shrink(0.0)
+            .pad(6.0)
+            .gap(4.0)
+            .align(Align::Center)
+            .fill(c.sunken)
+            .border(1.0, c.line)
+            .radius(t.radii.medium);
+
+        for it in self.items {
+            rail = rail.child(build_item(it));
+        }
+        if !self.bottom_items.is_empty() {
+            rail = rail.child(el().grow(1.0).min_h(12.0));
+            for it in self.bottom_items {
+                rail = rail.child(build_item(it));
+            }
         }
         rail
     }

@@ -51,6 +51,7 @@ pub struct StatusDot {
     key: Option<Key>,
     tone: Tone,
     label: Option<String>,
+    show_label: bool,
     detail: Option<String>,
     pulse: bool,
     size: f32,
@@ -63,6 +64,7 @@ impl StatusDot {
             key: None,
             tone: state.tone(),
             label: Some(state.label().to_string()),
+            show_label: true,
             detail: None,
             pulse: matches!(state, StatusState::Online | StatusState::Building),
             size: 8.0,
@@ -75,6 +77,7 @@ impl StatusDot {
             key: None,
             tone,
             label: None,
+            show_label: true,
             detail: None,
             pulse: false,
             size: 8.0,
@@ -87,15 +90,16 @@ impl StatusDot {
         self
     }
 
-    /// Sets or overrides the visible text label beside the dot.
+    /// Sets or overrides the status label (shown beside the dot unless [`Self::dot_only`] is set;
+    /// always exposed to assistive tools).
     pub fn label(mut self, words: impl Into<String>) -> Self {
         self.label = Some(words.into());
         self
     }
 
-    /// Hides the text label (dot-only mode).
+    /// Hides the visible text label (dot-only mode) while preserving any accessible [`Self::label`].
     pub fn dot_only(mut self) -> Self {
-        self.label = None;
+        self.show_label = false;
         self
     }
 
@@ -151,12 +155,15 @@ impl StatusDot {
             r = r.key(k);
         }
         if let Some(lbl) = self.label {
-            r = r.label(lbl.clone()).child(indicator).child(
-                text(lbl)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_strong),
-            );
+            r = r.label(lbl.clone()).child(indicator);
+            if self.show_label {
+                r = r.child(
+                    text(lbl)
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_strong),
+                );
+            }
         } else {
             r = r.child(indicator);
         }
