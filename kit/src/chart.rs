@@ -519,9 +519,10 @@ impl<S: 'static> LineChart<S> {
         let c = &t.colors;
         let palette = [c.accent, c.success, c.warning, c.danger];
         let (w, h) = (self.width, self.height);
-        let pad = 10.0f32;
-        let inner_w = (w - pad * 2.0).max(1.0);
-        let inner_h = (h - pad * 2.0).max(1.0);
+        let pad_x = 18.0f32;
+        let pad_y = 10.0f32;
+        let inner_w = (w - pad_x * 2.0).max(1.0);
+        let inner_h = (h - pad_y * 2.0).max(1.0);
         let view = Rect::new(0.0, 0.0, w, h);
 
         let mut min_v = f64::INFINITY;
@@ -554,7 +555,7 @@ impl<S: 'static> LineChart<S> {
 
         let mut plot = el().size(w, h).shrink(0.0);
         for i in 0..4 {
-            let y = pad + (i as f32 / 3.0) * inner_h;
+            let y = pad_y + (i as f32 / 3.0) * inner_h;
             plot = plot.child(
                 el().absolute()
                     .left(0.0)
@@ -602,9 +603,9 @@ impl<S: 'static> LineChart<S> {
                 .iter()
                 .enumerate()
                 .map(|(i, &v)| {
-                    let x = pad + (i as f32 / (n - 1) as f32) * inner_w;
+                    let x = pad_x + (i as f32 / (n - 1) as f32) * inner_w;
                     let norm = ((v - plot_min) / (plot_max - plot_min)).clamp(0.0, 1.0) as f32;
-                    let y = pad + (1.0 - norm) * inner_h;
+                    let y = pad_y + (1.0 - norm) * inner_h;
                     Point::new(x, y)
                 })
                 .collect();
@@ -621,7 +622,7 @@ impl<S: 'static> LineChart<S> {
             };
 
             if ser.area {
-                let area = smooth_rounded_area(&curve_pts, pad + inner_h, corner_px);
+                let area = smooth_rounded_area(&curve_pts, pad_y + inner_h, corner_px);
                 plot = plot.child(
                     path(area)
                         .view_box(view)
@@ -668,7 +669,7 @@ impl<S: 'static> LineChart<S> {
                 el().key(format!("{}:xhair", self.key))
                     .absolute()
                     .left(cx_x - 0.5)
-                    .top(pad)
+                    .top(pad_y)
                     .size(1.0, inner_h)
                     .fill(c.text_muted.with_alpha(0.65))
                     .animate(slip_spring()),
@@ -741,7 +742,7 @@ impl<S: 'static> LineChart<S> {
                     .child(
                         text(lbl.clone())
                             .family(Family::Mono)
-                            .font_size(10.5)
+                            .font_size(11.0)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     ),
@@ -761,21 +762,36 @@ impl<S: 'static> LineChart<S> {
             .child(plot);
 
         if !self.x_labels.is_empty() {
-            let mut x_row = row().w(w).pad_xy(pad, 0.0);
+            let count = self.x_labels.len();
+            let slot_w = (pad_x * 2.0).max(36.0);
+            let mut x_row = el().w(w).h(16.0).shrink(0.0);
             for (i, lbl) in self.x_labels.into_iter().enumerate() {
                 let is_act = active_idx == Some(i);
+                let x_center = if count <= 1 {
+                    w * 0.5
+                } else {
+                    pad_x + (i as f32 / (count - 1) as f32) * inner_w
+                };
                 x_row = x_row.child(
-                    row().grow(1.0).center().child(
-                        text(lbl)
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(if is_act {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(if is_act { c.text_strong } else { c.text_muted }),
-                    ),
+                    row()
+                        .absolute()
+                        .left((x_center - slot_w * 0.5).clamp(0.0, (w - slot_w).max(0.0)))
+                        .top(0.0)
+                        .w(slot_w)
+                        .h(16.0)
+                        .center()
+                        .child(
+                            text(lbl)
+                                .family(Family::Mono)
+                                .font_size(t.text.xs.size)
+                                .weight(if is_act {
+                                    t.text.weight.semibold
+                                } else {
+                                    t.text.weight.regular
+                                })
+                                .color(if is_act { c.text_strong } else { c.text_muted })
+                                .wrap(false),
+                        ),
                 );
             }
             root = root.child(x_row);

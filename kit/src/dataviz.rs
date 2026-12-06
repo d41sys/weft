@@ -149,23 +149,25 @@ impl<S: 'static> RadarChart<S> {
         let dark = t.scheme.is_dark();
         let n = self.axes.len().max(3);
         let sz = self.size;
-        let center = sz * 0.5;
-        let radius = (sz * 0.5 - 32.0).max(36.0);
-        let view = Rect::new(0.0, 0.0, sz, sz);
+        let canvas_w = sz + 64.0;
+        let cx_c = canvas_w * 0.5;
+        let cy_c = sz * 0.5;
+        let radius = (sz * 0.5 - 36.0).max(36.0);
+        let view = Rect::new(0.0, 0.0, canvas_w, sz);
         let active = self.active_axis.filter(|&i| i < self.axes.len());
 
-        let mut canvas = el().size(sz, sz).shrink(0.0);
+        let mut canvas = el().size(canvas_w, sz).shrink(0.0);
 
         // Concentric polygonal web rings (4 levels)
         for ring in 1..=4 {
             let ratio = ring as f32 / 4.0;
             let ratios = vec![ratio; n];
-            let pts = radar_polygon(center, center, radius, &ratios);
+            let pts = radar_polygon(cx_c, cy_c, radius, &ratios);
             canvas = canvas.child(
                 path(closed_polygon_path(&pts))
                     .view_box(view)
                     .path_stroke(c.line.with_alpha(if ring == 4 { 0.9 } else { 0.55 }), 1.0)
-                    .size(sz, sz)
+                    .size(canvas_w, sz)
                     .absolute()
                     .left(0.0)
                     .top(0.0),
@@ -176,18 +178,16 @@ impl<S: 'static> RadarChart<S> {
         let mut spokes = Path::new();
         for i in 0..n {
             let angle = -FRAC_PI_2 + (i as f32 / n as f32) * TAU;
-            spokes
-                .move_to(Point::new(center, center))
-                .line_to(Point::new(
-                    center + radius * angle.cos(),
-                    center + radius * angle.sin(),
-                ));
+            spokes.move_to(Point::new(cx_c, cy_c)).line_to(Point::new(
+                cx_c + radius * angle.cos(),
+                cy_c + radius * angle.sin(),
+            ));
         }
         canvas = canvas.child(
             path(spokes)
                 .view_box(view)
                 .path_stroke(c.line.with_alpha(0.5), 1.0)
-                .size(sz, sz)
+                .size(canvas_w, sz)
                 .absolute()
                 .left(0.0)
                 .top(0.0),
@@ -203,14 +203,14 @@ impl<S: 'static> RadarChart<S> {
                     (v / self.max_value).clamp(0.0, 1.0) as f32
                 })
                 .collect();
-            let pts = radar_polygon(center, center, radius, &ratios);
+            let pts = radar_polygon(cx_c, cy_c, radius, &ratios);
             let poly = closed_polygon_path(&pts);
             canvas = canvas
                 .child(
                     path(poly.clone())
                         .view_box(view)
                         .path_fill(colr.with_alpha(if dark { 0.20 } else { 0.14 }))
-                        .size(sz, sz)
+                        .size(canvas_w, sz)
                         .absolute()
                         .left(0.0)
                         .top(0.0),
@@ -220,7 +220,7 @@ impl<S: 'static> RadarChart<S> {
                         .view_box(view)
                         .path_stroke(colr, 1.75)
                         .stroke_join(Join::Round)
-                        .size(sz, sz)
+                        .size(canvas_w, sz)
                         .absolute()
                         .left(0.0)
                         .top(0.0),
@@ -266,21 +266,33 @@ impl<S: 'static> RadarChart<S> {
             legend = legend.child(leg_item);
         }
 
-        // Interactive axis labels positioned cleanly around the perimeter
+        // Interactive axis labels positioned with generous radial clearance around vertices
         for (i, ax) in self.axes.iter().enumerate() {
             let angle = -FRAC_PI_2 + (i as f32 / n as f32) * TAU;
-            let lr = radius + 17.0;
-            let lx = center + lr * angle.cos();
-            let ly = center + lr * angle.sin();
+            let cos_a = angle.cos();
+            let sin_a = angle.sin();
+            let vx = cx_c + radius * cos_a;
+            let vy = cy_c + radius * sin_a;
+            let lbl_w = 60.0;
+            let (left, top, justify) = if cos_a.abs() < 0.15 {
+                let ly = cy_c + (radius + 20.0) * sin_a;
+                (vx - lbl_w * 0.5, ly - 9.0, Justify::Center)
+            } else if cos_a < 0.0 {
+                (vx - 12.0 - lbl_w, vy - 9.0, Justify::End)
+            } else {
+                (vx + 12.0, vy - 9.0, Justify::Start)
+            };
             let is_hi = active == Some(i);
             let mut lbl = row()
                 .key(format!("{}:ax{i}", self.key))
                 .absolute()
-                .left(lx - 26.0)
-                .top(ly - 9.0)
-                .w(52.0)
+                .left(left)
+                .top(top)
+                .w(lbl_w)
                 .h(18.0)
-                .center()
+                .align(Align::Center)
+                .justify(justify)
+                .pad_xy(4.0, 0.0)
                 .radius(4.0)
                 .fill(if is_hi {
                     selected_fill(t)
@@ -291,7 +303,7 @@ impl<S: 'static> RadarChart<S> {
                 .animate(quick(t))
                 .child(
                     text(ax.clone())
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(if is_hi {
                             t.text.weight.semibold
                         } else {
@@ -689,13 +701,13 @@ impl<S: 'static> CandlestickChart<S> {
                         el().w(10.0)
                             .h(vh)
                             .radius(1.5)
-                            .fill(colr.with_alpha(if is_hi { 0.65 } else { 0.30 })),
+                            .fill(colr.with_alpha(if is_hi { 0.88 } else { 0.55 })),
                     ),
             );
             x_row = x_row.child(
                 row().grow(1.0).center().child(
                     text(cd.label.clone())
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .color(if is_hi { c.text_strong } else { c.text_muted })
                         .wrap(false),
                 ),
@@ -912,7 +924,7 @@ impl<S: 'static> StackedBarChart<S> {
                 .child(
                     text(format!("{tot:.0}"))
                         .family(Family::Mono)
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(if is_hi {
                             t.text.weight.semibold
                         } else {
@@ -936,7 +948,7 @@ impl<S: 'static> StackedBarChart<S> {
             x_labels = x_labels.child(
                 row().grow(1.0).center().child(
                     text(bar.label.clone())
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(if is_hi {
                             t.text.weight.semibold
                         } else {
@@ -1081,7 +1093,7 @@ impl<S: 'static> CalendarSchedule<S> {
             dow = dow.child(
                 row().grow(1.0).center().child(
                     text(lbl)
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(t.text.weight.medium)
                         .color(c.text_muted),
                 ),
@@ -1209,7 +1221,7 @@ impl<S: 'static> CalendarSchedule<S> {
                                 .shrink(0.0)
                                 .text_align(TextAlign::End)
                                 .family(Family::Mono)
-                                .font_size(10.5)
+                                .font_size(11.0)
                                 .color(tone_ink(t, ev.tone)),
                         ),
                 );

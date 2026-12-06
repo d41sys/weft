@@ -189,16 +189,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
             .gap(t.spacing.s3)
             .child(statuses)
             .child(snippet_single)
-            .child(snippet_multi)
-            .child(readout(
-                t,
-                "pat-note",
-                if s.pat_note.is_empty() {
-                    "Click a snippet, chip, or confirmation trigger".into()
-                } else {
-                    s.pat_note.clone()
-                },
-            )),
+            .child(snippet_multi),
     );
 
     // 3. ActionBar & Popconfirm (Chakra v3 + Ant Design 5)
@@ -440,4 +431,13 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(transfer_panel.grow(1.22))
                 .child(result_panel.grow(0.88)),
         )
+        .child(readout(
+            t,
+            "pat-note",
+            if s.pat_note.is_empty() {
+                "Click a snippet, chip, or confirmation trigger".into()
+            } else {
+                s.pat_note.clone()
+            },
+        ))
 }

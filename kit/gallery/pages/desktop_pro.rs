@@ -45,9 +45,9 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
         WorkspaceSwitcher::new(
             "dp-ws",
             [
-                WorkspaceOption::new("weft", "Weft Studio", "PRO", "14 members", Tone::Accent),
-                WorkspaceOption::new("core", "Core Systems", "TEAM", "6 members", Tone::Success),
-                WorkspaceOption::new("lab", "Metal Lab", "FREE", "2 members", Tone::Warning),
+                WorkspaceOption::new("weft", "Weft Studio", "Pro", "14 members", Tone::Accent),
+                WorkspaceOption::new("core", "Core Systems", "Team", "6 members", Tone::Success),
+                WorkspaceOption::new("lab", "Metal Lab", "Free", "2 members", Tone::Warning),
             ],
             &s.dp_ws_active,
             s.dp_ws_open,

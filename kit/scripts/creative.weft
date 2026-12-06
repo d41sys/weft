@@ -23,7 +23,7 @@ expect cre-note text = "Gradient angle 150°"
 # Undo one stroke on SignaturePad
 press cre-sig:undo
 settle
-expect cre-note text = "Signature: 1 strokes"
+expect cre-note text = "Signature: 1 stroke"
 
 # Dark mode snapshot
 dark on

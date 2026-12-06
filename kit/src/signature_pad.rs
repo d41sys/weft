@@ -165,7 +165,7 @@ impl<S: 'static> SignaturePad<S> {
             )
             .child(
                 text("Sign above line")
-                    .font_size(10.0)
+                    .font_size(11.0)
                     .color(c.text_faint)
                     .absolute()
                     .left(16.0)
@@ -258,10 +258,18 @@ impl<S: 'static> SignaturePad<S> {
             .align(Align::Center)
             .gap(6.0)
             .child(
-                text(format!("{} strokes", m.strokes.len()))
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted)
-                    .grow(1.0),
+                text(format!(
+                    "{} {}",
+                    m.strokes.len(),
+                    if m.strokes.len() == 1 {
+                        "stroke"
+                    } else {
+                        "strokes"
+                    }
+                ))
+                .font_size(t.text.xs.size)
+                .color(c.text_muted)
+                .grow(1.0),
             )
             .child(pressable(t, undo_btn, empty))
             .child(pressable(t, clear_btn, empty));

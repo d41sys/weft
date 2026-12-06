@@ -548,8 +548,8 @@ pub fn data(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(outline_tree(s, cx))
                 .child(file_tree(s, cx)),
         )
-        .child(readout(t, "tree-note", s.data.tree_note.clone()))
-        .child(diff(s, cx));
+        .child(diff(s, cx))
+        .child(readout(t, "tree-note", s.data.tree_note.clone()));
     if s.data.has_loads() {
         // The branches asked for arrive after a moment, as they would from a disk or a server.
         page = page.child(

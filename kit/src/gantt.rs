@@ -149,7 +149,7 @@ impl<S: 'static> GanttChart<S> {
                     .child(
                         text(b.clone())
                             .family(Family::Mono)
-                            .font_size(10.5)
+                            .font_size(11.0)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted)
                             .margin_xy(6.0, 0.0),
@@ -225,6 +225,22 @@ impl<S: 'static> GanttChart<S> {
                 .align(Align::Center)
                 .child(vgrid);
 
+            if let Some(today) = self.today_at {
+                let tf = (today / total).clamp(0.0, 1.0);
+                track = track.child(
+                    row()
+                        .absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .a11y_hidden(true)
+                        .child(el().w(0.0).grow(tf))
+                        .child(el().w(1.5).h_full().fill(c.danger.with_alpha(0.75)))
+                        .child(el().w(0.0).grow((1.0 - tf).max(0.0))),
+                );
+            }
+
             if task.milestone {
                 let mf = (task.start / total).clamp(0.02, 0.96);
                 track = track
@@ -242,6 +258,22 @@ impl<S: 'static> GanttChart<S> {
                 let w_frac = ((task.end - task.start) / total).clamp(0.04, 1.0 - s_frac);
                 let t_frac = (1.0 - s_frac - w_frac).max(0.0);
                 let pct_txt = format!("{:.0}%", task.progress * 100.0);
+                let lin = |ch: f32| {
+                    if ch <= 0.04045 {
+                        ch / 12.92
+                    } else {
+                        ((ch + 0.055) / 1.055).powf(2.4)
+                    }
+                };
+                let bar_lum =
+                    0.2126 * lin(bar_col.r) + 0.7152 * lin(bar_col.g) + 0.0722 * lin(bar_col.b);
+                let on_bar = if task.tone == Tone::Accent {
+                    c.on_accent
+                } else if bar_lum > 0.22 {
+                    Color::rgba8(9, 9, 11, 255)
+                } else {
+                    Color::WHITE
+                };
                 let bar = row()
                     .w(0.0)
                     .grow(w_frac)
@@ -268,14 +300,10 @@ impl<S: 'static> GanttChart<S> {
                             .child(
                                 text(pct_txt)
                                     .family(Family::Mono)
-                                    .font_size(9.5)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.semibold)
                                     .color(if task.progress >= 0.35 {
-                                        if task.tone == Tone::Accent {
-                                            c.on_accent
-                                        } else {
-                                            Color::WHITE
-                                        }
+                                        on_bar
                                     } else {
                                         c.text_strong
                                     }),
@@ -287,22 +315,6 @@ impl<S: 'static> GanttChart<S> {
                     .child(el().w(0.0).grow(t_frac));
             }
 
-            if let Some(today) = self.today_at {
-                let tf = (today / total).clamp(0.0, 1.0);
-                track = track.child(
-                    row()
-                        .absolute()
-                        .left(0.0)
-                        .right(0.0)
-                        .top(0.0)
-                        .bottom(0.0)
-                        .a11y_hidden(true)
-                        .child(el().w(0.0).grow(tf))
-                        .child(el().w(1.5).h_full().fill(c.danger.with_alpha(0.75)))
-                        .child(el().w(0.0).grow((1.0 - tf).max(0.0))),
-                );
-            }
-
             let mut label_col = col().w(self.label_width).shrink(0.0).gap(1.0).child(
                 text(task.name.clone())
                     .font_size(t.text.xs.size)
@@ -312,7 +324,7 @@ impl<S: 'static> GanttChart<S> {
             );
             if let Some(owner) = task.owner {
                 label_col =
-                    label_col.child(text(owner).font_size(10.0).color(c.text_faint).wrap(false));
+                    label_col.child(text(owner).font_size(11.0).color(c.text_faint).wrap(false));
             }
 
             let mut r = row()

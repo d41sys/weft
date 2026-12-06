@@ -127,7 +127,7 @@ impl<S: 'static> Diff<S> {
             .len();
         let gutter_w = (digits as f32 * size * CHAR_W + 16.0).ceil();
         let cols = self.data.max_cols;
-        let code_w = (cols as f32 * size * CHAR_W + 16.0).ceil();
+        let code_w = (cols as f32 * size * CHAR_W + 22.0).ceil();
         let half_w = gutter_w + MARK_W + code_w;
         let shared = Rc::new(View {
             key: self.key.as_str().to_string(),
@@ -206,6 +206,27 @@ fn tint_color(t: &Theme, tint: Tint, strength: f32) -> Option<Color> {
     }
 }
 
+/// Pre-blends a changed-word highlight as an opaque color over the tinted row surface so adjacent
+/// syntax-highlighted spans share a seamless highlight band with zero double-alpha seams.
+fn opaque_word_mark(t: &Theme, tint: Tint) -> Option<Color> {
+    let accent = match tint {
+        Tint::None => return None,
+        Tint::Added => t.code.added,
+        Tint::Removed => t.code.removed,
+    };
+    let base = t.colors.raised;
+    let mix = |a: Color, b: Color, k: f32| {
+        Color::new(
+            a.r + (b.r - a.r) * k,
+            a.g + (b.g - a.g) * k,
+            a.b + (b.b - a.b) * k,
+            1.0,
+        )
+    };
+    let row_bg = mix(base, accent, 0.13);
+    Some(mix(row_bg, accent, 0.34))
+}
+
 /// The pieces of a line, each in one colour and either changed or not: the cuts are where the
 /// tokens of the code and the changed words begin and end.
 fn segments(
@@ -270,7 +291,7 @@ impl<S: 'static> View<S> {
             Side::New => (&self.data.new_tokens[line], &self.data.new_words[line]),
         };
         let content = self.text_of(side, line);
-        let mark = tint_color(t, tint, 0.34);
+        let mark = opaque_word_mark(t, tint);
         let mut spans: Vec<Span> = segments(content, tokens, words)
             .into_iter()
             .map(|(r, kind, changed)| {
@@ -292,9 +313,13 @@ impl<S: 'static> View<S> {
             .wrap(wrap);
         if wrap {
             // A line that does not fit its column goes on under itself.
-            code.w(0.0).grow(1.0).min_w(0.0).pad_xy(0.0, 1.0)
+            code.w(0.0)
+                .grow(1.0)
+                .min_w(0.0)
+                .pad_xy(0.0, 1.0)
+                .pad_start(6.0)
         } else {
-            code.shrink(0.0).pad_xy(0.0, 1.0)
+            code.shrink(0.0).pad_xy(0.0, 1.0).pad_start(6.0)
         }
     }
 
@@ -347,7 +372,7 @@ impl<S: 'static> View<S> {
             Tint::Removed => "-",
             Tint::None => "",
         };
-        let mut cell = row()
+        let cell = row()
             .w(MARK_W)
             .min_h(self.row_h)
             .shrink(0.0)
@@ -355,9 +380,6 @@ impl<S: 'static> View<S> {
             .align(Align::Start)
             .pad_xy(0.0, 1.0)
             .unselectable();
-        if let Some(bg) = tint_color(t, tint, 0.13) {
-            cell = cell.fill(bg);
-        }
         cell.child(
             rich([span(glyph).mono().color(match tint {
                 Tint::Added => t.code.added,
@@ -569,10 +591,10 @@ impl<S: 'static> View<S> {
         match (self.mode, comment.side) {
             (DiffMode::Unified, _) => line
                 .min_w(self.fold_w())
-                .child(under(card, self.gutter_w * 2.0 + MARK_W)),
+                .child(under(card, self.gutter_w * 2.0 + MARK_W + 6.0)),
             (DiffMode::Split, side) => {
                 let blank = || row().w(0.0).grow(1.0).min_w(0.0);
-                let indent = self.gutter_w + MARK_W;
+                let indent = self.gutter_w + MARK_W + 6.0;
                 let divider = el().w(1.0).shrink(0.0).fill(c.line);
                 if side == Side::Old {
                     line.child(under(card, indent))

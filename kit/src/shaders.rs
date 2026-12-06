@@ -879,7 +879,7 @@ impl<S: 'static> ShaderSwatch<S> {
                     )
                     .child(
                         text(cat.label())
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .color(tone_ink(t, cat.tone())),
                     ),
             );
@@ -1009,7 +1009,7 @@ impl<S: 'static> ShaderStudio<S> {
                     .fill(Color::WHITE.with_alpha(0.12))
                     .child(
                         text(format!("{} · Metal 120 Hz", cat.label()))
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .weight(t.text.weight.semibold)
                             .color(Color::WHITE),
                     ),
@@ -1172,7 +1172,7 @@ impl<S: 'static> ShaderStudio<S> {
                 .animate(quick(t))
                 .child(
                     text(lbl)
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {

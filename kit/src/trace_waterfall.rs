@@ -133,7 +133,7 @@ impl<S: 'static> TraceWaterfall<S> {
                     .child(
                         text(format!("{ms:.1}ms"))
                             .family(Family::Mono)
-                            .font_size(10.0)
+                            .font_size(11.0)
                             .color(c.text_muted)
                             .margin_xy(4.0, 0.0),
                     ),
@@ -162,7 +162,7 @@ impl<S: 'static> TraceWaterfall<S> {
                     .shrink(0.0)
                     .text_align(weft::TextAlign::End)
                     .family(Family::Mono)
-                    .font_size(10.0)
+                    .font_size(11.0)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
@@ -205,7 +205,7 @@ impl<S: 'static> TraceWaterfall<S> {
             if let Some(svc) = &sp.service {
                 name_cell = name_cell.child(
                     text(svc.clone())
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .color(c.text_muted)
                         .wrap(false),
                 );

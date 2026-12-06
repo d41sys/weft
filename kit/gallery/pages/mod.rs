@@ -122,12 +122,17 @@ pub fn input(cx: &Cx, key: &str, field: El<Kit>) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
     let focused = cx.is_focused(key);
+    let rest_border = if t.scheme.is_dark() {
+        c.text_faint
+    } else {
+        c.line_strong
+    };
     field
         .h(36.0)
         .pad_xy(t.spacing.s3, 0.0)
         .fill(c.raised)
-        .border(1.0, if focused { c.accent } else { c.line })
-        .hover_border(if focused { c.accent } else { c.line_strong })
+        .border(1.0, if focused { c.accent } else { rest_border })
+        .hover_border(if focused { c.accent } else { c.text_muted })
         .focus_ring(Color::TRANSPARENT)
         .radius(t.radii.medium)
         .font_size((t.text.sm.size - 1.0).max(11.0))

@@ -136,12 +136,10 @@ impl<S: 'static> HeroSection<S> {
         let announcement = row()
             .h(24.0)
             .pad_xy(10.0, 0.0)
-            .gap(6.0)
             .center()
             .radius(t.radii.pill)
             .fill(tone_tint(t, Tone::Accent))
             .border(1.0, c.accent.with_alpha(0.32))
-            .child(el().size(6.0, 6.0).radius(3.0).fill(c.accent))
             .child(
                 text(self.badge)
                     .font_size(11.0)
@@ -155,7 +153,6 @@ impl<S: 'static> HeroSection<S> {
             .label(self.primary_cta.clone())
             .h(34.0)
             .pad_xy(16.0, 0.0)
-            .gap(6.0)
             .center()
             .radius(t.radii.medium)
             .fill(c.accent)
@@ -167,12 +164,6 @@ impl<S: 'static> HeroSection<S> {
                     .font_size(t.text.sm.size)
                     .weight(t.text.weight.semibold)
                     .color(c.on_accent),
-            )
-            .child(
-                icon(Builtin::ArrowRight)
-                    .size(13.0)
-                    .color(c.on_accent)
-                    .into(),
             );
         if let Some(cb) = self.on_primary {
             primary = primary.on_press_with(move |s, a| cb(s, a));
@@ -461,7 +452,7 @@ impl<S: 'static> AuthCard<S> {
             .child(el().grow(1.0).h(1.0).fill(c.line))
             .child(
                 text("or continue with email")
-                    .font_size(10.5)
+                    .font_size(11.0)
                     .color(c.text_faint),
             )
             .child(el().grow(1.0).h(1.0).fill(c.line));
@@ -705,7 +696,7 @@ impl<S: 'static> DashboardBlock<S> {
                 .child(
                     text(*lbl)
                         .family(Family::Mono)
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -778,7 +769,7 @@ impl<S: 'static> DashboardBlock<S> {
                                     .child(
                                         text(k.delta)
                                             .family(Family::Mono)
-                                            .font_size(10.0)
+                                            .font_size(11.0)
                                             .weight(t.text.weight.semibold)
                                             .color(tone_ink(t, k.tone)),
                                     ),
@@ -1144,10 +1135,10 @@ impl<S: 'static> AiWorkspaceBlock<S> {
         }
 
         let mut threads = col().w(156.0).shrink(0.0).gap(3.0).child(
-            text("THREADS")
-                .font_size(9.5)
+            text("Threads")
+                .font_size(11.0)
                 .weight(t.text.weight.semibold)
-                .color(c.text_faint)
+                .color(c.text_muted)
                 .pad_xy(6.0, 2.0),
         );
         for (i, (title, meta)) in [
@@ -1186,7 +1177,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                         })
                         .color(c.text_strong),
                 )
-                .child(text(*meta).font_size(10.0).color(c.text_faint));
+                .child(text(*meta).font_size(11.0).color(c.text_faint));
             if let Some(ref cb) = self.on_thread {
                 let f = Rc::clone(cb);
                 row_el = row_el.on_press_with(move |s, a| f(s, a, i));
@@ -1215,7 +1206,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
         )
         .latency("2.39 ms")
         .args("crate = \"weft-kit\", target = \"metal\"")
-        .result("120.0 FPS · 2.39 ms p99 · 0 drops")
+        .result("120.0 FPS, 2.39 ms p99, 0 drops")
         .build(cx);
 
         let input_key = Key::from(format!("{}:draft", self.key));
@@ -1297,7 +1288,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                             )
                             .child(
                                 text("Gemini 2.5 Pro")
-                                    .font_size(10.0)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, Tone::Accent)),
                             ),
@@ -1470,7 +1461,7 @@ impl<S: 'static> OnboardingBlock<S> {
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
-                .child(text(r.detail).font_size(10.5).color(c.text_muted));
+                .child(text(r.detail).font_size(11.0).color(c.text_muted));
             if let Some(ref cb) = self.on_role {
                 let f = Rc::clone(cb);
                 let id = r.id;
@@ -1539,7 +1530,7 @@ impl<S: 'static> OnboardingBlock<S> {
                     .child(
                         text("Step 2 of 2")
                             .family(Family::Mono)
-                            .font_size(10.5)
+                            .font_size(11.0)
                             .color(c.text_faint),
                     ),
             )

@@ -85,7 +85,7 @@ impl<S: 'static> CompareSlider<S> {
                 .border(1.0, c.line)
                 .child(
                     text(words)
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )

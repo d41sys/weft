@@ -236,7 +236,7 @@ impl<S: 'static> ColorInput<S> {
             .animate(quick(t))
             .child(
                 text(self.model.format.tag())
-                    .font_size(10.5)
+                    .font_size(11.0)
                     .family(Family::Mono)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted),

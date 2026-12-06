@@ -324,7 +324,7 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
             DescriptionRow::new("Safety", "zero unsafe").badge(Tone::Success),
             DescriptionRow::new("Release crates", "151 (0 patches)").mono(true),
             DescriptionRow::new("Renderer", "Apple Silicon Metal · 120 Hz"),
-            DescriptionRow::new("Design tokens", "Zinc · Penta · Classic"),
+            DescriptionRow::new("Design tokens", "Zinc, Penta, Classic"),
         ])
         .key("ws-desc")
         .build(cx),

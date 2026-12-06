@@ -318,40 +318,27 @@ pub fn rune(s: &Kit, cx: &Cx) -> El<Kit> {
                     ),
             )
             .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(10.0)
-                    .child(
-                        Tooltip::new(
-                            "rune-rich-tip",
-                            row()
-                                .pad_xy(10.0, 6.0)
-                                .radius(t.radii.small)
-                                .fill(c.sunken)
-                                .border(1.0, c.line)
-                                .child(
-                                    text("Hover for rich tooltip")
-                                        .font_size(t.text.xs.size)
-                                        .weight(t.text.weight.medium)
-                                        .color(c.text_strong),
-                                ),
-                            "Command Palette",
-                        )
-                        .description("Jump to any file, symbol, or workspace action instantly.")
-                        .shortcut(["⌘", "K"])
-                        .bind(&s.rune_tip, |k: &mut Kit| &mut k.rune_tip)
-                        .build(cx),
+                row().w_full().align(Align::Center).gap(10.0).child(
+                    Tooltip::new(
+                        "rune-rich-tip",
+                        row()
+                            .pad_xy(10.0, 6.0)
+                            .radius(t.radii.small)
+                            .fill(c.sunken)
+                            .border(1.0, c.line)
+                            .child(
+                                text("Hover for rich tooltip")
+                                    .font_size(t.text.xs.size)
+                                    .weight(t.text.weight.medium)
+                                    .color(c.text_strong),
+                            ),
+                        "Command Palette",
                     )
-                    .child(readout(
-                        t,
-                        "rune-ctx-note",
-                        if s.rune_ctx_note.is_empty() {
-                            "No action yet".to_string()
-                        } else {
-                            s.rune_ctx_note.clone()
-                        },
-                    )),
+                    .description("Jump to any file, symbol, or workspace action instantly.")
+                    .shortcut(["⌘", "K"])
+                    .bind(&s.rune_tip, |k: &mut Kit| &mut k.rune_tip)
+                    .build(cx),
+                ),
             )
             .child(
                 ContextMenu::new("rune-ctx", ctx_surface)
@@ -534,7 +521,7 @@ pub fn rune(s: &Kit, cx: &Cx) -> El<Kit> {
             )
             .child(
                 text(name)
-                    .font_size(10.5)
+                    .font_size(11.0)
                     .family(Family::Mono)
                     .color(c.text_muted)
                     .max_lines(1),
@@ -669,6 +656,15 @@ pub fn rune(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(tags_and_timeline),
         )
         .child(catalog)
+        .child(readout(
+            t,
+            "rune-ctx-note",
+            if s.rune_ctx_note.is_empty() {
+                "No action yet".to_string()
+            } else {
+                s.rune_ctx_note.clone()
+            },
+        ))
 }
 
 fn radar_pill(cx: &Cx, label: &str, tone: Tone, active: bool) -> El<Kit> {

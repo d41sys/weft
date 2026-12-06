@@ -522,8 +522,8 @@ impl<S: 'static> CardFolder<S> {
                 .absolute()
                 .left(left)
                 .top(top)
-                .size(56.0, 44.0)
-                .pad(6.0)
+                .size(58.0, 44.0)
+                .pad_xy(6.0, 5.0)
                 .gap(3.0)
                 .fill(c.raised)
                 .border(1.0, c.line_strong)
@@ -533,9 +533,10 @@ impl<S: 'static> CardFolder<S> {
                 .child(
                     text(lbl)
                         .family(Family::Mono)
-                        .font_size(8.5)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
+                        .color(c.text_strong)
+                        .wrap(false),
                 )
                 .child(el().w(30.0).h(3.0).radius(1.5).fill(c.line_strong))
                 .child(el().w(20.0).h(3.0).radius(1.5).fill(c.line))
@@ -543,15 +544,15 @@ impl<S: 'static> CardFolder<S> {
 
         let (c1, c2, c3) = if self.open {
             (
-                mini_card(18.0, 12.0, -14.0, "ui.rs"),
-                mini_card(54.0, 6.0, 0.0, "kit.rs"),
-                mini_card(90.0, 12.0, 14.0, "gpu.rs"),
+                mini_card(8.0, 12.0, -10.0, "ui.rs"),
+                mini_card(71.0, 4.0, 0.0, "kit.rs"),
+                mini_card(134.0, 12.0, 10.0, "gpu.rs"),
             )
         } else {
             (
-                mini_card(34.0, 32.0, -4.0, "ui.rs"),
-                mini_card(54.0, 29.0, 0.0, "kit.rs"),
-                mini_card(74.0, 32.0, 4.0, "gpu.rs"),
+                mini_card(10.0, 29.0, -3.0, "ui.rs"),
+                mini_card(71.0, 24.0, 0.0, "kit.rs"),
+                mini_card(132.0, 29.0, 3.0, "gpu.rs"),
             )
         };
 
@@ -560,14 +561,14 @@ impl<S: 'static> CardFolder<S> {
             .role(Role::Button)
             .label(format!("{} folder", self.title))
             .expanded(self.open)
-            .size(164.0, 114.0)
+            .size(200.0, 118.0)
             .shrink(0.0)
             // Back folder tab
             .child(
                 el().absolute()
                     .left(12.0)
                     .top(26.0)
-                    .size(52.0, 18.0)
+                    .size(56.0, 18.0)
                     .radius_corners([6.0, 6.0, 0.0, 0.0])
                     .fill(tone_tint(t, self.tone))
                     .border(1.0, colr.with_alpha(0.45)),
@@ -577,7 +578,7 @@ impl<S: 'static> CardFolder<S> {
                 el().absolute()
                     .left(12.0)
                     .top(38.0)
-                    .size(140.0, 68.0)
+                    .size(176.0, 70.0)
                     .radius(10.0)
                     .fill(tone_tint(t, self.tone))
                     .border(1.0, colr.with_alpha(0.45)),
@@ -591,8 +592,8 @@ impl<S: 'static> CardFolder<S> {
                 col()
                     .absolute()
                     .left(12.0)
-                    .top(if self.open { 54.0 } else { 48.0 })
-                    .size(140.0, if self.open { 52.0 } else { 58.0 })
+                    .top(if self.open { 56.0 } else { 50.0 })
+                    .size(176.0, if self.open { 52.0 } else { 58.0 })
                     .pad(10.0)
                     .gap(2.0)
                     .fill(c.raised)
@@ -607,7 +608,7 @@ impl<S: 'static> CardFolder<S> {
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(text(self.count_label).font_size(10.0).color(c.text_muted)),
+                    .child(text(self.count_label).font_size(11.0).color(c.text_muted)),
             );
         if let Some(cb) = self.on_toggle {
             root = root.on_press_with(move |s, a| cb(s, a));
@@ -859,7 +860,11 @@ impl<S: 'static> HoldToConfirm<S> {
                     .child(
                         icon(if done { Builtin::Check } else { Builtin::Trash })
                             .size(13.0)
-                            .color(c.danger)
+                            .color(if self.progress > 0.01 {
+                                tone_ink(t, Tone::Danger)
+                            } else {
+                                c.text_strong
+                            })
                             .into(),
                     )
                     .child(
@@ -968,7 +973,7 @@ impl RankingChart {
                             .child(
                                 text(format!("#{}", i + 1))
                                     .family(Family::Mono)
-                                    .font_size(10.0)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.bold)
                                     .color(tone_ink(t, rank_tone)),
                             ),
@@ -982,7 +987,7 @@ impl RankingChart {
                             .fill(tone_tint(t, entry.tone))
                             .child(
                                 text(derive_initials(&entry.name))
-                                    .font_size(9.5)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.bold)
                                     .color(tone_ink(t, entry.tone)),
                             ),

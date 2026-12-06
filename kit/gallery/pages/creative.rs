@@ -71,43 +71,31 @@ pub fn creative(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let angle_panel = panel(
         "AngleSlider (Directional Dial)",
-        "Circular 0°–359° compass dial with pointer drag and Shift 15° snapping.",
-        col()
-            .w_full()
-            .gap(t.spacing.s4)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(t.spacing.s5)
-                    .child(
-                        AngleSlider::new("cre-angle", "Gradient", s.cre_angle)
-                            .size(92.0)
-                            .on_change(|k: &mut Kit, _, deg| {
-                                k.cre_angle = deg;
-                                k.cre_note = format!("Gradient angle {:.0}°", deg);
-                            })
-                            .build(cx),
-                    )
-                    .child(
-                        AngleSlider::new("cre-light", "Key light", s.cre_light_angle)
-                            .size(92.0)
-                            .on_change(|k: &mut Kit, _, deg| {
-                                k.cre_light_angle = deg;
-                                k.cre_note = format!("Key light {:.0}°", deg);
-                            })
-                            .build(cx),
-                    ),
-            )
-            .child(readout(
-                t,
-                "cre-note",
-                if s.cre_note.is_empty() {
-                    "Drag curve handles, gradient stops, angle dials, or draw in the pad".into()
-                } else {
-                    s.cre_note.clone()
-                },
-            )),
+        "Circular 0° to 359° compass dial with pointer drag and Shift 15° snapping.",
+        col().w_full().gap(t.spacing.s4).child(
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s5)
+                .child(
+                    AngleSlider::new("cre-angle", "Gradient", s.cre_angle)
+                        .size(92.0)
+                        .on_change(|k: &mut Kit, _, deg| {
+                            k.cre_angle = deg;
+                            k.cre_note = format!("Gradient angle {:.0}°", deg);
+                        })
+                        .build(cx),
+                )
+                .child(
+                    AngleSlider::new("cre-light", "Key light", s.cre_light_angle)
+                        .size(92.0)
+                        .on_change(|k: &mut Kit, _, deg| {
+                            k.cre_light_angle = deg;
+                            k.cre_note = format!("Key light {:.0}°", deg);
+                        })
+                        .build(cx),
+                ),
+        ),
     );
 
     let sig_panel = panel(
@@ -118,7 +106,9 @@ pub fn creative(s: &Kit, cx: &Cx) -> El<Kit> {
         })
         .size(356.0, 152.0)
         .on_change(|k: &mut Kit, _| {
-            k.cre_note = format!("Signature: {} strokes", k.cre_sig.strokes().len());
+            let n = k.cre_sig.strokes().len();
+            let unit = if n == 1 { "stroke" } else { "strokes" };
+            k.cre_note = format!("Signature: {n} {unit}");
         })
         .build(cx),
     );
@@ -145,4 +135,13 @@ pub fn creative(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(sig_panel)
                 .child(angle_panel),
         )
+        .child(readout(
+            t,
+            "cre-note",
+            if s.cre_note.is_empty() {
+                "Drag curve handles, gradient stops, angle dials, or draw in the pad".into()
+            } else {
+                s.cre_note.clone()
+            },
+        ))
 }

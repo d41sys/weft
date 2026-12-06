@@ -63,16 +63,16 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let (line_a, line_b) = match s.tpl_dash_range {
         0 => (
-            vec![62.0, 70.0, 68.0, 79.0, 86.0, 92.0],
-            vec![32.0, 35.0, 38.0, 41.0, 44.0, 49.0],
+            vec![62.0, 70.0, 68.0, 79.0, 86.0, 92.0, 96.0],
+            vec![32.0, 35.0, 38.0, 41.0, 44.0, 49.0, 52.0],
         ),
         1 => (
-            vec![48.0, 56.0, 64.0, 71.0, 82.0, 94.0],
-            vec![22.0, 29.0, 31.0, 36.0, 40.0, 46.0],
+            vec![48.0, 56.0, 64.0, 71.0, 82.0, 94.0, 98.0],
+            vec![22.0, 29.0, 31.0, 36.0, 40.0, 46.0, 51.0],
         ),
         _ => (
-            vec![35.0, 49.0, 58.0, 66.0, 77.0, 96.0],
-            vec![18.0, 24.0, 28.0, 33.0, 39.0, 45.0],
+            vec![35.0, 49.0, 58.0, 66.0, 77.0, 96.0, 99.0],
+            vec![18.0, 24.0, 28.0, 33.0, 39.0, 45.0, 50.0],
         ),
     };
 
@@ -92,7 +92,7 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
                     DashboardKpi::new("Active seats", "14,280", "+18.4%", Tone::Success),
                     DashboardKpi::new("Frame p99", "2.39 ms", "-11.2%", Tone::Success),
                     DashboardKpi::new("Builds / day", "4,912", "+6.1%", Tone::Accent),
-                    DashboardKpi::new("Crash rate", "0.01%", "SLO OK", Tone::Neutral),
+                    DashboardKpi::new("Crash rate", "0.01%", "Within SLO", Tone::Neutral),
                 ],
                 [
                     LineSeries::new("Requests (k)", line_a)
@@ -102,7 +102,7 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
                         .color(c.success)
                         .area(true),
                 ],
-                ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+                ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
                 [
                     DonutSlice::new("macOS Metal", 58.0, Tone::Accent),
                     DonutSlice::new("Linux Vulkan", 27.0, Tone::Success),

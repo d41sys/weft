@@ -78,6 +78,16 @@ pub(crate) fn input_font_size(t: &Theme) -> f32 {
     (t.text.sm.size - 1.0).max(11.0)
 }
 
+/// High-contrast resting border for interactive form controls (`Checkbox`, `Radio`, `Switch`,
+/// inputs) guaranteeing >= 3:1 edge contrast against `c.raised` in both dark and light schemes.
+pub(crate) fn control_border(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.text_faint
+    } else {
+        t.colors.line_strong
+    }
+}
+
 /// shadcn `animate-in fade-in-0 zoom-in-95 slide-in-from-top-2` for popovers and menus.
 pub(crate) fn popover_enter(t: &Theme) -> Transition {
     Transition::fade(snappy(t)).scale(0.95).offset(0.0, 4.0)

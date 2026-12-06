@@ -226,7 +226,7 @@ impl<S: 'static> DateRangePicker<S> {
                             format!("{}d", self.value.len_days())
                         })
                         .family(Family::Mono)
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
                         .color(c.text_muted),
                     ),
@@ -333,7 +333,7 @@ impl<S: 'static> DateRangePicker<S> {
                 } else if in_month {
                     c.text_strong
                 } else {
-                    c.text_faint
+                    c.text_muted
                 };
                 let r = t.radii.small;
                 let cell_radii = if is_anchor || is_single || !in_span {

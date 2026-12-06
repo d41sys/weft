@@ -266,10 +266,14 @@ impl AvatarGroup {
         let extra = self.entries.len().saturating_sub(visible);
 
         let mut stack = row().role(Role::Group).label("Team").align(Align::Center);
+        let ring_d = self.size + 4.0;
         for (i, (name, initials)) in self.entries.into_iter().take(visible).enumerate() {
             let mut ring = el()
-                .radius(self.size * 0.5 + 2.0)
-                .border(2.0, c.raised)
+                .size(ring_d, ring_d)
+                .shrink(0.0)
+                .radius(ring_d * 0.5)
+                .fill(c.raised)
+                .center()
                 .child(Avatar::new(name, initials).size(self.size).build(cx));
             if i > 0 {
                 ring = ring.margin_start(overlap);
@@ -278,18 +282,25 @@ impl AvatarGroup {
         }
         if extra > 0 {
             stack = stack.child(
-                el().size(self.size, self.size)
+                el().size(ring_d, ring_d)
                     .shrink(0.0)
                     .margin_start(overlap)
-                    .radius(self.size * 0.5)
-                    .fill(c.sunken)
-                    .border(2.0, c.raised)
+                    .radius(ring_d * 0.5)
+                    .fill(c.raised)
                     .center()
                     .child(
-                        text(format!("+{extra}"))
-                            .font_size((self.size * 0.34).max(10.0))
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_muted),
+                        el().size(self.size, self.size)
+                            .shrink(0.0)
+                            .radius(self.size * 0.5)
+                            .fill(c.sunken)
+                            .border(1.0, c.line)
+                            .center()
+                            .child(
+                                text(format!("+{extra}"))
+                                    .font_size((self.size * 0.34).max(11.0))
+                                    .weight(t.text.weight.semibold)
+                                    .color(c.text_muted),
+                            ),
                     ),
             );
         }
@@ -417,7 +428,7 @@ impl Steps {
                     }),
             );
             if let Some(cap) = step.caption {
-                label_col = label_col.child(text(cap).font_size(10.0).color(c.text_muted));
+                label_col = label_col.child(text(cap).font_size(11.0).color(c.text_muted));
             }
             bar = bar.child(
                 row()
@@ -610,6 +621,22 @@ impl<S: 'static> Rating<S> {
 
         for star in 1..=max {
             let lit = star <= val;
+            let star_glyph = star_path();
+            let star_view = Rect::new(0.0, 0.0, 24.0, 24.0);
+            let star_el = if lit {
+                path(star_glyph)
+                    .view_box(star_view)
+                    .size(16.0, 16.0)
+                    .path_fill(c.warning)
+                    .path_stroke(c.warning, 1.2)
+                    .stroke_join(Join::Round)
+            } else {
+                path(star_glyph)
+                    .view_box(star_view)
+                    .size(16.0, 16.0)
+                    .path_stroke(c.text_muted, 1.6)
+                    .stroke_join(Join::Round)
+            };
             let mut btn = row()
                 .key(format!("{}:s{star}", self.key))
                 .role(Role::Button)
@@ -621,11 +648,7 @@ impl<S: 'static> Rating<S> {
                 .pressed_fill(held(t))
                 .pressed_scale(0.90)
                 .animate(quick(t))
-                .child(
-                    text(if lit { "★" } else { "☆" })
-                        .font_size(16.0)
-                        .color(if lit { c.warning } else { c.text_faint }),
-                );
+                .child(star_el);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
                 btn = btn.on_press_with(move |s, a| cb(s, a, star));
@@ -648,4 +671,22 @@ impl<S: 'static> Rating<S> {
         }
         row_el
     }
+}
+
+/// Crisp 5-point GPU vector star path in a `24 × 24` viewBox (replaces Unicode `★`/`☆` glyphs).
+pub(crate) fn star_path() -> Path {
+    let mut p = Path::new();
+    let (cx, cy, r_out, r_in) = (12.0_f32, 12.2_f32, 9.6_f32, 4.1_f32);
+    for i in 0..10 {
+        let angle = -std::f32::consts::FRAC_PI_2 + (i as f32) * (std::f32::consts::PI / 5.0);
+        let r = if i % 2 == 0 { r_out } else { r_in };
+        let pt = Point::new(cx + r * angle.cos(), cy + r * angle.sin());
+        if i == 0 {
+            p.move_to(pt);
+        } else {
+            p.line_to(pt);
+        }
+    }
+    p.close();
+    p
 }

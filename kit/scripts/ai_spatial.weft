@@ -15,11 +15,11 @@ expect ai-note text = "Approved deploy_release"
 
 press ai-prompts:bench
 settle
-expect ai-note text = "Selected prompt `bench`"
+expect ai-note text = "Selected prompt bench"
 
 press ai-graph:node:mtl
 settle
-expect ai-note text = "Selected graph node `mtl`"
+expect ai-note text = "Selected graph node mtl"
 
 # Dark mode snapshot
 dark on

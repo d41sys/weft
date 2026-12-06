@@ -242,8 +242,8 @@ pub fn shell(s: &Kit, cx: &Cx) -> El<Kit> {
             t,
             "shell-readout",
             format!(
-                "Last: {} · {} · {}",
-                s.last,
+                "Last: {}, {}, {}",
+                if s.last.is_empty() { "none" } else { &s.last },
                 if s.bold { "bold" } else { "plain" },
                 s.open_row.as_deref().unwrap_or("none")
             ),

@@ -784,7 +784,7 @@ impl Kit {
             slide_idx: 0,
             rating: 4,
             rune_user: "weft-studio".into(),
-            rune_secret: "hunter2-metal".into(),
+            rune_secret: "weft-token-2026".into(),
             rune_secret_shown: false,
             rune_token_copied: false,
             rune_width: 1100.0,
@@ -858,7 +858,7 @@ impl Kit {
             sys_hotkey_query: String::new(),
             sys_term: TerminalModel::with_lines([
                 TerminalLine::command("weft bench --metal"),
-                TerminalLine::toned(Tone::Success, "120.0 FPS · 2.39 ms p99 · 0 frame drops"),
+                TerminalLine::toned(Tone::Success, "120.0 FPS, 2.39 ms p99, 0 frame drops"),
                 TerminalLine::output("Type `help`, `status`, `version`, or `clear`."),
             ]),
             sys_note: String::new(),
@@ -1338,7 +1338,10 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
         .align(Align::Center)
         .focusable()
         .focus_ring(c.focus_ring)
-        .on_press(move |s: &mut Kit| s.page = page)
+        .on_press_with(move |s: &mut Kit, a: &mut Act| {
+            s.page = page;
+            a.scroll_into_view(Key::from(format!("nav-{}", page.id())));
+        })
         .on_key_with(move |s: &mut Kit, a: &mut Act, ev: &KeyEvent| {
             if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                 return false;
@@ -1351,7 +1354,9 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
                 _ => return false,
             };
             s.page = to;
-            a.focus(Key::from(format!("nav-{}", to.id())));
+            let key = Key::from(format!("nav-{}", to.id()));
+            a.focus(key.clone());
+            a.scroll_into_view(key);
             true
         })
         .child(
@@ -1404,13 +1409,7 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                     .color(c.text_muted),
                 ),
         )
-        .child(
-            weft::el()
-                .w_full()
-                .h(1.0)
-                .fill(c.line)
-                .margin_xy(0.0, t.spacing.s1),
-        )
+        .child(weft::el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 6.0))
         .child(
             col()
                 .grow(1.0)
@@ -1420,13 +1419,7 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                 .gap(2.0)
                 .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page))),
         )
-        .child(
-            weft::el()
-                .w_full()
-                .h(1.0)
-                .fill(c.line)
-                .margin_xy(0.0, t.spacing.s1),
-        )
+        .child(weft::el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 6.0))
         .child(sidebar_theme_controls(s, cx))
 }
 
@@ -1615,8 +1608,8 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
 
     col()
         .w_full()
-        .pad_xy(t.spacing.s1, t.spacing.s1)
-        .gap(t.spacing.s2)
+        .pad_xy(t.spacing.s1, t.spacing.s1 + 2.0)
+        .gap(t.spacing.s2 + 2.0)
         .child(
             col()
                 .w_full()

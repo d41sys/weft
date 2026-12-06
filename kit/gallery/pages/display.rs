@@ -143,11 +143,11 @@ pub fn display(s: &Kit, cx: &Cx) -> El<Kit> {
                     )
                     .child(
                         Keybind::new(["Esc"])
-                            .variant(KeybindVariant::Inline)
+                            .variant(KeybindVariant::Boxed)
                             .build(cx),
                     ),
             )
-            .child(Divider::horizontal().label("OR").build(cx))
+            .child(Divider::horizontal().label("or").build(cx))
             .child(
                 row()
                     .align(Align::Center)

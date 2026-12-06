@@ -168,6 +168,7 @@ fn message_row(s: &Kit, cx: &Cx, i: usize) -> El<Kit> {
         .margin_start(t.spacing.s2);
     col()
         .key(format!("msg-{i}"))
+        .w_full()
         .pad_xy(t.spacing.s3, t.spacing.s2)
         .child(
             text(m.who)
@@ -178,6 +179,7 @@ fn message_row(s: &Kit, cx: &Cx, i: usize) -> El<Kit> {
         .child(
             text(m.body.clone())
                 .key(format!("body-{i}"))
+                .w_full()
                 .font_size(t.text.md.size)
                 .color(c.text_body)
                 .trailing(time),
@@ -189,7 +191,7 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
     let c = &t.colors;
     let conversation = col()
         .w_full()
-        .h(424.0)
+        .h(410.0)
         .selectable()
         .fill(c.raised)
         .border(1.0, c.line)
@@ -198,10 +200,10 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(
             col()
                 .key("chat-scroll")
+                .w_full()
                 .grow(1.0)
                 .scroll_y()
                 .pad_xy(0.0, t.spacing.s1)
-                .align(Align::Start)
                 .child(
                     list(
                         "chat-list",
@@ -209,7 +211,8 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
                         |i| format!("m{i}"),
                         |s: &Kit, cx: &Cx, i| message_row(s, cx, i),
                     )
-                    .estimate(|_| 64.0)
+                    .w_full()
+                    .estimate(|_| 50.0)
                     .row_text(|s: &Kit, i| said(&s.chat[i])),
                 ),
         );

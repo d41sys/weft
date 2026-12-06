@@ -3,129 +3,129 @@ generic @0,0,1100,900
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
-  generic @21,79,182,0.66
-  generic @21,85.66,182,574.67 sc=0,0,0,291.33
-   listitem #nav-actions @21,85.66,182,26 lb="Buttons and menus" tab
-    text @33,90.66,117.03,16 t="Buttons and menus"
-   listitem #nav-controls @21,113.66,182,26 lb="Form controls" tab
-    text @33,118.66,83.97,16 t="Form controls"
-   listitem #nav-inputs @21,141.66,182,26 lb="Pickers and inputs" tab
-    text @33,146.66,110.94,16 t="Pickers and inputs"
-   listitem #nav-display @21,169.66,182,26 lb="Display" tab
-    text @33,174.66,44.13,16 t="Display"
-   listitem #nav-feedback @21,197.66,182,26 lb="Feedback" tab
-    text @33,202.66,59.16,16 t="Feedback"
-   listitem #nav-shell @21,225.66,182,26 lb="Containers and shell" tab
-    text @33,230.66,123.31,16 t="Containers and shell"
-   listitem #nav-studio @21,253.66,182,26 lb="Charts and code" tab
-    text @33,258.66,99.89,16 t="Charts and code"
-   listitem #nav-blocks @21,281.66,182,26 lb="Blocks and patterns" tab
-    text @33,286.66,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,309.66,182,26 lb="Rune & icons" tab
-    text @33,314.66,79.29,16 t="Rune & icons"
-   listitem #nav-workspace @21,337.66,182,26 lb="Workspace & viz" tab
-    text @33,342.66,100.68,16 t="Workspace & viz"
-   listitem #nav-pro @21,365.66,182,26 lb="Editor & pro" tab
-    text @33,370.66,72.22,16 t="Editor & pro"
-   listitem #nav-patterns @21,393.66,182,26 lb="Patterns & ops" tab
-    text @33,398.66,89.34,16 t="Patterns & ops"
-   listitem #nav-systems @21,421.66,182,26 lb="Systems & studio" tab
-    text @33,426.66,105.33,16 t="Systems & studio"
-   listitem #nav-devtools @21,449.66,182,26 lb="DevTools & data" tab
-    text @33,454.66,97.86,16 t="DevTools & data"
-   listitem #nav-creative @21,477.66,182,26 lb="Creative studio" tab
-    text @33,482.66,91.26,16 t="Creative studio"
-   listitem #nav-ai @21,505.66,182,26 lb="AI & spatial" tab
-    text @33,510.66,68.19,16 t="AI & spatial"
-   listitem #nav-dataviz @21,533.66,182,26 lb="DataViz & analytics" tab
-    text @33,538.66,119.17,16 t="DataViz & analytics"
-   listitem #nav-enterprise @21,561.66,182,26 lb="Enterprise & audio" tab
-    text @33,566.66,111.62,16 t="Enterprise & audio"
-   listitem #nav-app_patterns @21,589.66,182,26 lb="App patterns" tab
-    text @33,594.66,78.72,16 t="App patterns"
-   listitem #nav-desktop_pro @21,617.66,182,26 lb="Desktop Pro" tab
-    text @33,622.66,74.5,16 t="Desktop Pro"
-   listitem #nav-templates @21,645.66,182,26 lb="Pages & heroes" tab
-    text @33,650.66,94.57,16 t="Pages & heroes"
-   listitem #nav-showcase_blocks @21,673.66,182,26 lb="Showcase & CTA" tab
-    text @33,678.66,102.25,16 t="Showcase & CTA"
-   listitem #nav-kinetic @21,701.66,182,26 lb="Kinetic & Agents" tab
-    text @33,706.66,100.05,16 t="Kinetic & Agents"
-   listitem #nav-shaders @21,729.66,182,26 lb="Shaders" tab
-    text @33,734.66,49.61,16 t="Shaders"
-   listitem #nav-beui @21,757.66,182,26 lb="Tactile & beUI" tab
-    text @33,762.66,84.1,16 t="Tactile & beUI"
-   listitem #nav-agent_studio @21,785.66,182,26 lb="Agent Review & GenUI" tab
-    text @33,790.66,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,813.66,182,26 lb="Oversight & 60fps" tab
-    text @33,818.66,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,841.66,182,26 lb="Ingot Systems" tab
-    text @33,846.66,86.12,16 t="Ingot Systems"
-   listitem #nav-chat @21,869.66,182,26 lb="Chat" tab
-    text @33,874.66,28.55,16 t="Chat"
-   listitem #nav-media @21,897.66,182,26 lb="Video and sound" tab
-    text @33,902.66,101.62,16 t="Video and sound"
-   listitem #nav-data @21,925.66,182,26 lb="Data" tab
-    text @33,930.66,28.21,16 t="Data"
-  generic @21,666.34,182,0.66
-  generic @21,673,182,206
-   generic @25,677,174,45
-    text @25,677,174,13 t="Design"
-    radiogroup #gallery-design @25,694,174,28 lb="Design style"
-     generic #gallery-design:glide @27,696,170,24
-      generic #gallery-design:pre @27,696,0,24
-      generic #gallery-design:pill @27,696,58,24
-      generic #gallery-design:post @85,696,112,24
-     radio #gallery-design:0 @27,696,56.67,24 lb="Zinc" ck tab
-      text @43.67,701.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @83.67,696,56.67,24 lb="Penta" ck=false tab
-      text @97.04,701.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @140.33,696,56.67,24 lb="Classic" ck=false tab
-      text @149.94,701.5,37.46,13 t="Classic"
-   generic @25,730,174,45
-    text @25,730,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,747,174,28 lb="Color scheme"
-     generic #gallery-scheme:glide @27,749,170,24
-      generic #gallery-scheme:pre @27,749,0,24
-      generic #gallery-scheme:pill @27,749,86,24
-      generic #gallery-scheme:post @113,749,84,24
-     radio #gallery-scheme:0 @27,749,85,24 lb="Light" ck tab
-      text @55.88,754.5,27.25,13 t="Light"
-     radio #gallery-scheme:1 @112,749,85,24 lb="Dark" ck=false tab
-      text @142.26,754.5,24.48,13 t="Dark"
-   generic @25,783,174,39
-    text @25,783,174,13 t="Accent"
-    group #gallery-accent @25,800,174,22 lb="Accent color"
-     radio #gallery-accent:native @25,800,22,22 lb="Default accent" ck tab
-      generic @28,803,16,16
-     radio #gallery-accent:cyan @55,800,22,22 lb="Tern Cyan" ck=false tab
-      generic @58,803,16,16
-     radio #gallery-accent:cobalt @85,800,22,22 lb="Cobalt" ck=false tab
-      generic @88,803,16,16
-     radio #gallery-accent:emerald @115,800,22,22 lb="Emerald" ck=false tab
-      generic @118,803,16,16
-     radio #gallery-accent:amber @145,800,22,22 lb="Amber" ck=false tab
-      generic @148,803,16,16
-     radio #gallery-accent:rose @175,800,22,22 lb="Rose" ck=false tab
-      generic @178,803,16,16
-   generic @25,830,174,45
-    text @25,830,174,13 t="Corners"
-    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
-     generic #gallery-corners:glide @27,849,170,24
-      generic #gallery-corners:pre @27,849,112,24
-      generic #gallery-corners:pill @139,849,58,24
-      generic #gallery-corners:post @197,849,0,24
-     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
-      text @39.89,854.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
-      text @101.13,854.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
-      text @151.56,854.5,34.21,13 t="Round"
+  generic @21,81,182,0.64
+  generic @21,89.64,182,556.71 sc=0,0,0,309.29
+   listitem #nav-actions @21,89.64,182,26 lb="Buttons and menus" tab
+    text @33,94.64,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,117.64,182,26 lb="Form controls" tab
+    text @33,122.64,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,145.64,182,26 lb="Pickers and inputs" tab
+    text @33,150.64,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,173.64,182,26 lb="Display" tab
+    text @33,178.64,44.13,16 t="Display"
+   listitem #nav-feedback @21,201.64,182,26 lb="Feedback" tab
+    text @33,206.64,59.16,16 t="Feedback"
+   listitem #nav-shell @21,229.64,182,26 lb="Containers and shell" tab
+    text @33,234.64,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,257.64,182,26 lb="Charts and code" tab
+    text @33,262.64,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,285.64,182,26 lb="Blocks and patterns" tab
+    text @33,290.64,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,313.64,182,26 lb="Rune & icons" tab
+    text @33,318.64,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,341.64,182,26 lb="Workspace & viz" tab
+    text @33,346.64,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,369.64,182,26 lb="Editor & pro" tab
+    text @33,374.64,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,397.64,182,26 lb="Patterns & ops" tab
+    text @33,402.64,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,425.64,182,26 lb="Systems & studio" tab
+    text @33,430.64,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,453.64,182,26 lb="DevTools & data" tab
+    text @33,458.64,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,481.64,182,26 lb="Creative studio" tab
+    text @33,486.64,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,509.64,182,26 lb="AI & spatial" tab
+    text @33,514.64,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,537.64,182,26 lb="DataViz & analytics" tab
+    text @33,542.64,119.17,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,565.64,182,26 lb="Enterprise & audio" tab
+    text @33,570.64,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,593.64,182,26 lb="App patterns" tab
+    text @33,598.64,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,621.64,182,26 lb="Desktop Pro" tab
+    text @33,626.64,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,649.64,182,26 lb="Pages & heroes" tab
+    text @33,654.64,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,677.64,182,26 lb="Showcase & CTA" tab
+    text @33,682.64,102.25,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,705.64,182,26 lb="Kinetic & Agents" tab
+    text @33,710.64,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,733.64,182,26 lb="Shaders" tab
+    text @33,738.64,49.61,16 t="Shaders"
+   listitem #nav-beui @21,761.64,182,26 lb="Tactile & beUI" tab
+    text @33,766.64,84.1,16 t="Tactile & beUI"
+   listitem #nav-agent_studio @21,789.64,182,26 lb="Agent Review & GenUI" tab
+    text @33,794.64,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-oversight @21,817.64,182,26 lb="Oversight & 60fps" tab
+    text @33,822.64,110.56,16 t="Oversight & 60fps"
+   listitem #nav-ingot @21,845.64,182,26 lb="Ingot Systems" tab
+    text @33,850.64,86.12,16 t="Ingot Systems"
+   listitem #nav-chat @21,873.64,182,26 lb="Chat" tab
+    text @33,878.64,28.55,16 t="Chat"
+   listitem #nav-media @21,901.64,182,26 lb="Video and sound" tab
+    text @33,906.64,101.62,16 t="Video and sound"
+   listitem #nav-data @21,929.64,182,26 lb="Data" tab
+    text @33,934.64,28.21,16 t="Data"
+  generic @21,654.36,182,0.64
+  generic @21,663,182,216
+   generic @25,669,174,45
+    text @25,669,174,13 t="Design"
+    radiogroup #gallery-design @25,686,174,28 lb="Design style"
+     generic #gallery-design:glide @27,688,170,24
+      generic #gallery-design:pre @27,688,0,24
+      generic #gallery-design:pill @27,688,58,24
+      generic #gallery-design:post @85,688,112,24
+     radio #gallery-design:0 @27,688,56.67,24 lb="Zinc" ck tab
+      text @43.67,693.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,688,56.67,24 lb="Penta" ck=false tab
+      text @97.04,693.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,688,56.67,24 lb="Classic" ck=false tab
+      text @149.94,693.5,37.46,13 t="Classic"
+   generic @25,724,174,45
+    text @25,724,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,741,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,743,170,24
+      generic #gallery-scheme:pre @27,743,0,24
+      generic #gallery-scheme:pill @27,743,86,24
+      generic #gallery-scheme:post @113,743,84,24
+     radio #gallery-scheme:0 @27,743,85,24 lb="Light" ck tab
+      text @55.88,748.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,743,85,24 lb="Dark" ck=false tab
+      text @142.26,748.5,24.48,13 t="Dark"
+   generic @25,779,174,39
+    text @25,779,174,13 t="Accent"
+    group #gallery-accent @25,796,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,796,22,22 lb="Default accent" ck tab
+      generic @28,799,16,16
+     radio #gallery-accent:cyan @55,796,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,799,16,16
+     radio #gallery-accent:cobalt @85,796,22,22 lb="Cobalt" ck=false tab
+      generic @88,799,16,16
+     radio #gallery-accent:emerald @115,796,22,22 lb="Emerald" ck=false tab
+      generic @118,799,16,16
+     radio #gallery-accent:amber @145,796,22,22 lb="Amber" ck=false tab
+      generic @148,799,16,16
+     radio #gallery-accent:rose @175,796,22,22 lb="Rose" ck=false tab
+      generic @178,799,16,16
+   generic @25,828,174,45
+    text @25,828,174,13 t="Corners"
+    radiogroup #gallery-corners @25,845,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,847,170,24
+      generic #gallery-corners:pre @27,847,112,24
+      generic #gallery-corners:pill @139,847,58,24
+      generic #gallery-corners:post @197,847,0,24
+     radio #gallery-corners:0 @27,847,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,852.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,847,56.67,24 lb="Soft" ck=false tab
+      text @101.13,852.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
+      text @151.56,852.5,34.21,13 t="Round"
  generic #page-dataviz @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="DataViz & analytics"
    text @232,54,848,16 t="Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
-  generic @232,86,848,794 sc=0,0,0,396
+  generic @232,86,848,794 sc=0,0,0,398
    generic @232,86,848,330
     generic @232,86,416,330
      generic @232,86,416,330
@@ -133,40 +133,40 @@ generic @0,0,1100,900
        heading @249,103,382,18 t="RadarChart (Spider / Polygon)"
        text @249,124,382,26 t="Multi-series GPU vector polygon radar with concentric web rings and interactive vertex hover."
       image #dv-radar @249,162,382,237 lb="Engine benchmarks"
-       generic @332,162,216,216
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        generic #dv-radar:s0:v0 @437.5,193.02,5,5
-        generic #dv-radar:s0:v1 @495.42,234.06,5,5
-        generic #dv-radar:s0:v2 @499.37,303.22,5,5
-        generic #dv-radar:s0:v3 @437.5,337.42,5,5
-        generic #dv-radar:s0:v4 @374.97,303.6,5,5
-        generic #dv-radar:s0:v5 @371.68,229.5,5,5
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        image @332,162,216,216 deco trim_end=1 trim_start=0
-        generic #dv-radar:s1:v0 @437.5,208.22,5,5
-        generic #dv-radar:s1:v1 @486.21,239.38,5,5
-        generic #dv-radar:s1:v2 @483.57,294.1,5,5
-        generic #dv-radar:s1:v3 @437.5,328.3,5,5
-        generic #dv-radar:s1:v4 @381.55,299.8,5,5
-        generic #dv-radar:s1:v5 @376.95,232.54,5,5
-        generic #dv-radar:ax0 @414,168,52,18
-         text @429.98,171,20.04,12 t="FPS"
-        generic #dv-radar:ax1 @494.54,214.5,52,18
-         text @499.62,217.5,41.85,12 t="Memory"
-        generic #dv-radar:ax2 @494.54,307.5,52,18
-         text @500.09,310.5,40.89,12 t="Latency"
-        generic #dv-radar:ax3 @414,354,52,18
-         text @429.13,357,21.74,12 t="Text"
-        generic #dv-radar:ax4 @333.46,307.5,52,18
-         text @347.81,310.5,23.29,12 t="A11y"
-        generic #dv-radar:ax5 @333.46,214.5,52,18
-         text @342.92,217.5,33.09,12 t="Safety"
+       generic @300,162,280,216
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        generic #dv-radar:s0:v0 @437.5,196.94,5,5
+        generic #dv-radar:s0:v1 @492.37,235.82,5,5
+        generic #dv-radar:s0:v2 @496.11,301.34,5,5
+        generic #dv-radar:s0:v3 @437.5,333.74,5,5
+        generic #dv-radar:s0:v4 @378.26,301.7,5,5
+        generic #dv-radar:s0:v5 @375.15,231.5,5,5
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        image @300,162,280,216 deco trim_end=1 trim_start=0
+        generic #dv-radar:s1:v0 @437.5,211.34,5,5
+        generic #dv-radar:s1:v1 @483.64,240.86,5,5
+        generic #dv-radar:s1:v2 @481.15,292.7,5,5
+        generic #dv-radar:s1:v3 @437.5,325.1,5,5
+        generic #dv-radar:s1:v4 @384.5,298.1,5,5
+        generic #dv-radar:s1:v5 @380.13,234.38,5,5
+        generic #dv-radar:ax0 @410,169,60,18
+         text @429.55,171.5,20.89,13 t="FPS"
+        generic #dv-radar:ax1 @514.35,225,60,18
+         text @518.35,227.5,43.64,13 t="Memory"
+        generic #dv-radar:ax2 @514.35,297,60,18
+         text @518.35,299.5,42.61,13 t="Latency"
+        generic #dv-radar:ax3 @410,353,60,18
+         text @428.67,355.5,22.65,13 t="Text"
+        generic #dv-radar:ax4 @305.65,297,60,18
+         text @337.37,299.5,24.27,13 t="A11y"
+        generic #dv-radar:ax5 @305.65,225,60,18
+         text @327.18,227.5,34.47,13 t="Safety"
        generic @383.31,386,113.39,13
         generic @383.31,386,41.84,13
          generic @383.31,389,7,7
@@ -220,13 +220,13 @@ generic @0,0,1100,900
           text @880.8,296.5,20.4,13 t="420"
          generic @920.7,303,94.3,0
         text @1023,296.5,40,13 t="3%"
-   generic @232,432,848,311
-    generic @232,432,416,311
-     generic @232,432,416,311
+   generic @232,432,848,312
+    generic @232,432,416,312
+     generic @232,432,416,312
       generic @249,449,382,47
        heading @249,449,382,18 t="CandlestickChart (OHLC + Volume)"
        text @249,470,382,26 t="Financial OHLC wicks, bullish/bearish bodies, volume histogram strip, and live hover readout."
-      image #dv-candle @249,508,382,218 lb="WFT price"
+      image #dv-candle @249,508,382,219 lb="WFT price"
        generic @249,508,382,20
         text @249,511.5,20.91,13 t="Sun"
         text @279.91,511.5,351.09,13 t="O 152.6  H 161.4  L 152.0  C 159.8"
@@ -287,27 +287,27 @@ generic @0,0,1100,900
          generic @545.29,697.2,10,10.8
         generic @579.86,684,51.14,24
          generic @600.43,688.8,10,19.2
-       generic @249,714,382,12
-        generic @249,714,54.15,12
-         text @265.66,714,20.83,12 t="Mon"
-        generic @307.15,714,50.82,12
-         text @323.81,714,17.5,12 t="Tue"
-        generic @361.98,714,54.72,12
-         text @378.64,714,21.4,12 t="Wed"
-        generic @420.69,714,51.73,12
-         text @437.35,714,18.41,12 t="Thu"
-        generic @476.42,714,45.67,12
-         text @493.08,714,12.35,12 t="Fri"
-        generic @526.09,714,49.19,12
-         text @542.75,714,15.87,12 t="Sat"
-        generic @579.29,714,51.71,12
-         text @595.95,714,18.39,12 t="Sun"
-    generic @664,432,416,274
-     generic @664,432,416,274
+       generic @249,714,382,13
+        generic @249,714,54.46,13
+         text @264.87,714,22.73,13 t="Mon"
+        generic @307.46,714,50.79,13
+         text @323.32,714,19.06,13 t="Tue"
+        generic @362.25,714,55.07,13
+         text @378.11,714,23.34,13 t="Wed"
+        generic @421.32,714,51.79,13
+         text @437.19,714,20.06,13 t="Thu"
+        generic @477.11,714,45.13,13
+         text @492.97,714,13.4,13 t="Fri"
+        generic @526.23,714,49,13
+         text @542.1,714,17.27,13 t="Sat"
+        generic @579.23,714,51.77,13
+         text @595.1,714,20.04,13 t="Sun"
+    generic @664,432,416,275
+     generic @664,432,416,275
       generic @681,449,382,47
        heading @681,449,382,18 t="StackedBarChart (Multi-Series Breakdown)"
        text @681,470,382,26 t="Proportional stacked columns with semantic series legend and live hover breakdown."
-      image #dv-stacked @681,508,382,181 lb="Monthly render time"
+      image #dv-stacked @681,508,382,182 lb="Monthly render time"
        generic @681,508,382,13
         generic @681,508,47.16,13
          generic @681,511,7,7
@@ -326,187 +326,187 @@ generic @0,0,1100,900
          generic @681,668,382,1
         generic @681,529,382,140
          generic #dv-stacked:sb0 @681,529,88,140
-          generic @725,529,0,3.39
-          text @718.51,536.39,12.98,12 t="84"
+          generic @725,529,0,2.39
+          text @718.2,535.39,13.6,13 t="84"
           generic @707,552.39,36,116.61
            generic @707,552.39,36,30.02
            generic @707,583.41,36,46.39
            generic @707,630.8,36,38.2
          generic #dv-stacked:sb1 @779,529,88,140
-          generic @823,529,0,7.55
-          text @816.51,540.55,12.98,12 t="81"
+          generic @823,529,0,6.55
+          text @816.2,539.55,13.6,13 t="81"
           generic @805,556.55,36,112.45
            generic @805,556.55,36,35.45
            generic @805,593.01,36,42.27
            generic @805,636.27,36,32.73
          generic #dv-stacked:sb2 @877,529,88,140
-          generic @921,529,0,2
-          text @914.51,535,12.98,12 t="85"
+          generic @921,529,0,1
+          text @914.2,534,13.6,13 t="85"
           generic @903,551,36,118
            generic @903,551,36,47.76
            generic @903,599.76,36,38.21
            generic @903,638.98,36,30.02
          generic #dv-stacked:sb3 @975,529,88,140
-          generic @1019,529,0,2
-          text @1012.51,535,12.98,12 t="85"
+          generic @1019,529,0,1
+          text @1012.2,534,13.6,13 t="85"
           generic @1001,551,36,118
            generic @1001,551,36,57.32
            generic @1001,609.32,36,34.12
            generic @1001,644.44,36,24.56
-       generic @681,677,382,12
-        generic @681,677,86.73,12
-         text @717.79,677,13.16,12 t="Q1"
-        generic @777.73,677,88.2,12
-         text @814.52,677,14.62,12 t="Q2"
-        generic @875.93,677,88.45,12
-         text @912.72,677,14.87,12 t="Q3"
-        generic @974.38,677,88.62,12
-         text @1011.17,677,15.04,12 t="Q4"
-   generic @232,759,848,485
-    generic @249,776,814,34
-     heading @249,776,814,18 t="CalendarSchedule (Monthly Event Grid)"
-     text @249,797,814,13 t="Interactive Gregorian monthly event grid with colored dot indicators and selected-day agenda."
-    generic @249,822,814,405
-     region #dv-cal @249,822,814,381 lb="Monthly schedule"
-      generic @249,822,814,16
-       text @249,822,769.11,16 t="December 2026"
-       text @1018.11,823.5,44.89,13 t="6 events"
-      generic @249,846,814,12
-       generic @249,846,112.68,12
-        text @298.68,846,13.32,12 t="Su"
-       generic @365.68,846,115.17,12
-        text @415.36,846,15.8,12 t="Mo"
-       generic @484.84,846,111.92,12
-        text @534.53,846,12.55,12 t="Tu"
-       generic @600.76,846,115.43,12
-        text @650.44,846,16.07,12 t="We"
-       generic @720.19,846,112.65,12
-        text @769.87,846,13.29,12 t="Th"
-       generic @836.84,846,109.86,12
-        text @886.52,846,10.5,12 t="Fr"
-       generic @950.7,846,112.3,12
-        text @1000.39,846,12.93,12 t="Sa"
-      generic @249,866,814,236
-       generic @249,866,814,44
-        generic @249,866,104.29,44
-        generic @357.29,866,104.29,44
-        button #dv-cal:d1 @465.57,866,116.29,44 lb="December 1" tab
-         text @471.57,872,104.29,13 t="1"
-         generic @471.57,889,104.29,0
-        button #dv-cal:d2 @585.86,866,116.29,44 lb="December 2" tab
-         text @591.86,872,104.29,13 t="2"
-         generic @591.86,889,104.29,0
-        button #dv-cal:d3 @706.14,866,116.29,44 lb="December 3" tab
-         text @712.14,872,104.29,13 t="3"
-         generic @712.14,889,104.29,0
-        button #dv-cal:d4 @826.43,866,116.29,44 lb="December 4" tab
-         text @832.43,872,104.29,13 t="4"
-         generic @832.43,889,104.29,5
-          generic @832.43,889,5,5
-          generic @840.43,889,5,5
-        button #dv-cal:d5 @946.71,866,116.29,44 lb="December 5" tab
-         text @952.71,872,104.29,13 t="5"
-         generic @952.71,889,104.29,0
-       generic @249,914,814,44
-        button #dv-cal:d6 @249,914,112.86,44 lb="December 6" tab
-         text @255,920,100.86,13 t="6"
-         generic @255,937,100.86,0
-        button #dv-cal:d7 @365.86,914,112.86,44 lb="December 7" tab
-         text @371.86,920,100.86,13 t="7"
-         generic @371.86,937,100.86,0
-        button #dv-cal:d8 @482.71,914,112.86,44 lb="December 8" tab
-         text @488.71,920,100.86,13 t="8"
-         generic @488.71,937,100.86,0
-        button #dv-cal:d9 @599.57,914,112.86,44 lb="December 9" tab
-         text @605.57,920,100.86,13 t="9"
-         generic @605.57,937,100.86,5
-          generic @605.57,937,5,5
-        button #dv-cal:d10 @716.43,914,112.86,44 lb="December 10" tab
-         text @722.43,920,100.86,13 t="10"
-         generic @722.43,937,100.86,0
-        button #dv-cal:d11 @833.29,914,112.86,44 lb="December 11" tab
-         text @839.29,920,100.86,13 t="11"
-         generic @839.29,937,100.86,0
-        button #dv-cal:d12 @950.14,914,112.86,44 lb="December 12" tab
-         text @956.14,920,100.86,13 t="12"
-         generic @956.14,937,100.86,5
-          generic @956.14,937,5,5
-       generic @249,962,814,44
-        button #dv-cal:d13 @249,962,112.86,44 lb="December 13" tab
-         text @255,968,100.86,13 t="13"
-         generic @255,985,100.86,0
-        button #dv-cal:d14 @365.86,962,112.86,44 lb="December 14" tab
-         text @371.86,968,100.86,13 t="14"
-         generic @371.86,985,100.86,0
-        button #dv-cal:d15 @482.71,962,112.86,44 lb="December 15" tab
-         text @488.71,968,100.86,13 t="15"
-         generic @488.71,985,100.86,0
-        button #dv-cal:d16 @599.57,962,112.86,44 lb="December 16" tab
-         text @605.57,968,100.86,13 t="16"
-         generic @605.57,985,100.86,0
-        button #dv-cal:d17 @716.43,962,112.86,44 lb="December 17" tab
-         text @722.43,968,100.86,13 t="17"
-         generic @722.43,985,100.86,0
-        button #dv-cal:d18 @833.29,962,112.86,44 lb="December 18" tab
-         text @839.29,968,100.86,13 t="18"
-         generic @839.29,985,100.86,5
-          generic @839.29,985,5,5
-        button #dv-cal:d19 @950.14,962,112.86,44 lb="December 19" tab
-         text @956.14,968,100.86,13 t="19"
-         generic @956.14,985,100.86,0
-       generic @249,1010,814,44
-        button #dv-cal:d20 @249,1010,112.86,44 lb="December 20" tab
-         text @255,1016,100.86,13 t="20"
-         generic @255,1033,100.86,0
-        button #dv-cal:d21 @365.86,1010,112.86,44 lb="December 21" tab
-         text @371.86,1016,100.86,13 t="21"
-         generic @371.86,1033,100.86,0
-        button #dv-cal:d22 @482.71,1010,112.86,44 lb="December 22" tab
-         text @488.71,1016,100.86,13 t="22"
-         generic @488.71,1033,100.86,5
-          generic @488.71,1033,5,5
-        button #dv-cal:d23 @599.57,1010,112.86,44 lb="December 23" tab
-         text @605.57,1016,100.86,13 t="23"
-         generic @605.57,1033,100.86,0
-        button #dv-cal:d24 @716.43,1010,112.86,44 lb="December 24" tab
-         text @722.43,1016,100.86,13 t="24"
-         generic @722.43,1033,100.86,0
-        button #dv-cal:d25 @833.29,1010,112.86,44 lb="December 25" tab
-         text @839.29,1016,100.86,13 t="25"
-         generic @839.29,1033,100.86,0
-        button #dv-cal:d26 @950.14,1010,112.86,44 lb="December 26" tab
-         text @956.14,1016,100.86,13 t="26"
-         generic @956.14,1033,100.86,0
-       generic @249,1058,814,44
-        button #dv-cal:d27 @249,1058,116.29,44 lb="December 27" tab
-         text @255,1064,104.29,13 t="27"
-         generic @255,1081,104.29,0
-        button #dv-cal:d28 @369.29,1058,116.29,44 lb="December 28" tab
-         text @375.29,1064,104.29,13 t="28"
-         generic @375.29,1081,104.29,0
-        button #dv-cal:d29 @489.57,1058,116.29,44 lb="December 29" tab
-         text @495.57,1064,104.29,13 t="29"
-         generic @495.57,1081,104.29,0
-        button #dv-cal:d30 @609.86,1058,116.29,44 lb="December 30" tab
-         text @615.86,1064,104.29,13 t="30"
-         generic @615.86,1081,104.29,0
-        button #dv-cal:d31 @730.14,1058,116.29,44 lb="December 31" tab
-         text @736.14,1064,104.29,13 t="31"
-         generic @736.14,1081,104.29,0
-        generic @850.43,1058,104.29,44
-        generic @958.71,1058,104.29,44
-      generic @249,1110,814,93
-       generic @260,1121,792,13
-        image @260,1121.5,12,12 deco
-        text @278,1121,66.5,13 t="December 4"
-       generic @260,1140,792,23
-        generic @268,1148.5,6,6
-        text @282,1145,710,13 t="Design token review"
-        text @1000,1145.5,44,12 t="10:00"
-       generic @260,1169,792,23
-        generic @268,1177.5,6,6
-        text @282,1174,710,13 t="Metal 120 Hz profiling"
-        text @1000,1174.5,44,12 t="14:30"
-     text #dv-note @249,1211,814,16 t="Click any day cell to inspect scheduled events"
-   generic @232,1260,848,16
+       generic @681,677,382,13
+        generic @681,677,86.67,13
+         text @717.48,677,13.72,13 t="Q1"
+        generic @777.67,677,88.21,13
+         text @814.15,677,15.25,13 t="Q2"
+        generic @875.88,677,88.47,13
+         text @912.36,677,15.51,13 t="Q3"
+        generic @974.35,677,88.65,13
+         text @1010.83,677,15.69,13 t="Q4"
+   generic @232,760,848,486
+    generic @249,777,814,34
+     heading @249,777,814,18 t="CalendarSchedule (Monthly Event Grid)"
+     text @249,798,814,13 t="Interactive Gregorian monthly event grid with colored dot indicators and selected-day agenda."
+    generic @249,823,814,406
+     region #dv-cal @249,823,814,382 lb="Monthly schedule"
+      generic @249,823,814,16
+       text @249,823,769.11,16 t="December 2026"
+       text @1018.11,824.5,44.89,13 t="6 events"
+      generic @249,847,814,13
+       generic @249,847,112.67,13
+        text @298.39,847,13.89,13 t="Su"
+       generic @365.67,847,115.28,13
+        text @415.06,847,16.49,13 t="Mo"
+       generic @484.95,847,111.87,13
+        text @534.34,847,13.08,13 t="Tu"
+       generic @600.82,847,115.55,13
+        text @650.21,847,16.77,13 t="We"
+       generic @720.37,847,112.64,13
+        text @769.76,847,13.86,13 t="Th"
+       generic @837.01,847,109.72,13
+        text @886.4,847,10.93,13 t="Fr"
+       generic @950.73,847,112.27,13
+        text @1000.12,847,13.48,13 t="Sa"
+      generic @249,868,814,236
+       generic @249,868,814,44
+        generic @249,868,104.29,44
+        generic @357.29,868,104.29,44
+        button #dv-cal:d1 @465.57,868,116.29,44 lb="December 1" tab
+         text @471.57,874,104.29,13 t="1"
+         generic @471.57,891,104.29,0
+        button #dv-cal:d2 @585.86,868,116.29,44 lb="December 2" tab
+         text @591.86,874,104.29,13 t="2"
+         generic @591.86,891,104.29,0
+        button #dv-cal:d3 @706.14,868,116.29,44 lb="December 3" tab
+         text @712.14,874,104.29,13 t="3"
+         generic @712.14,891,104.29,0
+        button #dv-cal:d4 @826.43,868,116.29,44 lb="December 4" tab
+         text @832.43,874,104.29,13 t="4"
+         generic @832.43,891,104.29,5
+          generic @832.43,891,5,5
+          generic @840.43,891,5,5
+        button #dv-cal:d5 @946.71,868,116.29,44 lb="December 5" tab
+         text @952.71,874,104.29,13 t="5"
+         generic @952.71,891,104.29,0
+       generic @249,916,814,44
+        button #dv-cal:d6 @249,916,112.86,44 lb="December 6" tab
+         text @255,922,100.86,13 t="6"
+         generic @255,939,100.86,0
+        button #dv-cal:d7 @365.86,916,112.86,44 lb="December 7" tab
+         text @371.86,922,100.86,13 t="7"
+         generic @371.86,939,100.86,0
+        button #dv-cal:d8 @482.71,916,112.86,44 lb="December 8" tab
+         text @488.71,922,100.86,13 t="8"
+         generic @488.71,939,100.86,0
+        button #dv-cal:d9 @599.57,916,112.86,44 lb="December 9" tab
+         text @605.57,922,100.86,13 t="9"
+         generic @605.57,939,100.86,5
+          generic @605.57,939,5,5
+        button #dv-cal:d10 @716.43,916,112.86,44 lb="December 10" tab
+         text @722.43,922,100.86,13 t="10"
+         generic @722.43,939,100.86,0
+        button #dv-cal:d11 @833.29,916,112.86,44 lb="December 11" tab
+         text @839.29,922,100.86,13 t="11"
+         generic @839.29,939,100.86,0
+        button #dv-cal:d12 @950.14,916,112.86,44 lb="December 12" tab
+         text @956.14,922,100.86,13 t="12"
+         generic @956.14,939,100.86,5
+          generic @956.14,939,5,5
+       generic @249,964,814,44
+        button #dv-cal:d13 @249,964,112.86,44 lb="December 13" tab
+         text @255,970,100.86,13 t="13"
+         generic @255,987,100.86,0
+        button #dv-cal:d14 @365.86,964,112.86,44 lb="December 14" tab
+         text @371.86,970,100.86,13 t="14"
+         generic @371.86,987,100.86,0
+        button #dv-cal:d15 @482.71,964,112.86,44 lb="December 15" tab
+         text @488.71,970,100.86,13 t="15"
+         generic @488.71,987,100.86,0
+        button #dv-cal:d16 @599.57,964,112.86,44 lb="December 16" tab
+         text @605.57,970,100.86,13 t="16"
+         generic @605.57,987,100.86,0
+        button #dv-cal:d17 @716.43,964,112.86,44 lb="December 17" tab
+         text @722.43,970,100.86,13 t="17"
+         generic @722.43,987,100.86,0
+        button #dv-cal:d18 @833.29,964,112.86,44 lb="December 18" tab
+         text @839.29,970,100.86,13 t="18"
+         generic @839.29,987,100.86,5
+          generic @839.29,987,5,5
+        button #dv-cal:d19 @950.14,964,112.86,44 lb="December 19" tab
+         text @956.14,970,100.86,13 t="19"
+         generic @956.14,987,100.86,0
+       generic @249,1012,814,44
+        button #dv-cal:d20 @249,1012,112.86,44 lb="December 20" tab
+         text @255,1018,100.86,13 t="20"
+         generic @255,1035,100.86,0
+        button #dv-cal:d21 @365.86,1012,112.86,44 lb="December 21" tab
+         text @371.86,1018,100.86,13 t="21"
+         generic @371.86,1035,100.86,0
+        button #dv-cal:d22 @482.71,1012,112.86,44 lb="December 22" tab
+         text @488.71,1018,100.86,13 t="22"
+         generic @488.71,1035,100.86,5
+          generic @488.71,1035,5,5
+        button #dv-cal:d23 @599.57,1012,112.86,44 lb="December 23" tab
+         text @605.57,1018,100.86,13 t="23"
+         generic @605.57,1035,100.86,0
+        button #dv-cal:d24 @716.43,1012,112.86,44 lb="December 24" tab
+         text @722.43,1018,100.86,13 t="24"
+         generic @722.43,1035,100.86,0
+        button #dv-cal:d25 @833.29,1012,112.86,44 lb="December 25" tab
+         text @839.29,1018,100.86,13 t="25"
+         generic @839.29,1035,100.86,0
+        button #dv-cal:d26 @950.14,1012,112.86,44 lb="December 26" tab
+         text @956.14,1018,100.86,13 t="26"
+         generic @956.14,1035,100.86,0
+       generic @249,1060,814,44
+        button #dv-cal:d27 @249,1060,116.29,44 lb="December 27" tab
+         text @255,1066,104.29,13 t="27"
+         generic @255,1083,104.29,0
+        button #dv-cal:d28 @369.29,1060,116.29,44 lb="December 28" tab
+         text @375.29,1066,104.29,13 t="28"
+         generic @375.29,1083,104.29,0
+        button #dv-cal:d29 @489.57,1060,116.29,44 lb="December 29" tab
+         text @495.57,1066,104.29,13 t="29"
+         generic @495.57,1083,104.29,0
+        button #dv-cal:d30 @609.86,1060,116.29,44 lb="December 30" tab
+         text @615.86,1066,104.29,13 t="30"
+         generic @615.86,1083,104.29,0
+        button #dv-cal:d31 @730.14,1060,116.29,44 lb="December 31" tab
+         text @736.14,1066,104.29,13 t="31"
+         generic @736.14,1083,104.29,0
+        generic @850.43,1060,104.29,44
+        generic @958.71,1060,104.29,44
+      generic @249,1112,814,93
+       generic @260,1123,792,13
+        image @260,1123.5,12,12 deco
+        text @278,1123,66.5,13 t="December 4"
+       generic @260,1142,792,23
+        generic @268,1150.5,6,6
+        text @282,1147,710,13 t="Design token review"
+        text @1000,1147,44,13 t="10:00"
+       generic @260,1171,792,23
+        generic @268,1179.5,6,6
+        text @282,1176,710,13 t="Metal 120 Hz profiling"
+        text @1000,1176,44,13 t="14:30"
+     text #dv-note @249,1213,814,16 t="Click any day cell to inspect scheduled events"
+   generic @232,1262,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

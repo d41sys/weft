@@ -74,7 +74,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
             .min_height(180.0)
             .build(cx),
     )
-    .w(464.0);
+    .w(500.0);
 
     let mut sortable =
         SortableList::new("ds-sortable", "Pipeline stages").on_move(|k: &mut Kit, mv| {

@@ -206,7 +206,7 @@ impl<S: 'static> TextInput<S> {
         } else if focused {
             c.accent
         } else {
-            c.line
+            crate::look::control_border(t)
         };
         let fill = if self.disabled || self.read_only {
             c.sunken

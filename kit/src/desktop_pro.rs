@@ -116,7 +116,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
             .or_else(|| self.workspaces.first())
             .cloned()
             .unwrap_or_else(|| {
-                WorkspaceOption::new("default", "Workspace", "FREE", "", Tone::Accent)
+                WorkspaceOption::new("default", "Workspace", "Free", "", Tone::Accent)
             });
 
         let badge_tile = |ws: &WorkspaceOption, sz: f32| {
@@ -174,7 +174,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                                     .fill(tone_tint(t, current.tone))
                                     .child(
                                         text(current.plan.clone())
-                                            .font_size(9.0)
+                                            .font_size(11.0)
                                             .weight(t.text.weight.semibold)
                                             .color(tone_ink(t, current.tone)),
                                     ),
@@ -242,7 +242,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                         )
                         .child(
                             text(ws.subtitle.clone())
-                                .font_size(10.5)
+                                .font_size(11.0)
                                 .color(c.text_muted),
                         ),
                 )
@@ -255,7 +255,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                         .child(if is_cur {
                             icon(Builtin::Check).size(13.0).color(c.accent).into()
                         } else {
-                            text(ws.plan.clone()).font_size(9.5).color(c.text_faint)
+                            text(ws.plan.clone()).font_size(11.0).color(c.text_faint)
                         }),
                 );
             if let Some(ref cb) = self.on_select {
@@ -598,7 +598,9 @@ impl<S: 'static> ApiKeyManager<S> {
                                             .fill(c.sunken)
                                             .border(1.0, c.line)
                                             .child(
-                                                text(item.scope).font_size(9.5).color(c.text_muted),
+                                                text(item.scope)
+                                                    .font_size(11.0)
+                                                    .color(c.text_muted),
                                             ),
                                     ),
                             )
@@ -614,7 +616,7 @@ impl<S: 'static> ApiKeyManager<S> {
                             .w(52.0)
                             .shrink(0.0)
                             .text_align(TextAlign::End)
-                            .font_size(10.5)
+                            .font_size(11.0)
                             .color(c.text_faint),
                     )
                     .child(
@@ -941,7 +943,7 @@ impl<S: 'static> ModelSelector<S> {
                         } else {
                             c.sunken
                         })
-                        .child(text(tg).font_size(9.5).color(if active {
+                        .child(text(tg).font_size(11.0).color(if active {
                             tone_ink(t, m.tone)
                         } else {
                             c.text_muted
@@ -995,7 +997,7 @@ impl<S: 'static> ModelSelector<S> {
                                         .weight(t.text.weight.semibold)
                                         .color(c.text_strong),
                                 )
-                                .child(text(m.provider).font_size(10.5).color(c.text_faint)),
+                                .child(text(m.provider).font_size(11.0).color(c.text_faint)),
                         )
                         .child(tags_row),
                 )
@@ -1005,7 +1007,7 @@ impl<S: 'static> ModelSelector<S> {
                         .shrink(0.0)
                         .text_align(TextAlign::End)
                         .family(Family::Mono)
-                        .font_size(10.5)
+                        .font_size(11.0)
                         .color(c.text_muted),
                 )
                 .child(
@@ -1155,7 +1157,7 @@ impl<S: 'static> ActivityBar<S> {
                         .fill(c.accent)
                         .child(
                             text(format!("{cnt}"))
-                                .font_size(8.5)
+                                .font_size(11.0)
                                 .weight(t.text.weight.bold)
                                 .color(c.on_accent),
                         ),
@@ -1321,7 +1323,7 @@ impl ChangelogFeed {
                                 .fill(tone_tint(t, kind.tone()))
                                 .child(
                                     text(kind.label())
-                                        .font_size(10.0)
+                                        .font_size(11.0)
                                         .weight(t.text.weight.semibold)
                                         .color(tone_ink(t, kind.tone())),
                                 ),
@@ -1354,7 +1356,7 @@ impl ChangelogFeed {
                                     .child(
                                         text(entry.version)
                                             .family(Family::Mono)
-                                            .font_size(10.5)
+                                            .font_size(11.0)
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     ),
@@ -1677,7 +1679,7 @@ impl<S: 'static> BentoGrid<S> {
                             )
                             .child(
                                 text(cell.eyebrow)
-                                    .font_size(10.5)
+                                    .font_size(11.0)
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, cell.tone))
                                     .grow(1.0),

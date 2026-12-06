@@ -264,18 +264,28 @@ impl<S: 'static> Stepper<S> {
         );
 
         let focused = cx.focus_within(&key);
-        let mut field = text_field(format!("{key}:field"))
+        let field_key = format!("{key}:field");
+        let est_w = (shown
+            .chars()
+            .map(|ch| if ch == '.' || ch == ',' { 4.0 } else { 7.6 })
+            .sum::<f32>()
+            + 8.0)
+            .clamp(24.0, 140.0);
+        let mut field = text_field(field_key.clone())
             .label(self.label.clone())
             .value(&shown)
             .invalid(self.invalid)
             .focus_ring(weft::Color::TRANSPARENT)
-            .grow(1.0)
             .h_full()
-            .min_w(48.0)
-            .pad_xy(t.spacing.s2, 0.0)
             .font_size(crate::look::input_font_size(t))
+            .text_align(weft::TextAlign::Center)
             .color(c.text_strong)
             .disabled(self.disabled);
+        field = if focused {
+            field.grow(1.0).min_w(48.0).pad_xy(t.spacing.s2, 0.0)
+        } else {
+            field.w(est_w).shrink(0.0)
+        };
         if let Some(h) = &emit {
             let (edit, submit, keys) = (Rc::clone(h), Rc::clone(h), Rc::clone(h));
             let typed = shown.clone();
@@ -304,8 +314,14 @@ impl<S: 'static> Stepper<S> {
         } else if focused {
             c.accent
         } else {
-            c.line
+            crate::look::control_border(t)
         };
+        let mut field_wrap = row().w(0.0).grow(1.0).h_full().center().child(field);
+        if !self.disabled {
+            field_wrap = field_wrap
+                .cursor(weft::Cursor::Text)
+                .on_press_with(move |_, a| a.focus(field_key.clone()));
+        }
         let mut group = row()
             .key(key.clone())
             .role(Role::Group)
@@ -329,7 +345,7 @@ impl<S: 'static> Stepper<S> {
             .clip()
             .animate(quick(t))
             .child(minus)
-            .child(field)
+            .child(field_wrap)
             .child(plus);
         if let (Some(h), false) = (emit, self.disabled) {
             let (blur, adjust) = (Rc::clone(&h), h);

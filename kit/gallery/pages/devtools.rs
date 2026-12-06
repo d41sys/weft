@@ -66,27 +66,15 @@ pub fn devtools(s: &Kit, cx: &Cx) -> El<Kit> {
     let trace_panel = panel(
         "TraceWaterfall (APM Distributed Trace)",
         "Hierarchical span timing waterfall with ruler, duration bars, and span selection.",
-        col()
-            .w_full()
-            .gap(8.0)
-            .child(
-                TraceWaterfall::new("dev-trace", spans)
-                    .selected(s.dev_trace_sel.clone())
-                    .on_select(|k: &mut Kit, _, id| {
-                        k.dev_trace_sel = Some(id.clone());
-                        k.dev_note = format!("Selected span `{id}`");
-                    })
-                    .build(cx),
-            )
-            .child(readout(
-                t,
-                "dev-note",
-                if s.dev_note.is_empty() {
-                    "Click a trace span, JSON branch, log level, or Kanban arrow".into()
-                } else {
-                    s.dev_note.clone()
-                },
-            )),
+        col().w_full().gap(8.0).child(
+            TraceWaterfall::new("dev-trace", spans)
+                .selected(s.dev_trace_sel.clone())
+                .on_select(|k: &mut Kit, _, id| {
+                    k.dev_trace_sel = Some(id.clone());
+                    k.dev_note = format!("Selected span `{id}`");
+                })
+                .build(cx),
+        ),
     );
 
     // 2. JsonViewer (Stripe / Sentry) + LogViewer (PatternFly / K8s)
@@ -224,4 +212,13 @@ pub fn devtools(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(log_panel.w(0.0).grow(1.15)),
         )
         .child(kanban_panel)
+        .child(readout(
+            t,
+            "dev-note",
+            if s.dev_note.is_empty() {
+                "Click a trace span, JSON branch, log level, or Kanban arrow".into()
+            } else {
+                s.dev_note.clone()
+            },
+        ))
 }

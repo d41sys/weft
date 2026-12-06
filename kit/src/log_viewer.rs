@@ -28,10 +28,10 @@ impl LogLevel {
     /// Compact 4–5 char severity tag.
     pub fn tag(self) -> &'static str {
         match self {
-            LogLevel::Debug => "DEBUG",
-            LogLevel::Info => "INFO",
-            LogLevel::Warn => "WARN",
-            LogLevel::Error => "ERROR",
+            LogLevel::Debug => "Debug",
+            LogLevel::Info => "Info",
+            LogLevel::Warn => "Warn",
+            LogLevel::Error => "Error",
         }
     }
 
@@ -166,10 +166,10 @@ impl<S: 'static> LogViewer<S> {
 
         let mut chips = row().align(Align::Center).gap(4.0);
         let levels = [
-            ("all", "ALL", None),
-            ("info", "INFO", Some(LogLevel::Info)),
-            ("warn", "WARN", Some(LogLevel::Warn)),
-            ("err", "ERROR", Some(LogLevel::Error)),
+            ("all", "All", None),
+            ("info", "Info", Some(LogLevel::Info)),
+            ("warn", "Warn", Some(LogLevel::Warn)),
+            ("err", "Error", Some(LogLevel::Error)),
         ];
         for (slug, lbl, opt) in levels {
             let active = self.level == opt;
@@ -197,7 +197,7 @@ impl<S: 'static> LogViewer<S> {
                 .child(
                     text(lbl)
                         .family(Family::Mono)
-                        .font_size(10.0)
+                        .font_size(11.0)
                         .weight(t.text.weight.semibold)
                         .color(if active { c.on_accent } else { c.text_muted }),
                 );
@@ -248,7 +248,7 @@ impl<S: 'static> LogViewer<S> {
             .child(
                 text(format!("{}/{}", matched.len(), self.entries.len()))
                     .family(Family::Mono)
-                    .font_size(10.0)
+                    .font_size(11.0)
                     .color(c.text_muted)
                     .shrink(0.0),
             );
@@ -287,7 +287,7 @@ impl<S: 'static> LogViewer<S> {
                         .child(
                             text(format!("{:>3}", idx + 1))
                                 .family(Family::Mono)
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .color(c.text_faint)
                                 .w(22.0)
                                 .shrink(0.0),
@@ -295,13 +295,13 @@ impl<S: 'static> LogViewer<S> {
                         .child(
                             text(e.timestamp.clone())
                                 .family(Family::Mono)
-                                .font_size(10.0)
+                                .font_size(11.0)
                                 .color(c.text_muted)
                                 .shrink(0.0),
                         )
                         .child(
                             row()
-                                .w(42.0)
+                                .w(44.0)
                                 .h(18.0)
                                 .shrink(0.0)
                                 .radius(3.0)
@@ -310,7 +310,7 @@ impl<S: 'static> LogViewer<S> {
                                 .child(
                                     text(e.level.tag())
                                         .family(Family::Mono)
-                                        .font_size(9.5)
+                                        .font_size(11.0)
                                         .weight(t.text.weight.semibold)
                                         .color(lvl_col),
                                 ),

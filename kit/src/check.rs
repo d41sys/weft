@@ -8,7 +8,8 @@ use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row,
 
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{
-    Handler, held_surface, hover_surface, pop_spring, pressable, quick, snappy, switch_spring,
+    Handler, control_border, held_surface, hover_surface, pop_spring, pressable, quick, snappy,
+    switch_spring,
 };
 
 /// What a checkbox shows.
@@ -110,7 +111,7 @@ impl<S: 'static> Checkbox<S> {
         } else if self.invalid {
             (c.raised, c.danger)
         } else {
-            (c.raised, c.line_strong)
+            (c.raised, control_border(t))
         };
         let key = self.key.clone();
         let mark = match self.state {
@@ -262,12 +263,18 @@ impl<S: 'static> Switch<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let (track, hover_track) = if self.on {
-            (c.accent, c.accent_hover)
+        let (track, hover_track, track_border) = if self.on {
+            (c.accent, c.accent_hover, c.accent)
         } else {
-            (c.line_strong, c.text_faint)
+            (c.sunken, hover_surface(t, c.sunken), control_border(t))
         };
-        let knob_fill = if self.on { c.on_accent } else { c.raised };
+        let knob_fill = if self.on {
+            c.on_accent
+        } else if t.scheme.is_dark() {
+            c.text_muted
+        } else {
+            c.raised
+        };
         let key = self.key.clone();
         let (track_w, track_h, knob_d) = self.size.dims();
         let switch = row()
@@ -277,6 +284,7 @@ impl<S: 'static> Switch<S> {
             .radius(t.radii.pill)
             .clip()
             .fill(track)
+            .border(1.0, track_border)
             .hover_fill(hover_track)
             .pressed_scale(0.95)
             .animate(quick(t))
@@ -419,7 +427,7 @@ impl<S: 'static> RadioGroup<S> {
                     } else if self.invalid {
                         c.danger
                     } else {
-                        c.line_strong
+                        control_border(t)
                     },
                 )
                 .hover_fill(hover_surface(t, c.raised))

@@ -30,7 +30,7 @@ pub fn inputs(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(readout(
                 t,
                 "ds-range-out",
-                format!("{:.0} – {:.0}", s.price_range.start(), s.price_range.end()),
+                format!("{:.0} to {:.0}", s.price_range.start(), s.price_range.end()),
             )),
     );
 

@@ -239,7 +239,11 @@ impl<S: 'static> Combobox<S> {
                 });
         }
 
-        let bar_border = if focused { c.accent } else { c.line };
+        let bar_border = if focused {
+            c.accent
+        } else {
+            crate::look::control_border(t)
+        };
         let mut bar = row()
             .key(key.clone())
             .role(Role::ComboBox)
@@ -251,7 +255,7 @@ impl<S: 'static> Combobox<S> {
             .pad_end(t.spacing.s3)
             .fill(c.raised)
             .border(1.0, bar_border)
-            .hover_border(if focused { c.accent } else { c.line_strong })
+            .hover_border(if focused { c.accent } else { c.text_muted })
             .radius(t.radii.medium)
             .clip()
             .animate(quick(t))

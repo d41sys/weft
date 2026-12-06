@@ -3,124 +3,124 @@ generic @0,0,1160,1020
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Solar Icons"
-  generic @21,79,182,0.8
-  generic @21,85.8,182,694.4 sc=0,0,0,171.6
-   listitem #nav-actions @21,85.8,182,26 lb="Buttons and menus" tab
-    text @33,90.8,117.03,16 t="Buttons and menus"
-   listitem #nav-controls @21,113.8,182,26 lb="Form controls" tab
-    text @33,118.8,83.97,16 t="Form controls"
-   listitem #nav-inputs @21,141.8,182,26 lb="Pickers and inputs" tab
-    text @33,146.8,110.94,16 t="Pickers and inputs"
-   listitem #nav-display @21,169.8,182,26 lb="Display" tab
-    text @33,174.8,45.46,16 t="Display"
-   listitem #nav-feedback @21,197.8,182,26 lb="Feedback" tab
-    text @33,202.8,59.16,16 t="Feedback"
-   listitem #nav-shell @21,225.8,182,26 lb="Containers and shell" tab
-    text @33,230.8,123.31,16 t="Containers and shell"
-   listitem #nav-studio @21,253.8,182,26 lb="Charts and code" tab
-    text @33,258.8,99.89,16 t="Charts and code"
-   listitem #nav-blocks @21,281.8,182,26 lb="Blocks and patterns" tab
-    text @33,286.8,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,309.8,182,26 lb="Rune & icons" tab
-    text @33,314.8,79.29,16 t="Rune & icons"
-   listitem #nav-workspace @21,337.8,182,26 lb="Workspace & viz" tab
-    text @33,342.8,100.68,16 t="Workspace & viz"
-   listitem #nav-pro @21,365.8,182,26 lb="Editor & pro" tab
-    text @33,370.8,72.22,16 t="Editor & pro"
-   listitem #nav-patterns @21,393.8,182,26 lb="Patterns & ops" tab
-    text @33,398.8,89.34,16 t="Patterns & ops"
-   listitem #nav-systems @21,421.8,182,26 lb="Systems & studio" tab
-    text @33,426.8,105.33,16 t="Systems & studio"
-   listitem #nav-devtools @21,449.8,182,26 lb="DevTools & data" tab
-    text @33,454.8,97.86,16 t="DevTools & data"
-   listitem #nav-creative @21,477.8,182,26 lb="Creative studio" tab
-    text @33,482.8,91.26,16 t="Creative studio"
-   listitem #nav-ai @21,505.8,182,26 lb="AI & spatial" tab
-    text @33,510.8,68.19,16 t="AI & spatial"
-   listitem #nav-dataviz @21,533.8,182,26 lb="DataViz & analytics" tab
-    text @33,538.8,116.26,16 t="DataViz & analytics"
-   listitem #nav-enterprise @21,561.8,182,26 lb="Enterprise & audio" tab
-    text @33,566.8,111.62,16 t="Enterprise & audio"
-   listitem #nav-app_patterns @21,589.8,182,26 lb="App patterns" tab
-    text @33,594.8,78.72,16 t="App patterns"
-   listitem #nav-desktop_pro @21,617.8,182,26 lb="Desktop Pro" tab
-    text @33,622.8,74.5,16 t="Desktop Pro"
-   listitem #nav-templates @21,645.8,182,26 lb="Pages & heroes" tab
-    text @33,650.8,94.57,16 t="Pages & heroes"
-   listitem #nav-showcase_blocks @21,673.8,182,26 lb="Showcase & CTA" tab
-    text @33,678.8,102.25,16 t="Showcase & CTA"
-   listitem #nav-kinetic @21,701.8,182,26 lb="Kinetic & Agents" tab
-    text @33,706.8,100.05,16 t="Kinetic & Agents"
-   listitem #nav-shaders @21,729.8,182,26 lb="Shaders" tab
-    text @33,734.8,49.61,16 t="Shaders"
-   listitem #nav-beui @21,757.8,182,26 lb="Tactile & beUI" tab
-    text @33,762.8,84.1,16 t="Tactile & beUI"
-   listitem #nav-agent_studio @21,785.8,182,26 lb="Agent Review & GenUI" tab
-    text @33,790.8,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,813.8,182,26 lb="Oversight & 60fps" tab
-    text @33,818.8,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,841.8,182,26 lb="Ingot Systems" tab
-    text @33,846.8,86.12,16 t="Ingot Systems"
-   listitem #nav-chat @21,869.8,182,26 lb="Chat" tab
-    text @33,874.8,28.55,16 t="Chat"
-   listitem #nav-media @21,897.8,182,26 lb="Video and sound" tab
-    text @33,902.8,101.62,16 t="Video and sound"
-   listitem #nav-data @21,925.8,182,26 lb="Data" tab
-    text @33,930.8,28.21,16 t="Data"
-  generic @21,786.2,182,0.8
-  generic @21,793,182,206
-   generic @25,797,174,45
-    text @25,797,174,13 t="Design"
-    radiogroup #gallery-design @25,814,174,28 lb="Design style"
-     generic #gallery-design:glide @27,816,170,24
-      generic #gallery-design:pre @27,816,0,24
-      generic #gallery-design:pill @27,816,58,24
-      generic #gallery-design:post @85,816,112,24
-     radio #gallery-design:0 @27,816,56.67,24 lb="Zinc" ck tab
-      text @43.67,821.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @83.67,816,56.67,24 lb="Penta" ck=false tab
-      text @97.04,821.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @140.33,816,56.67,24 lb="Classic" ck=false tab
-      text @149.94,821.5,37.46,13 t="Classic"
-   generic @25,850,174,45
-    text @25,850,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,867,174,28 lb="Color scheme"
-     generic #gallery-scheme:glide @27,869,170,24
-      generic #gallery-scheme:pre @27,869,0,24
-      generic #gallery-scheme:pill @27,869,86,24
-      generic #gallery-scheme:post @113,869,84,24
-     radio #gallery-scheme:0 @27,869,85,24 lb="Light" ck tab
-      text @55.88,874.5,27.25,13 t="Light"
-     radio #gallery-scheme:1 @112,869,85,24 lb="Dark" ck=false tab
-      text @142.26,874.5,24.48,13 t="Dark"
-   generic @25,903,174,39
-    text @25,903,174,13 t="Accent"
-    group #gallery-accent @25,920,174,22 lb="Accent color"
-     radio #gallery-accent:native @25,920,22,22 lb="Default accent" ck tab
-      generic @28,923,16,16
-     radio #gallery-accent:cyan @55,920,22,22 lb="Tern Cyan" ck=false tab
-      generic @58,923,16,16
-     radio #gallery-accent:cobalt @85,920,22,22 lb="Cobalt" ck=false tab
-      generic @88,923,16,16
-     radio #gallery-accent:emerald @115,920,22,22 lb="Emerald" ck=false tab
-      generic @118,923,16,16
-     radio #gallery-accent:amber @145,920,22,22 lb="Amber" ck=false tab
-      generic @148,923,16,16
-     radio #gallery-accent:rose @175,920,22,22 lb="Rose" ck=false tab
-      generic @178,923,16,16
-   generic @25,950,174,45
-    text @25,950,174,13 t="Corners"
-    radiogroup #gallery-corners @25,967,174,28 lb="Corner style"
-     generic #gallery-corners:glide @27,969,170,24
-      generic #gallery-corners:pre @27,969,112,24
-      generic #gallery-corners:pill @139,969,58,24
-      generic #gallery-corners:post @197,969,0,24
-     radio #gallery-corners:0 @27,969,56.67,24 lb="Sharp" ck=false tab
-      text @39.89,974.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @83.67,969,56.67,24 lb="Soft" ck=false tab
-      text @101.13,974.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @140.33,969,56.67,24 lb="Round" ck tab
-      text @151.56,974.5,34.21,13 t="Round"
+  generic @21,81,182,0.78
+  generic @21,89.78,182,676.44 sc=0,0,0,189.56
+   listitem #nav-actions @21,89.78,182,26 lb="Buttons and menus" tab
+    text @33,94.78,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,117.78,182,26 lb="Form controls" tab
+    text @33,122.78,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,145.78,182,26 lb="Pickers and inputs" tab
+    text @33,150.78,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,173.78,182,26 lb="Display" tab
+    text @33,178.78,45.46,16 t="Display"
+   listitem #nav-feedback @21,201.78,182,26 lb="Feedback" tab
+    text @33,206.78,59.16,16 t="Feedback"
+   listitem #nav-shell @21,229.78,182,26 lb="Containers and shell" tab
+    text @33,234.78,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,257.78,182,26 lb="Charts and code" tab
+    text @33,262.78,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,285.78,182,26 lb="Blocks and patterns" tab
+    text @33,290.78,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,313.78,182,26 lb="Rune & icons" tab
+    text @33,318.78,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,341.78,182,26 lb="Workspace & viz" tab
+    text @33,346.78,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,369.78,182,26 lb="Editor & pro" tab
+    text @33,374.78,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,397.78,182,26 lb="Patterns & ops" tab
+    text @33,402.78,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,425.78,182,26 lb="Systems & studio" tab
+    text @33,430.78,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,453.78,182,26 lb="DevTools & data" tab
+    text @33,458.78,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,481.78,182,26 lb="Creative studio" tab
+    text @33,486.78,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,509.78,182,26 lb="AI & spatial" tab
+    text @33,514.78,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,537.78,182,26 lb="DataViz & analytics" tab
+    text @33,542.78,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,565.78,182,26 lb="Enterprise & audio" tab
+    text @33,570.78,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,593.78,182,26 lb="App patterns" tab
+    text @33,598.78,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,621.78,182,26 lb="Desktop Pro" tab
+    text @33,626.78,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,649.78,182,26 lb="Pages & heroes" tab
+    text @33,654.78,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,677.78,182,26 lb="Showcase & CTA" tab
+    text @33,682.78,102.25,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,705.78,182,26 lb="Kinetic & Agents" tab
+    text @33,710.78,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,733.78,182,26 lb="Shaders" tab
+    text @33,738.78,49.61,16 t="Shaders"
+   listitem #nav-beui @21,761.78,182,26 lb="Tactile & beUI" tab
+    text @33,766.78,84.1,16 t="Tactile & beUI"
+   listitem #nav-agent_studio @21,789.78,182,26 lb="Agent Review & GenUI" tab
+    text @33,794.78,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-oversight @21,817.78,182,26 lb="Oversight & 60fps" tab
+    text @33,822.78,110.56,16 t="Oversight & 60fps"
+   listitem #nav-ingot @21,845.78,182,26 lb="Ingot Systems" tab
+    text @33,850.78,86.12,16 t="Ingot Systems"
+   listitem #nav-chat @21,873.78,182,26 lb="Chat" tab
+    text @33,878.78,28.55,16 t="Chat"
+   listitem #nav-media @21,901.78,182,26 lb="Video and sound" tab
+    text @33,906.78,101.62,16 t="Video and sound"
+   listitem #nav-data @21,929.78,182,26 lb="Data" tab
+    text @33,934.78,28.21,16 t="Data"
+  generic @21,774.22,182,0.78
+  generic @21,783,182,216
+   generic @25,789,174,45
+    text @25,789,174,13 t="Design"
+    radiogroup #gallery-design @25,806,174,28 lb="Design style"
+     generic #gallery-design:glide @27,808,170,24
+      generic #gallery-design:pre @27,808,0,24
+      generic #gallery-design:pill @27,808,58,24
+      generic #gallery-design:post @85,808,112,24
+     radio #gallery-design:0 @27,808,56.67,24 lb="Zinc" ck tab
+      text @43.67,813.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,808,56.67,24 lb="Penta" ck=false tab
+      text @97.04,813.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,808,56.67,24 lb="Classic" ck=false tab
+      text @149.94,813.5,37.46,13 t="Classic"
+   generic @25,844,174,45
+    text @25,844,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,861,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,863,170,24
+      generic #gallery-scheme:pre @27,863,0,24
+      generic #gallery-scheme:pill @27,863,86,24
+      generic #gallery-scheme:post @113,863,84,24
+     radio #gallery-scheme:0 @27,863,85,24 lb="Light" ck tab
+      text @55.88,868.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,863,85,24 lb="Dark" ck=false tab
+      text @142.26,868.5,24.48,13 t="Dark"
+   generic @25,899,174,39
+    text @25,899,174,13 t="Accent"
+    group #gallery-accent @25,916,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,916,22,22 lb="Default accent" ck tab
+      generic @28,919,16,16
+     radio #gallery-accent:cyan @55,916,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,919,16,16
+     radio #gallery-accent:cobalt @85,916,22,22 lb="Cobalt" ck=false tab
+      generic @88,919,16,16
+     radio #gallery-accent:emerald @115,916,22,22 lb="Emerald" ck=false tab
+      generic @118,919,16,16
+     radio #gallery-accent:amber @145,916,22,22 lb="Amber" ck=false tab
+      generic @148,919,16,16
+     radio #gallery-accent:rose @175,916,22,22 lb="Rose" ck=false tab
+      generic @178,919,16,16
+   generic @25,948,174,45
+    text @25,948,174,13 t="Corners"
+    radiogroup #gallery-corners @25,965,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,967,170,24
+      generic #gallery-corners:pre @27,967,112,24
+      generic #gallery-corners:pill @139,967,58,24
+      generic #gallery-corners:post @197,967,0,24
+     radio #gallery-corners:0 @27,967,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,972.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,967,56.67,24 lb="Soft" ck=false tab
+      text @101.13,972.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,967,56.67,24 lb="Round" ck tab
+      text @151.56,972.5,34.21,13 t="Round"
  generic #page-display @224,12,924,996
   generic @232,20,908,66
    heading @232,20,908,30 t="Display"
@@ -325,11 +325,13 @@ generic @0,0,1160,1020
          text @335.25,416.5,10.25,13 t="⌘"
         generic @353.49,413,20,20
          text @359.89,416.5,7.21,13 t="P"
-       group @385.49,416.5,19.05,13 lb="Esc" t="Esc"
+       group @385.49,413,31.05,20 lb="Esc"
+        generic @385.49,413,31.05,20
+         text @391.49,416.5,19.05,13 t="Esc"
       generic @249,445,276,13
-       generic @249,451,117.99,1
-       text @378.99,445,16.03,13 t="OR"
-       generic @407.01,451,117.99,1
+       generic @249,451,120.42,1
+       text @381.42,445,11.15,13 t="or"
+       generic @404.58,451,120.42,1
       generic @249,470,276,32
        button #ds-tip:anchor @249,470,101.4,32 lb="Hover for tip" tab
         text @261,478,77.4,16 t="Hover for tip"
@@ -391,9 +393,9 @@ generic @0,0,1160,1020
        generic @448.55,767,51.45,19
         text @457.55,770,33.45,13 t="Active"
        generic @512,766.5,44,20
-        group @512.75,766.5,43.25,20 lb="⌘ 1"
-         generic @512.75,766.5,20.25,20
-          text @517.75,770,10.25,13 t="⌘"
+        group @510.75,766.5,45.25,20 lb="⌘ 1"
+         generic @510.75,766.5,22.25,20
+          text @516.75,770,10.25,13 t="⌘"
          generic @536,766.5,20,20
           text @543.32,770,5.36,13 t="1"
        generic @568,769.5,14,14
