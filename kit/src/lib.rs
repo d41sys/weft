@@ -100,6 +100,7 @@ mod node_graph;
 mod notes;
 mod number;
 mod number_field;
+mod ops_alarms;
 mod oversight;
 mod page;
 mod pagination;
@@ -292,6 +293,10 @@ pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number::{NumberEvent, NumberModel, Stepper, snap_and_clamp};
 pub use number_field::{NumberField, NumberFieldModel};
+pub use ops_alarms::{
+    Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
+    ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
+};
 pub use oversight::{
     ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
     RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart,

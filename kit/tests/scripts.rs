@@ -71,7 +71,8 @@ scripts!(
     media,
     data,
     once_core,
-    once_studio
+    once_studio,
+    once_ops
 );
 
 #[test]

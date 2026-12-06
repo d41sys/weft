@@ -17,18 +17,18 @@ use weft::{
     KeyEvent, Point, Role, Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    AlignPos, ApiKeyEntry, AuthMode, AutonomyLevel, BillingCycle, CanvasBox, Check,
-    ColorInputModel, ComboModel, CommandModel, CommentEntry, ComposerModel, ContextAttachment,
-    ContextMenuModel, CoworkerTask, CubicBezier, Currency, DatePickerModel, DateRange,
-    DateRangeModel, DateTimeValue, DateValue, DirectoryItem, DownloadState, Edge, EmojiCategory,
-    FeedbackMood, FindBarModel, GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel,
-    Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
-    LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode, MenubarModel,
-    MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel, PeerCursorData,
-    PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel,
-    ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert,
-    StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
+    Alarm, AlarmFilter, AlignPos, ApiKeyEntry, AuthMode, AutonomyLevel, BillingCycle, CanvasBox,
+    Check, ColorInputModel, ComboModel, CommandModel, CommentEntry, ComposerModel,
+    ContextAttachment, ContextMenuModel, CoworkerTask, CubicBezier, Currency, DatePickerModel,
+    DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem, DownloadState, Edge,
+    EmojiCategory, FeedbackMood, FindBarModel, GradientStop, HandoffStatus, HealthCheck,
+    HealthState, HoverModel, Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard,
+    KanbanColumn, KnobModel, LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind,
+    MediaViewMode, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel,
+    NumberModel, PeerCursorData, PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule,
+    RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
+    ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
+    StackAlert, StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
     TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
     ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
 };
@@ -72,10 +72,11 @@ pub(crate) enum Page {
     Data,
     OnceCore,
     OnceStudio,
+    OnceOps,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 36] = [
+    pub(crate) const ALL: [Page; 37] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -112,6 +113,7 @@ impl Page {
         Page::Data,
         Page::OnceCore,
         Page::OnceStudio,
+        Page::OnceOps,
     ];
 
     pub(crate) fn name(self) -> &'static str {
@@ -152,6 +154,7 @@ impl Page {
             Page::Data => "Data",
             Page::OnceCore => "Once: Data & Chat",
             Page::OnceStudio => "Once: Studio & Media",
+            Page::OnceOps => "Once: Ops & Alarms",
         }
     }
 
@@ -195,6 +198,7 @@ impl Page {
             Page::Data => "data",
             Page::OnceCore => "once_core",
             Page::OnceStudio => "once_studio",
+            Page::OnceOps => "once_ops",
         }
     }
 
@@ -307,6 +311,9 @@ impl Page {
             }
             Page::OnceStudio => {
                 "Once UI Tier 2 Studio, Media, and Collab: TransformHandles, SnapGuides, multi-track Scrubber, PhotoViewer lightbox, PeerCursorStage, OgCard, and MediaLibrary."
+            }
+            Page::OnceOps => {
+                "Once UI Tier 3 ISA-18.2 Ops Telemetry & Two-Click Confirm: color-independent AlarmMark, fixed-order Annunciator, AlarmList operator console, and inline ConfirmButton."
             }
         }
     }
@@ -752,6 +759,13 @@ pub(crate) struct Kit {
     pub os_media_view: MediaViewMode,
     pub os_media_selected: BTreeSet<String>,
     pub os_note: String,
+    // Once: Ops & Alarms (Tier 3)
+    pub oo_alarms: Vec<Alarm>,
+    pub oo_filter: AlarmFilter,
+    pub oo_arm_cluster: bool,
+    pub oo_arm_cache: bool,
+    pub oo_arm_drain: bool,
+    pub oo_note: String,
 }
 
 impl Kit {
@@ -1481,6 +1495,12 @@ impl Kit {
             os_media_view: MediaViewMode::Grid,
             os_media_selected: BTreeSet::from(["hero".to_string()]),
             os_note: String::new(),
+            oo_alarms: pages::sample_ops_alarms(),
+            oo_filter: AlarmFilter::All,
+            oo_arm_cluster: false,
+            oo_arm_cache: false,
+            oo_arm_drain: true,
+            oo_note: String::new(),
         }
     }
 
@@ -1955,6 +1975,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Data => pages::data(s, cx),
         Page::OnceCore => pages::once_core(s, cx),
         Page::OnceStudio => pages::once_studio(s, cx),
+        Page::OnceOps => pages::once_ops(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
