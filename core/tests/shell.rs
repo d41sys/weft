@@ -434,9 +434,97 @@ fn a_material_is_a_hole_where_the_system_draws_it_and_a_colour_where_it_does_not
         Cmd::PushLayer(l) if l.blend == weft_core::BlendMode::DestinationOut
     )));
 
-    // "Reduce transparency": no hole, the colour again.
+    // "Reduce transparency": no hole, no material regions, the colour again.
     Scene::set_materials(&mut rt, true, true);
+    assert!(Scene::materials(&mut rt).is_empty());
     assert_eq!(alpha_at(&mut rt, 50, 100), 255);
+}
+
+#[test]
+fn leaving_nodes_and_their_descendants_are_omitted_from_material_regions() {
+    use weft_core::motion::{Motion, Transition};
+
+    struct Panel {
+        open: bool,
+    }
+
+    fn panel_view(s: &Panel, _: &Cx) -> El<Panel> {
+        let mut root = weft_core::row().child(
+            el().key("steady")
+                .w(60.0)
+                .h(200.0)
+                .material(Material::Sidebar),
+        );
+        if s.open {
+            root = root
+                .child(
+                    el().key("leaving-self")
+                        .w(80.0)
+                        .h(200.0)
+                        .material(Material::Popover)
+                        .exit(Transition::fade(Motion::ease(0.3))),
+                )
+                .child(
+                    col()
+                        .key("leaving-parent")
+                        .w(80.0)
+                        .h(200.0)
+                        .exit(Transition::fade(Motion::ease(0.3)))
+                        .child(
+                            el().key("leaving-child")
+                                .w(80.0)
+                                .h(200.0)
+                                .material(Material::Content),
+                        ),
+                );
+        }
+        root
+    }
+
+    let mut rt = Runtime::new(Panel { open: true }, panel_view, (320.0, 200.0), 1.0, false);
+    Scene::set_materials(&mut rt, true, false);
+    rt.frame();
+    assert_eq!(Scene::materials(&mut rt).len(), 3);
+
+    rt.update(|s, _| s.open = false);
+    rt.frame();
+    assert!(rt.is_animating(), "leaving nodes are still fading out");
+    let regions = Scene::materials(&mut rt);
+    assert_eq!(regions.len(), 1);
+    assert_eq!(regions[0].material, Material::Sidebar);
+}
+
+#[test]
+fn titlebar_inset_guards_non_finite_and_negative_traffic_lights() {
+    let mut rt = Runtime::new(App::default(), bar_view, (320.0, 200.0), 1.0, false);
+    for (x, y) in [
+        (f32::NAN, 10.0),
+        (10.0, f32::INFINITY),
+        (f32::NEG_INFINITY, f32::NAN),
+    ] {
+        rt.set_window_options(
+            WindowOptions::default()
+                .full_size_content()
+                .traffic_lights(x, y),
+        );
+        assert_eq!(rt.inset(), weft_core::DEFAULT_INSET);
+    }
+
+    rt.set_window_options(
+        WindowOptions::default()
+            .full_size_content()
+            .traffic_lights(-200.0, -200.0),
+    );
+    let clamped = rt.inset();
+    assert_eq!((clamped.leading, clamped.height), (0.0, 0.0));
+
+    rt.set_window_options(
+        WindowOptions::default()
+            .full_size_content()
+            .traffic_lights(14.0, 12.0),
+    );
+    let shifted = rt.inset();
+    assert_eq!((shifted.leading, shifted.height), (85.0, 34.0));
 }
 
 #[test]
