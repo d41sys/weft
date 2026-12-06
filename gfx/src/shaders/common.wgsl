@@ -23,7 +23,13 @@ const CLIP_TEXELS: u32 = 13u;
 @group(0) @binding(2) var stop_data: texture_2d<u32>;
 
 fn data_bits(t: texture_2d<u32>, i: u32) -> vec4<u32> {
-    return textureLoad(t, vec2<u32>(i % DATA_W, i / DATA_W), 0);
+    let dim = textureDimensions(t);
+    let x = i % DATA_W;
+    let y = i / DATA_W;
+    if x >= dim.x || y >= dim.y {
+        return vec4<u32>(0u);
+    }
+    return textureLoad(t, vec2<u32>(x, y), 0);
 }
 
 fn data_at(t: texture_2d<u32>, i: u32) -> vec4<f32> {
@@ -31,7 +37,8 @@ fn data_at(t: texture_2d<u32>, i: u32) -> vec4<f32> {
 }
 
 fn to_ndc(p: vec2<f32>) -> vec4<f32> {
-    return vec4<f32>(p.x / gu.size.x * 2.0 - 1.0, 1.0 - p.y / gu.size.y * 2.0, 0.0, 1.0);
+    let size = max(gu.size, vec2<f32>(1.0));
+    return vec4<f32>(p.x / size.x * 2.0 - 1.0, 1.0 - p.y / size.y * 2.0, 0.0, 1.0);
 }
 
 fn corner_of(vi: u32) -> vec2<f32> {
@@ -65,7 +72,7 @@ fn clip_cov(p: vec2<f32>, idx: u32) -> f32 {
         return 1.0;
     }
     let base = idx * CLIP_TEXELS;
-    let n = data_bits(clip_data, base).x;
+    let n = min(data_bits(clip_data, base).x, 6u);
     var c = 1.0;
     for (var i = 0u; i < n; i = i + 1u) {
         let r = data_at(clip_data, base + 1u + i);
@@ -82,13 +89,13 @@ fn premul(c: vec4<f32>) -> vec4<f32> {
 
 fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
     let lo = c / 12.92;
-    let hi = pow((c + vec3<f32>(0.055)) / 1.055, vec3<f32>(2.4));
+    let hi = pow(max((c + vec3<f32>(0.055)) / 1.055, vec3<f32>(0.0)), vec3<f32>(2.4));
     return select(hi, lo, c <= vec3<f32>(0.04045));
 }
 
 fn linear_to_srgb(c: vec3<f32>) -> vec3<f32> {
     let lo = c * 12.92;
-    let hi = 1.055 * pow(c, vec3<f32>(1.0 / 2.4)) - vec3<f32>(0.055);
+    let hi = 1.055 * pow(max(c, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.4)) - vec3<f32>(0.055);
     return select(hi, lo, c <= vec3<f32>(0.0031308));
 }
 
