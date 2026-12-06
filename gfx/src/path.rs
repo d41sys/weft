@@ -284,7 +284,22 @@ impl Path {
     /// positive x axis, so a positive `sweep` goes clockwise. It is joined to the pen by a line
     /// when the pen is somewhere else, and starts the path when there is none.
     pub fn arc(&mut self, center: Point, rx: f32, ry: f32, start: f32, sweep: f32) -> &mut Path {
+        if !(center.x.is_finite()
+            && center.y.is_finite()
+            && rx.is_finite()
+            && ry.is_finite()
+            && start.is_finite()
+            && sweep.is_finite())
+            || rx <= 0.0
+            || ry <= 0.0
+            || sweep == 0.0
+        {
+            return self;
+        }
         let from = Point::new(center.x + rx * start.cos(), center.y + ry * start.sin());
+        if !from.x.is_finite() || !from.y.is_finite() {
+            return self;
+        }
         match self.current() {
             None => {
                 self.move_to(from);
@@ -293,9 +308,6 @@ impl Path {
                 self.line_to(from);
             }
             _ => {}
-        }
-        if !sweep.is_finite() || sweep == 0.0 || rx <= 0.0 || ry <= 0.0 {
-            return self;
         }
         let sweep = sweep.clamp(-TAU, TAU);
         let n = (sweep.abs() / (PI / 2.0)).ceil().max(1.0) as usize;
@@ -329,9 +341,20 @@ impl Path {
         sweep: bool,
         to: Point,
     ) -> &mut Path {
+        if !(rx.is_finite()
+            && ry.is_finite()
+            && rotation.is_finite()
+            && to.x.is_finite()
+            && to.y.is_finite())
+        {
+            return self;
+        }
         let Some(from) = self.current() else {
             return self.move_to(to);
         };
+        if !from.x.is_finite() || !from.y.is_finite() {
+            return self;
+        }
         let (mut rx, mut ry) = (rx.abs(), ry.abs());
         if dist(from, to) < 1e-6 {
             return self;
@@ -374,9 +397,19 @@ impl Path {
             delta -= TAU;
         }
         // The arc of the unrotated ellipse, turned about the centre and put where it belongs.
+        if !(rx.is_finite()
+            && ry.is_finite()
+            && center.x.is_finite()
+            && center.y.is_finite()
+            && theta1.is_finite()
+            && delta.is_finite())
+        {
+            return self.line_to(to);
+        }
         let mut tmp = Path::new();
         tmp.arc(Point::ZERO, rx, ry, theta1, delta);
         let turn = Transform::rotate(rotation).then(&Transform::translate(center.x, center.y));
+        let before = self.segs.len();
         for seg in tmp.segs.iter().skip(1) {
             match *seg {
                 Seg::Cubic(a, b, p) => {
@@ -389,8 +422,12 @@ impl Path {
             }
         }
         // The last point is the one that was asked for, not one reached by rounding.
-        if let Some(Seg::Cubic(_, _, p)) = self.segs.last_mut() {
-            *p = to;
+        if self.segs.len() > before {
+            if let Some(Seg::Cubic(_, _, p)) = self.segs.last_mut() {
+                *p = to;
+            }
+        } else {
+            self.line_to(to);
         }
         self
     }
@@ -498,6 +535,9 @@ impl Path {
         let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
         let mut any = false;
         let mut take = |p: Point| {
+            if !p.x.is_finite() || !p.y.is_finite() {
+                return;
+            }
             any = true;
             x0 = x0.min(p.x);
             y0 = y0.min(p.y);
@@ -520,10 +560,13 @@ impl Path {
             }
         }
         if any {
-            Rect::new(x0, y0, x1 - x0, y1 - y0)
-        } else {
-            Rect::ZERO
+            let w = x1 - x0;
+            let h = y1 - y0;
+            if w.is_finite() && h.is_finite() {
+                return Rect::new(x0, y0, w, h);
+            }
         }
+        Rect::ZERO
     }
 
     /// The length of the path: of every piece, with each curve as close to it as `tolerance`.
@@ -681,27 +724,44 @@ impl Stroke {
 
 /// The lengths along a piece where its dashes are: `(from, to)` pairs in order, within `0..len`.
 fn dash_ranges(dash: &Dash, len: f32) -> Option<Vec<(f32, f32)>> {
-    let mut pattern: Vec<f32> = dash.array.iter().map(|v| v.max(0.0)).collect();
-    if pattern.is_empty() || pattern.iter().any(|v| !v.is_finite()) {
+    if !len.is_finite() || len < 0.0 {
         return None;
     }
+    if dash.array.is_empty() || dash.array.iter().any(|v| !v.is_finite()) {
+        return None;
+    }
+    let mut pattern: Vec<f32> = dash.array.iter().map(|v| v.max(0.0)).collect();
     if pattern.len() % 2 == 1 {
         pattern.extend_from_within(..);
     }
-    let total: f32 = pattern.iter().sum();
-    if total <= 1e-6 {
+    let total_f32: f32 = pattern.iter().sum();
+    let total: f64 = pattern.iter().map(|&v| f64::from(v)).sum();
+    if !total_f32.is_finite() || !total.is_finite() || total <= 1e-6 {
         return None;
     }
     // Where in the pattern the piece starts.
-    let mut phase = dash.offset.rem_euclid(total);
+    let offset = if dash.offset.is_finite() {
+        f64::from(dash.offset)
+    } else {
+        0.0
+    };
+    let mut phase = offset.rem_euclid(total);
+    if !phase.is_finite() || phase >= total {
+        phase = 0.0;
+    }
     let mut i = 0;
-    while phase > 0.0 && phase >= pattern[i] {
-        phase -= pattern[i];
+    for _ in 0..pattern.len() {
+        let seg = f64::from(pattern[i]);
+        if phase <= 0.0 || phase < seg {
+            break;
+        }
+        phase -= seg;
         i = (i + 1) % pattern.len();
     }
+    let phase = (phase as f32).clamp(0.0, pattern[i]);
     let mut out = Vec::new();
     let mut at = 0.0;
-    let mut left = pattern[i] - phase;
+    let mut left = (pattern[i] - phase).max(0.0);
     // A guard against a piece of endless dashes.
     let mut steps = 0usize;
     while at <= len && steps < 100_000 {
@@ -772,6 +832,9 @@ fn slice_poly(pts: &[Point], from: f32, to: f32) -> Vec<Point> {
 fn dedup(pts: &[Point]) -> Vec<Point> {
     let mut out: Vec<Point> = Vec::with_capacity(pts.len());
     for &p in pts {
+        if !p.x.is_finite() || !p.y.is_finite() {
+            continue;
+        }
         if out.last().is_none_or(|&q| dist(p, q) > 1e-5) {
             out.push(p);
         }
@@ -1265,5 +1328,115 @@ mod tests {
             (area - PI * (22.0 * 22.0 - 18.0 * 18.0)).abs() < 3.0,
             "{area}"
         );
+    }
+
+    #[test]
+    fn dash_ranges_handles_overflowing_pattern_and_non_finite_offset() {
+        // Repro #297: total overflows f32 to +INF with negative offset; must terminate immediately.
+        let overflow = Dash::new(vec![2e38]).offset(-1.0);
+        assert_eq!(dash_ranges(&overflow, 100.0), None);
+        let polys = line(0.0, 5.0, 20.0, 5.0).stroke_polys(&Stroke::new(2.0).dash(overflow), 0.05);
+        assert!(!polys.is_empty());
+
+        // Finite f32 sum where rem_euclid of a negative offset can round to `total`.
+        let near_max = Dash::new(vec![1e38]).offset(-1.0);
+        assert_eq!(dash_ranges(&near_max, 10.0), Some(vec![(0.0, 10.0)]));
+
+        // Non-finite offset falls back to 0.0 instead of erasing the dashed stroke.
+        let expected = dash_ranges(&Dash::new(vec![4.0, 2.0]), 12.0);
+        assert_eq!(
+            dash_ranges(&Dash::new(vec![4.0, 2.0]).offset(f32::NAN), 12.0),
+            expected
+        );
+        assert_eq!(
+            dash_ranges(&Dash::new(vec![4.0, 2.0]).offset(f32::INFINITY), 12.0),
+            expected
+        );
+        assert_eq!(
+            dash_ranges(&Dash::new(vec![4.0, 2.0]).offset(f32::NEG_INFINITY), 12.0),
+            expected
+        );
+
+        let c = stroked(
+            &line(0.0, 5.0, 12.0, 5.0),
+            &Stroke::new(2.0).dash(Dash::new(vec![4.0, 2.0]).offset(f32::NAN)),
+        );
+        assert_eq!(runs(&c, 4), [(0, 4), (6, 10)]);
+    }
+
+    #[test]
+    fn path_arc_and_arc_to_ignore_non_finite_and_invalid_inputs() {
+        let mut path = Path::new();
+        path.arc(p(f32::NAN, 0.0), 10.0, 10.0, 0.0, PI)
+            .arc(p(0.0, 0.0), f32::NAN, 10.0, 0.0, PI)
+            .arc(p(0.0, 0.0), 10.0, f32::INFINITY, 0.0, PI)
+            .arc(p(0.0, 0.0), 10.0, 10.0, f32::INFINITY, PI)
+            .arc(p(0.0, 0.0), 10.0, 10.0, 0.0, f32::NAN)
+            .arc(p(0.0, 0.0), 0.0, 10.0, 0.0, PI)
+            .arc(p(0.0, 0.0), -5.0, 10.0, 0.0, PI)
+            .arc(p(0.0, 0.0), 10.0, 10.0, 0.0, 0.0);
+        assert!(
+            path.is_empty(),
+            "invalid arc must not emit Move/Line: {:?}",
+            path.segments()
+        );
+
+        // arc_to on empty path with non-finite target or params emits nothing.
+        let mut empty = Path::new();
+        empty
+            .arc_to(10.0, 10.0, 0.0, false, true, p(f32::NAN, 0.0))
+            .arc_to(f32::NAN, 10.0, 0.0, false, true, p(10.0, 0.0))
+            .arc_to(10.0, f32::INFINITY, 0.0, false, true, p(10.0, 0.0))
+            .arc_to(10.0, 10.0, f32::NAN, false, true, p(10.0, 0.0));
+        assert!(empty.is_empty(), "{:?}", empty.segments());
+
+        // arc_to from a valid pen ignores non-finite args and leaves pen intact.
+        let mut started = Path::new();
+        started.move_to(p(1.0, 2.0));
+        started
+            .arc_to(f32::NAN, 10.0, 0.0, false, true, p(20.0, 2.0))
+            .arc_to(10.0, f32::INFINITY, 0.0, false, true, p(20.0, 2.0))
+            .arc_to(10.0, 10.0, f32::INFINITY, false, true, p(20.0, 2.0))
+            .arc_to(10.0, 10.0, 0.0, false, true, p(f32::INFINITY, 2.0));
+        assert_eq!(started.segments(), &[Seg::Move(p(1.0, 2.0))]);
+
+        // arc_to from a non-finite pen is a no-op.
+        let mut bad_pen = Path::new();
+        bad_pen
+            .move_to(p(f32::NAN, 0.0))
+            .arc_to(10.0, 10.0, 0.0, false, true, p(20.0, 0.0));
+        assert_eq!(bad_pen.segments().len(), 1);
+    }
+
+    #[test]
+    fn path_bounds_and_dedup_skip_non_finite_points() {
+        let mut nan_only = Path::new();
+        nan_only
+            .move_to(p(f32::NAN, f32::NAN))
+            .line_to(p(f32::INFINITY, f32::NEG_INFINITY));
+        assert_eq!(nan_only.bounds(), Rect::ZERO);
+
+        let mut mixed = Path::new();
+        mixed
+            .move_to(p(f32::NAN, 0.0))
+            .line_to(p(2.0, 3.0))
+            .line_to(p(10.0, 15.0))
+            .line_to(p(f32::INFINITY, 5.0));
+        assert_eq!(mixed.bounds(), Rect::new(2.0, 3.0, 8.0, 12.0));
+
+        // Width/height overflow to INF returns Rect::ZERO instead of non-finite extents.
+        let mut huge = Path::new();
+        huge.move_to(p(-3e38, 0.0)).line_to(p(3e38, 0.0));
+        assert_eq!(huge.bounds(), Rect::ZERO);
+
+        // Leading NaN must not poison dedup and drop subsequent valid points.
+        let pts = [
+            p(f32::NAN, f32::NAN),
+            p(0.0, 0.0),
+            p(0.0, 0.0),
+            p(f32::INFINITY, 5.0),
+            p(10.0, 0.0),
+        ];
+        assert_eq!(dedup(&pts), vec![p(0.0, 0.0), p(10.0, 0.0)]);
     }
 }

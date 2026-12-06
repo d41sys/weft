@@ -29,12 +29,12 @@ pub struct PixelRect {
 impl PixelRect {
     /// Width in pixels (clamped at 0).
     pub fn w(&self) -> u32 {
-        (self.x1 - self.x0).max(0) as u32
+        (i64::from(self.x1) - i64::from(self.x0)).max(0) as u32
     }
 
     /// Height in pixels (clamped at 0).
     pub fn h(&self) -> u32 {
-        (self.y1 - self.y0).max(0) as u32
+        (i64::from(self.y1) - i64::from(self.y0)).max(0) as u32
     }
 
     /// Returns `true` if the rectangle has zero or negative width or height.
@@ -69,16 +69,26 @@ impl Coverage {
         if x < r.x0 || x >= r.x1 || y < r.y0 || y >= r.y1 {
             return 0;
         }
-        self.data[(y - r.y0) as usize * r.w() as usize + (x - r.x0) as usize]
+        let dx = (i64::from(x) - i64::from(r.x0)) as u64;
+        let dy = (i64::from(y) - i64::from(r.y0)) as u64;
+        let w = u64::from(r.w());
+        let Some(idx) = dy
+            .checked_mul(w)
+            .and_then(|row| row.checked_add(dx))
+            .and_then(|i| usize::try_from(i).ok())
+        else {
+            return 0;
+        };
+        self.data.get(idx).copied().unwrap_or(0)
     }
 }
 
 struct Edge {
     /// x at `y0`.
-    x: f32,
-    dxdy: f32,
-    y0: f32,
-    y1: f32,
+    x: f64,
+    dxdy: f64,
+    y0: f64,
+    y1: f64,
     /// +1 going down, -1 going up.
     dir: i32,
 }
@@ -130,14 +140,20 @@ pub fn rasterize(polys: &[Vec<Point>], rule: FillRule, clip: PixelRect) -> Optio
                 continue;
             }
             let (top, bot, dir) = if a.y < b.y { (a, b, 1) } else { (b, a, -1) };
-            if bot.y <= rect.y0 as f32 || top.y >= rect.y1 as f32 {
+            let (top_x, top_y) = (f64::from(top.x), f64::from(top.y));
+            let (bot_x, bot_y) = (f64::from(bot.x), f64::from(bot.y));
+            if bot_y <= f64::from(rect.y0) || top_y >= f64::from(rect.y1) {
+                continue;
+            }
+            let dxdy = (bot_x - top_x) / (bot_y - top_y);
+            if !dxdy.is_finite() {
                 continue;
             }
             edges.push(Edge {
-                x: top.x,
-                dxdy: (bot.x - top.x) / (bot.y - top.y),
-                y0: top.y,
-                y1: bot.y,
+                x: top_x,
+                dxdy,
+                y0: top_y,
+                y1: bot_y,
                 dir,
             });
         }
@@ -148,22 +164,23 @@ pub fn rasterize(polys: &[Vec<Point>], rule: FillRule, clip: PixelRect) -> Optio
     edges.sort_by(|a, b| a.y0.total_cmp(&b.y0));
 
     let mut data = vec![0u8; w * h];
-    let (x_lo, x_hi) = (rect.x0 as f32, rect.x1 as f32);
+    let (x_lo, x_hi) = (f64::from(rect.x0), f64::from(rect.x1));
     // The share of each pixel of the row, by the pixel's own part and by a running difference for
     // the pixels a stretch covers whole.
     let mut part = vec![0.0f32; w + 1];
     let mut run = vec![0.0f32; w + 1];
     let mut active: Vec<usize> = Vec::new();
     let mut next = 0;
-    let mut xs: Vec<(f32, i32)> = Vec::new();
+    let mut xs: Vec<(f64, i32)> = Vec::new();
     let unit = 1.0 / SUB as f32;
+    let unit_f64 = 1.0 / SUB as f64;
     for row in 0..h {
-        let y = rect.y0 + row as i32;
+        let y = f64::from(rect.y0) + row as f64;
         part.iter_mut().for_each(|v| *v = 0.0);
         run.iter_mut().for_each(|v| *v = 0.0);
         let mut touched = false;
         for sub in 0..SUB {
-            let sy = y as f32 + (sub as f32 + 0.5) * unit;
+            let sy = y + (sub as f64 + 0.5) * unit_f64;
             while next < edges.len() && edges[next].y0 <= sy {
                 active.push(next);
                 next += 1;
@@ -175,7 +192,10 @@ pub fn rasterize(polys: &[Vec<Point>], rule: FillRule, clip: PixelRect) -> Optio
             xs.clear();
             for &e in &active {
                 let ed = &edges[e];
-                xs.push((ed.x + (sy - ed.y0) * ed.dxdy, ed.dir));
+                let x = ed.x + (sy - ed.y0) * ed.dxdy;
+                if x.is_finite() {
+                    xs.push((x, ed.dir));
+                }
             }
             xs.sort_by(|a, b| a.0.total_cmp(&b.0));
             let mut wind = 0;
@@ -201,8 +221,12 @@ pub fn rasterize(polys: &[Vec<Point>], rule: FillRule, clip: PixelRect) -> Optio
                     let Some(end) = end else { continue };
                     let (a, b) = (xs[k].0.max(x_lo), end.min(x_hi));
                     if b > a {
-                        touched = true;
-                        span(a - x_lo, b - x_lo, unit, &mut part, &mut run);
+                        let a_rel = (a - x_lo).clamp(0.0, w as f64);
+                        let b_rel = (b - x_lo).clamp(0.0, w as f64);
+                        if b_rel > a_rel {
+                            touched = true;
+                            span(a_rel, b_rel, unit, &mut part, &mut run);
+                        }
                     }
                 }
             }
@@ -228,17 +252,28 @@ fn inside(wind: i32, rule: FillRule) -> bool {
 }
 
 /// Adds the stretch from `a` to `b` (relative to the row's first pixel) at weight `unit`.
-fn span(a: f32, b: f32, unit: f32, part: &mut [f32], run: &mut [f32]) {
-    let (ia, ib) = (a.floor() as usize, b.floor() as usize);
-    if ia == ib {
-        part[ia] += (b - a) * unit;
+fn span(a: f64, b: f64, unit: f32, part: &mut [f32], run: &mut [f32]) {
+    let max_idx = part.len().min(run.len()).saturating_sub(1);
+    if max_idx == 0 {
         return;
     }
-    part[ia] += (ia as f32 + 1.0 - a) * unit;
+    let max_x = max_idx as f64;
+    let a = a.clamp(0.0, max_x);
+    let b = b.clamp(0.0, max_x);
+    if b <= a {
+        return;
+    }
+    let ia = (a.floor() as usize).min(max_idx);
+    let ib = (b.floor() as usize).min(max_idx);
+    if ia == ib {
+        part[ia] += (b - a) as f32 * unit;
+        return;
+    }
+    part[ia] += (ia as f64 + 1.0 - a) as f32 * unit;
     // Pixels between are whole: a running sum from ia + 1 to ib - 1.
     run[ia + 1] += unit;
     run[ib] -= unit;
-    part[ib] += (b - ib as f32) * unit;
+    part[ib] += (b - ib as f64) as f32 * unit;
 }
 
 #[cfg(test)]
@@ -347,5 +382,107 @@ mod tests {
             y1: 60,
         };
         assert!(rasterize(&[square(0.0, 0.0, 10.0, 10.0)], FillRule::NonZero, clip).is_none());
+    }
+
+    #[test]
+    fn wide_polygon_past_f32_mantissa_boundary_rasterizes_without_oob_panic() {
+        // Repro #297: width = 16_777_219 > 2^24, where f32 `b - x_lo` rounds up to 16_777_220
+        // (`w + 1`) and previously panicked in `span` at `run[ib] -= unit`.
+        let clip = PixelRect {
+            x0: -8_388_609,
+            y0: 0,
+            x1: 8_388_610,
+            y1: 1,
+        };
+        let poly = square(-8_388_609.0, 0.0, 8_388_610.0, 1.0);
+        let c = rasterize(&[poly], FillRule::NonZero, clip).expect("coverage");
+        assert_eq!(c.rect, clip);
+        assert_eq!(c.data.len(), 16_777_219);
+        assert_eq!(c.at(-8_388_609, 0), 255);
+        assert_eq!(c.at(0, 0), 255);
+        assert_eq!(c.at(8_388_609, 0), 255);
+        assert!(c.data.iter().all(|&v| v == 255));
+    }
+
+    #[test]
+    fn pixel_rect_extents_and_coverage_at_do_not_overflow_i32() {
+        let wide = PixelRect {
+            x0: i32::MIN,
+            y0: 0,
+            x1: 1,
+            y1: 1,
+        };
+        assert_eq!(wide.w(), 2_147_483_649);
+        assert_eq!(wide.h(), 1);
+
+        let tall = PixelRect {
+            x0: 0,
+            y0: i32::MIN,
+            x1: 1,
+            y1: 1,
+        };
+        assert_eq!(tall.w(), 1);
+        assert_eq!(tall.h(), 2_147_483_649);
+
+        let full = PixelRect {
+            x0: i32::MIN,
+            y0: i32::MIN,
+            x1: i32::MAX,
+            y1: i32::MAX,
+        };
+        assert_eq!(full.w(), u32::MAX);
+        assert_eq!(full.h(), u32::MAX);
+
+        let inverted = PixelRect {
+            x0: 1,
+            y0: 1,
+            x1: i32::MIN,
+            y1: i32::MIN,
+        };
+        assert_eq!(inverted.w(), 0);
+        assert_eq!(inverted.h(), 0);
+
+        // Coverage::at must not panic on i32::MIN coordinate subtraction or short backing data.
+        let cov = Coverage {
+            rect: PixelRect {
+                x0: i32::MIN,
+                y0: i32::MIN,
+                x1: 1,
+                y1: 1,
+            },
+            data: vec![77],
+        };
+        assert_eq!(cov.at(i32::MIN, i32::MIN), 77);
+        assert_eq!(cov.at(0, 0), 0);
+        assert_eq!(cov.at(1, 0), 0);
+    }
+
+    #[test]
+    fn near_horizontal_huge_dx_edge_does_not_produce_nan_crossing() {
+        // Repro #297: (0.0, 0.03125) -> (1e35, 0.03125_f32.next_up()) hits sub-sample 0 exactly
+        // (`sy == 0.03125`), where f32 `dxdy = INF` previously produced `0.0 * INF = NaN`.
+        let y_top = 0.03125_f32;
+        let y_next = y_top.next_up();
+        let clip = PixelRect {
+            x0: 0,
+            y0: 0,
+            x1: 4,
+            y1: 1,
+        };
+
+        // Degenerate sub-ULP sliver must have zero coverage (not corrupted by NaN sorting).
+        let sliver = vec![p(0.0, y_top), p(1e35, y_next), p(0.0, y_next)];
+        let c_sliver = rasterize(&[sliver], FillRule::NonZero, clip).expect("coverage");
+        assert!(
+            c_sliver.data.iter().all(|&v| v == 0),
+            "unexpected sliver coverage: {:?}",
+            c_sliver.data
+        );
+
+        // Polygon from y_top..1.0 covers sub-samples 1..16 (15/16 of the row = 239/255),
+        // not 16/16 = 255 from a NaN crossing sorted past the right edge.
+        let poly = vec![p(0.0, y_top), p(1e35, y_next), p(1e35, 1.0), p(0.0, 1.0)];
+        let c = rasterize(&[poly], FillRule::NonZero, clip).expect("coverage");
+        assert_eq!(c.data, vec![239, 239, 239, 239]);
     }
 }
