@@ -138,17 +138,17 @@ fn classes() -> &'static Classes {
 }
 
 fn position_class() -> &'static AnyClass {
-    let mut b = ClassBuilder::new("WeftTextPosition", class!(UITextPosition))
+    let mut b = ClassBuilder::new(c"WeftTextPosition", class!(UITextPosition))
         .expect("the class name is free");
-    b.add_ivar::<usize>("offset");
+    b.add_ivar::<usize>(c"offset");
     b.register()
 }
 
 fn range_class() -> &'static AnyClass {
     let mut b =
-        ClassBuilder::new("WeftTextRange", class!(UITextRange)).expect("the class name is free");
-    b.add_ivar::<usize>("from");
-    b.add_ivar::<usize>("to");
+        ClassBuilder::new(c"WeftTextRange", class!(UITextRange)).expect("the class name is free");
+    b.add_ivar::<usize>(c"from");
+    b.add_ivar::<usize>(c"to");
     extern "C" fn start(this: &AnyObject, _: Sel) -> *mut AnyObject {
         // SAFETY: the variable is declared above.
         position(unsafe { *this.get_ivar::<usize>("from") })
@@ -199,10 +199,11 @@ fn nsstring(s: &str) -> *mut AnyObject {
 }
 
 fn field_class() -> &'static AnyClass {
-    let mut b = ClassBuilder::new("WeftTextInput", class!(UIView)).expect("the class name is free");
-    b.add_ivar::<*mut AnyObject>("delegate");
-    b.add_ivar::<*mut AnyObject>("tokenizer");
-    if let Some(p) = AnyProtocol::get("UITextInput") {
+    let mut b =
+        ClassBuilder::new(c"WeftTextInput", class!(UIView)).expect("the class name is free");
+    b.add_ivar::<*mut AnyObject>(c"delegate");
+    b.add_ivar::<*mut AnyObject>(c"tokenizer");
+    if let Some(p) = AnyProtocol::get(c"UITextInput") {
         b.add_protocol(p);
     }
 
