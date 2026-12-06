@@ -77,6 +77,8 @@ generic @0,0,1100,1500
     text @33,1047,112.46,16 t="Once: Data & Chat"
    listitem #nav-once_studio @21,1070,182,26 lb="Once: Studio & Media" tab
     text @33,1075,131.5,16 t="Once: Studio & Media"
+   listitem #nav-once_ops @21,1098,182,26 lb="Once: Ops & Alarms" tab
+    text @33,1103,122.21,16 t="Once: Ops & Alarms"
   generic @21,1254,182,1
   generic @21,1263,182,216
    generic @25,1269,174,45
