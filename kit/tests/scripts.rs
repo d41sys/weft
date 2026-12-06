@@ -55,6 +55,8 @@ scripts!(
     dataviz,
     enterprise,
     app_patterns,
+    desktop_pro,
+    templates,
     chat,
     media,
     data

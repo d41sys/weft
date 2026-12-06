@@ -1,0 +1,31 @@
+# Pages & heroes page: HeroSection, DashboardBlock, AuthCard, OnboardingBlock, AiWorkspaceBlock, SettingsPageBlock.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/templates.weft
+
+press nav-templates
+settle
+snapshot templates-light
+
+# Switch dashboard timeframe, toggle auth mode, switch settings tab
+press tpl-dash:rng:1
+settle
+expect tpl-note text = "Dashboard range: 30d"
+
+press tpl-auth:mode:SignUp
+settle
+expect tpl-note text = "Auth mode: SignUp"
+
+press tpl-onb:r:ai
+settle
+expect tpl-note text = "Onboarding role: ai"
+
+press tpl-set:tab:ApiKeys
+settle
+expect tpl-note text = "Settings tab: ApiKeys"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot templates-dark
+dark off
+settle

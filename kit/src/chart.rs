@@ -10,7 +10,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{Handler, gentle, slip_spring, tone_color};
+use crate::look::{Handler, gentle, quick, slip_spring, tone_color};
 
 /// Replaces every interior vertex of `pts` with a quadratic-Bézier rounded corner
 /// (`corner_px` logical px either side, clamped to 48% of the adjacent segment lengths),
@@ -272,6 +272,12 @@ impl<S: 'static> BarChart<S> {
 
         let mut labels = row().w_full().gap(t.spacing.s3).pad_xy(t.spacing.s2, 0.0);
 
+        let hover_bg = if t.scheme.is_dark() {
+            Color::rgba8(200, 204, 212, 22)
+        } else {
+            Color::rgba8(148, 152, 164, 34)
+        };
+
         for (i, pt) in self.points.into_iter().enumerate() {
             let frac = (pt.value / max_v).clamp(0.0, 1.0) as f32;
             let bar_h = (frac * (plot_h - 24.0)).max(if pt.value > 0.0 { 3.0 } else { 0.0 });
@@ -282,6 +288,15 @@ impl<S: 'static> BarChart<S> {
                 .key(format!("{}:col{i}", self.key))
                 .grow(1.0)
                 .h(plot_h)
+                .pad_xy(4.0, 0.0)
+                .radius(t.radii.small)
+                .fill(if is_active {
+                    hover_bg
+                } else {
+                    Color::TRANSPARENT
+                })
+                .hover_fill(hover_bg)
+                .animate(quick(t))
                 .align(Align::Center)
                 .gap(4.0);
             if interactive {

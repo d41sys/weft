@@ -54,6 +54,7 @@ mod dataviz;
 mod date_picker;
 mod date_range;
 mod description_list;
+mod desktop_pro;
 mod dialog;
 mod diff;
 mod diff_view;
@@ -133,6 +134,7 @@ mod tabs;
 mod tag_input;
 mod teaching_bubble;
 mod telemetry;
+mod templates;
 mod terminal;
 mod text_input;
 mod time_field;
@@ -193,6 +195,11 @@ pub use date_picker::{
 };
 pub use date_range::{DateRange, DateRangeModel, DateRangePicker};
 pub use description_list::{DescriptionList, DescriptionRow};
+pub use desktop_pro::{
+    ActivityBar, ActivityBarItem, AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid,
+    ChangeKind, ChangelogEntry, ChangelogFeed, FloatingToolAction, FloatingToolbar, ModelSelector,
+    UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher, mask_api_key, usage_ratio_and_tone,
+};
 pub use dialog::{Dialog, Edge, Sheet};
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
@@ -277,6 +284,10 @@ pub use tabs::{TabItem, Tabs, TabsModel};
 pub use tag_input::{Chip, TagInput};
 pub use teaching_bubble::TeachingBubble;
 pub use telemetry::{CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice};
+pub use templates::{
+    AiWorkspaceBlock, AuthCard, AuthMode, DashboardBlock, DashboardKpi, HeroSection, HeroStat,
+    OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,
+};
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{InputSize, TextInput};
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
