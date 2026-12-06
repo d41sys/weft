@@ -234,7 +234,12 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
                 line_start = true;
                 i += 1;
             }
-            b'\\' => i += 2,
+            b'\\' => {
+                if b.get(i + 1) == Some(&b'\n') {
+                    line_start = true;
+                }
+                i += 2;
+            }
             b'`' => {
                 // A backtick that an escape cut a run short of starts no code span.
                 let Ok(at) = runs.binary_search_by_key(&i, |r| r.pos) else {
@@ -645,6 +650,26 @@ mod tests {
         assert_eq!(shown("- a *b\n- c"), "- a *b\n- c");
         assert_eq!(shown("a *b\n\nc"), "a *b\n\nc");
         assert_eq!(shown("- a\n- c **d"), "- a\n- c **d**");
+    }
+
+    #[test]
+    fn hard_break_resets_line_start_for_following_blocks() {
+        assert_eq!(shown("a *italic\\\n- item"), "a *italic\\\n- item");
+        assert_eq!(shown("a **bold\\\n# Heading"), "a **bold\\\n# Heading");
+        assert_eq!(shown("a *italic\\\n> quote"), "a *italic\\\n> quote");
+        assert_eq!(shown("a *italic\\\n1. item"), "a *italic\\\n1. item");
+        assert_eq!(shown("a *italic\\\r\n- item"), "a *italic\\\r\n- item");
+        assert_eq!(shown("a *italic\\\\\n- item"), "a *italic\\\\\n- item");
+        assert_eq!(shown("a *italic\\\n* **bold"), "a *italic\\\n* **bold**");
+        assert_eq!(shown("a *italic\\\n- `code"), "a *italic\\\n- `code`");
+        assert_eq!(
+            shown("a *italic\\\n```rs\nlet x = **y"),
+            "a *italic\\\n```rs\nlet x = **y"
+        );
+        assert_eq!(
+            shown("a *italic\\\n```rs\nlet x = 1;\n```\nc **d"),
+            "a *italic\\\n```rs\nlet x = 1;\n```\nc **d**"
+        );
     }
 
     #[test]
