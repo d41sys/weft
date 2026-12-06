@@ -402,6 +402,7 @@ impl<S: 'static> RadioGroup<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
+        let count = self.choices.len();
         let mut group = if self.horizontal {
             row().gap(t.spacing.s4)
         } else {
@@ -410,6 +411,7 @@ impl<S: 'static> RadioGroup<S> {
         .key(self.key.clone())
         .role(Role::RadioGroup)
         .label(self.label.clone())
+        .vertical(!self.horizontal)
         .invalid(self.invalid)
         .disabled(self.disabled);
         for (i, choice) in self.choices.iter().enumerate() {
@@ -449,6 +451,7 @@ impl<S: 'static> RadioGroup<S> {
                 .role(Role::Radio)
                 .label(choice.label.clone())
                 .checked(on)
+                .a11y_position(i, count)
                 .gap(t.spacing.s2)
                 .align(Align::Center)
                 .radius(t.radii.small)

@@ -120,6 +120,7 @@ impl<S: 'static> Toolbar<S> {
             .key(self.key)
             .role(Role::Toolbar)
             .label(self.label)
+            .vertical(false)
             .align(Align::Center)
             .gap(t.spacing.s1)
             .pad(t.spacing.s1)
@@ -129,7 +130,12 @@ impl<S: 'static> Toolbar<S> {
             .arrow_nav(Nav::Horizontal);
         for item in self.items {
             bar = bar.child(match item.0 {
-                Kind::Separator => el().role(Role::Separator).w(1.0).h(18.0).fill(c.line),
+                Kind::Separator => el()
+                    .role(Role::Separator)
+                    .vertical(true)
+                    .w(1.0)
+                    .h(18.0)
+                    .fill(c.line),
                 Kind::Spacer => el().grow(1.0),
                 Kind::Button {
                     key,
