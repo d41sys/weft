@@ -19,6 +19,9 @@ const BUNDLED: &[u8] = include_bytes!("../../fonts/Inter-subset.ttf");
 /// Largest cache of resolved styles before it is dropped wholesale.
 const RESOLVED_CAP: usize = 1024;
 
+/// Largest cache of character fallbacks before it is dropped wholesale.
+const FALLBACK_CAP: usize = 4096;
+
 /// Horizontal slope of synthetic oblique (fonts without a real italic).
 pub(crate) const OBLIQUE_SKEW: f32 = 0.25;
 
@@ -328,8 +331,7 @@ impl Fonts {
             .filter(|n| !n.starts_with('.'))
             .map(str::to_string)
             .collect();
-        names.sort_by_key(|n| n.to_lowercase());
-        names.dedup();
+        sort_and_dedup_families(&mut names);
         names
     }
 
@@ -562,6 +564,9 @@ impl Fonts {
         if found.is_none() {
             found = self.scan_for(c, weight, italic);
         }
+        if self.fallbacks.len() >= FALLBACK_CAP {
+            self.fallbacks.clear();
+        }
         self.fallbacks.insert(key, found);
         found
     }
@@ -594,5 +599,65 @@ impl Fonts {
         }
         let (set, info) = hit?;
         self.face_of(set, &info, weight, italic)
+    }
+}
+
+/// Sorts family names case-insensitively with an exact tie-breaker so `dedup` collapses all
+/// exact duplicates even when case variants appear between them.
+fn sort_and_dedup_families(names: &mut Vec<String>) {
+    names.sort_by_cached_key(|n| (n.to_lowercase(), n.clone()));
+    names.dedup();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sort_and_dedup_families_collapses_duplicates_across_case_variants() {
+        let mut names = vec![
+            "Arial".to_string(),
+            "arial".to_string(),
+            "Arial".to_string(),
+            "beta".to_string(),
+            "Beta".to_string(),
+            "beta".to_string(),
+        ];
+        sort_and_dedup_families(&mut names);
+        assert_eq!(names, ["Arial", "arial", "Beta", "beta"]);
+    }
+
+    #[test]
+    fn families_deduplicates_across_registered_and_bundled_catalogs() {
+        let mut fonts = Fonts::new(true);
+        fonts.register(BUNDLED.to_vec()).unwrap();
+        let names = fonts.families();
+        assert_eq!(names, ["Inter"]);
+    }
+
+    #[test]
+    fn fallbacks_cache_is_bounded() {
+        let mut fonts = Fonts::new(true);
+        let mut evicted = false;
+        let mut prev_len = 0;
+
+        for i in 0..(FALLBACK_CAP + 64) {
+            let c = char::from_u32(0xE000 + (i as u32) % 6400).unwrap();
+            let weight = if i < 6400 { 400 } else { 700 };
+            let _ = fonts.fallback(c, weight, false, false);
+            let len = fonts.fallbacks.len();
+            assert!(
+                len <= FALLBACK_CAP,
+                "fallbacks exceeded FALLBACK_CAP ({FALLBACK_CAP}): {len}"
+            );
+            if len < prev_len {
+                evicted = true;
+            }
+            prev_len = len;
+        }
+        assert!(
+            evicted,
+            "expected fallbacks cache to clear once it reached FALLBACK_CAP"
+        );
     }
 }
