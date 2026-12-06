@@ -198,12 +198,13 @@ fn panel<S>(cx: &Cx) -> El<S> {
         .min_w(160.0)
 }
 
-/// Translucent hover/focus veil for menu and select items (composites cleanly over any surface).
+/// Neutral elevated hover/focus fill for menu and select items (distinct from the `raised` panel
+/// surface in every theme preset, while item badges keep a translucent veil so they stay legible).
 fn menu_focus_fill(t: &crate::Theme) -> Color {
     if t.scheme.is_dark() {
-        Color::WHITE.with_alpha(0.08)
+        t.colors.overlay
     } else {
-        Color::BLACK.with_alpha(0.06)
+        t.colors.sunken
     }
 }
 

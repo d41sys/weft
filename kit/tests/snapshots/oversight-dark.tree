@@ -179,7 +179,7 @@ generic @0,0,1100,900
      generic @664,102,416,33
       heading @664,102,416,18 t="RotationRuler"
       text @664,122,416,13 t="Straightening ruler with 0° center detent and live horizon preview."
-     slider #ov-ruler @664,143,416,226 lb="Horizon angle"
+     generic @664,143,416,226
       generic @681,160,382,16
        text @681,160,352.33,16 t="Horizon angle"
        text @1033.33,160.5,29.67,15 t="0.0°"
@@ -189,30 +189,10 @@ generic @0,0,1100,900
         image @725,187,296,86 deco trim_end=1 trim_start=0
         generic @869,226,8,8
       generic @681,282,382,34
-       generic @724,282,296,34
+       slider #ov-ruler @724,282,296,34 lb="Horizon angle" foc tab
         image @724,282,296,34 deco trim_end=1 trim_start=0
         image @724,282,296,34 deco trim_end=1 trim_start=0
         generic @870.5,284,3,30
-        generic @734,282,276,34
-         generic #ov-ruler-tk-0 @734,282,14.53,34 tab
-         generic #ov-ruler-tk-1 @748.53,282,14.53,34 tab
-         generic #ov-ruler-tk-2 @763.05,282,14.53,34 tab
-         generic #ov-ruler-tk-3 @777.58,282,14.53,34 tab
-         generic #ov-ruler-tk-4 @792.11,282,14.53,34 tab
-         generic #ov-ruler-tk-5 @806.63,282,14.53,34 tab
-         generic #ov-ruler-tk-6 @821.16,282,14.53,34 tab
-         generic #ov-ruler-tk-7 @835.68,282,14.53,34 tab
-         generic #ov-ruler-tk-8 @850.21,282,14.53,34 tab
-         generic #ov-ruler-tk-9 @864.74,282,14.53,34 tab
-         generic #ov-ruler-tk-10 @879.26,282,14.53,34 tab
-         generic #ov-ruler-tk-11 @893.79,282,14.53,34 tab
-         generic #ov-ruler-tk-12 @908.32,282,14.53,34 tab
-         generic #ov-ruler-tk-13 @922.84,282,14.53,34 tab
-         generic #ov-ruler-tk-14 @937.37,282,14.53,34 tab
-         generic #ov-ruler-tk-15 @951.89,282,14.53,34 tab
-         generic #ov-ruler-tk-16 @966.42,282,14.53,34 tab
-         generic #ov-ruler-tk-17 @980.95,282,14.53,34 tab
-         generic #ov-ruler-tk-18 @995.47,282,14.53,34 tab
       generic @681,326,382,26
        button #ov-ruler-nudge-0 @681,326,73.67,26 lb="Rotate -15°" tab
         text @704.24,332.5,27.2,13 t="-15°"
