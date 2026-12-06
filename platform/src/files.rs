@@ -188,10 +188,12 @@ pub fn url_is_openable(url: &str) -> bool {
 /// Normalizes a filesystem path before passing it as a CLI argument so a relative path beginning
 /// with `-` cannot be interpreted as a command-line option by tools such as `/usr/bin/open` or
 /// `/usr/bin/qlmanage`.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(any(target_os = "macos", all(test, unix)))]
 fn safe_cli_path(path: &Path) -> std::ffi::OsString {
     if path.is_relative() && path.as_os_str().as_encoded_bytes().starts_with(b"-") {
-        Path::new(".").join(path).into_os_string()
+        let mut out = std::ffi::OsString::from("./");
+        out.push(path.as_os_str());
+        out
     } else {
         path.as_os_str().to_os_string()
     }
@@ -661,6 +663,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn safe_cli_path_prefixes_leading_dash_relative_paths() {
         use std::ffi::OsStr;
