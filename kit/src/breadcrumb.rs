@@ -82,7 +82,8 @@ impl<S: 'static> Breadcrumb<S> {
                     icon(Builtin::ChevronRight)
                         .size(12.0)
                         .color(c.text_faint)
-                        .el(),
+                        .el()
+                        .a11y_hidden(true),
                 );
             }
             let words = text(crumb.label.clone()).font_size(t.text.sm.size);

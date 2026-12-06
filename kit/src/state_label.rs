@@ -1,7 +1,7 @@
 //! Semantic workflow [`StateLabel`] pills (inspired by GitHub Primer `StateLabel` & Linear issue
 //! states): `Open`, `InProgress`, `Merged`, `Closed`, `Draft`, `Blocked`.
 
-use weft::{Align, Builtin, Cx, El, Key, Role, icon, row, text};
+use weft::{Align, Builtin, Cx, El, Key, Live, Role, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{tone_color, tone_tint};
@@ -118,6 +118,7 @@ impl StateLabel {
 
         let mut pill = row()
             .role(Role::Status)
+            .live(Live::Off)
             .label(words.clone())
             .h(if self.compact { 22.0 } else { 26.0 })
             .pad_xy(if self.compact { 7.0 } else { 9.0 }, 0.0)
@@ -131,6 +132,7 @@ impl StateLabel {
                     .size(if self.compact { 11.0 } else { 13.0 })
                     .color(ink)
                     .el()
+                    .a11y_hidden(true)
                     .shrink(0.0),
             )
             .child(

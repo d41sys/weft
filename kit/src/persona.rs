@@ -157,6 +157,7 @@ impl<S: 'static> Persona<S> {
         };
 
         let mut coin = el()
+            .a11y_hidden(true)
             .size(av_sz, av_sz)
             .shrink(0.0)
             .radius(av_sz * 0.5)

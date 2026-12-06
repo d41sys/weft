@@ -112,7 +112,7 @@ impl Timeline {
                             color.with_alpha(0.4)
                         },
                     )
-                    .child(icon(g).size(12.0).color(color).el())
+                    .child(icon(g).size(12.0).color(color).el().a11y_hidden(true))
             } else {
                 el().size(22.0, 22.0)
                     .shrink(0.0)
