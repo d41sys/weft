@@ -128,7 +128,12 @@ impl<S: 'static> Dialog<S> {
         );
         let described = self.description.clone();
         if let Some(d) = self.description {
-            title_stack = title_stack.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
+            title_stack = title_stack.child(
+                text(d)
+                    .key(format!("{key}:description"))
+                    .font_size(t.text.sm.size)
+                    .color(c.text_muted),
+            );
         }
         let mut head = row()
             .align(Align::Start)
@@ -156,13 +161,14 @@ impl<S: 'static> Dialog<S> {
             .key(self.key.clone())
             .role(Role::Dialog)
             .label(self.title)
+            .labelled_by(format!("{key}:title"))
             .modal()
             .pad(t.spacing.s5)
             .fill(c.raised)
             .border(1.0, border_col)
             .child(body);
         if let Some(d) = described {
-            panel = panel.describe(d);
+            panel = panel.describe(d).described_by(format!("{key}:description"));
         }
         let travel = 24.0;
         panel = match sheet {

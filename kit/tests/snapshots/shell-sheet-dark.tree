@@ -277,7 +277,7 @@ generic @0,0,1100,1200 hov
    generic @765,25,310,43
     generic @765,25,274,43
      heading #sheet:title @765,25,274,21 t="Details"
-     text @765,52,274,16 t="A sheet comes from an edge of the window."
+     text #sheet:description @765,52,274,16 t="A sheet comes from an edge of the window."
     button #sheet:close @1051,25,24,24 lb="Close" foc tab
      image @1056,30,14,14 deco
    generic @765,84,310,36

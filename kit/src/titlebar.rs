@@ -91,8 +91,12 @@ impl<S: 'static> WindowTitlebar<S> {
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
-        if let Some(sub) = self.subtitle {
-            heading = heading.child(text(sub).font_size(t.text.xs.size).color(c.text_muted));
+        if let Some(sub) = &self.subtitle {
+            heading = heading.child(
+                text(sub.clone())
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            );
         }
 
         let mut lead_row = row().align(Align::Center).gap(t.spacing.s2);
@@ -120,6 +124,9 @@ impl<S: 'static> WindowTitlebar<S> {
                 left: lead_pad,
             })
             .fill(c.raised);
+        if let Some(sub) = self.subtitle {
+            bar = bar.describe(sub);
+        }
 
         if self.centered {
             bar = bar

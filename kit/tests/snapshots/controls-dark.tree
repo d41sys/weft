@@ -225,9 +225,9 @@ generic @0,0,1100,900
       text #quantity-readout @535,421,236,16 t="Quantity 2.0"
     generic @804,330,270,140
      heading @821,347,236,18 t="Labelled field"
-     group #name-field @821,377,236,76
+     group #name-field @821,377,236,76 lb="Display name"
       generic @821,377,236,16
-       text @821,377,82.95,16 t="Display name"
+       text #name-field:label @821,377,82.95,16 t="Display name"
        generic @907.95,382.5,5,5
       textbox #name @821,397,236,36 lb="Display name" v="" ph="Your name" tab sc=0,0,0,0 end
       text #name-field:help @821,437,236,16 t="Shown next to what you write."
