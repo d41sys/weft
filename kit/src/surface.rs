@@ -318,7 +318,7 @@ impl<S: 'static> EmptyState<S> {
                 .color(c.text_strong),
         );
         if let Some(m) = self.message {
-            e = e.child(
+            e = e.describe(m.clone()).child(
                 text(m)
                     .font_size(t.text.sm.size)
                     .color(c.text_muted)

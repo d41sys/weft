@@ -101,7 +101,7 @@ generic @0,0,1100,1200
       text @141.92,1048.5,25.15,13 t="Dark"
    generic @25,1079,174,39
     text @25,1079,174,13 t="Accent"
-    group #gallery-accent @25,1096,174,22 lb="Accent color"
+    radiogroup #gallery-accent @25,1096,174,22 lb="Accent color"
      radio #gallery-accent:native @25,1096,22,22 lb="Default accent" ck tab
       generic @28,1099,16,16
      radio #gallery-accent:cyan @55,1096,22,22 lb="Tern Cyan" ck=false tab

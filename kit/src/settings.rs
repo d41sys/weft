@@ -7,9 +7,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
-use crate::choice::Tone;
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{Action, Handler, icon_button, pressable, quick, tone_color};
 
 /// One row inside a [`SettingsCard`]: a label + optional hint on the left and a control on the
@@ -255,9 +255,11 @@ impl<S: 'static> SwatchPicker<S> {
         let t = cx.theme();
         let c = &t.colors;
         let outer = self.size + 6.0;
+        let key = self.key.as_str().to_string();
+        let ids: Vec<String> = self.swatches.iter().map(|sw| sw.id.clone()).collect();
         let mut strip = row()
             .key(self.key.clone())
-            .role(Role::Group)
+            .role(Role::RadioGroup)
             .label(self.label)
             .align(Align::Center)
             .gap(t.spacing.s2);
@@ -265,7 +267,7 @@ impl<S: 'static> SwatchPicker<S> {
         for sw in self.swatches {
             let active = self.selected.as_deref() == Some(sw.id.as_str());
             let mut btn = row()
-                .key(format!("{}:{}", self.key, sw.id))
+                .key(format!("{key}:{}", sw.id))
                 .role(Role::Radio)
                 .label(sw.label)
                 .checked(active)
@@ -296,6 +298,36 @@ impl<S: 'static> SwatchPicker<S> {
                 btn = btn.on_press_with(move |s, a| cb(s, a, id.clone()));
             }
             strip = strip.child(pressable(t, btn, false));
+        }
+
+        if !ids.is_empty() {
+            let choices: Vec<Choice> = ids.iter().map(|id| Choice::new(id.as_str())).collect();
+            let from = ids
+                .iter()
+                .position(|id| cx.is_focused(&format!("{key}:{id}")))
+                .or_else(|| {
+                    self.selected
+                        .as_deref()
+                        .and_then(|sel| ids.iter().position(|id| id == sel))
+                });
+            let on_select = self.on_select;
+            strip = strip.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                if ev.mods.shift {
+                    return false;
+                }
+                let Some(mv) = key_move(ev, Axis::Both, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, from, mv) else {
+                    return false;
+                };
+                let next_id = ids[to].clone();
+                a.focus(format!("{key}:{next_id}"));
+                if let Some(ref cb) = on_select {
+                    cb(s, a, next_id);
+                }
+                true
+            });
         }
         strip
     }
@@ -421,7 +453,10 @@ impl<S: 'static> Callout<S> {
         }
 
         let mut card = row()
-            .role(Role::Status)
+            .role(match self.tone {
+                Tone::Warning | Tone::Danger => Role::Alert,
+                _ => Role::Status,
+            })
             .w_full()
             .pad(t.spacing.s3)
             .gap(t.spacing.s3)
