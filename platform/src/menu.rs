@@ -430,7 +430,10 @@ mod imp {
     }
 
     extern "C" fn item_chosen(_: *mut AnyObject, _: Sel, sender: *mut AnyObject) {
-        // SAFETY: the system passes the item that was chosen.
+        if sender.is_null() {
+            return;
+        }
+        // SAFETY: `sender` is non-null and the system passes the item that was chosen.
         let tag: isize = unsafe { msg_send![&*sender, tag] };
         let chosen = CHOSEN.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let (Some(chosen), Ok(id)) = (chosen, u32::try_from(tag)) {
@@ -439,7 +442,10 @@ mod imp {
     }
 
     extern "C" fn validate(_: *mut AnyObject, _: Sel, item: *mut AnyObject) -> Bool {
-        // SAFETY: as above.
+        if item.is_null() {
+            return Bool::NO;
+        }
+        // SAFETY: `item` is non-null and the system passes the item to validate.
         let tag: isize = unsafe { msg_send![&*item, tag] };
         let on = u32::try_from(tag)
             .ok()
@@ -551,6 +557,28 @@ mod imp {
         app.setMainMenu(Some(&root));
         app.setWindowsMenu(windows.as_deref());
     }
+
+    #[cfg(test)]
+    mod mac_tests {
+        use super::*;
+
+        #[test]
+        fn objc_callbacks_ignore_null_sender_and_item() {
+            item_chosen(
+                std::ptr::null_mut(),
+                sel!(weftItemChosen:),
+                std::ptr::null_mut(),
+            );
+            assert_eq!(
+                validate(
+                    std::ptr::null_mut(),
+                    sel!(validateMenuItem:),
+                    std::ptr::null_mut(),
+                ),
+                Bool::NO
+            );
+        }
+    }
 }
 
 #[cfg(target_os = "windows")]
@@ -591,10 +619,10 @@ pub(crate) fn detach(window: &winit::window::Window) {
 // with numbers of its own, above the ones a scene makes.
 
 /// The number of the first standard item; the others follow in the order of `STANDARDS`.
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 const STANDARD_BASE: u32 = 0xFFFF_FF00;
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 const STANDARDS: [Standard; 17] = [
     Standard::About,
     Standard::Services,
@@ -616,14 +644,14 @@ const STANDARDS: [Standard; 17] = [
 ];
 
 /// The number the host gives a standard item.
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 pub(crate) fn standard_id(item: Standard) -> u32 {
     let at = STANDARDS.iter().position(|s| *s == item).unwrap_or(0);
     STANDARD_BASE + at as u32
 }
 
 /// The standard item a number from `standard_id` stands for.
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 pub(crate) fn standard_of(id: u32) -> Option<Standard> {
     let at = id.checked_sub(STANDARD_BASE)?;
     STANDARDS.get(at as usize).copied()
@@ -645,7 +673,7 @@ pub(crate) fn host_does(item: Standard) -> bool {
 }
 
 /// The chord as a person reads it on a menu: `Ctrl+Shift+K`.
-#[cfg(any(target_os = "windows", all(test, not(target_os = "macos"))))]
+#[cfg(any(target_os = "windows", test))]
 pub(crate) fn chord_text(chord: &KeyEvent) -> String {
     let mut out = String::new();
     if chord.mods.cmd || chord.mods.ctrl {
@@ -686,13 +714,16 @@ thread_local! {
 /// The chords of `bar` the host answers: those of its items and of the standard items the host
 /// does with a chord of their own (Quit, Close Window). Only a chord with the shortcut key is
 /// taken, so that none is taken from the text the person types.
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 fn accelerators_of(bar: &MenuBar) -> Vec<(KeyEvent, u32)> {
     fn walk(menu: &Menu, out: &mut Vec<(KeyEvent, u32)>) {
         for entry in &menu.entries {
             match entry {
                 Entry::Item(Item {
-                    id, key: Some(key), ..
+                    id,
+                    key: Some(key),
+                    enabled: true,
+                    ..
                 }) if key.mods.cmd => out.push((key.clone(), *id)),
                 Entry::Standard(s @ (Standard::Quit | Standard::CloseWindow)) => {
                     if let Some(key) = s.key() {
@@ -898,7 +929,6 @@ mod tests {
         assert_eq!(bar.find(&[]), None);
     }
 
-    #[cfg(not(target_os = "macos"))]
     mod host_shortcuts {
         use super::*;
 
@@ -915,6 +945,13 @@ mod tests {
                             enabled: true,
                             checked: false,
                         }),
+                        Entry::Item(Item {
+                            id: 9,
+                            title: "Disabled".into(),
+                            key: Some(KeyEvent::new("d").cmd()),
+                            enabled: false,
+                            checked: false,
+                        }),
                         // No shortcut key: this chord would be taken from the text.
                         Entry::Item(Item {
                             id: 8,
@@ -922,6 +959,25 @@ mod tests {
                             key: Some(KeyEvent::new("b").alt()),
                             enabled: true,
                             checked: false,
+                        }),
+                        Entry::Submenu(Menu {
+                            title: "More".into(),
+                            entries: vec![
+                                Entry::Item(Item {
+                                    id: 10,
+                                    title: "Sub Enabled".into(),
+                                    key: Some(KeyEvent::new("e").cmd()),
+                                    enabled: true,
+                                    checked: false,
+                                }),
+                                Entry::Item(Item {
+                                    id: 11,
+                                    title: "Sub Disabled".into(),
+                                    key: Some(KeyEvent::new("f").cmd()),
+                                    enabled: false,
+                                    checked: false,
+                                }),
+                            ],
                         }),
                         Entry::Standard(Standard::Quit),
                         Entry::Standard(Standard::Copy),
@@ -938,6 +994,9 @@ mod tests {
                 table.iter().find(|(c, _)| same(c)).map(|(_, id)| *id)
             };
             assert_eq!(find(&KeyEvent::new("n").cmd()), Some(7));
+            assert_eq!(find(&KeyEvent::new("d").cmd()), None);
+            assert_eq!(find(&KeyEvent::new("e").cmd()), Some(10));
+            assert_eq!(find(&KeyEvent::new("f").cmd()), None);
             // Shift held makes the key a capital: still the chord, but another one with Shift.
             assert_eq!(find(&KeyEvent::new("N").cmd()), Some(7));
             assert_eq!(find(&KeyEvent::new("N").cmd().shift()), None);

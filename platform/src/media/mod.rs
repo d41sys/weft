@@ -53,13 +53,22 @@ impl Source {
         match self {
             Source::File(p) => p
                 .extension()
-                .map(|e| e.to_string_lossy().to_ascii_lowercase()),
+                .map(|e| e.to_string_lossy().to_ascii_lowercase())
+                .filter(|e| !e.is_empty()),
             Source::Url(u) => {
-                let path = u.split(['?', '#']).next().unwrap_or(u);
+                let without_qf = u.split(['?', '#']).next().unwrap_or(u);
+                let path = match without_qf.split_once("://") {
+                    Some((_, rest)) => rest.split_once('/')?.1,
+                    None => without_qf,
+                };
                 let name = path.rsplit('/').next().unwrap_or(path);
-                name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase())
+                let (stem, ext) = name.rsplit_once('.')?;
+                (!stem.is_empty() && !ext.is_empty()).then(|| ext.to_ascii_lowercase())
             }
-            Source::Bytes(_, e) => Some(e.trim_start_matches('.').to_ascii_lowercase()),
+            Source::Bytes(_, e) => {
+                let ext = e.trim_start_matches('.');
+                (!ext.is_empty()).then(|| ext.to_ascii_lowercase())
+            }
         }
     }
 }
@@ -273,8 +282,10 @@ pub fn system() -> Box<dyn Backend> {
 /// The bytes of a WAV file of `samples`: one channel of 16-bit PCM at `rate` Hz. What a recorder
 /// that reads the microphone as PCM keeps as its recording.
 pub fn wav_16(rate: u32, samples: &[i16]) -> Vec<u8> {
-    let bytes = samples.len() as u32 * 2;
-    let mut out = Vec::with_capacity(44 + bytes as usize);
+    const MAX_SAMPLES: usize = ((u32::MAX - 36) / 2) as usize;
+    let samples = &samples[..samples.len().min(MAX_SAMPLES)];
+    let bytes = (samples.len() as u32) * 2;
+    let mut out = Vec::with_capacity(44usize.saturating_add(bytes as usize));
     out.extend_from_slice(b"RIFF");
     out.extend_from_slice(&(36 + bytes).to_le_bytes());
     out.extend_from_slice(b"WAVEfmt ");
@@ -282,7 +293,7 @@ pub fn wav_16(rate: u32, samples: &[i16]) -> Vec<u8> {
     out.extend_from_slice(&1u16.to_le_bytes());
     out.extend_from_slice(&1u16.to_le_bytes());
     out.extend_from_slice(&rate.to_le_bytes());
-    out.extend_from_slice(&(rate * 2).to_le_bytes());
+    out.extend_from_slice(&rate.saturating_mul(2).to_le_bytes());
     out.extend_from_slice(&2u16.to_le_bytes());
     out.extend_from_slice(&16u16.to_le_bytes());
     out.extend_from_slice(b"data");
@@ -295,14 +306,27 @@ pub fn wav_16(rate: u32, samples: &[i16]) -> Vec<u8> {
 
 /// How loud `samples` (-1 to 1) are, 0 to 1: their RMS in decibels, from -60 dB (silence) to 0.
 pub fn level_of(samples: &[f32]) -> f32 {
-    if samples.is_empty() {
+    let mut sum = 0.0_f64;
+    let mut count = 0usize;
+    for &s in samples {
+        if s.is_nan() {
+            continue;
+        }
+        let v = f64::from(s);
+        sum += v * v;
+        count += 1;
+    }
+    if count == 0 {
         return 0.0;
     }
-    let mean = samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32;
-    if mean <= 0.0 {
+    let mean = sum / count as f64;
+    if mean.is_infinite() && mean.is_sign_positive() {
+        return 1.0;
+    }
+    if !mean.is_finite() || mean <= 0.0 {
         return 0.0;
     }
-    ((10.0 * mean.log10() + 60.0) / 60.0).clamp(0.0, 1.0)
+    ((10.0 * mean.log10() + 60.0) / 60.0).clamp(0.0, 1.0) as f32
 }
 
 /// `seconds` as the clock of a player shows it: `1:05`, or `1:02:03` from an hour on; whole
@@ -347,6 +371,19 @@ mod tests {
         assert_eq!(u32::from_le_bytes(w[40..44].try_into().unwrap()), 8);
         assert_eq!(w.len(), 44 + 8);
         assert_eq!(i16::from_le_bytes(w[48..50].try_into().unwrap()), -1);
+
+        // Extreme sample rates saturate ByteRate instead of overflowing.
+        let saturated = wav_16(u32::MAX, &[0, 1]);
+        assert_eq!(
+            u32::from_le_bytes(saturated[28..32].try_into().unwrap()),
+            u32::MAX
+        );
+        assert_eq!(
+            u32::from_le_bytes(saturated[4..8].try_into().unwrap()),
+            36 + 4
+        );
+        assert_eq!(u32::from_le_bytes(saturated[40..44].try_into().unwrap()), 4);
+        assert_eq!(saturated.len(), 44 + 4);
     }
 
     #[test]
@@ -356,6 +393,13 @@ mod tests {
         assert!((level_of(&[1.0, -1.0, 1.0, -1.0]) - 1.0).abs() < 1e-6);
         let half = level_of(&[0.1; 16]); // -20 dB
         assert!((half - 40.0 / 60.0).abs() < 1e-3, "{half}");
+        assert_eq!(level_of(&[f32::NAN]), 0.0);
+        assert_eq!(level_of(&[f32::NAN, f32::NAN]), 0.0);
+        assert!((level_of(&[f32::NAN, 1.0]) - 1.0).abs() < 1e-6);
+        assert_eq!(level_of(&[f32::INFINITY]), 1.0);
+        assert_eq!(level_of(&[f32::NEG_INFINITY, 0.0]), 1.0);
+        assert_eq!(level_of(&[f32::MAX, -f32::MAX]), 1.0);
+        assert!(level_of(&[f32::MIN_POSITIVE]).is_finite());
     }
 
     #[test]
@@ -364,17 +408,48 @@ mod tests {
             Source::File("a/b/Clip.MP4".into()).extension().as_deref(),
             Some("mp4")
         );
+        assert_eq!(Source::File("foo.".into()).extension(), None);
         assert_eq!(
             Source::Url("https://x.org/v/clip.webm?t=1#a".into())
                 .extension()
                 .as_deref(),
             Some("webm")
         );
+        assert_eq!(Source::Url("https://example.com".into()).extension(), None);
+        assert_eq!(
+            Source::Url("https://example.com?q=clip.mp4".into()).extension(),
+            None
+        );
+        assert_eq!(
+            Source::Url("https://example.com#v/clip.mp4".into()).extension(),
+            None
+        );
+        assert_eq!(Source::Url("https://example.com/".into()).extension(), None);
+        assert_eq!(
+            Source::Url("https://example.com/.hidden".into()).extension(),
+            None
+        );
+        assert_eq!(
+            Source::Url("https://example.com/clip.".into()).extension(),
+            None
+        );
+        assert_eq!(
+            Source::Url("/local/clip.MOV".into()).extension().as_deref(),
+            Some("mov")
+        );
         assert_eq!(
             Source::Bytes(Arc::from(&b""[..]), ".wav".into())
                 .extension()
                 .as_deref(),
             Some("wav")
+        );
+        assert_eq!(
+            Source::Bytes(Arc::from(&b""[..]), "".into()).extension(),
+            None
+        );
+        assert_eq!(
+            Source::Bytes(Arc::from(&b""[..]), "...".into()).extension(),
+            None
         );
         assert_eq!(Source::Url("https://x.org/stream".into()).extension(), None);
     }
