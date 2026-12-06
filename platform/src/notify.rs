@@ -182,6 +182,178 @@ pub fn post(notification: Notification, done: impl FnOnce(Result<(), String>) + 
 /// What `permission` and `request_permission` call.
 pub(crate) type Done<T> = Box<dyn FnOnce(T) + Send>;
 
+// ---- Pure cross-platform formatting & action-routing helpers ----
+
+#[cfg(any(target_os = "macos", test))]
+mod macos_action {
+    use super::Response;
+
+    /// The identifier of the action of the answer field.
+    pub(super) const REPLY_ACTION: &str = "weft.reply";
+    /// Prefix applied to all user-defined button action identifiers so they can never collide
+    /// with `REPLY_ACTION` or Apple's system default/dismiss action identifiers.
+    pub(super) const BUTTON_PREFIX: &str = "weft.button.";
+    pub(super) const DEFAULT_ACTION: &str = "com.apple.UNNotificationDefaultActionIdentifier";
+    pub(super) const DISMISS_ACTION: &str = "com.apple.UNNotificationDismissActionIdentifier";
+
+    pub(super) fn encode_button_id(id: &str) -> String {
+        format!("{BUTTON_PREFIX}{id}")
+    }
+
+    pub(super) fn decode_action(action: &str, user_text: Option<String>) -> Option<Response> {
+        if action == DEFAULT_ACTION {
+            Some(Response::Click)
+        } else if action == DISMISS_ACTION {
+            Some(Response::Dismiss)
+        } else if action == REPLY_ACTION {
+            user_text.map(Response::Reply)
+        } else {
+            action
+                .strip_prefix(BUTTON_PREFIX)
+                .map(|id| Response::Button(id.to_string()))
+        }
+    }
+}
+
+#[cfg(any(target_os = "windows", test))]
+mod windows_toast {
+    use super::Notification;
+
+    fn is_valid_xml_char(c: char) -> bool {
+        matches!(
+            c as u32,
+            0x09 | 0x0A | 0x0D | 0x20..=0xD7FF | 0xE000..=0xFFFD | 0x10000..=0x10FFFF
+        )
+    }
+
+    /// Escapes XML 1.0 special characters and strips characters forbidden by XML 1.0 §2.2 so
+    /// `XmlDocument::LoadXml` never rejects a toast with `XML_E_INVALID_CHAR`.
+    pub(super) fn escape(text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        for c in text.chars() {
+            if !is_valid_xml_char(c) {
+                continue;
+            }
+            match c {
+                '&' => out.push_str("&amp;"),
+                '<' => out.push_str("&lt;"),
+                '>' => out.push_str("&gt;"),
+                '"' => out.push_str("&quot;"),
+                '\'' => out.push_str("&apos;"),
+                _ => out.push(c),
+            }
+        }
+        out
+    }
+
+    /// The toast's XML: the launch argument is the id and the payload; each button is an
+    /// action, and the field an input and the button that sends it.
+    pub(super) fn toast_xml(n: &Notification) -> String {
+        let mut xml = format!(
+            "<toast launch=\"click\" activationType=\"foreground\"><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text>",
+            escape(&n.title),
+            escape(&n.body)
+        );
+        if let Some(subtitle) = &n.subtitle {
+            xml.push_str(&format!("<text>{}</text>", escape(subtitle)));
+        }
+        xml.push_str("</binding></visual>");
+        if !n.buttons.is_empty() || n.reply.is_some() {
+            xml.push_str("<actions>");
+            if let Some(reply) = &n.reply {
+                xml.push_str(&format!(
+                    "<input id=\"reply\" type=\"text\" placeHolderContent=\"{}\"/><action content=\"{}\" arguments=\"reply\" activationType=\"foreground\" hint-inputId=\"reply\"/>",
+                    escape(&reply.placeholder),
+                    escape(&reply.button)
+                ));
+            }
+            for b in &n.buttons {
+                xml.push_str(&format!(
+                    "<action content=\"{}\" arguments=\"button:{}\" activationType=\"foreground\"/>",
+                    escape(&b.title),
+                    escape(&b.id)
+                ));
+            }
+            xml.push_str("</actions>");
+        }
+        if !n.sound {
+            xml.push_str("<audio silent=\"true\"/>");
+        }
+        xml.push_str("</toast>");
+        xml
+    }
+}
+
+#[cfg(any(desktop_unix, test))]
+mod freedesktop {
+    use super::{Button, Reply, Response};
+
+    const BUTTON_PREFIX: &str = "button:";
+
+    fn escape_markup(text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        for c in text.chars() {
+            match c {
+                '&' => out.push_str("&amp;"),
+                '<' => out.push_str("&lt;"),
+                '>' => out.push_str("&gt;"),
+                '"' => out.push_str("&quot;"),
+                '\'' => out.push_str("&apos;"),
+                _ => out.push(c),
+            }
+        }
+        out
+    }
+
+    /// Builds the notification body (with optional subtitle prepended), XML-escaping when the
+    /// daemon advertises `body-markup` per Desktop Notifications Spec v1.2.
+    pub(super) fn format_body(body: &str, subtitle: Option<&str>, body_markup: bool) -> String {
+        let combined = match subtitle {
+            Some(subtitle) => format!("{subtitle}\n{body}"),
+            None => body.to_string(),
+        };
+        if body_markup {
+            escape_markup(&combined)
+        } else {
+            combined
+        }
+    }
+
+    /// Builds the alternating `(action_key, label)` D-Bus `actions` array, prefixing user button
+    /// IDs so `"default"` or `"inline-reply"` cannot collide with reserved action keys.
+    pub(super) fn build_actions(
+        buttons: &[Button],
+        reply: Option<&Reply>,
+        has_actions: bool,
+        has_inline_reply: bool,
+    ) -> Vec<String> {
+        let mut actions = Vec::new();
+        if has_actions {
+            actions.push("default".to_string());
+            actions.push("Open".to_string());
+            for b in buttons {
+                actions.push(format!("{BUTTON_PREFIX}{}", b.id));
+                actions.push(b.title.clone());
+            }
+        }
+        if let Some(reply) = reply.filter(|_| has_inline_reply) {
+            actions.push("inline-reply".to_string());
+            actions.push(reply.button.clone());
+        }
+        actions
+    }
+
+    pub(super) fn decode_action(action: &str) -> Option<Response> {
+        if action == "default" {
+            Some(Response::Click)
+        } else {
+            action
+                .strip_prefix(BUTTON_PREFIX)
+                .map(|id| Response::Button(id.to_string()))
+        }
+    }
+}
+
 // ---- macOS: UserNotifications ----
 
 #[cfg(target_os = "macos")]
@@ -204,7 +376,7 @@ mod imp {
         UNNotificationSound, UNTextInputNotificationAction, UNUserNotificationCenter,
     };
 
-    use super::{Button, Done, Event, Notification, Permission, Reply, Response, dispatch};
+    use super::{Button, Done, Event, Notification, Permission, Reply, dispatch, macos_action};
 
     const NEEDS_BUNDLE: &str = "notifications need the program to run from an app bundle";
 
@@ -298,7 +470,7 @@ mod imp {
                     .iter()
                     .map(|b| {
                         UNNotificationAction::actionWithIdentifier_title_options(
-                            &ns(&b.id),
+                            &ns(&macos_action::encode_button_id(&b.id)),
                             &ns(&b.title),
                             UNNotificationActionOptions::empty(),
                         )
@@ -306,7 +478,7 @@ mod imp {
                     .collect();
                 if let Some(reply) = reply {
                     let field = UNTextInputNotificationAction::actionWithIdentifier_title_options_textInputButtonTitle_textInputPlaceholder(
-                        &ns(REPLY_ACTION),
+                        &ns(macos_action::REPLY_ACTION),
                         &ns(&reply.button),
                         UNNotificationActionOptions::empty(),
                         &ns(&reply.button),
@@ -330,10 +502,6 @@ mod imp {
         }
     }
 
-    /// The identifier of the action of the answer field.
-    const REPLY_ACTION: &str = "weft.reply";
-    const DEFAULT_ACTION: &str = "com.apple.UNNotificationDefaultActionIdentifier";
-    const DISMISS_ACTION: &str = "com.apple.UNNotificationDismissActionIdentifier";
     /// The key of the payload in the notification's user info.
     const PAYLOAD_KEY: &str = "weft.payload";
 
@@ -396,7 +564,8 @@ mod imp {
         handler: *mut Block<dyn Fn()>,
     ) {
         // SAFETY: the system passes a live response and a block, valid for the call; the
-        // accessors are those of `UNNotificationResponse` and its text input subclass.
+        // accessors are those of `UNNotificationResponse`, and `respondsToSelector:` guards
+        // `userText` before calling into the `UNTextInputNotificationResponse` subclass.
         unsafe {
             if let Some(response) = response.as_ref() {
                 let action: Retained<NSString> = msg_send![response, actionIdentifier];
@@ -412,17 +581,19 @@ mod imp {
                     .map(|v| Retained::cast_unchecked::<NSString>(v).to_string())
                     .unwrap_or_default();
                 let action = action.to_string();
-                let response = if action == DEFAULT_ACTION {
-                    Some(Response::Click)
-                } else if action == DISMISS_ACTION {
-                    Some(Response::Dismiss)
-                } else if action == REPLY_ACTION {
-                    let text: Retained<NSString> = msg_send![response, userText];
-                    Some(Response::Reply(text.to_string()))
+                let user_text = if action == macos_action::REPLY_ACTION {
+                    let has_user_text: bool =
+                        msg_send![response, respondsToSelector: sel!(userText)];
+                    if has_user_text {
+                        let text: Option<Retained<NSString>> = msg_send![response, userText];
+                        text.map(|t| t.to_string())
+                    } else {
+                        None
+                    }
                 } else {
-                    Some(Response::Button(action))
+                    None
                 };
-                if let Some(response) = response {
+                if let Some(response) = macos_action::decode_action(&action, user_text) {
                     dispatch(Event {
                         id: id.to_string(),
                         payload,
@@ -533,16 +704,9 @@ mod imp {
     };
     use windows::core::{HSTRING, IInspectable, Interface};
 
-    use super::{Done, Event, Notification, Permission, Response, dispatch};
+    use super::{Done, Event, Notification, Permission, Response, dispatch, windows_toast};
     use crate::appid::app_id;
     use crate::registry;
-
-    fn escape(text: &str) -> String {
-        text.replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-            .replace('"', "&quot;")
-    }
 
     /// The identifier the toasts are shown under, made known to the system with the name the
     /// person sees, so that no shortcut in the Start menu is needed.
@@ -554,43 +718,6 @@ mod imp {
             &id,
         )?;
         Ok(HSTRING::from(id))
-    }
-
-    /// The toast's XML: the launch argument is the id and the payload; each button is an
-    /// action, and the field an input and the button that sends it.
-    pub(crate) fn toast_xml(n: &Notification) -> String {
-        let mut xml = format!(
-            "<toast launch=\"click\" activationType=\"foreground\"><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text>",
-            escape(&n.title),
-            escape(&n.body)
-        );
-        if let Some(subtitle) = &n.subtitle {
-            xml.push_str(&format!("<text>{}</text>", escape(subtitle)));
-        }
-        xml.push_str("</binding></visual>");
-        if !n.buttons.is_empty() || n.reply.is_some() {
-            xml.push_str("<actions>");
-            if let Some(reply) = &n.reply {
-                xml.push_str(&format!(
-                    "<input id=\"reply\" type=\"text\" placeHolderContent=\"{}\"/><action content=\"{}\" arguments=\"reply\" activationType=\"foreground\" hint-inputId=\"reply\"/>",
-                    escape(&reply.placeholder),
-                    escape(&reply.button)
-                ));
-            }
-            for b in &n.buttons {
-                xml.push_str(&format!(
-                    "<action content=\"{}\" arguments=\"button:{}\" activationType=\"foreground\"/>",
-                    escape(&b.title),
-                    escape(&b.id)
-                ));
-            }
-            xml.push_str("</actions>");
-        }
-        if !n.sound {
-            xml.push_str("<audio silent=\"true\"/>");
-        }
-        xml.push_str("</toast>");
-        xml
     }
 
     pub(super) fn listen() {}
@@ -622,7 +749,8 @@ mod imp {
         let id = identity()?;
         let err = |e: windows::core::Error| e.to_string();
         let doc = XmlDocument::new().map_err(err)?;
-        doc.LoadXml(&HSTRING::from(toast_xml(n))).map_err(err)?;
+        doc.LoadXml(&HSTRING::from(windows_toast::toast_xml(n)))
+            .map_err(err)?;
         let toast = ToastNotification::CreateToastNotification(&doc).map_err(err)?;
         toast.SetTag(&HSTRING::from(n.id.as_str())).map_err(err)?;
         let (tag, payload) = (n.id.clone(), n.payload.clone());
@@ -691,7 +819,7 @@ mod imp {
     use zbus::zvariant::Value;
     use zbus::{MatchRule, message::Type};
 
-    use super::{Done, Event, Notification, Permission, Response, dispatch};
+    use super::{Done, Event, Notification, Permission, Response, dispatch, freedesktop};
     use crate::appid::app_id;
 
     const BUS: &str = "org.freedesktop.Notifications";
@@ -741,16 +869,12 @@ mod imp {
         let capabilities: Vec<String> = service.call("GetCapabilities", &())?;
         let has = |name: &str| capabilities.iter().any(|c| c == name);
         // The default action is the click on the notification itself.
-        let mut actions: Vec<&str> = Vec::new();
-        if has("actions") {
-            actions.extend(["default", "Open"]);
-            for b in &n.buttons {
-                actions.extend([b.id.as_str(), b.title.as_str()]);
-            }
-        }
+        let has_actions = has("actions");
+        let has_inline_reply = has("inline-reply");
+        let actions =
+            freedesktop::build_actions(&n.buttons, n.reply.as_ref(), has_actions, has_inline_reply);
         let mut hints: HashMap<&str, Value<'_>> = HashMap::new();
-        if let Some(reply) = n.reply.as_ref().filter(|_| has("inline-reply")) {
-            actions.extend(["inline-reply", reply.button.as_str()]);
+        if let Some(reply) = n.reply.as_ref().filter(|_| has_inline_reply) {
             hints.insert(
                 "x-kde-reply-placeholder-text",
                 Value::from(reply.placeholder.as_str()),
@@ -759,10 +883,7 @@ mod imp {
         if !n.sound {
             hints.insert("suppress-sound", Value::from(true));
         }
-        let body = match &n.subtitle {
-            Some(subtitle) => format!("{subtitle}\n{}", n.body),
-            None => n.body.clone(),
-        };
+        let body = freedesktop::format_body(&n.body, n.subtitle.as_deref(), has("body-markup"));
         let replaces = shown().by_name.get(&n.id).copied().unwrap_or(0);
         let number: u32 = service.call(
             "Notify",
@@ -837,11 +958,9 @@ mod imp {
                     let body = message.body();
                     match member.as_str() {
                         "ActionInvoked" => {
-                            if let Ok((number, action)) = body.deserialize::<(u32, String)>() {
-                                let response = match action.as_str() {
-                                    "default" => Response::Click,
-                                    other => Response::Button(other.to_string()),
-                                };
+                            if let Ok((number, action)) = body.deserialize::<(u32, String)>()
+                                && let Some(response) = freedesktop::decode_action(&action)
+                            {
                                 respond(number, response, false);
                             }
                         }
@@ -981,5 +1100,126 @@ mod tests {
         assert_eq!(got.payload, "{\"chat\":7}");
         assert_eq!(got.response, Response::Reply("on my way".into()));
         *HANDLER.lock().unwrap() = None;
+    }
+
+    #[test]
+    fn macos_button_prefix_prevents_collision_with_reply_click_and_dismiss() {
+        let reply_btn = macos_action::encode_button_id(macos_action::REPLY_ACTION);
+        assert_eq!(reply_btn, "weft.button.weft.reply");
+        assert_eq!(
+            macos_action::decode_action(&reply_btn, None),
+            Some(Response::Button("weft.reply".into()))
+        );
+
+        let default_btn = macos_action::encode_button_id(macos_action::DEFAULT_ACTION);
+        assert_eq!(
+            macos_action::decode_action(&default_btn, None),
+            Some(Response::Button(macos_action::DEFAULT_ACTION.into()))
+        );
+
+        let dismiss_btn = macos_action::encode_button_id(macos_action::DISMISS_ACTION);
+        assert_eq!(
+            macos_action::decode_action(&dismiss_btn, None),
+            Some(Response::Button(macos_action::DISMISS_ACTION.into()))
+        );
+
+        assert_eq!(
+            macos_action::decode_action(macos_action::DEFAULT_ACTION, None),
+            Some(Response::Click)
+        );
+        assert_eq!(
+            macos_action::decode_action(macos_action::DISMISS_ACTION, None),
+            Some(Response::Dismiss)
+        );
+        // Reply with text succeeds; reply without userText selector returns None instead of panicking.
+        assert_eq!(
+            macos_action::decode_action(macos_action::REPLY_ACTION, Some("hi".into())),
+            Some(Response::Reply("hi".into()))
+        );
+        assert_eq!(
+            macos_action::decode_action(macos_action::REPLY_ACTION, None),
+            None
+        );
+        // Unprefixed unknown action is ignored.
+        assert_eq!(macos_action::decode_action("unknown", None), None);
+    }
+
+    #[test]
+    fn windows_toast_escape_handles_apos_and_strips_illegal_xml_chars() {
+        let raw = "A & B <tag> \"q\" 'a'\t\n\r\x00\x01\x08\x0b\x0c\x1f\u{FFFE}\u{FFFF}ok🦀";
+        let escaped = windows_toast::escape(raw);
+        assert_eq!(
+            escaped,
+            "A &amp; B &lt;tag&gt; &quot;q&quot; &apos;a&apos;\t\n\rok🦀"
+        );
+
+        let n = Notification::new("id", "It's <1>\x00", "a & b\x0b")
+            .subtitle("sub's\x1f")
+            .button("b'1", "Don't\x08")
+            .reply("Send'", "Type 'here'\x0c");
+        let xml = windows_toast::toast_xml(&n);
+        assert!(xml.contains("<text>It&apos;s &lt;1&gt;</text>"));
+        assert!(xml.contains("<text>a &amp; b</text>"));
+        assert!(xml.contains("<text>sub&apos;s</text>"));
+        assert!(xml.contains("content=\"Don&apos;t\" arguments=\"button:b&apos;1\""));
+        assert!(xml.contains("placeHolderContent=\"Type &apos;here&apos;\""));
+        assert!(!xml.contains('\x00'));
+        assert!(!xml.contains('\x0b'));
+        assert!(!xml.contains('\x1f'));
+    }
+
+    #[test]
+    fn linux_freedesktop_body_markup_escaping_and_action_prefixing() {
+        let escaped = freedesktop::format_body(
+            "<a href=\"https://evil.example\">click</a> & 'ok'",
+            Some("<b>sub</b>"),
+            true,
+        );
+        assert_eq!(
+            escaped,
+            "&lt;b&gt;sub&lt;/b&gt;\n&lt;a href=&quot;https://evil.example&quot;&gt;click&lt;/a&gt; &amp; &apos;ok&apos;"
+        );
+
+        let plain = freedesktop::format_body("<b>literal</b> & raw", Some("sub"), false);
+        assert_eq!(plain, "sub\n<b>literal</b> & raw");
+
+        let buttons = vec![
+            Button {
+                id: "default".into(),
+                title: "Default Btn".into(),
+            },
+            Button {
+                id: "inline-reply".into(),
+                title: "Reply Btn".into(),
+            },
+        ];
+        let reply = Reply {
+            button: "Send".into(),
+            placeholder: "Type...".into(),
+        };
+        let actions = freedesktop::build_actions(&buttons, Some(&reply), true, true);
+        assert_eq!(
+            actions,
+            vec![
+                "default",
+                "Open",
+                "button:default",
+                "Default Btn",
+                "button:inline-reply",
+                "Reply Btn",
+                "inline-reply",
+                "Send",
+            ]
+        );
+        assert_eq!(freedesktop::decode_action("default"), Some(Response::Click));
+        assert_eq!(
+            freedesktop::decode_action("button:default"),
+            Some(Response::Button("default".into()))
+        );
+        assert_eq!(
+            freedesktop::decode_action("button:inline-reply"),
+            Some(Response::Button("inline-reply".into()))
+        );
+        assert_eq!(freedesktop::decode_action("inline-reply"), None);
     }
 }
