@@ -21,14 +21,14 @@ use weft_kit::{
     CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CoworkerTask, CubicBezier,
     Currency, DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem,
     DownloadState, Edge, FindBarModel, GradientStop, HealthCheck, HealthState, HoverModel, Hsv,
-    InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
-    LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem,
-    NumberFieldModel, NumberModel, PlanLine, PlanMark, QueryCombinator, QueryRule,
-    RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
+    InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel, LedgerEntry,
+    LedgerStatus, LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter,
+    NotificationItem, NumberFieldModel, NumberModel, PlanLine, PlanMark, QueryCombinator,
+    QueryRule, RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
     ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
     StackAlert, Swatch, SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast,
-    Toasts, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset,
-    ZoomPanModel,
+    Toasts, TokenGroup, TokenVariable, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile,
+    ViewportPreset, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -61,13 +61,14 @@ pub(crate) enum Page {
     BeUi,
     AgentStudio,
     Oversight,
+    Ingot,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 30] = [
+    pub(crate) const ALL: [Page; 31] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -95,6 +96,7 @@ impl Page {
         Page::BeUi,
         Page::AgentStudio,
         Page::Oversight,
+        Page::Ingot,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -129,6 +131,7 @@ impl Page {
             Page::BeUi => "Tactile & beUI",
             Page::AgentStudio => "Agent Review & GenUI",
             Page::Oversight => "Oversight & 60fps",
+            Page::Ingot => "Ingot Systems",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -166,6 +169,7 @@ impl Page {
             Page::BeUi => "beui",
             Page::AgentStudio => "agent_studio",
             Page::Oversight => "oversight",
+            Page::Ingot => "ingot",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -254,6 +258,9 @@ impl Page {
             }
             Page::Oversight => {
                 "Interactive components and responsive sections inspired by Oversight Supply and 60fps.design: PetalChart, RotationRuler, ApiHealthMonitor, TokenUsageChart, NotificationStack, and SectionPreview."
+            }
+            Page::Ingot => {
+                "Multi-system design tokens and enterprise dashboard widgets inspired by Ingot UI: DesignSystemGallery, TokenParityTable, BudgetAllocationBar, TransactionLedger, and McpCatalogCard."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -634,6 +641,17 @@ pub(crate) struct Kit {
     pub ov_viewport: ViewportPreset,
     pub ov_chapter: usize,
     pub ov_note: String,
+    // Ingot Systems
+    pub in_sys_idx: usize,
+    pub in_tokens: Vec<TokenVariable>,
+    pub in_token_filter: Option<TokenGroup>,
+    pub in_budget_cat: Option<usize>,
+    pub in_ledger: Vec<LedgerEntry>,
+    pub in_ledger_filter: Option<LedgerStatus>,
+    pub in_ledger_sel: Option<String>,
+    pub in_mcp_idx: usize,
+    pub in_mcp_verified: bool,
+    pub in_note: String,
 }
 
 impl Kit {
@@ -1202,6 +1220,67 @@ impl Kit {
             ov_viewport: ViewportPreset::Desktop,
             ov_chapter: 0,
             ov_note: String::new(),
+            in_sys_idx: 1,
+            in_tokens: vec![
+                TokenVariable::new(
+                    "color.surface.raised",
+                    TokenGroup::Color,
+                    "#FFFFFF",
+                    "#18181B",
+                    true,
+                ),
+                TokenVariable::new(
+                    "color.accent.primary",
+                    TokenGroup::Color,
+                    "#15803D",
+                    "#22C55E",
+                    true,
+                ),
+                TokenVariable::new("radius.control", TokenGroup::Radius, "6 px", "6 px", false),
+                TokenVariable::new("spacing.panel", TokenGroup::Spacing, "16 px", "16 px", true),
+                TokenVariable::new("text.body.md", TokenGroup::Type, "14 px", "14 px", true),
+            ],
+            in_token_filter: None,
+            in_budget_cat: Some(0),
+            in_ledger: vec![
+                LedgerEntry::new(
+                    "tx-101",
+                    "Enterprise annual renewal",
+                    "Subscription",
+                    "Dec 05",
+                    4800.0,
+                    LedgerStatus::Settled,
+                ),
+                LedgerEntry::new(
+                    "tx-102",
+                    "Mac Studio CI cluster",
+                    "Compute",
+                    "Dec 05",
+                    -640.0,
+                    LedgerStatus::Settled,
+                ),
+                LedgerEntry::new(
+                    "tx-103",
+                    "Inference API batch",
+                    "AI workload",
+                    "Dec 04",
+                    -218.50,
+                    LedgerStatus::Pending,
+                ),
+                LedgerEntry::new(
+                    "tx-104",
+                    "Unrecognized seat spike",
+                    "Security review",
+                    "Dec 03",
+                    -890.0,
+                    LedgerStatus::Flagged,
+                ),
+            ],
+            in_ledger_filter: None,
+            in_ledger_sel: Some("tx-101".into()),
+            in_mcp_idx: 0,
+            in_mcp_verified: false,
+            in_note: String::new(),
         }
     }
 
@@ -1674,6 +1753,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::BeUi => pages::beui(s, cx),
         Page::AgentStudio => pages::agent_studio(s, cx),
         Page::Oversight => pages::oversight(s, cx),
+        Page::Ingot => pages::ingot(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
