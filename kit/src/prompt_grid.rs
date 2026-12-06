@@ -7,6 +7,10 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text, wra
 
 use crate::look::{Handler, held_surface, hover_surface, pressable, quick};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// One clickable prompt starter card in a [`PromptGrid`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PromptCard {
@@ -116,7 +120,11 @@ impl<S: 'static> PromptGrid<S> {
                                 .color(c.text_strong),
                         ),
                 )
-                .child(text(card.description).font_size(11.0).color(c.text_muted));
+                .child(
+                    text(card.description)
+                        .font_size(scaled(t, 11.0))
+                        .color(c.text_muted),
+                );
             if let Some(cb) = &self.on_select {
                 let cb = Rc::clone(cb);
                 let id = card.id;

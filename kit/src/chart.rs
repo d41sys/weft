@@ -12,6 +12,10 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{Handler, gentle, quick, slip_spring, tone_color};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// Replaces every interior vertex of `pts` with a quadratic-Bézier rounded corner
 /// (`corner_px` logical px either side, clamped to 48% of the adjacent segment lengths),
 /// producing the crisp ezcross smooth curve shape with zero overshoot.
@@ -733,7 +737,7 @@ impl<S: 'static> LineChart<S> {
         {
             legend = legend.child(el().grow(1.0)).child(
                 row()
-                    .h(18.0)
+                    .min_h(18.0)
                     .pad_xy(6.0, 0.0)
                     .radius(t.radii.small)
                     .fill(c.sunken)
@@ -742,7 +746,7 @@ impl<S: 'static> LineChart<S> {
                     .child(
                         text(lbl.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     ),
@@ -764,7 +768,8 @@ impl<S: 'static> LineChart<S> {
         if !self.x_labels.is_empty() {
             let count = self.x_labels.len();
             let slot_w = (pad_x * 2.0).max(36.0);
-            let mut x_row = el().w(w).h(16.0).shrink(0.0);
+            let x_h = scaled(t, 16.0);
+            let mut x_row = el().w(w).h(x_h).shrink(0.0);
             for (i, lbl) in self.x_labels.into_iter().enumerate() {
                 let is_act = active_idx == Some(i);
                 let x_center = if count <= 1 {
@@ -778,7 +783,7 @@ impl<S: 'static> LineChart<S> {
                         .left((x_center - slot_w * 0.5).clamp(0.0, (w - slot_w).max(0.0)))
                         .top(0.0)
                         .w(slot_w)
-                        .h(16.0)
+                        .h(x_h)
                         .center()
                         .child(
                             text(lbl)

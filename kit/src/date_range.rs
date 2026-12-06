@@ -9,6 +9,10 @@ use crate::choice::Tone;
 use crate::date_picker::{DateValue, days_in_month};
 use crate::look::{Handler, held, hover, hover_surface, pressable, quick, tone_tint};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// An inclusive calendar date range (`start <= end`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DateRange {
@@ -184,7 +188,7 @@ impl<S: 'static> DateRangePicker<S> {
         };
         let summary = row()
             .w_full()
-            .h(34.0)
+            .min_h(34.0)
             .pad_edges(weft::Edges {
                 top: 0.0,
                 right: 6.0,
@@ -214,7 +218,7 @@ impl<S: 'static> DateRangePicker<S> {
             )
             .child(
                 row()
-                    .h(20.0)
+                    .min_h(20.0)
                     .pad_xy(6.0, 0.0)
                     .radius(t.radii.pill)
                     .fill(c.raised)
@@ -226,7 +230,7 @@ impl<S: 'static> DateRangePicker<S> {
                             format!("{}d", self.value.len_days())
                         })
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.semibold)
                         .color(c.text_muted),
                     ),
@@ -287,7 +291,7 @@ impl<S: 'static> DateRangePicker<S> {
         let mut dow = row().w_full();
         for w in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
             dow = dow.child(
-                row().w(0.0).grow(1.0).h(24.0).center().child(
+                row().w(0.0).grow(1.0).min_h(24.0).center().child(
                     text(w)
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
@@ -355,7 +359,7 @@ impl<S: 'static> DateRangePicker<S> {
                     .label(day.to_iso())
                     .w(0.0)
                     .grow(1.0)
-                    .h(30.0)
+                    .min_h(30.0)
                     .radius_corners(cell_radii)
                     .fill(bg)
                     .hover_fill(if is_edge { c.accent_hover } else { hover(t) })
@@ -413,7 +417,7 @@ impl<S: 'static> DateRangePicker<S> {
                     .key(format!("{key_str}:preset:{i}"))
                     .role(Role::Button)
                     .label(label.clone())
-                    .h(24.0)
+                    .min_h(24.0)
                     .pad_xy(8.0, 0.0)
                     .align(Align::Center)
                     .radius(t.radii.small)

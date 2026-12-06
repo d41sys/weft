@@ -10,6 +10,10 @@ use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
 use crate::choice::Tone;
 use crate::look::{Handler, held, hover, pressable, quick, selected_fill, tone_color, tone_tint};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// One scheduled task bar (or release milestone diamond) inside a [`GanttChart`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct GanttTask {
@@ -149,7 +153,7 @@ impl<S: 'static> GanttChart<S> {
                     .child(
                         text(b.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.medium)
                             .color(c.text_muted)
                             .margin_xy(6.0, 0.0),
@@ -176,7 +180,7 @@ impl<S: 'static> GanttChart<S> {
 
         let header = row()
             .w_full()
-            .h(30.0)
+            .h(scaled(t, 30.0))
             .pad_xy(t.spacing.s3, 0.0)
             .gap(8.0)
             .align(Align::Center)
@@ -277,7 +281,7 @@ impl<S: 'static> GanttChart<S> {
                 let bar = row()
                     .w(0.0)
                     .grow(w_frac)
-                    .h(20.0)
+                    .h(scaled(t, 20.0))
                     .radius(5.0)
                     .fill(bar_bg)
                     .border(1.0, bar_col.with_alpha(0.35))
@@ -300,7 +304,7 @@ impl<S: 'static> GanttChart<S> {
                             .child(
                                 text(pct_txt)
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.semibold)
                                     .color(if task.progress >= 0.35 {
                                         on_bar
@@ -323,8 +327,12 @@ impl<S: 'static> GanttChart<S> {
                     .wrap(false),
             );
             if let Some(owner) = task.owner {
-                label_col =
-                    label_col.child(text(owner).font_size(11.0).color(c.text_faint).wrap(false));
+                label_col = label_col.child(
+                    text(owner)
+                        .font_size(scaled(t, 11.0))
+                        .color(c.text_faint)
+                        .wrap(false),
+                );
             }
 
             let mut r = row()
@@ -333,7 +341,7 @@ impl<S: 'static> GanttChart<S> {
                 .label(format!("{} ({:.0}%)", task.name, task.progress * 100.0))
                 .selected(is_sel)
                 .w_full()
-                .h(36.0)
+                .h(scaled(t, 36.0))
                 .pad_xy(t.spacing.s3, 0.0)
                 .gap(8.0)
                 .align(Align::Center)

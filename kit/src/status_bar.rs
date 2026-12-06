@@ -7,6 +7,10 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row,
 use crate::choice::Tone;
 use crate::look::{Action, held, hover, pressable, quick, tone_color};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
     key: Option<Key>,
@@ -65,7 +69,7 @@ impl<S: 'static> StatusBarItem<S> {
         let c = &t.colors;
 
         let mut item = row()
-            .h(22.0)
+            .min_h(22.0)
             .shrink(0.0)
             .align(Align::Center)
             .gap(5.0)
@@ -87,7 +91,9 @@ impl<S: 'static> StatusBarItem<S> {
             item = item.child(icon(g).size(12.0).color(c.text_muted).el().shrink(0.0));
         }
 
-        let mut lbl = text(self.label.clone()).font_size(11.5).color(c.text_muted);
+        let mut lbl = text(self.label.clone())
+            .font_size(scaled(t, 11.5))
+            .color(c.text_muted);
         if self.mono {
             lbl = lbl.family(Family::Mono);
         }
@@ -170,7 +176,7 @@ impl<S: 'static> StatusBar<S> {
 
         let mut bar = row()
             .w_full()
-            .h(28.0)
+            .min_h(28.0)
             .shrink(0.0)
             .align(Align::Center)
             .pad_xy(3.0, 0.0)

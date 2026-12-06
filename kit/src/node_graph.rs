@@ -103,6 +103,10 @@ const NODE_W: f32 = 148.0;
 const HEADER_H: f32 = 26.0;
 const PORT_STEP: f32 = 22.0;
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 fn port_anchor(node: &GraphNode, is_output: bool, index: usize) -> Point {
     let x = if is_output {
         node.pos.x + NODE_W
@@ -255,7 +259,7 @@ impl<S: 'static> NodeGraph<S> {
 
             let header = row()
                 .w_full()
-                .h(HEADER_H)
+                .min_h(HEADER_H)
                 .pad_xy(10.0, 0.0)
                 .gap(6.0)
                 .align(Align::Center)
@@ -263,7 +267,7 @@ impl<S: 'static> NodeGraph<S> {
                 .child(el().size(6.0, 6.0).radius(3.0).fill(head_col).shrink(0.0))
                 .child(
                     text(node.title.clone())
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
                         .wrap(false),
@@ -276,25 +280,29 @@ impl<S: 'static> NodeGraph<S> {
                 body = body.child(
                     row()
                         .w_full()
-                        .h(18.0)
+                        .min_h(18.0)
                         .align(Align::Center)
                         .child(
                             text(in_lbl)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted)
                                 .grow(1.0),
                         )
                         .child(
                             text(out_lbl)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_body),
                         ),
                 );
             }
             if let Some(sub) = &node.subtitle {
-                body = body.child(text(sub.clone()).font_size(11.0).color(c.text_faint));
+                body = body.child(
+                    text(sub.clone())
+                        .font_size(scaled(t, 11.0))
+                        .color(c.text_faint),
+                );
             }
 
             let mut card = col()

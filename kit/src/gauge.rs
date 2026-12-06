@@ -13,6 +13,10 @@ use crate::chart::{smooth_rounded_area, smooth_rounded_path, smooth_step_vertice
 use crate::choice::Tone;
 use crate::look::{Handler, gentle, slip_spring, tone_color};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// A 220° semicircular GPU vector gauge with radial scale ticks, endpoint cap indicator,
 /// min/max bounds, centered metric readout, and tonal threshold coloring.
 pub struct Gauge {
@@ -177,7 +181,13 @@ impl Gauge {
             format!("{:.1}{}", self.value, self.unit)
         };
 
-        let dial_h = sz * 0.78;
+        let scale = t.text.sm.size / 13.0;
+        let value_size = scaled(t, (sz * 0.175).clamp(13.0, 24.0));
+        let dial_h = if scale > 1.0 {
+            (sz * 0.78).max(sz * 0.35 + (value_size + t.text.xs.size) * 1.35)
+        } else {
+            sz * 0.78
+        };
         let dial = el()
             .size(sz, dial_h)
             .clip()
@@ -196,7 +206,7 @@ impl Gauge {
                     .child(
                         text(value_str.clone())
                             .family(Family::Mono)
-                            .font_size((sz * 0.175).clamp(13.0, 24.0))
+                            .font_size(value_size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
@@ -225,14 +235,14 @@ impl Gauge {
                     .child(
                         text(format!("{:.0}", self.min))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_faint)
                             .grow(1.0),
                     )
                     .child(
                         text(format!("{:.0}", self.max))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_faint),
                     ),
             );

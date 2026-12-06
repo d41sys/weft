@@ -5,6 +5,10 @@ use weft::{Align, Cx, El, Key, Role, col, el, row, text};
 use crate::choice::Tone;
 use crate::look::tone_color;
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// A GitHub / Linear-style contribution activity heatmap arranged in columns (weeks) × rows (days).
 pub struct Heatmap {
     key: Option<Key>,
@@ -117,7 +121,7 @@ impl Heatmap {
                 .align(Align::Center)
                 .gap(4.0)
                 .child(el().grow(1.0))
-                .child(text("Less").font_size(11.0).color(c.text_muted));
+                .child(text("Less").font_size(scaled(t, 11.0)).color(c.text_muted));
             for lvl in 0..=4u8 {
                 legend = legend.child(
                     el().size(10.0, 10.0)
@@ -134,7 +138,7 @@ impl Heatmap {
                         ),
                 );
             }
-            legend = legend.child(text("More").font_size(11.0).color(c.text_muted));
+            legend = legend.child(text("More").font_size(scaled(t, 11.0)).color(c.text_muted));
             root = root.child(legend);
         }
 

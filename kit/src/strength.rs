@@ -8,6 +8,10 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon,
 use crate::choice::Tone;
 use crate::look::{Action, gentle, held_surface, hover_surface, pressable, quick, tone_color};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// Evaluated password strength summary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StrengthScore {
@@ -161,7 +165,7 @@ impl PasswordStrength {
                         .el()
                         .shrink(0.0),
                     )
-                    .child(text(label).font_size(11.5).color(if ok {
+                    .child(text(label).font_size(scaled(t, 11.5)).color(if ok {
                         c.text_strong
                     } else {
                         c.text_muted
@@ -257,7 +261,7 @@ impl<S: 'static> Spoiler<S> {
             } else {
                 "Reveal secret"
             })
-            .h(30.0)
+            .min_h(30.0)
             .shrink(0.0)
             .align(Align::Center)
             .gap(7.0)

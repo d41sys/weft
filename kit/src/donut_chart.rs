@@ -10,6 +10,10 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{Handler, gentle, hover, quick, tone_color};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// One weighted slice inside a [`DonutChart`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct DonutSlice {
@@ -197,7 +201,7 @@ impl<S: 'static> DonutChart<S> {
                     .color(c.text_strong),
             );
             if let Some(cap) = cap {
-                center = center.child(text(cap).font_size(11.0).color(c.text_muted));
+                center = center.child(text(cap).font_size(scaled(t, 11.0)).color(c.text_muted));
             }
             ring = ring.child(center);
         }
