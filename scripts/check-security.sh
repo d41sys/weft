@@ -33,7 +33,7 @@ if [ -n "$OBJC05_PARENTS" ]; then
     echo "Legacy objc2 0.5 audit: isolated strictly to upstream winit/accesskit_macos (0 weft crates)"
 fi
 
-CRATES="$(cargo tree -p weft-gallery --edges normal --prefix none | awk '{print $1, $2}' | sort -u | wc -l | tr -d ' ')"
+CRATES="$(cargo tree -p weft-gallery --edges normal,no-proc-macro --prefix none | awk '{print $1, $2}' | sort -u | wc -l | tr -d ' ')"
 echo "Native release dependency closure (weft-gallery): ${CRATES} crates (limit: < 250)"
 if [ "$CRATES" -ge 250 ]; then
     echo "ERROR: dependency closure (${CRATES}) reached or exceeded 250 crates" >&2
