@@ -290,7 +290,7 @@ impl ProgressCircle {
                 let step = if cx.reduced_motion() {
                     0.0
                 } else {
-                    (cx.phase(0.04) % 40) as f32 / 40.0
+                    (cx.phase(0.08) % 24) as f32 / 24.0
                 };
                 (step, (step + 0.30) % 1.0, true)
             }

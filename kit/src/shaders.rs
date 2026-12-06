@@ -390,17 +390,13 @@ fn render_shader_layers<S>(preset: ShaderPreset, phase: f32, intensity: f32, fro
         ShaderPreset::SunsetGlass => {
             let sun_x = 0.50 + 0.18 * a.cos();
             let sun_y = 0.42 + 0.08 * a.sin();
-            let mut ribs = row().absolute().left(0.0).top(0.0).right(0.0).bottom(0.0);
-            for i in 0..16 {
-                let sheen = if i % 2 == 0 { 0.09 } else { 0.02 };
-                ribs = ribs.child(el().w(0.0).grow(1.0).h_full().linear_gradient(
-                    90.0,
-                    [
-                        (0.0, Color::WHITE.with_alpha(sheen)),
-                        (0.5, Color::TRANSPARENT),
-                        (1.0, Color::BLACK.with_alpha(0.08)),
-                    ],
-                ));
+            // Single GPU multi-stop fluted-glass refraction pass (1 quad instead of 16 children).
+            let mut rib_stops = Vec::with_capacity(24);
+            for i in 0..8 {
+                let b = i as f32 / 8.0;
+                rib_stops.push((b, Color::WHITE.with_alpha(0.09)));
+                rib_stops.push(((b + 0.055).min(1.0), Color::TRANSPARENT));
+                rib_stops.push(((b + 0.115).min(1.0), Color::BLACK.with_alpha(0.09)));
             }
             stage = stage
                 .fill(Color::rgba8(24, 12, 28, 255))
@@ -437,7 +433,7 @@ fn render_shader_layers<S>(preset: ShaderPreset, phase: f32, intensity: f32, fro
                         (1.0, Color::TRANSPARENT),
                     ],
                 ))
-                .child(ribs);
+                .child(abs_fill().linear_gradient(90.0, rib_stops));
         }
         ShaderPreset::Contour => {
             let w = 480.0;
@@ -551,36 +547,33 @@ fn render_shader_layers<S>(preset: ShaderPreset, phase: f32, intensity: f32, fro
                 );
         }
         ShaderPreset::BayerDrift => {
-            let mut grid = col()
-                .absolute()
-                .left(0.0)
-                .top(0.0)
-                .right(0.0)
-                .bottom(0.0)
-                .pad(6.0)
-                .gap(4.0);
+            // Render all 128 Bayer dither cells in 2 GPU vector paths instead of 265 layout nodes.
+            let w = 320.0_f32;
+            let h = 160.0_f32;
+            let mut lit_path = Path::new();
+            let mut dim_path = Path::new();
+            let add_dot = |p: &mut Path, cx: f32, cy: f32, r: f32| {
+                p.move_to(Point::new(cx - r, cy - r))
+                    .line_to(Point::new(cx + r, cy - r))
+                    .line_to(Point::new(cx + r, cy + r))
+                    .line_to(Point::new(cx - r, cy + r))
+                    .close();
+            };
             for r in 0..8 {
-                let mut line = row().w_full().grow(1.0).gap(4.0).align(Align::Center);
                 for c_i in 0..16 {
                     let u = c_i as f32 / 15.0;
                     let v = r as f32 / 7.0;
+                    let cx_p = 14.0 + u * (w - 28.0);
+                    let cy_p = 14.0 + v * (h - 28.0);
                     let wave = 0.5 + 0.5 * ((u * 4.5 + a).sin() * (v * 3.5 - a * 0.6).cos());
-                    let thresh = bayer_4x4(c_i, r);
-                    let lit = wave > thresh;
-                    line = line.child(
-                        row().w(0.0).grow(1.0).center().child(
-                            el().size(if lit { 5.0 } else { 2.5 }, if lit { 5.0 } else { 2.5 })
-                                .radius(2.5)
-                                .fill(if lit {
-                                    Color::rgba8(129, 140, 248, (220.0 * inten).min(255.0) as u8)
-                                } else {
-                                    Color::rgba8(255, 255, 255, 28)
-                                }),
-                        ),
-                    );
+                    if wave > bayer_4x4(c_i, r) {
+                        add_dot(&mut lit_path, cx_p, cy_p, 3.2);
+                    } else {
+                        add_dot(&mut dim_path, cx_p, cy_p, 1.5);
+                    }
                 }
-                grid = grid.child(line);
             }
+            let view = Rect::new(0.0, 0.0, w, h);
             stage = stage
                 .fill(Color::rgba8(11, 11, 20, 255))
                 .child(abs_fill().linear_gradient(
@@ -594,11 +587,48 @@ fn render_shader_layers<S>(preset: ShaderPreset, phase: f32, intensity: f32, fro
                         (1.0, Color::rgba8(15, 23, 42, 255)),
                     ],
                 ))
-                .child(grid);
+                .child(
+                    path(dim_path)
+                        .view_box(view)
+                        .path_fill(Color::rgba8(255, 255, 255, 36))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .right(0.0)
+                        .bottom(0.0),
+                )
+                .child(
+                    path(lit_path)
+                        .view_box(view)
+                        .path_fill(Color::rgba8(
+                            129,
+                            140,
+                            248,
+                            (220.0 * inten).min(255.0) as u8,
+                        ))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .right(0.0)
+                        .bottom(0.0),
+                );
         }
         ShaderPreset::EmberBloom => {
             let ex1 = 0.30 + 0.14 * a.cos();
             let ex2 = 0.72 - 0.14 * a.sin();
+            let w = 320.0_f32;
+            let h = 160.0_f32;
+            let mut sparks = Path::new();
+            for i in 0..7 {
+                let sx = (0.14 + (i as f32 / 6.0) * 0.72) * w;
+                let sy = (0.22 + ((i as f32 * 0.29 + phase).fract()) * 0.48) * h;
+                sparks
+                    .move_to(Point::new(sx - 2.0, sy - 2.0))
+                    .line_to(Point::new(sx + 2.0, sy - 2.0))
+                    .line_to(Point::new(sx + 2.0, sy + 2.0))
+                    .line_to(Point::new(sx - 2.0, sy + 2.0))
+                    .close();
+            }
             stage = stage
                 .fill(Color::rgba8(14, 10, 10, 255))
                 .child(abs_fill().radial_gradient_at(
@@ -630,28 +660,30 @@ fn render_shader_layers<S>(preset: ShaderPreset, phase: f32, intensity: f32, fro
                         ),
                         (1.0, Color::TRANSPARENT),
                     ],
-                ));
-            for i in 0..7 {
-                let sx = 0.14 + (i as f32 / 6.0) * 0.72;
-                let sy = 0.22 + ((i as f32 * 0.29 + phase).fract()) * 0.48;
-                stage = stage.child(
-                    el().absolute()
-                        .left(sx * 420.0)
-                        .top(sy * 170.0)
-                        .size(4.0, 4.0)
-                        .radius(2.0)
-                        .fill(Color::rgba8(254, 240, 138, 220)),
+                ))
+                .child(
+                    path(sparks)
+                        .view_box(Rect::new(0.0, 0.0, w, h))
+                        .path_fill(Color::rgba8(254, 240, 138, 220))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .right(0.0)
+                        .bottom(0.0),
                 );
-            }
         }
     }
 
     if frost {
-        stage = stage.child(
-            abs_fill()
-                .fill(Color::WHITE.with_alpha(0.04))
-                .backdrop_blur(14.0),
-        );
+        // Lightweight satin frost veil (zero extra full-screen GPU Gaussian blur pass).
+        stage = stage.child(abs_fill().linear_gradient(
+            145.0,
+            [
+                (0.0, Color::WHITE.with_alpha(0.14)),
+                (0.5, Color::WHITE.with_alpha(0.06)),
+                (1.0, Color::WHITE.with_alpha(0.12)),
+            ],
+        ));
     }
 
     stage
@@ -730,7 +762,7 @@ impl<S: 'static> ShaderBackdrop<S> {
         let t = cx.theme();
         let c = &t.colors;
         let effective_phase = if self.playing && !cx.reduced_motion() {
-            let step = (cx.phase(0.033) % 360) as f32 / 360.0;
+            let step = (cx.phase(0.05) % 240) as f32 / 240.0;
             (self.phase + step).rem_euclid(1.0)
         } else {
             self.phase
@@ -963,8 +995,8 @@ impl<S: 'static> ShaderStudio<S> {
             .pad_xy(20.0, 16.0)
             .gap(8.0)
             .align(Align::Center)
-            .fill(Color::rgba8(12, 13, 18, 132))
-            .backdrop_blur(18.0)
+            .fill(Color::rgba8(12, 13, 18, 148))
+            .backdrop_blur(10.0)
             .border(1.0, Color::WHITE.with_alpha(0.22))
             .radius(t.radii.large)
             .child(

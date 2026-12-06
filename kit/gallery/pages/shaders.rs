@@ -86,8 +86,7 @@ pub fn shaders(s: &Kit, cx: &Cx) -> El<Kit> {
             .pad_xy(16.0, 12.0)
             .gap(4.0)
             .align(Align::Center)
-            .fill(Color::rgba8(12, 13, 18, 136))
-            .backdrop_blur(16.0)
+            .fill(Color::rgba8(12, 13, 18, 168))
             .border(1.0, Color::WHITE.with_alpha(0.20))
             .radius(t.radii.medium)
             .child(
