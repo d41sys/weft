@@ -1,6 +1,7 @@
 //! One function for each page of the gallery; each returns the body under the page's title.
 
 mod actions;
+mod agent_studio;
 mod ai_spatial;
 mod app_patterns;
 mod beui;
@@ -30,6 +31,7 @@ mod templates;
 mod workspace;
 
 pub use actions::{actions, files};
+pub use agent_studio::agent_studio;
 pub use ai_spatial::ai_spatial;
 pub use app_patterns::app_patterns;
 pub use beui::beui;
