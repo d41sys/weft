@@ -211,7 +211,12 @@ impl<S: 'static> Stepper<S> {
         let t = cx.theme();
         let c = &t.colors;
         let (min, max, step, decimals) = (self.min, self.max, self.step, self.decimals);
-        let value = self.value.clamp(min, max);
+        let raw = if self.value.is_finite() {
+            self.value
+        } else {
+            0.0_f64.clamp(min, max)
+        };
+        let value = raw.clamp(min, max);
         let written = cx.number(value, decimals);
         let shown = self.draft.clone().unwrap_or_else(|| written.clone());
         let key = self.key.as_str().to_string();
@@ -224,7 +229,12 @@ impl<S: 'static> Stepper<S> {
             .map_or(value, |v| v.clamp(min, max));
         let stepped = move |to: f64| {
             let scale = 10f64.powi(decimals as i32);
-            ((to * scale).round() / scale).clamp(min, max)
+            let scaled = to * scale;
+            if scaled.is_finite() {
+                (scaled.round() / scale).clamp(min, max)
+            } else {
+                to.clamp(min, max)
+            }
         };
 
         let button = |name: &str, label: &str, glyph: El<S>, to: f64, enabled: bool| {
@@ -361,7 +371,12 @@ impl<S: 'static> Stepper<S> {
                     let to = match adjust_to {
                         Adjust::Increment => base + step,
                         Adjust::Decrement => base - step,
-                        Adjust::Set(v) => v,
+                        Adjust::Set(v) => {
+                            if !v.is_finite() {
+                                return;
+                            }
+                            v
+                        }
                     };
                     adjust(s, a, NumberEvent::Step(stepped(to)));
                 });

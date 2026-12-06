@@ -169,7 +169,12 @@ impl<S: 'static> Slider<S> {
         let t = cx.theme();
         let c = &t.colors;
         let (min, max, step) = (self.min, self.max, self.step);
-        let value = snap(self.value, min, max, step);
+        let raw = if self.value.is_finite() {
+            self.value
+        } else {
+            min
+        };
+        let value = snap(raw, min, max, step);
         let span = (max - min).max(f64::EPSILON);
         let frac = ((value - min) / span).clamp(0.0, 1.0) as f32;
         let key = self.key.clone();
@@ -220,7 +225,12 @@ impl<S: 'static> Slider<S> {
                     let to = match adjust {
                         Adjust::Increment => value + step,
                         Adjust::Decrement => value - step,
-                        Adjust::Set(v) => v,
+                        Adjust::Set(v) => {
+                            if !v.is_finite() {
+                                return;
+                            }
+                            v
+                        }
                     };
                     adjust_h(s, a, SliderEvent::Step(snap(to, min, max, step)));
                 });

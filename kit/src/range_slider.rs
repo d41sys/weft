@@ -187,8 +187,14 @@ impl<S: 'static> RangeSlider<S> {
         let t = cx.theme();
         let c = &t.colors;
         let (min, max, step) = (self.min, self.max, self.step);
-        let lo = snap(self.start, min, max, step);
-        let hi = snap(self.end, lo, max, step);
+        let raw_start = if self.start.is_finite() {
+            self.start
+        } else {
+            min
+        };
+        let lo = snap(raw_start, min, max, step);
+        let raw_end = if self.end.is_finite() { self.end } else { max };
+        let hi = snap(raw_end, lo, max, step);
         let span = (max - min).max(f64::EPSILON);
         let f_lo = ((lo - min) / span).clamp(0.0, 1.0) as f32;
         let f_hi = ((hi - min) / span).clamp(f64::from(f_lo), 1.0) as f32;
@@ -242,7 +248,12 @@ impl<S: 'static> RangeSlider<S> {
                         let to = match adj {
                             Adjust::Increment => val + step,
                             Adjust::Decrement => val - step,
-                            Adjust::Set(v) => v,
+                            Adjust::Set(v) => {
+                                if !v.is_finite() {
+                                    return;
+                                }
+                                v
+                            }
                         };
                         ah(
                             s,
