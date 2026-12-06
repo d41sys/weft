@@ -36,6 +36,13 @@ impl FileDrag {
             rejected: Vec::new(),
         }
     }
+
+    fn set_dragged(&mut self, dragged: Dragged) {
+        if self.dragged != dragged {
+            self.payload = DropPayload::from_dragged(&dragged);
+            self.dragged = dragged;
+        }
+    }
 }
 
 impl<S: 'static> Runtime<S> {
@@ -226,12 +233,18 @@ impl RuntimeCore {
     /// `drop_over` for what a page is given as well: text, an address, a picture.
     pub fn drop_payload_over(&mut self, dragged: &Dragged, x: f32, y: f32) {
         self.note(Why::Input);
-        self.ensure_layout();
         let at = Point::new(x, y);
+        if self
+            .file_drag
+            .as_ref()
+            .is_some_and(|d| d.dragged != *dragged)
+        {
+            self.drag_end(at);
+        }
+        self.ensure_layout();
         let path = self.path_at(at);
-        match &mut self.file_drag {
-            Some(d) if d.dragged == *dragged => {}
-            slot => *slot = Some(FileDrag::new(dragged)),
+        if self.file_drag.is_none() {
+            self.file_drag = Some(FileDrag::new(dragged));
         }
         self.drag_follow(&path, at);
     }
@@ -255,7 +268,10 @@ impl RuntimeCore {
         self.ensure_layout();
         let at = Point::new(x, y);
         let path = self.path_at(at);
-        self.file_drag = Some(FileDrag::new(&dragged));
+        match &mut self.file_drag {
+            Some(d) => d.set_dragged(dragged),
+            slot => *slot = Some(FileDrag::new(&dragged)),
+        }
         self.drag_follow(&path, at);
         let target = self
             .file_drag

@@ -154,7 +154,8 @@ impl RuntimeCore {
     /// or cut them. True when the rows built are not the rows they were.
     fn sync_structure(&mut self, li: usize, spec: &ListSpec) -> bool {
         let gap = f64::from(self.nodes[li].props.gap);
-        let st = self.nodes[li].list.as_deref_mut().expect("a list");
+        let node = &mut self.nodes[li];
+        let st = node.list.as_deref_mut().expect("a list");
         st.heights.gap = gap;
         let count = spec.count;
         let before = st.heights.len();
@@ -187,12 +188,47 @@ impl RuntimeCore {
                     st.heights.remove_front(first - to);
                     change = Some((to.wrapping_sub(first), -gone));
                 }
+                let along = |r: usize| -> Option<usize> {
+                    if to > first {
+                        r.checked_add(to - first).filter(|&nr| nr < count)
+                    } else {
+                        r.checked_sub(first - to).filter(|&nr| nr < count)
+                    }
+                };
+                let last = if to > first {
+                    st.last.saturating_add(to - first)
+                } else {
+                    st.last.saturating_sub(first - to)
+                };
                 st.first = to;
-                st.pinned = st.pinned.map(|p| (p + to).saturating_sub(first));
+                st.last = last.min(count).max(to);
+                st.pinned = st.pinned.and_then(along);
+                if st.pinned.is_none() {
+                    st.pinned_id = None;
+                }
+                st.header = st.header.and_then(along);
+                if st.header.is_none() {
+                    st.header_id = None;
+                }
                 // The rows built went along with their first: what they are keeps its place.
-                let along = |r: usize| (r + to).saturating_sub(first);
-                st.idx.iter_mut().for_each(|r| *r = along(*r));
-                st.placeholders = st.placeholders.iter().map(|&r| along(r)).collect();
+                // Rows removed from the front (`r + to < first`) are dropped rather than
+                // saturating to `0` and colliding with row `first - to`.
+                let mut keep = Vec::with_capacity(st.idx.len());
+                let mut idx = Vec::with_capacity(st.idx.len());
+                for &r in &st.idx {
+                    if let Some(nr) = along(r) {
+                        idx.push(nr);
+                        keep.push(true);
+                    } else {
+                        keep.push(false);
+                    }
+                }
+                st.idx = idx;
+                st.placeholders = st.placeholders.iter().filter_map(|&r| along(r)).collect();
+                if node.children.len() == keep.len() {
+                    let mut it = keep.into_iter();
+                    node.children.retain(|_| it.next().unwrap_or(false));
+                }
                 moved = true;
             }
         }
@@ -245,7 +281,10 @@ impl RuntimeCore {
         let capped = st.last - st.first.min(st.last) >= MAX_BUILT;
         let covered = built && (capped || covers(st, count, spec.overscan, v0, v1));
         let (first, last) = if covered {
-            (st.first, st.last.min(count))
+            (
+                st.first,
+                st.last.min(count).min(st.first.saturating_add(MAX_BUILT)),
+            )
         } else {
             let over = f64::from(spec.overscan);
             let first = st.heights.row_at(v0 - over);
@@ -631,5 +670,185 @@ impl RuntimeCore {
     /// Asks for row `row` of the list with this key to be shown (`Act::scroll_to_row`).
     pub(super) fn request_row(&mut self, key: Key, row: usize, align: Align) {
         self.request_scroll(ReqKind::Row(key, row, align, 0));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::el::{col, el, text};
+    use crate::list::list;
+    use crate::runtime::Runtime;
+
+    struct State {
+        count: usize,
+        origin: i64,
+    }
+
+    fn list_view(s: &State, _: &Cx) -> crate::el::El<State> {
+        let origin = s.origin;
+        let rows = list(
+            "l",
+            s.count,
+            move |i| format!("r{}", i as i64 + origin),
+            |s: &State, _: &Cx, i| {
+                let id = i as i64 + s.origin;
+                col().h(40.0).child(text(format!("row {id}")))
+            },
+        );
+        col().child(col().key("sc").size(300.0, 400.0).scroll_y().child(rows))
+    }
+
+    fn make_spec(count: usize, origin: i64) -> ListSpec {
+        let raw = list::<State, _>(
+            "l",
+            count,
+            move |i| format!("r{}", i as i64 + origin),
+            |_, _, _| el().h(40.0),
+        )
+        .into_raw();
+        raw.props.list.expect("a list spec")
+    }
+
+    #[test]
+    fn sync_structure_front_removal_shifts_last_and_drops_removed_rows_without_zero_collision() {
+        let mut rt = Runtime::new(
+            State {
+                count: 3000,
+                origin: 0,
+            },
+            list_view,
+            (400.0, 600.0),
+            1.0,
+            false,
+        );
+        rt.scroll_by("sc", 0.0, 60_000.0);
+        rt.finish_rows();
+
+        let li = rt.core.find_key("l").expect("list node");
+        let (orig_first, orig_last, orig_span) = {
+            let node = &mut rt.core.nodes[li];
+            let st = node.list.as_deref_mut().expect("list state");
+            assert!(st.first > 1400, "scrolled past 1400: first={}", st.first);
+            let span = st.last - st.first;
+            // Inject a removed sticky header (row 0), a removed pinned row (row 5),
+            // and both a removed placeholder (row 100) and a surviving placeholder (st.first + 2).
+            st.header = Some(0);
+            st.pinned = Some(5);
+            let mut idx = vec![0, 5];
+            idx.extend(st.idx.iter().copied());
+            st.idx = idx;
+            st.placeholders.insert(100);
+            st.placeholders.insert(st.first + 2);
+            let mut kids = vec![0, 0];
+            kids.extend(node.children.iter().copied());
+            node.children = kids;
+            (st.first, st.last, span)
+        };
+
+        let removed = 1400;
+        let new_count = 3000 - removed;
+        let spec = make_spec(new_count, removed as i64);
+        assert!(rt.core.sync_structure(li, &spec));
+
+        let st = rt.core.nodes[li].list.as_deref().expect("list state");
+        assert_eq!(st.first, orig_first - removed);
+        assert_eq!(st.last, orig_last - removed);
+        assert_eq!(st.last - st.first, orig_span);
+        assert!(st.last - st.first <= MAX_BUILT);
+        assert_eq!(
+            st.pinned, None,
+            "removed pinned row must become None, not 0"
+        );
+        assert_eq!(
+            st.header, None,
+            "removed header row must become None, not 0"
+        );
+        assert!(
+            !st.idx.contains(&0),
+            "removed rows must not saturate to 0: {:?}",
+            &st.idx[..st.idx.len().min(5)]
+        );
+        assert_eq!(st.idx.first().copied(), Some(orig_first - removed));
+        assert_eq!(
+            st.idx.len(),
+            rt.core.nodes[li].children.len(),
+            "idx and children stay aligned"
+        );
+        assert!(
+            !st.placeholders.contains(&0),
+            "removed placeholder must not saturate to 0: {:?}",
+            st.placeholders
+        );
+        assert!(st.placeholders.contains(&(orig_first + 2 - removed)));
+    }
+
+    #[test]
+    fn sync_structure_front_removal_shifts_surviving_pinned_row() {
+        let mut rt = Runtime::new(
+            State {
+                count: 3000,
+                origin: 0,
+            },
+            list_view,
+            (400.0, 600.0),
+            1.0,
+            false,
+        );
+        rt.scroll_by("sc", 0.0, 60_000.0);
+        rt.finish_rows();
+
+        let li = rt.core.find_key("l").expect("list node");
+        {
+            let st = rt.core.nodes[li].list.as_deref_mut().expect("list state");
+            st.pinned = Some(1450);
+            st.idx.insert(0, 1450);
+            rt.core.nodes[li].children.insert(0, 0);
+        }
+
+        let removed = 1400;
+        let spec = make_spec(3000 - removed, removed as i64);
+        assert!(rt.core.sync_structure(li, &spec));
+
+        let st = rt.core.nodes[li].list.as_deref().expect("list state");
+        assert_eq!(st.pinned, Some(50));
+        assert_eq!(st.idx.first().copied(), Some(50));
+        assert_eq!(st.idx.len(), rt.core.nodes[li].children.len());
+    }
+
+    #[test]
+    fn sync_structure_prepend_shifts_last_without_dropping_rows() {
+        let mut rt = Runtime::new(
+            State {
+                count: 500,
+                origin: 0,
+            },
+            list_view,
+            (400.0, 600.0),
+            1.0,
+            false,
+        );
+        rt.scroll_by("sc", 0.0, 1_200.0);
+        rt.finish_rows();
+
+        let li = rt.core.find_key("l").expect("list node");
+        let (orig_first, orig_last, orig_span) = {
+            let st = rt.core.nodes[li].list.as_deref_mut().expect("list state");
+            st.pinned = Some(2);
+            st.placeholders.insert(st.first + 1);
+            (st.first, st.last, st.last - st.first)
+        };
+
+        let prepended = 50;
+        let spec = make_spec(500 + prepended, -(prepended as i64));
+        assert!(rt.core.sync_structure(li, &spec));
+
+        let st = rt.core.nodes[li].list.as_deref().expect("list state");
+        assert_eq!(st.first, orig_first + prepended);
+        assert_eq!(st.last, orig_last + prepended);
+        assert_eq!(st.last - st.first, orig_span);
+        assert!(st.last - st.first <= MAX_BUILT);
+        assert_eq!(st.pinned, Some(2 + prepended));
+        assert!(st.placeholders.contains(&(orig_first + 1 + prepended)));
     }
 }
