@@ -463,3 +463,152 @@ fn a_long_conversation_costs_a_frame_what_the_rows_in_view_cost() {
     );
     assert!(with_search.0 <= 60, "rows built: {}", with_search.0);
 }
+
+#[test]
+fn row_text_match_with_no_selectable_built_text_settles_idle() {
+    // Row 0's `row_text` contains metadata ("needle") that does not appear in any selectable
+    // built text node inside the row: `reveal_match_step` must settle cleanly without retrying
+    // forever.
+    let mut rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().w(300.0).h(200.0).selectable().child(
+                col()
+                    .key("sc")
+                    .w(300.0)
+                    .h(200.0)
+                    .scroll_y()
+                    .align(Align::Start)
+                    .child(
+                        list(
+                            "l",
+                            20,
+                            |i| format!("r{i}"),
+                            |_: &(), _: &Cx, i| {
+                                row()
+                                    .h(30.0)
+                                    .child(text(format!("visible row {i}")).key(format!("t{i}")))
+                            },
+                        )
+                        .row_text(|_: &(), i| {
+                            if i == 0 {
+                                "metadata needle".into()
+                            } else {
+                                format!("visible row {i}")
+                            }
+                        }),
+                    ),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    assert!(rt.rect_of("t0").is_some(), "row 0 is already built");
+    let found = rt.find("needle", &plain());
+    assert_eq!(found.len(), 1);
+    rt.frame();
+    assert!(
+        !rt.is_animating(),
+        "metadata-only row match must settle to 0 Hz idle"
+    );
+
+    // An unbuilt row match in a list with no surrounding scroll view also settles cleanly.
+    let mut no_scroll = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().w(300.0).h(200.0).selectable().child(
+                list(
+                    "l",
+                    500,
+                    |i| format!("r{i}"),
+                    |_: &(), _: &Cx, i| row().h(30.0).child(text(format!("row {i}"))),
+                )
+                .row_text(|_: &(), i| {
+                    if i == 450 {
+                        "far needle".into()
+                    } else {
+                        format!("row {i}")
+                    }
+                }),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    no_scroll.frame();
+    assert_eq!(no_scroll.find("needle", &plain()).len(), 1);
+    no_scroll.frame();
+    assert!(
+        !no_scroll.is_animating(),
+        "unbuilt row without scroller must settle to 0 Hz idle"
+    );
+}
+
+#[test]
+fn matches_appearing_after_zero_match_search_select_the_first_and_highlight_it() {
+    let mut rt = chat(20, &[]);
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let log = seen.clone();
+    rt.on_find(move |s: &mut Chat, st: &FindStatus| {
+        s.status = Some(st.clone());
+        log.borrow_mut().push((st.count, st.current));
+    });
+
+    assert!(rt.find("zebra", &plain()).is_empty());
+    rt.frame();
+    assert_eq!(
+        rt.find_status(),
+        Some(FindStatus {
+            query: "zebra".into(),
+            count: 0,
+            current: None,
+        })
+    );
+    assert_eq!(seen.borrow().last(), Some(&(0, None)));
+    assert!(marks(&mut rt).is_empty());
+
+    // A match appears while the search is active: index 0 becomes current and is highlighted.
+    rt.update(|s, _| {
+        s.special.push((2, "a zebra appears".into()));
+    });
+    rt.frame();
+    assert_eq!(
+        rt.find_status(),
+        Some(FindStatus {
+            query: "zebra".into(),
+            count: 1,
+            current: Some(0),
+        })
+    );
+    assert_eq!(seen.borrow().last(), Some(&(1, Some(0))));
+    let boxes = marks(&mut rt);
+    assert_eq!(boxes.len(), 1, "one match is drawn");
+    assert!(boxes[0].1, "the newly appearing match is marked current");
+    assert!(rt.tree().to_string().contains(r#""current""#));
+
+    // Matches disappear -> current becomes None; new matches appear -> current resets to Some(0).
+    rt.update(|s, _| s.special.clear());
+    rt.frame();
+    assert_eq!(seen.borrow().last(), Some(&(0, None)));
+
+    rt.update(|s, _| {
+        s.special.push((1, "first zebra".into()));
+        s.special.push((3, "second zebra".into()));
+    });
+    rt.frame();
+    assert_eq!(
+        rt.find_status(),
+        Some(FindStatus {
+            query: "zebra".into(),
+            count: 2,
+            current: Some(0),
+        })
+    );
+    assert_eq!(seen.borrow().last(), Some(&(2, Some(0))));
+    let boxes = marks(&mut rt);
+    assert_eq!(boxes.len(), 2);
+    assert_eq!(boxes.iter().filter(|(_, current)| *current).count(), 1);
+}
