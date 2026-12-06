@@ -38,6 +38,9 @@ const EPS: f64 = 1e-6;
 /// How many suggestions a [`WordList`] gives.
 const SUGGESTIONS: usize = 5;
 
+/// Maximum input word length (in Unicode scalar values) for [`WordList::suggest`].
+const MAX_SUGGEST_WORD_LEN: usize = 128;
+
 /// A spelling checker. It is called from a thread other than the one that draws, so it may take
 /// its time; it must not touch the window.
 pub trait Speller: Send + Sync {
@@ -136,14 +139,32 @@ impl Speller for WordList {
     }
 
     fn suggest(&self, word: &str, lang: &str) -> Vec<String> {
+        if word.chars().take(MAX_SUGGEST_WORD_LEN + 1).count() > MAX_SUGGEST_WORD_LEN {
+            return Vec::new();
+        }
         let lower: Vec<char> = word.to_lowercase().chars().collect();
+        if lower.len() > MAX_SUGGEST_WORD_LEN {
+            return Vec::new();
+        }
+        // One change for a short word, more as it gets longer.
+        let max_dist = (lower.len() / 3).max(1);
+        let min_bytes = lower.len().saturating_sub(max_dist);
+        let max_bytes = (lower.len() + max_dist).saturating_mul(4);
+        let mut cand = Vec::new();
         let mut found: Vec<(usize, &String)> = self
             .lists_of(lang)
             .flatten()
             .filter_map(|w| {
-                let d = distance(&lower, &w.chars().collect::<Vec<_>>());
-                // One change for a short word, more as it gets longer.
-                (d > 0 && d <= (lower.len() / 3).max(1)).then_some((d, w))
+                if w.len() < min_bytes || w.len() > max_bytes {
+                    return None;
+                }
+                cand.clear();
+                cand.extend(w.chars());
+                if lower.len().abs_diff(cand.len()) > max_dist {
+                    return None;
+                }
+                let d = distance(&lower, &cand, max_dist)?;
+                (d > 0).then_some((d, w))
             })
             .collect();
         found.sort();
@@ -164,27 +185,41 @@ impl Speller for WordList {
 }
 
 /// How many single-letter changes (add, drop, change, or swap of two neighbours) make `a` into
-/// `b`.
-fn distance(a: &[char], b: &[char]) -> usize {
-    let w = b.len() + 1;
-    let mut d = vec![0usize; (a.len() + 1) * w];
-    for (j, cell) in d.iter_mut().enumerate().take(w) {
-        *cell = j;
+/// `b`, returning `None` when the optimal string alignment distance exceeds `max_dist`.
+///
+/// Uses three rolling rows of length `min(a.len(), b.len()) + 1` so memory stays `O(min(m, n))`.
+fn distance(a: &[char], b: &[char], max_dist: usize) -> Option<usize> {
+    if a.len().abs_diff(b.len()) > max_dist {
+        return None;
     }
+    let (a, b) = if a.len() < b.len() { (b, a) } else { (a, b) };
+    if b.is_empty() {
+        return (a.len() <= max_dist).then_some(a.len());
+    }
+    let w = b.len() + 1;
+    let mut prev2 = vec![0usize; w];
+    let mut prev: Vec<usize> = (0..w).collect();
+    let mut curr = vec![0usize; w];
     for i in 1..=a.len() {
-        d[i * w] = i;
+        curr[0] = i;
+        let mut row_min = i;
         for j in 1..w {
             let cost = usize::from(a[i - 1] != b[j - 1]);
-            let mut best = (d[(i - 1) * w + j] + 1)
-                .min(d[i * w + j - 1] + 1)
-                .min(d[(i - 1) * w + j - 1] + cost);
+            let mut best = (prev[j] + 1).min(curr[j - 1] + 1).min(prev[j - 1] + cost);
             if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
-                best = best.min(d[(i - 2) * w + j - 2] + 1);
+                best = best.min(prev2[j - 2] + 1);
             }
-            d[i * w + j] = best;
+            curr[j] = best;
+            row_min = row_min.min(best);
         }
+        if row_min > max_dist {
+            return None;
+        }
+        std::mem::swap(&mut prev2, &mut prev);
+        std::mem::swap(&mut prev, &mut curr);
     }
-    d[a.len() * w + b.len()]
+    let dist = prev[b.len()];
+    (dist <= max_dist).then_some(dist)
 }
 
 // ---- Marks on a field ----
@@ -572,5 +607,112 @@ mod tests {
         assert_eq!(m, vec![0..3]);
         shift(&mut m, "teh ", "tehs ");
         assert!(m.is_empty());
+    }
+
+    /// Reference 2D optimal string alignment DP for parity testing.
+    fn reference_osa_2d(a: &[char], b: &[char]) -> usize {
+        let w = b.len() + 1;
+        let mut d = vec![0usize; (a.len() + 1) * w];
+        for (j, cell) in d.iter_mut().enumerate().take(w) {
+            *cell = j;
+        }
+        for i in 1..=a.len() {
+            d[i * w] = i;
+            for j in 1..w {
+                let cost = usize::from(a[i - 1] != b[j - 1]);
+                let mut best = (d[(i - 1) * w + j] + 1)
+                    .min(d[i * w + j - 1] + 1)
+                    .min(d[(i - 1) * w + j - 1] + cost);
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    best = best.min(d[(i - 2) * w + j - 2] + 1);
+                }
+                d[i * w + j] = best;
+            }
+        }
+        d[a.len() * w + b.len()]
+    }
+
+    #[test]
+    fn distance_matches_2d_osa_dp_across_transpositions_and_bounds() {
+        let pairs = [
+            ("", ""),
+            ("", "a"),
+            ("a", ""),
+            ("a", "a"),
+            ("a", "b"),
+            ("ab", "ba"),
+            ("teh", "the"),
+            ("cta", "cat"),
+            ("ca", "abc"),
+            ("abcd", "badc"),
+            ("abcde", "abced"),
+            ("xba", "xab"),
+            ("xba", "yab"),
+            ("kitten", "sitting"),
+            ("recieve", "receive"),
+            ("seperate", "separate"),
+            ("chào", "chòa"),
+            ("tiếng", "tếngi"),
+            ("abcdef", "fedcba"),
+            ("short", "muchlongerword"),
+        ];
+        for (left, right) in pairs {
+            let a: Vec<char> = left.chars().collect();
+            let b: Vec<char> = right.chars().collect();
+            let exact = reference_osa_2d(&a, &b);
+            for max_dist in 0..=8 {
+                let want = (exact <= max_dist).then_some(exact);
+                assert_eq!(
+                    distance(&a, &b, max_dist),
+                    want,
+                    "forward ({left:?}, {right:?}, max={max_dist})"
+                );
+                assert_eq!(
+                    distance(&b, &a, max_dist),
+                    want,
+                    "reverse ({right:?}, {left:?}, max={max_dist})"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn suggest_rejects_huge_word_without_quadratic_work() {
+        let huge_dict_word = "z".repeat(50_000);
+        let mut wl = WordList::new().language("en", ["the", "cat", "sat", "mat", "apple"]);
+        wl = wl.language("en", [huge_dict_word.as_str()]);
+        let huge_input = "a".repeat(50_000);
+
+        let start = std::time::Instant::now();
+        let got = wl.suggest(&huge_input, "en");
+        let elapsed = start.elapsed();
+        assert!(got.is_empty());
+        assert!(
+            elapsed < std::time::Duration::from_millis(5),
+            "50k-char suggest took {elapsed:?}"
+        );
+
+        // Normal suggestions still work fast even when a huge word is in the dictionary.
+        let start = std::time::Instant::now();
+        let got = wl.suggest("teh", "en");
+        let elapsed = start.elapsed();
+        assert_eq!(got, ["the"]);
+        assert!(
+            elapsed < std::time::Duration::from_millis(5),
+            "normal suggest with huge dict word took {elapsed:?}"
+        );
+    }
+
+    #[test]
+    fn distance_rolling_rows_handles_large_strings_in_linear_memory() {
+        let a = vec!['a'; 1_000];
+        let mut b = a.clone();
+        b[100] = 'b';
+        b[900] = 'c';
+        assert_eq!(distance(&a, &b, 2), Some(2));
+        assert_eq!(distance(&a, &b, 1), None);
+        b[500] = 'd';
+        assert_eq!(distance(&a, &b, 2), None);
+        assert_eq!(distance(&a, &b, 3), Some(3));
     }
 }

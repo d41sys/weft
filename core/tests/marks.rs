@@ -373,3 +373,73 @@ fn marks_the_app_sets_are_adopted_with_the_text() {
     rt.frame();
     assert_eq!(rt.marks_of("box").len(), 1);
 }
+
+#[test]
+fn disabled_and_ancestor_disabled_fields_reject_insert_mark() {
+    #[derive(Default)]
+    struct DisabledChat {
+        direct_text: String,
+        direct_marks: Vec<Mark>,
+        nested_text: String,
+        nested_marks: Vec<Mark>,
+    }
+
+    fn disabled_view(s: &DisabledChat, _: &Cx) -> El<DisabledChat> {
+        col()
+            .pad(12.0)
+            .gap(8.0)
+            .child(
+                text_area("direct")
+                    .w(200.0)
+                    .disabled(true)
+                    .value(&s.direct_text)
+                    .marks(&s.direct_marks)
+                    .on_change(|s: &mut DisabledChat, _, t| s.direct_text = t.to_string())
+                    .on_marks(|s: &mut DisabledChat, _, m| s.direct_marks = m.to_vec()),
+            )
+            .child(
+                col().key("wrapper").disabled(true).child(
+                    text_area("nested")
+                        .w(200.0)
+                        .value(&s.nested_text)
+                        .marks(&s.nested_marks)
+                        .on_change(|s: &mut DisabledChat, _, t| s.nested_text = t.to_string())
+                        .on_marks(|s: &mut DisabledChat, _, m| s.nested_marks = m.to_vec()),
+                ),
+            )
+            .child(
+                el().key("act-insert")
+                    .size(60.0, 24.0)
+                    .focusable()
+                    .on_press_with(|_: &mut DisabledChat, a| {
+                        a.insert_mark("direct", "@Ada", Mark::new(0..0, "mention", "U1"));
+                        a.insert_mark("nested", "@Ada", Mark::new(0..0, "mention", "U2"));
+                    }),
+            )
+    }
+
+    let mut rt = Runtime::new(
+        DisabledChat {
+            direct_text: "hello".into(),
+            nested_text: "world".into(),
+            ..DisabledChat::default()
+        },
+        disabled_view,
+        (320.0, 240.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+
+    assert!(!rt.insert_mark("direct", "@Ada", Mark::new(0..0, "mention", "U1")));
+    assert!(!rt.insert_mark("nested", "@Ada", Mark::new(0..0, "mention", "U2")));
+    assert!(rt.press_key("act-insert"));
+    rt.frame();
+
+    assert_eq!(rt.state().direct_text, "hello");
+    assert!(rt.state().direct_marks.is_empty());
+    assert!(rt.marks_of("direct").is_empty());
+    assert_eq!(rt.state().nested_text, "world");
+    assert!(rt.state().nested_marks.is_empty());
+    assert!(rt.marks_of("nested").is_empty());
+}
