@@ -134,3 +134,98 @@ fn deterministic_markdown_fuzz_corpus_never_panics() {
         let _ = weft_md::to_html(&text);
     }
 }
+
+#[test]
+fn adversarial_inline_and_display_math_nesting_and_matrices_finish_fast() {
+    let t0 = std::time::Instant::now();
+    let nested_scripts = format!("{}a{}", "a^{".repeat(14), "}".repeat(14));
+    let combo_124 = format!(
+        "\\sqrt[{}a{}]{{{}a{}}}",
+        "a^{".repeat(13),
+        "}".repeat(13),
+        "a^{".repeat(13),
+        "}".repeat(13)
+    );
+    let sqrt_spam = "\\sqrt[".repeat(1000);
+    let hat_spam = "\\hat".repeat(1499);
+    let frac_spam = "\\frac1".repeat(999);
+    let matrix_oom = format!(
+        "\\begin{{matrix}}{}{}",
+        "&".repeat(2000),
+        "\\\\".repeat(1990)
+    );
+
+    let doc = format!(
+        "inline ${nested_scripts}$ and ${combo_124}$\n\n\
+         $${sqrt_spam}$$\n\n\
+         $${hat_spam}$$\n\n\
+         $${frac_spam}$$\n\n\
+         $${matrix_oom}$$\n"
+    );
+    let mut md: Markdown<State> = Markdown::new();
+    md.push_str(&doc);
+    let mut rt = Runtime::new(State(md), view, (600.0, 400.0), 1.0, false);
+    let _ = rt.frame();
+    assert!(
+        t0.elapsed().as_secs() < 2,
+        "adversarial math took {:?}",
+        t0.elapsed()
+    );
+}
+
+#[test]
+fn adversarial_wide_dashed_sequence_diagram_bounds_element_count() {
+    let mut seq = format!("sequenceDiagram\nparticipant A as {}\n", "a".repeat(8_000));
+    for _ in 0..390 {
+        seq.push_str("A-->>B:x\n");
+    }
+    assert!(seq.len() <= 12_000, "len={}", seq.len());
+
+    let t0 = std::time::Instant::now();
+    let mut md: Markdown<State> = Markdown::new();
+    md.push_str(&format!("```mermaid\n{seq}```\n"));
+    let mut rt = Runtime::new(State(md), view, (800.0, 600.0), 1.0, false);
+    let tree = rt.tree();
+    assert!(
+        t0.elapsed().as_secs() < 2,
+        "wide dashed sequence diagram took {:?}",
+        t0.elapsed()
+    );
+
+    fn count_nodes(v: &serde_json::Value) -> usize {
+        1 + v["children"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(count_nodes)
+            .sum::<usize>()
+    }
+    let total = count_nodes(&tree);
+    assert!(
+        tree.to_string().contains("\"md/b1/p0\""),
+        "wide sequence diagram must actually render as a diagram, not fall back to code"
+    );
+    assert!(
+        total < 10_000,
+        "dashed amplification exceeded bound: {total} elements"
+    );
+}
+
+#[test]
+fn adversarial_class_diagram_inline_members_fall_back_safely() {
+    let mut src = String::from("```mermaid\nclassDiagram\n");
+    for _ in 0..500 {
+        src.push_str("  A: m\n");
+    }
+    src.push_str("```\n");
+
+    let mut md: Markdown<State> = Markdown::new();
+    md.push_str(&src);
+    let mut rt = Runtime::new(State(md), view, (600.0, 400.0), 1.0, false);
+    let tree = rt.tree();
+    let json = tree.to_string();
+    assert!(
+        json.contains("\"md/b1/code\""),
+        "oversized inline classDiagram should fall back to code block"
+    );
+}
