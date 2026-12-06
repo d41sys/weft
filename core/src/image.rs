@@ -35,7 +35,6 @@ mod heic;
 mod icc;
 
 use std::collections::{HashMap, VecDeque};
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -653,6 +652,7 @@ impl Pictures {
 
 #[cfg(not(target_family = "wasm"))]
 fn read_file_into(path: &Path, buf: &mut Vec<u8>) -> Result<(), String> {
+    use std::io::Read;
     buf.clear();
     let mut file =
         std::fs::File::open(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;

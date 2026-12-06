@@ -277,7 +277,9 @@ pub fn acquire(_: &str, _: &[String]) -> Result<Instance, String> {
 /// Never made on a page: `acquire` is always an `Err` there.
 #[cfg(target_family = "wasm")]
 pub enum Instance {
+    /// Never made on a page.
     First(Primary),
+    /// Never made on a page.
     Handed,
 }
 
@@ -287,6 +289,7 @@ pub struct Primary;
 
 #[cfg(target_family = "wasm")]
 impl Primary {
+    /// Does nothing on a page, where no second launch can hand over arguments.
     pub fn listen(self, _: impl Fn(Vec<String>) + Send + 'static) {}
 }
 
