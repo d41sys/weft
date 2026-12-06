@@ -259,7 +259,7 @@ generic @0,0,1100,1000
    text #banner-readout @232,708,848,16 t="Last: Filter cleared"
    generic @232,740,848,16
  group #toasts @724,920,360,64 lb="Notifications"
-  status #toasts:9 @724,920,360,64
+  status #toasts:9 @724,920,360,64 lb="Saved"
    image @741,944,16,16 deco
    generic @769,935,200.84,34
     text @769,935,200.84,16 t="Saved"

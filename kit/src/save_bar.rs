@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Key, Role, el, row, text};
+use weft::{Act, Align, Cx, El, Key, KeyEvent, Role, el, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::look::{Action, reveal_slip};
@@ -84,7 +84,7 @@ impl<S: 'static> ContextualSaveBar<S> {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::Small)
             .disabled(self.saving);
-        if let Some(cb) = self.on_discard {
+        if let Some(cb) = self.on_discard.as_ref().map(Rc::clone) {
             discard = discard.on_press(move |s, a| cb(s, a));
         }
 
@@ -96,10 +96,11 @@ impl<S: 'static> ContextualSaveBar<S> {
             save = save.on_press(move |s, a| cb(s, a));
         }
 
-        row()
+        let mut bar = row()
             .key(self.key)
             .role(Role::Status)
             .label(self.message.clone())
+            .busy(self.saving)
             .w_full()
             .h(46.0)
             .pad_edges(weft::Edges {
@@ -123,7 +124,20 @@ impl<S: 'static> ContextualSaveBar<S> {
                     .grow(1.0),
             )
             .child(discard.build(cx))
-            .child(save.build(cx))
+            .child(save.build(cx));
+        if !self.saving
+            && let Some(cb) = self.on_discard
+        {
+            bar = bar.on_key_with(move |s, a, ev: &KeyEvent| {
+                let m = ev.mods;
+                if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
+                    cb(s, a);
+                    return true;
+                }
+                false
+            });
+        }
+        bar
     }
 }
 
