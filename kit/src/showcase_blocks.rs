@@ -21,6 +21,10 @@ use crate::look::{
 use crate::persona::derive_initials;
 use crate::status_dot::{StatusDot, StatusState};
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 // ---------------------------------------------------------------------------
 // 1. CtaBanner (cta.gallery — Split & Centered Conversion Blocks)
 // ---------------------------------------------------------------------------
@@ -133,7 +137,7 @@ impl<S: 'static> CtaBanner<S> {
             .fill(tone_tint(t, Tone::Accent))
             .child(
                 text(self.eyebrow)
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.semibold)
                     .color(tone_ink(t, Tone::Accent)),
             );
@@ -193,8 +197,10 @@ impl<S: 'static> CtaBanner<S> {
         }
 
         let action_block: El<S> = if let Some(draft) = self.email_draft {
+            let email_key = format!("{}:email", self.key);
+            let email_focused = cx.is_focused(&email_key);
             let mut f = text_field(&draft)
-                .key(Key::from(format!("{}:email", self.key)))
+                .key(Key::from(email_key))
                 .placeholder("work@studio.dev")
                 .w(180.0)
                 .font_size(input_font_size(t))
@@ -208,7 +214,7 @@ impl<S: 'static> CtaBanner<S> {
                 .pad_xy(10.0, 0.0)
                 .align(Align::Center)
                 .fill(c.sunken)
-                .border(1.0, c.line)
+                .border(1.0, if email_focused { c.accent } else { c.line })
                 .radius(t.radii.small)
                 .child(f);
             row()
@@ -227,7 +233,7 @@ impl<S: 'static> CtaBanner<S> {
                     .align(Align::Center)
                     .gap(4.0)
                     .child(icon(Builtin::Check).size(11.0).color(c.success).into())
-                    .child(text(b).font_size(11.0).color(c.text_muted)),
+                    .child(text(b).font_size(scaled(t, 11.0)).color(c.text_muted)),
             );
         }
 
@@ -252,7 +258,7 @@ impl<S: 'static> CtaBanner<S> {
                         .child(badge)
                         .child(
                             text(self.title)
-                                .font_size(17.0)
+                                .font_size(scaled(t, 17.0))
                                 .weight(t.text.weight.bold)
                                 .color(c.text_strong),
                         )
@@ -278,7 +284,7 @@ impl<S: 'static> CtaBanner<S> {
                 .child(badge)
                 .child(
                     text(self.title)
-                        .font_size(19.0)
+                        .font_size(scaled(t, 19.0))
                         .weight(t.text.weight.bold)
                         .text_align(TextAlign::Center)
                         .color(c.text_strong),
@@ -361,7 +367,7 @@ impl LogoCloud {
             .radius(t.radii.large)
             .child(
                 text(self.caption)
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.medium)
                     .color(c.text_faint),
             )
@@ -478,7 +484,7 @@ impl TestimonialGrid {
                                     .fill(tone_tint(t, item.tone))
                                     .child(
                                         text(derive_initials(&item.author))
-                                            .font_size(11.0)
+                                            .font_size(scaled(t, 11.0))
                                             .weight(t.text.weight.bold)
                                             .color(tone_ink(t, item.tone)),
                                     ),
@@ -488,11 +494,15 @@ impl TestimonialGrid {
                                     .gap(1.0)
                                     .child(
                                         text(item.author)
-                                            .font_size(11.5)
+                                            .font_size(scaled(t, 11.5))
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     )
-                                    .child(text(item.role).font_size(11.0).color(c.text_muted)),
+                                    .child(
+                                        text(item.role)
+                                            .font_size(scaled(t, 11.0))
+                                            .color(c.text_muted),
+                                    ),
                             ),
                     ),
             );
@@ -522,7 +532,7 @@ impl TestimonialGrid {
                     .child(
                         text(self.summary)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_muted),
                     ),
             )
@@ -650,9 +660,7 @@ impl<S: 'static> FaqAccordion<S> {
                 hdr = hdr.on_press_with(move |s, a| f(s, a, id.clone()));
             }
 
-            let mut row_box = col()
-                .w_full()
-                .child(pressable(t, hdr, false).focus_ring(Color::TRANSPARENT));
+            let mut row_box = col().w_full().child(pressable(t, hdr, false));
             if open {
                 row_box = row_box.child(
                     col()
@@ -813,7 +821,7 @@ impl<S: 'static> ResourceDirectory<S> {
                 .animate(quick(t))
                 .child(
                     text(cat.clone())
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.medium)
                         .color(if active { c.on_accent } else { c.text_body }),
                 );
@@ -822,12 +830,12 @@ impl<S: 'static> ResourceDirectory<S> {
                 let cat_s = cat.clone();
                 chip = chip.on_press_with(move |s, a| f(s, a, cat_s.clone()));
             }
-            bar = bar.child(pressable(t, chip, false).focus_ring(Color::TRANSPARENT));
+            bar = bar.child(pressable(t, chip, false));
         }
         bar = bar.child(el().grow(1.0)).child(
             text(format!("{} curated", visible.len()))
                 .family(Family::Mono)
-                .font_size(11.0)
+                .font_size(scaled(t, 11.0))
                 .color(c.text_muted),
         );
 
@@ -906,14 +914,12 @@ impl<S: 'static> ResourceDirectory<S> {
                                 )
                                 .child(
                                     text(item.category.clone())
-                                        .font_size(11.0)
+                                        .font_size(scaled(t, 11.0))
                                         .weight(t.text.weight.semibold)
                                         .color(tone_ink(t, item.tone))
                                         .grow(1.0),
                                 )
-                                .child(
-                                    pressable(t, save_btn, false).focus_ring(Color::TRANSPARENT),
-                                ),
+                                .child(pressable(t, save_btn, false)),
                         )
                         .child(
                             text(item.title.clone())
@@ -923,7 +929,7 @@ impl<S: 'static> ResourceDirectory<S> {
                         )
                         .child(
                             text(item.summary.clone())
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted),
                         ),
                 );
@@ -1071,7 +1077,7 @@ impl<S: 'static> SplitShowcase<S> {
                         .child(
                             text(format!("{}", i + 1))
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .weight(t.text.weight.bold)
                                 .color(if active { c.on_accent } else { c.text_muted }),
                         ),
@@ -1086,13 +1092,17 @@ impl<S: 'static> SplitShowcase<S> {
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong),
                         )
-                        .child(text(st.detail.clone()).font_size(11.0).color(c.text_muted)),
+                        .child(
+                            text(st.detail.clone())
+                                .font_size(scaled(t, 11.0))
+                                .color(c.text_muted),
+                        ),
                 );
             if let Some(ref cb) = self.on_select {
                 let f = Rc::clone(cb);
                 card = card.on_press_with(move |s, a| f(s, a, i));
             }
-            left = left.child(pressable(t, card, false).focus_ring(Color::TRANSPARENT));
+            left = left.child(pressable(t, card, false));
         }
 
         let cur = self.steps.get(self.active);
@@ -1155,7 +1165,7 @@ impl<S: 'static> SplitShowcase<S> {
                     .child(
                         text(p_title)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.medium)
                             .color(c.text_strong)
                             .grow(1.0),
@@ -1171,7 +1181,7 @@ impl<S: 'static> SplitShowcase<S> {
                             .child(
                                 text(p_badge)
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, p_tone)),
                             ),
@@ -1191,7 +1201,7 @@ impl<S: 'static> SplitShowcase<S> {
                             .align(Align::Center)
                             .child(
                                 text(p_step_title)
-                                    .font_size(11.5)
+                                    .font_size(scaled(t, 11.5))
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong)
                                     .grow(1.0),
@@ -1228,11 +1238,11 @@ impl<S: 'static> SplitShowcase<S> {
                             .fill(c.raised)
                             .border(1.0, c.line)
                             .radius(t.radii.small)
-                            .child(text(k).font_size(11.0).color(c.text_muted))
+                            .child(text(k).font_size(scaled(t, 11.0)).color(c.text_muted))
                             .child(
                                 text(v)
                                     .family(Family::Mono)
-                                    .font_size(12.0)
+                                    .font_size(scaled(t, 12.0))
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong),
                             )
@@ -1348,12 +1358,12 @@ impl<S: 'static> SlideDeckPreview<S> {
                 .child(
                     text(format!("{:02}", i + 1))
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .color(if active { c.accent } else { c.text_faint }),
                 )
                 .child(
                     text(sl.title.clone())
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -1365,7 +1375,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                 let f = Rc::clone(cb);
                 th = th.on_press_with(move |s, a| f(s, a, i));
             }
-            thumbs = thumbs.child(pressable(t, th, false).focus_ring(Color::TRANSPARENT));
+            thumbs = thumbs.child(pressable(t, th, false));
         }
 
         let (s_title, s_sub, s_tone) = cur
@@ -1389,7 +1399,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                 let f = Rc::clone(cb);
                 b = b.on_press_with(move |s, a| f(s, a, target));
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, b, false)
         };
 
         let prev_i = self.active.saturating_sub(1);
@@ -1419,14 +1429,14 @@ impl<S: 'static> SlideDeckPreview<S> {
                             .child(
                                 text(format!("Slide {:02} / {:02}", self.active + 1, total))
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, s_tone)),
                             ),
                     )
                     .child(
                         text(s_title)
-                            .font_size(19.0)
+                            .font_size(scaled(t, 19.0))
                             .weight(t.text.weight.bold)
                             .text_align(TextAlign::Center)
                             .color(c.text_strong),
@@ -1445,7 +1455,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                     .gap(6.0)
                     .child(
                         text("16:9 · Global design tokens synced")
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_faint)
                             .grow(1.0),
                     )
@@ -1554,13 +1564,17 @@ impl<S: 'static> FooterBlock<S> {
                         .weight(t.text.weight.bold)
                         .color(c.text_strong),
                 )
-                .child(text(self.tagline).font_size(11.0).color(c.text_muted)),
+                .child(
+                    text(self.tagline)
+                        .font_size(scaled(t, 11.0))
+                        .color(c.text_muted),
+                ),
         );
 
         for col_spec in self.columns {
             let mut g = col().w(0.0).grow(1.0).gap(5.0).child(
                 text(col_spec.heading)
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
@@ -1575,13 +1589,17 @@ impl<S: 'static> FooterBlock<S> {
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .animate(quick(t))
-                    .child(text(link_lbl.clone()).font_size(11.0).color(c.text_muted));
+                    .child(
+                        text(link_lbl.clone())
+                            .font_size(scaled(t, 11.0))
+                            .color(c.text_muted),
+                    );
                 if let Some(ref cb) = self.on_link {
                     let f = Rc::clone(cb);
                     let lbl = link_lbl;
                     lnk = lnk.on_press_with(move |s, a| f(s, a, lbl.clone()));
                 }
-                g = g.child(pressable(t, lnk, false).focus_ring(Color::TRANSPARENT));
+                g = g.child(pressable(t, lnk, false));
             }
             top = top.child(g);
         }
@@ -1604,7 +1622,7 @@ impl<S: 'static> FooterBlock<S> {
                     .align(Align::Center)
                     .child(
                         text(format!("© 2026 {} · MIT License", self.brand))
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_faint)
                             .grow(1.0),
                     )

@@ -19,6 +19,10 @@ use crate::look::{
 };
 use crate::snippet::Snippet;
 
+fn scaled(t: &weft::Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 // ---------------------------------------------------------------------------
 // ShaderPreset & ShaderCategory
 // ---------------------------------------------------------------------------
@@ -866,7 +870,7 @@ impl<S: 'static> ShaderSwatch<S> {
                             .gap(6.0)
                             .child(
                                 text(self.preset.name())
-                                    .font_size(12.0)
+                                    .font_size(scaled(t, 12.0))
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong)
                                     .grow(1.0),
@@ -879,7 +883,7 @@ impl<S: 'static> ShaderSwatch<S> {
                     )
                     .child(
                         text(cat.label())
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(tone_ink(t, cat.tone())),
                     ),
             );
@@ -887,7 +891,7 @@ impl<S: 'static> ShaderSwatch<S> {
             let p = self.preset;
             card = card.on_press_with(move |s, a| cb(s, a, p));
         }
-        pressable(t, card, false).focus_ring(Color::TRANSPARENT)
+        pressable(t, card, false)
     }
 }
 
@@ -1009,21 +1013,21 @@ impl<S: 'static> ShaderStudio<S> {
                     .fill(Color::WHITE.with_alpha(0.12))
                     .child(
                         text(format!("{} · Metal 120 Hz", cat.label()))
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.semibold)
                             .color(Color::WHITE),
                     ),
             )
             .child(
                 text(self.preset.name())
-                    .font_size(22.0)
+                    .font_size(scaled(t, 22.0))
                     .weight(t.text.weight.bold)
                     .text_align(TextAlign::Center)
                     .color(Color::WHITE),
             )
             .child(
                 text(self.preset.description())
-                    .font_size(12.0)
+                    .font_size(scaled(t, 12.0))
                     .text_align(TextAlign::Center)
                     .color(Color::rgba8(255, 255, 255, 210)),
             );
@@ -1067,7 +1071,7 @@ impl<S: 'static> ShaderStudio<S> {
             )
             .child(
                 text(if self.playing { "Pause" } else { "Animate" })
-                    .font_size(11.5)
+                    .font_size(scaled(t, 11.5))
                     .weight(t.text.weight.semibold)
                     .color(c.on_accent),
             );
@@ -1098,7 +1102,7 @@ impl<S: 'static> ShaderStudio<S> {
             .child(
                 text(format!("Phase {:.0}%", self.phase * 100.0))
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .color(c.text_strong),
             );
         if let Some(cb) = self.on_phase {
@@ -1133,7 +1137,7 @@ impl<S: 'static> ShaderStudio<S> {
                 } else {
                     "Frost: Off"
                 })
-                .font_size(11.0)
+                .font_size(scaled(t, 11.0))
                 .weight(t.text.weight.medium)
                 .color(if self.frost {
                     tone_ink(t, Tone::Accent)
@@ -1172,7 +1176,7 @@ impl<S: 'static> ShaderStudio<S> {
                 .animate(quick(t))
                 .child(
                     text(lbl)
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -1184,7 +1188,7 @@ impl<S: 'static> ShaderStudio<S> {
                 let f = Rc::clone(cb);
                 b = b.on_press_with(move |s, a| f(s, a, val));
             }
-            inten_seg = inten_seg.child(pressable(t, b, false).focus_ring(Color::TRANSPARENT));
+            inten_seg = inten_seg.child(pressable(t, b, false));
         }
 
         let controls = row()
@@ -1192,8 +1196,8 @@ impl<S: 'static> ShaderStudio<S> {
             .align(Align::Center)
             .gap(8.0)
             .child(pressable(t, play_btn, false).focus_ring(c.focus_ring))
-            .child(pressable(t, step_btn, false).focus_ring(Color::TRANSPARENT))
-            .child(pressable(t, frost_btn, false).focus_ring(Color::TRANSPARENT))
+            .child(pressable(t, step_btn, false))
+            .child(pressable(t, frost_btn, false))
             .child(el().grow(1.0))
             .child(inten_seg);
 
