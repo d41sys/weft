@@ -1,0 +1,310 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,52
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+  generic @21,81,182,0.59
+  generic @21,89.59,182,556.83 sc=0,289.17,0,393.17
+   listitem #nav-actions @21,-199.59,182,26 lb="Buttons and menus" tab
+    text @33,-194.59,117.03,16 t="Buttons and menus"
+   listitem #nav-controls @21,-171.59,182,26 lb="Form controls" tab
+    text @33,-166.59,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,-143.59,182,26 lb="Pickers and inputs" tab
+    text @33,-138.59,110.94,16 t="Pickers and inputs"
+   listitem #nav-display @21,-115.59,182,26 lb="Display" tab
+    text @33,-110.59,44.13,16 t="Display"
+   listitem #nav-feedback @21,-87.59,182,26 lb="Feedback" tab
+    text @33,-82.59,59.16,16 t="Feedback"
+   listitem #nav-shell @21,-59.59,182,26 lb="Containers and shell" tab
+    text @33,-54.59,123.31,16 t="Containers and shell"
+   listitem #nav-studio @21,-31.59,182,26 lb="Charts and code" tab
+    text @33,-26.59,99.89,16 t="Charts and code"
+   listitem #nav-blocks @21,-3.59,182,26 lb="Blocks and patterns" tab
+    text @33,1.41,120.36,16 t="Blocks and patterns"
+   listitem #nav-rune @21,24.41,182,26 lb="Rune & icons" tab
+    text @33,29.41,79.29,16 t="Rune & icons"
+   listitem #nav-workspace @21,52.41,182,26 lb="Workspace & viz" tab
+    text @33,57.41,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,80.41,182,26 lb="Editor & pro" tab
+    text @33,85.41,72.22,16 t="Editor & pro"
+   listitem #nav-patterns @21,108.41,182,26 lb="Patterns & ops" tab
+    text @33,113.41,89.34,16 t="Patterns & ops"
+   listitem #nav-systems @21,136.41,182,26 lb="Systems & studio" tab
+    text @33,141.41,105.33,16 t="Systems & studio"
+   listitem #nav-devtools @21,164.41,182,26 lb="DevTools & data" tab
+    text @33,169.41,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,192.41,182,26 lb="Creative studio" tab
+    text @33,197.41,91.26,16 t="Creative studio"
+   listitem #nav-ai @21,220.41,182,26 lb="AI & spatial" tab
+    text @33,225.41,68.19,16 t="AI & spatial"
+   listitem #nav-dataviz @21,248.41,182,26 lb="DataViz & analytics" tab
+    text @33,253.41,116.26,16 t="DataViz & analytics"
+   listitem #nav-enterprise @21,276.41,182,26 lb="Enterprise & audio" tab
+    text @33,281.41,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,304.41,182,26 lb="App patterns" tab
+    text @33,309.41,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,332.41,182,26 lb="Desktop Pro" tab
+    text @33,337.41,74.5,16 t="Desktop Pro"
+   listitem #nav-templates @21,360.41,182,26 lb="Pages & heroes" tab
+    text @33,365.41,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,388.41,182,26 lb="Showcase & CTA" tab
+    text @33,393.41,102.25,16 t="Showcase & CTA"
+   listitem #nav-kinetic @21,416.41,182,26 lb="Kinetic & Agents" tab
+    text @33,421.41,100.05,16 t="Kinetic & Agents"
+   listitem #nav-shaders @21,444.41,182,26 lb="Shaders" tab
+    text @33,449.41,49.61,16 t="Shaders"
+   listitem #nav-beui @21,472.41,182,26 lb="Tactile & beUI" tab
+    text @33,477.41,84.1,16 t="Tactile & beUI"
+   listitem #nav-agent_studio @21,500.41,182,26 lb="Agent Review & GenUI" tab
+    text @33,505.41,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-oversight @21,528.41,182,26 lb="Oversight & 60fps" tab
+    text @33,533.41,110.56,16 t="Oversight & 60fps"
+   listitem #nav-ingot @21,556.41,182,26 lb="Ingot Systems" tab
+    text @33,561.41,86.12,16 t="Ingot Systems"
+   listitem #nav-ai_ops @21,584.41,182,26 lb="AI Ops & Eval" tab
+    text @33,589.41,81.23,16 t="AI Ops & Eval"
+   listitem #nav-motion_kit @21,612.41,182,26 lb="Motion & Primitives" tab
+    text @33,617.41,120.33,16 t="Motion & Primitives"
+   listitem #nav-commerce_nav @21,640.41,182,26 lb="Navigation & Billing" tab
+    text @33,645.41,117.21,16 t="Navigation & Billing"
+   listitem #nav-chat @21,668.41,182,26 lb="Chat" tab
+    text @33,673.41,28.55,16 t="Chat"
+   listitem #nav-media @21,696.41,182,26 lb="Video and sound" tab
+    text @33,701.41,101.62,16 t="Video and sound"
+   listitem #nav-data @21,724.41,182,26 lb="Data" tab
+    text @33,729.41,28.21,16 t="Data"
+  generic @21,654.41,182,0.59
+  generic @21,663,182,216
+   generic @25,669,174,45
+    text @25,669,174,13 t="Design"
+    radiogroup #gallery-design @25,686,174,28 lb="Design style"
+     generic #gallery-design:glide @27,688,170,24
+      generic #gallery-design:pre @27,688,0,24
+      generic #gallery-design:pill @27,688,58,24
+      generic #gallery-design:post @85,688,112,24
+     radio #gallery-design:0 @27,688,56.67,24 lb="Zinc" ck tab
+      text @43.67,693.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,688,56.67,24 lb="Penta" ck=false tab
+      text @97.04,693.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,688,56.67,24 lb="Classic" ck=false tab
+      text @149.94,693.5,37.46,13 t="Classic"
+   generic @25,724,174,45
+    text @25,724,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,741,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,743,170,24
+      generic #gallery-scheme:pre @27,743,0,24
+      generic #gallery-scheme:pill @27,743,86,24
+      generic #gallery-scheme:post @113,743,84,24
+     radio #gallery-scheme:0 @27,743,85,24 lb="Light" ck tab
+      text @55.88,748.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,743,85,24 lb="Dark" ck=false tab
+      text @142.26,748.5,24.48,13 t="Dark"
+   generic @25,779,174,39
+    text @25,779,174,13 t="Accent"
+    group #gallery-accent @25,796,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,796,22,22 lb="Default accent" ck tab
+      generic @28,799,16,16
+     radio #gallery-accent:cyan @55,796,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,799,16,16
+     radio #gallery-accent:cobalt @85,796,22,22 lb="Cobalt" ck=false tab
+      generic @88,799,16,16
+     radio #gallery-accent:emerald @115,796,22,22 lb="Emerald" ck=false tab
+      generic @118,799,16,16
+     radio #gallery-accent:amber @145,796,22,22 lb="Amber" ck=false tab
+      generic @148,799,16,16
+     radio #gallery-accent:rose @175,796,22,22 lb="Rose" ck=false tab
+      generic @178,799,16,16
+   generic @25,828,174,45
+    text @25,828,174,13 t="Corners"
+    radiogroup #gallery-corners @25,845,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,847,170,24
+      generic #gallery-corners:pre @27,847,112,24
+      generic #gallery-corners:pill @139,847,58,24
+      generic #gallery-corners:post @197,847,0,24
+     radio #gallery-corners:0 @27,847,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,852.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,847,56.67,24 lb="Soft" ck=false tab
+      text @101.13,852.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
+      text @151.56,852.5,34.21,13 t="Round"
+ generic #page-motion_kit @224,12,864,876
+  generic @232,20,848,50
+   heading @232,20,848,30 t="Motion & Primitives"
+   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and MultiViewSheet."
+  generic @232,86,848,794 sc=0,0,0,438
+   generic @232,86,848,221
+    generic @232,86,848,33
+     heading @232,86,848,18 t="CodeTabs"
+     text @232,106,848,13 t="Multi-language syntax-highlighted snippet switcher with gliding spring tabs and copy state."
+    generic #mk-code @232,127,848,180
+     generic @233,128,846,43
+      image @243,142.5,14,14 deco
+      generic @265,136,164.1,27
+       tab #mk-code-tab-0 @265,136,48.79,27 lb="Rust" tab
+        text @276,142,26.79,15 t="Rust"
+       tab #mk-code-tab-1 @317.79,136,56.82,27 lb="Cargo" tab
+        text @328.79,142,34.82,15 t="Cargo"
+       tab #mk-code-tab-2 @378.61,136,50.49,27 lb="Shell" tab
+        text @389.61,142,28.49,15 t="Shell"
+      generic @437.1,149.5,558.1,0
+      button #mk-code-copy @1003.2,137,65.8,25 lb="Copy snippet" tab
+       image @1013.2,143.5,12,12 deco
+       text @1030.2,143,28.8,13 t="Copy"
+     generic @233,171,846,1
+     generic #mk-code-panel-0 @233,172,846,134
+      generic @233,172,27.42,134
+       text @243,182,7.42,19 t="1"
+       text @243,201,7.42,19 t="2"
+       text @243,220,7.42,19 t="3"
+       text @243,239,7.42,19 t="4"
+       text @243,258,7.42,19 t="5"
+       text @243,277,7.42,19 t="6"
+      generic @260.42,172,818.58,134 sc=0,0,0,0 end
+       text @272.42,182,794.58,114 t="use weft_kit::{ContextMeter, ContextSegment, Tone};\n\nlet meter = ContextMeter::new(\"ctx\", \"Claude 4.5\", 128_000, [\n    ContextSegment::new(\"System\", 12_400, Tone::Accent),\n    ContextSegment::new(\"History\", 41_600, Tone::Warning),\n]);"
+   generic @232,331,848,236
+    generic @232,331,416,236
+     generic @232,331,416,218
+      generic @232,331,416,33
+       heading @232,331,416,18 t="ExpandableToolbar"
+       text @232,351,416,13 t="Compact pill toolbar that spring-expands into contextual action panels."
+      generic #mk-bar @232,372,416,177
+       generic #mk-bar-panel-0 @245,385,390,104
+        generic @258,396,364,24
+         image @258,401,14,14 deco
+         text @280,400.5,42.56,15 t="Search"
+         generic @330.56,408,259.44,0
+         button #mk-bar-close @598,396,24,24 lb="Collapse toolbar panel" tab
+          image @604,402,12,12 deco
+        text @258,428,364,15 t="Jump directly to tokens, symbols, or open gallery pages."
+        generic @258,451,364,27
+         button #mk-bar-act-0 @258,451,91.85,27 lb="Find symbol" tab
+          text @269,457,69.85,15 t="Find symbol"
+         button #mk-bar-act-1 @355.85,451,77.04,27 lb="Go to line" tab
+          text @366.85,457,55.04,15 t="Go to line"
+         button #mk-bar-act-2 @438.89,451,90.05,27 lb="Recent files" tab
+          text @449.89,457,68.05,15 t="Recent files"
+       generic @245,499,390,37
+        button #mk-bar-tool-0 @250,504,84.07,27 lb="Search" tab
+         image @262,511,13,13 deco
+         text @281,510,41.07,15 t="Search"
+        button #mk-bar-tool-1 @338.07,504,82,27 lb="Layout" tab
+         image @350.07,511,13,13 deco
+         text @369.07,510,39,15 t="Layout"
+        button #mk-bar-tool-2 @424.07,504,76.48,27 lb="Share" tab
+         image @436.07,511,13,13 deco
+         text @455.07,510,33.48,15 t="Share"
+    generic @664,331,416,236
+     generic @664,331,416,236
+      generic @664,331,416,46
+       heading @664,331,416,18 t="PopoverForm"
+       text @664,351,416,26 t="Spring-expanding inline feedback flow transitioning from trigger to form to confirmation."
+      generic #mk-form @664,385,416,182
+       generic #mk-form-open @681,402,382,148
+        text @681,402,382,16 t="Share quick feedback"
+        generic @681,428,382,25
+         button #mk-form-mood-0 @681,428,62.23,25 lb="Helpful" tab
+          text @692,434,40.23,13 t="Helpful"
+         button #mk-form-mood-1 @749.23,428,91.84,25 lb="Report issue" tab
+          text @760.23,434,69.84,13 t="Report issue"
+         button #mk-form-mood-2 @847.07,428,91.28,25 lb="Feature idea" tab
+          text @858.07,434,69.28,13 t="Feature idea"
+        generic @681,463,382,48
+         text @692,472,360,30 t="Spring transitions feel crisp across both dark and light Zinc tokens."
+        generic @681,521,382,29
+         generic @681,535.5,231.18,0
+         button #mk-form-cancel @920.18,521,62.82,29 lb="Cancel" tab
+          text @932.18,528,38.82,15 t="Cancel"
+         button #mk-form-submit @991,522,72,27 lb="Send feedback" tab
+          image @1003,529.5,12,12 deco
+          text @1021,528,30,15 t="Send"
+   generic @232,591,848,306
+    generic @232,591,416,306
+     generic @232,591,416,284
+      generic @232,591,416,46
+       heading @232,591,416,18 t="CardStack"
+       text @232,611,416,26 t="Layered depth-offset interactive card deck with click cycling and spring dot indicators."
+      generic #mk-stack @232,645,416,230
+       generic @249,662,382,158
+        generic #mk-stack-card-2-d2 @273,662,334,136
+        generic #mk-stack-card-1-d1 @261,672,358,136
+        button #mk-stack-front @249,682,382,136 lb="Cycle card GPU-native vector paths" tab
+         generic @264,697,352,17
+          generic @264,697,70.8,17
+           text @272,699,54.8,13 t="Rendering"
+          generic @342.8,705.5,231.2,0
+          text @582,699,34,13 t="1 / 3"
+         text @264,722,352,17 t="GPU-native vector paths"
+         text @264,747,352,35 t="Every icon, ring, and curve rasterizes directly through the Metal and wgpu pipeline."
+         text @264,790,352,13 t="0 DOM nodes, 120 FPS"
+       generic @249,830,382,28
+        generic @249,840.5,44,7
+         button #mk-stack-dot-0 @249,840.5,18,7 lb="Card 1" tab
+         button #mk-stack-dot-1 @273,840.5,7,7 lb="Card 2" tab
+         button #mk-stack-dot-2 @286,840.5,7,7 lb="Card 3" tab
+        generic @301,844,258,0
+        button #mk-stack-prev @567,830,28,28 lb="Previous card" tab
+         image @574.5,837.5,13,13 deco
+        button #mk-stack-next @603,830,28,28 lb="Next card" tab
+         image @610.5,837.5,13,13 deco
+    generic @664,591,416,306
+     generic @664,591,416,306
+      generic @664,591,416,46
+       heading @664,591,416,18 t="MultiViewSheet"
+       text @664,611,416,26 t="Nested multi-view drawer switcher with animated back navigation and depth tracking."
+      generic #mk-sheet @664,645,416,252
+       generic @681,662,382,31
+        generic @681,662,326.4,31
+         text @681,662,326.4,16 t="Workspace sheet"
+         text @681,680,326.4,13 t="Navigate nested panels with smooth spring transitions."
+        text @1015.4,671,47.6,13 t="Level 1"
+       generic @681,705,382,1
+       generic #mk-sheet-view-root @681,718,382,162
+        button #mk-sheet-item-security @681,718,382,50 lb="Security keys" tab
+         image @694,735.5,15,15 deco
+         generic @719,728,308,30
+          text @719,728,308,15 t="Security keys"
+          text @719,745,308,13 t="Manage passkeys and signing rules"
+         image @1037,736.5,13,13 deco
+        button #mk-sheet-item-sync @681,774,382,50 lb="Device sync" tab
+         image @694,791.5,15,15 deco
+         generic @719,784,308,30
+          text @719,784,308,15 t="Device sync"
+          text @719,801,308,13 t="Token and layout sync across machines"
+         image @1037,792.5,13,13 deco
+        button #mk-sheet-item-export @681,830,382,50 lb="Export snapshot bundle" tab
+         image @694,847.5,15,15 deco
+         generic @719,840,331,30
+          text @719,840,331,15 t="Export snapshot bundle"
+          text @719,857,331,13 t="Save light and dark verification artifacts"
+   generic @232,921,848,357
+    generic @232,921,848,33
+     heading @232,921,848,18 t="OrbitDiagram"
+     text @232,941,848,13 t="Concentric GPU vector orbital map highlighting connected services at 0 Hz idle CPU."
+    generic #mk-orbit @232,962,848,316
+     generic @506,979,300,224
+      image @506,979,300,224 deco trim_end=1 trim_start=0
+      image @506,979,300,224 deco trim_end=1 trim_start=0
+      image @506,979,300,224 deco trim_end=1 trim_start=0
+      generic @628,1063,56,56
+       image @648.5,1076,15,15 deco
+       text @643.12,1093,25.75,13 t="Weft"
+      button #mk-orbit-node-0 @639,1018,34,34 lb="Metal GPU" tab
+       image @648.5,1027.5,15,15 deco
+      button #mk-orbit-node-1 @687.5,1102,34,34 lb="Layout" tab
+       image @697,1111.5,15,15 deco
+      button #mk-orbit-node-2 @590.5,1102,34,34 lb="Themes" tab
+       image @600,1111.5,15,15 deco
+      button #mk-orbit-node-3 @718.67,1028,34,34 lb="Scripts" tab
+       image @728.17,1037.5,15,15 deco
+      button #mk-orbit-node-4 @639,1166,34,34 lb="Agents" tab
+       image @648.5,1175.5,15,15 deco
+      button #mk-orbit-node-5 @559.33,1028,34,34 lb="Syntax" tab
+       image @568.83,1037.5,15,15 deco
+     generic #mk-orbit-insp-0 @249,1213,814,48
+      image @262,1229.5,15,15 deco
+      generic @287,1222,702.98,30
+       text @287,1222,702.98,15 t="Metal GPU"
+       text @287,1239,702.98,13 t="Direct command buffer submission on macOS"
+      text @999.98,1230.5,50.02,13 t="Inner ring"
+   text #mk-note @232,1302,848,16 t="Switch code tabs, expand the toolbar, cycle the card stack, or drill into the multi-view sheet."
+ group #toasts @1084,884,0,0 lb="Notifications"

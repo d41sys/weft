@@ -1,0 +1,40 @@
+# AI Ops & Eval page: ContextMeter, CheckpointBar, AutonomyDial, AgentHandoffCard,
+# TestResultsPanel, and InlineCitationCard.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/ai_ops.weft
+
+press nav-ai_ops
+settle
+snapshot ai_ops-light
+
+# Exercise context removal, checkpoint rewind, autonomy dial, handoff decision, test filter, and citation nav
+press ao-ctx-att-att-3
+settle
+expect ao-note text = "Removed context attachment att-3"
+
+press ao-cp-cp-cp-2
+settle
+expect ao-note text = "Selected checkpoint cp-2"
+
+press ao-auto-lvl-2
+settle
+expect ao-note text = "Autonomy level: Supervised"
+
+press ao-handoff-accept
+settle
+expect ao-note text = "Handoff status: Accepted"
+
+press ao-tests-flt-failed
+settle
+expect ao-note text = "Test filter: Failed"
+
+press ao-cite-next
+settle
+expect ao-note text = "Inspecting citation #2"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot ai_ops-dark
+dark off
+settle

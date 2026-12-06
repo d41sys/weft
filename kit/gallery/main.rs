@@ -17,18 +17,19 @@ use weft::{
     KeyEvent, Point, Role, Scheme, Theme, col, row, text,
 };
 use weft_kit::{
-    AlignPos, ApiKeyEntry, AuthMode, BillingCycle, Check, ColorInputModel, ComboModel,
-    CommandModel, CommentEntry, ComposerModel, ContextMenuModel, CoworkerTask, CubicBezier,
-    Currency, DatePickerModel, DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem,
-    DownloadState, Edge, FindBarModel, GradientStop, HealthCheck, HealthState, HoverModel, Hsv,
-    InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel, LedgerEntry,
-    LedgerStatus, LineSelection, LogLevel, MenubarModel, MultiSelectModel, NotifFilter,
-    NotificationItem, NumberFieldModel, NumberModel, PlanLine, PlanMark, QueryCombinator,
-    QueryRule, RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
+    AlignPos, ApiKeyEntry, AuthMode, AutonomyLevel, BillingCycle, Check, ColorInputModel,
+    ComboModel, CommandModel, CommentEntry, ComposerModel, ContextAttachment, ContextMenuModel,
+    CoworkerTask, CubicBezier, Currency, DatePickerModel, DateRange, DateRangeModel, DateTimeValue,
+    DateValue, DirectoryItem, DownloadState, Edge, FeedbackMood, FindBarModel, GradientStop,
+    HandoffStatus, HealthCheck, HealthState, HoverModel, Hsv, InlineEditModel, InputOtpModel,
+    IslandState, KanbanCard, KanbanColumn, KnobModel, LedgerEntry, LedgerStatus, LineSelection,
+    LogLevel, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel,
+    NumberModel, PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule,
+    RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
     ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
-    StackAlert, Swatch, SwatchPicker, TabsModel, TerminalLine, TerminalModel, TimeValue, Toast,
-    Toasts, TokenGroup, TokenVariable, Tone, ToolStatus, TooltipModel, TransferModel, UploadFile,
-    ViewportPreset, ZoomPanModel,
+    StackAlert, StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
+    TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
+    ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -62,13 +63,16 @@ pub(crate) enum Page {
     AgentStudio,
     Oversight,
     Ingot,
+    AiOps,
+    MotionKit,
+    CommerceNav,
     Chat,
     Media,
     Data,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 31] = [
+    pub(crate) const ALL: [Page; 34] = [
         Page::Actions,
         Page::Controls,
         Page::Inputs,
@@ -97,6 +101,9 @@ impl Page {
         Page::AgentStudio,
         Page::Oversight,
         Page::Ingot,
+        Page::AiOps,
+        Page::MotionKit,
+        Page::CommerceNav,
         Page::Chat,
         Page::Media,
         Page::Data,
@@ -132,6 +139,9 @@ impl Page {
             Page::AgentStudio => "Agent Review & GenUI",
             Page::Oversight => "Oversight & 60fps",
             Page::Ingot => "Ingot Systems",
+            Page::AiOps => "AI Ops & Eval",
+            Page::MotionKit => "Motion & Primitives",
+            Page::CommerceNav => "Navigation & Billing",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
@@ -170,6 +180,9 @@ impl Page {
             Page::AgentStudio => "agent_studio",
             Page::Oversight => "oversight",
             Page::Ingot => "ingot",
+            Page::AiOps => "ai_ops",
+            Page::MotionKit => "motion_kit",
+            Page::CommerceNav => "commerce_nav",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
@@ -261,6 +274,15 @@ impl Page {
             }
             Page::Ingot => {
                 "Multi-system design tokens and enterprise dashboard widgets inspired by Ingot UI: DesignSystemGallery, TokenParityTable, BudgetAllocationBar, TransactionLedger, and McpCatalogCard."
+            }
+            Page::AiOps => {
+                "AI operations and evaluation primitives: ContextMeter, CheckpointBar, AutonomyDial, AgentHandoffCard, TestResultsPanel, and InlineCitationCard."
+            }
+            Page::MotionKit => {
+                "Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and MultiViewSheet."
+            }
+            Page::CommerceNav => {
+                "Navigation, onboarding, and billing patterns: NavigationMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -652,6 +674,38 @@ pub(crate) struct Kit {
     pub in_mcp_idx: usize,
     pub in_mcp_verified: bool,
     pub in_note: String,
+    // AI Ops & Eval
+    pub ao_attachments: Vec<ContextAttachment>,
+    pub ao_checkpoint: String,
+    pub ao_autonomy: AutonomyLevel,
+    pub ao_handoff: HandoffStatus,
+    pub ao_tests: Vec<TestCaseEntry>,
+    pub ao_test_filter: Option<TestCaseStatus>,
+    pub ao_test_expanded: Option<String>,
+    pub ao_cite_idx: usize,
+    pub ao_note: String,
+    // Motion & Primitives
+    pub mk_code_tab: usize,
+    pub mk_code_copied: bool,
+    pub mk_toolbar_open: Option<usize>,
+    pub mk_form_state: PopoverFormState,
+    pub mk_form_mood: FeedbackMood,
+    pub mk_stack_idx: usize,
+    pub mk_orbit_idx: usize,
+    pub mk_sheet_view: String,
+    pub mk_note: String,
+    // Navigation & Billing
+    pub cn_nav_open: Option<usize>,
+    pub cn_quiz_step: usize,
+    pub cn_quiz_done: bool,
+    pub cn_quiz_answers: Vec<Vec<usize>>,
+    pub cn_pay_default: String,
+    pub cn_pay_adding: bool,
+    pub cn_matrix_tier: usize,
+    pub cn_roster_filter: Option<TeamRole>,
+    pub cn_roster_sel: Option<String>,
+    pub cn_marquee_offset: usize,
+    pub cn_note: String,
 }
 
 impl Kit {
@@ -1281,6 +1335,77 @@ impl Kit {
             in_mcp_idx: 0,
             in_mcp_verified: false,
             in_note: String::new(),
+            // AI Ops & Eval
+            ao_attachments: vec![
+                ContextAttachment::new("att-1", "kit/src/ai_ops.rs", 6_400),
+                ContextAttachment::new("att-2", "core/src/layout.rs", 4_100),
+                ContextAttachment::new("att-3", "kit/src/look.rs", 1_900),
+            ],
+            ao_checkpoint: "cp-3".into(),
+            ao_autonomy: AutonomyLevel::SafeEdits,
+            ao_handoff: HandoffStatus::Pending,
+            ao_tests: vec![
+                TestCaseEntry::new(
+                    "tc-1",
+                    "layout::flex_wrap_clamps_width",
+                    TestCaseStatus::Passed,
+                    11,
+                ),
+                TestCaseEntry::new(
+                    "tc-2",
+                    "shaders::backdrop_blur_contrast",
+                    TestCaseStatus::Failed,
+                    29,
+                )
+                .with_failure(
+                    "assertion `left >= right` failed: contrast 3.82 < 4.50",
+                    [
+                        StackFrame::new(
+                            "weft_kit::shaders::verify_contrast",
+                            "kit/src/shaders.rs:418",
+                        ),
+                        StackFrame::new("scripts::shaders_dark", "kit/tests/scripts.rs:62"),
+                    ],
+                ),
+                TestCaseEntry::new(
+                    "tc-3",
+                    "motion::spring_settles_at_zero_hz",
+                    TestCaseStatus::Passed,
+                    14,
+                ),
+                TestCaseEntry::new(
+                    "tc-4",
+                    "gpu::dx12_swapchain_resize",
+                    TestCaseStatus::Skipped,
+                    0,
+                ),
+            ],
+            ao_test_filter: None,
+            ao_test_expanded: Some("tc-2".into()),
+            ao_cite_idx: 0,
+            ao_note: String::new(),
+            // Motion & Primitives
+            mk_code_tab: 0,
+            mk_code_copied: false,
+            mk_toolbar_open: Some(0),
+            mk_form_state: PopoverFormState::Open,
+            mk_form_mood: FeedbackMood::Helpful,
+            mk_stack_idx: 0,
+            mk_orbit_idx: 0,
+            mk_sheet_view: "root".into(),
+            mk_note: String::new(),
+            // Navigation & Billing
+            cn_nav_open: Some(0),
+            cn_quiz_step: 0,
+            cn_quiz_done: false,
+            cn_quiz_answers: vec![vec![0], vec![0, 2]],
+            cn_pay_default: "pm-visa".into(),
+            cn_pay_adding: false,
+            cn_matrix_tier: 1,
+            cn_roster_filter: None,
+            cn_roster_sel: Some("m-1".into()),
+            cn_marquee_offset: 0,
+            cn_note: String::new(),
         }
     }
 
@@ -1747,6 +1872,9 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::AgentStudio => pages::agent_studio(s, cx),
         Page::Oversight => pages::oversight(s, cx),
         Page::Ingot => pages::ingot(s, cx),
+        Page::AiOps => pages::ai_ops(s, cx),
+        Page::MotionKit => pages::motion_kit(s, cx),
+        Page::CommerceNav => pages::commerce_nav(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
