@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode, Stdio};
@@ -116,7 +117,11 @@ where
 }
 
 fn next_value(it: &mut impl Iterator<Item = String>, flag: &str) -> Result<String, String> {
-    it.next().ok_or_else(|| format!("{flag} requires a value"))
+    match it.next() {
+        Some(v) if v.starts_with('-') => Err(format!("{flag} requires a value, got flag `{v}`")),
+        Some(v) if !v.is_empty() => Ok(v),
+        _ => Err(format!("{flag} requires a value")),
+    }
 }
 
 fn parse_new(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
@@ -141,15 +146,16 @@ fn parse_new(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
         }
     }
     let raw_name = name.ok_or("`weft new` requires a project <name>")?;
+    let trimmed = raw_name.trim_end_matches(std::path::is_separator);
     let (dir, name) = match dir {
-        Some(d) => (Some(d), raw_name),
+        Some(d) => (Some(d), trimmed.to_owned()),
         None => {
-            let p = Path::new(&raw_name);
+            let p = Path::new(trimmed);
             match (p.parent(), p.file_name().and_then(|s| s.to_str())) {
                 (Some(par), Some(leaf)) if !par.as_os_str().is_empty() => {
                     (Some(par.to_path_buf()), leaf.to_owned())
                 }
-                _ => (None, raw_name),
+                _ => (None, trimmed.to_owned()),
             }
         }
     };
@@ -163,6 +169,19 @@ fn parse_new(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
     })
 }
 
+const RUST_KEYWORDS: &[&str] = &[
+    "Self", "abstract", "as", "async", "await", "become", "box", "break", "const", "continue",
+    "crate", "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen", "if",
+    "impl", "in", "let", "loop", "macro", "match", "mod", "move", "mut", "override", "priv", "pub",
+    "ref", "return", "self", "static", "struct", "super", "trait", "true", "try", "type", "typeof",
+    "unsafe", "unsized", "use", "virtual", "where", "while", "yield",
+];
+
+const WINDOWS_RESERVED_NAMES: &[&str] = &[
+    "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8",
+    "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+];
+
 fn validate_crate_name(name: &str) -> Result<(), String> {
     if name.is_empty()
         || !name
@@ -174,6 +193,38 @@ fn validate_crate_name(name: &str) -> Result<(), String> {
         return Err(format!(
             "invalid package name `{name}`: use ASCII letters, digits, `-`, or `_`, starting with a letter or `_`"
         ));
+    }
+    if name == "_" {
+        return Err("invalid package name `_`: `_` cannot be used as a crate name".to_string());
+    }
+    if RUST_KEYWORDS.contains(&name) {
+        return Err(format!(
+            "invalid package name `{name}`: cannot be a Rust keyword"
+        ));
+    }
+    let lower = name.to_ascii_lowercase();
+    if WINDOWS_RESERVED_NAMES.contains(&lower.as_str()) {
+        return Err(format!(
+            "invalid package name `{name}`: reserved device name on Windows"
+        ));
+    }
+    Ok(())
+}
+
+fn validate_size(s: &str) -> Result<(), String> {
+    let bad = || format!("invalid `--size` value `{s}`: expected positive WxH (e.g. `800x600`)");
+    let (w, h) = s.split_once('x').ok_or_else(bad)?;
+    if w.is_empty()
+        || h.is_empty()
+        || !w.bytes().all(|b| b.is_ascii_digit())
+        || !h.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(bad());
+    }
+    let w: u32 = w.parse().map_err(|_| bad())?;
+    let h: u32 = h.parse().map_err(|_| bad())?;
+    if w == 0 || h == 0 {
+        return Err(bad());
     }
     Ok(())
 }
@@ -201,6 +252,9 @@ fn parse_dev(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
             other => return Err(format!("unknown argument `{other}` for `weft dev`")),
         }
     }
+    if bin.is_some() && example.is_some() {
+        return Err("`--bin` and `--example` are mutually exclusive for `weft dev`".to_string());
+    }
     Ok(Cmd::Dev {
         bin,
         example,
@@ -225,7 +279,11 @@ fn parse_snap(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
             "--bin" => bin = Some(next_value(it, "--bin")?),
             "--example" => example = Some(next_value(it, "--example")?),
             "-p" | "--package" => package = Some(next_value(it, &arg)?),
-            "--size" => size = Some(next_value(it, "--size")?),
+            "--size" => {
+                let raw = next_value(it, "--size")?;
+                validate_size(&raw)?;
+                size = Some(raw);
+            }
             "--dark" => dark = true,
             "--tree" => tree = true,
             "--release" => release = true,
@@ -237,6 +295,9 @@ fn parse_snap(it: &mut impl Iterator<Item = String>) -> Result<Cmd, String> {
                 out = Some(PathBuf::from(s));
             }
         }
+    }
+    if bin.is_some() && example.is_some() {
+        return Err("`--bin` and `--example` are mutually exclusive for `weft snap`".to_string());
     }
     let out = out.ok_or("`weft snap` requires an output path (e.g. `out.png`)")?;
     Ok(Cmd::Snap {
@@ -325,6 +386,33 @@ pub fn run(cmd: Cmd) -> Result<(), String> {
     }
 }
 
+fn escape_toml_basic_string(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\u{0008}' => out.push_str("\\b"),
+            '\t' => out.push_str("\\t"),
+            '\n' => out.push_str("\\n"),
+            '\u{000C}' => out.push_str("\\f"),
+            '\r' => out.push_str("\\r"),
+            c if c.is_control() => {
+                let code = c as u32;
+                if code <= 0xFFFF {
+                    let _ = write!(out, "\\u{code:04X}");
+                } else {
+                    let _ = write!(out, "\\U{code:08X}");
+                }
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 /// Scaffolds a minimal Weft project at `<parent>/<name>`.
 pub fn scaffold_project(
     parent: &Path,
@@ -352,10 +440,13 @@ pub fn scaffold_project(
         features.push("\"md\"");
     }
     let dep = match (weft_path, features.is_empty()) {
-        (Some(p), true) => format!("weft = {{ path = {:?} }}", p.display().to_string()),
+        (Some(p), true) => format!(
+            "weft = {{ path = {} }}",
+            escape_toml_basic_string(&p.to_string_lossy())
+        ),
         (Some(p), false) => format!(
-            "weft = {{ path = {:?}, features = [{}] }}",
-            p.display().to_string(),
+            "weft = {{ path = {}, features = [{}] }}",
+            escape_toml_basic_string(&p.to_string_lossy()),
             features.join(", ")
         ),
         (None, true) => "weft = \"0.1\"".to_string(),
@@ -411,25 +502,57 @@ pub fn scaffold_project(
     Ok(root)
 }
 
+const MAX_WATCH_DEPTH: usize = 64;
+
+fn resolve_watch_root(manifest_path: Option<&Path>) -> PathBuf {
+    let raw = manifest_path
+        .and_then(Path::parent)
+        .filter(|p| !p.as_os_str().is_empty())
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."));
+    fs::canonicalize(&raw).unwrap_or(raw)
+}
+
 fn snapshot_mtimes(dir: &Path, skip: Option<&Path>, out: &mut BTreeMap<PathBuf, SystemTime>) {
+    let canonical_dir = fs::canonicalize(dir);
+    let walk_dir = canonical_dir.as_deref().unwrap_or(dir);
+    let canonical_skip = skip.map(|s| fs::canonicalize(s).unwrap_or_else(|_| s.to_path_buf()));
+    snapshot_mtimes_bounded(walk_dir, canonical_skip.as_deref(), 0, out);
+}
+
+fn snapshot_mtimes_bounded(
+    dir: &Path,
+    skip: Option<&Path>,
+    depth: usize,
+    out: &mut BTreeMap<PathBuf, SystemTime>,
+) {
+    if depth > MAX_WATCH_DEPTH {
+        return;
+    }
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if skip.is_some_and(|s| s == path) {
+        let Ok(ft) = entry.file_type() else {
+            continue;
+        };
+        if skip.is_some_and(|s| {
+            s == path || (ft.is_symlink() && fs::canonicalize(&path).ok().as_deref() == Some(s))
+        }) {
             continue;
         }
-        if path.is_dir() {
+        if ft.is_dir() {
             if path
                 .file_name()
                 .is_some_and(|n| n != "target" && n != ".git")
             {
-                snapshot_mtimes(&path, skip, out);
+                snapshot_mtimes_bounded(&path, skip, depth + 1, out);
             }
-        } else if path
-            .extension()
-            .is_some_and(|e| e == "rs" || e == "toml" || e == "json")
+        } else if ft.is_file()
+            && path
+                .extension()
+                .is_some_and(|e| e == "rs" || e == "toml" || e == "json")
             && let Ok(meta) = entry.metadata()
             && let Ok(mtime) = meta.modified()
         {
@@ -519,14 +642,10 @@ fn run_dev(
         };
     }
 
-    let watch_root = manifest_path
-        .and_then(Path::parent)
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| PathBuf::from("."));
+    let watch_root = resolve_watch_root(manifest_path);
     // Live-watched theme files reload inside the running window without restarting.
-    let live_theme = theme.and_then(|t| fs::canonicalize(t).ok().or_else(|| Some(t.to_path_buf())));
     let mut prev = BTreeMap::new();
-    snapshot_mtimes(&watch_root, live_theme.as_deref(), &mut prev);
+    snapshot_mtimes(&watch_root, theme, &mut prev);
     if !build_app(bin, example, manifest_path)? {
         return Err("initial `cargo build` failed".to_string());
     }
@@ -535,7 +654,7 @@ fn run_dev(
     loop {
         thread::sleep(Duration::from_millis(250));
         let mut now = BTreeMap::new();
-        snapshot_mtimes(&watch_root, live_theme.as_deref(), &mut now);
+        snapshot_mtimes(&watch_root, theme, &mut now);
         if now != prev {
             prev = now;
             eprintln!("weft dev: change detected, compiling in background…");
@@ -603,12 +722,368 @@ fn run_snap(
     }
 }
 
+const MAX_TOML_DEPTH: usize = 64;
+
+fn is_crates_io_registry(segment: &str) -> bool {
+    let trimmed = segment.trim_end_matches('/');
+    trimmed == "crates-io"
+        || trimmed.eq_ignore_ascii_case("https://github.com/rust-lang/crates.io-index")
+        || trimmed.eq_ignore_ascii_case("https://github.com/rust-lang/crates.io-index.git")
+        || trimmed.eq_ignore_ascii_case("sparse+https://index.crates.io")
+}
+
+fn is_forbidden_patch_path(path: &[String]) -> bool {
+    path.len() >= 2 && path[0] == "patch" && is_crates_io_registry(&path[1])
+}
+
+struct TomlScanner<'a> {
+    src: &'a str,
+    pos: usize,
+}
+
+impl<'a> TomlScanner<'a> {
+    fn new(src: &'a str) -> Self {
+        let src = src.strip_prefix('\u{FEFF}').unwrap_or(src);
+        Self { src, pos: 0 }
+    }
+
+    fn rest(&self) -> &'a str {
+        &self.src[self.pos..]
+    }
+
+    fn peek(&self) -> Option<char> {
+        self.rest().chars().next()
+    }
+
+    fn bump(&mut self) -> Option<char> {
+        let ch = self.peek()?;
+        self.pos += ch.len_utf8();
+        Some(ch)
+    }
+
+    fn starts_with(&self, pat: &str) -> bool {
+        self.rest().starts_with(pat)
+    }
+
+    fn skip_inline_ws(&mut self) {
+        while let Some(' ' | '\t') = self.peek() {
+            self.pos += 1;
+        }
+    }
+
+    fn skip_to_eol(&mut self) {
+        while let Some(ch) = self.bump() {
+            if ch == '\n' {
+                break;
+            }
+        }
+    }
+
+    fn skip_ws_and_comments(&mut self) {
+        loop {
+            match self.peek() {
+                Some(' ' | '\t' | '\r' | '\n') => self.pos += 1,
+                Some('#') => self.skip_to_eol(),
+                _ => break,
+            }
+        }
+    }
+
+    fn take_ascii_hex(&mut self, n: usize) -> Option<&'a str> {
+        let bytes = self.rest().as_bytes();
+        if bytes.len() < n || !bytes[..n].iter().all(u8::is_ascii_hexdigit) {
+            return None;
+        }
+        let slice = &self.src[self.pos..self.pos + n];
+        self.pos += n;
+        Some(slice)
+    }
+
+    fn parse_basic_string(&mut self) -> Option<String> {
+        if self.bump() != Some('"') {
+            return None;
+        }
+        let mut out = String::new();
+        while let Some(ch) = self.bump() {
+            match ch {
+                '"' => return Some(out),
+                '\n' | '\r' => return None,
+                '\\' => {
+                    let esc = self.bump()?;
+                    match esc {
+                        '"' => out.push('"'),
+                        '\\' => out.push('\\'),
+                        'b' => out.push('\u{0008}'),
+                        'f' => out.push('\u{000C}'),
+                        'n' => out.push('\n'),
+                        'r' => out.push('\r'),
+                        't' => out.push('\t'),
+                        'u' => {
+                            let hex = self.take_ascii_hex(4)?;
+                            let cp = u32::from_str_radix(hex, 16).ok()?;
+                            out.push(char::from_u32(cp)?);
+                        }
+                        'U' => {
+                            let hex = self.take_ascii_hex(8)?;
+                            let cp = u32::from_str_radix(hex, 16).ok()?;
+                            out.push(char::from_u32(cp)?);
+                        }
+                        other => out.push(other),
+                    }
+                }
+                c => out.push(c),
+            }
+        }
+        None
+    }
+
+    fn parse_literal_string(&mut self) -> Option<String> {
+        if self.bump() != Some('\'') {
+            return None;
+        }
+        let start = self.pos;
+        while let Some(ch) = self.bump() {
+            match ch {
+                '\'' => return Some(self.src[start..self.pos - 1].to_string()),
+                '\n' | '\r' => return None,
+                _ => {}
+            }
+        }
+        None
+    }
+
+    fn skip_multiline_basic_string(&mut self) {
+        self.pos += 3;
+        while let Some(ch) = self.peek() {
+            if ch == '\\' {
+                self.pos += 1;
+                let _ = self.bump();
+            } else if self.starts_with("\"\"\"") {
+                self.pos += 3;
+                for _ in 0..2 {
+                    if self.peek() == Some('"') {
+                        self.pos += 1;
+                    } else {
+                        break;
+                    }
+                }
+                return;
+            } else {
+                let _ = self.bump();
+            }
+        }
+    }
+
+    fn skip_multiline_literal_string(&mut self) {
+        self.pos += 3;
+        while self.pos < self.src.len() {
+            if self.starts_with("'''") {
+                self.pos += 3;
+                for _ in 0..2 {
+                    if self.peek() == Some('\'') {
+                        self.pos += 1;
+                    } else {
+                        break;
+                    }
+                }
+                return;
+            }
+            let _ = self.bump();
+        }
+    }
+
+    fn parse_key(&mut self) -> Option<String> {
+        match self.peek()? {
+            '"' => self.parse_basic_string(),
+            '\'' => self.parse_literal_string(),
+            c if c.is_ascii_alphanumeric() || c == '-' || c == '_' => {
+                let start = self.pos;
+                while let Some(ch) = self.peek() {
+                    if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
+                        self.pos += 1;
+                    } else {
+                        break;
+                    }
+                }
+                Some(self.src[start..self.pos].to_string())
+            }
+            _ => None,
+        }
+    }
+
+    fn parse_key_path(&mut self) -> Option<Vec<String>> {
+        self.skip_inline_ws();
+        let first = self.parse_key()?;
+        let mut path = vec![first];
+        loop {
+            self.skip_inline_ws();
+            if self.peek() == Some('.') {
+                self.pos += 1;
+                self.skip_inline_ws();
+                path.push(self.parse_key()?);
+            } else {
+                break;
+            }
+        }
+        Some(path)
+    }
+
+    fn check_value(&mut self, prefix: &[String], depth: usize) -> bool {
+        self.skip_inline_ws();
+        if depth > MAX_TOML_DEPTH {
+            self.skip_to_eol();
+            return false;
+        }
+        if self.starts_with("\"\"\"") {
+            self.skip_multiline_basic_string();
+            false
+        } else if self.starts_with("'''") {
+            self.skip_multiline_literal_string();
+            false
+        } else if self.peek() == Some('"') {
+            let _ = self.parse_basic_string();
+            false
+        } else if self.peek() == Some('\'') {
+            let _ = self.parse_literal_string();
+            false
+        } else if self.peek() == Some('{') {
+            self.check_inline_table(prefix, depth + 1)
+        } else if self.peek() == Some('[') {
+            self.skip_array(depth + 1);
+            false
+        } else {
+            while let Some(ch) = self.peek() {
+                if matches!(ch, ' ' | '\t' | '\r' | '\n' | '#' | ',' | ']' | '}') {
+                    break;
+                }
+                let _ = self.bump();
+            }
+            false
+        }
+    }
+
+    fn check_inline_table(&mut self, prefix: &[String], depth: usize) -> bool {
+        if self.bump() != Some('{') {
+            return false;
+        }
+        loop {
+            self.skip_ws_and_comments();
+            match self.peek() {
+                None => return false,
+                Some('}') => {
+                    self.pos += 1;
+                    return false;
+                }
+                Some(',') => self.pos += 1,
+                _ => {
+                    let iter_start = self.pos;
+                    if let Some(keys) = self.parse_key_path() {
+                        let mut full = prefix.to_vec();
+                        full.extend(keys);
+                        if is_forbidden_patch_path(&full) {
+                            return true;
+                        }
+                        self.skip_inline_ws();
+                        if self.peek() == Some('=') {
+                            self.pos += 1;
+                            if self.check_value(&full, depth) {
+                                return true;
+                            }
+                        }
+                    }
+                    if self.pos == iter_start {
+                        let _ = self.bump();
+                    }
+                }
+            }
+        }
+    }
+
+    fn skip_array(&mut self, depth: usize) {
+        if self.bump() != Some('[') {
+            return;
+        }
+        loop {
+            self.skip_ws_and_comments();
+            match self.peek() {
+                None => return,
+                Some(']') => {
+                    self.pos += 1;
+                    return;
+                }
+                Some(',') => self.pos += 1,
+                _ => {
+                    let iter_start = self.pos;
+                    let _ = self.check_value(&[], depth);
+                    if self.pos == iter_start {
+                        let _ = self.bump();
+                    }
+                }
+            }
+        }
+    }
+
+    fn has_crates_io_patch(&mut self) -> bool {
+        let mut current_table: Vec<String> = Vec::new();
+        loop {
+            self.skip_ws_and_comments();
+            if self.pos >= self.src.len() {
+                return false;
+            }
+            let start = self.pos;
+            if self.peek() == Some('[') {
+                let is_array_table = self.starts_with("[[");
+                self.pos += if is_array_table { 2 } else { 1 };
+                if let Some(path) = self.parse_key_path() {
+                    self.skip_inline_ws();
+                    let closed = if is_array_table {
+                        self.starts_with("]]")
+                    } else {
+                        self.peek() == Some(']')
+                    };
+                    if closed {
+                        self.pos += if is_array_table { 2 } else { 1 };
+                        if is_forbidden_patch_path(&path) {
+                            return true;
+                        }
+                        current_table = path;
+                    } else {
+                        self.skip_to_eol();
+                    }
+                } else {
+                    self.skip_to_eol();
+                }
+            } else if let Some(keys) = self.parse_key_path() {
+                let mut full = current_table.clone();
+                full.extend(keys);
+                self.skip_inline_ws();
+                if self.peek() == Some('=') {
+                    self.pos += 1;
+                    if is_forbidden_patch_path(&full) {
+                        return true;
+                    }
+                    if self.check_value(&full, 0) {
+                        return true;
+                    }
+                } else {
+                    self.skip_to_eol();
+                }
+            } else {
+                self.skip_to_eol();
+            }
+            if self.pos == start {
+                self.skip_to_eol();
+            }
+        }
+    }
+}
+
 /// Verifies zero `[patch.crates-io]` hygiene in `Cargo.toml` at `root`.
 pub fn check_manifest_hygiene(root: &Path) -> Result<(), String> {
     let manifest_path = root.join("Cargo.toml");
     let text = fs::read_to_string(&manifest_path)
         .map_err(|e| format!("cannot read {}: {e}", manifest_path.display()))?;
-    if text.contains("[patch.crates-io]") {
+    if TomlScanner::new(&text).has_crates_io_patch() {
         return Err(format!(
             "{} contains `[patch.crates-io]`, which violates weft's zero-patch policy",
             manifest_path.display()
@@ -664,5 +1139,121 @@ pub fn main_entry() -> ExitCode {
             eprintln!("error: {err}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_temp_dir(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("weft-cli-unit-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn snapshot_mtimes_ignores_symlink_directory_cycles() {
+        use std::os::unix::fs::symlink;
+
+        let tmp = test_temp_dir("symlink-cycle");
+        let src = tmp.join("src");
+        fs::create_dir_all(&src).unwrap();
+        let main_rs = src.join("main.rs");
+        fs::write(&main_rs, "fn main() {}\n").unwrap();
+        // Self/ancestor cycle and a directory symlink wearing a watched extension.
+        symlink(&tmp, src.join("loop")).unwrap();
+        symlink(&tmp, src.join("loop.json")).unwrap();
+
+        let mut out = BTreeMap::new();
+        snapshot_mtimes(&tmp, None, &mut out);
+
+        let canonical_main = fs::canonicalize(&main_rs).unwrap();
+        assert_eq!(out.len(), 1);
+        assert!(out.contains_key(&canonical_main));
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn snapshot_mtimes_enforces_max_watch_depth() {
+        let tmp = test_temp_dir("max-depth");
+        let shallow = tmp.join("shallow.rs");
+        fs::write(&shallow, "// shallow\n").unwrap();
+
+        let mut deep_dir = tmp.clone();
+        for i in 0..=MAX_WATCH_DEPTH + 4 {
+            deep_dir.push(format!("d{i}"));
+        }
+        fs::create_dir_all(&deep_dir).unwrap();
+        let deep = deep_dir.join("deep.rs");
+        fs::write(&deep, "// deep\n").unwrap();
+
+        let mut out = BTreeMap::new();
+        snapshot_mtimes(&tmp, None, &mut out);
+
+        let canonical_shallow = fs::canonicalize(&shallow).unwrap();
+        let canonical_deep = fs::canonicalize(&deep).unwrap();
+        assert!(out.contains_key(&canonical_shallow));
+        assert!(!out.contains_key(&canonical_deep));
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn snapshot_mtimes_skips_theme_across_relative_and_canonical_paths() {
+        let tmp = test_temp_dir("theme-skip");
+        let sub = tmp.join("sub");
+        fs::create_dir_all(&sub).unwrap();
+        let main_rs = sub.join("main.rs");
+        let theme_json = tmp.join("theme.json");
+        fs::write(&main_rs, "fn main() {}\n").unwrap();
+        fs::write(&theme_json, "{}\n").unwrap();
+
+        let non_canonical_root = tmp.join("sub").join("..");
+        let canonical_root = fs::canonicalize(&tmp).unwrap();
+        let canonical_theme = fs::canonicalize(&theme_json).unwrap();
+        let non_canonical_theme = tmp.join("sub").join("..").join("theme.json");
+
+        // Non-canonical watch root + canonical skip path.
+        let mut out_a = BTreeMap::new();
+        snapshot_mtimes(&non_canonical_root, Some(&canonical_theme), &mut out_a);
+        assert!(!out_a.contains_key(&canonical_theme));
+        assert!(out_a.contains_key(&fs::canonicalize(&main_rs).unwrap()));
+
+        // Canonical watch root + non-canonical skip path.
+        let mut out_b = BTreeMap::new();
+        snapshot_mtimes(&canonical_root, Some(&non_canonical_theme), &mut out_b);
+        assert!(!out_b.contains_key(&canonical_theme));
+        assert!(out_b.contains_key(&fs::canonicalize(&main_rs).unwrap()));
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn resolve_watch_root_handles_bare_manifest_filename() {
+        let bare = resolve_watch_root(Some(Path::new("Cargo.toml")));
+        let default = resolve_watch_root(None);
+        assert!(!bare.as_os_str().is_empty());
+        assert_eq!(bare, default);
+        assert_eq!(bare, fs::canonicalize(".").unwrap());
+
+        let tmp = test_temp_dir("watch-root");
+        let resolved = resolve_watch_root(Some(&tmp.join("Cargo.toml")));
+        assert_eq!(resolved, fs::canonicalize(&tmp).unwrap());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn escape_toml_basic_string_follows_toml_v1_and_round_trips() {
+        let raw = "C:\\weft\"dev\u{0008}\t\n\u{000C}\r\u{0000}\u{001B}\u{007F}café";
+        let escaped = escape_toml_basic_string(raw);
+        assert_eq!(
+            escaped,
+            "\"C:\\\\weft\\\"dev\\b\\t\\n\\f\\r\\u0000\\u001B\\u007Fcafé\""
+        );
+        assert!(!escaped.contains("\\u{"));
+        let decoded = TomlScanner::new(&escaped).parse_basic_string().unwrap();
+        assert_eq!(decoded, raw);
     }
 }
