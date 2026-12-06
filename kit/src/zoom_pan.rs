@@ -2,8 +2,8 @@
 //! and compact floating zoom controls.
 
 use weft::{
-    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, Role, WheelEvent, el, icon, row,
-    text,
+    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, WheelEvent, el,
+    icon, row, text,
 };
 
 use crate::look::{hover, pressable, quick};
@@ -150,16 +150,37 @@ impl<S: 'static> ZoomPan<S> {
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
+            .value_text(format!("{pct}%"))
             .w_full()
             .h(self.height)
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.medium)
             .clip()
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
             .cursor(Cursor::Grab)
             .on_drag_with(move |s, _, ev: DragEvent| get(s).handle_drag(ev))
             .on_wheel_with(move |s, _, ev: WheelEvent| {
                 get(s).handle_wheel(&ev);
+            })
+            .on_key_with(move |s, _, ev: &KeyEvent| {
+                if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                    return false;
+                }
+                const PAN_STEP: f32 = 24.0;
+                let m = get(s);
+                match ev.key.as_str() {
+                    "ArrowLeft" => m.pan_x += PAN_STEP,
+                    "ArrowRight" => m.pan_x -= PAN_STEP,
+                    "ArrowUp" => m.pan_y += PAN_STEP,
+                    "ArrowDown" => m.pan_y -= PAN_STEP,
+                    "+" | "=" => m.zoom_by(1.25),
+                    "-" => m.zoom_by(0.8),
+                    "0" => m.reset(),
+                    _ => return false,
+                }
+                true
             })
             .child(stage);
 

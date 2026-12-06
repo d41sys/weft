@@ -3,7 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Color, Cursor, Cx, DragEvent, El, Key, Role, col, el, row, text, wrap_row};
+use weft::{
+    Adjust, Align, Color, Cursor, Cx, DragEvent, El, Key, KeyEvent, Role, col, el, row, text,
+    wrap_row,
+};
 
 use crate::look::{Handler, pressable};
 
@@ -154,6 +157,11 @@ impl<S: 'static> ColorPicker<S> {
         // 2D Saturation-Value pad: white->hue horizontally, transparent->black vertically.
         let mut sv_pad = el()
             .key(format!("{}:sv", self.key))
+            .role(Role::Slider)
+            .label("Saturation and value")
+            .value_text(format!("S {:.0}%, V {:.0}%", hsv.s * 100.0, hsv.v * 100.0))
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
             .size(pad_w, pad_h)
             .radius(t.radii.small)
             .clip()
@@ -176,12 +184,31 @@ impl<S: 'static> ColorPicker<S> {
                     .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
-            let cb = Rc::clone(cb);
-            sv_pad = sv_pad.on_drag_with(move |s, a, ev: DragEvent| {
-                let ns = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
-                let nv = 1.0 - (ev.at.y / ev.size.h.max(1.0)).clamp(0.0, 1.0);
-                cb(s, a, Hsv::new(hsv.h, ns, nv, hsv.a));
-            });
+            let drag_cb = Rc::clone(cb);
+            let key_cb = Rc::clone(cb);
+            sv_pad = sv_pad
+                .on_drag_with(move |s, a, ev: DragEvent| {
+                    let ns = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
+                    let nv = 1.0 - (ev.at.y / ev.size.h.max(1.0)).clamp(0.0, 1.0);
+                    drag_cb(s, a, Hsv::new(hsv.h, ns, nv, hsv.a));
+                })
+                .on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
+                    let step = if ev.mods.shift { 0.01 } else { 0.05 };
+                    let (ns, nv) = match ev.key.as_str() {
+                        "ArrowLeft" => (hsv.s - step, hsv.v),
+                        "ArrowRight" => (hsv.s + step, hsv.v),
+                        "ArrowUp" => (hsv.s, hsv.v + step),
+                        "ArrowDown" => (hsv.s, hsv.v - step),
+                        "Home" => (0.0, 0.0),
+                        "End" => (1.0, 1.0),
+                        _ => return false,
+                    };
+                    key_cb(s, a, Hsv::new(hsv.h, ns, nv, hsv.a));
+                    true
+                });
         }
 
         // Full-spectrum hue slider.
@@ -196,6 +223,12 @@ impl<S: 'static> ColorPicker<S> {
         ];
         let mut hue_bar = el()
             .key(format!("{}:hue", self.key))
+            .role(Role::Slider)
+            .label("Hue")
+            .range(f64::from(hsv.h), 0.0, 360.0, 5.0)
+            .value_text(format!("{:.0}°", hsv.h))
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
             .size(pad_w, 14.0)
             .radius(7.0)
             .cursor(Cursor::Pointer)
@@ -210,11 +243,40 @@ impl<S: 'static> ColorPicker<S> {
                     .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
-            let cb = Rc::clone(cb);
-            hue_bar = hue_bar.on_drag_with(move |s, a, ev: DragEvent| {
-                let nh = ((ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0) * 359.9).clamp(0.0, 359.9);
-                cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
-            });
+            let drag_cb = Rc::clone(cb);
+            let key_cb = Rc::clone(cb);
+            let adjust_cb = Rc::clone(cb);
+            hue_bar = hue_bar
+                .on_drag_with(move |s, a, ev: DragEvent| {
+                    let nh =
+                        ((ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0) * 359.9).clamp(0.0, 359.9);
+                    drag_cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
+                })
+                .on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
+                    let nh = match ev.key.as_str() {
+                        "ArrowRight" | "ArrowUp" => (hsv.h + 5.0).clamp(0.0, 359.9),
+                        "ArrowLeft" | "ArrowDown" => (hsv.h - 5.0).clamp(0.0, 359.9),
+                        "PageUp" => (hsv.h + 30.0).clamp(0.0, 359.9),
+                        "PageDown" => (hsv.h - 30.0).clamp(0.0, 359.9),
+                        "Home" => 0.0,
+                        "End" => 359.9,
+                        _ => return false,
+                    };
+                    key_cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
+                    true
+                })
+                .on_adjust_with(move |s, a, adjust: Adjust| {
+                    let nh = match adjust {
+                        Adjust::Increment => (hsv.h + 5.0).clamp(0.0, 359.9),
+                        Adjust::Decrement => (hsv.h - 5.0).clamp(0.0, 359.9),
+                        Adjust::Set(v) if v.is_finite() => (v as f32).clamp(0.0, 359.9),
+                        Adjust::Set(_) => return,
+                    };
+                    adjust_cb(s, a, Hsv::new(nh, hsv.s, hsv.v, hsv.a));
+                });
         }
 
         let mut card = col()
@@ -235,6 +297,12 @@ impl<S: 'static> ColorPicker<S> {
             let opaque = current.with_alpha(1.0);
             let mut alpha_bar = el()
                 .key(format!("{}:alpha", self.key))
+                .role(Role::Slider)
+                .label("Alpha")
+                .range(f64::from(hsv.a), 0.0, 1.0, 0.05)
+                .value_text(format!("{:.0}%", hsv.a * 100.0))
+                .focusable()
+                .focus_ring(t.colors.focus_ring)
                 .size(pad_w, 14.0)
                 .radius(7.0)
                 .cursor(Cursor::Pointer)
@@ -268,11 +336,39 @@ impl<S: 'static> ColorPicker<S> {
                         .border(2.0, Color::WHITE),
                 );
             if let Some(cb) = &self.on_change {
-                let cb = Rc::clone(cb);
-                alpha_bar = alpha_bar.on_drag_with(move |s, a, ev: DragEvent| {
-                    let na = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
-                    cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
-                });
+                let drag_cb = Rc::clone(cb);
+                let key_cb = Rc::clone(cb);
+                let adjust_cb = Rc::clone(cb);
+                alpha_bar = alpha_bar
+                    .on_drag_with(move |s, a, ev: DragEvent| {
+                        let na = (ev.at.x / ev.size.w.max(1.0)).clamp(0.0, 1.0);
+                        drag_cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
+                    })
+                    .on_key_with(move |s, a, ev: &KeyEvent| {
+                        if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                            return false;
+                        }
+                        let na = match ev.key.as_str() {
+                            "ArrowRight" | "ArrowUp" => (hsv.a + 0.05).clamp(0.0, 1.0),
+                            "ArrowLeft" | "ArrowDown" => (hsv.a - 0.05).clamp(0.0, 1.0),
+                            "PageUp" => (hsv.a + 0.2).clamp(0.0, 1.0),
+                            "PageDown" => (hsv.a - 0.2).clamp(0.0, 1.0),
+                            "Home" => 0.0,
+                            "End" => 1.0,
+                            _ => return false,
+                        };
+                        key_cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
+                        true
+                    })
+                    .on_adjust_with(move |s, a, adjust: Adjust| {
+                        let na = match adjust {
+                            Adjust::Increment => (hsv.a + 0.05).clamp(0.0, 1.0),
+                            Adjust::Decrement => (hsv.a - 0.05).clamp(0.0, 1.0),
+                            Adjust::Set(v) if v.is_finite() => (v as f32).clamp(0.0, 1.0),
+                            Adjust::Set(_) => return,
+                        };
+                        adjust_cb(s, a, Hsv::new(hsv.h, hsv.s, hsv.v, na));
+                    });
             }
             card = card.child(alpha_bar);
         }

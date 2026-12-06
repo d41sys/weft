@@ -145,8 +145,8 @@ generic @0,0,1100,900
        image @250,178,340,184 deco trim_end=1 trim_start=0
        generic @270,332,8,8
        generic @562,200,8,8
-       generic @314.22,197.5,13,13
-       generic @355.1,197.5,13,13
+       slider #cre-curve:p1 @314.22,197.5,13,13 lb="Control point 1" tab
+       slider #cre-curve:p2 @355.1,197.5,13,13 lb="Control point 2" tab
       text @249,369,382,13 t="cubic-bezier(0.16, 1.00, 0.30, 1.00)"
       generic @249,390,382,24
        button #cre-curve:pre:0 @249,390,43.47,24 lb="Ease" tab

@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use weft::{Cursor, Cx, DragEvent, El, Key, KeyEvent, Role, col, el, row};
+use weft::{Adjust, Cursor, Cx, DragEvent, El, Key, KeyEvent, Role, col, el, row};
 
 use crate::containers::Grip;
 use crate::look::{Handler, pressable};
@@ -110,13 +110,18 @@ impl<S: 'static> SplitPane<S> {
             f64::from(min_r),
             f64::from(max_r),
             f64::from(step),
-        );
+        )
+        .value_text(format!("{:.0}%", ratio * 100.0));
 
         if let Some(cb) = &self.on_change {
             let key_cb = Rc::clone(cb);
             let drag_cb = Rc::clone(cb);
+            let adjust_cb = Rc::clone(cb);
             handle = handle
                 .on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
                     let delta = match (axis, ev.key.as_str()) {
                         (SplitAxis::Horizontal, "ArrowRight")
                         | (SplitAxis::Vertical, "ArrowDown") => step,
@@ -129,6 +134,15 @@ impl<S: 'static> SplitPane<S> {
                     };
                     key_cb(s, a, (ratio + delta).clamp(min_r, max_r));
                     true
+                })
+                .on_adjust_with(move |s, a, adjust: Adjust| {
+                    let next = match adjust {
+                        Adjust::Increment => ratio + step,
+                        Adjust::Decrement => ratio - step,
+                        Adjust::Set(v) if v.is_finite() => v as f32,
+                        Adjust::Set(_) => return,
+                    };
+                    adjust_cb(s, a, next.clamp(min_r, max_r));
                 })
                 .on_drag_with(move |s, a, ev: DragEvent| {
                     let span = match axis {

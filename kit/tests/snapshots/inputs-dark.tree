@@ -212,12 +212,12 @@ generic @0,0,1160,980
      heading @565,247,230,18 t="Color picker"
      generic @565,277,230,300
       group #ds-color @565,277,230,276 lb="Accent color"
-       generic #ds-color:sv @578,290,206,134
+       slider #ds-color:sv @578,290,206,134 lb="Saturation and value" tab
         generic @578,290,206,134
         generic @727.59,291,14,14
-       generic #ds-color:hue @578,434,206,14
+       slider #ds-color:hue @578,434,206,14 lb="Hue" tab
         generic @695.3,434,14,14
-       generic #ds-color:alpha @578,458,206,14
+       slider #ds-color:alpha @578,458,206,14 lb="Alpha" tab
         generic @578,458,206,14
          generic @579,459,206,14
         generic @770,458,14,14

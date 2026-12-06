@@ -309,7 +309,7 @@ generic @0,0,1160,980
          image @1011.5,558,13,13 deco dis
     generic @232,724,440,254
      heading @249,741,406,18 t="Zoom & pan canvas"
-     group #ds-canvas @249,771,406,190 lb="Interactive diagram"
+     group #ds-canvas @249,771,406,190 lb="Interactive diagram" tab
       generic @199.5,748.5,505,235
        generic @227.9,799.13,448.2,133.75
         generic @257.9,829.13,144.39,73.75
