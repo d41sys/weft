@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, icon, overlay,
-    row, text, text_field,
+    Act, Align, Builtin, Cross, Cx, El, Key, KeyEvent, Placement, Popup, Role, Side, col, icon,
+    overlay, row, text, text_field,
 };
 
 use crate::look::{Handler, held, hover, popover_enter, quick, selected_fill};
@@ -183,10 +183,20 @@ impl<S: 'static> Combobox<S> {
         let words: Vec<String> = shown.iter().map(|&i| self.options[i].clone()).collect();
         let emit = self.on_event;
 
+        let list_id = format!("{key}:list");
+        let active_key = if open {
+            self.active
+                .filter(|&pos| pos < words.len())
+                .map(|pos| format!("{key}:opt:{pos}"))
+        } else {
+            None
+        };
+
         let focused = cx.focus_within(&key);
         let mut field = text_field(format!("{key}:field"))
             .label(self.label.clone())
             .value(&self.text)
+            .has_popup(Popup::ListBox)
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
@@ -194,6 +204,12 @@ impl<S: 'static> Combobox<S> {
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .disabled(self.disabled);
+        if open {
+            field = field.controls(list_id.clone());
+        }
+        if let Some(active) = &active_key {
+            field = field.active_descendant(active.clone());
+        }
         if let Some(p) = &self.placeholder {
             field = field.placeholder(p);
         }
@@ -219,6 +235,17 @@ impl<S: 'static> Combobox<S> {
                                 (Some(i), true) => (i + 1) % n,
                                 (Some(i), false) => (i + n - 1) % n,
                             };
+                            keys(s, a, ComboEvent::Highlight(to));
+                            a.scroll_into_view(format!("{list_key}:{to}"));
+                            true
+                        }
+                        "Home" if open && n > 0 => {
+                            keys(s, a, ComboEvent::Highlight(0));
+                            a.scroll_into_view(format!("{list_key}:0"));
+                            true
+                        }
+                        "End" if open && n > 0 => {
+                            let to = n - 1;
                             keys(s, a, ComboEvent::Highlight(to));
                             a.scroll_into_view(format!("{list_key}:{to}"));
                             true
@@ -249,6 +276,7 @@ impl<S: 'static> Combobox<S> {
             .role(Role::ComboBox)
             .label(self.label.clone())
             .expanded(open)
+            .has_popup(Popup::ListBox)
             .h(36.0)
             .align(Align::Center)
             .gap(t.spacing.s1)
@@ -266,6 +294,12 @@ impl<S: 'static> Combobox<S> {
                     .color(c.text_muted)
                     .el(),
             );
+        if open {
+            bar = bar.controls(list_id.clone());
+        }
+        if let Some(active) = active_key {
+            bar = bar.active_descendant(active);
+        }
         if let (Some(h), false) = (&emit, self.disabled) {
             let h = Rc::clone(h);
             bar = bar.on_focus_change_with(move |s, a, within| {

@@ -171,27 +171,27 @@ generic @0,0,1100,900
        group #blk-cmd @249,277,315.89,258 lb="Command menu"
         generic @250,278,313.89,40
          image @262,290.5,15,15 deco
-         textbox #blk-cmd:search @285,278,266.89,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
+         combobox #blk-cmd:search @285,278,266.89,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
         generic @250,318,313.89,1
-        generic @250,319,313.89,215 sc=0,0,0,0 end
+        listbox #blk-cmd:list @250,319,313.89,215 sc=0,0,0,0 end
          generic @254,323,305.89,21
           text @262,327,66.67,13 t="Suggestions"
-         listitem #blk-cmd:item:cal @254,348,305.89,34 lb="Calendar" tab
+         option #blk-cmd:item:cal @254,348,305.89,34 lb="Calendar" tab
           image @262,357.5,15,15 deco
           text @285,357,240.22,16 t="Calendar"
           group @533.22,358.5,18.67,13 lb="⌘ 1" t="⌘ 1"
-         listitem #blk-cmd:item:search @254,386,305.89,34 lb="Search files" tab
+         option #blk-cmd:item:search @254,386,305.89,34 lb="Search files" tab
           image @262,395.5,15,15 deco
           text @285,395,238.37,16 t="Search files"
           group @531.37,396.5,20.52,13 lb="⌘ P" t="⌘ P"
          generic @254,426,305.89,1
          generic @254,433,305.89,21
           text @262,437,40.35,13 t="Actions"
-         listitem #blk-cmd:item:share @254,458,305.89,34 lb="Share preview" tab
+         option #blk-cmd:item:share @254,458,305.89,34 lb="Share preview" tab
           image @262,467.5,15,15 deco
           text @285,467,224.29,16 t="Share preview"
           group @517.29,468.5,34.6,13 lb="⌘ ⇧ S" t="⌘ ⇧ S"
-         listitem #blk-cmd:item:trash @254,496,305.89,34 lb="Delete draft" dis
+         option #blk-cmd:item:trash @254,496,305.89,34 lb="Delete draft" dis
           image @262,505.5,15,15 deco dis
           text @285,505,266.89,16 t="Delete draft" dis
        generic @249,547,315.89,36
