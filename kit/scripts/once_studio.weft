@@ -1,0 +1,100 @@
+# Once: Studio & Media page (Tier 2): TransformHandles, SnapGuides, Scrubber, PhotoViewer,
+# PeerCursorStage, OgCard, and MediaLibrary.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/once_studio.weft
+
+size 1100 2020
+press nav-once_studio
+reduced on
+settle
+snapshot once_studio-light
+
+# Exercise TransformHandles & SnapGuides
+press os-xform:nudge-left
+settle
+expect os-note text = "Box 274,58 184x74 0deg"
+
+press os-xform:rot-knob
+settle
+expect os-note text = "Box 274,58 184x74 15deg"
+
+# Exercise Scrubber (seek, clip select, zoom)
+press os-scrubber:seek-fwd
+settle
+expect os-note text = "Seeked timeline to 00:14.40"
+
+press os-scrubber:block-a-synth
+settle
+expect os-note text = "Selected clip a-synth"
+
+press os-scrubber:zoom-2
+settle
+expect os-note text = "Timeline zoom 2x"
+
+# Exercise PeerCursorStage (cursor focus + presence toggle)
+press os-peers:cursor-lin
+settle
+expect os-note text = "Focused peer lin"
+
+press os-peers:peer-mina
+settle
+expect os-note text = "Peer mina hidden"
+
+# Exercise OgCard (Skeleton loading toggle + press)
+press os-og-toggle
+settle
+expect os-note text = "OgCard loading skeleton"
+
+press os-og-toggle
+settle
+expect os-note text = "OgCard loaded"
+
+press os-og
+settle
+expect os-note text = "Opened OgCard weft.dev"
+
+# Exercise MediaLibrary (filter, view mode, selection)
+press os-media:kind-video
+settle
+expect os-note text = "Media filter: Video"
+
+press os-media:view-list
+settle
+expect os-note text = "Media view: List"
+
+press os-media:asset-reel
+settle
+expect os-note text = "Media selected: 2"
+
+press os-media:kind-all
+settle
+expect os-note text = "Media filter: All"
+
+# Exercise PhotoViewer fullscreen modal lightbox (open, next, zoom, filmstrip, close)
+press os-photo:open
+settle
+expect os-note text = "Opened lightbox photo 1"
+
+press os-photo:next
+settle
+expect os-note text = "Lightbox photo 2"
+
+press os-photo:zoom-in
+settle
+expect os-note text = "Lightbox zoom 125%"
+
+press os-photo:thumb-2
+settle
+expect os-note text = "Lightbox photo 3"
+
+press os-photo:close
+settle
+expect os-note text = "Closed lightbox"
+
+# Dark mode snapshot (showing updated live interactive states)
+dark on
+settle
+snapshot once_studio-dark
+dark off
+reduced off
+settle

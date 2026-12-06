@@ -70,7 +70,8 @@ scripts!(
     chat,
     media,
     data,
-    once_core
+    once_core,
+    once_studio
 );
 
 #[test]

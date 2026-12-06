@@ -75,6 +75,8 @@ generic @0,0,1100,1660
     text @33,1019,28.21,16 t="Data"
    listitem #nav-once_core @21,1042,182,26 lb="Once: Data & Chat" tab
     text @33,1047,114.49,16 t="Once: Data & Chat"
+   listitem #nav-once_studio @21,1070,182,26 lb="Once: Studio & Media" tab
+    text @33,1075,131.5,16 t="Once: Studio & Media"
   generic @21,1414,182,1
   generic @21,1423,182,216
    generic @25,1429,174,45
