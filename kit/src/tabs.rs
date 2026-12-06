@@ -76,7 +76,7 @@ pub struct TabItem {
     pub closable: bool,
     /// The tab is kept: it is marked, has no close button, and is to be put before the others.
     pub pinned: bool,
-    /// Optional leading Solar Linear icon rendered before the label.
+    /// Optional leading vector icon rendered before the label.
     pub icon: Option<Builtin>,
 }
 
@@ -93,7 +93,7 @@ impl TabItem {
         }
     }
 
-    /// Sets a leading Solar Linear icon rendered before the tab label.
+    /// Sets a leading vector icon rendered before the tab label.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

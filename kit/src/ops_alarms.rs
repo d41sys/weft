@@ -1492,7 +1492,7 @@ impl<S: 'static> ConfirmButton<S> {
         self
     }
 
-    /// Sets an optional leading Solar Linear icon on the unarmed trigger button.
+    /// Sets an optional leading vector icon on the unarmed trigger button.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.glyph = Some(glyph);
         self

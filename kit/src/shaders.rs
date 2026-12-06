@@ -1,4 +1,4 @@
-//! GPU-native procedural shaders & backdrops inspired by `scrolltide.co/shaders`, rendered
+//! GPU-native procedural shaders & backdrops, rendered
 //! directly on Metal / wgpu using hardware `linear_gradient`, `radial_gradient_at`,
 //! `conic_gradient_at`, real-time Gaussian `backdrop_blur`, and vector `weft::path` geometry:
 //! [`ShaderPreset`], [`ShaderCategory`], [`ShaderBackdrop`], [`ShaderSwatch`], and
@@ -58,7 +58,7 @@ impl ShaderCategory {
     }
 }
 
-/// Curated procedural GPU shader preset (`scrolltide.co/shaders`).
+/// Curated procedural GPU shader preset.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ShaderPreset {
     /// Polar-light emerald, cyan, and violet aurora curtains.
@@ -693,7 +693,7 @@ fn render_shader_layers<S>(preset: ShaderPreset, phase: f32, intensity: f32, fro
 // 1. ShaderBackdrop (Drop-in GPU Shader Background Container)
 // ---------------------------------------------------------------------------
 
-/// Drop-in GPU shader background container (`scrolltide.co/shaders`) that renders any
+/// Drop-in GPU shader background container that renders any
 /// [`ShaderPreset`] behind arbitrary foreground typography, glass cards, or CTAs.
 pub struct ShaderBackdrop<S> {
     key: Key,
@@ -892,10 +892,10 @@ impl<S: 'static> ShaderSwatch<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 3. ShaderStudio (Complete Scrolltide Interactive Shader Playground)
+// 3. ShaderStudio (Complete Interactive Shader Playground)
 // ---------------------------------------------------------------------------
 
-/// Complete interactive GPU Shader Studio (`scrolltide.co/shaders`) pairing a live
+/// Complete interactive GPU Shader Studio pairing a live
 /// hero-over-shader stage (with frosted `backdrop_blur` overlay), Play/Pause & Phase/Frost/
 /// Intensity controls, an 8-preset live preview grid, and a copyable Rust [`Snippet`].
 pub struct ShaderStudio<S> {
@@ -1244,7 +1244,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn shader_preset_catalog_contains_all_eight_scrolltide_styles() {
+    fn shader_preset_catalog_contains_all_eight_styles() {
         assert_eq!(ShaderPreset::ALL.len(), 8);
         assert!(shader_snippet(ShaderPreset::Borealis, 0.28).contains("ShaderPreset::Borealis"));
     }

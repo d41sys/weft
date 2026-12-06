@@ -1,4 +1,4 @@
-//! Terminal / CLI command [`Snippet`] (inspired by Vercel Geist): renders one or more monospace
+//! Terminal / CLI command [`Snippet`]: renders one or more monospace
 //! command lines with a configurable prompt symbol (`$`) and a one-click copy button.
 
 use std::rc::Rc;

@@ -1,5 +1,4 @@
-//! Navigation, onboarding, billing, and showcase components inspired by shadcn/ui, 21st.dev,
-//! Modulify, Landdding, Ingot UI, Oversight Supply, Magic UI, and Aceternity UI:
+//! Navigation, onboarding, billing, and showcase components:
 //! [`NavigationMenu`], [`Questionnaire`], [`FeatureMatrix`], [`PaymentMethodCard`],
 //! [`TeamRoster`], and [`MarqueeStrip`].
 
@@ -31,7 +30,7 @@ pub struct NavMenuLink {
     pub title: String,
     /// Concise single-line description.
     pub description: String,
-    /// Leading Solar Linear icon.
+    /// Leading vector icon.
     pub icon: Builtin,
 }
 
@@ -82,7 +81,7 @@ impl NavMenuSection {
     }
 }
 
-/// Horizontal top-level navigation bar with spring-animated rich dropdown panels (`shadcn/ui`).
+/// Horizontal top-level navigation bar with spring-animated rich dropdown panels.
 pub struct NavigationMenu<S> {
     key: Key,
     sections: Vec<NavMenuSection>,
@@ -352,7 +351,7 @@ pub fn questionnaire_progress_pct(step: usize, total: usize, completed: bool) ->
     (((step + 1).min(total) as f32) / (total as f32) * 100.0).clamp(0.0, 100.0)
 }
 
-/// Multi-step interactive survey flow (`shadcn/ui` 2026) with progress track and summary view.
+/// Multi-step interactive survey flow with progress track and summary view.
 pub struct Questionnaire<S> {
     key: Key,
     steps: Vec<QuestionStep>,
@@ -1582,7 +1581,7 @@ pub struct MarqueeItem {
     pub title: String,
     /// Highlight metric or value.
     pub metric: String,
-    /// Leading Solar Linear icon.
+    /// Leading vector icon.
     pub icon: Builtin,
 }
 
@@ -1603,7 +1602,7 @@ impl MarqueeItem {
     }
 }
 
-/// Interactive horizontal showcase strip (`Magic UI Marquee` / `Aceternity Infinite Moving Cards`)
+/// Interactive horizontal showcase strip
 /// with smooth spring step controls and `0 Hz` idle CPU.
 pub struct MarqueeStrip<S> {
     key: Key,

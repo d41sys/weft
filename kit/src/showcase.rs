@@ -1,4 +1,4 @@
-//! Additional modern shadcn-style showcase & dashboard components: [`Carousel`], [`AspectRatio`],
+//! Showcase & dashboard components: [`Carousel`], [`AspectRatio`],
 //! [`AvatarGroup`], [`Steps`] / [`StepItem`] / [`StepState`], [`StatCard`], and [`Rating`].
 
 use std::rc::Rc;
@@ -190,7 +190,7 @@ impl<S: 'static> Carousel<S> {
 
 // ---- AspectRatio ----
 
-/// Fixed aspect-ratio frame (`width / ratio`) with rounded clipping, matching shadcn
+/// Fixed aspect-ratio frame (`width / ratio`) with rounded clipping
 /// `aspect-ratio.tsx`.
 pub struct AspectRatio<S> {
     width: f32,
@@ -481,7 +481,7 @@ impl<S: 'static> Steps<S> {
 
 // ---- StatCard ----
 
-/// Modern shadcn dashboard KPI metric card with value, semantic delta badge, caption, and
+/// Dashboard KPI metric card with value, semantic delta badge, caption, and
 /// optional inline vector sparkline.
 pub struct StatCard {
     label: String,

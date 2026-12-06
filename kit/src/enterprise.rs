@@ -87,7 +87,7 @@ pub fn format_query(combinator: QueryCombinator, rules: &[QueryRule]) -> String 
         .join(&sep)
 }
 
-/// Visual boolean rule builder (Retool / Linear / Datadog style) with `AND` / `OR` toggle,
+/// Visual boolean rule builder with `AND` / `OR` toggle,
 /// operator cycling, add/remove rows, and live filter expression preview.
 pub struct QueryBuilder<S> {
     key: Key,
@@ -920,7 +920,7 @@ pub struct RichFormat {
     pub list: bool,
 }
 
-/// WYSIWYG formatting ribbon (Notion / Tiptap / Linear style) with toggleable inline &
+/// WYSIWYG formatting ribbon with toggleable inline &
 /// block controls and a live formatted preview box.
 pub struct RichTextToolbar<S> {
     key: Key,

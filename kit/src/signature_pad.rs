@@ -1,4 +1,4 @@
-//! Freehand vector [`SignaturePad`] (inspired by ReUI, Preview.app & DocuSign): captures smooth
+//! Freehand vector [`SignaturePad`]: captures smooth
 //! multi-stroke GPU vector paths via pointer dragging, with undo and clear controls.
 
 use std::rc::Rc;

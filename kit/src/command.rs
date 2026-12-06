@@ -1,4 +1,4 @@
-//! Searchable [`Command`] box and `⌘K` [`CommandPalette`] modeled on shadcn/ui v4 `command.tsx`.
+//! Searchable [`Command`] box and `⌘K` [`CommandPalette`].
 
 use std::rc::Rc;
 
@@ -80,7 +80,7 @@ pub struct CommandItem {
     pub label: String,
     /// Optional search keywords (matched in addition to `label`).
     pub keywords: Vec<String>,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Optional trailing keyboard shortcut keycaps.
     pub shortcut: Option<Vec<String>>,
@@ -101,7 +101,7 @@ impl CommandItem {
         }
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

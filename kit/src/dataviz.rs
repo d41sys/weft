@@ -1105,7 +1105,7 @@ impl CalendarEvent {
     }
 }
 
-/// Interactive monthly event calendar (macOS Calendar / Notion Calendar style) showing
+/// Interactive monthly event calendar showing
 /// color-coded event chips inside day cells and an agenda strip for the selected day.
 pub struct CalendarSchedule<S> {
     key: Key,

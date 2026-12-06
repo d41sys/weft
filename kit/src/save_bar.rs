@@ -1,4 +1,4 @@
-//! Unsaved-changes [`ContextualSaveBar`] (inspired by Shopify Polaris & Discord settings):
+//! Unsaved-changes [`ContextualSaveBar`]:
 //! springs into view when a form is dirty, prompting the user to Discard or Save changes.
 
 use std::rc::Rc;

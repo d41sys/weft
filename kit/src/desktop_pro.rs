@@ -1,5 +1,4 @@
-//! 21st-century desktop application components inspired by Linear, Raycast, Cursor, Notion,
-//! VS Code, Figma, Vercel, shadcn/ui, Origin UI, Kibo UI, and Prompt-Kit:
+//! Native desktop application components:
 //! [`WorkspaceSwitcher`], [`ApiKeyManager`], [`UsageMeter`], [`ModelSelector`],
 //! [`ChangelogFeed`], and [`BentoGrid`].
 
@@ -55,7 +54,7 @@ impl WorkspaceOption {
     }
 }
 
-/// Multi-tenant workspace / organization switcher (Linear / Slack / Notion / Vercel style)
+/// Multi-tenant workspace / organization switcher
 /// with initials badge, plan pill, animated dropdown list, and `+ Create workspace` action.
 pub struct WorkspaceSwitcher<S> {
     key: Key,
@@ -384,7 +383,7 @@ impl ApiKeyEntry {
     }
 }
 
-/// Developer API key & BYOK credential manager (Stripe / OpenAI / Vercel / Linear style)
+/// Developer API key & BYOK credential manager
 /// with masking, reveal toggle, copy feedback, scope badges, revoke, and key generation.
 pub struct ApiKeyManager<S> {
     key: Key,
@@ -695,7 +694,7 @@ impl UsageQuota {
     }
 }
 
-/// Billing & AI token quota consumption meter (Vercel / Anthropic / Linear style) with
+/// Billing & AI token quota consumption meter with
 /// threshold-aware progress bars, reset countdown footer, and upgrade CTA.
 pub struct UsageMeter<S> {
     key: Key,
@@ -840,17 +839,17 @@ impl<S: 'static> UsageMeter<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 4. ModelSelector (AI Model Picker — Cursor / Claude / ChatGPT Desktop)
+// 4. ModelSelector (AI Model Picker)
 // ---------------------------------------------------------------------------
 
 /// Metadata describing one AI model in a [`ModelSelector`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AiModelSpec {
-    /// Model slug id (e.g. `"gemini-2.5-pro"`).
+    /// Model slug id (e.g. `"atlas-4.5-pro"`).
     pub id: String,
     /// Display name.
     pub name: String,
-    /// Provider or family (e.g. `"Google"`, `"Anthropic"`).
+    /// Provider or family (e.g. `"Studio"`, `"Cloud"`).
     pub provider: String,
     /// Context / latency summary (e.g. `"1M ctx · fast"`).
     pub spec: String,
@@ -881,7 +880,7 @@ impl AiModelSpec {
     }
 }
 
-/// Interactive AI model selector card (Cursor / Claude / ChatGPT Desktop style) with
+/// Interactive AI model selector card with
 /// provider indicator, context-window spec column, capability chips, and active selection.
 pub struct ModelSelector<S> {
     key: Key,
@@ -1031,7 +1030,7 @@ impl<S: 'static> ModelSelector<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 5. ChangelogFeed (In-App Release Notes — Linear / Raycast / Warp)
+// 5. ChangelogFeed (In-App Release Notes)
 // ---------------------------------------------------------------------------
 
 /// Category tag for one bullet in a [`ChangelogEntry`].
@@ -1093,7 +1092,7 @@ impl ChangelogEntry {
     }
 }
 
-/// In-app What's New / release notes feed (Linear / Raycast / Warp style) with version pills,
+/// In-app What's New / release notes feed with version pills,
 /// release dates, and categorized `New` / `Improved` / `Fixed` items.
 pub struct ChangelogFeed {
     key: Key,
@@ -1215,7 +1214,7 @@ pub struct BentoCell<S> {
     pub title: String,
     /// Concise description.
     pub description: String,
-    /// Leading Solar icon.
+    /// Leading vector icon.
     pub glyph: Builtin,
     /// Semantic accent tone.
     pub tone: Tone,
@@ -1267,7 +1266,7 @@ impl<S> BentoCell<S> {
     }
 }
 
-/// Asymmetric Bento feature & metrics grid (Apple / Linear / Magic UI / shadcnblocks style)
+/// Asymmetric Bento feature & metrics grid
 /// organized into responsive horizontal rows of weighted [`BentoCell`] tiles.
 pub struct BentoGrid<S> {
     key: Key,

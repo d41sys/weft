@@ -1,4 +1,4 @@
-//! Creative Studio showcase (inspired by Blender, After Effects, Figma, DiceUI & ReUI):
+//! Creative Studio showcase:
 //! [`CurveEditor`], [`GradientEditor`], [`AngleSlider`], and [`SignaturePad`].
 
 use weft::{Align, Cx, El, Role, col, row, text};
@@ -42,7 +42,7 @@ pub fn creative(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let curve_panel = panel(
         "CurveEditor (Cubic-Bézier)",
-        "Drag handles on the 2D easing graph or pick a motion preset (Blender / After Effects).",
+        "Drag handles on the 2D easing graph or pick a motion preset.",
         CurveEditor::new("cre-curve", s.cre_curve)
             .size(340.0, 184.0)
             .on_change(|k: &mut Kit, _, next| {
@@ -54,7 +54,7 @@ pub fn creative(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let gradient_panel = panel(
         "GradientEditor (Color Ramp)",
-        "Blender-style multi-stop Color Ramp with movable stop pins and palette presets.",
+        "Multi-stop Color Ramp with movable stop pins and palette presets.",
         GradientEditor::new("cre-grad", s.cre_grad.clone())
             .selected(s.cre_grad_sel)
             .width(356.0)

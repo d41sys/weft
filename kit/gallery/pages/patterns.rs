@@ -1,5 +1,5 @@
-//! Patterns & Ops showcase (inspired by Vercel Geist, Chakra UI v3, Ant Design 5, HeroUI &
-//! Mantine): [`Gauge`], [`Sparkline`], [`StatusDot`], [`Snippet`], [`ActionBar`], [`Popconfirm`],
+//! Patterns & Ops showcase: [`Gauge`], [`Sparkline`], [`StatusDot`], [`Snippet`], [`ActionBar`],
+//! [`Popconfirm`],
 //! [`DateRangePicker`], [`Transfer`], and [`ResultView`].
 
 use weft::{Align, Builtin, Cx, El, Family, Role, Side, col, row, text, wrap_row};
@@ -103,7 +103,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
     };
     let telemetry_panel = panel(
         "Gauge & Sparkline",
-        "220° GPU arc gauges with scale ticks and interactive ezcross-curve sparklines.",
+        "220° GPU arc gauges with scale ticks and interactive smooth-curve sparklines.",
         col().w_full().gap(t.spacing.s3).child(gauges_row).child(
             col()
                 .w_full()
@@ -140,7 +140,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 2. StatusDot & Snippet (Vercel Geist)
+    // 2. StatusDot & Snippet
     let statuses = wrap_row()
         .w_full()
         .gap(14.0)
@@ -192,7 +192,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(snippet_multi),
     );
 
-    // 3. ActionBar & Popconfirm (Chakra v3 + Ant Design 5)
+    // 3. ActionBar & Popconfirm
     let mut item_chips = wrap_row().w_full().gap(6.0);
     for (idx, name) in ["main.rs", "theme.rs", "paint.rs", "layout.rs"]
         .into_iter()
@@ -302,7 +302,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(revoke_row),
     );
 
-    // 4. DateRangePicker (HeroUI & Mantine)
+    // 4. DateRangePicker
     let today = DateValue::new(2026, 12, 5);
     let range_panel = panel(
         "DateRangePicker",
@@ -331,7 +331,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
             .build(cx),
     );
 
-    // 5. Transfer (Ant Design 5)
+    // 5. Transfer
     let transfer_panel = panel(
         "Transfer (Dual-Pane List)",
         "Searchable shuttling list for permissions, columns, and workspace roles.",
@@ -357,7 +357,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
         .build(cx),
     );
 
-    // 6. ResultView (Ant Design 5)
+    // 6. ResultView
     let result_panel = panel(
         "ResultView",
         "Structured outcome state with tonal medallion, detail summary, and actions.",

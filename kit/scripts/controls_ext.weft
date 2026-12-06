@@ -1,0 +1,24 @@
+# Extended controls & vector icon catalog: Link, TextInput, NumberField, DateField, RadioCards,
+# Radar, Meter, ContextMenu, Rich Tooltip, SearchBar + 72-icon catalog.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/controls_ext.weft
+
+press nav-controls_ext
+settle
+snapshot controls_ext-light
+
+# Toggle password reveal and switch RadioCards
+press ext-ti-pass:reveal
+press ext-radio-cards:1
+settle
+
+# Click a link and verify readout updates
+press ext-link-docs
+settle
+
+# Dark mode snapshot
+dark on
+settle
+snapshot controls_ext-dark
+dark off
+settle

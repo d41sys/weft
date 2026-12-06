@@ -1,4 +1,4 @@
-//! Multi-slot one-time passcode input [`InputOtp`] / [`InputOtpModel`] modeled on shadcn/ui v4.
+//! Multi-slot one-time passcode input [`InputOtp`] / [`InputOtpModel`].
 
 use std::rc::Rc;
 

@@ -44,7 +44,7 @@ scripts!(
     feedback,
     shell,
     studio,
-    rune,
+    controls_ext,
     workspace,
     pro,
     patterns,
@@ -60,19 +60,19 @@ scripts!(
     showcase_blocks,
     kinetic,
     shaders,
-    beui,
+    tactile,
     agent_studio,
-    oversight,
-    ingot,
+    telemetry_deck,
+    tokens_suite,
     ai_ops,
     motion_kit,
     commerce_nav,
     chat,
     media,
     data,
-    once_core,
-    once_studio,
-    once_ops
+    data_chat,
+    studio_media,
+    ops_alarms
 );
 
 #[test]

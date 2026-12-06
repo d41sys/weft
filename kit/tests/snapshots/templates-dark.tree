@@ -2,7 +2,7 @@ generic @0,0,1100,900
  list #sidebar @12,12,200,876 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.54
   generic @21,89.54,182,556.92 sc=0,37.08,0,477.08
    listitem #nav-actions @21,52.46,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     text @33,225.46,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,248.46,182,26 lb="Blocks and patterns" tab
     text @33,253.46,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,276.46,182,26 lb="Rune & icons" tab
-    text @33,281.46,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,276.46,182,26 lb="Controls & icons" tab
+    text @33,281.46,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,304.46,182,26 lb="Workspace & viz" tab
     text @33,309.46,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,332.46,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1100,900
     text @33,673.46,100.05,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,696.46,182,26 lb="Shaders" tab
     text @33,701.46,49.61,16 t="Shaders"
-   listitem #nav-beui @21,724.46,182,26 lb="Tactile & beUI" tab
-    text @33,729.46,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,724.46,182,26 lb="Tactile controls" tab
+    text @33,729.46,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,752.46,182,26 lb="Agent Review & GenUI" tab
     text @33,757.46,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,780.46,182,26 lb="Oversight & 60fps" tab
-    text @33,785.46,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,808.46,182,26 lb="Ingot Systems" tab
-    text @33,813.46,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,780.46,182,26 lb="Telemetry & sections" tab
+    text @33,785.46,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,808.46,182,26 lb="Design systems" tab
+    text @33,813.46,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,836.46,182,26 lb="AI Ops & Eval" tab
     text @33,841.46,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,864.46,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1100,900
     text @33,953.46,101.62,16 t="Video and sound"
    listitem #nav-data @21,976.46,182,26 lb="Data" tab
     text @33,981.46,28.21,16 t="Data"
-   listitem #nav-once_core @21,1004.46,182,26 lb="Once: Data & Chat" tab
-    text @33,1009.46,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,1032.46,182,26 lb="Once: Studio & Media" tab
-    text @33,1037.46,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,1060.46,182,26 lb="Once: Ops & Alarms" tab
-    text @33,1065.46,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,1004.46,182,26 lb="Data & chat" tab
+    text @33,1009.46,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,1032.46,182,26 lb="Studio & media" tab
+    text @33,1037.46,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,1060.46,182,26 lb="Ops & alarms" tab
+    text @33,1065.46,81.24,16 t="Ops & alarms"
   generic @21,654.46,182,0.54
   generic @21,663,182,216
    generic @25,669,174,45
@@ -302,9 +302,9 @@ generic @0,0,1100,900
        tab #tpl-auth:mode:SignUp @426.49,975,171.49,26 lb="Create account" tab
         text @470.52,981.5,83.42,13 t="Create account"
       generic @249,1017,352.98,32
-       button #tpl-auth:oauth:github @249,1017,172.49,32 lb="Continue with GitHub" tab
-        image @306.96,1026.5,13,13 deco
-        text @325.96,1026.5,37.56,13 t="GitHub"
+       button #tpl-auth:oauth:passkey @249,1017,172.49,32 lb="Continue with Passkey" tab
+        image @303.88,1026.5,13,13 deco
+        text @322.88,1026.5,43.73,13 t="Passkey"
        button #tpl-auth:oauth:sso @429.49,1017,172.49,32 lb="Continue with SAML SSO" tab
         image @477.58,1026.5,13,13 deco
         text @496.58,1026.5,57.3,13 t="SAML SSO"
@@ -364,7 +364,7 @@ generic @0,0,1100,900
         image @1037,1157,12,12 deco
    generic @232,1241,848,283
     generic @232,1241,848,33
-     heading @232,1241,848,18 t="AiWorkspaceBlock (Cursor / Claude Desktop Client)"
+     heading @232,1241,848,18 t="AiWorkspaceBlock (AI Desktop Shell)"
      text @232,1261,848,13 t="Combines ActivityBar, thread list, ReasoningCard CoT, ToolCallCard, model badge, and prompt composer."
     region #tpl-ai @232,1282,848,242 lb="AI desktop workspace"
      navigation #tpl-ai:rail @243,1293,44,186 lb="Navigation rail"
@@ -403,10 +403,10 @@ generic @0,0,1100,900
      generic @463,1293,1,220
      generic @474,1293,595,211
       generic @474,1293,595,20
-       text @474,1295,478.14,16 t="Metal 120Hz shader"
-       generic @960.14,1293,108.86,20
-        image @967.14,1297.5,11,11 deco
-        text @982.14,1296.5,79.86,13 t="Gemini 2.5 Pro"
+       text @474,1295,488.1,16 t="Metal 120Hz shader"
+       generic @970.1,1293,98.9,20
+        image @977.1,1297.5,11,11 deco
+        text @992.1,1296.5,69.9,13 t="Atlas 4.5 Pro"
       generic #tpl-ai:reason @474,1321,595,38
        button #tpl-ai:reason:toggle @475,1322,593,36 lb="Thought for 1.1s · 2 steps" tab
         image @487,1333,14,14 deco

@@ -1,6 +1,6 @@
-//! Editor & Pro Rune parity showcase: [`FindBar`], [`CodeView`] with `LineNumberGutter` and
-//! `LineSelection`, [`ColorInput`], [`TreeTable`], [`CheckTree`], [`Inspector`] (`rune-knobs`),
-//! [`Dock`] (`motion-bento`), and [`TabGroups`] (`tab_strip::group`).
+//! Editor & Pro showcase: [`FindBar`], [`CodeView`] with `LineNumberGutter` and
+//! `LineSelection`, [`ColorInput`], [`TreeTable`], [`CheckTree`], [`Inspector`],
+//! [`Dock`], and [`TabGroups`].
 
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
@@ -251,9 +251,9 @@ pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
             )),
     );
 
-    // 4. Inspector (rune-knobs) + ColorInput + Dock (motion-bento)
+    // 4. Inspector + ColorInput + Dock
     let inspector_panel = panel(
-        "Inspector (rune-knobs)",
+        "Property Inspector",
         "Searchable collapsible property sheet with dirty dots and per-row reset.",
         Inspector::new("pro-inspector", "Layer Inspector", &s.pro_insp_filter)
             .on_filter(|k: &mut Kit, _, q| k.pro_insp_filter = q)

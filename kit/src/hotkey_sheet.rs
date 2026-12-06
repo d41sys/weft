@@ -1,5 +1,4 @@
-//! Searchable categorized keyboard shortcut cheat-sheet [`HotkeySheet`] (inspired by Palantir
-//! Blueprint `HotkeysDialog`, Linear, and VS Code).
+//! Searchable categorized keyboard shortcut cheat-sheet [`HotkeySheet`].
 
 use std::rc::Rc;
 

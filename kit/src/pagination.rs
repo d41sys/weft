@@ -1,4 +1,4 @@
-//! Smart [`Pagination`] strip modeled on shadcn/ui v4 `pagination.tsx` with Previous/Next
+//! Smart [`Pagination`] strip with Previous/Next
 //! controls, ellipsis collapsing, and active outline page indicator.
 
 use std::rc::Rc;

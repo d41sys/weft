@@ -1,7 +1,4 @@
-//! Showcase & CTA gallery page: curated conversion, directory, editorial, and studio blocks
-//! synthesized from cta.gallery, landdding.com, modulify.ai, wedoflow.com, designbookmark.com,
-//! wonderlist.design, theinternetdesigns.com, neaticons.com, slidshift.com, shotreel.app,
-//! motionin.design, scrolltide.co, and godly.website.
+//! Showcase & CTA gallery page: curated conversion, directory, editorial, and studio blocks.
 
 use weft::{Builtin, Cx, El, Role, col, text};
 use weft_kit::{
@@ -38,7 +35,7 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     };
 
     let split_cta = section(
-        "CtaBanner: Split Conversion & Waitlist (cta.gallery)",
+        "CtaBanner: Split Conversion & Waitlist",
         "High-contrast conversion block with trust checkmarks, inline email capture, and primary CTA.",
         CtaBanner::new(
             "sc-cta-split",
@@ -61,17 +58,17 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
         "sc-logos",
         "Designed for native desktop design systems",
         [
-            (Builtin::Blocks, "Modulify"),
-            (Builtin::Zap, "Motionin"),
-            (Builtin::Camera, "Shotreel"),
-            (Builtin::Globe, "Godly"),
-            (Builtin::Compass, "Landdding"),
+            (Builtin::Blocks, "Tokens"),
+            (Builtin::Zap, "Motion"),
+            (Builtin::Camera, "Shaders"),
+            (Builtin::Globe, "Layouts"),
+            (Builtin::Compass, "Icons"),
         ],
     )
     .build(cx);
 
     let split_tour = section(
-        "SplitShowcase (wonderlist.design / shotreel.app / godly.website)",
+        "SplitShowcase (Interactive Feature Tour)",
         "Selectable feature tour steps driving a live frameless native token preview.",
         SplitShowcase::new(
             "sc-tour",
@@ -108,7 +105,7 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     );
 
     let directory = section(
-        "ResourceDirectory (designbookmark.com / neaticons.com / theinternetdesigns.com)",
+        "ResourceDirectory (Curated Resource Grid)",
         "Filterable curated resource directory with instant category chips and bookmark toggles.",
         ResourceDirectory::new(
             "sc-dir",
@@ -134,7 +131,7 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     );
 
     let deck = section(
-        "SlideDeckPreview (slidshift.com / shotreel.app)",
+        "SlideDeckPreview (Storyboard Studio)",
         "Global token-synced presentation storyboard with thumbnail rail and previous/next stage.",
         SlideDeckPreview::new(
             "sc-deck",
@@ -151,7 +148,7 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
                 ),
                 DeckSlide::new(
                     "Ship Full Desktop Apps",
-                    "Zero Electron overhead, zero unsafe code, instant startup.",
+                    "Zero browser-shell overhead, zero unsafe code, instant startup.",
                     Tone::Warning,
                 ),
             ],
@@ -169,14 +166,14 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
         "Verified by desktop product teams",
         [
             Testimonial::new(
-                "Replaced our Electron shell in two weeks. Scroll latency dropped from 18 ms to 2.3 ms.",
+                "Replaced our webview shell in two weeks. Scroll latency dropped from 18 ms to 2.3 ms.",
                 "Nadia Okafor",
                 "Staff Engineer, Desktop IDE",
                 5,
                 Tone::Accent,
             ),
             Testimonial::new(
-                "The Zinc tokens, Solar icons, and 4-way symmetric padding look hand-crafted out of the box.",
+                "The Zinc tokens, built-in vector icons, and 4-way symmetric padding look hand-crafted out of the box.",
                 "David Lindholm",
                 "Design Systems Lead",
                 5,
@@ -194,13 +191,13 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     .build(cx);
 
     let faq = section(
-        "FaqAccordion (landdding.com / wedoflow.com / modulify.ai)",
+        "FaqAccordion (Interactive Q&A)",
         "Smooth spring-animated Q&A section with rotating chevron indicators.",
         Accordion::new("sc-faq", s.sc_faq_open.iter().cloned())
             .item(AccordionItem::text(
                 "native",
                 "Is weft-kit a native Rust UI framework or a webview wrapper?",
-                "100% native Rust rendered directly on GPU (Metal on macOS, wgpu on Linux/Windows) with zero HTML, CSS, or Chromium runtime.",
+                "100% native Rust rendered directly on GPU (Metal on macOS, wgpu on Linux/Windows) with zero HTML, CSS, or embedded browser runtime.",
             ))
             .item(AccordionItem::text(
                 "themes",
@@ -231,10 +228,10 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
         "Start with Weft",
     )
     .layout(CtaLayout::Centered)
-    .secondary_cta("View GitHub")
+    .secondary_cta("View Source")
     .bullets(["No runtime bloat", "170+ components", "Zero unsafe"])
     .on_primary(|k: &mut Kit, _| k.sc_note = "Centered CTA: Get started".into())
-    .on_secondary(|k: &mut Kit, _| k.sc_note = "Centered CTA: View GitHub".into())
+    .on_secondary(|k: &mut Kit, _| k.sc_note = "Centered CTA: View Source".into())
     .build(cx);
 
     let footer = FooterBlock::new(
@@ -248,9 +245,9 @@ pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
             FooterColumn::new(
                 "Resources",
-                ["Documentation", "Icons", "Benchmarks", "GitHub"],
+                ["Documentation", "Icons", "Benchmarks", "Source"],
             ),
-            FooterColumn::new("Community", ["Showcase", "Discord", "Sponsors", "License"]),
+            FooterColumn::new("Community", ["Showcase", "Forum", "Sponsors", "License"]),
         ],
     )
     .on_link(|k: &mut Kit, _, lbl| k.sc_note = format!("Footer link: {lbl}"))

@@ -190,10 +190,10 @@ pub fn display(s: &Kit, cx: &Cx) -> El<Kit> {
             .gap(t.spacing.s3)
             .child(
                 Collapsible::new("ds-col", "Release notes", s.col_open)
-                    .subtitle("v0.1.0 · Solar Icons + Metal")
+                    .subtitle("v0.1.0 · Vector Icons + Metal")
                     .badge("New", Tone::Accent)
                     .body(
-                        text("Unified Solar Icons (Linear) set and Apple Silicon native Metal backend.")
+                        text("Unified built-in vector icon set and native Metal GPU backend.")
                             .font_size(t.text.sm.size)
                             .color(c.text_body),
                     )
@@ -236,7 +236,7 @@ pub fn display(s: &Kit, cx: &Cx) -> El<Kit> {
         (
             Builtin::Bot,
             "Assistant",
-            "Claude & Gemini models",
+            "Cloud & local models",
             Some(("Active", Tone::Success)),
             Some(vec!["⌘", "1"]),
         ),

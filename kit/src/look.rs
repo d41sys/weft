@@ -88,22 +88,22 @@ pub(crate) fn control_border(t: &Theme) -> Color {
     }
 }
 
-/// shadcn `animate-in fade-in-0 zoom-in-95 slide-in-from-top-2` for popovers and menus.
+/// Subtle fade-and-zoom entrance animation for popovers and menus.
 pub(crate) fn popover_enter(t: &Theme) -> Transition {
     Transition::fade(snappy(t)).scale(0.95).offset(0.0, 4.0)
 }
 
-/// shadcn `animate-out fade-out-0 zoom-out-95` for popovers and menus.
+/// Subtle fade-and-zoom exit animation for popovers and menus.
 pub(crate) fn popover_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t)).scale(0.95)
 }
 
-/// shadcn modal dialog zoom-in + fade entrance.
+/// Modal dialog zoom-in + fade entrance.
 pub(crate) fn dialog_enter(t: &Theme) -> Transition {
     Transition::fade(gentle(t)).scale(0.95).offset(0.0, 6.0)
 }
 
-/// shadcn modal dialog zoom-out + fade exit.
+/// Modal dialog zoom-out + fade exit.
 pub(crate) fn dialog_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t)).scale(0.95)
 }

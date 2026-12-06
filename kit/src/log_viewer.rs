@@ -1,5 +1,5 @@
-//! Structured streaming [`LogViewer`] (inspired by Red Hat PatternFly `LogViewer`, Datadog,
-//! and Kubernetes consoles): severity filter chips (`ALL`, `INFO`, `WARN`, `ERROR`), live text
+//! Structured streaming [`LogViewer`]: severity filter chips (`ALL`, `INFO`, `WARN`, `ERROR`),
+//! live text
 //! search, timestamps, line numbers, and color-coded log lines.
 
 use std::rc::Rc;

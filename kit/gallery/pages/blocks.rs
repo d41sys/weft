@@ -1,4 +1,4 @@
-//! Modern shadcn/ui v4 blocks & patterns: Command, AlertDialog, Drawer, InputOtp, InputGroup,
+//! Blocks & patterns: Command, AlertDialog, Drawer, InputOtp, InputGroup,
 //! Textarea, CopyButton, Toggle, ToggleGroup, ButtonGroup, Pagination, Carousel, AspectRatio,
 //! AvatarGroup, Steps, StatCard, and Rating.
 
@@ -75,8 +75,8 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(
             col().grow(1.0).child(
                 StatCard::new("Components", "80+")
-                    .delta("shadcn + Rune", Tone::Neutral)
-                    .caption("Zinc tokens · Solar Linear")
+                    .delta("Core + Kit", Tone::Neutral)
+                    .caption("Zinc tokens · Vector icons")
                     .sparkline([38.0, 48.0, 62.0, 70.0, 82.0], Tone::Warning)
                     .build(cx),
             ),
@@ -252,12 +252,12 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
             Builtin::Zap,
         ),
         (
-            "Solar Linear Icons",
+            "Built-in Vector Icons",
             "72 rounded 1.5px vector icons",
             Builtin::Sun,
         ),
         (
-            "shadcn Zinc Tokens",
+            "Zinc Design Tokens",
             "Crisp borders & zoom-95 overlays",
             Builtin::Check,
         ),

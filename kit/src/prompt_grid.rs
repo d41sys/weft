@@ -1,5 +1,4 @@
-//! AI starter [`PromptGrid`] tiles (inspired by Ant Design X `Prompts` & ChatGPT/Claude
-//! empty-state starter cards).
+//! AI starter [`PromptGrid`] tiles for empty-state prompt selection.
 
 use std::rc::Rc;
 
@@ -16,7 +15,7 @@ pub struct PromptCard {
     pub title: String,
     /// Short prompt preview description.
     pub description: String,
-    /// Leading Solar Linear icon.
+    /// Leading vector icon.
     pub icon: Builtin,
 }
 

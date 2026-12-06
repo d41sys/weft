@@ -1,5 +1,5 @@
 //! Checkable hierarchy [`CheckTree`] with automatic tri-state (`Off` / `Mixed` / `On`) parent
-//! rollup (matching `rune-tree--checkboxes`).
+//! rollup.
 
 use std::collections::BTreeSet;
 use std::rc::Rc;
@@ -16,7 +16,7 @@ pub struct CheckTreeNode {
     pub id: String,
     /// Visible node label.
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Nested child nodes.
     pub children: Vec<CheckTreeNode>,
@@ -33,7 +33,7 @@ impl CheckTreeNode {
         }
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

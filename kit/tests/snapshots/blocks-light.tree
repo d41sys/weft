@@ -2,7 +2,7 @@ generic @0,0,1100,900
  list #sidebar @12,12,200,876 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.54
   generic @21,89.54,182,556.92 sc=0,0,0,477.08
    listitem #nav-actions @21,89.54,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     text @33,262.54,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,285.54,182,26 lb="Blocks and patterns" tab
     text @33,290.54,123.47,16 t="Blocks and patterns"
-   listitem #nav-rune @21,313.54,182,26 lb="Rune & icons" tab
-    text @33,318.54,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,313.54,182,26 lb="Controls & icons" tab
+    text @33,318.54,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,341.54,182,26 lb="Workspace & viz" tab
     text @33,346.54,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,369.54,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1100,900
     text @33,710.54,100.05,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,733.54,182,26 lb="Shaders" tab
     text @33,738.54,49.61,16 t="Shaders"
-   listitem #nav-beui @21,761.54,182,26 lb="Tactile & beUI" tab
-    text @33,766.54,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,761.54,182,26 lb="Tactile controls" tab
+    text @33,766.54,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,789.54,182,26 lb="Agent Review & GenUI" tab
     text @33,794.54,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,817.54,182,26 lb="Oversight & 60fps" tab
-    text @33,822.54,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,845.54,182,26 lb="Ingot Systems" tab
-    text @33,850.54,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,817.54,182,26 lb="Telemetry & sections" tab
+    text @33,822.54,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,845.54,182,26 lb="Design systems" tab
+    text @33,850.54,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,873.54,182,26 lb="AI Ops & Eval" tab
     text @33,878.54,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,901.54,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1100,900
     text @33,990.54,101.62,16 t="Video and sound"
    listitem #nav-data @21,1013.54,182,26 lb="Data" tab
     text @33,1018.54,28.21,16 t="Data"
-   listitem #nav-once_core @21,1041.54,182,26 lb="Once: Data & Chat" tab
-    text @33,1046.54,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,1069.54,182,26 lb="Once: Studio & Media" tab
-    text @33,1074.54,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,1097.54,182,26 lb="Once: Ops & Alarms" tab
-    text @33,1102.54,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,1041.54,182,26 lb="Data & chat" tab
+    text @33,1046.54,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,1069.54,182,26 lb="Studio & media" tab
+    text @33,1074.54,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,1097.54,182,26 lb="Ops & alarms" tab
+    text @33,1102.54,81.24,16 t="Ops & alarms"
   generic @21,654.46,182,0.54
   generic @21,663,182,216
    generic @25,669,174,45
@@ -139,36 +139,36 @@ generic @0,0,1100,900
    text @232,54,848,32 t="Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
   generic @232,102,848,778 sc=0,0,0,266
    generic @232,102,848,112
-    generic @232,102,288.41,112
-     generic @232,102,288.41,112
-      generic @249,119,254.41,19
-       text @249,122,197.84,13 t="Frame p99 (Metal)"
-       generic @454.84,119,48.57,19
-        text @463.84,122,30.57,13 t="-46%"
-      generic @249,146,254.41,30
-       text @249,146,166.41,30 t="2.39 ms"
-       image @427.41,150,76,26 deco trim_end=1 trim_start=0
-      text @249,184,254.41,13 t="120 Hz budget: 8.33 ms"
-    generic @532.41,102,259.95,112
-     generic @532.41,102,259.95,112
-      generic @549.41,119,225.95,19
-       text @549.41,122,146.75,13 t="Release crates"
-       generic @704.16,119,71.19,19
-        text @713.16,122,53.19,13 t="0 patches"
-      generic @549.41,146,225.95,30
-       text @549.41,146,137.95,30 t="151"
-       image @699.35,150,76,26 deco trim_end=1 trim_start=0
-      text @549.41,184,225.95,13 t="Strict #![forbid(unsafe_code)]"
-    generic @804.35,102,275.65,112
-     generic @804.35,102,275.65,112
-      generic @821.35,119,241.65,19
-       text @821.35,122,136.2,13 t="Components"
-       generic @965.55,119,97.45,19
-        text @974.55,122,79.45,13 t="shadcn + Rune"
-      generic @821.35,146,241.65,30
-       text @821.35,146,153.65,30 t="80+"
+    generic @232,102,297.05,112
+     generic @232,102,297.05,112
+      generic @249,119,263.05,19
+       text @249,122,206.48,13 t="Frame p99 (Metal)"
+       generic @463.48,119,48.57,19
+        text @472.48,122,30.57,13 t="-46%"
+      generic @249,146,263.05,30
+       text @249,146,175.05,30 t="2.39 ms"
+       image @436.05,150,76,26 deco trim_end=1 trim_start=0
+      text @249,184,263.05,13 t="120 Hz budget: 8.33 ms"
+    generic @541.05,102,268.59,112
+     generic @541.05,102,268.59,112
+      generic @558.05,119,234.59,19
+       text @558.05,122,155.4,13 t="Release crates"
+       generic @721.45,119,71.19,19
+        text @730.45,122,53.19,13 t="0 patches"
+      generic @558.05,146,234.59,30
+       text @558.05,146,146.59,30 t="151"
+       image @716.64,150,76,26 deco trim_end=1 trim_start=0
+      text @558.05,184,234.59,13 t="Strict #![forbid(unsafe_code)]"
+    generic @821.64,102,258.36,112
+     generic @821.64,102,258.36,112
+      generic @838.64,119,224.36,19
+       text @838.64,122,144.84,13 t="Components"
+       generic @991.49,119,71.51,19
+        text @1000.49,122,53.51,13 t="Core + Kit"
+      generic @838.64,146,224.36,30
+       text @838.64,146,136.36,30 t="80+"
        image @987,150,76,26 deco trim_end=1 trim_start=0
-      text @821.35,184,241.65,13 t="Zinc tokens · Solar Linear"
+      text @838.64,184,224.36,13 t="Zinc tokens · Vector icons"
    generic @232,230,848,610
     generic @232,230,367.89,610
      generic @232,230,367.89,370
@@ -289,10 +289,10 @@ generic @0,0,1100,900
          button #blk-copy @1031,350,28,28 lb="Copy URL" tab
           image @1038,357,14,14 deco
        generic #blk-bio @632.89,394,430.11,81
-        textbox #blk-bio:area @632.89,394,430.11,64 lb="Release notes" v="Clean Zinc tokens, Solar Linear icons, and 120 Hz Metal rendering." ph="Write concise notes…" sel=[66,66] caret=66 multi tab sc=0,0,0,0 end
+        textbox #blk-bio:area @632.89,394,430.11,64 lb="Release notes" v="Clean Zinc tokens, built-in vector icons, and 120 Hz Metal rendering." ph="Write concise notes…" sel=[69,69] caret=69 multi tab sc=0,0,0,0 end
         generic @632.89,462,430.11,13
          generic @632.89,462,387.01,13
-         text @1019.9,462,43.1,13 t="66 / 160"
+         text @1019.9,462,43.1,13 t="69 / 160"
      generic @615.89,508,464.11,292
       heading @632.89,525,430.11,18 t="Pagination, steps, carousel & rating"
       generic @632.89,555,430.11,228

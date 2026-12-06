@@ -10,9 +10,9 @@ snapshot desktop_pro-light
 press dp-ws:trigger
 settle
 
-press dp-model:m:claude-sonnet
+press dp-model:m:pulse-35
 settle
-expect dp-note text = "Model: claude-sonnet"
+expect dp-note text = "Model: pulse-35"
 
 press dp-keys:rev:k1
 settle

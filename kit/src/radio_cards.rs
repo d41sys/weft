@@ -1,5 +1,5 @@
-//! Selectable card-surface radio group ([`RadioCards`] and [`RadioCard`]), matching Rune's
-//! `RadioSurface` and modern plan/mode picker cards.
+//! Selectable card-surface radio group ([`RadioCards`] and [`RadioCard`]) for plan and mode
+//! pickers.
 
 use std::rc::Rc;
 
@@ -18,7 +18,7 @@ pub struct RadioCard {
     pub title: String,
     /// Optional supporting description below the title.
     pub description: Option<String>,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Optional trailing badge text and semantic tone.
     pub badge: Option<(String, Tone)>,
@@ -44,7 +44,7 @@ impl RadioCard {
         self
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

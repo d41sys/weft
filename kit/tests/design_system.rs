@@ -488,7 +488,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     disc.close();
     assert!(!disc.is_open());
 
-    // Confirm AlertDialog & test new shadcn components
+    // Confirm AlertDialog & test block components
     assert!(rt.press_key("ad:confirm"));
     assert!(!rt.state().alert_open);
     assert!(rt.press_key("tgl"));

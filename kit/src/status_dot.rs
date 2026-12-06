@@ -1,4 +1,4 @@
-//! Semantic live [`StatusDot`] indicator (inspired by Vercel Geist & Linear): compact coloured
+//! Semantic live [`StatusDot`] indicator: compact coloured
 //! indicator dot with optional smooth pulse halo (`cx.phase`, never blocking headless `settle`)
 //! and optional status label.
 

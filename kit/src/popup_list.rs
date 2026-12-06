@@ -21,7 +21,7 @@ pub struct PopupItem {
     pub label: String,
     /// Optional muted secondary description.
     pub description: Option<String>,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Optional trailing shortcut keycaps.
     pub shortcut: Option<Vec<String>>,

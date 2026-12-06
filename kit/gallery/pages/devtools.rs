@@ -1,5 +1,4 @@
-//! DevTools & Data Operations showcase (inspired by Datadog APM, Sentry, Stripe, PatternFly,
-//! Notion, and Shopify Polaris): [`TraceWaterfall`], [`JsonViewer`], [`LogViewer`],
+//! DevTools & Data Operations showcase: [`TraceWaterfall`], [`JsonViewer`], [`LogViewer`],
 //! [`KanbanBoard`], and [`ContextualSaveBar`].
 
 use weft::{Align, Cx, El, Role, col, row, text};
@@ -42,7 +41,7 @@ pub fn devtools(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(body)
     };
 
-    // 1. TraceWaterfall (Datadog / Sentry APM)
+    // 1. TraceWaterfall (Distributed Tracing)
     let spans = vec![
         TraceSpan::new("req", "frame.render", 0, 0.0, 2.39)
             .service("weft")
@@ -77,7 +76,7 @@ pub fn devtools(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 2. JsonViewer (Stripe / Sentry) + LogViewer (PatternFly / K8s)
+    // 2. JsonViewer + LogViewer
     let payload = JsonValue::object([
         ("event", JsonValue::str("frame.committed")),
         ("fps", JsonValue::Number(120.0)),
@@ -163,7 +162,7 @@ pub fn devtools(s: &Kit, cx: &Cx) -> El<Kit> {
             .build(cx),
     );
 
-    // 3. KanbanBoard (Notion / Linear) + ContextualSaveBar (Shopify Polaris)
+    // 3. KanbanBoard + ContextualSaveBar
     let kanban_panel = panel(
         "KanbanBoard & ContextualSaveBar",
         "Multi-column workflow board with card movement and dirty-state contextual save bar.",

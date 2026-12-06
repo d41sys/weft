@@ -8,8 +8,8 @@
 //! are kept by icon and device size, up to a byte budget; the least recently used go first.
 //! [`IconEl::original_colors`] draws the SVG's own colours instead (such a bitmap has no tint).
 //!
-//! A built-in set of icons from [Solar Icons](https://solar-icons.dev) (Linear, CC BY 4.0),
-//! drawn on a 24 by 24 grid with 1.5 px strokes and soft rounded geometry, is [`Builtin`].
+//! A built-in set of vector icons, drawn on a 24 by 24 grid with 1.5 px strokes and soft rounded
+//! geometry, is [`Builtin`].
 
 use std::collections::HashMap;
 use std::fmt;
@@ -506,12 +506,12 @@ pub(crate) fn draw(
 
 macro_rules! builtins {
     ($($variant:ident, $name:literal, $body:literal;)*) => {
-        /// Built-in icons from [Solar Icons](https://solar-icons.dev) (Linear, CC BY 4.0): 24 by 24
-        /// stroked drawings with 1.5 px strokes and soft rounded corners.
+        /// Built-in vector icons: 24 by 24 stroked drawings with 1.5 px strokes and soft rounded
+        /// corners.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Builtin {
             $(
-                #[doc = concat!("The `", $name, "` built-in Solar icon.")]
+                #[doc = concat!("The `", $name, "` built-in vector icon.")]
                 $variant
             ),*
         }
@@ -527,7 +527,7 @@ macro_rules! builtins {
                 }
             }
 
-            /// Looks up a built-in icon by kebab-case name or Solar/alias slug (for example `"close"`
+            /// Looks up a built-in icon by kebab-case name or alias slug (for example `"close"`
             /// or `"x"`, `"search"` or `"magnifier"`, `"warning"` or `"danger-triangle"`).
             pub fn from_name(name: &str) -> Option<Builtin> {
                 match name {
@@ -659,7 +659,7 @@ impl Builtin {
         )
     }
 
-    /// The drawing as SVG source (Solar Linear 24×24 grid, 1.5 px strokes, with subtle
+    /// The drawing as SVG source (24×24 grid, 1.5 px strokes, with subtle
     /// optical padding so strokes never clip at small sizes like 12 px).
     pub fn svg(self) -> String {
         format!(

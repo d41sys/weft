@@ -47,7 +47,7 @@ impl HeroStat {
     }
 }
 
-/// Composed product / welcome hero section (Linear / Vercel / Raycast / shadcnblocks style)
+/// Composed product / welcome hero section
 /// combining an announcement pill, display typography, dual primary/secondary CTAs, a live
 /// copyable CLI [`Snippet`], and a 4-up trust/metrics footer bar.
 pub struct HeroSection<S> {
@@ -280,7 +280,7 @@ pub enum AuthMode {
     SignUp,
 }
 
-/// Complete authentication card block (shadcn/ui auth-01 / Linear / Vercel style) combining
+/// Complete authentication card block combining
 /// a Sign in / Create account segmented switch, OAuth provider buttons, email & password
 /// inputs with visibility toggle, and primary submit CTA.
 pub struct AuthCard<S> {
@@ -411,7 +411,7 @@ impl<S: 'static> AuthCard<S> {
 
         let mut oauth_row = row().w_full().gap(8.0);
         for (id, lbl, glyph) in [
-            ("github", "GitHub", Builtin::GitFork),
+            ("passkey", "Passkey", Builtin::KeyRound),
             ("sso", "SAML SSO", Builtin::Shield),
         ] {
             let mut btn = row()
@@ -841,7 +841,7 @@ pub enum SettingsTab {
     Billing,
 }
 
-/// Complete desktop Preferences / Settings page block (macOS / Linear / Cursor style) with
+/// Complete desktop Preferences / Settings page block with
 /// left category navigation and live composed General toggles, [`ApiKeyManager`], and
 /// [`UsageMeter`] panes.
 pub struct SettingsPageBlock<S> {
@@ -1042,7 +1042,7 @@ impl<S: 'static> SettingsPageBlock<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 5. AiWorkspaceBlock (Cursor / Claude / ChatGPT Desktop Shell)
+// 5. AiWorkspaceBlock (AI Desktop Shell)
 // ---------------------------------------------------------------------------
 
 /// Complete 21st-century AI desktop client layout combining [`NavigationRail`], a collapsible
@@ -1287,7 +1287,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                                     .into(),
                             )
                             .child(
-                                text("Gemini 2.5 Pro")
+                                text("Atlas 4.5 Pro")
                                     .font_size(11.0)
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, Tone::Accent)),
@@ -1329,7 +1329,7 @@ pub struct OnboardingRole {
     pub title: String,
     /// One-line description.
     pub detail: String,
-    /// Leading Solar icon.
+    /// Leading vector icon.
     pub glyph: Builtin,
 }
 
@@ -1350,7 +1350,7 @@ impl OnboardingRole {
     }
 }
 
-/// Interactive onboarding & workspace setup block (Linear / Raycast / Notion style) combining
+/// Interactive onboarding & workspace setup block combining
 /// step indicators, selectable role cards, a workspace name field, and a primary Launch CTA.
 pub struct OnboardingBlock<S> {
     key: Key,

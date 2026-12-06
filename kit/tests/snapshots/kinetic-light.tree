@@ -2,7 +2,7 @@ generic @0,0,1100,900
  list #sidebar @12,12,200,876 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.54
   generic @21,89.54,182,556.92 sc=0,93.08,0,477.08
    listitem #nav-actions @21,-3.54,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     text @33,169.46,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,192.46,182,26 lb="Blocks and patterns" tab
     text @33,197.46,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,220.46,182,26 lb="Rune & icons" tab
-    text @33,225.46,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,220.46,182,26 lb="Controls & icons" tab
+    text @33,225.46,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,248.46,182,26 lb="Workspace & viz" tab
     text @33,253.46,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,276.46,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1100,900
     text @33,617.46,102.59,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,640.46,182,26 lb="Shaders" tab
     text @33,645.46,49.61,16 t="Shaders"
-   listitem #nav-beui @21,668.46,182,26 lb="Tactile & beUI" tab
-    text @33,673.46,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,668.46,182,26 lb="Tactile controls" tab
+    text @33,673.46,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,696.46,182,26 lb="Agent Review & GenUI" tab
     text @33,701.46,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,724.46,182,26 lb="Oversight & 60fps" tab
-    text @33,729.46,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,752.46,182,26 lb="Ingot Systems" tab
-    text @33,757.46,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,724.46,182,26 lb="Telemetry & sections" tab
+    text @33,729.46,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,752.46,182,26 lb="Design systems" tab
+    text @33,757.46,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,780.46,182,26 lb="AI Ops & Eval" tab
     text @33,785.46,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,808.46,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1100,900
     text @33,897.46,101.62,16 t="Video and sound"
    listitem #nav-data @21,920.46,182,26 lb="Data" tab
     text @33,925.46,28.21,16 t="Data"
-   listitem #nav-once_core @21,948.46,182,26 lb="Once: Data & Chat" tab
-    text @33,953.46,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,976.46,182,26 lb="Once: Studio & Media" tab
-    text @33,981.46,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,1004.46,182,26 lb="Once: Ops & Alarms" tab
-    text @33,1009.46,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,948.46,182,26 lb="Data & chat" tab
+    text @33,953.46,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,976.46,182,26 lb="Studio & media" tab
+    text @33,981.46,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,1004.46,182,26 lb="Ops & alarms" tab
+    text @33,1009.46,81.24,16 t="Ops & alarms"
   generic @21,654.46,182,0.54
   generic @21,663,182,216
    generic @25,669,174,45
@@ -142,7 +142,7 @@ generic @0,0,1100,900
     generic @232,102,369.78,190
      generic @232,102,369.78,190
       generic @249,119,335.78,47
-       heading @249,119,335.78,18 t="DynamicIsland (Cult UI / 21st.dev)"
+       heading @249,119,335.78,18 t="DynamicIsland (Morphing Spring Pill)"
        text @249,140,335.78,26 t="Morphing 3-state spring pill transitioning between Compact, Activity, and Expanded modes."
       region #kin-island @249,178,335.78,97 lb="Dynamic Island"
        generic #kin-island:pill @261.89,178,310,61
@@ -165,7 +165,7 @@ generic @0,0,1100,900
     generic @617.78,102,462.22,259
      generic @617.78,102,462.22,259
       generic @634.78,119,428.22,47
-       heading @634.78,119,428.22,18 t="AnimatedBeam (Magic UI Pro)"
+       heading @634.78,119,428.22,18 t="AnimatedBeam (GPU Curve Hub)"
        text @634.78,140,428.22,26 t="Curved GPU vector integration beams routing source services through a central hub."
       image #kin-beam @634.78,178,428.22,166 lb="Animated integration beam diagram"
        generic @638.89,183,420,156
@@ -176,7 +176,7 @@ generic @0,0,1100,900
         generic @821.39,257.5,7,7
         generic @961.13,212.7,7,7
         generic @982.68,307.14,7,7
-        generic @666.89,193,36,36 lb="GitHub"
+        generic @666.89,193,36,36 lb="Git Repo"
          image @677.39,203.5,15,15 deco
         generic @666.89,243,36,36 lb="Postgres"
          image @677.39,253.5,15,15 deco
@@ -191,7 +191,7 @@ generic @0,0,1100,900
          text @832.87,263.5,32.03,13 t="WEFT"
    generic @232,377,848,277
     generic @249,394,814,34
-     heading @249,394,814,18 t="AgentFleet (affectUI Multi-Agent Monitor)"
+     heading @249,394,814,18 t="AgentFleet (Multi-Agent Monitor)"
      text @249,415,814,13 t="Live parallel agent status rows with semantic pills, progress tracks, and token counts."
     region #kin-fleet @249,440,814,197 lb="Agent fleet"
      generic @250,441,812,30
@@ -237,7 +237,7 @@ generic @0,0,1100,900
     generic @232,670,435.81,209
      generic @232,670,435.81,209
       generic @249,687,401.81,34
-       heading @249,687,401.81,18 t="CostWaterfall (affectUI)"
+       heading @249,687,401.81,18 t="CostWaterfall (Execution Breakdown)"
        text @249,708,401.81,13 t="Cumulative LLM token & USD cost waterfall."
       image #kin-cost @249,733,401.81,129 lb="Cost waterfall"
        generic @262,746,375.81,13
@@ -279,7 +279,7 @@ generic @0,0,1100,900
     generic @683.81,670,396.19,244
      generic @683.81,670,396.19,244
       generic @700.81,687,362.19,34
-       heading @700.81,687,362.19,18 t="GuardrailFunnel (affectUI)"
+       heading @700.81,687,362.19,18 t="GuardrailFunnel (Policy Gates)"
        text @700.81,708,362.19,13 t="Sequential AI safety & policy evaluation gates."
       region #kin-guard @700.81,733,362.19,164 lb="Guardrail pipeline"
        generic @713.81,746,336.19,138
@@ -306,7 +306,7 @@ generic @0,0,1100,900
           text @973.4,856.5,61.2,13 t="1 blocked"
    generic @232,930,848,198.5
     generic @249,947,814,34
-     heading @249,947,814,18 t="BorderBeamCard (Magic UI / React Bits / Aceternity)"
+     heading @249,947,814,18 t="BorderBeamCard (Spotlight Card)"
      text @249,968,814,13 t="Luminous gradient-rim spotlight cards with spring press response and KPI figures."
     generic @249,993,814,118.5
      generic @249,993,264.67,118.5
@@ -355,10 +355,10 @@ generic @0,0,1100,900
     generic @232,1144.5,416,193
      generic @232,1144.5,416,193
       generic @249,1161.5,382,34
-       heading @249,1161.5,382,18 t="MorphingTabs (Motion Primitives / Animate UI)"
+       heading @249,1161.5,382,18 t="MorphingTabs (Spring Tab Strip)"
        text @249,1182.5,382,13 t="Spring-sliding pill tabs with instant panel switch."
       generic @249,1207.5,382,113
-       tablist #kin-tabs @249,1207.5,243.68,34 lb="Motion primitives tabs"
+       tablist #kin-tabs @249,1207.5,243.68,34 lb="Spring-animated tabs"
         tab #kin-tabs:0 @253,1211.5,82.66,26 lb="Springs" tab
          image @264,1218.5,12,12 deco
          text @281,1218,43.66,13 t="Springs"
@@ -376,7 +376,7 @@ generic @0,0,1100,900
     generic @664,1144.5,416,202
      generic @664,1144.5,416,202
       generic @681,1161.5,382,34
-       heading @681,1161.5,382,18 t="InteractiveGrid (React Bits / Aceternity)"
+       heading @681,1161.5,382,18 t="InteractiveGrid (Tile Matrix)"
        text @681,1182.5,382,13 t="Hover or click any cell to radiate a Manhattan-distance accent ripple."
       region #kin-grid @681,1207.5,382,122 lb="Interactive grid matrix"
        generic @692,1218.5,360,100

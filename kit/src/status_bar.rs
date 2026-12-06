@@ -36,7 +36,7 @@ impl<S: 'static> StatusBarItem<S> {
         self
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

@@ -1,5 +1,5 @@
-//! Visual [`NodeGraph`] pipeline canvas (inspired by Blender Shader Nodes, React Flow & Unreal
-//! Blueprint): renders positioned nodes with colored header bands, input/output port sockets,
+//! Visual [`NodeGraph`] pipeline canvas: renders positioned nodes with colored header bands,
+//! input/output port sockets,
 //! smooth GPU cubic-Bézier wires between ports, and node selection.
 
 use std::rc::Rc;

@@ -1,5 +1,4 @@
-//! AI, Audio & Spatial showcase (inspired by Vercel AI Elements, Ant Design X, assistant-ui,
-//! Ableton/Wavesurfer, Photoshop, Linear Roadmaps & Blender/React Flow): [`ReasoningCard`],
+//! AI, Audio & Spatial showcase: [`ReasoningCard`],
 //! [`ToolCallCard`], [`SourceCitation`], [`PromptGrid`], [`CompareSlider`], [`Waveform`],
 //! [`GanttChart`], and [`NodeGraph`].
 
@@ -117,7 +116,7 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
     // 2. PromptGrid + Waveform
     let prompts_audio_panel = panel(
         "PromptGrid & Audio Waveform",
-        "Ant Design X starter prompt tiles paired with a mirrored audio waveform scrubber.",
+        "Starter prompt tiles paired with a mirrored audio waveform scrubber.",
         col()
             .w_full()
             .gap(t.spacing.s3)
@@ -251,7 +250,7 @@ pub fn ai_spatial(s: &Kit, cx: &Cx) -> El<Kit> {
         .build(cx),
     );
 
-    // 4. NodeGraph (Blender / React Flow pipeline)
+    // 4. NodeGraph (visual pipeline)
     let node_panel = col()
         .w_full()
         .pad(t.spacing.s4)

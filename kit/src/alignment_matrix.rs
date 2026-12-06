@@ -1,5 +1,5 @@
-//! 3×3 spatial [`AlignmentMatrix`] control (inspired by Figma Desktop's Auto Layout alignment
-//! grid): click any of the 9 anchor positions or step with arrow keys.
+//! 3×3 spatial [`AlignmentMatrix`] control: click any of the 9 anchor positions or step with
+//! arrow keys.
 
 use std::rc::Rc;
 
@@ -89,7 +89,7 @@ impl AlignPos {
     }
 }
 
-/// Interactive 3×3 layout alignment grid (Figma Auto Layout inspector style).
+/// Interactive 3×3 layout alignment grid.
 pub struct AlignmentMatrix<S> {
     key: Key,
     label: String,
@@ -158,7 +158,7 @@ impl<S: 'static> AlignmentMatrix<S> {
                 let pos = AlignPos::from_coords(col_i, r);
                 let active = pos == self.value;
                 let glyph = if active {
-                    // Figma-style triple horizontal alignment bars when active
+                    // Triple horizontal alignment bars when active
                     let bar_align = match col_i {
                         0 => Align::Start,
                         1 => Align::Center,

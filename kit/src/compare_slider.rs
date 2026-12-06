@@ -1,5 +1,5 @@
-//! Interactive before/after [`CompareSlider`] (inspired by Photoshop, Figma, and visual diff
-//! tools): drags a vertical split divider across two overlaid surfaces (`before` and `after`) with
+//! Interactive before/after [`CompareSlider`]: drags a vertical split divider across two overlaid
+//! surfaces (`before` and `after`) with
 //! corner labels, circular handle, and Left/Right keyboard stepping.
 
 use std::rc::Rc;

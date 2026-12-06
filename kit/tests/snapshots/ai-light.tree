@@ -2,7 +2,7 @@ generic @0,0,1100,900
  list #sidebar @12,12,200,876 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.54
   generic @21,89.54,182,556.92 sc=0,0,0,477.08
    listitem #nav-actions @21,89.54,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     text @33,262.54,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,285.54,182,26 lb="Blocks and patterns" tab
     text @33,290.54,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,313.54,182,26 lb="Rune & icons" tab
-    text @33,318.54,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,313.54,182,26 lb="Controls & icons" tab
+    text @33,318.54,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,341.54,182,26 lb="Workspace & viz" tab
     text @33,346.54,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,369.54,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1100,900
     text @33,710.54,100.05,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,733.54,182,26 lb="Shaders" tab
     text @33,738.54,49.61,16 t="Shaders"
-   listitem #nav-beui @21,761.54,182,26 lb="Tactile & beUI" tab
-    text @33,766.54,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,761.54,182,26 lb="Tactile controls" tab
+    text @33,766.54,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,789.54,182,26 lb="Agent Review & GenUI" tab
     text @33,794.54,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,817.54,182,26 lb="Oversight & 60fps" tab
-    text @33,822.54,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,845.54,182,26 lb="Ingot Systems" tab
-    text @33,850.54,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,817.54,182,26 lb="Telemetry & sections" tab
+    text @33,822.54,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,845.54,182,26 lb="Design systems" tab
+    text @33,850.54,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,873.54,182,26 lb="AI Ops & Eval" tab
     text @33,878.54,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,901.54,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1100,900
     text @33,990.54,101.62,16 t="Video and sound"
    listitem #nav-data @21,1013.54,182,26 lb="Data" tab
     text @33,1018.54,28.21,16 t="Data"
-   listitem #nav-once_core @21,1041.54,182,26 lb="Once: Data & Chat" tab
-    text @33,1046.54,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,1069.54,182,26 lb="Once: Studio & Media" tab
-    text @33,1074.54,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,1097.54,182,26 lb="Once: Ops & Alarms" tab
-    text @33,1102.54,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,1041.54,182,26 lb="Data & chat" tab
+    text @33,1046.54,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,1069.54,182,26 lb="Studio & media" tab
+    text @33,1074.54,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,1097.54,182,26 lb="Ops & alarms" tab
+    text @33,1102.54,81.24,16 t="Ops & alarms"
   generic @21,654.46,182,0.54
   generic @21,663,182,216
    generic @25,669,174,45
@@ -136,7 +136,7 @@ generic @0,0,1100,900
  generic #page-ai @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="AI & spatial"
-   text @232,54,848,32 t="Agentic ReasoningCard, ToolCallCard & SourceCitation, Ant Design X PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
+   text @232,54,848,32 t="Agentic ReasoningCard, ToolCallCard & SourceCitation, PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
   generic @232,102,848,778 sc=0,0,0,154
    generic @232,102,848,316
     generic @232,102,416,316
@@ -181,80 +181,80 @@ generic @0,0,1100,900
         text @344.88,382.5,6.8,13 t="2"
         text @356.68,382.5,58.65,13 t="Metal Spec"
     generic @664,102,416,316
-     generic @681,119,382,46
+     generic @681,119,382,33
       heading @681,119,382,18 t="PromptGrid & Audio Waveform"
-      text @681,139,382,26 t="Ant Design X starter prompt tiles paired with a mirrored audio waveform scrubber."
-     generic @681,177,382,164
-      group #ai-prompts @681,177,382,80 lb="Starter prompts"
-       button #ai-prompts:audit @681,177,172,80 lb="Audit UI" tab
-        generic @694,190,146,22
-         generic @694,190,22,22
-          image @699,195,12,12 deco
-         text @722,194.5,43.61,13 t="Audit UI"
-        text @694,218,146,26 t="Inspect spacing, borders & contrast"
-       button #ai-prompts:bench @863,177,172,80 lb="Profile GPU" tab
-        generic @876,190,146,22
-         generic @876,190,22,22
-          image @881,195,12,12 deco
-         text @904,194.5,62.71,13 t="Profile GPU"
-        text @876,218,146,26 t="Capture 120 Hz Metal frame trace"
-      generic @681,269,382,72
-       generic @681,269,382,54
-        button #ai-wave:play @681,279,34,34 lb="Play" tab
-         image @691,289,14,14 deco
-        slider #ai-wave @725,269,338,54 lb="Voice memo" tab
-         generic @736,296.5,316,1
-         generic @736,292.58,5.08,6.84
-         generic @743.58,289.54,5.08,12.92
-         generic @751.17,285.36,5.08,21.28
-         generic @758.75,288.02,5.08,15.96
-         generic @766.33,281.18,5.08,29.64
-         generic @773.92,278.52,5.08,34.96
-         generic @781.5,283.65,5.08,24.7
-         generic @789.08,286.88,5.08,18.24
-         generic @796.67,290.3,5.08,11.4
-         generic @804.25,284.22,5.08,23.56
-         generic @811.83,279.66,5.08,32.68
-         generic @819.42,277.38,5.08,37.24
-         generic @827,281.94,5.08,28.12
-         generic @834.58,286.12,5.08,19.76
-         generic @842.17,288.78,5.08,14.44
-         generic @849.75,287.45,5.08,17.1
-         generic @857.33,282.32,5.08,27.36
-         generic @864.92,279.28,5.08,33.44
-         generic @872.5,283.84,5.08,24.32
-         generic @880.08,288.4,5.08,15.2
-         generic @887.67,291.25,5.08,9.5
-         generic @895.25,286.5,5.08,19
-         generic @902.83,280.42,5.08,31.16
-         generic @910.42,277.95,5.08,36.1
-         generic @918,281.56,5.08,28.88
-         generic @925.58,284.6,5.08,22.8
-         generic @933.17,287.64,5.08,16.72
-         generic @940.75,283.08,5.08,25.84
-         generic @948.33,278.9,5.08,34.2
-         generic @955.92,281.18,5.08,29.64
-         generic @963.5,285.74,5.08,20.52
-         generic @971.08,289.16,5.08,13.68
-         generic @978.67,286.88,5.08,18.24
-         generic @986.25,282.7,5.08,26.6
-         generic @993.83,280.04,5.08,31.92
-         generic @1001.42,284.22,5.08,23.56
-         generic @1009,288.02,5.08,15.96
-         generic @1016.58,289.92,5.08,12.16
-         generic @1024.17,285.55,5.08,20.9
-         generic @1031.75,288.4,5.08,15.2
-         generic @1039.33,291.06,5.08,9.88
-         generic @1046.92,292.96,5.08,6.08
-         generic @736,274,316,44
-          generic #ai-wave:ph-pre @736,274,131.88,44
-          generic #ai-wave:ph @867.88,274,2,44
-           generic @865.88,274,6,4
-           generic @868.13,278,1.5,40
-          generic #ai-wave:ph-post @869.88,274,182.12,44
-       generic @681,328,382,13
-        text @681,328,286.8,13 t="01:00"
-        text @967.8,328,95.2,13 t="-01:22 / 02:22"
+      text @681,139,382,13 t="Starter prompt tiles paired with a mirrored audio waveform scrubber."
+     generic @681,164,382,164
+      group #ai-prompts @681,164,382,80 lb="Starter prompts"
+       button #ai-prompts:audit @681,164,172,80 lb="Audit UI" tab
+        generic @694,177,146,22
+         generic @694,177,22,22
+          image @699,182,12,12 deco
+         text @722,181.5,43.61,13 t="Audit UI"
+        text @694,205,146,26 t="Inspect spacing, borders & contrast"
+       button #ai-prompts:bench @863,164,172,80 lb="Profile GPU" tab
+        generic @876,177,146,22
+         generic @876,177,22,22
+          image @881,182,12,12 deco
+         text @904,181.5,62.71,13 t="Profile GPU"
+        text @876,205,146,26 t="Capture 120 Hz Metal frame trace"
+      generic @681,256,382,72
+       generic @681,256,382,54
+        button #ai-wave:play @681,266,34,34 lb="Play" tab
+         image @691,276,14,14 deco
+        slider #ai-wave @725,256,338,54 lb="Voice memo" tab
+         generic @736,283.5,316,1
+         generic @736,279.58,5.08,6.84
+         generic @743.58,276.54,5.08,12.92
+         generic @751.17,272.36,5.08,21.28
+         generic @758.75,275.02,5.08,15.96
+         generic @766.33,268.18,5.08,29.64
+         generic @773.92,265.52,5.08,34.96
+         generic @781.5,270.65,5.08,24.7
+         generic @789.08,273.88,5.08,18.24
+         generic @796.67,277.3,5.08,11.4
+         generic @804.25,271.22,5.08,23.56
+         generic @811.83,266.66,5.08,32.68
+         generic @819.42,264.38,5.08,37.24
+         generic @827,268.94,5.08,28.12
+         generic @834.58,273.12,5.08,19.76
+         generic @842.17,275.78,5.08,14.44
+         generic @849.75,274.45,5.08,17.1
+         generic @857.33,269.32,5.08,27.36
+         generic @864.92,266.28,5.08,33.44
+         generic @872.5,270.84,5.08,24.32
+         generic @880.08,275.4,5.08,15.2
+         generic @887.67,278.25,5.08,9.5
+         generic @895.25,273.5,5.08,19
+         generic @902.83,267.42,5.08,31.16
+         generic @910.42,264.95,5.08,36.1
+         generic @918,268.56,5.08,28.88
+         generic @925.58,271.6,5.08,22.8
+         generic @933.17,274.64,5.08,16.72
+         generic @940.75,270.08,5.08,25.84
+         generic @948.33,265.9,5.08,34.2
+         generic @955.92,268.18,5.08,29.64
+         generic @963.5,272.74,5.08,20.52
+         generic @971.08,276.16,5.08,13.68
+         generic @978.67,273.88,5.08,18.24
+         generic @986.25,269.7,5.08,26.6
+         generic @993.83,267.04,5.08,31.92
+         generic @1001.42,271.22,5.08,23.56
+         generic @1009,275.02,5.08,15.96
+         generic @1016.58,276.92,5.08,12.16
+         generic @1024.17,272.55,5.08,20.9
+         generic @1031.75,275.4,5.08,15.2
+         generic @1039.33,278.06,5.08,9.88
+         generic @1046.92,279.96,5.08,6.08
+         generic @736,261,316,44
+          generic #ai-wave:ph-pre @736,261,131.88,44
+          generic #ai-wave:ph @867.88,261,2,44
+           generic @865.88,261,6,4
+           generic @868.13,265,1.5,40
+          generic #ai-wave:ph-post @869.88,261,182.12,44
+       generic @681,315,382,13
+        text @681,315,286.8,13 t="01:00"
+        text @967.8,315,95.2,13 t="-01:22 / 02:22"
    generic @232,434,848,259
     generic @232,434,416,259
      generic @249,451,382,46

@@ -10,7 +10,7 @@ use weft_kit::{
 use super::readout;
 use crate::Kit;
 
-/// Builds the AI Ops & Eval gallery page with single-layer Hallmark section framing.
+/// Builds the AI Ops & Eval gallery page with single-layer section framing.
 pub fn ai_ops(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
@@ -39,7 +39,7 @@ pub fn ai_ops(s: &Kit, cx: &Cx) -> El<Kit> {
         "Stacked LLM context-window budget meter with per-category allocation and removable context files.",
         ContextMeter::new(
             "ao-ctx",
-            "Claude 4.5 Sonnet",
+            "Atlas 4.5 Pro",
             128_000,
             [
                 ContextSegment::new("System", 12_400, Tone::Accent),

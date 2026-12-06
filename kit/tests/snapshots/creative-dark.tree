@@ -2,7 +2,7 @@ generic @0,0,1100,900
  list #sidebar @12,12,200,876 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.54
   generic @21,89.54,182,556.92 sc=0,0,0,477.08
    listitem #nav-actions @21,89.54,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     text @33,262.54,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,285.54,182,26 lb="Blocks and patterns" tab
     text @33,290.54,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,313.54,182,26 lb="Rune & icons" tab
-    text @33,318.54,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,313.54,182,26 lb="Controls & icons" tab
+    text @33,318.54,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,341.54,182,26 lb="Workspace & viz" tab
     text @33,346.54,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,369.54,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1100,900
     text @33,710.54,100.05,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,733.54,182,26 lb="Shaders" tab
     text @33,738.54,49.61,16 t="Shaders"
-   listitem #nav-beui @21,761.54,182,26 lb="Tactile & beUI" tab
-    text @33,766.54,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,761.54,182,26 lb="Tactile controls" tab
+    text @33,766.54,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,789.54,182,26 lb="Agent Review & GenUI" tab
     text @33,794.54,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,817.54,182,26 lb="Oversight & 60fps" tab
-    text @33,822.54,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,845.54,182,26 lb="Ingot Systems" tab
-    text @33,850.54,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,817.54,182,26 lb="Telemetry & sections" tab
+    text @33,822.54,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,845.54,182,26 lb="Design systems" tab
+    text @33,850.54,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,873.54,182,26 lb="AI Ops & Eval" tab
     text @33,878.54,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,901.54,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1100,900
     text @33,990.54,101.62,16 t="Video and sound"
    listitem #nav-data @21,1013.54,182,26 lb="Data" tab
     text @33,1018.54,28.21,16 t="Data"
-   listitem #nav-once_core @21,1041.54,182,26 lb="Once: Data & Chat" tab
-    text @33,1046.54,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,1069.54,182,26 lb="Once: Studio & Media" tab
-    text @33,1074.54,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,1097.54,182,26 lb="Once: Ops & Alarms" tab
-    text @33,1102.54,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,1041.54,182,26 lb="Data & chat" tab
+    text @33,1046.54,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,1069.54,182,26 lb="Studio & media" tab
+    text @33,1074.54,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,1097.54,182,26 lb="Ops & alarms" tab
+    text @33,1102.54,81.24,16 t="Ops & alarms"
   generic @21,654.46,182,0.54
   generic @21,663,182,216
    generic @25,669,174,45
@@ -134,92 +134,92 @@ generic @0,0,1100,900
      radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
       text @151.56,852.5,34.21,13 t="Round"
  generic #page-creative @224,12,864,876
-  generic @232,20,848,66
+  generic @232,20,848,50
    heading @232,20,848,30 t="Creative studio"
-   text @232,54,848,32 t="Blender/After Effects cubic-Bézier CurveEditor, multi-stop GradientEditor color ramp, DiceUI directional AngleSlider, and ReUI freehand vector SignaturePad."
-  generic @232,102,848,778 sc=0,0,0,0 end
-   generic @232,102,848,329
-    generic @232,102,416,329
-     generic @249,119,382,46
-      heading @249,119,382,18 t="CurveEditor (Cubic-Bézier)"
-      text @249,139,382,26 t="Drag handles on the 2D easing graph or pick a motion preset (Blender / After Effects)."
-     group #cre-curve @249,177,382,237 lb="Easing curve editor"
-      generic #cre-curve:canvas @249,177,340,184
-       image @250,178,340,184 deco trim_end=1 trim_start=0
-       image @250,178,340,184 deco trim_end=1 trim_start=0
-       image @250,178,340,184 deco trim_end=1 trim_start=0
-       image @250,178,340,184 deco trim_end=1 trim_start=0
-       generic @270,332,8,8
-       generic @562,200,8,8
-       generic @366.78,157.9,13,13
-       generic @454.38,197.5,13,13
-      text @249,369,382,13 t="cubic-bezier(0.34, 1.30, 0.64, 1.00)"
-      generic @249,390,382,24
-       button #cre-curve:pre:0 @249,390,43.47,24 lb="Ease" tab
-        text @258,395.5,25.47,13 t="Ease"
-       button #cre-curve:pre:1 @298.47,390,66.37,24 lb="Ease-out" tab
-        text @307.47,395.5,48.37,13 t="Ease-out"
-       button #cre-curve:pre:2 @370.85,390,53.14,24 lb="Spring" tab
-        text @379.85,395.5,35.14,13 t="Spring"
-       button #cre-curve:pre:3 @429.99,390,51.25,24 lb="Linear" tab
-        text @438.99,395.5,33.25,13 t="Linear"
-    generic @664,102,416,329
-     generic @681,119,382,46
-      heading @681,119,382,18 t="GradientEditor (Color Ramp)"
-      text @681,139,382,26 t="Blender-style multi-stop Color Ramp with movable stop pins and palette presets."
-     group #cre-grad @681,177,356,105 lb="Gradient editor"
-      generic @681,177,356,28
-      generic @681,211,356,22
-       button #cre-grad:stop:0 @681,214,14,16 lb="Stop 1 at 0%" tab
-       button #cre-grad:stop:1 @852,214,14,16 lb="Stop 2 at 50%" tab
-       button #cre-grad:stop:2 @1023,214,14,16 lb="Stop 3 at 100%" tab
-      generic @681,239,356,13
-       text @681,239,316.97,13 t="Stop 2 · 50%"
-       text @997.97,239,39.03,13 t="3 stops"
-      generic @681,258,356,24
-       button #cre-grad:pre:0 @681,258,52.36,24 lb="Ocean" tab
-        text @690,263.5,34.36,13 t="Ocean"
-       button #cre-grad:pre:1 @739.36,258,55.27,24 lb="Sunset" tab
-        text @748.36,263.5,37.27,13 t="Sunset"
-       button #cre-grad:pre:2 @800.62,258,40.43,24 lb="Noir" tab
-        text @809.62,263.5,22.43,13 t="Noir"
-   generic @232,447,848,278
-    generic @232,447,416,278
-     generic @249,464,382,46
-      heading @249,464,382,18 t="SignaturePad (Freehand Vector Ink)"
-      text @249,484,382,26 t="Sketch smooth multi-stroke GPU vector paths with undo and clear controls."
-     group #cre-sig @249,522,382,186 lb="Author signature"
-      generic #cre-sig:canvas @249,522,356,152
-       generic @266,645,322,1
-       text @266,651,79.35,13 t="Sign above line"
-       image @250,523,356,152 deco trim_end=1 trim_start=0
-      generic @249,682,356,26
-       text @249,688.5,218.44,13 t="1 stroke"
-       button #cre-sig:undo @473.44,682,63.04,26 lb="Undo stroke" tab
-        image @482.44,689,12,12 deco
-        text @499.44,688.5,28.04,13 t="Undo"
-       button #cre-sig:clear @542.48,682,62.52,26 lb="Clear signature" tab
-        image @551.48,689,12,12 deco
-        text @568.48,688.5,27.52,13 t="Clear"
-    generic @664,447,416,278
-     generic @681,464,382,46
-      heading @681,464,382,18 t="AngleSlider (Directional Dial)"
-      text @681,484,382,26 t="Circular 0° to 359° compass dial with pointer drag and Shift 15° snapping."
-     generic @681,522,382,111
-      generic @681,522,382,111
-       generic @681,522,102,111
-        slider #cre-angle @686,522,92,92 lb="Gradient" foc tab
-         image @687,523,92,92 deco trim_end=1 trim_start=0
-         image @687,523,92,92 deco trim_end=1 trim_start=0
-         generic @730,566,6,6
-         generic @697.82,583,8,8
-        text @681,620,102,13 t="Gradient · 150°"
-       generic @807,522,108.8,111
-        slider #cre-light @815.4,522,92,92 lb="Key light" tab
-         image @816.4,523,92,92 deco trim_end=1 trim_start=0
-         image @816.4,523,92,92 deco trim_end=1 trim_start=0
-         generic @859.4,566,6,6
-         generic @883.85,539.54,8,8
-        text @807,620,108.8,13 t="Key light · 315°"
-   text #cre-note @232,741,848,16 t="Signature: 1 stroke"
+   text @232,54,848,16 t="Cubic-Bézier CurveEditor, multi-stop GradientEditor color ramp, directional AngleSlider, and freehand vector SignaturePad."
+  generic @232,86,848,794 sc=0,0,0,0 end
+   generic @232,86,848,316
+    generic @232,86,416,316
+     generic @249,103,382,33
+      heading @249,103,382,18 t="CurveEditor (Cubic-Bézier)"
+      text @249,123,382,13 t="Drag handles on the 2D easing graph or pick a motion preset."
+     group #cre-curve @249,148,382,237 lb="Easing curve editor"
+      generic #cre-curve:canvas @249,148,340,184
+       image @250,149,340,184 deco trim_end=1 trim_start=0
+       image @250,149,340,184 deco trim_end=1 trim_start=0
+       image @250,149,340,184 deco trim_end=1 trim_start=0
+       image @250,149,340,184 deco trim_end=1 trim_start=0
+       generic @270,303,8,8
+       generic @562,171,8,8
+       generic @366.78,128.9,13,13
+       generic @454.38,168.5,13,13
+      text @249,340,382,13 t="cubic-bezier(0.34, 1.30, 0.64, 1.00)"
+      generic @249,361,382,24
+       button #cre-curve:pre:0 @249,361,43.47,24 lb="Ease" tab
+        text @258,366.5,25.47,13 t="Ease"
+       button #cre-curve:pre:1 @298.47,361,66.37,24 lb="Ease-out" tab
+        text @307.47,366.5,48.37,13 t="Ease-out"
+       button #cre-curve:pre:2 @370.85,361,53.14,24 lb="Spring" tab
+        text @379.85,366.5,35.14,13 t="Spring"
+       button #cre-curve:pre:3 @429.99,361,51.25,24 lb="Linear" tab
+        text @438.99,366.5,33.25,13 t="Linear"
+    generic @664,86,416,316
+     generic @681,103,382,33
+      heading @681,103,382,18 t="GradientEditor (Color Ramp)"
+      text @681,123,382,13 t="Multi-stop Color Ramp with movable stop pins and palette presets."
+     group #cre-grad @681,148,356,105 lb="Gradient editor"
+      generic @681,148,356,28
+      generic @681,182,356,22
+       button #cre-grad:stop:0 @681,185,14,16 lb="Stop 1 at 0%" tab
+       button #cre-grad:stop:1 @852,185,14,16 lb="Stop 2 at 50%" tab
+       button #cre-grad:stop:2 @1023,185,14,16 lb="Stop 3 at 100%" tab
+      generic @681,210,356,13
+       text @681,210,316.97,13 t="Stop 2 · 50%"
+       text @997.97,210,39.03,13 t="3 stops"
+      generic @681,229,356,24
+       button #cre-grad:pre:0 @681,229,52.36,24 lb="Ocean" tab
+        text @690,234.5,34.36,13 t="Ocean"
+       button #cre-grad:pre:1 @739.36,229,55.27,24 lb="Sunset" tab
+        text @748.36,234.5,37.27,13 t="Sunset"
+       button #cre-grad:pre:2 @800.62,229,40.43,24 lb="Noir" tab
+        text @809.62,234.5,22.43,13 t="Noir"
+   generic @232,418,848,278
+    generic @232,418,416,278
+     generic @249,435,382,46
+      heading @249,435,382,18 t="SignaturePad (Freehand Vector Ink)"
+      text @249,455,382,26 t="Sketch smooth multi-stroke GPU vector paths with undo and clear controls."
+     group #cre-sig @249,493,382,186 lb="Author signature"
+      generic #cre-sig:canvas @249,493,356,152
+       generic @266,616,322,1
+       text @266,622,79.35,13 t="Sign above line"
+       image @250,494,356,152 deco trim_end=1 trim_start=0
+      generic @249,653,356,26
+       text @249,659.5,218.44,13 t="1 stroke"
+       button #cre-sig:undo @473.44,653,63.04,26 lb="Undo stroke" tab
+        image @482.44,660,12,12 deco
+        text @499.44,659.5,28.04,13 t="Undo"
+       button #cre-sig:clear @542.48,653,62.52,26 lb="Clear signature" tab
+        image @551.48,660,12,12 deco
+        text @568.48,659.5,27.52,13 t="Clear"
+    generic @664,418,416,278
+     generic @681,435,382,46
+      heading @681,435,382,18 t="AngleSlider (Directional Dial)"
+      text @681,455,382,26 t="Circular 0° to 359° compass dial with pointer drag and Shift 15° snapping."
+     generic @681,493,382,111
+      generic @681,493,382,111
+       generic @681,493,102,111
+        slider #cre-angle @686,493,92,92 lb="Gradient" foc tab
+         image @687,494,92,92 deco trim_end=1 trim_start=0
+         image @687,494,92,92 deco trim_end=1 trim_start=0
+         generic @730,537,6,6
+         generic @697.82,554,8,8
+        text @681,591,102,13 t="Gradient · 150°"
+       generic @807,493,108.8,111
+        slider #cre-light @815.4,493,92,92 lb="Key light" tab
+         image @816.4,494,92,92 deco trim_end=1 trim_start=0
+         image @816.4,494,92,92 deco trim_end=1 trim_start=0
+         generic @859.4,537,6,6
+         generic @883.85,510.54,8,8
+        text @807,591,108.8,13 t="Key light · 315°"
+   text #cre-note @232,712,848,16 t="Signature: 1 stroke"
  group #toasts @1084,884,0,0 lb="Notifications"

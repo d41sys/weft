@@ -1,5 +1,5 @@
 //! Telemetry visualizations: semicircular GPU vector [`Gauge`] (with radial scale ticks,
-//! endpoint indicator cap & min/max labels) and interactive [`Sparkline`] (using ezcross
+//! endpoint indicator cap & min/max labels) and interactive [`Sparkline`] (using smooth
 //! quadratic-Bézier smooth rounded-corner curves, hover crosshair & hollow ring marker).
 
 use std::rc::Rc;
@@ -242,7 +242,7 @@ impl Gauge {
 }
 
 /// Interactive inline GPU vector sparkline for tables, KPI cards, and telemetry rows,
-/// using ezcross quadratic-Bézier rounded corners (zero overshoot), optional smooth-step mode,
+/// using quadratic-Bézier rounded corners (zero overshoot), optional smooth-step mode,
 /// hover vertical crosshair, hollow ring marker, and live value readout.
 pub struct Sparkline<S = ()> {
     key: Key,
@@ -295,7 +295,7 @@ impl<S: 'static> Sparkline<S> {
         self
     }
 
-    /// Enables ezcross smooth-step plateaus with rounded transitions (default `false`).
+    /// Enables smooth-step plateaus with rounded transitions (default `false`).
     pub fn stepped(mut self, on: bool) -> Self {
         self.stepped = on;
         self
@@ -418,7 +418,7 @@ impl<S: 'static> Sparkline<S> {
                     .top(0.0),
             );
 
-            // Ezcross hover crosshair + hollow ring marker (or subtle end-point ring when idle)
+            // Hover crosshair + hollow ring marker (or subtle end-point ring when idle)
             if let Some(idx) = active_idx {
                 let pt = raw_pts[idx];
                 canvas = canvas

@@ -1,0 +1,36 @@
+# Design systems page: DesignSystemGallery, TokenParityTable, BudgetAllocationBar,
+# TransactionLedger, and McpCatalogCard.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/tokens_suite.weft
+
+press nav-tokens_suite
+settle
+snapshot tokens_suite-light
+
+# Switch system, toggle token parity, highlight budget, filter ledger, run MCP QA
+press in-sys-sys-2
+settle
+expect in-note text = "Selected system: Console"
+
+press in-parity-tok-radius.control
+settle
+expect in-note text = "radius.control: Synced"
+
+press in-budget:cat:1
+settle
+expect in-note text = "Highlighted budget category #1"
+
+press in-ledger-st-1
+settle
+expect in-note text = "Ledger filter: Settled"
+
+press in-mcp-verify
+settle
+expect in-note text = "MCP visual QA check verified"
+
+# Dark mode snapshot
+dark on
+settle
+snapshot tokens_suite-dark
+dark off
+settle

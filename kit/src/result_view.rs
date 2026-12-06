@@ -1,4 +1,4 @@
-//! Structured outcome / completion panel [`ResultView`] (inspired by Ant Design 5 `Result`):
+//! Structured outcome / completion panel [`ResultView`]:
 //! centered tonal icon medallion, headline, explanation, optional details box, and action buttons.
 
 use weft::{Align, Builtin, Cx, El, Justify, Key, Role, col, el, icon, row, text};

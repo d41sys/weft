@@ -1332,7 +1332,7 @@ pub struct ScrubberTrack {
     pub id: String,
     /// Track display label shown in the left gutter.
     pub label: String,
-    /// Optional Solar Linear icon rendered beside the track label.
+    /// Optional vector icon rendered beside the track label.
     pub icon: Option<Builtin>,
     /// Whether this track is muted / dimmed.
     pub muted: bool,
@@ -1356,7 +1356,7 @@ impl ScrubberTrack {
         }
     }
 
-    /// Sets a leading Solar Linear icon for the track header.
+    /// Sets a leading vector icon for the track header.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self
@@ -1914,7 +1914,7 @@ pub struct PhotoViewerItem {
     pub meta: Option<String>,
     /// Semantic tone styling the vector artwork frame.
     pub tone: Tone,
-    /// Optional Solar Linear icon centered on the vector artwork frame.
+    /// Optional vector icon centered on the vector artwork frame.
     pub icon: Option<Builtin>,
 }
 
@@ -2934,7 +2934,7 @@ pub struct OgData {
     pub meta: Option<String>,
     /// Semantic tone tinting the default vector cover banner and favicon badge.
     pub tone: Tone,
-    /// Optional Solar Linear favicon glyph (default [`Builtin::Globe`]).
+    /// Optional vector favicon glyph (default [`Builtin::Globe`]).
     pub icon: Builtin,
 }
 
@@ -2974,7 +2974,7 @@ impl OgData {
         self
     }
 
-    /// Sets the Solar Linear icon rendered inside the domain favicon badge.
+    /// Sets the vector icon rendered inside the domain favicon badge.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = glyph;
         self
@@ -3221,7 +3221,7 @@ impl MediaKind {
         }
     }
 
-    /// Solar Linear icon representing this media category.
+    /// Vector icon representing this media category.
     pub fn icon(self) -> Builtin {
         match self {
             MediaKind::Image => Builtin::Camera,

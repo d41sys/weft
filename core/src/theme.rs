@@ -286,7 +286,7 @@ pub struct Motion {
     pub spring_bouncy: SpringSpec,
 }
 
-/// Corner-radius preset (concentric inner/outer pairings inspired by Penta / Rune).
+/// Corner-radius preset with concentric inner/outer pairings.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CornerStyle {
     /// Crisp minimal radii (`2 / 4 / 4 px`) for dense pro workspaces.
@@ -710,7 +710,7 @@ fn on_fill(fill: Color) -> Color {
 }
 
 /// The hover colour of an accent: nudged for crisp hover feedback while preserving
-/// at least 4.5:1 text contrast (matching shadcn's `bg-primary/90` on monochrome accents).
+/// at least 4.5:1 text contrast on monochrome accents.
 fn hover_of(accent: Color, on_accent: Color) -> Color {
     let lum = accent.luminance();
     let toward = if lum < 0.03 {
@@ -816,7 +816,7 @@ impl Theme {
         }
     }
 
-    /// Returns the default dark theme (shadcn/ui v4 Zinc/Neutral tokens).
+    /// Returns the default dark theme (Zinc/Neutral tokens).
     pub fn dark() -> Theme {
         let hex = Color::hex;
         let accent = hex(0xFAFAFA);

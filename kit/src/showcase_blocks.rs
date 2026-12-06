@@ -1,7 +1,4 @@
-//! Curated editorial, conversion, directory, and studio showcase blocks synthesized from
-//! `cta.gallery`, `landdding.com`, `modulify.ai`, `wedoflow.com`, `designbookmark.com`,
-//! `wonderlist.design`, `theinternetdesigns.com`, `neaticons.com`, `slidshift.com`,
-//! `shotreel.app`, `motionin.design`, `scrolltide.co`, and `godly.website`:
+//! Curated editorial, conversion, directory, and studio showcase blocks:
 //! [`CtaBanner`], [`LogoCloud`], [`TestimonialGrid`],
 //! [`ResourceDirectory`], [`SplitShowcase`], [`SlideDeckPreview`], and [`FooterBlock`].
 
@@ -21,7 +18,7 @@ use crate::persona::derive_initials;
 use crate::status_dot::{StatusDot, StatusState};
 
 // ---------------------------------------------------------------------------
-// 1. CtaBanner (cta.gallery — Split & Centered Conversion Blocks)
+// 1. CtaBanner (Split & Centered Conversion Blocks)
 // ---------------------------------------------------------------------------
 
 /// Layout variant for [`CtaBanner`].
@@ -34,7 +31,7 @@ pub enum CtaLayout {
     Centered,
 }
 
-/// High-converting Call-to-Action section (`cta.gallery` / `landdding.com` / `modulify.ai`)
+/// High-converting Call-to-Action section
 /// supporting split or centered layouts, trust checkmarks, optional email waitlist input,
 /// and primary/secondary CTAs.
 pub struct CtaBanner<S> {
@@ -296,10 +293,10 @@ impl<S: 'static> CtaBanner<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 2. LogoCloud (landdding.com / godly.website Social Proof Brand Strip)
+// 2. LogoCloud (Social Proof Brand Strip)
 // ---------------------------------------------------------------------------
 
-/// Partner / customer social-proof logo strip (`landdding.com` / `godly.website` / `cta.gallery`).
+/// Partner / customer social-proof logo strip.
 pub struct LogoCloud {
     key: Key,
     caption: String,
@@ -369,7 +366,7 @@ impl LogoCloud {
 }
 
 // ---------------------------------------------------------------------------
-// 3. TestimonialGrid (wonderlist.design / modulify.ai Social Proof Cards)
+// 3. TestimonialGrid (Social Proof Cards)
 // ---------------------------------------------------------------------------
 
 /// One quote card inside a [`TestimonialGrid`].
@@ -406,7 +403,7 @@ impl Testimonial {
     }
 }
 
-/// Multi-column customer testimonials section (`wonderlist.design` / `landdding.com`) with
+/// Multi-column customer testimonials section with
 /// star ratings, quote cards, initials avatars, and aggregate rating summary.
 pub struct TestimonialGrid {
     key: Key,
@@ -530,7 +527,7 @@ impl TestimonialGrid {
 }
 
 // ---------------------------------------------------------------------------
-// 4. ResourceDirectory (designbookmark.com / wonderlist.design / neaticons.com)
+// 4. ResourceDirectory (Curated Resource Grid)
 // ---------------------------------------------------------------------------
 
 /// One curated entry inside a [`ResourceDirectory`].
@@ -538,13 +535,13 @@ impl TestimonialGrid {
 pub struct DirectoryItem {
     /// Unique identifier.
     pub id: String,
-    /// Resource title (e.g. `"Solar Linear 1.5px"`).
+    /// Resource title (e.g. `"Vector Icons 1.5px"`).
     pub title: String,
     /// Category tag used for filtering (e.g. `"Icons"`, `"Motion"`, `"Templates"`).
     pub category: String,
     /// Short one-line summary.
     pub summary: String,
-    /// Leading Solar icon.
+    /// Leading vector icon.
     pub glyph: Builtin,
     /// Accent tone for the visual preview header.
     pub tone: Tone,
@@ -592,8 +589,7 @@ pub fn filter_directory<'a>(items: &'a [DirectoryItem], category: &str) -> Vec<&
     }
 }
 
-/// Curated bookmark & template directory grid (`designbookmark.com/m`, `wonderlist.design`,
-/// `theinternetdesigns.com`, `neaticons.com`) with category filter chips, live count badge,
+/// Curated bookmark & template directory grid with category filter chips, live count badge,
 /// and interactive bookmark toggles.
 pub struct ResourceDirectory<S> {
     key: Key,
@@ -799,7 +795,7 @@ impl<S: 'static> ResourceDirectory<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 6. SplitShowcase (wonderlist.design / godly.website Interactive Feature Tour)
+// 6. SplitShowcase (Interactive Feature Tour)
 // ---------------------------------------------------------------------------
 
 /// One interactive step in a [`SplitShowcase`].
@@ -836,8 +832,7 @@ impl ShowcaseStep {
     }
 }
 
-/// Interactive split-screen feature tour (`wonderlist.design` / `landdding.com` / `godly.website`
-/// / `shotreel.app`): selectable feature steps on the left drive a framed desktop device preview
+/// Interactive split-screen feature tour: selectable feature steps on the left drive a framed desktop device preview
 /// on the right.
 pub struct SplitShowcase<S> {
     key: Key,
@@ -1105,7 +1100,7 @@ impl<S: 'static> SplitShowcase<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 7. SlideDeckPreview (slidshift.com / shotreel.app Studio Slide Deck)
+// 7. SlideDeckPreview (Studio Slide Deck)
 // ---------------------------------------------------------------------------
 
 /// One slide inside a [`SlideDeckPreview`].
@@ -1130,7 +1125,7 @@ impl DeckSlide {
     }
 }
 
-/// Interactive slide deck & storyboard studio (`slidshift.com` / `shotreel.app`) with
+/// Interactive slide deck & storyboard studio with
 /// thumbnail selector rail, 16:9 presentation stage, and previous/next controls.
 pub struct SlideDeckPreview<S> {
     key: Key,
@@ -1329,7 +1324,7 @@ impl<S: 'static> SlideDeckPreview<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 8. FooterBlock (modulify.ai / wedoflow.com Multi-Column Product Footer)
+// 8. FooterBlock (Multi-Column Product Footer)
 // ---------------------------------------------------------------------------
 
 /// One link group column inside a [`FooterBlock`].
@@ -1354,7 +1349,7 @@ impl FooterColumn {
     }
 }
 
-/// Complete multi-column product footer (`modulify.ai` / `wedoflow.com` / `landdding.com`)
+/// Complete multi-column product footer
 /// with brand column, structured link groups, copyright notice, and live [`StatusDot`].
 pub struct FooterBlock<S> {
     key: Key,
@@ -1476,7 +1471,7 @@ mod tests {
         let items = vec![
             DirectoryItem::new(
                 "1",
-                "NeatIcons",
+                "Vector Icons",
                 "Icons",
                 "Vector pack",
                 Builtin::Blocks,
@@ -1484,7 +1479,7 @@ mod tests {
             ),
             DirectoryItem::new(
                 "2",
-                "Motionin",
+                "Spring Kit",
                 "Motion",
                 "Spring physics",
                 Builtin::Zap,

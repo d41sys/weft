@@ -1,5 +1,4 @@
-//! Systems & Studio showcase (inspired by Tremor, Figma Desktop, Microsoft Fluent UI, Palantir
-//! Blueprint, GitHub Primer, Adobe React Spectrum & PrimeReact): [`Tracker`], [`DeltaBar`],
+//! Systems & Studio showcase: [`Tracker`], [`DeltaBar`],
 //! [`CategoryBar`], [`AlignmentMatrix`], [`ColorWheel`], [`Persona`], [`Badge::workflow`],
 //! [`HotkeySheet`], [`TeachingBubble`], and [`Terminal`].
 
@@ -16,7 +15,7 @@ use crate::Kit;
 const TOUR_STEPS: [(&str, &str); 3] = [
     (
         "Spatial layout controls",
-        "Click any cell in the 9-dot Figma matrix or use arrow keys to snap anchor alignment.",
+        "Click any cell in the 9-dot alignment matrix or use arrow keys to snap anchor alignment.",
     ),
     (
         "Interactive console",
@@ -61,7 +60,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(body)
     };
 
-    // 1. Telemetry: Tracker, DeltaBar & CategoryBar (Tremor + macOS Storage)
+    // 1. Telemetry: Tracker, DeltaBar & CategoryBar
     let uptime_slices: Vec<TrackerSlice> = (0..30)
         .map(|d| {
             let tone = match d {
@@ -115,10 +114,10 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
     );
 
-    // 2. Spatial & Color Studio: AlignmentMatrix (Figma) + ColorWheel (React Spectrum)
+    // 2. Spatial & Color Studio: AlignmentMatrix + ColorWheel
     let studio_panel = panel(
         "ColorWheel & AlignmentMatrix",
-        "Adobe Spectrum circular GPU hue wheel and Figma 9-dot spatial alignment matrix.",
+        "Circular GPU hue wheel and 9-dot spatial alignment matrix.",
         col().w_full().gap(t.spacing.s3).child(
             row()
                 .w_full()
@@ -157,10 +156,10 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 3. Persona (Fluent UI) + Workflow Badges (GitHub Primer)
+    // 3. Persona + Workflow Badges
     let identity_panel = panel(
         "Persona & StateLabel",
-        "Fluent UI presence-ring identity rows paired with GitHub Primer workflow state pills.",
+        "Presence-ring identity rows paired with semantic workflow state pills.",
         col()
             .w_full()
             .gap(t.spacing.s3)
@@ -217,7 +216,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
     );
 
-    // 4. TeachingBubble (Fluent UI / AntD Tour)
+    // 4. TeachingBubble
     let (tour_title, tour_body) = TOUR_STEPS[s.sys_tour_step.min(TOUR_STEPS.len() - 1)];
     let tour_panel = panel(
         "TeachingBubble (Guided Tour)",
@@ -246,10 +245,10 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 5. HotkeySheet (Palantir Blueprint)
+    // 5. HotkeySheet
     let hotkey_panel = panel(
         "HotkeySheet",
-        "Searchable categorized keyboard-shortcut reference sheet (Blueprint / Linear).",
+        "Searchable categorized keyboard-shortcut reference sheet.",
         HotkeySheet::new(
             "sys-hotkeys",
             &s.sys_hotkey_query,
@@ -276,7 +275,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
         .build(cx),
     );
 
-    // 6. Terminal (PrimeReact / Warp)
+    // 6. Terminal
     let terminal_panel = panel(
         "Terminal (Interactive Console)",
         "Command console with tonal output, Enter submission, and ↑ / ↓ command history.",

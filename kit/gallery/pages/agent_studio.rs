@@ -1,15 +1,14 @@
-//! Agent Review & GenUI gallery page: PlanAnnotator (plannotator.ai), OpenUiRenderer
-//! (openui.com), CoworkerQueue (github.com/andrewyng/openworker), and PrototypePinStage
-//! (plannotator / recent.design).
+//! Agent Review & GenUI gallery page: PlanAnnotator, GenUiRenderer,
+//! CoworkerQueue, and PrototypePinStage.
 
 use weft::{Align, Cx, El, Role, col, row, text};
-use weft_kit::{CoworkerQueue, OpenUiRenderer, PlanAnnotator, PrototypePinStage, ReviewPin};
+use weft_kit::{CoworkerQueue, GenUiRenderer, PlanAnnotator, PrototypePinStage, ReviewPin};
 
 use super::readout;
 use crate::Kit;
 
-/// Sample OpenUI-style compact streaming DSL payloads.
-pub fn openui_preset_dsl(idx: usize) -> &'static str {
+/// Sample compact streaming generative-UI DSL payloads.
+pub fn genui_preset_dsl(idx: usize) -> &'static str {
     match idx {
         1 => {
             "metric|Active Incidents|0|SLO 99.99%\ncallout|success|All 29 gallery snapshot scripts verified green.\nkv|Region|us-west-2 (Metal)\nactions|Acknowledge|View Logs"
@@ -52,7 +51,7 @@ pub fn agent_studio(s: &Kit, cx: &Cx) -> El<Kit> {
     };
 
     let plan_panel = panel(
-        "PlanAnnotator (plannotator.ai Visual Plan Review)",
+        "PlanAnnotator (Visual Plan Review)",
         "Review and mark each coding-agent plan step (Approve / Note / Remove) before unblocking execution.",
         PlanAnnotator::new(
             "as-plan",
@@ -72,12 +71,12 @@ pub fn agent_studio(s: &Kit, cx: &Cx) -> El<Kit> {
         .build(cx),
     );
 
-    let openui_panel = panel(
-        "OpenUiRenderer (openui.com Streaming Generative UI)",
-        "Token-efficient OpenUI Lang stream parsed in pure Rust and rendered live into native GPU widgets.",
-        OpenUiRenderer::new(
+    let genui_panel = panel(
+        "GenUiRenderer (Streaming Generative UI)",
+        "Token-efficient streaming UI DSL parsed in pure Rust and rendered live into native GPU widgets.",
+        GenUiRenderer::new(
             "as-genui",
-            openui_preset_dsl(s.as_genui_preset),
+            genui_preset_dsl(s.as_genui_preset),
             s.as_genui_preset,
         )
         .on_preset(|k: &mut Kit, _, idx| {
@@ -91,7 +90,7 @@ pub fn agent_studio(s: &Kit, cx: &Cx) -> El<Kit> {
     );
 
     let coworker_panel = panel(
-        "CoworkerQueue (OpenWorker Local Agent)",
+        "CoworkerQueue (Local Agent Sandbox)",
         "Local desktop AI tasks with explicit filesystem/network sandbox permission badges.",
         CoworkerQueue::new("as-cowork", s.as_cowork_tasks.clone())
             .on_toggle(|k: &mut Kit, _, id| {
@@ -154,7 +153,7 @@ pub fn agent_studio(s: &Kit, cx: &Cx) -> El<Kit> {
         .scroll_y()
         .gap(t.spacing.s4)
         .child(plan_panel)
-        .child(openui_panel)
+        .child(genui_panel)
         .child(
             row()
                 .w_full()
@@ -167,7 +166,7 @@ pub fn agent_studio(s: &Kit, cx: &Cx) -> El<Kit> {
             t,
             "as-note",
             if s.as_note.is_empty() {
-                "Annotate plan steps, switch OpenUI streams, or inspect prototype pins".into()
+                "Annotate plan steps, switch GenUI streams, or inspect prototype pins".into()
             } else {
                 s.as_note.clone()
             },

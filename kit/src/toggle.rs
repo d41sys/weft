@@ -1,5 +1,5 @@
 //! Pressable [`Toggle`], single/multi-select [`ToggleGroup`], and seamless attached
-//! [`ButtonGroup`] modeled on shadcn/ui v4.
+//! [`ButtonGroup`].
 
 use std::rc::Rc;
 
@@ -17,7 +17,7 @@ pub enum ToggleVariant {
     Outline,
 }
 
-/// Height scale of a [`Toggle`] or [`ToggleGroup`] (matching shadcn `h-8` / `h-9` / `h-10`).
+/// Height scale of a [`Toggle`] or [`ToggleGroup`] (`32` / `36` / `40` px).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ToggleSize {
     /// Compact 32px height.
@@ -382,7 +382,7 @@ impl<S: 'static> ToggleGroup<S> {
     }
 }
 
-/// Seamless attached [`ButtonGroup`] (shadcn v4 `button-group.tsx`): joins related action
+/// Seamless attached [`ButtonGroup`]: joins related action
 /// buttons with shared outer corner radius, hairline dividers,.
 pub struct ButtonGroup<S> {
     key: Key,

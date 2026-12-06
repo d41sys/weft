@@ -1,5 +1,4 @@
-//! Interactive cubic-Bézier easing [`CurveEditor`] (inspired by Blender F-Curves, After Effects
-//! Graph Editor, and DevTools easing editor): 2D coordinate grid, smooth GPU vector curve,
+//! Interactive cubic-Bézier easing [`CurveEditor`]: 2D coordinate grid, smooth GPU vector curve,
 //! tangent stems, draggable P1 / P2 control handles, and preset chips.
 
 use std::rc::Rc;

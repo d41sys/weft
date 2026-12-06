@@ -1,5 +1,5 @@
 //! Interactive token-driven vector charts: [`BarChart`] and [`LineChart`] built on `weft::path`
-//! with zero external charting dependencies, ezcross-inspired smooth rounded-corner curves,
+//! with zero external charting dependencies, smooth rounded-corner curves,
 //! interactive hover crosshairs, hollow ring markers, and live readouts.
 
 use std::rc::Rc;
@@ -14,7 +14,7 @@ use crate::look::{Handler, gentle, quick, slip_spring, tone_color};
 
 /// Replaces every interior vertex of `pts` with a quadratic-Bézier rounded corner
 /// (`corner_px` logical px either side, clamped to 48% of the adjacent segment lengths),
-/// producing the crisp ezcross smooth curve shape with zero overshoot.
+/// producing a smooth rounded-corner curve shape with zero overshoot.
 pub(crate) fn smooth_rounded_path(pts: &[Point], corner_px: f32) -> Path {
     let mut p = Path::new();
     if pts.is_empty() {
@@ -40,7 +40,7 @@ pub(crate) fn smooth_rounded_area(pts: &[Point], baseline_y: f32, corner_px: f32
     p
 }
 
-/// Converts sample points into ezcross smooth-step vertices (flat plateaus with soft slanted
+/// Converts sample points into smooth-step vertices (flat plateaus with soft slanted
 /// walls before each change), ready for [`smooth_rounded_path`] / [`smooth_rounded_area`].
 pub(crate) fn smooth_step_vertices(pts: &[Point], y_span: f32) -> Vec<Point> {
     if pts.len() < 2 {
@@ -64,7 +64,7 @@ pub(crate) fn smooth_step_vertices(pts: &[Point], y_span: f32) -> Vec<Point> {
         } else {
             1.0
         };
-        // Small jumps slant a little wider; large jumps stay crisper and steeper (ezcross rule).
+        // Small jumps slant a little wider; large jumps stay crisper and steeper.
         let share = 0.28 + (0.12 - 0.28) * rel;
         let wall = (dx * share).clamp(0.0, dx * 0.45);
         if wall >= 0.5 {
@@ -423,7 +423,7 @@ impl LineSeries {
     }
 }
 
-/// Interactive multi-series vector line chart with ezcross smooth rounded-corner curves,
+/// Interactive multi-series vector line chart with smooth rounded-corner curves,
 /// optional smooth-step mode, hover vertical crosshair, hollow ring markers, and live readouts.
 pub struct LineChart<S = ()> {
     key: Key,
@@ -488,7 +488,7 @@ impl<S: 'static> LineChart<S> {
         self
     }
 
-    /// Enables ezcross smooth-step plateaus with soft rounded S-transitions (default `false`).
+    /// Enables smooth-step plateaus with soft rounded S-transitions (default `false`).
     pub fn stepped(mut self, on: bool) -> Self {
         self.stepped = on;
         self
@@ -647,7 +647,7 @@ impl<S: 'static> LineChart<S> {
                     .stroke_join(Join::Round),
             );
 
-            // Subtle data dots when idle; active sample uses crisp ezcross hollow rings below.
+            // Subtle data dots when idle; active sample uses crisp hollow rings below.
             if active_idx.is_none() {
                 for &pt in &raw_pts {
                     plot = plot.child(
@@ -663,7 +663,7 @@ impl<S: 'static> LineChart<S> {
             }
         }
 
-        // Active crosshair line & ezcross hollow-ring markers
+        // Active crosshair line & hollow-ring markers
         if let Some(cx_x) = crosshair_x {
             plot = plot.child(
                 el().key(format!("{}:xhair", self.key))

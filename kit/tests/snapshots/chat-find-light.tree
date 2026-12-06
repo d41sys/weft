@@ -2,7 +2,7 @@ generic @0,0,1100,1000
  list #sidebar @12,12,200,976 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.64
   generic @21,89.64,182,656.73 sc=0,245.27,0,377.27
    listitem #nav-actions @21,-155.64,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1100,1000
     text @33,17.36,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,40.36,182,26 lb="Blocks and patterns" tab
     text @33,45.36,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,68.36,182,26 lb="Rune & icons" tab
-    text @33,73.36,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,68.36,182,26 lb="Controls & icons" tab
+    text @33,73.36,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,96.36,182,26 lb="Workspace & viz" tab
     text @33,101.36,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,124.36,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1100,1000
     text @33,465.36,100.05,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,488.36,182,26 lb="Shaders" tab
     text @33,493.36,49.61,16 t="Shaders"
-   listitem #nav-beui @21,516.36,182,26 lb="Tactile & beUI" tab
-    text @33,521.36,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,516.36,182,26 lb="Tactile controls" tab
+    text @33,521.36,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,544.36,182,26 lb="Agent Review & GenUI" tab
     text @33,549.36,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,572.36,182,26 lb="Oversight & 60fps" tab
-    text @33,577.36,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,600.36,182,26 lb="Ingot Systems" tab
-    text @33,605.36,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,572.36,182,26 lb="Telemetry & sections" tab
+    text @33,577.36,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,600.36,182,26 lb="Design systems" tab
+    text @33,605.36,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,628.36,182,26 lb="AI Ops & Eval" tab
     text @33,633.36,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,656.36,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1100,1000
     text @33,745.36,101.62,16 t="Video and sound"
    listitem #nav-data @21,768.36,182,26 lb="Data" tab
     text @33,773.36,28.21,16 t="Data"
-   listitem #nav-once_core @21,796.36,182,26 lb="Once: Data & Chat" tab
-    text @33,801.36,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,824.36,182,26 lb="Once: Studio & Media" tab
-    text @33,829.36,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,852.36,182,26 lb="Once: Ops & Alarms" tab
-    text @33,857.36,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,796.36,182,26 lb="Data & chat" tab
+    text @33,801.36,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,824.36,182,26 lb="Studio & media" tab
+    text @33,829.36,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,852.36,182,26 lb="Ops & alarms" tab
+    text @33,857.36,81.24,16 t="Ops & alarms"
   generic @21,754.36,182,0.64
   generic @21,763,182,216
    generic @25,769,174,45

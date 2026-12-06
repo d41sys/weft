@@ -1,4 +1,4 @@
-//! Spring-animated floating app [`Dock`] (`motion-bento` / macOS style) with Solar icon tiles,
+//! Spring-animated floating app [`Dock`] with vector icon tiles,
 //! active running dots, notification badges, and separator dividers.
 
 use std::rc::Rc;

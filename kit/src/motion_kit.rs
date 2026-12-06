@@ -1,5 +1,4 @@
-//! Motion-first interactive primitives inspired by Animate UI, Magic UI, Motion Primitives,
-//! Cult UI, Aceternity UI, and React Bits:
+//! Motion-first interactive primitives:
 //! [`CodeTabs`], [`ExpandableToolbar`], [`PopoverForm`], [`CardStack`], [`OrbitDiagram`],
 //! and [`MultiViewSheet`].
 
@@ -276,7 +275,7 @@ impl<S: 'static> CodeTabs<S> {
 pub struct ToolbarSection {
     /// Short pill button label.
     pub label: String,
-    /// Solar Linear icon for the tool button.
+    /// Vector icon for the tool button.
     pub icon: Builtin,
     /// Concise panel description.
     pub summary: String,
@@ -301,8 +300,7 @@ impl ToolbarSection {
     }
 }
 
-/// Compact pill toolbar that spring-expands into contextual action panels (`Motion Primitives` /
-/// `Cult UI`).
+/// Compact pill toolbar that spring-expands into contextual action panels.
 pub struct ExpandableToolbar<S> {
     key: Key,
     sections: Vec<ToolbarSection>,
@@ -832,7 +830,7 @@ pub fn card_stack_offset(depth: usize) -> (f32, f32, f32) {
     }
 }
 
-/// Layered depth-offset interactive card deck (`Aceternity` / `React Bits` Stack).
+/// Layered depth-offset interactive card deck.
 pub struct CardStack<S> {
     key: Key,
     cards: Vec<StackCardItem>,
@@ -1046,7 +1044,7 @@ pub struct OrbitNode {
     pub name: String,
     /// Integration detail shown in the live inspector below the rings.
     pub detail: String,
-    /// Solar Linear icon for the satellite badge.
+    /// Vector icon for the satellite badge.
     pub icon: Builtin,
     /// Ring index (`0` = inner ring, `1` = outer ring).
     pub ring: u8,
@@ -1095,7 +1093,7 @@ fn circle_ring_path(cx: f32, cy: f32, radius: f32, steps: usize) -> Path {
     p
 }
 
-/// Concentric GPU vector orbital integration map (`Magic UI Orbiting Circles`) at `0 Hz` idle CPU.
+/// Concentric GPU vector orbital integration map at `0 Hz` idle CPU.
 pub struct OrbitDiagram<S> {
     key: Key,
     hub_label: String,
@@ -1312,7 +1310,7 @@ pub struct SheetAction {
     pub label: String,
     /// Short secondary caption.
     pub detail: String,
-    /// Leading Solar Linear icon.
+    /// Leading vector icon.
     pub icon: Builtin,
     /// Whether selecting this row navigates deeper (displays trailing chevron).
     pub navigates: bool,
@@ -1367,7 +1365,7 @@ impl SheetView {
     }
 }
 
-/// Nested multi-view panel switcher with animated back navigation (`Cult UI family-drawer`).
+/// Nested multi-view panel switcher with animated back navigation.
 pub struct MultiViewSheet<S> {
     key: Key,
     view: SheetView,

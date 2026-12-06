@@ -549,7 +549,7 @@ impl<S: 'static> ListItem<S> {
         self
     }
 
-    /// Sets a leading Lucide icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.leading = Some(glyph);
         self

@@ -204,7 +204,7 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
         .w_full()
         .gap(8.0)
         .child(section_hdr(
-            "AiWorkspaceBlock (Cursor / Claude Desktop Client)",
+            "AiWorkspaceBlock (AI Desktop Shell)",
             "Combines ActivityBar, thread list, ReasoningCard CoT, ToolCallCard, model badge, and prompt composer.",
         ))
         .child(

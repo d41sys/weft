@@ -1,4 +1,4 @@
-//! Faceted [`FilterBar`] and [`FilterFacet`] pills (Linear / shadcn DataTable filter bar).
+//! Faceted [`FilterBar`] and [`FilterFacet`] pills for data tables and lists.
 
 use std::rc::Rc;
 
@@ -16,7 +16,7 @@ pub struct FilterFacet {
     pub id: String,
     /// Facet category name (e.g. `"Status"`, `"Priority"`).
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Currently active values shown on the pill (empty means inactive).
     pub selected: Vec<String>,
@@ -37,7 +37,7 @@ impl FilterFacet {
         }
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

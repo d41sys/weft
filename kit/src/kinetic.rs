@@ -1,6 +1,4 @@
-//! Signature kinetic, motion-first, and agent visualization components inspired by
-//! `affectui.com`, `reactbits.dev`, `magicui.design`, `ui.aceternity.com`, `21st.dev`,
-//! `motion-primitives.com`, `cult-ui.com`, and `animate-ui.com`:
+//! Signature kinetic, motion-first, and agent visualization components:
 //! [`DynamicIsland`], [`AnimatedBeam`], [`AgentFleet`], [`CostWaterfall`],
 //! [`GuardrailFunnel`], [`BorderBeamCard`], and [`InteractiveGrid`].
 
@@ -18,7 +16,7 @@ use crate::look::{
 };
 
 // ---------------------------------------------------------------------------
-// 1. DynamicIsland (Cult UI / 21st.dev Morphing 3-State Spring Pill)
+// 1. DynamicIsland (Morphing 3-State Spring Pill)
 // ---------------------------------------------------------------------------
 
 /// Morphing expansion state of a [`DynamicIsland`].
@@ -44,7 +42,7 @@ impl IslandState {
     }
 }
 
-/// Morphing Dynamic Island pill (`cult-ui.com` / `21st.dev`) that transitions smoothly with
+/// Morphing Dynamic Island pill that transitions smoothly with
 /// spring physics across [`IslandState::Compact`], [`IslandState::Activity`], and
 /// [`IslandState::Expanded`].
 pub struct DynamicIsland<S> {
@@ -298,7 +296,7 @@ impl<S: 'static> DynamicIsland<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 2. AnimatedBeam (Magic UI Pro GPU Curved Integration Beam Hub)
+// 2. AnimatedBeam (GPU Curved Integration Beam Hub)
 // ---------------------------------------------------------------------------
 
 /// Samples a smooth horizontal S-curve (`from -> to`) into `steps + 1` points for GPU path
@@ -325,7 +323,7 @@ pub fn beam_curve_points(from: Point, to: Point, steps: usize) -> Vec<Point> {
         .collect()
 }
 
-/// GPU vector curved integration beam diagram (`magicui.design`) routing source nodes on the
+/// GPU vector curved integration beam diagram routing source nodes on the
 /// left through curved Bézier tracks with luminous pulse orbs into a central hub and out to
 /// destination nodes on the right.
 pub struct AnimatedBeam {
@@ -517,7 +515,7 @@ impl AnimatedBeam {
 }
 
 // ---------------------------------------------------------------------------
-// 3. AgentFleet (affectUI Multi-Agent Execution Monitor)
+// 3. AgentFleet (Multi-Agent Execution Monitor)
 // ---------------------------------------------------------------------------
 
 /// Execution state of one worker in an [`AgentFleet`].
@@ -587,7 +585,7 @@ impl FleetAgent {
     }
 }
 
-/// Live multi-agent fleet dashboard (`affectui.com`) displaying parallel agent workers,
+/// Live multi-agent fleet dashboard displaying parallel agent workers,
 /// semantic state pills, progress tracks, right-aligned token columns, and click focus.
 pub struct AgentFleet<S> {
     key: Key,
@@ -753,7 +751,7 @@ impl<S: 'static> AgentFleet<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 4. CostWaterfall (affectUI LLM Execution Cost & Token Breakdown)
+// 4. CostWaterfall (LLM Execution Cost & Token Breakdown)
 // ---------------------------------------------------------------------------
 
 /// One cost segment in a [`CostWaterfall`].
@@ -783,7 +781,7 @@ pub fn total_cost_usd(stages: &[CostStage]) -> f64 {
     stages.iter().map(|s| s.cost_usd).sum()
 }
 
-/// LLM / agent execution cost waterfall (`affectui.com`) showing cumulative proportional bars,
+/// LLM / agent execution cost waterfall showing cumulative proportional bars,
 /// exact USD figures, and right-aligned percentage shares.
 pub struct CostWaterfall {
     key: Key,
@@ -894,7 +892,7 @@ impl CostWaterfall {
 }
 
 // ---------------------------------------------------------------------------
-// 5. GuardrailFunnel (affectUI AI Safety & Policy Evaluation Gates)
+// 5. GuardrailFunnel (AI Safety & Policy Evaluation Gates)
 // ---------------------------------------------------------------------------
 
 /// One policy gate inside a [`GuardrailFunnel`].
@@ -919,7 +917,7 @@ impl GuardrailGate {
     }
 }
 
-/// AI safety & evaluation guardrail pipeline (`affectui.com`) showing sequential policy gates
+/// AI safety & evaluation guardrail pipeline showing sequential policy gates
 /// with pass/block telemetry pills.
 pub struct GuardrailFunnel {
     key: Key,
@@ -1033,11 +1031,10 @@ impl GuardrailFunnel {
 }
 
 // ---------------------------------------------------------------------------
-// 6. BorderBeamCard (Magic UI / React Bits / Aceternity Spotlight Card)
+// 6. BorderBeamCard (Spotlight Card)
 // ---------------------------------------------------------------------------
 
-/// High-craft spotlight card (`magicui.design` Border Beam + `reactbits.dev` Spotlight Card +
-/// `ui.aceternity.com` Card Hover Effect) with luminous top accent beam, icon tile, KPI value,
+/// High-craft spotlight card with luminous top accent beam, icon tile, KPI value,
 /// and tactile spring hover/press response.
 pub struct BorderBeamCard<S> {
     key: Key,
@@ -1162,7 +1159,7 @@ impl<S: 'static> BorderBeamCard<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 7. InteractiveGrid (React Bits / Aceternity Interactive Tile Matrix)
+// 7. InteractiveGrid (Interactive Tile Matrix)
 // ---------------------------------------------------------------------------
 
 /// Computes Manhattan distance between two cells in a grid of `cols` columns.
@@ -1173,7 +1170,7 @@ pub fn grid_distance(a: usize, b: usize, cols: usize) -> usize {
     ar.abs_diff(br) + ac.abs_diff(bc)
 }
 
-/// Interactive ripple tile matrix (`reactbits.dev` / `ui.aceternity.com` / `magicui.design`)
+/// Interactive ripple tile matrix
 /// where hovering or clicking any cell radiates a distance-attenuated accent glow to neighbors.
 pub struct InteractiveGrid<S> {
     key: Key,

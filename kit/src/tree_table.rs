@@ -16,7 +16,7 @@ pub struct TreeTableRow {
     pub id: String,
     /// Primary label shown in the first hierarchical column.
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
     /// Additional column values matching the table's trailing column headers.
     pub cells: Vec<String>,
@@ -43,7 +43,7 @@ impl TreeTableRow {
         }
     }
 
-    /// Sets a leading Solar icon.
+    /// Sets a leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

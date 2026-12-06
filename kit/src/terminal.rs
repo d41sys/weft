@@ -1,4 +1,4 @@
-//! Interactive command-line [`Terminal`] console (inspired by PrimeReact `Terminal` & Warp):
+//! Interactive command-line [`Terminal`] console:
 //! displays a scrollable command/output transcript with semantic tones, live `$` prompt input,
 //! Enter command submission, and `ArrowUp` / `ArrowDown` command history recall.
 

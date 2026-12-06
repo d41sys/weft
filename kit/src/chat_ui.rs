@@ -262,7 +262,7 @@ impl EmojiCategory {
         }
     }
 
-    /// Leading Solar Linear icon for the category tab.
+    /// Leading vector icon for the category tab.
     pub fn icon(self) -> Builtin {
         match self {
             EmojiCategory::Smileys => Builtin::Sun,
@@ -1429,7 +1429,7 @@ impl VoiceState {
         }
     }
 
-    /// Center Solar Linear icon corresponding to this voice state.
+    /// Center vector icon corresponding to this voice state.
     pub fn icon(self) -> Builtin {
         match self {
             VoiceState::Idle | VoiceState::Listening => Builtin::Microphone,

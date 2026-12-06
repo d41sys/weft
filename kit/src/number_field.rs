@@ -87,7 +87,7 @@ impl NumberFieldModel {
 
 type NumberFieldGetter<S> = fn(&mut S) -> &mut NumberFieldModel;
 
-/// A scrubbable numeric input (inspired by studio parameter fields and Rune `NumberField`).
+/// A scrubbable numeric input for studio parameter fields.
 ///
 /// Drag horizontally across the leading label or grip handle to scrub smoothly; hold `Shift` for
 /// 0.1× precision or `Alt` for 10× coarse stepping, or press `Escape` mid-drag to revert.

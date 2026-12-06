@@ -1,6 +1,5 @@
 //! Kinetic & Agents gallery page: signature interactive, motion-first, and agent visualization
-//! components inspired by affectUI, React Bits, Magic UI Pro, Aceternity UI, 21st.dev,
-//! Motion Primitives, Cult UI, and Animate UI.
+//! components built directly on weft's vector primitives and spring physics.
 
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
@@ -40,7 +39,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
     };
 
     let island_panel = panel(
-        "DynamicIsland (Cult UI / 21st.dev)",
+        "DynamicIsland (Morphing Spring Pill)",
         "Morphing 3-state spring pill transitioning between Compact, Activity, and Expanded modes.",
         DynamicIsland::new(
             "kin-island",
@@ -60,13 +59,13 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
     );
 
     let beam_panel = panel(
-        "AnimatedBeam (Magic UI Pro)",
+        "AnimatedBeam (GPU Curve Hub)",
         "Curved GPU vector integration beams routing source services through a central hub.",
         AnimatedBeam::new(
             "kin-beam",
             "WEFT",
             [
-                (Builtin::GitFork, "GitHub"),
+                (Builtin::GitFork, "Git Repo"),
                 (Builtin::Database, "Postgres"),
                 (Builtin::Brain, "LLM"),
             ],
@@ -77,7 +76,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
     );
 
     let fleet_panel = panel(
-        "AgentFleet (affectUI Multi-Agent Monitor)",
+        "AgentFleet (Multi-Agent Monitor)",
         "Live parallel agent status rows with semantic pills, progress tracks, and token counts.",
         AgentFleet::new(
             "kin-fleet",
@@ -122,7 +121,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
         .gap(t.spacing.s4)
         .child(
             col().w(0.0).grow(1.1).child(panel(
-                "CostWaterfall (affectUI)",
+                "CostWaterfall (Execution Breakdown)",
                 "Cumulative LLM token & USD cost waterfall.",
                 CostWaterfall::new(
                     "kin-cost",
@@ -138,7 +137,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
         )
         .child(
             col().w(0.0).grow(1.0).child(panel(
-                "GuardrailFunnel (affectUI)",
+                "GuardrailFunnel (Policy Gates)",
                 "Sequential AI safety & policy evaluation gates.",
                 GuardrailFunnel::new(
                     "kin-guard",
@@ -153,7 +152,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
         );
 
     let spotlight_row = panel(
-        "BorderBeamCard (Magic UI / React Bits / Aceternity)",
+        "BorderBeamCard (Spotlight Card)",
         "Luminous gradient-rim spotlight cards with spring press response and KPI figures.",
         row()
             .w_full()
@@ -233,7 +232,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
         .gap(t.spacing.s4)
         .child(
             col().w(0.0).grow(1.0).child(panel(
-                "MorphingTabs (Motion Primitives / Animate UI)",
+                "MorphingTabs (Spring Tab Strip)",
                 "Spring-sliding pill tabs with instant panel switch.",
                 col()
                     .w_full()
@@ -242,7 +241,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
                     .child(
                         Tabs::new(
                             "kin-tabs",
-                            "Motion primitives tabs",
+                            "Spring-animated tabs",
                             PILL_PANES
                                 .iter()
                                 .map(|(lbl, glyph, _, _)| TabItem::new(*lbl).icon(*glyph)),
@@ -280,7 +279,7 @@ pub fn kinetic(s: &Kit, cx: &Cx) -> El<Kit> {
         )
         .child(
             col().w(0.0).grow(1.0).child(panel(
-                "InteractiveGrid (React Bits / Aceternity)",
+                "InteractiveGrid (Tile Matrix)",
                 "Hover or click any cell to radiate a Manhattan-distance accent ripple.",
                 InteractiveGrid::new("kin-grid", 4, 10, s.kin_grid_cell)
                     .on_hover(|k: &mut Kit, _, cell| k.kin_grid_cell = cell)

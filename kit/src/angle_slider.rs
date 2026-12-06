@@ -1,5 +1,5 @@
-//! Directional [`AngleSlider`] dial (inspired by DiceUI, Figma & Photoshop gradient angle
-//! controls): circular compass dial with rotating needle, pointer drag, `Shift` 15° snap, and
+//! Directional [`AngleSlider`] dial: circular compass dial with rotating needle, pointer drag,
+//! `Shift` 15° snap, and
 //! keyboard stepping.
 
 use std::f32::consts::TAU;

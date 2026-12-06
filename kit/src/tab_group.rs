@@ -1,5 +1,4 @@
-//! Color-coded collapsible [`TabGroups`] strip (matching `rune-kit::shell::tab_strip::group` and
-//! browser/IDE tab groups).
+//! Color-coded collapsible [`TabGroups`] strip for browser and IDE workspaces.
 
 use std::rc::Rc;
 
@@ -20,7 +19,7 @@ pub struct GroupedTab {
     pub label: String,
     /// Optional color-coded group id (`None` renders as an ungrouped tab).
     pub group: Option<String>,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
 }
 
@@ -41,7 +40,7 @@ impl GroupedTab {
         self
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

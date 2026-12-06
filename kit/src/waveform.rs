@@ -1,5 +1,5 @@
-//! Interactive mirrored audio [`Waveform`] scrubber (inspired by Ableton, Wavesurfer.js & Voice
-//! Memos): optional play/pause button, normalized amplitude bars with played/unplayed accent
+//! Interactive mirrored audio [`Waveform`] scrubber: optional play/pause button, normalized
+//! amplitude bars with played/unplayed accent
 //! split, vertical playhead needle, center baseline hairline, drag/keyboard seeking, and
 //! elapsed/duration timecode.
 

@@ -34,7 +34,6 @@ mod alignment_matrix;
 mod angle_slider;
 mod app_patterns;
 mod badge;
-mod beui;
 mod breadcrumb;
 mod button;
 mod chart;
@@ -80,7 +79,6 @@ mod heatmap;
 mod hotkey_sheet;
 mod hover;
 mod image_zoom;
-mod ingot;
 mod inline_edit;
 mod input_otp;
 mod inspector;
@@ -101,7 +99,6 @@ mod notes;
 mod number;
 mod number_field;
 mod ops_alarms;
-mod oversight;
 mod page;
 mod pagination;
 mod persona;
@@ -140,9 +137,11 @@ mod surface;
 mod tab_group;
 mod table;
 mod tabs;
+mod tactile;
 mod tag_input;
 mod teaching_bubble;
 mod telemetry;
+mod telemetry_deck;
 mod templates;
 mod terminal;
 mod text_input;
@@ -151,6 +150,7 @@ mod timeline;
 mod titlebar;
 mod toast;
 mod toggle;
+mod tokens_suite;
 mod toolbar;
 mod tooltip;
 mod trace_waterfall;
@@ -162,8 +162,8 @@ mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
 pub use agent_studio::{
-    CoworkerQueue, CoworkerTask, GenBlock, OpenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
-    PrototypePinStage, ReviewPin, parse_openui_dsl,
+    CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
+    PrototypePinStage, ReviewPin, parse_genui_dsl,
 };
 pub use agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
@@ -182,11 +182,6 @@ pub use app_patterns::{
     ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
 };
 pub use badge::{Avatar, Badge, WorkflowState};
-pub use beui::{
-    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
-    MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
-    wave_track_points,
-};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
@@ -262,11 +257,6 @@ pub use heatmap::{Heatmap, bucket_level};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
 pub use image_zoom::ImageZoom;
-pub use ingot::{
-    DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
-    TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
-    token_parity_counts,
-};
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
 pub use inspector::{Inspector, InspectorRow, InspectorSection};
@@ -296,11 +286,6 @@ pub use number_field::{NumberField, NumberFieldModel};
 pub use ops_alarms::{
     Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
-};
-pub use oversight::{
-    ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
-    RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart,
-    ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency, petal_endpoint, uptime_pct,
 };
 pub use page::Page;
 pub use pagination::Pagination;
@@ -354,10 +339,20 @@ pub use surface::{Banner, BannerVariant, Card, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
+pub use tactile::{
+    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
+    MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
+    wave_track_points,
+};
 pub use tag_input::{Chip, TagInput};
 pub use teaching_bubble::TeachingBubble;
 pub use telemetry::{
     CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
+};
+pub use telemetry_deck::{
+    ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
+    RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart,
+    ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency, petal_endpoint, uptime_pct,
 };
 pub use templates::{
     AiWorkspaceBlock, AuthCard, AuthMode, DashboardBlock, DashboardKpi, HeroSection, HeroStat,
@@ -370,6 +365,11 @@ pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
 pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant};
+pub use tokens_suite::{
+    DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
+    TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
+    token_parity_counts,
+};
 pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::{Tooltip, TooltipModel};
 pub use trace_waterfall::{TraceSpan, TraceWaterfall, trace_total_ms};

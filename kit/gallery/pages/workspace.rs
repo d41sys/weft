@@ -161,7 +161,7 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
     // 2. MultiSelect & FilterBar
     let multi_and_filter = panel(
         "MultiSelect & FilterBar",
-        "Searchable multi-chip dropdown and Linear-style faceted filter pills.",
+        "Searchable multi-chip dropdown and faceted filter pills.",
         col()
             .w_full()
             .gap(12.0)

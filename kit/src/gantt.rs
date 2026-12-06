@@ -1,4 +1,4 @@
-//! Roadmap / project schedule [`GanttChart`] (inspired by Linear Roadmaps & DHTMLX Gantt):
+//! Roadmap / project schedule [`GanttChart`]:
 //! task list column, vertical bucket gridlines, time-bucket ruler header with aligned "Today"
 //! pill, proportional schedule bars with completion fill & percentage badge, and milestone
 //! diamonds.

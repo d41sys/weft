@@ -1,5 +1,5 @@
-//! Contextual step-by-step onboarding [`TeachingBubble`] (inspired by Microsoft Fluent UI
-//! `TeachingBubble` & Ant Design `Tour`): highlights a feature with step indicator, headline,
+//! Contextual step-by-step onboarding [`TeachingBubble`]: highlights a feature with step
+//! indicator, headline,
 //! concise guidance, Back / Next / Done controls, and dismiss button.
 
 use std::rc::Rc;

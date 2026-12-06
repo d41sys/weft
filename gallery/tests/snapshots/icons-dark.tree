@@ -277,7 +277,7 @@ generic @0,0,1100,1240
       generic @929,530,84,45
        image #set-zap @959,530,24,24 deco
        text @961.55,562,18.91,13 t="zap"
-     text @257,587,806,16 t="Solar Icons (Linear, 1.5 stroke on a 24 grid) — soft rounded geometry that snaps cleanly to device pixels at every scale."
+     text @257,587,806,16 t="Built-in vector icons (1.5 stroke on a 24 grid) — soft rounded geometry that snaps cleanly to device pixels at every scale."
    generic @240,636,840,143
     heading @257,653,806,18 t="Sizes"
     generic @257,683,806,79

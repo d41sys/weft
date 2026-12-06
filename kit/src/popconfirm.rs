@@ -1,4 +1,4 @@
-//! Lightweight inline confirmation popover [`Popconfirm`] (inspired by Ant Design 5): anchors
+//! Lightweight inline confirmation popover [`Popconfirm`]: anchors
 //! right next to a trigger without dimming the whole window, with tonal icon, message, Cancel, and
 //! Confirm buttons.
 

@@ -2,7 +2,7 @@ generic @0,0,1160,1020
  list #sidebar @12,12,200,996 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.65
   generic @21,89.65,182,676.69 sc=0,0,0,357.31
    listitem #nav-actions @21,89.65,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1160,1020
     text @33,262.65,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,285.65,182,26 lb="Blocks and patterns" tab
     text @33,290.65,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,313.65,182,26 lb="Rune & icons" tab
-    text @33,318.65,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,313.65,182,26 lb="Controls & icons" tab
+    text @33,318.65,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,341.65,182,26 lb="Workspace & viz" tab
     text @33,346.65,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,369.65,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1160,1020
     text @33,710.65,100.05,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,733.65,182,26 lb="Shaders" tab
     text @33,738.65,49.61,16 t="Shaders"
-   listitem #nav-beui @21,761.65,182,26 lb="Tactile & beUI" tab
-    text @33,766.65,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,761.65,182,26 lb="Tactile controls" tab
+    text @33,766.65,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,789.65,182,26 lb="Agent Review & GenUI" tab
     text @33,794.65,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,817.65,182,26 lb="Oversight & 60fps" tab
-    text @33,822.65,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,845.65,182,26 lb="Ingot Systems" tab
-    text @33,850.65,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,817.65,182,26 lb="Telemetry & sections" tab
+    text @33,822.65,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,845.65,182,26 lb="Design systems" tab
+    text @33,850.65,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,873.65,182,26 lb="AI Ops & Eval" tab
     text @33,878.65,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,901.65,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1160,1020
     text @33,990.65,101.62,16 t="Video and sound"
    listitem #nav-data @21,1013.65,182,26 lb="Data" tab
     text @33,1018.65,28.21,16 t="Data"
-   listitem #nav-once_core @21,1041.65,182,26 lb="Once: Data & Chat" tab
-    text @33,1046.65,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,1069.65,182,26 lb="Once: Studio & Media" tab
-    text @33,1074.65,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,1097.65,182,26 lb="Once: Ops & Alarms" tab
-    text @33,1102.65,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,1041.65,182,26 lb="Data & chat" tab
+    text @33,1046.65,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,1069.65,182,26 lb="Studio & media" tab
+    text @33,1074.65,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,1097.65,182,26 lb="Ops & alarms" tab
+    text @33,1102.65,81.24,16 t="Ops & alarms"
   generic @21,774.35,182,0.65
   generic @21,783,182,216
    generic @25,789,174,45
@@ -366,14 +366,14 @@ generic @0,0,1160,1020
         image #ds-col:chevron @588,432.5,14,14 deco
         generic @610,424,248.36,31
          text @610,424,248.36,16 t="Release notes"
-         text @610,442,248.36,13 t="v0.1.0 · Solar Icons + Metal"
+         text @610,442,248.36,13 t="v0.1.0 · Vector Icons + Metal"
         generic @866.36,430,41.64,19
          text @875.36,433,23.64,13 t="New"
        generic #ds-col:wrap @576,465,344,57
         generic #ds-col:body @576,465,344,57
          generic @576,465,344,1
          generic @576,466,344,56
-          text @588,478,320,32 t="Unified Solar Icons (Linear) set and Apple Silicon native Metal backend."
+          text @588,478,320,32 t="Unified built-in vector icon set and native Metal GPU backend."
       generic #ds-acc @575,535,346,135
        generic #ds-acc:sec @576,536,344,96
         button #ds-acc:sec:header @576,536,344,39 lb="Zero-unsafe non-host crates" tab
@@ -401,7 +401,7 @@ generic @0,0,1160,1020
        image @262,768.5,16,16 deco
        generic @290,761,146.55,31
         text @290,761,146.55,16 t="Assistant"
-        text @290,779,146.55,13 t="Claude & Gemini models"
+        text @290,779,146.55,13 t="Cloud & local models"
        generic @448.55,767,51.45,19
         text @457.55,770,33.45,13 t="Active"
        generic @512,766.5,44,20

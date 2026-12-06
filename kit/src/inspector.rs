@@ -1,4 +1,4 @@
-//! Live studio property [`Inspector`] (`rune-knobs`-inspired) with filter search, collapsible
+//! Live studio property [`Inspector`] with filter search, collapsible
 //! sections, per-row modified dot indicator, and one-click reset-to-default buttons.
 
 use std::rc::Rc;
@@ -75,7 +75,7 @@ impl<S> InspectorSection<S> {
     }
 }
 
-/// A live studio property tweaks panel (inspired by `rune-knobs`) with built-in fuzzy filter,
+/// A live studio property tweaks panel with built-in fuzzy filter,
 /// collapsible sections, dirty indicators, and per-row reset-to-default buttons.
 pub struct Inspector<S> {
     key: Key,

@@ -44,7 +44,7 @@ pub(crate) enum Page {
     Shell,
     Studio,
     Blocks,
-    Rune,
+    ControlsExt,
     Workspace,
     Pro,
     Patterns,
@@ -60,19 +60,19 @@ pub(crate) enum Page {
     ShowcaseBlocks,
     Kinetic,
     Shaders,
-    BeUi,
+    Tactile,
     AgentStudio,
-    Oversight,
-    Ingot,
+    TelemetryDeck,
+    TokensSuite,
     AiOps,
     MotionKit,
     CommerceNav,
     Chat,
     Media,
     Data,
-    OnceCore,
-    OnceStudio,
-    OnceOps,
+    DataChat,
+    StudioMedia,
+    OpsAlarms,
 }
 
 impl Page {
@@ -85,7 +85,7 @@ impl Page {
         Page::Shell,
         Page::Studio,
         Page::Blocks,
-        Page::Rune,
+        Page::ControlsExt,
         Page::Workspace,
         Page::Pro,
         Page::Patterns,
@@ -101,19 +101,19 @@ impl Page {
         Page::ShowcaseBlocks,
         Page::Kinetic,
         Page::Shaders,
-        Page::BeUi,
+        Page::Tactile,
         Page::AgentStudio,
-        Page::Oversight,
-        Page::Ingot,
+        Page::TelemetryDeck,
+        Page::TokensSuite,
         Page::AiOps,
         Page::MotionKit,
         Page::CommerceNav,
         Page::Chat,
         Page::Media,
         Page::Data,
-        Page::OnceCore,
-        Page::OnceStudio,
-        Page::OnceOps,
+        Page::DataChat,
+        Page::StudioMedia,
+        Page::OpsAlarms,
     ];
 
     pub(crate) fn name(self) -> &'static str {
@@ -126,7 +126,7 @@ impl Page {
             Page::Shell => "Containers and shell",
             Page::Studio => "Charts and code",
             Page::Blocks => "Blocks and patterns",
-            Page::Rune => "Rune & icons",
+            Page::ControlsExt => "Controls & icons",
             Page::Workspace => "Workspace & viz",
             Page::Pro => "Editor & pro",
             Page::Patterns => "Patterns & ops",
@@ -142,19 +142,19 @@ impl Page {
             Page::ShowcaseBlocks => "Showcase & CTA",
             Page::Kinetic => "Kinetic & Agents",
             Page::Shaders => "Shaders",
-            Page::BeUi => "Tactile & beUI",
+            Page::Tactile => "Tactile controls",
             Page::AgentStudio => "Agent Review & GenUI",
-            Page::Oversight => "Oversight & 60fps",
-            Page::Ingot => "Ingot Systems",
+            Page::TelemetryDeck => "Telemetry & sections",
+            Page::TokensSuite => "Design systems",
             Page::AiOps => "AI Ops & Eval",
             Page::MotionKit => "Motion & Primitives",
             Page::CommerceNav => "Navigation & Billing",
             Page::Chat => "Chat",
             Page::Media => "Video and sound",
             Page::Data => "Data",
-            Page::OnceCore => "Once: Data & Chat",
-            Page::OnceStudio => "Once: Studio & Media",
-            Page::OnceOps => "Once: Ops & Alarms",
+            Page::DataChat => "Data & chat",
+            Page::StudioMedia => "Studio & media",
+            Page::OpsAlarms => "Ops & alarms",
         }
     }
 
@@ -170,7 +170,7 @@ impl Page {
             Page::Shell => "shell",
             Page::Studio => "studio",
             Page::Blocks => "blocks",
-            Page::Rune => "rune",
+            Page::ControlsExt => "controls_ext",
             Page::Workspace => "workspace",
             Page::Pro => "pro",
             Page::Patterns => "patterns",
@@ -186,19 +186,19 @@ impl Page {
             Page::ShowcaseBlocks => "showcase_blocks",
             Page::Kinetic => "kinetic",
             Page::Shaders => "shaders",
-            Page::BeUi => "beui",
+            Page::Tactile => "tactile",
             Page::AgentStudio => "agent_studio",
-            Page::Oversight => "oversight",
-            Page::Ingot => "ingot",
+            Page::TelemetryDeck => "telemetry_deck",
+            Page::TokensSuite => "tokens_suite",
             Page::AiOps => "ai_ops",
             Page::MotionKit => "motion_kit",
             Page::CommerceNav => "commerce_nav",
             Page::Chat => "chat",
             Page::Media => "media",
             Page::Data => "data",
-            Page::OnceCore => "once_core",
-            Page::OnceStudio => "once_studio",
-            Page::OnceOps => "once_ops",
+            Page::DataChat => "data_chat",
+            Page::StudioMedia => "studio_media",
+            Page::OpsAlarms => "ops_alarms",
         }
     }
 
@@ -228,29 +228,29 @@ impl Page {
             Page::Blocks => {
                 "Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
             }
-            Page::Rune => {
-                "TextInput, drag-to-scrub NumberField, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon Solar Linear catalog."
+            Page::ControlsExt => {
+                "TextInput, drag-to-scrub NumberField, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
             }
             Page::Workspace => {
                 "Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU DonutChart, contribution Heatmap, PasswordStrength, and Spoiler."
             }
             Page::Pro => {
-                "Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector (rune-knobs), Dock, and TabGroups."
+                "Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector, Dock, and TabGroups."
             }
             Page::Patterns => {
                 "GPU Gauge & Sparkline telemetry, live StatusDot, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
             }
             Page::Systems => {
-                "Tremor Tracker, DeltaBar & CategoryBar, Spectrum ColorWheel, Figma AlignmentMatrix, Fluent Persona & TeachingBubble, Primer StateLabel, Blueprint HotkeySheet, and interactive Terminal."
+                "Tracker, DeltaBar & CategoryBar telemetry, ColorWheel, AlignmentMatrix, Persona & TeachingBubble, workflow badges, HotkeySheet, and interactive Terminal."
             }
             Page::DevTools => {
-                "Datadog/Sentry TraceWaterfall, Stripe collapsible JsonViewer, PatternFly filterable LogViewer, Notion/Linear KanbanBoard, and Polaris ContextualSaveBar."
+                "TraceWaterfall, collapsible JsonViewer, filterable LogViewer, KanbanBoard, and ContextualSaveBar."
             }
             Page::Creative => {
-                "Blender/After Effects cubic-Bézier CurveEditor, multi-stop GradientEditor color ramp, DiceUI directional AngleSlider, and ReUI freehand vector SignaturePad."
+                "Cubic-Bézier CurveEditor, multi-stop GradientEditor color ramp, directional AngleSlider, and freehand vector SignaturePad."
             }
             Page::AiSpatial => {
-                "Agentic ReasoningCard, ToolCallCard & SourceCitation, Ant Design X PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
+                "Agentic ReasoningCard, ToolCallCard & SourceCitation, PromptGrid, audio Waveform scrubber, CompareSlider, GanttChart roadmap, and GPU NodeGraph."
             }
             Page::DataViz => {
                 "Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
@@ -259,10 +259,10 @@ impl Page {
                 "Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, WYSIWYG RichTextToolbar, 5-band Equalizer, and tactile PinPad."
             }
             Page::AppPatterns => {
-                "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, Material NavigationRail, AnchorToc, Countdown, and expandable SpeedDial."
+                "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, Countdown, and expandable SpeedDial."
             }
             Page::DesktopPro => {
-                "21st-century desktop pro patterns: WorkspaceSwitcher, ModelSelector, ApiKeyManager, UsageMeter, ActivityBar, FloatingToolbar, ChangelogFeed, and BentoGrid."
+                "Desktop workspace patterns: WorkspaceSwitcher, ModelSelector, ApiKeyManager, UsageMeter, ActivityBar, FloatingToolbar, ChangelogFeed, and BentoGrid."
             }
             Page::Templates => {
                 "Composed full-page blocks and heroes: HeroSection, DashboardBlock, AuthCard, OnboardingBlock, AiWorkspaceBlock, and SettingsPageBlock."
@@ -274,19 +274,19 @@ impl Page {
                 "Kinetic, motion-first & agent visualization UI: DynamicIsland, AnimatedBeam, AgentFleet, CostWaterfall, GuardrailFunnel, BorderBeamCard, MorphingTabs, and InteractiveGrid."
             }
             Page::Shaders => {
-                "Scrolltide-inspired GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
+                "GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
             }
-            Page::BeUi => {
-                "Tactile micro-interactions inspired by beui.dev: BloomMenu, CardFolder, WheelPicker, WaveSlider, DownloadButton, HoldToConfirm, RankingChart, and MicroActionBar."
+            Page::Tactile => {
+                "Tactile micro-interactions: BloomMenu, CardFolder, WheelPicker, WaveSlider, DownloadButton, HoldToConfirm, RankingChart, and MicroActionBar."
             }
             Page::AgentStudio => {
-                "Visual coding-agent plan review (PlanAnnotator), OpenUI streaming generative UI renderer, local desktop CoworkerQueue, and interactive PrototypePinStage."
+                "Visual coding-agent plan review (PlanAnnotator), streaming generative UI renderer (GenUiRenderer), local desktop CoworkerQueue, and interactive PrototypePinStage."
             }
-            Page::Oversight => {
-                "Interactive components and responsive sections inspired by Oversight Supply and 60fps.design: PetalChart, RotationRuler, ApiHealthMonitor, TokenUsageChart, NotificationStack, and SectionPreview."
+            Page::TelemetryDeck => {
+                "Interactive telemetry widgets and responsive section previews: PetalChart, RotationRuler, ApiHealthMonitor, TokenUsageChart, NotificationStack, and SectionPreview."
             }
-            Page::Ingot => {
-                "Multi-system design tokens and enterprise dashboard widgets inspired by Ingot UI: DesignSystemGallery, TokenParityTable, BudgetAllocationBar, TransactionLedger, and McpCatalogCard."
+            Page::TokensSuite => {
+                "Multi-system design tokens and enterprise dashboard widgets: DesignSystemGallery, TokenParityTable, BudgetAllocationBar, TransactionLedger, and McpCatalogCard."
             }
             Page::AiOps => {
                 "AI operations and evaluation primitives: ContextMeter, CheckpointBar, AutonomyDial, AgentHandoffCard, TestResultsPanel, and InlineCitationCard."
@@ -306,14 +306,14 @@ impl Page {
             Page::Chat => {
                 "A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
             }
-            Page::OnceCore => {
-                "Once UI Tier 1 DataViz, WCAG forms, and Chat/AI status: Treemap, LineBarChart, DivergingBars, FormErrorSummary, EmojiPicker, ChatMessage, ConversationItem, TypingIndicator, WorkingIndicator, and VoiceVisualizer."
+            Page::DataChat => {
+                "DataViz, WCAG forms, and Chat/AI status: Treemap, LineBarChart, DivergingBars, FormErrorSummary, EmojiPicker, ChatMessage, ConversationItem, TypingIndicator, WorkingIndicator, and VoiceVisualizer."
             }
-            Page::OnceStudio => {
-                "Once UI Tier 2 Studio, Media, and Collab: TransformHandles, SnapGuides, multi-track Scrubber, PhotoViewer lightbox, PeerCursorStage, OgCard, and MediaLibrary."
+            Page::StudioMedia => {
+                "Studio, Media, and Collab: TransformHandles, SnapGuides, multi-track Scrubber, PhotoViewer lightbox, PeerCursorStage, OgCard, and MediaLibrary."
             }
-            Page::OnceOps => {
-                "Once UI Tier 3 ISA-18.2 Ops Telemetry & Two-Click Confirm: color-independent AlarmMark, fixed-order Annunciator, AlarmList operator console, and inline ConfirmButton."
+            Page::OpsAlarms => {
+                "ISA-18.2 Ops Telemetry & Two-Click Confirm: color-independent AlarmMark, fixed-order Annunciator, AlarmList operator console, and inline ConfirmButton."
             }
         }
     }
@@ -471,33 +471,33 @@ pub(crate) struct Kit {
     pub page_num: usize,
     pub slide_idx: usize,
     pub rating: u8,
-    // Rune & icons
-    pub rune_user: String,
-    pub rune_secret: String,
-    pub rune_secret_shown: bool,
-    pub rune_token_copied: bool,
-    pub rune_width: f64,
-    pub rune_width_model: NumberFieldModel,
-    pub rune_opacity: f64,
-    pub rune_opacity_model: NumberFieldModel,
-    pub rune_date: DateValue,
-    pub rune_tier: usize,
-    pub rune_ctx: ContextMenuModel,
-    pub rune_ctx_note: String,
-    pub rune_tip: TooltipModel,
-    pub rune_icon_query: String,
-    pub rune_icon_case: bool,
-    pub rune_icon_idx: usize,
-    pub rune_gain: f64,
-    pub rune_gain_model: KnobModel,
-    pub rune_cutoff: f64,
-    pub rune_cutoff_model: KnobModel,
-    pub rune_mix: f64,
-    pub rune_mix_model: KnobModel,
-    pub rune_rich_seg: usize,
-    pub rune_sw_sizes: [bool; 3],
-    pub rune_tags: Vec<String>,
-    pub rune_tag_draft: String,
+    // Controls & icons
+    pub ext_user: String,
+    pub ext_secret: String,
+    pub ext_secret_shown: bool,
+    pub ext_token_copied: bool,
+    pub ext_width: f64,
+    pub ext_width_model: NumberFieldModel,
+    pub ext_opacity: f64,
+    pub ext_opacity_model: NumberFieldModel,
+    pub ext_date: DateValue,
+    pub ext_tier: usize,
+    pub ext_ctx: ContextMenuModel,
+    pub ext_ctx_note: String,
+    pub ext_tip: TooltipModel,
+    pub ext_icon_query: String,
+    pub ext_icon_case: bool,
+    pub ext_icon_idx: usize,
+    pub ext_gain: f64,
+    pub ext_gain_model: KnobModel,
+    pub ext_cutoff: f64,
+    pub ext_cutoff_model: KnobModel,
+    pub ext_mix: f64,
+    pub ext_mix_model: KnobModel,
+    pub ext_rich_seg: usize,
+    pub ext_sw_sizes: [bool; 3],
+    pub ext_tags: Vec<String>,
+    pub ext_tag_draft: String,
     // Workspace & viz
     pub ws_menubar: MenubarModel,
     pub ws_note: String,
@@ -652,7 +652,7 @@ pub(crate) struct Kit {
     pub sh_playing: bool,
     pub sh_copied: bool,
     pub sh_note: String,
-    // Tactile & beUI
+    // Tactile controls
     pub be_bloom_open: bool,
     pub be_folder_open: bool,
     pub be_wheel_idx: usize,
@@ -671,7 +671,7 @@ pub(crate) struct Kit {
     pub as_proto_mobile: bool,
     pub as_proto_pin: u8,
     pub as_note: String,
-    // Oversight & 60fps
+    // Telemetry & sections
     pub ov_petal: Option<usize>,
     pub ov_rotation: f32,
     pub ov_checks: Vec<HealthCheck>,
@@ -685,7 +685,7 @@ pub(crate) struct Kit {
     pub ov_viewport: ViewportPreset,
     pub ov_chapter: usize,
     pub ov_note: String,
-    // Ingot Systems
+    // Design systems
     pub in_sys_idx: usize,
     pub in_tokens: Vec<TokenVariable>,
     pub in_token_filter: Option<TokenGroup>,
@@ -728,7 +728,7 @@ pub(crate) struct Kit {
     pub cn_roster_sel: Option<String>,
     pub cn_marquee_offset: usize,
     pub cn_note: String,
-    // Once: Data & Chat (Tier 1)
+    // Data & chat
     pub oc_treemap_sel: Option<String>,
     pub oc_linebar_idx: Option<usize>,
     pub oc_div_sel: Option<String>,
@@ -742,7 +742,7 @@ pub(crate) struct Kit {
     pub oc_working_active: bool,
     pub oc_voice_state: VoiceState,
     pub oc_note: String,
-    // Once: Studio & Media (Tier 2)
+    // Studio & media
     pub os_box: CanvasBox,
     pub os_playhead_ms: f64,
     pub os_scrubber_zoom: f32,
@@ -759,7 +759,7 @@ pub(crate) struct Kit {
     pub os_media_view: MediaViewMode,
     pub os_media_selected: BTreeSet<String>,
     pub os_note: String,
-    // Once: Ops & Alarms (Tier 3)
+    // Ops & alarms
     pub oo_alarms: Vec<Alarm>,
     pub oo_filter: AlarmFilter,
     pub oo_arm_cluster: bool,
@@ -888,7 +888,7 @@ impl Kit {
             otp: InputOtpModel::new(6).with_value("482"),
             domain: "weft".into(),
             url_copied: false,
-            bio: "Clean Zinc tokens, Solar Linear icons, and 120 Hz Metal rendering.".into(),
+            bio: "Clean Zinc tokens, built-in vector icons, and 120 Hz Metal rendering.".into(),
             pinned: true,
             toggles: vec!["grid".into()],
             alert_open: false,
@@ -897,32 +897,32 @@ impl Kit {
             page_num: 3,
             slide_idx: 0,
             rating: 4,
-            rune_user: "weft-studio".into(),
-            rune_secret: "weft-token-2026".into(),
-            rune_secret_shown: false,
-            rune_token_copied: false,
-            rune_width: 1100.0,
-            rune_width_model: NumberFieldModel::new(),
-            rune_opacity: 92.0,
-            rune_opacity_model: NumberFieldModel::new(),
-            rune_date: DateValue::new(2026, 12, 5),
-            rune_tier: 0,
-            rune_ctx: ContextMenuModel::new(),
-            rune_ctx_note: String::new(),
-            rune_tip: TooltipModel::new(),
-            rune_icon_query: String::new(),
-            rune_icon_case: false,
-            rune_icon_idx: 0,
-            rune_gain: 72.0,
-            rune_gain_model: KnobModel::new(),
-            rune_cutoff: 640.0,
-            rune_cutoff_model: KnobModel::new(),
-            rune_mix: 35.0,
-            rune_mix_model: KnobModel::new(),
-            rune_rich_seg: 0,
-            rune_sw_sizes: [true, true, false],
-            rune_tags: vec!["metal".into(), "120hz".into(), "zero-unsafe".into()],
-            rune_tag_draft: String::new(),
+            ext_user: "weft-studio".into(),
+            ext_secret: "weft-token-2026".into(),
+            ext_secret_shown: false,
+            ext_token_copied: false,
+            ext_width: 1100.0,
+            ext_width_model: NumberFieldModel::new(),
+            ext_opacity: 92.0,
+            ext_opacity_model: NumberFieldModel::new(),
+            ext_date: DateValue::new(2026, 12, 5),
+            ext_tier: 0,
+            ext_ctx: ContextMenuModel::new(),
+            ext_ctx_note: String::new(),
+            ext_tip: TooltipModel::new(),
+            ext_icon_query: String::new(),
+            ext_icon_case: false,
+            ext_icon_idx: 0,
+            ext_gain: 72.0,
+            ext_gain_model: KnobModel::new(),
+            ext_cutoff: 640.0,
+            ext_cutoff_model: KnobModel::new(),
+            ext_mix: 35.0,
+            ext_mix_model: KnobModel::new(),
+            ext_rich_seg: 0,
+            ext_sw_sizes: [true, true, false],
+            ext_tags: vec!["metal".into(), "120hz".into(), "zero-unsafe".into()],
+            ext_tag_draft: String::new(),
             ws_menubar: MenubarModel::new(),
             ws_note: String::new(),
             ws_multi: MultiSelectModel::new(),
@@ -1001,7 +1001,7 @@ impl Kit {
                     "done",
                     "Shipped",
                     Tone::Success,
-                    [KanbanCard::new("WFT-100", "Solar Icons 1.5px pass")
+                    [KanbanCard::new("WFT-100", "Vector icons 1.5px pass")
                         .tag("Design", Tone::Success)
                         .assignee("MH")],
                 ),
@@ -1127,7 +1127,7 @@ impl Kit {
             app_note: String::new(),
             dp_ws_active: "weft".into(),
             dp_ws_open: false,
-            dp_model: "gemini-pro".into(),
+            dp_model: "atlas-pro".into(),
             dp_keys: vec![
                 ApiKeyEntry::new(
                     "k1",
@@ -1169,7 +1169,7 @@ impl Kit {
             sc_dir_items: vec![
                 DirectoryItem::new(
                     "d1",
-                    "Solar Linear Icons",
+                    "Vector Icon Set",
                     "Icons",
                     "72 built-in 1.5px vector strokes tuned for crisp Retina rendering.",
                     Builtin::Blocks,
@@ -1178,7 +1178,7 @@ impl Kit {
                 .saved(true),
                 DirectoryItem::new(
                     "d2",
-                    "Motionin Springs",
+                    "Spring Physics",
                     "Motion",
                     "Interruptible critically-damped springs & slip transitions.",
                     Builtin::Zap,
@@ -1186,7 +1186,7 @@ impl Kit {
                 ),
                 DirectoryItem::new(
                     "d3",
-                    "Wonderlist Layouts",
+                    "Workspace Layouts",
                     "Templates",
                     "Hero, dashboard, auth, and onboarding compositions.",
                     Builtin::Compass,
@@ -1194,15 +1194,15 @@ impl Kit {
                 ),
                 DirectoryItem::new(
                     "d4",
-                    "Scrolltide Stories",
+                    "Procedural Shaders",
                     "Motion",
-                    "Scroll-linked storytelling stages and device mockups.",
+                    "GPU backdrop shaders, stage previews, and motion timelines.",
                     Builtin::Camera,
                     Tone::Accent,
                 ),
                 DirectoryItem::new(
                     "d5",
-                    "Modulify Sections",
+                    "Modular Sections",
                     "Templates",
                     "Modular CTA banners, pricing tables, and footer blocks.",
                     Builtin::Globe,
@@ -1210,7 +1210,7 @@ impl Kit {
                 ),
                 DirectoryItem::new(
                     "d6",
-                    "NeatIcons Pack",
+                    "Glyph Catalog",
                     "Icons",
                     "Multi-style UI glyphs with instant search & token tinting.",
                     Builtin::KeyRound,
@@ -1621,9 +1621,9 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                 )
                 .child(
                     text(match s.design {
-                        DesignPreset::Zinc => "Zinc tokens · Solar Icons",
-                        DesignPreset::Penta => "Penta Glass · Solar Icons",
-                        DesignPreset::Classic => "Classic Weft · Solar Icons",
+                        DesignPreset::Zinc => "Zinc tokens · Vector icons",
+                        DesignPreset::Penta => "Penta Glass · Vector icons",
+                        DesignPreset::Classic => "Classic Weft · Vector icons",
                     })
                     .font_size(t.text.xs.size)
                     .color(c.text_muted),
@@ -1947,7 +1947,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Shell => pages::shell(s, cx),
         Page::Studio => pages::studio(s, cx),
         Page::Blocks => pages::blocks(s, cx),
-        Page::Rune => pages::rune(s, cx),
+        Page::ControlsExt => pages::controls_ext(s, cx),
         Page::Workspace => pages::workspace(s, cx),
         Page::Pro => pages::pro(s, cx),
         Page::Patterns => pages::patterns(s, cx),
@@ -1963,19 +1963,19 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::ShowcaseBlocks => pages::showcase_blocks(s, cx),
         Page::Kinetic => pages::kinetic(s, cx),
         Page::Shaders => pages::shaders(s, cx),
-        Page::BeUi => pages::beui(s, cx),
+        Page::Tactile => pages::tactile(s, cx),
         Page::AgentStudio => pages::agent_studio(s, cx),
-        Page::Oversight => pages::oversight(s, cx),
-        Page::Ingot => pages::ingot(s, cx),
+        Page::TelemetryDeck => pages::telemetry_deck(s, cx),
+        Page::TokensSuite => pages::tokens_suite(s, cx),
         Page::AiOps => pages::ai_ops(s, cx),
         Page::MotionKit => pages::motion_kit(s, cx),
         Page::CommerceNav => pages::commerce_nav(s, cx),
         Page::Chat => pages::chat(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
-        Page::OnceCore => pages::once_core(s, cx),
-        Page::OnceStudio => pages::once_studio(s, cx),
-        Page::OnceOps => pages::once_ops(s, cx),
+        Page::DataChat => pages::data_chat(s, cx),
+        Page::StudioMedia => pages::studio_media(s, cx),
+        Page::OpsAlarms => pages::ops_alarms(s, cx),
     };
     col()
         .key(format!("page-{}", s.page.id()))
@@ -2022,8 +2022,8 @@ fn view(s: &Kit, cx: &Cx) -> El<Kit> {
     if s.page == Page::Blocks {
         root = pages::blocks_overlays(root, s, cx);
     }
-    if s.page == Page::OnceStudio {
-        root = pages::once_studio_overlays(root, s, cx);
+    if s.page == Page::StudioMedia {
+        root = pages::studio_media_overlays(root, s, cx);
     }
     root = root.child(pages::toasts(s, cx));
     root

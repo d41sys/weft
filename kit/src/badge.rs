@@ -47,7 +47,7 @@ impl WorkflowState {
         }
     }
 
-    /// Leading Solar Linear icon for this workflow state.
+    /// Leading vector icon for this workflow state.
     pub fn icon(self) -> Builtin {
         match self {
             WorkflowState::Open => Builtin::CircleDot,
@@ -61,7 +61,7 @@ impl WorkflowState {
 }
 
 /// A badge: a short word or number in a pill, tinted by its tone, optionally with a leading
-/// Solar Linear icon or workflow state preset, or a status dot. It is text for assistive tools;
+/// Vector icon or workflow state preset, or a status dot. It is text for assistive tools;
 /// a dot has no text, so it needs a name (`label`).
 pub struct Badge {
     words: String,
@@ -87,7 +87,7 @@ impl Badge {
         }
     }
 
-    /// A semantic workflow pill (GitHub Primer / Linear style) preconfigured with `state`'s
+    /// A semantic workflow pill preconfigured with `state`'s
     /// default label, semantic tone, leading icon, and [`Role::Status`].
     pub fn workflow(state: WorkflowState) -> Badge {
         Badge {
@@ -126,7 +126,7 @@ impl Badge {
         self
     }
 
-    /// Sets a leading Solar Linear icon inside the badge pill.
+    /// Sets a leading vector icon inside the badge pill.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.glyph = Some(glyph);
         self

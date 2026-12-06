@@ -1,4 +1,4 @@
-//! Dashboard telemetry strips (inspired by Tremor, Statuspage & macOS Storage):
+//! Dashboard telemetry strips:
 //! - [`Tracker`]: uptime / daily health bar strip (`99.98% uptime`)
 //! - [`DeltaBar`]: bidirectional positive/negative change bar centered at `0`
 //! - [`CategoryBar`]: proportional multi-segment breakdown bar with legend
@@ -34,7 +34,7 @@ impl TrackerSlice {
     }
 }
 
-/// Horizontal uptime / health status bar strip (like Tremor `Tracker` and Statuspage).
+/// Horizontal uptime / health status bar strip.
 pub struct Tracker<S = ()> {
     key: Key,
     label: String,
@@ -210,7 +210,7 @@ impl<S: 'static> Tracker<S> {
     }
 }
 
-/// Bidirectional positive/negative change bar centered at `0` (inspired by Tremor `DeltaBar`).
+/// Bidirectional positive/negative change bar centered at `0`.
 pub struct DeltaBar {
     key: Key,
     label: String,
@@ -404,8 +404,7 @@ fn format_category_amount(value: f64, currency: Option<&str>, unit: Option<&str>
     }
 }
 
-/// Proportional multi-segment breakdown bar (inspired by macOS Storage, Tremor `CategoryBar`,
-/// and Spendix / Vantage quota bars).
+/// Proportional multi-segment breakdown bar (for storage, capacity, and quota readouts).
 ///
 /// Use [`CategoryBar::cap`], [`CategoryBar::currency`] / [`CategoryBar::unit`],
 /// [`CategoryBar::selected`], and [`CategoryBar::on_select`] for interactive budget or quota

@@ -11,7 +11,7 @@ use weft_kit::{
 use super::readout;
 use crate::Kit;
 
-/// Builds the Navigation & Billing gallery page with single-layer Hallmark section framing.
+/// Builds the Navigation & Billing gallery page with single-layer section framing.
 pub fn commerce_nav(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
@@ -74,7 +74,7 @@ pub fn commerce_nav(s: &Kit, cx: &Cx) -> El<Kit> {
                         NavMenuLink::new(
                             "docs",
                             "API Reference",
-                            "Builder signatures and motion primitives",
+                            "Builder signatures and spring animations",
                             Builtin::BookOpen,
                         ),
                         NavMenuLink::new(
@@ -332,7 +332,12 @@ pub fn commerce_nav(s: &Kit, cx: &Cx) -> El<Kit> {
                     "35 green",
                     Builtin::FlaskConical,
                 ),
-                MarqueeItem::new("Icons", "Solar vector set", "72 built-in", Builtin::Compass),
+                MarqueeItem::new(
+                    "Icons",
+                    "Built-in vector set",
+                    "72 built-in",
+                    Builtin::Compass,
+                ),
             ],
             s.cn_marquee_offset,
         )

@@ -2,7 +2,7 @@ generic @0,0,1100,900
  list #sidebar @12,12,200,876 lb="Pages"
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
-   text @33,52,158,13 t="Zinc tokens · Solar Icons"
+   text @33,52,158,13 t="Zinc tokens · Vector icons"
   generic @21,81,182,0.54
   generic @21,89.54,182,556.92 sc=0,121.08,0,477.08
    listitem #nav-actions @21,-31.54,182,26 lb="Buttons and menus" tab
@@ -21,8 +21,8 @@ generic @0,0,1100,900
     text @33,141.46,99.89,16 t="Charts and code"
    listitem #nav-blocks @21,164.46,182,26 lb="Blocks and patterns" tab
     text @33,169.46,120.36,16 t="Blocks and patterns"
-   listitem #nav-rune @21,192.46,182,26 lb="Rune & icons" tab
-    text @33,197.46,79.29,16 t="Rune & icons"
+   listitem #nav-controls_ext @21,192.46,182,26 lb="Controls & icons" tab
+    text @33,197.46,99.73,16 t="Controls & icons"
    listitem #nav-workspace @21,220.46,182,26 lb="Workspace & viz" tab
     text @33,225.46,100.68,16 t="Workspace & viz"
    listitem #nav-pro @21,248.46,182,26 lb="Editor & pro" tab
@@ -53,14 +53,14 @@ generic @0,0,1100,900
     text @33,589.46,100.05,16 t="Kinetic & Agents"
    listitem #nav-shaders @21,612.46,182,26 lb="Shaders" tab
     text @33,617.46,50.95,16 t="Shaders"
-   listitem #nav-beui @21,640.46,182,26 lb="Tactile & beUI" tab
-    text @33,645.46,84.1,16 t="Tactile & beUI"
+   listitem #nav-tactile @21,640.46,182,26 lb="Tactile controls" tab
+    text @33,645.46,92.36,16 t="Tactile controls"
    listitem #nav-agent_studio @21,668.46,182,26 lb="Agent Review & GenUI" tab
     text @33,673.46,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-oversight @21,696.46,182,26 lb="Oversight & 60fps" tab
-    text @33,701.46,110.56,16 t="Oversight & 60fps"
-   listitem #nav-ingot @21,724.46,182,26 lb="Ingot Systems" tab
-    text @33,729.46,86.12,16 t="Ingot Systems"
+   listitem #nav-telemetry_deck @21,696.46,182,26 lb="Telemetry & sections" tab
+    text @33,701.46,127.32,16 t="Telemetry & sections"
+   listitem #nav-tokens_suite @21,724.46,182,26 lb="Design systems" tab
+    text @33,729.46,95.38,16 t="Design systems"
    listitem #nav-ai_ops @21,752.46,182,26 lb="AI Ops & Eval" tab
     text @33,757.46,81.23,16 t="AI Ops & Eval"
    listitem #nav-motion_kit @21,780.46,182,26 lb="Motion & Primitives" tab
@@ -73,12 +73,12 @@ generic @0,0,1100,900
     text @33,869.46,101.62,16 t="Video and sound"
    listitem #nav-data @21,892.46,182,26 lb="Data" tab
     text @33,897.46,28.21,16 t="Data"
-   listitem #nav-once_core @21,920.46,182,26 lb="Once: Data & Chat" tab
-    text @33,925.46,112.46,16 t="Once: Data & Chat"
-   listitem #nav-once_studio @21,948.46,182,26 lb="Once: Studio & Media" tab
-    text @33,953.46,131.5,16 t="Once: Studio & Media"
-   listitem #nav-once_ops @21,976.46,182,26 lb="Once: Ops & Alarms" tab
-    text @33,981.46,122.21,16 t="Once: Ops & Alarms"
+   listitem #nav-data_chat @21,920.46,182,26 lb="Data & chat" tab
+    text @33,925.46,71.06,16 t="Data & chat"
+   listitem #nav-studio_media @21,948.46,182,26 lb="Studio & media" tab
+    text @33,953.46,92.07,16 t="Studio & media"
+   listitem #nav-ops_alarms @21,976.46,182,26 lb="Ops & alarms" tab
+    text @33,981.46,81.24,16 t="Ops & alarms"
   generic @21,654.46,182,0.54
   generic @21,663,182,216
    generic @25,669,174,45
@@ -136,11 +136,11 @@ generic @0,0,1100,900
  generic #page-shaders @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Shaders"
-   text @232,54,848,32 t="Scrolltide-inspired GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
+   text @232,54,848,32 t="GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
   generic @232,102,848,778 sc=0,0,0,97
    generic @232,102,848,643
     generic @249,119,814,34
-     heading @249,119,814,18 t="ShaderStudio (scrolltide.co/shaders)"
+     heading @249,119,814,18 t="ShaderStudio (GPU Procedural Shaders)"
      text @249,140,814,13 t="8 GPU-native procedural presets with live Metal animation, glass frost, intensity control, and copyable Rust snippets."
     region #sh-studio @249,165,814,563 lb="GPU Shader Studio"
      region #sh-studio:stage @249,165,814,210 lb="Borealis shader backdrop"

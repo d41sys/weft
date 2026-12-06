@@ -1,4 +1,4 @@
-//! Rotary studio [`Knob`] control (inspired by `rune-knobs`) with vector arc track, vertical
+//! Rotary studio [`Knob`] control with vector arc track, vertical
 //! pointer-drag scrubbing, `Shift` fine precision, keyboard arrow stepping, and value readout.
 
 use std::rc::Rc;

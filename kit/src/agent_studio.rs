@@ -1,6 +1,5 @@
-//! Next-generation AI agent review, generative UI, and interactive prototype tools inspired by
-//! `plannotator.ai`, `openui.com`, `github.com/andrewyng/openworker`, and `recent.design`:
-//! [`PlanAnnotator`], [`OpenUiRenderer`], [`CoworkerQueue`], and [`PrototypePinStage`].
+//! AI agent review, generative UI, and interactive prototype tools:
+//! [`PlanAnnotator`], [`GenUiRenderer`], [`CoworkerQueue`], and [`PrototypePinStage`].
 
 use std::rc::Rc;
 
@@ -15,7 +14,7 @@ use crate::look::{
 };
 
 // ---------------------------------------------------------------------------
-// 1. PlanAnnotator (plannotator.ai Visual Coding Agent Plan Review)
+// 1. PlanAnnotator (Visual Coding Agent Plan Review)
 // ---------------------------------------------------------------------------
 
 /// Review mark attached to one line/step inside a [`PlanAnnotator`].
@@ -93,7 +92,7 @@ impl PlanLine {
     }
 }
 
-/// Visual coding-agent plan review studio (`plannotator.ai`) with line-numbered plan steps,
+/// Visual coding-agent plan review studio with line-numbered plan steps,
 /// clickable inline Approve / Note / Remove annotations, revision diff pill, and gated
 /// decision controls (`Send Feedback`, `Approve with Notes`, `Approve Plan`).
 pub struct PlanAnnotator<S> {
@@ -362,10 +361,10 @@ impl<S: 'static> PlanAnnotator<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 2. OpenUiRenderer (openui.com Compact Generative UI DSL Parser + Renderer)
+// 2. GenUiRenderer (Compact Generative UI DSL Parser + Renderer)
 // ---------------------------------------------------------------------------
 
-/// One parsed generative UI block from compact OpenUI-style streaming DSL.
+/// One parsed generative UI block from a compact streaming DSL.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GenBlock {
     /// Headline KPI metric (`metric|label|value|delta`).
@@ -400,9 +399,9 @@ pub enum GenBlock {
     },
 }
 
-/// Parses a compact token-efficient OpenUI-style streaming DSL (one component per line,
+/// Parses a compact token-efficient streaming UI DSL (one component per line,
 /// pipe-delimited `kind|arg1|arg2|...`) into structured [`GenBlock`]s.
-pub fn parse_openui_dsl(source: &str) -> Vec<GenBlock> {
+pub fn parse_genui_dsl(source: &str) -> Vec<GenBlock> {
     let mut out = Vec::new();
     for raw in source.lines() {
         let line = raw.trim();
@@ -443,9 +442,9 @@ pub fn parse_openui_dsl(source: &str) -> Vec<GenBlock> {
     out
 }
 
-/// Side-by-side Generative UI studio (`openui.com`) showing a compact streaming OpenUI Lang
+/// Side-by-side Generative UI studio showing a compact streaming UI DSL
 /// token stream on the left and its live native Rust GPU-rendered component tree on the right.
-pub struct OpenUiRenderer<S> {
+pub struct GenUiRenderer<S> {
     key: Key,
     dsl: String,
     preset_idx: usize,
@@ -453,14 +452,10 @@ pub struct OpenUiRenderer<S> {
     on_action: Option<Handler<S, String>>,
 }
 
-impl<S: 'static> OpenUiRenderer<S> {
-    /// Creates an OpenUI streaming generative UI renderer.
-    pub fn new(
-        key: impl Into<Key>,
-        dsl: impl Into<String>,
-        preset_idx: usize,
-    ) -> OpenUiRenderer<S> {
-        OpenUiRenderer {
+impl<S: 'static> GenUiRenderer<S> {
+    /// Creates a streaming generative UI renderer.
+    pub fn new(key: impl Into<Key>, dsl: impl Into<String>, preset_idx: usize) -> GenUiRenderer<S> {
+        GenUiRenderer {
             key: key.into(),
             dsl: dsl.into(),
             preset_idx: preset_idx.min(2),
@@ -485,7 +480,7 @@ impl<S: 'static> OpenUiRenderer<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let blocks = parse_openui_dsl(&self.dsl);
+        let blocks = parse_genui_dsl(&self.dsl);
         let approx_tokens = self.dsl.split_whitespace().count();
 
         let mut presets = row().align(Align::Center).gap(4.0);
@@ -541,7 +536,7 @@ impl<S: 'static> OpenUiRenderer<S> {
                     .w_full()
                     .align(Align::Center)
                     .child(
-                        text("OpenUI stream")
+                        text("GenUI stream")
                             .font_size(11.0)
                             .weight(t.text.weight.semibold)
                             .color(c.text_muted)
@@ -714,7 +709,7 @@ impl<S: 'static> OpenUiRenderer<S> {
         col()
             .key(self.key)
             .role(Role::Region)
-            .label("OpenUI Generative Renderer")
+            .label("Generative UI Renderer")
             .w_full()
             .gap(10.0)
             .child(presets)
@@ -730,7 +725,7 @@ impl<S: 'static> OpenUiRenderer<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 3. CoworkerQueue (OpenWorker Local Desktop AI Agent Task & Sandbox Queue)
+// 3. CoworkerQueue (Local Desktop AI Agent Task & Sandbox Queue)
 // ---------------------------------------------------------------------------
 
 /// One local autonomous task inside a [`CoworkerQueue`].
@@ -763,7 +758,7 @@ impl CoworkerTask {
     }
 }
 
-/// Local desktop AI coworker task queue (`github.com/andrewyng/openworker`) showing
+/// Local desktop AI coworker task queue showing
 /// per-task sandbox scope badges and one-click Grant / Pause toggles.
 pub struct CoworkerQueue<S> {
     key: Key,
@@ -931,7 +926,7 @@ impl ReviewPin {
     }
 }
 
-/// Interactive prototype review stage (`plannotator` / `recent.design`) with Desktop/Mobile
+/// Interactive prototype review stage with Desktop/Mobile
 /// viewport toggle, numbered clickable canvas feedback pins, and a live comment inspector.
 pub struct PrototypePinStage<S> {
     key: Key,
@@ -1154,7 +1149,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parse_openui_dsl_extracts_metrics_callouts_kv_and_actions() {
+    fn parse_genui_dsl_extracts_metrics_callouts_kv_and_actions() {
         let src = r#"
             # comment line
             metric|Frame p99|2.39 ms|-11%
@@ -1162,7 +1157,7 @@ mod tests {
             kv|Backend|Metal 120 Hz
             actions|Deploy|Export
         "#;
-        let blocks = parse_openui_dsl(src);
+        let blocks = parse_genui_dsl(src);
         assert_eq!(blocks.len(), 4);
         assert!(matches!(blocks[0], GenBlock::Metric { .. }));
         assert!(matches!(

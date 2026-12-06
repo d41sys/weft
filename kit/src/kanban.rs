@@ -1,4 +1,4 @@
-//! Multi-column [`KanbanBoard`] (inspired by Notion, Linear & DiceUI): displays status columns
+//! Multi-column [`KanbanBoard`]: displays status columns
 //! with item count pills, priority/tag metadata, and quick one-click card advancement between
 //! columns.
 

@@ -5,37 +5,37 @@ mod agent_studio;
 mod ai_ops;
 mod ai_spatial;
 mod app_patterns;
-mod beui;
 mod blocks;
 mod chat;
 mod commerce_nav;
 mod controls;
+mod controls_ext;
 mod creative;
 mod data;
+mod data_chat;
 mod dataviz;
 mod desktop_pro;
 mod devtools;
 mod display;
 mod enterprise;
 mod feedback;
-mod ingot;
 mod inputs;
 mod kinetic;
 mod media;
 mod motion_kit;
-mod once_core;
-mod once_ops;
-mod once_studio;
-mod oversight;
+mod ops_alarms;
 mod patterns;
 mod pro;
-mod rune;
 mod shaders;
 mod shell;
 mod showcase_blocks;
 mod studio;
+mod studio_media;
 mod systems;
+mod tactile;
+mod telemetry_deck;
 mod templates;
+mod tokens_suite;
 mod workspace;
 
 pub use actions::{actions, files};
@@ -43,37 +43,37 @@ pub use agent_studio::agent_studio;
 pub use ai_ops::ai_ops;
 pub use ai_spatial::ai_spatial;
 pub use app_patterns::app_patterns;
-pub use beui::beui;
 pub use blocks::{blocks, blocks_overlays};
 pub use chat::{Msg, chat, conversation, open_find};
 pub use commerce_nav::commerce_nav;
 pub use controls::controls;
+pub use controls_ext::controls_ext;
 pub use creative::creative;
 pub use data::{DataState, data};
+pub use data_chat::data_chat;
 pub use dataviz::dataviz;
 pub use desktop_pro::desktop_pro;
 pub use devtools::devtools;
 pub use display::display;
 pub use enterprise::enterprise;
 pub use feedback::{feedback, toasts};
-pub use ingot::ingot;
 pub use inputs::inputs;
 pub use kinetic::kinetic;
 pub use media::{full_window, media};
 pub use motion_kit::motion_kit;
-pub use once_core::once_core;
-pub use once_ops::{once_ops, sample_ops_alarms};
-pub use once_studio::{once_studio, once_studio_overlays, sample_peer_cursors};
-pub use oversight::oversight;
+pub use ops_alarms::{ops_alarms, sample_ops_alarms};
 pub use patterns::patterns;
 pub use pro::pro;
-pub use rune::rune;
 pub use shaders::shaders;
 pub use shell::{shell, shell_overlays};
 pub use showcase_blocks::showcase_blocks;
 pub use studio::studio;
+pub use studio_media::{sample_peer_cursors, studio_media, studio_media_overlays};
 pub use systems::systems;
+pub use tactile::tactile;
+pub use telemetry_deck::telemetry_deck;
 pub use templates::templates;
+pub use tokens_suite::tokens_suite;
 pub use workspace::workspace;
 
 use weft::{Color, Cx, El, Role, Theme, col, text};
@@ -129,7 +129,7 @@ pub fn button(cx: &Cx, key: &str, label: &str, f: impl Fn(&mut Kit) + 'static) -
         .build(cx)
 }
 
-/// A text field in the look of the page's inputs (shadcn `h-9`, `rounded-md`, single-line focus border).
+/// A text field in the look of the page's inputs (36 px height, medium radius, single-line focus border).
 pub fn input(cx: &Cx, key: &str, field: El<Kit>) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;

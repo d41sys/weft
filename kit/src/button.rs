@@ -22,7 +22,7 @@ pub enum ButtonVariant {
     Ghost,
 }
 
-/// How big a button is: its height, its text and its room round it (shadcn `h-8` / `h-9` / `h-10`).
+/// How big a button is: its height, its text and its room round it (`32` / `36` / `40` px).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonSize {
     /// Compact 32px height (`h-8`).

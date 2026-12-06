@@ -1,5 +1,5 @@
-//! Desktop Pro page: 21st-century native desktop components inspired by Linear, Raycast,
-//! Cursor, Notion, VS Code, Figma, Vercel, shadcn/ui, Origin UI, Kibo UI, and Prompt-Kit.
+//! Desktop Pro page: native desktop application patterns for workspaces, models, credentials,
+//! usage quotas, activity rails, release notes, and bento grids.
 
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
@@ -41,7 +41,7 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let ws_panel = panel(
         "WorkspaceSwitcher (Multi-Tenant Org Selector)",
-        "Linear / Slack / Notion workspace trigger with initials tile, plan pill, and animated switcher.",
+        "Workspace switcher trigger with initials tile, plan pill, and animated switcher.",
         WorkspaceSwitcher::new(
             "dp-ws",
             [
@@ -67,29 +67,29 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let model_panel = panel(
         "ModelSelector (AI Model Picker)",
-        "Cursor / Claude / ChatGPT desktop model picker with context spec column and capability pills.",
+        "Desktop model picker with context spec column and capability pills.",
         ModelSelector::new(
             "dp-model",
             [
                 AiModelSpec::new(
-                    "gemini-pro",
-                    "Gemini 2.5 Pro",
-                    "Google",
+                    "atlas-pro",
+                    "Atlas 4.5 Pro",
+                    "Studio",
                     "1M ctx · fast",
                     ["Reasoning", "Vision", "Tools"],
                     Tone::Accent,
                 ),
                 AiModelSpec::new(
-                    "claude-sonnet",
-                    "Claude Sonnet",
-                    "Anthropic",
+                    "pulse-35",
+                    "Pulse 3.5",
+                    "Cloud",
                     "200k · balanced",
                     ["Code", "Tools"],
                     Tone::Success,
                 ),
                 AiModelSpec::new(
-                    "local-mlx",
-                    "Qwen 32B MLX",
+                    "local-32b",
+                    "Local 32B",
                     "On-device",
                     "64k · private",
                     ["Offline", "Zero cost"],
@@ -164,7 +164,7 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let chrome_panel = panel(
         "ActivityBar & FloatingToolbar",
-        "VS Code / Cursor leftmost 44px icon rail paired with a Notion / Figma contextual selection toolbar.",
+        "Leftmost 44px icon activity rail paired with a contextual selection toolbar.",
         row()
             .w_full()
             .align(Align::Center)
@@ -266,7 +266,7 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let bento_panel = panel(
         "BentoGrid (Asymmetric Feature & KPI Grid)",
-        "Apple / Linear / shadcnblocks weighted multi-column Bento showcase with semantic icon badges and live KPIs.",
+        "Weighted multi-column Bento showcase with semantic icon badges and live KPIs.",
         BentoGrid::new("dp-bento")
             .row([
                 BentoCell::new(

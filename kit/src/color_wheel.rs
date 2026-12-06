@@ -1,5 +1,5 @@
-//! Circular GPU vector [`ColorWheel`] hue ring (inspired by Adobe React Spectrum `ColorWheel` &
-//! DaVinci Resolve): smooth 36-segment spectrum ring, pointer drag around the circumference,
+//! Circular GPU vector [`ColorWheel`] hue ring: smooth 36-segment hue ring, pointer drag around
+//! the circumference,
 //! keyboard Left/Right hue stepping, and centered live swatch readout.
 
 use std::f32::consts::TAU;

@@ -1,4 +1,4 @@
-//! Dual-pane [`Transfer`] shuttling list (inspired by Ant Design 5 & desktop admin consoles):
+//! Dual-pane [`Transfer`] shuttling list for desktop admin consoles:
 //! move items between an Available list and a Selected list with per-pane search filtering,
 //! multi-selection checkboxes, and `>` / `<` transfer controls.
 

@@ -15,7 +15,7 @@ use crate::look::{Action, Handler, held, hover, pressable, quick, snappy};
 pub enum InputSize {
     /// Compact 32 px input.
     Small,
-    /// Standard 36 px input (matches shadcn/ui `h-9`).
+    /// Standard 36 px input.
     #[default]
     Medium,
     /// Generous 40 px input.
@@ -120,13 +120,13 @@ impl<S: 'static> TextInput<S> {
         self
     }
 
-    /// Adds a leading Solar icon inside the input shell.
+    /// Adds a leading vector icon inside the input shell.
     pub fn leading_icon(mut self, glyph: Builtin) -> Self {
         self.leading = Some(glyph);
         self
     }
 
-    /// Adds a decorative trailing Solar icon inside the input shell.
+    /// Adds a decorative trailing vector icon inside the input shell.
     pub fn trailing_icon(mut self, glyph: Builtin) -> Self {
         self.trailing = Some(glyph);
         self
@@ -520,7 +520,7 @@ impl<S: 'static> TextInput<S> {
     }
 }
 
-/// A shadcn-styled multi-line [`Textarea`] with crisp border, hover border, and
+/// A multi-line [`Textarea`] with crisp border, hover border, and
 /// optional live character count readout.
 pub struct Textarea<S> {
     key: Key,

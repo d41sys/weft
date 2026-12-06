@@ -1,5 +1,5 @@
-//! Distributed trace span waterfall [`TraceWaterfall`] (inspired by Datadog APM, Sentry, and
-//! Chrome DevTools): indented span tree on the left, time-axis ruler across the top, proportional
+//! Distributed trace span waterfall [`TraceWaterfall`]: indented span tree on the left,
+//! time-axis ruler across the top, proportional
 //! offset/duration bars with semantic tones, and clickable span selection.
 
 use std::rc::Rc;

@@ -1,5 +1,4 @@
-//! AI operations, evaluation, and citation components inspired by shadcn AI Elements and
-//! affectUI:
+//! AI operations, evaluation, and citation components:
 //! [`ContextMeter`], [`CheckpointBar`], [`AutonomyDial`], [`AgentHandoffCard`],
 //! [`TestResultsPanel`], and [`InlineCitationCard`].
 

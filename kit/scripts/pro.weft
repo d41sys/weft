@@ -1,5 +1,5 @@
 # Editor & pro page: FindBar, CodeView (LineNumberGutter + LineSelection), ColorInput,
-# TreeTable, CheckTree, Inspector (rune-knobs), Dock, and TabGroups.
+# TreeTable, CheckTree, Inspector, Dock, and TabGroups.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/pro.weft
 

@@ -1,4 +1,4 @@
-# Shaders page: Scrolltide-inspired GPU ShaderStudio & ShaderBackdrop.
+# Shaders page: GPU ShaderStudio & ShaderBackdrop.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/shaders.weft
 

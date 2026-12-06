@@ -1,4 +1,4 @@
-# Agent Review & GenUI page: PlanAnnotator, OpenUiRenderer, CoworkerQueue, PrototypePinStage.
+# Agent Review & GenUI page: PlanAnnotator, GenUiRenderer, CoworkerQueue, PrototypePinStage.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/agent_studio.weft
 

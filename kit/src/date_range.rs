@@ -1,4 +1,4 @@
-//! Interactive Gregorian [`DateRangePicker`] (inspired by HeroUI & Mantine): two-click start/end
+//! Interactive Gregorian [`DateRangePicker`]: two-click start/end
 //! selection with shaded span between endpoints, month navigation, and optional quick presets.
 
 use std::rc::Rc;

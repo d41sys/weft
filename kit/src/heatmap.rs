@@ -5,7 +5,7 @@ use weft::{Align, Cx, El, Key, Role, col, el, row, text};
 use crate::choice::Tone;
 use crate::look::tone_color;
 
-/// A GitHub / Linear-style contribution activity heatmap arranged in columns (weeks) × rows (days).
+/// A contribution activity heatmap arranged in columns (weeks) × rows (days).
 pub struct Heatmap {
     key: Option<Key>,
     label: String,

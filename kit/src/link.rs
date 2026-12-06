@@ -72,7 +72,7 @@ impl<S: 'static> Link<S> {
         self
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.leading = Some(glyph);
         self

@@ -1,5 +1,5 @@
-//! Interactive collapsible [`JsonViewer`] tree (inspired by Stripe API Logs, Sentry, and
-//! Datadog): syntax-colored typed JSON values (`Object`, `Array`, `Str`, `Num`, `Bool`, `Null`),
+//! Interactive collapsible [`JsonViewer`] tree: syntax-colored typed JSON values (`Object`,
+//! `Array`, `Str`, `Num`, `Bool`, `Null`),
 //! single-click expand/collapse, item counts, and one-click JSON path copy.
 
 use std::collections::BTreeSet;

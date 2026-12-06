@@ -1,4 +1,4 @@
-//! Floating bulk-selection [`ActionBar`] (inspired by Chakra UI v3 & Linear): appears when one or
+//! Floating bulk-selection [`ActionBar`]: appears when one or
 //! more rows are selected, showing the selection count, contextual action buttons, and a clear
 //! button.
 

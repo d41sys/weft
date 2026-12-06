@@ -1,4 +1,4 @@
-//! Multi-stop [`GradientEditor`] (inspired by Blender Shader Color Ramp & Figma gradient stops):
+//! Multi-stop [`GradientEditor`]:
 //! renders a live GPU linear gradient bar with draggable stop pins along `0..100%`, active stop
 //! selection, stop position readout, and palette presets.
 

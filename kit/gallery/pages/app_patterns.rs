@@ -146,7 +146,7 @@ pub fn app_patterns(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let rail_and_fab_panel = panel(
         "NavigationRail & SpeedDial",
-        "Material Design 3 compact vertical icon rail paired with an expandable rotating Floating Action Button.",
+        "Compact vertical icon rail paired with an expandable rotating Floating Action Button.",
         row()
             .w_full()
             .align(Align::End)

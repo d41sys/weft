@@ -94,7 +94,7 @@ fn multi_view_for(id: &str) -> (SheetView, usize) {
     }
 }
 
-/// Builds the Motion & Primitives gallery page with single-layer Hallmark section framing.
+/// Builds the Motion & Primitives gallery page with single-layer section framing.
 pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
@@ -127,7 +127,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                 CodeTabItem::new(
                     "Rust",
                     "rust",
-                    "use weft_kit::{ContextMeter, ContextSegment, Tone};\n\nlet meter = ContextMeter::new(\"ctx\", \"Claude 4.5\", 128_000, [\n    ContextSegment::new(\"System\", 12_400, Tone::Accent),\n    ContextSegment::new(\"History\", 41_600, Tone::Warning),\n]);",
+                    "use weft_kit::{ContextMeter, ContextSegment, Tone};\n\nlet meter = ContextMeter::new(\"ctx\", \"Atlas 4.5\", 128_000, [\n    ContextSegment::new(\"System\", 12_400, Tone::Accent),\n    ContextSegment::new(\"History\", 41_600, Tone::Warning),\n]);",
                 ),
                 CodeTabItem::new(
                     "Cargo",

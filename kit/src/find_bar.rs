@@ -100,7 +100,7 @@ fn is_boundary(s: &str, idx: usize) -> bool {
 
 type FindBarGetter<S> = fn(&mut S) -> &mut FindBarModel;
 
-/// A floating or inline Find & Replace bar (matching desktop editors and Rune's `FindBar`).
+/// A floating or inline Find & Replace bar for desktop editors.
 pub struct FindBar<S> {
     key: Key,
     model: FindBarModel,

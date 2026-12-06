@@ -1,5 +1,5 @@
 //! Vertical activity [`Timeline`] and [`TimelineItem`] with semantic tone indicators, optional
-//! Solar icons, timestamps, and hairline connector rails.
+//! vector icons, timestamps, and hairline connector rails.
 
 use weft::{Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
@@ -17,7 +17,7 @@ pub struct TimelineItem {
     pub time: Option<String>,
     /// Semantic tone for the timeline marker dot/icon.
     pub tone: Tone,
-    /// Optional Solar icon rendered inside the marker node.
+    /// Optional vector icon rendered inside the marker node.
     pub icon: Option<Builtin>,
 }
 
@@ -51,7 +51,7 @@ impl TimelineItem {
         self
     }
 
-    /// Renders a Solar icon inside the marker node instead of a plain dot.
+    /// Renders a vector icon inside the marker node instead of a plain dot.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

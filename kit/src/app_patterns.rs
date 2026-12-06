@@ -73,7 +73,7 @@ impl NotificationItem {
     }
 }
 
-/// Filterable inbox panel (Linear / GitHub / Vercel style) with `All` / `Unread` tabs,
+/// Filterable inbox panel with `All` / `Unread` tabs,
 /// unread indicators, `Mark all read`, and single-click read toggle.
 pub struct NotificationCenter<S> {
     key: Key,
@@ -293,7 +293,7 @@ impl<S: 'static> NotificationCenter<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 2. ReactionBar (Interactive Slack/GitHub reaction chips)
+// 2. ReactionBar (Interactive reaction chips)
 // ---------------------------------------------------------------------------
 
 /// One reaction chip in a [`ReactionBar`].
@@ -303,7 +303,7 @@ pub struct ReactionItem {
     pub id: String,
     /// Short label / symbol.
     pub label: String,
-    /// Leading Solar icon.
+    /// Leading vector icon.
     pub icon: Builtin,
     /// Reaction count.
     pub count: u32,
@@ -330,7 +330,7 @@ impl ReactionItem {
     }
 }
 
-/// Interactive GitHub/Slack-style reaction chip bar with live toggle counts.
+/// Interactive reaction chip bar with live toggle counts.
 pub struct ReactionBar<S> {
     key: Key,
     items: Vec<ReactionItem>,
@@ -449,7 +449,7 @@ impl CommentEntry {
     }
 }
 
-/// Collaborative comment thread (GitHub PR / Linear / Figma style) with initials avatars,
+/// Collaborative comment thread with initials avatars,
 /// resolved status badge, optional [`ReactionBar`], and inline reply composer.
 pub struct CommentThread<S> {
     key: Key,
@@ -791,7 +791,7 @@ impl PricingTier {
     }
 }
 
-/// SaaS pricing comparison table (Stripe / Vercel / Linear style) with Monthly / Annual
+/// SaaS pricing comparison table with Monthly / Annual
 /// toggle, savings badge, highlighted popular tier, and active plan selection.
 pub struct PricingTable<S> {
     key: Key,
@@ -1031,7 +1031,7 @@ pub struct RailItem {
     pub id: String,
     /// Short label rendered under the icon.
     pub label: String,
-    /// Leading Solar icon.
+    /// Leading vector icon.
     pub icon: Builtin,
     /// Optional badge count.
     pub badge: Option<u32>,
@@ -1055,7 +1055,7 @@ impl RailItem {
     }
 }
 
-/// Material Design 3 / VS Code Activity-Bar vertical icon rail with active pill (or compact
+/// Compact vertical icon rail with active pill (or compact
 /// 44 px icon-only strip with left accent bar), badge dots, and optional bottom-pinned utility
 /// items.
 pub struct NavigationRail<S> {
@@ -1084,7 +1084,7 @@ impl<S: 'static> NavigationRail<S> {
         }
     }
 
-    /// Switches to a slim `44 px` VS Code / Cursor icon-only activity strip with a 2.5 px left
+    /// Switches to a slim `44 px` icon-only activity strip with a 2.5 px left
     /// accent indicator bar.
     pub fn compact(mut self, on: bool) -> Self {
         self.compact = on;
@@ -1304,7 +1304,7 @@ pub struct SpeedDialAction {
     pub id: String,
     /// Short label shown beside the action button.
     pub label: String,
-    /// Action Solar icon.
+    /// Action vector icon.
     pub icon: Builtin,
 }
 
@@ -1458,7 +1458,7 @@ impl TocHeading {
     }
 }
 
-/// Interactive document Table of Contents (Ant Design `Anchor` / VitePress style) with
+/// Interactive document Table of Contents with
 /// nested heading indentation and a crisp left active indicator bar.
 pub struct AnchorToc<S> {
     key: Key,

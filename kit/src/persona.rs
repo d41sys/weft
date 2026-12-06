@@ -1,5 +1,4 @@
-//! User identity [`Persona`] with live [`Presence`] badge ring (inspired by Microsoft Fluent UI
-//! `Persona` & Slack/Linear user rows).
+//! User identity [`Persona`] with live [`Presence`] badge ring.
 
 use weft::{Align, Cx, El, Key, Role, col, row, text};
 

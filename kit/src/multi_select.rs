@@ -78,7 +78,7 @@ pub struct MultiSelectOption {
     pub value: String,
     /// Human-readable display label.
     pub label: String,
-    /// Optional leading Solar icon.
+    /// Optional leading vector icon.
     pub icon: Option<Builtin>,
 }
 
@@ -92,7 +92,7 @@ impl MultiSelectOption {
         }
     }
 
-    /// Sets an optional leading Solar icon.
+    /// Sets an optional leading vector icon.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.icon = Some(glyph);
         self

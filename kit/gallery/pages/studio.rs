@@ -169,7 +169,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
         t,
         "Structured note",
         Note::new("ds-note")
-            .facts([("Icons", "Solar Linear 1.5px"), ("Crates", "151 native")])
+            .facts([("Icons", "Vector 1.5px"), ("Crates", "151 native")])
             .steps([
                 (
                     NoteStepStatus::Done,

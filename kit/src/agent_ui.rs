@@ -1,5 +1,4 @@
-//! Agentic & AI interface primitives (inspired by Vercel AI Elements, assistant-ui & Ant Design
-//! X):
+//! Agentic & AI interface primitives:
 //! - [`ReasoningCard`]: collapsible Chain-of-Thought block with structured [`ReasoningStep`]
 //!   timeline, smooth `ease_height` expand/collapse, and optional live thinking badge
 //! - [`ToolCallCard`]: structured tool invocation card (`Pending` / `Running` / `Done` / `Error`)

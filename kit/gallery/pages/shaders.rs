@@ -1,4 +1,4 @@
-//! Shaders gallery page: Scrolltide-inspired GPU procedural shaders built on weft's Metal/wgpu
+//! Shaders gallery page: GPU procedural shaders built on weft's Metal/wgpu
 //! linear, radial, and conic gradients, hardware Gaussian backdrop_blur, and vector paths.
 
 use weft::{Align, Color, Cx, El, Role, col, row, text};
@@ -23,7 +23,7 @@ pub fn shaders(s: &Kit, cx: &Cx) -> El<Kit> {
             col()
                 .gap(3.0)
                 .child(
-                    text("ShaderStudio (scrolltide.co/shaders)")
+                    text("ShaderStudio (GPU Procedural Shaders)")
                         .role(Role::Heading)
                         .font_size(t.text.md.size)
                         .weight(t.text.weight.semibold)
