@@ -1,7 +1,7 @@
 generic #full-window @0,0,1100,900
  generic #player:player @12,12,1076,876
   video #player:stage @12,12,1076,840 lb="Sample clip" tab
-  toolbar #player:bar @12,852,1076,36
+  toolbar #player:bar @12,852,1076,36 lb="Playback controls"
    button #player:play @24,856,28,28 lb="Play" tab
     image @30,862,16,16 deco
    text #player:time @60,862,36,16 t="0:00"

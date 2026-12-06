@@ -12,7 +12,7 @@ generic #full-window @0,0,1100,900
      text @24,823,27.2,13 t="16:9"
      generic @51.2,829.5,984,0
      text @1035.2,823,40.8,13 t="24 fps"
-  toolbar #player:bar @12,848,1076,40
+  toolbar #player:bar @12,848,1076,40 lb="Playback controls"
    button #player:play @18,854,28,28 lb="Play" tab
     image @24,860,16,16 deco
    text #player:time @54,860,36,16 t="0:00"

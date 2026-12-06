@@ -168,6 +168,14 @@ impl<S: 'static> ShortcutRecorder<S> {
         let get = self.get;
         let on_change = self.on_change;
 
+        let value_text = if recording {
+            "Recording...".to_string()
+        } else if let Some(chord) = &self.chord {
+            chord.keycaps().join(" ")
+        } else {
+            self.placeholder.clone()
+        };
+
         let content = if recording {
             text("Press keys…")
                 .font_size(t.text.xs.size)
@@ -188,6 +196,7 @@ impl<S: 'static> ShortcutRecorder<S> {
             .key(self.key.clone())
             .role(Role::Button)
             .label(self.label)
+            .value_text(value_text)
             .grow(1.0)
             .min_w(0.0)
             .h_full()
@@ -223,6 +232,11 @@ impl<S: 'static> ShortcutRecorder<S> {
                         cb(s, a, captured);
                     }
                     true
+                })
+                .on_focus_change_with(move |s, _, within| {
+                    if !within {
+                        get(s).set_recording(false);
+                    }
                 });
         }
 
@@ -283,7 +297,7 @@ impl<S: 'static> ShortcutRecorder<S> {
                         cb(s, a, None);
                     }
                 });
-            frame = frame.child(pressable(t, clear, false).focus_ring(weft::Color::TRANSPARENT));
+            frame = frame.child(pressable(t, clear, false));
         }
         frame
     }

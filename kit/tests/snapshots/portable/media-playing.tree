@@ -26,7 +26,7 @@ generic @0,0,1100,900
     generic @249,134,486,378
      generic #player:player @249,134,486,306
       video #player:stage @249,134,480,270 lb="Sample clip" foc tab
-      toolbar #player:bar @249,404,486,36
+      toolbar #player:bar @249,404,486,36 lb="Playback controls"
        button #player:play @261,408,28,28 lb="Pause" tab
         image @267,414,16,16 deco
        text #player:time @297,414,36,16 t="0:00"

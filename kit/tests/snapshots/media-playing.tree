@@ -149,7 +149,7 @@ generic @0,0,1100,900
           text @262,377,27.2,13 t="16:9"
           generic @289.2,383.5,386,0
           text @675.2,377,40.8,13 t="24 fps"
-       toolbar #player:bar @249,403,486,40
+       toolbar #player:bar @249,403,486,40 lb="Playback controls"
         button #player:play @255,409,28,28 lb="Pause" tab
          image @261,415,16,16 deco
         text #player:time @291,415,36,16 t="0:00"
