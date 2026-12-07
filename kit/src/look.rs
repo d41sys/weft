@@ -172,12 +172,12 @@ pub(crate) fn control_border(t: &Theme) -> Color {
 }
 
 /// Subtle fade-and-zoom entrance animation for popovers and menus.
-pub(crate) fn popover_enter(t: &Theme) -> Transition {
+pub fn popover_enter(t: &Theme) -> Transition {
     Transition::fade(snappy(t)).scale(0.95).offset(0.0, 4.0)
 }
 
 /// Subtle fade-and-zoom exit animation for popovers and menus.
-pub(crate) fn popover_exit(t: &Theme) -> Transition {
+pub fn popover_exit(t: &Theme) -> Transition {
     Transition::fade(quick(t)).scale(0.95)
 }
 

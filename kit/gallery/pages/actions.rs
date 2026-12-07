@@ -158,50 +158,54 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
     );
     if s.menu_open {
         let said = |name: &'static str| move |s: &mut Kit| s.acted = format!("Chose {name}");
-        opener = opener.child(menu(
-            cx,
-            "demo-menu",
-            "menu-open",
-            vec![
-                MenuItem::heading("View"),
-                MenuItem::new("Line Numbers")
-                    .checked(s.lines)
-                    .on_press(|s: &mut Kit| s.lines = !s.lines),
-                MenuItem::new("Wrap Lines")
-                    .checked(s.wrap)
-                    .on_press(|s: &mut Kit| s.wrap = !s.wrap),
-                MenuItem::separator(),
-                MenuItem::new("Copy")
-                    .icon(Builtin::Copy)
-                    .hint("Ctrl C")
-                    .on_press(said("Copy")),
-                MenuItem::new("Rename")
-                    .icon(Builtin::Pencil)
-                    .on_press(said("Rename")),
-                MenuItem::new("Share").icon(Builtin::Send).submenu(vec![
-                    MenuItem::new("Mail")
-                        .icon(Builtin::Mail)
-                        .on_press(said("Mail")),
-                    MenuItem::new("Messages")
-                        .icon(Builtin::Inbox)
-                        .badge("New")
-                        .on_press(said("Messages")),
-                    MenuItem::new("Copy Link")
+        opener = opener.child(
+            menu(
+                cx,
+                "demo-menu",
+                "menu-open",
+                vec![
+                    MenuItem::heading("View"),
+                    MenuItem::new("Line Numbers")
+                        .checked(s.lines)
+                        .on_press(|s: &mut Kit| s.lines = !s.lines),
+                    MenuItem::new("Wrap Lines")
+                        .checked(s.wrap)
+                        .on_press(|s: &mut Kit| s.wrap = !s.wrap),
+                    MenuItem::separator(),
+                    MenuItem::new("Copy")
                         .icon(Builtin::Copy)
-                        .on_press(said("Copy Link")),
-                ]),
-                MenuItem::new("Upgrade")
-                    .icon(Builtin::Zap)
-                    .badge("Pro")
-                    .on_press(said("Upgrade")),
-                MenuItem::separator(),
-                MenuItem::new("Delete")
-                    .icon(Builtin::Trash)
-                    .danger(true)
-                    .on_press(said("Delete")),
-            ],
-            |s: &mut Kit| s.menu_open = false,
-        ));
+                        .hint("Ctrl C")
+                        .on_press(said("Copy")),
+                    MenuItem::new("Rename")
+                        .icon(Builtin::Pencil)
+                        .on_press(said("Rename")),
+                    MenuItem::new("Share").icon(Builtin::Send).submenu(vec![
+                        MenuItem::new("Mail")
+                            .icon(Builtin::Mail)
+                            .on_press(said("Mail")),
+                        MenuItem::new("Messages")
+                            .icon(Builtin::Inbox)
+                            .badge("New")
+                            .on_press(said("Messages")),
+                        MenuItem::new("Copy Link")
+                            .icon(Builtin::Copy)
+                            .on_press(said("Copy Link")),
+                    ]),
+                    MenuItem::new("Upgrade")
+                        .icon(Builtin::Zap)
+                        .badge("Pro")
+                        .on_press(said("Upgrade")),
+                    MenuItem::separator(),
+                    MenuItem::new("Delete")
+                        .icon(Builtin::Trash)
+                        .danger(true)
+                        .on_press(said("Delete")),
+                ],
+                |s: &mut Kit| s.menu_open = false,
+            )
+            .enter(weft_kit::foundations::popover_enter(t))
+            .exit(weft_kit::foundations::popover_exit(t)),
+        );
     }
     let menus = col().gap(t.spacing.s3).child(opener).child(readout(
         t,

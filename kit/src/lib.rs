@@ -397,7 +397,7 @@ pub use zoom_pan::{ZoomPan, ZoomPanModel};
 pub mod foundations {
     pub use crate::choice::{Choice, Tone};
     pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
-    pub use crate::look::hover_veil;
+    pub use crate::look::{hover_veil, popover_enter, popover_exit};
     pub use crate::selection::Selection;
 }
 

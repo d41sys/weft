@@ -9,23 +9,13 @@ use crate::act::Act;
 use crate::cx::Cx;
 use crate::el::{Align, El, Handler, Key, KeyEvent, RawEl, Role, col, downcast_mut, el, row, text};
 use crate::icon::{Builtin, icon};
-use crate::motion::{Motion, Transition};
+use crate::motion::Motion;
 use crate::nav::Nav;
 use crate::overlay::overlay;
 use crate::place::{Cross, Placement, Side};
 use crate::strings::key;
 use crate::theme::ColorExt;
 use weft_base::{Color, Point, Rect};
-
-fn popup_enter(t: &crate::Theme) -> Transition {
-    Transition::fade(t.motion.spring_snappy)
-        .scale(0.95)
-        .offset(0.0, 4.0)
-}
-
-fn popup_exit(t: &crate::Theme) -> Transition {
-    Transition::fade(Motion::ease(t.motion.fast)).scale(0.95)
-}
 
 /// Type-erased menu item consumed by [`menu_at_raw`].
 pub(crate) struct RawMenuItem {
@@ -299,14 +289,11 @@ pub(crate) fn menu_at_raw(
     items: Vec<RawMenuItem>,
     close: Handler,
 ) -> RawEl {
-    let t = cx.theme();
     let list = overlay::<()>()
         .key(key.clone())
         .role(Role::Menu)
         .arrow_nav(Nav::Vertical)
-        .press_through(true)
-        .enter(popup_enter(t))
-        .exit(popup_exit(t));
+        .press_through(true);
     let list = match opens {
         Opens::Under(anchor) => list.anchor(anchor).placement(
             Placement::default()
@@ -714,8 +701,6 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
             )
             .arrow_nav(Nav::Vertical)
             .match_anchor_width()
-            .enter(popup_enter(t))
-            .exit(popup_exit(t))
             .on_dismiss(move |s| dismiss(s, false));
         if let Some(i) = selected {
             list = list.initial_focus(format!("{list_key}:{i}"));
