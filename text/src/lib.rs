@@ -10,7 +10,8 @@
 #![deny(clippy::undocumented_unsafe_blocks)]
 
 use std::ops::Range;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use weft_base::{Point, Rect, Size, TextAlign, TextWrap};
 
@@ -417,10 +418,71 @@ pub struct GlyphBitmap {
     pub data: Vec<u8>,
 }
 
-/// Fonts, layout cache and rasterizer. One per process is enough.
-pub struct FontSystem {
+struct NameEntry {
+    name: Box<str>,
+    family: Box<str>,
+}
+
+const NAME_SLAB: usize = 64;
+
+/// Append-only slab list storing immutable `(name, family)` strings per `FontKey(u32)`.
+///
+/// Uses `OnceLock` so `&str` references returned by `font_name`/`font_family` remain valid for
+/// `&self` without `unsafe` or memory leaks (all slabs drop with the `Arc`).
+struct NameSlab {
+    slots: [OnceLock<NameEntry>; NAME_SLAB],
+    next: OnceLock<Box<NameSlab>>,
+}
+
+impl NameSlab {
+    fn new() -> Self {
+        Self {
+            slots: std::array::from_fn(|_| OnceLock::new()),
+            next: OnceLock::new(),
+        }
+    }
+
+    fn get(&self, idx: usize) -> Option<&NameEntry> {
+        let mut slab = self;
+        let mut rem = idx;
+        while rem >= NAME_SLAB {
+            slab = slab.next.get()?;
+            rem -= NAME_SLAB;
+        }
+        slab.slots[rem].get()
+    }
+
+    fn get_or_insert(&self, idx: usize, name: String, family: String) -> &NameEntry {
+        let mut slab = self;
+        let mut rem = idx;
+        while rem >= NAME_SLAB {
+            slab = slab.next.get_or_init(|| Box::new(NameSlab::new()));
+            rem -= NAME_SLAB;
+        }
+        slab.slots[rem].get_or_init(|| NameEntry {
+            name: name.into_boxed_str(),
+            family: family.into_boxed_str(),
+        })
+    }
+}
+
+struct FontSystemState {
     engine: Engine,
     cache: cache::LayoutCache,
+}
+
+struct SharedFontSystem {
+    state: Mutex<FontSystemState>,
+    names: OnceLock<Box<NameSlab>>,
+    generation: AtomicU64,
+}
+
+/// Fonts, layout cache and rasterizer. One per process is enough; cloning a
+/// `FontSystem` is cheap and shares the same underlying font database, registered
+/// custom fonts, caches, and rasterizer across windows.
+#[derive(Clone)]
+pub struct FontSystem {
+    inner: Arc<SharedFontSystem>,
 }
 
 impl Default for FontSystem {
@@ -433,17 +495,42 @@ impl FontSystem {
     /// Creates a new `FontSystem` backed by the platform text engine.
     pub fn new() -> FontSystem {
         FontSystem {
-            engine: Engine::new(),
-            cache: cache::LayoutCache::default(),
+            inner: Arc::new(SharedFontSystem {
+                state: Mutex::new(FontSystemState {
+                    engine: Engine::new(),
+                    cache: cache::LayoutCache::default(),
+                }),
+                names: OnceLock::new(),
+                generation: AtomicU64::new(0),
+            }),
         }
+    }
+
+    fn lock(&self) -> MutexGuard<'_, FontSystemState> {
+        self.inner.state.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Whether `self` and `other` share the exact same underlying font system.
+    pub fn ptr_eq(&self, other: &FontSystem) -> bool {
+        Arc::ptr_eq(&self.inner, &other.inner)
+    }
+
+    /// Monotonic counter incremented each time [`Self::register_font`] adds a font.
+    ///
+    /// Windows sharing a `FontSystem` compare this against their last seen generation to
+    /// invalidate cached text layouts whenever another window registers a custom font.
+    pub fn generation(&self) -> u64 {
+        self.inner.generation.load(Ordering::Acquire)
     }
 
     /// Registers a font file (TTF, OTF or a collection of them; WOFF and WOFF2 too where the
     /// system's engine can read them) for this process; returns the family names it adds.
     pub fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
-        let families = self.engine.register_font(data)?;
+        let mut state = self.lock();
+        let families = state.engine.register_font(data)?;
         // Layouts made before the font existed may have fallen back to another face.
-        self.cache.clear();
+        state.cache.clear();
+        self.inner.generation.fetch_add(1, Ordering::Release);
         Ok(families)
     }
 
@@ -454,11 +541,12 @@ impl FontSystem {
         runs: &[TextRun],
         opts: &LayoutOptions,
     ) -> Arc<TextLayout> {
-        if let Some(hit) = self.cache.get(text, runs, opts) {
+        let mut state = self.lock();
+        if let Some(hit) = state.cache.get(text, runs, opts) {
             return hit;
         }
-        let layout = Arc::new(self.engine.layout(text, runs, opts));
-        self.cache.insert(text, runs, opts, layout.clone());
+        let layout = Arc::new(state.engine.layout(text, runs, opts));
+        state.cache.insert(text, runs, opts, layout.clone());
         layout
     }
 
@@ -469,33 +557,57 @@ impl FontSystem {
 
     /// Returns vertical font metrics for `style`.
     pub fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
-        self.engine.metrics(style)
+        self.lock().engine.metrics(style)
     }
 
     /// The glyph's coverage (or colour) bitmap; `None` for empty glyphs (space).
     pub fn rasterize(&mut self, key: GlyphRasterKey) -> Option<GlyphBitmap> {
-        self.engine.rasterize(key)
+        self.lock().engine.rasterize(key)
     }
 
     /// Every family name installed or registered, sorted.
     pub fn families(&self) -> Vec<String> {
-        self.engine.families()
+        self.lock().engine.families()
     }
 
     /// Drops cached layouts (call when memory matters; layouts in use stay alive).
     pub fn trim_cache(&mut self) {
-        self.cache.clear();
-        self.engine.trim();
+        let mut state = self.lock();
+        state.cache.clear();
+        state.engine.trim();
+    }
+
+    fn font_entry(&self, key: FontKey) -> Option<&NameEntry> {
+        let idx = key.0 as usize;
+        if let Some(root) = self.inner.names.get()
+            && let Some(entry) = root.get(idx)
+        {
+            return Some(entry);
+        }
+        let (name, family) = {
+            let state = self.lock();
+            (
+                state.engine.font_name(key)?.to_owned(),
+                state.engine.font_family(key)?.to_owned(),
+            )
+        };
+        let root = self.inner.names.get_or_init(|| Box::new(NameSlab::new()));
+        Some(root.get_or_insert(idx, name, family))
     }
 
     /// PostScript name of a face, for devtools and diagnostics.
     pub fn font_name(&self, key: FontKey) -> Option<&str> {
-        self.engine.font_name(key)
+        self.font_entry(key).map(|e| &*e.name)
     }
 
     /// Family name the system's engine reports for a face.
     pub fn font_family(&self, key: FontKey) -> Option<&str> {
-        self.engine.font_family(key)
+        self.font_entry(key).map(|e| &*e.family)
+    }
+
+    #[cfg(test)]
+    fn shape_cache_hits(&self) -> u64 {
+        self.lock().engine.shape_cache_hits()
     }
 }
 
@@ -513,14 +625,14 @@ mod shape_cache_tests {
 
         let mut cached = FontSystem::new();
         let w_none = cached.layout(text, &runs, &LayoutOptions::default());
-        assert_eq!(cached.engine.shape_cache_hits(), 0);
+        assert_eq!(cached.shape_cache_hits(), 0);
 
         let opt_220 = LayoutOptions {
             max_width: Some(220.0),
             ..LayoutOptions::default()
         };
         let w_220 = cached.layout(text, &runs, &opt_220);
-        assert_eq!(cached.engine.shape_cache_hits(), 1);
+        assert_eq!(cached.shape_cache_hits(), 1);
 
         let opt_120 = LayoutOptions {
             max_width: Some(120.0),
@@ -529,7 +641,7 @@ mod shape_cache_tests {
             ..LayoutOptions::default()
         };
         let w_120 = cached.layout(text, &runs, &opt_120);
-        assert_eq!(cached.engine.shape_cache_hits(), 2);
+        assert_eq!(cached.shape_cache_hits(), 2);
 
         // Fresh uncached FontSystem must produce identical geometry and line breaks.
         let mut fresh = FontSystem::new();
@@ -543,5 +655,61 @@ mod shape_cache_tests {
         assert_eq!(*w_120, *fresh.layout(text, &runs, &opt_120));
         assert!(w_220.lines.len() > w_none.lines.len());
         assert!(w_120.truncated);
+    }
+
+    #[test]
+    fn font_system_is_clone_send_and_sync() {
+        fn assert_traits<T: Clone + Send + Sync>() {}
+        assert_traits::<FontSystem>();
+    }
+
+    #[test]
+    fn cloned_font_system_shares_identity_caches_custom_fonts_and_survives_drop() {
+        let mut primary = FontSystem::new();
+        let mut sibling = primary.clone();
+        let distinct = FontSystem::new();
+
+        assert!(primary.ptr_eq(&sibling));
+        assert!(!primary.ptr_eq(&distinct));
+        assert_eq!(primary.generation(), 0);
+        assert_eq!(sibling.generation(), 0);
+
+        // Register a custom font via primary; sibling sees the new generation and family.
+        let ttf = include_bytes!("../tests/fixtures/features.ttf").to_vec();
+        let added = primary.register_font(ttf).expect("custom font registers");
+        assert!(added.iter().any(|f| f == "Weft Features"));
+        assert_eq!(primary.generation(), 1);
+        assert_eq!(sibling.generation(), 1);
+        assert!(sibling.families().iter().any(|f| f == "Weft Features"));
+
+        // Layout on primary populates the shared cache; sibling gets the exact same Arc<TextLayout>.
+        let text = "fi 123";
+        let runs = [TextRun {
+            range: 0..text.len(),
+            style: TextStyle {
+                families: Arc::new(vec!["Weft Features".to_string()]),
+                size: 20.0,
+                ..TextStyle::default()
+            },
+        }];
+        let a = primary.layout(text, &runs, &LayoutOptions::default());
+        let b = sibling.layout(text, &runs, &LayoutOptions::default());
+        assert!(Arc::ptr_eq(&a, &b), "shared LayoutCache returns same Arc");
+        let face_key = a.glyphs[0].font;
+        assert_eq!(sibling.font_family(face_key), Some("Weft Features"));
+        assert!(sibling.font_name(face_key).is_some());
+
+        // Dropping primary leaves sibling completely intact and usable.
+        drop(primary);
+        let c = sibling.layout("abc", &runs[..0], &LayoutOptions::default());
+        assert_eq!(c.text_len, 3);
+        let glyph = a.glyphs[0];
+        let bmp = sibling.rasterize(GlyphRasterKey {
+            font: glyph.font,
+            id: glyph.id,
+            size_64: (glyph.size * 64.0) as u32,
+            subpixel: 0,
+        });
+        assert!(bmp.is_some());
     }
 }

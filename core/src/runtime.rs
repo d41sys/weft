@@ -165,7 +165,9 @@ pub struct RuntimeCore {
     /// Which of size, scale and reduced motion the last run of the view read: a change of one
     /// of these runs the view again, a change of one it did not read does not.
     view_reads: u8,
-    fonts: FontSystem,
+    fonts: Option<FontSystem>,
+    /// Last `FontSystem::generation()` seen by this runtime; mismatch triggers re-shaping.
+    font_generation: u64,
     pub(crate) nodes: Vec<Node>,
     next_id: NodeId,
     stats: Stats,
@@ -510,12 +512,51 @@ impl<S: 'static> Runtime<S> {
         scale: f32,
         dark: bool,
     ) -> Runtime<S> {
-        let core = RuntimeCore::new_raw(
+        Self::new_with_fonts(state, view, size, scale, dark, FontSystem::new())
+    }
+
+    /// Like [`Runtime::new`], sharing an existing [`FontSystem`] handle (e.g. from
+    /// [`RuntimeCore::fonts`]) so multiple windows share one font database, registered custom
+    /// fonts, layout/shape caches, and glyph rasterizer.
+    pub fn new_with_fonts(
+        state: S,
+        view: fn(&S, &Cx) -> El<S>,
+        size: (f32, f32),
+        scale: f32,
+        dark: bool,
+        fonts: FontSystem,
+    ) -> Runtime<S> {
+        let core = RuntimeCore::new_raw_with_fonts(
             Box::new(state),
             Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
             size,
             scale,
             dark,
+            Some(fonts),
+        );
+        Runtime {
+            core,
+            _state: PhantomData,
+        }
+    }
+
+    /// Creates a runtime whose [`FontSystem`] is initialized lazily on first use, so a secondary
+    /// [`Window`](crate::Window) constructed before `open_window` can adopt its parent's shared
+    /// `FontSystem` without allocating a throwaway instance.
+    pub(crate) fn new_lazy_fonts(
+        state: S,
+        view: fn(&S, &Cx) -> El<S>,
+        size: (f32, f32),
+        scale: f32,
+        dark: bool,
+    ) -> Runtime<S> {
+        let core = RuntimeCore::new_raw_with_fonts(
+            Box::new(state),
+            Box::new(move |s, cx| view(downcast_ref::<S>(s), cx).into_raw()),
+            size,
+            scale,
+            dark,
+            None,
         );
         Runtime {
             core,
@@ -556,13 +597,15 @@ impl<S: 'static> Runtime<S> {
 }
 
 impl RuntimeCore {
-    pub(crate) fn new_raw(
+    pub(crate) fn new_raw_with_fonts(
         state: Box<AnyState>,
         view: ViewFn,
         size: (f32, f32),
         scale: f32,
         dark: bool,
+        fonts: Option<FontSystem>,
     ) -> RuntimeCore {
+        let font_generation = fonts.as_ref().map_or(0, FontSystem::generation);
         RuntimeCore {
             state,
             view,
@@ -570,7 +613,8 @@ impl RuntimeCore {
             scale,
             theme: Theme::for_scheme(Scheme::from_dark(dark)),
             view_reads: 0,
-            fonts: FontSystem::new(),
+            fonts,
+            font_generation,
             nodes: Vec::new(),
             next_id: 1,
             stats: Stats::default(),
@@ -846,6 +890,7 @@ impl RuntimeCore {
             || self.shell.events.pending()
             || self.live.pending()
             || self.overlays_stale
+            || self.fonts_stale()
     }
 
     /// Whether anything moves with time: `advance`, then `frame` again. Input that changed
@@ -1179,16 +1224,79 @@ impl RuntimeCore {
         self.put_theme(self.theme_for(self.sys.base.scheme));
     }
 
+    /// Returns a shared handle to this runtime's [`FontSystem`]. Clones share the same font
+    /// database, registered custom fonts, layout/shape caches, and glyph rasterizer across windows.
+    pub fn fonts(&mut self) -> FontSystem {
+        self.fonts_mut().clone()
+    }
+
+    /// Adopts a shared [`FontSystem`] handle (e.g. from a parent window or another [`Runtime`]).
+    ///
+    /// If this runtime already shares the same underlying `FontSystem`, this is a no-op.
+    /// Otherwise any cached text layouts are cleared so subsequent frames shape and rasterize
+    /// against the shared `FontSystem`.
+    pub fn set_fonts(&mut self, fonts: FontSystem) {
+        if self.fonts.as_ref().is_some_and(|cur| cur.ptr_eq(&fonts)) {
+            return;
+        }
+        let had_fonts = self.fonts.is_some();
+        self.font_generation = fonts.generation();
+        self.fonts = Some(fonts);
+        if had_fonts || !self.nodes.is_empty() {
+            self.invalidate_text_caches();
+        }
+    }
+
+    /// Whether this runtime and `other` share the exact same underlying [`FontSystem`].
+    pub fn shares_fonts_with(&self, other: &RuntimeCore) -> bool {
+        matches!((&self.fonts, &other.fonts), (Some(a), Some(b)) if a.ptr_eq(b))
+    }
+
+    fn fonts_mut(&mut self) -> &mut FontSystem {
+        if self.fonts.is_none() {
+            let fresh = FontSystem::new();
+            self.font_generation = fresh.generation();
+            self.fonts = Some(fresh);
+        }
+        self.fonts.as_mut().expect("initialized above")
+    }
+
+    fn fonts_stale(&self) -> bool {
+        self.fonts
+            .as_ref()
+            .is_some_and(|f| f.generation() != self.font_generation)
+    }
+
+    fn sync_font_generation(&mut self) {
+        if let Some(current) = self.fonts.as_ref().map(FontSystem::generation)
+            && current != self.font_generation
+        {
+            self.font_generation = current;
+            self.invalidate_text_caches();
+        }
+    }
+
+    fn invalidate_text_caches(&mut self) {
+        for n in &mut self.nodes {
+            n.text = None;
+            n.cache.clear();
+            n.paint = None;
+            n.relayout = true;
+        }
+        self.layout_stale = true;
+        self.targets_stale = true;
+        self.list = None;
+    }
+
     /// Adds a font file (TTF, OTF or a collection) to the fonts this runtime's text is set in,
     /// and returns the family names it brings; the text already shaped is shaped again. Where
     /// the system has no font files to read (the web) this, with the font that ships with
     /// `weft-text`, is where the fonts come from.
     pub fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
-        let families = self.fonts.register_font(data)?;
+        let families = self.fonts_mut().register_font(data)?;
+        self.font_generation = self.fonts.as_ref().expect("initialized above").generation();
+        self.invalidate_text_caches();
         self.view_stale = true;
-        self.layout_stale = true;
-        self.targets_stale = true;
-        self.list = None;
         Ok(families)
     }
 
@@ -1372,6 +1480,7 @@ impl RuntimeCore {
             }
         }
         let RuntimeCore { list, fonts, .. } = self;
+        let fonts = fonts.get_or_insert_with(FontSystem::new);
         (list.as_ref().expect("list built above"), fonts)
     }
 
@@ -2820,6 +2929,7 @@ impl RuntimeCore {
 
     /// One pass of `ensure_layout`. True when the nodes were placed again.
     fn refresh(&mut self) -> bool {
+        self.sync_font_generation();
         let mut relaid = false;
         if self.view_stale {
             let lapped = self.lap_start();
@@ -3143,6 +3253,7 @@ impl RuntimeCore {
             direction,
             ..
         } = self;
+        let fonts = fonts.get_or_insert_with(FontSystem::new);
         crate::direction::resolve(nodes, *direction);
         let mono = rich::Families::of(&theme.text);
         let limits = row_limits(nodes, fonts);

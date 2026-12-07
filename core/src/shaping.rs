@@ -68,6 +68,13 @@ fn same_lines(at: f32, layout: &TextLayout, width: f32) -> bool {
 }
 
 impl TextCache {
+    /// Drops cached layouts so subsequent passes re-shape against the current `FontSystem`.
+    pub(crate) fn clear(&mut self) {
+        self.natural = None;
+        self.wrapped.clear();
+        self.narrowest = None;
+    }
+
     /// The layouts this keeps.
     pub(crate) fn layouts(&self) -> impl Iterator<Item = &Arc<TextLayout>> {
         self.natural

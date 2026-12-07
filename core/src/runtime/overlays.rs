@@ -321,7 +321,10 @@ impl RuntimeCore {
             return;
         }
         let window = Size::new(self.size.0, self.size.1);
-        let limits = row_limits(&self.nodes, &mut self.fonts);
+        let limits = {
+            let fonts = self.fonts.get_or_insert_with(weft_text::FontSystem::new);
+            row_limits(&self.nodes, fonts)
+        };
         let mut caches: Vec<TextCache> = self
             .nodes
             .iter_mut()
@@ -336,6 +339,7 @@ impl RuntimeCore {
                 theme,
                 ..
             } = &mut *self;
+            let fonts = fonts.get_or_insert_with(weft_text::FontSystem::new);
             let mono = crate::rich::Families::of(&theme.text);
             let placement = nodes[i]
                 .props

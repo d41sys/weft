@@ -52,7 +52,8 @@ impl RuntimeCore {
     /// Opens `window` on the event loop: the same as `Act::open_window`, for a place that has the
     /// runtime (`setup` of `run_with`, a test).
     pub fn open_window<T: 'static>(&mut self, window: &Window<T>) {
-        self.children.open(window.opening());
+        let fonts = self.fonts();
+        self.children.open(window.opening(), fonts);
     }
 
     /// Closes the window with this id, as `Act::close_window` does.
@@ -91,7 +92,8 @@ impl RuntimeCore {
 
     /// Opens (`opening`) or closes what a handler asked for.
     pub(crate) fn open_asked(&mut self, opening: Opening) {
-        self.children.open(opening);
+        let fonts = self.fonts();
+        self.children.open(opening, fonts);
     }
 
     /// `Act::close`, `Act::close_window`.
