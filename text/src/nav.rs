@@ -574,6 +574,27 @@ mod tests {
         let ab_rects = layout.selection_rects(5..7);
         assert_eq!(ab_rects.len(), 1);
         assert!(ab_rects[0].w > 0.0);
+
+        // RTL paragraph with trailing ", hello world 123" (matching gallery/scripts/rtl.weft):
+        // '3' (last byte) is LTR, so End sits right of '3', ArrowLeft steps to '3', and
+        // ArrowRight crosses into the RTL space between ',' and 'h'.
+        let rtl_field = "مرحبا بالعالم, hello world 123";
+        let layout = lay(rtl_field, Direction::Auto);
+        assert!(layout.lines[0].rtl);
+        let s = layout.caret_stops(0);
+        let x = |off: usize| s.iter().find(|(o, _)| *o == off).unwrap().1;
+        let end = rtl_field.len();
+        let before_3 = end - 1;
+        let before_2 = end - 2;
+        let space_before_latin = rtl_field.find(", ").unwrap() + 1;
+        assert!(
+            x(before_2) < x(before_3) && x(before_3) < x(end) && x(end) < x(space_before_latin),
+            "trailing LTR boundary stops: {s:?}"
+        );
+        assert_eq!(layout.move_visual(end, false), Some(before_3));
+        assert_eq!(layout.move_visual(before_3, true), Some(end));
+        assert_eq!(layout.move_visual(end, true), Some(space_before_latin));
+        assert_eq!(layout.move_visual(space_before_latin, false), Some(end));
     }
 
     #[test]
