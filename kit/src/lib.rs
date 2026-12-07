@@ -287,9 +287,9 @@ pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;
 pub use motion_kit::{
-    CardStack, CodeTabItem, CodeTabs, ExpandableToolbar, FeedbackMood, MultiViewSheet,
-    OrbitDiagram, OrbitNode, PopoverForm, PopoverFormState, SheetAction, SheetView, StackCardItem,
-    ToolbarSection, card_stack_offset, orbit_node_position,
+    CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
+    ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState,
+    StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
 };
 pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
@@ -353,7 +353,7 @@ pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tactile::{
-    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
+    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm, MicroAction,
     MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
     wave_track_points,
 };
@@ -457,8 +457,8 @@ pub mod primitives {
     pub use crate::tabs::{TabItem, Tabs, TabsModel, TabsVariant};
     pub use crate::tactile::{
         BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
-        MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
-        wave_track_points,
+        MicroAction, MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker,
+        bloom_petal_offsets, wave_track_points,
     };
     pub use crate::teaching_bubble::TeachingBubble;
     pub use crate::titlebar::WindowTitlebar;
@@ -604,9 +604,9 @@ pub mod modules {
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
     pub use crate::motion_kit::{
-        CardStack, CodeTabItem, CodeTabs, ExpandableToolbar, FeedbackMood, MultiViewSheet,
-        OrbitDiagram, OrbitNode, PopoverForm, PopoverFormState, SheetAction, SheetView,
-        StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
+        CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
+        ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption,
+        PopoverFormState, StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
     };
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
     pub use crate::page::Page;

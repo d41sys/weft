@@ -1,6 +1,6 @@
 //! Motion-first interactive primitives:
 //! [`CodeTabs`], [`ExpandableToolbar`], [`PopoverForm`], [`CardStack`], [`OrbitDiagram`],
-//! and [`MultiViewSheet`].
+//! and [`DrilldownPanel`].
 
 use std::f32::consts::TAU;
 use std::rc::Rc;
@@ -492,7 +492,7 @@ impl<S: 'static> ExpandableToolbar<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 3. PopoverForm (Spring-Expanding Inline Feedback & Action Form)
+// 3. PopoverForm (Spring-Expanding Inline Action Form)
 // ---------------------------------------------------------------------------
 
 /// Visual phase of [`PopoverForm`].
@@ -501,71 +501,132 @@ pub enum PopoverFormState {
     /// Compact trigger pill.
     #[default]
     Closed,
-    /// Expanded interactive form with mood tags and submit action.
+    /// Expanded interactive form with caller-supplied options/body and submit action.
     Open,
     /// Confirmation state after submission.
     Submitted,
 }
 
-/// Sentiment choice inside [`PopoverForm`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum FeedbackMood {
-    /// Positive note.
-    #[default]
-    Helpful,
-    /// Bug or layout defect.
-    Issue,
-    /// Feature suggestion.
-    Idea,
+/// One selectable option chip inside a [`PopoverForm`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PopoverFormOption {
+    /// Stable option identifier passed to `on_option`.
+    pub id: String,
+    /// Display label rendered inside the chip.
+    pub label: String,
 }
 
-impl FeedbackMood {
-    /// All three feedback moods.
-    pub const ALL: [FeedbackMood; 3] = [
-        FeedbackMood::Helpful,
-        FeedbackMood::Issue,
-        FeedbackMood::Idea,
-    ];
-
-    /// Display label for the chip.
-    pub fn label(self) -> &'static str {
-        match self {
-            FeedbackMood::Helpful => "Helpful",
-            FeedbackMood::Issue => "Report issue",
-            FeedbackMood::Idea => "Feature idea",
+impl PopoverFormOption {
+    /// Creates a selectable option chip.
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> PopoverFormOption {
+        PopoverFormOption {
+            id: id.into(),
+            label: label.into(),
         }
     }
 }
 
-/// Spring-expanding inline feedback form transitioning between trigger, form, and confirmation.
+/// Spring-expanding inline form transitioning between trigger, open form, and confirmation.
 pub struct PopoverForm<S> {
     key: Key,
     trigger_label: String,
+    trigger_icon: Builtin,
     state: PopoverFormState,
-    mood: FeedbackMood,
-    note_preview: String,
+    title: Option<String>,
+    options: Vec<PopoverFormOption>,
+    selected_option: Option<String>,
+    body: Option<El<S>>,
+    cancel_label: String,
+    submit_label: String,
+    submitted_title: String,
+    submitted_detail: Option<String>,
+    reset_label: String,
     on_state: Option<Handler<S, PopoverFormState>>,
-    on_mood: Option<Handler<S, FeedbackMood>>,
+    on_option: Option<Handler<S, String>>,
 }
 
 impl<S: 'static> PopoverForm<S> {
-    /// Creates an inline popover form.
+    /// Creates a spring-expanding inline popover form.
     pub fn new(
         key: impl Into<Key>,
         trigger_label: impl Into<String>,
         state: PopoverFormState,
-        mood: FeedbackMood,
-        note_preview: impl Into<String>,
     ) -> PopoverForm<S> {
         PopoverForm {
             key: key.into(),
             trigger_label: trigger_label.into(),
+            trigger_icon: Builtin::PenLine,
             state,
-            mood,
-            note_preview: note_preview.into(),
+            title: None,
+            options: Vec::new(),
+            selected_option: None,
+            body: None,
+            cancel_label: "Cancel".into(),
+            submit_label: "Submit".into(),
+            submitted_title: "Submitted".into(),
+            submitted_detail: None,
+            reset_label: "Reset".into(),
             on_state: None,
-            on_mood: None,
+            on_option: None,
         }
+    }
+
+    /// Sets the leading icon shown on the closed trigger button.
+    pub fn trigger_icon(mut self, glyph: Builtin) -> Self {
+        self.trigger_icon = glyph;
+        self
+    }
+
+    /// Sets the heading shown at the top of the expanded form.
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    /// Supplies selectable option chips and the currently active option id.
+    pub fn options(
+        mut self,
+        options: impl IntoIterator<Item = PopoverFormOption>,
+        selected: Option<String>,
+    ) -> Self {
+        self.options = options.into_iter().collect();
+        self.selected_option = selected;
+        self
+    }
+
+    /// Sets the main content element rendered inside the open form.
+    pub fn body(mut self, body: El<S>) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    /// Overrides the cancel button label (default `"Cancel"`).
+    pub fn cancel_label(mut self, label: impl Into<String>) -> Self {
+        self.cancel_label = label.into();
+        self
+    }
+
+    /// Overrides the submit button label (default `"Submit"`).
+    pub fn submit_label(mut self, label: impl Into<String>) -> Self {
+        self.submit_label = label.into();
+        self
+    }
+
+    /// Sets the confirmation title and optional supporting line shown in [`PopoverFormState::Submitted`].
+    pub fn submitted(
+        mut self,
+        title: impl Into<String>,
+        detail: impl Into<Option<String>>,
+    ) -> Self {
+        self.submitted_title = title.into();
+        self.submitted_detail = detail.into();
+        self
+    }
+
+    /// Overrides the reset button label shown in [`PopoverFormState::Submitted`] (default `"Reset"`).
+    pub fn reset_label(mut self, label: impl Into<String>) -> Self {
+        self.reset_label = label.into();
+        self
     }
 
     /// Called when the form opens, cancels, submits, or resets.
@@ -577,9 +638,9 @@ impl<S: 'static> PopoverForm<S> {
         self
     }
 
-    /// Called when a feedback mood chip is chosen.
-    pub fn on_mood(mut self, f: impl Fn(&mut S, &mut weft::Act, FeedbackMood) + 'static) -> Self {
-        self.on_mood = Some(Rc::new(f));
+    /// Called with the clicked [`PopoverFormOption::id`] when an option chip is chosen.
+    pub fn on_option(mut self, f: impl Fn(&mut S, &mut weft::Act, String) + 'static) -> Self {
+        self.on_option = Some(Rc::new(f));
         self
     }
 
@@ -606,7 +667,7 @@ impl<S: 'static> PopoverForm<S> {
                     .pressed_fill(held_surface(t, c.sunken))
                     .border(1.0, control_border(t))
                     .animate(slip_spring())
-                    .child(icon(Builtin::PenLine).size(13.0).color(c.accent).el())
+                    .child(icon(self.trigger_icon).size(13.0).color(c.accent).el())
                     .child(
                         text(self.trigger_label)
                             .font_size(12.5)
@@ -619,35 +680,59 @@ impl<S: 'static> PopoverForm<S> {
                 row().child(pressable(t, trig, false))
             }
             PopoverFormState::Open => {
-                let mut mood_row = wrap_row().w_full().gap(6.0);
-                for (i, m) in FeedbackMood::ALL.into_iter().enumerate() {
-                    let active = m == self.mood;
-                    let on_m = self.on_mood.clone();
-                    let mut chip = row()
-                        .key(format!("{k}-mood-{i}"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(m.label())
-                        .pad_xy(10.0, 5.0)
-                        .radius(t.radii.pill)
-                        .fill(if active { c.accent } else { c.sunken })
-                        .hover_fill(if active {
-                            c.accent.mix(Color::WHITE, 0.08)
-                        } else {
-                            hover_surface(t, c.sunken)
-                        })
-                        .border(1.0, if active { c.accent } else { c.line })
-                        .animate(slip_spring())
-                        .child(
-                            text(m.label())
-                                .font_size(11.5)
-                                .weight(t.text.weight.medium)
-                                .color(if active { c.on_accent } else { c.text_strong }),
-                        );
-                    if let Some(cb) = on_m {
-                        chip = chip.on_press_with(move |s, a| cb(s, a, m));
+                let mut open_col = col()
+                    .key(format!("{k}-open"))
+                    .w_full()
+                    .gap(10.0)
+                    .enter(reveal_slip(-4.0))
+                    .exit(collapse_exit(t));
+
+                if let Some(title) = self.title {
+                    open_col = open_col.child(
+                        text(title)
+                            .font_size(13.0)
+                            .weight(t.text.weight.semibold)
+                            .color(c.text_strong),
+                    );
+                }
+
+                if !self.options.is_empty() {
+                    let mut opt_row = wrap_row().w_full().gap(6.0);
+                    for opt in self.options {
+                        let active = self.selected_option.as_deref() == Some(opt.id.as_str());
+                        let opt_id = opt.id.clone();
+                        let on_opt = self.on_option.clone();
+                        let mut chip = row()
+                            .key(format!("{k}-opt-{}", opt.id))
+                            .role(Role::Button)
+                            .pressed_scale(crate::look::PRESS_SCALE)
+                            .label(opt.label.clone())
+                            .pad_xy(10.0, 5.0)
+                            .radius(t.radii.pill)
+                            .fill(if active { c.accent } else { c.sunken })
+                            .hover_fill(if active {
+                                c.accent.mix(Color::WHITE, 0.08)
+                            } else {
+                                hover_surface(t, c.sunken)
+                            })
+                            .border(1.0, if active { c.accent } else { c.line })
+                            .animate(slip_spring())
+                            .child(
+                                text(opt.label)
+                                    .font_size(11.5)
+                                    .weight(t.text.weight.medium)
+                                    .color(if active { c.on_accent } else { c.text_strong }),
+                            );
+                        if let Some(cb) = on_opt {
+                            chip = chip.on_press_with(move |s, a| cb(s, a, opt_id.clone()));
+                        }
+                        opt_row = opt_row.child(pressable(t, chip, false));
                     }
-                    mood_row = mood_row.child(pressable(t, chip, false));
+                    open_col = open_col.child(opt_row);
+                }
+
+                if let Some(content) = self.body {
+                    open_col = open_col.child(content);
                 }
 
                 let on_cancel = self.on_state.clone();
@@ -655,14 +740,14 @@ impl<S: 'static> PopoverForm<S> {
                     .key(format!("{k}-cancel"))
                     .role(Role::Button)
                     .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Cancel")
+                    .label(self.cancel_label.clone())
                     .pad_xy(11.0, 6.0)
                     .radius(t.radii.medium)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .border(1.0, c.line)
                     .animate(quick(t))
-                    .child(text("Cancel").font_size(12.0).color(c.text_body));
+                    .child(text(self.cancel_label).font_size(12.0).color(c.text_body));
                 if let Some(cb) = on_cancel {
                     cancel_btn =
                         cancel_btn.on_press_with(move |s, a| cb(s, a, PopoverFormState::Closed));
@@ -673,7 +758,7 @@ impl<S: 'static> PopoverForm<S> {
                     .key(format!("{k}-submit"))
                     .role(Role::Button)
                     .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Send feedback")
+                    .label(self.submit_label.clone())
                     .align(Align::Center)
                     .gap(6.0)
                     .pad_xy(12.0, 6.0)
@@ -683,7 +768,7 @@ impl<S: 'static> PopoverForm<S> {
                     .animate(quick(t))
                     .child(icon(Builtin::Send).size(12.0).color(c.on_accent).el())
                     .child(
-                        text("Send")
+                        text(self.submit_label)
                             .font_size(12.0)
                             .weight(t.text.weight.semibold)
                             .color(c.on_accent),
@@ -693,37 +778,15 @@ impl<S: 'static> PopoverForm<S> {
                         submit_btn.on_press_with(move |s, a| cb(s, a, PopoverFormState::Submitted));
                 }
 
-                col()
-                    .key(format!("{k}-open"))
-                    .w_full()
-                    .gap(10.0)
-                    .enter(reveal_slip(-4.0))
-                    .exit(collapse_exit(t))
-                    .child(
-                        text("Share quick feedback")
-                            .font_size(13.0)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(mood_row)
-                    .child(
-                        col()
-                            .w_full()
-                            .pad_xy(10.0, 8.0)
-                            .radius(t.radii.medium)
-                            .fill(c.sunken)
-                            .border(1.0, c.line)
-                            .child(text(self.note_preview).font_size(12.0).color(c.text_body)),
-                    )
-                    .child(
-                        row()
-                            .w_full()
-                            .align(Align::Center)
-                            .gap(8.0)
-                            .child(el().grow(1.0))
-                            .child(pressable(t, cancel_btn, false))
-                            .child(pressable(t, submit_btn, false)),
-                    )
+                open_col.child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(8.0)
+                        .child(el().grow(1.0))
+                        .child(pressable(t, cancel_btn, false))
+                        .child(pressable(t, submit_btn, false)),
+                )
             }
             PopoverFormState::Submitted => {
                 let on_reset = self.on_state.clone();
@@ -731,7 +794,7 @@ impl<S: 'static> PopoverForm<S> {
                     .key(format!("{k}-reset"))
                     .role(Role::Button)
                     .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Send another")
+                    .label(self.reset_label.clone())
                     .pad_xy(10.0, 5.0)
                     .radius(t.radii.medium)
                     .fill(c.raised)
@@ -739,7 +802,7 @@ impl<S: 'static> PopoverForm<S> {
                     .border(1.0, control_border(t))
                     .animate(quick(t))
                     .child(
-                        text("Send another")
+                        text(self.reset_label)
                             .font_size(11.5)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
@@ -747,6 +810,16 @@ impl<S: 'static> PopoverForm<S> {
                 if let Some(cb) = on_reset {
                     reset_btn =
                         reset_btn.on_press_with(move |s, a| cb(s, a, PopoverFormState::Closed));
+                }
+
+                let mut summary = col().grow(1.0).min_w(0.0).gap(2.0).child(
+                    text(self.submitted_title)
+                        .font_size(12.5)
+                        .weight(t.text.weight.semibold)
+                        .color(tone_ink(t, Tone::Success)),
+                );
+                if let Some(detail) = self.submitted_detail {
+                    summary = summary.child(text(detail).font_size(11.5).color(c.text_body));
                 }
 
                 row()
@@ -766,23 +839,7 @@ impl<S: 'static> PopoverForm<S> {
                             .color(tone_ink(t, Tone::Success))
                             .el(),
                     )
-                    .child(
-                        col()
-                            .grow(1.0)
-                            .min_w(0.0)
-                            .gap(2.0)
-                            .child(
-                                text(format!("Feedback received ({})", self.mood.label()))
-                                    .font_size(12.5)
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, Tone::Success)),
-                            )
-                            .child(
-                                text("Saved to the release triage queue.")
-                                    .font_size(11.5)
-                                    .color(c.text_body),
-                            ),
-                    )
+                    .child(summary)
                     .child(pressable(t, reset_btn, false))
             }
         };
@@ -1320,12 +1377,12 @@ impl<S: 'static> OrbitDiagram<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 6. MultiViewSheet (Nested Family-Drawer Multi-View Panel Switcher)
+// 6. DrilldownPanel (Nested Multi-View Inline Panel Switcher)
 // ---------------------------------------------------------------------------
 
-/// One selectable drill-down row inside a [`SheetView`].
+/// One selectable drill-down row inside a [`DrilldownView`].
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SheetAction {
+pub struct DrilldownAction {
     /// Target view id or action key passed to `on_select`.
     pub id: String,
     /// Row label.
@@ -1338,16 +1395,16 @@ pub struct SheetAction {
     pub navigates: bool,
 }
 
-impl SheetAction {
-    /// Creates a row inside a [`SheetView`].
+impl DrilldownAction {
+    /// Creates a row inside a [`DrilldownView`].
     pub fn new(
         id: impl Into<String>,
         label: impl Into<String>,
         detail: impl Into<String>,
         icon: Builtin,
         navigates: bool,
-    ) -> SheetAction {
-        SheetAction {
+    ) -> DrilldownAction {
+        DrilldownAction {
             id: id.into(),
             label: label.into(),
             detail: detail.into(),
@@ -1357,9 +1414,9 @@ impl SheetAction {
     }
 }
 
-/// One named view displayed inside [`MultiViewSheet`].
+/// One named view displayed inside [`DrilldownPanel`].
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SheetView {
+pub struct DrilldownView {
     /// Stable view identifier.
     pub id: String,
     /// View heading.
@@ -1367,18 +1424,18 @@ pub struct SheetView {
     /// Supporting subtitle.
     pub subtitle: String,
     /// Rows rendered inside this view.
-    pub actions: Vec<SheetAction>,
+    pub actions: Vec<DrilldownAction>,
 }
 
-impl SheetView {
-    /// Creates a sheet view.
+impl DrilldownView {
+    /// Creates a drilldown panel view.
     pub fn new(
         id: impl Into<String>,
         title: impl Into<String>,
         subtitle: impl Into<String>,
-        actions: impl IntoIterator<Item = SheetAction>,
-    ) -> SheetView {
-        SheetView {
+        actions: impl IntoIterator<Item = DrilldownAction>,
+    ) -> DrilldownView {
+        DrilldownView {
             id: id.into(),
             title: title.into(),
             subtitle: subtitle.into(),
@@ -1387,19 +1444,19 @@ impl SheetView {
     }
 }
 
-/// Nested multi-view panel switcher with animated back navigation.
-pub struct MultiViewSheet<S> {
+/// Nested multi-view inline panel switcher with animated back navigation.
+pub struct DrilldownPanel<S> {
     key: Key,
-    view: SheetView,
+    view: DrilldownView,
     depth: usize,
     on_back: Option<Action<S>>,
     on_select: Option<Handler<S, String>>,
 }
 
-impl<S: 'static> MultiViewSheet<S> {
-    /// Creates a multi-view sheet showing `view` at stack `depth` (`0` = root view).
-    pub fn new(key: impl Into<Key>, view: SheetView, depth: usize) -> MultiViewSheet<S> {
-        MultiViewSheet {
+impl<S: 'static> DrilldownPanel<S> {
+    /// Creates a drilldown panel showing `view` at stack `depth` (`0` = root view).
+    pub fn new(key: impl Into<Key>, view: DrilldownView, depth: usize) -> DrilldownPanel<S> {
+        DrilldownPanel {
             key: key.into(),
             view,
             depth,
@@ -1414,13 +1471,13 @@ impl<S: 'static> MultiViewSheet<S> {
         self
     }
 
-    /// Called with the clicked [`SheetAction::id`].
+    /// Called with the clicked [`DrilldownAction::id`].
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut weft::Act, String) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
     }
 
-    /// Builds the multi-view sheet element.
+    /// Builds the drilldown panel element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -1573,9 +1630,9 @@ mod tests {
     }
 
     #[test]
-    fn feedback_mood_labels_are_non_empty() {
-        for m in FeedbackMood::ALL {
-            assert!(!m.label().is_empty());
-        }
+    fn popover_form_option_stores_id_and_label() {
+        let opt = PopoverFormOption::new("idea", "Feature idea");
+        assert_eq!(opt.id, "idea");
+        assert_eq!(opt.label, "Feature idea");
     }
 }

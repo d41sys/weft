@@ -991,3 +991,153 @@ fn layer_dependency_boundaries_are_respected() {
         "Upward layer dependency violations found (A < B violated): {violations:?}"
     );
 }
+
+#[test]
+fn generalized_p2_primitives_and_drilldown_panel_behave_cleanly() {
+    use weft_kit::{
+        DrilldownAction, DrilldownPanel, DrilldownView, MicroAction, MicroActionBar,
+        NotificationStack, PopoverForm, PopoverFormOption, PopoverFormState, StackAlert,
+    };
+
+    struct P2State {
+        alerts: Vec<StackAlert>,
+        expanded: bool,
+        form_state: PopoverFormState,
+        form_opt: Option<String>,
+        last_micro: Option<String>,
+        drill_depth: usize,
+        last_drill: Option<String>,
+    }
+
+    fn view(s: &P2State, cx: &Cx) -> El<P2State> {
+        let drill = if s.drill_depth == 0 {
+            DrilldownView::new(
+                "root",
+                "Root",
+                "Top level",
+                [DrilldownAction::new(
+                    "child",
+                    "Open child",
+                    "Go deeper",
+                    Builtin::Shield,
+                    true,
+                )],
+            )
+        } else {
+            DrilldownView::new(
+                "child",
+                "Child",
+                "Nested level",
+                [DrilldownAction::new(
+                    "leaf",
+                    "Run leaf",
+                    "Execute action",
+                    Builtin::Zap,
+                    false,
+                )],
+            )
+        };
+
+        col()
+            .w(480.0)
+            .gap(12.0)
+            .child(
+                NotificationStack::new("ns", s.alerts.clone(), s.expanded)
+                    .empty_text("All clear")
+                    .on_toggle(|st: &mut P2State, _| st.expanded = !st.expanded)
+                    .on_dismiss(|st: &mut P2State, _, id| st.alerts.retain(|a| a.id != id))
+                    .build(cx),
+            )
+            .child(
+                PopoverForm::new("pf", "Quick note", s.form_state)
+                    .title("Add note")
+                    .options(
+                        [
+                            PopoverFormOption::new("bug", "Bug"),
+                            PopoverFormOption::new("doc", "Docs"),
+                        ],
+                        s.form_opt.clone(),
+                    )
+                    .body(text("Custom caller body"))
+                    .submit_label("Save")
+                    .submitted("Saved", Some("Recorded".into()))
+                    .reset_label("New")
+                    .on_state(|st: &mut P2State, _, next| st.form_state = next)
+                    .on_option(|st: &mut P2State, _, id| st.form_opt = Some(id))
+                    .build(cx),
+            )
+            .child(
+                MicroActionBar::new(
+                    "ma",
+                    [
+                        MicroAction::new("star", "Star", "42", Builtin::Zap)
+                            .active(true)
+                            .tone(Tone::Warning),
+                        MicroAction::new("pin", "Pin", "Pin", Builtin::Pin),
+                    ],
+                )
+                .label("Item actions")
+                .on_press(|st: &mut P2State, _, id| st.last_micro = Some(id))
+                .build(cx),
+            )
+            .child(
+                DrilldownPanel::new("dp", drill, s.drill_depth)
+                    .on_back(|st: &mut P2State, _| st.drill_depth = 0)
+                    .on_select(|st: &mut P2State, _, id| {
+                        if id == "child" {
+                            st.drill_depth = 1;
+                        }
+                        st.last_drill = Some(id);
+                    })
+                    .build(cx),
+            )
+    }
+
+    let mut rt = Runtime::new(
+        P2State {
+            alerts: vec![StackAlert::new("a1", "Build", "Done", "now", Tone::Success)],
+            expanded: false,
+            form_state: PopoverFormState::Closed,
+            form_opt: Some("bug".into()),
+            last_micro: None,
+            drill_depth: 0,
+            last_drill: None,
+        },
+        view,
+        (600.0, 900.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+
+    // NotificationStack without header_action omits any action button
+    assert!(rt.rect_of("ns-action").is_none());
+    assert!(rt.press_key("ns-tog"));
+    assert!(rt.state().expanded);
+    rt.frame();
+    assert!(rt.press_key("ns-x-a1"));
+    assert!(rt.state().alerts.is_empty());
+
+    // PopoverForm full lifecycle: Closed -> Open -> select option -> Submitted -> Closed
+    assert!(rt.press_key("pf-trigger"));
+    assert_eq!(rt.state().form_state, PopoverFormState::Open);
+    rt.frame();
+    assert!(rt.press_key("pf-opt-doc"));
+    assert_eq!(rt.state().form_opt.as_deref(), Some("doc"));
+    assert!(rt.press_key("pf-submit"));
+    assert_eq!(rt.state().form_state, PopoverFormState::Submitted);
+    rt.frame();
+    assert!(rt.press_key("pf-reset"));
+    assert_eq!(rt.state().form_state, PopoverFormState::Closed);
+
+    // MicroActionBar dispatches caller-defined action ids
+    assert!(rt.press_key("ma:pin"));
+    assert_eq!(rt.state().last_micro.as_deref(), Some("pin"));
+
+    // DrilldownPanel navigates deeper and back
+    assert!(rt.press_key("dp-item-child"));
+    assert_eq!(rt.state().drill_depth, 1);
+    rt.frame();
+    assert!(rt.press_key("dp-back"));
+    assert_eq!(rt.state().drill_depth, 0);
+}

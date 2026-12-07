@@ -1277,9 +1277,10 @@ pub struct NotificationStack<S> {
     key: Key,
     alerts: Vec<StackAlert>,
     expanded: bool,
+    empty_text: String,
+    header_action: Option<(String, Option<Builtin>, Action<S>)>,
     on_toggle: Option<Action<S>>,
     on_dismiss: Option<Handler<S, String>>,
-    on_push: Option<Action<S>>,
 }
 
 impl<S: 'static> NotificationStack<S> {
@@ -1293,10 +1294,28 @@ impl<S: 'static> NotificationStack<S> {
             key: key.into(),
             alerts: alerts.into_iter().collect(),
             expanded,
+            empty_text: "No active alerts.".into(),
+            header_action: None,
             on_toggle: None,
             on_dismiss: None,
-            on_push: None,
         }
+    }
+
+    /// Sets the message displayed when `alerts` is empty.
+    pub fn empty_text(mut self, message: impl Into<String>) -> Self {
+        self.empty_text = message.into();
+        self
+    }
+
+    /// Adds an optional header action button beside the expand/collapse toggle.
+    pub fn header_action(
+        mut self,
+        label: impl Into<String>,
+        glyph: Option<Builtin>,
+        f: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.header_action = Some((label.into(), glyph, Rc::new(f)));
+        self
     }
 
     /// Called when expanding or collapsing the stack.
@@ -1308,12 +1327,6 @@ impl<S: 'static> NotificationStack<S> {
     /// Called with an alert id when dismissed.
     pub fn on_dismiss(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(f));
-        self
-    }
-
-    /// Called when the user triggers `Push`.
-    pub fn on_push(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_push = Some(Rc::new(f));
         self
     }
 
@@ -1361,13 +1374,12 @@ impl<S: 'static> NotificationStack<S> {
             toggle_btn = toggle_btn.on_press_with(move |s, a| cb(s, a));
         }
 
-        let mut push_btn = pressable(
-            t,
-            row()
-                .key(format!("{}-push", self.key))
+        let action_btn = self.header_action.map(|(label, glyph, cb)| {
+            let mut btn = row()
+                .key(format!("{}-action", self.key))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Push sample alert")
+                .label(label.clone())
                 .h(26.0)
                 .pad_xy(10.0, 0.0)
                 .gap(5.0)
@@ -1377,19 +1389,20 @@ impl<S: 'static> NotificationStack<S> {
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
                 .border(1.0, c.line_strong)
-                .animate(crate::look::quick(t))
-                .child(icon(Builtin::Plus).size(12.0).color(c.text_strong).el())
+                .animate(crate::look::quick(t));
+            if let Some(g) = glyph {
+                btn = btn.child(icon(g).size(12.0).color(c.text_strong).el());
+            }
+            btn = btn
                 .child(
-                    text("Push")
+                    text(label)
                         .font_size(11.5)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
-                ),
-            false,
-        );
-        if let Some(cb) = self.on_push.clone() {
-            push_btn = push_btn.on_press_with(move |s, a| cb(s, a));
-        }
+                )
+                .on_press_with(move |s, a| cb(s, a));
+            pressable(t, btn, false)
+        });
 
         let render_alert = |item: &StackAlert, allow_dismiss: bool| {
             let glyph = match item.tone {
@@ -1460,11 +1473,7 @@ impl<S: 'static> NotificationStack<S> {
                 .radius(t.radii.medium)
                 .fill(c.sunken)
                 .border(1.0, c.line)
-                .child(
-                    text("Inbox clear. Press Push to queue a live alert.")
-                        .font_size(11.5)
-                        .color(c.text_muted),
-                )
+                .child(text(self.empty_text).font_size(11.5).color(c.text_muted))
         } else if self.expanded {
             let mut list = col().w_full().gap(6.0);
             for item in &self.alerts {
@@ -1508,6 +1517,22 @@ impl<S: 'static> NotificationStack<S> {
             .ease_height(expand_spring())
             .child(body);
 
+        let mut header = row().w_full().align(Align::Center).gap(8.0).child(
+            text(if count == 1 {
+                "1 active alert".to_string()
+            } else {
+                format!("{count} active alerts")
+            })
+            .font_size(t.text.sm.size)
+            .weight(t.text.weight.medium)
+            .color(c.text_strong)
+            .grow(1.0),
+        );
+        if let Some(btn) = action_btn {
+            header = header.child(btn);
+        }
+        header = header.child(toggle_btn);
+
         col()
             .key(self.key)
             .role(Role::Region)
@@ -1518,25 +1543,7 @@ impl<S: 'static> NotificationStack<S> {
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .child(
-                        text(if count == 1 {
-                            "1 active alert".to_string()
-                        } else {
-                            format!("{count} active alerts")
-                        })
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong)
-                        .grow(1.0),
-                    )
-                    .child(push_btn)
-                    .child(toggle_btn),
-            )
+            .child(header)
             .child(body)
     }
 }

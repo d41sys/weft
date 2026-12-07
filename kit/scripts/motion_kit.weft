@@ -1,5 +1,5 @@
 # Motion & Primitives page: CodeTabs, ExpandableToolbar, PopoverForm, CardStack,
-# OrbitDiagram, and MultiViewSheet.
+# OrbitDiagram, and DrilldownPanel.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_kit.weft
 
@@ -7,7 +7,7 @@ press nav-motion_kit
 settle
 snapshot motion_kit-light
 
-# Switch code tab, copy snippet, switch toolbar panel, submit feedback, cycle card stack, navigate multi-view sheet
+# Switch code tab, copy snippet, switch toolbar panel, submit form, cycle card stack, navigate drilldown panel
 press mk-code-tab-1
 settle
 expect mk-note text = "Switched code tab #1"
@@ -28,7 +28,7 @@ press mk-stack-next
 settle
 expect mk-note text = "Active stack card #2"
 
-press mk-sheet-item-security
+press mk-drill-item-security
 settle
 expect mk-note text = "Opened nested view: security"
 

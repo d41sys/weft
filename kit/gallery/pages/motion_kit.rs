@@ -1,31 +1,32 @@
 //! Motion & Primitives gallery page: CodeTabs, ExpandableToolbar, PopoverForm, CardStack,
-//! OrbitDiagram, and MultiViewSheet.
+//! OrbitDiagram, and DrilldownPanel.
 
-use weft::{Builtin, Cx, El, col, row};
+use weft::{Builtin, Cx, El, col, row, text};
 use weft_kit::{
-    CardStack, CodeTabItem, CodeTabs, ExpandableToolbar, MultiViewSheet, OrbitDiagram, OrbitNode,
-    PopoverForm, SheetAction, SheetView, StackCardItem, ToolbarSection,
+    CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
+    ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption, StackCardItem,
+    ToolbarSection,
 };
 
 use super::readout;
 use crate::Kit;
 
-fn multi_view_for(id: &str) -> (SheetView, usize) {
+fn drilldown_view_for(id: &str) -> (DrilldownView, usize) {
     match id {
         "security" => (
-            SheetView::new(
+            DrilldownView::new(
                 "security",
                 "Security keys",
                 "Hardware passkeys and hardware-backed signing policies.",
                 [
-                    SheetAction::new(
+                    DrilldownAction::new(
                         "passkey-mac",
                         "Touch ID Enclave",
                         "Active on MacBook Pro",
                         Builtin::KeyRound,
                         false,
                     ),
-                    SheetAction::new(
+                    DrilldownAction::new(
                         "audit-log",
                         "Session audit policy",
                         "Require confirmation for remote pushes",
@@ -37,19 +38,19 @@ fn multi_view_for(id: &str) -> (SheetView, usize) {
             1,
         ),
         "sync" => (
-            SheetView::new(
+            DrilldownView::new(
                 "sync",
                 "Device sync",
                 "End-to-end encrypted workspace preferences.",
                 [
-                    SheetAction::new(
+                    DrilldownAction::new(
                         "sync-now",
                         "Sync theme tokens now",
                         "Last synced 4m ago",
                         Builtin::RotateCcw,
                         false,
                     ),
-                    SheetAction::new(
+                    DrilldownAction::new(
                         "sync-conflict",
                         "Conflict resolution",
                         "Prefer newest timestamp",
@@ -61,26 +62,26 @@ fn multi_view_for(id: &str) -> (SheetView, usize) {
             1,
         ),
         _ => (
-            SheetView::new(
+            DrilldownView::new(
                 "root",
-                "Workspace sheet",
+                "Workspace settings",
                 "Navigate nested panels with smooth spring transitions.",
                 [
-                    SheetAction::new(
+                    DrilldownAction::new(
                         "security",
                         "Security keys",
                         "Manage passkeys and signing rules",
                         Builtin::Shield,
                         true,
                     ),
-                    SheetAction::new(
+                    DrilldownAction::new(
                         "sync",
                         "Device sync",
                         "Token and layout sync across machines",
                         Builtin::Globe,
                         true,
                     ),
-                    SheetAction::new(
+                    DrilldownAction::new(
                         "export",
                         "Export snapshot bundle",
                         "Save light and dark verification artifacts",
@@ -178,25 +179,55 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
         .build(cx),
     );
 
+    let c = &t.colors;
+    let form_option_label = match s.mk_form_option.as_str() {
+        "issue" => "Report issue",
+        "idea" => "Feature idea",
+        _ => "Helpful",
+    };
     let form_sec = section(
         "PopoverForm",
-        "Spring-expanding inline feedback flow transitioning from trigger to form to confirmation.",
-        PopoverForm::new(
-            "mk-form",
-            "Send feedback",
-            s.mk_form_state,
-            s.mk_form_mood,
-            "Spring transitions feel crisp across both dark and light Zinc tokens.",
-        )
-        .on_state(|k: &mut Kit, _, st| {
-            k.mk_form_state = st;
-            k.mk_note = format!("Popover form state: {st:?}");
-        })
-        .on_mood(|k: &mut Kit, _, mood| {
-            k.mk_form_mood = mood;
-            k.mk_note = format!("Feedback mood: {}", mood.label());
-        })
-        .build(cx),
+        "Spring-expanding inline form transitioning from trigger to open form to confirmation.",
+        PopoverForm::new("mk-form", "Send feedback", s.mk_form_state)
+            .title("Share quick feedback")
+            .options(
+                [
+                    PopoverFormOption::new("helpful", "Helpful"),
+                    PopoverFormOption::new("issue", "Report issue"),
+                    PopoverFormOption::new("idea", "Feature idea"),
+                ],
+                Some(s.mk_form_option.clone()),
+            )
+            .body(
+                col()
+                    .w_full()
+                    .pad_xy(10.0, 8.0)
+                    .radius(t.radii.medium)
+                    .fill(c.sunken)
+                    .border(1.0, c.line)
+                    .child(
+                        text(
+                            "Spring transitions feel crisp across both dark and light Zinc tokens.",
+                        )
+                        .font_size(12.0)
+                        .color(c.text_body),
+                    ),
+            )
+            .submit_label("Send")
+            .submitted(
+                format!("Feedback received ({form_option_label})"),
+                Some("Saved to the release triage queue.".into()),
+            )
+            .reset_label("Send another")
+            .on_state(|k: &mut Kit, _, st| {
+                k.mk_form_state = st;
+                k.mk_note = format!("Popover form state: {st:?}");
+            })
+            .on_option(|k: &mut Kit, _, id| {
+                k.mk_note = format!("Selected option: {id}");
+                k.mk_form_option = id;
+            })
+            .build(cx),
     );
 
     let stack_sec = section(
@@ -292,21 +323,21 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
         .build(cx),
     );
 
-    let (sheet_view, sheet_depth) = multi_view_for(&s.mk_sheet_view);
-    let sheet_sec = section(
-        "MultiViewSheet",
-        "Nested multi-view drawer switcher with animated back navigation and depth tracking.",
-        MultiViewSheet::new("mk-sheet", sheet_view, sheet_depth)
+    let (drill_view, drill_depth) = drilldown_view_for(&s.mk_drilldown_view);
+    let drill_sec = section(
+        "DrilldownPanel",
+        "Nested multi-view inline panel switcher with animated back navigation and depth tracking.",
+        DrilldownPanel::new("mk-drill", drill_view, drill_depth)
             .on_back(|k: &mut Kit, _| {
-                k.mk_sheet_view = "root".into();
-                k.mk_note = "Returned to root sheet view".into();
+                k.mk_drilldown_view = "root".into();
+                k.mk_note = "Returned to root drilldown view".into();
             })
             .on_select(|k: &mut Kit, _, id| {
                 if id == "security" || id == "sync" {
-                    k.mk_sheet_view = id.clone();
+                    k.mk_drilldown_view = id.clone();
                     k.mk_note = format!("Opened nested view: {id}");
                 } else {
-                    k.mk_note = format!("Triggered sheet item: {id}");
+                    k.mk_note = format!("Triggered panel item: {id}");
                 }
             })
             .build(cx),
@@ -331,14 +362,14 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                 .w_full()
                 .gap(t.spacing.s4)
                 .child(col().w(0.0).grow(1.0).child(stack_sec))
-                .child(col().w(0.0).grow(1.0).child(sheet_sec)),
+                .child(col().w(0.0).grow(1.0).child(drill_sec)),
         )
         .child(orbit_sec)
         .child(readout(
             t,
             "mk-note",
             if s.mk_note.is_empty() {
-                "Switch code tabs, expand the toolbar, cycle the card stack, or drill into the multi-view sheet."
+                "Switch code tabs, expand the toolbar, cycle the card stack, or drill into the panel."
                     .into()
             } else {
                 s.mk_note.clone()

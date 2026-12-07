@@ -1,7 +1,7 @@
 //! Telemetry & sections gallery page: PetalChart, RotationRuler, ApiHealthMonitor,
 //! TokenUsageChart, NotificationStack, and interactive SectionPreview.
 
-use weft::{Cx, El, col, row};
+use weft::{Builtin, Cx, El, col, row};
 use weft_kit::{
     ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
     RotationRuler, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart, Tone,
@@ -132,8 +132,9 @@ pub fn telemetry_deck(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let stack_section = section(
         "NotificationStack",
-        "Depth-layered alert deck that fans out smoothly on expand with dismiss and push actions.",
+        "Depth-layered alert deck that fans out smoothly on expand with dismiss and optional header actions.",
         NotificationStack::new("ov-stack", s.ov_alerts.clone(), s.ov_stack_open)
+            .empty_text("Inbox clear. Press Push to queue a live alert.")
             .on_toggle(|k: &mut Kit, _| {
                 k.ov_stack_open = !k.ov_stack_open;
                 k.ov_note = if k.ov_stack_open {
@@ -146,7 +147,7 @@ pub fn telemetry_deck(s: &Kit, cx: &Cx) -> El<Kit> {
                 k.ov_alerts.retain(|a| a.id != id);
                 k.ov_note = format!("Dismissed alert {id}");
             })
-            .on_push(|k: &mut Kit, _| {
+            .header_action("Push", Some(Builtin::Plus), |k: &mut Kit, _| {
                 let n = k.ov_alerts.len() + 1;
                 k.ov_alerts.insert(
                     0,

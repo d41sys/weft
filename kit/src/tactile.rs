@@ -1052,58 +1052,89 @@ impl RankingChart {
 }
 
 // ---------------------------------------------------------------------------
-// 8. MicroActionBar (Tactile Like / Bookmark / Share Cluster)
+// 8. MicroActionBar (Tactile Pill Action Cluster)
 // ---------------------------------------------------------------------------
 
-/// Tactile micro-interaction pill cluster combining Like (spring counter pop),
-/// Bookmark (pin toggle), and Share (copy feedback) with uniform 4-way symmetric padding.
-pub struct MicroActionBar<S> {
-    key: Key,
-    likes: u32,
-    liked: bool,
-    bookmarked: bool,
-    shared: bool,
-    on_like: Option<Action<S>>,
-    on_bookmark: Option<Action<S>>,
-    on_share: Option<Action<S>>,
+/// One tactile pill action inside a [`MicroActionBar`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MicroAction {
+    /// Stable action identifier (used for key `{bar_key}:{id}` and `on_press` callback).
+    pub id: String,
+    /// Accessible label for screen readers.
+    pub label: String,
+    /// Short visible text or counter rendered beside the icon.
+    pub text: String,
+    /// Leading vector icon.
+    pub icon: Builtin,
+    /// Whether the action is currently active / toggled on.
+    pub active: bool,
+    /// Semantic accent tone used when `active` is true.
+    pub tone: Tone,
 }
 
-impl<S: 'static> MicroActionBar<S> {
-    /// Creates a micro-action pill cluster.
+impl MicroAction {
+    /// Creates a micro-action pill item.
     pub fn new(
-        key: impl Into<Key>,
-        likes: u32,
-        liked: bool,
-        bookmarked: bool,
-        shared: bool,
-    ) -> MicroActionBar<S> {
-        MicroActionBar {
-            key: key.into(),
-            likes,
-            liked,
-            bookmarked,
-            shared,
-            on_like: None,
-            on_bookmark: None,
-            on_share: None,
+        id: impl Into<String>,
+        label: impl Into<String>,
+        text: impl Into<String>,
+        icon: Builtin,
+    ) -> MicroAction {
+        MicroAction {
+            id: id.into(),
+            label: label.into(),
+            text: text.into(),
+            icon,
+            active: false,
+            tone: Tone::Accent,
         }
     }
 
-    /// Called when toggling Like.
-    pub fn on_like(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_like = Some(Rc::new(f));
+    /// Sets whether this action is currently active/selected.
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
         self
     }
 
-    /// Called when toggling Bookmark.
-    pub fn on_bookmark(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_bookmark = Some(Rc::new(f));
+    /// Sets the semantic accent tone used when `active` is true.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+}
+
+/// Tactile micro-interaction pill cluster rendering caller-supplied [`MicroAction`] items
+/// with uniform 4-way symmetric padding and spring press feedback.
+pub struct MicroActionBar<S> {
+    key: Key,
+    label: String,
+    actions: Vec<MicroAction>,
+    on_press: Option<Handler<S, String>>,
+}
+
+impl<S: 'static> MicroActionBar<S> {
+    /// Creates a micro-action pill cluster from `actions`.
+    pub fn new(
+        key: impl Into<Key>,
+        actions: impl IntoIterator<Item = MicroAction>,
+    ) -> MicroActionBar<S> {
+        MicroActionBar {
+            key: key.into(),
+            label: "Micro actions".into(),
+            actions: actions.into_iter().collect(),
+            on_press: None,
+        }
+    }
+
+    /// Sets the accessible toolbar label (default `"Micro actions"`).
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = label.into();
         self
     }
 
-    /// Called when clicking Share.
-    pub fn on_share(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_share = Some(Rc::new(f));
+    /// Called with [`MicroAction::id`] when any pill button is pressed.
+    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_press = Some(Rc::new(f));
         self
     }
 
@@ -1112,111 +1143,68 @@ impl<S: 'static> MicroActionBar<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let pill =
-            |k: String, lbl: &str, glyph: Builtin, text_val: String, active: bool, tone: Tone| {
-                row()
-                    .key(k)
-                    .role(Role::Button)
-                    .label(lbl)
-                    .selected(active)
-                    .h(30.0)
-                    .pad_xy(10.0, 0.0)
-                    .gap(5.0)
-                    .center()
-                    .radius(t.radii.pill)
-                    .fill(if active {
-                        tone_tint(t, tone)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if active { tone_tint(t, tone) } else { hover(t) })
-                    .pressed_fill(held(t))
-                    .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                    .animate(quick(t))
-                    .child(
-                        icon(glyph)
-                            .size(13.0)
-                            .color(if active {
-                                tone_ink(t, tone)
-                            } else {
-                                c.text_muted
-                            })
-                            .into(),
-                    )
-                    .child(
-                        text(text_val)
-                            .family(Family::Mono)
-                            .font_size(11.0)
-                            .weight(t.text.weight.semibold)
-                            .color(if active {
-                                tone_ink(t, tone)
-                            } else {
-                                c.text_body
-                            }),
-                    )
-            };
-
-        let mut like_b = pill(
-            format!("{}:like", self.key),
-            "Like",
-            Builtin::Zap,
-            format!("{}", self.likes),
-            self.liked,
-            Tone::Danger,
-        );
-        if let Some(cb) = self.on_like {
-            like_b = like_b.on_press_with(move |s, a| cb(s, a));
-        }
-
-        let mut bm_b = pill(
-            format!("{}:bm", self.key),
-            "Bookmark",
-            Builtin::Pin,
-            if self.bookmarked {
-                "Saved".into()
-            } else {
-                "Save".into()
-            },
-            self.bookmarked,
-            Tone::Accent,
-        );
-        if let Some(cb) = self.on_bookmark {
-            bm_b = bm_b.on_press_with(move |s, a| cb(s, a));
-        }
-
-        let mut sh_b = pill(
-            format!("{}:share", self.key),
-            "Share",
-            if self.shared {
-                Builtin::Check
-            } else {
-                Builtin::Send
-            },
-            if self.shared {
-                "Copied".into()
-            } else {
-                "Share".into()
-            },
-            self.shared,
-            Tone::Success,
-        );
-        if let Some(cb) = self.on_share {
-            sh_b = sh_b.on_press_with(move |s, a| cb(s, a));
-        }
-
-        row()
-            .key(self.key)
+        let mut bar = row()
+            .key(self.key.clone())
             .role(Role::Toolbar)
-            .label("Micro actions")
+            .label(self.label)
             .pad(4.0)
             .gap(4.0)
             .align(Align::Center)
             .fill(c.raised)
             .border(1.0, c.line)
-            .radius(t.radii.pill)
-            .child(pressable(t, like_b, false).focus_ring(Color::TRANSPARENT))
-            .child(pressable(t, bm_b, false).focus_ring(Color::TRANSPARENT))
-            .child(pressable(t, sh_b, false).focus_ring(Color::TRANSPARENT))
+            .radius(t.radii.pill);
+
+        for item in self.actions {
+            let item_id = item.id.clone();
+            let active = item.active;
+            let tone = item.tone;
+            let mut btn = row()
+                .key(format!("{}:{}", self.key, item.id))
+                .role(Role::Button)
+                .label(item.label)
+                .selected(active)
+                .h(30.0)
+                .pad_xy(10.0, 0.0)
+                .gap(5.0)
+                .center()
+                .radius(t.radii.pill)
+                .fill(if active {
+                    tone_tint(t, tone)
+                } else {
+                    Color::TRANSPARENT
+                })
+                .hover_fill(if active { tone_tint(t, tone) } else { hover(t) })
+                .pressed_fill(held(t))
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+                .animate(quick(t))
+                .child(
+                    icon(item.icon)
+                        .size(13.0)
+                        .color(if active {
+                            tone_ink(t, tone)
+                        } else {
+                            c.text_muted
+                        })
+                        .into(),
+                )
+                .child(
+                    text(item.text)
+                        .family(Family::Mono)
+                        .font_size(11.0)
+                        .weight(t.text.weight.semibold)
+                        .color(if active {
+                            tone_ink(t, tone)
+                        } else {
+                            c.text_body
+                        }),
+                );
+            if let Some(cb) = self.on_press.clone() {
+                btn = btn.on_press_with(move |s, a| cb(s, a, item_id.clone()));
+            }
+            bar = bar.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
+        }
+
+        bar
     }
 }
 

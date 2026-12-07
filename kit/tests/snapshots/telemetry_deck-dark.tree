@@ -402,11 +402,11 @@ generic @0,0,1100,900
     generic @664,630,416,299
      generic @664,630,416,46
       heading @664,630,416,18 t="NotificationStack"
-      text @664,650,416,26 t="Depth-layered alert deck that fans out smoothly on expand with dismiss and push actions."
+      text @664,650,416,26 t="Depth-layered alert deck that fans out smoothly on expand with dismiss and optional header actions."
      region #ov-stack @664,684,416,245 lb="Notification stack"
       generic @681,701,382,26
        text @681,706,212.08,16 t="3 active alerts"
-       button #ov-stack-push @901.08,701,66.65,26 lb="Push sample alert" tab
+       button #ov-stack-action @901.08,701,66.65,26 lb="Push" tab
         image @912.08,708,12,12 deco
         text @929.08,707.5,27.65,13 t="Push"
        button #ov-stack-tog @975.73,701,87.27,26 lb="Collapse notifications" tab
