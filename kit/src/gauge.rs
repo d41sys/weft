@@ -177,7 +177,7 @@ impl Gauge {
             format!("{:.1}{}", self.value, self.unit)
         };
 
-        let scale = t.text.sm.size / 13.0;
+        let scale = crate::look::text_scale(t);
         let value_size = scaled(t, (sz * 0.175).clamp(13.0, 24.0));
         let dial_h = if scale > 1.0 {
             (sz * 0.78).max(sz * 0.35 + (value_size + t.text.xs.size) * 1.35)
