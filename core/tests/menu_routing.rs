@@ -209,3 +209,30 @@ fn a_window_made_with_window_new_answers_as_the_key_window_does() {
         Some(Found::Standard(Standard::Copy))
     );
 }
+
+#[test]
+fn a_fresh_secondary_window_routes_menu_chords_to_el_shortcuts_before_first_layout() {
+    let w = Windows::new();
+    let scoped_panel = Rc::new(RefCell::new(Runtime::new(
+        Panel::default(),
+        |_: &Panel, _: &Cx| {
+            col()
+                .shortcuts(
+                    Shortcuts::new().bind("mod+f", "panel-find", |s: &mut Panel, _| {
+                        s.log.push("panel scoped find")
+                    }),
+                )
+                .child(text("scoped panel"))
+        },
+        (200.0, 100.0),
+        1.0,
+        false,
+    )));
+    let scene: SharedScene = scoped_panel.clone();
+    assert_eq!(
+        w.choose(Some(&scene), &["File", "Find"]),
+        MenuTarget::KeyWindow
+    );
+    assert!(w.logs().0.is_empty());
+    assert_eq!(scoped_panel.borrow().state().log, ["panel scoped find"]);
+}

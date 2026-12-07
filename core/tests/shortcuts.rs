@@ -5,6 +5,7 @@
 use weft_core::{
     Cx, El, KeyEvent, Role, Runtime, Shortcuts, col, el, overlay, row, text, text_field,
 };
+use weft_platform::Scene;
 
 #[derive(Default)]
 struct App {
@@ -15,6 +16,7 @@ struct App {
     quiet_popup_open: bool,
     leaf_disabled: bool,
     group_disabled: bool,
+    extra_open: bool,
 }
 
 fn push(tag: &'static str) -> impl Fn(&mut App, &mut weft_core::Act) + 'static {
@@ -33,6 +35,11 @@ fn view(s: &App, _: &Cx) -> El<App> {
                 .bind("mod+2", "jump-right", |s: &mut App, a| {
                     s.log.push("jump right");
                     a.focus("right-btn");
+                })
+                .bind("mod+3", "open-extra", |s: &mut App, a| {
+                    s.log.push("open extra");
+                    s.extra_open = true;
+                    a.focus("extra-btn");
                 }),
         )
         .child(
@@ -101,9 +108,17 @@ fn view(s: &App, _: &Cx) -> El<App> {
         );
     }
 
-    let right = col()
+    let mut right = col()
         .key("right")
         .child(el().key("right-btn").size(80.0, 24.0).focusable());
+    if s.extra_open {
+        right = right.child(
+            el().key("extra-btn")
+                .size(80.0, 24.0)
+                .focusable()
+                .shortcuts(Shortcuts::new().bind("mod+u", "extra-u", push("extra u"))),
+        );
+    }
 
     let disabled_group = col()
         .key("disabled-group")
@@ -332,4 +347,41 @@ fn scoped_shortcut_can_move_focus_via_act() {
     assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("right-btn"));
     assert!(rt.key_down(&cmd("k")));
     assert_eq!(rt.state().log, ["jump right", "win k"]);
+}
+
+#[test]
+fn shortcut_chosen_matches_el_shortcuts_before_first_layout() {
+    let mut rt = app();
+    assert!(Scene::shortcut_chosen(&mut rt, &cmd("r")));
+    assert_eq!(rt.state().log, ["root r"]);
+}
+
+#[test]
+fn shortcut_chosen_reflects_state_mutations_and_settles_focus_without_intervening_frame() {
+    let mut rt = app();
+    assert!(rt.focus("left-btn"));
+
+    // Mutate state to open a modal without calling `frame()` or `tree()`:
+    // `shortcut_chosen` must see the new modal barrier and modal shortcut immediately.
+    rt.update(|s, _| s.modal_open = true);
+    assert!(!Scene::shortcut_chosen(&mut rt, &cmd("l")));
+    assert!(!Scene::shortcut_chosen(&mut rt, &cmd("r")));
+    assert!(Scene::shortcut_chosen(&mut rt, &cmd("m")));
+    assert_eq!(rt.state().log, ["modal m"]);
+
+    // Close modal and disable the disabled group without calling `frame()` or `tree()`:
+    // `shortcut_chosen` must respect the new disabled state immediately.
+    rt.update(|s, _| s.modal_open = false);
+    assert!(rt.focus("disabled-leaf"));
+    rt.update(|s, _| s.group_disabled = true);
+    assert!(!Scene::shortcut_chosen(&mut rt, &cmd("d")));
+    assert_eq!(rt.state().log, ["modal m"]);
+
+    // Run a shortcut that reveals a new element and requests focus via `Act::focus`:
+    // `shortcut_chosen` must settle focus before returning without an intervening `frame()`.
+    assert!(rt.focus("left-btn"));
+    assert!(Scene::shortcut_chosen(&mut rt, &cmd("3")));
+    assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("extra-btn"));
+    assert!(Scene::shortcut_chosen(&mut rt, &cmd("u")));
+    assert_eq!(rt.state().log, ["modal m", "open extra", "extra u"]);
 }
