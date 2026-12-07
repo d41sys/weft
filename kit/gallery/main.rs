@@ -21,14 +21,14 @@ use weft_kit::{
     Check, ColorInputModel, ComboModel, CommandModel, CommentEntry, ComposerModel,
     ContextAttachment, ContextMenuModel, CoworkerTask, CubicBezier, Currency, DatePickerModel,
     DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem, DownloadState, Edge,
-    EmojiCategory, FeedbackMood, FindBarModel, GradientStop, HandoffStatus, HealthCheck,
-    HealthState, HoverModel, Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard,
-    KanbanColumn, KnobModel, LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind,
-    MediaViewMode, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel,
-    NumberModel, PeerCursorData, PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule,
-    RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
-    ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
-    StackAlert, StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
+    EmojiCategory, FindBarModel, GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel,
+    Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
+    LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode, MenubarModel,
+    MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel, PeerCursorData,
+    PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel,
+    ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord,
+    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert,
+    StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
     TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
     ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
 };
@@ -357,7 +357,7 @@ impl Page {
                 "AI operations and evaluation primitives: ContextMeter, CheckpointBar, AutonomyDial, AgentHandoffCard, TestResultsPanel, and InlineCitationCard."
             }
             Page::MotionKit => {
-                "Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and MultiViewSheet."
+                "Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
             }
             Page::CommerceNav => {
                 "Navigation, onboarding, and billing patterns: NavigationMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
@@ -778,10 +778,10 @@ pub(crate) struct Kit {
     pub mk_code_copied: bool,
     pub mk_toolbar_open: Option<usize>,
     pub mk_form_state: PopoverFormState,
-    pub mk_form_mood: FeedbackMood,
+    pub mk_form_option: String,
     pub mk_stack_idx: usize,
     pub mk_orbit_idx: usize,
-    pub mk_sheet_view: String,
+    pub mk_drilldown_view: String,
     pub mk_note: String,
     // Navigation & Billing
     pub cn_nav_open: Option<usize>,
@@ -1518,10 +1518,10 @@ impl Kit {
             mk_code_copied: false,
             mk_toolbar_open: Some(0),
             mk_form_state: PopoverFormState::Open,
-            mk_form_mood: FeedbackMood::Helpful,
+            mk_form_option: "helpful".into(),
             mk_stack_idx: 0,
             mk_orbit_idx: 0,
-            mk_sheet_view: "root".into(),
+            mk_drilldown_view: "root".into(),
             mk_note: String::new(),
             // Navigation & Billing
             cn_nav_open: Some(0),

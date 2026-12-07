@@ -4,7 +4,7 @@
 
 use weft::{Align, Builtin, Cx, El, col, row};
 use weft_kit::{
-    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
+    BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm, MicroAction,
     MicroActionBar, RankingChart, RankingEntry, Tone, WaveSlider, WheelPicker,
 };
 
@@ -128,8 +128,36 @@ pub fn tactile(s: &Kit, cx: &Cx) -> El<Kit> {
             )
             .child(weft::el().grow(1.0))
             .child(
-                MicroActionBar::new("be-micro", s.be_likes, s.be_liked, s.be_saved, s.be_shared)
-                    .on_like(|k: &mut Kit, _| {
+                MicroActionBar::new(
+                    "be-micro",
+                    [
+                        MicroAction::new("like", "Like", format!("{}", s.be_likes), Builtin::Zap)
+                            .active(s.be_liked)
+                            .tone(Tone::Danger),
+                        MicroAction::new(
+                            "bm",
+                            "Bookmark",
+                            if s.be_saved { "Saved" } else { "Save" },
+                            Builtin::Pin,
+                        )
+                        .active(s.be_saved)
+                        .tone(Tone::Accent),
+                        MicroAction::new(
+                            "share",
+                            "Share",
+                            if s.be_shared { "Copied" } else { "Share" },
+                            if s.be_shared {
+                                Builtin::Check
+                            } else {
+                                Builtin::Send
+                            },
+                        )
+                        .active(s.be_shared)
+                        .tone(Tone::Success),
+                    ],
+                )
+                .on_press(|k: &mut Kit, _, id| match id.as_str() {
+                    "like" => {
                         k.be_liked = !k.be_liked;
                         if k.be_liked {
                             k.be_likes += 1;
@@ -137,20 +165,22 @@ pub fn tactile(s: &Kit, cx: &Cx) -> El<Kit> {
                             k.be_likes = k.be_likes.saturating_sub(1);
                         }
                         k.be_note = format!("Likes: {}", k.be_likes);
-                    })
-                    .on_bookmark(|k: &mut Kit, _| {
+                    }
+                    "bm" => {
                         k.be_saved = !k.be_saved;
                         k.be_note = if k.be_saved {
                             "Bookmarked".into()
                         } else {
                             "Unbookmarked".into()
                         };
-                    })
-                    .on_share(|k: &mut Kit, _| {
+                    }
+                    "share" => {
                         k.be_shared = !k.be_shared;
                         k.be_note = "Share link copied".into();
-                    })
-                    .build(cx),
+                    }
+                    _ => {}
+                })
+                .build(cx),
             ),
     );
 

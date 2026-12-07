@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-motion_kit @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Motion & Primitives"
-   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and MultiViewSheet."
+   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
   generic @232,86,848,794 sc=0,0,0,360
    generic @232,86,848,183
     generic @232,86,848,33
@@ -238,7 +238,7 @@ generic @0,0,1100,900
      generic @664,293,416,140
       generic @664,293,416,46
        heading @664,293,416,18 t="PopoverForm"
-       text @664,313,416,26 t="Spring-expanding inline feedback flow transitioning from trigger to form to confirmation."
+       text @664,313,416,26 t="Spring-expanding inline form transitioning from trigger to open form to confirmation."
       generic #mk-form @664,347,416,86
        generic #mk-form-body-wrap @681,364,382,52
         generic #mk-form-done @681,364,382,52
@@ -280,11 +280,11 @@ generic @0,0,1100,900
     generic @664,535,416,284
      generic @664,535,416,263
       generic @664,535,416,46
-       heading @664,535,416,18 t="MultiViewSheet"
-       text @664,555,416,26 t="Nested multi-view drawer switcher with animated back navigation and depth tracking."
-      generic #mk-sheet @664,589,416,209
+       heading @664,535,416,18 t="DrilldownPanel"
+       text @664,555,416,26 t="Nested multi-view inline panel switcher with animated back navigation and depth tracking."
+      generic #mk-drill @664,589,416,209
        generic @681,606,382,44
-        button #mk-sheet-back @681,615.5,61.39,25 lb="Back" tab
+        button #mk-drill-back @681,615.5,61.39,25 lb="Back" tab
          image @690,622,12,12 deco
          text @706,621.5,27.39,13 t="Back"
         generic @750.39,606,257.01,44
@@ -292,13 +292,13 @@ generic @0,0,1100,900
          text @750.39,624,257.01,26 t="Hardware passkeys and hardware-backed signing policies."
         text @1015.4,621.5,47.6,13 t="Level 2"
        generic @681,662,382,1
-       generic #mk-sheet-view-security @681,675,382,106
-        button #mk-sheet-item-passkey-mac @681,675,382,50 lb="Touch ID Enclave" tab
+       generic #mk-drill-view-security @681,675,382,106
+        button #mk-drill-item-passkey-mac @681,675,382,50 lb="Touch ID Enclave" tab
          image @694,692.5,15,15 deco
          generic @719,685,331,30
           text @719,685,331,15 t="Touch ID Enclave"
           text @719,702,331,13 t="Active on MacBook Pro"
-        button #mk-sheet-item-audit-log @681,731,382,50 lb="Session audit policy" tab
+        button #mk-drill-item-audit-log @681,731,382,50 lb="Session audit policy" tab
          image @694,748.5,15,15 deco
          generic @719,741,331,30
           text @719,741,331,15 t="Session audit policy"

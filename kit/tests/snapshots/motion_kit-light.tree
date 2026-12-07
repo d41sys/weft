@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-motion_kit @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Motion & Primitives"
-   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and MultiViewSheet."
+   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
   generic @232,86,848,794 sc=0,0,0,440
    generic @232,86,848,223
     generic @232,86,848,33
@@ -248,17 +248,17 @@ generic @0,0,1100,900
      generic @664,333,416,236
       generic @664,333,416,46
        heading @664,333,416,18 t="PopoverForm"
-       text @664,353,416,26 t="Spring-expanding inline feedback flow transitioning from trigger to form to confirmation."
+       text @664,353,416,26 t="Spring-expanding inline form transitioning from trigger to open form to confirmation."
       generic #mk-form @664,387,416,182
        generic #mk-form-body-wrap @681,404,382,148
         generic #mk-form-open @681,404,382,148
          text @681,404,382,16 t="Share quick feedback"
          generic @681,430,382,25
-          button #mk-form-mood-0 @681,430,62.23,25 lb="Helpful" tab
+          button #mk-form-opt-helpful @681,430,62.23,25 lb="Helpful" tab
            text @692,436,40.23,13 t="Helpful"
-          button #mk-form-mood-1 @749.23,430,91.84,25 lb="Report issue" tab
+          button #mk-form-opt-issue @749.23,430,91.84,25 lb="Report issue" tab
            text @760.23,436,69.84,13 t="Report issue"
-          button #mk-form-mood-2 @847.07,430,91.28,25 lb="Feature idea" tab
+          button #mk-form-opt-idea @847.07,430,91.28,25 lb="Feature idea" tab
            text @858.07,436,69.28,13 t="Feature idea"
          generic @681,465,382,48
           text @692,474,360,30 t="Spring transitions feel crisp across both dark and light Zinc tokens."
@@ -266,7 +266,7 @@ generic @0,0,1100,900
           generic @681,537.5,231.18,0
           button #mk-form-cancel @920.18,523,62.82,29 lb="Cancel" tab
            text @932.18,530,38.82,15 t="Cancel"
-          button #mk-form-submit @991,524,72,27 lb="Send feedback" tab
+          button #mk-form-submit @991,524,72,27 lb="Send" tab
            image @1003,531.5,12,12 deco
            text @1021,530,30,15 t="Send"
    generic @232,593,848,306
@@ -301,29 +301,29 @@ generic @0,0,1100,900
     generic @664,593,416,306
      generic @664,593,416,306
       generic @664,593,416,46
-       heading @664,593,416,18 t="MultiViewSheet"
-       text @664,613,416,26 t="Nested multi-view drawer switcher with animated back navigation and depth tracking."
-      generic #mk-sheet @664,647,416,252
+       heading @664,593,416,18 t="DrilldownPanel"
+       text @664,613,416,26 t="Nested multi-view inline panel switcher with animated back navigation and depth tracking."
+      generic #mk-drill @664,647,416,252
        generic @681,664,382,31
         generic @681,664,326.4,31
-         text @681,664,326.4,16 t="Workspace sheet"
+         text @681,664,326.4,16 t="Workspace settings"
          text @681,682,326.4,13 t="Navigate nested panels with smooth spring transitions."
         text @1015.4,673,47.6,13 t="Level 1"
        generic @681,707,382,1
-       generic #mk-sheet-view-root @681,720,382,162
-        button #mk-sheet-item-security @681,720,382,50 lb="Security keys" tab
+       generic #mk-drill-view-root @681,720,382,162
+        button #mk-drill-item-security @681,720,382,50 lb="Security keys" tab
          image @694,737.5,15,15 deco
          generic @719,730,308,30
           text @719,730,308,15 t="Security keys"
           text @719,747,308,13 t="Manage passkeys and signing rules"
          image @1037,738.5,13,13 deco
-        button #mk-sheet-item-sync @681,776,382,50 lb="Device sync" tab
+        button #mk-drill-item-sync @681,776,382,50 lb="Device sync" tab
          image @694,793.5,15,15 deco
          generic @719,786,308,30
           text @719,786,308,15 t="Device sync"
           text @719,803,308,13 t="Token and layout sync across machines"
          image @1037,794.5,13,13 deco
-        button #mk-sheet-item-export @681,832,382,50 lb="Export snapshot bundle" tab
+        button #mk-drill-item-export @681,832,382,50 lb="Export snapshot bundle" tab
          image @694,849.5,15,15 deco
          generic @719,842,331,30
           text @719,842,331,15 t="Export snapshot bundle"
@@ -358,5 +358,5 @@ generic @0,0,1100,900
        text @287,1224,702.98,15 t="Metal GPU"
        text @287,1241,702.98,13 t="Direct command buffer submission on macOS"
       text @999.98,1232.5,50.02,13 t="Inner ring"
-   text #mk-note @232,1304,848,16 t="Switch code tabs, expand the toolbar, cycle the card stack, or drill into the multi-view sheet."
+   text #mk-note @232,1304,848,16 t="Switch code tabs, expand the toolbar, cycle the card stack, or drill into the panel."
  group #toasts @1084,884,0,0 lb="Notifications"
