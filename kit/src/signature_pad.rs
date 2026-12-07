@@ -145,7 +145,7 @@ impl<S: 'static> SignaturePad<S> {
             }
         }
 
-        let scale = t.text.sm.size / 13.0;
+        let scale = crate::look::text_scale(t);
         let baseline_y = if scale > 1.0 {
             h - (30.0 * scale).min(h * 0.45)
         } else {

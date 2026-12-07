@@ -155,10 +155,24 @@ pub(crate) fn held_surface(t: &Theme, base: Color) -> Color {
     }
 }
 
+/// Returns the theme's text scale factor relative to the `13.0 px` baseline `sm` token,
+/// clamped to `[0.5, 4.0]` with a `1.0` fallback for non-finite or non-positive sizes.
+pub(crate) fn text_scale(t: &Theme) -> f32 {
+    let s = t.text.sm.size / 13.0;
+    if s.is_finite() && s > 0.0 {
+        s.clamp(0.5, 4.0)
+    } else {
+        1.0
+    }
+}
+
 /// Scales a `1.0x` pixel font size proportionally with [`Theme::with_text_scale`] (relative to
 /// the `13.0 px` baseline `sm` token) so widgets honor WCAG 2.2 SC 1.4.4 with zero 1.0x drift.
 pub(crate) fn scaled(t: &Theme, px: f32) -> f32 {
-    px * (t.text.sm.size / 13.0)
+    if !px.is_finite() || px <= 0.0 {
+        return 0.0;
+    }
+    px * text_scale(t)
 }
 
 /// Crisp input typography size inside text boxes, pickers, steppers, and editable fields
@@ -390,4 +404,46 @@ pub(crate) fn icon_button<S: 'static>(
         .child(icon(glyph).size(14.0).color(ink).el())
         .on_press_with(move |s, a| action(s, a));
     pressable(t, b, false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_scale_and_scaled_guard_non_finite_and_extreme_values() {
+        let base = Theme::penta_dark();
+        assert_eq!(text_scale(&base), 1.0);
+        assert_eq!(scaled(&base, 12.0), 12.0);
+
+        let doubled = Theme::penta_dark().with_text_scale(2.0);
+        assert_eq!(text_scale(&doubled), 2.0);
+        assert_eq!(scaled(&doubled, 12.0), 24.0);
+
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -5.0] {
+            let mut t = Theme::penta_dark();
+            t.text.sm.size = bad;
+            assert_eq!(text_scale(&t), 1.0, "text_scale for sm.size={bad}");
+            assert_eq!(scaled(&t, 12.0), 12.0, "scaled for sm.size={bad}");
+        }
+
+        let mut tiny = Theme::penta_dark();
+        tiny.text.sm.size = 0.01;
+        assert_eq!(text_scale(&tiny), 0.5);
+        assert_eq!(scaled(&tiny, 12.0), 6.0);
+
+        let mut huge = Theme::penta_dark();
+        huge.text.sm.size = 1000.0;
+        assert_eq!(text_scale(&huge), 4.0);
+        assert_eq!(scaled(&huge, 12.0), 48.0);
+
+        for bad_px in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -8.0] {
+            assert_eq!(scaled(&base, bad_px), 0.0, "scaled for px={bad_px}");
+            assert_eq!(scaled(&doubled, bad_px), 0.0, "scaled(2x) for px={bad_px}");
+        }
+
+        assert_eq!(scaled(&base, 1000.0), 1000.0);
+        assert_eq!(scaled(&doubled, 1000.0), 2000.0);
+        assert_eq!(scaled(&huge, 1000.0), 4000.0);
+    }
 }
