@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Icon, Key, KeyEvent, Mods, Role, el, icon, list, row, text,
+    Act, Align, Builtin, Cx, El, Icon, Key, KeyEvent, Mods, Role, el, icon, list, row, text,
 };
 
 use crate::file_kind::FileKind;
@@ -884,11 +884,17 @@ impl<S: 'static> Shared<S> {
                     self.open(s, a, &id, true);
                     true
                 } else {
-                    // Open: the first child, which is the next row.
+                    // Open: the first child, which is the next row only when deeper.
+                    let has_child = at.is_some_and(|p| {
+                        let model = (self.get)(s);
+                        model.is_expanded(&id)
+                            && model
+                                .rows
+                                .get(p + 1)
+                                .is_some_and(|next| next.depth > model.rows[p].depth)
+                    });
                     match at {
-                        Some(p) if (self.get)(s).is_expanded(&id) && p < last => {
-                            go(s, a, p + 1, how)
-                        }
+                        Some(p) if has_child => go(s, a, p + 1, how),
                         _ => false,
                     }
                 }
@@ -1049,6 +1055,9 @@ impl<S: 'static> Shared<S> {
         if node.branch {
             line = line.expanded(open);
         }
+        if loading {
+            line = line.busy(true);
+        }
         if highlighted {
             line = line.fill(selected_fill(t));
         }
@@ -1077,7 +1086,14 @@ impl<S: 'static> Shared<S> {
         .or_else(|| node.icon.clone())
         .or_else(|| files.then(|| FileKind::Other.icon(false)));
         if let Some(i) = picture {
-            line = line.child(icon(i).size(15.0).color(c.text_muted).el().shrink(0.0));
+            line = line.child(
+                icon(i)
+                    .size(15.0)
+                    .color(c.text_muted)
+                    .el()
+                    .shrink(0.0)
+                    .a11y_hidden(true),
+            );
         }
         line = line.child(
             text(node.label.clone())
@@ -1370,11 +1386,12 @@ impl<S: 'static> Tree<S> {
             move |s: &S, cx: &Cx, i| rows_shared.body_row(s, cx, i, files),
         )
         .role(Role::Tree)
+        .vertical(true)
         .label(self.label)
         .estimate(move |_| row_h)
         .scroll_y()
         .focusable()
-        .focus_ring(Color::TRANSPARENT)
+        .focus_ring(t.colors.focus_ring)
         .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| key_shared.key(s, a, ev));
         if self.multi {
             tree = tree.multiselectable();

@@ -111,12 +111,14 @@ impl<S: 'static> Select<S> {
         let on_open = self.on_open;
         let on_choose = self.on_choose;
         let at = places.clone();
-        select(
+        let list_key = format!("{}:list", self.key.as_str());
+        let open = self.open;
+        let mut el = select(
             cx,
             self.key,
             &self.placeholder,
             self.entries,
-            weft::SelectState::new(selected, self.open),
+            weft::SelectState::new(selected, open),
             move |s: &mut S, open| {
                 if let Some(f) = &on_open {
                     f(s, open);
@@ -128,5 +130,10 @@ impl<S: 'static> Select<S> {
                 }
             },
         )
+        .has_popup(weft::Popup::ListBox);
+        if open {
+            el = el.controls(list_key);
+        }
+        el
     }
 }

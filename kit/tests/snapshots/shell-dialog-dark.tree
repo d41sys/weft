@@ -114,7 +114,7 @@ generic @0,0,1100,1200 hov
       text @141.92,993.5,25.15,13 t="Dark"
    generic @25,1024,174,39
     text @25,1024,174,13 t="Accent"
-    group #gallery-accent @25,1041,174,22 lb="Accent color"
+    radiogroup #gallery-accent @25,1041,174,22 lb="Accent color"
      radio #gallery-accent:native @25,1041,22,22 lb="Default accent" ck tab
       generic @28,1044,16,16
      radio #gallery-accent:cyan @55,1041,22,22 lb="Tern Cyan" ck=false tab
@@ -303,7 +303,7 @@ generic @0,0,1100,1200 hov
    generic @365,544.5,370,59
     generic @365,544.5,334,59
      heading #dialog:title @365,544.5,334,21 t="Delete this project?"
-     text @365,571.5,334,32 t="The files stay on disk. The project can be added again later."
+     text #dialog:description @365,571.5,334,32 t="The files stay on disk. The project can be added again later."
     button #dialog:close @711,544.5,24,24 lb="Close" foc tab
      image @716,549.5,14,14 deco
    generic @365,619.5,370,36

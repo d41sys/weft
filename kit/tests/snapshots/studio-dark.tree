@@ -114,7 +114,7 @@ generic @0,0,1160,980
       text @141.92,773.5,25.15,13 t="Dark"
    generic @25,804,174,39
     text @25,804,174,13 t="Accent"
-    group #gallery-accent @25,821,174,22 lb="Accent color"
+    radiogroup #gallery-accent @25,821,174,22 lb="Accent color"
      radio #gallery-accent:native @25,821,22,22 lb="Default accent" ck tab
       generic @28,824,16,16
      radio #gallery-accent:cyan @55,821,22,22 lb="Tern Cyan" ck=false tab
@@ -271,7 +271,7 @@ generic @0,0,1160,980
     generic @748,387,312,221
      heading @765,404,278,18 t="Sortable list"
      list #ds-sortable @765,434,278,157 lb="Pipeline stages"
-      listitem #"ds-sortable:Parse & shape:drag" @766,435,276,51 lb="Parse & shape" tab
+      listitem #"ds-sortable:Parse & shape" @766,435,276,51 lb="Parse & shape" tab
        generic @778,454.25,7.5,12.5
         generic @778,454.25,2.5,12.5
          generic @778,454.25,2.5,2.5
@@ -292,7 +292,7 @@ generic @0,0,1160,980
         button #"ds-sortable:Parse & shape:down" @1006,448.5,24,24 lb="Move down" tab
          image @1011.5,454,13,13 deco
       generic @766,486,276,1
-      listitem #"ds-sortable:Layout & paint:drag" @766,487,276,51 lb="Layout & paint" tab
+      listitem #"ds-sortable:Layout & paint" @766,487,276,51 lb="Layout & paint" tab
        generic @778,506.25,7.5,12.5
         generic @778,506.25,2.5,12.5
          generic @778,506.25,2.5,2.5
@@ -313,7 +313,7 @@ generic @0,0,1160,980
         button #"ds-sortable:Layout & paint:down" @1006,500.5,24,24 lb="Move down" tab
          image @1011.5,506,13,13 deco
       generic @766,538,276,1
-      listitem #"ds-sortable:Metal encode:drag" @766,539,276,51 lb="Metal encode" tab
+      listitem #"ds-sortable:Metal encode" @766,539,276,51 lb="Metal encode" tab
        generic @778,558.25,7.5,12.5
         generic @778,558.25,2.5,12.5
          generic @778,558.25,2.5,2.5

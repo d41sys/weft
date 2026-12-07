@@ -50,11 +50,22 @@ impl StatusState {
 pub struct StatusDot {
     key: Option<Key>,
     tone: Tone,
+    fallback_label: &'static str,
     label: Option<String>,
     show_label: bool,
     detail: Option<String>,
     pulse: bool,
     size: f32,
+}
+
+fn tone_fallback_label(tone: Tone) -> &'static str {
+    match tone {
+        Tone::Success => "Success",
+        Tone::Accent => "Info",
+        Tone::Warning => "Warning",
+        Tone::Danger => "Error",
+        Tone::Neutral => "Status",
+    }
 }
 
 impl StatusDot {
@@ -63,6 +74,7 @@ impl StatusDot {
         StatusDot {
             key: None,
             tone: state.tone(),
+            fallback_label: state.label(),
             label: Some(state.label().to_string()),
             show_label: true,
             detail: None,
@@ -76,6 +88,7 @@ impl StatusDot {
         StatusDot {
             key: None,
             tone,
+            fallback_label: tone_fallback_label(tone),
             label: None,
             show_label: true,
             detail: None,
@@ -150,25 +163,31 @@ impl StatusDot {
                 .a11y_hidden(true),
         );
 
-        let mut r = row().role(Role::Status).align(Align::Center).gap(4.0);
+        let a11y_label = self
+            .label
+            .clone()
+            .unwrap_or_else(|| self.fallback_label.to_string());
+        let mut r = row()
+            .role(Role::Status)
+            .label(a11y_label)
+            .align(Align::Center)
+            .gap(4.0);
         if let Some(k) = self.key {
             r = r.key(k);
         }
-        if let Some(lbl) = self.label {
-            r = r.label(lbl.clone()).child(indicator);
-            if self.show_label {
-                r = r.child(
-                    text(lbl)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
-            }
-        } else {
-            r = r.child(indicator);
+        r = r.child(indicator);
+        if let Some(lbl) = self.label
+            && self.show_label
+        {
+            r = r.child(
+                text(lbl)
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_strong),
+            );
         }
         if let Some(det) = self.detail {
-            r = r.child(
+            r = r.describe(det.clone()).child(
                 text(det)
                     .margin_start(2.0)
                     .font_size(t.text.xs.size)

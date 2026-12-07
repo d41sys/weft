@@ -114,7 +114,7 @@ generic @0,0,1100,1120 hov
       text @142.26,913.5,24.48,13 t="Dark"
    generic @25,944,174,39
     text @25,944,174,13 t="Accent"
-    group #gallery-accent @25,961,174,22 lb="Accent color"
+    radiogroup #gallery-accent @25,961,174,22 lb="Accent color"
      radio #gallery-accent:native @25,961,22,22 lb="Default accent" ck tab
       generic @28,964,16,16
      radio #gallery-accent:cyan @55,961,22,22 lb="Tern Cyan" ck=false tab
@@ -365,7 +365,7 @@ generic @0,0,1100,1120 hov
    generic @829,329,246,38
     generic @829,329,214,38
      heading #demo-popover:title @829,329,214,18 t="Share this page"
-     text @829,351,214,16 t="Anyone with the link can read it."
+     text #demo-popover:description @829,351,214,16 t="Anyone with the link can read it."
     button #demo-popover:close @1051,329,24,24 lb="Close" foc tab
      image @1056,334,14,14 deco
    generic @829,379,246,32

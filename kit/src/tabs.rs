@@ -479,6 +479,9 @@ impl<S: 'static> Tabs<S> {
                             .animate(slip_spring()),
                     )
             };
+            if on {
+                item = item.controls(format!("{}:panel", self.key.as_str()));
+            }
             if tab.pinned
                 && let Some(words) = &self.pinned_label
             {

@@ -123,7 +123,12 @@ impl<S: 'static> Popover<S> {
         );
         let described = self.description.clone();
         if let Some(d) = self.description {
-            header_text = header_text.child(text(d).font_size(t.text.sm.size).color(c.text_muted));
+            header_text = header_text.child(
+                text(d)
+                    .key(format!("{key}:description"))
+                    .font_size(t.text.sm.size)
+                    .color(c.text_muted),
+            );
         }
         let mut head = row().align(Align::Start).gap(t.spacing.s2);
         if let Some(lead) = self.leading {
@@ -147,6 +152,7 @@ impl<S: 'static> Popover<S> {
                 .key(self.key)
                 .role(Role::Dialog)
                 .label(self.title)
+                .labelled_by(format!("{key}:title"))
                 .anchor(self.anchor)
                 .placement(
                     Placement::default()
@@ -160,7 +166,7 @@ impl<S: 'static> Popover<S> {
                 .child(body),
         );
         if let Some(d) = described {
-            card = card.describe(d);
+            card = card.describe(d).described_by(format!("{key}:description"));
         }
         if let Some(k) = self.initial_focus {
             card = card.initial_focus(k);
