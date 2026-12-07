@@ -449,9 +449,9 @@ impl RuntimeCore {
     }
 
     /// One step toward showing the current match in the middle of the views around it. `None`
-    /// when its row is not built yet (rows come a few to a frame: the step is made again when
-    /// they have), `Some(true)` when a view moved, which moves the rows built and measured under
-    /// it, so another step is needed.
+    /// when its row is currently a placeholder waiting to be built on a later frame, `Some(true)`
+    /// when a view moved or the list now wants rows built for the moved view, and `Some(false)`
+    /// when it is settled or cannot be revealed further.
     pub(super) fn reveal_match_step(&mut self) -> Option<bool> {
         self.rescan_if_dirty();
         let Some(hit) = self
@@ -475,15 +475,16 @@ impl RuntimeCore {
                 let Some(key) = self.nodes[li].props.key.clone() else {
                     return Some(false);
                 };
-                if !self.scroll_to_row_step(&key, row, Align::Center)
-                    && self.nodes[li]
-                        .list
-                        .as_deref()
-                        .is_none_or(|st| !st.placeholders.contains(&row))
+                self.scroll_to_row_step(&key, row, Align::Center);
+                if self.nodes[li]
+                    .list
+                    .as_deref()
+                    .is_some_and(|st| st.placeholders.contains(&row))
                 {
-                    return Some(false);
+                    None
+                } else {
+                    Some(self.wants_rows(li))
                 }
-                None
             }
             Resolved::Unit(i) => {
                 let text = self.nodes[i].props.text.as_deref().unwrap_or("");
