@@ -19,6 +19,20 @@ pub(crate) enum Centre {
     /// Row `.1` of the list with this key: it is asked for again while it is not built, as
     /// its place moves when the rows before it are measured.
     Row(Key, usize),
+    /// The element with key `.2` inside row `.1` of the list with key `.0`: glides toward the
+    /// row while it is not built, then aims at the child element once the row is built.
+    RowElement(Key, usize, Key),
+}
+
+/// Where a [`Centre`] request currently aims a scroll view.
+struct Target {
+    si: usize,
+    x: f64,
+    y: f64,
+    /// True once the resolved node itself is built (not an unbuilt row estimate).
+    built: bool,
+    /// Owning virtualized list, whose row height measurements can shift content offsets mid-glide.
+    list: Option<usize>,
 }
 
 impl RuntimeCore {
@@ -109,14 +123,17 @@ impl RuntimeCore {
     // ---- Gliding ----
 
     /// Sends the view `si` gliding to `(x, y)`, held to its content. A view that is gliding
-    /// keeps the speed it has. Under reduced motion the view goes there at once.
-    pub(super) fn glide_to(&mut self, si: usize, x: f64, y: f64) {
+    /// keeps the speed it has. Under reduced motion the view goes there at once and returns
+    /// whether its offset moved.
+    pub(super) fn glide_to(&mut self, si: usize, x: f64, y: f64) -> bool {
         if self.reduced {
-            self.set_offset(si, x, y);
-            return;
+            self.gliding = true;
+            let moved = self.set_offset(si, x, y);
+            self.gliding = false;
+            return moved;
         }
         let Some(sc) = self.nodes[si].scroll.as_deref_mut() else {
-            return;
+            return false;
         };
         let to = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
         let vel = sc.glide.map_or((0.0, 0.0), |g| g.vel);
@@ -127,6 +144,7 @@ impl RuntimeCore {
             Some(Glide { to, vel })
         };
         self.glides |= sc.glide.is_some();
+        false
     }
 
     /// Moves every gliding view `seconds` along its spring.
@@ -134,10 +152,9 @@ impl RuntimeCore {
         if !self.glides && self.centres.is_empty() {
             return;
         }
-        self.update_centres();
+        let mut moved = self.update_centres();
         let omega = f64::from(self.theme.motion.spring_gentle.stiffness).sqrt();
         let dt = f64::from(seconds.min(MAX_STEP));
-        let mut moved = false;
         let mut any = false;
         for si in 0..self.nodes.len() {
             let Some(sc) = self.nodes[si].scroll.as_deref_mut() else {
@@ -194,49 +211,108 @@ impl RuntimeCore {
 
     /// Starts to bring `what` to the middle of its view, once there is a layout with it.
     pub(super) fn start_centre(&mut self, what: Centre) {
-        self.centres.retain(|c| *c != what);
+        if let Some(t) = self.centre_target(&what) {
+            let si = t.si;
+            let mut kept = Vec::with_capacity(self.centres.len());
+            for c in std::mem::take(&mut self.centres) {
+                if c != what && self.centre_target(&c).is_none_or(|other| other.si != si) {
+                    kept.push(c);
+                }
+            }
+            self.centres = kept;
+        } else {
+            self.centres.retain(|c| *c != what);
+        }
         self.centres.push(what);
         self.update_centres();
-        self.glides |= !self.centres.is_empty();
     }
 
-    /// Aims the glides at where what is to be centred is now, and drops what has got a place that
-    /// will not move.
-    fn update_centres(&mut self) {
+    /// Aims the glides at where what is to be centred is now, and drops what has arrived or
+    /// cannot be materialized. Returns true when reduced motion jumped a scroll offset.
+    pub(super) fn update_centres(&mut self) -> bool {
+        let mut jumped = false;
         for c in std::mem::take(&mut self.centres) {
-            let Some((si, x, y, exact)) = self.centre_target(&c) else {
+            let Some(t) = self.centre_target(&c) else {
                 continue;
             };
-            self.glide_to(si, x, y);
-            if !exact {
+            let moved = self.glide_to(t.si, t.x, t.y);
+            jumped |= moved;
+            let gliding = self.nodes[t.si]
+                .scroll
+                .as_deref()
+                .is_some_and(|s| s.glide.is_some());
+            let keep = if t.built {
+                t.list.is_some() && gliding
+            } else {
+                gliding
+                    || moved
+                    || t.list
+                        .is_some_and(|li| self.wants_rows(li) || self.wants_more_rows(li))
+                    || self.rows_pending
+            };
+            if keep {
                 self.centres.push(c);
             }
         }
+        self.glides = !self.centres.is_empty()
+            || self
+                .nodes
+                .iter()
+                .any(|n| n.scroll.as_deref().is_some_and(|s| s.glide.is_some()));
+        jumped
+    }
+
+    /// The offset of scroll view `si` that puts node `i` in the middle along each axis `si`
+    /// scrolls.
+    fn element_centre(&self, i: usize, si: usize) -> Option<(f64, f64)> {
+        let props = self.nodes[si].props.scroll;
+        let sc = self.nodes[si].scroll.as_deref()?;
+        let (cx, cy) = self.content_pos(i, si);
+        let r = self.nodes[i].rect;
+        let x = if props.x {
+            cx + f64::from(r.w) / 2.0 - f64::from(sc.view.0) / 2.0
+        } else {
+            sc.x
+        };
+        let y = if props.y {
+            cy + f64::from(r.h) / 2.0 - f64::from(sc.view.1) / 2.0
+        } else {
+            sc.y
+        };
+        Some((x, y))
+    }
+
+    /// The node with `key` inside the subtree rooted at `root`, skipping leaving subtrees.
+    fn find_key_in(&self, root: usize, key: &str) -> Option<usize> {
+        let mut stack = vec![root];
+        while let Some(i) = stack.pop() {
+            if self.nodes[i].leaving {
+                continue;
+            }
+            if self.has_key(i, key) {
+                return Some(i);
+            }
+            stack.extend(self.nodes[i].children.iter().rev().copied());
+        }
+        None
     }
 
     /// The view that shows `what`, the offset that puts it in the middle, and whether that place
-    /// is where it is for good (it is not for a row that is not built: its place is guessed
+    /// comes from a built node (it does not for a row that is not built: its place is guessed
     /// from the heights the list has).
-    fn centre_target(&self, what: &Centre) -> Option<(usize, f64, f64, bool)> {
+    fn centre_target(&self, what: &Centre) -> Option<Target> {
         match what {
             Centre::Element(key) => {
                 let i = self.find_key(key.as_str())?;
                 let si = self.scroller_at_or_above(self.frame_parent(i)?)?;
-                let props = self.nodes[si].props.scroll;
-                let sc = self.nodes[si].scroll.as_deref()?;
-                let (cx, cy) = self.content_pos(i, si);
-                let r = self.nodes[i].rect;
-                let x = if props.x {
-                    cx + f64::from(r.w) / 2.0 - f64::from(sc.view.0) / 2.0
-                } else {
-                    sc.x
-                };
-                let y = if props.y {
-                    cy + f64::from(r.h) / 2.0 - f64::from(sc.view.1) / 2.0
-                } else {
-                    sc.y
-                };
-                Some((si, x, y, true))
+                let (x, y) = self.element_centre(i, si)?;
+                Some(Target {
+                    si,
+                    x,
+                    y,
+                    built: true,
+                    list: None,
+                })
             }
             Centre::Row(key, row) => {
                 let li = self
@@ -257,7 +333,48 @@ impl RuntimeCore {
                 );
                 let sc = self.nodes[si].scroll.as_deref()?;
                 let y = top + h / 2.0 - f64::from(sc.view.1) / 2.0;
-                Some((si, sc.x, y, built.is_some()))
+                Some(Target {
+                    si,
+                    x: sc.x,
+                    y,
+                    built: built.is_some(),
+                    list: Some(li),
+                })
+            }
+            Centre::RowElement(list, row, target) => {
+                let li = self
+                    .find_key(list.as_str())
+                    .filter(|&i| self.nodes[i].list.is_some())?;
+                let si = self.scroller_at_or_above(li)?;
+                let count = self.nodes[li].props.list.as_ref().map_or(0, |s| s.count);
+                if *row >= count {
+                    return None;
+                }
+                let st = self.nodes[li].list.as_deref()?;
+                if let Some(k) = st.child_of(*row) {
+                    let row_node = self.nodes[li].children[k];
+                    let ti = self.find_key_in(row_node, target.as_str())?;
+                    let (x, y) = self.element_centre(ti, si)?;
+                    Some(Target {
+                        si,
+                        x,
+                        y,
+                        built: true,
+                        list: Some(li),
+                    })
+                } else {
+                    let top = self.stack_origin(li, si) + st.heights.offset(*row);
+                    let h = st.heights.height(*row);
+                    let sc = self.nodes[si].scroll.as_deref()?;
+                    let y = top + h / 2.0 - f64::from(sc.view.1) / 2.0;
+                    Some(Target {
+                        si,
+                        x: sc.x,
+                        y,
+                        built: false,
+                        list: Some(li),
+                    })
+                }
             }
         }
     }

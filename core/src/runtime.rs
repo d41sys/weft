@@ -1960,6 +1960,9 @@ impl RuntimeCore {
                 Request::ScrollCentreRow(key, row) => {
                     self.request_centre(gliding::Centre::Row(key, row));
                 }
+                Request::ScrollCentreInRow(list, row, target) => {
+                    self.request_centre(gliding::Centre::RowElement(list, row, target));
+                }
                 Request::StopScroll(key) => self.stop_glide(&key),
                 Request::Wheel(settings) => self.set_wheel(settings),
                 Request::DoubleClick(secs) => self.set_double_click_interval(secs),
