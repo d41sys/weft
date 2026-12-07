@@ -46,14 +46,24 @@ impl Meter {
     }
 
     /// Sets custom warning and danger thresholds in `0.0..=1.0` (pass `danger_at > 1.0` to disable
-    /// the danger band).
+    /// the danger band). Non-finite inputs fall back safely without panicking.
     pub fn thresholds(mut self, warn_at: f32, danger_at: f32) -> Self {
-        self.warn_at = warn_at.clamp(0.0, 1.0);
-        self.danger_at = if danger_at > 1.0 {
-            1.01
+        let w = if warn_at.is_finite() {
+            warn_at.clamp(0.0, 1.0)
         } else {
-            danger_at.clamp(self.warn_at, 1.0)
+            0.70
         };
+        let d = if danger_at.is_finite() {
+            if danger_at > 1.0 {
+                1.01
+            } else {
+                danger_at.clamp(w, 1.0)
+            }
+        } else {
+            0.90_f32.max(w)
+        };
+        self.warn_at = w;
+        self.danger_at = d;
         self
     }
 
@@ -75,9 +85,11 @@ impl Meter {
         self
     }
 
-    /// Sets the bar track height in logical pixels (default `7.0`).
+    /// Sets the bar track height in logical pixels (default `7.0`). Non-finite inputs are ignored.
     pub fn height(mut self, px: f32) -> Self {
-        self.height = px.clamp(4.0, 24.0);
+        if px.is_finite() {
+            self.height = px.clamp(4.0, 24.0);
+        }
         self
     }
 
@@ -223,5 +235,45 @@ impl Meter {
             root = root.key(k);
         }
         root
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn thresholds_guards_non_finite_without_panicking() {
+        let m = Meter::new("CPU", 0.5).thresholds(f32::NAN, 0.9);
+        assert_eq!(m.warn_at, 0.70);
+        assert_eq!(m.danger_at, 0.90);
+
+        let m2 = Meter::new("CPU", 0.5).thresholds(0.95, f32::NAN);
+        assert_eq!(m2.warn_at, 0.95);
+        assert_eq!(m2.danger_at, 0.95);
+
+        let m3 = Meter::new("CPU", 0.5).thresholds(f32::INFINITY, f32::NEG_INFINITY);
+        assert!(m3.warn_at.is_finite());
+        assert!(m3.danger_at.is_finite());
+        assert!(m3.warn_at <= m3.danger_at);
+
+        let disabled = Meter::new("CPU", 0.5).thresholds(0.6, 1.5);
+        assert_eq!(disabled.warn_at, 0.6);
+        assert!(disabled.danger_at > 1.0);
+    }
+
+    #[test]
+    fn height_ignores_non_finite_and_clamps_finite() {
+        let m = Meter::new("Mem", 0.4).height(f32::NAN);
+        assert_eq!(m.height, 7.0);
+
+        let m2 = Meter::new("Mem", 0.4).height(12.0).height(f32::INFINITY);
+        assert_eq!(m2.height, 12.0);
+
+        let m3 = Meter::new("Mem", 0.4).height(f32::NEG_INFINITY);
+        assert_eq!(m3.height, 7.0);
+
+        assert_eq!(Meter::new("Mem", 0.4).height(1.0).height, 4.0);
+        assert_eq!(Meter::new("Mem", 0.4).height(100.0).height, 24.0);
     }
 }

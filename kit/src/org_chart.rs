@@ -14,7 +14,7 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Handler, PRESS_SCALE_CARD, PRESS_SCALE_COMPACT, held_surface, hover_surface, pressable, quick,
-    tone_color, tone_ink, tone_tint,
+    scaled, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -471,7 +471,7 @@ impl<S: 'static> OrgChart<S> {
                 .child(
                     text(initials)
                         .family(Family::Mono)
-                        .font_size(10.5)
+                        .font_size(scaled(t, 10.5))
                         .weight(t.text.weight.semibold)
                         .color(ink)
                         .wrap(false),
@@ -611,7 +611,7 @@ impl<S: 'static> OrgChart<S> {
                     .child(
                         text(badge_text)
                             .family(Family::Mono)
-                            .font_size(9.5)
+                            .font_size(scaled(t, 9.5))
                             .weight(t.text.weight.semibold)
                             .color(if item.collapsed {
                                 c.on_accent
@@ -658,7 +658,7 @@ impl<S: 'static> OrgChart<S> {
                         text(format!("{} people", nodes_by_id.len()))
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
-                            .color(c.text_faint),
+                            .color(c.text_muted),
                     ),
             )
             .child(

@@ -186,7 +186,9 @@ impl<S: 'static> ColorWheel<S> {
                     let next = match adjust {
                         Adjust::Increment => (cur_hue + 5.0).rem_euclid(360.0),
                         Adjust::Decrement => (cur_hue - 5.0).rem_euclid(360.0),
-                        Adjust::Set(v) if v.is_finite() => (v as f32).rem_euclid(360.0),
+                        Adjust::Set(v) if v.is_finite() => {
+                            (v.rem_euclid(360.0) as f32).rem_euclid(360.0)
+                        }
                         Adjust::Set(_) => return,
                     };
                     cb_adj(s, a, next);

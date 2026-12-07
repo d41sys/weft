@@ -9,7 +9,7 @@ use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{key, list, node, rect};
 use serde_json::Value;
 use weft::{Cx, El, Runtime, col, el};
-use weft_kit::{AngleSlider, ColorWheel, CompareSlider, Knob, KnobModel, Rating};
+use weft_kit::{AngleSlider, ColorWheel, CompareSlider, Knob, KnobModel, Rating, RotationRuler};
 
 struct Ui {
     angle: f32,
@@ -424,4 +424,84 @@ fn rating_supports_accesskit_adjust_pointer_click_and_has_no_button_descendants(
     assert_eq!(rt.state().rating, 0);
     assert!(key(&mut rt, "End"));
     assert_eq!(rt.state().rating, 5);
+}
+
+#[test]
+fn angle_slider_color_wheel_and_rotation_ruler_guard_huge_and_non_finite_set_value() {
+    let mut rt = runtime();
+
+    // AngleSlider: f64 > f32::MAX (1e300), negative huge, -1e-20, NaN, Inf must never yield NaN.
+    for huge in [1e300_f64, -1e300_f64, -1e-20_f64] {
+        assert!(send_a11y(
+            &mut rt,
+            "angle",
+            Action::SetValue,
+            Some(ActionData::NumericValue(huge)),
+        ));
+        let deg = rt.state().angle;
+        assert!(deg.is_finite() && (0.0..360.0).contains(&deg), "got {deg}");
+    }
+    let prev_angle = rt.state().angle;
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let _ = send_a11y(
+            &mut rt,
+            "angle",
+            Action::SetValue,
+            Some(ActionData::NumericValue(bad)),
+        );
+        assert_eq!(rt.state().angle, prev_angle);
+    }
+
+    // ColorWheel: same guarantees for hue.
+    for huge in [1e300_f64, -1e300_f64, -1e-20_f64] {
+        assert!(send_a11y(
+            &mut rt,
+            "wheel",
+            Action::SetValue,
+            Some(ActionData::NumericValue(huge)),
+        ));
+        let hue = rt.state().hue;
+        assert!(hue.is_finite() && (0.0..360.0).contains(&hue), "got {hue}");
+    }
+    let prev_hue = rt.state().hue;
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let _ = send_a11y(
+            &mut rt,
+            "wheel",
+            Action::SetValue,
+            Some(ActionData::NumericValue(bad)),
+        );
+        assert_eq!(rt.state().hue, prev_hue);
+    }
+
+    // RotationRuler: Adjust::Set(NaN / Inf) must never poison state; huge finite clamps cleanly.
+    let mut rot_rt = Runtime::new(
+        12.5_f32,
+        |deg: &f32, cx: &Cx| {
+            RotationRuler::new("rot", "Straighten", *deg)
+                .on_change(|s: &mut f32, _, next| *s = next)
+                .build(cx)
+        },
+        (480.0, 320.0),
+        1.0,
+        false,
+    );
+    rot_rt.advance(0.0);
+    let send_rot = |r: &mut Runtime<f32>, v: f64| {
+        let id = NodeId(node(r, "rot")["id"].as_u64().unwrap());
+        let _ = r.a11y_action(ActionRequest {
+            action: Action::SetValue,
+            target_tree: TreeId::ROOT,
+            target_node: id,
+            data: Some(ActionData::NumericValue(v)),
+        });
+    };
+    send_rot(&mut rot_rt, f64::NAN);
+    assert_eq!(*rot_rt.state(), 12.5);
+    send_rot(&mut rot_rt, f64::INFINITY);
+    assert_eq!(*rot_rt.state(), 12.5);
+    send_rot(&mut rot_rt, 1e300);
+    assert_eq!(*rot_rt.state(), 45.0);
+    send_rot(&mut rot_rt, -15.0);
+    assert_eq!(*rot_rt.state(), -15.0);
 }

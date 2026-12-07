@@ -239,9 +239,9 @@ fn menubar_arrow_down_opens_and_horizontal_keys_switch_open_menu_and_escape_clos
     rt.frame();
     assert_eq!(rt.state().menubar.open_index(), Some(2));
 
-    // Escape closes the open menu.
+    // Escape closes the open menu (advance past popover_exit animation).
     assert!(key(&mut rt, "Escape"));
-    rt.frame();
+    rt.advance(0.5);
     assert_eq!(rt.state().menubar.open_index(), None);
     assert!(rt.rect_of("mb:list:2").is_none());
 }

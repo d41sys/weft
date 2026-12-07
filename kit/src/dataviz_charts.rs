@@ -14,8 +14,7 @@ use crate::choice::Tone;
 use crate::date_picker::{DateValue, days_in_month};
 use crate::look::{
     Handler, gentle, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    scaled,
-    selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    scaled, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------

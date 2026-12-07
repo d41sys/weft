@@ -13,8 +13,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, PRESS_SCALE, PRESS_SCALE_COMPACT, held, hover, pressable, quick, selected_fill,
-    tone_color, tone_ink,
+    Handler, PRESS_SCALE, PRESS_SCALE_COMPACT, held, hover, hover_selected, pressable, quick,
+    scaled, selected_fill, tone_color, tone_ink,
 };
 
 const MAP_COLS: usize = 72;
@@ -515,7 +515,7 @@ impl<S: 'static> GeoMap<S> {
                     .child(
                         text(label_txt)
                             .family(Family::Mono)
-                            .font_size(10.0)
+                            .font_size(scaled(t, 10.0))
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong)
                             .wrap(false),
@@ -544,7 +544,7 @@ impl<S: 'static> GeoMap<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(hover(t))
+                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                 .pressed_fill(held(t))
                 .border(1.0, if is_sel { c.accent } else { c.line })
                 .child(el().size(6.0, 6.0).radius(3.0).fill(pin_col).shrink(0.0))
@@ -611,7 +611,7 @@ impl<S: 'static> GeoMap<S> {
                         text(format!("{} arcs", self.arcs.len()))
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
-                            .color(c.text_faint),
+                            .color(c.text_muted),
                     ),
             )
             .child(

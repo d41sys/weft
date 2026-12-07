@@ -359,7 +359,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                         text("BLUR IN")
                             .font_size(10.0)
                             .weight(t.text.weight.semibold)
-                            .color(t.colors.text_faint),
+                            .color(t.colors.text_muted),
                     )
                     .child(
                         AnimatedText::new("mk-at-blur", "Retained vector craft at 120 Hz")
@@ -378,7 +378,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                         text("WORD SPLIT")
                             .font_size(10.0)
                             .weight(t.text.weight.semibold)
-                            .color(t.colors.text_faint),
+                            .color(t.colors.text_muted),
                     )
                     .child(
                         AnimatedText::new("mk-at-split", "Zero idle CPU between frames")
@@ -398,7 +398,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                         text("TYPEWRITER")
                             .font_size(10.0)
                             .weight(t.text.weight.semibold)
-                            .color(t.colors.text_faint),
+                            .color(t.colors.text_muted),
                     )
                     .child(
                         AnimatedText::new("mk-at-type", "cargo test -p weft-kit --locked")
@@ -417,7 +417,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                         text("SCRAMBLE DECODE")
                             .font_size(10.0)
                             .weight(t.text.weight.semibold)
-                            .color(t.colors.text_faint),
+                            .color(t.colors.text_muted),
                     )
                     .child(
                         AnimatedText::new("mk-at-scramble", "SIGNAL VERIFIED · 0 HZ IDLE")
@@ -487,7 +487,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                         text("TOP EDGE · WITH MILESTONES & PERCENTAGE")
                             .font_size(10.0)
                             .weight(t.text.weight.semibold)
-                            .color(t.colors.text_faint),
+                            .color(t.colors.text_muted),
                     )
                     .child(
                         ScrollProgress::new("mk-sp-top", "Document scroll progress", scroll_sim)
@@ -511,7 +511,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                                 text("SUCCESS TONE · HAIRLINE")
                                     .font_size(10.0)
                                     .weight(t.text.weight.semibold)
-                                    .color(t.colors.text_faint),
+                                    .color(t.colors.text_muted),
                             )
                             .child(
                                 ScrollProgress::from_ratio(
@@ -533,7 +533,7 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                                 text("SIDE")
                                     .font_size(10.0)
                                     .weight(t.text.weight.semibold)
-                                    .color(t.colors.text_faint),
+                                    .color(t.colors.text_muted),
                             )
                             .child(
                                 ScrollProgress::from_ratio(

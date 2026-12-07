@@ -14,8 +14,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, PRESS_SCALE, held, held_surface, hover, hover_surface, pressable, quick,
-    selected_fill, tone_color, tone_ink,
+    Handler, PRESS_SCALE, held, held_surface, hover, hover_selected, hover_surface, pressable,
+    quick, selected_fill, tone_color, tone_ink,
 };
 
 #[inline]
@@ -374,7 +374,7 @@ impl<S: 'static> SlopeChart<S> {
             let lbl_col = if is_sel {
                 c.text_strong
             } else if has_sel {
-                c.text_faint
+                c.text_muted
             } else {
                 c.text_body
             };
@@ -422,7 +422,7 @@ impl<S: 'static> SlopeChart<S> {
                         .color(if !has_sel || is_sel {
                             ink
                         } else {
-                            c.text_faint
+                            c.text_muted
                         })
                         .wrap(false),
                 );
@@ -458,7 +458,7 @@ impl<S: 'static> SlopeChart<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(hover(t))
+                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                 .pressed_fill(held(t))
                 .border(1.0, if is_sel { c.accent } else { c.line })
                 .child(el().size(6.0, 6.0).radius(3.0).fill(dot_col).shrink(0.0))
@@ -665,7 +665,8 @@ pub fn compute_bridge_steps(bars: &[WaterfallBar]) -> Vec<WaterfallStep> {
             WaterfallKind::Delta => {
                 let d = finite_f64(bar.value);
                 let start = running;
-                let end = running + d;
+                let next = running + d;
+                let end = if next.is_finite() { next } else { running };
                 running = end;
                 let default_tone = if d > 1e-6 {
                     Tone::Success
@@ -825,7 +826,7 @@ impl<S: 'static> BridgeWaterfall<S> {
 
         let n = steps.len().max(1);
         let slot_w = plot_w / (n as f32);
-        let bar_w = (slot_w * 0.56).clamp(18.0, 62.0);
+        let bar_w = (slot_w * 0.56).min(62.0).max(18.0_f32.min(slot_w));
 
         // Dashed cumulative connector rails between adjacent bars.
         let mut connectors = Path::new();
@@ -1087,5 +1088,22 @@ mod tests {
         assert_eq!((steps[4].start, steps[4].end), (0.0, 176.0));
         assert_eq!(steps[3].tone, Tone::Danger);
         assert!(steps[4].is_total);
+    }
+
+    #[test]
+    fn compute_bridge_steps_guards_cumulative_overflow() {
+        let bars = [
+            WaterfallBar::total("start", "Start", f64::MAX),
+            WaterfallBar::delta("boom", "Boom", f64::MAX),
+            WaterfallBar::subtotal("end", "End"),
+        ];
+        let steps = compute_bridge_steps(&bars);
+        assert!(
+            steps
+                .iter()
+                .all(|s| s.start.is_finite() && s.end.is_finite())
+        );
+        assert_eq!(steps[1].end, f64::MAX);
+        assert_eq!(steps[2].end, f64::MAX);
     }
 }

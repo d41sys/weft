@@ -60,6 +60,25 @@ snapshot motion_kit-dark
 dark off
 settle
 
+# Scroll to AnimatedText & ScrollProgress showcases
+scroll-to-end mk-scroll
+settle
+snapshot motion_kit-text-scroll-light
+
+press mk-at-p100
+settle
+expect mk-note text = "AnimatedText progress: 100%"
+
+press mk-sp-100
+settle
+expect mk-note text = "Scroll progress: 100%"
+
+dark on
+settle
+snapshot motion_kit-text-scroll-dark
+dark off
+settle
+
 # WAI-ARIA APG keyboard navigation: CodeTabs, ExpandableToolbar, PopoverForm, DrilldownPanel
 focus mk-code-tab-1
 key ArrowRight
@@ -98,22 +117,3 @@ focus mk-drill-item-passkey-mac
 key Escape
 settle
 expect mk-note text = "Returned to root drilldown view"
-
-# Scroll to AnimatedText & ScrollProgress showcases
-scroll-to-end mk-scroll
-settle
-snapshot motion_kit-text-scroll-light
-
-press mk-at-p100
-settle
-expect mk-note text = "AnimatedText progress: 100%"
-
-press mk-sp-100
-settle
-expect mk-note text = "Scroll progress: 100%"
-
-dark on
-settle
-snapshot motion_kit-text-scroll-dark
-dark off
-settle

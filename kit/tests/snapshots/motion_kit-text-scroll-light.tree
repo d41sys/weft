@@ -114,7 +114,7 @@ generic @0,0,1100,900
       text @142.26,693.5,24.48,13 t="Dark"
    generic @25,724,174,39
     text @25,724,174,13 t="Accent"
-    group #gallery-accent @25,741,174,22 lb="Accent color"
+    radiogroup #gallery-accent @25,741,174,22 lb="Accent color"
      radio #gallery-accent:native @25,741,22,22 lb="Default accent" ck tab
       generic @28,744,16,16
      radio #gallery-accent:cyan @55,741,22,22 lb="Tern Cyan" ck=false tab
@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-motion_kit @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Motion & Primitives"
-   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and MultiViewSheet."
+   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
   generic #mk-scroll @232,86,848,794 sc=0,722,0,722 end
    generic @232,-636,848,183
     generic @232,-636,848,33
@@ -165,7 +165,7 @@ generic @0,0,1100,900
     generic #mk-code @232,-595,848,142
      generic @233,-594,846,43
       image @243,-579.5,14,14 deco
-      generic @265,-586,164.12,27
+      tablist #mk-code-tablist @265,-586,164.12,27 lb="Code language"
        tab #mk-code-tab-0 @265,-586,48.21,27 lb="Rust" tab
         text @276,-580,26.21,15 t="Rust"
        tab #mk-code-tab-1 @317.21,-586,57.41,27 lb="Cargo" tab
@@ -177,7 +177,7 @@ generic @0,0,1100,900
        image @1002.44,-578.5,12,12 deco
        text @1019.44,-579,39.56,13 t="Copied"
      generic @233,-551,846,1
-     generic #mk-code-panel-1 @233,-550,846,96
+     tabpanel #mk-code-panel-1 @233,-550,846,96 lb="Cargo"
       generic #mk-code-panel-1:gutter @233,-550,36,96
        generic #mk-code-panel-1:gutter:l:1 @233,-542,36,20
         generic @241,-532,12.89,0
@@ -224,7 +224,7 @@ generic @0,0,1100,900
           text @353.76,-303,98.34,15 t="Compact density"
          button #mk-bar-act-2 @469.1,-309,81.08,27 lb="Reset grid" tab
           text @480.1,-303,59.08,15 t="Reset grid"
-       generic @245,-261,390,37
+       toolbar #mk-bar-toolbar @245,-261,390,37 lb="Quick actions"
         button #mk-bar-tool-0 @250,-256,83.32,27 lb="Search" tab
          image @262,-249,13,13 deco
          text @281,-250,40.32,15 t="Search"
@@ -238,7 +238,7 @@ generic @0,0,1100,900
      generic @664,-429,416,140
       generic @664,-429,416,46
        heading @664,-429,416,18 t="PopoverForm"
-       text @664,-409,416,26 t="Spring-expanding inline feedback flow transitioning from trigger to form to confirmation."
+       text @664,-409,416,26 t="Spring-expanding inline form transitioning from trigger to open form to confirmation."
       generic #mk-form @664,-375,416,86
        generic #mk-form-body-wrap @681,-358,382,52
         generic #mk-form-done @681,-358,382,52
@@ -280,11 +280,11 @@ generic @0,0,1100,900
     generic @664,-187,416,284
      generic @664,-187,416,263
       generic @664,-187,416,46
-       heading @664,-187,416,18 t="MultiViewSheet"
-       text @664,-167,416,26 t="Nested multi-view drawer switcher with animated back navigation and depth tracking."
-      generic #mk-sheet @664,-133,416,209
+       heading @664,-187,416,18 t="DrilldownPanel"
+       text @664,-167,416,26 t="Nested multi-view inline panel switcher with animated back navigation and depth tracking."
+      generic #mk-drill @664,-133,416,209
        generic @681,-116,382,44
-        button #mk-sheet-back @681,-106.5,61.39,25 lb="Back" tab
+        button #mk-drill-back @681,-106.5,61.39,25 lb="Back" tab
          image @690,-100,12,12 deco
          text @706,-100.5,27.39,13 t="Back"
         generic @750.39,-116,257.01,44
@@ -292,13 +292,13 @@ generic @0,0,1100,900
          text @750.39,-98,257.01,26 t="Hardware passkeys and hardware-backed signing policies."
         text @1015.4,-100.5,47.6,13 t="Level 2"
        generic @681,-60,382,1
-       generic #mk-sheet-view-security @681,-47,382,106
-        button #mk-sheet-item-passkey-mac @681,-47,382,50 lb="Touch ID Enclave" tab
+       generic #mk-drill-view-security @681,-47,382,106
+        button #mk-drill-item-passkey-mac @681,-47,382,50 lb="Touch ID Enclave" tab
          image @694,-29.5,15,15 deco
          generic @719,-37,331,30
           text @719,-37,331,15 t="Touch ID Enclave"
           text @719,-20,331,13 t="Active on MacBook Pro"
-        button #mk-sheet-item-audit-log @681,9,382,50 lb="Session audit policy" tab
+        button #mk-drill-item-audit-log @681,9,382,50 lb="Session audit policy" tab
          image @694,26.5,15,15 deco
          generic @719,19,331,30
           text @719,19,331,15 t="Session audit policy"

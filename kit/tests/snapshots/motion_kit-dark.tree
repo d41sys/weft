@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,50
    heading @232,20,848,30 t="Motion & Primitives"
    text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
-  generic @232,86,848,794 sc=0,0,0,360
+  generic #mk-scroll @232,86,848,794 sc=0,0,0,722
    generic @232,86,848,183
     generic @232,86,848,33
      heading @232,86,848,18 t="CodeTabs"
@@ -333,5 +333,105 @@ generic @0,0,1100,900
        text @287,1144,702.98,15 t="Themes"
        text @287,1161,702.98,13 t="Zinc, Penta, and Classic token palettes"
       text @999.98,1152.5,50.02,13 t="Inner ring"
-   text #mk-note @232,1224,848,16 t="Focused orbit node #2"
+   generic @232,1224,848,298
+    generic @232,1224,416,298
+     generic @232,1224,416,298
+      generic @249,1241,382,46
+       heading @249,1241,382,18 t="AnimatedText (Blur, Split, Typewriter, Scramble)"
+       text @249,1261,382,26 t="One-shot text reveals respecting reduced_motion and settling strictly to 0 Hz idle."
+      generic @249,1299,382,206
+       generic @249,1299,382,32
+        text @249,1299,382,12 t="BLUR IN"
+        text #mk-at-blur @249,1313,382,18 lb="Retained vector craft at 120 Hz"
+         generic #mk-at-blur:blur:0:0 @249,1313,66.86,18
+          text @249,1313,66.86,18 t="Retained"
+         generic #mk-at-blur:blur:0:1 @319.86,1313,48.27,18
+          text @319.86,1313,48.27,18 t="vector"
+         generic #mk-at-blur:blur:0:2 @372.13,1313,36.05,18
+          text @372.13,1313,36.05,18 t="craft"
+         generic #mk-at-blur:blur:0:3 @412.18,1313,14.9,18
+          text @412.18,1313,14.9,18 t="at"
+         generic #mk-at-blur:blur:0:4 @431.08,1313,27.66,18
+          text @431.08,1313,27.66,18 t="120"
+         generic #mk-at-blur:blur:0:5 @462.73,1313,20.57,18
+          text @462.73,1313,20.57,18 t="Hz"
+       generic @249,1343,382,32
+        text @249,1343,382,12 t="WORD SPLIT"
+        text #mk-at-split @249,1357,382,18 lb="Zero idle CPU between frames"
+         generic @249,1357,34.89,18
+          generic #mk-at-split:word:0:0 @249,1357,34.89,18
+           text @249,1357,34.89,18 t="Zero"
+         generic @287.89,1357,27.23,18
+          generic #mk-at-split:word:0:1 @287.89,1357,27.23,18
+           text @287.89,1357,27.23,18 t="idle"
+         generic @319.11,1357,33.35,18
+          generic #mk-at-split:word:0:2 @319.11,1357,33.35,18
+           text @319.11,1357,33.35,18 t="CPU"
+         generic @356.47,1357,65.22,18
+          generic #mk-at-split:word:0:3 @356.47,1357,65.22,18
+           text @356.47,1357,65.22,18 t="between"
+         generic @425.68,1357,52.94,18
+          generic #mk-at-split:word:0:4 @425.68,1357,52.94,18
+           text @425.68,1357,52.94,18 t="frames"
+       generic @249,1387,382,31
+        text @249,1387,382,12 t="TYPEWRITER"
+        text #mk-at-type @249,1401,382,17 lb="cargo test -p weft-kit --locked"
+         text @249,1401,190.39,17 t="cargo test -p weft-kit"
+         generic #mk-at-type:caret @441.39,1401.5,2,16
+       generic @249,1430,382,31
+        text @249,1430,382,12 t="SCRAMBLE DECODE"
+        text #mk-at-scramble @249,1444,382,17 lb="SIGNAL VERIFIED · 0 HZ IDLE"
+         text @249,1444,382,17 t="SIGNAL VERIFIED · 0 1M 2@@L"
+       generic @249,1473,382,32
+        button #mk-at-p50 @249,1473,55.03,32 lb="50%" tab
+         text @262,1481,29.03,16 t="50%"
+        button #mk-at-p100 @312.03,1473,61.41,32 lb="100%" tab
+         text @325.03,1481,35.41,16 t="100%"
+        button #mk-at-replay @381.43,1473,65.63,32 lb="Replay" tab
+         text @393.43,1481,41.63,16 t="Replay"
+    generic @664,1224,416,243
+     generic @664,1224,416,243
+      generic @681,1241,382,46
+       heading @681,1241,382,18 t="ScrollProgress (Edge Reading Bar)"
+       text @681,1261,382,26 t="Thin top/side scroll indicator bound to ScrollState with section milestones and 0 Hz idle."
+      generic @681,1299,382,151
+       generic @681,1299,382,31
+        text @681,1299,382,12 t="TOP EDGE · WITH MILESTONES & PERCENTAGE"
+        progressbar #mk-sp-top @681,1317,382,13 lb="Document scroll progress"
+         generic @681,1321,353.6,5
+          generic @681,1321,353.6,5
+           generic #mk-sp-top:fill @681,1321,219.23,5
+           generic @900.23,1321,134.37,5
+          generic @681,1321,353.6,5
+           generic @681,1321,87.28,5
+           generic @768.28,1321,1.5,5
+           generic @769.78,1321,87.28,5
+           generic @857.05,1321,1.5,5
+           generic @858.55,1321,87.28,5
+           generic @945.83,1321,1.5,5
+           generic @947.33,1321,87.28,5
+         text @1042.6,1317,20.4,13 t="62%"
+       generic @681,1342,382,64
+        generic @681,1358.5,330.4,31
+         text @681,1358.5,330.4,12 t="SUCCESS TONE · HAIRLINE"
+         progressbar #mk-sp-thin @681,1376.5,330.4,13 lb="Build log progress"
+          generic @681,1381.5,302,3
+           generic #mk-sp-thin:fill @681,1381.5,241.6,3
+           generic @922.6,1381.5,60.4,3
+          text @991,1376.5,20.4,13 t="80%"
+        generic @1027.4,1342,35.6,64
+         text @1027.4,1368,23.6,12 t="SIDE"
+         progressbar #mk-sp-side @1059,1342,4,64 lb="Vertical reading rail"
+          generic @1059,1342,4,64
+           generic #mk-sp-side:fill @1059,1342,4,39.68
+           generic @1059,1381.68,4,24.32
+       generic @681,1418,382,32
+        button #mk-sp-25 @681,1418,54.61,32 lb="25%" tab
+         text @694,1426,28.61,16 t="25%"
+        button #mk-sp-62 @743.61,1418,54.86,32 lb="62%" tab
+         text @756.61,1426,28.86,16 t="62%"
+        button #mk-sp-100 @806.47,1418,61.41,32 lb="100%" tab
+         text @819.47,1426,35.41,16 t="100%"
+   text #mk-note @232,1546,848,16 t="Focused orbit node #2"
+   generic @232,1586,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

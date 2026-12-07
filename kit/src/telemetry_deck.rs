@@ -287,7 +287,11 @@ impl<S: 'static> PetalChart<S> {
 // ---------------------------------------------------------------------------
 
 /// Clamps a straightening angle into `-45.0..=45.0` degrees with subtle center snap near `0.0`.
+/// Non-finite inputs return `0.0`.
 pub fn clamp_rotation(degrees: f32) -> f32 {
+    if !degrees.is_finite() {
+        return 0.0;
+    }
     let clamped = degrees.clamp(-45.0, 45.0);
     if clamped.abs() < 0.75 { 0.0 } else { clamped }
 }
@@ -489,7 +493,8 @@ impl<S: 'static> RotationRuler<S> {
                     let to = match adjust {
                         Adjust::Increment => deg + 1.0,
                         Adjust::Decrement => deg - 1.0,
-                        Adjust::Set(v) => v as f32,
+                        Adjust::Set(v) if v.is_finite() => v.clamp(-45.0, 45.0) as f32,
+                        Adjust::Set(_) => return,
                     };
                     adjust_cb(s, a, clamp_rotation(to));
                 })
@@ -2224,5 +2229,15 @@ mod tests {
         assert_eq!(ViewportPreset::Desktop.stage_width(), None);
         assert_eq!(ViewportPreset::Tablet.stage_width(), Some(560.0));
         assert_eq!(ViewportPreset::Mobile.stage_width(), Some(340.0));
+    }
+
+    #[test]
+    fn clamp_rotation_guards_non_finite_inputs() {
+        assert_eq!(clamp_rotation(f32::NAN), 0.0);
+        assert_eq!(clamp_rotation(f32::INFINITY), 0.0);
+        assert_eq!(clamp_rotation(f32::NEG_INFINITY), 0.0);
+        assert_eq!(clamp_rotation(0.5), 0.0);
+        assert_eq!(clamp_rotation(90.0), 45.0);
+        assert_eq!(clamp_rotation(-90.0), -45.0);
     }
 }

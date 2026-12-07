@@ -267,6 +267,61 @@ impl ScrollProgress {
                 Some(len) => bar.h(len),
                 None => bar.h(120.0),
             };
+            if !self.milestones.is_empty() {
+                let mut marks = self.milestones.clone();
+                marks.sort_by(|a, b| a.total_cmp(b));
+                marks.dedup_by(|a, b| (*a - *b).abs() < 0.01);
+
+                let mut ticks = weft::col().absolute().left(0.0).top(0.0).w_full().h_full();
+                let mut prev = 0.0f32;
+                for m in marks {
+                    let span = (m - prev).max(0.0);
+                    let tick_col = if m <= self.ratio {
+                        c.raised.with_alpha(0.80)
+                    } else {
+                        c.text_faint.with_alpha(0.55)
+                    };
+                    ticks = ticks
+                        .child(el().h(0.0).grow(span))
+                        .child(el().w_full().h(1.5).shrink(0.0).fill(tick_col));
+                    prev = m;
+                }
+                ticks = ticks.child(el().h(0.0).grow((1.0 - prev).max(0.0)));
+
+                let mut wrap = el().w(self.thickness).shrink(0.0).radius(radius).clip();
+                wrap = match self.length {
+                    Some(len) => wrap.h(len),
+                    None => wrap.h(120.0),
+                };
+                wrap = wrap
+                    .child(
+                        weft::col()
+                            .w_full()
+                            .h_full()
+                            .radius(radius)
+                            .fill(track_col)
+                            .clip()
+                            .child(if reduced {
+                                el().key(format!("{k}:fill"))
+                                    .w_full()
+                                    .h(0.0)
+                                    .grow(self.ratio)
+                                    .radius(radius)
+                                    .fill(fill_col)
+                            } else {
+                                el().key(format!("{k}:fill"))
+                                    .w_full()
+                                    .h(0.0)
+                                    .grow(self.ratio)
+                                    .radius(radius)
+                                    .fill(fill_col)
+                                    .animate(quick(t))
+                            })
+                            .child(el().w_full().h(0.0).grow((1.0 - self.ratio).max(0.0))),
+                    )
+                    .child(ticks);
+                bar = wrap;
+            }
             bar
         };
 

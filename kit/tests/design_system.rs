@@ -788,40 +788,165 @@ fn collect_rs_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
 fn strip_comments_and_tests(src: &str) -> String {
     let code = src.split("#[cfg(test)]").next().unwrap_or(src);
     let mut out = String::with_capacity(code.len());
-    let bytes = code.as_bytes();
-    let mut i = 0;
+    let mut chars = code.char_indices().peekable();
     let mut block_depth = 0usize;
-    while i < bytes.len() {
+
+    while let Some((i, ch)) = chars.next() {
         if block_depth > 0 {
-            if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+            if ch == '/' && chars.peek().is_some_and(|&(_, c)| c == '*') {
+                chars.next();
                 block_depth += 1;
-                i += 2;
-            } else if i + 1 < bytes.len() && bytes[i] == b'*' && bytes[i + 1] == b'/' {
+            } else if ch == '*' && chars.peek().is_some_and(|&(_, c)| c == '/') {
+                chars.next();
                 block_depth -= 1;
-                i += 2;
-            } else {
-                if bytes[i] == b'\n' {
-                    out.push('\n');
+            } else if ch == '\n' {
+                out.push('\n');
+            }
+            continue;
+        }
+
+        // Raw string literal: r"...", r#"..."#, br#"..."#, cr#"..."#
+        let raw_prefix = (ch == 'r' && chars.peek().is_some_and(|&(_, c)| c == '"' || c == '#'))
+            || ((ch == 'b' || ch == 'c')
+                && code[i + ch.len_utf8()..].starts_with('r')
+                && code[i + ch.len_utf8() + 1..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c == '"' || c == '#'));
+        if raw_prefix {
+            let prev_ok = i == 0
+                || !code[..i]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|p| p.is_alphanumeric() || p == '_');
+            if prev_ok {
+                let mut rest = &code[i..];
+                let mut advance_bytes = 0usize;
+                if ch == 'b' || ch == 'c' {
+                    advance_bytes += ch.len_utf8();
+                    rest = &rest[ch.len_utf8()..];
                 }
-                i += 1;
+                advance_bytes += 1;
+                rest = &rest[1..];
+                let hashes = rest.bytes().take_while(|&b| b == b'#').count();
+                advance_bytes += hashes;
+                rest = &rest[hashes..];
+                if rest.starts_with('"') {
+                    advance_bytes += 1;
+                    rest = &rest[1..];
+                    let close = format!("\"{}", "#".repeat(hashes));
+                    let body_len = rest
+                        .find(&close)
+                        .map(|p| p + close.len())
+                        .unwrap_or(rest.len());
+                    let end = i + advance_bytes + body_len;
+                    out.push_str(&code[i..end]);
+                    while chars.peek().is_some_and(|&(idx, _)| idx < end) {
+                        chars.next();
+                    }
+                    continue;
+                }
+            }
+        }
+
+        // Standard string literal: "..."
+        if ch == '"' {
+            out.push('"');
+            while let Some((_, sc)) = chars.next() {
+                out.push(sc);
+                if sc == '\\' {
+                    if let Some((_, esc)) = chars.next() {
+                        out.push(esc);
+                    }
+                } else if sc == '"' {
+                    break;
+                }
             }
             continue;
         }
-        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'/' {
-            while i < bytes.len() && bytes[i] != b'\n' {
-                i += 1;
+
+        // Char / byte literal: 'x', '\n', '\u{...}' (do not match lifetimes like 'a / 'static)
+        if ch == '\'' {
+            let after = &code[i + 1..];
+            if let Some(rest_after_escape) = after.strip_prefix('\\') {
+                if let Some(close_rel) = rest_after_escape.find('\'')
+                    && !rest_after_escape[..close_rel].contains('\n')
+                {
+                    let end = i + 2 + close_rel + 1;
+                    out.push_str(&code[i..end]);
+                    while chars.peek().is_some_and(|&(idx, _)| idx < end) {
+                        chars.next();
+                    }
+                    continue;
+                }
+            } else if let Some(first) = after.chars().next()
+                && first != '\''
+                && first != '\n'
+                && after[first.len_utf8()..].starts_with('\'')
+            {
+                let end = i + 1 + first.len_utf8() + 1;
+                out.push_str(&code[i..end]);
+                while chars.peek().is_some_and(|&(idx, _)| idx < end) {
+                    chars.next();
+                }
+                continue;
+            }
+        }
+
+        // Line comment: //...
+        if ch == '/' && chars.peek().is_some_and(|&(_, c)| c == '/') {
+            for (_, lc) in chars.by_ref() {
+                if lc == '\n' {
+                    out.push('\n');
+                    break;
+                }
             }
             continue;
         }
-        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+
+        // Block comment: /* ... */
+        if ch == '/' && chars.peek().is_some_and(|&(_, c)| c == '*') {
+            chars.next();
             block_depth = 1;
-            i += 2;
             continue;
         }
-        out.push(bytes[i] as char);
-        i += 1;
+
+        out.push(ch);
     }
     out
+}
+
+fn slice_window(s: &str, start: usize, max_bytes: usize) -> &str {
+    let mut end = start.saturating_add(max_bytes).min(s.len());
+    while end < s.len() && !s.is_char_boundary(end) {
+        end += 1;
+    }
+    &s[start..end]
+}
+
+#[test]
+fn strip_comments_and_slice_window_preserve_utf8_and_string_literals() {
+    let src = r##"
+let label = "https://weft.dev · 120×60 — © 2026 ° … →"; // trailing comment
+let raw = r#"https://raw.dev // /* not a comment */"#;
+let quote_char = '"'; /* nested /* comment */ still comment */ let after = text("ok").color(c.text_faint);
+#[cfg(test)]
+mod tests { let ignored = text("no").color(c.text_faint); }
+"##;
+    let stripped = strip_comments_and_tests(src);
+    assert!(stripped.contains("https://weft.dev · 120×60 — © 2026 ° … →"));
+    assert!(!stripped.contains("trailing comment"));
+    assert!(stripped.contains("https://raw.dev // /* not a comment */"));
+    assert!(!stripped.contains("still comment"));
+    assert!(stripped.contains("let after = text(\"ok\").color(c.text_faint);"));
+    assert!(!stripped.contains("ignored"));
+
+    // Slicing mid-codepoint across multi-byte UTF-8 must never panic.
+    let utf8 = "text(\"×·—…→°©\")";
+    for max_bytes in 0..=utf8.len() + 2 {
+        let w = slice_window(utf8, 0, max_bytes);
+        assert!(w.is_char_boundary(w.len()));
+    }
 }
 
 fn extract_balanced_call_arg(s: &str, open_paren: usize) -> Option<&str> {
@@ -954,8 +1079,7 @@ fn common_ui_bug_source_invariants() {
         let mut sel_off = 0usize;
         while let Some(pos) = sel_scan.find("selected_fill(") {
             let start = sel_off + pos;
-            let window_end = (start + 260).min(code.len());
-            let window = &code[start..window_end];
+            let window = slice_window(&code, start, 260);
             if window.contains(".hover_fill(hover(t))") && !window.contains("hover_selected") {
                 let line_no = code[..start].lines().count();
                 dim_selected_hover_hits.push(format!("{rel}:{line_no}"));
@@ -969,8 +1093,7 @@ fn common_ui_bug_source_invariants() {
         let mut d_off = 0usize;
         while let Some(pos) = d_scan.find(".fill(c.danger)") {
             let start = d_off + pos;
-            let window_end = (start + 260).min(code.len());
-            if code[start..window_end].contains(".color(Color::WHITE)") {
+            if slice_window(&code, start, 260).contains(".color(Color::WHITE)") {
                 let line_no = code[..start].lines().count();
                 white_on_raw_danger.push(format!("{rel}:{line_no}"));
             }
@@ -989,8 +1112,7 @@ fn common_ui_bug_source_invariants() {
                 b' '
             };
             if !prev.is_ascii_alphanumeric() && prev != b'_' {
-                let end = (start + 260).min(code.len());
-                let slice = &code[start..end];
+                let slice = slice_window(&code, start, 260);
                 // Bound to this text(...) chain up to its next child/closing paren statement
                 let chain_end = slice
                     .find(".child(")
