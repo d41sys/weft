@@ -260,7 +260,7 @@ impl<S: 'static> ReasoningCard<S> {
                                 .text_align(weft::TextAlign::End)
                                 .family(Family::Mono)
                                 .font_size(11.0)
-                                .color(c.text_faint),
+                                .color(c.text_muted),
                         );
                     }
                     timeline = timeline.child(line);

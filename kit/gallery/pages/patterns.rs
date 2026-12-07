@@ -353,7 +353,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
-                            .color(c.success)
+                            .color(weft_kit::foundations::tone_ink(t, Tone::Success))
                             .wrap(false),
                     ),
             )

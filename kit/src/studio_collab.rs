@@ -883,7 +883,7 @@ impl<S: 'static> TransformHandles<S> {
                         text(format!("{:.0} × {:.0}", tb.w, tb.h))
                             .font_size(11.0)
                             .family(Family::Mono)
-                            .color(c.text_faint)
+                            .color(c.text_muted)
                             .max_lines(1),
                     ),
             );
@@ -1769,7 +1769,13 @@ impl<S: 'static> Scrubber<S> {
                     } else {
                         tint
                     })
-                    .hover_fill(hover_surface(t, tint))
+                    .hover_fill(tone_color(t, block.tone).with_alpha(if is_sel {
+                        if t.scheme.is_dark() { 0.42 } else { 0.30 }
+                    } else if t.scheme.is_dark() {
+                        0.26
+                    } else {
+                        0.16
+                    }))
                     .border(if is_sel { 1.5 } else { 1.0 }, border_c)
                     .opacity(if track.muted { 0.52 } else { 1.0 })
                     .animate(quick(t))
@@ -3145,7 +3151,7 @@ impl<S: 'static> OgCard<S> {
                         text(meta)
                             .grow(1.0)
                             .font_size(11.0)
-                            .color(c.text_faint)
+                            .color(c.text_muted)
                             .max_lines(1),
                     )
                     .child(

@@ -200,7 +200,7 @@ impl<S: 'static> KanbanBoard<S> {
                         .child(
                             text("No items")
                                 .font_size(t.text.xs.size)
-                                .color(c.text_faint),
+                                .color(c.text_muted),
                         ),
                 );
             }

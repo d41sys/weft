@@ -334,6 +334,7 @@ impl<S: 'static> Sidebar<S> {
                     .gap(2.0)
                     .enter(reveal_slip(-3.0))
                     .exit(collapse_exit(t));
+                let any_icon = !rail && section.rows.iter().any(|r| r.icon.is_some());
                 for (i, r) in section.rows.iter().enumerate() {
                     let name = row_key(&r.id);
                     let on = self.selected.as_deref() == Some(r.id.as_str());
@@ -348,7 +349,7 @@ impl<S: 'static> Sidebar<S> {
                             .filter(|(id, _)| *id == r.id)
                             .map(|(_, draft)| draft.to_string())
                     };
-                    let item = self.row(cx, r, on, rail, renaming, &name);
+                    let item = self.row(cx, r, on, rail, any_icon, renaming, &name);
                     rows = rows.child(match &order {
                         Some(order) => order.item(cx, i, name, item).focus_ring(c.focus_ring),
                         None => item.key(name).focusable().focus_ring(c.focus_ring),
@@ -420,12 +421,14 @@ impl<S: 'static> Sidebar<S> {
             .child(body)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn row(
         &self,
         cx: &Cx,
         r: &SidebarRow,
         on: bool,
         rail: bool,
+        any_icon: bool,
         renaming: Option<String>,
         name: &str,
     ) -> El<S> {
@@ -459,8 +462,11 @@ impl<S: 'static> Sidebar<S> {
                 icon(g)
                     .size(16.0)
                     .color(if on { c.text_strong } else { c.text_muted })
-                    .el(),
+                    .el()
+                    .shrink(0.0),
             );
+        } else if any_icon {
+            item = item.child(el().w(16.0).shrink(0.0));
         }
         if rail {
             if let Some((tone, label)) = &r.status {

@@ -229,7 +229,7 @@ impl<S: 'static> CodeEditor<S> {
                     .family(Family::Mono)
                     .font_size(t.text.sm.size)
                     .line_height(t.text.sm.line)
-                    .color(c.text_muted.with_alpha(0.75)),
+                    .color(c.text_muted),
             );
         }
 

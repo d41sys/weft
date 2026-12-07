@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, icon, overlay, row, text,
+    Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, el, icon, overlay, row, text,
 };
 
 use crate::containers::{Keybind, KeybindVariant};
@@ -155,6 +155,7 @@ impl<S: 'static> PopupList<S> {
                 ),
             );
         } else {
+            let any_icon = self.items.iter().any(|item| item.icon.is_some());
             for (idx, item) in self.items.into_iter().enumerate() {
                 let is_active = self.active == Some(idx);
                 let mut text_col = col().grow(1.0).gap(1.0).child(
@@ -196,7 +197,9 @@ impl<S: 'static> PopupList<S> {
                     .animate(quick(t));
 
                 if let Some(g) = item.icon {
-                    opt = opt.child(icon(g).size(15.0).color(c.text_muted).el());
+                    opt = opt.child(icon(g).size(15.0).color(c.text_muted).el().shrink(0.0));
+                } else if any_icon {
+                    opt = opt.child(el().w(15.0).shrink(0.0));
                 }
                 opt = opt.child(text_col);
                 if let Some(sc) = item.shortcut {

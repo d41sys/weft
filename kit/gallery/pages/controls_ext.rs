@@ -482,7 +482,7 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
             .border(1.0, if highlighted { c.accent } else { c.line })
             .hover_border(c.line_strong)
             .cursor(weft::Cursor::Pointer)
-            .pressed_scale(0.96)
+            .pressed_scale(weft_kit::foundations::PRESS_SCALE_COMPACT)
             .on_press_with(move |k: &mut Kit, a| {
                 a.copy(name);
                 k.ext_ctx_note = format!("Copied icon: {name}");

@@ -166,7 +166,7 @@ impl<S: 'static> SignaturePad<S> {
             .child(
                 text("Sign above line")
                     .font_size(11.0)
-                    .color(c.text_faint)
+                    .color(c.text_muted)
                     .absolute()
                     .left(16.0)
                     .top(baseline_y + 6.0),

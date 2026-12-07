@@ -324,7 +324,7 @@ impl<S: 'static> GanttChart<S> {
             );
             if let Some(owner) = task.owner {
                 label_col =
-                    label_col.child(text(owner).font_size(11.0).color(c.text_faint).wrap(false));
+                    label_col.child(text(owner).font_size(11.0).color(c.text_muted).wrap(false));
             }
 
             let mut r = row()

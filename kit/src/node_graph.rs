@@ -294,7 +294,7 @@ impl<S: 'static> NodeGraph<S> {
                 );
             }
             if let Some(sub) = &node.subtitle {
-                body = body.child(text(sub.clone()).font_size(11.0).color(c.text_faint));
+                body = body.child(text(sub.clone()).font_size(11.0).color(c.text_muted));
             }
 
             let mut card = col()

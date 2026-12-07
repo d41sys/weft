@@ -9,8 +9,8 @@ use weft::{
 
 use crate::containers::{Keybind, KeybindVariant};
 use crate::look::{
-    Action, Handler, dialog_enter, dialog_exit, held, hover, pressable, quick, scrim_for,
-    selected_fill,
+    Action, Handler, dialog_enter, dialog_exit, held, hover, hover_selected, overlay_border,
+    pressable, quick, scrim_for, selected_fill,
 };
 
 /// State for a [`Command`] box or [`CommandPalette`].
@@ -166,6 +166,7 @@ pub struct Command<S> {
     empty_text: String,
     groups: Vec<CommandGroup>,
     max_height: f32,
+    floating: bool,
     model: CommandModel,
     get: fn(&mut S) -> &mut CommandModel,
     on_select: Option<Handler<S, String>>,
@@ -184,6 +185,7 @@ impl<S: 'static> Command<S> {
             empty_text: "No results found.".to_string(),
             groups: Vec::new(),
             max_height: 280.0,
+            floating: false,
             model: model.clone(),
             get,
             on_select: None,
@@ -310,6 +312,9 @@ impl<S: 'static> Command<S> {
                 ),
             );
         } else {
+            let any_icon = filtered
+                .iter()
+                .any(|(_, items)| items.iter().any(|(_, it)| it.icon.is_some()));
             for (gi, (heading, items)) in filtered.into_iter().enumerate() {
                 if gi > 0 {
                     list = list.child(el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 2.0));
@@ -342,7 +347,11 @@ impl<S: 'static> Command<S> {
                         } else {
                             weft::Color::TRANSPARENT
                         })
-                        .hover_fill(hover(t))
+                        .hover_fill(if is_active {
+                            hover_selected(t)
+                        } else {
+                            hover(t)
+                        })
                         .pressed_fill(held(t))
                         .animate(quick(t));
                     if let Some(g) = item.icon {
@@ -354,8 +363,11 @@ impl<S: 'static> Command<S> {
                                 } else {
                                     c.text_muted
                                 })
-                                .el(),
+                                .el()
+                                .shrink(0.0),
                         );
+                    } else if any_icon {
+                        opt = opt.child(el().w(15.0).shrink(0.0));
                     }
                     opt = opt.child(
                         text(item.label)
@@ -389,7 +401,14 @@ impl<S: 'static> Command<S> {
             .label("Command menu")
             .w_full()
             .fill(c.raised)
-            .border(1.0, c.line)
+            .border(
+                1.0,
+                if self.floating {
+                    overlay_border(t)
+                } else {
+                    c.line
+                },
+            )
             .radius(t.radii.large)
             .clip()
             .child(header)
@@ -430,10 +449,11 @@ impl<S: 'static> CommandPalette<S> {
     }
 
     /// Builds `[scrim, palette_dialog]` overlays to append at the end of the root view.
-    pub fn build(self, cx: &Cx) -> [El<S>; 2] {
+    pub fn build(mut self, cx: &Cx) -> [El<S>; 2] {
         let t = cx.theme();
         let (w, h) = cx.size();
         let search_key = format!("{}:search", self.command.key);
+        self.command.floating = true;
 
         let dim = overlay()
             .key(format!("{}:scrim", self.key))

@@ -10,7 +10,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill, tone_tint,
+    Handler, held, hover, overlay_border, popover_enter, popover_exit, pressable, quick,
+    selected_fill, tone_tint,
 };
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
@@ -173,6 +174,7 @@ pub struct CalendarMonth<S> {
     range: Option<(DateValue, DateValue)>,
     today: Option<DateValue>,
     embedded: bool,
+    floating: bool,
     on_select: Option<Handler<S, DateValue>>,
     on_navigate: Option<Handler<S, (i32, u8)>>,
 }
@@ -188,6 +190,7 @@ impl<S: 'static> CalendarMonth<S> {
             range: None,
             today: None,
             embedded: false,
+            floating: false,
             on_select: None,
             on_navigate: None,
         }
@@ -216,6 +219,11 @@ impl<S: 'static> CalendarMonth<S> {
     /// (for embedding inside composite cards like [`crate::DateRangePicker`]).
     pub fn embedded(mut self, embedded: bool) -> Self {
         self.embedded = embedded;
+        self
+    }
+
+    pub(crate) fn floating(mut self, floating: bool) -> Self {
+        self.floating = floating;
         self
     }
 
@@ -431,7 +439,14 @@ impl<S: 'static> CalendarMonth<S> {
                 .shrink(0.0)
                 .pad(t.spacing.s3)
                 .fill(c.raised)
-                .border(1.0, c.line)
+                .border(
+                    1.0,
+                    if self.floating {
+                        overlay_border(t)
+                    } else {
+                        c.line
+                    },
+                )
                 .radius(t.radii.medium)
         }
     }
@@ -589,6 +604,7 @@ impl<S: 'static> DatePicker<S> {
             self.model.visible_year,
             self.model.visible_month,
         )
+        .floating(true)
         .selected(self.model.selected)
         .today(self.today);
         if let Some(get) = self.get {
@@ -730,7 +746,7 @@ impl<S: 'static> DateField<S> {
                     text("/")
                         .font_size(crate::look::input_font_size(t))
                         .family(Family::Mono)
-                        .color(c.text_muted.with_alpha(0.6)),
+                        .color(c.text_muted),
                 );
             }
             let k = seg_keys[idx].clone();

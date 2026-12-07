@@ -164,7 +164,7 @@ fn message_row(s: &Kit, cx: &Cx, i: usize) -> El<Kit> {
     let m = &s.chat[i];
     let time = text(m.time.clone())
         .font_size(t.text.sm.size)
-        .color(c.text_faint)
+        .color(c.text_muted)
         .margin_start(t.spacing.s2);
     col()
         .key(format!("msg-{i}"))

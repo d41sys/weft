@@ -289,7 +289,7 @@ impl<S: 'static> LogViewer<S> {
                             text(format!("{:>3}", idx + 1))
                                 .family(Family::Mono)
                                 .font_size(11.0)
-                                .color(c.text_faint)
+                                .color(c.text_muted)
                                 .w(22.0)
                                 .shrink(0.0),
                         )

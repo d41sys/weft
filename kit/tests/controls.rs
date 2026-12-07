@@ -466,11 +466,15 @@ fn arrows_light_a_suggestion_enter_takes_it_and_escape_closes() {
     );
     key(&mut rt, "Enter");
     assert_eq!(rt.state().combo.text(), "Apple");
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("cb:list").is_none());
     assert_eq!(focused(&rt), "cb:field");
     type_in(&mut rt, "cb:field", "ch");
     assert!(rt.rect_of("cb:list").is_some());
     key(&mut rt, "Escape");
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("cb:list").is_none());
     assert_eq!(focused(&rt), "cb:field");
 }
@@ -484,6 +488,8 @@ fn a_list_with_no_match_says_so_and_the_list_closes_when_the_focus_leaves() {
     key(&mut rt, "Enter");
     assert_eq!(rt.state().combo.text(), "zzz");
     rt.focus("em");
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("cb:list").is_none());
 }
 
@@ -508,6 +514,8 @@ fn a_tool_clicking_a_suggestion_does_what_a_press_on_it_does() {
         data: None,
     }));
     assert_eq!(rt.state().combo.text(), "Banana");
+    rt.advance(1.0);
+    rt.frame();
     assert!(
         rt.rect_of("cb:list").is_none(),
         "the list closes as it does for a press"

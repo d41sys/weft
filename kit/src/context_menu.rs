@@ -2,6 +2,8 @@
 
 use weft::{Cx, El, Key, MenuItem, Point, el};
 
+use crate::look::{popover_enter, popover_exit};
+
 /// Open-position state for a [`ContextMenu`] stored in application state `S`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ContextMenuModel {
@@ -87,12 +89,15 @@ impl<S: 'static> ContextMenu<S> {
             return target;
         };
 
+        let t = cx.theme();
         let menu_key = format!("{}:menu", self.key);
         let menu_el = if let Some(get) = self.get {
             weft::context_menu(cx, menu_key, at, self.items, move |s| get(s).close())
         } else {
             weft::context_menu(cx, menu_key, at, self.items, |_| {})
-        };
+        }
+        .enter(popover_enter(t))
+        .exit(popover_exit(t));
 
         el().key(self.key).w_full().child(target).child(menu_el)
     }

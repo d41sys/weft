@@ -210,8 +210,6 @@ impl<S: 'static> Transfer<S> {
             .radius(t.radii.small)
             .fill(if can_right { c.accent } else { c.sunken })
             .border(1.0, if can_right { c.accent } else { c.line })
-            .hover_fill(if can_right { c.accent_hover } else { c.sunken })
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .center()
             .child(
@@ -220,6 +218,11 @@ impl<S: 'static> Transfer<S> {
                     .color(if can_right { c.on_accent } else { c.text_muted })
                     .el(),
             );
+        if can_right {
+            to_right = to_right
+                .hover_fill(c.accent_hover)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT);
+        }
         let mut to_left = row()
             .key(format!("{key_str}:to-left"))
             .role(Role::Button)
@@ -228,8 +231,6 @@ impl<S: 'static> Transfer<S> {
             .radius(t.radii.small)
             .fill(if can_left { c.accent } else { c.sunken })
             .border(1.0, if can_left { c.accent } else { c.line })
-            .hover_fill(if can_left { c.accent_hover } else { c.sunken })
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .center()
             .child(
@@ -238,6 +239,11 @@ impl<S: 'static> Transfer<S> {
                     .color(if can_left { c.on_accent } else { c.text_muted })
                     .el(),
             );
+        if can_left {
+            to_left = to_left
+                .hover_fill(c.accent_hover)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT);
+        }
 
         if let (Some(get), Some(cb)) = (get, self.on_change) {
             if can_right {

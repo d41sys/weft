@@ -587,6 +587,7 @@ fn framed_controls_have_symmetric_insets_and_aligned_rails() {
 
     struct S {
         q: String,
+        shortcut: ShortcutRecorderModel,
     }
     fn view(s: &S, cx: &Cx) -> El<S> {
         col()
@@ -656,9 +657,30 @@ fn framed_controls_have_symmetric_insets_and_aligned_rails() {
                     .on_next(|_, _| {})
                     .build(cx),
             )
+            .child(
+                ShortcutRecorder::new("sr-rail", "Shortcut", &s.shortcut, |st: &mut S| {
+                    &mut st.shortcut
+                })
+                .build(cx),
+            )
     }
 
-    let mut rt = Runtime::new(S { q: "weft".into() }, view, (600.0, 500.0), 1.0, false);
+    let mut rt = Runtime::new(
+        S {
+            q: "weft".into(),
+            shortcut: ShortcutRecorderModel::new(Some(ShortcutChord::new(
+                Mods {
+                    cmd: true,
+                    ..Mods::default()
+                },
+                "k",
+            ))),
+        },
+        view,
+        (600.0, 540.0),
+        1.0,
+        false,
+    );
     rt.frame();
 
     let assert_sym_left = |name: &str, outer: Rect, inner: Rect, border: f32| {
@@ -731,6 +753,116 @@ fn framed_controls_have_symmetric_insets_and_aligned_rails() {
     let srch = rt.rect_of("srch").expect("search bar");
     let srch_next = rt.rect_of("srch:next").expect("search next");
     assert_sym_right("SearchBar next", srch, srch_next, 1.0);
+
+    // 5. ShortcutRecorder trailing clear button matches Medium TextInput 28x28 + 3 px rail
+    let sr_box = rt.rect_of("sr-rail:box").expect("shortcut recorder box");
+    let sr_clear = rt
+        .rect_of("sr-rail:clear")
+        .expect("shortcut recorder clear");
+    assert_sym_right("ShortcutRecorder clear", sr_box, sr_clear, 1.0);
+    assert!(
+        (sr_clear.w - 28.0).abs() <= 0.5 && (sr_clear.h - 28.0).abs() <= 0.5,
+        "ShortcutRecorder clear button must be 28x28, got {}x{}",
+        sr_clear.w,
+        sr_clear.h
+    );
+    assert!(
+        (sr_clear.x - r_clear.x).abs() <= 0.5,
+        "ShortcutRecorder clear button misaligned with TextInput rail: sr={} text_input={}",
+        sr_clear.x,
+        r_clear.x
+    );
+}
+
+fn collect_rs_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(dir).expect("read dir") {
+        let path = entry.expect("entry").path();
+        if path.is_dir() {
+            collect_rs_files(&path, out);
+        } else if path.extension().and_then(|s| s.to_str()) == Some("rs") {
+            out.push(path);
+        }
+    }
+}
+
+fn strip_comments_and_tests(src: &str) -> String {
+    let code = src.split("#[cfg(test)]").next().unwrap_or(src);
+    let mut out = String::with_capacity(code.len());
+    let bytes = code.as_bytes();
+    let mut i = 0;
+    let mut block_depth = 0usize;
+    while i < bytes.len() {
+        if block_depth > 0 {
+            if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+                block_depth += 1;
+                i += 2;
+            } else if i + 1 < bytes.len() && bytes[i] == b'*' && bytes[i + 1] == b'/' {
+                block_depth -= 1;
+                i += 2;
+            } else {
+                if bytes[i] == b'\n' {
+                    out.push('\n');
+                }
+                i += 1;
+            }
+            continue;
+        }
+        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'/' {
+            while i < bytes.len() && bytes[i] != b'\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+            block_depth = 1;
+            i += 2;
+            continue;
+        }
+        out.push(bytes[i] as char);
+        i += 1;
+    }
+    out
+}
+
+fn extract_balanced_call_arg(s: &str, open_paren: usize) -> Option<&str> {
+    let bytes = s.as_bytes();
+    let mut depth = 0usize;
+    for (idx, &b) in bytes[open_paren..].iter().enumerate() {
+        match b {
+            b'(' => depth += 1,
+            b')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(&s[open_paren + 1..open_paren + idx]);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn strip_helper_calls(expr: &str, helpers: &[&str]) -> String {
+    let mut current = expr.to_string();
+    loop {
+        let mut changed = false;
+        for &helper in helpers {
+            let needle = format!("{helper}(");
+            if let Some(pos) = current.find(&needle) {
+                let open = pos + helper.len();
+                if let Some(arg) = extract_balanced_call_arg(&current, open) {
+                    let end = open + arg.len() + 2;
+                    current.replace_range(pos..end, " ");
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    current
 }
 
 #[test]
@@ -740,38 +872,186 @@ fn common_ui_bug_source_invariants() {
 
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let src_dir = manifest.join("src");
+    let gallery_dir = manifest.join("gallery");
+
+    let mut files = Vec::new();
+    collect_rs_files(&src_dir, &mut files);
+    collect_rs_files(&gallery_dir, &mut files);
+
     let mut raw_hover_hits = Vec::new();
+    let mut dim_selected_hover_hits = Vec::new();
     let mut missing_scale = Vec::new();
     let mut raw_scale_literals = Vec::new();
+    let mut shadow_hits = Vec::new();
+    let mut white_on_raw_danger = Vec::new();
+    let mut translucent_muted_text = Vec::new();
+    let mut raw_semantic_text = Vec::new();
+    let mut faint_info_text = Vec::new();
+    let mut overlay_transition_missing = Vec::new();
 
-    for entry in fs::read_dir(&src_dir).expect("read kit/src") {
-        let path = entry.expect("entry").path();
-        if path.extension().and_then(|s| s.to_str()) != Some("rs") {
-            continue;
-        }
-        let name = path.file_name().unwrap().to_string_lossy().to_string();
-        let text = fs::read_to_string(&path).expect("read source");
+    for path in files {
+        let rel = path
+            .strip_prefix(manifest)
+            .unwrap()
+            .to_string_lossy()
+            .to_string();
+        let is_src = rel.starts_with("src/");
+        let raw_text = fs::read_to_string(&path).expect("read source");
+        let code = strip_comments_and_tests(&raw_text);
 
-        for (idx, line) in text.lines().enumerate() {
-            if line.contains(".hover_fill(c.overlay)")
-                || line.contains(".hover_fill(t.colors.overlay)")
-                || line.contains(".hover_fill(c.sunken)")
-                || line.contains(".hover_fill(t.colors.sunken)")
-            {
-                raw_hover_hits.push(format!("{name}:{}", idx + 1));
+        // 1. Zero drop shadows anywhere in kit/src or kit/gallery (Rule 5)
+        for (idx, line) in code.lines().enumerate() {
+            if line.contains(".shadow(") {
+                shadow_hits.push(format!("{rel}:{}", idx + 1));
             }
-            if name != "look.rs" && line.contains(".pressed_scale(0.") {
-                raw_scale_literals.push(format!("{name}:{}", idx + 1));
+            if rel != "src/look.rs" && line.contains(".pressed_scale(0.") {
+                raw_scale_literals.push(format!("{rel}:{}", idx + 1));
             }
         }
-        if text.contains("Role::Button") && !text.contains("pressed_scale") {
-            missing_scale.push(name);
+
+        // 2. No raw surface hover fills even inside conditionals (Rule 3)
+        let mut scan = code.as_str();
+        let mut offset = 0usize;
+        while let Some(pos) = scan.find(".hover_fill(") {
+            let call_start = offset + pos;
+            let open = call_start + ".hover_fill".len();
+            if let Some(arg) = extract_balanced_call_arg(&code, open) {
+                let stripped = strip_helper_calls(
+                    arg,
+                    &[
+                        "hover_surface",
+                        "held_surface",
+                        "hover_selected",
+                        "selected_fill",
+                        "hover_veil",
+                        "hover",
+                        "held",
+                    ],
+                );
+                for forbidden in [
+                    "c.overlay",
+                    "t.colors.overlay",
+                    "c.sunken",
+                    "t.colors.sunken",
+                    "c.raised",
+                    "t.colors.raised",
+                    "c.page",
+                    "t.colors.page",
+                ] {
+                    if stripped.contains(forbidden) {
+                        let line_no = code[..call_start].lines().count();
+                        raw_hover_hits.push(format!("{rel}:{line_no} ({forbidden})"));
+                        break;
+                    }
+                }
+            }
+            offset = call_start + ".hover_fill(".len();
+            scan = &code[offset..];
+        }
+
+        // 3. No selected_fill(t) paired with unconditional .hover_fill(hover(t)) dimming (Rule 3)
+        let mut sel_scan = code.as_str();
+        let mut sel_off = 0usize;
+        while let Some(pos) = sel_scan.find("selected_fill(") {
+            let start = sel_off + pos;
+            let window_end = (start + 260).min(code.len());
+            let window = &code[start..window_end];
+            if window.contains(".hover_fill(hover(t))") && !window.contains("hover_selected") {
+                let line_no = code[..start].lines().count();
+                dim_selected_hover_hits.push(format!("{rel}:{line_no}"));
+            }
+            sel_off = start + "selected_fill(".len();
+            sel_scan = &code[sel_off..];
+        }
+
+        // 4. No Color::WHITE directly inside .fill(c.danger) badges (WCAG 2.1 AA)
+        let mut d_scan = code.as_str();
+        let mut d_off = 0usize;
+        while let Some(pos) = d_scan.find(".fill(c.danger)") {
+            let start = d_off + pos;
+            let window_end = (start + 260).min(code.len());
+            if code[start..window_end].contains(".color(Color::WHITE)") {
+                let line_no = code[..start].lines().count();
+                white_on_raw_danger.push(format!("{rel}:{line_no}"));
+            }
+            d_off = start + ".fill(c.danger)".len();
+            d_scan = &code[d_off..];
+        }
+
+        // 5. Inspect text(...) builder chains for WCAG AA violations
+        let mut t_scan = code.as_str();
+        let mut t_off = 0usize;
+        while let Some(pos) = t_scan.find("text(") {
+            let start = t_off + pos;
+            let prev = if start > 0 {
+                code.as_bytes()[start - 1]
+            } else {
+                b' '
+            };
+            if !prev.is_ascii_alphanumeric() && prev != b'_' {
+                let end = (start + 260).min(code.len());
+                let slice = &code[start..end];
+                // Bound to this text(...) chain up to its next child/closing paren statement
+                let chain_end = slice
+                    .find(".child(")
+                    .or_else(|| slice.find(");"))
+                    .unwrap_or(slice.len());
+                let chain = &slice[..chain_end];
+                let line_no = code[..start].lines().count();
+                if chain.contains(".color(c.text_muted.with_alpha(")
+                    || chain.contains(".color(t.colors.text_muted.with_alpha(")
+                {
+                    translucent_muted_text.push(format!("{rel}:{line_no}"));
+                }
+                if chain.contains(".color(c.warning)")
+                    || chain.contains(".color(c.success)")
+                    || chain.contains(".color(t.colors.warning)")
+                    || chain.contains(".color(t.colors.success)")
+                {
+                    raw_semantic_text.push(format!("{rel}:{line_no}"));
+                }
+                if chain.contains(".color(c.text_faint)")
+                    || chain.contains(".color(t.colors.text_faint)")
+                {
+                    faint_info_text.push(format!("{rel}:{line_no}"));
+                }
+            }
+            t_off = start + "text(".len();
+            t_scan = &code[t_off..];
+        }
+
+        if is_src {
+            if code.contains("Role::Button") && !code.contains("pressed_scale") {
+                missing_scale.push(rel.clone());
+            }
+
+            // 6. Anchored floating overlays & menus in kit/src must pair popover_enter + popover_exit
+            let has_anchored_overlay = code.contains("overlay()")
+                && (code.contains(".anchor(") || code.contains(".anchor_caret("));
+            let has_floating_menu = code.contains("weft::context_menu(")
+                || code.contains("weft::menu(")
+                || code.contains("menu(cx,");
+            if has_anchored_overlay || has_floating_menu {
+                let has_transitions = code.contains("overlay_surface(")
+                    || (code.contains("popover_enter(") && code.contains("popover_exit("));
+                if !has_transitions {
+                    overlay_transition_missing.push(rel.clone());
+                }
+            }
         }
     }
 
     assert!(
+        shadow_hits.is_empty(),
+        "Drop shadows are forbidden in weft-kit (Rule 5): {shadow_hits:?}"
+    );
+    assert!(
         raw_hover_hits.is_empty(),
         "Raw surface hover fills found (use hover(t) or hover_surface(t, base)): {raw_hover_hits:?}"
+    );
+    assert!(
+        dim_selected_hover_hits.is_empty(),
+        "Selected rows dimming on hover (pair selected_fill with hover_selected): {dim_selected_hover_hits:?}"
     );
     assert!(
         missing_scale.is_empty(),
@@ -781,6 +1061,454 @@ fn common_ui_bug_source_invariants() {
         raw_scale_literals.is_empty(),
         "Raw float pressed_scale literals found (use look::PRESS_SCALE*): {raw_scale_literals:?}"
     );
+    assert!(
+        white_on_raw_danger.is_empty(),
+        "Color::WHITE directly on raw c.danger fails WCAG AA in dark themes (use solid_danger_fill): {white_on_raw_danger:?}"
+    );
+    assert!(
+        translucent_muted_text.is_empty(),
+        "Translucent text_muted fails WCAG AA (use opaque c.text_muted): {translucent_muted_text:?}"
+    );
+    assert!(
+        raw_semantic_text.is_empty(),
+        "Raw c.warning/c.success text fails WCAG AA in light themes (use tone_ink): {raw_semantic_text:?}"
+    );
+    assert!(
+        faint_info_text.is_empty(),
+        "Non-disabled c.text_faint text fails WCAG AA (use c.text_muted): {faint_info_text:?}"
+    );
+    assert!(
+        overlay_transition_missing.is_empty(),
+        "Floating overlays/menus missing popover_enter + popover_exit (Rule 5): {overlay_transition_missing:?}"
+    );
+}
+
+#[test]
+fn button_loading_and_icon_button_press_motion() {
+    use weft::{Point, row};
+    use weft_gfx::Cmd;
+    use weft_kit::foundations::{PRESS_SCALE, PRESS_SCALE_COMPACT};
+    use weft_kit::{Button, IconButton};
+
+    struct S;
+    fn view(_: &S, cx: &Cx) -> El<S> {
+        row()
+            .pad(16.0)
+            .gap(16.0)
+            .child(Button::new("b-norm", "Save").on_press(|_, _| {}).build(cx))
+            .child(
+                Button::new("b-load", "Saving")
+                    .loading(true)
+                    .on_press(|_, _| {})
+                    .build(cx),
+            )
+            .child(
+                IconButton::new("b-icon", "Close", Builtin::Close)
+                    .on_press(|_, _| {})
+                    .build(cx),
+            )
+    }
+
+    let scale_for = |key: &str| -> Option<f32> {
+        let mut rt = Runtime::new(S, view, (420.0, 120.0), 1.0, false);
+        rt.frame();
+        let rect = rt.rect_of(key).expect("button rect");
+        let c: Point = rect.center();
+        rt.pointer_move(c.x, c.y);
+        rt.pointer_down(c.x, c.y);
+        rt.advance(0.5);
+        let dl = rt.frame();
+        dl.cmds.iter().find_map(|cmd| match cmd {
+            Cmd::PushLayer(layer)
+                if (layer.bounds.x - rect.x).abs() <= 1.0
+                    && (layer.bounds.y - rect.y).abs() <= 1.0
+                    && (layer.bounds.w - rect.w).abs() <= 1.0
+                    && (layer.bounds.h - rect.h).abs() <= 1.0
+                    && (layer.transform.m[0] - 1.0).abs() > 0.001 =>
+            {
+                Some(layer.transform.m[0])
+            }
+            _ => None,
+        })
+    };
+
+    let s_norm = scale_for("b-norm").expect("normal Button must press-scale");
+    assert!(
+        (s_norm - PRESS_SCALE).abs() <= 0.01,
+        "Button press scale {s_norm:.3} != PRESS_SCALE ({PRESS_SCALE})"
+    );
+
+    let s_icon = scale_for("b-icon").expect("IconButton must press-scale");
+    assert!(
+        (s_icon - PRESS_SCALE_COMPACT).abs() <= 0.01,
+        "IconButton press scale {s_icon:.3} != PRESS_SCALE_COMPACT ({PRESS_SCALE_COMPACT})"
+    );
+
+    assert_eq!(
+        scale_for("b-load"),
+        None,
+        "loading(true) Button must NOT apply pressed_scale"
+    );
+}
+
+#[test]
+fn active_command_and_multiselect_rows_do_not_dim_on_hover() {
+    use weft_gfx::{Cmd, Paint};
+    use weft_kit::{MultiSelect, MultiSelectModel, MultiSelectOption};
+
+    struct S {
+        cmd: CommandModel,
+        ms: MultiSelectModel,
+        sel: Vec<String>,
+    }
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        col()
+            .w(360.0)
+            .pad(12.0)
+            .gap(16.0)
+            .child(
+                Command::new("cmd", &s.cmd, |st: &mut S| &mut st.cmd)
+                    .group(CommandGroup::new(
+                        "Actions",
+                        [
+                            CommandItem::new("open", "Open").icon(Builtin::Folder),
+                            CommandItem::new("save", "Save"),
+                        ],
+                    ))
+                    .on_select(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(
+                MultiSelect::new(
+                    "ms",
+                    "Tags",
+                    [
+                        MultiSelectOption::new("rust", "Rust").icon(Builtin::Zap),
+                        MultiSelectOption::new("gpu", "GPU"),
+                    ],
+                    s.sel.clone(),
+                )
+                .bind(&s.ms, |st: &mut S| &mut st.ms)
+                .on_change(|st: &mut S, _, next| st.sel = next)
+                .build(cx),
+            )
+    }
+
+    let row_fill_alpha = |dl: &weft::DisplayList, rect: weft::Rect| -> f32 {
+        dl.cmds
+            .iter()
+            .filter_map(|cmd| match cmd {
+                Cmd::Rect {
+                    rect: r,
+                    paint: Paint::Solid(col),
+                    ..
+                } if (r.x - rect.x).abs() <= 1.0
+                    && (r.y - rect.y).abs() <= 1.0
+                    && (r.w - rect.w).abs() <= 1.0
+                    && (r.h - rect.h).abs() <= 1.0 =>
+                {
+                    Some(col.a)
+                }
+                _ => None,
+            })
+            .next_back()
+            .unwrap_or(0.0)
+    };
+
+    for theme in [Theme::dark(), Theme::light()] {
+        // Test Command first with MultiSelect closed so no overlay sits above Command rows
+        let mut rt = Runtime::new(
+            S {
+                cmd: CommandModel::new(),
+                ms: MultiSelectModel::new(),
+                sel: vec![],
+            },
+            view,
+            (420.0, 520.0),
+            1.0,
+            false,
+        );
+        rt.set_theme(theme.clone());
+        rt.advance(1.0);
+        let resting_dl = rt.frame().clone();
+        let cmd_r = rt.rect_of("cmd:item:open").expect("active command row");
+        let cmd_rest_a = row_fill_alpha(&resting_dl, cmd_r);
+        assert!(
+            cmd_rest_a > 0.05,
+            "cmd:item:open resting fill should be visibly selected, got alpha={cmd_rest_a}"
+        );
+        rt.pointer_move(cmd_r.center().x, cmd_r.center().y);
+        rt.advance(0.5);
+        let hover_dl = rt.frame().clone();
+        let cmd_hover_a = row_fill_alpha(&hover_dl, cmd_r);
+        assert!(
+            cmd_hover_a > cmd_rest_a + 0.01,
+            "cmd:item:open dimmed on hover: rest_alpha={cmd_rest_a:.3}, hover_alpha={cmd_hover_a:.3}"
+        );
+
+        // Now open MultiSelect and verify its highlighted option does not dim on hover
+        rt.update(|s, _| s.ms.open());
+        rt.pointer_move(0.0, 0.0);
+        rt.advance(1.0);
+        let ms_rest_dl = rt.frame().clone();
+        let ms_r = rt.rect_of("ms:opt:rust").expect("active multiselect row");
+        let ms_rest_a = row_fill_alpha(&ms_rest_dl, ms_r);
+        assert!(
+            ms_rest_a > 0.05,
+            "ms:opt:rust resting fill should be visibly selected, got alpha={ms_rest_a}"
+        );
+        rt.pointer_move(ms_r.center().x, ms_r.center().y);
+        rt.advance(0.5);
+        let ms_hover_dl = rt.frame().clone();
+        let ms_hover_a = row_fill_alpha(&ms_hover_dl, ms_r);
+        assert!(
+            ms_hover_a > ms_rest_a + 0.01,
+            "ms:opt:rust dimmed on hover: rest_alpha={ms_rest_a:.3}, hover_alpha={ms_hover_a:.3}"
+        );
+    }
+}
+
+#[test]
+fn rail_alignment_across_mixed_icon_lists_and_test_results() {
+    use weft_gfx::Cmd;
+    use weft_kit::{TestCaseEntry, TestCaseStatus, TestResultsPanel};
+
+    struct S {
+        cmd: CommandModel,
+    }
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        col()
+            .w(420.0)
+            .pad(12.0)
+            .gap(16.0)
+            .child(
+                TestResultsPanel::new(
+                    "trp",
+                    "Suite",
+                    [
+                        TestCaseEntry::new("pass", "parser_ok", TestCaseStatus::Passed, 12),
+                        TestCaseEntry::new("fail", "layout_err", TestCaseStatus::Failed, 140)
+                            .with_failure("mismatch", []),
+                    ],
+                    None,
+                )
+                .build(cx),
+            )
+            .child(
+                Command::new("cmd-mix", &s.cmd, |st: &mut S| &mut st.cmd)
+                    .group(CommandGroup::new(
+                        "Mix",
+                        [
+                            CommandItem::new("with-ico", "Alpha").icon(Builtin::Folder),
+                            CommandItem::new("no-ico", "Beta"),
+                        ],
+                    ))
+                    .build(cx),
+            )
+            .child(text("anchor").key("mix-anchor"))
+            .child(
+                PopupList::new(
+                    "pop-mix",
+                    "mix-anchor",
+                    "Mix",
+                    vec![
+                        PopupItem::new("a", "First").icon(Builtin::Folder),
+                        PopupItem::new("b", "Second"),
+                    ],
+                )
+                .build(cx),
+            )
+    }
+
+    let mut rt = Runtime::new(
+        S {
+            cmd: CommandModel::new(),
+        },
+        view,
+        (460.0, 620.0),
+        1.0,
+        false,
+    );
+    rt.advance(1.0);
+    let dl = rt.frame().clone();
+
+    let first_text_x_in = |rect: weft::Rect| -> f32 {
+        dl.cmds
+            .iter()
+            .filter_map(|cmd| match cmd {
+                Cmd::Text { origin, .. }
+                    if origin.x >= rect.x - 0.5
+                        && origin.x <= rect.right() + 0.5
+                        && origin.y >= rect.y - 0.5
+                        && origin.y <= rect.bottom() + 0.5 =>
+                {
+                    Some(origin.x)
+                }
+                _ => None,
+            })
+            .min_by(|a, b| a.total_cmp(b))
+            .expect("text inside row")
+    };
+
+    // Mixed-icon Command rows share identical label X rail
+    let cmd_a = rt.rect_of("cmd-mix:item:with-ico").unwrap();
+    let cmd_b = rt.rect_of("cmd-mix:item:no-ico").unwrap();
+    let cmd_xa = first_text_x_in(cmd_a);
+    let cmd_xb = first_text_x_in(cmd_b);
+    assert!(
+        (cmd_xa - cmd_xb).abs() <= 0.5,
+        "Command mixed-icon label rail misaligned: with_icon={cmd_xa:.1} no_icon={cmd_xb:.1}"
+    );
+
+    // Mixed-icon PopupList rows share identical label X rail
+    let pop_a = rt.rect_of("pop-mix:a").unwrap();
+    let pop_b = rt.rect_of("pop-mix:b").unwrap();
+    let pop_xa = first_text_x_in(pop_a);
+    let pop_xb = first_text_x_in(pop_b);
+    assert!(
+        (pop_xa - pop_xb).abs() <= 0.5,
+        "PopupList mixed-icon label rail misaligned: with_icon={pop_xa:.1} no_icon={pop_xb:.1}"
+    );
+
+    // TestResultsPanel passing and failing rows align duration right edges identically
+    let last_text_right_in = |rect: weft::Rect| -> f32 {
+        dl.cmds
+            .iter()
+            .filter_map(|cmd| match cmd {
+                Cmd::Text { origin, layout, .. }
+                    if origin.x >= rect.x - 0.5
+                        && origin.x <= rect.right() + 0.5
+                        && origin.y >= rect.y - 0.5
+                        && origin.y <= rect.bottom() + 0.5 =>
+                {
+                    Some(origin.x + layout.size.w)
+                }
+                _ => None,
+            })
+            .max_by(|a, b| a.total_cmp(b))
+            .expect("duration text inside row")
+    };
+    let tr_pass = rt.rect_of("trp-row-pass").unwrap();
+    let tr_fail = rt.rect_of("trp-row-fail").unwrap();
+    let dur_pass_right = last_text_right_in(tr_pass);
+    let dur_fail_right = last_text_right_in(tr_fail);
+    assert!(
+        (dur_pass_right - dur_fail_right).abs() <= 1.0,
+        "TestResultsPanel duration rail zig-zags: pass_right={dur_pass_right:.1} fail_right={dur_fail_right:.1}"
+    );
+}
+
+#[test]
+fn floating_overlays_use_overlay_border_in_dark_theme() {
+    use weft_gfx::Cmd;
+    use weft_kit::CommandPalette;
+
+    struct S {
+        dp: DatePickerModel,
+        cmd: CommandModel,
+    }
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        let [scrim, palette] = CommandPalette::new(
+            "pal",
+            Command::new("pal-cmd", &s.cmd, |st: &mut S| &mut st.cmd)
+                .group(CommandGroup::new("Go", [CommandItem::new("home", "Home")])),
+        )
+        .build(cx);
+        col()
+            .pad(16.0)
+            .child(DatePicker::new("dp", "Date", &s.dp, |st: &mut S| &mut st.dp).build(cx))
+            .child(scrim)
+            .child(palette)
+    }
+
+    let mut dp = DatePickerModel::new(DateValue::new(2026, 12, 4));
+    dp.toggle();
+    let mut rt = Runtime::new(
+        S {
+            dp,
+            cmd: CommandModel::new(),
+        },
+        view,
+        (720.0, 560.0),
+        1.0,
+        false,
+    );
+    let dark = Theme::dark();
+    rt.set_theme(dark.clone());
+    rt.advance(1.0);
+    let dl = rt.frame().clone();
+
+    let mut border_of = |key: &str| -> Color {
+        let r = rt.rect_of(key).expect("overlay rect");
+        dl.cmds
+            .iter()
+            .find_map(|cmd| match cmd {
+                Cmd::Border { rect, colors, .. }
+                    if (rect.x - r.x).abs() <= 1.5
+                        && (rect.y - r.y).abs() <= 1.5
+                        && (rect.w - r.w).abs() <= 1.5
+                        && (rect.h - r.h).abs() <= 1.5 =>
+                {
+                    Some(colors.top)
+                }
+                _ => None,
+            })
+            .expect("overlay border cmd")
+    };
+
+    assert_eq!(
+        border_of("dp:cal"),
+        dark.colors.line_strong,
+        "DatePicker floating calendar must use overlay_border (line_strong in dark mode)"
+    );
+    assert_eq!(
+        border_of("pal-cmd"),
+        dark.colors.line_strong,
+        "CommandPalette floating box must use overlay_border (line_strong in dark mode)"
+    );
+}
+
+#[test]
+fn wcag_aa_contrast_holds_across_all_theme_presets() {
+    use weft_kit::foundations::tone_ink;
+
+    let presets = [
+        ("light", Theme::light()),
+        ("dark", Theme::dark()),
+        ("classic_light", Theme::classic_light()),
+        ("classic_dark", Theme::classic_dark()),
+        ("penta_light", Theme::penta_light()),
+        ("penta_dark", Theme::penta_dark()),
+    ];
+
+    for (name, t) in presets {
+        let c = &t.colors;
+        let danger_bg = if t.scheme.is_dark() {
+            c.danger.mix(Color::BLACK, 0.25)
+        } else {
+            c.danger
+        };
+        let white_on_danger = Color::WHITE.contrast(danger_bg);
+        assert!(
+            white_on_danger >= 4.5,
+            "{name}: Color::WHITE on solid_danger_fill contrast {white_on_danger:.2} < 4.5"
+        );
+
+        for (surf_name, surf) in [("page", c.page), ("raised", c.raised), ("sunken", c.sunken)] {
+            let muted_cr = c.text_muted.contrast(surf);
+            assert!(
+                muted_cr >= 4.5,
+                "{name}/{surf_name}: text_muted contrast {muted_cr:.2} < 4.5"
+            );
+            for tone in [Tone::Success, Tone::Warning, Tone::Danger] {
+                let ink_cr = tone_ink(&t, tone).contrast(surf);
+                assert!(
+                    ink_cr >= 4.5,
+                    "{name}/{surf_name}: tone_ink({tone:?}) contrast {ink_cr:.2} < 4.5"
+                );
+            }
+        }
+    }
 }
 
 #[test]
@@ -946,6 +1674,60 @@ fn layer_dependency_boundaries_are_respected() {
     }
 
     let src_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+
+    // Parse crate-root `pub use <mod>::...;` from kit/src/lib.rs so `use crate::Symbol`
+    // re-exports are also resolved back to their owning module and layer.
+    let lib_src =
+        strip_comments_and_tests(&fs::read_to_string(src_dir.join("lib.rs")).expect("lib.rs"));
+    let mut reexport_owner: HashMap<String, String> = HashMap::new();
+    let mut lib_rest = lib_src.as_str();
+    while let Some(pos) = lib_rest.find("pub use ") {
+        let after = &lib_rest[pos + 8..];
+        let Some(semi) = after.find(';') else {
+            break;
+        };
+        let stmt = after[..semi].trim();
+        if let Some((mod_part, sym_part)) = stmt.split_once("::") {
+            let mod_name = mod_part.trim().trim_start_matches("crate::");
+            if map.contains_key(mod_name) {
+                let inner = sym_part
+                    .trim()
+                    .trim_start_matches('{')
+                    .trim_end_matches('}');
+                for item in inner.split(',') {
+                    let ident = item.split(" as ").last().unwrap_or("").trim();
+                    if !ident.is_empty()
+                        && ident.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                    {
+                        reexport_owner.insert(ident.to_string(), mod_name.to_string());
+                    }
+                }
+            }
+        }
+        lib_rest = &after[semi + 1..];
+    }
+
+    let check_dep = |src_layer: u8,
+                     stem: &str,
+                     ident: &str,
+                     map: &HashMap<&str, u8>,
+                     reexport_owner: &HashMap<String, String>,
+                     violations: &mut Vec<String>| {
+        let resolved_mod = if map.contains_key(ident) {
+            Some(ident)
+        } else {
+            reexport_owner.get(ident).map(String::as_str)
+        };
+        if let Some(dep) = resolved_mod
+            && let Some(&dep_layer) = map.get(dep)
+            && dep_layer > src_layer
+        {
+            violations.push(format!(
+                "L{src_layer} `{stem}` imports higher L{dep_layer} `{dep}` (via `{ident}`)"
+            ));
+        }
+    };
+
     let mut unassigned = Vec::new();
     let mut violations = Vec::new();
 
@@ -962,23 +1744,92 @@ fn layer_dependency_boundaries_are_respected() {
             unassigned.push(stem);
             continue;
         };
-        let text = fs::read_to_string(&path).expect("read");
-        let code = text.split("#[cfg(test)]").next().unwrap_or(&text);
-        let mut rest = code;
-        while let Some(pos) = rest.find("crate::") {
-            let after = &rest[pos + 7..];
-            let dep_end = after
-                .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-                .unwrap_or(after.len());
-            let dep = &after[..dep_end];
-            if let Some(&dep_layer) = map.get(dep)
-                && dep_layer > src_layer
-            {
-                violations.push(format!(
-                    "L{src_layer} `{stem}` imports higher L{dep_layer} `{dep}`"
-                ));
+        let raw_text = fs::read_to_string(&path).expect("read");
+        let code = strip_comments_and_tests(&raw_text);
+
+        // Check `crate::...` and `super::...` references, including grouped `{a, b::C}` imports.
+        for prefix in ["crate::", "super::"] {
+            let mut rest = code.as_str();
+            while let Some(pos) = rest.find(prefix) {
+                let after = &rest[pos + prefix.len()..];
+                if after.starts_with('{') {
+                    // Find matching closing brace for grouped import
+                    let mut depth = 0usize;
+                    let mut end = after.len();
+                    for (idx, ch) in after.char_indices() {
+                        match ch {
+                            '{' => depth += 1,
+                            '}' => {
+                                depth -= 1;
+                                if depth == 0 {
+                                    end = idx;
+                                    break;
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                    let group = &after[1..end];
+                    // Split top-level comma entries inside `{ ... }`
+                    let mut gdepth = 0usize;
+                    let mut seg_start = 0usize;
+                    for (idx, ch) in group.char_indices() {
+                        match ch {
+                            '{' => gdepth += 1,
+                            '}' => gdepth = gdepth.saturating_sub(1),
+                            ',' if gdepth == 0 => {
+                                let head = group[seg_start..idx]
+                                    .trim()
+                                    .split("::")
+                                    .next()
+                                    .unwrap_or("")
+                                    .trim();
+                                check_dep(
+                                    src_layer,
+                                    &stem,
+                                    head,
+                                    &map,
+                                    &reexport_owner,
+                                    &mut violations,
+                                );
+                                seg_start = idx + 1;
+                            }
+                            _ => {}
+                        }
+                    }
+                    let tail = group[seg_start..]
+                        .trim()
+                        .split("::")
+                        .next()
+                        .unwrap_or("")
+                        .trim();
+                    if !tail.is_empty() {
+                        check_dep(
+                            src_layer,
+                            &stem,
+                            tail,
+                            &map,
+                            &reexport_owner,
+                            &mut violations,
+                        );
+                    }
+                    rest = &after[end.min(after.len())..];
+                } else {
+                    let dep_end = after
+                        .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                        .unwrap_or(after.len());
+                    let dep = &after[..dep_end];
+                    check_dep(
+                        src_layer,
+                        &stem,
+                        dep,
+                        &map,
+                        &reexport_owner,
+                        &mut violations,
+                    );
+                    rest = &after[dep_end..];
+                }
             }
-            rest = &after[dep_end..];
         }
     }
 

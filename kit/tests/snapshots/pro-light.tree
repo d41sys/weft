@@ -224,6 +224,7 @@ generic @0,0,1100,900
         image @1002.5,281.5,13,13 deco
        button #pro-findbar:next @1028,275,26,26 lb="Next match" tab
         image @1034.5,281.5,13,13 deco
+      generic #pro-findbar:rep-row:wrap @294,303,760,0
     group #pro-codeview @249,324,814,235
      generic @250,325,812,36
       image @260,336,14,14 deco
@@ -306,104 +307,118 @@ generic @0,0,1100,900
        text @558,664.5,60,13 t="LOC"
       generic @250,687,380,1
       generic @250,688,380,174
-       listitem #pro-treetable:r:core @250,688,380,34 lb="weft-core" tab
-        generic @262,695.5,212,19
-         image @262,699,12,12 deco
-         image @280,698,14,14 deco
-         text @300,697,60.74,16 t="weft-core"
-         generic @366.74,695.5,64.35,19
-          text @375.74,698.5,46.35,13 t="0 unsafe"
-        text @486,698.5,60,13 t="24"
-        text @558,698.5,60,13 t="18.4k"
-       generic @250,722,380,1
-       listitem #pro-treetable:r:paint @250,723,380,34 lb="paint.rs"
-        generic @262,732,212,16
-         generic @280,740,12,0
-         image @298,733,14,14 deco
-         text @318,732,45.51,16 t="paint.rs"
-        text @486,733.5,60,13 t="1"
-        text @558,733.5,60,13 t="2.1k"
-       generic @250,757,380,1
-       listitem #pro-treetable:r:layout @250,758,380,34 lb="layout.rs"
-        generic @262,767,212,16
-         generic @280,775,12,0
-         image @298,768,14,14 deco
-         text @318,767,51.8,16 t="layout.rs"
-        text @486,768.5,60,13 t="1"
-        text @558,768.5,60,13 t="1.9k"
-       generic @250,792,380,1
-       listitem #pro-treetable:r:kit @250,793,380,34 lb="weft-kit" tab
-        generic @262,800.5,212,19
-         image @262,804,12,12 deco
-         image @280,803,14,14 deco
-         text @300,802,48.69,16 t="weft-kit"
-         generic @354.69,800.5,75.98,19
-          text @363.69,803.5,57.98,13 t="100+ parts"
-        text @486,803.5,60,13 t="78"
-        text @558,803.5,60,13 t="24.6k"
-       generic @250,827,380,1
-       listitem #pro-treetable:r:md @250,828,380,34 lb="weft-md"
-        generic @262,837,212,16
-         generic @262,845,12,0
-         image @280,838,14,14 deco
-         text @300,837,51.31,16 t="weft-md"
-        text @486,838.5,60,13 t="14"
-        text @558,838.5,60,13 t="9.8k"
+       generic @250,688,380,104
+        listitem #pro-treetable:r:core @250,688,380,34 lb="weft-core" tab
+         generic @262,695.5,212,19
+          image @262,699,12,12 deco
+          image @280,698,14,14 deco
+          text @300,697,60.74,16 t="weft-core"
+          generic @366.74,695.5,64.35,19
+           text @375.74,698.5,46.35,13 t="0 unsafe"
+         text @486,698.5,60,13 t="24"
+         text @558,698.5,60,13 t="18.4k"
+        generic #pro-treetable:branch:core:wrap @250,722,380,70
+         generic #pro-treetable:branch:core:body @250,722,380,70
+          generic @250,722,380,35
+           generic @250,722,380,1
+           listitem #pro-treetable:r:paint @250,723,380,34 lb="paint.rs"
+            generic @262,732,212,16
+             generic @280,740,12,0
+             image @298,733,14,14 deco
+             text @318,732,45.51,16 t="paint.rs"
+            text @486,733.5,60,13 t="1"
+            text @558,733.5,60,13 t="2.1k"
+          generic @250,757,380,35
+           generic @250,757,380,1
+           listitem #pro-treetable:r:layout @250,758,380,34 lb="layout.rs"
+            generic @262,767,212,16
+             generic @280,775,12,0
+             image @298,768,14,14 deco
+             text @318,767,51.8,16 t="layout.rs"
+            text @486,768.5,60,13 t="1"
+            text @558,768.5,60,13 t="1.9k"
+       generic @250,792,380,35
+        generic @250,792,380,1
+        listitem #pro-treetable:r:kit @250,793,380,34 lb="weft-kit" tab
+         generic @262,800.5,212,19
+          image @262,804,12,12 deco
+          image @280,803,14,14 deco
+          text @300,802,48.69,16 t="weft-kit"
+          generic @354.69,800.5,75.98,19
+           text @363.69,803.5,57.98,13 t="100+ parts"
+         text @486,803.5,60,13 t="78"
+         text @558,803.5,60,13 t="24.6k"
+        generic #pro-treetable:branch:kit:wrap @250,827,380,0
+       generic @250,827,380,35
+        generic @250,827,380,1
+        listitem #pro-treetable:r:md @250,828,380,34 lb="weft-md"
+         generic @262,837,212,16
+          generic @262,845,12,0
+          image @280,838,14,14 deco
+          text @300,837,51.31,16 t="weft-md"
+         text @486,838.5,60,13 t="14"
+         text @558,838.5,60,13 t="9.8k"
     generic @664,592,416,352
      generic @681,609,382,46
       heading @681,609,382,18 t="CheckTree (Tri-State Rollup)"
       text @681,629,382,26 t="Parent checkboxes compute Off / Mixed / On automatically from children."
      generic @681,667,382,260
       list #pro-checktree @681,667,382,236
-       listitem #pro-checktree:row:perms-ui @688,674,368,30
-        button @696,681,16,16 lb="Toggle Workspace crates" tab
-         image @698,683,12,12 deco
-        checkbox #pro-checktree:cb:perms-ui @719,681,16,16 lb="Workspace crates" ck=false tab
-         generic @723,688.13,8,1.75
-        image @742,682,14,14 deco
-        generic @763,674,285,30
-         text @763,681,111.35,16 t="Workspace crates"
-       listitem #pro-checktree:row:c-core @688,706,368,30
-        generic @714,721,16,0
-        checkbox #pro-checktree:cb:c-core @737,713,16,16 lb="weft-core" ck tab
-         image @739.5,715.5,11,11 deco
-        image @760,714,14,14 deco
-        generic @781,706,267,30
-         text @781,713,59,16 t="weft-core"
-       listitem #pro-checktree:row:c-kit @688,738,368,30
-        generic @714,753,16,0
-        checkbox #pro-checktree:cb:c-kit @737,745,16,16 lb="weft-kit" ck tab
-         image @739.5,747.5,11,11 deco
-        image @760,746,14,14 deco
-        generic @781,738,267,30
-         text @781,745,46.93,16 t="weft-kit"
-       listitem #pro-checktree:row:c-md @688,770,368,30
-        generic @714,785,16,0
-        checkbox #pro-checktree:cb:c-md @737,777,16,16 lb="weft-md" ck=false tab
-        image @760,778,14,14 deco
-        generic @781,770,267,30
-         text @781,777,51.31,16 t="weft-md"
-       listitem #pro-checktree:row:perms-targets @688,802,368,30
-        button @696,809,16,16 lb="Toggle Targets" tab
-         image @698,811,12,12 deco
-        checkbox #pro-checktree:cb:perms-targets @719,809,16,16 lb="Targets" ck=false tab
-         generic @723,816.13,8,1.75
-        image @742,810,14,14 deco
-        generic @763,802,285,30
-         text @763,809,46.45,16 t="Targets"
-       listitem #pro-checktree:row:t-metal @688,834,368,30
-        generic @714,849,16,0
-        checkbox #pro-checktree:cb:t-metal @737,841,16,16 lb="macOS Metal" ck tab
-         image @739.5,843.5,11,11 deco
-        image @760,842,14,14 deco
-        generic @781,834,267,30
-         text @781,841,80.86,16 t="macOS Metal"
-       listitem #pro-checktree:row:t-vulkan @688,866,368,30
-        generic @714,881,16,0
-        checkbox #pro-checktree:cb:t-vulkan @737,873,16,16 lb="Linux Vulkan" ck=false tab
-        image @760,874,14,14 deco
-        generic @781,866,267,30
-         text @781,873,76.27,16 t="Linux Vulkan"
+       generic @688,674,368,126
+        listitem #pro-checktree:row:perms-ui @688,674,368,30
+         button @696,681,16,16 lb="Toggle Workspace crates" tab
+          image @698,683,12,12 deco
+         checkbox #pro-checktree:cb:perms-ui @719,681,16,16 lb="Workspace crates" ck=false tab
+          generic @723,688.13,8,1.75
+         image @742,682,14,14 deco
+         generic @763,674,285,30
+          text @763,681,111.35,16 t="Workspace crates"
+        generic #pro-checktree:branch:perms-ui:wrap @688,704,368,96
+         generic #pro-checktree:branch:perms-ui:body @688,704,368,96
+          listitem #pro-checktree:row:c-core @688,706,368,30
+           generic @714,721,16,0
+           checkbox #pro-checktree:cb:c-core @737,713,16,16 lb="weft-core" ck tab
+            image @739.5,715.5,11,11 deco
+           image @760,714,14,14 deco
+           generic @781,706,267,30
+            text @781,713,59,16 t="weft-core"
+          listitem #pro-checktree:row:c-kit @688,738,368,30
+           generic @714,753,16,0
+           checkbox #pro-checktree:cb:c-kit @737,745,16,16 lb="weft-kit" ck tab
+            image @739.5,747.5,11,11 deco
+           image @760,746,14,14 deco
+           generic @781,738,267,30
+            text @781,745,46.93,16 t="weft-kit"
+          listitem #pro-checktree:row:c-md @688,770,368,30
+           generic @714,785,16,0
+           checkbox #pro-checktree:cb:c-md @737,777,16,16 lb="weft-md" ck=false tab
+           image @760,778,14,14 deco
+           generic @781,770,267,30
+            text @781,777,51.31,16 t="weft-md"
+       generic @688,802,368,94
+        listitem #pro-checktree:row:perms-targets @688,802,368,30
+         button @696,809,16,16 lb="Toggle Targets" tab
+          image @698,811,12,12 deco
+         checkbox #pro-checktree:cb:perms-targets @719,809,16,16 lb="Targets" ck=false tab
+          generic @723,816.13,8,1.75
+         image @742,810,14,14 deco
+         generic @763,802,285,30
+          text @763,809,46.45,16 t="Targets"
+        generic #pro-checktree:branch:perms-targets:wrap @688,832,368,64
+         generic #pro-checktree:branch:perms-targets:body @688,832,368,64
+          listitem #pro-checktree:row:t-metal @688,834,368,30
+           generic @714,849,16,0
+           checkbox #pro-checktree:cb:t-metal @737,841,16,16 lb="macOS Metal" ck tab
+            image @739.5,843.5,11,11 deco
+           image @760,842,14,14 deco
+           generic @781,834,267,30
+            text @781,841,80.86,16 t="macOS Metal"
+          listitem #pro-checktree:row:t-vulkan @688,866,368,30
+           generic @714,881,16,0
+           checkbox #pro-checktree:cb:t-vulkan @737,873,16,16 lb="Linux Vulkan" ck=false tab
+           image @760,874,14,14 deco
+           generic @781,866,267,30
+            text @781,873,76.27,16 t="Linux Vulkan"
       text #pro-ct-note @681,911,382,16 t="3 items selected"
    generic @232,960,848,354
     generic @232,960,416,354

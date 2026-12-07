@@ -371,7 +371,7 @@ generic @0,0,1100,900
         text @553.69,1014,22.25,21 t="29"
         text @554.8,1037,20.03,13 t="Sec"
      generic #app-fab @964.34,903,98.66,156
-      generic @964.34,903,98.66,108
+      generic #app-fab:items @964.34,903,98.66,108
        button #app-fab:a:doc @972.32,903,90.68,32 lb="New doc" tab
         text @983.32,912.5,46.68,13 t="New doc"
         image @1038,912,14,14 deco

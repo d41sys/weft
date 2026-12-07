@@ -6,7 +6,8 @@ use std::rc::Rc;
 use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, icon, row, text};
 
 use crate::look::{
-    Action, PRESS_SCALE, held, held_surface, hover, hover_surface, pressable, quick,
+    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, held, held_surface, hover, hover_surface, pressable,
+    quick, solid_danger_fill,
 };
 use crate::progress::Spinner;
 
@@ -91,11 +92,7 @@ pub(crate) fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
     let tone = if danger { c.danger } else { c.accent };
     match variant {
         ButtonVariant::Primary => {
-            let fill = if danger && t.scheme.is_dark() {
-                tone.mix(Color::BLACK, 0.25)
-            } else {
-                tone
-            };
+            let fill = if danger { solid_danger_fill(t) } else { tone };
             let hover_bg = if danger {
                 fill.mix(Color::BLACK, 0.12)
             } else {
@@ -194,13 +191,12 @@ impl<S: 'static> Parts<S> {
 
     /// The button without its content: its box, its colours, and what a press does. `label` is
     /// the name tools have of it.
-    fn frame(&self, cx: &Cx) -> (El<S>, Skin) {
+    fn frame(&self, cx: &Cx, press_scale: f32) -> (El<S>, Skin) {
         let t = cx.theme();
         let skin = skin(t, self.variant, self.danger);
         let mut b = row()
             .key(self.key.clone())
             .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
             .label(self.label.clone())
             .h(self.size.height())
             .shrink(0.0)
@@ -223,7 +219,7 @@ impl<S: 'static> Parts<S> {
             b = b
                 .hover_fill(skin.hover)
                 .pressed_fill(skin.pressed)
-                .pressed_scale(PRESS_SCALE);
+                .pressed_scale(press_scale);
             if let Some(f) = &self.on_press {
                 let f = Rc::clone(f);
                 b = b.on_press_with(move |s, a| f(s, a));
@@ -308,7 +304,7 @@ impl<S: 'static> Button<S> {
     /// Builds the button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let (b, skin) = self.parts.frame(cx);
+        let (b, skin) = self.parts.frame(cx, PRESS_SCALE);
         let size = self.parts.size;
         let mut b = b.pad_xy(size.pad(t), 0.0);
         if self.parts.loading {
@@ -378,7 +374,7 @@ impl<S: 'static> IconButton<S> {
 
     /// Builds the icon button element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let (b, skin) = self.parts.frame(cx);
+        let (b, skin) = self.parts.frame(cx, PRESS_SCALE_COMPACT);
         let side = self.parts.size.height();
         let b = b.w(side);
         if self.parts.loading {

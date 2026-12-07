@@ -182,8 +182,8 @@ generic @0,0,1160,980
            text @752,144.5,10.25,13 t="⌘"
           generic @771.25,141,20,20
            text @777.49,144.5,7.51,13 t="K"
-       button #ds-shortcut:clear @1093,139,24,24 lb="Clear shortcut" tab
-        image @1099,145,12,12 deco
+       button #ds-shortcut:clear @1091,137,28,28 lb="Clear shortcut" tab
+        image @1098,144,14,14 deco
       generic @711,181,412,16
        text #ds-shortcut-out @711,181,35.63,16 t="⌘ + K"
    generic @232,230,908,408

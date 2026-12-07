@@ -13,8 +13,8 @@ use weft::{
 use crate::choice::Tone;
 use crate::date_picker::{DateValue, days_in_month};
 use crate::look::{
-    Handler, gentle, held, held_surface, hover, hover_surface, pressable, quick, selected_fill,
-    slip_spring, tone_color, tone_ink, tone_tint,
+    Handler, gentle, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
+    selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------
@@ -299,7 +299,7 @@ impl<S: 'static> RadarChart<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(hover(t))
+                .hover_fill(if is_hi { hover_selected(t) } else { hover(t) })
                 .animate(quick(t))
                 .child(
                     text(ax.clone())

@@ -10,7 +10,9 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{Action, Handler, held_surface, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{
+    Action, Handler, held_surface, hover, pressable, quick, tone_color, tone_ink, tone_tint,
+};
 
 // ---------------------------------------------------------------------------
 // 1. DesignSystemGallery (Multi-System Token & Specimen Switcher)
@@ -679,13 +681,15 @@ impl<S: 'static> TokenParityTable<S> {
                     .child(
                         text(format!("{synced_n} synced"))
                             .font_size(11.0)
-                            .color(c.success),
+                            .color(tone_ink(t, Tone::Success)),
                     )
-                    .child(
-                        text(format!("{drift_n} override"))
-                            .font_size(11.0)
-                            .color(if drift_n > 0 { c.warning } else { c.text_muted }),
-                    ),
+                    .child(text(format!("{drift_n} override")).font_size(11.0).color(
+                        if drift_n > 0 {
+                            tone_ink(t, Tone::Warning)
+                        } else {
+                            c.text_muted
+                        },
+                    )),
             )
             .child(
                 col()
@@ -997,7 +1001,11 @@ impl<S: 'static> TransactionLedger<S> {
                             .family(Family::Mono)
                             .font_size(12.5)
                             .weight(t.text.weight.semibold)
-                            .color(if net >= 0.0 { c.success } else { c.text_strong }),
+                            .color(if net >= 0.0 {
+                                tone_ink(t, Tone::Success)
+                            } else {
+                                c.text_strong
+                            }),
                     ),
             )
             .child(el().w_full().h(1.0).fill(c.line))

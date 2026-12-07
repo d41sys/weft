@@ -6,6 +6,7 @@ use weft_md::Markdown;
 
 use crate::badge::Badge;
 use crate::choice::Tone;
+use crate::look::tone_ink;
 
 /// Status of one step in a `steps` block inside [`Note`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -230,7 +231,7 @@ impl Note {
                                 text(format!("+{added}"))
                                     .family(Family::Mono)
                                     .font_size(t.text.xs.size)
-                                    .color(c.success),
+                                    .color(tone_ink(t, Tone::Success)),
                             )
                             .child(
                                 text(format!("-{removed}"))
