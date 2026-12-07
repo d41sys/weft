@@ -44,8 +44,8 @@ fn hex(b: u8) -> Option<u8> {
 ///
 /// Only local `file://` links with an empty host (`file:///...`) or `localhost`
 /// (`file://localhost/...`, case-insensitive) are accepted. Bare `file:...` links without `//`,
-/// remote hosts, leading `//` (UNC/network) paths, and NUL bytes (literal or `%00`) are rejected.
-/// Any `?query` or `#fragment` is stripped before percent-decoding.
+/// remote hosts, leading `//` or `/\` (UNC/network) paths, and NUL bytes (literal or `%00`) are
+/// rejected. Any `?query` or `#fragment` is stripped before percent-decoding.
 fn path_of_file_link(link: &str) -> Option<PathBuf> {
     if link.contains('\0') {
         return None;
@@ -66,8 +66,8 @@ fn path_of_file_link(link: &str) -> Option<PathBuf> {
     }
     let path = &before_qf[slash..];
     // RFC 8089 `path-absolute` cannot start with `//` (which would represent a UNC/network path
-    // or malformed `file:////...`).
-    if path.starts_with("//") {
+    // or malformed `file:////...`); `/\` also normalizes to a UNC path on Windows.
+    if path.starts_with("//") || path.starts_with("/\\") {
         return None;
     }
     let bytes = path.as_bytes();
@@ -91,7 +91,7 @@ fn path_of_file_link(link: &str) -> Option<PathBuf> {
         }
     }
     let decoded = String::from_utf8(out).ok()?;
-    if decoded.starts_with("//") || decoded.starts_with("/\\\\") {
+    if decoded.starts_with("//") || decoded.starts_with("/\\") {
         return None;
     }
     Some(PathBuf::from(decoded))
@@ -423,9 +423,11 @@ mod tests {
     fn a_file_link_is_the_file_it_names() {
         let got = targets_from_args(
             &args(&[
+                "file:///tmp/a.txt",
                 "file:///tmp/a%20b.txt",
                 "file://localhost/x/y",
                 "FILE://LOCALHOST/x/z",
+                "file:///C:/Users/a.txt",
                 "file:///C:/Users/a%20b.txt",
             ]),
             &[],
@@ -433,9 +435,11 @@ mod tests {
         assert_eq!(
             got,
             [
+                OpenTarget::File("/tmp/a.txt".into()),
                 OpenTarget::File("/tmp/a b.txt".into()),
                 OpenTarget::File("/x/y".into()),
                 OpenTarget::File("/x/z".into()),
+                OpenTarget::File("/C:/Users/a.txt".into()),
                 OpenTarget::File("/C:/Users/a b.txt".into()),
             ]
         );
@@ -470,9 +474,20 @@ mod tests {
             "file://localhost",
             "file://localhost?q=/etc/passwd",
             "file:////tmp/a.txt",
+            "file:////evil.com/share/a.txt",
             "file://localhost//tmp/a.txt",
             "file:///%2Ftmp/a.txt",
+            "file://localhost/%2fevil.com/share/a.txt",
+            "file:///%5Cevil.com/share/a.txt",
+            "file:///%5cevil.com/share/a.txt",
+            "file:///\\evil.com/share/a.txt",
+            "file:///\\\\evil.com/share/a.txt",
             "file:///%5C%5Cevil.com/share/a.txt",
+            "file://localhost/%5Cevil.com/share/a.txt",
+            "file://localhost/\\evil.com/share/a.txt",
+            "file://\\evil.com/share/a.txt",
+            "file:///\\?\\C:\\Users\\a.txt",
+            "file:///%5C.%5Cpipe%5Cevil",
             "file:///tmp/a%00b.txt",
             "file:///tmp/a\0b.txt",
             "http://localhost/etc/passwd",
@@ -485,6 +500,8 @@ mod tests {
                 &args(&[
                     "file://evil.com/etc/passwd",
                     "file:////tmp/a.txt",
+                    "file:///%5Cevil.com/share/a.txt",
+                    "file:///\\evil.com/share/a.txt",
                     "file:relative/path",
                     "file:///tmp/a%00b.txt",
                 ]),
