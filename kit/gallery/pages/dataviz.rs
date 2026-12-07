@@ -3,8 +3,9 @@
 
 use weft::{Align, Cx, El, col, row};
 use weft_kit::{
-    CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
-    RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, Tone,
+    BridgeWaterfall, CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart,
+    FunnelStage, GeoArc, GeoMap, GeoPin, GeoPoint, OrgChart, OrgNode, RadarChart, RadarSeries,
+    SlopeChart, SlopeItem, StackedBar, StackedBarChart, StackedSeries, Tone, WaterfallBar,
 };
 
 use super::readout;
@@ -131,7 +132,161 @@ pub fn dataviz(s: &Kit, cx: &Cx) -> El<Kit> {
             )),
     );
 
+    let slope_panel = panel(
+        "SlopeChart (Before / After)",
+        "2-point retention shift across tiers with collision-free labels and interactive focus.",
+        SlopeChart::new(
+            "dv-slope",
+            "Retention shift",
+            "Q1",
+            "Q4",
+            [
+                SlopeItem::new("ent", "Enterprise", 64.0, 86.0),
+                SlopeItem::new("team", "Teams", 49.0, 61.0),
+                SlopeItem::new("pro", "Pro", 41.0, 44.0),
+                SlopeItem::new("free", "Starter", 33.0, 26.0),
+            ],
+        )
+        .size(376.0, 196.0)
+        .value_suffix("%")
+        .selected(s.dv_slope_sel.clone())
+        .on_select(|k: &mut Kit, _, id| {
+            k.dv_slope_sel = Some(id.clone());
+            k.dv_note = format!("Selected slope series: {id}");
+        })
+        .build(cx),
+    );
+
+    let waterfall_panel = panel(
+        "BridgeWaterfall (MRR Bridge)",
+        "Vertical financial bridge with anchored totals, floating deltas, and dashed connector rails.",
+        BridgeWaterfall::new(
+            "dv-wf",
+            "Quarterly MRR bridge",
+            [
+                WaterfallBar::total("start", "Start", 120.0),
+                WaterfallBar::delta("new", "New", 46.0),
+                WaterfallBar::delta("exp", "Expand", 28.0),
+                WaterfallBar::delta("churn", "Churn", -18.0),
+                WaterfallBar::delta("cnt", "Contr.", -8.0),
+                WaterfallBar::subtotal("end", "End"),
+            ],
+        )
+        .size(376.0, 196.0)
+        .value_prefix("$")
+        .value_suffix("k")
+        .selected(s.dv_wf_sel.clone())
+        .on_select(|k: &mut Kit, _, id| {
+            k.dv_wf_sel = Some(id.clone());
+            k.dv_note = format!("Selected waterfall step: {id}");
+        })
+        .build(cx),
+    );
+
+    let org_root = OrgNode::new("ceo", "Elena Rostova", "Chief Executive")
+        .department("EXEC")
+        .tone(Tone::Accent)
+        .child(
+            OrgNode::new("eng", "Marcus Chen", "VP Engineering")
+                .department("CORE")
+                .tone(Tone::Success)
+                .child(
+                    OrgNode::new("gpu", "Sora Sato", "Graphics Lead")
+                        .department("METAL")
+                        .tone(Tone::Accent),
+                )
+                .child(
+                    OrgNode::new("a11y", "Nadia Al-Mansoor", "A11y Lead")
+                        .department("ACCESS")
+                        .tone(Tone::Warning),
+                ),
+        )
+        .child(
+            OrgNode::new("des", "Clara Lindqvist", "VP Design")
+                .department("SYSTEMS")
+                .tone(Tone::Warning)
+                .child(
+                    OrgNode::new("tok", "Tomasz Nowak", "Design Tokens")
+                        .department("CRAFT")
+                        .tone(Tone::Success),
+                ),
+        );
+
+    let org_panel = panel(
+        "OrgChart (Hierarchical Team Tree)",
+        "Tidy top-down organization tree with weft::Path orthogonal connectors and collapsible branches.",
+        OrgChart::new("dv-org", "Weft organization", org_root)
+            .node_size(182.0, 68.0)
+            .gaps(16.0, 32.0)
+            .selected(s.dv_org_sel.clone())
+            .collapsed(s.dv_org_collapsed.iter().cloned())
+            .on_select(|k: &mut Kit, _, id| {
+                k.dv_org_sel = Some(id.clone());
+                k.dv_note = format!("Selected org member: {id}");
+            })
+            .on_toggle(|k: &mut Kit, _, id| {
+                if let Some(pos) = k.dv_org_collapsed.iter().position(|x| x == &id) {
+                    k.dv_org_collapsed.remove(pos);
+                    k.dv_note = format!("Expanded org branch: {id}");
+                } else {
+                    k.dv_org_collapsed.push(id.clone());
+                    k.dv_note = format!("Collapsed org branch: {id}");
+                }
+            })
+            .build(cx),
+    );
+
+    let sfo = GeoPoint::new(37.77, -122.42);
+    let nyc = GeoPoint::new(40.71, -74.01);
+    let lon = GeoPoint::new(51.51, -0.13);
+    let fra = GeoPoint::new(50.11, 8.68);
+    let sin = GeoPoint::new(1.35, 103.82);
+    let nrt = GeoPoint::new(35.68, 139.69);
+    let syd = GeoPoint::new(-33.87, 151.21);
+
+    let geo_panel = panel(
+        "GeoMap (Dotted Vector World Map)",
+        "Pure 2D weft::Path dotted landmass with interactive region pins and curved replication arcs (0 deps, 0 Hz idle).",
+        GeoMap::new("dv-geo", "Global edge clusters")
+            .size(760.0, 290.0)
+            .pins([
+                GeoPin::new("sfo", "San Francisco", sfo.lat, sfo.lon)
+                    .metric("11 ms")
+                    .tone(Tone::Accent),
+                GeoPin::new("nyc", "New York", nyc.lat, nyc.lon)
+                    .metric("9 ms")
+                    .tone(Tone::Accent),
+                GeoPin::new("fra", "Frankfurt", fra.lat, fra.lon)
+                    .metric("14 ms")
+                    .tone(Tone::Success),
+                GeoPin::new("sin", "Singapore", sin.lat, sin.lon)
+                    .metric("22 ms")
+                    .tone(Tone::Warning),
+                GeoPin::new("nrt", "Tokyo", nrt.lat, nrt.lon)
+                    .metric("18 ms")
+                    .tone(Tone::Success),
+                GeoPin::new("syd", "Sydney", syd.lat, syd.lon)
+                    .metric("26 ms")
+                    .tone(Tone::Warning),
+            ])
+            .arcs([
+                GeoArc::new(sfo, nyc).tone(Tone::Accent),
+                GeoArc::new(nyc, lon).tone(Tone::Accent),
+                GeoArc::new(lon, fra).tone(Tone::Success),
+                GeoArc::new(fra, sin).tone(Tone::Warning),
+                GeoArc::new(sin, nrt).tone(Tone::Success),
+                GeoArc::new(sin, syd).tone(Tone::Warning),
+            ])
+            .selected(s.dv_geo_sel.clone())
+            .on_select(|k: &mut Kit, _, id| {
+                k.dv_geo_sel = Some(id.clone());
+                k.dv_note = format!("Selected map region: {id}");
+            })
+            .build(cx),
+    );
+
     col()
+        .key("dv-scroll")
         .w_full()
         .h(0.0)
         .grow(1.0)
@@ -154,5 +309,15 @@ pub fn dataviz(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(col().w(0.0).grow(1.0).child(stacked_panel)),
         )
         .child(calendar_panel)
+        .child(
+            row()
+                .w_full()
+                .align(Align::Start)
+                .gap(t.spacing.s4)
+                .child(col().w(0.0).grow(1.0).child(slope_panel))
+                .child(col().w(0.0).grow(1.0).child(waterfall_panel)),
+        )
+        .child(org_panel)
+        .child(geo_panel)
         .child(weft::el().h(16.0).shrink(0.0))
 }

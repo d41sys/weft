@@ -647,6 +647,11 @@ pub(crate) struct Kit {
     pub dv_candle_hover: Option<usize>,
     pub dv_stacked_hover: Option<usize>,
     pub dv_cal_day: u8,
+    pub dv_slope_sel: Option<String>,
+    pub dv_wf_sel: Option<String>,
+    pub dv_org_sel: Option<String>,
+    pub dv_org_collapsed: Vec<String>,
+    pub dv_geo_sel: Option<String>,
     pub dv_note: String,
     // Enterprise & audio
     pub ent_combinator: QueryCombinator,
@@ -782,6 +787,9 @@ pub(crate) struct Kit {
     pub mk_stack_idx: usize,
     pub mk_orbit_idx: usize,
     pub mk_sheet_view: String,
+    pub mk_text_progress: f32,
+    pub mk_text_trigger: u64,
+    pub mk_scroll_ratio: f32,
     pub mk_note: String,
     // Navigation & Billing
     pub cn_nav_open: Option<usize>,
@@ -1120,6 +1128,11 @@ impl Kit {
             dv_candle_hover: None,
             dv_stacked_hover: None,
             dv_cal_day: 4,
+            dv_slope_sel: Some("ent".into()),
+            dv_wf_sel: Some("exp".into()),
+            dv_org_sel: Some("eng".into()),
+            dv_org_collapsed: Vec::new(),
+            dv_geo_sel: Some("sfo".into()),
             dv_note: String::new(),
             ent_combinator: QueryCombinator::And,
             ent_rules: vec![
@@ -1522,6 +1535,9 @@ impl Kit {
             mk_stack_idx: 0,
             mk_orbit_idx: 0,
             mk_sheet_view: "root".into(),
+            mk_text_progress: 0.72,
+            mk_text_trigger: 0,
+            mk_scroll_ratio: 0.62,
             mk_note: String::new(),
             // Navigation & Billing
             cn_nav_open: Some(0),

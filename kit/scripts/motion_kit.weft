@@ -42,3 +42,22 @@ settle
 snapshot motion_kit-dark
 dark off
 settle
+
+# Scroll to AnimatedText & ScrollProgress showcases
+scroll-to-end mk-scroll
+settle
+snapshot motion_kit-text-scroll-light
+
+press mk-at-p100
+settle
+expect mk-note text = "AnimatedText progress: 100%"
+
+press mk-sp-100
+settle
+expect mk-note text = "Scroll progress: 100%"
+
+dark on
+settle
+snapshot motion_kit-text-scroll-dark
+dark off
+settle

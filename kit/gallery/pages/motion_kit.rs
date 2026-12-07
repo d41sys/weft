@@ -1,10 +1,11 @@
 //! Motion & Primitives gallery page: CodeTabs, ExpandableToolbar, PopoverForm, CardStack,
 //! OrbitDiagram, and MultiViewSheet.
 
-use weft::{Builtin, Cx, El, col, row};
+use weft::{Align, Builtin, Cx, El, Point, ScrollState, Size, col, row, text};
 use weft_kit::{
-    CardStack, CodeTabItem, CodeTabs, ExpandableToolbar, MultiViewSheet, OrbitDiagram, OrbitNode,
-    PopoverForm, SheetAction, SheetView, StackCardItem, ToolbarSection,
+    AnimatedText, Button, ButtonSize, ButtonVariant, CardStack, CodeTabItem, CodeTabs,
+    ExpandableToolbar, MultiViewSheet, OrbitDiagram, OrbitNode, PopoverForm, ScrollProgress,
+    ScrollProgressEdge, SheetAction, SheetView, StackCardItem, TextEffect, Tone, ToolbarSection,
 };
 
 use super::readout;
@@ -312,7 +313,250 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
             .build(cx),
     );
 
+    let anim_text_panel = super::panel(
+        t,
+        "AnimatedText (Blur, Split, Typewriter, Scramble)",
+        "One-shot text reveals respecting reduced_motion and settling strictly to 0 Hz idle.",
+        col()
+            .w_full()
+            .gap(t.spacing.s3)
+            .child(
+                col()
+                    .w_full()
+                    .gap(2.0)
+                    .child(
+                        text("BLUR IN")
+                            .font_size(10.0)
+                            .weight(t.text.weight.semibold)
+                            .color(t.colors.text_faint),
+                    )
+                    .child(
+                        AnimatedText::new("mk-at-blur", "Retained vector craft at 120 Hz")
+                            .effect(TextEffect::BlurIn)
+                            .progress(s.mk_text_progress)
+                            .trigger(s.mk_text_trigger)
+                            .font_size(16.0)
+                            .build(cx),
+                    ),
+            )
+            .child(
+                col()
+                    .w_full()
+                    .gap(2.0)
+                    .child(
+                        text("WORD SPLIT")
+                            .font_size(10.0)
+                            .weight(t.text.weight.semibold)
+                            .color(t.colors.text_faint),
+                    )
+                    .child(
+                        AnimatedText::new("mk-at-split", "Zero idle CPU between frames")
+                            .effect(TextEffect::WordSplit)
+                            .progress(s.mk_text_progress)
+                            .trigger(s.mk_text_trigger)
+                            .font_size(16.0)
+                            .tone(Tone::Success)
+                            .build(cx),
+                    ),
+            )
+            .child(
+                col()
+                    .w_full()
+                    .gap(2.0)
+                    .child(
+                        text("TYPEWRITER")
+                            .font_size(10.0)
+                            .weight(t.text.weight.semibold)
+                            .color(t.colors.text_faint),
+                    )
+                    .child(
+                        AnimatedText::new("mk-at-type", "cargo test -p weft-kit --locked")
+                            .effect(TextEffect::Typewriter)
+                            .progress(s.mk_text_progress)
+                            .mono()
+                            .font_size(14.0)
+                            .build(cx),
+                    ),
+            )
+            .child(
+                col()
+                    .w_full()
+                    .gap(2.0)
+                    .child(
+                        text("SCRAMBLE DECODE")
+                            .font_size(10.0)
+                            .weight(t.text.weight.semibold)
+                            .color(t.colors.text_faint),
+                    )
+                    .child(
+                        AnimatedText::new("mk-at-scramble", "SIGNAL VERIFIED · 0 HZ IDLE")
+                            .effect(TextEffect::Scramble)
+                            .progress(s.mk_text_progress)
+                            .tone(Tone::Accent)
+                            .font_size(14.0)
+                            .build(cx),
+                    ),
+            )
+            .child(
+                row()
+                    .align(Align::Center)
+                    .gap(t.spacing.s2)
+                    .child(
+                        Button::new("mk-at-p50", "50%")
+                            .size(ButtonSize::Small)
+                            .variant(ButtonVariant::Outline)
+                            .on_press(|k: &mut Kit, _| {
+                                k.mk_text_progress = 0.50;
+                                k.mk_note = "AnimatedText progress: 50%".into();
+                            })
+                            .build(cx),
+                    )
+                    .child(
+                        Button::new("mk-at-p100", "100%")
+                            .size(ButtonSize::Small)
+                            .variant(ButtonVariant::Outline)
+                            .on_press(|k: &mut Kit, _| {
+                                k.mk_text_progress = 1.0;
+                                k.mk_note = "AnimatedText progress: 100%".into();
+                            })
+                            .build(cx),
+                    )
+                    .child(
+                        Button::new("mk-at-replay", "Replay")
+                            .size(ButtonSize::Small)
+                            .variant(ButtonVariant::Secondary)
+                            .on_press(|k: &mut Kit, _| {
+                                k.mk_text_trigger += 1;
+                                k.mk_text_progress = 1.0;
+                                k.mk_note = format!("Replayed text reveal #{}", k.mk_text_trigger);
+                            })
+                            .build(cx),
+                    ),
+            ),
+    );
+
+    let scroll_sim = ScrollState {
+        offset: Point::new(0.0, s.mk_scroll_ratio * 1200.0),
+        content: Size::new(600.0, 1600.0),
+        viewport: Size::new(600.0, 400.0),
+        at_end: s.mk_scroll_ratio >= 0.99,
+    };
+    let scroll_prog_panel = super::panel(
+        t,
+        "ScrollProgress (Edge Reading Bar)",
+        "Thin top/side scroll indicator bound to ScrollState with section milestones and 0 Hz idle.",
+        col()
+            .w_full()
+            .gap(t.spacing.s3)
+            .child(
+                col()
+                    .w_full()
+                    .gap(6.0)
+                    .child(
+                        text("TOP EDGE · WITH MILESTONES & PERCENTAGE")
+                            .font_size(10.0)
+                            .weight(t.text.weight.semibold)
+                            .color(t.colors.text_faint),
+                    )
+                    .child(
+                        ScrollProgress::new("mk-sp-top", "Document scroll progress", scroll_sim)
+                            .edge(ScrollProgressEdge::Top)
+                            .thickness(5.0)
+                            .milestones([0.25, 0.5, 0.75])
+                            .show_percent(true)
+                            .build(cx),
+                    ),
+            )
+            .child(
+                row()
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(t.spacing.s4)
+                    .child(
+                        col()
+                            .grow(1.0)
+                            .gap(6.0)
+                            .child(
+                                text("SUCCESS TONE · HAIRLINE")
+                                    .font_size(10.0)
+                                    .weight(t.text.weight.semibold)
+                                    .color(t.colors.text_faint),
+                            )
+                            .child(
+                                ScrollProgress::from_ratio(
+                                    "mk-sp-thin",
+                                    "Build log progress",
+                                    (s.mk_scroll_ratio + 0.18).min(1.0),
+                                )
+                                .thickness(3.0)
+                                .tone(Tone::Success)
+                                .show_percent(true)
+                                .build(cx),
+                            ),
+                    )
+                    .child(
+                        row()
+                            .align(Align::Center)
+                            .gap(8.0)
+                            .child(
+                                text("SIDE")
+                                    .font_size(10.0)
+                                    .weight(t.text.weight.semibold)
+                                    .color(t.colors.text_faint),
+                            )
+                            .child(
+                                ScrollProgress::from_ratio(
+                                    "mk-sp-side",
+                                    "Vertical reading rail",
+                                    s.mk_scroll_ratio,
+                                )
+                                .edge(ScrollProgressEdge::Right)
+                                .thickness(4.0)
+                                .length(64.0)
+                                .tone(Tone::Warning)
+                                .build(cx),
+                            ),
+                    ),
+            )
+            .child(
+                row()
+                    .align(Align::Center)
+                    .gap(t.spacing.s2)
+                    .child(
+                        Button::new("mk-sp-25", "25%")
+                            .size(ButtonSize::Small)
+                            .variant(ButtonVariant::Outline)
+                            .on_press(|k: &mut Kit, _| {
+                                k.mk_scroll_ratio = 0.25;
+                                k.mk_note = "Scroll progress: 25%".into();
+                            })
+                            .build(cx),
+                    )
+                    .child(
+                        Button::new("mk-sp-62", "62%")
+                            .size(ButtonSize::Small)
+                            .variant(ButtonVariant::Outline)
+                            .on_press(|k: &mut Kit, _| {
+                                k.mk_scroll_ratio = 0.62;
+                                k.mk_note = "Scroll progress: 62%".into();
+                            })
+                            .build(cx),
+                    )
+                    .child(
+                        Button::new("mk-sp-100", "100%")
+                            .size(ButtonSize::Small)
+                            .variant(ButtonVariant::Outline)
+                            .on_press(|k: &mut Kit, _| {
+                                k.mk_scroll_ratio = 1.0;
+                                k.mk_note = "Scroll progress: 100%".into();
+                            })
+                            .build(cx),
+                    ),
+            ),
+    );
+
     col()
+        .key("mk-scroll")
         .w_full()
         .h(0.0)
         .grow(1.0)
@@ -334,6 +578,14 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(col().w(0.0).grow(1.0).child(sheet_sec)),
         )
         .child(orbit_sec)
+        .child(
+            row()
+                .w_full()
+                .align(Align::Start)
+                .gap(t.spacing.s4)
+                .child(col().w(0.0).grow(1.0).child(anim_text_panel))
+                .child(col().w(0.0).grow(1.0).child(scroll_prog_panel)),
+        )
         .child(readout(
             t,
             "mk-note",
@@ -344,4 +596,5 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                 s.mk_note.clone()
             },
         ))
+        .child(weft::el().h(16.0).shrink(0.0))
 }
