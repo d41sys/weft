@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, icon, row, text};
 
 use crate::date_picker::{CalendarMonth, DateValue};
-use crate::look::{Handler, hover_surface, pressable, quick};
+use crate::look::{Handler, hover_surface, pressable, quick, scaled};
 
 /// An inclusive calendar date range (`start <= end`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -182,7 +182,7 @@ impl<S: 'static> DateRangePicker<S> {
         };
         let summary = row()
             .w_full()
-            .h(34.0)
+            .min_h(34.0)
             .pad_edges(weft::Edges {
                 top: 0.0,
                 right: 6.0,
@@ -212,7 +212,7 @@ impl<S: 'static> DateRangePicker<S> {
             )
             .child(
                 row()
-                    .h(20.0)
+                    .min_h(20.0)
                     .pad_xy(6.0, 0.0)
                     .radius(t.radii.pill)
                     .fill(c.raised)
@@ -224,7 +224,7 @@ impl<S: 'static> DateRangePicker<S> {
                             format!("{}d", self.value.len_days())
                         })
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.semibold)
                         .color(c.text_muted),
                     ),
@@ -277,7 +277,7 @@ impl<S: 'static> DateRangePicker<S> {
                     .role(Role::Button)
                     .pressed_scale(crate::look::PRESS_SCALE)
                     .label(label.clone())
-                    .h(24.0)
+                    .min_h(24.0)
                     .pad_xy(8.0, 0.0)
                     .align(Align::Center)
                     .radius(t.radii.small)

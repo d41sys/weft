@@ -7,7 +7,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{Handler, held, hover, pressable, quick, scaled, tone_color, tone_tint};
 
 /// One task card inside a [`KanbanColumn`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -165,7 +165,7 @@ impl<S: 'static> KanbanBoard<S> {
                 )
                 .child(
                     row()
-                        .h(18.0)
+                        .min_h(18.0)
                         .pad_xy(6.0, 0.0)
                         .radius(t.radii.pill)
                         .fill(c.raised)
@@ -173,7 +173,7 @@ impl<S: 'static> KanbanBoard<S> {
                         .center()
                         .child(
                             text(col_spec.cards.len().to_string())
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted),
                         ),
                 );
@@ -193,7 +193,7 @@ impl<S: 'static> KanbanBoard<S> {
                 lane = lane.child(
                     row()
                         .w_full()
-                        .h(56.0)
+                        .min_h(56.0)
                         .radius(t.radii.small)
                         .border(1.0, c.line.with_alpha(0.55))
                         .center()
@@ -215,14 +215,14 @@ impl<S: 'static> KanbanBoard<S> {
                     };
                     foot = foot.child(
                         row()
-                            .h(18.0)
+                            .min_h(18.0)
                             .pad_xy(6.0, 0.0)
                             .radius(4.0)
                             .fill(tone_tint(t, card.tone))
                             .center()
                             .child(
                                 text(tag.clone())
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.medium)
                                     .color(t_col),
                             ),
@@ -230,15 +230,16 @@ impl<S: 'static> KanbanBoard<S> {
                 }
                 foot = foot.child(el().grow(1.0));
                 if let Some(who) = &card.assignee {
+                    let badge = scaled(t, 20.0);
                     foot = foot.child(
-                        el().size(20.0, 20.0)
-                            .radius(10.0)
+                        el().size(badge, badge)
+                            .radius(badge * 0.5)
                             .fill(c.sunken)
                             .border(1.0, c.line)
                             .center()
                             .child(
                                 text(who.clone())
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_body),
                             ),
@@ -323,7 +324,7 @@ impl<S: 'static> KanbanBoard<S> {
                     .hover_border(c.line_strong)
                     .radius(t.radii.small)
                     .animate(quick(t))
-                    .child(text(card.id).font_size(11.0).color(c.text_muted))
+                    .child(text(card.id).font_size(scaled(t, 11.0)).color(c.text_muted))
                     .child(
                         text(card.title)
                             .font_size(t.text.sm.size)

@@ -1,7 +1,9 @@
 //! A chat: a long conversation to read and find in, messages that end with their time, and a
 //! composer with suggestions for `@` and `/`.
 
-use weft::{Align, Cx, El, FindOptions, FindStatus, KeyEvent, col, list, row, text, text_field};
+use weft::{
+    Align, Cx, El, FindOptions, FindStatus, KeyEvent, Role, col, list, row, text, text_field,
+};
 use weft_kit::{Attachment, Composer, Suggestion, Trigger};
 
 use super::{button, readout};
@@ -212,6 +214,9 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
                         |s: &Kit, cx: &Cx, i| message_row(s, cx, i),
                     )
                     .w_full()
+                    .role(Role::Feed)
+                    .label("Conversation")
+                    .a11y_items(s.chat.len(), Some)
                     .estimate(|_| 50.0)
                     .row_text(|s: &Kit, i| said(&s.chat[i])),
                 ),

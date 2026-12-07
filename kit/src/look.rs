@@ -155,6 +155,12 @@ pub(crate) fn held_surface(t: &Theme, base: Color) -> Color {
     }
 }
 
+/// Scales a `1.0x` pixel font size proportionally with [`Theme::with_text_scale`] (relative to
+/// the `13.0 px` baseline `sm` token) so widgets honor WCAG 2.2 SC 1.4.4 with zero 1.0x drift.
+pub(crate) fn scaled(t: &Theme, px: f32) -> f32 {
+    px * (t.text.sm.size / 13.0)
+}
+
 /// Crisp input typography size inside text boxes, pickers, steppers, and editable fields
 /// (`12 px` on the default `13 px` `sm` scale — 1–2 px tighter than body copy).
 pub(crate) fn input_font_size(t: &Theme) -> f32 {

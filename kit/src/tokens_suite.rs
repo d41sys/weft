@@ -11,7 +11,7 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, held_surface, hover, pressable, quick, tone_color, tone_ink, tone_tint,
+    Action, Handler, held_surface, hover, pressable, quick, scaled, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------
@@ -214,7 +214,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                     .child(el().size(8.0, 8.0).radius(4.0).fill(dot_col))
                     .child(
                         text(p.name.clone())
-                            .font_size(11.5)
+                            .font_size(scaled(t, 11.5))
                             .weight(if active {
                                 t.text.weight.semibold
                             } else {
@@ -262,14 +262,14 @@ impl<S: 'static> DesignSystemGallery<S> {
                         .gap(1.0)
                         .child(
                             text(label)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
                         .child(
                             text(hex)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted),
                         ),
                 )
@@ -291,7 +291,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                 .animate(quick(t))
                 .child(
                     text(format!("Apply {} tokens", active_sys.name))
-                        .font_size(12.0)
+                        .font_size(scaled(t, 12.0))
                         .weight(t.text.weight.semibold)
                         .color(btn_ink),
                 ),
@@ -321,7 +321,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                     )
                     .child(
                         text(active_sys.domain.clone())
-                            .font_size(11.5)
+                            .font_size(scaled(t, 11.5))
                             .color(c.text_muted),
                     ),
             )
@@ -337,7 +337,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                     .child(
                         text(active_sys.radius_label.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_strong),
                     ),
             )
@@ -378,13 +378,13 @@ impl<S: 'static> DesignSystemGallery<S> {
                                     .gap(1.0)
                                     .child(
                                         text("Type voice")
-                                            .font_size(11.0)
+                                            .font_size(scaled(t, 11.0))
                                             .weight(t.text.weight.medium)
                                             .color(c.text_strong),
                                     )
                                     .child(
                                         text(active_sys.type_voice.clone())
-                                            .font_size(11.0)
+                                            .font_size(scaled(t, 11.0))
                                             .color(c.text_muted),
                                     ),
                             ),
@@ -534,7 +534,7 @@ impl<S: 'static> TokenParityTable<S> {
                     .border(1.0, if active { c.accent } else { c.line })
                     .child(
                         text(lbl)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(if active {
                                 t.text.weight.semibold
                             } else {
@@ -557,14 +557,14 @@ impl<S: 'static> TokenParityTable<S> {
             .align(Align::Center)
             .child(
                 text("Variable")
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .grow(1.0),
             )
             .child(
                 text("Light")
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .w(74.0)
@@ -572,7 +572,7 @@ impl<S: 'static> TokenParityTable<S> {
             )
             .child(
                 text("Dark")
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .w(74.0)
@@ -580,7 +580,7 @@ impl<S: 'static> TokenParityTable<S> {
             )
             .child(
                 text("Parity")
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .w(72.0)
@@ -619,7 +619,7 @@ impl<S: 'static> TokenParityTable<S> {
                     .fill(tone_tint(t, status_tone))
                     .child(
                         text(if v.synced { "Synced" } else { "Override" })
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.medium)
                             .color(tone_color(t, status_tone)),
                     ),
@@ -638,14 +638,14 @@ impl<S: 'static> TokenParityTable<S> {
                     .child(
                         text(v.path.clone())
                             .family(Family::Mono)
-                            .font_size(11.5)
+                            .font_size(scaled(t, 11.5))
                             .color(c.text_strong)
                             .grow(1.0),
                     )
                     .child(
                         text(v.light_val.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_body)
                             .w(74.0)
                             .shrink(0.0),
@@ -653,7 +653,7 @@ impl<S: 'static> TokenParityTable<S> {
                     .child(
                         text(v.dark_val.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_body)
                             .w(74.0)
                             .shrink(0.0),
@@ -680,16 +680,18 @@ impl<S: 'static> TokenParityTable<S> {
                     .child(bar)
                     .child(
                         text(format!("{synced_n} synced"))
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(tone_ink(t, Tone::Success)),
                     )
-                    .child(text(format!("{drift_n} override")).font_size(11.0).color(
-                        if drift_n > 0 {
-                            tone_ink(t, Tone::Warning)
-                        } else {
-                            c.text_muted
-                        },
-                    )),
+                    .child(
+                        text(format!("{drift_n} override"))
+                            .font_size(scaled(t, 11.0))
+                            .color(if drift_n > 0 {
+                                tone_ink(t, Tone::Warning)
+                            } else {
+                                c.text_muted
+                            }),
+                    ),
             )
             .child(
                 col()
@@ -865,7 +867,7 @@ impl<S: 'static> TransactionLedger<S> {
                     .border(1.0, if active { c.accent } else { c.line })
                     .child(
                         text(lbl)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(if active {
                                 t.text.weight.semibold
                             } else {
@@ -918,16 +920,20 @@ impl<S: 'static> TransactionLedger<S> {
                             .gap(1.0)
                             .child(
                                 text(e.merchant.clone())
-                                    .font_size(12.0)
+                                    .font_size(scaled(t, 12.0))
                                     .weight(t.text.weight.medium)
                                     .color(c.text_strong),
                             )
-                            .child(text(e.category.clone()).font_size(11.0).color(c.text_muted)),
+                            .child(
+                                text(e.category.clone())
+                                    .font_size(scaled(t, 11.0))
+                                    .color(c.text_muted),
+                            ),
                     )
                     .child(
                         text(e.date.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_muted)
                             .w(52.0)
                             .shrink(0.0),
@@ -942,7 +948,7 @@ impl<S: 'static> TransactionLedger<S> {
                             .shrink(0.0)
                             .child(
                                 text(e.status.label())
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.medium)
                                     .color(tone_color(t, e.status.tone())),
                             ),
@@ -950,7 +956,7 @@ impl<S: 'static> TransactionLedger<S> {
                     .child(
                         text(amt_str)
                             .family(Family::Mono)
-                            .font_size(12.0)
+                            .font_size(scaled(t, 12.0))
                             .weight(t.text.weight.semibold)
                             .color(if e.amount_usd >= 0.0 {
                                 c.success
@@ -993,13 +999,13 @@ impl<S: 'static> TransactionLedger<S> {
                     .child(tabs)
                     .child(
                         text(format!("{} entries", visible.len()))
-                            .font_size(11.5)
+                            .font_size(scaled(t, 11.5))
                             .color(c.text_muted),
                     )
                     .child(
                         text(net_str)
                             .family(Family::Mono)
-                            .font_size(12.5)
+                            .font_size(scaled(t, 12.5))
                             .weight(t.text.weight.semibold)
                             .color(if net >= 0.0 {
                                 tone_ink(t, Tone::Success)
@@ -1133,7 +1139,7 @@ impl<S: 'static> McpCatalogCard<S> {
                     .child(
                         text(tool.name.clone())
                             .family(Family::Mono)
-                            .font_size(11.5)
+                            .font_size(scaled(t, 11.5))
                             .weight(if active {
                                 t.text.weight.semibold
                             } else {
@@ -1174,7 +1180,7 @@ impl<S: 'static> McpCatalogCard<S> {
                     } else {
                         "Run QA check"
                     })
-                    .font_size(11.5)
+                    .font_size(scaled(t, 11.5))
                     .weight(t.text.weight.semibold)
                     .color(c.on_accent),
                 ),
@@ -1208,7 +1214,7 @@ impl<S: 'static> McpCatalogCard<S> {
             )
             .child(
                 text(active_tool.summary.clone())
-                    .font_size(12.0)
+                    .font_size(scaled(t, 12.0))
                     .color(c.text_body),
             )
             .child(
@@ -1221,7 +1227,7 @@ impl<S: 'static> McpCatalogCard<S> {
                     .child(
                         text(active_tool.invocation.clone())
                             .family(Family::Mono)
-                            .font_size(11.5)
+                            .font_size(scaled(t, 11.5))
                             .color(c.text_strong),
                     ),
             )
@@ -1250,7 +1256,7 @@ impl<S: 'static> McpCatalogCard<S> {
                         } else {
                             "Ready to verify token contract and contrast thresholds.".to_string()
                         })
-                        .font_size(11.5)
+                        .font_size(scaled(t, 11.5))
                         .color(if self.verified {
                             c.success
                         } else {

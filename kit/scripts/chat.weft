@@ -8,6 +8,8 @@ size 1100 1000
 press nav-chat
 settle
 a11y on
+expect-a11y chat-list role = feed
+expect-a11y chat-list name = Conversation
 expect page-chat w > 500
 expect-missing chat-findbar
 snapshot chat-light

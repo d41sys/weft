@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{Handler, pressable, quick, tone_color, tone_tint};
+use crate::look::{Handler, pressable, quick, scaled, tone_color, tone_tint};
 
 /// One node box inside a [`NodeGraph`].
 #[derive(Clone, Debug, PartialEq)]
@@ -255,7 +255,7 @@ impl<S: 'static> NodeGraph<S> {
 
             let header = row()
                 .w_full()
-                .h(HEADER_H)
+                .min_h(HEADER_H)
                 .pad_xy(10.0, 0.0)
                 .gap(6.0)
                 .align(Align::Center)
@@ -263,7 +263,7 @@ impl<S: 'static> NodeGraph<S> {
                 .child(el().size(6.0, 6.0).radius(3.0).fill(head_col).shrink(0.0))
                 .child(
                     text(node.title.clone())
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
                         .wrap(false),
@@ -276,25 +276,29 @@ impl<S: 'static> NodeGraph<S> {
                 body = body.child(
                     row()
                         .w_full()
-                        .h(18.0)
+                        .min_h(18.0)
                         .align(Align::Center)
                         .child(
                             text(in_lbl)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted)
                                 .grow(1.0),
                         )
                         .child(
                             text(out_lbl)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_body),
                         ),
                 );
             }
             if let Some(sub) = &node.subtitle {
-                body = body.child(text(sub.clone()).font_size(11.0).color(c.text_muted));
+                body = body.child(
+                    text(sub.clone())
+                        .font_size(scaled(t, 11.0))
+                        .color(c.text_muted),
+                );
             }
 
             let mut card = col()

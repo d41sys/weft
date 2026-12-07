@@ -8,7 +8,7 @@ use weft::{
     col, el, icon, path, row, text,
 };
 
-use crate::look::{Action, held_surface, hover_surface, pressable, quick};
+use crate::look::{Action, held_surface, hover_surface, pressable, quick, scaled};
 
 /// Persistent multi-stroke vector ink state for [`SignaturePad`].
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -145,7 +145,12 @@ impl<S: 'static> SignaturePad<S> {
             }
         }
 
-        let baseline_y = h - 30.0;
+        let scale = t.text.sm.size / 13.0;
+        let baseline_y = if scale > 1.0 {
+            h - (30.0 * scale).min(h * 0.45)
+        } else {
+            h - 30.0
+        };
         let mut canvas = el()
             .key(format!("{key_str}:canvas"))
             .size(w, h)
@@ -165,7 +170,7 @@ impl<S: 'static> SignaturePad<S> {
             )
             .child(
                 text("Sign above line")
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .color(c.text_muted)
                     .absolute()
                     .left(16.0)
@@ -207,7 +212,7 @@ impl<S: 'static> SignaturePad<S> {
             .role(Role::Button)
             .pressed_scale(crate::look::PRESS_SCALE)
             .label("Undo stroke")
-            .h(26.0)
+            .min_h(26.0)
             .pad_xy(8.0, 0.0)
             .gap(5.0)
             .align(Align::Center)
@@ -224,7 +229,7 @@ impl<S: 'static> SignaturePad<S> {
             .role(Role::Button)
             .pressed_scale(crate::look::PRESS_SCALE)
             .label("Clear signature")
-            .h(26.0)
+            .min_h(26.0)
             .pad_xy(8.0, 0.0)
             .gap(5.0)
             .align(Align::Center)

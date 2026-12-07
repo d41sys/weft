@@ -12,7 +12,7 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, expand_spring, gentle, held, hover, hover_selected, hover_surface, pressable,
-    quick, selected_fill, tone_color, tone_ink, tone_tint,
+    quick, scaled, selected_fill, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------
@@ -131,7 +131,7 @@ impl<S: 'static> DynamicIsland<S> {
             .child(el().size(8.0, 8.0).radius(4.0).fill(dot_col).shrink(0.0))
             .child(
                 text(self.title)
-                    .font_size(12.0)
+                    .font_size(scaled(t, 12.0))
                     .weight(t.text.weight.semibold)
                     .color(fg)
                     .grow(1.0),
@@ -139,7 +139,7 @@ impl<S: 'static> DynamicIsland<S> {
             .child(
                 text(self.metric)
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.semibold)
                     .color(dot_col),
             );
@@ -221,7 +221,7 @@ impl<S: 'static> DynamicIsland<S> {
                 .animate(quick(t))
                 .child(
                     text("Inspect")
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.semibold)
                         .color(Color::rgba8(12, 12, 14, 255)),
                 );
@@ -235,7 +235,7 @@ impl<S: 'static> DynamicIsland<S> {
                     .gap(8.0)
                     .child(
                         text(self.subtitle)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(fg_muted)
                             .grow(1.0),
                     )
@@ -270,7 +270,7 @@ impl<S: 'static> DynamicIsland<S> {
                 .animate(quick(t))
                 .child(
                     text(lbl)
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -496,7 +496,7 @@ impl AnimatedBeam {
                 )
                 .child(
                     text(self.hub_label)
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.bold)
                         .color(tone_ink(t, Tone::Accent)),
                 ),
@@ -670,7 +670,7 @@ impl<S: 'static> AgentFleet<S> {
                                 .fill(tone_tint(t, tone))
                                 .child(
                                     text(ag.status.label())
-                                        .font_size(11.0)
+                                        .font_size(scaled(t, 11.0))
                                         .weight(t.text.weight.semibold)
                                         .color(tone_ink(t, tone)),
                                 ),
@@ -681,7 +681,7 @@ impl<S: 'static> AgentFleet<S> {
                                 .shrink(0.0)
                                 .text_align(TextAlign::End)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted),
                         ),
                 )
@@ -690,7 +690,12 @@ impl<S: 'static> AgentFleet<S> {
                         .w_full()
                         .align(Align::Center)
                         .gap(10.0)
-                        .child(text(ag.task).font_size(11.0).color(c.text_muted).grow(1.0))
+                        .child(
+                            text(ag.task)
+                                .font_size(scaled(t, 11.0))
+                                .color(c.text_muted)
+                                .grow(1.0),
+                        )
                         .child(
                             row()
                                 .w(72.0)
@@ -743,7 +748,7 @@ impl<S: 'static> AgentFleet<S> {
                     .child(
                         text(format!("{running} running"))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_muted),
                     ),
             )
@@ -825,7 +830,7 @@ impl CostWaterfall {
                         text(st.label.clone())
                             .w(74.0)
                             .shrink(0.0)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_body),
                     )
                     .child(
@@ -845,7 +850,7 @@ impl CostWaterfall {
                             .shrink(0.0)
                             .text_align(TextAlign::End)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_strong),
                     )
                     .child(
@@ -854,7 +859,7 @@ impl CostWaterfall {
                             .shrink(0.0)
                             .text_align(TextAlign::End)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_muted),
                     ),
             );
@@ -884,7 +889,7 @@ impl CostWaterfall {
                     .child(
                         text(format!("Total ${total:.4}"))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.semibold)
                             .color(c.accent),
                     ),
@@ -962,7 +967,7 @@ impl GuardrailFunnel {
                     .child(
                         text(format!("0{}", i + 1))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(c.text_muted),
                     )
                     .child(
@@ -984,7 +989,7 @@ impl GuardrailFunnel {
                             .shrink(0.0)
                             .text_align(TextAlign::End)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .color(tone_ink(t, Tone::Success)),
                     )
                     .child(
@@ -1006,7 +1011,7 @@ impl GuardrailFunnel {
                                     format!("{} blocked", g.blocked)
                                 })
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .weight(t.text.weight.semibold)
                                 .color(if g.blocked == 0 {
                                     tone_ink(t, Tone::Success)
@@ -1132,7 +1137,7 @@ impl<S: 'static> BorderBeamCard<S> {
                             )
                             .child(
                                 text(self.eyebrow)
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, self.tone))
                                     .grow(1.0),
@@ -1140,7 +1145,7 @@ impl<S: 'static> BorderBeamCard<S> {
                             .child(
                                 text(self.metric)
                                     .family(Family::Mono)
-                                    .font_size(13.0)
+                                    .font_size(scaled(t, 13.0))
                                     .weight(t.text.weight.bold)
                                     .color(c.text_strong),
                             ),
@@ -1151,7 +1156,11 @@ impl<S: 'static> BorderBeamCard<S> {
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(text(self.body).font_size(11.0).color(c.text_muted)),
+                    .child(
+                        text(self.body)
+                            .font_size(scaled(t, 11.0))
+                            .color(c.text_muted),
+                    ),
             );
         if let Some(cb) = self.on_press {
             card = card.on_press_with(move |s, a| cb(s, a));

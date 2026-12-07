@@ -12,8 +12,8 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon,
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
 use crate::look::{
-    Action, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, slip_spring,
-    tone_color, tone_tint,
+    Action, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, scaled,
+    slip_spring, tone_color, tone_tint,
 };
 
 /// Status of an individual step inside a [`ReasoningCard`] Chain-of-Thought timeline.
@@ -179,7 +179,7 @@ impl<S: 'static> ReasoningCard<S> {
                     .center()
                     .child(
                         text("Thinking")
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.semibold)
                             .color(c.accent),
                     ),
@@ -259,7 +259,7 @@ impl<S: 'static> ReasoningCard<S> {
                                 .shrink(0.0)
                                 .text_align(weft::TextAlign::End)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted),
                         );
                     }
@@ -426,7 +426,7 @@ impl<S: 'static> ToolCallCard<S> {
             header = header.child(
                 text(lat)
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .color(c.text_muted),
             );
         }
@@ -441,7 +441,7 @@ impl<S: 'static> ToolCallCard<S> {
                 .child(el().size(5.0, 5.0).radius(2.5).fill(badge_ink))
                 .child(
                     text(self.status.label())
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.semibold)
                         .color(badge_ink),
                 ),
@@ -469,7 +469,7 @@ impl<S: 'static> ToolCallCard<S> {
                         .child(
                             text("Args")
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_muted)
                                 .w(36.0)
@@ -478,7 +478,7 @@ impl<S: 'static> ToolCallCard<S> {
                         .child(
                             text(args)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_muted)
                                 .grow(1.0),
                         ),
@@ -493,7 +493,7 @@ impl<S: 'static> ToolCallCard<S> {
                         .child(
                             text("Out")
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_muted)
                                 .w(36.0)
@@ -502,7 +502,7 @@ impl<S: 'static> ToolCallCard<S> {
                         .child(
                             text(res)
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(scaled(t, 11.0))
                                 .color(c.text_body)
                                 .grow(1.0),
                         ),
@@ -619,7 +619,7 @@ impl<S: 'static> SourceCitation<S> {
             .child(
                 text(self.index.to_string())
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(scaled(t, 11.0))
                     .weight(t.text.weight.bold)
                     .color(if is_active { c.on_accent } else { c.accent }),
             )
