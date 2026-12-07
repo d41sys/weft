@@ -78,7 +78,8 @@
 //! file panels and the answer comes to `Runtime::on_file_choice`; `El::on_drop` hears files
 //! dragged onto the window (a script or test sends them with `Runtime::drop_files`);
 //! `Act::open_url` opens a link in the person's default handler; `Shortcuts` is a table of chords
-//! and actions, set with `Runtime::set_shortcuts`, whose chords a menu shows.
+//! and actions, set for the window with `Runtime::set_shortcuts` (whose chords a menu shows) or
+//! attached to a focused subtree with `El::shortcuts`.
 //!
 //! A scroll view says where it is: `El::on_scroll` and `Cx::scroll` give a [`ScrollState`] (offset,
 //! content, viewport, at the end), and `Act::scroll_to_row` takes an [`Align`]. `Act::set_caret`
