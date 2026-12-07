@@ -136,6 +136,7 @@ impl<S: 'static> Chip<S> {
                 pill = pressable(
                     t,
                     pill.role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(format!("Remove {}", self.label))
                         .hover_fill(hover_surface(t, fill))
                         .pressed_fill(held(t))
@@ -161,7 +162,7 @@ impl<S: 'static> Chip<S> {
                         .fill(Color::TRANSPARENT)
                         .hover_fill(hover(t))
                         .pressed_fill(held(t))
-                        .pressed_scale(0.88)
+                        .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                         .animate(snappy(t))
                         .child(icon(Builtin::Close).size(10.0).color(ink).el())
                         .on_press_with(move |s, a| remove(s, a)),

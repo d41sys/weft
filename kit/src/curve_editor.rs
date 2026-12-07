@@ -295,6 +295,7 @@ impl<S: 'static> CurveEditor<S> {
             let mut chip = row()
                 .key(format!("{key_str}:pre:{i}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(name)
                 .h(24.0)
                 .pad_xy(8.0, 0.0)

@@ -11,9 +11,8 @@ use weft::{
 use crate::agent_ui::SourceCitation;
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, collapse_exit, control_border, held, held_surface, hover, hover_selected,
-    hover_surface, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink,
-    tone_tint,
+    Action, Handler, control_border, held, held_surface, hover, hover_selected, hover_surface,
+    pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::tag_input::Chip;
 use crate::telemetry::{CategoryBar, CategorySlice};
@@ -191,6 +190,7 @@ impl<S: 'static> ContextMeter<S> {
                 row()
                     .key(format!("{k}-compact"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label("Compact context")
                     .align(Align::Center)
                     .gap(5.0)
@@ -391,6 +391,7 @@ impl<S: 'static> CheckpointBar<S> {
             let mut pill = row()
                 .key(format!("{k}-cp-{}", cp.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Checkpoint {} {}", cp.rev, cp.summary))
                 .align(Align::Center)
                 .gap(6.0)
@@ -507,6 +508,7 @@ impl<S: 'static> CheckpointBar<S> {
                     row()
                         .key(format!("{k}-restore"))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(format!("Restore {}", cp.rev))
                         .align(Align::Center)
                         .gap(6.0)
@@ -695,6 +697,7 @@ impl<S: 'static> AutonomyDial<S> {
             let mut seg = row()
                 .key(format!("{k}-lvl-{idx}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(lvl.label())
                 .grow(1.0)
                 .min_w(0.0)
@@ -1006,6 +1009,7 @@ impl<S: 'static> AgentHandoffCard<S> {
             let mut b = row()
                 .key(format!("{k}-{suffix}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(label)
                 .align(Align::Center)
                 .pad_xy(12.0, 7.0)
@@ -1309,6 +1313,7 @@ impl<S: 'static> TestResultsPanel<S> {
                 row()
                     .key(format!("{k}-rerun"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label("Rerun suite")
                     .align(Align::Center)
                     .gap(5.0)
@@ -1357,6 +1362,7 @@ impl<S: 'static> TestResultsPanel<S> {
             let mut chip = row()
                 .key(format!("{k}-flt-{slug}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(lbl.clone())
                 .pad_xy(10.0, 4.0)
                 .radius(t.radii.pill)
@@ -1433,16 +1439,11 @@ impl<S: 'static> TestResultsPanel<S> {
                 );
 
             if has_detail {
-                head = head.child(
-                    icon(if expanded {
-                        Builtin::ChevronUp
-                    } else {
-                        Builtin::ChevronDown
-                    })
-                    .size(12.0)
-                    .color(c.text_muted)
-                    .el(),
-                );
+                head = head.child(crate::look::disclosure_chevron(
+                    expanded,
+                    12.0,
+                    c.text_muted,
+                ));
             }
 
             if let Some(on_tog) = self.on_toggle.clone() {
@@ -1450,25 +1451,22 @@ impl<S: 'static> TestResultsPanel<S> {
                 head = pressable(
                     t,
                     head.role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
+                        .expanded(expanded)
                         .label(format!("Inspect test {}", tc.name))
                         .on_press_with(move |s, a| on_tog(s, a, id_c.clone())),
                     false,
                 );
             }
 
-            let mut item = col().w_full().gap(4.0).child(head);
+            let mut trace_box = col()
+                .w_full()
+                .pad_xy(12.0, 10.0)
+                .gap(6.0)
+                .radius(t.radii.medium)
+                .fill(tone_tint(t, Tone::Danger))
+                .border(1.0, tone_color(t, Tone::Danger).with_alpha(0.35));
             if expanded && has_detail {
-                let mut trace_box = col()
-                    .key(format!("{k}-trace-{}", tc.id))
-                    .w_full()
-                    .pad_xy(12.0, 10.0)
-                    .gap(6.0)
-                    .radius(t.radii.medium)
-                    .fill(tone_tint(t, Tone::Danger))
-                    .border(1.0, tone_color(t, Tone::Danger).with_alpha(0.35))
-                    .enter(reveal_slip(4.0))
-                    .exit(collapse_exit(t));
-
                 if let Some(msg) = &tc.message {
                     trace_box = trace_box.child(
                         text(msg.clone())
@@ -1500,7 +1498,15 @@ impl<S: 'static> TestResultsPanel<S> {
                             ),
                     );
                 }
-                item = item.child(trace_box);
+            }
+            let mut item = col().w_full().gap(4.0).child(head);
+            if has_detail {
+                item = item.child(crate::look::disclosure_body(
+                    format!("{k}-trace-{}", tc.id),
+                    expanded,
+                    t,
+                    trace_box,
+                ));
             }
             rows = rows.child(item);
         }
@@ -1641,6 +1647,7 @@ impl<S: 'static> InlineCitationCard<S> {
                 let mut b = row()
                     .key(format!("{k}-{slug}"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(lbl)
                     .size(26.0, 26.0)
                     .center()
@@ -1688,6 +1695,7 @@ impl<S: 'static> InlineCitationCard<S> {
                     row()
                         .key(format!("{k}-open"))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label("Open source")
                         .align(Align::Center)
                         .gap(5.0)

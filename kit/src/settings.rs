@@ -282,7 +282,7 @@ impl<S: 'static> SwatchPicker<S> {
                     },
                 )
                 .hover_border(if active { c.text_strong } else { c.line_strong })
-                .pressed_scale(0.92)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(quick(t))
                 .child(
                     el().size(self.size, self.size)

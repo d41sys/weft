@@ -447,6 +447,7 @@ impl<S: 'static> Treemap<S> {
             let mut btn = el()
                 .key(format!("{k}:tile-{}", tile.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("{}, {}, {}", tile.label, val_str, delta_str))
                 .selected(is_sel)
                 .absolute()
@@ -874,6 +875,7 @@ impl<S: 'static> LineBarChart<S> {
                 let mut hit = el()
                     .key(format!("{k}:col{i}"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(format!(
                         "{}: {}{}, {}{}",
                         pt.label,
@@ -1272,6 +1274,7 @@ impl<S: 'static> DivergingBars<S> {
             let mut r = row()
                 .key(format!("{k}:row-{}", item.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(a11y_lbl)
                 .selected(is_sel)
                 .w_full()

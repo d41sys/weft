@@ -187,7 +187,7 @@ impl<S: 'static> Waveform<S> {
                 .fill(c.accent)
                 .hover_fill(c.accent_hover)
                 .pressed_fill(crate::look::held_surface(t, c.accent))
-                .pressed_scale(0.94)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(quick(t))
                 .center()
                 .child(

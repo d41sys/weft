@@ -166,6 +166,7 @@ impl<S: 'static> ZoomPan<S> {
                     t,
                     el().key(format!("{}:{suffix}", self.key))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(lbl.to_string())
                         .h(24.0)
                         .min_w(24.0)

@@ -188,6 +188,7 @@ impl<S: 'static> CodeTabs<S> {
                 row()
                     .key(format!("{k}-copy"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(if self.copied {
                         "Copied"
                     } else {
@@ -364,6 +365,7 @@ impl<S: 'static> ExpandableToolbar<S> {
                 let mut chip = row()
                     .key(format!("{k}-act-{ai}"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(act_lbl.clone())
                     .pad_xy(10.0, 5.0)
                     .radius(t.radii.medium)
@@ -403,6 +405,7 @@ impl<S: 'static> ExpandableToolbar<S> {
                     row()
                         .key(format!("{k}-close"))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label("Collapse toolbar panel")
                         .size(24.0, 24.0)
                         .center()
@@ -448,6 +451,7 @@ impl<S: 'static> ExpandableToolbar<S> {
             let mut pill = row()
                 .key(format!("{k}-tool-{i}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(sec.label.clone())
                 .align(Align::Center)
                 .gap(6.0)
@@ -591,6 +595,7 @@ impl<S: 'static> PopoverForm<S> {
                 let mut trig = row()
                     .key(format!("{k}-trigger"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(self.trigger_label.clone())
                     .align(Align::Center)
                     .gap(7.0)
@@ -621,6 +626,7 @@ impl<S: 'static> PopoverForm<S> {
                     let mut chip = row()
                         .key(format!("{k}-mood-{i}"))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(m.label())
                         .pad_xy(10.0, 5.0)
                         .radius(t.radii.pill)
@@ -648,6 +654,7 @@ impl<S: 'static> PopoverForm<S> {
                 let mut cancel_btn = row()
                     .key(format!("{k}-cancel"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label("Cancel")
                     .pad_xy(11.0, 6.0)
                     .radius(t.radii.medium)
@@ -665,6 +672,7 @@ impl<S: 'static> PopoverForm<S> {
                 let mut submit_btn = row()
                     .key(format!("{k}-submit"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label("Send feedback")
                     .align(Align::Center)
                     .gap(6.0)
@@ -689,7 +697,8 @@ impl<S: 'static> PopoverForm<S> {
                     .key(format!("{k}-open"))
                     .w_full()
                     .gap(10.0)
-                    .enter(reveal_slip(6.0))
+                    .enter(reveal_slip(-4.0))
+                    .exit(collapse_exit(t))
                     .child(
                         text("Share quick feedback")
                             .font_size(13.0)
@@ -721,6 +730,7 @@ impl<S: 'static> PopoverForm<S> {
                 let mut reset_btn = row()
                     .key(format!("{k}-reset"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label("Send another")
                     .pad_xy(10.0, 5.0)
                     .radius(t.radii.medium)
@@ -748,7 +758,8 @@ impl<S: 'static> PopoverForm<S> {
                     .radius(t.radii.medium)
                     .fill(tone_tint(t, Tone::Success))
                     .border(1.0, tone_color(t, Tone::Success).with_alpha(0.35))
-                    .enter(reveal_slip(4.0))
+                    .enter(reveal_slip(-4.0))
+                    .exit(collapse_exit(t))
                     .child(
                         icon(Builtin::CircleCheck)
                             .size(16.0)
@@ -783,7 +794,14 @@ impl<S: 'static> PopoverForm<S> {
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large)
-            .child(body)
+            .child(
+                col()
+                    .key(format!("{k}-body-wrap"))
+                    .w_full()
+                    .clip()
+                    .ease_height(crate::look::expand_spring())
+                    .child(body),
+            )
     }
 }
 
@@ -951,6 +969,7 @@ impl<S: 'static> CardStack<S> {
                         layer
                             .key(format!("{k}-front"))
                             .role(Role::Button)
+                            .pressed_scale(crate::look::PRESS_SCALE)
                             .label(format!("Cycle card {}", card.title))
                             .on_press_with(move |s, a| on_ch(s, a, next_idx)),
                         false,
@@ -966,6 +985,7 @@ impl<S: 'static> CardStack<S> {
             let mut b = row()
                 .key(format!("{k}-{slug}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(lbl)
                 .size(28.0, 28.0)
                 .center()
@@ -989,6 +1009,7 @@ impl<S: 'static> CardStack<S> {
             let mut dot = el()
                 .key(format!("{k}-dot-{i}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Card {}", i + 1))
                 .w(if is_active { 18.0 } else { 7.0 })
                 .h(7.0)
@@ -1213,6 +1234,7 @@ impl<S: 'static> OrbitDiagram<S> {
             let mut tile = row()
                 .key(format!("{k}-node-{i}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(node.name.clone())
                 .absolute()
                 .left(pt.x - 17.0)
@@ -1409,6 +1431,7 @@ impl<S: 'static> MultiViewSheet<S> {
             let mut back_btn = row()
                 .key(format!("{k}-back"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Back")
                 .align(Align::Center)
                 .gap(4.0)
@@ -1471,6 +1494,7 @@ impl<S: 'static> MultiViewSheet<S> {
             let mut row_el = row()
                 .key(format!("{k}-item-{}", act.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(act.label.clone())
                 .w_full()
                 .align(Align::Center)

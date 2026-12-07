@@ -6,7 +6,7 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, icon_button, popover_enter, popover_exit};
+use crate::look::{Action, icon_button, overlay_surface};
 
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
@@ -141,33 +141,24 @@ impl<S: 'static> Popover<S> {
             ));
         }
         let body = col().gap(t.spacing.s3).child(head).children(self.children);
-        let mut card = overlay()
-            .key(self.key)
-            .role(Role::Dialog)
-            .label(self.title)
-            .anchor(self.anchor)
-            .placement(
-                Placement::default()
-                    .side(self.side)
-                    .cross(self.cross)
-                    .gap(4.0),
-            )
-            .press_through(true)
-            .w(self.width)
-            .pad(t.spacing.s4)
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
-            .radius(t.radii.medium)
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
-            .child(body);
+        let mut card = overlay_surface(
+            t,
+            overlay()
+                .key(self.key)
+                .role(Role::Dialog)
+                .label(self.title)
+                .anchor(self.anchor)
+                .placement(
+                    Placement::default()
+                        .side(self.side)
+                        .cross(self.cross)
+                        .gap(4.0),
+                )
+                .press_through(true)
+                .w(self.width)
+                .pad(t.spacing.s4)
+                .child(body),
+        );
         if let Some(d) = described {
             card = card.describe(d);
         }

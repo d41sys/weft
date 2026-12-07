@@ -96,6 +96,7 @@ impl<S: 'static> ImageZoom<S> {
             let btn = row()
                 .key(format!("{}:close", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Close preview")
                 .size(26.0, 26.0)
                 .radius(t.radii.small)

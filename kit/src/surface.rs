@@ -6,7 +6,8 @@ use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Role, col, el, icon, row,
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, held_surface, hover_surface, icon_button, pressable, text_button, tone_color, tone_ink,
+    Action, PRESS_SCALE_CARD, card_surface, held_surface, hover_surface, icon_button,
+    panel_surface, pressable, text_button, tone_color, tone_ink,
 };
 
 /// A card: a raised surface with an edge and room inside. Given a press it is a button as a
@@ -76,13 +77,13 @@ impl<S: 'static> Card<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let mut card = col()
-            .gap(t.spacing.s3)
-            .pad(self.pad)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .children(self.children);
+        let mut card = card_surface(
+            t,
+            col()
+                .gap(t.spacing.s3)
+                .pad(self.pad)
+                .children(self.children),
+        );
         if let Some(k) = self.key {
             card = card.key(k);
         }
@@ -94,7 +95,7 @@ impl<S: 'static> Card<S> {
                     .hover_fill(hover_surface(t, c.raised))
                     .hover_border(c.line_strong)
                     .pressed_fill(held_surface(t, c.raised))
-                    .pressed_scale(0.99)
+                    .pressed_scale(PRESS_SCALE_CARD)
                     .animate(crate::look::quick(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,
@@ -272,17 +273,17 @@ impl<S: 'static> Banner<S> {
                 body = body.child(child);
             }
 
-            return row()
-                .key(key)
-                .role(role)
-                .w_full()
-                .pad(t.spacing.s3)
-                .gap(t.spacing.s3)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-                .child(el().w(2.0).shrink(0.0).radius(t.radii.pill).fill(accent))
-                .child(body);
+            return panel_surface(
+                t,
+                row()
+                    .key(key)
+                    .role(role)
+                    .w_full()
+                    .pad(t.spacing.s3)
+                    .gap(t.spacing.s3)
+                    .child(el().w(2.0).shrink(0.0).radius(t.radii.pill).fill(accent))
+                    .child(body),
+            );
         }
 
         let mark = tone_mark(self.tone, ink, c.on_accent);

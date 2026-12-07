@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Nav, Role, el, icon, row, text};
 
-use crate::look::{Handler, held, hover, pressable, quick, selected_fill};
+use crate::look::{Handler, PRESS_SCALE, held, hover, pressable, quick, selected_fill};
 
 /// Visual style of a [`Toggle`] or [`ToggleGroup`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -161,7 +161,7 @@ impl<S: 'static> Toggle<S> {
                 hover(t)
             })
             .pressed_fill(held(t))
-            .pressed_scale(0.97)
+            .pressed_scale(PRESS_SCALE)
             .animate(quick(t));
 
         if self.variant == ToggleVariant::Outline {
@@ -324,6 +324,7 @@ impl<S: 'static> ToggleGroup<S> {
             let mut btn = row()
                 .key(format!("{}:{}", self.key, item.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(item.label.clone())
                 .checked(on)
                 .h(h)
@@ -421,6 +422,7 @@ impl<S: 'static> ButtonGroup<S> {
         let mut btn = row()
             .key(key)
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(label.clone())
             .h(34.0)
             .pad_xy(t.spacing.s3, 0.0)

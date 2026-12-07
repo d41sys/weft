@@ -132,7 +132,7 @@ impl<S: 'static> Dock<S> {
                 .pressed_fill(held_surface(t, tile_bg))
                 .border(1.0, if item.active { c.line_strong } else { c.line })
                 .hover_border(c.line_strong)
-                .pressed_scale(0.90)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(slip_spring())
                 .child(
                     icon(glyph)

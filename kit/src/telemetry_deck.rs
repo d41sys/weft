@@ -219,6 +219,7 @@ impl<S: 'static> PetalChart<S> {
                 row()
                     .key(format!("{}-leg-{i}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(format!("Focus {}", p.label))
                     .w_full()
                     .align(Align::Center)
@@ -485,6 +486,7 @@ impl<S: 'static> RotationRuler<S> {
                 row()
                     .key(format!("{}-nudge-{idx}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(format!("Rotate {lbl}"))
                     .grow(1.0)
                     .h(26.0)
@@ -723,6 +725,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
             row()
                 .key(format!("{}-ping", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Ping endpoint")
                 .h(26.0)
                 .pad_xy(10.0, 0.0)
@@ -751,6 +754,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
             row()
                 .key(format!("{}-inc", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Simulate incident")
                 .h(26.0)
                 .pad_xy(10.0, 0.0)
@@ -1073,6 +1077,7 @@ impl<S: 'static> TokenUsageChart<S> {
                 row()
                     .key(format!("{}-mod-{mi}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(format!("Toggle {}", m.name))
                     .pad_xy(8.0, 4.0)
                     .gap(6.0)
@@ -1323,6 +1328,7 @@ impl<S: 'static> NotificationStack<S> {
             row()
                 .key(format!("{}-tog", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(if self.expanded {
                     "Collapse notifications"
                 } else {
@@ -1334,24 +1340,21 @@ impl<S: 'static> NotificationStack<S> {
                 .align(Align::Center)
                 .radius(t.radii.medium)
                 .fill(c.raised)
-                .hover_fill(hover(t))
+                .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
                 .border(1.0, c.line_strong)
+                .animate(crate::look::quick(t))
                 .child(
                     text(if self.expanded { "Collapse" } else { "Expand" })
                         .font_size(11.5)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 )
-                .child(
-                    icon(if self.expanded {
-                        Builtin::ChevronUp
-                    } else {
-                        Builtin::ChevronDown
-                    })
-                    .size(12.0)
-                    .color(c.text_muted)
-                    .el(),
-                ),
+                .child(crate::look::disclosure_chevron(
+                    self.expanded,
+                    12.0,
+                    c.text_muted,
+                )),
             false,
         );
         if let Some(cb) = self.on_toggle.clone() {
@@ -1363,6 +1366,7 @@ impl<S: 'static> NotificationStack<S> {
             row()
                 .key(format!("{}-push", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Push sample alert")
                 .h(26.0)
                 .pad_xy(10.0, 0.0)
@@ -1370,8 +1374,10 @@ impl<S: 'static> NotificationStack<S> {
                 .align(Align::Center)
                 .radius(t.radii.medium)
                 .fill(c.raised)
-                .hover_fill(hover(t))
+                .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
                 .border(1.0, c.line_strong)
+                .animate(crate::look::quick(t))
                 .child(icon(Builtin::Plus).size(12.0).color(c.text_strong).el())
                 .child(
                     text("Push")
@@ -1398,6 +1404,7 @@ impl<S: 'static> NotificationStack<S> {
                 row()
                     .key(format!("{}-x-{}", self.key, item.id))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(format!("Dismiss {}", item.title))
                     .size(22.0, 22.0)
                     .center()
@@ -1493,6 +1500,13 @@ impl<S: 'static> NotificationStack<S> {
             }
             deck
         };
+
+        let body = col()
+            .key(format!("{}-stack-wrap", self.key))
+            .w_full()
+            .clip()
+            .ease_height(expand_spring())
+            .child(body);
 
         col()
             .key(self.key)
@@ -1718,6 +1732,7 @@ impl<S: 'static> SectionPreview<S> {
                 row()
                     .key(format!("{}-vp-{vp:?}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(vp.label())
                     .h(24.0)
                     .pad_xy(8.0, 0.0)
@@ -1757,6 +1772,7 @@ impl<S: 'static> SectionPreview<S> {
                 row()
                     .key(format!("{}-{id_suffix}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(label)
                     .h(34.0)
                     .pad_xy(14.0, 0.0)
@@ -1958,6 +1974,7 @@ impl<S: 'static> SectionPreview<S> {
                         row()
                             .key(format!("{}-ch-{idx}", self.key))
                             .role(Role::Button)
+                            .pressed_scale(crate::look::PRESS_SCALE)
                             .label(format!("Chapter {title}"))
                             .w_full()
                             .pad_xy(10.0, 8.0)

@@ -3,7 +3,7 @@
 
 use weft::{Cross, Cx, El, Key, Placement, Role, Side, col, overlay};
 
-use crate::look::{popover_enter, popover_exit};
+use crate::look::overlay_surface;
 
 /// How long the card stays after the pointer left, in seconds, so the pointer can cross the gap.
 const LINGER: f32 = 0.25;
@@ -175,34 +175,25 @@ impl<S: 'static> HoverCard<S> {
             wrap = wrap.on_interval_with(TICK, move |s, a| get(s).tick(a.elapsed()));
         }
         if self.model.is_open() {
-            let card = overlay()
-                .key(format!("{key}:card"))
-                .role(Role::Group)
-                .label(self.label)
-                .anchor(key.as_str())
-                .placement(
-                    Placement::default()
-                        .side(self.side)
-                        .cross(Cross::Start)
-                        .gap(4.0),
-                )
-                .no_focus()
-                .pad(t.spacing.s4)
-                .fill(t.colors.raised)
-                .border(
-                    1.0,
-                    if t.scheme.is_dark() {
-                        t.colors.line_strong
-                    } else {
-                        t.colors.line
-                    },
-                )
-                .radius(t.radii.medium)
-                .enter(popover_enter(t))
-                .exit(popover_exit(t))
-                .on_hover_with(move |s, _, on| get(s).hover_card(on, delay))
-                .on_dismiss(move |s| get(s).close())
-                .child(self.card);
+            let card = overlay_surface(
+                t,
+                overlay()
+                    .key(format!("{key}:card"))
+                    .role(Role::Group)
+                    .label(self.label)
+                    .anchor(key.as_str())
+                    .placement(
+                        Placement::default()
+                            .side(self.side)
+                            .cross(Cross::Start)
+                            .gap(4.0),
+                    )
+                    .no_focus()
+                    .pad(t.spacing.s4)
+                    .on_hover_with(move |s, _, on| get(s).hover_card(on, delay))
+                    .on_dismiss(move |s| get(s).close())
+                    .child(self.card),
+            );
             wrap = wrap.child(card);
         }
         wrap

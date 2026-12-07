@@ -453,6 +453,7 @@ fn button<S: 'static>(
     let b = row()
         .key(key)
         .role(Role::Button)
+        .pressed_scale(crate::look::PRESS_SCALE)
         .label(label.to_string())
         .size(28.0, 28.0)
         .shrink(0.0)

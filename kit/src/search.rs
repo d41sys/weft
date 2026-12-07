@@ -9,7 +9,10 @@ use weft::{
 };
 
 use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{Action, Handler, held, hover, pressable, quick, selected_fill, snappy};
+use crate::look::{
+    Action, Handler, PRESS_SCALE_COMPACT, held, hover, hover_selected, pressable, quick,
+    selected_fill,
+};
 
 /// A fuzzy or substring match result with a relevance score (higher is better) and matched
 /// character indices in the haystack.
@@ -185,6 +188,12 @@ impl<S: 'static> SearchBar<S> {
         let focused = cx.focus_within(self.key.as_str());
         let input_key = format!("{}:input", self.key);
 
+        let has_trailing = !self.query.is_empty()
+            || self.case_sensitive.is_some()
+            || self.on_prev.is_some()
+            || self.on_next.is_some();
+        let pad_right = if has_trailing { 3.0 } else { 10.0 };
+
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Search)
@@ -192,8 +201,13 @@ impl<S: 'static> SearchBar<S> {
             .w_full()
             .h(36.0)
             .align(Align::Center)
-            .gap(6.0)
-            .pad_xy(10.0, 0.0)
+            .gap(4.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: pad_right,
+                bottom: 0.0,
+                left: 10.0,
+            })
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.medium)
@@ -284,16 +298,16 @@ impl<S: 'static> SearchBar<S> {
                 el().key(format!("{}:clear", self.key))
                     .role(Role::Button)
                     .label("Clear search")
-                    .size(20.0, 20.0)
+                    .size(28.0, 28.0)
                     .shrink(0.0)
                     .center()
-                    .radius(10.0)
+                    .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.90)
-                    .animate(snappy(t))
-                    .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
+                    .pressed_scale(PRESS_SCALE_COMPACT)
+                    .animate(quick(t))
+                    .child(icon(Builtin::Close).size(14.0).color(c.text_muted).el())
                     .on_press_with(move |s, a| {
                         if let Some(ref f) = on_clear {
                             f(s, a);
@@ -314,8 +328,8 @@ impl<S: 'static> SearchBar<S> {
                 .role(Role::Button)
                 .label("Match case")
                 .checked(cs)
-                .h(22.0)
-                .pad_xy(6.0, 0.0)
+                .h(28.0)
+                .pad_xy(7.0, 0.0)
                 .shrink(0.0)
                 .center()
                 .radius(t.radii.small)
@@ -324,9 +338,9 @@ impl<S: 'static> SearchBar<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if cs { selected_fill(t) } else { hover(t) })
+                .hover_fill(if cs { hover_selected(t) } else { hover(t) })
                 .pressed_fill(held(t))
-                .pressed_scale(0.94)
+                .pressed_scale(PRESS_SCALE_COMPACT)
                 .animate(quick(t))
                 .child(
                     text("Aa")
@@ -346,16 +360,16 @@ impl<S: 'static> SearchBar<S> {
                 el().key(format!("{}:prev", self.key))
                     .role(Role::Button)
                     .label("Previous match")
-                    .size(22.0, 22.0)
+                    .size(28.0, 28.0)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.92)
+                    .pressed_scale(PRESS_SCALE_COMPACT)
                     .animate(quick(t))
-                    .child(icon(Builtin::ChevronUp).size(13.0).color(c.text_muted).el())
+                    .child(icon(Builtin::ChevronUp).size(14.0).color(c.text_muted).el())
                     .on_press_with(move |s, a| prev(s, a)),
                 false,
             ));
@@ -367,18 +381,18 @@ impl<S: 'static> SearchBar<S> {
                 el().key(format!("{}:next", self.key))
                     .role(Role::Button)
                     .label("Next match")
-                    .size(22.0, 22.0)
+                    .size(28.0, 28.0)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.92)
+                    .pressed_scale(PRESS_SCALE_COMPACT)
                     .animate(quick(t))
                     .child(
                         icon(Builtin::ChevronDown)
-                            .size(13.0)
+                            .size(14.0)
                             .color(c.text_muted)
                             .el(),
                     )

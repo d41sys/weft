@@ -231,7 +231,7 @@ impl<S: 'static> RadioCards<S> {
             }
 
             if !off {
-                item = item.pressed_scale(0.99);
+                item = item.pressed_scale(crate::look::PRESS_SCALE_CARD);
                 if let Some(ref f) = self.on_select {
                     let f = Rc::clone(f);
                     item = item.on_press_with(move |s, a| f(s, a, i));

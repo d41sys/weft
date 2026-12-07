@@ -195,6 +195,7 @@ impl<S: 'static> Toolbar<S> {
                     let mut b = row()
                         .key(key)
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(label.clone())
                         .align(Align::Center)
                         .gap(6.0)
@@ -226,7 +227,7 @@ impl<S: 'static> Toolbar<S> {
                         } else {
                             held(t)
                         })
-                        .pressed_scale(0.96)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .animate(quick(t));
                     if let Some(on) = toggled {
                         b = b.checked(on);

@@ -354,6 +354,7 @@ impl<S: 'static> View<S> {
                     if side == Side::Old { "o" } else { "n" }
                 ))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(self.labels.comment.clone())
                 .hover_fill(hover(t))
                 .cursor(Cursor::Pointer)
@@ -520,6 +521,7 @@ impl<S: 'static> View<S> {
         row()
             .key(key)
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(words.clone())
             .h(self.row_h + 6.0)
             .min_w(self.fold_w())

@@ -835,7 +835,7 @@ impl<S: 'static> ShaderSwatch<S> {
             .w_full()
             .fill(c.raised)
             .hover_fill(hover_surface(t, c.raised))
-            .pressed_scale(0.985)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .border(
                 if self.selected { 1.5 } else { 1.0 },
                 if self.selected { c.accent } else { c.line },
@@ -1041,6 +1041,7 @@ impl<S: 'static> ShaderStudio<S> {
         let mut play_btn = row()
             .key(format!("{}:play", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(if self.playing {
                 "Pause shader"
             } else {
@@ -1078,6 +1079,7 @@ impl<S: 'static> ShaderStudio<S> {
         let mut step_btn = row()
             .key(format!("{}:step", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label("Advance phase")
             .h(28.0)
             .pad_xy(10.0, 0.0)
@@ -1109,6 +1111,7 @@ impl<S: 'static> ShaderStudio<S> {
         let mut frost_btn = row()
             .key(format!("{}:frost", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label("Toggle glass frost")
             .selected(self.frost)
             .h(28.0)

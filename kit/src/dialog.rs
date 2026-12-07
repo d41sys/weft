@@ -10,7 +10,9 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonVariant};
-use crate::look::{Action, dialog_enter, dialog_exit, gentle, icon_button, scrim_for};
+use crate::look::{
+    Action, dialog_enter, dialog_exit, gentle, icon_button, overlay_border, scrim_for,
+};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -183,11 +185,7 @@ impl<S: 'static> Dialog<S> {
         }
 
         let sheet = self.edge;
-        let border_col = if t.scheme.is_dark() {
-            c.line_strong
-        } else {
-            c.line
-        };
+        let border_col = overlay_border(t);
         let mut panel = overlay()
             .key(self.key.clone())
             .role(Role::Dialog)

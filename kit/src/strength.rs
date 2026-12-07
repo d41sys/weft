@@ -266,7 +266,7 @@ impl<S: 'static> Spoiler<S> {
             .fill(reveal_bg)
             .hover_fill(hover_surface(t, reveal_bg))
             .pressed_fill(held_surface(t, reveal_bg))
-            .pressed_scale(0.98)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .border(1.0, c.line)
             .animate(quick(t))
             .child(

@@ -257,7 +257,7 @@ impl<S: 'static> CalendarMonth<S> {
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
-                .pressed_scale(0.94)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(quick(t))
                 .center()
                 .child(icon(glyph).size(14.0).color(c.text_strong).el());
@@ -361,6 +361,7 @@ impl<S: 'static> CalendarMonth<S> {
                 let mut cell = el()
                     .key(format!("{}:{}", self.key, date.to_iso()))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(date.to_iso())
                     .selected(is_edge)
                     .fill(bg)
@@ -558,7 +559,7 @@ impl<S: 'static> DatePicker<S> {
             .hover_border(c.line_strong)
             .hover_fill(crate::look::hover_surface(t, c.raised))
             .pressed_fill(crate::look::held_surface(t, c.raised))
-            .pressed_scale(0.99)
+            .pressed_scale(crate::look::PRESS_SCALE_CARD)
             .animate(quick(t))
             .child(icon(Builtin::Calendar).size(14.0).color(c.text_muted).el())
             .child(

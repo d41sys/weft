@@ -145,7 +145,7 @@ impl<S: 'static> Checkbox<S> {
             } else {
                 held_surface(t, c.raised)
             })
-            .pressed_scale(0.92)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(snappy(t))
             .center()
             .child(mark);
@@ -195,10 +195,12 @@ pub enum SwitchSize {
 
 impl SwitchSize {
     fn dims(self) -> (f32, f32, f32) {
+        // Track has 1 px border and 2 px padding -> knob_d = track_h - 6.0 yields an exact
+        // 2.0 px inset on top, bottom, left, and right.
         match self {
-            SwitchSize::Small => (28.0, 16.0, 12.0),
-            SwitchSize::Medium => (36.0, 20.0, 16.0),
-            SwitchSize::Large => (44.0, 24.0, 20.0),
+            SwitchSize::Small => (28.0, 16.0, 10.0),
+            SwitchSize::Medium => (36.0, 20.0, 14.0),
+            SwitchSize::Large => (44.0, 24.0, 18.0),
         }
     }
 }
@@ -286,7 +288,7 @@ impl<S: 'static> Switch<S> {
             .fill(track)
             .border(1.0, track_border)
             .hover_fill(hover_track)
-            .pressed_scale(0.95)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .align(Align::Center)
             .child(
@@ -432,7 +434,7 @@ impl<S: 'static> RadioGroup<S> {
                 )
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
-                .pressed_scale(0.92)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(snappy(t))
                 .center()
                 .child(if on {

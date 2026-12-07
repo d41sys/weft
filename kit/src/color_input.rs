@@ -189,7 +189,7 @@ impl<S: 'static> ColorInput<S> {
             .radius(t.radii.small)
             .fill(self.value.to_color())
             .border(1.0, c.line_strong)
-            .pressed_scale(0.92)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t));
         if let Some(get) = self.get {
             swatch = swatch.on_press_with(move |s, _| get(s).toggle());
@@ -223,6 +223,7 @@ impl<S: 'static> ColorInput<S> {
         let mut fmt_pill = row()
             .key(format!("{}:fmt", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label("Switch color format")
             .h(22.0)
             .pad_xy(6.0, 0.0)

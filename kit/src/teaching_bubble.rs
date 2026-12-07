@@ -126,6 +126,7 @@ impl<S: 'static> TeachingBubble<S> {
             let close = row()
                 .key(format!("{key_str}:close"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Dismiss tip")
                 .size(24.0, 24.0)
                 .shrink(0.0)

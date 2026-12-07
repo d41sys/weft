@@ -228,6 +228,7 @@ impl<S: 'static> InputOtp<S> {
                 let mut cell = col()
                     .key(slot_key.clone())
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(format!("Digit {}", i + 1))
                     .size(36.0, 38.0)
                     .align(Align::Center)

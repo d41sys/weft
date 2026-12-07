@@ -123,6 +123,7 @@ impl<S: 'static> FileDropzone<S> {
         let mut zone = col()
             .key(format!("{}:zone", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(self.title.clone())
             .w_full()
             .align(Align::Center)
@@ -182,7 +183,7 @@ impl<S: 'static> FileDropzone<S> {
             );
 
         if !self.disabled {
-            zone = zone.pressed_scale(0.99);
+            zone = zone.pressed_scale(crate::look::PRESS_SCALE_CARD);
             if let Some(cb) = self.on_browse {
                 zone = zone.on_press_with(move |s, a| cb(s, a));
             }
@@ -241,7 +242,7 @@ impl<S: 'static> FileDropzone<S> {
                                 .fill(Color::TRANSPARENT)
                                 .hover_fill(hover(t))
                                 .pressed_fill(held(t))
-                                .pressed_scale(0.90)
+                                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                                 .animate(snappy(t))
                                 .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
                                 .on_press_with(move |s, a| f(s, a, i)),

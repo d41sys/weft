@@ -389,6 +389,7 @@ impl<S: 'static> MultiSelect<S> {
                     row()
                         .key(format!("{}:clear", self.key))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label("Clear all")
                         .pad_xy(6.0, 3.0)
                         .radius(t.radii.small)

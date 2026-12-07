@@ -211,7 +211,7 @@ impl<S: 'static> Transfer<S> {
             .fill(if can_right { c.accent } else { c.sunken })
             .border(1.0, if can_right { c.accent } else { c.line })
             .hover_fill(if can_right { c.accent_hover } else { c.sunken })
-            .pressed_scale(0.95)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .center()
             .child(
@@ -229,7 +229,7 @@ impl<S: 'static> Transfer<S> {
             .fill(if can_left { c.accent } else { c.sunken })
             .border(1.0, if can_left { c.accent } else { c.line })
             .hover_fill(if can_left { c.accent_hover } else { c.sunken })
-            .pressed_scale(0.95)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .center()
             .child(

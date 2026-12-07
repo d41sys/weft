@@ -189,7 +189,7 @@ impl<S: 'static> CheckTree<S> {
                 .center()
                 .fill(if filled { c.accent } else { Color::TRANSPARENT })
                 .border(1.0, if filled { c.accent } else { c.line_strong })
-                .pressed_scale(0.90)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(snappy(t));
             match state {
                 Check::On => {
@@ -256,6 +256,7 @@ impl<S: 'static> CheckTree<S> {
                     chev = pressable(
                         t,
                         chev.role(Role::Button)
+                            .pressed_scale(crate::look::PRESS_SCALE)
                             .label(format!("Toggle {}", node.label))
                             .expanded(is_open)
                             .on_press_with(move |s, a| f(s, a, id.clone())),

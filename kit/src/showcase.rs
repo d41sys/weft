@@ -88,7 +88,7 @@ impl<S: 'static> Carousel<S> {
                     .hover_border(c.line_strong)
                     .hover_fill(crate::look::hover_surface(t, c.raised))
                     .pressed_fill(crate::look::held_surface(t, c.raised))
-                    .pressed_scale(0.94)
+                    .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                     .animate(quick(t))
                     .child(icon(glyph).size(14.0).color(c.text_strong).el());
                 if let Some(cb) = &self.on_change
@@ -145,6 +145,7 @@ impl<S: 'static> Carousel<S> {
             let mut d = el()
                 .key(format!("{}:dot{i}", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Slide {}", i + 1))
                 .size(if on { 18.0 } else { 6.0 }, 6.0)
                 .radius(3.0)
@@ -451,6 +452,7 @@ impl<S: 'static> Steps<S> {
                     item_row
                         .key(format!("{}:st{i}", self.key))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(title_text)
                         .pad_xy(4.0, 2.0)
                         .radius(t.radii.small)
@@ -674,7 +676,7 @@ impl<S: 'static> Rating<S> {
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
-                .pressed_scale(0.90)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(quick(t))
                 .child(star_el);
             if let Some(cb) = &self.on_change {

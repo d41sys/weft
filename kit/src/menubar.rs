@@ -134,6 +134,7 @@ impl<S: 'static> Menubar<S> {
             let mut trig = row()
                 .key(trig_key.clone())
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(entry.label.clone())
                 .has_popup(Popup::Menu)
                 .expanded(is_open)

@@ -8,9 +8,7 @@ use weft::{
 };
 
 use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill,
-};
+use crate::look::{Handler, held, hover, overlay_surface, pressable, quick, selected_fill};
 
 /// One selectable option inside a [`PopupList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -215,28 +213,19 @@ impl<S: 'static> PopupList<S> {
             }
         }
 
-        let mut ov = overlay()
-            .key(self.key)
-            .anchor(self.anchor)
-            .placement(
-                Placement::default()
-                    .side(self.side)
-                    .cross(Cross::Start)
-                    .gap(4.0),
-            )
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
-            .radius(t.radii.medium)
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
-            .child(body);
+        let mut ov = overlay_surface(
+            t,
+            overlay()
+                .key(self.key)
+                .anchor(self.anchor)
+                .placement(
+                    Placement::default()
+                        .side(self.side)
+                        .cross(Cross::Start)
+                        .gap(4.0),
+                )
+                .child(body),
+        );
         if let Some(d) = self.on_dismiss {
             ov = ov.on_dismiss(move |s| d(s));
         }

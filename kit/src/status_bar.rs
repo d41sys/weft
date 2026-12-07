@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, pressable, quick, tone_color};
+use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick, tone_color};
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
@@ -101,6 +101,7 @@ impl<S: 'static> StatusBarItem<S> {
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
+                    .pressed_scale(PRESS_SCALE)
                     .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,
@@ -173,7 +174,7 @@ impl<S: 'static> StatusBar<S> {
             .h(28.0)
             .shrink(0.0)
             .align(Align::Center)
-            .pad_xy(3.0, 0.0)
+            .pad_xy(2.0, 0.0)
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.medium)

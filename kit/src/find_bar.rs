@@ -171,6 +171,7 @@ impl<S: 'static> FindBar<S> {
         let mut toggle_rep = el()
             .key(format!("{}:toggle-rep", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label("Toggle replace")
             .expanded(self.model.show_replace)
             .size(30.0, 30.0)
@@ -235,6 +236,7 @@ impl<S: 'static> FindBar<S> {
             let mut b = row()
                 .key(format!("{}:{suffix}", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(label)
                 .checked(active)
                 .h(22.0)
@@ -323,7 +325,7 @@ impl<S: 'static> FindBar<S> {
                 .fill(Color::TRANSPARENT)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
-                .pressed_scale(0.92)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(quick(t))
                 .child(icon(glyph).size(13.0).color(c.text_muted).el());
             if let Some(get) = get {
@@ -366,7 +368,7 @@ impl<S: 'static> FindBar<S> {
                         .fill(Color::TRANSPARENT)
                         .hover_fill(hover(t))
                         .pressed_fill(held(t))
-                        .pressed_scale(0.92)
+                        .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                         .animate(quick(t))
                         .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
                         .on_press_with(move |s, a| on_close(s, a)),
@@ -411,6 +413,7 @@ impl<S: 'static> FindBar<S> {
                 let mut b = row()
                     .key(format!("{}:{suffix}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(label)
                     .h(28.0)
                     .pad_xy(9.0, 0.0)

@@ -175,7 +175,7 @@ impl<S: 'static> TabGroups<S> {
                         .radius(t.radii.small)
                         .fill(tone_tint(t, spec.tone))
                         .hover_fill(gcolor.with_alpha(if t.scheme.is_dark() { 0.26 } else { 0.16 }))
-                        .pressed_scale(0.96)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .animate(quick(t))
                         .child(el().size(6.0, 6.0).radius(3.0).fill(gcolor))
                         .child(
@@ -297,6 +297,7 @@ impl<S: 'static> TabGroups<S> {
                         t,
                         el().key(format!("{}:x:{}", self.key, tab.id))
                             .role(Role::Button)
+                            .pressed_scale(crate::look::PRESS_SCALE)
                             .label(format!("Close {}", tab.label))
                             .size(16.0, 16.0)
                             .shrink(0.0)

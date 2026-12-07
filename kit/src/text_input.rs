@@ -8,7 +8,7 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_area, text_field,
 };
 
-use crate::look::{Action, Handler, held, hover, pressable, quick, snappy};
+use crate::look::{Action, Handler, PRESS_SCALE_COMPACT, held, hover, pressable, quick};
 
 /// Height scale of a [`TextInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -249,12 +249,15 @@ impl<S: 'static> TextInput<S> {
                 || (self.copyable && !self.disabled)
                 || self.trailing.is_some();
         let h = self.size.height();
-        let pad_left = self.size.pad_x();
-        let pad_right = if has_trailing {
-            (((h - 2.0) - 24.0) * 0.5).max(3.0)
-        } else {
-            pad_left
+        // Square trailing action slot sized so ((h - 2) - btn_size) / 2 == 3.0 px on top, bottom,
+        // and right across Small (24 px), Medium (28 px), and Large (32 px).
+        let btn_size = h - 8.0;
+        let trail_glyph = match self.size {
+            InputSize::Small | InputSize::Medium => 14.0,
+            InputSize::Large => 15.0,
         };
+        let pad_left = self.size.pad_x();
+        let pad_right = if has_trailing { 3.0 } else { pad_left };
         let text_size = match self.size {
             InputSize::Small => (crate::look::input_font_size(t) - 0.5).max(11.0),
             InputSize::Medium => crate::look::input_font_size(t),
@@ -360,16 +363,21 @@ impl<S: 'static> TextInput<S> {
                 el().key(format!("{}:clear", self.key))
                     .role(Role::Button)
                     .label("Clear")
-                    .size(24.0, 24.0)
+                    .size(btn_size, btn_size)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.92)
-                    .animate(snappy(t))
-                    .child(icon(Builtin::Close).size(13.0).color(c.text_muted).el())
+                    .pressed_scale(PRESS_SCALE_COMPACT)
+                    .animate(quick(t))
+                    .child(
+                        icon(Builtin::Close)
+                            .size(trail_glyph)
+                            .color(c.text_muted)
+                            .el(),
+                    )
                     .on_press_with(move |s, a| {
                         if let Some(ref f) = on_change {
                             f(s, a, String::new());
@@ -399,16 +407,16 @@ impl<S: 'static> TextInput<S> {
                     } else {
                         "Show password"
                     })
-                    .size(24.0, 24.0)
+                    .size(btn_size, btn_size)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.92)
+                    .pressed_scale(PRESS_SCALE_COMPACT)
                     .animate(quick(t))
-                    .child(icon(glyph).size(14.0).color(c.text_muted).el())
+                    .child(icon(glyph).size(trail_glyph).color(c.text_muted).el())
                     .on_press_with(move |s, a| toggle(s, a)),
                 false,
             );
@@ -429,16 +437,16 @@ impl<S: 'static> TextInput<S> {
                 el().key(format!("{}:copy", self.key))
                     .role(Role::Button)
                     .label(if self.copied { "Copied" } else { "Copy" })
-                    .size(24.0, 24.0)
+                    .size(btn_size, btn_size)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.92)
+                    .pressed_scale(PRESS_SCALE_COMPACT)
                     .animate(quick(t))
-                    .child(icon(glyph).size(14.0).color(tint).el())
+                    .child(icon(glyph).size(trail_glyph).color(tint).el())
                     .on_press_with(move |s, a| {
                         a.copy(&val);
                         if let Some(ref f) = on_copy {
@@ -453,10 +461,10 @@ impl<S: 'static> TextInput<S> {
         if let Some(glyph) = self.trailing {
             let tint = if self.invalid { c.danger } else { c.text_muted };
             field_row = field_row.child(
-                el().size(24.0, 24.0)
+                el().size(btn_size, btn_size)
                     .shrink(0.0)
                     .center()
-                    .child(icon(glyph).size(self.size.icon_size()).color(tint).el()),
+                    .child(icon(glyph).size(trail_glyph).color(tint).el()),
             );
         }
 

@@ -163,6 +163,7 @@ impl<S: 'static> CodeEditor<S> {
             row()
                 .key(format!("{}:copy", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Copy code")
                 .h(24.0)
                 .pad_xy(t.spacing.s2, 0.0)

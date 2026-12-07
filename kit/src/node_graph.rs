@@ -300,6 +300,7 @@ impl<S: 'static> NodeGraph<S> {
             let mut card = col()
                 .key(format!("{key_str}:node:{}", node.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(node.title.clone())
                 .absolute()
                 .left(node.pos.x)

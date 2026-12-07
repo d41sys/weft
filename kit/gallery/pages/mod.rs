@@ -81,13 +81,9 @@ use weft_kit::{Button, ButtonVariant};
 
 use crate::Kit;
 
-/// The fill of a quiet thing under the pointer.
+/// Translucent hover veil matching `weft_kit`'s canonical hover treatment across all surfaces.
 pub fn hover(t: &Theme) -> Color {
-    if t.scheme.is_dark() {
-        t.colors.overlay
-    } else {
-        t.colors.sunken
-    }
+    weft_kit::hover_veil(t)
 }
 
 /// How wide a specimen card is.

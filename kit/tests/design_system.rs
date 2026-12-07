@@ -579,3 +579,206 @@ fn penta_presets_and_settings_components_work() {
     assert!(Theme::penta_dark().scheme.is_dark());
     assert!(Theme::classic_dark().scheme.is_dark());
 }
+
+#[test]
+fn framed_controls_have_symmetric_insets_and_aligned_rails() {
+    use weft::{Rect, row};
+    use weft_kit::{SearchBar, StatusBar, StatusBarItem, Switch, SwitchSize};
+
+    struct S {
+        q: String,
+    }
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        col()
+            .w(420.0)
+            .gap(12.0)
+            .child(
+                row()
+                    .align(weft::Align::Start)
+                    .gap(12.0)
+                    .child(
+                        Switch::new("sw-sm", "Small")
+                            .size(SwitchSize::Small)
+                            .hide_label()
+                            .build(cx),
+                    )
+                    .child(
+                        Switch::new("sw-md", "Medium")
+                            .size(SwitchSize::Medium)
+                            .hide_label()
+                            .build(cx),
+                    )
+                    .child(
+                        Switch::new("sw-lg", "Large")
+                            .size(SwitchSize::Large)
+                            .hide_label()
+                            .build(cx),
+                    ),
+            )
+            .child(
+                StatusBar::new()
+                    .key("sb")
+                    .leading(
+                        StatusBarItem::new("main")
+                            .key("sb-branch")
+                            .icon(Builtin::Zap)
+                            .on_press(|_, _| {}),
+                    )
+                    .build(cx),
+            )
+            .child(
+                TextInput::new("ti-clear", "User", "weft")
+                    .clearable(true)
+                    .on_change(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(
+                TextInput::new("ti-pass", "Pass", "secret")
+                    .password(true)
+                    .on_toggle_reveal(|_, _| {})
+                    .build(cx),
+            )
+            .child(
+                TextInput::new("ti-copy", "Token", "wft_live_123")
+                    .read_only(true)
+                    .copyable(true)
+                    .build(cx),
+            )
+            .child(
+                TextInput::new("ti-err", "URL", "http://bad")
+                    .invalid(true)
+                    .trailing_icon(Builtin::CircleAlert)
+                    .build(cx),
+            )
+            .child(
+                SearchBar::new("srch", "Find", &s.q)
+                    .on_change(|_, _, _| {})
+                    .on_next(|_, _| {})
+                    .build(cx),
+            )
+    }
+
+    let mut rt = Runtime::new(S { q: "weft".into() }, view, (600.0, 500.0), 1.0, false);
+    rt.frame();
+
+    let assert_sym_left = |name: &str, outer: Rect, inner: Rect, border: f32| {
+        let top = inner.y - (outer.y + border);
+        let bot = (outer.y + outer.h - border) - (inner.y + inner.h);
+        let left = inner.x - (outer.x + border);
+        assert!(
+            (top - bot).abs() <= 0.5 && (top - left).abs() <= 0.5,
+            "{name}: asymmetric left/top/bottom insets top={top:.2} bot={bot:.2} left={left:.2}"
+        );
+    };
+    let assert_sym_right = |name: &str, outer: Rect, inner: Rect, border: f32| {
+        let top = inner.y - (outer.y + border);
+        let bot = (outer.y + outer.h - border) - (inner.y + inner.h);
+        let right = (outer.x + outer.w - border) - (inner.x + inner.w);
+        assert!(
+            (top - bot).abs() <= 0.5 && (top - right).abs() <= 0.5,
+            "{name}: asymmetric right/top/bottom insets top={top:.2} bot={bot:.2} right={right:.2}"
+        );
+    };
+
+    // 1. Switch knob symmetric inset on all 3 sizes
+    for (sw_key, knob_key, track_w) in [
+        ("sw-sm", "sw-sm:knob", 28.0_f32),
+        ("sw-md", "sw-md:knob", 36.0_f32),
+        ("sw-lg", "sw-lg:knob", 44.0_f32),
+    ] {
+        let outer_row = rt.rect_of(sw_key).expect("switch row");
+        let track = Rect::new(outer_row.x, outer_row.y, track_w, outer_row.h);
+        let knob = rt.rect_of(knob_key).expect("switch knob");
+        assert_sym_left(sw_key, track, knob, 1.0);
+    }
+
+    // 2. StatusBar pill symmetric inset (2 px top/bottom/left)
+    let sb = rt.rect_of("sb").expect("status bar");
+    let sb_btn = rt.rect_of("sb-branch").expect("status bar item");
+    assert_sym_left("StatusBar", sb, sb_btn, 1.0);
+
+    // 3. Stacked TextInput trailing action buttons: symmetric 3 px inset + identical right X rail
+    let r_clear = rt.rect_of("ti-clear:clear").expect("clear");
+    let r_reveal = rt.rect_of("ti-pass:reveal").expect("reveal");
+    let r_copy = rt.rect_of("ti-copy:copy").expect("copy");
+    assert_sym_right(
+        "TextInput clear",
+        rt.rect_of("ti-clear").unwrap(),
+        r_clear,
+        1.0,
+    );
+    assert_sym_right(
+        "TextInput reveal",
+        rt.rect_of("ti-pass").unwrap(),
+        r_reveal,
+        1.0,
+    );
+    assert_sym_right(
+        "TextInput copy",
+        rt.rect_of("ti-copy").unwrap(),
+        r_copy,
+        1.0,
+    );
+    assert!(
+        (r_clear.x - r_reveal.x).abs() <= 0.5 && (r_reveal.x - r_copy.x).abs() <= 0.5,
+        "TextInput trailing buttons misaligned: clear.x={} reveal.x={} copy.x={}",
+        r_clear.x,
+        r_reveal.x,
+        r_copy.x
+    );
+
+    // 4. SearchBar trailing button symmetric inset (3 px top/bottom/right)
+    let srch = rt.rect_of("srch").expect("search bar");
+    let srch_next = rt.rect_of("srch:next").expect("search next");
+    assert_sym_right("SearchBar next", srch, srch_next, 1.0);
+}
+
+#[test]
+fn common_ui_bug_source_invariants() {
+    use std::fs;
+    use std::path::Path;
+
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let src_dir = manifest.join("src");
+    let mut raw_hover_hits = Vec::new();
+    let mut missing_scale = Vec::new();
+    let mut raw_scale_literals = Vec::new();
+
+    for entry in fs::read_dir(&src_dir).expect("read kit/src") {
+        let path = entry.expect("entry").path();
+        if path.extension().and_then(|s| s.to_str()) != Some("rs") {
+            continue;
+        }
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        let text = fs::read_to_string(&path).expect("read source");
+
+        for (idx, line) in text.lines().enumerate() {
+            if line.contains(".hover_fill(c.overlay)")
+                || line.contains(".hover_fill(t.colors.overlay)")
+                || line.contains(".hover_fill(c.sunken)")
+                || line.contains(".hover_fill(t.colors.sunken)")
+            {
+                raw_hover_hits.push(format!("{name}:{}", idx + 1));
+            }
+            if name != "look.rs" && line.contains(".pressed_scale(0.") {
+                raw_scale_literals.push(format!("{name}:{}", idx + 1));
+            }
+        }
+        if text.contains("Role::Button") && !text.contains("pressed_scale") {
+            missing_scale.push(name);
+        }
+    }
+
+    assert!(
+        raw_hover_hits.is_empty(),
+        "Raw surface hover fills found (use hover(t) or hover_surface(t, base)): {raw_hover_hits:?}"
+    );
+    assert!(
+        missing_scale.is_empty(),
+        "Role::Button modules missing pressed_scale animation: {missing_scale:?}"
+    );
+    assert!(
+        raw_scale_literals.is_empty(),
+        "Raw float pressed_scale literals found (use look::PRESS_SCALE*): {raw_scale_literals:?}"
+    );
+}

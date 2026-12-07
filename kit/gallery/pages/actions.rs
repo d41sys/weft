@@ -149,7 +149,7 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
     // ---- Menu ----
     let mut opener = row().child(
         Button::new("menu-open", "Edit")
-            .variant(ButtonVariant::Secondary)
+            .variant(ButtonVariant::Outline)
             .icon(Builtin::Pencil)
             .on_press(|s: &mut Kit, _| s.menu_open = !s.menu_open)
             .build(cx)

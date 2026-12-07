@@ -4,9 +4,9 @@
 
 use weft::{Align, Builtin, Cx, El, Family, MenuItem, Role, col, el, icon, row, text, wrap_row};
 use weft_kit::{
-    Choice, ContextMenu, DateField, DateOrder, FileKind, InputSize, Knob, Link, LinkUnderline,
-    LinkVariant, Meter, NumberField, RadioCard, RadioCards, SearchBar, Segmented, StatusDot,
-    Switch, SwitchSize, TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip, fuzzy_match,
+    Choice, ContextMenu, DateField, DateOrder, FileKind, Knob, Link, LinkUnderline, LinkVariant,
+    Meter, NumberField, RadioCard, RadioCards, SearchBar, Segmented, StatusDot, Switch, SwitchSize,
+    TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip, fuzzy_match,
 };
 
 use super::readout;
@@ -70,7 +70,6 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
             )
             .child(
                 TextInput::new("ext-ti-token", "API token", "wft_live_9f4a21c8e0b3")
-                    .size(InputSize::Small)
                     .read_only(true)
                     .copyable(true)
                     .copied(s.ext_token_copied)
@@ -79,7 +78,6 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
             )
             .child(
                 TextInput::new("ext-ti-invalid", "Webhook URL", "http://invalid-host")
-                    .size(InputSize::Small)
                     .invalid(true)
                     .trailing_icon(Builtin::CircleAlert)
                     .build(cx),

@@ -6,8 +6,8 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
 
 use crate::look::{
-    Action, Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip,
-    slip_spring,
+    Action, Handler, disclosure_body, disclosure_chevron, held, hover, panel_surface, pressable,
+    quick,
 };
 use crate::search::fuzzy_match;
 
@@ -167,6 +167,7 @@ impl<S: 'static> Inspector<S> {
                     row()
                         .key(format!("{}:reset-all", self.key))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label("Reset all")
                         .h(22.0)
                         .pad_xy(6.0, 0.0)
@@ -237,6 +238,7 @@ impl<S: 'static> Inspector<S> {
             let mut sec_head = row()
                 .key(format!("{}:sec:{}", self.key, sec.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(sec.title.clone())
                 .expanded(open)
                 .w_full()
@@ -247,14 +249,7 @@ impl<S: 'static> Inspector<S> {
                 .fill(Color::TRANSPARENT)
                 .hover_fill(hover(t))
                 .animate(quick(t))
-                .child(
-                    icon(Builtin::ChevronRight)
-                        .size(12.0)
-                        .color(c.text_muted)
-                        .el()
-                        .rotate(if open { 90.0 } else { 0.0 })
-                        .animate(slip_spring()),
-                )
+                .child(disclosure_chevron(open, 12.0, c.text_muted))
                 .child(
                     text(sec.title)
                         .grow(1.0)
@@ -274,24 +269,14 @@ impl<S: 'static> Inspector<S> {
             }
             body = body.child(sec_head);
 
-            let mut sec_wrap = col()
-                .key(format!("{}:sec:{}:wrap", self.key, sec.id))
-                .w_full()
-                .clip()
-                .ease_height(expand_spring());
+            let sec_key = format!("{}:sec:{}", self.key, sec.id);
+            let mut rows_col = col().w_full().gap(6.0).pad_edges(weft::Edges {
+                top: 2.0,
+                right: 10.0,
+                bottom: 10.0,
+                left: 10.0,
+            });
             if open {
-                let mut rows_col = col()
-                    .key(format!("{}:sec:{}:body", self.key, sec.id))
-                    .w_full()
-                    .gap(6.0)
-                    .pad_edges(weft::Edges {
-                        top: 2.0,
-                        right: 10.0,
-                        bottom: 10.0,
-                        left: 10.0,
-                    })
-                    .enter(reveal_slip(-4.0))
-                    .exit(collapse_exit(t));
                 for (ri, r) in matching_rows.into_iter().enumerate() {
                     let mut left = row().w(108.0).shrink(0.0).align(Align::Center).gap(5.0);
                     if r.modified {
@@ -322,6 +307,7 @@ impl<S: 'static> Inspector<S> {
                                 t,
                                 el().key(format!("{}:rst:{}:{ri}", self.key, sec.id))
                                     .role(Role::Button)
+                                    .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                                     .label(format!("Reset {}", r.label))
                                     .size(20.0, 20.0)
                                     .shrink(0.0)
@@ -344,23 +330,22 @@ impl<S: 'static> Inspector<S> {
                     }
                     rows_col = rows_col.child(prop_row);
                 }
-                sec_wrap = sec_wrap.child(rows_col);
             }
-            body = body.child(sec_wrap);
+            body = body.child(disclosure_body(sec_key, open, t, rows_col));
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Complementary)
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
-            .child(filter_row)
-            .child(el().w_full().h(1.0).fill(c.line))
-            .child(body)
+        panel_surface(
+            t,
+            col()
+                .key(self.key)
+                .role(Role::Complementary)
+                .w_full()
+                .clip()
+                .child(header)
+                .child(el().w_full().h(1.0).fill(c.line))
+                .child(filter_row)
+                .child(el().w_full().h(1.0).fill(c.line))
+                .child(body),
+        )
     }
 }

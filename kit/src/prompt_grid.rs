@@ -93,7 +93,7 @@ impl<S: 'static> PromptGrid<S> {
                 .hover_fill(hover_surface(t, c.sunken))
                 .hover_border(c.line_strong)
                 .pressed_fill(held_surface(t, c.sunken))
-                .pressed_scale(0.98)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .animate(quick(t))
                 .radius(t.radii.medium)
                 .child(

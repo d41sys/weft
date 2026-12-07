@@ -313,6 +313,7 @@ impl<S: 'static> ColorPicker<S> {
                 let mut dot = el()
                     .key(format!("{}:sw{i}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(Hsv::from_color(sw).to_hex())
                     .size(20.0, 20.0)
                     .shrink(0.0)

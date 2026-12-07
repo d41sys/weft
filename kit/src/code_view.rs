@@ -171,6 +171,7 @@ impl<S: 'static> LineNumberGutter<S> {
                 cell = pressable(
                     t,
                     cell.role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(format!("Select line {num}"))
                         .on_press_with(move |s, a| f(s, a, num)),
                     false,

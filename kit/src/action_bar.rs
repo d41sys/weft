@@ -183,7 +183,7 @@ impl<S: 'static> ActionBar<S> {
                 .fill(Color::TRANSPARENT)
                 .hover_fill(hover_bg)
                 .pressed_fill(pressed_bg)
-                .pressed_scale(0.97)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .animate(quick(t));
             if let Some(g) = item.icon {
                 btn = btn.child(icon(g).size(14.0).color(ink).el().shrink(0.0));
@@ -208,6 +208,7 @@ impl<S: 'static> ActionBar<S> {
             let clear = row()
                 .key(format!("{key_str}:clear"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label("Clear selection")
                 .size(28.0, 28.0)
                 .shrink(0.0)

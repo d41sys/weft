@@ -129,6 +129,7 @@ impl<S: 'static> BloomMenu<S> {
             let mut btn = row()
                 .key(format!("{}:p:{}", self.key, petal.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(petal.label)
                 .absolute()
                 .left(px)
@@ -170,7 +171,7 @@ impl<S: 'static> BloomMenu<S> {
             .fill(c.accent)
             .hover_fill(hover_surface(t, c.accent))
             .pressed_fill(held_surface(t, c.accent))
-            .pressed_scale(0.94)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .child(
                 row()
@@ -559,6 +560,7 @@ impl<S: 'static> CardFolder<S> {
         let mut root = el()
             .key(self.key)
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(format!("{} folder", self.title))
             .expanded(self.open)
             .size(200.0, 118.0)
@@ -709,7 +711,7 @@ impl<S: 'static> DownloadButton<S> {
             .min_w(168.0)
             .fill(bg)
             .hover_fill(hover_surface(t, bg))
-            .pressed_scale(0.98)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .border(1.0, brd)
             .radius(t.radii.medium)
             .clip()
@@ -822,7 +824,7 @@ impl<S: 'static> HoldToConfirm<S> {
             } else {
                 hover_surface(t, c.sunken)
             })
-            .pressed_scale(0.98)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .border(
                 1.0,
                 if self.progress > 0.01 {
@@ -1129,7 +1131,7 @@ impl<S: 'static> MicroActionBar<S> {
                     })
                     .hover_fill(if active { tone_tint(t, tone) } else { hover(t) })
                     .pressed_fill(held(t))
-                    .pressed_scale(0.94)
+                    .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                     .animate(quick(t))
                     .child(
                         icon(glyph)

@@ -5,7 +5,9 @@ use std::rc::Rc;
 
 use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, icon, row, text};
 
-use crate::look::{Action, held, held_surface, hover, hover_surface, pressable, quick};
+use crate::look::{
+    Action, PRESS_SCALE, held, held_surface, hover, hover_surface, pressable, quick,
+};
 use crate::progress::Spinner;
 
 /// How a button is drawn, from the one that asks most to the one that asks least.
@@ -198,6 +200,7 @@ impl<S: 'static> Parts<S> {
         let mut b = row()
             .key(self.key.clone())
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(self.label.clone())
             .h(self.size.height())
             .shrink(0.0)
@@ -220,7 +223,7 @@ impl<S: 'static> Parts<S> {
             b = b
                 .hover_fill(skin.hover)
                 .pressed_fill(skin.pressed)
-                .pressed_scale(0.98);
+                .pressed_scale(PRESS_SCALE);
             if let Some(f) = &self.on_press {
                 let f = Rc::clone(f);
                 b = b.on_press_with(move |s, a| f(s, a));
@@ -444,7 +447,7 @@ impl<S: 'static> CopyButton<S> {
             .radius(t.radii.small)
             .hover_fill(hover(t))
             .pressed_fill(held(t))
-            .pressed_scale(0.94)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .center()
             .child(icon(glyph).size(14.0).color(ink).el())

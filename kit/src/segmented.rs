@@ -144,7 +144,7 @@ impl<S: 'static> Segmented<S> {
                 } else {
                     held(t)
                 })
-                .pressed_scale(0.97)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .animate(quick(t))
                 .align(Align::Center)
                 .justify(Justify::Center)

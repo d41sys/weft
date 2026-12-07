@@ -256,7 +256,7 @@ impl<S: 'static> Stepper<S> {
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
-                .pressed_scale(0.94)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .animate(quick(t))
                 .center()
                 .child(glyph);

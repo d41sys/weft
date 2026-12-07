@@ -275,6 +275,7 @@ impl<S: 'static> DateRangePicker<S> {
                 let mut chip = row()
                     .key(format!("{key_str}:preset:{i}"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(label.clone())
                     .h(24.0)
                     .pad_xy(8.0, 0.0)

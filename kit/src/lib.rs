@@ -270,6 +270,7 @@ pub use kinetic::{
 pub use knob::{Knob, KnobModel};
 pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
+pub use look::hover_veil;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;

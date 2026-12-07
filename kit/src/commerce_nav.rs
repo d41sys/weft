@@ -139,6 +139,7 @@ impl<S: 'static> NavigationMenu<S> {
             let mut trig = row()
                 .key(format!("{k}-trig-{i}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(sec.label.clone())
                 .align(Align::Center)
                 .gap(5.0)
@@ -169,16 +170,7 @@ impl<S: 'static> NavigationMenu<S> {
                         })
                         .color(if active { c.text_strong } else { c.text_body }),
                 )
-                .child(
-                    icon(if active {
-                        Builtin::ChevronUp
-                    } else {
-                        Builtin::ChevronDown
-                    })
-                    .size(12.0)
-                    .color(c.text_muted)
-                    .el(),
-                );
+                .child(crate::look::disclosure_chevron(active, 12.0, c.text_muted));
             if let Some(cb) = on_open {
                 let next = if active { None } else { Some(i) };
                 trig = trig.on_press_with(move |s, a| cb(s, a, next));
@@ -203,6 +195,7 @@ impl<S: 'static> NavigationMenu<S> {
             let mut featured = col()
                 .key(format!("{k}-feat"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(sec.featured_title.clone())
                 .w(210.0)
                 .shrink(0.0)
@@ -242,6 +235,7 @@ impl<S: 'static> NavigationMenu<S> {
                 let mut item = row()
                     .key(format!("{k}-link-{}", lnk.id))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(lnk.title.clone())
                     .w_full()
                     .align(Align::Center)
@@ -285,12 +279,27 @@ impl<S: 'static> NavigationMenu<S> {
                 .radius(t.radii.medium)
                 .fill(c.sunken)
                 .border(1.0, c.line)
-                .enter(reveal_slip(5.0))
+                .enter(reveal_slip(-4.0))
                 .exit(collapse_exit(t))
                 .child(pressable(t, featured, false))
                 .child(link_col);
 
-            root = root.child(panel);
+            root = root.child(
+                col()
+                    .key(format!("{k}-panel-wrap"))
+                    .w_full()
+                    .clip()
+                    .ease_height(crate::look::expand_spring())
+                    .child(panel),
+            );
+        } else {
+            root = root.child(
+                col()
+                    .key(format!("{k}-panel-wrap"))
+                    .w_full()
+                    .clip()
+                    .ease_height(crate::look::expand_spring()),
+            );
         }
 
         root
@@ -515,6 +524,7 @@ impl<S: 'static> Questionnaire<S> {
                     row()
                         .key(format!("{k}-reset"))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label("Start over")
                         .align(Align::Center)
                         .gap(6.0)
@@ -552,6 +562,7 @@ impl<S: 'static> Questionnaire<S> {
                 let mut item = row()
                     .key(format!("{k}-opt-{oi}"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(opt.clone())
                     .w_full()
                     .align(Align::Center)
@@ -603,6 +614,7 @@ impl<S: 'static> Questionnaire<S> {
                 let mut back = row()
                     .key(format!("{k}-back"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label("Back")
                     .pad_xy(12.0, 7.0)
                     .radius(t.radii.medium)
@@ -622,6 +634,7 @@ impl<S: 'static> Questionnaire<S> {
             let mut next_btn = row()
                 .key(format!("{k}-next"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(next_lbl)
                 .align(Align::Center)
                 .gap(5.0)
@@ -819,6 +832,7 @@ impl<S: 'static> FeatureMatrix<S> {
             let mut col_head = col()
                 .key(format!("{k}-tier-{ti}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Select {} plan", tier.name))
                 .w(0.0)
                 .grow(1.0)
@@ -1046,6 +1060,7 @@ impl<S: 'static> PaymentMethodCard<S> {
                 row()
                     .key(format!("{k}-add"))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(lbl)
                     .align(Align::Center)
                     .gap(5.0)
@@ -1085,6 +1100,7 @@ impl<S: 'static> PaymentMethodCard<S> {
             let mut item = row()
                 .key(format!("{k}-card-{}", card.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("{} ending in {}", card.brand, card.last4))
                 .w_full()
                 .align(Align::Center)
@@ -1370,6 +1386,7 @@ impl<S: 'static> TeamRoster<S> {
         let mut all_chip = row()
             .key(format!("{k}-role-all"))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label("All roles")
             .pad_xy(10.0, 4.0)
             .radius(t.radii.pill)
@@ -1417,6 +1434,7 @@ impl<S: 'static> TeamRoster<S> {
             let mut chip = row()
                 .key(format!("{k}-role-{}", role.slug()))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(role.label())
                 .pad_xy(10.0, 4.0)
                 .radius(t.radii.pill)
@@ -1482,6 +1500,7 @@ impl<S: 'static> TeamRoster<S> {
             let mut item = row()
                 .key(format!("{k}-member-{}", m.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(m.name.clone())
                 .w_full()
                 .align(Align::Center)
@@ -1667,6 +1686,7 @@ impl<S: 'static> MarqueeStrip<S> {
             let mut b = row()
                 .key(format!("{k}-{slug}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(lbl)
                 .size(28.0, 28.0)
                 .center()
@@ -1726,6 +1746,7 @@ impl<S: 'static> MarqueeStrip<S> {
             let mut card = col()
                 .key(format!("{k}-card-{idx}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(item.title.clone())
                 .grow(1.0)
                 .min_w(0.0)

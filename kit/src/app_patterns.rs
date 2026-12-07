@@ -163,6 +163,7 @@ impl<S: 'static> NotificationCenter<S> {
         let mut mark_all = row()
             .key(format!("{}:mark-all", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label("Mark all read")
             .h(24.0)
             .pad_xy(8.0, 0.0)
@@ -381,7 +382,7 @@ impl<S: 'static> ReactionBar<S> {
                 .fill(base)
                 .hover_fill(hover_surface(t, base))
                 .pressed_fill(held_surface(t, base))
-                .pressed_scale(0.95)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .border(
                     1.0,
                     if on {
@@ -532,6 +533,7 @@ impl<S: 'static> CommentThread<S> {
         let mut resolve_btn = row()
             .key(format!("{}:resolve", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(if self.resolved { "Reopen" } else { "Resolve" })
             .h(24.0)
             .pad_xy(8.0, 0.0)
@@ -678,6 +680,7 @@ impl<S: 'static> CommentThread<S> {
         let mut send_btn = row()
             .key(format!("{}:send", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label("Send reply")
             .size(24.0, 24.0)
             .shrink(0.0)
@@ -941,6 +944,7 @@ impl<S: 'static> PricingTable<S> {
             let mut cta = row()
                 .key(format!("{}:pick:{}", self.key, tier.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Choose {}", tier.name))
                 .w_full()
                 .h(30.0)
@@ -1245,6 +1249,7 @@ impl<S: 'static> NavigationRail<S> {
             let mut btn = col()
                 .key(format!("{}:r:{}", self.key, it.id))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(it.label.clone())
                 .selected(on)
                 .w_full()
@@ -1369,6 +1374,7 @@ impl<S: 'static> SpeedDial<S> {
                 let mut item_btn = row()
                     .key(format!("{}:a:{}", self.key, act.id))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(act.label.clone())
                     .h(32.0)
                     .pad_edges(weft::Edges {
@@ -1413,7 +1419,7 @@ impl<S: 'static> SpeedDial<S> {
             .fill(c.accent)
             .hover_fill(c.accent_hover)
             .pressed_fill(held_surface(t, c.accent))
-            .pressed_scale(0.94)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .child(
                 icon(Builtin::Plus)

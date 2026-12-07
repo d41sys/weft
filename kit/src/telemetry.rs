@@ -142,6 +142,7 @@ impl<S: 'static> Tracker<S> {
                 let mut slot = col()
                     .key(format!("{}:s{i}", self.key))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(sl.label)
                     .grow(1.0)
                     .h(self.height)
@@ -576,6 +577,7 @@ impl<S: 'static> CategoryBar<S> {
                     row()
                         .key(format!("{}:cat:{i}", self.key))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(format!("Highlight {}", sl.label))
                         .w_full()
                         .pad_xy(8.0, 6.0)
@@ -776,6 +778,7 @@ impl<S: 'static> CategoryBar<S> {
                     t,
                     chip.key(format!("{}:cat:{i}", self.key))
                         .role(Role::Button)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .label(format!("Highlight {}", sl.label))
                         .pad_xy(6.0, 2.0)
                         .radius(t.radii.small)

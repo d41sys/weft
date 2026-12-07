@@ -112,7 +112,7 @@ impl<S: 'static> FilterBar<S> {
                 .fill(c.raised)
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
-                .pressed_scale(0.97)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .border(1.0, if active { c.line_strong } else { c.line })
                 .animate(quick(t));
 
@@ -181,7 +181,7 @@ impl<S: 'static> FilterBar<S> {
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(0.96)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .animate(snappy(t))
                     .child(
                         text("Reset")

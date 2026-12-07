@@ -8,8 +8,8 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text
 use crate::badge::Badge;
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip,
-    selected_fill, slip_spring, snappy, tone_ink,
+    Action, Handler, disclosure_body, disclosure_chevron, held, hover, panel_surface, pressable,
+    quick, selected_fill, snappy, tone_ink,
 };
 
 // ---- Divider ----
@@ -288,6 +288,7 @@ impl<S: 'static> Collapsible<S> {
         let mut header = row()
             .key(format!("{}:header", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(self.title)
             .expanded(self.open)
             .w_full()
@@ -298,13 +299,8 @@ impl<S: 'static> Collapsible<S> {
             .pressed_fill(held(t))
             .animate(quick(t))
             .child(
-                icon(Builtin::ChevronRight)
-                    .size(14.0)
-                    .color(c.text_muted)
-                    .el()
-                    .key(format!("{}:chevron", self.key))
-                    .rotate(if self.open { 90.0 } else { 0.0 })
-                    .animate(slip_spring()),
+                disclosure_chevron(self.open, 14.0, c.text_muted)
+                    .key(format!("{}:chevron", self.key)),
             )
             .child(title_col);
 
@@ -319,36 +315,21 @@ impl<S: 'static> Collapsible<S> {
         }
         let header = pressable(t, header, self.disabled);
 
-        let body_key = format!("{}:body", self.key);
-        let wrap_key = format!("{}:wrap", self.key);
+        let key_str = self.key.as_str().to_string();
         let mut root = col().key(self.key).w_full();
         if self.bordered {
-            root = root
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-                .clip();
+            root = panel_surface(t, root).clip();
         }
         root = root.child(header);
-        let mut wrap = col()
-            .key(wrap_key)
-            .w_full()
-            .clip()
-            .ease_height(expand_spring());
-        if self.open
-            && let Some(body) = self.body
-        {
-            wrap = wrap.child(
-                col()
-                    .key(body_key)
-                    .w_full()
-                    .enter(reveal_slip(-4.0))
-                    .exit(collapse_exit(t))
-                    .child(el().w_full().h(1.0).fill(c.line))
-                    .child(col().w_full().pad(t.spacing.s3).child(body)),
-            );
-        }
-        root.child(wrap)
+        let has_body = self.open && self.body.is_some();
+        let body_el = match self.body {
+            Some(body) if self.open => col()
+                .w_full()
+                .child(el().w_full().h(1.0).fill(c.line))
+                .child(col().w_full().pad(t.spacing.s3).child(body)),
+            _ => col().w_full(),
+        };
+        root.child(disclosure_body(key_str, has_body, t, body_el))
     }
 }
 

@@ -137,6 +137,7 @@ impl<S: 'static> CtaBanner<S> {
         let mut pri = row()
             .key(format!("{}:pri", self.key))
             .role(Role::Button)
+            .pressed_scale(crate::look::PRESS_SCALE)
             .label(self.primary_cta.clone())
             .h(34.0)
             .pad_xy(14.0, 0.0)
@@ -166,6 +167,7 @@ impl<S: 'static> CtaBanner<S> {
             let mut sec = row()
                 .key(format!("{}:sec", self.key))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(sec_lbl.clone())
                 .h(34.0)
                 .pad_xy(12.0, 0.0)
@@ -683,6 +685,7 @@ impl<S: 'static> ResourceDirectory<S> {
                 let mut save_btn = row()
                     .key(format!("{}:save:{}", self.key, item.id))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(if item.saved {
                         "Remove bookmark"
                     } else {
@@ -1220,6 +1223,7 @@ impl<S: 'static> SlideDeckPreview<S> {
             let mut b = row()
                 .key(k)
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(lbl)
                 .size(26.0, 26.0)
                 .center()

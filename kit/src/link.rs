@@ -177,7 +177,7 @@ impl<S: 'static> Link<S> {
             .animate(quick(t));
 
         if !self.disabled {
-            node = node.pressed_scale(0.98);
+            node = node.pressed_scale(crate::look::PRESS_SCALE);
             if let Some(f) = self.on_press {
                 node = node.on_press_with(move |s, a| f(s, a));
             }

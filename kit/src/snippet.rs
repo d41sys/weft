@@ -129,7 +129,7 @@ impl<S: 'static> Snippet<S> {
             .fill(Color::TRANSPARENT)
             .hover_fill(hover(t))
             .pressed_fill(held(t))
-            .pressed_scale(0.95)
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
             .animate(quick(t))
             .center()
             .child(icon(copy_glyph).size(13.0).color(copy_ink).el())

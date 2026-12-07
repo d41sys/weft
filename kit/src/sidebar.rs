@@ -280,6 +280,7 @@ impl<S: 'static> Sidebar<S> {
                 let mut head = row()
                     .key(format!("{key}:section:{}", section.id))
                     .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
                     .label(section.title.clone())
                     .expanded(!folded)
                     .align(Align::Center)

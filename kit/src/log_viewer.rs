@@ -176,6 +176,7 @@ impl<S: 'static> LogViewer<S> {
             let mut chip = row()
                 .key(format!("{key_str}:lvl:{slug}"))
                 .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Filter {lbl}"))
                 .h(24.0)
                 .pad_xy(7.0, 0.0)

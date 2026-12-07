@@ -3,15 +3,98 @@
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Role, Theme, icon, row, text};
+use weft::{
+    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, col, icon, row, text,
+};
 
 use crate::choice::Tone;
+
+/// Canonical press-down scale for standard buttons, pills, tabs, and interactive rows.
+pub(crate) const PRESS_SCALE: f32 = 0.98;
+
+/// Canonical press-down scale for compact square icon buttons, switches, and checkboxes.
+pub(crate) const PRESS_SCALE_COMPACT: f32 = 0.95;
+
+/// Canonical press-down scale for large clickable cards and tiles.
+pub(crate) const PRESS_SCALE_CARD: f32 = 0.99;
+
+/// Canonical floating overlay border color (`line_strong` in dark, `line` in light).
+pub(crate) fn overlay_border(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.line_strong
+    } else {
+        t.colors.line
+    }
+}
+
+/// Applies the canonical raised card surface (`c.raised`, 1 px `c.line` border, `radii.large`).
+pub(crate) fn card_surface<S>(t: &Theme, el: El<S>) -> El<S> {
+    el.fill(t.colors.raised)
+        .border(1.0, t.colors.line)
+        .radius(t.radii.large)
+}
+
+/// Applies the canonical raised panel surface (`c.raised`, 1 px `c.line` border, `radii.medium`).
+pub(crate) fn panel_surface<S>(t: &Theme, el: El<S>) -> El<S> {
+    el.fill(t.colors.raised)
+        .border(1.0, t.colors.line)
+        .radius(t.radii.medium)
+}
+
+/// Applies the canonical floating overlay surface (`c.raised`, theme overlay border, `radii.medium`,
+/// and standard popover enter/exit transitions).
+pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
+    el.fill(t.colors.raised)
+        .border(1.0, overlay_border(t))
+        .radius(t.radii.medium)
+        .enter(popover_enter(t))
+        .exit(popover_exit(t))
+}
+
+/// Canonical rotating disclosure chevron matching [`Inspector`](crate::Inspector):
+/// `Builtin::ChevronRight` rotating smoothly `0° -> 90°` on [`slip_spring`].
+pub(crate) fn disclosure_chevron<S>(open: bool, size: f32, color: Color) -> El<S> {
+    icon(Builtin::ChevronRight)
+        .size(size)
+        .color(color)
+        .el()
+        .shrink(0.0)
+        .rotate(if open { 90.0 } else { 0.0 })
+        .animate(slip_spring())
+}
+
+/// Canonical animated expand/collapse body matching [`Inspector`](crate::Inspector):
+/// clipped `ease_height(expand_spring())` wrapper with `reveal_slip(-4.0)` enter and
+/// `collapse_exit(t)` exit.
+pub(crate) fn disclosure_body<S>(key: impl Into<Key>, open: bool, t: &Theme, body: El<S>) -> El<S> {
+    let key = key.into();
+    let mut wrap = col()
+        .key(format!("{key}:wrap"))
+        .w_full()
+        .clip()
+        .ease_height(expand_spring());
+    if open {
+        wrap = wrap.child(
+            body.key(format!("{key}:body"))
+                .enter(reveal_slip(-4.0))
+                .exit(collapse_exit(t)),
+        );
+    }
+    wrap
+}
 
 /// What a part tells the app: the state, the window, and what happened.
 pub(crate) type Handler<S, T> = Rc<dyn Fn(&mut S, &mut Act, T)>;
 
 /// What a part runs when it is pressed.
 pub(crate) type Action<S> = Rc<dyn Fn(&mut S, &mut Act)>;
+
+/// Translucent hover veil for transparent / ghost controls (rows, icon buttons, tabs, menus).
+/// Composites cleanly over any parent surface (`page`, `raised`, `sunken`, `overlay`) so hover
+/// never duplicates the background color.
+pub fn hover_veil(t: &Theme) -> Color {
+    hover(t)
+}
 
 /// Translucent hover veil for transparent / ghost controls (rows, icon buttons, tabs, menus).
 /// Composites cleanly over any parent surface (`page`, `raised`, `sunken`, `overlay`) so hover
@@ -264,7 +347,7 @@ pub(crate) fn text_button<S: 'static>(
         .radius(t.radii.small)
         .hover_fill(hover(t))
         .pressed_fill(held(t))
-        .pressed_scale(0.97)
+        .pressed_scale(PRESS_SCALE)
         .animate(quick(t))
         .align(Align::Center)
         .child(
@@ -295,7 +378,7 @@ pub(crate) fn icon_button<S: 'static>(
         .radius(t.radii.small)
         .hover_fill(hover(t))
         .pressed_fill(held(t))
-        .pressed_scale(0.97)
+        .pressed_scale(PRESS_SCALE_COMPACT)
         .animate(quick(t))
         .center()
         .child(icon(glyph).size(14.0).color(ink).el())

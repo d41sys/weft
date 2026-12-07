@@ -114,7 +114,7 @@ impl<S: 'static> Pagination<S> {
                 .fill(Color::TRANSPARENT)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
-                .pressed_scale(0.97)
+                .pressed_scale(crate::look::PRESS_SCALE)
                 .animate(quick(t));
             if let Some(g) = leading {
                 b = b.child(icon(g).size(14.0).color(c.text_strong).el());
@@ -176,7 +176,7 @@ impl<S: 'static> Pagination<S> {
                         .fill(if active { c.raised } else { Color::TRANSPARENT })
                         .hover_fill(hover(t))
                         .pressed_fill(held(t))
-                        .pressed_scale(0.96)
+                        .pressed_scale(crate::look::PRESS_SCALE)
                         .animate(quick(t))
                         .child(
                             text(n.to_string())

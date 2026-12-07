@@ -136,6 +136,7 @@ fn segment<S: 'static>(
     let mut seg = row()
         .key(key)
         .role(Role::Button)
+        .pressed_scale(crate::look::PRESS_SCALE)
         .label(label.to_string())
         .h(24.0)
         .pad_xy(6.0, 0.0)
