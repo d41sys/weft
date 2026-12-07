@@ -445,17 +445,17 @@ pub(crate) fn parse_clauses(
     clauses
 }
 
-/// Reads an integer `NSNumber` attribute from an `NSDictionary`, if present and numeric.
+/// Reads an integer `NSNumber` attribute from an `NSDictionary`, if present and an `NSNumber`.
 fn number_attr(attrs: &AnyObject, key: &NSString) -> Option<isize> {
     // SAFETY: `attrs` is a live `NSDictionary` returned by `attributesAtIndex:effectiveRange:`.
     let val: Option<Retained<AnyObject>> = unsafe { msg_send![attrs, objectForKey: key] };
     let val = val?;
-    // SAFETY: verifying `respondsToSelector:` before invoking `integerValue`.
-    let is_num: Bool = unsafe { msg_send![&*val, respondsToSelector: sel!(integerValue)] };
+    // SAFETY: verifying `isKindOfClass:` for `NSNumber` before invoking `integerValue`.
+    let is_num: Bool = unsafe { msg_send![&*val, isKindOfClass: class!(NSNumber)] };
     if !is_num.as_bool() {
         return None;
     }
-    // SAFETY: `val` responded to `integerValue` (e.g. `NSNumber`).
+    // SAFETY: `val` was confirmed to be an `NSNumber`, which responds to `integerValue`.
     let n: isize = unsafe { msg_send![&*val, integerValue] };
     Some(n)
 }
@@ -508,7 +508,12 @@ fn marked_text_of(
         let clauses = parse_clauses(&text, &runs, selected_utf16);
         (text, clauses)
     } else {
-        // SAFETY: the protocol hands over an `NSString` or an `NSAttributedString`.
+        // SAFETY: verifying `isKindOfClass:` for `NSString` before casting `obj` to `*const NSString`.
+        let is_string: Bool = unsafe { msg_send![obj, isKindOfClass: class!(NSString)] };
+        if !is_string.as_bool() {
+            return (String::new(), Vec::new());
+        }
+        // SAFETY: `isKindOfClass:` confirmed `obj` is an `NSString`.
         let text = unsafe { &*(obj as *const AnyObject as *const NSString) }.to_string();
         (text, Vec::new())
     }
@@ -1226,5 +1231,29 @@ mod tests {
                 },
             ]
         );
+
+        // Non-string object passed to `marked_text_of` returns empty safely without UB.
+        // SAFETY: `NSNumber` is a valid live Foundation object.
+        let num: Retained<AnyObject> =
+            unsafe { msg_send![class!(NSNumber), numberWithInteger: 42isize] };
+        assert_eq!(marked_text_of(&num, None), (String::new(), vec![]));
+
+        // Non-NSNumber attribute value (e.g. an NSString "2" that also responds to integerValue)
+        // is ignored by `number_attr`.
+        let bad_val = NSString::from_str("2");
+        let text2 = NSString::from_str("ab");
+        // SAFETY: creating a valid NSMutableAttributedString with a string attribute value.
+        let bad_attr: Retained<AnyObject> = unsafe {
+            let alloc: Allocated<AnyObject> = msg_send![class!(NSMutableAttributedString), alloc];
+            let s: Retained<AnyObject> = msg_send![alloc, initWithString: &*text2];
+            let _: () = msg_send![
+                &*s,
+                addAttribute: &*underline_key,
+                value: &*bad_val,
+                range: NSRange::new(0, 2)
+            ];
+            s
+        };
+        assert_eq!(marked_text_of(&bad_attr, None), ("ab".into(), vec![]));
     }
 }
