@@ -38,8 +38,8 @@ struct Shelf {
 }
 
 pub(crate) struct Page {
-    texture: wgpu::Texture,
     pub bind: wgpu::BindGroup,
+    texture: wgpu::Texture,
     pub color: bool,
     size: u32,
     shelves: Vec<Shelf>,

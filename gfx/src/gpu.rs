@@ -2,8 +2,12 @@
 //! layouts, the texture pool and grow-only buffers.
 
 use std::num::NonZeroU64;
+#[cfg(not(target_family = "wasm"))]
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
+#[cfg(not(target_family = "wasm"))]
+use std::thread::JoinHandle;
 
 use bytemuck::{Pod, Zeroable};
 
@@ -147,15 +151,15 @@ fn blend(src: wgpu::BlendFactor, dst: wgpu::BlendFactor) -> wgpu::BlendState {
 }
 
 struct PipelineBank {
-    layout_prim: wgpu::PipelineLayout,
-    layout_tex: wgpu::PipelineLayout,
-    layout_adv: wgpu::PipelineLayout,
+    pipes: [OnceLock<wgpu::RenderPipeline>; PIPE_COUNT],
     mod_prim: OnceLock<wgpu::ShaderModule>,
     mod_glyph: OnceLock<wgpu::ShaderModule>,
     mod_image: OnceLock<wgpu::ShaderModule>,
     mod_comp: OnceLock<wgpu::ShaderModule>,
     mod_fx: OnceLock<wgpu::ShaderModule>,
-    pipes: [OnceLock<wgpu::RenderPipeline>; PIPE_COUNT],
+    layout_prim: wgpu::PipelineLayout,
+    layout_tex: wgpu::PipelineLayout,
+    layout_adv: wgpu::PipelineLayout,
     prewarm_started: AtomicBool,
     cancelled: AtomicBool,
 }
@@ -397,17 +401,19 @@ impl PipelineBank {
 }
 
 pub(crate) struct Gpu {
-    /// Group 0: pass uniform (dynamic offset), clip sets, gradient stops.
-    pub bgl0: wgpu::BindGroupLayout,
-    /// Group 1: one texture + the shared sampler.
-    pub bgl_tex: wgpu::BindGroupLayout,
+    blit: OnceLock<wgpu::RenderPipeline>,
+    #[cfg(not(target_family = "wasm"))]
+    prewarm_thread: Mutex<Option<JoinHandle<()>>>,
+    bank: Arc<PipelineBank>,
+    layout_blit: wgpu::PipelineLayout,
+    pub sampler: wgpu::Sampler,
     /// Group 1 for separable blend modes: source and a copy of the destination.
     pub bgl_adv: wgpu::BindGroupLayout,
-    layout_blit: wgpu::PipelineLayout,
+    /// Group 1: one texture + the shared sampler.
+    pub bgl_tex: wgpu::BindGroupLayout,
+    /// Group 0: pass uniform (dynamic offset), clip sets, gradient stops.
+    pub bgl0: wgpu::BindGroupLayout,
     blit_format: wgpu::TextureFormat,
-    pub sampler: wgpu::Sampler,
-    bank: Arc<PipelineBank>,
-    blit: OnceLock<wgpu::RenderPipeline>,
     /// Stride of per-pass uniform slots.
     pub uniform_stride: u64,
     pub max_dim: u32,
@@ -415,7 +421,7 @@ pub(crate) struct Gpu {
 
 impl Drop for Gpu {
     fn drop(&mut self) {
-        self.bank.cancelled.store(true, Ordering::Release);
+        self.stop_prewarm();
     }
 }
 
@@ -536,14 +542,16 @@ impl Gpu {
 
         let limits = device.limits();
         Gpu {
-            bgl0,
-            bgl_tex,
-            bgl_adv,
-            layout_blit,
-            blit_format: format,
-            sampler,
-            bank,
             blit: OnceLock::new(),
+            #[cfg(not(target_family = "wasm"))]
+            prewarm_thread: Mutex::new(None),
+            bank,
+            layout_blit,
+            sampler,
+            bgl_adv,
+            bgl_tex,
+            bgl0,
+            blit_format: format,
             uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(16),
             max_dim: limits.max_texture_dimension_2d,
         }
@@ -598,7 +606,7 @@ impl Gpu {
         {
             let bank = Arc::clone(&self.bank);
             let device = device.clone();
-            let _ = std::thread::Builder::new()
+            if let Ok(handle) = std::thread::Builder::new()
                 .name("weft-gpu-prewarm".into())
                 .spawn(move || {
                     const REST: [Pipe; 14] = [
@@ -623,11 +631,31 @@ impl Gpu {
                         }
                         let _ = bank.get(&device, p);
                     }
-                });
+                })
+            {
+                *self
+                    .prewarm_thread
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner()) = Some(handle);
+            }
         }
         #[cfg(target_family = "wasm")]
         {
             let _ = device;
+        }
+    }
+
+    /// Cancels and joins any background pipeline prewarm thread before GPU resources drop.
+    pub fn stop_prewarm(&mut self) {
+        self.bank.cancelled.store(true, Ordering::Release);
+        #[cfg(not(target_family = "wasm"))]
+        if let Some(handle) = self
+            .prewarm_thread
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+        {
+            let _ = handle.join();
         }
     }
 
@@ -685,9 +713,9 @@ impl Gpu {
 
 /// An offscreen colour texture of the internal format, with its sampling bind group.
 pub(crate) struct Tex {
-    pub texture: wgpu::Texture,
-    pub view: wgpu::TextureView,
     pub bind: wgpu::BindGroup,
+    pub view: wgpu::TextureView,
+    pub texture: wgpu::Texture,
     /// Actual texture size (>= the region drawn).
     pub w: u32,
     pub h: u32,
@@ -823,8 +851,8 @@ const DATA_W: u32 = 2048;
 /// A table of 16-byte texels, read by the shaders in the place of a storage buffer (the clip sets
 /// and the gradient stops): `DATA_W` texels to a row, rows added as it grows, rewritten each frame.
 pub(crate) struct DataTex {
-    texture: wgpu::Texture,
     pub view: wgpu::TextureView,
+    texture: wgpu::Texture,
     rows: u32,
     label: &'static str,
 }

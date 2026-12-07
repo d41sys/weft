@@ -22,17 +22,76 @@ pub(crate) fn surface_size(window: &Window) -> winit::dpi::PhysicalSize<u32> {
     }
 }
 
+/// Process-wide lock serializing Vulkan/driver instance creation, adapter enumeration, and
+/// instance destruction so concurrent threads do not race inside `dlopen`/`dlclose` in the
+/// system Vulkan loader on Linux.
+#[cfg(not(target_family = "wasm"))]
+fn vulkan_loader_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Process-wide lock serializing GPU submissions, pipeline creation, and resource teardown on the
+/// shared headless device so concurrent threads do not hit Mesa/lavapipe multithreaded queue or
+/// teardown races.
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn shared_headless_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Holds a `wgpu::Instance` and serializes its drop (which invokes `vkDestroyInstance` /
+/// `dlclose` on Linux) against concurrent Vulkan loader initialization.
+struct GuardedInstance(Option<wgpu::Instance>);
+
+impl GuardedInstance {
+    fn new(instance: wgpu::Instance) -> Self {
+        Self(Some(instance))
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    fn get(&self) -> &wgpu::Instance {
+        self.0.as_ref().expect("wgpu instance alive until drop")
+    }
+}
+
+impl Drop for GuardedInstance {
+    fn drop(&mut self) {
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let _guard = vulkan_loader_lock();
+            drop(self.0.take());
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            drop(self.0.take());
+        }
+    }
+}
+
 /// One adapter and device shared by every window of the process.
+///
+/// Field declaration order matches Vulkan's child-before-parent teardown hierarchy:
+/// `queue` -> `device` -> `adapter` -> `instance`.
 pub struct Gpu {
-    pub adapter: wgpu::Adapter,
-    pub device: wgpu::Device,
     pub queue: wgpu::Queue,
+    pub device: wgpu::Device,
+    pub adapter: wgpu::Adapter,
     /// The instance the adapter came from, which every surface is made from.
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
-    instance: wgpu::Instance,
+    instance: GuardedInstance,
     /// Set when the device is lost (the driver reset, the GPU was removed, the system took it
     /// back): everything made with it is gone, and `recover` makes it again.
     lost: Arc<AtomicBool>,
+}
+
+#[cfg(not(target_family = "wasm"))]
+impl Drop for Gpu {
+    fn drop(&mut self) {
+        if !self.lost.load(Ordering::Acquire) {
+            let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+        }
+    }
 }
 
 /// Has `lost` set when `device` is lost, and keeps the device's errors from ending the process
@@ -84,6 +143,7 @@ fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue)
 impl Gpu {
     /// The device for a window: the adapter is chosen to present to `window`'s surface, which is returned.
     pub fn with_window(window: &Arc<Window>) -> Result<(Gpu, wgpu::Surface<'static>), String> {
+        let _guard = vulkan_loader_lock();
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let surface = instance
             .create_surface(window.clone())
@@ -98,10 +158,10 @@ impl Gpu {
         Ok((
             Gpu {
                 lost: watch_loss(&device),
-                adapter,
-                device,
                 queue,
-                instance,
+                device,
+                adapter,
+                instance: GuardedInstance::new(instance),
             },
             surface,
         ))
@@ -123,10 +183,11 @@ impl Gpu {
     /// was made with the old device (surfaces configured with it, renderers, textures) is to be
     /// made again by their owners (`Surf::rebuild`).
     pub fn recover(&mut self, compatible: Option<&wgpu::Surface<'_>>) -> Result<(), String> {
+        let _guard = vulkan_loader_lock();
         let (device, queue) = match request_device(&self.adapter) {
             Ok(made) => made,
             Err(_) => {
-                self.adapter = pollster::block_on(self.instance.request_adapter(
+                self.adapter = pollster::block_on(self.instance.get().request_adapter(
                     &wgpu::RequestAdapterOptions {
                         power_preference: wgpu::PowerPreference::HighPerformance,
                         compatible_surface: compatible,
@@ -146,6 +207,7 @@ impl Gpu {
     /// A surface for `window` that nothing has asked the adapter about.
     pub fn bare_surface(&self, window: &Arc<Window>) -> Result<wgpu::Surface<'static>, String> {
         self.instance
+            .get()
             .create_surface(window.clone())
             .map_err(|e| format!("cannot create the surface: {e}"))
     }
@@ -170,8 +232,7 @@ impl Gpu {
     /// A device of its own without any surface, for offscreen rendering. Serializes Vulkan/driver
     /// initialization across threads so concurrent callers do not race inside the loader.
     pub fn headless() -> Result<Gpu, String> {
-        static INIT: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let _guard = INIT.lock().unwrap_or_else(|e| e.into_inner());
+        let _guard = vulkan_loader_lock();
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::HighPerformance,
@@ -181,10 +242,10 @@ impl Gpu {
         let (device, queue) = request_device(&adapter)?;
         Ok(Gpu {
             lost: watch_loss(&device),
-            adapter,
-            device,
             queue,
-            instance,
+            device,
+            adapter,
+            instance: GuardedInstance::new(instance),
         })
     }
 }
@@ -245,10 +306,10 @@ impl Gpu {
         Ok((
             Gpu {
                 lost: watch_loss(&device),
-                adapter,
-                device,
                 queue,
-                instance,
+                device,
+                adapter,
+                instance: GuardedInstance::new(instance),
             },
             surface,
         ))
@@ -266,24 +327,27 @@ impl Gpu {
         Ok((
             Gpu {
                 lost: watch_loss(&device),
-                adapter,
-                device,
                 queue,
-                instance,
+                device,
+                adapter,
+                instance: GuardedInstance::new(instance),
             },
             surface,
         ))
     }
 }
 
-/// A window's Metal surface and the renderer that draws into it.
+/// A window's GPU surface and the renderer that draws into it.
+///
+/// Field declaration order drops child resources before parents: `renderer` (which also joins its
+/// pipeline prewarm thread) -> `surface` -> `queue` -> `device` -> `window`.
 pub struct Surf {
-    pub window: Arc<Window>,
-    surface: wgpu::Surface<'static>,
-    config: wgpu::SurfaceConfiguration,
-    device: wgpu::Device,
-    queue: wgpu::Queue,
     pub renderer: Renderer,
+    surface: wgpu::Surface<'static>,
+    queue: wgpu::Queue,
+    device: wgpu::Device,
+    pub window: Arc<Window>,
+    config: wgpu::SurfaceConfiguration,
     /// The ways the surface can be composited with what is behind the window.
     alpha_modes: Vec<wgpu::CompositeAlphaMode>,
     /// The ways it can present, and the choice of vsync the present mode is made from.
@@ -556,7 +620,7 @@ mod tests {
         assert!(gpu.is_lost(), "the loss was not reported");
         gpu.recover(None).expect("a new device");
         assert!(!gpu.is_lost(), "the new device is not lost");
-        let mut renderer = Renderer::new(&gpu.device, &gpu.queue, format);
+        renderer = Renderer::new(&gpu.device, &gpu.queue, format);
         let after = renderer.render_to_image(&gpu.device, &gpu.queue, &mut fonts, &picture());
         assert_eq!(before, after);
     }

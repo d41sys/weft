@@ -158,6 +158,16 @@ pub fn shared_headless_device() -> Result<(&'static wgpu::Device, &'static wgpu:
     Ok((&gpu.device, &gpu.queue))
 }
 
+/// Process-wide lock serializing calls and resource teardown on [`shared_headless_device`].
+///
+/// Parallel threads that share the headless device hold this lock around GPU work and teardown so
+/// software Vulkan drivers (Mesa lavapipe on Linux) do not race across queue submission, pipeline
+/// creation, and resource destruction on the same `VkDevice`.
+#[cfg(not(target_family = "wasm"))]
+pub fn shared_headless_lock() -> std::sync::MutexGuard<'static, ()> {
+    gpu::shared_headless_lock()
+}
+
 /// Whether F7 turns caret browsing on and off here: it does where programs that browse with a
 /// caret use that key (Windows, Linux, the web), and not on macOS, where F7 is a media key.
 pub const F7_CARET_BROWSING: bool = !cfg!(target_os = "macos");
