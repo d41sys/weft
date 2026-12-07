@@ -1,7 +1,7 @@
 //! What a menu item can carry: an icon, a badge, a danger style, a check mark, and a heading above
 //! a group. The words of the items line up whichever of them have a picture or a check.
 
-use weft_core::{Builtin, Cx, El, KeyEvent, MenuItem, Runtime, col, el, menu};
+use weft_core::{Builtin, Color, Cx, El, KeyEvent, MenuItem, Runtime, col, el, menu};
 use weft_gfx::{Cmd, Paint};
 
 struct App {
@@ -105,11 +105,23 @@ fn the_words_line_up_when_some_items_have_a_picture_and_a_check_has_the_same_roo
     );
 }
 
+fn settle(rt: &mut Runtime<App>) {
+    rt.frame();
+    let mut elapsed = 0.0;
+    while rt.is_animating() && elapsed < 2.0 {
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+        elapsed += 1.0 / 60.0;
+    }
+    assert!(!rt.is_animating(), "menu item transition settles");
+}
+
 #[test]
 fn a_danger_item_is_lit_in_the_danger_colour_when_it_has_the_focus_and_not_otherwise() {
     let mut rt = rt();
+    settle(&mut rt);
     let danger_tint = rt.theme().colors.danger.with_alpha(0.10);
-    let hover_bg = rt.theme().colors.sunken;
+    let hover_bg = Color::BLACK.with_alpha(0.06);
     let count = |rt: &mut Runtime<App>, c| {
         rt.frame()
             .cmds
@@ -117,19 +129,20 @@ fn a_danger_item_is_lit_in_the_danger_colour_when_it_has_the_focus_and_not_other
             .filter(|cmd| matches!(cmd, Cmd::Rect { paint: Paint::Solid(p), .. } if *p == c))
             .count()
     };
-    let initial_sunken = count(&mut rt, hover_bg);
+    let initial_hover = count(&mut rt, hover_bg);
     assert!(
-        initial_sunken >= 1,
+        initial_hover >= 1,
         "the first item is lit in the neutral hover fill"
     );
     assert_eq!(count(&mut rt, danger_tint), 0);
     rt.key_down(&KeyEvent::new("End"));
+    settle(&mut rt);
     assert_eq!(
         count(&mut rt, danger_tint),
         1,
         "the danger item is lit in its tinted danger colour"
     );
-    assert_eq!(count(&mut rt, hover_bg), initial_sunken - 1);
+    assert_eq!(count(&mut rt, hover_bg), initial_hover - 1);
     assert!(rt.press_key("m:6"));
     assert_eq!(rt.state().log, ["delete"]);
 }
