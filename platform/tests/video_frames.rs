@@ -4,6 +4,8 @@
 //!
 //! These draw with the machine's GPU; on one with none they say so and pass.
 
+#![cfg(not(target_family = "wasm"))]
+
 use std::sync::Arc;
 
 use weft_base::{Color, Radii, Rect, Size};
@@ -11,32 +13,47 @@ use weft_gfx::{Cmd, DisplayList, ImageData, NativeTexture, Renderer};
 use weft_text::FontSystem;
 
 struct Rig {
-    device: wgpu::Device,
-    queue: wgpu::Queue,
+    device: &'static wgpu::Device,
+    queue: &'static wgpu::Queue,
     fonts: FontSystem,
-    renderer: Renderer,
+    renderer: Option<Renderer>,
 }
 
 fn rig() -> Option<Rig> {
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-    let Ok(adapter) = pollster::block_on(instance.request_adapter(&Default::default())) else {
-        eprintln!("no GPU adapter: skipped");
-        return None;
+    let _guard = weft_platform::shared_headless_lock();
+    let (device, queue) = match weft_platform::shared_headless_device() {
+        Ok(parts) => parts,
+        Err(reason) if reason.starts_with("no GPU adapter:") => {
+            eprintln!("{reason}: skipped");
+            return None;
+        }
+        Err(reason) => panic!("could not create the test device: {reason}"),
     };
-    let (device, queue) =
-        pollster::block_on(adapter.request_device(&Default::default())).expect("a device");
-    let renderer = Renderer::new(&device, &queue, wgpu::TextureFormat::Rgba8Unorm);
+    let renderer = Renderer::new(device, queue, wgpu::TextureFormat::Rgba8Unorm);
     Some(Rig {
         device,
         queue,
         fonts: FontSystem::new(),
-        renderer,
+        renderer: Some(renderer),
     })
+}
+
+impl Drop for Rig {
+    fn drop(&mut self) {
+        let _guard = weft_platform::shared_headless_lock();
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+        if let Some(r) = self.renderer.as_mut() {
+            r.release();
+        }
+        self.renderer = None;
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+    }
 }
 
 impl Rig {
     /// The pixel at the middle of a 40 x 40 picture that is `image` over all of it.
     fn middle(&mut self, image: &Arc<ImageData>) -> [u8; 4] {
+        let _guard = weft_platform::shared_headless_lock();
         let list = DisplayList {
             cmds: vec![Cmd::Image {
                 rect: Rect::new(0.0, 0.0, 40.0, 40.0),
@@ -52,7 +69,9 @@ impl Rig {
         };
         let shot = self
             .renderer
-            .render_to_image(&self.device, &self.queue, &mut self.fonts, &list);
+            .as_mut()
+            .expect("rig renderer")
+            .render_to_image(self.device, self.queue, &mut self.fonts, &list);
         let at = ((20 * shot.width + 20) * 4) as usize;
         shot.data[at..at + 4].try_into().unwrap()
     }

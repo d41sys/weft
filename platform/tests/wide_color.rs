@@ -14,6 +14,7 @@ use weft_gfx::{
 use weft_text::FontSystem;
 
 fn draw(space: OutputSpace, cmds: Vec<Cmd>) -> Option<RgbaImage> {
+    let _guard = weft_platform::shared_headless_lock();
     let Ok((device, queue)) = weft_platform::shared_headless_device() else {
         eprintln!("no GPU adapter: skipped");
         return None;
@@ -26,7 +27,11 @@ fn draw(space: OutputSpace, cmds: Vec<Cmd>) -> Option<RgbaImage> {
         size: Size::new(16.0, 16.0),
         scale: 1.0,
     };
-    Some(renderer.render_to_image(device, queue, &mut FontSystem::new(), &list))
+    let img = renderer.render_to_image(device, queue, &mut FontSystem::new(), &list);
+    renderer.release();
+    drop(renderer);
+    let _ = device.poll(wgpu::PollType::wait_indefinitely());
+    Some(img)
 }
 
 fn fill(color: Color) -> Vec<Cmd> {
