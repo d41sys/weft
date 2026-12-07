@@ -41,8 +41,8 @@ const HTML: &str = "public.html";
 
 /// The text on the pasteboard.
 pub(crate) fn clipboard_text() -> Option<String> {
+    let board = UIPasteboard::generalPasteboard();
     // SAFETY: the pasteboard is thread-safe, and `string` is a plain getter.
-    let board = unsafe { UIPasteboard::generalPasteboard() };
     let text = unsafe { board.string() }?;
     Some(text.to_string())
 }
@@ -96,8 +96,7 @@ fn on_main(f: impl FnOnce(MainThreadMarker) + Send + 'static) {
 /// Asks the system to open `url` (its default app, a browser). True when it was asked; the
 /// answer of the system comes later and is not waited for.
 pub(crate) fn open_url(url: &str) -> bool {
-    // SAFETY: a plain constructor.
-    let Some(address) = (unsafe { NSURL::URLWithString(&NSString::from_str(url)) }) else {
+    let Some(address) = NSURL::URLWithString(&NSString::from_str(url)) else {
         return false;
     };
     let shared = SendRetained(address);
@@ -165,21 +164,13 @@ pub(crate) fn share(item: &Share) -> bool {
 }
 
 pub(crate) fn reduce_motion() -> bool {
-    // SAFETY: a plain query of the accessibility settings.
-    unsafe { UIAccessibilityIsReduceMotionEnabled() }.as_bool()
+    UIAccessibilityIsReduceMotionEnabled()
 }
 
 pub(crate) fn settings() -> SystemSettings {
-    // SAFETY: plain queries of the accessibility settings.
-    let (contrast, transparency) = unsafe {
-        (
-            UIAccessibilityDarkerSystemColorsEnabled().as_bool(),
-            UIAccessibilityIsReduceTransparencyEnabled().as_bool(),
-        )
-    };
     SystemSettings {
-        more_contrast: contrast,
-        reduce_transparency: transparency,
+        more_contrast: UIAccessibilityDarkerSystemColorsEnabled(),
+        reduce_transparency: UIAccessibilityIsReduceTransparencyEnabled(),
         wide_color: wide_gamut(),
         ..SystemSettings::default()
     }
@@ -204,14 +195,9 @@ fn wide_gamut() -> bool {
 /// The tick of a medium tap under the finger.
 pub(crate) fn haptic_tick() {
     on_main(|mtm| {
-        // SAFETY: on the main thread.
-        unsafe {
-            let generator = UIImpactFeedbackGenerator::initWithStyle(
-                mtm.alloc(),
-                UIImpactFeedbackStyle::Medium,
-            );
-            generator.impactOccurred();
-        }
+        let generator =
+            UIImpactFeedbackGenerator::initWithStyle(mtm.alloc(), UIImpactFeedbackStyle::Medium);
+        generator.impactOccurred();
     });
 }
 

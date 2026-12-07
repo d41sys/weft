@@ -109,6 +109,7 @@ mod menu;
 macro_rules! mobile_main {
     ($run:path) => {
         #[cfg(target_os = "android")]
+        /// Android activity entry point invoked by `android-activity`.
         #[unsafe(no_mangle)]
         pub fn android_main(app: $crate::mobile::android::AndroidApp) {
             $crate::mobile::android::set_app(app);
