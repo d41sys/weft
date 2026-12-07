@@ -17,3 +17,41 @@ settle
 snapshot dataviz-dark
 dark off
 settle
+
+# Scroll to SlopeChart, BridgeWaterfall, and OrgChart
+scroll dv-scroll 1020
+settle
+snapshot dataviz-compare-light
+
+press dv-slope:item-free
+settle
+expect dv-note text = "Selected slope series: free"
+
+press dv-wf:bar-churn
+settle
+expect dv-note text = "Selected waterfall step: churn"
+
+press dv-org:node-des
+settle
+expect dv-note text = "Selected org member: des"
+
+dark on
+settle
+snapshot dataviz-compare-dark
+dark off
+settle
+
+# Scroll to OrgChart & GeoMap at bottom
+scroll-to-end dv-scroll
+settle
+snapshot dataviz-geo-light
+
+press dv-geo:pin-fra
+settle
+expect dv-note text = "Selected map region: fra"
+
+dark on
+settle
+snapshot dataviz-geo-dark
+dark off
+settle

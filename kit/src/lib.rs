@@ -44,6 +44,7 @@ mod agent_ui;
 mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
+mod animated_text;
 mod app_patterns;
 mod badge;
 mod breadcrumb;
@@ -85,6 +86,7 @@ mod filter_bar;
 mod find_bar;
 mod gantt;
 mod gauge;
+mod geo_map;
 mod gradient_editor;
 pub mod headless;
 mod heatmap;
@@ -111,6 +113,7 @@ mod notes;
 mod number;
 mod number_field;
 mod ops_alarms;
+mod org_chart;
 mod page;
 mod pagination;
 mod persona;
@@ -124,6 +127,7 @@ mod range_slider;
 mod result_view;
 mod save_bar;
 mod scroll_bar;
+mod scroll_progress;
 mod search;
 mod segmented;
 mod select;
@@ -136,6 +140,7 @@ mod showcase_blocks;
 mod sidebar;
 mod signature_pad;
 mod slider;
+mod slope_waterfall;
 mod snippet;
 mod sortable;
 mod split;
@@ -188,6 +193,7 @@ pub use ai_ops::{
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
+pub use animated_text::{AnimatedText, TextEffect, scramble_text, typewriter_slice};
 pub use app_patterns::{
     AnchorToc, BillingCycle, CommentEntry, CommentThread, Countdown, NavigationRail, NotifFilter,
     NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
@@ -263,6 +269,7 @@ pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
+pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};
 pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
 pub use heatmap::{Heatmap, bucket_level};
@@ -300,6 +307,7 @@ pub use ops_alarms::{
     Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
 };
+pub use org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
 pub use pagination::Pagination;
 pub use persona::{Persona, PersonaSize, Presence, derive_initials};
@@ -313,6 +321,7 @@ pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderMo
 pub use result_view::{ResultKind, ResultView};
 pub use save_bar::ContextualSaveBar;
 pub use scroll_bar::ScrollBar;
+pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
 pub use segmented::Segmented;
 pub use select::Select;
@@ -334,6 +343,10 @@ pub use showcase_blocks::{
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use signature_pad::{SignatureModel, SignaturePad};
 pub use slider::{Slider, SliderEvent, SliderModel};
+pub use slope_waterfall::{
+    BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
+    compute_bridge_steps, slope_bounds,
+};
 pub use snippet::Snippet;
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
@@ -404,6 +417,7 @@ pub mod foundations {
 /// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
 pub mod primitives {
     pub use crate::action_bar::{ActionBar, ActionBarItem};
+    pub use crate::animated_text::{AnimatedText, TextEffect, scramble_text, typewriter_slice};
     pub use crate::badge::{Avatar, Badge, WorkflowState};
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
@@ -439,6 +453,7 @@ pub mod primitives {
     pub use crate::result_view::{ResultKind, ResultView};
     pub use crate::save_bar::ContextualSaveBar;
     pub use crate::scroll_bar::ScrollBar;
+    pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
     pub use crate::shaders::{
         ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
         shader_snippet,
@@ -530,10 +545,18 @@ pub mod dataviz {
     pub use crate::donut_chart::{DonutChart, DonutSlice, slice_spans};
     pub use crate::gantt::{GanttChart, GanttTask};
     pub use crate::gauge::{Gauge, Sparkline};
+    pub use crate::geo_map::{
+        GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular,
+    };
     pub use crate::heatmap::{Heatmap, bucket_level};
     pub use crate::json_viewer::{JsonValue, JsonViewer};
     pub use crate::log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
     pub use crate::meter::Meter;
+    pub use crate::org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
+    pub use crate::slope_waterfall::{
+        BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
+        compute_bridge_steps, slope_bounds,
+    };
     pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
     pub use crate::telemetry::{
         CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,

@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,50
    heading @232,20,848,30 t="DataViz & analytics"
    text @232,54,848,16 t="Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
-  generic @232,86,848,794 sc=0,0,0,395
+  generic #dv-scroll @232,86,848,794 sc=0,0,0,1636
    generic @232,86,848,329
     generic @232,86,416,329
      generic @232,86,416,329
@@ -540,5 +540,206 @@ generic @0,0,1100,900
         text @282,1173,710,13 t="Metal 120 Hz profiling"
         text @1000,1173,44,13 t="14:30"
      text #dv-note @249,1210,814,16 t="Click any day cell to inspect scheduled events"
-   generic @232,1259,848,16
+   generic @232,1259,848,371
+    generic @232,1259,416,371
+     generic @232,1259,416,371
+      generic @249,1276,382,46
+       heading @249,1276,382,18 t="SlopeChart (Before / After)"
+       text @249,1296,382,26 t="2-point retention shift across tiers with collision-free labels and interactive focus."
+      group #dv-slope @249,1334,382,279 lb="Retention shift"
+       text @249,1334,382,13 t="Enterprise: 64% → 86% (+22%)"
+       generic @249,1355,382,196 sc=0,0,0,0 end
+        generic @252,1355,376,196
+         image @252,1355,376,196 deco trim_end=1 trim_start=0
+         text @321.28,1359,72,13 t="Q1"
+         text @486.72,1359,72,13 t="Q4"
+         image @252,1355,376,196 deco trim_end=1 trim_start=0
+         generic @353.28,1437.53,8,8
+         generic @518.72,1389.48,8,8
+         text @252,1434.53,95.28,13 t="Enterprise  64%"
+         text @532.72,1386.48,95.28,12 t="86% (+22%)"
+         image @252,1355,376,196 deco trim_end=1 trim_start=0
+         generic @354.03,1471.04,6.5,6.5
+         generic @519.47,1444.83,6.5,6.5
+         text @252,1467.29,95.28,13 t="Teams  49%"
+         text @532.72,1441.08,95.28,12 t="61% (+12%)"
+         image @252,1355,376,196 deco trim_end=1 trim_start=0
+         generic @354.03,1488.51,6.5,6.5
+         generic @519.47,1481.96,6.5,6.5
+         text @252,1484.76,95.28,13 t="Pro  41%"
+         text @532.72,1478.21,95.28,12 t="44% (+3%)"
+         image @252,1355,376,196 deco trim_end=1 trim_start=0
+         generic @354.03,1505.98,6.5,6.5
+         generic @519.47,1521.27,6.5,6.5
+         text @252,1502.23,95.28,13 t="Starter  33%"
+         text @532.72,1517.52,95.28,12 t="26% (-7%)"
+       generic @249,1559,382,54
+        button #dv-slope:item-ent @249,1559,116.56,24 lb="Enterprise: 64% to 86% (+22%)" tab
+         generic @258,1568,6,6
+         text @269,1564.5,56.6,13 t="Enterprise"
+         text @330.6,1565,25.96,12 t="+22%"
+        button #dv-slope:item-team @371.56,1559,94.69,24 lb="Teams: 49% to 61% (+12%)" tab
+         generic @380.56,1568,6,6
+         text @391.56,1564.5,34.72,13 t="Teams"
+         text @431.28,1565,25.96,12 t="+12%"
+        button #dv-slope:item-pro @472.25,1559,71.68,24 lb="Pro: 41% to 44% (+3%)" tab
+         generic @481.25,1568,6,6
+         text @492.25,1564.5,18.21,13 t="Pro"
+         text @515.45,1565,19.47,12 t="+3%"
+        button #dv-slope:item-free @249,1589,90.97,24 lb="Starter: 33% to 26% (-7%)" tab
+         generic @258,1598,6,6
+         text @269,1594.5,37.5,13 t="Starter"
+         text @311.5,1595,19.47,12 t="-7%"
+    generic @664,1259,416,309
+     generic @664,1259,416,309
+      generic @681,1276,382,46
+       heading @681,1276,382,18 t="BridgeWaterfall (MRR Bridge)"
+       text @681,1296,382,26 t="Vertical financial bridge with anchored totals, floating deltas, and dashed connector rails."
+      group #dv-wf @681,1334,382,217 lb="Quarterly MRR bridge"
+       text @681,1334,382,13 t="Expand: +$28k ($166k → $194k)"
+       generic @681,1355,382,196 sc=0,0,0,0 end
+        generic @684,1355,376,196
+         image @684,1355,376,196 deco trim_end=1 trim_start=0
+         image @684,1355,376,196 deco trim_end=1 trim_start=0
+         image @684,1355,376,196 deco trim_end=1 trim_start=0
+         button #dv-wf:bar-start @709,1442.58,32.85,78.42 lb="Start: $120k" tab
+         text @696,1426.58,58.67,12 t="$120k"
+         text @696,1529,58.67,13 t="Start"
+         button #dv-wf:bar-new @768,1412.51,32.85,30.06 lb="New: +$46k" tab
+         text @754.67,1396.51,58.67,12 t="+$46k"
+         text @754.67,1529,58.67,13 t="New"
+         button #dv-wf:bar-exp @826,1394.21,32.85,18.3 lb="Expand: +$28k" tab
+         text @813.33,1378.21,58.67,12 t="+$28k"
+         text @813.33,1529,58.67,13 t="Expand"
+         button #dv-wf:bar-churn @885,1394.21,32.85,11.76 lb="Churn: -$18k" tab
+         text @872,1378.21,58.67,12 t="-$18k"
+         text @872,1529,58.67,13 t="Churn"
+         button #dv-wf:bar-cnt @944,1405.98,32.85,5.23 lb="Contr.: -$8k" tab
+         text @930.67,1389.98,58.67,12 t="-$8k"
+         text @930.67,1529,58.67,13 t="Contr."
+         button #dv-wf:bar-end @1002,1411.21,32.85,109.79 lb="End: $168k" tab
+         text @989.33,1395.21,58.67,12 t="$168k"
+         text @989.33,1529,58.67,13 t="End"
+   generic @232,1646,848,400
+    generic @249,1663,814,33
+     heading @249,1663,814,18 t="OrgChart (Hierarchical Team Tree)"
+     text @249,1683,814,13 t="Tidy top-down organization tree with weft::Path orthogonal connectors and collapsible branches."
+    tree #dv-org @249,1708,814,321 lb="Weft organization"
+     generic @249,1708,814,13
+      text @249,1708,161.77,13 t="Marcus Chen · VP Engineering"
+      text @1008.6,1708,54.4,13 t="6 people"
+     generic @249,1729,814,300 sc=0,0,0,0 end
+      generic @355,1729,602,300
+       image @355,1729,602,300 deco trim_end=1 trim_start=0
+       image @355,1729,602,300 deco trim_end=1 trim_start=0
+       button #dv-org:node-ceo @565,1739,182,68 lb="Elena Rostova, Chief Executive, 2 direct reports" tab
+        generic @576,1759,28,28
+         text @583.51,1767,12.98,12 t="ER"
+        generic @613,1750.5,123,45
+         text @613,1750.5,123,16 t="Elena Rostova"
+         text @613,1768.5,123,13 t="Chief Executive"
+         text @613,1783.5,123,12 t="EXEC"
+       button #dv-org:toggle-ceo @639,1798,34,18 lb="Collapse Elena Rostova (2 reports)" tab
+        image @647.56,1802.5,9,9 deco
+        text @658.56,1801.5,5.87,11 t="2"
+       button #dv-org:node-eng @466,1839,182,68 lb="Marcus Chen, VP Engineering, 2 direct reports" tab
+        generic @477.5,1859,28,28
+         text @485.01,1867,12.98,12 t="MC"
+        generic @514.5,1850.5,122,45
+         text @514.5,1850.5,122,16 t="Marcus Chen"
+         text @514.5,1868.5,122,13 t="VP Engineering"
+         text @514.5,1883.5,122,12 t="CORE"
+       button #dv-org:toggle-eng @540,1898,34,18 lb="Collapse Marcus Chen (2 reports)" tab
+        image @548.56,1902.5,9,9 deco
+        text @559.56,1901.5,5.87,11 t="2"
+       button #dv-org:node-gpu @367,1939,182,68 lb="Sora Sato, Graphics Lead" tab
+        generic @378,1959,28,28
+         text @385.51,1967,12.98,12 t="SS"
+        generic @415,1950.5,123,45
+         text @415,1950.5,123,16 t="Sora Sato"
+         text @415,1968.5,123,13 t="Graphics Lead"
+         text @415,1983.5,123,12 t="METAL"
+       button #dv-org:node-a11y @565,1939,182,68 lb="Nadia Al-Mansoor, A11y Lead" tab
+        generic @576,1959,28,28
+         text @583.51,1967,12.98,12 t="NA"
+        generic @613,1950.5,123,45
+         text @613,1950.5,123,16 t="Nadia Al-Mansoor"
+         text @613,1968.5,123,13 t="A11y Lead"
+         text @613,1983.5,123,12 t="ACCESS"
+       button #dv-org:node-des @763,1839,182,68 lb="Clara Lindqvist, VP Design, 1 direct reports" tab
+        generic @774,1859,28,28
+         text @781.51,1867,12.98,12 t="CL"
+        generic @811,1850.5,123,45
+         text @811,1850.5,123,16 t="Clara Lindqvist"
+         text @811,1868.5,123,13 t="VP Design"
+         text @811,1883.5,123,12 t="SYSTEMS"
+       button #dv-org:toggle-des @837,1898,34,18 lb="Collapse Clara Lindqvist (1 reports)" tab
+        image @845.56,1902.5,9,9 deco
+        text @856.56,1901.5,5.87,11 t="1"
+       button #dv-org:node-tok @763,1939,182,68 lb="Tomasz Nowak, Design Tokens" tab
+        generic @774,1959,28,28
+         text @781.51,1967,12.98,12 t="TN"
+        generic @811,1950.5,123,45
+         text @811,1950.5,123,16 t="Tomasz Nowak"
+         text @811,1968.5,123,13 t="Design Tokens"
+         text @811,1983.5,123,12 t="CRAFT"
+   generic @232,2062,848,422
+    generic @249,2079,814,33
+     heading @249,2079,814,18 t="GeoMap (Dotted Vector World Map)"
+     text @249,2099,814,13 t="Pure 2D weft::Path dotted landmass with interactive region pins and curved replication arcs (0 deps, 0 Hz idle)."
+    group #dv-geo @249,2124,814,343 lb="Global edge clusters"
+     generic @249,2124,814,13
+      text @249,2124,265.19,13 t="San Francisco (37.8°N, 122.4°W) · 11 ms"
+      text @1022.2,2124,40.8,13 t="6 arcs"
+     generic @249,2145,814,290 sc=0,0,0,0 end
+      generic @276,2145,760,290
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       image @277,2146,760,290 deco trim_end=1 trim_start=0
+       generic @398,2222,18,18
+       button #dv-geo:pin-sfo @397,2221,20,20 lb="San Francisco, 11 ms (37.8°N, 122.4°W)" tab
+        generic @402,2226,10,10
+       button #dv-geo:pin-nyc @496,2216,20,20 lb="New York, 9 ms (40.7°N, 74.0°W)" tab
+        generic @502,2222,8,8
+       button #dv-geo:pin-fra @665,2197,20,20 lb="Frankfurt, 14 ms (50.1°N, 8.7°E)" tab
+        generic @671,2203,8,8
+       button #dv-geo:pin-sin @859,2293,20,20 lb="Singapore, 22 ms (1.4°N, 103.8°E)" tab
+        generic @865,2299,8,8
+       button #dv-geo:pin-nrt @933,2225,20,20 lb="Tokyo, 18 ms (35.7°N, 139.7°E)" tab
+        generic @939,2231,8,8
+       button #dv-geo:pin-syd @956,2363,20,20 lb="Sydney, 26 ms (33.9°S, 151.2°E)" tab
+        generic @962,2369,8,8
+       generic @332,2199,147.81,22
+        text @341,2204,129.81,12 t="San Francisco · 11 ms"
+     generic @249,2443,814,24
+      button #dv-geo:chip-sfo @249,2443,142.98,24 lb="Select San Francisco" tab
+       generic @258,2452,6,6
+       text @269,2448.5,76.52,13 t="San Francisco"
+       text @350.52,2449,32.45,12 t="11 ms"
+      button #dv-geo:chip-nyc @397.98,2443,110.61,24 lb="Select New York" tab
+       generic @406.98,2452,6,6
+       text @417.98,2448.5,50.65,13 t="New York"
+       text @473.63,2449,25.96,12 t="9 ms"
+      button #dv-geo:chip-fra @514.59,2443,116.27,24 lb="Select Frankfurt" tab
+       generic @523.59,2452,6,6
+       text @534.59,2448.5,49.81,13 t="Frankfurt"
+       text @589.4,2449,32.45,12 t="14 ms"
+      button #dv-geo:chip-sin @636.85,2443,120.88,24 lb="Select Singapore" tab
+       generic @645.85,2452,6,6
+       text @656.85,2448.5,54.42,13 t="Singapore"
+       text @716.28,2449,32.45,12 t="22 ms"
+      button #dv-geo:chip-nrt @763.73,2443,98.2,24 lb="Select Tokyo" tab
+       generic @772.73,2452,6,6
+       text @783.73,2448.5,31.75,13 t="Tokyo"
+       text @820.48,2449,32.45,12 t="18 ms"
+      button #dv-geo:chip-syd @867.93,2443,105.94,24 lb="Select Sydney" tab
+       generic @876.93,2452,6,6
+       text @887.93,2448.5,39.48,13 t="Sydney"
+       text @932.42,2449,32.45,12 t="26 ms"
+   generic @232,2500,848,16
  group #toasts @1084,884,0,0 lb="Notifications"
