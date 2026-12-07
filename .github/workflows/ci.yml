@@ -80,10 +80,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
-      - uses: rustsec/audit-check@v2.0.0
+      - uses: taiki-e/install-action@v2
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          tool: cargo-deny,cargo-audit
+      - name: Ensure pinned Rust toolchain
+        run: cargo --version
+      - name: Check dependencies with cargo-deny
+        run: cargo deny check --all-features
+      - name: Audit Cargo.lock with cargo-audit
+        run: cargo audit
       - name: Verify zero patches and < 250 crate dependency closure
         run: bash scripts/check-security.sh
 

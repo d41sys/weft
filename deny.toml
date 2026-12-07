@@ -8,7 +8,9 @@ no-default-features = false
 [advisories]
 version = 2
 yanked = "deny"
-ignore = []
+ignore = [
+    { id = "RUSTSEC-2026-0206", reason = "rustybuzz 0.20.1 is unmaintained (informational, no vulnerability or patched release); migrating weft-text to harfrust is tracked separately" },
+]
 
 [licenses]
 version = 2
