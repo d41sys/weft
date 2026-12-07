@@ -81,19 +81,27 @@ impl ComboModel {
     }
 }
 
-/// The positions of `options` that the text narrows to: those that contain it, without regard
-/// to case; all of them when it is empty.
+/// The positions of `options` that `text` narrows to via fuzzy matching, ranked best score first
+/// with ties preserving original index order. An empty or whitespace-only query returns all
+/// options in their original order.
 pub(crate) fn narrow(options: &[String], text: &str) -> Vec<usize> {
-    let want = text.trim().to_lowercase();
-    (0..options.len())
-        .filter(|&i| want.is_empty() || options[i].to_lowercase().contains(&want))
-        .collect()
+    let want = text.trim();
+    if want.is_empty() {
+        return (0..options.len()).collect();
+    }
+    let mut hits: Vec<(i32, usize)> = options
+        .iter()
+        .enumerate()
+        .filter_map(|(i, opt)| crate::search::fuzzy(want, opt).map(|(score, _)| (score, i)))
+        .collect();
+    hits.sort_by_key(|&(score, i)| (std::cmp::Reverse(score), i));
+    hits.into_iter().map(|(_, i)| i).collect()
 }
 
-/// A text field with suggestions. Typing narrows the list to the options that contain the text;
-/// Down and Up light a suggestion (and open the list), Enter takes the one that is lit, Escape
-/// closes the list, and a press on a suggestion takes it, all while the focus stays in the
-/// field. The words (the name, the placeholder, what is said when nothing matches) are the app's.
+/// A text field with suggestions. Typing narrows and ranks the list by fuzzy match; Down and Up
+/// light a suggestion (and open the list), Enter takes the one that is lit, Escape closes the
+/// list, and a press on a suggestion takes it, all while the focus stays in the field. The words
+/// (the name, the placeholder, what is said when nothing matches) are the app's.
 pub struct Combobox<S> {
     key: Key,
     label: String,
@@ -215,7 +223,7 @@ impl<S: 'static> Combobox<S> {
         }
         if let Some(h) = &emit {
             let (edit, keys) = (Rc::clone(h), Rc::clone(h));
-            let lit = self.active;
+            let lit = self.active.filter(|&pos| pos < words.len());
             let list = words.clone();
             let list_key = format!("{key}:opt");
             field = field
@@ -417,6 +425,46 @@ mod tests {
         assert_eq!(narrow(&fruit(), "AN"), vec![2]);
         assert_eq!(narrow(&fruit(), ""), vec![0, 1, 2, 3]);
         assert!(narrow(&fruit(), "zzz").is_empty());
+    }
+
+    #[test]
+    fn narrow_matches_subsequences_case_insensitively() {
+        let cities: Vec<String> = ["Tokyo", "San Francisco", "Toronto", "Kyoto"]
+            .map(String::from)
+            .to_vec();
+        assert_eq!(narrow(&cities, "tky"), vec![0]);
+        assert_eq!(narrow(&cities, "TKY"), vec![0]);
+        assert_eq!(narrow(&cities, "sf"), vec![1]);
+        assert_eq!(narrow(&cities, "SFO"), vec![1]);
+    }
+
+    #[test]
+    fn narrow_ranks_by_score_and_preserves_order_on_ties() {
+        let opts: Vec<String> = [
+            "Anna Brown", // scattered subsequence for "ab"
+            "Cabal",      // mid-word contiguous run for "ab"
+            "New Abacus", // word-boundary contiguous run for "ab"
+            "Abel",       // prefix match for "ab"
+            "Ab",         // exact match for "ab"
+            "Abigail",    // prefix match tie with "Abel"
+            "Zed",        // no match
+        ]
+        .map(String::from)
+        .to_vec();
+        assert_eq!(narrow(&opts, "ab"), vec![4, 3, 5, 2, 1, 0]);
+        assert_eq!(narrow(&opts, "  ab  "), vec![4, 3, 5, 2, 1, 0]);
+    }
+
+    #[test]
+    fn narrow_preserves_original_order_on_empty_and_whitespace_queries() {
+        let opts: Vec<String> = ["Zed", "Tokyo", "Café", "東京"].map(String::from).to_vec();
+        assert_eq!(narrow(&opts, ""), vec![0, 1, 2, 3]);
+        assert_eq!(narrow(&opts, "   \t\n "), vec![0, 1, 2, 3]);
+        assert!(narrow(&opts, "not-there").is_empty());
+        assert!(narrow(&[], "a").is_empty());
+        assert!(narrow(&[], "").is_empty());
+        assert_eq!(narrow(&opts, "cf"), vec![2]);
+        assert_eq!(narrow(&opts, "東"), vec![3]);
     }
 
     #[test]

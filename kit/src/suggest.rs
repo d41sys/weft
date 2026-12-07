@@ -212,55 +212,7 @@ pub(crate) fn trigger_at<'a>(
     Some((start, t, &word[first.len_utf8()..]))
 }
 
-fn fold(c: char) -> char {
-    c.to_lowercase().next().unwrap_or(c)
-}
-
-/// How well `query` fits `label` and which characters (by position) it uses: the letters in
-/// order, case aside. A run of letters together, at the start or after a space, scores above
-/// letters spread over the name. `None` when the letters are not all there.
-pub(crate) fn fuzzy(query: &str, label: &str) -> Option<(i32, Vec<usize>)> {
-    let q: Vec<char> = query.chars().map(fold).collect();
-    if q.is_empty() {
-        return Some((0, Vec::new()));
-    }
-    let l: Vec<char> = label.chars().map(fold).collect();
-    // A run that is the query as written beats any spread.
-    let mut best: Option<(i32, Vec<usize>)> = None;
-    if l.len() >= q.len() {
-        for s in 0..=l.len() - q.len() {
-            if l[s..s + q.len()] == q[..] {
-                let boundary =
-                    s == 0 || !label.chars().nth(s - 1).is_some_and(char::is_alphanumeric);
-                let score = 1000 + if boundary { 200 } else { 0 } - s as i32;
-                if best.as_ref().is_none_or(|b| score > b.0) {
-                    best = Some((score, (s..s + q.len()).collect()));
-                }
-            }
-        }
-    }
-    if best.is_some() {
-        return best;
-    }
-    let mut at = Vec::with_capacity(q.len());
-    let mut from = 0;
-    for &c in &q {
-        let i = (from..l.len()).find(|&i| l[i] == c)?;
-        at.push(i);
-        from = i + 1;
-    }
-    let mut score = 500 - at[0] as i32 - (l.len() as i32) / 4;
-    for (k, &i) in at.iter().enumerate() {
-        let boundary = i == 0 || !label.chars().nth(i - 1).is_some_and(char::is_alphanumeric);
-        if boundary {
-            score += 40;
-        }
-        if k > 0 && at[k - 1] + 1 == i {
-            score += 30;
-        }
-    }
-    Some((score, at))
-}
+pub(crate) use crate::search::fuzzy;
 
 /// A suggestion that fits the query, and where.
 struct Hit {
