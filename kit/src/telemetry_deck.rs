@@ -6,8 +6,8 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign, col,
-    el, icon, path, row, text,
+    Act, Adjust, Align, Builtin, Cap, Color, Cursor, Cx, DragEvent, DragPhase, El, Family, Key,
+    KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
 };
 
 use crate::choice::Tone;
@@ -407,22 +407,28 @@ impl<S: 'static> RotationRuler<S> {
         let needle_frac = (deg + 45.0) / 90.0;
         let needle_x = 10.0 + needle_frac * (rw - 20.0);
 
-        let mut hit_row = row().absolute().left(10.0).top(0.0).size(rw - 20.0, rh);
-        let steps = 19usize;
-        for i in 0..steps {
-            let val = -45.0 + (i as f32 / (steps - 1) as f32) * 90.0;
-            let mut slot = el()
-                .key(format!("{}-tk-{i}", self.key))
-                .grow(1.0)
-                .h_full()
-                .fill(Color::TRANSPARENT);
-            if let Some(cb) = self.on_change.clone() {
-                slot = slot.on_press_with(move |s, a| cb(s, a, clamp_rotation(val)));
-            }
-            hit_row = hit_row.child(pressable(t, slot, false).focus_ring(Color::TRANSPARENT));
-        }
+        let deg_str = if deg > 0.0 {
+            format!("+{deg:.1}°")
+        } else {
+            format!("{deg:.1}°")
+        };
 
-        let ruler_strip = el()
+        let a11y_label = if self.label.is_empty() {
+            "Rotation angle".to_string()
+        } else {
+            self.label.clone()
+        };
+
+        let mut ruler_strip = el()
+            .key(self.key.clone())
+            .role(Role::Slider)
+            .label(a11y_label)
+            .range(deg as f64, -45.0, 45.0, 1.0)
+            .value_text(deg_str.clone())
+            .focusable()
+            .focus_ring(t.colors.focus_ring)
+            .cursor(Cursor::Grab)
+            .radius(t.radii.small)
             .size(rw, rh)
             .child(
                 path(minor_path)
@@ -450,14 +456,57 @@ impl<S: 'static> RotationRuler<S> {
                     .radius(1.5)
                     .fill(level_col)
                     .animate(slip_spring()),
-            )
-            .child(hit_row);
+            );
 
-        let deg_str = if deg > 0.0 {
-            format!("+{deg:.1}°")
-        } else {
-            format!("{deg:.1}°")
-        };
+        if let Some(cb) = &self.on_change {
+            let key_cb = Rc::clone(cb);
+            let adjust_cb = Rc::clone(cb);
+            let drag_cb = Rc::clone(cb);
+            let slider_key = self.key.clone();
+            ruler_strip = ruler_strip
+                .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                    let m = ev.mods;
+                    if m.cmd || m.ctrl || m.alt {
+                        return false;
+                    }
+                    let step = if m.shift { 5.0 } else { 1.0 };
+                    let to = match ev.key.as_str() {
+                        "ArrowRight" if a.rtl() => deg - step,
+                        "ArrowLeft" if a.rtl() => deg + step,
+                        "ArrowRight" | "ArrowUp" => deg + step,
+                        "ArrowLeft" | "ArrowDown" => deg - step,
+                        "PageUp" => deg + 5.0,
+                        "PageDown" => deg - 5.0,
+                        "Home" => -45.0,
+                        "End" => 45.0,
+                        "0" => 0.0,
+                        _ => return false,
+                    };
+                    key_cb(s, a, clamp_rotation(to));
+                    true
+                })
+                .on_adjust_with(move |s, a, adjust| {
+                    let to = match adjust {
+                        Adjust::Increment => deg + 1.0,
+                        Adjust::Decrement => deg - 1.0,
+                        Adjust::Set(v) => v as f32,
+                    };
+                    adjust_cb(s, a, clamp_rotation(to));
+                })
+                .on_drag_with(move |s, a, ev: DragEvent| {
+                    if ev.phase == DragPhase::End {
+                        return;
+                    }
+                    if ev.phase == DragPhase::Start {
+                        a.focus(slider_key.clone());
+                    }
+                    let room = (ev.size.w - 20.0).max(1.0);
+                    let x = if ev.rtl { ev.size.w - ev.at.x } else { ev.at.x };
+                    let frac = ((x - 10.0) / room).clamp(0.0, 1.0);
+                    let raw = (-45.0 + frac * 90.0).round();
+                    drag_cb(s, a, clamp_rotation(raw));
+                });
+        }
 
         let mut nudges = row().w_full().gap(6.0).align(Align::Center);
         let presets: [(&str, f32); 5] = [
@@ -510,10 +559,6 @@ impl<S: 'static> RotationRuler<S> {
         }
 
         col()
-            .key(self.key)
-            .role(Role::Slider)
-            .label(self.label.clone())
-            .range(deg as f64, -45.0, 45.0, 1.0)
             .w_full()
             .pad(t.spacing.s4)
             .gap(10.0)

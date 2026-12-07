@@ -122,12 +122,14 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
             StatusDot::state(StatusState::Online)
                 .key("pat-st-online")
                 .detail("99.98%")
+                .pulse(false)
                 .build(cx),
         )
         .child(
             StatusDot::state(StatusState::Building)
                 .key("pat-st-build")
                 .detail("2m 14s")
+                .pulse(false)
                 .build(cx),
         )
         .child(

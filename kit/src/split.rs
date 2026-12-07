@@ -73,6 +73,9 @@ impl SplitModel {
 
     /// Sets the first pane's size in pixels, clamped to the configured range.
     pub fn set_size(&mut self, size: f32) {
+        if !size.is_finite() {
+            return;
+        }
         self.size = size.clamp(self.min, self.max);
     }
 
@@ -83,16 +86,31 @@ impl SplitModel {
 
     pub(crate) fn apply(&mut self, ev: SplitEvent) {
         match ev {
-            SplitEvent::Begin(at) => self.grab = Some(at),
+            SplitEvent::Begin(at) => {
+                if at.is_finite() {
+                    self.grab = Some(at);
+                }
+            }
             SplitEvent::Drag(at) => {
                 // The divider is where the pane's end is, so how far the pointer is from where
                 // it took hold is how far the divider is to move.
+                if !at.is_finite() {
+                    return;
+                }
                 if let Some(grab) = self.grab {
-                    self.size = (self.size + at - grab).clamp(self.min, self.max);
+                    let next = self.size + at - grab;
+                    if next.is_finite() {
+                        self.size = next.clamp(self.min, self.max);
+                    }
                 }
             }
             SplitEvent::End => self.grab = None,
-            SplitEvent::Resize(to) => self.size = to.clamp(self.min, self.max),
+            SplitEvent::Resize(to) => {
+                if !to.is_finite() {
+                    return;
+                }
+                self.size = to.clamp(self.min, self.max);
+            }
             SplitEvent::Reset => self.size = self.default,
         }
     }
@@ -246,7 +264,13 @@ impl<S: 'static> Split<S> {
                 model: m,
                 get,
             } => {
-                let size = m.size;
+                let size = if m.size.is_finite() {
+                    m.size.clamp(m.min, m.max)
+                } else if m.default.is_finite() {
+                    m.default.clamp(m.min, m.max)
+                } else {
+                    m.min
+                };
                 let first = if stacked {
                     self.first.h(size).grow(0.0).shrink(1.0).min_h(m.min).clip()
                 } else {
@@ -318,11 +342,21 @@ impl<S: 'static> Split<S> {
                         })
                         .on_adjust_with(move |s, _, adjust| {
                             let size = get(s).size;
-                            get(s).apply(SplitEvent::Resize(match adjust {
+                            let to = match adjust {
                                 Adjust::Increment => size + 16.0,
                                 Adjust::Decrement => size - 16.0,
-                                Adjust::Set(v) => v as f32,
-                            }));
+                                Adjust::Set(v) => {
+                                    if !v.is_finite() {
+                                        return;
+                                    }
+                                    let v = v as f32;
+                                    if !v.is_finite() {
+                                        return;
+                                    }
+                                    v
+                                }
+                            };
+                            get(s).apply(SplitEvent::Resize(to));
                         });
                 }
 
@@ -341,7 +375,11 @@ impl<S: 'static> Split<S> {
                 step,
                 on_change,
             } => {
-                let ratio = ratio.clamp(min_ratio, max_ratio);
+                let ratio = if ratio.is_finite() {
+                    ratio.clamp(min_ratio, max_ratio)
+                } else {
+                    0.5_f32.clamp(min_ratio, max_ratio)
+                };
                 let (vw, vh) = cx.size();
                 let span = if stacked { vh } else { vw }.max(200.0);
 
@@ -422,7 +460,16 @@ impl<S: 'static> Split<S> {
                             let next = match adjust {
                                 Adjust::Increment => (ratio + step).clamp(min_ratio, max_ratio),
                                 Adjust::Decrement => (ratio - step).clamp(min_ratio, max_ratio),
-                                Adjust::Set(v) => (v as f32).clamp(min_ratio, max_ratio),
+                                Adjust::Set(v) => {
+                                    if !v.is_finite() {
+                                        return;
+                                    }
+                                    let v = v as f32;
+                                    if !v.is_finite() {
+                                        return;
+                                    }
+                                    v.clamp(min_ratio, max_ratio)
+                                }
                             };
                             adj_cb(s, a, next);
                         });
@@ -511,6 +558,24 @@ mod tests {
         let mut m = SplitModel::new(200.0).range(100.0, 300.0);
         m.apply(SplitEvent::Resize(120.0));
         m.apply(SplitEvent::Reset);
+        assert_eq!(m.size(), 200.0);
+    }
+
+    #[test]
+    fn non_finite_events_never_corrupt_split_size() {
+        let mut m = SplitModel::new(200.0).range(100.0, 300.0);
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            m.apply(SplitEvent::Resize(bad));
+            assert_eq!(m.size(), 200.0);
+            m.apply(SplitEvent::Begin(bad));
+            assert!(!m.is_dragging());
+        }
+        m.apply(SplitEvent::Begin(10.0));
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            m.apply(SplitEvent::Drag(bad));
+            assert_eq!(m.size(), 200.0);
+        }
+        m.apply(SplitEvent::End);
         assert_eq!(m.size(), 200.0);
     }
 }

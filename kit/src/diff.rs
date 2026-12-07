@@ -418,7 +418,9 @@ fn hunks_of(
     let mut k = 0;
     while k < blocks.len() {
         let mut end = k;
-        while end + 1 < blocks.len() && blocks[end + 1].0.start - blocks[end].0.end <= 2 * context {
+        while end + 1 < blocks.len()
+            && blocks[end + 1].0.start - blocks[end].0.end <= context.saturating_mul(2)
+        {
             end += 1;
         }
         let (first, last) = (&blocks[k], &blocks[end]);
@@ -710,7 +712,10 @@ impl DiffModel {
         for (r, &kept) in keep.iter().enumerate() {
             if kept {
                 let from = r.saturating_sub(self.context);
-                let to = (r + self.context + 1).min(src.len());
+                let to = r
+                    .saturating_add(self.context)
+                    .saturating_add(1)
+                    .min(src.len());
                 shown[from..to].fill(true);
             }
         }

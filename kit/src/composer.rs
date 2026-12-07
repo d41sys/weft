@@ -104,8 +104,14 @@ impl ComposerModel {
     /// Updates the model state from a composer event.
     pub fn apply(&mut self, ev: ComposerEvent) {
         match ev {
-            ComposerEvent::Edit(text) => self.text = text,
-            ComposerEvent::Marks(marks) => self.marks = marks,
+            ComposerEvent::Edit(text) => {
+                self.text = text;
+                self.prune_invalid_marks();
+            }
+            ComposerEvent::Marks(marks) => {
+                self.marks = marks;
+                self.prune_invalid_marks();
+            }
             ComposerEvent::Remove(id) => self.attachments.retain(|a| a.id != id),
             ComposerEvent::Suggest(ev) => {
                 if let SuggestEvent::Replace { range, with } = &ev {
@@ -122,21 +128,49 @@ impl ComposerModel {
         }
     }
 
-    /// Words put in the place of `range`: the marks after it move with the text.
+    /// Drops any mark whose byte range is inverted, out of bounds, or off a UTF-8 char boundary.
+    fn prune_invalid_marks(&mut self) {
+        let text = &self.text;
+        self.marks.retain(|m| {
+            m.range.start <= m.range.end
+                && m.range.end <= text.len()
+                && text.is_char_boundary(m.range.start)
+                && text.is_char_boundary(m.range.end)
+        });
+    }
+
+    /// Words put in the place of `range`: overlapping marks are dropped and marks after it move
+    /// with the text.
     fn replace(&mut self, range: Range<usize>, with: &str) {
-        if range.end > self.text.len()
+        if range.start > range.end
+            || range.end > self.text.len()
             || !self.text.is_char_boundary(range.start)
             || !self.text.is_char_boundary(range.end)
         {
             return;
         }
+        let old_text_len = self.text.len();
+        let old_len = range.len();
+        let new_len = with.len();
         self.text.replace_range(range.clone(), with);
-        for m in &mut self.marks {
-            if m.range.start >= range.end {
-                m.range = (m.range.start + with.len() - range.len())
-                    ..(m.range.end + with.len() - range.len());
+        self.marks.retain_mut(|m| {
+            if m.range.start > m.range.end || m.range.end > old_text_len {
+                return false;
             }
-        }
+            if m.range.end <= range.start {
+                // Strictly before the replaced range; keep unchanged.
+            } else if m.range.start >= range.end {
+                let start = (m.range.start - old_len) + new_len;
+                let end = (m.range.end - old_len) + new_len;
+                m.range = start..end;
+            } else {
+                // Overlaps `range` (including zero-width marks strictly inside `(start, end)`).
+                return false;
+            }
+            m.range.end <= self.text.len()
+                && self.text.is_char_boundary(m.range.start)
+                && self.text.is_char_boundary(m.range.end)
+        });
     }
 }
 
@@ -322,7 +356,7 @@ impl<S: 'static> Composer<S> {
                 field_key.clone(),
             );
             Rc::new(move |s, a| {
-                if empty || before.as_ref().is_some_and(|f| !f(&outgoing)) {
+                if !can_send || before.as_ref().is_some_and(|f| !f(&outgoing)) {
                     return;
                 }
                 if let Some(h) = &on_send {
@@ -433,9 +467,13 @@ impl<S: 'static> Composer<S> {
                     left: 6.0,
                 });
             for att in &self.attachments {
+                let disabled = self.disabled;
                 let remove: Action<S> = {
                     let (emit, id) = (emit.clone(), att.id.clone());
                     Rc::new(move |s, a| {
+                        if disabled {
+                            return;
+                        }
                         if let Some(h) = &emit {
                             h(s, a, ComposerEvent::Remove(id.clone()));
                         }
@@ -474,7 +512,8 @@ impl<S: 'static> Composer<S> {
                                 remove,
                             )
                             .size(20.0, 20.0)
-                            .radius(t.radii.pill),
+                            .radius(t.radii.pill)
+                            .disabled(self.disabled),
                         ),
                 );
             }

@@ -175,8 +175,7 @@ impl<S: 'static> LineNumberGutter<S> {
                         .label(format!("Select line {num}"))
                         .on_press_with(move |s, a| f(s, a, num)),
                     false,
-                )
-                .focus_ring(Color::TRANSPARENT);
+                );
             }
             gutter = gutter.child(cell);
         }

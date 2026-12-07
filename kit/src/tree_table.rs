@@ -212,8 +212,7 @@ impl<S: 'static> TreeTable<S> {
                     .pressed_fill(held(t))
                     .on_press_with(move |s, a| f(s, a, id.clone())),
                 false,
-            )
-            .focus_ring(Color::TRANSPARENT);
+            );
         }
 
         let mut node_col = col().w_full();

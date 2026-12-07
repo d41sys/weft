@@ -179,7 +179,7 @@ impl<S: 'static> Dock<S> {
             if let Some(f) = item.on_press {
                 tile = tile.on_press_with(move |s, a| f(s, a));
             }
-            let tile = pressable(t, tile, false).focus_ring(Color::TRANSPARENT);
+            let tile = pressable(t, tile, false);
 
             let dot = el()
                 .size(4.0, 4.0)

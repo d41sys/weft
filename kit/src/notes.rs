@@ -208,7 +208,7 @@ impl Note {
                     added,
                     removed,
                 } => {
-                    let total = (added + removed).max(1) as f32;
+                    let total = added.saturating_add(removed).max(1) as f32;
                     let add_frac = added as f32 / total;
                     let rem_frac = removed as f32 / total;
                     root = root.child(

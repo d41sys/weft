@@ -485,7 +485,9 @@ impl<S: 'static> Sidebar<S> {
         }
         let label: El<S> = match renaming {
             Some(draft) => {
-                let mut f = text_field(format!("{key}:rename"))
+                let rename_key = format!("{key}:rename");
+                let rename_focused = cx.is_focused(&rename_key);
+                let mut f = text_field(rename_key)
                     .label(r.label.clone())
                     .value(&draft)
                     .grow(1.0)
@@ -493,7 +495,7 @@ impl<S: 'static> Sidebar<S> {
                     .h(24.0)
                     .pad_xy(6.0, 2.0)
                     .fill(c.raised)
-                    .border(1.0, c.accent)
+                    .border(1.0, if rename_focused { c.accent } else { c.line })
                     .radius(t.radii.small)
                     .focus_ring(Color::TRANSPARENT)
                     .font_size(crate::look::input_font_size(t))

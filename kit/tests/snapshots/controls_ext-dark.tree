@@ -253,19 +253,16 @@ generic @0,0,1100,900
        generic @249,614,61.8,26
         status @258,619,16,16 lb="Live"
          generic @258,619,16,16
-          generic @258,619,16,16
           generic @261,622,10,10
         text @280,620.5,21.8,13 t="Live"
        generic @326.8,614,82.99,26
         status @335.8,619,16,16 lb="Syncing"
          generic @335.8,619,16,16
-          generic @335.8,619,16,16
           generic @338.8,622,10,10
         text @357.8,620.5,42.99,13 t="Syncing"
        generic @425.79,614,66.05,26
         status @434.79,619,16,16 lb="Alert"
          generic @434.79,619,16,16
-          generic @434.79,619,16,16
           generic @437.79,622,10,10
         text @456.79,620.5,26.05,13 t="Alert"
        generic @507.83,614,59.67,26
@@ -329,8 +326,9 @@ generic @0,0,1100,900
          text @683,664,93.92,18 t="Revoke token"
         generic @683,683,93.92,1
       generic @681,697,382,27
-       generic #ext-rich-tip:anchor @681,697,133.26,27
-        text @692,704,111.26,13 t="Hover for rich tooltip"
+       generic #ext-rich-tip @681,697,133.26,27
+        generic #ext-rich-tip:anchor @681,697,133.26,27
+         text @692,704,111.26,13 t="Hover for rich tooltip"
       generic #ext-ctx-target @681,736,382,46
        generic @696,751,352,16
         image @696,751.5,15,15 deco

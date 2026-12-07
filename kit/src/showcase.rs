@@ -462,7 +462,6 @@ impl<S: 'static> Steps<S> {
                         .on_press_with(move |s, a| f(s, a, i)),
                     false,
                 )
-                .focus_ring(weft::Color::TRANSPARENT)
             } else {
                 item_row
             };

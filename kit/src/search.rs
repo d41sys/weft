@@ -209,7 +209,7 @@ impl<S: 'static> SearchBar<S> {
                 left: 10.0,
             })
             .fill(c.raised)
-            .border(1.0, c.line)
+            .border(1.0, if focused { c.accent } else { c.line })
             .radius(t.radii.medium)
             .animate(quick(t))
             .child(

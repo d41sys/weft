@@ -162,7 +162,7 @@ impl<S: 'static> FilterBar<S> {
                 let f = Rc::clone(on_toggle);
                 pill = pill.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            bar = bar.child(pressable(t, pill, false).focus_ring(Color::TRANSPARENT));
+            bar = bar.child(pressable(t, pill, false));
         }
 
         if any_active && let Some(on_reset) = self.on_reset {
@@ -192,8 +192,7 @@ impl<S: 'static> FilterBar<S> {
                     .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
                     .on_press_with(move |s, a| on_reset(s, a)),
                 false,
-            )
-            .focus_ring(Color::TRANSPARENT);
+            );
             bar = bar.child(reset);
         }
 

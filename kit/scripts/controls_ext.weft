@@ -22,3 +22,15 @@ settle
 snapshot controls_ext-dark
 dark off
 settle
+
+# WCAG 1.4.13 & APG Rich Tooltip: hover opens with described_by, Escape dismisses.
+a11y on
+hover ext-rich-tip:anchor
+tick 500
+settle
+expect ext-rich-tip:tip overlay = true
+expect-a11y ext-rich-tip:anchor described_by contains ext-rich-tip:tip
+expect-a11y ext-rich-tip:tip role = tooltip
+key Escape
+settle
+expect-missing ext-rich-tip:tip

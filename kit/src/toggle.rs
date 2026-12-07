@@ -372,12 +372,7 @@ impl<S: 'static> ToggleGroup<S> {
                 let id = item.id;
                 btn = btn.on_press_with(move |s, a| cb(s, a, id.clone()));
             }
-            let item_el = pressable(t, btn, item.disabled);
-            strip = strip.child(if attached {
-                item_el.focus_ring(Color::TRANSPARENT)
-            } else {
-                item_el
-            });
+            strip = strip.child(pressable(t, btn, item.disabled));
         }
         strip
     }
@@ -442,7 +437,7 @@ impl<S: 'static> ButtonGroup<S> {
                 .weight(t.text.weight.medium)
                 .color(c.text_strong),
         );
-        self.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT))
+        self.child(pressable(t, btn, false))
     }
 
     /// Builds the attached button group element.

@@ -228,8 +228,7 @@ impl<S: 'static> CheckTree<S> {
                 t,
                 box_el.on_press_with(move |s, a| f(s, a, next_set.clone())),
                 false,
-            )
-            .focus_ring(Color::TRANSPARENT);
+            );
         }
 
         let mut row_el = row()
@@ -271,8 +270,7 @@ impl<S: 'static> CheckTree<S> {
                         .expanded(is_open)
                         .on_press_with(move |s, a| f(s, a, id.clone())),
                     false,
-                )
-                .focus_ring(Color::TRANSPARENT);
+                );
             }
             row_el = row_el.child(chev);
         } else {

@@ -264,13 +264,11 @@ generic @0,0,1100,900
       generic @681,177,382,40
        status #pat-st-online @681,177,104.7,16 lb="Online"
         generic @681,178,14,14
-         generic @681.8,178.8,12.4,12.4
          generic @684,181,8,8
         text @699,177,39.69,16 t="Online"
         text @744.69,178.5,41.01,13 t="99.98%"
        status #pat-st-build @799.7,177,111.87,16 lb="Building"
         generic @799.7,178,14,14
-         generic @800.5,178.8,12.4,12.4
          generic @802.7,181,8,8
         text @817.7,177,50.24,16 t="Building"
         text @873.94,178.5,37.63,13 t="2m 14s"

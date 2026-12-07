@@ -7,6 +7,8 @@
 //! cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/controls.weft
 //! ```
 
+#![forbid(unsafe_code)]
+
 mod pages;
 
 use std::collections::BTreeSet;

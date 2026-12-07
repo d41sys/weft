@@ -383,8 +383,16 @@ impl ProgressCircle {
         if busy {
             root = root.busy(true);
         } else if let Some(v) = self.value {
-            let pct = (v.clamp(0.0, 1.0) * 100.0).round();
-            root = root.range(pct, 0.0, 100.0, 1.0);
+            let clean = if v.is_finite() {
+                v.clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let pct = (clean * 100.0).round() + 0.0;
+            let pct_text = format!("{pct:.0}%");
+            root = root
+                .range(pct, 0.0, 100.0, 1.0)
+                .value_text(pct_text.clone());
             if self.show_value && s >= 28.0 {
                 root = root.child(
                     el().absolute()
@@ -393,8 +401,8 @@ impl ProgressCircle {
                         .size(s, s)
                         .center()
                         .child(
-                            text(format!("{pct:.0}%"))
-                                .font_size((s * 0.25).clamp(9.0, t.text.sm.size))
+                            text(pct_text)
+                                .font_size((s * 0.25).clamp(11.0, t.text.sm.size))
                                 .weight(t.text.weight.semibold)
                                 .color(t.colors.text_strong),
                         ),
