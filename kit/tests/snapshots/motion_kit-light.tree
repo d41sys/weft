@@ -165,7 +165,7 @@ generic @0,0,1100,900
     generic #mk-code @232,127,848,182
      generic @233,128,846,43
       image @243,142.5,14,14 deco
-      generic @265,136,164.1,27
+      tablist #mk-code-tablist @265,136,164.1,27 lb="Code language"
        tab #mk-code-tab-0 @265,136,48.79,27 lb="Rust" tab
         text @276,142,26.79,15 t="Rust"
        tab #mk-code-tab-1 @317.79,136,56.82,27 lb="Cargo" tab
@@ -177,7 +177,7 @@ generic @0,0,1100,900
        image @1013.2,143.5,12,12 deco
        text @1030.2,143,28.8,13 t="Copy"
      generic @233,171,846,1
-     generic #mk-code-panel-0 @233,172,846,136
+     tabpanel #mk-code-panel-0 @233,172,846,136 lb="Rust"
       generic #mk-code-panel-0:gutter @233,172,36,136
        generic #mk-code-panel-0:gutter:l:1 @233,180,36,20
         generic @241,190,12.89,0
@@ -234,7 +234,7 @@ generic @0,0,1100,900
           text @366.85,459,55.04,15 t="Go to line"
          button #mk-bar-act-2 @438.89,453,90.05,27 lb="Recent files" tab
           text @449.89,459,68.05,15 t="Recent files"
-       generic @245,501,390,37
+       toolbar #mk-bar-toolbar @245,501,390,37 lb="Quick actions"
         button #mk-bar-tool-0 @250,506,84.07,27 lb="Search" tab
          image @262,513,13,13 deco
          text @281,512,41.07,15 t="Search"

@@ -268,6 +268,7 @@ impl<S: 'static> CodeEditor<S> {
         } else {
             let cb = self.on_change.unwrap();
             text_area(format!("{}:input", self.key))
+                .label(self.label.clone())
                 .value(&self.source)
                 .family(Family::Mono)
                 .font_size(t.text.sm.size)

@@ -4,8 +4,8 @@ use std::fmt;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, col,
-    el, icon, overlay, row, text,
+    Act, Adjust, Align, Builtin, Color, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role,
+    Side, col, el, icon, overlay, row, text,
 };
 
 use crate::choice::Tone;
@@ -735,16 +735,32 @@ impl<S: 'static> DateField<S> {
             }
             let k = seg_keys[idx].clone();
             let seg_focused = !self.disabled && cx.is_focused(&k);
-            let (digits, name) = match seg {
-                DateSeg::Year => (format!("{:04}", self.value.year), "Year"),
-                DateSeg::Month => (format!("{:02}", self.value.month), "Month"),
-                DateSeg::Day => (format!("{:02}", self.value.day), "Day"),
+            let (digits, name, now, max) = match seg {
+                DateSeg::Year => (
+                    format!("{:04}", self.value.year),
+                    "Year",
+                    f64::from(self.value.year),
+                    9999.0,
+                ),
+                DateSeg::Month => (
+                    format!("{:02}", self.value.month),
+                    "Month",
+                    f64::from(self.value.month),
+                    12.0,
+                ),
+                DateSeg::Day => (
+                    format!("{:02}", self.value.day),
+                    "Day",
+                    f64::from(self.value.day),
+                    f64::from(days_in_month(self.value.year, self.value.month)),
+                ),
             };
 
             let mut pill = row()
                 .key(k.clone())
                 .role(Role::Slider)
                 .label(name)
+                .range(now, 1.0, max, 1.0)
                 .value_text(digits.clone())
                 .h(24.0)
                 .pad_xy(6.0, 0.0)
@@ -781,46 +797,51 @@ impl<S: 'static> DateField<S> {
                 let next_k = seg_keys.get(idx + 1).cloned();
                 let val = self.value;
                 let on_change = self.on_change.clone();
+                let on_adjust = self.on_change.clone();
                 let focus_self = k.clone();
-                pill = pressable(
-                    t,
-                    pill.on_press_with(move |_, a| a.focus(focus_self.clone()))
-                        .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                            "ArrowUp" => {
-                                let next = step_date_segment(val, seg, 1);
-                                if let Some(ref f) = on_change {
-                                    f(s, a, next);
-                                }
+                let mut interactive = pill
+                    .on_press_with(move |_, a| a.focus(focus_self.clone()))
+                    .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
+                        "ArrowUp" => {
+                            let next = step_date_segment(val, seg, 1);
+                            if let Some(ref f) = on_change {
+                                f(s, a, next);
+                            }
+                            true
+                        }
+                        "ArrowDown" => {
+                            let next = step_date_segment(val, seg, -1);
+                            if let Some(ref f) = on_change {
+                                f(s, a, next);
+                            }
+                            true
+                        }
+                        "ArrowLeft" => {
+                            if let Some(ref pk) = prev_k {
+                                a.focus(pk.clone());
                                 true
+                            } else {
+                                false
                             }
-                            "ArrowDown" => {
-                                let next = step_date_segment(val, seg, -1);
-                                if let Some(ref f) = on_change {
-                                    f(s, a, next);
-                                }
+                        }
+                        "ArrowRight" => {
+                            if let Some(ref nk) = next_k {
+                                a.focus(nk.clone());
                                 true
+                            } else {
+                                false
                             }
-                            "ArrowLeft" => {
-                                if let Some(ref pk) = prev_k {
-                                    a.focus(pk.clone());
-                                    true
-                                } else {
-                                    false
-                                }
-                            }
-                            "ArrowRight" => {
-                                if let Some(ref nk) = next_k {
-                                    a.focus(nk.clone());
-                                    true
-                                } else {
-                                    false
-                                }
-                            }
-                            _ => false,
-                        }),
-                    false,
-                )
-                .focus_ring(Color::TRANSPARENT);
+                        }
+                        _ => false,
+                    });
+                if let Some(cb) = on_adjust {
+                    interactive = interactive.on_adjust_with(move |s, a, adjust| {
+                        if let Some(next) = adjust_date_segment(val, seg, adjust) {
+                            cb(s, a, next);
+                        }
+                    });
+                }
+                pill = pressable(t, interactive, false).focus_ring(Color::TRANSPARENT);
             }
             shell = shell.child(pill);
         }
@@ -841,6 +862,25 @@ fn step_date_segment(v: DateValue, seg: DateSeg, delta: i32) -> DateValue {
             let d = ((i32::from(v.day) - 1 + delta).rem_euclid(max_d) + 1) as u8;
             DateValue::new(v.year, v.month, d)
         }
+    }
+}
+
+fn adjust_date_segment(v: DateValue, seg: DateSeg, adjust: Adjust) -> Option<DateValue> {
+    match adjust {
+        Adjust::Increment => Some(step_date_segment(v, seg, 1)),
+        Adjust::Decrement => Some(step_date_segment(v, seg, -1)),
+        Adjust::Set(raw) if raw.is_finite() => {
+            let rounded = raw.round();
+            Some(match seg {
+                DateSeg::Year => DateValue::new(rounded.clamp(1.0, 9999.0) as i32, v.month, v.day),
+                DateSeg::Month => DateValue::new(v.year, rounded.clamp(1.0, 12.0) as u8, v.day),
+                DateSeg::Day => {
+                    let max_d = f64::from(days_in_month(v.year, v.month));
+                    DateValue::new(v.year, v.month, rounded.clamp(1.0, max_d) as u8)
+                }
+            })
+        }
+        Adjust::Set(_) => None,
     }
 }
 

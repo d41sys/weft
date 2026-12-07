@@ -259,14 +259,14 @@ generic @0,0,1100,900
         generic @383.61,617.5,177.41,0
         generic @569.02,609,61.98,17
          text @577.02,611,45.98,13 t="Elevated"
-       generic @249,638,382,39
-        button #ao-auto-lvl-0 @253,642,89.06,31 lb="Ask always" tab
+       radiogroup #ao-auto-group @249,638,382,39 lb="Agent autonomy"
+        radio #ao-auto-lvl-0 @253,642,89.06,31 lb="Ask always" ck=false tab
          text @265.63,650,63.79,15 t="Ask always"
-        button #ao-auto-lvl-1 @346.06,642,83,31 lb="Safe edits" tab
+        radio #ao-auto-lvl-1 @346.06,642,83,31 lb="Safe edits" ck=false tab
          text @358.69,650,57.73,15 t="Safe edits"
-        button #ao-auto-lvl-2 @433.06,642,91.72,31 lb="Supervised" tab
+        radio #ao-auto-lvl-2 @433.06,642,91.72,31 lb="Supervised" ck tab
          text @445.69,650,66.45,15 t="Supervised"
-        button #ao-auto-lvl-3 @528.78,642,98.22,31 lb="Autonomous" tab
+        radio #ao-auto-lvl-3 @528.78,642,98.22,31 lb="Autonomous" ck=false tab
          text @541.41,650,72.95,15 t="Autonomous"
        text @249,689,382,30 t="Edit files and run local verification tests; pause before pushing or deploying."
        generic @249,731,382,62

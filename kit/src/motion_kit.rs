@@ -6,11 +6,11 @@ use std::f32::consts::TAU;
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, icon,
-    path, row, text, wrap_row,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, KeyEvent, Path, Point, Rect, Role,
+    col, el, icon, path, row, text, wrap_row,
 };
 
-use crate::choice::Tone;
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::code_view::CodeView;
 use crate::look::{
     Action, Handler, collapse_exit, control_border, gentle, held, held_surface, hover,
@@ -112,7 +112,12 @@ impl<S: 'static> CodeTabs<S> {
             self.active.min(self.tabs.len() - 1)
         };
 
-        let mut tab_strip = row().align(Align::Center).gap(4.0);
+        let mut tab_strip = row()
+            .key(format!("{k}-tablist"))
+            .role(Role::TabList)
+            .label("Code language")
+            .align(Align::Center)
+            .gap(4.0);
         for (i, tab) in self.tabs.iter().enumerate() {
             let is_active = i == idx;
             let on_sel = self.on_select.clone();
@@ -120,6 +125,8 @@ impl<S: 'static> CodeTabs<S> {
                 .key(format!("{k}-tab-{i}"))
                 .role(Role::Tab)
                 .label(tab.label.clone())
+                .selected(is_active)
+                .controls(format!("{k}-panel-{i}"))
                 .align(Align::Center)
                 .pad_xy(10.0, 5.0)
                 .radius(t.radii.small)
@@ -162,7 +169,34 @@ impl<S: 'static> CodeTabs<S> {
             tab_strip = tab_strip.child(pressable(t, btn, false));
         }
 
+        if !self.tabs.is_empty() {
+            let choices: Vec<Choice> = self
+                .tabs
+                .iter()
+                .map(|tab| Choice::new(tab.label.clone()))
+                .collect();
+            let from = (0..self.tabs.len())
+                .find(|i| cx.is_focused(&format!("{k}-tab-{i}")))
+                .unwrap_or(idx);
+            let on_sel = self.on_select.clone();
+            let k_nav = k.clone();
+            tab_strip = tab_strip.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, Some(from), mv) else {
+                    return false;
+                };
+                if let Some(ref cb) = on_sel {
+                    cb(s, a, to);
+                }
+                a.focus(format!("{k_nav}-tab-{to}"));
+                true
+            });
+        }
+
         let active_tab = self.tabs.get(idx);
+        let active_label = active_tab.map_or("", |tab| tab.label.as_str());
         let active_code = active_tab.map_or("", |tab| tab.code.as_str());
         let active_lang = active_tab.map_or("", |tab| tab.language.as_str());
 
@@ -253,6 +287,8 @@ impl<S: 'static> CodeTabs<S> {
             .embedded(true)
             .highlight(true)
             .build(cx)
+            .role(Role::TabPanel)
+            .label(active_label)
             .enter(reveal_slip(3.0));
 
         col()
@@ -438,6 +474,9 @@ impl<S: 'static> ExpandableToolbar<S> {
         }
 
         let mut bar = wrap_row()
+            .key(format!("{k}-toolbar"))
+            .role(Role::Toolbar)
+            .label("Quick actions")
             .align(Align::Center)
             .pad(4.0)
             .gap(4.0)
@@ -453,6 +492,7 @@ impl<S: 'static> ExpandableToolbar<S> {
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
                 .label(sec.label.clone())
+                .expanded(active)
                 .align(Align::Center)
                 .gap(6.0)
                 .pad_xy(12.0, 6.0)
@@ -480,11 +520,50 @@ impl<S: 'static> ExpandableToolbar<S> {
                         })
                         .color(if active { c.on_accent } else { c.text_strong }),
                 );
+            if active {
+                pill = pill.controls(format!("{k}-panel-{i}"));
+            }
             if let Some(cb) = on_tog {
                 let next = if active { None } else { Some(i) };
                 pill = pill.on_press_with(move |s, a| cb(s, a, next));
             }
             bar = bar.child(pressable(t, pill, false));
+        }
+
+        if !self.sections.is_empty() {
+            let choices: Vec<Choice> = self
+                .sections
+                .iter()
+                .map(|sec| Choice::new(sec.label.clone()))
+                .collect();
+            let from = (0..self.sections.len())
+                .find(|i| cx.is_focused(&format!("{k}-tool-{i}")))
+                .or(self.open_index);
+            let k_nav = k.clone();
+            bar = bar.on_key_with(move |_, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, from, mv) else {
+                    return false;
+                };
+                a.focus(format!("{k_nav}-tool-{to}"));
+                true
+            });
+        }
+
+        if let Some(open_idx) = self.open_index.filter(|&i| i < self.sections.len())
+            && let Some(on_tog) = self.on_toggle
+        {
+            let tool_key = format!("{k}-tool-{open_idx}");
+            root = root.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                if ev.key == "Escape" && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.cmd {
+                    on_tog(s, a, None);
+                    a.focus(tool_key.clone());
+                    return true;
+                }
+                false
+            });
         }
 
         root.child(bar)
@@ -597,6 +676,7 @@ impl<S: 'static> PopoverForm<S> {
                     .role(Role::Button)
                     .pressed_scale(crate::look::PRESS_SCALE)
                     .label(self.trigger_label.clone())
+                    .expanded(self.state == PopoverFormState::Open)
                     .align(Align::Center)
                     .gap(7.0)
                     .pad_xy(14.0, 8.0)
@@ -787,7 +867,7 @@ impl<S: 'static> PopoverForm<S> {
             }
         };
 
-        col()
+        let mut root = col()
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
@@ -801,7 +881,23 @@ impl<S: 'static> PopoverForm<S> {
                     .clip()
                     .ease_height(crate::look::expand_spring())
                     .child(body),
-            )
+            );
+
+        if self.state == PopoverFormState::Open
+            && let Some(on_st) = self.on_state
+        {
+            let trig_key = format!("{k}-trigger");
+            root = root.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                if ev.key == "Escape" && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.cmd {
+                    on_st(s, a, PopoverFormState::Closed);
+                    a.focus(trig_key.clone());
+                    return true;
+                }
+                false
+            });
+        }
+
+        root
     }
 }
 
@@ -1453,7 +1549,7 @@ impl<S: 'static> MultiViewSheet<S> {
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 );
-            if let Some(cb) = self.on_back {
+            if let Some(cb) = self.on_back.clone() {
                 back_btn = back_btn.on_press_with(move |s, a| cb(s, a));
             }
             header = header.child(pressable(t, back_btn, false));
@@ -1534,7 +1630,7 @@ impl<S: 'static> MultiViewSheet<S> {
             list = list.child(pressable(t, row_el, false));
         }
 
-        col()
+        let mut root = col()
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
@@ -1544,7 +1640,21 @@ impl<S: 'static> MultiViewSheet<S> {
             .radius(t.radii.large)
             .child(header)
             .child(el().w_full().h(1.0).fill(c.line))
-            .child(list)
+            .child(list);
+
+        if self.depth > 0
+            && let Some(on_back) = self.on_back
+        {
+            root = root.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                if ev.key == "Escape" && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.cmd {
+                    on_back(s, a);
+                    return true;
+                }
+                false
+            });
+        }
+
+        root
     }
 }
 

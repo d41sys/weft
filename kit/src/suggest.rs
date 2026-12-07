@@ -7,8 +7,8 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, FieldSelection, Key, KeyEvent, Mark, Placement, Role, Side,
-    Theme, col, icon, list, overlay, rich, row, span, text,
+    Act, Align, Builtin, Cross, Cx, El, FieldSelection, Key, KeyEvent, Mark, Placement, Popup,
+    Role, Side, Theme, col, icon, list, overlay, rich, row, span, text,
 };
 
 use crate::look::{Handler, hover};
@@ -546,8 +546,16 @@ impl<S: 'static> Suggest<S> {
             .radius(t.radii.medium)
             .scroll_y()
             .child(body);
+        let popup_key = format!("{list_key}:popup");
+        field = field
+            .expanded(true)
+            .has_popup(Popup::ListBox)
+            .controls(popup_key.clone());
+        if n > 0 {
+            field = field.active_descendant(format!("{list_key}:{active}"));
+        }
         let mut pop = overlay()
-            .key(format!("{list_key}:popup"))
+            .key(popup_key)
             .role(Role::ListBox)
             .label(self.label.clone())
             .anchor_caret(fkey)

@@ -3,8 +3,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, KeyEvent, Placement, Role, col, el, icon, overlay, row, text,
-    text_field,
+    Act, Align, Builtin, Cx, El, Key, KeyEvent, Placement, Popup, Role, col, el, icon, overlay,
+    row, text, text_field,
 };
 
 use crate::containers::{Keybind, KeybindVariant};
@@ -249,12 +249,25 @@ impl<S: 'static> Command<S> {
             self.model.active.min(count - 1)
         };
 
+        let search_key = format!("{}:search", self.key);
+        let list_key = format!("{}:list", self.key);
+        let item_prefix = format!("{}:item:", self.key);
+        let active_item_key = visible_ids
+            .get(active)
+            .filter(|(_, disabled)| !*disabled)
+            .map(|(id, _)| format!("{item_prefix}{id}"));
+
+        let focused = cx.focus_within(&search_key);
         let on_select = self.on_select.clone();
         let nav_ids = visible_ids.clone();
-        let search_input = text_field(format!("{}:search", self.key))
+        let mut search_input = text_field(search_key)
+            .role(Role::ComboBox)
             .label("Command search")
             .placeholder(&self.placeholder)
             .value(&self.model.query)
+            .expanded(true)
+            .has_popup(Popup::ListBox)
+            .controls(list_key.clone())
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
@@ -262,28 +275,54 @@ impl<S: 'static> Command<S> {
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .on_change(move |s, _, v: &str| get(s).set_query(v))
-            .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                "ArrowDown" => {
-                    get(s).step(1, count);
-                    true
-                }
-                "ArrowUp" => {
-                    get(s).step(-1, count);
-                    true
-                }
-                "Enter" => {
-                    let idx = get(s).active();
-                    if let Some((id, disabled)) = nav_ids.get(idx)
-                        && !*disabled
-                        && let Some(cb) = &on_select
-                    {
-                        cb(s, a, id.clone());
-                        return true;
+            .on_key_with(move |s, a, ev: &KeyEvent| {
+                let plain = !(ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || ev.mods.shift);
+                match ev.key.as_str() {
+                    "ArrowDown" if plain => {
+                        get(s).step(1, count);
+                        if let Some((id, _)) = nav_ids.get(get(s).active()) {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
                     }
-                    false
+                    "ArrowUp" if plain => {
+                        get(s).step(-1, count);
+                        if let Some((id, _)) = nav_ids.get(get(s).active()) {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
+                    }
+                    "Home" if plain && count > 0 => {
+                        get(s).active = 0;
+                        if let Some((id, _)) = nav_ids.first() {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
+                    }
+                    "End" if plain && count > 0 => {
+                        get(s).active = count - 1;
+                        if let Some((id, _)) = nav_ids.last() {
+                            a.scroll_into_view(format!("{item_prefix}{id}"));
+                        }
+                        true
+                    }
+                    "Enter" => {
+                        let idx = get(s).active();
+                        if let Some((id, disabled)) = nav_ids.get(idx)
+                            && !*disabled
+                            && let Some(cb) = &on_select
+                        {
+                            cb(s, a, id.clone());
+                            return true;
+                        }
+                        false
+                    }
+                    _ => false,
                 }
-                _ => false,
             });
+        if let Some(active_key) = active_item_key {
+            search_input = search_input.active_descendant(active_key);
+        }
 
         let header = row()
             .w_full()
@@ -295,6 +334,8 @@ impl<S: 'static> Command<S> {
             .child(search_input);
 
         let mut list = col()
+            .key(list_key)
+            .role(Role::ListBox)
             .w_full()
             .max_h(self.max_height)
             .scroll_y()
@@ -328,7 +369,7 @@ impl<S: 'static> Command<S> {
                     let is_active = idx == active && !item.disabled;
                     let mut opt = row()
                         .key(format!("{}:item:{}", self.key, item.id))
-                        .role(Role::ListItem)
+                        .role(Role::Option)
                         .label(item.label.clone())
                         .selected(is_active)
                         .w_full()
@@ -383,13 +424,15 @@ impl<S: 'static> Command<S> {
             }
         }
 
+        let card_border = if focused { c.accent } else { c.line };
+
         col()
             .key(self.key)
             .role(Role::Group)
             .label("Command menu")
             .w_full()
             .fill(c.raised)
-            .border(1.0, c.line)
+            .border(1.0, card_border)
             .radius(t.radii.large)
             .clip()
             .child(header)

@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Cx, El, Join, Key, KeyEvent, Path, Point, Rect, Role, col, el, icon,
-    path, row, text,
+    Act, Adjust, Align, Builtin, Cap, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point, Rect, Role,
+    col, el, icon, path, row, text,
 };
 
 use crate::badge::{Avatar, Badge};
@@ -645,9 +645,12 @@ impl<S: 'static> Rating<S> {
             .role(Role::Slider)
             .label(self.label)
             .range(f64::from(val), 0.0, f64::from(max), 1.0)
+            .value_text(format!("{val} of {max}"))
+            .radius(t.radii.small)
             .align(Align::Center)
-            .gap(2.0)
             .shrink(0.0);
+
+        let mut stars = row().align(Align::Center).gap(2.0).a11y_hidden(true);
 
         for star in 1..=max {
             let lit = star <= val;
@@ -667,13 +670,12 @@ impl<S: 'static> Rating<S> {
                     .path_stroke(c.text_muted, 1.6)
                     .stroke_join(Join::Round)
             };
-            let mut btn = row()
+            let mut hit = row()
                 .key(format!("{}:s{star}", self.key))
-                .role(Role::Button)
-                .label(format!("{star} of {max}"))
                 .size(26.0, 26.0)
                 .center()
                 .radius(t.radii.small)
+                .cursor(Cursor::Pointer)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
                 .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
@@ -681,25 +683,48 @@ impl<S: 'static> Rating<S> {
                 .child(star_el);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
-                btn = btn.on_press_with(move |s, a| cb(s, a, star));
+                hit = hit.on_press_with(move |s, a| cb(s, a, star));
             }
-            row_el = row_el.child(pressable(t, btn, false));
+            stars = stars.child(hit);
         }
 
+        row_el = row_el.child(stars);
+
         if let Some(cb) = self.on_change {
-            row_el = row_el.on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                "ArrowRight" | "ArrowUp" if val < max => {
-                    cb(s, a, val + 1);
-                    true
-                }
-                "ArrowLeft" | "ArrowDown" if val > 0 => {
-                    cb(s, a, val - 1);
-                    true
-                }
-                _ => false,
-            });
+            let cb_adj = Rc::clone(&cb);
+            row_el = row_el
+                .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
+                    "ArrowRight" | "ArrowUp" if val < max => {
+                        cb(s, a, val + 1);
+                        true
+                    }
+                    "ArrowLeft" | "ArrowDown" if val > 0 => {
+                        cb(s, a, val - 1);
+                        true
+                    }
+                    "Home" if val > 0 => {
+                        cb(s, a, 0);
+                        true
+                    }
+                    "End" if val < max => {
+                        cb(s, a, max);
+                        true
+                    }
+                    _ => false,
+                })
+                .on_adjust_with(move |s, a, adjust| {
+                    let next = match adjust {
+                        Adjust::Increment => val.saturating_add(1).min(max),
+                        Adjust::Decrement => val.saturating_sub(1),
+                        Adjust::Set(v) if v.is_finite() => {
+                            v.round().clamp(0.0, f64::from(max)) as u8
+                        }
+                        Adjust::Set(_) => return,
+                    };
+                    cb_adj(s, a, next);
+                });
         }
-        row_el
+        pressable(t, row_el, false)
     }
 }
 

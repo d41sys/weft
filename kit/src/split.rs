@@ -370,7 +370,8 @@ impl<S: 'static> Split<S> {
                         f64::from(max_ratio),
                         f64::from(step),
                     ),
-                );
+                )
+                .value_text(format!("{:.0}%", ratio * 100.0));
                 if let Some(cb) = on_change {
                     let drag_cb = Rc::clone(&cb);
                     let dbl_cb = Rc::clone(&cb);
@@ -422,7 +423,10 @@ impl<S: 'static> Split<S> {
                             let next = match adjust {
                                 Adjust::Increment => (ratio + step).clamp(min_ratio, max_ratio),
                                 Adjust::Decrement => (ratio - step).clamp(min_ratio, max_ratio),
-                                Adjust::Set(v) => (v as f32).clamp(min_ratio, max_ratio),
+                                Adjust::Set(v) if v.is_finite() => {
+                                    (v as f32).clamp(min_ratio, max_ratio)
+                                }
+                                Adjust::Set(_) => return,
                             };
                             adj_cb(s, a, next);
                         });
