@@ -18,6 +18,7 @@ media = [
 accesskit.workspace = true
 accesskit_winit.workspace = true
 weft-base.workspace = true
+weft-catalog.workspace = true
 weft-gfx.workspace = true
 weft-text.workspace = true
 web-time.workspace = true

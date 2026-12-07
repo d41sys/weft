@@ -1005,6 +1005,7 @@ impl RuntimeCore {
         if self.strings != strings {
             self.strings = strings;
             self.view_stale = true;
+            self.app.stale = true;
             self.list = None;
         }
     }

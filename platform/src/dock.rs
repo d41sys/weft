@@ -89,7 +89,7 @@ mod imp {
         let Some((app, menu)) = DOCK.with(|d| d.borrow().clone()) else {
             return std::ptr::null_mut();
         };
-        Retained::autorelease_return(menu_for(mtm, &app, &menu))
+        Retained::autorelease_return(menu_for(mtm, &app, &menu.standard_titles, &menu))
     }
 
     pub(super) fn set_menu(menu: Option<&Menu>, app: &str) {
@@ -140,7 +140,7 @@ mod imp {
 
         pub(super) fn update(&mut self, tray: &Tray, app: &str) {
             let mtm = self.mtm;
-            let menu = menu_for(mtm, app, &tray.menu);
+            let menu = menu_for(mtm, app, &tray.menu.standard_titles, &tray.menu);
             self.item.setMenu(Some(&menu));
             let Some(button) = self.item.button(mtm) else {
                 return;

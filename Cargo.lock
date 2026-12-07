@@ -3559,6 +3559,7 @@ dependencies = [
  "web-sys",
  "web-time",
  "weft-base",
+ "weft-catalog",
  "weft-gfx",
  "weft-text",
  "wgpu",

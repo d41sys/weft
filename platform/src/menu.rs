@@ -14,10 +14,32 @@
 //! chord is an item's. (Off macOS the host does the handling; the menu only shows the chord.) Only a chord with Command is given to the menu, because a chord with no
 //! Command would be taken from the text the person is typing.
 
+use std::collections::{BTreeMap, HashMap};
+use std::sync::LazyLock;
+
+use weft_catalog::{Catalog, ENGINE_ENGLISH, Message as CatalogMessage};
+
 use crate::scene::{EditCommand, KeyEvent};
 
+/// English defaults for toolkit menu strings, parsed once from [`weft_catalog::ENGINE_ENGLISH`].
+static ENGLISH: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
+    Catalog::parse("en", ENGINE_ENGLISH)
+        .expect("the toolkit's catalog is JSON that `weft-catalog` tests")
+        .messages
+        .into_iter()
+        .filter_map(|(k, m)| match m {
+            CatalogMessage::Text(t) => Some((k, t)),
+            CatalogMessage::Forms(_) => None,
+        })
+        .collect()
+});
+
+fn english(key: &'static str) -> &'static str {
+    ENGLISH.get(key).map_or(key, String::as_str)
+}
+
 /// An item the system knows what to do with.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Standard {
     /// Opens the standard About panel for the application.
     About,
@@ -56,26 +78,69 @@ pub enum Standard {
 }
 
 impl Standard {
-    /// What the item says; `app` is the name of the application.
-    pub fn title(self, app: &str) -> String {
+    /// Every standard menu item, in canonical order.
+    pub const ALL: [Standard; 17] = [
+        Standard::About,
+        Standard::Services,
+        Standard::Hide,
+        Standard::HideOthers,
+        Standard::ShowAll,
+        Standard::Quit,
+        Standard::Undo,
+        Standard::Redo,
+        Standard::Cut,
+        Standard::Copy,
+        Standard::Paste,
+        Standard::SelectAll,
+        Standard::EnterFullScreen,
+        Standard::Minimise,
+        Standard::Zoom,
+        Standard::CloseWindow,
+        Standard::BringAllToFront,
+    ];
+
+    /// The catalog key for the item's title in [`weft_catalog::ENGINE_ENGLISH`].
+    pub fn catalog_key(self) -> &'static str {
         match self {
-            Standard::About => format!("About {app}"),
-            Standard::Services => "Services".into(),
-            Standard::Hide => format!("Hide {app}"),
-            Standard::HideOthers => "Hide Others".into(),
-            Standard::ShowAll => "Show All".into(),
-            Standard::Quit => format!("Quit {app}"),
-            Standard::Undo => "Undo".into(),
-            Standard::Redo => "Redo".into(),
-            Standard::Cut => "Cut".into(),
-            Standard::Copy => "Copy".into(),
-            Standard::Paste => "Paste".into(),
-            Standard::SelectAll => "Select All".into(),
-            Standard::EnterFullScreen => "Enter Full Screen".into(),
-            Standard::Minimise => "Minimise".into(),
-            Standard::Zoom => "Zoom".into(),
-            Standard::CloseWindow => "Close Window".into(),
-            Standard::BringAllToFront => "Bring All to Front".into(),
+            Standard::About => "menu.about",
+            Standard::Services => "menu.services",
+            Standard::Hide => "menu.hide",
+            Standard::HideOthers => "menu.hide_others",
+            Standard::ShowAll => "menu.show_all",
+            Standard::Quit => "menu.quit",
+            Standard::Undo => "edit.undo",
+            Standard::Redo => "edit.redo",
+            Standard::Cut => "edit.cut",
+            Standard::Copy => "edit.copy",
+            Standard::Paste => "edit.paste",
+            Standard::SelectAll => "edit.select_all",
+            Standard::EnterFullScreen => "menu.enter_full_screen",
+            Standard::Minimise => "menu.minimise",
+            Standard::Zoom => "menu.zoom",
+            Standard::CloseWindow => "menu.close_window",
+            Standard::BringAllToFront => "menu.bring_all_to_front",
+        }
+    }
+
+    /// What the item says in English (from [`weft_catalog::ENGINE_ENGLISH`]); `app` is the name of
+    /// the application.
+    pub fn title(self, app: &str) -> String {
+        self.title_with(app, |_| None)
+    }
+
+    /// What the item says using `lookup` to resolve [`Self::catalog_key`]; keys where `lookup`
+    /// returns `None` fall back to English, and `{app}` is replaced by `app`.
+    pub fn title_with<'a>(
+        self,
+        app: &str,
+        lookup: impl FnOnce(&'static str) -> Option<&'a str>,
+    ) -> String {
+        let key = self.catalog_key();
+        let template = lookup(key).unwrap_or_else(|| english(key));
+        if template.contains("{app}") {
+            template.replace("{app}", app)
+        } else {
+            template.to_string()
         }
     }
 
@@ -172,6 +237,44 @@ pub enum Entry {
     Windows,
 }
 
+/// Localized title templates for [`Standard`] menu items.
+///
+/// Templates use `{app}` where the application's name goes (`About`, `Hide`, `Quit`). Any item
+/// absent from the table falls back to English from [`weft_catalog::ENGINE_ENGLISH`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StandardTitles(BTreeMap<Standard, String>);
+
+impl StandardTitles {
+    /// Builds a table by looking up each [`Standard::catalog_key`]; keys where `lookup` returns
+    /// `None` fall back to English.
+    pub fn from_lookup<'a>(lookup: impl Fn(&'static str) -> Option<&'a str>) -> Self {
+        let mut map = BTreeMap::new();
+        for item in Standard::ALL {
+            if let Some(template) = lookup(item.catalog_key()) {
+                map.insert(item, template.to_string());
+            }
+        }
+        Self(map)
+    }
+
+    /// Sets the title template for `item`.
+    pub fn with(mut self, item: Standard, template: impl Into<String>) -> Self {
+        self.0.insert(item, template.into());
+        self
+    }
+
+    /// Resolves the localized title for `item` with `{app}` replaced by `app`, falling back to
+    /// English when `item` is not in the table.
+    pub fn title(&self, item: Standard, app: &str) -> String {
+        item.title_with(app, |_| self.0.get(&item).map(String::as_str))
+    }
+
+    /// Whether no localized templates are stored.
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
 /// A titled menu containing ordered entries.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Menu {
@@ -179,6 +282,9 @@ pub struct Menu {
     pub title: String,
     /// Entries contained in the menu.
     pub entries: Vec<Entry>,
+    /// Localized title templates for [`Standard`] items in this menu; absent items fall back to
+    /// English.
+    pub standard_titles: StandardTitles,
 }
 
 /// The menu bar: its menus from left to right after the application's own, which is first.
@@ -188,6 +294,9 @@ pub struct MenuBar {
     pub app: String,
     /// Top-level menus in left-to-right order.
     pub menus: Vec<Menu>,
+    /// Localized title templates for [`Standard`] items across the bar; absent items fall back to
+    /// English.
+    pub standard_titles: StandardTitles,
 }
 
 impl Menu {
@@ -196,20 +305,40 @@ impl Menu {
         self.entries.is_empty()
     }
 
+    /// Resolves the displayed title for a [`Standard`] item in this menu.
+    pub fn title_of(&self, item: Standard, app: &str) -> String {
+        self.standard_titles.title(item, app)
+    }
+
     /// The item with the titles in `path` (a submenu's title for each step but the last), when it
     /// is there. A standard item is found by its title, `app` filled in.
     pub fn find(&self, app: &str, path: &[&str]) -> Option<Found<'_>> {
+        self.find_with(app, &self.standard_titles, path)
+    }
+
+    /// Like [`Self::find`], resolving standard item titles through `titles`.
+    pub fn find_with(
+        &self,
+        app: &str,
+        titles: &StandardTitles,
+        path: &[&str],
+    ) -> Option<Found<'_>> {
         let (first, rest) = path.split_first()?;
         for entry in &self.entries {
             match entry {
                 Entry::Item(i) if rest.is_empty() && i.title == *first => {
                     return Some(Found::Item(i));
                 }
-                Entry::Standard(s) if rest.is_empty() && s.title(app) == *first => {
+                Entry::Standard(s) if rest.is_empty() && titles.title(*s, app) == *first => {
                     return Some(Found::Standard(*s));
                 }
                 Entry::Submenu(m) if !rest.is_empty() && m.title == *first => {
-                    return m.find(app, rest);
+                    let sub_titles = if m.standard_titles.is_empty() {
+                        titles
+                    } else {
+                        &m.standard_titles
+                    };
+                    return m.find_with(app, sub_titles, rest);
                 }
                 _ => {}
             }
@@ -219,13 +348,21 @@ impl Menu {
 }
 
 impl MenuBar {
+    /// Resolves the displayed title for a [`Standard`] item in this menu bar.
+    pub fn title_of(&self, item: Standard) -> String {
+        self.standard_titles.title(item, &self.app)
+    }
+
     /// The item at `path`, the title of a menu first.
     pub fn find(&self, path: &[&str]) -> Option<Found<'_>> {
         let (first, rest) = path.split_first()?;
-        self.menus
-            .iter()
-            .find(|m| m.title == *first)?
-            .find(&self.app, rest)
+        let menu = self.menus.iter().find(|m| m.title == *first)?;
+        let titles = if menu.standard_titles.is_empty() {
+            &self.standard_titles
+        } else {
+            &menu.standard_titles
+        };
+        menu.find_with(&self.app, titles, rest)
     }
 }
 
@@ -388,7 +525,9 @@ mod imp {
     };
     use objc2_foundation::{MainThreadMarker, NSString};
 
-    use super::{Chosen, Entry, Item, Menu, MenuBar, Standard, key_equivalent};
+    use super::{
+        Chosen, Entry, Item, Menu, MenuBar, Standard, StandardTitles, english, key_equivalent,
+    };
 
     /// What the system calls when an item of the app is chosen.
     static CHOSEN: Mutex<Option<Chosen>> = Mutex::new(None);
@@ -487,22 +626,33 @@ mod imp {
 
     /// The Services item: its submenu is empty, and is the menu the system fills with what
     /// other programs offer for the selection.
-    fn services_item(mtm: MainThreadMarker, app: &str) -> Retained<NSMenuItem> {
-        let item = string_item(mtm, &Standard::Services.title(app), None, None);
-        let sub = NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str("Services"));
+    fn services_item(
+        mtm: MainThreadMarker,
+        app: &str,
+        titles: &StandardTitles,
+    ) -> Retained<NSMenuItem> {
+        let title = titles.title(Standard::Services, app);
+        let item = string_item(mtm, &title, None, None);
+        let sub = NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str(&title));
         item.setSubmenu(Some(&sub));
         NSApplication::sharedApplication(mtm).setServicesMenu(Some(&sub));
         item
     }
 
-    fn fill(mtm: MainThreadMarker, menu: &NSMenu, app: &str, entries: &[Entry]) {
+    fn fill(
+        mtm: MainThreadMarker,
+        menu: &NSMenu,
+        app: &str,
+        titles: &StandardTitles,
+        entries: &[Entry],
+    ) {
         for entry in entries {
             let made = match entry {
                 Entry::Item(item) => app_item(mtm, item),
-                Entry::Standard(Standard::Services) => services_item(mtm, app),
+                Entry::Standard(Standard::Services) => services_item(mtm, app, titles),
                 Entry::Standard(s) => string_item(
                     mtm,
-                    &s.title(app),
+                    &titles.title(*s, app),
                     s.selector()
                         .and_then(|n| std::ffi::CString::new(n).ok())
                         .map(|c| Sel::register(&c)),
@@ -513,7 +663,7 @@ mod imp {
                 Entry::Windows => continue,
                 Entry::Submenu(sub) => {
                     let item = string_item(mtm, &sub.title, None, None);
-                    item.setSubmenu(Some(&menu_for(mtm, app, sub)));
+                    item.setSubmenu(Some(&menu_for(mtm, app, titles, sub)));
                     item
                 }
             };
@@ -522,9 +672,19 @@ mod imp {
     }
 
     /// The system's menu for `menu`.
-    pub(crate) fn menu_for(mtm: MainThreadMarker, app: &str, menu: &Menu) -> Retained<NSMenu> {
+    pub(crate) fn menu_for(
+        mtm: MainThreadMarker,
+        app: &str,
+        titles: &StandardTitles,
+        menu: &Menu,
+    ) -> Retained<NSMenu> {
+        let active = if menu.standard_titles.is_empty() {
+            titles
+        } else {
+            &menu.standard_titles
+        };
         let made = NSMenu::initWithTitle(mtm.alloc(), &NSString::from_str(&menu.title));
-        fill(mtm, &made, app, &menu.entries);
+        fill(mtm, &made, app, active, &menu.entries);
         made
     }
 
@@ -541,10 +701,10 @@ mod imp {
         let mut windows = None;
         for menu in &bar.menus {
             let item = string_item(mtm, &menu.title, None, None);
-            let sub = menu_for(mtm, &bar.app, menu);
+            let sub = menu_for(mtm, &bar.app, &bar.standard_titles, menu);
             item.setSubmenu(Some(&sub));
             root.addItem(&item);
-            if menu.title == "Window" || menu.entries.contains(&Entry::Windows) {
+            if menu.entries.contains(&Entry::Windows) || menu.title == english("menu.window") {
                 windows = Some(sub);
             }
         }
@@ -590,35 +750,14 @@ pub(crate) fn detach(window: &winit::window::Window) {
 // presses itself. The items the system has a meaning for are the host's too: it answers them
 // with numbers of its own, above the ones a scene makes.
 
-/// The number of the first standard item; the others follow in the order of `STANDARDS`.
+/// The number of the first standard item; the others follow in the order of [`Standard::ALL`].
 #[cfg(not(target_os = "macos"))]
 const STANDARD_BASE: u32 = 0xFFFF_FF00;
-
-#[cfg(not(target_os = "macos"))]
-const STANDARDS: [Standard; 17] = [
-    Standard::About,
-    Standard::Services,
-    Standard::Hide,
-    Standard::HideOthers,
-    Standard::ShowAll,
-    Standard::Quit,
-    Standard::Undo,
-    Standard::Redo,
-    Standard::Cut,
-    Standard::Copy,
-    Standard::Paste,
-    Standard::SelectAll,
-    Standard::EnterFullScreen,
-    Standard::Minimise,
-    Standard::Zoom,
-    Standard::CloseWindow,
-    Standard::BringAllToFront,
-];
 
 /// The number the host gives a standard item.
 #[cfg(not(target_os = "macos"))]
 pub(crate) fn standard_id(item: Standard) -> u32 {
-    let at = STANDARDS.iter().position(|s| *s == item).unwrap_or(0);
+    let at = Standard::ALL.iter().position(|s| *s == item).unwrap_or(0);
     STANDARD_BASE + at as u32
 }
 
@@ -626,7 +765,7 @@ pub(crate) fn standard_id(item: Standard) -> u32 {
 #[cfg(not(target_os = "macos"))]
 pub(crate) fn standard_of(id: u32) -> Option<Standard> {
     let at = id.checked_sub(STANDARD_BASE)?;
-    STANDARDS.get(at as usize).copied()
+    Standard::ALL.get(at as usize).copied()
 }
 
 /// Whether the host does the standard item: the ones about the application as macOS keeps it
@@ -833,15 +972,19 @@ mod tests {
                         Entry::Submenu(Menu {
                             title: "Open Recent".into(),
                             entries: vec![with(2, Some(KeyEvent::new("o").cmd().shift()))],
+                            ..Menu::default()
                         }),
                         Entry::Standard(Standard::Quit),
                     ],
+                    ..Menu::default()
                 },
                 Menu {
                     title: "View".into(),
                     entries: vec![with(5, Some(KeyEvent::new("g").cmd()))],
+                    ..Menu::default()
                 },
             ],
+            ..MenuBar::default()
         };
         let chords = chords_of(&bar);
         assert_eq!(chords.len(), 3);
@@ -866,6 +1009,7 @@ mod tests {
                 Menu {
                     title: "Chat".into(),
                     entries: vec![Entry::Standard(Standard::Quit)],
+                    ..Menu::default()
                 },
                 Menu {
                     title: "File".into(),
@@ -875,10 +1019,13 @@ mod tests {
                         Entry::Submenu(Menu {
                             title: "Open Recent".into(),
                             entries: vec![item(2, "notes.md")],
+                            ..Menu::default()
                         }),
                     ],
+                    ..Menu::default()
                 },
             ],
+            ..MenuBar::default()
         };
         assert!(matches!(
             bar.find(&["File", "New"]),
@@ -896,6 +1043,109 @@ mod tests {
         assert_eq!(bar.find(&["File", "Open Recent"]), None);
         assert_eq!(bar.find(&["File"]), None);
         assert_eq!(bar.find(&[]), None);
+    }
+
+    #[test]
+    fn standard_items_resolve_from_catalog_and_fall_back_to_english() {
+        let expected = [
+            (Standard::About, "About Chat"),
+            (Standard::Services, "Services"),
+            (Standard::Hide, "Hide Chat"),
+            (Standard::HideOthers, "Hide Others"),
+            (Standard::ShowAll, "Show All"),
+            (Standard::Quit, "Quit Chat"),
+            (Standard::Undo, "Undo"),
+            (Standard::Redo, "Redo"),
+            (Standard::Cut, "Cut"),
+            (Standard::Copy, "Copy"),
+            (Standard::Paste, "Paste"),
+            (Standard::SelectAll, "Select All"),
+            (Standard::EnterFullScreen, "Enter Full Screen"),
+            (Standard::Minimise, "Minimise"),
+            (Standard::Zoom, "Zoom"),
+            (Standard::CloseWindow, "Close Window"),
+            (Standard::BringAllToFront, "Bring All to Front"),
+        ];
+        assert_eq!(expected.len(), Standard::ALL.len());
+        for (item, english_title) in expected {
+            assert_eq!(item.title("Chat"), english_title);
+        }
+
+        let de = Catalog::parse(
+            "de",
+            r#"{
+                "menu.about": "Über {app}",
+                "menu.quit": "{app} beenden",
+                "edit.copy": "Kopieren"
+            }"#,
+        )
+        .unwrap();
+        let lookup = |k: &'static str| match de.messages.get(k) {
+            Some(CatalogMessage::Text(t)) => Some(t.as_str()),
+            _ => None,
+        };
+        assert_eq!(Standard::About.title_with("Chat", lookup), "Über Chat");
+        assert_eq!(Standard::Quit.title_with("Chat", lookup), "Chat beenden");
+        assert_eq!(Standard::Copy.title_with("Chat", lookup), "Kopieren");
+        // Keys absent from the catalog fall back cleanly to English.
+        assert_eq!(Standard::Hide.title_with("Chat", lookup), "Hide Chat");
+        assert_eq!(Standard::Paste.title_with("Chat", lookup), "Paste");
+        assert_eq!(
+            Standard::CloseWindow.title_with("Chat", lookup),
+            "Close Window"
+        );
+
+        let titles = StandardTitles::from_lookup(lookup);
+        let bar = MenuBar {
+            app: "Chat".into(),
+            menus: vec![
+                Menu {
+                    title: "Chat".into(),
+                    entries: vec![
+                        Entry::Standard(Standard::About),
+                        Entry::Standard(Standard::Hide),
+                        Entry::Standard(Standard::Quit),
+                    ],
+                    ..Menu::default()
+                },
+                Menu {
+                    title: "Bearbeiten".into(),
+                    entries: vec![
+                        Entry::Standard(Standard::Copy),
+                        Entry::Standard(Standard::Paste),
+                    ],
+                    ..Menu::default()
+                },
+            ],
+            standard_titles: titles,
+        };
+        assert_eq!(bar.title_of(Standard::About), "Über Chat");
+        assert_eq!(bar.title_of(Standard::Quit), "Chat beenden");
+        assert_eq!(bar.title_of(Standard::Copy), "Kopieren");
+        assert_eq!(bar.title_of(Standard::Paste), "Paste");
+        assert_eq!(
+            bar.find(&["Chat", "Über Chat"]),
+            Some(Found::Standard(Standard::About))
+        );
+        assert_eq!(
+            bar.find(&["Chat", "Chat beenden"]),
+            Some(Found::Standard(Standard::Quit))
+        );
+        assert_eq!(
+            bar.find(&["Bearbeiten", "Kopieren"]),
+            Some(Found::Standard(Standard::Copy))
+        );
+        // Untranslated English title is no longer matched once overridden.
+        assert_eq!(bar.find(&["Chat", "Quit Chat"]), None);
+        // Un-overridden items still match their English fallback.
+        assert_eq!(
+            bar.find(&["Chat", "Hide Chat"]),
+            Some(Found::Standard(Standard::Hide))
+        );
+        assert_eq!(
+            bar.find(&["Bearbeiten", "Paste"]),
+            Some(Found::Standard(Standard::Paste))
+        );
     }
 
     #[cfg(not(target_os = "macos"))]
@@ -926,7 +1176,9 @@ mod tests {
                         Entry::Standard(Standard::Quit),
                         Entry::Standard(Standard::Copy),
                     ],
+                    ..Menu::default()
                 }],
+                ..MenuBar::default()
             }
         }
 
@@ -952,7 +1204,7 @@ mod tests {
 
         #[test]
         fn standard_numbers_stay_clear_of_a_scenes() {
-            for s in STANDARDS {
+            for s in Standard::ALL {
                 assert_eq!(standard_of(standard_id(s)), Some(s));
             }
             assert_eq!(standard_of(7), None);
