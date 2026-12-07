@@ -1,0 +1,381 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,53
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,14 t="Zinc tokens · Solar Icons"
+  generic @21,80,182,1
+  generic @21,87,182,569 sc=0,0,0,0 end
+   listitem #nav-actions @21,87,182,26 lb="Buttons and menus" tab
+    text @33,92,118.36,16 t="Buttons and menus"
+   listitem #nav-controls @21,115,182,26 lb="Form controls" tab
+    text @33,120,84.73,16 t="Form controls"
+   listitem #nav-inputs @21,143,182,26 lb="Pickers and inputs" tab
+    text @33,148,112.77,16 t="Pickers and inputs"
+   listitem #nav-display @21,171,182,26 lb="Display" tab
+    text @33,176,44.92,16 t="Display"
+   listitem #nav-feedback @21,199,182,26 lb="Feedback" tab
+    text @33,204,60.23,16 t="Feedback"
+   listitem #nav-shell @21,227,182,26 lb="Containers and shell" tab
+    text @33,232,125.43,16 t="Containers and shell"
+   listitem #nav-studio @21,255,182,26 lb="Charts and code" tab
+    text @33,260,101.58,16 t="Charts and code"
+   listitem #nav-blocks @21,283,182,26 lb="Blocks and patterns" tab
+    text @33,288,123.48,16 t="Blocks and patterns"
+   listitem #nav-rune @21,311,182,26 lb="Rune & icons" tab
+    text @33,316,79.91,16 t="Rune & icons"
+   listitem #nav-workspace @21,339,182,26 lb="Workspace & viz" tab
+    text @33,344,102.75,16 t="Workspace & viz"
+   listitem #nav-pro @21,367,182,26 lb="Editor & pro" tab
+    text @33,372,71.86,16 t="Editor & pro"
+   listitem #nav-patterns @21,395,182,26 lb="Patterns & ops" tab
+    text @33,400,89.5,16 t="Patterns & ops"
+   listitem #nav-systems @21,423,182,26 lb="Systems & studio" tab
+    text @33,428,105.85,16 t="Systems & studio"
+   listitem #nav-devtools @21,451,182,26 lb="DevTools & data" tab
+    text @33,456,99.11,16 t="DevTools & data"
+   listitem #nav-creative @21,479,182,26 lb="Creative studio" tab
+    text @33,484,92.57,16 t="Creative studio"
+   listitem #nav-ai @21,507,182,26 lb="AI & spatial" tab
+    text @33,512,68.24,16 t="AI & spatial"
+   listitem #nav-chat @21,535,182,26 lb="Chat" tab
+    text @33,540,28.74,16 t="Chat"
+   listitem #nav-media @21,563,182,26 lb="Video and sound" tab
+    text @33,568,103.69,16 t="Video and sound"
+   listitem #nav-data @21,591,182,26 lb="Data" tab
+    text @33,596,28.3,16 t="Data"
+  generic @21,662,182,1
+  generic @21,669,182,210
+   generic @25,673,174,46
+    text @25,673,174,14 t="Design"
+    radiogroup #gallery-design @25,691,174,28 lb="Design style"
+     generic @27,693,170,24
+      generic @27,693,0,24
+      generic #gallery-design:pill @27,693,56.67,24
+      generic @83.67,693,113.33,24
+     radio #gallery-design:0 @27,693,56.67,24 lb="Zinc" ck tab
+      text @43.94,698,22.78,14 t="Zinc"
+     radio #gallery-design:1 @83.67,693,56.67,24 lb="Penta" ck=false tab
+      text @97.15,698,29.71,14 t="Penta"
+     radio #gallery-design:2 @140.33,693,56.67,24 lb="Classic" ck=false tab
+      text @149.95,698,37.44,14 t="Classic"
+   generic @25,727,174,46
+    text @25,727,174,14 t="Appearance"
+    radiogroup #gallery-scheme @25,745,174,28 lb="Color scheme"
+     generic @27,747,170,24
+      generic @27,747,0,24
+      generic #gallery-scheme:pill @27,747,85,24
+      generic @112,747,85,24
+     radio #gallery-scheme:0 @27,747,85,24 lb="Light" ck tab
+      text @56.42,752,26.17,14 t="Light"
+     radio #gallery-scheme:1 @112,747,85,24 lb="Dark" ck=false tab
+      text @142.27,752,24.47,14 t="Dark"
+   generic @25,781,174,40
+    text @25,781,174,14 t="Accent"
+    group #gallery-accent @25,799,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,799,22,22 lb="Default accent" ck tab
+      generic @28,802,16,16
+     radio #gallery-accent:cyan @55,799,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,802,16,16
+     radio #gallery-accent:cobalt @85,799,22,22 lb="Cobalt" ck=false tab
+      generic @88,802,16,16
+     radio #gallery-accent:emerald @115,799,22,22 lb="Emerald" ck=false tab
+      generic @118,802,16,16
+     radio #gallery-accent:amber @145,799,22,22 lb="Amber" ck=false tab
+      generic @148,802,16,16
+     radio #gallery-accent:rose @175,799,22,22 lb="Rose" ck=false tab
+      generic @178,802,16,16
+   generic @25,829,174,46
+    text @25,829,174,14 t="Corners"
+    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
+     generic @27,849,170,24
+      generic @27,849,113.33,24
+      generic #gallery-corners:pill @140.33,849,56.67,24
+      generic @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.94,854,30.79,14 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.53,854,20.95,14 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.84,854,33.66,14 t="Round"
+ generic #page-blocks @224,12,864,876
+  generic @232,20,848,67
+   heading @232,20,848,31 t="Blocks and patterns"
+   text @232,55,848,32 t="Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
+  generic @232,103,848,777 sc=0,0,0,279
+   generic @232,103,848,115
+    generic @232,103,292.67,115
+     generic @232,103,292.67,115
+      generic @249,120,258.67,20
+       text @249,123,202.51,14 t="Frame p99 (Metal)"
+       generic @459.51,120,48.16,20
+        text @468.51,123,30.16,14 t="-46%"
+      generic @249,148,258.67,31
+       text @249,148,170.67,31 t="2.39 ms"
+       image @431.67,153,76,26 deco trim_end=1 trim_start=0
+      text @249,187,258.67,14 t="120 Hz budget: 8.33 ms"
+    generic @536.67,103,257.45,115
+     generic @536.67,103,257.45,115
+      generic @553.67,120,223.45,20
+       text @553.67,123,145.27,14 t="Release crates"
+       generic @706.94,120,70.17,20
+        text @715.94,123,52.17,14 t="0 patches"
+      generic @553.67,148,223.45,31
+       text @553.67,148,135.45,31 t="151"
+       image @701.12,153,76,26 deco trim_end=1 trim_start=0
+      text @553.67,187,223.45,14 t="Strict #![forbid(unsafe_code)]"
+    generic @806.12,103,273.88,115
+     generic @806.12,103,273.88,115
+      generic @823.12,120,239.88,20
+       text @823.12,123,135.3,14 t="Components"
+       generic @966.42,120,96.58,20
+        text @975.42,123,78.58,14 t="shadcn + Rune"
+      generic @823.12,148,239.88,31
+       text @823.12,148,151.88,31 t="80+"
+       image @987,153,76,26 deco trim_end=1 trim_start=0
+      text @823.12,187,239.88,14 t="Zinc tokens · Solar Linear"
+   generic @232,234,848,614
+    generic @232,234,367.12,614
+     generic @232,234,367.12,373
+      heading @249,251,333.12,19 t="Command & ⌘K palette"
+      generic @249,282,333.12,308
+       group #blk-cmd @249,282,333.12,260 lb="Command menu"
+        generic @250,283,331.12,40
+         image @262,295.5,15,15 deco
+         textbox #blk-cmd:search @285,283,284.12,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
+        generic @250,323,331.12,1
+        generic @250,324,331.12,217 sc=0,0,0,0 end
+         generic @254,328,323.12,22
+          text @262,332,65.44,14 t="Suggestions"
+         listitem #blk-cmd:item:cal @254,354,323.12,34 lb="Calendar" tab
+          image @262,363.5,15,15 deco
+          text @285,363,261.41,16 t="Calendar"
+          group @554.41,364,14.72,14 lb="⌘ 1" t="⌘ 1"
+         listitem #blk-cmd:item:search @254,392,323.12,34 lb="Search files" tab
+          image @262,401.5,15,15 deco
+          text @285,401,258.91,16 t="Search files"
+          group @551.91,402,17.21,14 lb="⌘ P" t="⌘ P"
+         generic @254,432,323.12,1
+         generic @254,439,323.12,22
+          text @262,443,39.76,14 t="Actions"
+         listitem #blk-cmd:item:share @254,465,323.12,34 lb="Share preview" tab
+          image @262,474.5,15,15 deco
+          text @285,474,248.71,16 t="Share preview"
+          group @541.71,475,27.41,14 lb="⌘ ⇧ S" t="⌘ ⇧ S"
+         listitem #blk-cmd:item:trash @254,503,323.12,34 lb="Delete draft" dis
+          image @262,512.5,15,15 deco dis
+          text @285,512,284.12,16 t="Delete draft" dis
+       generic @249,554,333.12,36
+        button #blk-open-cmd @249,554,158.63,36 lb="Open ⌘K palette" tab
+         image @266,564,16,16 deco
+         text @290,564,100.63,16 t="Open ⌘K palette"
+        text #blk-cmd-out @415.63,564,124.63,16 t="Press any command"
+     generic @232,623,367.12,225
+      heading @249,640,333.12,19 t="Toggles, button group & overlays"
+      generic @249,671,333.12,160
+       generic @249,671,333.12,36
+        button #blk-tgl @249,671,62.44,36 lb="Pin" ck tab
+         image @260,681.5,15,15 deco
+         text @281,681,19.44,16 t="Pin"
+        group #blk-tgrp @319.44,671,145.27,36 lb="View modes"
+         button #blk-tgrp:grid @320.44,672,46.16,34 lb="Grid" ck tab
+          text @330.44,681,26.16,16 t="Grid"
+         generic @366.6,672,1,34
+         button #blk-tgrp:list @367.6,672,42.05,34 lb="List" ck=false tab
+          text @377.6,681,22.05,16 t="List"
+         generic @409.65,672,1,34
+         button #blk-tgrp:code @410.65,672,53.06,34 lb="Code" ck=false tab
+          text @420.65,681,33.06,16 t="Code"
+       generic @249,719,333.12,36
+        group #blk-bgrp @249,719,228.24,36 lb="Quick actions"
+         button #blk-bg-copy @250,720,76.65,34 lb="Copy" tab
+          image @262,730,14,14 deco
+          text @282,729,32.65,16 t="Copy"
+         generic @326.65,720,1,34
+         button #blk-bg-edit @327.65,720,67.58,34 lb="Edit" tab
+          image @339.65,730,14,14 deco
+          text @359.65,729,23.58,16 t="Edit"
+         generic @395.23,720,1,34
+         button #blk-bg-send @396.23,720,80.02,34 lb="Share" tab
+          image @408.23,730,14,14 deco
+          text @428.23,729,36.02,16 t="Share"
+       generic @249,767,333.12,36
+        button #blk-alert @249,767,105.14,36 lb="Alert dialog" tab
+         text @266,777,71.14,16 t="Alert dialog"
+        button #blk-drawer @362.14,767,125.55,36 lb="Bottom drawer" tab
+         text @379.14,777,91.55,16 t="Bottom drawer"
+       text #blk-ov-out @249,815,333.12,16 t="Ready"
+    generic @615.12,234,464.88,574
+     generic @615.12,234,464.88,265
+      heading @632.12,251,430.88,19 t="OTP, input group & textarea"
+      generic @632.12,282,430.88,200
+       generic @632.12,282,430.88,58
+        text @632.12,282,430.88,14 t="Verification code"
+        group #blk-otp @632.12,300,430.88,40 lb="Verification code"
+         generic @632.12,300,112,40
+          button #blk-otp:s0 @633.12,301,36,38 lb="Digit 1" tab
+           generic @633.12,301,36,36
+            text @646.13,309.5,9.99,19 t="4"
+           generic @633.12,337,36,2
+          generic @669.12,301,1,38
+          button #blk-otp:s1 @670.12,301,36,38 lb="Digit 2" tab
+           generic @670.12,301,36,36
+            text @683.32,309.5,9.6,19 t="8"
+           generic @670.12,337,36,2
+          generic @706.12,301,1,38
+          button #blk-otp:s2 @707.12,301,36,38 lb="Digit 3" tab
+           generic @707.12,301,36,36
+            text @720.45,309.5,9.35,19 t="2"
+           generic @707.12,337,36,2
+         generic @752.12,319.25,8,1.5
+         generic @768.12,300,112,40
+          button #blk-otp:s3 @769.12,301,36,38 lb="Digit 4" tab
+           generic @769.12,301,36,36
+           generic @769.12,337,36,2
+          generic @805.12,301,1,38
+          button #blk-otp:s4 @806.12,301,36,38 lb="Digit 5" tab
+           generic @806.12,301,36,36
+           generic @806.12,337,36,2
+          generic @842.12,301,1,38
+          button #blk-otp:s5 @843.12,301,36,38 lb="Digit 6" tab
+           generic @843.12,301,36,36
+           generic @843.12,337,36,2
+       group #blk-url @632.12,352,430.88,36 lb="Domain"
+        generic @633.12,353,68.13,34
+         text @645.12,362,44.13,16 t="https://"
+        generic @701.25,353,1,34
+        textbox #blk-url:input @702.25,353,276.41,34 lb="Domain" v="weft" sel=[4,4] caret=4 tab sc=0,0,0,0 end
+        generic @978.66,353,1,34
+        generic @979.66,353,50.34,34
+         text @991.66,362,26.34,16 t=".dev"
+        generic @1030,356,32,28
+         button #blk-copy @1030,356,28,28 lb="Copy URL" tab
+          image @1037,363,14,14 deco
+       generic #blk-bio @632.12,400,430.88,82
+        textbox #blk-bio:area @632.12,400,430.88,64 lb="Release notes" v="Clean Zinc tokens, Solar Linear icons, and 120 Hz Metal rendering." ph="Write concise notes…" sel=[66,66] caret=66 multi tab sc=0,0,0,0 end
+        generic @632.12,468,430.88,14
+         generic @632.12,468,388.85,14
+         text @1020.97,468,42.03,14 t="66 / 160"
+     generic @615.12,515,464.88,293
+      heading @632.12,532,430.88,19 t="Pagination, steps, carousel & rating"
+      generic @632.12,563,430.88,228
+       group #blk-steps @632.12,563,430.88,24 lb="Progress steps"
+        generic @632.12,563,67.87,24
+         generic @632.12,563,24,24
+          image @638.12,569,12,12 deco
+         generic @662.12,568,37.87,14
+          text @662.12,568,37.87,14 t="Tokens"
+        generic @707.99,574.25,108.16,1.5
+        generic @824.16,563,61.72,24
+         generic @824.16,563,24,24
+          text @832.73,568,6.85,14 t="2"
+         generic @854.16,568,31.72,14
+          text @854.16,568,31.72,14 t="Polish"
+        generic @893.87,574.25,108.16,1.5
+        generic @1010.04,563,52.96,24
+         generic @1010.04,563,24,24
+          text @1018.59,568,6.9,14 t="3"
+         generic @1040.04,568,22.96,14
+          text @1040.04,568,22.96,14 t="Ship"
+       navigation #blk-pages @632.12,599,430.88,34 lb="Pagination"
+        button #blk-pages:prev @632.12,599,91.93,34 lb="Previous" tab
+         image @642.12,609,14,14 deco
+         text @660.12,608,53.93,16 t="Previous"
+        button #blk-pages:p1 @728.05,599,34,34 lb="Page 1" tab
+         text @742.35,608,5.4,16 t="1"
+        button #blk-pages:p2 @766.05,599,34,34 lb="Page 2" tab
+         text @779.05,608,8.01,16 t="2"
+        button #blk-pages:p3 @804.05,599,34,34 lb="Page 3" tab
+         text @816.98,608,8.15,16 t="3"
+        button #blk-pages:p4 @842.05,599,34,34 lb="Page 4" tab
+         text @854.79,608,8.53,16 t="4"
+        generic @880.05,599,32,34
+         text @890.43,608,11.24,16 t="…"
+        button #blk-pages:p12 @916.05,599,34,34 lb="Page 12" tab
+         text @926.35,608,13.41,16 t="12"
+        button #blk-pages:next @954.05,599,67.08,34 lb="Next" tab
+         text @964.05,608,29.08,16 t="Next"
+         image @997.14,609,14,14 deco
+       group #blk-car @632.12,645,430.88,98 lb="Highlights"
+        generic @632.12,645,430.88,84
+         button #blk-car:prev @632.12,672,30,30 lb="Previous slide" dis
+          image @640.12,680,14,14 deco dis
+         generic @670.12,645,354.88,84
+          generic #blk-car:slide:0 @775.8,656.5,143.53,61
+           generic @775.8,656.5,143.53,61
+            image @837.56,656.5,20,20 deco
+            text @792.2,680.5,110.71,19 t="Metal Renderer"
+            text @775.8,703.5,143.53,14 t="128 B f16-packed primitives"
+         button #blk-car:next @1033,672,30,30 lb="Next slide" tab
+          image @1041,680,14,14 deco
+        generic @826.56,737,42,6
+         button #blk-car:dot0 @826.56,737,18,6 lb="Slide 1" tab
+         button #blk-car:dot1 @850.56,737,6,6 lb="Slide 2" tab
+         button #blk-car:dot2 @862.56,737,6,6 lb="Slide 3" tab
+       generic @632.12,755,430.88,36
+        group @632.12,757,100,32 lb="Team"
+         generic @632.12,757,32,32
+          image @634.12,759,28,28 lb="Ada Lovelace"
+           generic @634.12,759,28,28
+            text @641.24,766.5,13.76,13 t="AL"
+         generic @656.12,757,32,32
+          image @658.12,759,28,28 lb="Grace Hopper"
+           generic @658.12,759,28,28
+            text @664.17,766.5,15.9,13 t="GH"
+         generic @680.12,757,32,32
+          image @682.12,759,28,28 lb="Margaret Hamilton"
+           generic @682.12,759,28,28
+            text @687.25,766.5,17.75,13 t="MH"
+         generic @704.12,759,28,28
+          text @711.77,767,12.71,12 t="+2"
+        slider #blk-rating @748.12,760,138,26 lb="Design quality"
+         button #blk-rating:s1 @748.12,760,26,26 lb="1 of 5" tab
+          text @755.87,763,10.5,20 t="★"
+         button #blk-rating:s2 @776.12,760,26,26 lb="2 of 5" tab
+          text @783.87,763,10.5,20 t="★"
+         button #blk-rating:s3 @804.12,760,26,26 lb="3 of 5" tab
+          text @811.87,763,10.5,20 t="★"
+         button #blk-rating:s4 @832.12,760,26,26 lb="4 of 5" tab
+          text @839.87,763,10.5,20 t="★"
+         button #blk-rating:s5 @860.12,760,26,26 lb="5 of 5" tab
+          text @867.87,763,10.5,20 t="☆"
+        generic @902.12,755,64,36
+         text @923.24,766,21.76,14 t="16:9"
+   status #blk-callout @232,864,848,68
+    generic @245,877,2,42
+    generic @259,877,808,42
+     generic @259,877,808,24
+      generic @259,881,776,16
+       image @259,881.5,15,15 deco
+       text @282,881,255.52,16 t="Penta-inspired settings & callout surface"
+      button #blk-callout:dismiss @1043,877,24,24 lb="Dismiss" tab
+       image @1048,882,14,14 deco
+     text @259,905,808,14 t="Try Design -> Penta in the sidebar to switch between Dark Glass, warm Kami Light, live accent swatches, and Sharp / Soft / Round corners."
+   generic @232,948,848,211
+    generic @232,948,848,35
+     heading @232,948,848,19 t="Workspace preferences"
+     text @232,969,848,14 t="Grouped hairline-divided rows modelled after Penta's SettingsCard."
+    generic #blk-settings @232,991,848,168
+     generic @233,992,846,56
+      generic @249,1004,663.88,32
+       text @249,1004,663.88,16 t="Live preview"
+       text @249,1022,663.88,14 t="Apply theme, accent swatch, and corner presets immediately."
+      switch #blk-set-live @928.88,1010,134.12,20 lb="Live preview" ck tab
+       generic @928.88,1010,36,20
+        generic #blk-set-live:knob @946.88,1012,16,16
+       text @972.88,1010.5,90.12,19 t="Live preview"
+     generic @233,1048,846,1
+     generic @233,1049,846,56
+      generic @249,1061,662.83,32
+       text @249,1061,662.83,16 t="Notifications"
+       text @249,1079,662.83,14 t="Show inline status notices and toast feedback."
+      switch #blk-set-notify @927.83,1067,135.17,20 lb="Notifications" ck tab
+       generic @927.83,1067,36,20
+        generic #blk-set-notify:knob @945.83,1069,16,16
+       text @971.83,1067.5,91.17,19 t="Notifications"
+     generic @233,1105,846,1
+     generic @233,1106,846,52
+      generic @249,1114,814,36
+       text @249,1125,692.57,14 t="All tokens resolve live from cx.theme()"
+       button #blk-set-reset @941.57,1114,121.43,36 lb="Restore notice" tab
+        text @957.57,1124,89.43,16 t="Restore notice"
+ group #toasts @1084,884,0,0 lb="Notifications"
