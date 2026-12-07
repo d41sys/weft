@@ -48,15 +48,22 @@ generic @0,0,1100,800 sel={"anchor":{"offset":18,"path":"page-selection > #1 > #
  generic #page-selection @232,12,856,776
   generic @240,20,840,50
    heading @240,20,840,31 t="Selection"
-   text @240,51,840,19 t="Drag over a conversation, double-click a word, copy as text or as Markdown."
-  generic @240,86,840,654
+   text @240,51,840,19 t="Drag over a conversation, browse with the caret, copy as text or as Markdown."
+  generic @240,86,840,670
    heading @257,103,806,19 t="A conversation"
-   generic @257,134,806,589
+   generic @257,134,806,605
     generic @257,134,806,36
-     button #sel-copy @257,134,67.01,36 lb="Copy" tab
-      text @274,144,33.01,16 t="Copy"
-     button #sel-copy-md @332.01,134,154.8,36 lb="Copy as Markdown" tab
-      text @349.01,144,120.8,16 t="Copy as Markdown"
+     button #sel-copy @257,134,64.65,36 lb="Copy" tab
+      text @273,144,32.65,16 t="Copy"
+     button #sel-copy-md @329.65,134,151.69,36 lb="Copy as Markdown" tab
+      text @345.65,144,119.69,16 t="Copy as Markdown"
+     generic @489.34,152,404.07,0
+     generic @901.41,142,161.59,20
+      switch #sel-caret @901.41,142,36,20 lb="Caret browsing" ck=false tab
+       generic @901.41,142,36,20
+        generic #sel-caret:knob @903.41,144,16,16
+      text @945.41,144,93.46,16 t="Caret browsing"
+      text #sel-caret-state @1046.88,145,16.12,14 t="Off"
     generic #talk @257,182,806,513
      generic @257,182,806,50
       generic @663,182,400,50
@@ -119,14 +126,14 @@ generic @0,0,1100,800 sel={"anchor":{"offset":18,"path":"page-selection > #1 > #
      generic @257,662,806,33
       generic @663,662,400,33
        text #talk-q2 @675,670,376,17 t="Thanks, that is what I needed to know."
-    text @257,707,806,16 t="Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy."
- menu #weft-context-menu @830,195,253.93,115 lb="Text" hov ovl side="bottom"
-  generic @830,195,253.93,115 hov
-   menuitem #weft-context-menu:0 @835,200,243.93,32 lb="Copy" foc tab
-    text @847,208,219.93,16 t="Copy"
-   generic @835,232,243.93,9
-    generic @835,236,243.93,1
-   menuitem #weft-context-menu:2 @835,241,243.93,32 lb="Look Up “on keep its place while …”" tab
-    text @847,249,219.93,16 t="Look Up “on keep its place while …”"
-   menuitem #weft-context-menu:3 @835,273,243.93,32 lb="Share…" tab
-    text @847,281,219.93,16 t="Share…"
+    text @257,707,806,32 t="Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy. Turn on Caret browsing to move and select with the arrow keys."
+ menu #weft-context-menu @830,195,249.93,103 lb="Text" hov ovl side="bottom"
+  generic @830,195,249.93,103 hov
+   menuitem #weft-context-menu:0 @835,200,239.93,28 lb="Copy" foc tab
+    text @845,206,219.93,16 t="Copy"
+   generic @835,228,239.93,9
+    generic @835,232,239.93,1
+   menuitem #weft-context-menu:2 @835,237,239.93,28 lb="Look Up “on keep its place while …”" tab
+    text @845,243,219.93,16 t="Look Up “on keep its place while …”"
+   menuitem #weft-context-menu:3 @835,265,239.93,28 lb="Share…" tab
+    text @845,271,219.93,16 t="Share…"

@@ -65,3 +65,52 @@ dark on
 settle
 settle
 snapshot selection-all-dark
+
+# Caret browsing: turning the switch on lets the arrow keys walk through the read-only
+# conversation and Shift+arrows select across paragraphs without touching the pointer.
+dark off
+settle
+expect sel-caret checked = false
+expect sel-caret-state text = Off
+press sel-caret
+settle
+expect sel-caret checked = true
+expect sel-caret-state text = On
+press-at 260 256
+key Home
+key ArrowDown
+key ArrowUp
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowDown alt shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+key ArrowRight shift
+settle
+copy
+expect-clipboard "A selection is two positions, not a pair of nodes, so it keeps its place when rows are dropped:\n\n- the anchor"
+snapshot selection-caret-light
+
+dark on
+settle
+settle
+snapshot selection-caret-dark
+
+# Turning caret browsing back off restores pointer-only selection.
+dark off
+press sel-caret
+settle
+expect sel-caret checked = false
+expect sel-caret-state text = Off

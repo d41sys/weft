@@ -1,10 +1,10 @@
 //! Text that is not in a field, selected and copied: a short conversation whose messages are
 //! selectable all the way through, a reply in Markdown among them.
 
-use weft::{Align, Cx, Justify, Theme, col, row, text};
+use weft::{Align, Cx, Justify, Theme, col, el, row, text};
 
 use crate::Gallery;
-use crate::kit::{Kind, View, button, caption, section};
+use crate::kit::{Kind, View, button, caption, section, switch, tag};
 
 /// The reply: paragraphs, a list in a list, a table and a fence, so that a copy has something to
 /// say for each.
@@ -46,6 +46,7 @@ pub fn selection(s: &Gallery, cx: &Cx) -> View {
     let bar = row()
         .gap(t.spacing.s2)
         .align(Align::Center)
+        .unselectable()
         .child(button(
             cx,
             "sel-copy",
@@ -61,7 +62,29 @@ pub fn selection(s: &Gallery, cx: &Cx) -> View {
             Kind::Secondary,
             false,
             |_: &mut Gallery, a| a.copy_selection_markdown(),
-        ));
+        ))
+        .child(el().grow(1.0))
+        .child(
+            row()
+                .gap(t.spacing.s2)
+                .align(Align::Center)
+                .child(switch(
+                    cx,
+                    "sel-caret",
+                    "Caret browsing",
+                    s.caret_browsing,
+                    |s: &mut Gallery, a| {
+                        s.caret_browsing = !s.caret_browsing;
+                        a.set_caret_browsing(s.caret_browsing);
+                    },
+                ))
+                .child(
+                    text("Caret browsing")
+                        .font_size(t.text.sm.size)
+                        .color(t.colors.text_body),
+                )
+                .child(tag(t, if s.caret_browsing { "On" } else { "Off" }).key("sel-caret-state")),
+        );
     // Selectable once, around the whole conversation; the buttons are outside it.
     let talk = col()
         .key("talk")
@@ -77,13 +100,55 @@ pub fn selection(s: &Gallery, cx: &Cx) -> View {
     section(
         t,
         "A conversation",
-        col()
-            .gap(t.spacing.s3)
-            .child(bar)
-            .child(talk)
-            .child(caption(
+        col().gap(t.spacing.s3).child(bar).child(talk).child(
+            caption(
                 t,
-                "Drag across messages, double-click a word, triple-click a paragraph, Shift+click to extend, Cmd+A for all of it, Cmd+C to copy.",
-            )),
+                "Drag across messages, double-click a word, triple-click a paragraph, \
+                     Shift+click to extend, Cmd+A for all of it, Cmd+C to copy. Turn on Caret \
+                     browsing to move and select with the arrow keys.",
+            )
+            .unselectable(),
+        ),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use weft::{KeyEvent, Mods, Runtime};
+
+    use crate::{Gallery, Page, view};
+
+    #[test]
+    fn caret_browsing_switch_toggles_mode_and_selects_with_keyboard() {
+        let mut state = Gallery::new();
+        state.page = Page::Selection;
+        let mut rt = Runtime::new(state, view, (1100.0, 800.0), 1.0, false);
+        rt.frame();
+        assert!(!rt.caret_browsing());
+
+        assert!(rt.press_key("sel-caret"));
+        rt.frame();
+        assert!(rt.caret_browsing());
+
+        let shift = Mods {
+            shift: true,
+            ctrl: false,
+            alt: false,
+            cmd: false,
+        };
+        for _ in 0..4 {
+            assert!(rt.key_down(&KeyEvent {
+                key: "ArrowRight".to_string(),
+                mods: shift,
+            }));
+        }
+        assert!(
+            rt.selected_text().is_some_and(|s| !s.is_empty()),
+            "Shift+ArrowRight selects text when caret browsing is enabled"
+        );
+
+        assert!(rt.press_key("sel-caret"));
+        rt.frame();
+        assert!(!rt.caret_browsing());
+    }
 }
