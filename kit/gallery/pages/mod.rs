@@ -19,6 +19,7 @@ mod devtools;
 mod display;
 mod enterprise;
 mod feedback;
+mod foundations;
 mod inputs;
 mod kinetic;
 mod media;
@@ -57,6 +58,7 @@ pub use devtools::devtools;
 pub use display::display;
 pub use enterprise::enterprise;
 pub use feedback::{feedback, toasts};
+pub use foundations::foundations;
 pub use inputs::inputs;
 pub use kinetic::kinetic;
 pub use media::{full_window, media};
@@ -105,6 +107,52 @@ pub fn specimen(t: &Theme, title: &str, body: El<Kit>) -> El<Kit> {
                 .font_size(t.text.md.size)
                 .weight(t.text.weight.semibold)
                 .color(t.colors.text_strong),
+        )
+        .child(body)
+}
+
+/// Canonical full-width raised card panel with title, subtitle, and body used across gallery pages.
+pub fn panel(t: &Theme, title: &str, subtitle: &str, body: El<Kit>) -> El<Kit> {
+    let c = &t.colors;
+    col()
+        .w_full()
+        .pad(t.spacing.s4)
+        .gap(t.spacing.s3)
+        .fill(c.raised)
+        .border(1.0, c.line)
+        .radius(t.radii.large)
+        .child(
+            col()
+                .gap(2.0)
+                .child(
+                    text(title)
+                        .role(Role::Heading)
+                        .font_size(t.text.md.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                )
+                .child(text(subtitle).font_size(t.text.xs.size).color(c.text_muted)),
+        )
+        .child(body)
+}
+
+/// Single-layer section header for self-carded modules (avoids card-in-card nesting).
+pub fn section(t: &Theme, title: &str, subtitle: &str, body: El<Kit>) -> El<Kit> {
+    let c = &t.colors;
+    col()
+        .w_full()
+        .gap(t.spacing.s2)
+        .child(
+            col()
+                .gap(2.0)
+                .child(
+                    text(title)
+                        .role(Role::Heading)
+                        .font_size(t.text.md.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                )
+                .child(text(subtitle).font_size(t.text.xs.size).color(c.text_muted)),
         )
         .child(body)
 }

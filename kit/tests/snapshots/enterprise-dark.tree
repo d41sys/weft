@@ -3,415 +3,435 @@ generic @0,0,1100,900
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Vector icons"
-  generic @21,81,182,0.54
-  generic @21,89.54,182,556.92 sc=0,0,0,477.08
-   listitem #nav-actions @21,89.54,182,26 lb="Buttons and menus" tab
-    text @33,94.54,117.03,16 t="Buttons and menus"
-   listitem #nav-controls @21,117.54,182,26 lb="Form controls" tab
-    text @33,122.54,83.97,16 t="Form controls"
-   listitem #nav-inputs @21,145.54,182,26 lb="Pickers and inputs" tab
-    text @33,150.54,110.94,16 t="Pickers and inputs"
-   listitem #nav-display @21,173.54,182,26 lb="Display" tab
-    text @33,178.54,44.13,16 t="Display"
-   listitem #nav-feedback @21,201.54,182,26 lb="Feedback" tab
-    text @33,206.54,59.16,16 t="Feedback"
-   listitem #nav-shell @21,229.54,182,26 lb="Containers and shell" tab
-    text @33,234.54,123.31,16 t="Containers and shell"
-   listitem #nav-studio @21,257.54,182,26 lb="Charts and code" tab
-    text @33,262.54,99.89,16 t="Charts and code"
-   listitem #nav-blocks @21,285.54,182,26 lb="Blocks and patterns" tab
-    text @33,290.54,120.36,16 t="Blocks and patterns"
-   listitem #nav-controls_ext @21,313.54,182,26 lb="Controls & icons" tab
-    text @33,318.54,99.73,16 t="Controls & icons"
-   listitem #nav-workspace @21,341.54,182,26 lb="Workspace & viz" tab
-    text @33,346.54,100.68,16 t="Workspace & viz"
-   listitem #nav-pro @21,369.54,182,26 lb="Editor & pro" tab
-    text @33,374.54,72.22,16 t="Editor & pro"
-   listitem #nav-patterns @21,397.54,182,26 lb="Patterns & ops" tab
-    text @33,402.54,89.34,16 t="Patterns & ops"
-   listitem #nav-systems @21,425.54,182,26 lb="Systems & studio" tab
-    text @33,430.54,105.33,16 t="Systems & studio"
-   listitem #nav-devtools @21,453.54,182,26 lb="DevTools & data" tab
-    text @33,458.54,97.86,16 t="DevTools & data"
-   listitem #nav-creative @21,481.54,182,26 lb="Creative studio" tab
-    text @33,486.54,91.26,16 t="Creative studio"
-   listitem #nav-ai @21,509.54,182,26 lb="AI & spatial" tab
-    text @33,514.54,68.19,16 t="AI & spatial"
-   listitem #nav-dataviz @21,537.54,182,26 lb="DataViz & analytics" tab
-    text @33,542.54,116.26,16 t="DataViz & analytics"
-   listitem #nav-enterprise @21,565.54,182,26 lb="Enterprise & audio" tab
-    text @33,570.54,114.38,16 t="Enterprise & audio"
-   listitem #nav-app_patterns @21,593.54,182,26 lb="App patterns" tab
-    text @33,598.54,78.72,16 t="App patterns"
-   listitem #nav-desktop_pro @21,621.54,182,26 lb="Desktop Pro" tab
-    text @33,626.54,74.5,16 t="Desktop Pro"
-   listitem #nav-templates @21,649.54,182,26 lb="Pages & heroes" tab
-    text @33,654.54,94.57,16 t="Pages & heroes"
-   listitem #nav-showcase_blocks @21,677.54,182,26 lb="Showcase & CTA" tab
-    text @33,682.54,102.25,16 t="Showcase & CTA"
-   listitem #nav-kinetic @21,705.54,182,26 lb="Kinetic & Agents" tab
-    text @33,710.54,100.05,16 t="Kinetic & Agents"
-   listitem #nav-shaders @21,733.54,182,26 lb="Shaders" tab
-    text @33,738.54,49.61,16 t="Shaders"
-   listitem #nav-tactile @21,761.54,182,26 lb="Tactile controls" tab
-    text @33,766.54,92.36,16 t="Tactile controls"
-   listitem #nav-agent_studio @21,789.54,182,26 lb="Agent Review & GenUI" tab
-    text @33,794.54,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-telemetry_deck @21,817.54,182,26 lb="Telemetry & sections" tab
-    text @33,822.54,127.32,16 t="Telemetry & sections"
-   listitem #nav-tokens_suite @21,845.54,182,26 lb="Design systems" tab
-    text @33,850.54,95.38,16 t="Design systems"
-   listitem #nav-ai_ops @21,873.54,182,26 lb="AI Ops & Eval" tab
-    text @33,878.54,81.23,16 t="AI Ops & Eval"
-   listitem #nav-motion_kit @21,901.54,182,26 lb="Motion & Primitives" tab
-    text @33,906.54,117.26,16 t="Motion & Primitives"
-   listitem #nav-commerce_nav @21,929.54,182,26 lb="Navigation & Billing" tab
-    text @33,934.54,117.21,16 t="Navigation & Billing"
-   listitem #nav-chat @21,957.54,182,26 lb="Chat" tab
-    text @33,962.54,28.55,16 t="Chat"
-   listitem #nav-media @21,985.54,182,26 lb="Video and sound" tab
-    text @33,990.54,101.62,16 t="Video and sound"
-   listitem #nav-data @21,1013.54,182,26 lb="Data" tab
-    text @33,1018.54,28.21,16 t="Data"
-   listitem #nav-data_chat @21,1041.54,182,26 lb="Data & chat" tab
-    text @33,1046.54,71.06,16 t="Data & chat"
-   listitem #nav-studio_media @21,1069.54,182,26 lb="Studio & media" tab
-    text @33,1074.54,92.07,16 t="Studio & media"
-   listitem #nav-ops_alarms @21,1097.54,182,26 lb="Ops & alarms" tab
-    text @33,1102.54,81.24,16 t="Ops & alarms"
-  generic @21,654.46,182,0.54
-  generic @21,663,182,216
+  generic @21,81,182,0.42
+  generic @21,89.42,182,502.16 sc=0,499.84,0,686.84
+   text @21,-410.42,182,17 t="Foundations"
+   listitem #nav-foundations @21,-391.42,182,26 lb="Foundations" tab
+    text @33,-386.42,74.62,16 t="Foundations"
+   listitem #nav-tokens_suite @21,-363.42,182,26 lb="Design systems" tab
+    text @33,-358.42,95.38,16 t="Design systems"
+   text @21,-335.42,182,25 t="Components & Effects"
+   listitem #nav-actions @21,-308.42,182,26 lb="Buttons and menus" tab
+    text @33,-303.42,117.03,16 t="Buttons and menus"
+   listitem #nav-display @21,-280.42,182,26 lb="Display" tab
+    text @33,-275.42,44.13,16 t="Display"
+   listitem #nav-feedback @21,-252.42,182,26 lb="Feedback" tab
+    text @33,-247.42,59.16,16 t="Feedback"
+   listitem #nav-shell @21,-224.42,182,26 lb="Containers and shell" tab
+    text @33,-219.42,123.31,16 t="Containers and shell"
+   listitem #nav-controls_ext @21,-196.42,182,26 lb="Controls & icons" tab
+    text @33,-191.42,99.73,16 t="Controls & icons"
+   listitem #nav-shaders @21,-168.42,182,26 lb="Shaders" tab
+    text @33,-163.42,49.61,16 t="Shaders"
+   listitem #nav-tactile @21,-140.42,182,26 lb="Tactile controls" tab
+    text @33,-135.42,92.36,16 t="Tactile controls"
+   listitem #nav-kinetic @21,-112.42,182,26 lb="Kinetic & Agents" tab
+    text @33,-107.42,100.05,16 t="Kinetic & Agents"
+   listitem #nav-motion_kit @21,-84.42,182,26 lb="Motion & Primitives" tab
+    text @33,-79.42,117.26,16 t="Motion & Primitives"
+   text @21,-56.42,182,25 t="Controls & DataViz"
+   listitem #nav-controls @21,-29.42,182,26 lb="Form controls" tab
+    text @33,-24.42,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,-1.42,182,26 lb="Pickers and inputs" tab
+    text @33,3.58,110.94,16 t="Pickers and inputs"
+   listitem #nav-studio @21,26.58,182,26 lb="Charts and code" tab
+    text @33,31.58,99.89,16 t="Charts and code"
+   listitem #nav-data @21,54.58,182,26 lb="Data" tab
+    text @33,59.58,28.21,16 t="Data"
+   listitem #nav-dataviz @21,82.58,182,26 lb="DataViz & analytics" tab
+    text @33,87.58,116.26,16 t="DataViz & analytics"
+   listitem #nav-data_chat @21,110.58,182,26 lb="Data & chat" tab
+    text @33,115.58,71.06,16 t="Data & chat"
+   listitem #nav-telemetry_deck @21,138.58,182,26 lb="Telemetry & sections" tab
+    text @33,143.58,127.32,16 t="Telemetry & sections"
+   listitem #nav-ops_alarms @21,166.58,182,26 lb="Ops & alarms" tab
+    text @33,171.58,81.24,16 t="Ops & alarms"
+   text @21,194.58,182,25 t="Modules"
+   listitem #nav-chat @21,221.58,182,26 lb="Chat" tab
+    text @33,226.58,28.55,16 t="Chat"
+   listitem #nav-ai @21,249.58,182,26 lb="AI & spatial" tab
+    text @33,254.58,68.19,16 t="AI & spatial"
+   listitem #nav-agent_studio @21,277.58,182,26 lb="Agent Review & GenUI" tab
+    text @33,282.58,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-ai_ops @21,305.58,182,26 lb="AI Ops & Eval" tab
+    text @33,310.58,81.23,16 t="AI Ops & Eval"
+   listitem #nav-workspace @21,333.58,182,26 lb="Workspace & viz" tab
+    text @33,338.58,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,361.58,182,26 lb="Editor & pro" tab
+    text @33,366.58,72.22,16 t="Editor & pro"
+   listitem #nav-devtools @21,389.58,182,26 lb="DevTools & data" tab
+    text @33,394.58,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,417.58,182,26 lb="Creative studio" tab
+    text @33,422.58,91.26,16 t="Creative studio"
+   listitem #nav-studio_media @21,445.58,182,26 lb="Studio & media" tab
+    text @33,450.58,92.07,16 t="Studio & media"
+   listitem #nav-media @21,473.58,182,26 lb="Video and sound" tab
+    text @33,478.58,101.62,16 t="Video and sound"
+   listitem #nav-systems @21,501.58,182,26 lb="Systems & studio" tab
+    text @33,506.58,105.33,16 t="Systems & studio"
+   listitem #nav-patterns @21,529.58,182,26 lb="Patterns & ops" tab
+    text @33,534.58,89.34,16 t="Patterns & ops"
+   listitem #nav-enterprise @21,557.58,182,26 lb="Enterprise & audio" tab
+    text @33,562.58,114.38,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,585.58,182,26 lb="App patterns" tab
+    text @33,590.58,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,613.58,182,26 lb="Desktop Pro" tab
+    text @33,618.58,74.5,16 t="Desktop Pro"
+   listitem #nav-commerce_nav @21,641.58,182,26 lb="Navigation & Billing" tab
+    text @33,646.58,117.21,16 t="Navigation & Billing"
+   text @21,669.58,182,25 t="Blocks"
+   listitem #nav-blocks @21,696.58,182,26 lb="Blocks and patterns" tab
+    text @33,701.58,120.36,16 t="Blocks and patterns"
+   listitem #nav-templates @21,724.58,182,26 lb="Pages & heroes" tab
+    text @33,729.58,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,752.58,182,26 lb="Showcase & CTA" tab
+    text @33,757.58,102.25,16 t="Showcase & CTA"
+  generic @21,599.58,182,0.42
+  generic @21,608,182,271
+   generic @25,614,174,45
+    text @25,614,174,13 t="Design"
+    radiogroup #gallery-design @25,631,174,28 lb="Design style"
+     generic #gallery-design:glide @27,633,170,24
+      generic #gallery-design:pre @27,633,0,24
+      generic #gallery-design:pill @27,633,58,24
+      generic #gallery-design:post @85,633,112,24
+     radio #gallery-design:0 @27,633,56.67,24 lb="Zinc" ck tab
+      text @43.67,638.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,633,56.67,24 lb="Penta" ck=false tab
+      text @97.04,638.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,633,56.67,24 lb="Classic" ck=false tab
+      text @149.94,638.5,37.46,13 t="Classic"
    generic @25,669,174,45
-    text @25,669,174,13 t="Design"
-    radiogroup #gallery-design @25,686,174,28 lb="Design style"
-     generic #gallery-design:glide @27,688,170,24
-      generic #gallery-design:pre @27,688,0,24
-      generic #gallery-design:pill @27,688,58,24
-      generic #gallery-design:post @85,688,112,24
-     radio #gallery-design:0 @27,688,56.67,24 lb="Zinc" ck tab
-      text @43.67,693.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @83.67,688,56.67,24 lb="Penta" ck=false tab
-      text @97.04,693.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @140.33,688,56.67,24 lb="Classic" ck=false tab
-      text @149.94,693.5,37.46,13 t="Classic"
-   generic @25,724,174,45
-    text @25,724,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,741,174,28 lb="Color scheme"
-     generic #gallery-scheme:glide @27,743,170,24
-      generic #gallery-scheme:pre @27,743,84,24
-      generic #gallery-scheme:pill @111,743,86,24
-      generic #gallery-scheme:post @197,743,0,24
-     radio #gallery-scheme:0 @27,743,85,24 lb="Light" ck=false tab
-      text @56.27,748.5,26.46,13 t="Light"
-     radio #gallery-scheme:1 @112,743,85,24 lb="Dark" ck tab
-      text @141.92,748.5,25.15,13 t="Dark"
-   generic @25,779,174,39
-    text @25,779,174,13 t="Accent"
-    group #gallery-accent @25,796,174,22 lb="Accent color"
-     radio #gallery-accent:native @25,796,22,22 lb="Default accent" ck tab
-      generic @28,799,16,16
-     radio #gallery-accent:cyan @55,796,22,22 lb="Tern Cyan" ck=false tab
-      generic @58,799,16,16
-     radio #gallery-accent:cobalt @85,796,22,22 lb="Cobalt" ck=false tab
-      generic @88,799,16,16
-     radio #gallery-accent:emerald @115,796,22,22 lb="Emerald" ck=false tab
-      generic @118,799,16,16
-     radio #gallery-accent:amber @145,796,22,22 lb="Amber" ck=false tab
-      generic @148,799,16,16
-     radio #gallery-accent:rose @175,796,22,22 lb="Rose" ck=false tab
-      generic @178,799,16,16
+    text @25,669,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,686,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,688,170,24
+      generic #gallery-scheme:pre @27,688,84,24
+      generic #gallery-scheme:pill @111,688,86,24
+      generic #gallery-scheme:post @197,688,0,24
+     radio #gallery-scheme:0 @27,688,85,24 lb="Light" ck=false tab
+      text @56.27,693.5,26.46,13 t="Light"
+     radio #gallery-scheme:1 @112,688,85,24 lb="Dark" ck tab
+      text @141.92,693.5,25.15,13 t="Dark"
+   generic @25,724,174,39
+    text @25,724,174,13 t="Accent"
+    group #gallery-accent @25,741,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,741,22,22 lb="Default accent" ck tab
+      generic @28,744,16,16
+     radio #gallery-accent:cyan @55,741,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,744,16,16
+     radio #gallery-accent:cobalt @85,741,22,22 lb="Cobalt" ck=false tab
+      generic @88,744,16,16
+     radio #gallery-accent:emerald @115,741,22,22 lb="Emerald" ck=false tab
+      generic @118,744,16,16
+     radio #gallery-accent:amber @145,741,22,22 lb="Amber" ck=false tab
+      generic @148,744,16,16
+     radio #gallery-accent:rose @175,741,22,22 lb="Rose" ck=false tab
+      generic @178,744,16,16
+   generic @25,773,174,45
+    text @25,773,174,13 t="Corners"
+    radiogroup #gallery-corners @25,790,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,792,170,24
+      generic #gallery-corners:pre @27,792,112,24
+      generic #gallery-corners:pill @139,792,58,24
+      generic #gallery-corners:post @197,792,0,24
+     radio #gallery-corners:0 @27,792,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,797.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,792,56.67,24 lb="Soft" ck=false tab
+      text @101.13,797.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,792,56.67,24 lb="Round" ck tab
+      text @151.56,797.5,34.21,13 t="Round"
    generic @25,828,174,45
-    text @25,828,174,13 t="Corners"
-    radiogroup #gallery-corners @25,845,174,28 lb="Corner style"
-     generic #gallery-corners:glide @27,847,170,24
-      generic #gallery-corners:pre @27,847,112,24
-      generic #gallery-corners:pill @139,847,58,24
-      generic #gallery-corners:post @197,847,0,24
-     radio #gallery-corners:0 @27,847,56.67,24 lb="Sharp" ck=false tab
-      text @39.89,852.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @83.67,847,56.67,24 lb="Soft" ck=false tab
-      text @101.13,852.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
-      text @151.56,852.5,34.21,13 t="Round"
+    text @25,828,174,13 t="Spacing"
+    radiogroup #gallery-density @25,845,174,28 lb="Spacing density"
+     generic #gallery-density:glide @27,847,170,24
+      generic #gallery-density:pre @27,847,56,24
+      generic #gallery-density:pill @83,847,58,24
+      generic #gallery-density:post @141,847,56,24
+     radio #gallery-density:0 @27,847,56.67,24 lb="Compact" ck=false tab
+      text @31.61,852.5,47.44,13 t="Compact"
+     radio #gallery-density:1 @83.67,847,56.67,24 lb="Default" ck tab
+      text @92.56,852.5,38.89,13 t="Default"
+     radio #gallery-density:2 @140.33,847,56.67,24 lb="Roomy" ck=false tab
+      text @150.83,852.5,35.67,13 t="Roomy"
  generic #page-enterprise @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Enterprise & audio"
    text @232,54,848,16 t="Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, WYSIWYG RichTextToolbar, 5-band Equalizer, and tactile PinPad."
-  generic @232,86,848,794 sc=0,0,0,219
-   generic @232,86,848,240
-    generic @232,86,416,240
-     generic @232,86,416,240
-      generic @249,103,382,47
+  generic @232,86,848,794 sc=0,0,0,215
+   generic @232,86,848,239
+    generic @232,86,416,239
+     generic @232,86,416,239
+      generic @249,103,382,46
        heading @249,103,382,18 t="QueryBuilder (Visual Filter Rules)"
-       text @249,124,382,26 t="AND / OR boolean combinator, clickable operator cycling, add/remove rules, and live SQL expression preview."
-      group #ent-qb @249,162,382,147 lb="Query builder"
-       generic @249,162,382,24
-        text @249,167.5,32.55,13 t="Match"
-        button #ent-qb:comb @289.55,162,31.6,24 lb="Toggle combinator" tab
-         text @298.55,167.5,13.6,13 t="OR"
-        generic @329.15,174,215.84,0
-        button #ent-qb:add @552.99,162,78.01,24 lb="Add rule" tab
-         image @561.99,168.5,11,11 deco
-         text @576.99,167.5,45.01,13 t="Add rule"
-       generic @249,194,382,78
-        generic #ent-qb:r0 @249,194,382,36
-         text @258,204.5,84,15 t="region"
-         button #ent-qb:op0 @348,200,54,24 lb="Operator =" tab
-          text @371.6,205.5,6.8,13 t="="
-         text @408,204.5,187,15 t="us-west-2"
-         button #ent-qb:rm0 @601,200,24,24 lb="Remove rule" tab
-          image @607,206,12,12 deco
-        generic #ent-qb:r1 @249,236,382,36
-         text @258,246.5,84,15 t="latency_ms"
-         button #ent-qb:op1 @348,242,54,24 lb="Operator >" tab
-          text @371.6,247.5,6.8,13 t=">"
-         text @408,246.5,187,15 t="4.0"
-         button #ent-qb:rm1 @601,242,24,24 lb="Remove rule" tab
-          image @607,248,12,12 deco
-       generic @249,280,382,29
-        text @260,288,285.59,13 t="region = 'us-west-2' OR latency_ms > '4.0'"
-    generic @664,86,416,199
-     generic @664,86,416,199
-      generic @681,103,382,47
+       text @249,123,382,26 t="AND / OR boolean combinator, clickable operator cycling, add/remove rules, and live SQL expression preview."
+      group #ent-qb @249,161,382,147 lb="Query builder"
+       generic @249,161,382,24
+        text @249,166.5,32.55,13 t="Match"
+        button #ent-qb:comb @289.55,161,31.6,24 lb="Toggle combinator" tab
+         text @298.55,166.5,13.6,13 t="OR"
+        generic @329.15,173,215.84,0
+        button #ent-qb:add @552.99,161,78.01,24 lb="Add rule" tab
+         image @561.99,167.5,11,11 deco
+         text @576.99,166.5,45.01,13 t="Add rule"
+       generic @249,193,382,78
+        generic #ent-qb:r0 @249,193,382,36
+         text @258,203.5,84,15 t="region"
+         button #ent-qb:op0 @348,199,54,24 lb="Operator =" tab
+          text @371.6,204.5,6.8,13 t="="
+         text @408,203.5,187,15 t="us-west-2"
+         button #ent-qb:rm0 @601,199,24,24 lb="Remove rule" tab
+          image @607,205,12,12 deco
+        generic #ent-qb:r1 @249,235,382,36
+         text @258,245.5,84,15 t="latency_ms"
+         button #ent-qb:op1 @348,241,54,24 lb="Operator >" tab
+          text @371.6,246.5,6.8,13 t=">"
+         text @408,245.5,187,15 t="4.0"
+         button #ent-qb:rm1 @601,241,24,24 lb="Remove rule" tab
+          image @607,247,12,12 deco
+       generic @249,279,382,29
+        text @260,287,285.59,13 t="region = 'us-west-2' OR latency_ms > '4.0'"
+    generic @664,86,416,198
+     generic @664,86,416,198
+      generic @681,103,382,46
        heading @681,103,382,18 t="CronBuilder (Visual Schedule)"
-       text @681,124,382,26 t="Segmented 5-field Cron tiles, quick presets, and human-readable schedule summary."
-      group #ent-cron @681,162,382,106 lb="Cron schedule"
-       generic @681,162,382,47
-        generic @681,162,71.6,47
-         text @712.78,170,8.04,16 t="0"
-         text @707.09,188,19.41,13 t="Min"
-        generic @758.6,162,71.6,47
-         text @790.38,170,8.04,16 t="9"
-         text @781.3,188,26.21,13 t="Hour"
-        generic @836.2,162,71.6,47
-         text @867.98,170,8.04,16 t="*"
-         text @861.77,188,20.47,13 t="Day"
-        generic @913.8,162,71.6,47
-         text @945.58,170,8.04,16 t="*"
-         text @932.54,188,34.12,13 t="Month"
-        generic @991.4,162,71.6,47
-         text @1015.15,170,24.11,16 t="1-5"
-         text @1002.94,188,48.53,13 t="Weekday"
-       generic @681,219,382,13
-        image @681,219,13,13 deco
-        text @700,219,363,13 t="Weekdays (Mon–Fri) at 09:00"
-       generic @681,242,382,26
-        button #ent-cron:p0 @681,242,69.95,26 lb="Every 5m" tab
-         text @691,248.5,49.95,13 t="Every 5m"
-        button #ent-cron:p1 @756.95,242,55.48,26 lb="Hourly" tab
-         text @766.95,248.5,35.48,13 t="Hourly"
-        button #ent-cron:p2 @818.43,242,73.12,26 lb="Daily 9am" tab
-         text @828.43,248.5,53.12,13 t="Daily 9am"
-        button #ent-cron:p3 @897.55,242,74.36,26 lb="Weekdays" tab
-         text @907.55,248.5,54.36,13 t="Weekdays"
-        button #ent-cron:p4 @977.91,242,58.78,26 lb="Weekly" tab
-         text @987.91,248.5,38.78,13 t="Weekly"
-   generic @232,342,848,223
-    generic @232,342,416,223
-     generic @232,342,416,223
-      generic @249,359,382,47
-       heading @249,359,382,18 t="Wizard (Guided Multi-Step Flow)"
-       text @249,380,382,26 t="Interactive multi-step form container with completion checkmarks, progress bar, and animated transitions."
-      group #ent-wiz @249,418,382,130 lb="Guided wizard"
-       group #ent-wiz:steps @249,418,382,28 lb="Progress steps"
-        button #ent-wiz:steps:st0 @249,418,97.51,28 lb="Workspace" tab
-         generic @253,420,24,24
-          image @259,426,12,12 deco
-         generic @283,425.5,59.51,13
-          text @283,425.5,59.51,13 t="Workspace"
-        generic @354.51,431.25,45.08,1.5
-        button #ent-wiz:steps:st1 @407.59,418,87.07,28 lb="Renderer" tab
-         generic @411.59,420,24,24
-          image @417.59,426,12,12 deco
-         generic @441.59,425.5,49.07,13
-          text @441.59,425.5,49.07,13 t="Renderer"
-        generic @502.66,431.25,45.08,1.5
-        button #ent-wiz:steps:st2 @555.74,418,75.26,28 lb="Deploy" tab
-         generic @559.74,420,24,24
-          text @568.11,425.5,7.25,13 t="3"
-         generic @589.74,425.5,37.26,13
-          text @589.74,425.5,37.26,13 t="Deploy"
-       generic @249,456,382,3
-        generic @249,456,382,3
-        generic @631,456,0,3
-       generic #ent-wiz:stage:2 @249,469,382,39
-        text @262,482,356,13 t="Ready to ship. All 151 crates verified with zero warnings."
-       generic @249,518,382,30
-        text @249,526.5,263.26,13 t="Step 3 of 3"
-        button #ent-wiz:back @512.26,518,52.33,30 lb="Back" tab
-         text @525.26,526.5,26.33,13 t="Back"
-        generic @564.59,533,6,0
-        button #ent-wiz:next @570.59,518,60.41,30 lb="Finish" tab
-         text @584.59,526.5,32.41,13 t="Finish"
-    generic @664,342,416,159
-     generic @664,342,416,159
-      generic @681,359,382,47
-       heading @681,359,382,18 t="CurrencyInput (Multi-Currency Money)"
-       text @681,380,382,26 t="Formatted money input with clickable ISO currency switcher, quick presets, and live thousands grouping."
-      group #ent-curr @681,418,382,66 lb="Invoice amount"
-       generic @681,418,382,36
-        text @692,428,8.04,16 t="€"
-        textbox #ent-curr:field @706.04,419,306.56,34 lb="Invoice amount" v="2490.00" ph="0.00" sel=[7,7] caret=7 tab sc=0,0,0,0 end
-        button #ent-curr:curr @1018.6,424,38.4,24 lb="Switch currency" tab
-         text @1027.6,429.5,20.4,13 t="EUR"
-       generic @681,462,382,22
-        button #ent-curr:q25 @681,462,36.4,22 lb="Set 25" tab
-         text @689,466.5,20.4,13 t="€25"
-        button #ent-curr:q100 @723.4,462,43.2,22 lb="Set 100" tab
-         text @731.4,466.5,27.2,13 t="€100"
-        button #ent-curr:q500 @772.6,462,43.2,22 lb="Set 500" tab
-         text @780.6,466.5,27.2,13 t="€500"
-        button #ent-curr:q2500 @821.8,462,50,22 lb="Set 2500" tab
-         text @829.8,466.5,34,13 t="€2500"
-        generic @877.8,473,118,0
-        text @1001.8,466.5,61.2,13 t="€2,490.00"
-   generic @232,581,848,165
-    generic @249,598,814,34
-     heading @249,598,814,18 t="RichTextToolbar (WYSIWYG Ribbon)"
-     text @249,619,814,13 t="Toggleable heading, bold, italic, underline, code, list, and quote formatting with live preview."
-    toolbar #ent-rich @249,644,814,85 lb="Rich text formatting"
-     generic @249,644,814,34
-      button #ent-rich:heading @253,648,28.58,26 lb="H1" ck tab
-       text @260,654.5,14.58,13 t="H1"
-      generic @286.58,653,1,16
-      button #ent-rich:bold @292.58,648,26,26 lb="B" ck tab
-       text @301.66,654.5,7.85,13 t="B"
-      button #ent-rich:italic @320.58,648,26,26 lb="I" ck=false tab
-       text @331.92,654.5,3.32,13 t="I"
-      button #ent-rich:underline @348.58,648,26,26 lb="U" ck=false tab
-       text @357.28,654.5,8.61,13 t="U"
-      button #ent-rich:code @376.58,648,27,26 lb="Code" ck=false tab
-       image @383.58,654.5,13,13 deco
-      generic @408.58,653,1,16
-      button #ent-rich:list @414.58,648,27,26 lb="List" ck=false tab
-       image @421.58,654.5,13,13 deco
-      button #ent-rich:quote @443.58,648,27,26 lb="Quote" ck=false tab
-       image @450.58,654.5,13,13 deco
-     generic @249,686,814,43
-      text @262,697,788,21 t="Native Metal typography with live formatting tokens."
-   generic @232,762,848,273
-    generic @232,762,416,259
-     generic @232,762,416,259
-      generic @249,779,382,47
-       heading @249,779,382,18 t="Equalizer (5-Band Pro Audio EQ)"
-       text @249,800,382,26 t="Multi-band vertical dB fader bank with animated thumbs and studio curve presets."
-      group #ent-eq @249,838,382,166 lb="Audio equalizer"
-       generic @249,838,382,132
-        generic @268.8,838,28,132
-         text @276,838,13.6,13 t="+3"
-         generic @268.8,856,28,96
-          generic @280.8,856,4,96
-          generic @280.8,887.5,4,16.5
-          generic @274.8,887.5,16,12
-          generic @268.8,856,28,96
-           generic #ent-eq:b0:z0 @268.8,856,28,19.2
-           generic #ent-eq:b0:z1 @268.8,875.2,28,19.2
-           generic #ent-eq:b0:z2 @268.8,894.4,28,19.2
-           generic #ent-eq:b0:z3 @268.8,913.6,28,19.2
-           generic #ent-eq:b0:z4 @268.8,932.8,28,19.2
-         text @269.2,957,27.2,13 t="60Hz"
-        generic @344.4,838,34,132
-         text @354.6,838,13.6,13 t="+1"
-         generic @347.4,856,28,96
-          generic @359.4,856,4,96
-          generic @359.4,894.5,4,9.5
-          generic @353.4,894.5,16,12
-          generic @347.4,856,28,96
-           generic #ent-eq:b1:z0 @347.4,856,28,19.2
-           generic #ent-eq:b1:z1 @347.4,875.2,28,19.2
-           generic #ent-eq:b1:z2 @347.4,894.4,28,19.2
-           generic #ent-eq:b1:z3 @347.4,913.6,28,19.2
-           generic #ent-eq:b1:z4 @347.4,932.8,28,19.2
-         text @344.4,957,34,13 t="230Hz"
-        generic @426,838,34,132
-         text @436.2,838,13.6,13 t="-2"
-         generic @429,856,28,96
-          generic @441,856,4,96
-          generic @441,904,4,2
-          generic @435,905,16,12
-          generic @429,856,28,96
-           generic #ent-eq:b2:z0 @429,856,28,19.2
-           generic #ent-eq:b2:z1 @429,875.2,28,19.2
-           generic #ent-eq:b2:z2 @429,894.4,28,19.2
-           generic #ent-eq:b2:z3 @429,913.6,28,19.2
-           generic #ent-eq:b2:z4 @429,932.8,28,19.2
-         text @426,957,34,13 t="910Hz"
-        generic @507.6,838,28,132
-         text @514.8,838,13.6,13 t="+4"
-         generic @507.6,856,28,96
-          generic @519.6,856,4,96
-          generic @519.6,884,4,20
-          generic @513.6,884,16,12
-          generic @507.6,856,28,96
-           generic #ent-eq:b3:z0 @507.6,856,28,19.2
-           generic #ent-eq:b3:z1 @507.6,875.2,28,19.2
-           generic #ent-eq:b3:z2 @507.6,894.4,28,19.2
-           generic #ent-eq:b3:z3 @507.6,913.6,28,19.2
-           generic #ent-eq:b3:z4 @507.6,932.8,28,19.2
-         text @508,957,27.2,13 t="3.6k"
-        generic @583.2,838,28,132
-         text @590.4,838,13.6,13 t="+2"
-         generic @583.2,856,28,96
-          generic @595.2,856,4,96
-          generic @595.2,891,4,13
-          generic @589.2,891,16,12
-          generic @583.2,856,28,96
-           generic #ent-eq:b4:z0 @583.2,856,28,19.2
-           generic #ent-eq:b4:z1 @583.2,875.2,28,19.2
-           generic #ent-eq:b4:z2 @583.2,894.4,28,19.2
-           generic #ent-eq:b4:z3 @583.2,913.6,28,19.2
-           generic #ent-eq:b4:z4 @583.2,932.8,28,19.2
-         text @587,957,20.4,13 t="14k"
-       generic @249,980,382,24
-        button #ent-eq:pre0 @249,980,38.02,24 lb="Flat" tab
-         text @258,985.5,20.02,13 t="Flat"
-        button #ent-eq:pre1 @293.02,980,43.61,24 lb="Bass" tab
-         text @302.02,985.5,25.61,13 t="Bass"
-        button #ent-eq:pre2 @342.63,980,47.41,24 lb="Vocal" tab
-         text @351.63,985.5,29.41,13 t="Vocal"
-        button #ent-eq:pre3 @396.04,980,52.74,24 lb="Studio" tab
-         text @405.04,985.5,34.74,13 t="Studio"
-    generic @664,762,416,273
-     generic @664,762,416,273
-      generic @681,779,382,47
-       heading @681,779,382,18 t="PinPad (Tactile Numeric Keypad)"
-       text @681,800,382,26 t="3×4 hardware-style numeric keypad with masked PIN dot feedback, clear, and backspace."
-      generic @681,838,382,180
-       group #ent-pin @762,838,220,180 lb="PIN keypad"
-        generic @762,838,220,18
-         generic @837,842,10,10
-         generic @857,842,10,10
-         generic @877,842,10,10
-         generic @897,842,10,10
-        generic @762,864,220,154
-         generic @762,864,220,34
-          button #ent-pin:1 @762,864,69.33,34 lb="Digit 1" tab
-           text @792.65,873,8.04,16 t="1"
-          button #ent-pin:2 @837.33,864,69.33,34 lb="Digit 2" tab
-           text @867.98,873,8.04,16 t="2"
-          button #ent-pin:3 @912.67,864,69.33,34 lb="Digit 3" tab
-           text @943.32,873,8.04,16 t="3"
-         generic @762,904,220,34
-          button #ent-pin:4 @762,904,69.33,34 lb="Digit 4" tab
-           text @792.65,913,8.04,16 t="4"
-          button #ent-pin:5 @837.33,904,69.33,34 lb="Digit 5" tab
-           text @867.98,913,8.04,16 t="5"
-          button #ent-pin:6 @912.67,904,69.33,34 lb="Digit 6" tab
-           text @943.32,913,8.04,16 t="6"
-         generic @762,944,220,34
-          button #ent-pin:7 @762,944,69.33,34 lb="Digit 7" tab
-           text @792.65,953,8.04,16 t="7"
-          button #ent-pin:8 @837.33,944,69.33,34 lb="Digit 8" tab
-           text @867.98,953,8.04,16 t="8"
-          button #ent-pin:9 @912.67,944,69.33,34 lb="Digit 9" tab
-           text @943.32,953,8.04,16 t="9"
-         generic @762,984,220,34
-          button #ent-pin:clear @762,984,69.33,34 lb="Clear PIN" tab
-           text @792.61,994.5,8.12,13 t="C"
-          button #ent-pin:0 @837.33,984,69.33,34 lb="Digit 0" tab
-           text @867.98,993,8.04,16 t="0"
-          button #ent-pin:bs @912.67,984,69.33,34 lb="Backspace" tab
-           image @940.83,994.5,13,13 deco
-   text #ent-note @232,1051,848,16 t="PIN length: 3"
-   generic @232,1083,848,16
+       text @681,123,382,26 t="Segmented 5-field Cron tiles, quick presets, and human-readable schedule summary."
+      group #ent-cron @681,161,382,106 lb="Cron schedule"
+       generic @681,161,382,47
+        generic @681,161,71.6,47
+         text @712.78,169,8.04,16 t="0"
+         text @707.09,187,19.41,13 t="Min"
+        generic @758.6,161,71.6,47
+         text @790.38,169,8.04,16 t="9"
+         text @781.3,187,26.21,13 t="Hour"
+        generic @836.2,161,71.6,47
+         text @867.98,169,8.04,16 t="*"
+         text @861.77,187,20.47,13 t="Day"
+        generic @913.8,161,71.6,47
+         text @945.58,169,8.04,16 t="*"
+         text @932.54,187,34.12,13 t="Month"
+        generic @991.4,161,71.6,47
+         text @1015.15,169,24.11,16 t="1-5"
+         text @1002.94,187,48.53,13 t="Weekday"
+       generic @681,218,382,13
+        image @681,218,13,13 deco
+        text @700,218,363,13 t="Weekdays (Mon–Fri) at 09:00"
+       generic @681,241,382,26
+        button #ent-cron:p0 @681,241,69.95,26 lb="Every 5m" tab
+         text @691,247.5,49.95,13 t="Every 5m"
+        button #ent-cron:p1 @756.95,241,55.48,26 lb="Hourly" tab
+         text @766.95,247.5,35.48,13 t="Hourly"
+        button #ent-cron:p2 @818.43,241,73.12,26 lb="Daily 9am" tab
+         text @828.43,247.5,53.12,13 t="Daily 9am"
+        button #ent-cron:p3 @897.55,241,74.36,26 lb="Weekdays" tab
+         text @907.55,247.5,54.36,13 t="Weekdays"
+        button #ent-cron:p4 @977.91,241,58.78,26 lb="Weekly" tab
+         text @987.91,247.5,38.78,13 t="Weekly"
+   generic @232,341,848,222
+    generic @232,341,416,222
+     generic @232,341,416,222
+      generic @249,358,382,46
+       heading @249,358,382,18 t="Wizard (Guided Multi-Step Flow)"
+       text @249,378,382,26 t="Interactive multi-step form container with completion checkmarks, progress bar, and animated transitions."
+      group #ent-wiz @249,416,382,130 lb="Guided wizard"
+       group #ent-wiz:steps @249,416,382,28 lb="Progress steps"
+        button #ent-wiz:steps:st0 @249,416,97.51,28 lb="Workspace" tab
+         generic @253,418,24,24
+          image @259,424,12,12 deco
+         generic @283,423.5,59.51,13
+          text @283,423.5,59.51,13 t="Workspace"
+        generic @354.51,429.25,45.08,1.5
+        button #ent-wiz:steps:st1 @407.59,416,87.07,28 lb="Renderer" tab
+         generic @411.59,418,24,24
+          image @417.59,424,12,12 deco
+         generic @441.59,423.5,49.07,13
+          text @441.59,423.5,49.07,13 t="Renderer"
+        generic @502.66,429.25,45.08,1.5
+        button #ent-wiz:steps:st2 @555.74,416,75.26,28 lb="Deploy" tab
+         generic @559.74,418,24,24
+          text @568.11,423.5,7.25,13 t="3"
+         generic @589.74,423.5,37.26,13
+          text @589.74,423.5,37.26,13 t="Deploy"
+       generic @249,454,382,3
+        generic @249,454,382,3
+        generic @631,454,0,3
+       generic #ent-wiz:stage:2 @249,467,382,39
+        text @262,480,356,13 t="Ready to ship. All 151 crates verified with zero warnings."
+       generic @249,516,382,30
+        text @249,524.5,263.26,13 t="Step 3 of 3"
+        button #ent-wiz:back @512.26,516,52.33,30 lb="Back" tab
+         text @525.26,524.5,26.33,13 t="Back"
+        generic @564.59,531,6,0
+        button #ent-wiz:next @570.59,516,60.41,30 lb="Finish" tab
+         text @584.59,524.5,32.41,13 t="Finish"
+    generic @664,341,416,158
+     generic @664,341,416,158
+      generic @681,358,382,46
+       heading @681,358,382,18 t="CurrencyInput (Multi-Currency Money)"
+       text @681,378,382,26 t="Formatted money input with clickable ISO currency switcher, quick presets, and live thousands grouping."
+      group #ent-curr @681,416,382,66 lb="Invoice amount"
+       generic @681,416,382,36
+        text @692,426,8.04,16 t="€"
+        textbox #ent-curr:field @706.04,417,306.56,34 lb="Invoice amount" v="2490.00" ph="0.00" sel=[7,7] caret=7 tab sc=0,0,0,0 end
+        button #ent-curr:curr @1018.6,422,38.4,24 lb="Switch currency" tab
+         text @1027.6,427.5,20.4,13 t="EUR"
+       generic @681,460,382,22
+        button #ent-curr:q25 @681,460,36.4,22 lb="Set 25" tab
+         text @689,464.5,20.4,13 t="€25"
+        button #ent-curr:q100 @723.4,460,43.2,22 lb="Set 100" tab
+         text @731.4,464.5,27.2,13 t="€100"
+        button #ent-curr:q500 @772.6,460,43.2,22 lb="Set 500" tab
+         text @780.6,464.5,27.2,13 t="€500"
+        button #ent-curr:q2500 @821.8,460,50,22 lb="Set 2500" tab
+         text @829.8,464.5,34,13 t="€2500"
+        generic @877.8,471,118,0
+        text @1001.8,464.5,61.2,13 t="€2,490.00"
+   generic @232,579,848,164
+    generic @249,596,814,33
+     heading @249,596,814,18 t="RichTextToolbar (WYSIWYG Ribbon)"
+     text @249,616,814,13 t="Toggleable heading, bold, italic, underline, code, list, and quote formatting with live preview."
+    toolbar #ent-rich @249,641,814,85 lb="Rich text formatting"
+     generic @249,641,814,34
+      button #ent-rich:heading @253,645,28.58,26 lb="H1" ck tab
+       text @260,651.5,14.58,13 t="H1"
+      generic @286.58,650,1,16
+      button #ent-rich:bold @292.58,645,26,26 lb="B" ck tab
+       text @301.66,651.5,7.85,13 t="B"
+      button #ent-rich:italic @320.58,645,26,26 lb="I" ck=false tab
+       text @331.92,651.5,3.32,13 t="I"
+      button #ent-rich:underline @348.58,645,26,26 lb="U" ck=false tab
+       text @357.28,651.5,8.61,13 t="U"
+      button #ent-rich:code @376.58,645,27,26 lb="Code" ck=false tab
+       image @383.58,651.5,13,13 deco
+      generic @408.58,650,1,16
+      button #ent-rich:list @414.58,645,27,26 lb="List" ck=false tab
+       image @421.58,651.5,13,13 deco
+      button #ent-rich:quote @443.58,645,27,26 lb="Quote" ck=false tab
+       image @450.58,651.5,13,13 deco
+     generic @249,683,814,43
+      text @262,694,788,21 t="Native Metal typography with live formatting tokens."
+   generic @232,759,848,272
+    generic @232,759,416,258
+     generic @232,759,416,258
+      generic @249,776,382,46
+       heading @249,776,382,18 t="Equalizer (5-Band Pro Audio EQ)"
+       text @249,796,382,26 t="Multi-band vertical dB fader bank with animated thumbs and studio curve presets."
+      group #ent-eq @249,834,382,166 lb="Audio equalizer"
+       generic @249,834,382,132
+        generic @268.8,834,28,132
+         text @276,834,13.6,13 t="+3"
+         generic @268.8,852,28,96
+          generic @280.8,852,4,96
+          generic @280.8,883.5,4,16.5
+          generic @274.8,883.5,16,12
+          generic @268.8,852,28,96
+           generic #ent-eq:b0:z0 @268.8,852,28,19.2
+           generic #ent-eq:b0:z1 @268.8,871.2,28,19.2
+           generic #ent-eq:b0:z2 @268.8,890.4,28,19.2
+           generic #ent-eq:b0:z3 @268.8,909.6,28,19.2
+           generic #ent-eq:b0:z4 @268.8,928.8,28,19.2
+         text @269.2,953,27.2,13 t="60Hz"
+        generic @344.4,834,34,132
+         text @354.6,834,13.6,13 t="+1"
+         generic @347.4,852,28,96
+          generic @359.4,852,4,96
+          generic @359.4,890.5,4,9.5
+          generic @353.4,890.5,16,12
+          generic @347.4,852,28,96
+           generic #ent-eq:b1:z0 @347.4,852,28,19.2
+           generic #ent-eq:b1:z1 @347.4,871.2,28,19.2
+           generic #ent-eq:b1:z2 @347.4,890.4,28,19.2
+           generic #ent-eq:b1:z3 @347.4,909.6,28,19.2
+           generic #ent-eq:b1:z4 @347.4,928.8,28,19.2
+         text @344.4,953,34,13 t="230Hz"
+        generic @426,834,34,132
+         text @436.2,834,13.6,13 t="-2"
+         generic @429,852,28,96
+          generic @441,852,4,96
+          generic @441,900,4,2
+          generic @435,901,16,12
+          generic @429,852,28,96
+           generic #ent-eq:b2:z0 @429,852,28,19.2
+           generic #ent-eq:b2:z1 @429,871.2,28,19.2
+           generic #ent-eq:b2:z2 @429,890.4,28,19.2
+           generic #ent-eq:b2:z3 @429,909.6,28,19.2
+           generic #ent-eq:b2:z4 @429,928.8,28,19.2
+         text @426,953,34,13 t="910Hz"
+        generic @507.6,834,28,132
+         text @514.8,834,13.6,13 t="+4"
+         generic @507.6,852,28,96
+          generic @519.6,852,4,96
+          generic @519.6,880,4,20
+          generic @513.6,880,16,12
+          generic @507.6,852,28,96
+           generic #ent-eq:b3:z0 @507.6,852,28,19.2
+           generic #ent-eq:b3:z1 @507.6,871.2,28,19.2
+           generic #ent-eq:b3:z2 @507.6,890.4,28,19.2
+           generic #ent-eq:b3:z3 @507.6,909.6,28,19.2
+           generic #ent-eq:b3:z4 @507.6,928.8,28,19.2
+         text @508,953,27.2,13 t="3.6k"
+        generic @583.2,834,28,132
+         text @590.4,834,13.6,13 t="+2"
+         generic @583.2,852,28,96
+          generic @595.2,852,4,96
+          generic @595.2,887,4,13
+          generic @589.2,887,16,12
+          generic @583.2,852,28,96
+           generic #ent-eq:b4:z0 @583.2,852,28,19.2
+           generic #ent-eq:b4:z1 @583.2,871.2,28,19.2
+           generic #ent-eq:b4:z2 @583.2,890.4,28,19.2
+           generic #ent-eq:b4:z3 @583.2,909.6,28,19.2
+           generic #ent-eq:b4:z4 @583.2,928.8,28,19.2
+         text @587,953,20.4,13 t="14k"
+       generic @249,976,382,24
+        button #ent-eq:pre0 @249,976,38.02,24 lb="Flat" tab
+         text @258,981.5,20.02,13 t="Flat"
+        button #ent-eq:pre1 @293.02,976,43.61,24 lb="Bass" tab
+         text @302.02,981.5,25.61,13 t="Bass"
+        button #ent-eq:pre2 @342.63,976,47.41,24 lb="Vocal" tab
+         text @351.63,981.5,29.41,13 t="Vocal"
+        button #ent-eq:pre3 @396.04,976,52.74,24 lb="Studio" tab
+         text @405.04,981.5,34.74,13 t="Studio"
+    generic @664,759,416,272
+     generic @664,759,416,272
+      generic @681,776,382,46
+       heading @681,776,382,18 t="PinPad (Tactile Numeric Keypad)"
+       text @681,796,382,26 t="3×4 hardware-style numeric keypad with masked PIN dot feedback, clear, and backspace."
+      generic @681,834,382,180
+       group #ent-pin @762,834,220,180 lb="PIN keypad"
+        generic @762,834,220,18
+         generic @837,838,10,10
+         generic @857,838,10,10
+         generic @877,838,10,10
+         generic @897,838,10,10
+        generic @762,860,220,154
+         generic @762,860,220,34
+          button #ent-pin:1 @762,860,69.33,34 lb="Digit 1" tab
+           text @792.65,869,8.04,16 t="1"
+          button #ent-pin:2 @837.33,860,69.33,34 lb="Digit 2" tab
+           text @867.98,869,8.04,16 t="2"
+          button #ent-pin:3 @912.67,860,69.33,34 lb="Digit 3" tab
+           text @943.32,869,8.04,16 t="3"
+         generic @762,900,220,34
+          button #ent-pin:4 @762,900,69.33,34 lb="Digit 4" tab
+           text @792.65,909,8.04,16 t="4"
+          button #ent-pin:5 @837.33,900,69.33,34 lb="Digit 5" tab
+           text @867.98,909,8.04,16 t="5"
+          button #ent-pin:6 @912.67,900,69.33,34 lb="Digit 6" tab
+           text @943.32,909,8.04,16 t="6"
+         generic @762,940,220,34
+          button #ent-pin:7 @762,940,69.33,34 lb="Digit 7" tab
+           text @792.65,949,8.04,16 t="7"
+          button #ent-pin:8 @837.33,940,69.33,34 lb="Digit 8" tab
+           text @867.98,949,8.04,16 t="8"
+          button #ent-pin:9 @912.67,940,69.33,34 lb="Digit 9" tab
+           text @943.32,949,8.04,16 t="9"
+         generic @762,980,220,34
+          button #ent-pin:clear @762,980,69.33,34 lb="Clear PIN" tab
+           text @792.61,990.5,8.12,13 t="C"
+          button #ent-pin:0 @837.33,980,69.33,34 lb="Digit 0" tab
+           text @867.98,989,8.04,16 t="0"
+          button #ent-pin:bs @912.67,980,69.33,34 lb="Backspace" tab
+           image @940.83,990.5,13,13 deco
+   text #ent-note @232,1047,848,16 t="PIN length: 3"
+   generic @232,1079,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

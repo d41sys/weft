@@ -36,6 +36,7 @@ macro_rules! scripts {
 }
 
 scripts!(
+    foundations,
     actions,
     blocks,
     controls,

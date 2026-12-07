@@ -2,7 +2,7 @@
 //! [`Popconfirm`],
 //! [`DateRangePicker`], [`Transfer`], and [`ResultView`].
 
-use weft::{Align, Builtin, Cx, El, Family, Role, Side, col, row, text, wrap_row};
+use weft::{Align, Builtin, Cx, El, Family, Side, col, row, text, wrap_row};
 use weft_kit::{
     ActionBar, ActionBarItem, Button, ButtonSize, ButtonVariant, DateRange, DateRangePicker,
     DateValue, Gauge, Popconfirm, ResultKind, ResultView, Snippet, Sparkline, StatusDot,
@@ -16,34 +16,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
 
-    let panel = |title: &str, sub: &str, body: El<Kit>| -> El<Kit> {
-        col()
-            .w(0.0)
-            .grow(1.0)
-            .min_w(320.0)
-            .pad(t.spacing.s4)
-            .gap(t.spacing.s3)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                col()
-                    .gap(2.0)
-                    .child(
-                        text(title.to_string())
-                            .role(Role::Heading)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(sub.to_string())
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    ),
-            )
-            .child(body)
-    };
+    let panel = |title: &str, subtitle: &str, body: El<Kit>| super::panel(t, title, subtitle, body);
 
     // 1. Telemetry: Gauge & Sparkline
     let gauges_row = row()

@@ -2,7 +2,7 @@
 //! EmojiPicker, ChatMessage, ConversationItem, TypingIndicator, WorkingIndicator, and
 //! VoiceVisualizer.
 
-use weft::{Align, Cx, El, Role, col, row, text, text_field};
+use weft::{Align, Cx, El, col, row, text, text_field};
 use weft_kit::{
     Badge, ChatMessage, ConversationItem, DivergingBars, DivergingItem, EmojiPicker, FormErrorItem,
     FormErrorSummary, LineBarChart, LineBarPoint, MessageRole, Presence, Tone, Treemap,
@@ -18,24 +18,8 @@ pub fn data_chat(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
 
-    let section = |title: &str, blurb: &str, body: El<Kit>| {
-        col()
-            .w_full()
-            .gap(8.0)
-            .child(
-                col()
-                    .gap(2.0)
-                    .child(
-                        text(title)
-                            .role(Role::Heading)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(text(blurb).font_size(t.text.xs.size).color(c.text_muted)),
-            )
-            .child(body)
-    };
+    let section =
+        |title: &str, subtitle: &str, body: El<Kit>| super::section(t, title, subtitle, body);
 
     // 1. Treemap (full width)
     let treemap_sec = section(

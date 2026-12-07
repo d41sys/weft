@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Args, Builtin, Color, ColorExt, CornerStyle, Cursor, Cx, El, Justify, Key,
+    Act, Align, Args, Builtin, Color, ColorExt, CornerStyle, Cursor, Cx, Density, El, Justify, Key,
     KeyEvent, Point, Role, Scheme, Theme, col, row, text,
 };
 use weft_kit::{
@@ -36,6 +36,7 @@ use weft_kit::{
 /// One page of the gallery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Page {
+    Foundations,
     Actions,
     Controls,
     Inputs,
@@ -76,48 +77,108 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 37] = [
+    /// Strict 5-layer gallery groups (`Foundations < Components & Effects < Controls & DataViz
+    /// < Modules < Blocks`).
+    pub(crate) const GROUPS: [(&'static str, &'static [Page]); 5] = [
+        ("Foundations", &[Page::Foundations, Page::TokensSuite]),
+        (
+            "Components & Effects",
+            &[
+                Page::Actions,
+                Page::Display,
+                Page::Feedback,
+                Page::Shell,
+                Page::ControlsExt,
+                Page::Shaders,
+                Page::Tactile,
+                Page::Kinetic,
+                Page::MotionKit,
+            ],
+        ),
+        (
+            "Controls & DataViz",
+            &[
+                Page::Controls,
+                Page::Inputs,
+                Page::Studio,
+                Page::Data,
+                Page::DataViz,
+                Page::DataChat,
+                Page::TelemetryDeck,
+                Page::OpsAlarms,
+            ],
+        ),
+        (
+            "Modules",
+            &[
+                Page::Chat,
+                Page::AiSpatial,
+                Page::AgentStudio,
+                Page::AiOps,
+                Page::Workspace,
+                Page::Pro,
+                Page::DevTools,
+                Page::Creative,
+                Page::StudioMedia,
+                Page::Media,
+                Page::Systems,
+                Page::Patterns,
+                Page::Enterprise,
+                Page::AppPatterns,
+                Page::DesktopPro,
+                Page::CommerceNav,
+            ],
+        ),
+        (
+            "Blocks",
+            &[Page::Blocks, Page::Templates, Page::ShowcaseBlocks],
+        ),
+    ];
+
+    pub(crate) const ALL: [Page; 38] = [
+        Page::Foundations,
+        Page::TokensSuite,
         Page::Actions,
-        Page::Controls,
-        Page::Inputs,
         Page::Display,
         Page::Feedback,
         Page::Shell,
-        Page::Studio,
-        Page::Blocks,
         Page::ControlsExt,
+        Page::Shaders,
+        Page::Tactile,
+        Page::Kinetic,
+        Page::MotionKit,
+        Page::Controls,
+        Page::Inputs,
+        Page::Studio,
+        Page::Data,
+        Page::DataViz,
+        Page::DataChat,
+        Page::TelemetryDeck,
+        Page::OpsAlarms,
+        Page::Chat,
+        Page::AiSpatial,
+        Page::AgentStudio,
+        Page::AiOps,
         Page::Workspace,
         Page::Pro,
-        Page::Patterns,
-        Page::Systems,
         Page::DevTools,
         Page::Creative,
-        Page::AiSpatial,
-        Page::DataViz,
+        Page::StudioMedia,
+        Page::Media,
+        Page::Systems,
+        Page::Patterns,
         Page::Enterprise,
         Page::AppPatterns,
         Page::DesktopPro,
+        Page::CommerceNav,
+        Page::Blocks,
         Page::Templates,
         Page::ShowcaseBlocks,
-        Page::Kinetic,
-        Page::Shaders,
-        Page::Tactile,
-        Page::AgentStudio,
-        Page::TelemetryDeck,
-        Page::TokensSuite,
-        Page::AiOps,
-        Page::MotionKit,
-        Page::CommerceNav,
-        Page::Chat,
-        Page::Media,
-        Page::Data,
-        Page::DataChat,
-        Page::StudioMedia,
-        Page::OpsAlarms,
     ];
 
     pub(crate) fn name(self) -> &'static str {
         match self {
+            Page::Foundations => "Foundations",
             Page::Actions => "Buttons and menus",
             Page::Controls => "Form controls",
             Page::Inputs => "Pickers and inputs",
@@ -162,6 +223,7 @@ impl Page {
     /// content.
     pub(crate) fn id(self) -> &'static str {
         match self {
+            Page::Foundations => "foundations",
             Page::Actions => "actions",
             Page::Controls => "controls",
             Page::Inputs => "inputs",
@@ -204,6 +266,9 @@ impl Page {
 
     pub(crate) fn blurb(self) -> &'static str {
         match self {
+            Page::Foundations => {
+                "Layer 1 design-system foundations: color and surface tokens, spacing and density scale, corner radii, typography ramp, built-in vector icons, and canonical disclosure motion."
+            }
             Page::Actions => {
                 "Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
             }
@@ -380,6 +445,8 @@ pub(crate) struct Kit {
     pub design: DesignPreset,
     pub accent: AccentPreset,
     pub corners: CornerStyle,
+    pub density: Density,
+    pub foundations_disclosure_open: bool,
     pub callout_open: bool,
     // Actions
     pub acted: String,
@@ -778,6 +845,8 @@ impl Kit {
             design: DesignPreset::Zinc,
             accent: AccentPreset::Native,
             corners: CornerStyle::Round,
+            density: Density::Default,
+            foundations_disclosure_open: false,
             callout_open: true,
             acted: String::new(),
             loading: false,
@@ -1528,14 +1597,19 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
     let active_bg = if t.scheme.is_dark() {
-        c.overlay
+        Color::WHITE.with_alpha(0.11)
     } else {
-        c.sunken
+        Color::BLACK.with_alpha(0.085)
+    };
+    let hover_active_bg = if t.scheme.is_dark() {
+        Color::WHITE.with_alpha(0.15)
+    } else {
+        Color::BLACK.with_alpha(0.115)
     };
     let pressed_bg = if t.scheme.is_dark() {
-        c.line_strong
+        Color::WHITE.with_alpha(0.13)
     } else {
-        c.line
+        Color::BLACK.with_alpha(0.10)
     };
     row()
         .key(format!("nav-{}", page.id()))
@@ -1550,7 +1624,11 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
         } else {
             weft::Color::TRANSPARENT
         })
-        .hover_fill(if selected { active_bg } else { pages::hover(t) })
+        .hover_fill(if selected {
+            hover_active_bg
+        } else {
+            pages::hover(t)
+        })
         .pressed_fill(pressed_bg)
         .pressed_scale(0.98)
         .animate(Motion::ease(t.motion.fast))
@@ -1630,15 +1708,27 @@ fn sidebar(s: &Kit, cx: &Cx) -> El<Kit> {
                 ),
         )
         .child(weft::el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 6.0))
-        .child(
-            col()
-                .grow(1.0)
-                .min_h(0.0)
-                .scroll_y()
-                .hide_bar_y()
-                .gap(2.0)
-                .children(Page::ALL.iter().map(|&p| nav_item(cx, p, p == s.page))),
-        )
+        .child({
+            let mut nav_list = col().grow(1.0).min_h(0.0).scroll_y().hide_bar_y().gap(2.0);
+            for (gi, (group_name, pages_in_group)) in Page::GROUPS.iter().enumerate() {
+                nav_list = nav_list.child(
+                    text(*group_name)
+                        .pad_edges(weft::Edges {
+                            top: if gi == 0 { 2.0 } else { 10.0 },
+                            right: t.spacing.s3,
+                            bottom: 2.0,
+                            left: t.spacing.s3,
+                        })
+                        .font_size(11.0)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_muted),
+                );
+                for &p in *pages_in_group {
+                    nav_list = nav_list.child(nav_item(cx, p, p == s.page));
+                }
+            }
+            nav_list
+        })
         .child(weft::el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 6.0))
         .child(sidebar_theme_controls(s, cx))
 }
@@ -1647,6 +1737,7 @@ fn apply_appearance(
     design: DesignPreset,
     accent: AccentPreset,
     corners: CornerStyle,
+    density: Density,
     scheme: Scheme,
     a: &mut Act,
 ) {
@@ -1661,6 +1752,9 @@ fn apply_appearance(
     }
     if design != DesignPreset::Classic || corners != CornerStyle::Round {
         theme = theme.with_corners(corners);
+    }
+    if density != Density::Default {
+        theme = theme.with_density(density);
     }
     a.set_theme(theme);
 }
@@ -1786,6 +1880,11 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
         CornerStyle::Soft => 1,
         CornerStyle::Round => 2,
     };
+    let density_idx = match s.density {
+        Density::Compact => 0,
+        Density::Default => 1,
+        Density::Comfortable => 2,
+    };
     let native_dot = match s.design {
         DesignPreset::Zinc => {
             if scheme.is_dark() {
@@ -1852,7 +1951,7 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
                             2 => DesignPreset::Classic,
                             _ => DesignPreset::Zinc,
                         };
-                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
+                        apply_appearance(k.design, k.accent, k.corners, k.density, scheme, a);
                     },
                 )),
         )
@@ -1878,7 +1977,7 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
                         } else {
                             Scheme::Light
                         };
-                        apply_appearance(k.design, k.accent, k.corners, next, a);
+                        apply_appearance(k.design, k.accent, k.corners, k.density, next, a);
                     },
                 )),
         )
@@ -1902,7 +2001,7 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
                     .size(16.0)
                     .on_select(move |k: &mut Kit, a, id| {
                         k.accent = AccentPreset::from_id(&id);
-                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
+                        apply_appearance(k.design, k.accent, k.corners, k.density, scheme, a);
                     })
                     .build(cx),
                 ),
@@ -1929,7 +2028,33 @@ fn sidebar_theme_controls(s: &Kit, cx: &Cx) -> El<Kit> {
                             1 => CornerStyle::Soft,
                             _ => CornerStyle::Round,
                         };
-                        apply_appearance(k.design, k.accent, k.corners, scheme, a);
+                        apply_appearance(k.design, k.accent, k.corners, k.density, scheme, a);
+                    },
+                )),
+        )
+        .child(
+            col()
+                .w_full()
+                .gap(4.0)
+                .child(
+                    text("Spacing")
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted),
+                )
+                .child(compact_seg(
+                    cx,
+                    "gallery-density",
+                    "Spacing density",
+                    ["Compact", "Default", "Roomy"],
+                    density_idx,
+                    move |k, a, idx| {
+                        k.density = match idx {
+                            0 => Density::Compact,
+                            2 => Density::Comfortable,
+                            _ => Density::Default,
+                        };
+                        apply_appearance(k.design, k.accent, k.corners, k.density, scheme, a);
                     },
                 )),
         )
@@ -1939,6 +2064,7 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
     let body = match s.page {
+        Page::Foundations => pages::foundations(s, cx),
         Page::Actions => pages::actions(s, cx),
         Page::Controls => pages::controls(s, cx),
         Page::Inputs => pages::inputs(s, cx),

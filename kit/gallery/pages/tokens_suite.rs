@@ -1,7 +1,7 @@
 //! Multi-system design tokens & enterprise dashboard gallery page: DesignSystemGallery,
 //! TokenParityTable, CategoryBar (budget cap mode), TransactionLedger, and McpCatalogCard.
 
-use weft::{Cx, El, Role, col, row, text};
+use weft::{Cx, El, col, row};
 use weft_kit::{
     CategoryBar, CategorySlice, DesignSystemGallery, McpCatalogCard, McpToolSpec, SystemProfile,
     TokenParityTable, Tone, TransactionLedger,
@@ -14,26 +14,9 @@ use crate::Kit;
 /// (section heading directly above each component surface, zero card-inside-card nesting).
 pub fn tokens_suite(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
-    let c = &t.colors;
 
-    let section = |title: &str, blurb: &str, body: El<Kit>| {
-        col()
-            .w_full()
-            .gap(8.0)
-            .child(
-                col()
-                    .gap(2.0)
-                    .child(
-                        text(title)
-                            .role(Role::Heading)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(text(blurb).font_size(t.text.xs.size).color(c.text_muted)),
-            )
-            .child(body)
-    };
+    let section =
+        |title: &str, subtitle: &str, body: El<Kit>| super::section(t, title, subtitle, body);
 
     let profiles = SystemProfile::presets();
     let gallery_sec = section(

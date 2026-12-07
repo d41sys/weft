@@ -1,0 +1,26 @@
+# Layer 1 Foundations page: color/surface tokens, spacing & density scale, radii, typography,
+# built-in vector icons, and canonical disclosure animation.
+size 1100 1120
+press nav-foundations
+settle
+a11y on
+expect page-foundations w > 800
+snapshot foundations-light
+dark on
+settle
+snapshot foundations-dark
+dark off
+settle
+
+# Live disclosure toggle uses canonical Inspector choreography
+press foundations-disclosure:header
+settle
+expect foundations-disclosure:body h > 10
+press foundations-disclosure:header
+settle
+
+# Live density switcher in sidebar rescales spacing tokens cleanly
+press gallery-density:0
+settle
+press gallery-density:1
+settle

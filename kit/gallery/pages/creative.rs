@@ -1,7 +1,7 @@
 //! Creative Studio showcase:
 //! [`CurveEditor`], [`GradientEditor`], [`AngleSlider`], and [`SignaturePad`].
 
-use weft::{Align, Cx, El, Role, col, row, text};
+use weft::{Align, Cx, El, col, row};
 use weft_kit::{AngleSlider, CurveEditor, GradientEditor, SignaturePad};
 
 use super::readout;
@@ -9,36 +9,8 @@ use crate::Kit;
 
 pub fn creative(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
-    let c = &t.colors;
 
-    let panel = |title: &str, sub: &str, body: El<Kit>| -> El<Kit> {
-        col()
-            .w(0.0)
-            .grow(1.0)
-            .min_w(320.0)
-            .pad(t.spacing.s4)
-            .gap(t.spacing.s3)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                col()
-                    .gap(2.0)
-                    .child(
-                        text(title.to_string())
-                            .role(Role::Heading)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(sub.to_string())
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    ),
-            )
-            .child(body)
-    };
+    let panel = |title: &str, subtitle: &str, body: El<Kit>| super::panel(t, title, subtitle, body);
 
     let curve_panel = panel(
         "CurveEditor (Cubic-Bézier)",

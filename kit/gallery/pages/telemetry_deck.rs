@@ -1,7 +1,7 @@
 //! Telemetry & sections gallery page: PetalChart, RotationRuler, ApiHealthMonitor,
 //! TokenUsageChart, NotificationStack, and interactive SectionPreview.
 
-use weft::{Cx, El, Role, col, row, text};
+use weft::{Cx, El, col, row};
 use weft_kit::{
     ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
     RotationRuler, SectionPreview, StackAlert, TokenDay, TokenModel, TokenUsageChart, Tone,
@@ -14,26 +14,9 @@ use crate::Kit;
 /// (section heading directly above each component surface, zero card-inside-card nesting).
 pub fn telemetry_deck(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
-    let c = &t.colors;
 
-    let section = |title: &str, blurb: &str, body: El<Kit>| {
-        col()
-            .w_full()
-            .gap(8.0)
-            .child(
-                col()
-                    .gap(2.0)
-                    .child(
-                        text(title)
-                            .role(Role::Heading)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(text(blurb).font_size(t.text.xs.size).color(c.text_muted)),
-            )
-            .child(body)
-    };
+    let section =
+        |title: &str, subtitle: &str, body: El<Kit>| super::section(t, title, subtitle, body);
 
     let petal_section = section(
         "PetalChart",

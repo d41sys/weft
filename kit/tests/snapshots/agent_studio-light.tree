@@ -3,301 +3,321 @@ generic @0,0,1100,900
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Vector icons"
-  generic @21,81,182,0.54
-  generic @21,89.54,182,556.92 sc=0,177.08,0,477.08
-   listitem #nav-actions @21,-87.54,182,26 lb="Buttons and menus" tab
-    text @33,-82.54,117.03,16 t="Buttons and menus"
-   listitem #nav-controls @21,-59.54,182,26 lb="Form controls" tab
-    text @33,-54.54,83.97,16 t="Form controls"
-   listitem #nav-inputs @21,-31.54,182,26 lb="Pickers and inputs" tab
-    text @33,-26.54,110.94,16 t="Pickers and inputs"
-   listitem #nav-display @21,-3.54,182,26 lb="Display" tab
-    text @33,1.46,44.13,16 t="Display"
-   listitem #nav-feedback @21,24.46,182,26 lb="Feedback" tab
-    text @33,29.46,59.16,16 t="Feedback"
-   listitem #nav-shell @21,52.46,182,26 lb="Containers and shell" tab
-    text @33,57.46,123.31,16 t="Containers and shell"
-   listitem #nav-studio @21,80.46,182,26 lb="Charts and code" tab
-    text @33,85.46,99.89,16 t="Charts and code"
-   listitem #nav-blocks @21,108.46,182,26 lb="Blocks and patterns" tab
-    text @33,113.46,120.36,16 t="Blocks and patterns"
-   listitem #nav-controls_ext @21,136.46,182,26 lb="Controls & icons" tab
-    text @33,141.46,99.73,16 t="Controls & icons"
-   listitem #nav-workspace @21,164.46,182,26 lb="Workspace & viz" tab
-    text @33,169.46,100.68,16 t="Workspace & viz"
-   listitem #nav-pro @21,192.46,182,26 lb="Editor & pro" tab
-    text @33,197.46,72.22,16 t="Editor & pro"
-   listitem #nav-patterns @21,220.46,182,26 lb="Patterns & ops" tab
-    text @33,225.46,89.34,16 t="Patterns & ops"
-   listitem #nav-systems @21,248.46,182,26 lb="Systems & studio" tab
-    text @33,253.46,105.33,16 t="Systems & studio"
-   listitem #nav-devtools @21,276.46,182,26 lb="DevTools & data" tab
-    text @33,281.46,97.86,16 t="DevTools & data"
-   listitem #nav-creative @21,304.46,182,26 lb="Creative studio" tab
-    text @33,309.46,91.26,16 t="Creative studio"
-   listitem #nav-ai @21,332.46,182,26 lb="AI & spatial" tab
-    text @33,337.46,68.19,16 t="AI & spatial"
-   listitem #nav-dataviz @21,360.46,182,26 lb="DataViz & analytics" tab
-    text @33,365.46,116.26,16 t="DataViz & analytics"
-   listitem #nav-enterprise @21,388.46,182,26 lb="Enterprise & audio" tab
-    text @33,393.46,111.62,16 t="Enterprise & audio"
-   listitem #nav-app_patterns @21,416.46,182,26 lb="App patterns" tab
-    text @33,421.46,78.72,16 t="App patterns"
-   listitem #nav-desktop_pro @21,444.46,182,26 lb="Desktop Pro" tab
-    text @33,449.46,74.5,16 t="Desktop Pro"
-   listitem #nav-templates @21,472.46,182,26 lb="Pages & heroes" tab
-    text @33,477.46,94.57,16 t="Pages & heroes"
-   listitem #nav-showcase_blocks @21,500.46,182,26 lb="Showcase & CTA" tab
-    text @33,505.46,102.25,16 t="Showcase & CTA"
-   listitem #nav-kinetic @21,528.46,182,26 lb="Kinetic & Agents" tab
-    text @33,533.46,100.05,16 t="Kinetic & Agents"
-   listitem #nav-shaders @21,556.46,182,26 lb="Shaders" tab
-    text @33,561.46,49.61,16 t="Shaders"
-   listitem #nav-tactile @21,584.46,182,26 lb="Tactile controls" tab
-    text @33,589.46,92.36,16 t="Tactile controls"
-   listitem #nav-agent_studio @21,612.46,182,26 lb="Agent Review & GenUI" tab
-    text @33,617.46,138.42,16 t="Agent Review & GenUI"
-   listitem #nav-telemetry_deck @21,640.46,182,26 lb="Telemetry & sections" tab
-    text @33,645.46,127.32,16 t="Telemetry & sections"
-   listitem #nav-tokens_suite @21,668.46,182,26 lb="Design systems" tab
-    text @33,673.46,95.38,16 t="Design systems"
-   listitem #nav-ai_ops @21,696.46,182,26 lb="AI Ops & Eval" tab
-    text @33,701.46,81.23,16 t="AI Ops & Eval"
-   listitem #nav-motion_kit @21,724.46,182,26 lb="Motion & Primitives" tab
-    text @33,729.46,117.26,16 t="Motion & Primitives"
-   listitem #nav-commerce_nav @21,752.46,182,26 lb="Navigation & Billing" tab
-    text @33,757.46,117.21,16 t="Navigation & Billing"
-   listitem #nav-chat @21,780.46,182,26 lb="Chat" tab
-    text @33,785.46,28.55,16 t="Chat"
-   listitem #nav-media @21,808.46,182,26 lb="Video and sound" tab
-    text @33,813.46,101.62,16 t="Video and sound"
-   listitem #nav-data @21,836.46,182,26 lb="Data" tab
-    text @33,841.46,28.21,16 t="Data"
-   listitem #nav-data_chat @21,864.46,182,26 lb="Data & chat" tab
-    text @33,869.46,71.06,16 t="Data & chat"
-   listitem #nav-studio_media @21,892.46,182,26 lb="Studio & media" tab
-    text @33,897.46,92.07,16 t="Studio & media"
-   listitem #nav-ops_alarms @21,920.46,182,26 lb="Ops & alarms" tab
-    text @33,925.46,81.24,16 t="Ops & alarms"
-  generic @21,654.46,182,0.54
-  generic @21,663,182,216
+  generic @21,81,182,0.42
+  generic @21,89.42,182,502.16 sc=0,219.84,0,686.84
+   text @21,-130.42,182,17 t="Foundations"
+   listitem #nav-foundations @21,-111.42,182,26 lb="Foundations" tab
+    text @33,-106.42,74.62,16 t="Foundations"
+   listitem #nav-tokens_suite @21,-83.42,182,26 lb="Design systems" tab
+    text @33,-78.42,95.38,16 t="Design systems"
+   text @21,-55.42,182,25 t="Components & Effects"
+   listitem #nav-actions @21,-28.42,182,26 lb="Buttons and menus" tab
+    text @33,-23.42,117.03,16 t="Buttons and menus"
+   listitem #nav-display @21,-0.42,182,26 lb="Display" tab
+    text @33,4.58,44.13,16 t="Display"
+   listitem #nav-feedback @21,27.58,182,26 lb="Feedback" tab
+    text @33,32.58,59.16,16 t="Feedback"
+   listitem #nav-shell @21,55.58,182,26 lb="Containers and shell" tab
+    text @33,60.58,123.31,16 t="Containers and shell"
+   listitem #nav-controls_ext @21,83.58,182,26 lb="Controls & icons" tab
+    text @33,88.58,99.73,16 t="Controls & icons"
+   listitem #nav-shaders @21,111.58,182,26 lb="Shaders" tab
+    text @33,116.58,49.61,16 t="Shaders"
+   listitem #nav-tactile @21,139.58,182,26 lb="Tactile controls" tab
+    text @33,144.58,92.36,16 t="Tactile controls"
+   listitem #nav-kinetic @21,167.58,182,26 lb="Kinetic & Agents" tab
+    text @33,172.58,100.05,16 t="Kinetic & Agents"
+   listitem #nav-motion_kit @21,195.58,182,26 lb="Motion & Primitives" tab
+    text @33,200.58,117.26,16 t="Motion & Primitives"
+   text @21,223.58,182,25 t="Controls & DataViz"
+   listitem #nav-controls @21,250.58,182,26 lb="Form controls" tab
+    text @33,255.58,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,278.58,182,26 lb="Pickers and inputs" tab
+    text @33,283.58,110.94,16 t="Pickers and inputs"
+   listitem #nav-studio @21,306.58,182,26 lb="Charts and code" tab
+    text @33,311.58,99.89,16 t="Charts and code"
+   listitem #nav-data @21,334.58,182,26 lb="Data" tab
+    text @33,339.58,28.21,16 t="Data"
+   listitem #nav-dataviz @21,362.58,182,26 lb="DataViz & analytics" tab
+    text @33,367.58,116.26,16 t="DataViz & analytics"
+   listitem #nav-data_chat @21,390.58,182,26 lb="Data & chat" tab
+    text @33,395.58,71.06,16 t="Data & chat"
+   listitem #nav-telemetry_deck @21,418.58,182,26 lb="Telemetry & sections" tab
+    text @33,423.58,127.32,16 t="Telemetry & sections"
+   listitem #nav-ops_alarms @21,446.58,182,26 lb="Ops & alarms" tab
+    text @33,451.58,81.24,16 t="Ops & alarms"
+   text @21,474.58,182,25 t="Modules"
+   listitem #nav-chat @21,501.58,182,26 lb="Chat" tab
+    text @33,506.58,28.55,16 t="Chat"
+   listitem #nav-ai @21,529.58,182,26 lb="AI & spatial" tab
+    text @33,534.58,68.19,16 t="AI & spatial"
+   listitem #nav-agent_studio @21,557.58,182,26 lb="Agent Review & GenUI" tab
+    text @33,562.58,138.42,16 t="Agent Review & GenUI"
+   listitem #nav-ai_ops @21,585.58,182,26 lb="AI Ops & Eval" tab
+    text @33,590.58,81.23,16 t="AI Ops & Eval"
+   listitem #nav-workspace @21,613.58,182,26 lb="Workspace & viz" tab
+    text @33,618.58,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,641.58,182,26 lb="Editor & pro" tab
+    text @33,646.58,72.22,16 t="Editor & pro"
+   listitem #nav-devtools @21,669.58,182,26 lb="DevTools & data" tab
+    text @33,674.58,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,697.58,182,26 lb="Creative studio" tab
+    text @33,702.58,91.26,16 t="Creative studio"
+   listitem #nav-studio_media @21,725.58,182,26 lb="Studio & media" tab
+    text @33,730.58,92.07,16 t="Studio & media"
+   listitem #nav-media @21,753.58,182,26 lb="Video and sound" tab
+    text @33,758.58,101.62,16 t="Video and sound"
+   listitem #nav-systems @21,781.58,182,26 lb="Systems & studio" tab
+    text @33,786.58,105.33,16 t="Systems & studio"
+   listitem #nav-patterns @21,809.58,182,26 lb="Patterns & ops" tab
+    text @33,814.58,89.34,16 t="Patterns & ops"
+   listitem #nav-enterprise @21,837.58,182,26 lb="Enterprise & audio" tab
+    text @33,842.58,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,865.58,182,26 lb="App patterns" tab
+    text @33,870.58,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,893.58,182,26 lb="Desktop Pro" tab
+    text @33,898.58,74.5,16 t="Desktop Pro"
+   listitem #nav-commerce_nav @21,921.58,182,26 lb="Navigation & Billing" tab
+    text @33,926.58,117.21,16 t="Navigation & Billing"
+   text @21,949.58,182,25 t="Blocks"
+   listitem #nav-blocks @21,976.58,182,26 lb="Blocks and patterns" tab
+    text @33,981.58,120.36,16 t="Blocks and patterns"
+   listitem #nav-templates @21,1004.58,182,26 lb="Pages & heroes" tab
+    text @33,1009.58,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,1032.58,182,26 lb="Showcase & CTA" tab
+    text @33,1037.58,102.25,16 t="Showcase & CTA"
+  generic @21,599.58,182,0.42
+  generic @21,608,182,271
+   generic @25,614,174,45
+    text @25,614,174,13 t="Design"
+    radiogroup #gallery-design @25,631,174,28 lb="Design style"
+     generic #gallery-design:glide @27,633,170,24
+      generic #gallery-design:pre @27,633,0,24
+      generic #gallery-design:pill @27,633,58,24
+      generic #gallery-design:post @85,633,112,24
+     radio #gallery-design:0 @27,633,56.67,24 lb="Zinc" ck tab
+      text @43.67,638.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,633,56.67,24 lb="Penta" ck=false tab
+      text @97.04,638.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,633,56.67,24 lb="Classic" ck=false tab
+      text @149.94,638.5,37.46,13 t="Classic"
    generic @25,669,174,45
-    text @25,669,174,13 t="Design"
-    radiogroup #gallery-design @25,686,174,28 lb="Design style"
-     generic #gallery-design:glide @27,688,170,24
-      generic #gallery-design:pre @27,688,0,24
-      generic #gallery-design:pill @27,688,58,24
-      generic #gallery-design:post @85,688,112,24
-     radio #gallery-design:0 @27,688,56.67,24 lb="Zinc" ck tab
-      text @43.67,693.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @83.67,688,56.67,24 lb="Penta" ck=false tab
-      text @97.04,693.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @140.33,688,56.67,24 lb="Classic" ck=false tab
-      text @149.94,693.5,37.46,13 t="Classic"
-   generic @25,724,174,45
-    text @25,724,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,741,174,28 lb="Color scheme"
-     generic #gallery-scheme:glide @27,743,170,24
-      generic #gallery-scheme:pre @27,743,0,24
-      generic #gallery-scheme:pill @27,743,86,24
-      generic #gallery-scheme:post @113,743,84,24
-     radio #gallery-scheme:0 @27,743,85,24 lb="Light" ck tab
-      text @55.88,748.5,27.25,13 t="Light"
-     radio #gallery-scheme:1 @112,743,85,24 lb="Dark" ck=false tab
-      text @142.26,748.5,24.48,13 t="Dark"
-   generic @25,779,174,39
-    text @25,779,174,13 t="Accent"
-    group #gallery-accent @25,796,174,22 lb="Accent color"
-     radio #gallery-accent:native @25,796,22,22 lb="Default accent" ck tab
-      generic @28,799,16,16
-     radio #gallery-accent:cyan @55,796,22,22 lb="Tern Cyan" ck=false tab
-      generic @58,799,16,16
-     radio #gallery-accent:cobalt @85,796,22,22 lb="Cobalt" ck=false tab
-      generic @88,799,16,16
-     radio #gallery-accent:emerald @115,796,22,22 lb="Emerald" ck=false tab
-      generic @118,799,16,16
-     radio #gallery-accent:amber @145,796,22,22 lb="Amber" ck=false tab
-      generic @148,799,16,16
-     radio #gallery-accent:rose @175,796,22,22 lb="Rose" ck=false tab
-      generic @178,799,16,16
+    text @25,669,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,686,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,688,170,24
+      generic #gallery-scheme:pre @27,688,0,24
+      generic #gallery-scheme:pill @27,688,86,24
+      generic #gallery-scheme:post @113,688,84,24
+     radio #gallery-scheme:0 @27,688,85,24 lb="Light" ck tab
+      text @55.88,693.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,688,85,24 lb="Dark" ck=false tab
+      text @142.26,693.5,24.48,13 t="Dark"
+   generic @25,724,174,39
+    text @25,724,174,13 t="Accent"
+    group #gallery-accent @25,741,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,741,22,22 lb="Default accent" ck tab
+      generic @28,744,16,16
+     radio #gallery-accent:cyan @55,741,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,744,16,16
+     radio #gallery-accent:cobalt @85,741,22,22 lb="Cobalt" ck=false tab
+      generic @88,744,16,16
+     radio #gallery-accent:emerald @115,741,22,22 lb="Emerald" ck=false tab
+      generic @118,744,16,16
+     radio #gallery-accent:amber @145,741,22,22 lb="Amber" ck=false tab
+      generic @148,744,16,16
+     radio #gallery-accent:rose @175,741,22,22 lb="Rose" ck=false tab
+      generic @178,744,16,16
+   generic @25,773,174,45
+    text @25,773,174,13 t="Corners"
+    radiogroup #gallery-corners @25,790,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,792,170,24
+      generic #gallery-corners:pre @27,792,112,24
+      generic #gallery-corners:pill @139,792,58,24
+      generic #gallery-corners:post @197,792,0,24
+     radio #gallery-corners:0 @27,792,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,797.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,792,56.67,24 lb="Soft" ck=false tab
+      text @101.13,797.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,792,56.67,24 lb="Round" ck tab
+      text @151.56,797.5,34.21,13 t="Round"
    generic @25,828,174,45
-    text @25,828,174,13 t="Corners"
-    radiogroup #gallery-corners @25,845,174,28 lb="Corner style"
-     generic #gallery-corners:glide @27,847,170,24
-      generic #gallery-corners:pre @27,847,112,24
-      generic #gallery-corners:pill @139,847,58,24
-      generic #gallery-corners:post @197,847,0,24
-     radio #gallery-corners:0 @27,847,56.67,24 lb="Sharp" ck=false tab
-      text @39.89,852.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @83.67,847,56.67,24 lb="Soft" ck=false tab
-      text @101.13,852.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
-      text @151.56,852.5,34.21,13 t="Round"
+    text @25,828,174,13 t="Spacing"
+    radiogroup #gallery-density @25,845,174,28 lb="Spacing density"
+     generic #gallery-density:glide @27,847,170,24
+      generic #gallery-density:pre @27,847,56,24
+      generic #gallery-density:pill @83,847,58,24
+      generic #gallery-density:post @141,847,56,24
+     radio #gallery-density:0 @27,847,56.67,24 lb="Compact" ck=false tab
+      text @31.61,852.5,47.44,13 t="Compact"
+     radio #gallery-density:1 @83.67,847,56.67,24 lb="Default" ck tab
+      text @92.56,852.5,38.89,13 t="Default"
+     radio #gallery-density:2 @140.33,847,56.67,24 lb="Roomy" ck=false tab
+      text @150.83,852.5,35.67,13 t="Roomy"
  generic #page-agent_studio @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Agent Review & GenUI"
    text @232,54,848,32 t="Visual coding-agent plan review (PlanAnnotator), streaming generative UI renderer (GenUiRenderer), local desktop CoworkerQueue, and interactive PrototypePinStage."
-  generic @232,102,848,778 sc=0,0,0,280
-   generic @232,102,848,339
-    generic @249,119,814,34
+  generic @232,102,848,778 sc=0,0,0,277
+   generic @232,102,848,338
+    generic @249,119,814,33
      heading @249,119,814,18 t="PlanAnnotator (Visual Plan Review)"
-     text @249,140,814,13 t="Review and mark each coding-agent plan step (Approve / Note / Remove) before unblocking execution."
-    region #as-plan @249,165,814,259 lb="Plan annotator"
-     generic @250,166,812,36
-      image @262,177,14,14 deco
-      text @284,177.5,595.2,13 t="Refactor Metal Shader Pipeline"
-      generic @887.2,175,100.4,18
-       text @893.2,177.5,88.4,13 t="rev 2 · +2 -1"
-      text @995.6,177.5,54.4,13 t="3 marked"
-     generic @250,202,812,1
-     generic @250,203,812,175
-      generic @250,203,812,38
-       generic @250,203,3,38
-       generic @253,203,809,38
-        text @263,215.5,20,13 t="01"
-        generic @293,214.5,681,15
-         text @293,214.5,681,15 t="Batch SDF rounded-rect and conic-gradient instances into one Metal pass"
-        button #as-plan:m:p1 @984,211,68,22 lb="Cycle annotation on line 1" tab
-         text @991.66,215.5,52.68,13 t="Approved"
-      generic @250,241,812,1
-      generic @250,242,812,58
-       generic @250,242,3,58
-       generic @253,242,809,58
-        text @263,264.5,20,13 t="02"
-        generic @293,250,681,42
-         text @293,250,681,15 t="Expose hardware Gaussian backdrop_blur radius cap via Theme tokens"
-         generic @293,269,681,23
-          image @302,275,11,11 deco
-          text @319,274,333.37,13 t="Clamp radius <= 32px to guarantee 120 Hz on integrated GPUs."
-        button #as-plan:m:p2 @984,260,68,22 lb="Cycle annotation on line 2" tab
-         text @1004.96,264.5,26.08,13 t="Note"
-      generic @250,300,812,1
-      generic @250,301,812,38
-       generic @250,301,3,38
-       generic @253,301,809,38
-        text @263,313.5,20,13 t="03"
-        generic @293,312.5,681,15
-         text @293,312.5,681,15 t="Add headless visual regression scripts for dark & light snapshots"
-        button #as-plan:m:p3 @984,309,68,22 lb="Cycle annotation on line 3" tab
-         text @1004.31,313.5,27.38,13 t="Mark"
-      generic @250,339,812,1
-      generic @250,340,812,38
-       generic @250,340,3,38
-       generic @253,340,809,38
-        text @263,352.5,20,13 t="04"
-        generic @293,351.5,681,15
-         text @293,351.5,681,15 t="Drop legacy software-raster fallback path"
-        button #as-plan:m:p4 @984,348,68,22 lb="Cycle annotation on line 4" tab
-         text @996.43,352.5,43.15,13 t="Remove"
-     generic @250,378,812,1
-     generic @250,379,812,44
-      text @262,394.5,451.69,13 t="Review plan before agent edits files"
-      button #as-plan:dec:feedback @719.69,387,105.81,28 lb="Send Feedback" tab
-       text @730.69,394.5,83.81,13 t="Send Feedback"
-      button #as-plan:dec:approve_notes @831.51,387,118.25,28 lb="Approve w/ Notes" tab
-       text @842.51,394.5,96.25,13 t="Approve w/ Notes"
-      button #as-plan:dec:approve @955.76,387,94.24,28 lb="Approve Plan" tab
-       text @966.76,394.5,72.24,13 t="Approve Plan"
-   generic @232,457,848,309
-    generic @249,474,814,34
-     heading @249,474,814,18 t="GenUiRenderer (Streaming Generative UI)"
-     text @249,495,814,13 t="Token-efficient streaming UI DSL parsed in pure Rust and rendered live into native GPU widgets."
-    region #as-genui @249,520,814,229 lb="Generative UI Renderer"
-     generic @249,520,814,22
-      tab #as-genui:p:0 @249,520,84.95,22 lb="Deploy Card" tab
-       text @258,524.5,66.95,13 t="Deploy Card"
-      tab #as-genui:p:1 @337.95,520,90.12,22 lb="Incident Brief" tab
-       text @346.95,524.5,72.12,13 t="Incident Brief"
-      tab #as-genui:p:2 @432.07,520,78.53,22 lb="Benchmark" tab
-       text @441.07,524.5,60.53,13 t="Benchmark"
-     generic @249,552,814,197
-      generic @249,552,373.63,116
-       generic @260,563,351.63,13
-        text @260,563,304.03,13 t="GenUI stream"
-        text @564.03,563,47.6,13 t="~18 tok"
-       text @260,580,351.63,13 t="metric|Release v0.2|Ready|190+ parts"
-       text @260,597,351.63,26 t="callout|success|Zero Clippy & rustdoc warnings across workspace."
-       text @260,627,351.63,13 t="kv|Target|macOS Metal · Linux wgpu"
-       text @260,644,351.63,13 t="actions|Ship Release|Export Notes"
-      generic @632.63,552,430.37,197
-       text @645.63,565,404.37,13 t="Rendered native UI"
-       generic @645.63,586,404.37,56
-        generic @656.63,597,292.37,34
-         text @656.63,597,292.37,13 t="Release v0.2"
-         text @656.63,611,292.37,20 t="Ready"
-        generic @957,604,82,20
-         text @964,607.5,68,13 t="190+ parts"
-       generic @645.63,650,404.37,29
-        image @656.63,658,13,13 deco
-        text @677.63,658,265.5,13 t="Zero Clippy & rustdoc warnings across workspace."
-       generic @645.63,687,404.37,13
-        text @645.63,687,233.18,13 t="Target"
-        text @886.8,687,163.2,13 t="macOS Metal · Linux wgpu"
-       generic @645.63,708,404.37,28
-        button #as-genui:act:3:p @645.63,708,93.95,28 lb="Ship Release" tab
-         text @657.63,715.5,69.95,13 t="Ship Release"
-        button #as-genui:act:3:s @745.58,708,91.97,28 lb="Export Notes" tab
-         text @756.58,715.5,69.97,13 t="Export Notes"
-   generic @232,782,848,314
-    generic @232,782,386.98,222
-     generic @232,782,386.98,222
-      generic @249,799,352.98,47
-       heading @249,799,352.98,18 t="CoworkerQueue (Local Agent Sandbox)"
-       text @249,820,352.98,26 t="Local desktop AI tasks with explicit filesystem/network sandbox permission badges."
-      region #as-cowork @249,858,352.98,129 lb="Local coworker queue"
-       generic @250,859,350.98,127
-        generic @250,859,350.98,53
-         generic @262,868,232.98,35
-          text @262,868,232.98,15 t="Summarize Q4 architecture notes"
-          generic @262,887,232.98,16
-           generic @262,887,95.6,16
-            text @269,888.5,81.6,13 t="Read: ~/docs"
-           generic @361.6,887,68.4,16
-            text @368.6,888.5,54.4,13 t="Net: off"
-         button #as-cowork:t:cw1 @504.98,873.5,84,24 lb="Pause task" tab
-          text @524.59,879,44.76,13 t="Running"
-        generic @250,912,350.98,1
-        generic @250,913,350.98,73
-         generic @262,922,232.98,55
-          text @262,922,232.98,15 t="Generate Metal frame-time CSV report"
-          generic @262,941,232.98,36
-           generic @262,941,109.2,16
-            text @269,942.5,95.2,13 t="Shell: sandbox"
-           generic @262,961,122.8,16
-            text @269,962.5,108.8,13 t="Write: ./reports"
-         button #as-cowork:t:cw2 @504.98,937.5,84,24 lb="Approve scope" tab
-          text @532.08,943,29.79,13 t="Allow"
-    generic @634.98,782,445.02,314
-     generic @634.98,782,445.02,314
-      generic @651.98,799,411.02,47
-       heading @651.98,799,411.02,18 t="PrototypePinStage (Interactive Prototype Review)"
-       text @651.98,820,411.02,26 t="Toggle Desktop / Mobile preview and inspect numbered review pins directly on the canvas."
-      region #as-proto @651.98,858,411.02,221 lb="Prototype review stage"
-       generic @651.98,858,411.02,24
-        text @651.98,863.5,295.83,13 t="Interactive Prototype Canvas"
-        button #as-proto:vp @947.8,858,115.2,24 lb="Toggle viewport" tab
-         text @957.8,863.5,95.2,13 t="Desktop 1280px"
-       generic @651.98,892,411.02,148
-        generic @667.49,892,380,148
-         generic @668.49,893,378,146
-          generic @680.49,905,354,8
-           generic @680.49,905,44,8
-           generic @730.49,909,236,0
-           generic @972.49,905,28,8
-           generic @1006.49,905,28,8
-          generic @680.49,921,354,44
-          generic @680.49,973,354,54
-           generic @680.49,973,174,54
-           generic @860.49,973,174,54
-         button #as-proto:pin:1 @741.09,917.52,22,22 lb="Pin 1" tab
-          text @748.69,922.02,6.8,13 t="1"
-         button #as-proto:pin:2 @862.69,956,22,22 lb="Pin 2" tab
-          text @870.29,960.5,6.8,13 t="2"
-         button #as-proto:pin:3 @953.89,997.44,22,22 lb="Pin 3" tab
-          text @961.49,1001.94,6.8,13 t="3"
-       generic @651.98,1050,411.02,29
-        text @662.98,1058,38.97,13 t="#1 Linh"
-        text @709.94,1058,342.06,13 t="Tighten nav logo spacing to 8px."
-   text #as-note @232,1112,848,16 t="Annotate plan steps, switch GenUI streams, or inspect prototype pins"
-   generic @232,1144,848,16
+     text @249,139,814,13 t="Review and mark each coding-agent plan step (Approve / Note / Remove) before unblocking execution."
+    region #as-plan @249,164,814,259 lb="Plan annotator"
+     generic @250,165,812,36
+      image @262,176,14,14 deco
+      text @284,176.5,595.2,13 t="Refactor Metal Shader Pipeline"
+      generic @887.2,174,100.4,18
+       text @893.2,176.5,88.4,13 t="rev 2 · +2 -1"
+      text @995.6,176.5,54.4,13 t="3 marked"
+     generic @250,201,812,1
+     generic @250,202,812,175
+      generic @250,202,812,38
+       generic @250,202,3,38
+       generic @253,202,809,38
+        text @263,214.5,20,13 t="01"
+        generic @293,213.5,681,15
+         text @293,213.5,681,15 t="Batch SDF rounded-rect and conic-gradient instances into one Metal pass"
+        button #as-plan:m:p1 @984,210,68,22 lb="Cycle annotation on line 1" tab
+         text @991.66,214.5,52.68,13 t="Approved"
+      generic @250,240,812,1
+      generic @250,241,812,58
+       generic @250,241,3,58
+       generic @253,241,809,58
+        text @263,263.5,20,13 t="02"
+        generic @293,249,681,42
+         text @293,249,681,15 t="Expose hardware Gaussian backdrop_blur radius cap via Theme tokens"
+         generic @293,268,681,23
+          image @302,274,11,11 deco
+          text @319,273,333.37,13 t="Clamp radius <= 32px to guarantee 120 Hz on integrated GPUs."
+        button #as-plan:m:p2 @984,259,68,22 lb="Cycle annotation on line 2" tab
+         text @1004.96,263.5,26.08,13 t="Note"
+      generic @250,299,812,1
+      generic @250,300,812,38
+       generic @250,300,3,38
+       generic @253,300,809,38
+        text @263,312.5,20,13 t="03"
+        generic @293,311.5,681,15
+         text @293,311.5,681,15 t="Add headless visual regression scripts for dark & light snapshots"
+        button #as-plan:m:p3 @984,308,68,22 lb="Cycle annotation on line 3" tab
+         text @1004.31,312.5,27.38,13 t="Mark"
+      generic @250,338,812,1
+      generic @250,339,812,38
+       generic @250,339,3,38
+       generic @253,339,809,38
+        text @263,351.5,20,13 t="04"
+        generic @293,350.5,681,15
+         text @293,350.5,681,15 t="Drop legacy software-raster fallback path"
+        button #as-plan:m:p4 @984,347,68,22 lb="Cycle annotation on line 4" tab
+         text @996.43,351.5,43.15,13 t="Remove"
+     generic @250,377,812,1
+     generic @250,378,812,44
+      text @262,393.5,451.69,13 t="Review plan before agent edits files"
+      button #as-plan:dec:feedback @719.69,386,105.81,28 lb="Send Feedback" tab
+       text @730.69,393.5,83.81,13 t="Send Feedback"
+      button #as-plan:dec:approve_notes @831.51,386,118.25,28 lb="Approve w/ Notes" tab
+       text @842.51,393.5,96.25,13 t="Approve w/ Notes"
+      button #as-plan:dec:approve @955.76,386,94.24,28 lb="Approve Plan" tab
+       text @966.76,393.5,72.24,13 t="Approve Plan"
+   generic @232,456,848,308
+    generic @249,473,814,33
+     heading @249,473,814,18 t="GenUiRenderer (Streaming Generative UI)"
+     text @249,493,814,13 t="Token-efficient streaming UI DSL parsed in pure Rust and rendered live into native GPU widgets."
+    region #as-genui @249,518,814,229 lb="Generative UI Renderer"
+     generic @249,518,814,22
+      tab #as-genui:p:0 @249,518,84.95,22 lb="Deploy Card" tab
+       text @258,522.5,66.95,13 t="Deploy Card"
+      tab #as-genui:p:1 @337.95,518,90.12,22 lb="Incident Brief" tab
+       text @346.95,522.5,72.12,13 t="Incident Brief"
+      tab #as-genui:p:2 @432.07,518,78.53,22 lb="Benchmark" tab
+       text @441.07,522.5,60.53,13 t="Benchmark"
+     generic @249,550,814,197
+      generic @249,550,373.63,116
+       generic @260,561,351.63,13
+        text @260,561,304.03,13 t="GenUI stream"
+        text @564.03,561,47.6,13 t="~18 tok"
+       text @260,578,351.63,13 t="metric|Release v0.2|Ready|190+ parts"
+       text @260,595,351.63,26 t="callout|success|Zero Clippy & rustdoc warnings across workspace."
+       text @260,625,351.63,13 t="kv|Target|macOS Metal · Linux wgpu"
+       text @260,642,351.63,13 t="actions|Ship Release|Export Notes"
+      generic @632.63,550,430.37,197
+       text @645.63,563,404.37,13 t="Rendered native UI"
+       generic @645.63,584,404.37,56
+        generic @656.63,595,292.37,34
+         text @656.63,595,292.37,13 t="Release v0.2"
+         text @656.63,609,292.37,20 t="Ready"
+        generic @957,602,82,20
+         text @964,605.5,68,13 t="190+ parts"
+       generic @645.63,648,404.37,29
+        image @656.63,656,13,13 deco
+        text @677.63,656,265.5,13 t="Zero Clippy & rustdoc warnings across workspace."
+       generic @645.63,685,404.37,13
+        text @645.63,685,233.18,13 t="Target"
+        text @886.8,685,163.2,13 t="macOS Metal · Linux wgpu"
+       generic @645.63,706,404.37,28
+        button #as-genui:act:3:p @645.63,706,93.95,28 lb="Ship Release" tab
+         text @657.63,713.5,69.95,13 t="Ship Release"
+        button #as-genui:act:3:s @745.58,706,91.97,28 lb="Export Notes" tab
+         text @756.58,713.5,69.97,13 t="Export Notes"
+   generic @232,780,848,313
+    generic @232,780,386.98,221
+     generic @232,780,386.98,221
+      generic @249,797,352.98,46
+       heading @249,797,352.98,18 t="CoworkerQueue (Local Agent Sandbox)"
+       text @249,817,352.98,26 t="Local desktop AI tasks with explicit filesystem/network sandbox permission badges."
+      region #as-cowork @249,855,352.98,129 lb="Local coworker queue"
+       generic @250,856,350.98,127
+        generic @250,856,350.98,53
+         generic @262,865,232.98,35
+          text @262,865,232.98,15 t="Summarize Q4 architecture notes"
+          generic @262,884,232.98,16
+           generic @262,884,95.6,16
+            text @269,885.5,81.6,13 t="Read: ~/docs"
+           generic @361.6,884,68.4,16
+            text @368.6,885.5,54.4,13 t="Net: off"
+         button #as-cowork:t:cw1 @504.98,870.5,84,24 lb="Pause task" tab
+          text @524.59,876,44.76,13 t="Running"
+        generic @250,909,350.98,1
+        generic @250,910,350.98,73
+         generic @262,919,232.98,55
+          text @262,919,232.98,15 t="Generate Metal frame-time CSV report"
+          generic @262,938,232.98,36
+           generic @262,938,109.2,16
+            text @269,939.5,95.2,13 t="Shell: sandbox"
+           generic @262,958,122.8,16
+            text @269,959.5,108.8,13 t="Write: ./reports"
+         button #as-cowork:t:cw2 @504.98,934.5,84,24 lb="Approve scope" tab
+          text @532.08,940,29.79,13 t="Allow"
+    generic @634.98,780,445.02,313
+     generic @634.98,780,445.02,313
+      generic @651.98,797,411.02,46
+       heading @651.98,797,411.02,18 t="PrototypePinStage (Interactive Prototype Review)"
+       text @651.98,817,411.02,26 t="Toggle Desktop / Mobile preview and inspect numbered review pins directly on the canvas."
+      region #as-proto @651.98,855,411.02,221 lb="Prototype review stage"
+       generic @651.98,855,411.02,24
+        text @651.98,860.5,295.83,13 t="Interactive Prototype Canvas"
+        button #as-proto:vp @947.8,855,115.2,24 lb="Toggle viewport" tab
+         text @957.8,860.5,95.2,13 t="Desktop 1280px"
+       generic @651.98,889,411.02,148
+        generic @667.49,889,380,148
+         generic @668.49,890,378,146
+          generic @680.49,902,354,8
+           generic @680.49,902,44,8
+           generic @730.49,906,236,0
+           generic @972.49,902,28,8
+           generic @1006.49,902,28,8
+          generic @680.49,918,354,44
+          generic @680.49,970,354,54
+           generic @680.49,970,174,54
+           generic @860.49,970,174,54
+         button #as-proto:pin:1 @741.09,914.52,22,22 lb="Pin 1" tab
+          text @748.69,919.02,6.8,13 t="1"
+         button #as-proto:pin:2 @862.69,953,22,22 lb="Pin 2" tab
+          text @870.29,957.5,6.8,13 t="2"
+         button #as-proto:pin:3 @953.89,994.44,22,22 lb="Pin 3" tab
+          text @961.49,998.94,6.8,13 t="3"
+       generic @651.98,1047,411.02,29
+        text @662.98,1055,38.97,13 t="#1 Linh"
+        text @709.94,1055,342.06,13 t="Tighten nav logo spacing to 8px."
+   text #as-note @232,1109,848,16 t="Annotate plan steps, switch GenUI streams, or inspect prototype pins"
+   generic @232,1141,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

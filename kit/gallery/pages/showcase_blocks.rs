@@ -1,6 +1,6 @@
 //! Showcase & CTA gallery page: curated conversion, directory, editorial, and studio blocks.
 
-use weft::{Builtin, Cx, El, Role, col, text};
+use weft::{Builtin, Cx, El, col};
 use weft_kit::{
     Accordion, AccordionItem, CtaBanner, CtaLayout, DeckSlide, FooterBlock, FooterColumn,
     LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
@@ -13,26 +13,9 @@ use crate::Kit;
 /// Builds the Showcase & CTA gallery page.
 pub fn showcase_blocks(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
-    let c = &t.colors;
 
-    let section = |title: &str, blurb: &str, body: El<Kit>| {
-        col()
-            .w_full()
-            .gap(8.0)
-            .child(
-                col()
-                    .gap(2.0)
-                    .child(
-                        text(title)
-                            .role(Role::Heading)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(text(blurb).font_size(t.text.xs.size).color(c.text_muted)),
-            )
-            .child(body)
-    };
+    let section =
+        |title: &str, subtitle: &str, body: El<Kit>| super::section(t, title, subtitle, body);
 
     let split_cta = section(
         "CtaBanner: Split Conversion & Waitlist",

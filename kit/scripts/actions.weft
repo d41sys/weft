@@ -92,6 +92,7 @@ expect menu-readout text contains lines off
 press menu-open
 settle
 key Escape
+settle
 expect-missing demo-menu
 # A press outside the menu closes it and goes on to what is there.
 press menu-open
@@ -106,6 +107,7 @@ settle
 snapshot actions-menu-dark
 dark off
 key Escape
+settle
 
 # Popover: opens against its button with the focus inside, closes on Escape and gives it back.
 focus popover-open

@@ -3,301 +3,321 @@ generic @0,0,1100,900
   generic @21,21,182,52
    text @33,29,158,21 t="weft kit"
    text @33,52,158,13 t="Zinc tokens · Vector icons"
-  generic @21,81,182,0.54
-  generic @21,89.54,182,556.92 sc=0,149.08,0,477.08
-   listitem #nav-actions @21,-59.54,182,26 lb="Buttons and menus" tab
-    text @33,-54.54,117.03,16 t="Buttons and menus"
-   listitem #nav-controls @21,-31.54,182,26 lb="Form controls" tab
-    text @33,-26.54,83.97,16 t="Form controls"
-   listitem #nav-inputs @21,-3.54,182,26 lb="Pickers and inputs" tab
-    text @33,1.46,110.94,16 t="Pickers and inputs"
-   listitem #nav-display @21,24.46,182,26 lb="Display" tab
-    text @33,29.46,44.13,16 t="Display"
-   listitem #nav-feedback @21,52.46,182,26 lb="Feedback" tab
-    text @33,57.46,59.16,16 t="Feedback"
-   listitem #nav-shell @21,80.46,182,26 lb="Containers and shell" tab
-    text @33,85.46,123.31,16 t="Containers and shell"
-   listitem #nav-studio @21,108.46,182,26 lb="Charts and code" tab
-    text @33,113.46,99.89,16 t="Charts and code"
-   listitem #nav-blocks @21,136.46,182,26 lb="Blocks and patterns" tab
-    text @33,141.46,120.36,16 t="Blocks and patterns"
-   listitem #nav-controls_ext @21,164.46,182,26 lb="Controls & icons" tab
-    text @33,169.46,99.73,16 t="Controls & icons"
-   listitem #nav-workspace @21,192.46,182,26 lb="Workspace & viz" tab
-    text @33,197.46,100.68,16 t="Workspace & viz"
-   listitem #nav-pro @21,220.46,182,26 lb="Editor & pro" tab
-    text @33,225.46,72.22,16 t="Editor & pro"
-   listitem #nav-patterns @21,248.46,182,26 lb="Patterns & ops" tab
-    text @33,253.46,89.34,16 t="Patterns & ops"
-   listitem #nav-systems @21,276.46,182,26 lb="Systems & studio" tab
-    text @33,281.46,105.33,16 t="Systems & studio"
-   listitem #nav-devtools @21,304.46,182,26 lb="DevTools & data" tab
-    text @33,309.46,97.86,16 t="DevTools & data"
-   listitem #nav-creative @21,332.46,182,26 lb="Creative studio" tab
-    text @33,337.46,91.26,16 t="Creative studio"
-   listitem #nav-ai @21,360.46,182,26 lb="AI & spatial" tab
-    text @33,365.46,68.19,16 t="AI & spatial"
-   listitem #nav-dataviz @21,388.46,182,26 lb="DataViz & analytics" tab
-    text @33,393.46,116.26,16 t="DataViz & analytics"
-   listitem #nav-enterprise @21,416.46,182,26 lb="Enterprise & audio" tab
-    text @33,421.46,111.62,16 t="Enterprise & audio"
-   listitem #nav-app_patterns @21,444.46,182,26 lb="App patterns" tab
-    text @33,449.46,78.72,16 t="App patterns"
-   listitem #nav-desktop_pro @21,472.46,182,26 lb="Desktop Pro" tab
-    text @33,477.46,74.5,16 t="Desktop Pro"
-   listitem #nav-templates @21,500.46,182,26 lb="Pages & heroes" tab
-    text @33,505.46,94.57,16 t="Pages & heroes"
-   listitem #nav-showcase_blocks @21,528.46,182,26 lb="Showcase & CTA" tab
-    text @33,533.46,102.25,16 t="Showcase & CTA"
-   listitem #nav-kinetic @21,556.46,182,26 lb="Kinetic & Agents" tab
-    text @33,561.46,100.05,16 t="Kinetic & Agents"
-   listitem #nav-shaders @21,584.46,182,26 lb="Shaders" tab
-    text @33,589.46,49.61,16 t="Shaders"
-   listitem #nav-tactile @21,612.46,182,26 lb="Tactile controls" tab
-    text @33,617.46,95.01,16 t="Tactile controls"
-   listitem #nav-agent_studio @21,640.46,182,26 lb="Agent Review & GenUI" tab
-    text @33,645.46,135.67,16 t="Agent Review & GenUI"
-   listitem #nav-telemetry_deck @21,668.46,182,26 lb="Telemetry & sections" tab
-    text @33,673.46,127.32,16 t="Telemetry & sections"
-   listitem #nav-tokens_suite @21,696.46,182,26 lb="Design systems" tab
-    text @33,701.46,95.38,16 t="Design systems"
-   listitem #nav-ai_ops @21,724.46,182,26 lb="AI Ops & Eval" tab
-    text @33,729.46,81.23,16 t="AI Ops & Eval"
-   listitem #nav-motion_kit @21,752.46,182,26 lb="Motion & Primitives" tab
-    text @33,757.46,117.26,16 t="Motion & Primitives"
-   listitem #nav-commerce_nav @21,780.46,182,26 lb="Navigation & Billing" tab
-    text @33,785.46,117.21,16 t="Navigation & Billing"
-   listitem #nav-chat @21,808.46,182,26 lb="Chat" tab
-    text @33,813.46,28.55,16 t="Chat"
-   listitem #nav-media @21,836.46,182,26 lb="Video and sound" tab
-    text @33,841.46,101.62,16 t="Video and sound"
-   listitem #nav-data @21,864.46,182,26 lb="Data" tab
-    text @33,869.46,28.21,16 t="Data"
-   listitem #nav-data_chat @21,892.46,182,26 lb="Data & chat" tab
-    text @33,897.46,71.06,16 t="Data & chat"
-   listitem #nav-studio_media @21,920.46,182,26 lb="Studio & media" tab
-    text @33,925.46,92.07,16 t="Studio & media"
-   listitem #nav-ops_alarms @21,948.46,182,26 lb="Ops & alarms" tab
-    text @33,953.46,81.24,16 t="Ops & alarms"
-  generic @21,654.46,182,0.54
-  generic @21,663,182,216
+  generic @21,81,182,0.42
+  generic @21,89.42,182,502.16 sc=0,0,0,686.84
+   text @21,89.42,182,17 t="Foundations"
+   listitem #nav-foundations @21,108.42,182,26 lb="Foundations" tab
+    text @33,113.42,74.62,16 t="Foundations"
+   listitem #nav-tokens_suite @21,136.42,182,26 lb="Design systems" tab
+    text @33,141.42,95.38,16 t="Design systems"
+   text @21,164.42,182,25 t="Components & Effects"
+   listitem #nav-actions @21,191.42,182,26 lb="Buttons and menus" tab
+    text @33,196.42,117.03,16 t="Buttons and menus"
+   listitem #nav-display @21,219.42,182,26 lb="Display" tab
+    text @33,224.42,44.13,16 t="Display"
+   listitem #nav-feedback @21,247.42,182,26 lb="Feedback" tab
+    text @33,252.42,59.16,16 t="Feedback"
+   listitem #nav-shell @21,275.42,182,26 lb="Containers and shell" tab
+    text @33,280.42,123.31,16 t="Containers and shell"
+   listitem #nav-controls_ext @21,303.42,182,26 lb="Controls & icons" tab
+    text @33,308.42,99.73,16 t="Controls & icons"
+   listitem #nav-shaders @21,331.42,182,26 lb="Shaders" tab
+    text @33,336.42,49.61,16 t="Shaders"
+   listitem #nav-tactile @21,359.42,182,26 lb="Tactile controls" tab
+    text @33,364.42,95.01,16 t="Tactile controls"
+   listitem #nav-kinetic @21,387.42,182,26 lb="Kinetic & Agents" tab
+    text @33,392.42,100.05,16 t="Kinetic & Agents"
+   listitem #nav-motion_kit @21,415.42,182,26 lb="Motion & Primitives" tab
+    text @33,420.42,117.26,16 t="Motion & Primitives"
+   text @21,443.42,182,25 t="Controls & DataViz"
+   listitem #nav-controls @21,470.42,182,26 lb="Form controls" tab
+    text @33,475.42,83.97,16 t="Form controls"
+   listitem #nav-inputs @21,498.42,182,26 lb="Pickers and inputs" tab
+    text @33,503.42,110.94,16 t="Pickers and inputs"
+   listitem #nav-studio @21,526.42,182,26 lb="Charts and code" tab
+    text @33,531.42,99.89,16 t="Charts and code"
+   listitem #nav-data @21,554.42,182,26 lb="Data" tab
+    text @33,559.42,28.21,16 t="Data"
+   listitem #nav-dataviz @21,582.42,182,26 lb="DataViz & analytics" tab
+    text @33,587.42,116.26,16 t="DataViz & analytics"
+   listitem #nav-data_chat @21,610.42,182,26 lb="Data & chat" tab
+    text @33,615.42,71.06,16 t="Data & chat"
+   listitem #nav-telemetry_deck @21,638.42,182,26 lb="Telemetry & sections" tab
+    text @33,643.42,127.32,16 t="Telemetry & sections"
+   listitem #nav-ops_alarms @21,666.42,182,26 lb="Ops & alarms" tab
+    text @33,671.42,81.24,16 t="Ops & alarms"
+   text @21,694.42,182,25 t="Modules"
+   listitem #nav-chat @21,721.42,182,26 lb="Chat" tab
+    text @33,726.42,28.55,16 t="Chat"
+   listitem #nav-ai @21,749.42,182,26 lb="AI & spatial" tab
+    text @33,754.42,68.19,16 t="AI & spatial"
+   listitem #nav-agent_studio @21,777.42,182,26 lb="Agent Review & GenUI" tab
+    text @33,782.42,135.67,16 t="Agent Review & GenUI"
+   listitem #nav-ai_ops @21,805.42,182,26 lb="AI Ops & Eval" tab
+    text @33,810.42,81.23,16 t="AI Ops & Eval"
+   listitem #nav-workspace @21,833.42,182,26 lb="Workspace & viz" tab
+    text @33,838.42,100.68,16 t="Workspace & viz"
+   listitem #nav-pro @21,861.42,182,26 lb="Editor & pro" tab
+    text @33,866.42,72.22,16 t="Editor & pro"
+   listitem #nav-devtools @21,889.42,182,26 lb="DevTools & data" tab
+    text @33,894.42,97.86,16 t="DevTools & data"
+   listitem #nav-creative @21,917.42,182,26 lb="Creative studio" tab
+    text @33,922.42,91.26,16 t="Creative studio"
+   listitem #nav-studio_media @21,945.42,182,26 lb="Studio & media" tab
+    text @33,950.42,92.07,16 t="Studio & media"
+   listitem #nav-media @21,973.42,182,26 lb="Video and sound" tab
+    text @33,978.42,101.62,16 t="Video and sound"
+   listitem #nav-systems @21,1001.42,182,26 lb="Systems & studio" tab
+    text @33,1006.42,105.33,16 t="Systems & studio"
+   listitem #nav-patterns @21,1029.42,182,26 lb="Patterns & ops" tab
+    text @33,1034.42,89.34,16 t="Patterns & ops"
+   listitem #nav-enterprise @21,1057.42,182,26 lb="Enterprise & audio" tab
+    text @33,1062.42,111.62,16 t="Enterprise & audio"
+   listitem #nav-app_patterns @21,1085.42,182,26 lb="App patterns" tab
+    text @33,1090.42,78.72,16 t="App patterns"
+   listitem #nav-desktop_pro @21,1113.42,182,26 lb="Desktop Pro" tab
+    text @33,1118.42,74.5,16 t="Desktop Pro"
+   listitem #nav-commerce_nav @21,1141.42,182,26 lb="Navigation & Billing" tab
+    text @33,1146.42,117.21,16 t="Navigation & Billing"
+   text @21,1169.42,182,25 t="Blocks"
+   listitem #nav-blocks @21,1196.42,182,26 lb="Blocks and patterns" tab
+    text @33,1201.42,120.36,16 t="Blocks and patterns"
+   listitem #nav-templates @21,1224.42,182,26 lb="Pages & heroes" tab
+    text @33,1229.42,94.57,16 t="Pages & heroes"
+   listitem #nav-showcase_blocks @21,1252.42,182,26 lb="Showcase & CTA" tab
+    text @33,1257.42,102.25,16 t="Showcase & CTA"
+  generic @21,599.58,182,0.42
+  generic @21,608,182,271
+   generic @25,614,174,45
+    text @25,614,174,13 t="Design"
+    radiogroup #gallery-design @25,631,174,28 lb="Design style"
+     generic #gallery-design:glide @27,633,170,24
+      generic #gallery-design:pre @27,633,0,24
+      generic #gallery-design:pill @27,633,58,24
+      generic #gallery-design:post @85,633,112,24
+     radio #gallery-design:0 @27,633,56.67,24 lb="Zinc" ck tab
+      text @43.67,638.5,23.33,13 t="Zinc"
+     radio #gallery-design:1 @83.67,633,56.67,24 lb="Penta" ck=false tab
+      text @97.04,638.5,29.92,13 t="Penta"
+     radio #gallery-design:2 @140.33,633,56.67,24 lb="Classic" ck=false tab
+      text @149.94,638.5,37.46,13 t="Classic"
    generic @25,669,174,45
-    text @25,669,174,13 t="Design"
-    radiogroup #gallery-design @25,686,174,28 lb="Design style"
-     generic #gallery-design:glide @27,688,170,24
-      generic #gallery-design:pre @27,688,0,24
-      generic #gallery-design:pill @27,688,58,24
-      generic #gallery-design:post @85,688,112,24
-     radio #gallery-design:0 @27,688,56.67,24 lb="Zinc" ck tab
-      text @43.67,693.5,23.33,13 t="Zinc"
-     radio #gallery-design:1 @83.67,688,56.67,24 lb="Penta" ck=false tab
-      text @97.04,693.5,29.92,13 t="Penta"
-     radio #gallery-design:2 @140.33,688,56.67,24 lb="Classic" ck=false tab
-      text @149.94,693.5,37.46,13 t="Classic"
-   generic @25,724,174,45
-    text @25,724,174,13 t="Appearance"
-    radiogroup #gallery-scheme @25,741,174,28 lb="Color scheme"
-     generic #gallery-scheme:glide @27,743,170,24
-      generic #gallery-scheme:pre @27,743,0,24
-      generic #gallery-scheme:pill @27,743,86,24
-      generic #gallery-scheme:post @113,743,84,24
-     radio #gallery-scheme:0 @27,743,85,24 lb="Light" ck tab
-      text @55.88,748.5,27.25,13 t="Light"
-     radio #gallery-scheme:1 @112,743,85,24 lb="Dark" ck=false tab
-      text @142.26,748.5,24.48,13 t="Dark"
-   generic @25,779,174,39
-    text @25,779,174,13 t="Accent"
-    group #gallery-accent @25,796,174,22 lb="Accent color"
-     radio #gallery-accent:native @25,796,22,22 lb="Default accent" ck tab
-      generic @28,799,16,16
-     radio #gallery-accent:cyan @55,796,22,22 lb="Tern Cyan" ck=false tab
-      generic @58,799,16,16
-     radio #gallery-accent:cobalt @85,796,22,22 lb="Cobalt" ck=false tab
-      generic @88,799,16,16
-     radio #gallery-accent:emerald @115,796,22,22 lb="Emerald" ck=false tab
-      generic @118,799,16,16
-     radio #gallery-accent:amber @145,796,22,22 lb="Amber" ck=false tab
-      generic @148,799,16,16
-     radio #gallery-accent:rose @175,796,22,22 lb="Rose" ck=false tab
-      generic @178,799,16,16
+    text @25,669,174,13 t="Appearance"
+    radiogroup #gallery-scheme @25,686,174,28 lb="Color scheme"
+     generic #gallery-scheme:glide @27,688,170,24
+      generic #gallery-scheme:pre @27,688,0,24
+      generic #gallery-scheme:pill @27,688,86,24
+      generic #gallery-scheme:post @113,688,84,24
+     radio #gallery-scheme:0 @27,688,85,24 lb="Light" ck tab
+      text @55.88,693.5,27.25,13 t="Light"
+     radio #gallery-scheme:1 @112,688,85,24 lb="Dark" ck=false tab
+      text @142.26,693.5,24.48,13 t="Dark"
+   generic @25,724,174,39
+    text @25,724,174,13 t="Accent"
+    group #gallery-accent @25,741,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,741,22,22 lb="Default accent" ck tab
+      generic @28,744,16,16
+     radio #gallery-accent:cyan @55,741,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,744,16,16
+     radio #gallery-accent:cobalt @85,741,22,22 lb="Cobalt" ck=false tab
+      generic @88,744,16,16
+     radio #gallery-accent:emerald @115,741,22,22 lb="Emerald" ck=false tab
+      generic @118,744,16,16
+     radio #gallery-accent:amber @145,741,22,22 lb="Amber" ck=false tab
+      generic @148,744,16,16
+     radio #gallery-accent:rose @175,741,22,22 lb="Rose" ck=false tab
+      generic @178,744,16,16
+   generic @25,773,174,45
+    text @25,773,174,13 t="Corners"
+    radiogroup #gallery-corners @25,790,174,28 lb="Corner style"
+     generic #gallery-corners:glide @27,792,170,24
+      generic #gallery-corners:pre @27,792,112,24
+      generic #gallery-corners:pill @139,792,58,24
+      generic #gallery-corners:post @197,792,0,24
+     radio #gallery-corners:0 @27,792,56.67,24 lb="Sharp" ck=false tab
+      text @39.89,797.5,30.88,13 t="Sharp"
+     radio #gallery-corners:1 @83.67,792,56.67,24 lb="Soft" ck=false tab
+      text @101.13,797.5,21.74,13 t="Soft"
+     radio #gallery-corners:2 @140.33,792,56.67,24 lb="Round" ck tab
+      text @151.56,797.5,34.21,13 t="Round"
    generic @25,828,174,45
-    text @25,828,174,13 t="Corners"
-    radiogroup #gallery-corners @25,845,174,28 lb="Corner style"
-     generic #gallery-corners:glide @27,847,170,24
-      generic #gallery-corners:pre @27,847,112,24
-      generic #gallery-corners:pill @139,847,58,24
-      generic #gallery-corners:post @197,847,0,24
-     radio #gallery-corners:0 @27,847,56.67,24 lb="Sharp" ck=false tab
-      text @39.89,852.5,30.88,13 t="Sharp"
-     radio #gallery-corners:1 @83.67,847,56.67,24 lb="Soft" ck=false tab
-      text @101.13,852.5,21.74,13 t="Soft"
-     radio #gallery-corners:2 @140.33,847,56.67,24 lb="Round" ck tab
-      text @151.56,852.5,34.21,13 t="Round"
+    text @25,828,174,13 t="Spacing"
+    radiogroup #gallery-density @25,845,174,28 lb="Spacing density"
+     generic #gallery-density:glide @27,847,170,24
+      generic #gallery-density:pre @27,847,56,24
+      generic #gallery-density:pill @83,847,58,24
+      generic #gallery-density:post @141,847,56,24
+     radio #gallery-density:0 @27,847,56.67,24 lb="Compact" ck=false tab
+      text @31.61,852.5,47.44,13 t="Compact"
+     radio #gallery-density:1 @83.67,847,56.67,24 lb="Default" ck tab
+      text @92.56,852.5,38.89,13 t="Default"
+     radio #gallery-density:2 @140.33,847,56.67,24 lb="Roomy" ck=false tab
+      text @150.83,852.5,35.67,13 t="Roomy"
  generic #page-tactile @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Tactile controls"
    text @232,54,848,32 t="Tactile micro-interactions: BloomMenu, CardFolder, WheelPicker, WaveSlider, DownloadButton, HoldToConfirm, RankingChart, and MicroActionBar."
-  generic @232,102,848,778 sc=0,0,0,86
-   generic @232,102,848,211
-    generic @232,102,416,211
-     generic @232,102,416,211
-      generic @249,119,382,47
+  generic @232,102,848,778 sc=0,0,0,82
+   generic @232,102,848,210
+    generic @232,102,416,210
+     generic @232,102,416,210
+      generic @249,119,382,46
        heading @249,119,382,18 t="BloomMenu (Radial Fan-Out)"
-       text @249,140,382,26 t="Press the central circular trigger to bloom orbital icon petals along a semicircular spring arc."
-      generic @249,178,382,118
-       region #be-bloom @330,178,220,118 lb="Bloom menu"
-        button #be-bloom:p:doc @430.65,258.65,18.7,18.7 lb="New file" tab
-         image @436.15,264.15,7.7,7.7 deco
-        button #be-bloom:p:cam @430.65,258.65,18.7,18.7 lb="Capture" tab
-         image @436.15,264.15,7.7,7.7 deco
-        button #be-bloom:p:code @430.65,258.65,18.7,18.7 lb="Snippet" tab
-         image @436.15,264.15,7.7,7.7 deco
-        button #be-bloom:p:ship @430.65,258.65,18.7,18.7 lb="Deploy" tab
-         image @436.15,264.15,7.7,7.7 deco
-        button #be-bloom:trig @419,247,42,42 lb="Open bloom menu" tab
-         generic @432,260,16,16
-          image @432,260,16,16 deco
-    generic @664,102,416,211
-     generic @664,102,416,211
-      generic @681,119,382,47
+       text @249,139,382,26 t="Press the central circular trigger to bloom orbital icon petals along a semicircular spring arc."
+      generic @249,177,382,118
+       region #be-bloom @330,177,220,118 lb="Bloom menu"
+        button #be-bloom:p:doc @430.65,257.65,18.7,18.7 lb="New file" tab
+         image @436.15,263.15,7.7,7.7 deco
+        button #be-bloom:p:cam @430.65,257.65,18.7,18.7 lb="Capture" tab
+         image @436.15,263.15,7.7,7.7 deco
+        button #be-bloom:p:code @430.65,257.65,18.7,18.7 lb="Snippet" tab
+         image @436.15,263.15,7.7,7.7 deco
+        button #be-bloom:p:ship @430.65,257.65,18.7,18.7 lb="Deploy" tab
+         image @436.15,263.15,7.7,7.7 deco
+        button #be-bloom:trig @419,246,42,42 lb="Open bloom menu" tab
+         generic @432,259,16,16
+          image @432,259,16,16 deco
+    generic @664,102,416,210
+     generic @664,102,416,210
+      generic @681,119,382,46
        heading @681,119,382,18 t="CardFolder (Fanned Folder)"
-       text @681,140,382,26 t="Click the folder sleeve to pop open and fan three layered code cards upward."
-      generic @681,178,382,118
-       button #be-folder @772,178,200,118 lb="Weft Core folder" tab
-        generic @784,204,56,18
-        generic @784,216,176,70
-        generic @780.89,205.51,60.22,46.98
-         text @788.19,211.87,44.62,15.28 t="ui.rs"
-         generic @789.03,228.58,30.12,4.57
-         generic @789.34,235.1,20.13,4.04
-        generic @843,202,58,44
-         text @850,208,44,13 t="kit.rs"
-         generic @850,224,30,3
-         generic @850,230,20,3
-        generic @902.89,205.51,60.22,46.98
-         text @911.19,211.87,44.62,15.28 t="gpu.rs"
-         generic @910.87,227.85,30.12,4.57
-         generic @910.56,233.84,20.13,4.04
-        generic @784,228,176,58
-         generic @795,239,154,4
-         text @795,245,154,15 t="Weft Core"
-         text @795,262,154,13 t="3 Rust crates"
-   generic @232,329,848,195
-    generic @232,329,386.98,195
-     generic @232,329,386.98,195
-      generic @249,346,352.98,47
-       heading @249,346,352.98,18 t="WheelPicker (Cylindrical 3-Slot Drum)"
-       text @249,367,352.98,26 t="Click upper/lower faded drum neighbors to roll smoothly through choices."
-      listbox #be-wheel @249,405,352.98,102 lb="Refresh rate"
-       option #be-wheel:prev @256,412,338.98,26 lb="90 Hz" tab
-        text @409.14,418.5,32.7,13 t="90 Hz"
-       option #be-wheel:cur @256,440,338.98,32 lb="120 Hz ProMotion" tab
-        text @369.51,448,111.96,16 t="120 Hz ProMotion"
-       option #be-wheel:next @256,474,338.98,26 lb="144 Hz" tab
-        text @406.33,480.5,38.31,13 t="144 Hz"
-    generic @634.98,329,445.02,140
-     generic @634.98,329,445.02,140
-      generic @651.98,346,411.02,47
-       heading @651.98,346,411.02,18 t="WaveSlider (GPU Sine-Wave Track)"
-       text @651.98,367,411.02,26 t="Active segment bends into a smooth GPU vector sine curve while the tail stays flat."
-      slider #be-wave @651.98,405,411.02,47 lb="Spatial reverb"
-       generic @651.98,405,411.02,13
-        text @651.98,405,390.62,13 t="Spatial reverb"
-        text @1042.6,405,20.4,13 t="65%"
-       generic @651.98,424,411.02,28
-        generic @727.49,424,260,28
-         image @727.49,424,260,28 deco trim_end=1 trim_start=0
-         image @727.49,424,260,28 deco trim_end=1 trim_start=0
-         generic @887.09,431,14,14
-         generic @727.49,424,260,28
-          generic #be-wave:s0 @727.49,424,23.64,28 tab
-          generic #be-wave:s1 @751.12,424,23.64,28 tab
-          generic #be-wave:s2 @774.76,424,23.64,28 tab
-          generic #be-wave:s3 @798.4,424,23.64,28 tab
-          generic #be-wave:s4 @822.03,424,23.64,28 tab
-          generic #be-wave:s5 @845.67,424,23.64,28 tab
-          generic #be-wave:s6 @869.31,424,23.64,28 tab
-          generic #be-wave:s7 @892.94,424,23.64,28 tab
-          generic #be-wave:s8 @916.58,424,23.64,28 tab
-          generic #be-wave:s9 @940.22,424,23.64,28 tab
-          generic #be-wave:s10 @963.85,424,23.64,28 tab
-   generic @232,540,848,120
-    generic @249,557,814,34
-     heading @249,557,814,18 t="DownloadButton, HoldToConfirm & MicroActionBar"
-     text @249,578,814,13 t="Morphing 3-state download CTA, progressive destructive confirmation sweep, and tactile Like/Bookmark/Share pill."
-    generic @249,603,814,40
-     button #be-dl @249,606,190.1,34 lb="Download SDK · 14.2 MB" tab
-      generic @250,607,188.1,32
-       image @262,616.5,13,13 deco
-       text @282,615.5,144.1,15 t="Download SDK · 14.2 MB"
-     button #be-hold @451.1,606,168,34 lb="Confirming… 34%" tab
-      generic @452.1,607,166,32
-       generic @452.1,607,56.44,32
-       generic @508.54,607,109.56,32
-      generic @452.1,607,166,32
-       image @471.41,616.5,13,13 deco
-       text @491.41,615.5,107.38,15 t="Confirming… 34%"
-     generic @631.1,623,199.5,0
-     toolbar #be-micro @842.6,603,220.4,40 lb="Micro actions"
-      button #be-micro:like @847.6,608,58.4,30 lb="Like" tab
-       image @857.6,616.5,13,13 deco
-       text @875.6,616.5,20.4,13 t="128"
-      button #be-micro:bm @910,608,72,30 lb="Bookmark" tab
-       image @920,616.5,13,13 deco
-       text @938,616.5,34,13 t="Saved"
-      button #be-micro:share @986,608,72,30 lb="Share" tab
-       image @996,616.5,13,13 deco
-       text @1014,616.5,34,13 t="Share"
-   generic @232,676,848,226
-    generic @249,693,814,34
-     heading @249,693,814,18 t="RankingChart (Medal Leaderboard)"
-     text @249,714,814,13 t="Rank-ordered horizontal bars with #1/#2/#3 badges, avatars, and fixed-width right-aligned readouts."
-    image #be-rank @249,739,814,146 lb="Ranking chart"
-     generic @262,752,788,120
-      generic @262,752,788,24
-       generic @262,753,22,22
-        text @266.2,757.5,13.6,13 t="#1"
-       generic @292,752,24,24
-        text @293.4,757.5,21.2,13 t="WM"
-       generic @324,752.5,656,23
-        text @324,752.5,656,13 t="Weft Metal"
-        generic @324,769.5,656,6
-         generic @324,769.5,655.93,6
-         generic @979.93,769.5,0.07,6
-       text @988,757.5,62,13 t="120 FPS"
-      generic @262,784,788,24
-       generic @262,785,22,22
-        text @266.2,789.5,13.6,13 t="#2"
-       generic @292,784,24,24
-        text @292.83,789.5,22.33,13 t="WW"
-       generic @324,784.5,656,23
-        text @324,784.5,656,13 t="Weft wgpu"
-        generic @324,801.5,656,6
-         generic @324,801.5,590.4,6
-         generic @914.4,801.5,65.6,6
-       text @988,789.5,62,13 t="108 FPS"
-      generic @262,816,788,24
-       generic @262,817,22,22
-        text @266.2,821.5,13.6,13 t="#3"
-       generic @292,816,24,24
-        text @294.44,821.5,19.12,13 t="WC"
-       generic @324,816.5,656,23
-        text @324,816.5,656,13 t="WebGL Canvas"
-        generic @324,833.5,656,6
-         generic @324,833.5,404.53,6
-         generic @728.53,833.5,251.47,6
-       text @988,821.5,62,13 t="74 FPS"
-      generic @262,848,788,24
-       generic @262,849,22,22
-        text @266.2,853.5,13.6,13 t="#4"
-       generic @292,848,24,24
-        text @296.01,853.5,15.98,13 t="BD"
-       generic @324,848.5,656,23
-        text @324,848.5,656,13 t="Browser DOM"
-        generic @324,865.5,656,6
-         generic @324,865.5,262.4,6
-         generic @586.4,865.5,393.6,6
-       text @988,853.5,62,13 t="48 FPS"
-   text #be-note @232,918,848,16 t="Interact with BloomMenu, CardFolder, WheelPicker, WaveSlider, or DownloadButton"
-   generic @232,950,848,16
+       text @681,139,382,26 t="Click the folder sleeve to pop open and fan three layered code cards upward."
+      generic @681,177,382,118
+       button #be-folder @772,177,200,118 lb="Weft Core folder" tab
+        generic @784,203,56,18
+        generic @784,215,176,70
+        generic @780.89,204.51,60.22,46.98
+         text @788.19,210.87,44.62,15.28 t="ui.rs"
+         generic @789.03,227.58,30.12,4.57
+         generic @789.34,234.1,20.13,4.04
+        generic @843,201,58,44
+         text @850,207,44,13 t="kit.rs"
+         generic @850,223,30,3
+         generic @850,229,20,3
+        generic @902.89,204.51,60.22,46.98
+         text @911.19,210.87,44.62,15.28 t="gpu.rs"
+         generic @910.87,226.85,30.12,4.57
+         generic @910.56,232.84,20.13,4.04
+        generic @784,227,176,58
+         generic @795,238,154,4
+         text @795,244,154,15 t="Weft Core"
+         text @795,261,154,13 t="3 Rust crates"
+   generic @232,328,848,194
+    generic @232,328,386.98,194
+     generic @232,328,386.98,194
+      generic @249,345,352.98,46
+       heading @249,345,352.98,18 t="WheelPicker (Cylindrical 3-Slot Drum)"
+       text @249,365,352.98,26 t="Click upper/lower faded drum neighbors to roll smoothly through choices."
+      listbox #be-wheel @249,403,352.98,102 lb="Refresh rate"
+       option #be-wheel:prev @256,410,338.98,26 lb="90 Hz" tab
+        text @409.14,416.5,32.7,13 t="90 Hz"
+       option #be-wheel:cur @256,438,338.98,32 lb="120 Hz ProMotion" tab
+        text @369.51,446,111.96,16 t="120 Hz ProMotion"
+       option #be-wheel:next @256,472,338.98,26 lb="144 Hz" tab
+        text @406.33,478.5,38.31,13 t="144 Hz"
+    generic @634.98,328,445.02,139
+     generic @634.98,328,445.02,139
+      generic @651.98,345,411.02,46
+       heading @651.98,345,411.02,18 t="WaveSlider (GPU Sine-Wave Track)"
+       text @651.98,365,411.02,26 t="Active segment bends into a smooth GPU vector sine curve while the tail stays flat."
+      slider #be-wave @651.98,403,411.02,47 lb="Spatial reverb"
+       generic @651.98,403,411.02,13
+        text @651.98,403,390.62,13 t="Spatial reverb"
+        text @1042.6,403,20.4,13 t="65%"
+       generic @651.98,422,411.02,28
+        generic @727.49,422,260,28
+         image @727.49,422,260,28 deco trim_end=1 trim_start=0
+         image @727.49,422,260,28 deco trim_end=1 trim_start=0
+         generic @887.09,429,14,14
+         generic @727.49,422,260,28
+          generic #be-wave:s0 @727.49,422,23.64,28 tab
+          generic #be-wave:s1 @751.12,422,23.64,28 tab
+          generic #be-wave:s2 @774.76,422,23.64,28 tab
+          generic #be-wave:s3 @798.4,422,23.64,28 tab
+          generic #be-wave:s4 @822.03,422,23.64,28 tab
+          generic #be-wave:s5 @845.67,422,23.64,28 tab
+          generic #be-wave:s6 @869.31,422,23.64,28 tab
+          generic #be-wave:s7 @892.94,422,23.64,28 tab
+          generic #be-wave:s8 @916.58,422,23.64,28 tab
+          generic #be-wave:s9 @940.22,422,23.64,28 tab
+          generic #be-wave:s10 @963.85,422,23.64,28 tab
+   generic @232,538,848,119
+    generic @249,555,814,33
+     heading @249,555,814,18 t="DownloadButton, HoldToConfirm & MicroActionBar"
+     text @249,575,814,13 t="Morphing 3-state download CTA, progressive destructive confirmation sweep, and tactile Like/Bookmark/Share pill."
+    generic @249,600,814,40
+     button #be-dl @249,603,190.1,34 lb="Download SDK · 14.2 MB" tab
+      generic @250,604,188.1,32
+       image @262,613.5,13,13 deco
+       text @282,612.5,144.1,15 t="Download SDK · 14.2 MB"
+     button #be-hold @451.1,603,168,34 lb="Confirming… 34%" tab
+      generic @452.1,604,166,32
+       generic @452.1,604,56.44,32
+       generic @508.54,604,109.56,32
+      generic @452.1,604,166,32
+       image @471.41,613.5,13,13 deco
+       text @491.41,612.5,107.38,15 t="Confirming… 34%"
+     generic @631.1,620,199.5,0
+     toolbar #be-micro @842.6,600,220.4,40 lb="Micro actions"
+      button #be-micro:like @847.6,605,58.4,30 lb="Like" tab
+       image @857.6,613.5,13,13 deco
+       text @875.6,613.5,20.4,13 t="128"
+      button #be-micro:bm @910,605,72,30 lb="Bookmark" tab
+       image @920,613.5,13,13 deco
+       text @938,613.5,34,13 t="Saved"
+      button #be-micro:share @986,605,72,30 lb="Share" tab
+       image @996,613.5,13,13 deco
+       text @1014,613.5,34,13 t="Share"
+   generic @232,673,848,225
+    generic @249,690,814,33
+     heading @249,690,814,18 t="RankingChart (Medal Leaderboard)"
+     text @249,710,814,13 t="Rank-ordered horizontal bars with #1/#2/#3 badges, avatars, and fixed-width right-aligned readouts."
+    image #be-rank @249,735,814,146 lb="Ranking chart"
+     generic @262,748,788,120
+      generic @262,748,788,24
+       generic @262,749,22,22
+        text @266.2,753.5,13.6,13 t="#1"
+       generic @292,748,24,24
+        text @293.4,753.5,21.2,13 t="WM"
+       generic @324,748.5,656,23
+        text @324,748.5,656,13 t="Weft Metal"
+        generic @324,765.5,656,6
+         generic @324,765.5,655.93,6
+         generic @979.93,765.5,0.07,6
+       text @988,753.5,62,13 t="120 FPS"
+      generic @262,780,788,24
+       generic @262,781,22,22
+        text @266.2,785.5,13.6,13 t="#2"
+       generic @292,780,24,24
+        text @292.83,785.5,22.33,13 t="WW"
+       generic @324,780.5,656,23
+        text @324,780.5,656,13 t="Weft wgpu"
+        generic @324,797.5,656,6
+         generic @324,797.5,590.4,6
+         generic @914.4,797.5,65.6,6
+       text @988,785.5,62,13 t="108 FPS"
+      generic @262,812,788,24
+       generic @262,813,22,22
+        text @266.2,817.5,13.6,13 t="#3"
+       generic @292,812,24,24
+        text @294.44,817.5,19.12,13 t="WC"
+       generic @324,812.5,656,23
+        text @324,812.5,656,13 t="WebGL Canvas"
+        generic @324,829.5,656,6
+         generic @324,829.5,404.53,6
+         generic @728.53,829.5,251.47,6
+       text @988,817.5,62,13 t="74 FPS"
+      generic @262,844,788,24
+       generic @262,845,22,22
+        text @266.2,849.5,13.6,13 t="#4"
+       generic @292,844,24,24
+        text @296.01,849.5,15.98,13 t="BD"
+       generic @324,844.5,656,23
+        text @324,844.5,656,13 t="Browser DOM"
+        generic @324,861.5,656,6
+         generic @324,861.5,262.4,6
+         generic @586.4,861.5,393.6,6
+       text @988,849.5,62,13 t="48 FPS"
+   text #be-note @232,914,848,16 t="Interact with BloomMenu, CardFolder, WheelPicker, WaveSlider, or DownloadButton"
+   generic @232,946,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

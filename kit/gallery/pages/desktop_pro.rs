@@ -1,7 +1,7 @@
 //! Desktop Pro page: native desktop application patterns for workspaces, models, credentials,
 //! usage quotas, activity rails, release notes, and bento grids.
 
-use weft::{Align, Builtin, Cx, El, Role, col, row, text};
+use weft::{Align, Builtin, Cx, El, col, row};
 use weft_kit::{
     AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
     ChangelogFeed, ModelSelector, NavigationRail, RailItem, Tone, Toolbar, ToolbarItem, UsageMeter,
@@ -14,30 +14,8 @@ use crate::Kit;
 /// Builds the Desktop Pro gallery page.
 pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
-    let c = &t.colors;
 
-    let panel = |title: &str, blurb: &str, body: El<Kit>| {
-        col()
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(t.spacing.s3)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                col()
-                    .gap(3.0)
-                    .child(
-                        text(title)
-                            .role(Role::Heading)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(text(blurb).font_size(t.text.xs.size).color(c.text_muted)),
-            )
-            .child(body)
-    };
+    let panel = |title: &str, subtitle: &str, body: El<Kit>| super::panel(t, title, subtitle, body);
 
     let ws_panel = panel(
         "WorkspaceSwitcher (Multi-Tenant Org Selector)",
