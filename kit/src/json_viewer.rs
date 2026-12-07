@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{
@@ -101,10 +101,14 @@ impl<S: 'static> JsonViewer<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let key_str = self.key.as_str().to_string();
+        let root_key: Rc<str> = Rc::from(self.key.as_str());
+        let mut visible = Vec::new();
+        collect_visible("$", None, &self.root, &self.expanded, &mut visible);
+        let visible = Rc::new(visible);
+        let mut cursor = 0usize;
         let root_node = render_node(
             cx,
-            &key_str,
+            &root_key,
             "$",
             None,
             &self.root,
@@ -112,6 +116,8 @@ impl<S: 'static> JsonViewer<S> {
             &self.expanded,
             &self.on_toggle,
             &self.on_copy_path,
+            &visible,
+            &mut cursor,
         );
 
         col()
@@ -130,10 +136,63 @@ impl<S: 'static> JsonViewer<S> {
     }
 }
 
+#[derive(Clone, Debug)]
+struct VisibleNode {
+    path: String,
+    parent_path: Option<String>,
+    is_container: bool,
+    is_open: bool,
+    first_child_path: Option<String>,
+}
+
+fn collect_visible(
+    path: &str,
+    parent_path: Option<String>,
+    val: &JsonValue,
+    expanded: &BTreeSet<String>,
+    out: &mut Vec<VisibleNode>,
+) {
+    let is_container = matches!(val, JsonValue::Object(_) | JsonValue::Array(_));
+    let is_open = is_container && expanded.contains(path);
+    let first_child_path = if is_open {
+        match val {
+            JsonValue::Object(entries) => entries.first().map(|(k, _)| format!("{path}.{k}")),
+            JsonValue::Array(items) => (!items.is_empty()).then(|| format!("{path}[0]")),
+            _ => None,
+        }
+    } else {
+        None
+    };
+    out.push(VisibleNode {
+        path: path.to_string(),
+        parent_path,
+        is_container,
+        is_open,
+        first_child_path,
+    });
+    if is_open {
+        match val {
+            JsonValue::Object(entries) => {
+                for (k, v) in entries {
+                    let child_path = format!("{path}.{k}");
+                    collect_visible(&child_path, Some(path.to_string()), v, expanded, out);
+                }
+            }
+            JsonValue::Array(items) => {
+                for (i, v) in items.iter().enumerate() {
+                    let child_path = format!("{path}[{i}]");
+                    collect_visible(&child_path, Some(path.to_string()), v, expanded, out);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn render_node<S: 'static>(
     cx: &Cx,
-    root_key: &str,
+    root_key: &Rc<str>,
     path: &str,
     field: Option<&str>,
     val: &JsonValue,
@@ -141,7 +200,13 @@ fn render_node<S: 'static>(
     expanded: &BTreeSet<String>,
     on_toggle: &Option<Handler<S, String>>,
     on_copy_path: &Option<Handler<S, String>>,
+    visible: &Rc<Vec<VisibleNode>>,
+    cursor: &mut usize,
 ) -> El<S> {
+    let idx = *cursor;
+    *cursor += 1;
+    debug_assert_eq!(visible[idx].path, path);
+
     let t = cx.theme();
     let c = &t.colors;
     let indent = (depth as f32 * 14.0).min(84.0);
@@ -152,6 +217,7 @@ fn render_node<S: 'static>(
         .key(format!("{root_key}:{path}"))
         .role(Role::TreeItem)
         .label(format!("{}: {}", field.unwrap_or("root"), path))
+        .tree_level(u8::try_from(depth + 1).unwrap_or(u8::MAX))
         .w_full()
         .min_h(24.0)
         .pad_xy(6.0, 2.0)
@@ -162,6 +228,9 @@ fn render_node<S: 'static>(
         .hover_fill(hover(t))
         .pressed_fill(held(t))
         .animate(quick(t));
+    if is_container {
+        line = line.expanded(is_open);
+    }
 
     if indent > 0.0 {
         line = line.child(weft::el().w(indent).h(1.0).shrink(0.0));
@@ -280,6 +349,75 @@ fn render_node<S: 'static>(
         });
     }
 
+    let nav_visible = Rc::clone(visible);
+    let nav_root = Rc::clone(root_key);
+    let nav_toggle = on_toggle.clone();
+    line = line.on_key_with(move |s, a, k: &KeyEvent| {
+        if k.mods.ctrl || k.mods.alt || k.mods.cmd {
+            return false;
+        }
+        let last = nav_visible.len().saturating_sub(1);
+        let cur = &nav_visible[idx];
+        let focus_path = |a: &mut Act, next_path: &str| {
+            let target = format!("{nav_root}:{next_path}");
+            a.focus(target.clone());
+            a.scroll_into_view(target);
+        };
+        match k.key.as_str() {
+            "ArrowDown" => {
+                focus_path(a, &nav_visible[(idx + 1).min(last)].path);
+                true
+            }
+            "ArrowUp" => {
+                focus_path(a, &nav_visible[idx.saturating_sub(1)].path);
+                true
+            }
+            "Home" => {
+                focus_path(a, &nav_visible[0].path);
+                true
+            }
+            "End" => {
+                focus_path(a, &nav_visible[last].path);
+                true
+            }
+            "ArrowRight" => {
+                if cur.is_container && !cur.is_open {
+                    if let Some(cb) = &nav_toggle {
+                        cb(s, a, cur.path.clone());
+                        true
+                    } else {
+                        false
+                    }
+                } else if cur.is_open {
+                    if let Some(child) = &cur.first_child_path {
+                        focus_path(a, child);
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                }
+            }
+            "ArrowLeft" => {
+                if cur.is_container && cur.is_open {
+                    if let Some(cb) = &nav_toggle {
+                        cb(s, a, cur.path.clone());
+                        true
+                    } else {
+                        false
+                    }
+                } else if let Some(parent) = &cur.parent_path {
+                    focus_path(a, parent);
+                    true
+                } else {
+                    false
+                }
+            }
+            _ => false,
+        }
+    });
+
     let header_row = pressable(t, line, false);
     if !is_container {
         return header_row;
@@ -311,6 +449,8 @@ fn render_node<S: 'static>(
                         expanded,
                         on_toggle,
                         on_copy_path,
+                        visible,
+                        cursor,
                     ));
                 }
             }
@@ -328,6 +468,8 @@ fn render_node<S: 'static>(
                         expanded,
                         on_toggle,
                         on_copy_path,
+                        visible,
+                        cursor,
                     ));
                 }
             }

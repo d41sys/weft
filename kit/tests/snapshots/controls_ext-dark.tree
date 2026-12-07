@@ -188,14 +188,14 @@ generic @0,0,1100,900
       text @681,139,382,26 t="Drag W / Opacity handles horizontally to scrub (Shift = 0.1×, Alt = 10×); arrows step DateField."
      generic @681,177,382,108
       generic @681,177,382,36
-       generic #ext-nf-w @681,177,187,36
+       group #ext-nf-w @681,177,187,36 lb="Width"
         generic #ext-nf-w:scrub @682,178,30.88,34
          text @692,188.5,10.88,13 t="W"
         generic @712.88,178,1,34
         textbox #ext-nf-w:input @713.88,178,123.52,34 lb="Width" v="1100" sel=[4,4] caret=4 tab sc=0,0,0,0 end
         generic @837.4,178,29.6,34
          text @845.4,188.5,13.6,13 t="px"
-       generic #ext-nf-op @876,177,187,36
+       group #ext-nf-op @876,177,187,36 lb="Opacity"
         generic #ext-nf-op:scrub @877,178,27.08,34
          text @887,188.5,7.08,13 t="α"
         generic @904.08,178,1,34

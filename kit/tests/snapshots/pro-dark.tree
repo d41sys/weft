@@ -446,7 +446,7 @@ generic @0,0,1100,900
            generic @260,1186.5,5,5
            text @270,1182.5,71.4,13 t="Corner radius"
           generic @376,1171,216,36
-           generic #pro-insp-r @376,1171,216,36
+           group #pro-insp-r @376,1171,216,36 lb="Corner radius"
             generic #pro-insp-r:scrub @377,1172,27.42,34
              text @387,1182.5,7.42,13 t="R"
             generic @404.42,1172,1,34

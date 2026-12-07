@@ -112,6 +112,7 @@ impl<S: 'static> Menubar<S> {
         let t = cx.theme();
         let c = &t.colors;
         let count = self.menus.len();
+        let base = self.key.as_str().to_string();
 
         let mut bar = row()
             .key(self.key.clone())
@@ -168,35 +169,114 @@ impl<S: 'static> Menubar<S> {
                         if on {
                             get(s).hover(i);
                         }
-                    })
-                    .on_key_with(move |s, _, ev: &KeyEvent| match ev.key.as_str() {
-                        "ArrowRight" => {
-                            get(s).step(1, count);
-                            true
-                        }
-                        "ArrowLeft" => {
-                            get(s).step(-1, count);
-                            true
-                        }
-                        "Escape" => {
-                            get(s).close();
-                            true
-                        }
-                        _ => false,
                     });
             }
 
-            let mut trig = pressable(t, trig, false).focus_ring(Color::TRANSPARENT);
+            let get_opt = self.get;
+            let key_base = base.clone();
+            trig = trig.on_key_with(move |s, a, ev: &KeyEvent| {
+                if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || count == 0 {
+                    return false;
+                }
+                match ev.key.as_str() {
+                    "ArrowRight" => {
+                        let next = (i + 1) % count;
+                        a.focus(format!("{key_base}:m:{next}"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.step(1, count);
+                            }
+                        }
+                        true
+                    }
+                    "ArrowLeft" => {
+                        let prev = (i + count - 1) % count;
+                        a.focus(format!("{key_base}:m:{prev}"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.step(-1, count);
+                            }
+                        }
+                        true
+                    }
+                    "Home" => {
+                        a.focus(format!("{key_base}:m:0"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.open(0);
+                            }
+                        }
+                        true
+                    }
+                    "End" => {
+                        let last = count - 1;
+                        a.focus(format!("{key_base}:m:{last}"));
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.open(last);
+                            }
+                        }
+                        true
+                    }
+                    "ArrowDown" => {
+                        if let Some(get) = get_opt {
+                            get(s).open(i);
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    "Escape" => {
+                        if let Some(get) = get_opt {
+                            let m = get(s);
+                            if m.open_index().is_some() {
+                                m.close();
+                                return true;
+                            }
+                        }
+                        false
+                    }
+                    _ => false,
+                }
+            });
+
+            let mut trig = pressable(t, trig, false);
             if is_open {
                 let close_fn: Box<dyn Fn(&mut S)> = match self.get {
                     Some(get) => Box::new(move |s| get(s).close()),
                     None => Box::new(|_| {}),
                 };
-                trig = trig.child(
-                    menu(cx, list_key, trig_key, entry.items, close_fn)
-                        .enter(popover_enter(t))
-                        .exit(popover_exit(t)),
-                );
+                let mut popup = menu(cx, list_key, trig_key, entry.items, close_fn)
+                    .enter(popover_enter(t))
+                    .exit(popover_exit(t));
+                if let Some(get) = self.get {
+                    let menu_base = base.clone();
+                    popup = popup.on_key_with(move |s, a, ev: &KeyEvent| {
+                        if ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || count == 0 {
+                            return false;
+                        }
+                        match ev.key.as_str() {
+                            "ArrowRight" => {
+                                let next = (i + 1) % count;
+                                a.focus(format!("{menu_base}:m:{next}"));
+                                get(s).step(1, count);
+                                true
+                            }
+                            "ArrowLeft" => {
+                                let prev = (i + count - 1) % count;
+                                a.focus(format!("{menu_base}:m:{prev}"));
+                                get(s).step(-1, count);
+                                true
+                            }
+                            _ => false,
+                        }
+                    });
+                }
+                trig = trig.child(popup);
             }
             bar = bar.child(trig);
         }

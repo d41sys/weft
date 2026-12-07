@@ -197,27 +197,27 @@ generic @0,0,1100,900
        group #blk-cmd @249,277,333.89,258 lb="Command menu"
         generic @250,278,331.89,40
          image @262,290.5,15,15 deco
-         textbox #blk-cmd:search @285,278,284.89,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
+         combobox #blk-cmd:search @285,278,284.89,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
         generic @250,318,331.89,1
-        generic @250,319,331.89,215 sc=0,0,0,0 end
+        listbox #blk-cmd:list @250,319,331.89,215 sc=0,0,0,0 end
          generic @254,323,323.89,21
           text @262,327,66.67,13 t="Suggestions"
-         listitem #blk-cmd:item:cal @254,348,323.89,34 lb="Calendar" tab
+         option #blk-cmd:item:cal @254,348,323.89,34 lb="Calendar" tab
           image @262,357.5,15,15 deco
           text @285,357,258.22,16 t="Calendar"
           group @551.22,358.5,18.67,13 lb="⌘ 1" t="⌘ 1"
-         listitem #blk-cmd:item:search @254,386,323.89,34 lb="Search files" tab
+         option #blk-cmd:item:search @254,386,323.89,34 lb="Search files" tab
           image @262,395.5,15,15 deco
           text @285,395,256.37,16 t="Search files"
           group @549.37,396.5,20.52,13 lb="⌘ P" t="⌘ P"
          generic @254,426,323.89,1
          generic @254,433,323.89,21
           text @262,437,40.35,13 t="Actions"
-         listitem #blk-cmd:item:share @254,458,323.89,34 lb="Share preview" tab
+         option #blk-cmd:item:share @254,458,323.89,34 lb="Share preview" tab
           image @262,467.5,15,15 deco
           text @285,467,242.29,16 t="Share preview"
           group @535.29,468.5,34.6,13 lb="⌘ ⇧ S" t="⌘ ⇧ S"
-         listitem #blk-cmd:item:trash @254,496,323.89,34 lb="Delete draft" dis
+         option #blk-cmd:item:trash @254,496,323.89,34 lb="Delete draft" dis
           image @262,505.5,15,15 deco dis
           text @285,505,284.89,16 t="Delete draft" dis
        generic @249,547,333.89,36
@@ -386,17 +386,18 @@ generic @0,0,1100,900
          generic @704.89,749,32,32
           generic @706.89,751,28,28
            text @713.76,758.5,14.26,13 t="+2"
-        slider #blk-rating @752.89,752,138,26 lb="Design quality"
-         button #blk-rating:s1 @752.89,752,26,26 lb="1 of 5" tab
-          image @757.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s2 @780.89,752,26,26 lb="2 of 5" tab
-          image @785.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s3 @808.89,752,26,26 lb="3 of 5" tab
-          image @813.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s4 @836.89,752,26,26 lb="4 of 5" tab
-          image @841.89,757,16,16 deco trim_end=1 trim_start=0
-         button #blk-rating:s5 @864.89,752,26,26 lb="5 of 5" tab
-          image @869.89,757,16,16 deco trim_end=1 trim_start=0
+        slider #blk-rating @752.89,752,138,26 lb="Design quality" tab
+         generic @752.89,752,138,26
+          generic #blk-rating:s1 @752.89,752,26,26
+           image @757.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s2 @780.89,752,26,26
+           image @785.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s3 @808.89,752,26,26
+           image @813.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s4 @836.89,752,26,26
+           image @841.89,757,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s5 @864.89,752,26,26
+           image @869.89,757,16,16 deco trim_end=1 trim_start=0
         generic @906.89,747,64,36
          text @927.18,758.5,23.41,13 t="16:9"
    status #blk-callout @232,856,848,67

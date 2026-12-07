@@ -7,10 +7,25 @@ press nav-motion_kit
 settle
 snapshot motion_kit-light
 
+# Verify WAI-ARIA APG roles and initial states
+a11y on
+expect-a11y mk-code-tablist role = tab-list
+expect-a11y mk-code-tablist name = "Code language"
+expect-a11y mk-code-tab-0 role = tab
+expect-a11y mk-code-tab-0 states contains selected
+expect-a11y mk-code-tab-0 controls contains mk-code-panel-0
+expect-a11y mk-code-panel-0 role = tab-panel
+expect-a11y mk-bar-toolbar role = toolbar
+expect-a11y mk-bar-toolbar name = "Quick actions"
+expect-a11y mk-bar-tool-0 states contains expanded
+expect-a11y mk-bar-tool-0 controls contains mk-bar-panel-0
+
 # Switch code tab, copy snippet, switch toolbar panel, submit form, cycle card stack, navigate drilldown panel
 press mk-code-tab-1
 settle
 expect mk-note text = "Switched code tab #1"
+expect-a11y mk-code-tab-1 states contains selected
+expect-a11y mk-code-tab-1 controls contains mk-code-panel-1
 
 press mk-code-copy
 settle
@@ -19,6 +34,8 @@ expect mk-note text = "Copied active code snippet"
 press mk-bar-tool-1
 settle
 expect mk-note text = "Expanded toolbar section #1"
+expect-a11y mk-bar-tool-1 states contains expanded
+expect-a11y mk-bar-tool-1 controls contains mk-bar-panel-1
 
 press mk-form-submit
 settle
@@ -42,6 +59,45 @@ settle
 snapshot motion_kit-dark
 dark off
 settle
+
+# WAI-ARIA APG keyboard navigation: CodeTabs, ExpandableToolbar, PopoverForm, DrilldownPanel
+focus mk-code-tab-1
+key ArrowRight
+settle
+expect mk-note text = "Switched code tab #2"
+expect-a11y mk-code-tab-2 states contains selected
+key Home
+settle
+expect mk-note text = "Switched code tab #0"
+expect-a11y mk-code-tab-0 states contains selected
+
+focus mk-bar-tool-1
+key ArrowRight
+settle
+expect mk-bar-tool-2 focused = true
+key Home
+settle
+expect mk-bar-tool-0 focused = true
+key Escape
+settle
+expect mk-note text = "Collapsed toolbar panel"
+expect-a11y mk-bar-tool-1 states contains collapsed
+
+press mk-form-reset
+settle
+expect-a11y mk-form-trigger states contains collapsed
+press mk-form-trigger
+settle
+focus mk-form-cancel
+key Escape
+settle
+expect mk-note text = "Popover form state: Closed"
+expect-a11y mk-form-trigger states contains collapsed
+
+focus mk-drill-item-passkey-mac
+key Escape
+settle
+expect mk-note text = "Returned to root drilldown view"
 
 # Scroll to AnimatedText & ScrollProgress showcases
 scroll-to-end mk-scroll

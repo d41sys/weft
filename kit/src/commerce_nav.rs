@@ -5,11 +5,11 @@
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Role, TextAlign, col, el, icon, row,
-    text, wrap_row,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, KeyEvent, Role, TextAlign, col, el,
+    icon, row, text, wrap_row,
 };
 
-use crate::choice::Tone;
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
     Action, Handler, collapse_exit, control_border, gentle, held_surface, hover, hover_selected,
     hover_surface, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink,
@@ -125,6 +125,9 @@ impl<S: 'static> NavigationMenu<S> {
         let k = self.key.as_str().to_owned();
 
         let mut bar = row()
+            .key(format!("{k}-bar"))
+            .role(Role::Navigation)
+            .label("Primary navigation")
             .w_full()
             .align(Align::Center)
             .gap(6.0)
@@ -141,6 +144,7 @@ impl<S: 'static> NavigationMenu<S> {
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
                 .label(sec.label.clone())
+                .expanded(active)
                 .align(Align::Center)
                 .gap(5.0)
                 .pad_xy(11.0, 6.0)
@@ -171,11 +175,36 @@ impl<S: 'static> NavigationMenu<S> {
                         .color(if active { c.text_strong } else { c.text_body }),
                 )
                 .child(crate::look::disclosure_chevron(active, 12.0, c.text_muted));
+            if active {
+                trig = trig.controls(format!("{k}-panel-{i}"));
+            }
             if let Some(cb) = on_open {
                 let next = if active { None } else { Some(i) };
                 trig = trig.on_press_with(move |s, a| cb(s, a, next));
             }
             bar = bar.child(pressable(t, trig, false));
+        }
+
+        if !self.sections.is_empty() {
+            let choices: Vec<Choice> = self
+                .sections
+                .iter()
+                .map(|sec| Choice::new(sec.label.clone()))
+                .collect();
+            let from = (0..self.sections.len())
+                .find(|i| cx.is_focused(&format!("{k}-trig-{i}")))
+                .or(self.open_section);
+            let k_nav = k.clone();
+            bar = bar.on_key_with(move |_, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, from, mv) else {
+                    return false;
+                };
+                a.focus(format!("{k_nav}-trig-{to}"));
+                true
+            });
         }
 
         let mut root = col()
@@ -292,6 +321,18 @@ impl<S: 'static> NavigationMenu<S> {
                     .ease_height(crate::look::expand_spring())
                     .child(panel),
             );
+
+            if let Some(on_open) = self.on_open {
+                let trig_key = format!("{k}-trig-{idx}");
+                root = root.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                    if ev.key == "Escape" && !ev.mods.ctrl && !ev.mods.alt && !ev.mods.cmd {
+                        on_open(s, a, None);
+                        a.focus(trig_key.clone());
+                        return true;
+                    }
+                    false
+                });
+            }
         } else {
             root = root.child(
                 col()
@@ -834,6 +875,7 @@ impl<S: 'static> FeatureMatrix<S> {
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Select {} plan", tier.name))
+                .selected(active)
                 .w(0.0)
                 .grow(1.0)
                 .min_w(0.0)
@@ -882,6 +924,32 @@ impl<S: 'static> FeatureMatrix<S> {
                 col_head = col_head.on_press_with(move |s, a| cb(s, a, ti));
             }
             head = head.child(pressable(t, col_head, false));
+        }
+
+        if !self.tiers.is_empty() {
+            let choices: Vec<Choice> = self
+                .tiers
+                .iter()
+                .map(|tier| Choice::new(tier.name.clone()))
+                .collect();
+            let from = (0..self.tiers.len())
+                .find(|i| cx.is_focused(&format!("{k}-tier-{i}")))
+                .unwrap_or(self.selected_tier.min(self.tiers.len() - 1));
+            let on_sel = self.on_select_tier;
+            let k_nav = k.clone();
+            head = head.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&choices, Some(from), mv) else {
+                    return false;
+                };
+                if let Some(ref cb) = on_sel {
+                    cb(s, a, to);
+                }
+                a.focus(format!("{k_nav}-tier-{to}"));
+                true
+            });
         }
 
         let mut table = col()
@@ -1092,16 +1160,30 @@ impl<S: 'static> PaymentMethodCard<S> {
             header = header.child(btn);
         }
 
-        let mut list = col().w_full().gap(8.0);
+        let card_ids: Vec<String> = self.cards.iter().map(|card| card.id.clone()).collect();
+        let card_choices: Vec<Choice> = self
+            .cards
+            .iter()
+            .map(|card| Choice::new(format!("{} {}", card.brand, card.last4)))
+            .collect();
+        let default_idx = card_ids.iter().position(|id| id == &self.default_id);
+
+        let mut list = col()
+            .key(format!("{k}-group"))
+            .role(Role::RadioGroup)
+            .label("Payment methods")
+            .w_full()
+            .gap(8.0);
         for card in self.cards {
             let is_default = card.id == self.default_id;
             let card_id = card.id.clone();
             let on_sel = self.on_select.clone();
             let mut item = row()
                 .key(format!("{k}-card-{}", card.id))
-                .role(Role::Button)
+                .role(Role::Radio)
                 .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("{} ending in {}", card.brand, card.last4))
+                .checked(is_default)
                 .w_full()
                 .align(Align::Center)
                 .gap(10.0)
@@ -1185,6 +1267,28 @@ impl<S: 'static> PaymentMethodCard<S> {
                 item = item.on_press_with(move |s, a| cb(s, a, card_id.clone()));
             }
             list = list.child(pressable(t, item, false));
+        }
+
+        if !card_ids.is_empty() {
+            let card_keys: Vec<String> =
+                card_ids.iter().map(|id| format!("{k}-card-{id}")).collect();
+            let from = (0..card_keys.len())
+                .find(|&i| cx.is_focused(&card_keys[i]))
+                .or(default_idx);
+            let on_sel = self.on_select;
+            list = list.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+                let Some(mv) = key_move(ev, Axis::Both, a.rtl()) else {
+                    return false;
+                };
+                let Some(to) = reach(&card_choices, from, mv) else {
+                    return false;
+                };
+                if let Some(ref cb) = on_sel {
+                    cb(s, a, card_ids[to].clone());
+                }
+                a.focus(card_keys[to].clone());
+                true
+            });
         }
 
         let mut root = col()

@@ -408,7 +408,8 @@ impl<S: 'static> Split<S> {
                         f64::from(max_ratio),
                         f64::from(step),
                     ),
-                );
+                )
+                .value_text(format!("{:.0}%", ratio * 100.0));
                 if let Some(cb) = on_change {
                     let drag_cb = Rc::clone(&cb);
                     let dbl_cb = Rc::clone(&cb);
