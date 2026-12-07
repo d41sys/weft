@@ -1432,10 +1432,12 @@ impl<S: 'static> TestResultsPanel<S> {
                         .min_w(0.0),
                 )
                 .child(
-                    text(format!("{} ms", tc.duration_ms))
-                        .family(Family::Mono)
-                        .font_size(11.0)
-                        .color(c.text_muted),
+                    row().w(56.0).shrink(0.0).justify(weft::Justify::End).child(
+                        text(format!("{} ms", tc.duration_ms))
+                            .family(Family::Mono)
+                            .font_size(11.0)
+                            .color(c.text_muted),
+                    ),
                 );
 
             if has_detail {
@@ -1444,6 +1446,8 @@ impl<S: 'static> TestResultsPanel<S> {
                     12.0,
                     c.text_muted,
                 ));
+            } else {
+                head = head.child(el().w(12.0).shrink(0.0));
             }
 
             if let Some(on_tog) = self.on_toggle.clone() {

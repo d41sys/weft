@@ -132,6 +132,8 @@ fn typing_at_ab_lists_the_names_with_the_letters_and_enter_takes_the_lit_one() {
         ),
         (3..9, "mention", "cabal")
     );
+    rt.advance(1.0);
+    rt.frame();
     assert!(
         !open(&mut rt),
         "the list closes: the mark is not a word being typed"
@@ -191,6 +193,7 @@ fn the_keys_walk_the_list_and_tab_takes() {
     rt.frame();
     assert!(open(&mut rt));
     assert!(key(&mut rt, "Escape"));
+    rt.advance(1.0);
     rt.frame();
     assert!(!open(&mut rt));
     assert_eq!(rt.state().composer.text(), "@z");
@@ -241,6 +244,8 @@ fn a_slash_at_the_start_of_a_line_offers_commands_that_go_in_as_words() {
     rt.frame();
     assert_eq!(rt.state().composer.text(), "/summarize ");
     assert!(rt.state().composer.marks().is_empty());
+    rt.advance(1.0);
+    rt.frame();
     assert!(!open(&mut rt));
     // The caret is after the words, so the next letters are typed after them.
     rt.type_text("this");

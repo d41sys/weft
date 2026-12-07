@@ -1646,7 +1646,7 @@ fn nav_item(cx: &Cx, page: Page, selected: bool) -> El<Kit> {
             pages::hover(t)
         })
         .pressed_fill(pressed_bg)
-        .pressed_scale(0.98)
+        .pressed_scale(weft_kit::foundations::PRESS_SCALE)
         .animate(Motion::ease(t.motion.fast))
         .cursor(Cursor::Pointer)
         .align(Align::Center)
@@ -1858,7 +1858,7 @@ fn compact_seg<const N: usize>(
             } else {
                 pages::hover(t)
             })
-            .pressed_scale(0.96)
+            .pressed_scale(weft_kit::foundations::PRESS_SCALE)
             .align(Align::Center)
             .justify(Justify::Center)
             .cursor(Cursor::Pointer)

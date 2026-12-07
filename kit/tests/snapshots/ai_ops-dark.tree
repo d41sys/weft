@@ -337,8 +337,9 @@ generic @0,0,1100,900
       generic @249,960,814,110
        button #ao-tests-row-tc-2 @249,960,814,33 lb="Inspect test shaders::backdrop_blur_contrast" tab
         image @260,970,13,13 deco
-        text @281,969,709,15 t="shaders::backdrop_blur_contrast"
-        text @998,970,34,13 t="29 ms"
+        text @281,969,687,15 t="shaders::backdrop_blur_contrast"
+        generic @976,970,56,13
+         text @998,970,34,13 t="29 ms"
         image @1040,970.5,12,12 deco
        generic #ao-tests-trace-tc-2:wrap @249,997,814,73
         generic #ao-tests-trace-tc-2:body @249,997,814,73

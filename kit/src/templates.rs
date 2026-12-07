@@ -382,7 +382,11 @@ impl<S: 'static> AuthCard<S> {
                 .center()
                 .radius(t.radii.small)
                 .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active { c.raised } else { hover(t) })
+                .hover_fill(if active {
+                    hover_surface(t, c.raised)
+                } else {
+                    hover(t)
+                })
                 .animate(quick(t))
                 .child(
                     text(lbl)
@@ -455,7 +459,7 @@ impl<S: 'static> AuthCard<S> {
             .child(
                 text("or continue with email")
                     .font_size(11.0)
-                    .color(c.text_faint),
+                    .color(c.text_muted),
             )
             .child(el().grow(1.0).h(1.0).fill(c.line));
 
@@ -695,7 +699,11 @@ impl<S: 'static> DashboardBlock<S> {
                 .center()
                 .radius(t.radii.small)
                 .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active { c.raised } else { hover(t) })
+                .hover_fill(if active {
+                    hover_surface(t, c.raised)
+                } else {
+                    hover(t)
+                })
                 .animate(quick(t))
                 .child(
                     text(*lbl)
@@ -1182,7 +1190,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                         })
                         .color(c.text_strong),
                 )
-                .child(text(*meta).font_size(11.0).color(c.text_faint));
+                .child(text(*meta).font_size(11.0).color(c.text_muted));
             if let Some(ref cb) = self.on_thread {
                 let f = Rc::clone(cb);
                 row_el = row_el.on_press_with(move |s, a| f(s, a, i));
@@ -1538,7 +1546,7 @@ impl<S: 'static> OnboardingBlock<S> {
                         text("Step 2 of 2")
                             .family(Family::Mono)
                             .font_size(11.0)
-                            .color(c.text_faint),
+                            .color(c.text_muted),
                     ),
             )
             .child(

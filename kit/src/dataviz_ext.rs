@@ -11,8 +11,8 @@ use weft::{
 use crate::chart::smooth_rounded_path;
 use crate::choice::Tone;
 use crate::look::{
-    Handler, gentle, held_surface, hover, hover_surface, pressable, quick, selected_fill,
-    slip_spring, tone_color, tone_ink, tone_tint,
+    Handler, gentle, held_surface, hover, hover_selected, hover_surface, pressable, quick,
+    selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 
 /// Sanitizes an `f64` so non-finite values (`NaN`, `inf`, `-inf`) safely become `0.0`.
@@ -895,7 +895,7 @@ impl<S: 'static> LineBarChart<S> {
                     } else {
                         Color::TRANSPARENT
                     })
-                    .hover_fill(hover(t))
+                    .hover_fill(if is_act { hover_selected(t) } else { hover(t) })
                     .animate(quick(t));
                 if let Some(ref on_h) = self.on_hover {
                     let f = Rc::clone(on_h);
@@ -1287,7 +1287,7 @@ impl<S: 'static> DivergingBars<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(hover(t))
+                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                 .animate(quick(t))
                 .child(
                     text(item.label)

@@ -342,13 +342,16 @@ generic @0,0,1100,900
       generic @249,960,814,33
        button #ao-tests-row-tc-1 @249,960,814,33 lb="Inspect test layout::flex_wrap_clamps_width" tab
         image @260,970,13,13 deco
-        text @281,969,729,15 t="layout::flex_wrap_clamps_width"
-        text @1018,970,34,13 t="11 ms"
+        text @281,969,687,15 t="layout::flex_wrap_clamps_width"
+        generic @976,970,56,13
+         text @998,970,34,13 t="11 ms"
+        generic @1040,976.5,12,0
       generic @249,999,814,110
        button #ao-tests-row-tc-2 @249,999,814,33 lb="Inspect test shaders::backdrop_blur_contrast" tab
         image @260,1009,13,13 deco
-        text @281,1008,709,15 t="shaders::backdrop_blur_contrast"
-        text @998,1009,34,13 t="29 ms"
+        text @281,1008,687,15 t="shaders::backdrop_blur_contrast"
+        generic @976,1009,56,13
+         text @998,1009,34,13 t="29 ms"
         image @1040,1009.5,12,12 deco
        generic #ao-tests-trace-tc-2:wrap @249,1036,814,73
         generic #ao-tests-trace-tc-2:body @249,1036,814,73
@@ -362,13 +365,17 @@ generic @0,0,1100,900
       generic @249,1115,814,33
        button #ao-tests-row-tc-3 @249,1115,814,33 lb="Inspect test motion::spring_settles_at_zero_hz" tab
         image @260,1125,13,13 deco
-        text @281,1124,729,15 t="motion::spring_settles_at_zero_hz"
-        text @1018,1125,34,13 t="14 ms"
+        text @281,1124,687,15 t="motion::spring_settles_at_zero_hz"
+        generic @976,1125,56,13
+         text @998,1125,34,13 t="14 ms"
+        generic @1040,1131.5,12,0
       generic @249,1154,814,33
        button #ao-tests-row-tc-4 @249,1154,814,33 lb="Inspect test gpu::dx12_swapchain_resize" tab
         image @260,1164,13,13 deco
-        text @281,1163,735.8,15 t="gpu::dx12_swapchain_resize"
-        text @1024.8,1164,27.2,13 t="0 ms"
+        text @281,1163,687,15 t="gpu::dx12_swapchain_resize"
+        generic @976,1164,56,13
+         text @1004.8,1164,27.2,13 t="0 ms"
+        generic @1040,1170.5,12,0
    generic @232,1228,848,233
     generic @232,1228,848,33
      heading @232,1228,848,18 t="InlineCitationCard"

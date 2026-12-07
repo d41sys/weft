@@ -361,7 +361,7 @@ impl LogoCloud {
                 text(self.caption)
                     .font_size(11.0)
                     .weight(t.text.weight.medium)
-                    .color(c.text_faint),
+                    .color(c.text_muted),
             )
             .child(strip)
     }
@@ -1196,7 +1196,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                     text(format!("{:02}", i + 1))
                         .family(Family::Mono)
                         .font_size(11.0)
-                        .color(if active { c.accent } else { c.text_faint }),
+                        .color(if active { c.accent } else { c.text_muted }),
                 )
                 .child(
                     text(sl.title.clone())
@@ -1294,7 +1294,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                     .child(
                         text("16:9 · Global design tokens synced")
                             .font_size(11.0)
-                            .color(c.text_faint)
+                            .color(c.text_muted)
                             .grow(1.0),
                     )
                     .child(nav_btn(
@@ -1453,7 +1453,7 @@ impl<S: 'static> FooterBlock<S> {
                     .child(
                         text(format!("© 2026 {} · MIT License", self.brand))
                             .font_size(11.0)
-                            .color(c.text_faint)
+                            .color(c.text_muted)
                             .grow(1.0),
                     )
                     .child(

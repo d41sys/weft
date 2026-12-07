@@ -9,8 +9,8 @@ use weft::{
 };
 
 use crate::look::{
-    Action, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    reveal_slip, selected_fill, slip_spring,
+    Action, disclosure_body, held, held_surface, hover, hover_selected, hover_surface, pressable,
+    quick, selected_fill, slip_spring,
 };
 
 /// State for an editor [`FindBar`] stored in application state `S`.
@@ -378,9 +378,7 @@ impl<S: 'static> FindBar<S> {
             );
         }
 
-        let mut rows = col().grow(1.0).gap(6.0).child(find_row);
-
-        if self.model.show_replace {
+        let rep_body = if self.model.show_replace {
             let rep_key = format!("{}:replace", self.key);
             let rep_focused = cx.is_focused(&rep_key);
             let mut rep_input = text_field(rep_key)
@@ -437,18 +435,33 @@ impl<S: 'static> FindBar<S> {
                 pressable(t, b, disabled).focus_ring(Color::TRANSPARENT)
             };
 
-            rows = rows.child(
-                row()
-                    .key(format!("{}:rep-row", self.key))
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .enter(reveal_slip(-4.0))
-                    .child(rep_box)
-                    .child(action_btn("rep-one", "Replace", self.on_replace))
-                    .child(action_btn("rep-all", "All", self.on_replace_all)),
-            );
-        }
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(6.0)
+                .pad_edges(weft::Edges {
+                    top: 6.0,
+                    right: 0.0,
+                    bottom: 0.0,
+                    left: 0.0,
+                })
+                .child(rep_box)
+                .child(action_btn("rep-one", "Replace", self.on_replace))
+                .child(action_btn("rep-all", "All", self.on_replace_all))
+        } else {
+            el()
+        };
+
+        let rows = col()
+            .grow(1.0)
+            .gap(0.0)
+            .child(find_row)
+            .child(disclosure_body(
+                format!("{}:rep-row", self.key),
+                self.model.show_replace,
+                t,
+                rep_body,
+            ));
 
         row()
             .key(self.key)

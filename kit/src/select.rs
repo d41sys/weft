@@ -2,10 +2,27 @@
 
 use std::rc::Rc;
 
-use weft::{Cx, El, Key, SelectOption, select};
+use weft::{
+    Align, Builtin, Color, Cross, Cursor, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col,
+    el, icon, overlay, row, text,
+};
+
+use crate::look::{
+    PRESS_SCALE, held, held_surface, hover, hover_selected, hover_surface, overlay_border,
+    popover_enter, popover_exit, quick, selected_fill,
+};
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 type ChooseHandler<S> = Rc<dyn Fn(&mut S, usize)>;
+
+const CHECK_SLOT: f32 = 16.0;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Entry {
+    Option { label: String, disabled: bool },
+    Heading(String),
+    Separator,
+}
 
 /// A select: a button that shows the chosen option and opens a list of options against it, which
 /// can be grouped under headings and lines. The keys, the typing of a letter, and the way it
@@ -16,7 +33,7 @@ type ChooseHandler<S> = Rc<dyn Fn(&mut S, usize)>;
 pub struct Select<S> {
     key: Key,
     placeholder: String,
-    entries: Vec<SelectOption>,
+    entries: Vec<Entry>,
     /// The entry of each option, by the option's place.
     options: Vec<usize>,
     selected: Option<usize>,
@@ -40,26 +57,29 @@ impl<S: 'static> Select<S> {
         }
     }
 
-    fn push(&mut self, option: SelectOption) {
+    fn push(&mut self, label: impl Into<String>, disabled: bool) {
         self.options.push(self.entries.len());
-        self.entries.push(option);
+        self.entries.push(Entry::Option {
+            label: label.into(),
+            disabled,
+        });
     }
 
     /// An option.
     pub fn option(mut self, label: impl Into<String>) -> Self {
-        self.push(SelectOption::new(label));
+        self.push(label, false);
         self
     }
 
     /// An option that is shown dimmed and cannot be chosen.
     pub fn disabled_option(mut self, label: impl Into<String>) -> Self {
-        self.push(SelectOption::new(label).disabled(true));
+        self.push(label, true);
         self
     }
 
     /// A line between what came before and what comes after.
     pub fn separator(mut self) -> Self {
-        self.entries.push(SelectOption::separator());
+        self.entries.push(Entry::Separator);
         self
     }
 
@@ -70,11 +90,11 @@ impl<S: 'static> Select<S> {
         options: impl IntoIterator<Item = O>,
     ) -> Self {
         if !self.entries.is_empty() {
-            self.entries.push(SelectOption::separator());
+            self.entries.push(Entry::Separator);
         }
-        self.entries.push(SelectOption::heading(heading));
+        self.entries.push(Entry::Heading(heading.into()));
         for o in options {
-            self.push(SelectOption::new(o));
+            self.push(o, false);
         }
         self
     }
@@ -106,27 +126,184 @@ impl<S: 'static> Select<S> {
 
     /// Builds the select element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let places = self.options.clone();
-        let selected = self.selected.and_then(|i| places.get(i).copied());
-        let on_open = self.on_open;
-        let on_choose = self.on_choose;
-        let at = places.clone();
-        select(
-            cx,
-            self.key,
-            &self.placeholder,
-            self.entries,
-            weft::SelectState::new(selected, self.open),
-            move |s: &mut S, open| {
-                if let Some(f) = &on_open {
-                    f(s, open);
+        let t = cx.theme();
+        let c = &t.colors;
+        let selected_entry = self.selected.and_then(|i| self.options.get(i).copied());
+        let shown = selected_entry.and_then(|idx| match self.entries.get(idx) {
+            Some(Entry::Option { label, .. }) => Some(label.as_str()),
+            _ => None,
+        });
+        let open = self.open;
+        let on_open: OpenHandler<S> = self.on_open.unwrap_or_else(|| Rc::new(|_, _| {}));
+        let on_choose: ChooseHandler<S> = self.on_choose.unwrap_or_else(|| Rc::new(|_, _| {}));
+        let toggle = Rc::clone(&on_open);
+        let arrows = Rc::clone(&on_open);
+
+        let mut trigger = row()
+            .key(self.key.clone())
+            .role(Role::ComboBox)
+            .label(shown.unwrap_or(&self.placeholder))
+            .expanded(open)
+            .focusable()
+            .focus_ring(c.focus_ring)
+            .cursor(Cursor::Pointer)
+            .h(36.0)
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .pad_xy(t.spacing.s3, 0.0)
+            .fill(c.raised)
+            .hover_fill(hover_surface(t, c.raised))
+            .hover_border(c.line_strong)
+            .pressed_fill(held_surface(t, c.raised))
+            .pressed_scale(PRESS_SCALE)
+            .border(1.0, c.line)
+            .radius(t.radii.medium)
+            .animate(quick(t))
+            .child(
+                text(shown.unwrap_or(&self.placeholder))
+                    .font_size(t.text.select)
+                    .color(if shown.is_some() {
+                        c.text_strong
+                    } else {
+                        c.text_muted
+                    })
+                    .grow(1.0),
+            )
+            .child(
+                icon(Builtin::ChevronDown)
+                    .size(14.0)
+                    .color(c.text_muted)
+                    .el(),
+            )
+            .on_press(move |s| toggle(s, !open))
+            .on_key(move |s, ev: &KeyEvent| {
+                if !open && matches!(ev.key.as_str(), "ArrowDown" | "ArrowUp") {
+                    arrows(s, true);
+                    return true;
                 }
-            },
-            move |s: &mut S, entry| {
-                if let (Some(f), Some(i)) = (&on_choose, at.iter().position(|&e| e == entry)) {
-                    f(s, i);
+                false
+            });
+
+        if open {
+            let list_key = format!("{}:list", self.key.as_str());
+            let dismiss = Rc::clone(&on_open);
+            let mut list = overlay()
+                .key(list_key.as_str())
+                .role(Role::ListBox)
+                .anchor(self.key.clone())
+                .placement(
+                    Placement::default()
+                        .side(Side::Bottom)
+                        .cross(Cross::Start)
+                        .gap(4.0),
+                )
+                .arrow_nav(Nav::Vertical)
+                .match_anchor_width()
+                .enter(popover_enter(t))
+                .exit(popover_exit(t))
+                .on_dismiss(move |s| dismiss(s, false));
+            if let Some(entry_idx) = selected_entry {
+                list = list.initial_focus(format!("{list_key}:{entry_idx}"));
+            }
+
+            let mut rows = Vec::new();
+            for (i, entry) in self.entries.iter().enumerate() {
+                match entry {
+                    Entry::Separator => {
+                        rows.push(
+                            col()
+                                .pad_xy(0.0, t.spacing.s1)
+                                .child(el().role(Role::Separator).h(1.0).fill(c.line)),
+                        );
+                    }
+                    Entry::Heading(label) => {
+                        rows.push(
+                            text(label.clone())
+                                .role(Role::Heading)
+                                .pad_xy(t.spacing.s3, t.spacing.s1)
+                                .font_size(t.text.xs.size)
+                                .weight(t.text.weight.semibold)
+                                .color(c.text_muted),
+                        );
+                    }
+                    Entry::Option { label, disabled } => {
+                        let okey = format!("{list_key}:{i}");
+                        let is_selected = selected_entry == Some(i);
+                        let is_focused = cx.is_focused(&okey);
+                        let ink = if *disabled {
+                            c.text_faint
+                        } else {
+                            c.text_strong
+                        };
+                        let mark = if is_selected {
+                            icon(Builtin::Check).size(CHECK_SLOT - 2.0).color(ink).el()
+                        } else {
+                            el()
+                        };
+                        let mut item = row()
+                            .key(okey.as_str())
+                            .role(Role::Option)
+                            .label(label.clone())
+                            .selected(is_selected)
+                            .disabled(*disabled)
+                            .focusable()
+                            .focus_ring(Color::TRANSPARENT)
+                            .align(Align::Center)
+                            .gap(t.spacing.s2)
+                            .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 2.0)
+                            .radius(t.radii.small)
+                            .fill(if is_focused {
+                                selected_fill(t)
+                            } else {
+                                Color::TRANSPARENT
+                            })
+                            .hover_fill(if is_focused {
+                                hover_selected(t)
+                            } else {
+                                hover(t)
+                            })
+                            .pressed_fill(held(t))
+                            .pressed_scale(PRESS_SCALE)
+                            .animate(quick(t))
+                            .child(mark.w(CHECK_SLOT).h(CHECK_SLOT).center())
+                            .child(
+                                text(label.clone())
+                                    .font_size(t.text.select)
+                                    .color(ink)
+                                    .grow(1.0),
+                            );
+                        if !*disabled {
+                            let opt_pos = self.options.iter().position(|&e| e == i);
+                            let choose = Rc::clone(&on_choose);
+                            let close = Rc::clone(&on_open);
+                            let hover_key = okey.clone();
+                            item = item
+                                .cursor(Cursor::Pointer)
+                                .on_hover_with(move |_, a, over| {
+                                    if over {
+                                        a.focus(hover_key.as_str());
+                                    }
+                                })
+                                .on_press(move |s| {
+                                    close(s, false);
+                                    if let Some(pos) = opt_pos {
+                                        choose(s, pos);
+                                    }
+                                });
+                        }
+                        rows.push(item);
+                    }
                 }
-            },
-        )
+            }
+            let panel = col()
+                .pad(t.spacing.s1)
+                .fill(c.raised)
+                .border(1.0, overlay_border(t))
+                .radius(t.radii.medium)
+                .min_w(160.0)
+                .children(rows);
+            trigger = trigger.child(list.child(panel));
+        }
+        trigger
     }
 }

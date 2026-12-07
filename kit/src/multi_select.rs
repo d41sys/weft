@@ -8,7 +8,8 @@ use weft::{
 };
 
 use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, pressable, quick, selected_fill,
+    Handler, held, hover, hover_selected, popover_enter, popover_exit, pressable, quick,
+    selected_fill,
 };
 use crate::search::fuzzy_match;
 use crate::tag_input::Chip;
@@ -311,6 +312,7 @@ impl<S: 'static> MultiSelect<S> {
                 ),
             );
         } else {
+            let any_icon = filtered.iter().any(|opt| opt.icon.is_some());
             for (idx, opt) in filtered.iter().enumerate() {
                 let checked = self.selected.iter().any(|v| v == &opt.value);
                 let is_hi = idx == active;
@@ -330,7 +332,7 @@ impl<S: 'static> MultiSelect<S> {
                     } else {
                         Color::TRANSPARENT
                     })
-                    .hover_fill(hover(t))
+                    .hover_fill(if is_hi { hover_selected(t) } else { hover(t) })
                     .pressed_fill(held(t))
                     .animate(quick(t))
                     .child(
@@ -352,6 +354,8 @@ impl<S: 'static> MultiSelect<S> {
                     );
                 if let Some(g) = opt.icon {
                     item = item.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
+                } else if any_icon {
+                    item = item.child(el().w(14.0).shrink(0.0));
                 }
                 item = item.child(
                     text(opt.label.clone())

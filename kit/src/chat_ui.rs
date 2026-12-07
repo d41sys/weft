@@ -14,8 +14,9 @@ use weft::{
 use crate::badge::{Avatar, Badge};
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, control_border, gentle, held, hover, hover_selected, hover_surface,
-    input_font_size, pressable, quick, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, PRESS_SCALE_CARD, control_border, gentle, held, held_surface, hover,
+    hover_selected, hover_surface, input_font_size, pressable, quick, selected_fill, slip_spring,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
 
@@ -1760,6 +1761,8 @@ impl<S: 'static> VoiceVisualizer<S> {
             card = card
                 .cursor(Cursor::Pointer)
                 .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
+                .pressed_scale(PRESS_SCALE_CARD)
                 .animate(quick(t))
                 .on_press_with(move |s, a| on_p(s, a));
             pressable(t, card, false)

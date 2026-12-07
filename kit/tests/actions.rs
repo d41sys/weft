@@ -514,6 +514,8 @@ fn tabs_wider_than_their_strip_show_a_menu_of_them_all_that_checks_the_open_one(
     rt.frame();
     assert_eq!(rt.state().tab, 7);
     assert!(!rt.state().model.is_menu_open());
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("tabs:menu").is_none());
 }
 

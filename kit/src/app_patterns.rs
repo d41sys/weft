@@ -11,8 +11,9 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, held, held_surface, hover, hover_selected, hover_surface, input_font_size,
-    pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, collapse_exit, held, held_surface, hover, hover_selected, hover_surface,
+    input_font_size, pressable, quick, reveal_slip, selected_fill, slip_spring, solid_danger_fill,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -267,7 +268,7 @@ impl<S: 'static> NotificationCenter<S> {
                             .shrink(0.0)
                             .text_align(TextAlign::End)
                             .font_size(11.0)
-                            .color(c.text_faint),
+                            .color(c.text_muted),
                     );
                 if let Some(ref cb) = self.on_mark_read {
                     let f = Rc::clone(cb);
@@ -852,7 +853,11 @@ impl<S: 'static> PricingTable<S> {
                 .center()
                 .radius(t.radii.small)
                 .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active { c.raised } else { hover(t) })
+                .hover_fill(if active {
+                    hover_surface(t, c.raised)
+                } else {
+                    hover(t)
+                })
                 .animate(quick(t))
                 .child(
                     text(lbl)
@@ -1237,7 +1242,7 @@ impl<S: 'static> NavigationRail<S> {
                         .pad_xy(3.5, 0.0)
                         .center()
                         .radius(7.0)
-                        .fill(c.danger)
+                        .fill(solid_danger_fill(t))
                         .child(
                             text(n.to_string())
                                 .font_size(11.0)
@@ -1369,7 +1374,12 @@ impl<S: 'static> SpeedDial<S> {
         let mut stack = col().key(self.key.clone()).align(Align::End).gap(8.0);
 
         if self.open {
-            let mut items = col().align(Align::End).gap(6.0).enter(reveal_slip(8.0));
+            let mut items = col()
+                .key(format!("{}:items", self.key))
+                .align(Align::End)
+                .gap(6.0)
+                .enter(reveal_slip(8.0))
+                .exit(collapse_exit(t));
             for act in self.actions {
                 let mut item_btn = row()
                     .key(format!("{}:a:{}", self.key, act.id))
@@ -1604,7 +1614,7 @@ impl Countdown {
                         .family(Family::Mono)
                         .font_size(t.text.md.size)
                         .weight(t.text.weight.bold)
-                        .color(c.text_faint),
+                        .color(c.text_muted),
                 );
             }
             strip = strip.child(

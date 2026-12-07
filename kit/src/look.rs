@@ -10,13 +10,13 @@ use weft::{
 use crate::choice::Tone;
 
 /// Canonical press-down scale for standard buttons, pills, tabs, and interactive rows.
-pub(crate) const PRESS_SCALE: f32 = 0.98;
+pub const PRESS_SCALE: f32 = 0.98;
 
 /// Canonical press-down scale for compact square icon buttons, switches, and checkboxes.
-pub(crate) const PRESS_SCALE_COMPACT: f32 = 0.95;
+pub const PRESS_SCALE_COMPACT: f32 = 0.95;
 
 /// Canonical press-down scale for large clickable cards and tiles.
-pub(crate) const PRESS_SCALE_CARD: f32 = 0.99;
+pub const PRESS_SCALE_CARD: f32 = 0.99;
 
 /// Canonical floating overlay border color (`line_strong` in dark, `line` in light).
 pub(crate) fn overlay_border(t: &Theme) -> Color {
@@ -288,12 +288,22 @@ pub(crate) fn tone_color(t: &Theme, tone: Tone) -> Color {
 
 /// The text of a tone on its own tint: the tone moved towards the strong text colour until
 /// it reads on either scheme.
-pub(crate) fn tone_ink(t: &Theme, tone: Tone) -> Color {
+pub fn tone_ink(t: &Theme, tone: Tone) -> Color {
     let base = tone_color(t, tone);
     if tone == Tone::Neutral {
         return t.colors.text_body;
     }
     base.mix(t.colors.text_strong, 0.55)
+}
+
+/// High-contrast solid danger fill preserving `>= 4.5:1` WCAG 2.1 AA contrast with
+/// [`Color::WHITE`] ink across all light and dark themes.
+pub(crate) fn solid_danger_fill(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.danger.mix(Color::BLACK, 0.25)
+    } else {
+        t.colors.danger
+    }
 }
 
 /// The faint wash of a tone behind its text.

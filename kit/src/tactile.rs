@@ -256,7 +256,11 @@ impl<S: 'static> WheelPicker<S> {
                 .center()
                 .radius(t.radii.small)
                 .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active { c.raised } else { hover(t) })
+                .hover_fill(if active {
+                    hover_surface(t, c.raised)
+                } else {
+                    hover(t)
+                })
                 .border(
                     1.0,
                     if active {
@@ -274,7 +278,7 @@ impl<S: 'static> WheelPicker<S> {
                         } else {
                             t.text.weight.regular
                         })
-                        .color(if active { c.text_strong } else { c.text_faint }),
+                        .color(if active { c.text_strong } else { c.text_muted }),
                 );
             if !active && let Some(ref cb) = self.on_select {
                 let f = Rc::clone(cb);

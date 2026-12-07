@@ -11,8 +11,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, gentle, held, hover, hover_selected, pressable, quick, selected_fill, tone_color,
-    tone_ink, tone_tint,
+    Handler, gentle, held, hover, hover_selected, hover_surface, pressable, quick, selected_fill,
+    tone_color, tone_ink, tone_tint,
 };
 
 /// One day / bucket inside a [`Tracker`] uptime strip.
@@ -152,7 +152,11 @@ impl<S: 'static> Tracker<S> {
                             .h(bh)
                             .radius(2.5)
                             .fill(fill_col)
-                            .hover_fill(base_col)
+                            .hover_fill(if is_sel {
+                                hover_surface(t, base_col)
+                            } else {
+                                base_col
+                            })
                             .border(
                                 if is_sel { 1.5 } else { 0.0 },
                                 if is_sel {

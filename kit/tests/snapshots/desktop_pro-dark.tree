@@ -176,8 +176,8 @@ generic @0,0,1100,900
          text @294,219,251.78,13 t="14 members"
         generic @555.78,206,22,22
          image @560.28,210.5,13,13 deco
-       generic @249,245,335.78,168
-        generic @249,245,335.78,168
+       generic #dp-ws:drawer:wrap @249,245,335.78,168
+        generic #dp-ws:drawer:body @249,245,335.78,168
          generic @250,246,333.78,166
           option #dp-ws:ws:weft @254,250,325.78,39 lb="Weft Studio" tab
            generic @260,257.5,24,24

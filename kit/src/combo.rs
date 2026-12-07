@@ -8,7 +8,7 @@ use weft::{
     row, text, text_field,
 };
 
-use crate::look::{Handler, held, hover, popover_enter, quick, selected_fill};
+use crate::look::{Handler, held, hover, popover_enter, popover_exit, quick, selected_fill};
 
 /// What a combobox tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -356,6 +356,7 @@ impl<S: 'static> Combobox<S> {
                 )
                 .match_anchor_width()
                 .enter(popover_enter(t))
+                .exit(popover_exit(t))
                 .no_focus();
             if let Some(h) = h {
                 list = list.on_dismiss_with(move |s, a| h(s, a, ComboEvent::Open(false)));

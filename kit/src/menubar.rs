@@ -3,7 +3,7 @@
 
 use weft::{Align, Color, Cx, El, Key, KeyEvent, MenuItem, Popup, Role, menu, row, text};
 
-use crate::look::{held, hover, pressable, quick, selected_fill};
+use crate::look::{held, hover, popover_enter, popover_exit, pressable, quick, selected_fill};
 
 /// Open-menu index state for a [`Menubar`] stored in application state `S`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -192,7 +192,11 @@ impl<S: 'static> Menubar<S> {
                     Some(get) => Box::new(move |s| get(s).close()),
                     None => Box::new(|_| {}),
                 };
-                trig = trig.child(menu(cx, list_key, trig_key, entry.items, close_fn));
+                trig = trig.child(
+                    menu(cx, list_key, trig_key, entry.items, close_fn)
+                        .enter(popover_enter(t))
+                        .exit(popover_exit(t)),
+                );
             }
             bar = bar.child(trig);
         }

@@ -5,7 +5,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
-use crate::look::{Action, held_surface, hover_surface, pressable, quick, slip_spring};
+use crate::look::{
+    Action, held_surface, hover_surface, pressable, quick, slip_spring, solid_danger_fill,
+};
 
 /// One icon tile or separator inside a [`Dock`].
 pub struct DockItem<S> {
@@ -163,7 +165,7 @@ impl<S: 'static> Dock<S> {
                                 .pad_xy(4.0, 0.0)
                                 .center()
                                 .radius(8.0)
-                                .fill(c.danger)
+                                .fill(solid_danger_fill(t))
                                 .child(
                                     text(badge)
                                         .font_size(11.0)

@@ -11,7 +11,8 @@ use weft::{
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{
-    Handler, held, held_surface, hover, hover_surface, quick, reveal_slip, slip_spring,
+    Handler, held, held_surface, hover, hover_surface, popover_enter, popover_exit, quick,
+    reveal_slip, slip_spring,
 };
 
 /// Visual style of a [`Tabs`] strip.
@@ -609,7 +610,11 @@ impl<S: 'static> Tabs<S> {
                         item
                     })
                     .collect();
-                button = button.child(menu(cx, list, more, items, move |s| get(s).open = false));
+                button = button.child(
+                    menu(cx, list, more, items, move |s| get(s).open = false)
+                        .enter(popover_enter(t))
+                        .exit(popover_exit(t)),
+                );
             }
             bar = bar.child(
                 col()

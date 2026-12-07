@@ -11,7 +11,7 @@ use weft::{
     Theme, col, icon, list, overlay, rich, row, span, text,
 };
 
-use crate::look::{Handler, hover};
+use crate::look::{Handler, hover, overlay_border, popover_enter, popover_exit};
 
 /// How tall a row of the list is, in px.
 const ROW_H: f32 = 32.0;
@@ -535,14 +535,7 @@ impl<S: 'static> Suggest<S> {
             .h(rows_h + 2.0 * t.spacing.s1)
             .pad(t.spacing.s1)
             .fill(t.colors.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    t.colors.line_strong
-                } else {
-                    t.colors.line
-                },
-            )
+            .border(1.0, overlay_border(&t))
             .radius(t.radii.medium)
             .scroll_y()
             .child(body);
@@ -557,6 +550,8 @@ impl<S: 'static> Suggest<S> {
                     .cross(Cross::Start)
                     .gap(4.0),
             )
+            .enter(popover_enter(&t))
+            .exit(popover_exit(&t))
             .no_focus();
         if let Some(h) = emit {
             pop = pop.on_dismiss_with(move |s, a| h(s, a, SuggestEvent::Dismiss { start }));

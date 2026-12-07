@@ -7,8 +7,10 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text};
 
+use crate::choice::Tone;
 use crate::look::{
     Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, slip_spring,
+    tone_ink,
 };
 
 /// Typed JSON-like value tree rendered by [`JsonViewer`].
@@ -211,7 +213,7 @@ fn render_node<S: 'static>(
                 text(if *b { "true" } else { "false" })
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
-                    .color(c.warning),
+                    .color(tone_ink(t, Tone::Warning)),
             );
         }
         JsonValue::Number(n) => {
@@ -232,7 +234,7 @@ fn render_node<S: 'static>(
                 text(format!("\"{s}\""))
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
-                    .color(c.success),
+                    .color(tone_ink(t, Tone::Success)),
             );
         }
         JsonValue::Object(entries) => {

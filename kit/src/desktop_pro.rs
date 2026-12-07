@@ -11,8 +11,9 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, collapse_exit, expand_spring, held, held_surface, hover, hover_selected,
-    hover_surface, pressable, quick, reveal_slip, selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, disclosure_body, disclosure_chevron, held, held_surface, hover,
+    hover_selected, hover_surface, pressable, quick, selected_fill, tone_color, tone_ink,
+    tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -190,14 +191,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                     .size(22.0, 22.0)
                     .shrink(0.0)
                     .center()
-                    .rotate(if self.open { 180.0 } else { 0.0 })
-                    .animate(quick(t))
-                    .child(
-                        icon(Builtin::ChevronDown)
-                            .size(13.0)
-                            .color(c.text_muted)
-                            .into(),
-                    ),
+                    .child(disclosure_chevron(self.open, 13.0, c.text_muted)),
             );
         if let Some(cb) = self.on_toggle {
             trigger = trigger.on_press_with(move |s, a| cb(s, a));
@@ -254,7 +248,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                         .child(if is_cur {
                             icon(Builtin::Check).size(13.0).color(c.accent).into()
                         } else {
-                            text(ws.plan.clone()).font_size(11.0).color(c.text_faint)
+                            text(ws.plan.clone()).font_size(11.0).color(c.text_muted)
                         }),
                 );
             if let Some(ref cb) = self.on_select {
@@ -294,30 +288,20 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                 .child(pressable(t, add_btn, false).focus_ring(Color::TRANSPARENT));
         }
 
-        let mut root = col()
+        let drawer_key = format!("{}:drawer", self.key);
+        let drawer = col()
+            .w_full()
+            .fill(c.raised)
+            .border(1.0, c.line)
+            .radius(t.radii.medium)
+            .child(list);
+
+        col()
             .key(self.key)
             .w_full()
             .gap(if self.open { 6.0 } else { 0.0 })
-            .child(pressable(t, trigger, false).focus_ring(c.focus_ring));
-
-        let drawer = col()
-            .w_full()
-            .clip()
-            .enter(reveal_slip(-6.0))
-            .exit(collapse_exit(t))
-            .animate(expand_spring())
-            .child(
-                col()
-                    .w_full()
-                    .fill(c.raised)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
-                    .child(list),
-            );
-        if self.open {
-            root = root.child(drawer);
-        }
-        root
+            .child(pressable(t, trigger, false).focus_ring(c.focus_ring))
+            .child(disclosure_body(drawer_key, self.open, t, drawer))
     }
 }
 
@@ -619,7 +603,7 @@ impl<S: 'static> ApiKeyManager<S> {
                             .shrink(0.0)
                             .text_align(TextAlign::End)
                             .font_size(11.0)
-                            .color(c.text_faint),
+                            .color(c.text_muted),
                     )
                     .child(
                         row()
@@ -990,7 +974,7 @@ impl<S: 'static> ModelSelector<S> {
                                         .weight(t.text.weight.semibold)
                                         .color(c.text_strong),
                                 )
-                                .child(text(m.provider).font_size(11.0).color(c.text_faint)),
+                                .child(text(m.provider).font_size(11.0).color(c.text_muted)),
                         )
                         .child(tags_row),
                 )
@@ -1188,7 +1172,7 @@ impl ChangelogFeed {
                                     .color(c.text_strong)
                                     .grow(1.0),
                             )
-                            .child(text(entry.date).font_size(11.0).color(c.text_faint)),
+                            .child(text(entry.date).font_size(11.0).color(c.text_muted)),
                     )
                     .child(items),
             );

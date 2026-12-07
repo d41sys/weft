@@ -268,17 +268,17 @@ impl<S: 'static> ShortcutRecorder<S> {
             let clear = row()
                 .key(format!("{}:clear", self.key))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                 .label("Clear shortcut")
-                .size(24.0, 24.0)
+                .size(28.0, 28.0)
                 .shrink(0.0)
-                .margin_xy(5.0, 0.0)
+                .margin_xy(3.0, 0.0)
                 .radius(t.radii.small)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .center()
-                .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
+                .child(icon(Builtin::Close).size(14.0).color(c.text_muted).el())
                 .on_press_with(move |s, a| {
                     get(s).clear();
                     if let Some(cb) = &clear_cb {

@@ -7,7 +7,7 @@ use weft::{
 };
 
 use crate::button::{ButtonSize, ButtonVariant, skin};
-use crate::look::{Action, pressable, quick};
+use crate::look::{Action, popover_enter, popover_exit, pressable, quick};
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 
@@ -211,17 +211,21 @@ impl<S: 'static> SplitButton<S> {
         if self.open && !self.disabled && !self.items.is_empty() {
             let on_open = self.on_open;
             let anchor_key = format!("{key_str}:group");
-            wrap = wrap.child(menu(
-                cx,
-                format!("{key_str}:menu"),
-                anchor_key,
-                self.items,
-                move |s: &mut S| {
-                    if let Some(cb) = &on_open {
-                        cb(s, false);
-                    }
-                },
-            ));
+            wrap = wrap.child(
+                menu(
+                    cx,
+                    format!("{key_str}:menu"),
+                    anchor_key,
+                    self.items,
+                    move |s: &mut S| {
+                        if let Some(cb) = &on_open {
+                            cb(s, false);
+                        }
+                    },
+                )
+                .enter(popover_enter(t))
+                .exit(popover_exit(t)),
+            );
         }
         wrap
     }

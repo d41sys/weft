@@ -1746,7 +1746,11 @@ impl<S: 'static> SectionPreview<S> {
                     .align(Align::Center)
                     .radius(t.radii.small)
                     .fill(if active { c.raised } else { Color::TRANSPARENT })
-                    .hover_fill(if active { c.raised } else { hover(t) })
+                    .hover_fill(if active {
+                        hover_surface(t, c.raised)
+                    } else {
+                        hover(t)
+                    })
                     .border(
                         1.0,
                         if active {

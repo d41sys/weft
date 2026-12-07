@@ -410,7 +410,10 @@ pub use zoom_pan::{ZoomPan, ZoomPanModel};
 pub mod foundations {
     pub use crate::choice::{Choice, Tone};
     pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
-    pub use crate::look::{hover_veil, popover_enter, popover_exit};
+    pub use crate::look::{
+        PRESS_SCALE, PRESS_SCALE_CARD, PRESS_SCALE_COMPACT, hover_veil, popover_enter,
+        popover_exit, tone_ink,
+    };
     pub use crate::selection::Selection;
 }
 

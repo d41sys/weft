@@ -176,6 +176,7 @@ generic @0,0,1100,900
          text @294,219,251.78,13 t="14 members"
         generic @555.78,206,22,22
          image @560.28,210.5,13,13 deco
+       generic #dp-ws:drawer:wrap @249,239,335.78,0
     generic @617.78,102,462.22,233
      generic @617.78,102,462.22,233
       generic @634.78,119,428.22,33

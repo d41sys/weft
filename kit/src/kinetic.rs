@@ -963,7 +963,7 @@ impl GuardrailFunnel {
                         text(format!("0{}", i + 1))
                             .family(Family::Mono)
                             .font_size(11.0)
-                            .color(c.text_faint),
+                            .color(c.text_muted),
                     )
                     .child(
                         icon(Builtin::Shield)
@@ -985,7 +985,7 @@ impl GuardrailFunnel {
                             .text_align(TextAlign::End)
                             .family(Family::Mono)
                             .font_size(11.0)
-                            .color(c.success),
+                            .color(tone_ink(t, Tone::Success)),
                     )
                     .child(
                         row()
