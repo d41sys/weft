@@ -160,6 +160,7 @@ impl<S: 'static> Pagination<S> {
                         row()
                             .size(32.0, 34.0)
                             .center()
+                            .a11y_hidden(true)
                             .child(text("…").font_size(t.text.sm.size).color(c.text_muted)),
                     );
                 }

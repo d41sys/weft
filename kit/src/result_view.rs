@@ -124,7 +124,7 @@ impl<S: 'static> ResultView<S> {
             );
 
         if let Some(sub) = self.subtitle {
-            body = body.child(
+            body = body.describe(sub.clone()).child(
                 text(sub)
                     .font_size(t.text.sm.size)
                     .color(c.text_muted)

@@ -144,6 +144,7 @@ impl<S: 'static> Select<S> {
             .role(Role::ComboBox)
             .label(shown.unwrap_or(&self.placeholder))
             .expanded(open)
+            .has_popup(weft::Popup::ListBox)
             .focusable()
             .focus_ring(c.focus_ring)
             .cursor(Cursor::Pointer)
@@ -302,7 +303,7 @@ impl<S: 'static> Select<S> {
                 .radius(t.radii.medium)
                 .min_w(160.0)
                 .children(rows);
-            trigger = trigger.child(list.child(panel));
+            trigger = trigger.controls(list_key).child(list.child(panel));
         }
         trigger
     }

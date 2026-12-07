@@ -4,7 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, el, icon, overlay, row, text,
+    Align, Builtin, Cross, Cx, El, Key, Nav, Placement, Role, Side, col, el, icon, overlay, row,
+    text,
 };
 
 use crate::containers::{Keybind, KeybindVariant};
@@ -137,9 +138,16 @@ impl<S: 'static> PopupList<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let initial_focus = self
+            .active
+            .and_then(|idx| self.items.get(idx))
+            .filter(|item| !item.disabled)
+            .or_else(|| self.items.iter().find(|item| !item.disabled))
+            .map(|item| format!("{}:{}", self.key, item.id));
         let mut body = col()
-            .role(Role::List)
+            .role(Role::ListBox)
             .label(self.label)
+            .arrow_nav(Nav::Vertical)
             .min_w(220.0)
             .max_h(self.max_height)
             .scroll_y()
@@ -175,7 +183,7 @@ impl<S: 'static> PopupList<S> {
 
                 let mut opt = row()
                     .key(format!("{}:{}", self.key, item.id))
-                    .role(Role::ListItem)
+                    .role(Role::Option)
                     .label(item.label)
                     .selected(is_active)
                     .w_full()
@@ -229,6 +237,9 @@ impl<S: 'static> PopupList<S> {
                 )
                 .child(body),
         );
+        if let Some(focus_key) = initial_focus {
+            ov = ov.initial_focus(focus_key);
+        }
         if let Some(d) = self.on_dismiss {
             ov = ov.on_dismiss(move |s| d(s));
         }

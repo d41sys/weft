@@ -128,7 +128,7 @@ impl<S: 'static> SortableList<S> {
             }
 
             let mut line = row()
-                .key(row_key)
+                .key(row_key.clone())
                 .role(Role::ListItem)
                 .label(item.title)
                 .w_full()
@@ -147,7 +147,6 @@ impl<S: 'static> SortableList<S> {
             if let Some(cb) = &self.on_move {
                 let up_cb = Rc::clone(cb);
                 let dn_cb = Rc::clone(cb);
-                let key_cb = Rc::clone(cb);
                 let can_up = idx > 0;
                 let can_dn = idx + 1 < count;
 
@@ -200,57 +199,53 @@ impl<S: 'static> SortableList<S> {
                     });
                 }
 
-                line = line
-                    .child(
-                        row()
-                            .gap(2.0)
-                            .child(pressable(t, up_btn, !can_up))
-                            .child(pressable(t, dn_btn, !can_dn)),
-                    )
-                    .on_key_with(move |s, a, ev: &KeyEvent| {
-                        if ev.mods.alt {
-                            match ev.key.as_str() {
-                                "ArrowUp" if idx > 0 => {
-                                    key_cb(
-                                        s,
-                                        SortableMove {
-                                            from: idx,
-                                            to: idx - 1,
-                                        },
-                                    );
-                                    return true;
-                                }
-                                "ArrowDown" if idx + 1 < count => {
-                                    key_cb(
-                                        s,
-                                        SortableMove {
-                                            from: idx,
-                                            to: idx + 1,
-                                        },
-                                    );
-                                    return true;
-                                }
-                                _ => {}
-                            }
-                        }
-                        match ev.key.as_str() {
-                            "ArrowDown" => {
-                                a.focus(nav_keys[(idx + 1) % count].clone());
-                                true
-                            }
-                            "ArrowUp" => {
-                                a.focus(nav_keys[(idx + count - 1) % count].clone());
-                                true
-                            }
-                            _ => false,
-                        }
-                    });
+                line = line.child(
+                    row()
+                        .gap(2.0)
+                        .child(pressable(t, up_btn, !can_up))
+                        .child(pressable(t, dn_btn, !can_dn)),
+                );
             }
 
             let mut row_el = pressable(t, line, false);
             if let Some(ref r) = reorder {
-                row_el = r.item(cx, idx, format!("{}:{}:drag", self.key, item.key), row_el);
+                row_el = r.item(cx, idx, row_key.clone(), row_el);
             }
+            let key_cb = self.on_move.as_ref().map(Rc::clone);
+            let scroll_key = row_key;
+            row_el = row_el.on_key_with(move |s, a, ev: &KeyEvent| {
+                let m = ev.mods;
+                if m.alt
+                    && !(m.ctrl || m.cmd || m.shift)
+                    && let Some(ref cb) = key_cb
+                {
+                    let last = count.saturating_sub(1);
+                    let to = match ev.key.as_str() {
+                        "ArrowUp" => idx.saturating_sub(1),
+                        "ArrowDown" => (idx + 1).min(last),
+                        "Home" => 0,
+                        "End" => last,
+                        _ => return false,
+                    };
+                    if to != idx {
+                        cb(s, SortableMove { from: idx, to });
+                        a.scroll_into_view(scroll_key.clone());
+                    }
+                    return true;
+                }
+                if !(m.ctrl || m.alt || m.cmd || m.shift) && count > 0 {
+                    let target = match ev.key.as_str() {
+                        "ArrowDown" => nav_keys[(idx + 1) % count].clone(),
+                        "ArrowUp" => nav_keys[(idx + count - 1) % count].clone(),
+                        "Home" => nav_keys[0].clone(),
+                        "End" => nav_keys[count - 1].clone(),
+                        _ => return false,
+                    };
+                    a.focus(target);
+                    return true;
+                }
+                false
+            });
             list = list.child(row_el);
         }
         list

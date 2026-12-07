@@ -227,7 +227,9 @@ impl<S: 'static> RadioCards<S> {
             }
 
             if let Some(desc) = card.description {
-                item = item.child(text(desc).font_size(t.text.sm.size).color(c.text_muted));
+                item = item
+                    .describe(desc.clone())
+                    .child(text(desc).font_size(t.text.sm.size).color(c.text_muted));
             }
 
             if !off {

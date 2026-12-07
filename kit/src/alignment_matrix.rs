@@ -207,11 +207,17 @@ impl<S: 'static> AlignmentMatrix<S> {
                     let k_root = key_str.clone();
                     cell = cell.on_press_with(move |s, a| cb_p(s, a, pos)).on_key_with(
                         move |s, a, ev: &KeyEvent| {
+                            let m = ev.mods;
+                            if m.ctrl || m.alt || m.cmd || m.shift {
+                                return false;
+                            }
                             let next = match ev.key.as_str() {
                                 "ArrowLeft" => pos.step(-1, 0),
                                 "ArrowRight" => pos.step(1, 0),
                                 "ArrowUp" => pos.step(0, -1),
                                 "ArrowDown" => pos.step(0, 1),
+                                "Home" => AlignPos::TopLeft,
+                                "End" => AlignPos::BottomRight,
                                 _ => return false,
                             };
                             cb_k(s, a, next);

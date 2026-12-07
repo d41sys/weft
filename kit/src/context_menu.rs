@@ -1,6 +1,6 @@
 //! Right-click / `Shift+F10` [`ContextMenu`] wrapper around [`weft::context_menu`].
 
-use weft::{Cx, El, Key, MenuItem, Point, el};
+use weft::{Cx, El, Key, MenuItem, Point};
 
 use crate::look::{popover_enter, popover_exit};
 
@@ -80,9 +80,11 @@ impl<S: 'static> ContextMenu<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let mut target = self.target;
         if let Some(get) = self.get {
-            target = target.on_context_menu(move |s, ev| {
-                get(s).open_at(ev.at);
-            });
+            target = target
+                .has_popup(weft::Popup::Menu)
+                .on_context_menu(move |s, ev| {
+                    get(s).open_at(ev.at);
+                });
         }
 
         let Some(at) = self.at else {
@@ -90,7 +92,7 @@ impl<S: 'static> ContextMenu<S> {
         };
 
         let t = cx.theme();
-        let menu_key = format!("{}:menu", self.key);
+        let menu_key = format!("{}:menu", self.key.as_str());
         let menu_el = if let Some(get) = self.get {
             weft::context_menu(cx, menu_key, at, self.items, move |s| get(s).close())
         } else {
@@ -99,7 +101,7 @@ impl<S: 'static> ContextMenu<S> {
         .enter(popover_enter(t))
         .exit(popover_exit(t));
 
-        el().key(self.key).w_full().child(target).child(menu_el)
+        target.child(menu_el)
     }
 }
 

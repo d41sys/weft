@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Live, Role, col, row, text};
+use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Live, Role, col, row, text};
 
 use crate::choice::Tone;
 use crate::look::{Action, icon_button, text_button, tone_color, tone_ink};
@@ -326,6 +326,13 @@ impl<S: 'static> ToastStack<S> {
             } else {
                 tone_col
             };
+            let (a11y_label, a11y_desc) = match &toast.title {
+                Some(title) if !title.is_empty() => (
+                    title.clone(),
+                    (!toast.message.is_empty()).then(|| toast.message.clone()),
+                ),
+                _ => (toast.message.clone(), None),
+            };
             let mut words = col().grow(1.0).gap(2.0);
             if let Some(title) = toast.title {
                 words = words.child(
@@ -346,6 +353,7 @@ impl<S: 'static> ToastStack<S> {
                     Tone::Warning | Tone::Danger => Role::Alert,
                     _ => Role::Status,
                 })
+                .label(a11y_label)
                 .w(360.0)
                 .align(Align::Center)
                 .gap(t.spacing.s3)
@@ -363,8 +371,19 @@ impl<S: 'static> ToastStack<S> {
                         .scale(0.96)
                         .offset(0.0, slide * 0.5),
                 )
+                .on_key_with(move |s, _, ev: &KeyEvent| {
+                    let m = ev.mods;
+                    if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
+                        get(s).dismiss(id);
+                        return true;
+                    }
+                    false
+                })
                 .child(tone_mark(toast.tone, ink, c.on_accent))
                 .child(words);
+            if let Some(desc) = a11y_desc {
+                item = item.describe(desc);
+            }
             if let Some(label) = toast.action {
                 let act = self.on_action.clone();
                 let run: Action<S> = Rc::new(move |s, a| {
