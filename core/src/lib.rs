@@ -215,8 +215,8 @@ pub use weft_platform::OffscreenRenderer;
 pub use weft_platform::metal;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
-    Lifetime, Pacing, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel, WindowOptions,
-    WindowPlace,
+    Lifetime, Pacing, PreeditClause, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel,
+    WindowOptions, WindowPlace,
 };
 pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use, process_memory};
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
@@ -346,6 +346,16 @@ impl Scene for RuntimeCore {
         replace: Option<std::ops::Range<usize>>,
     ) {
         RuntimeCore::ime_marked(self, text, selected, replace);
+    }
+
+    fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+        clauses: &[weft_platform::PreeditClause],
+    ) {
+        RuntimeCore::ime_marked_with_clauses(self, text, selected, replace, clauses);
     }
 
     fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) {
@@ -655,6 +665,16 @@ impl<S: 'static> Scene for Runtime<S> {
         replace: Option<std::ops::Range<usize>>,
     ) {
         self.core.ime_marked(text, selected, replace);
+    }
+    fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: std::ops::Range<usize>,
+        replace: Option<std::ops::Range<usize>>,
+        clauses: &[weft_platform::PreeditClause],
+    ) {
+        self.core
+            .ime_marked_with_clauses(text, selected, replace, clauses);
     }
     fn ime_insert(&mut self, text: &str, replace: Option<std::ops::Range<usize>>) {
         self.core.ime_insert(text, replace);

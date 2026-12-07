@@ -172,13 +172,33 @@ impl RuntimeCore {
         selected: Range<usize>,
         replace: Option<Range<usize>>,
     ) -> bool {
+        self.ime_marked_with_clauses(text, selected, replace, &[])
+    }
+
+    /// Like [`RuntimeCore::ime_marked`], attaching explicit composition clauses (UTF-8 byte ranges
+    /// inside `text`) parsed from the platform attributed string (for example macOS multi-clause
+    /// Japanese/Chinese conversion). When `clauses` is empty, behaves identically to `ime_marked`.
+    pub fn ime_marked_with_clauses(
+        &mut self,
+        text: &str,
+        selected: Range<usize>,
+        replace: Option<Range<usize>>,
+        clauses: &[weft_platform::PreeditClause],
+    ) -> bool {
         self.note(Why::Input);
         let Some(fi) = self.ime_field() else {
             return false;
         };
         let cursor = range_from_utf16(text, selected);
         let region = replace.map(|r| self.ime_region(fi, r));
-        self.mark(fi, text, Some(cursor), region);
+        let edit_clauses: Vec<weft_edit::PreeditClause> = clauses
+            .iter()
+            .map(|c| weft_edit::PreeditClause {
+                range: c.range.clone(),
+                selected: c.selected,
+            })
+            .collect();
+        self.mark(fi, text, Some(cursor), region, &edit_clauses);
         self.settle_focus();
         true
     }
@@ -193,7 +213,7 @@ impl RuntimeCore {
         let Some(fi) = self.ime_field() else {
             return false;
         };
-        self.mark(fi, text, cursor, None);
+        self.mark(fi, text, cursor, None, &[]);
         self.settle_focus();
         true
     }
@@ -206,13 +226,15 @@ impl RuntimeCore {
         text: &str,
         cursor: Option<Range<usize>>,
         region: Option<Range<usize>>,
+        clauses: &[weft_edit::PreeditClause],
     ) {
         let st = self.nodes[fi].field.as_deref_mut().expect("a field");
         let was = st.buf.is_composing();
         let over = region
             .or_else(|| st.buf.preedit_over())
             .unwrap_or_else(|| st.buf.selection());
-        st.buf.set_preedit_over(over, text, cursor);
+        st.buf
+            .set_preedit_over_with_clauses(over, text, cursor, clauses);
         if was || st.buf.is_composing() {
             st.wake();
             self.settle_stale = true;

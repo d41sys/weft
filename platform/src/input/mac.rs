@@ -40,14 +40,21 @@ use objc2::declare::ClassBuilder;
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject, Bool, Sel};
 use objc2::{class, msg_send, sel};
-use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString};
+use objc2_foundation::{NSArray, NSPoint, NSRange, NSRect, NSSize, NSString};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
-use crate::scene::{EditCommand, KeyEvent, Mods, Scene};
+use crate::scene::{EditCommand, KeyEvent, Mods, PreeditClause, Scene};
 
 /// What the protocol uses for "no place".
 const NOT_FOUND: usize = isize::MAX as usize;
+
+/// AppKit attribute key for the clause index (`NSMarkedClauseSegmentAttributeName`).
+const MARKED_CLAUSE_SEGMENT: &str = "NSMarkedClauseSegment";
+/// AppKit attribute key for the underline style (`NSUnderlineStyleAttributeName`).
+const UNDERLINE_STYLE: &str = "NSUnderline";
+/// `NSUnderlineStyleThick` (`0x02`) in AppKit's `NSUnderlineStyle` bitmask.
+const NS_UNDERLINE_STYLE_THICK: isize = 2;
 
 /// The name winit gives its view, and the name of the subclass that takes its place.
 const WINIT_VIEW: &std::ffi::CStr = c"WinitView";
@@ -172,6 +179,11 @@ fn subclass(superclass: &AnyClass) -> Option<&'static AnyClass> {
                 sel!(setMarkedText:selectedRange:replacementRange:),
                 set_marked_text
                     as extern "C" fn(*mut AnyObject, Sel, *mut AnyObject, NSRange, NSRange),
+            );
+            b.add_method(
+                sel!(validAttributesForMarkedText),
+                valid_attributes_for_marked_text
+                    as extern "C" fn(*mut AnyObject, Sel) -> *mut AnyObject,
             );
             b.add_method(
                 sel!(unmarkText),
@@ -304,6 +316,204 @@ fn touched() {
 
 // ---- Converting ----
 
+/// One attribute run extracted from an `NSAttributedString` passed to `setMarkedText:`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct RawClauseRun {
+    /// Range in UTF-16 code units inside the marked text.
+    pub(crate) utf16_range: Range<usize>,
+    /// Value of `NSMarkedClauseSegmentAttributeName`, when present.
+    pub(crate) clause_segment: Option<isize>,
+    /// Value of `NSUnderlineStyleAttributeName`, when present.
+    pub(crate) underline_style: Option<isize>,
+}
+
+/// Whether an `NSUnderlineStyle` bitmask selects `NSUnderlineStyleThick` (`0x02`).
+fn is_thick_underline(style: isize) -> bool {
+    style > 0 && (style & 0x0F) == NS_UNDERLINE_STYLE_THICK
+}
+
+/// Converts a UTF-16 code unit offset in `text` to a valid UTF-8 byte boundary.
+/// When `unit` lands between the two halves of a surrogate pair, `round_up == false` yields the
+/// start byte of that character and `round_up == true` yields its end byte.
+fn utf16_to_utf8_byte(text: &str, unit: usize, round_up: bool) -> usize {
+    let mut units = 0;
+    for (byte_idx, ch) in text.char_indices() {
+        if units >= unit {
+            return byte_idx;
+        }
+        units += ch.len_utf16();
+        if units > unit {
+            return if round_up {
+                byte_idx + ch.len_utf8()
+            } else {
+                byte_idx
+            };
+        }
+    }
+    text.len()
+}
+
+/// Converts a UTF-16 code unit range in `text` to a valid, non-inverted UTF-8 byte range.
+/// Start rounds down and end rounds up across surrogate pairs so a character is never split.
+pub(crate) fn utf16_range_to_utf8(text: &str, range: Range<usize>) -> Range<usize> {
+    let start = utf16_to_utf8_byte(text, range.start, false);
+    if range.end <= range.start {
+        return start..start;
+    }
+    let end = utf16_to_utf8_byte(text, range.end, true);
+    start..end.max(start)
+}
+
+/// Turns raw AppKit `NSAttributedString` runs into clean, non-overlapping UTF-8 [`PreeditClause`]
+/// spans. Returns an empty `Vec` for plain strings or when no run carries clause/underline
+/// attributes, allowing callers to fall back to single-clause `selectedRange` handling.
+pub(crate) fn parse_clauses(
+    text: &str,
+    runs: &[RawClauseRun],
+    selected_utf16: Option<Range<usize>>,
+) -> Vec<PreeditClause> {
+    if text.is_empty() || runs.is_empty() {
+        return Vec::new();
+    }
+    let has_clause_attrs = runs
+        .iter()
+        .any(|r| r.clause_segment.is_some() || r.underline_style.is_some_and(|s| s > 0));
+    if !has_clause_attrs {
+        return Vec::new();
+    }
+
+    let mut out: Vec<(Option<isize>, PreeditClause)> = Vec::new();
+    for run in runs {
+        if run.utf16_range.start >= run.utf16_range.end {
+            continue;
+        }
+        let mut bytes = utf16_range_to_utf8(text, run.utf16_range.clone());
+        if bytes.is_empty() {
+            continue;
+        }
+        let selected = run.underline_style.is_some_and(is_thick_underline);
+        if let Some((prev_seg, prev)) = out.last_mut() {
+            let same_clause = match (*prev_seg, run.clause_segment) {
+                // Explicit clause segment ids keep distinct clauses separate even when both have
+                // thin underlines, while merging sub-runs of the same clause (e.g. font fallback).
+                (Some(a), Some(b)) => a == b,
+                // Without segment ids, coalesce contiguous runs of identical underline thickness.
+                (None, None) => prev.selected == selected,
+                _ => false,
+            };
+            if same_clause && bytes.start <= prev.range.end {
+                prev.range.end = prev.range.end.max(bytes.end);
+                prev.selected |= selected;
+                continue;
+            }
+            // Clamp past the previous clause so surrogate-pair rounding never produces overlaps.
+            if bytes.start < prev.range.end {
+                bytes.start = prev.range.end;
+                if bytes.start >= bytes.end {
+                    continue;
+                }
+            }
+        }
+        out.push((
+            run.clause_segment,
+            PreeditClause {
+                range: bytes,
+                selected,
+            },
+        ));
+    }
+
+    let mut clauses: Vec<PreeditClause> = out.into_iter().map(|(_, c)| c).collect();
+
+    // If the IME supplied clause segments without a thick underline style, fall back to
+    // highlighting whichever clause overlaps `selectedRange`.
+    if !clauses.is_empty()
+        && !clauses.iter().any(|c| c.selected)
+        && let Some(sel) = selected_utf16
+        && sel.start < sel.end
+    {
+        let sel_bytes = utf16_range_to_utf8(text, sel);
+        if !sel_bytes.is_empty() {
+            for clause in &mut clauses {
+                if clause.range.start < sel_bytes.end && sel_bytes.start < clause.range.end {
+                    clause.selected = true;
+                }
+            }
+        }
+    }
+
+    clauses
+}
+
+/// Reads an integer `NSNumber` attribute from an `NSDictionary`, if present and numeric.
+fn number_attr(attrs: &AnyObject, key: &NSString) -> Option<isize> {
+    // SAFETY: `attrs` is a live `NSDictionary` returned by `attributesAtIndex:effectiveRange:`.
+    let val: Option<Retained<AnyObject>> = unsafe { msg_send![attrs, objectForKey: key] };
+    let val = val?;
+    // SAFETY: verifying `respondsToSelector:` before invoking `integerValue`.
+    let is_num: Bool = unsafe { msg_send![&*val, respondsToSelector: sel!(integerValue)] };
+    if !is_num.as_bool() {
+        return None;
+    }
+    // SAFETY: `val` responded to `integerValue` (e.g. `NSNumber`).
+    let n: isize = unsafe { msg_send![&*val, integerValue] };
+    Some(n)
+}
+
+/// Walks an `NSAttributedString`'s effective attribute runs across `0..utf16_len`.
+fn extract_clause_runs(obj: &AnyObject, utf16_len: usize) -> Vec<RawClauseRun> {
+    let seg_key = NSString::from_str(MARKED_CLAUSE_SEGMENT);
+    let underline_key = NSString::from_str(UNDERLINE_STYLE);
+    let mut runs = Vec::new();
+    let mut pos = 0usize;
+    while pos < utf16_len {
+        let mut eff = NSRange::new(0, 0);
+        // SAFETY: `obj` was confirmed to be an `NSAttributedString` and `pos < utf16_len`.
+        let attrs: Option<Retained<AnyObject>> =
+            unsafe { msg_send![obj, attributesAtIndex: pos, effectiveRange: &mut eff] };
+        let run_start = eff.location.min(utf16_len);
+        let run_end = eff.location.saturating_add(eff.length).min(utf16_len);
+        if let Some(attrs) = attrs
+            && run_start < run_end
+        {
+            runs.push(RawClauseRun {
+                utf16_range: run_start..run_end,
+                clause_segment: number_attr(&attrs, &seg_key),
+                underline_style: number_attr(&attrs, &underline_key),
+            });
+        }
+        let next = eff.location.saturating_add(eff.length);
+        if next <= pos {
+            break;
+        }
+        pos = next;
+    }
+    runs
+}
+
+/// Extracts plain text and any multi-clause spans from the `NSString` or `NSAttributedString`
+/// passed to `setMarkedText:selectedRange:replacementRange:`.
+fn marked_text_of(
+    obj: &AnyObject,
+    selected_utf16: Option<Range<usize>>,
+) -> (String, Vec<PreeditClause>) {
+    // SAFETY: `obj` is a live ObjC object passed by AppKit's NSTextInputClient protocol.
+    let attributed: Bool = unsafe { msg_send![obj, isKindOfClass: class!(NSAttributedString)] };
+    if attributed.as_bool() {
+        // SAFETY: `isKindOfClass:` confirmed `obj` is an `NSAttributedString`, which responds to `string`.
+        let s: Retained<NSString> = unsafe { msg_send![obj, string] };
+        let utf16_len = s.len_utf16();
+        let text = s.to_string();
+        let runs = extract_clause_runs(obj, utf16_len);
+        let clauses = parse_clauses(&text, &runs, selected_utf16);
+        (text, clauses)
+    } else {
+        // SAFETY: the protocol hands over an `NSString` or an `NSAttributedString`.
+        let text = unsafe { &*(obj as *const AnyObject as *const NSString) }.to_string();
+        (text, Vec::new())
+    }
+}
+
 /// The text of the string or attributed string the system hands over.
 fn text_of(obj: &AnyObject) -> String {
     // SAFETY: `obj` is a live ObjC object passed by AppKit's NSTextInputClient protocol.
@@ -344,6 +554,14 @@ extern "C" fn selected_range(this: *mut AnyObject, _: Sel) -> NSRange {
     ns_range(with_scene(this, |s| s.ime_selected_range()).flatten())
 }
 
+extern "C" fn valid_attributes_for_marked_text(_this: *mut AnyObject, _: Sel) -> *mut AnyObject {
+    let seg = NSString::from_str(MARKED_CLAUSE_SEGMENT);
+    let underline = NSString::from_str(UNDERLINE_STYLE);
+    let items: [&NSString; 2] = [&seg, &underline];
+    let arr = NSArray::from_slice(&items);
+    Retained::autorelease_return(arr).cast()
+}
+
 extern "C" fn set_marked_text(
     this: *mut AnyObject,
     _: Sel,
@@ -352,12 +570,20 @@ extern "C" fn set_marked_text(
     replacement: NSRange,
 ) {
     touched();
+    if string.is_null() {
+        return;
+    }
+    let selected_opt = range_of(selected);
     // SAFETY: AppKit passes a live `NSString` or `NSAttributedString` for `setMarkedText:`.
-    let text = text_of(unsafe { &*string });
+    let (text, clauses) = marked_text_of(unsafe { &*string }, selected_opt.clone());
     // With no caret named, it is at the end of the marked text.
-    let selected = range_of(selected).unwrap_or(usize::MAX..usize::MAX);
+    let selected = selected_opt.unwrap_or(usize::MAX..usize::MAX);
     let replace = range_of(replacement);
-    if with_scene(this, |s| s.ime_marked(&text, selected, replace)).is_some() {
+    if with_scene(this, |s| {
+        s.ime_marked_with_clauses(&text, selected, replace, &clauses)
+    })
+    .is_some()
+    {
         changed(this);
     }
 }
@@ -694,5 +920,311 @@ mod tests {
         );
         assert_eq!(ns_range(Some(2..7)), NSRange::new(2, 5));
         assert_eq!(ns_range(None).location, NOT_FOUND);
+    }
+
+    #[test]
+    fn parse_clauses_handles_multi_clause_japanese_spans() {
+        // "今日は" (0..3 UTF-16, 0..9 UTF-8), "いい" (3..5, 9..15), "天気" (5..7, 15..21).
+        let text = "今日はいい天気";
+        let runs = [
+            RawClauseRun {
+                utf16_range: 0..3,
+                clause_segment: Some(0),
+                underline_style: Some(1),
+            },
+            RawClauseRun {
+                utf16_range: 3..5,
+                clause_segment: Some(1),
+                underline_style: Some(2),
+            },
+            RawClauseRun {
+                utf16_range: 5..7,
+                clause_segment: Some(2),
+                underline_style: Some(1),
+            },
+        ];
+        assert_eq!(
+            parse_clauses(text, &runs, Some(3..5)),
+            vec![
+                PreeditClause {
+                    range: 0..9,
+                    selected: false,
+                },
+                PreeditClause {
+                    range: 9..15,
+                    selected: true,
+                },
+                PreeditClause {
+                    range: 15..21,
+                    selected: false,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn parse_clauses_merges_same_segment_and_keeps_distinct_thin_segments() {
+        let text = "今日はいい天気";
+        let runs = [
+            // Two sub-runs of clause 0 (e.g. font fallback split) -> merged.
+            RawClauseRun {
+                utf16_range: 0..2,
+                clause_segment: Some(0),
+                underline_style: Some(1),
+            },
+            RawClauseRun {
+                utf16_range: 2..3,
+                clause_segment: Some(0),
+                underline_style: Some(1),
+            },
+            // Adjacent thin clause 1 -> kept distinct from clause 0.
+            RawClauseRun {
+                utf16_range: 3..5,
+                clause_segment: Some(1),
+                underline_style: Some(1),
+            },
+            // Thick clause 2 with pattern bits (NSUnderlinePatternDot = 0x0100).
+            RawClauseRun {
+                utf16_range: 5..7,
+                clause_segment: Some(2),
+                underline_style: Some(NS_UNDERLINE_STYLE_THICK | 0x0100),
+            },
+        ];
+        assert_eq!(
+            parse_clauses(text, &runs, None),
+            vec![
+                PreeditClause {
+                    range: 0..9,
+                    selected: false,
+                },
+                PreeditClause {
+                    range: 9..15,
+                    selected: false,
+                },
+                PreeditClause {
+                    range: 15..21,
+                    selected: true,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn parse_clauses_handles_emoji_surrogate_pairs_safely() {
+        // UTF-16: 😀 (0..2, bytes 0..4), 日 (2..3, bytes 4..7), 本 (3..4, bytes 7..10), 👍 (4..6, bytes 10..14).
+        let text = "😀日本👍";
+        let runs = [
+            RawClauseRun {
+                utf16_range: 0..2,
+                clause_segment: Some(0),
+                underline_style: Some(2),
+            },
+            RawClauseRun {
+                utf16_range: 2..4,
+                clause_segment: Some(1),
+                underline_style: Some(1),
+            },
+            RawClauseRun {
+                utf16_range: 4..6,
+                clause_segment: Some(2),
+                underline_style: Some(1),
+            },
+        ];
+        let clauses = parse_clauses(text, &runs, Some(0..2));
+        assert_eq!(
+            clauses,
+            vec![
+                PreeditClause {
+                    range: 0..4,
+                    selected: true,
+                },
+                PreeditClause {
+                    range: 4..10,
+                    selected: false,
+                },
+                PreeditClause {
+                    range: 10..14,
+                    selected: false,
+                },
+            ]
+        );
+        // Even if a broken run splits a surrogate pair (0..1 and 1..4), char boundaries are
+        // preserved and clauses never overlap.
+        let split_runs = [
+            RawClauseRun {
+                utf16_range: 0..1,
+                clause_segment: Some(0),
+                underline_style: Some(2),
+            },
+            RawClauseRun {
+                utf16_range: 1..4,
+                clause_segment: Some(1),
+                underline_style: Some(1),
+            },
+        ];
+        let split_clauses = parse_clauses(text, &split_runs, None);
+        assert_eq!(
+            split_clauses,
+            vec![
+                PreeditClause {
+                    range: 0..4,
+                    selected: true,
+                },
+                PreeditClause {
+                    range: 4..10,
+                    selected: false,
+                },
+            ]
+        );
+        for c in &split_clauses {
+            assert!(text.is_char_boundary(c.range.start));
+            assert!(text.is_char_boundary(c.range.end));
+        }
+    }
+
+    #[test]
+    fn parse_clauses_handles_empty_out_of_bounds_and_plain_inputs() {
+        let text = "abc";
+        // Plain / empty inputs fall back to empty clause list.
+        assert!(parse_clauses("", &[], None).is_empty());
+        assert!(parse_clauses(text, &[], Some(0..3)).is_empty());
+        assert!(
+            parse_clauses(
+                text,
+                &[RawClauseRun {
+                    utf16_range: 0..3,
+                    clause_segment: None,
+                    underline_style: None,
+                }],
+                Some(0..3),
+            )
+            .is_empty()
+        );
+        // Empty, inverted, and out-of-bounds ranges are safely skipped or clamped.
+        let runs = [
+            RawClauseRun {
+                utf16_range: 2..2,
+                clause_segment: Some(0),
+                underline_style: Some(1),
+            },
+            RawClauseRun {
+                #[allow(clippy::reversed_empty_ranges)]
+                utf16_range: 3..1,
+                clause_segment: Some(1),
+                underline_style: Some(1),
+            },
+            RawClauseRun {
+                utf16_range: 0..99,
+                clause_segment: Some(2),
+                underline_style: Some(2),
+            },
+            RawClauseRun {
+                utf16_range: 50..100,
+                clause_segment: Some(3),
+                underline_style: Some(1),
+            },
+        ];
+        assert_eq!(
+            parse_clauses(text, &runs, None),
+            vec![PreeditClause {
+                range: 0..3,
+                selected: true,
+            }]
+        );
+    }
+
+    #[test]
+    fn parse_clauses_falls_back_to_selected_range_when_no_thick_underline() {
+        let text = "今日は天気";
+        let runs = [
+            RawClauseRun {
+                utf16_range: 0..3,
+                clause_segment: Some(0),
+                underline_style: Some(1),
+            },
+            RawClauseRun {
+                utf16_range: 3..5,
+                clause_segment: Some(1),
+                underline_style: Some(1),
+            },
+        ];
+        assert_eq!(
+            parse_clauses(text, &runs, Some(3..5)),
+            vec![
+                PreeditClause {
+                    range: 0..9,
+                    selected: false,
+                },
+                PreeditClause {
+                    range: 9..15,
+                    selected: true,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn marked_text_of_reads_real_ns_attributed_string_and_plain_ns_string() {
+        // Plain NSString -> text with empty clause list.
+        let plain = NSString::from_str("hello");
+        // SAFETY: `NSString` is a live Objective-C object.
+        let plain_obj: &AnyObject = unsafe { &*(&*plain as *const NSString as *const AnyObject) };
+        assert_eq!(
+            marked_text_of(plain_obj, Some(5..5)),
+            ("hello".into(), vec![])
+        );
+
+        // Real NSMutableAttributedString with 2 clauses (including an emoji surrogate pair).
+        let text = NSString::from_str("😀日本");
+        let seg_key = NSString::from_str(MARKED_CLAUSE_SEGMENT);
+        let underline_key = NSString::from_str(UNDERLINE_STYLE);
+        // SAFETY: standard Foundation object creation with valid UTF-16 NSRanges (0..2 and 2..4).
+        let attr: Retained<AnyObject> = unsafe {
+            let alloc: Allocated<AnyObject> = msg_send![class!(NSMutableAttributedString), alloc];
+            let s: Retained<AnyObject> = msg_send![alloc, initWithString: &*text];
+            let n0: Retained<AnyObject> = msg_send![class!(NSNumber), numberWithInteger: 0isize];
+            let n1: Retained<AnyObject> = msg_send![class!(NSNumber), numberWithInteger: 1isize];
+            let n2: Retained<AnyObject> = msg_send![class!(NSNumber), numberWithInteger: 2isize];
+            let _: () = msg_send![
+                &*s,
+                addAttribute: &*seg_key,
+                value: &*n0,
+                range: NSRange::new(0, 2)
+            ];
+            let _: () = msg_send![
+                &*s,
+                addAttribute: &*underline_key,
+                value: &*n2,
+                range: NSRange::new(0, 2)
+            ];
+            let _: () = msg_send![
+                &*s,
+                addAttribute: &*seg_key,
+                value: &*n1,
+                range: NSRange::new(2, 2)
+            ];
+            let _: () = msg_send![
+                &*s,
+                addAttribute: &*underline_key,
+                value: &*n1,
+                range: NSRange::new(2, 2)
+            ];
+            s
+        };
+        let (extracted, clauses) = marked_text_of(&attr, Some(0..2));
+        assert_eq!(extracted, "😀日本");
+        assert_eq!(
+            clauses,
+            vec![
+                PreeditClause {
+                    range: 0..4,
+                    selected: true,
+                },
+                PreeditClause {
+                    range: 4..10,
+                    selected: false,
+                },
+            ]
+        );
     }
 }

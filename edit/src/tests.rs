@@ -1406,3 +1406,48 @@ fn atomic_inline_pills_display_skip_copy_delete_and_undo() {
     assert_eq!(b.display_text(), "Send to @Ada now");
     assert_eq!(b.pills().count(), 1);
 }
+
+#[test]
+fn preedit_clauses_shift_into_display_bytes_and_clamp_safely() {
+    let mut b = EditBuffer::new("ab", false);
+    b.set_selection(2, 2);
+    let clauses = [
+        PreeditClause {
+            range: 0..9,
+            selected: false,
+        },
+        PreeditClause {
+            range: 9..15,
+            selected: true,
+        },
+        PreeditClause {
+            range: 15..15, // empty: dropped
+            selected: false,
+        },
+        PreeditClause {
+            range: 15..999, // past end: clamped
+            selected: false,
+        },
+    ];
+    b.set_preedit_over_with_clauses(2..2, "今日はいい天気", Some(9..15), &clauses);
+    assert_eq!(b.display_text(), "ab今日はいい天気");
+    assert_eq!(
+        b.preedit_clauses(),
+        vec![
+            PreeditClause {
+                range: 2..11,
+                selected: false,
+            },
+            PreeditClause {
+                range: 11..17,
+                selected: true,
+            },
+            PreeditClause {
+                range: 17..23,
+                selected: false,
+            },
+        ]
+    );
+    b.clear_preedit();
+    assert!(b.preedit_clauses().is_empty());
+}
