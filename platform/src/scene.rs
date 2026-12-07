@@ -712,6 +712,32 @@ impl OffscreenRenderer {
     }
 }
 
+/// Persistent offscreen `wgpu` renderer (unavailable on a web page).
+#[cfg(target_family = "wasm")]
+pub struct OffscreenRenderer;
+
+#[cfg(target_family = "wasm")]
+impl OffscreenRenderer {
+    /// Returns an error on a web page, where there is no blocking offscreen GPU poll.
+    pub fn new() -> Result<Self, String> {
+        Err("a page cannot render offscreen and wait for the GPU".to_string())
+    }
+
+    /// Never called on a web page because [`Self::new`] always returns `Err`.
+    pub fn render_frame(
+        &mut self,
+        _fonts: &mut FontSystem,
+        _list: &DisplayList,
+    ) -> weft_gfx::FrameStats {
+        weft_gfx::FrameStats::default()
+    }
+
+    /// Never called on a web page because [`Self::new`] always returns `Err`.
+    pub fn usage(&self) -> weft_gfx::GpuUse {
+        weft_gfx::GpuUse::default()
+    }
+}
+
 /// What the host keeps of one window: everything that is its own. The host holds one for each
 /// window that is open, under the name the system gives the window.
 struct Win {

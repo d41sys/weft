@@ -2,8 +2,10 @@
 //! layouts, the texture pool and grow-only buffers.
 
 use std::num::NonZeroU64;
+#[cfg(not(target_family = "wasm"))]
+use std::sync::Arc;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
 
 use bytemuck::{Pod, Zeroable};
 
@@ -396,6 +398,13 @@ impl PipelineBank {
     }
 }
 
+// On wasm32, wgpu handles are single-threaded JS objects (!Send + !Sync) and `prewarm` does not
+// spawn a worker thread, so `Gpu` owns the bank exclusively instead of sharing it via `Arc`.
+#[cfg(not(target_family = "wasm"))]
+type BankHandle = Arc<PipelineBank>;
+#[cfg(target_family = "wasm")]
+type BankHandle = Box<PipelineBank>;
+
 pub(crate) struct Gpu {
     /// Group 0: pass uniform (dynamic offset), clip sets, gradient stops.
     pub bgl0: wgpu::BindGroupLayout,
@@ -406,7 +415,7 @@ pub(crate) struct Gpu {
     layout_blit: wgpu::PipelineLayout,
     blit_format: wgpu::TextureFormat,
     pub sampler: wgpu::Sampler,
-    bank: Arc<PipelineBank>,
+    bank: BankHandle,
     blit: OnceLock<wgpu::RenderPipeline>,
     /// Stride of per-pass uniform slots.
     pub uniform_stride: u64,
@@ -514,7 +523,7 @@ impl Gpu {
             immediate_size: 0,
         });
 
-        let bank = Arc::new(PipelineBank {
+        let bank = BankHandle::new(PipelineBank {
             layout_prim,
             layout_tex,
             layout_adv,
