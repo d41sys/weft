@@ -12,7 +12,7 @@ mod mac {
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use weft_platform::media::{Pixels, Poll, Source, VideoDecoder, system};
+    use weft_platform::media::{Frame, Pixels, Poll, Source, VideoDecoder, system};
 
     const CLIP: &[u8] = include_bytes!("../../gallery/assets/sample.mp4");
     const TONE: &[u8] = include_bytes!("../../gallery/assets/tone.wav");
@@ -41,6 +41,20 @@ mod mac {
         }
     }
 
+    fn until_frame(v: &mut dyn VideoDecoder, label: &str) -> Frame {
+        let start = Instant::now();
+        loop {
+            if let Some(frame) = v.frame() {
+                return frame;
+            }
+            assert!(
+                start.elapsed() < Duration::from_secs(5),
+                "timed out waiting for {label}"
+            );
+            turn_run_loop();
+        }
+    }
+
     fn the_sample_opens_plays_and_ends() {
         let mut v = system().open_video(&clip()).expect("the clip opens");
         let p = until(&mut *v, |p| p.ready);
@@ -51,17 +65,7 @@ mod mac {
 
         // Paused at the start, the first frame is there to show (allow AVPlayerItemVideoOutput
         // to latch the first pixel buffer across run-loop turns).
-        let start = Instant::now();
-        let first = loop {
-            if let Some(frame) = v.frame() {
-                break frame;
-            }
-            assert!(
-                start.elapsed() < Duration::from_secs(5),
-                "timed out waiting for the first frame"
-            );
-            turn_run_loop();
-        };
+        let first = until_frame(&mut *v, "the first frame");
         assert_eq!((first.width, first.height), (192, 108));
         let Pixels::Native(n) = &first.pixels else {
             panic!("a frame stays on the decoder's surface");
@@ -85,7 +89,13 @@ mod mac {
         v.seek(1.0, 0.0);
         let p = until(&mut *v, |p| (p.position - 1.0).abs() < 0.05);
         assert!((p.position - 1.0).abs() < 0.05, "{p:?}");
-        assert!(v.frame().is_some(), "a seek brings the frame there");
+        let seeked = until_frame(&mut *v, "a frame after seek");
+        assert_eq!((seeked.width, seeked.height), (192, 108));
+        let Pixels::Native(n) = &seeked.pixels else {
+            panic!("a seeked frame stays on the decoder's surface");
+        };
+        let seeked_px = n.copy().expect("a copy of the seeked frame");
+        assert_ne!(seeked_px, px, "a seek brings the frame at the new position");
     }
 
     fn the_sample_has_a_caption_track_that_says_its_words() {
