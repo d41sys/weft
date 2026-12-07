@@ -166,7 +166,7 @@ impl Decoded {
     /// whether it has played as often as it should (and so holds its last frame).
     pub fn at(&self, t: f64) -> (usize, f64, bool) {
         let lap = self.lap();
-        if self.frames.is_empty() || !self.animated() || lap <= 0.0 {
+        if self.frames.is_empty() || !self.animated() || !lap.is_finite() || lap <= 0.0 {
             return (0, 0.0, true);
         }
         let last = self.frames.len() - 1;
@@ -174,17 +174,12 @@ impl Decoded {
             return (if t.is_sign_positive() { last } else { 0 }, 0.0, true);
         }
         let t = t.max(0.0);
-        let laps = (t / lap).floor();
         if let Loops::Times(n) = self.loops
-            && laps >= f64::from(n)
+            && (t / lap).floor() >= f64::from(n)
         {
             return (last, 0.0, true);
         }
-        let into = if laps.is_finite() {
-            t - laps * lap
-        } else {
-            t % lap
-        };
+        let into = t % lap;
         // A boundary reached to within a rounding is reached.
         let frame = self.ends.partition_point(|&e| e <= into + 1e-6).min(last);
         let start = if frame == 0 {
@@ -198,20 +193,14 @@ impl Decoded {
     /// The seconds from `t` to the next frame.
     pub fn until_next(&self, t: f64) -> f64 {
         let lap = self.lap();
-        if lap <= 0.0 || !t.is_finite() {
+        if !lap.is_finite() || lap <= 0.0 || !t.is_finite() {
             return f64::INFINITY;
         }
         let (frame, _, done) = self.at(t);
         if done {
             return f64::INFINITY;
         }
-        let t = t.max(0.0);
-        let laps = (t / lap).floor();
-        let into = if laps.is_finite() {
-            t - laps * lap
-        } else {
-            t % lap
-        };
+        let into = t.max(0.0) % lap;
         let Some(&end) = self.ends.get(frame) else {
             return f64::INFINITY;
         };
@@ -348,6 +337,46 @@ mod tests {
         let (frame, into, done) = forever.at(f64::MAX);
         assert!(frame <= 2 && into.is_finite() && !done);
         assert!(forever.until_next(f64::MAX).is_finite());
+    }
+
+    #[test]
+    fn at_and_until_next_handle_f64_max_with_lap_over_one_second() {
+        let px = vec![255u8; 4 * 4 * 4];
+        // lap = 3.0 s (> 1.0): `laps * lap` overflows to +inf at `t = f64::MAX`.
+        let three_sec = Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 1000), (px.clone(), 1000), (px.clone(), 1000)],
+            Loops::Forever,
+        );
+        let (frame, into, done) = three_sec.at(f64::MAX);
+        assert!(frame <= 2 && !done);
+        assert!(into.is_finite() && (0.0..=1.0).contains(&into));
+        let wait = three_sec.until_next(f64::MAX);
+        assert!(wait.is_finite() && (0.001..=1.0).contains(&wait));
+
+        // lap = 1.7 s (> 1.0): `t - laps * lap` suffers catastrophic cancellation at `t = f64::MAX`.
+        let one_point_seven = Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 700), (px.clone(), 1000)],
+            Loops::Forever,
+        );
+        let (frame, into, done) = one_point_seven.at(f64::MAX);
+        assert!(frame <= 1 && !done);
+        assert!(into.is_finite() && (0.0..=1.0).contains(&into));
+        let wait = one_point_seven.until_next(f64::MAX);
+        assert!(wait.is_finite() && (0.001..=1.0).contains(&wait));
+
+        // Finite loop count still completes cleanly at `f64::MAX` when `lap > 1.0`.
+        let finite_loops = Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 1000), (px.clone(), 1000), (px, 1000)],
+            Loops::Times(5),
+        );
+        assert_eq!(finite_loops.at(f64::MAX), (2, 0.0, true));
+        assert_eq!(finite_loops.until_next(f64::MAX), f64::INFINITY);
     }
 
     #[test]
