@@ -9,10 +9,10 @@ use common::{focused, has, key, list, node};
 use weft::{Builtin, Cx, El, Runtime, col};
 use weft_kit::{
     AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource, CodeTabItem,
-    CodeTabs, ExpandableToolbar, FeatureMatrix, FeedbackMood, InlineCitationCard, MatrixCell,
-    MatrixRow, MatrixTier, MultiViewSheet, NavMenuLink, NavMenuSection, NavigationMenu,
-    PaymentMethodCard, PopoverForm, PopoverFormState, SavedCard, SheetAction, SheetView,
-    StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolbarSection,
+    CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, FeatureMatrix,
+    InlineCitationCard, MatrixCell, MatrixRow, MatrixTier, NavMenuLink, NavMenuSection,
+    NavigationMenu, PaymentMethodCard, PopoverForm, PopoverFormState, SavedCard, StackFrame,
+    TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolbarSection,
 };
 
 struct Ui {
@@ -48,12 +48,12 @@ impl Ui {
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
-    let sheet_view = if s.sheet_depth == 0 {
-        SheetView::new(
+    let drill_view = if s.sheet_depth == 0 {
+        DrilldownView::new(
             "root",
             "Root",
             "Top level",
-            [SheetAction::new(
+            [DrilldownAction::new(
                 "sec",
                 "Security",
                 "Keys",
@@ -62,11 +62,11 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             )],
         )
     } else {
-        SheetView::new(
+        DrilldownView::new(
             "sec",
             "Security",
             "Hardware keys",
-            [SheetAction::new(
+            [DrilldownAction::new(
                 "touch",
                 "Touch ID",
                 "Active",
@@ -163,18 +163,12 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             .build(cx),
         )
         .child(
-            PopoverForm::new(
-                "pop",
-                "Send feedback",
-                s.popover_state,
-                FeedbackMood::Helpful,
-                "Looks crisp.",
-            )
-            .on_state(|s: &mut Ui, _, st| s.popover_state = st)
-            .build(cx),
+            PopoverForm::new("pop", "Send feedback", s.popover_state)
+                .on_state(|s: &mut Ui, _, st| s.popover_state = st)
+                .build(cx),
         )
         .child(
-            MultiViewSheet::new("sheet", sheet_view, s.sheet_depth)
+            DrilldownPanel::new("sheet", drill_view, s.sheet_depth)
                 .on_back(|s: &mut Ui, _| s.sheet_depth = s.sheet_depth.saturating_sub(1))
                 .build(cx),
         )
