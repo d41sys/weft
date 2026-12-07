@@ -255,12 +255,20 @@ impl RuntimeCore {
     /// (`Err` says so). A link of the scheme in the arguments of a launch is a link for
     /// `on_open`.
     pub fn claim_scheme(&mut self, scheme: &str) -> Result<(), String> {
+        self.claim_scheme_with(scheme, weft_platform::launch::claim_scheme)
+    }
+
+    fn claim_scheme_with(
+        &mut self,
+        scheme: &str,
+        register: impl FnOnce(&str, &str, &std::path::Path) -> Result<(), String>,
+    ) -> Result<(), String> {
         let scheme = normalize_scheme(scheme)?;
         if self.shell.system {
             let id = self.shell.app_id.clone().ok_or("set_app_id comes first")?;
             let exe =
                 std::env::current_exe().map_err(|e| format!("cannot find the program: {e}"))?;
-            weft_platform::launch::claim_scheme(&id, &scheme, &exe)?;
+            register(&id, &scheme, &exe)?;
         }
         if !self.shell.schemes.contains(&scheme) {
             self.shell.schemes.push(scheme);
@@ -859,16 +867,32 @@ mod tests {
     fn claim_scheme_does_not_mutate_schemes_on_system_error() {
         let mut rt = headless();
         rt.core.shell.system = true;
-        // Missing app_id fails before mutating schemes.
         assert!(rt.claim_scheme("notes").is_err());
         assert!(rt.core.shell.schemes.is_empty());
 
-        // On macOS, OS registration always errors (Info.plist required) and must not record scheme.
-        #[cfg(target_os = "macos")]
-        {
-            rt.core.shell.app_id = Some("com.example.test".into());
-            assert!(rt.claim_scheme("notes").is_err());
-            assert!(rt.core.shell.schemes.is_empty());
-        }
+        rt.core.shell.app_id = Some("com.example.test".into());
+        let mut seen = None;
+        let err = rt
+            .core
+            .claim_scheme_with("Notes:", |id, scheme, _| {
+                seen = Some((id.to_string(), scheme.to_string()));
+                Err("registration failed".into())
+            })
+            .unwrap_err();
+        assert_eq!(err, "registration failed");
+        assert_eq!(seen, Some(("com.example.test".into(), "notes".into())));
+        assert!(rt.core.shell.schemes.is_empty());
+
+        rt.core
+            .claim_scheme_with("Notes:", |id, scheme, _| {
+                assert_eq!(id, "com.example.test");
+                assert_eq!(scheme, "notes");
+                Ok(())
+            })
+            .unwrap();
+        rt.core
+            .claim_scheme_with("notes", |_, _, _| Ok(()))
+            .unwrap();
+        assert_eq!(rt.core.shell.schemes, ["notes"]);
     }
 }
