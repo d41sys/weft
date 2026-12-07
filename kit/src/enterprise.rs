@@ -202,9 +202,9 @@ impl<S: 'static> QueryBuilder<S> {
             .align(Align::Center)
             .gap(8.0)
             .child(text("Match").font_size(t.text.xs.size).color(c.text_muted))
-            .child(pressable(t, comb_btn, false).focus_ring(Color::TRANSPARENT))
+            .child(pressable(t, comb_btn, false))
             .child(el().grow(1.0))
-            .child(pressable(t, add_btn, false).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, add_btn, false));
 
         let mut list = col().w_full().gap(6.0);
         for (i, rule) in self.rules.iter().enumerate() {
@@ -279,7 +279,7 @@ impl<S: 'static> QueryBuilder<S> {
                         .w(84.0)
                         .shrink(0.0),
                 )
-                .child(pressable(t, op_chip, false).focus_ring(Color::TRANSPARENT))
+                .child(pressable(t, op_chip, false))
                 .child(
                     text(rule.value.clone())
                         .family(Family::Mono)
@@ -287,7 +287,7 @@ impl<S: 'static> QueryBuilder<S> {
                         .color(c.text_body)
                         .grow(1.0),
                 )
-                .child(pressable(t, rm, false).focus_ring(Color::TRANSPARENT));
+                .child(pressable(t, rm, false));
             list = list.child(rule_row);
         }
 
@@ -435,7 +435,7 @@ impl<S: 'static> CronBuilder<S> {
                 let next = expr.to_string();
                 chip = chip.on_press_with(move |s, a| f(s, a, next.clone()));
             }
-            preset_row = preset_row.child(pressable(t, chip, false).focus_ring(Color::TRANSPARENT));
+            preset_row = preset_row.child(pressable(t, chip, false));
         }
 
         let summary = row()
@@ -647,9 +647,9 @@ impl<S: 'static> Wizard<S> {
                     .color(c.text_muted)
                     .grow(1.0),
             )
-            .child(pressable(t, back_btn, is_first).focus_ring(Color::TRANSPARENT))
+            .child(pressable(t, back_btn, is_first))
             .child(el().w(6.0))
-            .child(pressable(t, next_btn, false).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, next_btn, false));
 
         col()
             .key(self.key)
@@ -858,7 +858,7 @@ impl<S: 'static> CurrencyInput<S> {
                     .color(c.text_muted),
             )
             .child(field)
-            .child(pressable(t, curr_btn, false).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, curr_btn, false));
 
         let mut presets = row().w_full().align(Align::Center).gap(6.0);
         for amt in [25.0, 100.0, 500.0, 2500.0] {
@@ -885,7 +885,7 @@ impl<S: 'static> CurrencyInput<S> {
                 let f = Rc::clone(cb);
                 chip = chip.on_press_with(move |s, a| f(s, a, amt));
             }
-            presets = presets.child(pressable(t, chip, false).focus_ring(Color::TRANSPARENT));
+            presets = presets.child(pressable(t, chip, false));
         }
         presets = presets.child(el().grow(1.0)).child(
             text(format_currency(self.currency, parsed))
@@ -1011,7 +1011,7 @@ impl<S: 'static> RichTextToolbar<S> {
                 let h = Rc::clone(cb);
                 b = b.on_press_with(move |s, a| h(s, a, slug));
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, b, false)
         };
 
         let h_lbl = match f.heading {
@@ -1261,7 +1261,7 @@ impl<S: 'static> Equalizer<S> {
                 let v = vals.to_vec();
                 chip = chip.on_press_with(move |s, a| f(s, a, v.clone()));
             }
-            p_row = p_row.child(pressable(t, chip, false).focus_ring(Color::TRANSPARENT));
+            p_row = p_row.child(pressable(t, chip, false));
         }
 
         col()
@@ -1378,7 +1378,7 @@ impl<S: 'static> PinPad<S> {
                     let f = Rc::clone(cb);
                     b = b.on_press_with(move |s, a| f(s, a, ch));
                 }
-                r = r.child(pressable(t, b, false).focus_ring(Color::TRANSPARENT));
+                r = r.child(pressable(t, b, false));
             }
             grid = grid.child(r);
         }
@@ -1422,9 +1422,9 @@ impl<S: 'static> PinPad<S> {
             row()
                 .w_full()
                 .gap(6.0)
-                .child(pressable(t, clear_b, false).focus_ring(Color::TRANSPARENT))
-                .child(pressable(t, zero_b, false).focus_ring(Color::TRANSPARENT))
-                .child(pressable(t, bs_b, false).focus_ring(Color::TRANSPARENT)),
+                .child(pressable(t, clear_b, false))
+                .child(pressable(t, zero_b, false))
+                .child(pressable(t, bs_b, false)),
         );
 
         let _ = (TextAlign::End, tone_color(t, Tone::Accent));

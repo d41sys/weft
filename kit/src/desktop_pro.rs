@@ -262,7 +262,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                 let id = ws.id.clone();
                 item = item.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            list = list.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+            list = list.child(pressable(t, item, false));
         }
 
         if let Some(cb) = self.on_create {
@@ -291,7 +291,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                 );
             list = list
                 .child(el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 2.0))
-                .child(pressable(t, add_btn, false).focus_ring(Color::TRANSPARENT));
+                .child(pressable(t, add_btn, false));
         }
 
         let mut root = col()
@@ -491,7 +491,7 @@ impl<S: 'static> ApiKeyManager<S> {
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 );
-            header = header.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
+            header = header.child(pressable(t, btn, false));
         }
 
         let mut list = col().w_full();
@@ -625,9 +625,9 @@ impl<S: 'static> ApiKeyManager<S> {
                         row()
                             .align(Align::Center)
                             .gap(2.0)
-                            .child(pressable(t, rev_btn, false).focus_ring(Color::TRANSPARENT))
-                            .child(pressable(t, copy_btn, false).focus_ring(Color::TRANSPARENT))
-                            .child(pressable(t, del_btn, false).focus_ring(Color::TRANSPARENT)),
+                            .child(pressable(t, rev_btn, false))
+                            .child(pressable(t, copy_btn, false))
+                            .child(pressable(t, del_btn, false)),
                     ),
             );
         }
@@ -824,7 +824,7 @@ impl<S: 'static> UsageMeter<S> {
                         .weight(t.text.weight.semibold)
                         .color(c.on_accent),
                 );
-            footer = footer.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
+            footer = footer.child(pressable(t, btn, false));
         }
 
         col()
@@ -1019,7 +1019,7 @@ impl<S: 'static> ModelSelector<S> {
                 let id = m.id;
                 item = item.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            list = list.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+            list = list.child(pressable(t, item, false));
         }
 
         col()

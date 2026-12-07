@@ -1,7 +1,7 @@
 //! Small marks of identity and state: a badge (including semantic workflow pills via
 //! [`Badge::workflow`] and [`WorkflowState`]) and an avatar.
 
-use weft::{Align, Builtin, Cx, El, Key, Picture, Role, col, el, icon, image, row, text};
+use weft::{Align, Builtin, Cx, El, Key, Live, Picture, Role, col, el, icon, image, row, text};
 
 use crate::choice::Tone;
 use crate::look::{tone_color, tone_ink, tone_tint};
@@ -176,7 +176,10 @@ impl Badge {
                 .fill(tone_tint(t, self.tone))
                 .border(1.0, border_col);
             if self.status_role {
-                pill = pill.role(Role::Status).label(self.words.clone());
+                pill = pill
+                    .role(Role::Status)
+                    .live(Live::Off)
+                    .label(self.words.clone());
             }
             if let Some(glyph) = self.glyph {
                 pill = pill.child(
@@ -184,6 +187,7 @@ impl Badge {
                         .size(if self.compact { 11.0 } else { 13.0 })
                         .color(ink)
                         .el()
+                        .a11y_hidden(true)
                         .shrink(0.0),
                 );
             }
@@ -256,9 +260,11 @@ impl Avatar {
         }
     }
 
-    /// Sets the diameter in pixels (clamped to at least 12).
+    /// Sets the diameter in pixels (clamped to at least 12; non-finite values are ignored).
     pub fn size(mut self, px: f32) -> Self {
-        self.size = px.max(12.0);
+        if px.is_finite() {
+            self.size = px.max(12.0);
+        }
         self
     }
 

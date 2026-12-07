@@ -161,34 +161,31 @@ impl<S: 'static> Inspector<S> {
                     .color(c.text_strong),
             );
         if any_modified && let Some(reset_all) = self.on_reset_all {
-            header = header.child(
-                pressable(
-                    t,
-                    row()
-                        .key(format!("{}:reset-all", self.key))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Reset all")
-                        .h(22.0)
-                        .pad_xy(6.0, 0.0)
-                        .align(Align::Center)
-                        .gap(4.0)
-                        .radius(t.radii.small)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .animate(quick(t))
-                        .child(icon(Builtin::RotateCcw).size(11.0).color(c.text_muted).el())
-                        .child(
-                            text("Reset")
-                                .font_size(11.0)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_muted),
-                        )
-                        .on_press_with(move |s, a| reset_all(s, a)),
-                    false,
-                )
-                .focus_ring(Color::TRANSPARENT),
-            );
+            header = header.child(pressable(
+                t,
+                row()
+                    .key(format!("{}:reset-all", self.key))
+                    .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .label("Reset all")
+                    .h(22.0)
+                    .pad_xy(6.0, 0.0)
+                    .align(Align::Center)
+                    .gap(4.0)
+                    .radius(t.radii.small)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .animate(quick(t))
+                    .child(icon(Builtin::RotateCcw).size(11.0).color(c.text_muted).el())
+                    .child(
+                        text("Reset")
+                            .font_size(11.0)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_muted),
+                    )
+                    .on_press_with(move |s, a| reset_all(s, a)),
+                false,
+            ));
         }
 
         let mut filter_input = text_field(filter_key)
@@ -264,8 +261,7 @@ impl<S: 'static> Inspector<S> {
                     t,
                     sec_head.on_press_with(move |s, a| f(s, a, id.clone())),
                     false,
-                )
-                .focus_ring(Color::TRANSPARENT);
+                );
             }
             body = body.child(sec_head);
 
@@ -302,31 +298,23 @@ impl<S: 'static> Inspector<S> {
                     if r.modified
                         && let Some(reset) = r.on_reset
                     {
-                        prop_row = prop_row.child(
-                            pressable(
-                                t,
-                                el().key(format!("{}:rst:{}:{ri}", self.key, sec.id))
-                                    .role(Role::Button)
-                                    .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                                    .label(format!("Reset {}", r.label))
-                                    .size(20.0, 20.0)
-                                    .shrink(0.0)
-                                    .center()
-                                    .radius(t.radii.small)
-                                    .hover_fill(hover(t))
-                                    .pressed_fill(held(t))
-                                    .animate(quick(t))
-                                    .child(
-                                        icon(Builtin::RotateCcw)
-                                            .size(11.0)
-                                            .color(c.text_muted)
-                                            .el(),
-                                    )
-                                    .on_press_with(move |s, a| reset(s, a)),
-                                false,
-                            )
-                            .focus_ring(Color::TRANSPARENT),
-                        );
+                        prop_row = prop_row.child(pressable(
+                            t,
+                            el().key(format!("{}:rst:{}:{ri}", self.key, sec.id))
+                                .role(Role::Button)
+                                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+                                .label(format!("Reset {}", r.label))
+                                .size(20.0, 20.0)
+                                .shrink(0.0)
+                                .center()
+                                .radius(t.radii.small)
+                                .hover_fill(hover(t))
+                                .pressed_fill(held(t))
+                                .animate(quick(t))
+                                .child(icon(Builtin::RotateCcw).size(11.0).color(c.text_muted).el())
+                                .on_press_with(move |s, a| reset(s, a)),
+                            false,
+                        ));
                     }
                     rows_col = rows_col.child(prop_row);
                 }

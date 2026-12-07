@@ -3,11 +3,12 @@
 mod common;
 
 use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
-use common::{alt, focused, has, key, node, rect};
-use weft::{Cx, El, Runtime, col, text_field};
+use common::{alt, focused, has, key, list, node, rect};
+use serde_json::Value;
+use weft::{Cx, El, KeyEvent, Runtime, col, text_field};
 use weft_kit::{
-    Check, Checkbox, Choice, ComboModel, Combobox, Field, NumberModel, RadioGroup, Segmented,
-    Slider, SliderModel, Stepper, Switch,
+    Check, Checkbox, Choice, ComboModel, Combobox, Field, NumberModel, RadioGroup, RotationRuler,
+    Segmented, Slider, SliderModel, Stepper, Switch,
 };
 
 struct Ui {
@@ -521,4 +522,137 @@ fn alt_with_an_arrow_is_not_a_move_of_a_radio_group() {
     rt.focus("r:0");
     alt(&mut rt, "ArrowDown");
     assert_eq!(rt.state().plan, Some(0));
+}
+
+// ---- RotationRuler ----
+
+struct RulerUi {
+    deg: f32,
+}
+
+fn ruler_view(s: &RulerUi, cx: &Cx) -> El<RulerUi> {
+    col().w(400.0).child(
+        RotationRuler::new("rr", "Rotation angle", s.deg)
+            .on_change(|s: &mut RulerUi, _, deg| s.deg = deg)
+            .build(cx),
+    )
+}
+
+fn ruler_runtime(initial: f32) -> Runtime<RulerUi> {
+    let mut rt = Runtime::new(
+        RulerUi { deg: initial },
+        ruler_view,
+        (400.0, 320.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    rt
+}
+
+fn has_interactive_descendant(n: &Value) -> bool {
+    let Some(children) = n["children"].as_array() else {
+        return false;
+    };
+    for child in children {
+        if child["role"] == "button"
+            || list(child, "actions")
+                .iter()
+                .any(|a| a == "focus" || a == "click")
+            || has_interactive_descendant(child)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+#[test]
+fn rotation_ruler_slider_has_no_interactive_button_descendants_and_exposes_range() {
+    let mut rt = ruler_runtime(-6.0);
+    let slider = node(&mut rt, "rr");
+    assert_eq!(slider["role"], "slider");
+    assert_eq!(slider["name"], "Rotation angle");
+    assert_eq!(
+        (
+            slider["now"].as_f64(),
+            slider["min"].as_f64(),
+            slider["max"].as_f64(),
+        ),
+        (Some(-6.0), Some(-45.0), Some(45.0))
+    );
+    assert_eq!(slider["value"], "-6.0°");
+    assert!(
+        !has_interactive_descendant(&slider),
+        "Role::Slider must not nest interactive buttons or focusable controls: {slider}"
+    );
+    // Nudge buttons live outside the slider and still work.
+    assert_eq!(node(&mut rt, "rr-nudge-2")["role"], "button");
+    assert!(rt.press_key("rr-nudge-2"));
+    assert_eq!(rt.state().deg, 0.0);
+}
+
+#[test]
+fn rotation_ruler_responds_to_arrows_shift_home_end_and_zero() {
+    let mut rt = ruler_runtime(-6.0);
+    assert!(rt.focus("rr"), "slider track must be focusable");
+    key(&mut rt, "ArrowRight");
+    assert_eq!(rt.state().deg, -5.0);
+    key(&mut rt, "ArrowUp");
+    assert_eq!(rt.state().deg, -4.0);
+    key(&mut rt, "ArrowLeft");
+    assert_eq!(rt.state().deg, -5.0);
+    key(&mut rt, "ArrowDown");
+    assert_eq!(rt.state().deg, -6.0);
+    rt.key_down(&KeyEvent::new("ArrowRight").shift());
+    assert_eq!(rt.state().deg, -1.0);
+    rt.key_down(&KeyEvent::new("ArrowLeft").shift());
+    assert_eq!(rt.state().deg, -6.0);
+    alt(&mut rt, "ArrowRight");
+    assert_eq!(rt.state().deg, -6.0, "Alt+Arrow must not step the slider");
+    key(&mut rt, "Home");
+    assert_eq!(rt.state().deg, -45.0);
+    key(&mut rt, "End");
+    assert_eq!(rt.state().deg, 45.0);
+    key(&mut rt, "0");
+    assert_eq!(rt.state().deg, 0.0);
+}
+
+#[test]
+fn rotation_ruler_responds_to_accesskit_adjust_actions() {
+    let mut rt = ruler_runtime(-6.0);
+    let id = NodeId(node(&mut rt, "rr")["id"].as_u64().unwrap());
+    let ask = |rt: &mut Runtime<RulerUi>, action, data| {
+        rt.a11y_action(ActionRequest {
+            action,
+            target_tree: TreeId::ROOT,
+            target_node: id,
+            data,
+        })
+    };
+    assert!(ask(&mut rt, Action::Increment, None));
+    assert_eq!(rt.state().deg, -5.0);
+    assert!(ask(&mut rt, Action::Decrement, None));
+    assert_eq!(rt.state().deg, -6.0);
+    assert!(ask(
+        &mut rt,
+        Action::SetValue,
+        Some(ActionData::NumericValue(18.0))
+    ));
+    assert_eq!(rt.state().deg, 18.0);
+    assert!(ask(
+        &mut rt,
+        Action::SetValue,
+        Some(ActionData::NumericValue(120.0))
+    ));
+    assert_eq!(rt.state().deg, 45.0);
+    assert!(ask(
+        &mut rt,
+        Action::SetValue,
+        Some(ActionData::NumericValue(-120.0))
+    ));
+    assert_eq!(rt.state().deg, -45.0);
+    let slider = node(&mut rt, "rr");
+    assert_eq!(slider["now"].as_f64(), Some(-45.0));
+    assert_eq!(slider["value"], "-45.0°");
 }

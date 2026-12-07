@@ -5,12 +5,27 @@
 
 press nav-telemetry_deck
 settle
+a11y on
 snapshot telemetry_deck-light
 
-# Focus petal, nudge rotation, ping endpoint, toggle model, expand stack, switch section & viewport
+# Focus petal, adjust slider via keyboard & nudge, ping endpoint, toggle model, expand stack, switch section & viewport
 press ov-petal-leg-2
 settle
 expect ov-note text = "Focused petal #2"
+
+expect-a11y ov-ruler role = slider
+expect-a11y ov-ruler min = -45
+expect-a11y ov-ruler max = 45
+expect-a11y ov-ruler now = -6
+expect-a11y ov-ruler value = "-6.0°"
+expect-a11y ov-ruler actions contains increment
+expect-a11y ov-ruler actions contains decrement
+focus ov-ruler
+key ArrowRight
+settle
+expect ov-note text = "Rotation angle: -5.0°"
+expect-a11y ov-ruler now = -5
+expect-a11y ov-ruler value = "-5.0°"
 
 press ov-ruler-nudge-2
 settle

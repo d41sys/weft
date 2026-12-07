@@ -398,7 +398,7 @@ impl<S: 'static> AuthCard<S> {
                 let f = Rc::clone(cb);
                 b = b.on_press_with(move |s, a| f(s, a, m));
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, b, false)
         };
 
         let mode_switch = row()
@@ -444,7 +444,7 @@ impl<S: 'static> AuthCard<S> {
                 let provider = lbl.to_string();
                 btn = btn.on_press_with(move |s, a| f(s, a, provider.clone()));
             }
-            oauth_row = oauth_row.child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT));
+            oauth_row = oauth_row.child(pressable(t, btn, false));
         }
 
         let divider = row()
@@ -459,7 +459,8 @@ impl<S: 'static> AuthCard<S> {
             )
             .child(el().grow(1.0).h(1.0).fill(c.line));
 
-        let email_key = Key::from(format!("{}:email", self.key));
+        let email_key = format!("{}:email", self.key);
+        let email_focused = cx.is_focused(&email_key);
         let mut email_in = text_field(&self.email)
             .key(email_key)
             .placeholder("you@company.dev")
@@ -478,7 +479,7 @@ impl<S: 'static> AuthCard<S> {
             .gap(8.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .border(1.0, c.line)
+            .border(1.0, if email_focused { c.accent } else { c.line })
             .radius(t.radii.small)
             .child(icon(Builtin::Mail).size(13.0).color(c.text_muted).into())
             .child(email_in);
@@ -488,7 +489,8 @@ impl<S: 'static> AuthCard<S> {
         } else {
             "•".repeat(self.password.chars().count())
         };
-        let pass_key = Key::from(format!("{}:pass", self.key));
+        let pass_key = format!("{}:pass", self.key);
+        let pass_focused = cx.is_focused(&pass_key);
         let mut pass_in = text_field(&pass_display)
             .key(pass_key)
             .placeholder("Password")
@@ -539,7 +541,7 @@ impl<S: 'static> AuthCard<S> {
             .gap(8.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .border(1.0, c.line)
+            .border(1.0, if pass_focused { c.accent } else { c.line })
             .radius(t.radii.small)
             .child(
                 icon(Builtin::KeyRound)
@@ -548,7 +550,7 @@ impl<S: 'static> AuthCard<S> {
                     .into(),
             )
             .child(pass_in)
-            .child(pressable(t, eye_btn, false).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, eye_btn, false));
 
         let submit_lbl = match self.mode {
             AuthMode::SignIn => "Sign in to workspace",
@@ -712,7 +714,7 @@ impl<S: 'static> DashboardBlock<S> {
                 let f = Rc::clone(cb);
                 b = b.on_press_with(move |s, a| f(s, a, i));
             }
-            seg = seg.child(pressable(t, b, false).focus_ring(Color::TRANSPARENT));
+            seg = seg.child(pressable(t, b, false));
         }
 
         let header = row()
@@ -951,7 +953,7 @@ impl<S: 'static> SettingsPageBlock<S> {
                 let f = Rc::clone(cb);
                 item = item.on_press_with(move |s, a| f(s, a, tb));
             }
-            nav = nav.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+            nav = nav.child(pressable(t, item, false));
         }
 
         let pane: El<S> = match self.tab {
@@ -1187,7 +1189,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                 let f = Rc::clone(cb);
                 row_el = row_el.on_press_with(move |s, a| f(s, a, i));
             }
-            threads = threads.child(pressable(t, row_el, false).focus_ring(Color::TRANSPARENT));
+            threads = threads.child(pressable(t, row_el, false));
         }
 
         let mut reasoning = ReasoningCard::new(
@@ -1214,7 +1216,8 @@ impl<S: 'static> AiWorkspaceBlock<S> {
         .result("120.0 FPS, 2.39 ms p99, 0 drops")
         .build(cx);
 
-        let input_key = Key::from(format!("{}:draft", self.key));
+        let input_key = format!("{}:draft", self.key);
+        let draft_focused = cx.is_focused(&input_key);
         let mut field = text_field(&self.draft)
             .key(input_key)
             .placeholder("Ask Weft Agent anything…")
@@ -1257,10 +1260,10 @@ impl<S: 'static> AiWorkspaceBlock<S> {
             .gap(8.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .border(1.0, c.line)
+            .border(1.0, if draft_focused { c.accent } else { c.line })
             .radius(t.radii.medium)
             .child(field)
-            .child(pressable(t, send_btn, false).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, send_btn, false));
 
         let stage = col()
             .w(0.0)
@@ -1410,7 +1413,8 @@ impl<S: 'static> OnboardingBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let ws_key = Key::from(format!("{}:ws", self.key));
+        let ws_key = format!("{}:ws", self.key);
+        let ws_focused = cx.is_focused(&ws_key);
         let mut ws_in = text_field(&self.workspace_name)
             .key(ws_key)
             .placeholder("Workspace name")
@@ -1473,7 +1477,7 @@ impl<S: 'static> OnboardingBlock<S> {
                 let id = r.id;
                 card = card.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            cards = cards.child(pressable(t, card, false).focus_ring(Color::TRANSPARENT));
+            cards = cards.child(pressable(t, card, false));
         }
 
         let mut launch = row()
@@ -1549,7 +1553,7 @@ impl<S: 'static> OnboardingBlock<S> {
                     .gap(8.0)
                     .align(Align::Center)
                     .fill(c.sunken)
-                    .border(1.0, c.line)
+                    .border(1.0, if ws_focused { c.accent } else { c.line })
                     .radius(t.radii.small)
                     .child(icon(Builtin::Blocks).size(13.0).color(c.text_muted).into())
                     .child(ws_in),

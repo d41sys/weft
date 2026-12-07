@@ -349,13 +349,18 @@ impl<S: 'static> View<S> {
         match (&self.on_comment, line) {
             (Some(h), Some(l)) => {
                 let h = Rc::clone(h);
+                let comment_label = if self.labels.comment.is_empty() {
+                    format!("Comment on line {}", l + 1)
+                } else {
+                    self.labels.comment.clone()
+                };
                 cell.key(format!(
                     "{row_key}:{}",
                     if side == Side::Old { "o" } else { "n" }
                 ))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
-                .label(self.labels.comment.clone())
+                .label(comment_label)
                 .hover_fill(hover(t))
                 .cursor(Cursor::Pointer)
                 .focusable()
@@ -523,6 +528,7 @@ impl<S: 'static> View<S> {
             .role(Role::Button)
             .pressed_scale(crate::look::PRESS_SCALE)
             .label(words.clone())
+            .expanded(false)
             .h(self.row_h + 6.0)
             .min_w(self.fold_w())
             .w_full()

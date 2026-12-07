@@ -365,8 +365,9 @@ generic @0,0,1160,1020
        text @381.42,445,11.15,13 t="or"
        generic @404.58,451,120.42,1
       generic @249,470,276,32
-       button #ds-tip:anchor @249,470,101.4,32 lb="Hover for tip" tab
-        text @261,478,77.4,16 t="Hover for tip"
+       generic #ds-tip @249,470,101.4,32
+        button #ds-tip:anchor @249,470,101.4,32 lb="Hover for tip" tab
+         text @261,478,77.4,16 t="Hover for tip"
        generic @362.4,479.75,7.5,12.5
         generic @362.4,479.75,2.5,12.5
          generic @362.4,479.75,2.5,2.5

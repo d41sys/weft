@@ -641,7 +641,7 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
         ))
 }
 
-fn radar_pill(cx: &Cx, label: &str, tone: Tone, active: bool) -> El<Kit> {
+fn radar_pill(cx: &Cx, label: &str, tone: Tone, _active: bool) -> El<Kit> {
     let t = cx.theme();
     row()
         .align(Align::Center)
@@ -654,7 +654,7 @@ fn radar_pill(cx: &Cx, label: &str, tone: Tone, active: bool) -> El<Kit> {
             StatusDot::tone(tone)
                 .label(label)
                 .size(10.0)
-                .pulse(active)
+                .pulse(false)
                 .dot_only()
                 .build(cx),
         )

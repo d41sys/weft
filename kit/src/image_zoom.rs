@@ -46,9 +46,11 @@ impl<S: 'static> ImageZoom<S> {
         self
     }
 
-    /// Sets the stage height in logical px.
+    /// Sets the stage height in logical px (clamped to at least 120; non-finite values are ignored).
     pub fn height(mut self, px: f32) -> Self {
-        self.height = px.max(120.0);
+        if px.is_finite() {
+            self.height = px.max(120.0);
+        }
         self
     }
 

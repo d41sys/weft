@@ -149,7 +149,7 @@ impl<S: 'static> Persona<S> {
                 avatar = avatar.status_bar(true);
             }
         }
-        let coin = avatar.build(cx);
+        let coin = avatar.build(cx).a11y_hidden(true);
 
         let mut info = col().grow(1.0).min_w(0.0).gap(1.0).child(
             text(self.name.clone())

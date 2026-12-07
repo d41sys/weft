@@ -274,13 +274,17 @@ impl<S: 'static> InputOtp<S> {
                 } else if focused {
                     body = body.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent));
                 }
+                if focused {
+                    let r_inner = (t.radii.medium - 1.0).max(0.0);
+                    let left_r = if i == start { r_inner } else { 0.0 };
+                    let right_r = if i + 1 == end { r_inner } else { 0.0 };
+                    cell = cell
+                        .border(2.0, c.accent)
+                        .radius_corners([left_r, right_r, right_r, left_r]);
+                }
                 cell = cell
                     .child(body)
-                    .child(el().w_full().h(2.0).fill(if focused {
-                        c.accent
-                    } else {
-                        weft::Color::TRANSPARENT
-                    }));
+                    .child(el().w_full().h(2.0).fill(weft::Color::TRANSPARENT));
                 strip = strip.child(pressable(t, cell, false).focus_ring(weft::Color::TRANSPARENT));
             }
             root = root.child(strip);

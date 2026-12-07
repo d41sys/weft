@@ -65,9 +65,12 @@ impl DescriptionList {
         self
     }
 
-    /// Sets the fixed width of the muted key label column (default `120.0`).
+    /// Sets the fixed width of the muted key label column (default `120.0`, clamped to at least
+    /// `64.0`; non-finite values are ignored).
     pub fn label_width(mut self, px: f32) -> Self {
-        self.label_width = px.max(64.0);
+        if px.is_finite() {
+            self.label_width = px.max(64.0);
+        }
         self
     }
 

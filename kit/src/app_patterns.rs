@@ -157,7 +157,7 @@ impl<S: 'static> NotificationCenter<S> {
                 let f = Rc::clone(cb);
                 b = b.on_press_with(move |s, a| f(s, a, target));
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, b, false)
         };
 
         let mut mark_all = row()
@@ -199,7 +199,7 @@ impl<S: 'static> NotificationCenter<S> {
                 NotifFilter::Unread,
             ))
             .child(el().grow(1.0))
-            .child(pressable(t, mark_all, unread_count == 0).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, mark_all, unread_count == 0));
 
         let shown: Vec<NotificationItem> = self
             .items
@@ -274,7 +274,7 @@ impl<S: 'static> NotificationCenter<S> {
                     let id = it.id;
                     item_row = item_row.on_press_with(move |s, a| f(s, a, id.clone()));
                 }
-                list = list.child(pressable(t, item_row, false).focus_ring(Color::TRANSPARENT));
+                list = list.child(pressable(t, item_row, false));
             }
         }
 
@@ -410,7 +410,7 @@ impl<S: 'static> ReactionBar<S> {
                 let id = item.id;
                 chip = chip.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            bar = bar.child(pressable(t, chip, false).focus_ring(Color::TRANSPARENT));
+            bar = bar.child(pressable(t, chip, false));
         }
         bar
     }
@@ -604,7 +604,7 @@ impl<S: 'static> CommentThread<S> {
                     .color(c.text_strong)
                     .grow(1.0),
             )
-            .child(pressable(t, resolve_btn, false).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, resolve_btn, false));
 
         let mut thread = col().w_full().pad(12.0).gap(10.0);
         for e in self.entries {
@@ -658,6 +658,7 @@ impl<S: 'static> CommentThread<S> {
         }
 
         let reply_key = format!("{}:reply", self.key);
+        let reply_focused = cx.is_focused(&reply_key);
         let can_send = !self.draft.trim().is_empty();
         let mut reply_field = text_field(reply_key)
             .label("Reply to thread")
@@ -717,10 +718,10 @@ impl<S: 'static> CommentThread<S> {
             .gap(6.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .border(1.0, c.line)
+            .border(1.0, if reply_focused { c.accent } else { c.line })
             .radius(t.radii.small)
             .child(reply_field)
-            .child(pressable(t, send_btn, !can_send).focus_ring(Color::TRANSPARENT));
+            .child(pressable(t, send_btn, !can_send));
 
         col()
             .key(self.key)
@@ -868,7 +869,7 @@ impl<S: 'static> PricingTable<S> {
                 let f = Rc::clone(cb);
                 b = b.on_press_with(move |s, a| f(s, a, cyc));
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, b, false)
         };
 
         let toggle = row()
@@ -1009,7 +1010,7 @@ impl<S: 'static> PricingTable<S> {
                             ),
                     )
                     .child(feats)
-                    .child(pressable(t, cta, false).focus_ring(Color::TRANSPARENT)),
+                    .child(pressable(t, cta, false)),
             );
         }
 
@@ -1178,7 +1179,7 @@ impl<S: 'static> NavigationRail<S> {
                             .fill(if on { c.accent } else { Color::TRANSPARENT })
                             .animate(quick(t)),
                     )
-                    .child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT))
+                    .child(pressable(t, btn, false))
             };
 
             let mut top_col = col().w_full().align(Align::Center).gap(4.0);
@@ -1273,7 +1274,7 @@ impl<S: 'static> NavigationRail<S> {
                 let id = it.id;
                 btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            pressable(t, btn, false).focus_ring(Color::TRANSPARENT)
+            pressable(t, btn, false)
         };
 
         let mut rail = col()
@@ -1403,7 +1404,7 @@ impl<S: 'static> SpeedDial<S> {
                     let id = act.id;
                     item_btn = item_btn.on_press_with(move |s, a| f(s, a, id.clone()));
                 }
-                items = items.child(pressable(t, item_btn, false).focus_ring(Color::TRANSPARENT));
+                items = items.child(pressable(t, item_btn, false));
             }
             stack = stack.child(items);
         }
@@ -1434,7 +1435,7 @@ impl<S: 'static> SpeedDial<S> {
             fab = fab.on_press_with(move |s, a| cb(s, a));
         }
 
-        stack.child(pressable(t, fab, false).focus_ring(Color::TRANSPARENT))
+        stack.child(pressable(t, fab, false))
     }
 }
 
@@ -1549,7 +1550,7 @@ impl<S: 'static> AnchorToc<S> {
                 let id = h.id;
                 item = item.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            list = list.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+            list = list.child(pressable(t, item, false));
         }
         list
     }

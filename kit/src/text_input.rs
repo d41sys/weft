@@ -264,6 +264,7 @@ impl<S: 'static> TextInput<S> {
             InputSize::Large => crate::look::input_font_size(t) + 1.0,
         };
 
+        let border_w = if self.invalid && focused { 2.0 } else { 1.0 };
         let mut field_row = if has_addons {
             row()
                 .grow(1.0)
@@ -291,7 +292,7 @@ impl<S: 'static> TextInput<S> {
                     left: pad_left,
                 })
                 .fill(fill)
-                .border(1.0, border_color)
+                .border(border_w, border_color)
                 .radius(t.radii.medium)
                 .animate(quick(t));
             if self.disabled {
@@ -480,7 +481,7 @@ impl<S: 'static> TextInput<S> {
             .h(h)
             .align(Align::Center)
             .fill(fill)
-            .border(1.0, border_color)
+            .border(border_w, border_color)
             .hover_border(if self.invalid {
                 c.danger
             } else if focused {
@@ -616,6 +617,7 @@ impl<S: 'static> Textarea<S> {
             c.line
         };
 
+        let border_w = if invalid && focused { 2.0 } else { 1.0 };
         let mut area = text_area(area_key)
             .label(self.label)
             .value(&self.value)
@@ -625,7 +627,7 @@ impl<S: 'static> Textarea<S> {
             .min_h(self.min_height)
             .pad_xy(t.spacing.s3, t.spacing.s2)
             .fill(c.raised)
-            .border(1.0, border)
+            .border(border_w, border)
             .hover_border(if invalid {
                 c.danger
             } else if focused {
