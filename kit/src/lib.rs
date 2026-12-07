@@ -19,6 +19,18 @@
 //! platform) and `Diff` (one column or two, changed words, folds, comments on lines); the rows of
 //! each are those of a `list`, so only the rows in view are built.
 //!
+//! ## Layered Architecture
+//!
+//! `weft-kit` is organized into five strict composition layers (`A < B` means `B` composes from
+//! `A`, never the reverse). Every type is available both at the crate root and under its layer
+//! namespace:
+//!
+//! 1. [`foundations`] — theme hover/surface helpers, tones, choices, selection, and headless state
+//! 2. [`primitives`] — buttons, badges, cards, overlays, dialogs, popovers, tabs, chrome, and effects
+//! 3. [`controls`] & [`dataviz`] — form inputs, pickers, sliders, charts, tables, trees, and diffs
+//! 4. [`modules`] — AI/agent workflows, chat, code editor, inspector, studio, media, and enterprise
+//! 5. [`blocks`] — composed landing heroes, CTA sections, dashboards, settings, and page templates
+//!
 //! What a part must remember between frames beyond the app's own values lives in a small model
 //! the app keeps in its state ([`SliderModel`], [`Toasts`], [`SplitModel`], ...), and a part
 //! is bound to it with a function from the state to the model (`fn(&mut S) -> &mut Model`), so
@@ -54,7 +66,7 @@ mod composer;
 mod containers;
 mod context_menu;
 mod curve_editor;
-mod dataviz;
+mod dataviz_charts;
 mod dataviz_ext;
 mod date_picker;
 mod date_range;
@@ -214,7 +226,7 @@ pub use containers::{
 };
 pub use context_menu::{ContextMenu, ContextMenuModel};
 pub use curve_editor::{CubicBezier, CurveEditor};
-pub use dataviz::{
+pub use dataviz_charts::{
     CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
     RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
     radar_polygon,
@@ -379,3 +391,253 @@ pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
 pub use waveform::{Waveform, fmt_mmss};
 pub use zoom_pan::{ZoomPan, ZoomPanModel};
+
+/// Layer 1 — Design-system foundations: hover/surface veils, tones, choices, selection, and
+/// headless state machines.
+pub mod foundations {
+    pub use crate::choice::{Choice, Tone};
+    pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
+    pub use crate::look::hover_veil;
+    pub use crate::selection::Selection;
+}
+
+/// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
+pub mod primitives {
+    pub use crate::action_bar::{ActionBar, ActionBarItem};
+    pub use crate::badge::{Avatar, Badge, WorkflowState};
+    pub use crate::breadcrumb::{Breadcrumb, Crumb};
+    pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
+    pub use crate::containers::{
+        Accordion, AccordionItem, Collapsible, Divider, Grip, Keybind, KeybindVariant, List,
+        ListItem, RollingText,
+    };
+    pub use crate::context_menu::{ContextMenu, ContextMenuModel};
+    pub use crate::description_list::{DescriptionList, DescriptionRow};
+    pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
+    pub use crate::dock::{Dock, DockItem};
+    pub use crate::file_kind::FileKind;
+    pub use crate::hover::{HoverCard, HoverModel};
+    pub use crate::kinetic::{
+        AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland,
+        FleetAgent, FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState,
+        beam_curve_points, grid_distance, total_cost_usd,
+    };
+    pub use crate::link::{Link, LinkUnderline, LinkVariant};
+    pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
+    pub use crate::notes::{Note, NoteBlock, NoteStepStatus};
+    pub use crate::ops_alarms::{
+        Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState,
+        Annunciator, ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms,
+        needs_acknowledge, sort_alarms,
+    };
+    pub use crate::pagination::Pagination;
+    pub use crate::persona::{Persona, PersonaSize, Presence, derive_initials};
+    pub use crate::popconfirm::Popconfirm;
+    pub use crate::popover::Popover;
+    pub use crate::popup_list::{PopupItem, PopupList};
+    pub use crate::progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
+    pub use crate::result_view::{ResultKind, ResultView};
+    pub use crate::save_bar::ContextualSaveBar;
+    pub use crate::scroll_bar::ScrollBar;
+    pub use crate::shaders::{
+        ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
+        shader_snippet,
+    };
+    pub use crate::showcase::{
+        AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
+    };
+    pub use crate::sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
+    pub use crate::snippet::Snippet;
+    pub use crate::split::{Split, SplitAxis, SplitModel};
+    pub use crate::status_bar::{StatusBar, StatusBarItem};
+    pub use crate::status_dot::{StatusDot, StatusState};
+    pub use crate::strength::{PasswordStrength, Spoiler, StrengthScore};
+    pub use crate::surface::{Banner, BannerVariant, Card, EmptyState};
+    pub use crate::tab_group::{GroupedTab, TabGroupSpec, TabGroups};
+    pub use crate::tabs::{TabItem, Tabs, TabsModel, TabsVariant};
+    pub use crate::tactile::{
+        BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm,
+        MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
+        wave_track_points,
+    };
+    pub use crate::teaching_bubble::TeachingBubble;
+    pub use crate::titlebar::WindowTitlebar;
+    pub use crate::toast::{Toast, ToastPlace, ToastStack, Toasts};
+    pub use crate::toolbar::{Toolbar, ToolbarItem};
+    pub use crate::tooltip::{Tooltip, TooltipModel};
+}
+
+/// Layer 3a — Form controls, inputs, pickers, sliders, and direct-manipulation widgets.
+pub mod controls {
+    pub use crate::alignment_matrix::{AlignPos, AlignmentMatrix};
+    pub use crate::angle_slider::AngleSlider;
+    pub use crate::check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+    pub use crate::color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
+    pub use crate::color_picker::{ColorPicker, Hsv};
+    pub use crate::color_wheel::{ColorWheel, angle_from_point};
+    pub use crate::combo::{ComboEvent, ComboModel, Combobox};
+    pub use crate::curve_editor::{CubicBezier, CurveEditor};
+    pub use crate::date_picker::{
+        CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue, days_in_month,
+        is_leap_year,
+    };
+    pub use crate::date_range::{DateRange, DateRangeModel, DateRangePicker};
+    pub use crate::dropzone::{FileDropzone, UploadFile};
+    pub use crate::field::Field;
+    pub use crate::filter_bar::{FilterBar, FilterFacet};
+    pub use crate::find_bar::{FindBar, FindBarModel};
+    pub use crate::gradient_editor::{GradientEditor, GradientStop};
+    pub use crate::inline_edit::{InlineEdit, InlineEditModel};
+    pub use crate::input_otp::{InputOtp, InputOtpModel};
+    pub use crate::knob::{Knob, KnobModel};
+    pub use crate::multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
+    pub use crate::number::{NumberEvent, NumberModel, Stepper, snap_and_clamp};
+    pub use crate::number_field::{NumberField, NumberFieldModel};
+    pub use crate::radio_cards::{RadioCard, RadioCards};
+    pub use crate::range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
+    pub use crate::search::{SearchBar, SearchMatch, fuzzy_match};
+    pub use crate::segmented::Segmented;
+    pub use crate::select::Select;
+    pub use crate::shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
+    pub use crate::signature_pad::{SignatureModel, SignaturePad};
+    pub use crate::slider::{Slider, SliderEvent, SliderModel};
+    pub use crate::sortable::{SortableItem, SortableList, SortableMove};
+    pub use crate::split_button::SplitButton;
+    pub use crate::tag_input::{Chip, TagInput};
+    pub use crate::text_input::{InputSize, TextInput, Textarea};
+    pub use crate::time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
+    pub use crate::toggle::{
+        ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant,
+    };
+    pub use crate::transfer::{Transfer, TransferItem, TransferModel};
+}
+
+/// Layer 3b — Data visualization, charts, tables, trees, diffs, logs, and telemetry views.
+pub mod dataviz {
+    pub use crate::chart::{BarChart, BarPoint, LineChart, LineSeries};
+    pub use crate::check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
+    pub use crate::dataviz_charts::{
+        CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
+        RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
+        radar_polygon,
+    };
+    pub use crate::dataviz_ext::{
+        DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
+        diverging_max_abs, line_bar_bounds, squarify_tiles,
+    };
+    pub use crate::diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
+    pub use crate::diff_view::{Diff, DiffLabels};
+    pub use crate::donut_chart::{DonutChart, DonutSlice, slice_spans};
+    pub use crate::gantt::{GanttChart, GanttTask};
+    pub use crate::gauge::{Gauge, Sparkline};
+    pub use crate::heatmap::{Heatmap, bucket_level};
+    pub use crate::json_viewer::{JsonValue, JsonViewer};
+    pub use crate::log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
+    pub use crate::meter::Meter;
+    pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+    pub use crate::telemetry::{
+        CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
+    };
+    pub use crate::telemetry_deck::{
+        ApiHealthMonitor, HealthCheck, HealthState, NotificationStack, PetalChart, PetalSlice,
+        RotationRuler, SectionKind, SectionPreview, StackAlert, TokenDay, TokenModel,
+        TokenUsageChart, ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency,
+        petal_endpoint, uptime_pct,
+    };
+    pub use crate::timeline::{Timeline, TimelineItem};
+    pub use crate::trace_waterfall::{TraceSpan, TraceWaterfall, trace_total_ms};
+    pub use crate::tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
+    pub use crate::tree_table::{TreeTable, TreeTableRow};
+}
+
+/// Layer 4 — Domain modules: AI & agent elements, chat, editor/studio tools, media, and enterprise
+/// workflow assemblies composed from Layers 1–3.
+pub mod modules {
+    pub use crate::agent_studio::{
+        CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
+        PrototypePinStage, ReviewPin, parse_genui_dsl,
+    };
+    pub use crate::agent_ui::{
+        ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
+    };
+    pub use crate::ai_ops::{
+        AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry,
+        CitationSource, ContextAttachment, ContextMeter, ContextSegment, HandoffStatus,
+        InlineCitationCard, StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel,
+        checkpoint_delta_summary, context_utilization_pct, filter_test_cases, fmt_tokens,
+        test_pass_rate,
+    };
+    pub use crate::app_patterns::{
+        AnchorToc, BillingCycle, CommentEntry, CommentThread, Countdown, NavigationRail,
+        NotifFilter, NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem,
+        ReactionBar, ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
+    };
+    pub use crate::chat_ui::{
+        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
+        FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
+        WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+    };
+    pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
+    pub use crate::code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
+    pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
+    pub use crate::commerce_nav::{
+        FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
+        NavMenuSection, NavigationMenu, PaymentMethodCard, QuestionKind, QuestionStep,
+        Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster, filter_team_members,
+        mask_card_last4, questionnaire_progress_pct,
+    };
+    pub use crate::compare_slider::CompareSlider;
+    pub use crate::composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
+    pub use crate::desktop_pro::{
+        AiModelSpec, ApiKeyEntry, ApiKeyManager, BentoCell, BentoGrid, ChangeKind, ChangelogEntry,
+        ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
+        mask_api_key, usage_ratio_and_tone,
+    };
+    pub use crate::enterprise::{
+        CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
+        QueryCombinator, QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron,
+        format_currency, format_query,
+    };
+    pub use crate::hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
+    pub use crate::image_zoom::ImageZoom;
+    pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
+    pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
+    pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+    pub use crate::motion_kit::{
+        CardStack, CodeTabItem, CodeTabs, ExpandableToolbar, FeedbackMood, MultiViewSheet,
+        OrbitDiagram, OrbitNode, PopoverForm, PopoverFormState, SheetAction, SheetView,
+        StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
+    };
+    pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
+    pub use crate::page::Page;
+    pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
+    pub use crate::studio_collab::{
+        CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
+        PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
+        ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
+        fmt_timecode, snap_canvas_box,
+    };
+    pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+    pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
+    pub use crate::tokens_suite::{
+        DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
+        TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
+        token_parity_counts,
+    };
+    pub use crate::waveform::{Waveform, fmt_mmss};
+    pub use crate::zoom_pan::{ZoomPan, ZoomPanModel};
+}
+
+/// Layer 5 — Full composed page blocks and application templates built from Layers 1–4.
+pub mod blocks {
+    pub use crate::showcase_blocks::{
+        CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
+        ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+        TestimonialGrid, filter_directory,
+    };
+    pub use crate::templates::{
+        AiWorkspaceBlock, AuthCard, AuthMode, DashboardBlock, DashboardKpi, HeroSection, HeroStat,
+        OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,
+    };
+}

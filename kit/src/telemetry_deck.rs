@@ -11,7 +11,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::dataviz::{StackedBar, StackedBarChart, StackedSeries};
+use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::look::{
     Action, Handler, expand_spring, held_surface, hover, hover_surface, pressable, slip_spring,
     tone_color, tone_tint,

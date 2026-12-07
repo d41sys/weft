@@ -782,3 +782,212 @@ fn common_ui_bug_source_invariants() {
         "Raw float pressed_scale literals found (use look::PRESS_SCALE*): {raw_scale_literals:?}"
     );
 }
+
+#[test]
+fn layer_dependency_boundaries_are_respected() {
+    use std::collections::HashMap;
+    use std::fs;
+    use std::path::Path;
+
+    // Layer 1: foundations < Layer 2: primitives < Layer 3: controls & dataviz
+    // < Layer 4: modules < Layer 5: blocks
+    let layers: [(u8, &[&str]); 5] = [
+        (1, &["look", "choice", "headless", "selection"]),
+        (
+            2,
+            &[
+                "action_bar",
+                "badge",
+                "breadcrumb",
+                "button",
+                "containers",
+                "context_menu",
+                "description_list",
+                "dialog",
+                "dock",
+                "file_kind",
+                "hover",
+                "kinetic",
+                "link",
+                "menubar",
+                "notes",
+                "ops_alarms",
+                "pagination",
+                "persona",
+                "popconfirm",
+                "popover",
+                "popup_list",
+                "progress",
+                "result_view",
+                "save_bar",
+                "scroll_bar",
+                "shaders",
+                "showcase",
+                "sidebar",
+                "snippet",
+                "split",
+                "status_bar",
+                "status_dot",
+                "strength",
+                "surface",
+                "tab_group",
+                "tabs",
+                "tactile",
+                "teaching_bubble",
+                "titlebar",
+                "toast",
+                "toolbar",
+                "tooltip",
+            ],
+        ),
+        (
+            3,
+            &[
+                "alignment_matrix",
+                "angle_slider",
+                "check",
+                "color_input",
+                "color_picker",
+                "color_wheel",
+                "combo",
+                "curve_editor",
+                "date_picker",
+                "date_range",
+                "dropzone",
+                "field",
+                "filter_bar",
+                "find_bar",
+                "gradient_editor",
+                "inline_edit",
+                "input_otp",
+                "knob",
+                "multi_select",
+                "number",
+                "number_field",
+                "radio_cards",
+                "range_slider",
+                "search",
+                "segmented",
+                "select",
+                "shortcut_recorder",
+                "signature_pad",
+                "slider",
+                "sortable",
+                "split_button",
+                "tag_input",
+                "text_input",
+                "time_field",
+                "toggle",
+                "transfer",
+                "chart",
+                "check_tree",
+                "dataviz_charts",
+                "dataviz_ext",
+                "diff",
+                "diff_view",
+                "donut_chart",
+                "gantt",
+                "gauge",
+                "heatmap",
+                "json_viewer",
+                "log_viewer",
+                "meter",
+                "table",
+                "telemetry",
+                "telemetry_deck",
+                "timeline",
+                "trace_waterfall",
+                "tree",
+                "tree_table",
+            ],
+        ),
+        (
+            4,
+            &[
+                "agent_studio",
+                "agent_ui",
+                "ai_ops",
+                "app_patterns",
+                "chat_ui",
+                "code_editor",
+                "code_view",
+                "command",
+                "commerce_nav",
+                "compare_slider",
+                "composer",
+                "desktop_pro",
+                "enterprise",
+                "hotkey_sheet",
+                "image_zoom",
+                "inspector",
+                "kanban",
+                "media",
+                "motion_kit",
+                "node_graph",
+                "page",
+                "prompt_grid",
+                "settings",
+                "studio_collab",
+                "suggest",
+                "terminal",
+                "tokens_suite",
+                "waveform",
+                "zoom_pan",
+            ],
+        ),
+        (5, &["showcase_blocks", "templates"]),
+    ];
+
+    let mut map: HashMap<&str, u8> = HashMap::new();
+    for (lvl, mods) in layers {
+        for &m in mods {
+            map.insert(m, lvl);
+        }
+    }
+
+    let src_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut unassigned = Vec::new();
+    let mut violations = Vec::new();
+
+    for entry in fs::read_dir(&src_dir).expect("read kit/src") {
+        let path = entry.expect("entry").path();
+        if path.extension().and_then(|s| s.to_str()) != Some("rs") {
+            continue;
+        }
+        let stem = path.file_stem().unwrap().to_string_lossy().to_string();
+        if stem == "lib" {
+            continue;
+        }
+        let Some(&src_layer) = map.get(stem.as_str()) else {
+            unassigned.push(stem);
+            continue;
+        };
+        let text = fs::read_to_string(&path).expect("read");
+        let code = text.split("#[cfg(test)]").next().unwrap_or(&text);
+        let mut rest = code;
+        while let Some(pos) = rest.find("crate::") {
+            let after = &rest[pos + 7..];
+            let dep_end = after
+                .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .unwrap_or(after.len());
+            let dep = &after[..dep_end];
+            if let Some(&dep_layer) = map.get(dep)
+                && dep_layer > src_layer
+            {
+                violations.push(format!(
+                    "L{src_layer} `{stem}` imports higher L{dep_layer} `{dep}`"
+                ));
+            }
+            rest = &after[dep_end..];
+        }
+    }
+
+    assert!(
+        unassigned.is_empty(),
+        "Every kit/src module must belong to a layer (1..=5): {unassigned:?}"
+    );
+    assert!(
+        violations.is_empty(),
+        "Upward layer dependency violations found (A < B violated): {violations:?}"
+    );
+}
