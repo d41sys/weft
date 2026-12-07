@@ -13,7 +13,7 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, expand_spring, gentle, held, held_surface, hover, hover_surface, pressable,
-    quick, slip_spring, tone_color, tone_ink, tone_tint,
+    quick, scaled, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -268,7 +268,7 @@ impl<S: 'static> WheelPicker<S> {
                 .animate(quick(t))
                 .child(
                     text(lbl)
-                        .font_size(if active { 13.0 } else { 11.5 })
+                        .font_size(scaled(t, if active { 13.0 } else { 11.5 }))
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -458,7 +458,7 @@ impl<S: 'static> WaveSlider<S> {
                     .child(
                         text(format!("{}%", (self.value * 100.0).round() as u32))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.semibold)
                             .color(c.accent),
                     ),
@@ -534,7 +534,7 @@ impl<S: 'static> CardFolder<S> {
                 .child(
                     text(lbl)
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(scaled(t, 11.0))
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
                         .wrap(false),
@@ -606,11 +606,15 @@ impl<S: 'static> CardFolder<S> {
                     .child(el().grow(1.0))
                     .child(
                         text(self.title)
-                            .font_size(12.0)
+                            .font_size(scaled(t, 12.0))
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(text(self.count_label).font_size(11.0).color(c.text_muted)),
+                    .child(
+                        text(self.count_label)
+                            .font_size(scaled(t, 11.0))
+                            .color(c.text_muted),
+                    ),
             );
         if let Some(cb) = self.on_toggle {
             root = root.on_press_with(move |s, a| cb(s, a));
@@ -746,7 +750,7 @@ impl<S: 'static> DownloadButton<S> {
                 .child(icon(glyph).size(13.0).color(fg).into())
                 .child(
                     text(title)
-                        .font_size(12.0)
+                        .font_size(scaled(t, 12.0))
                         .weight(t.text.weight.semibold)
                         .color(fg),
                 ),
@@ -871,7 +875,7 @@ impl<S: 'static> HoldToConfirm<S> {
                     )
                     .child(
                         text(display)
-                            .font_size(12.0)
+                            .font_size(scaled(t, 12.0))
                             .weight(t.text.weight.semibold)
                             .color(if self.progress > 0.01 {
                                 tone_ink(t, Tone::Danger)
@@ -975,7 +979,7 @@ impl RankingChart {
                             .child(
                                 text(format!("#{}", i + 1))
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.bold)
                                     .color(tone_ink(t, rank_tone)),
                             ),
@@ -989,7 +993,7 @@ impl RankingChart {
                             .fill(tone_tint(t, entry.tone))
                             .child(
                                 text(derive_initials(&entry.name))
-                                    .font_size(11.0)
+                                    .font_size(scaled(t, 11.0))
                                     .weight(t.text.weight.bold)
                                     .color(tone_ink(t, entry.tone)),
                             ),
@@ -1000,7 +1004,7 @@ impl RankingChart {
                             .gap(4.0)
                             .child(
                                 text(entry.name)
-                                    .font_size(11.5)
+                                    .font_size(scaled(t, 11.5))
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong),
                             )
@@ -1028,7 +1032,7 @@ impl RankingChart {
                             .shrink(0.0)
                             .text_align(TextAlign::End)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     ),
@@ -1146,7 +1150,7 @@ impl<S: 'static> MicroActionBar<S> {
                     .child(
                         text(text_val)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(scaled(t, 11.0))
                             .weight(t.text.weight.semibold)
                             .color(if active {
                                 tone_ink(t, tone)

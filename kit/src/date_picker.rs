@@ -299,7 +299,7 @@ impl<S: 'static> CalendarMonth<S> {
         let cell_gap = if self.range.is_some() { 0.0 } else { 2.0 };
         let mut weekdays = row().w_full().gap(cell_gap);
         for wd in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
-            let mut hdr_cell = el().h(24.0).center().child(
+            let mut hdr_cell = el().min_h(24.0).center().child(
                 text(wd)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
@@ -379,7 +379,7 @@ impl<S: 'static> CalendarMonth<S> {
                             .color(ink),
                     );
                 cell = if self.embedded {
-                    cell.w(0.0).grow(1.0).h(30.0)
+                    cell.w(0.0).grow(1.0).min_h(30.0)
                 } else {
                     cell.size(32.0, 32.0)
                 };

@@ -6,7 +6,9 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, gentle, held_surface, hover_surface, pressable, quick, tone_color};
+use crate::look::{
+    Action, gentle, held_surface, hover_surface, pressable, quick, scaled, tone_color,
+};
 
 /// Evaluated password strength summary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,7 +163,7 @@ impl PasswordStrength {
                         .el()
                         .shrink(0.0),
                     )
-                    .child(text(label).font_size(11.5).color(if ok {
+                    .child(text(label).font_size(scaled(t, 11.5)).color(if ok {
                         c.text_strong
                     } else {
                         c.text_muted
@@ -257,7 +259,7 @@ impl<S: 'static> Spoiler<S> {
             } else {
                 "Reveal secret"
             })
-            .h(30.0)
+            .min_h(30.0)
             .shrink(0.0)
             .align(Align::Center)
             .gap(7.0)

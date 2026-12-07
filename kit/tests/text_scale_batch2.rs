@@ -1,0 +1,306 @@
+//! Verifies WCAG 2.2 SC 1.4.4 (`text_scale`) scaling and WCAG 2.2 SC 2.4.7 (Focus Visible)
+//! across `showcase_blocks`, `shaders`, `dataviz_charts`, `agent_ui`, `log_viewer`, and
+//! `trace_waterfall`.
+
+#![forbid(unsafe_code)]
+
+use weft::{Builtin, Color, Cx, El, KeyEvent, Rect, Runtime, SystemSettings, col};
+use weft_gfx::{Cmd, DisplayList};
+use weft_kit::{
+    CalendarEvent, CalendarSchedule, CtaBanner, DeckSlide, DirectoryItem, FooterBlock,
+    FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer, ReasoningCard,
+    ReasoningStep, ResourceDirectory, ShaderPreset, ShaderStudio, ShowcaseStep, SlideDeckPreview,
+    SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus, TraceSpan, TraceWaterfall,
+};
+
+fn min_text_line_height(list: &DisplayList) -> f32 {
+    let mut min_h = f32::INFINITY;
+    for cmd in &list.cmds {
+        if let Cmd::Text { layout, .. } = cmd {
+            for line in &layout.lines {
+                if line.height > 0.0 {
+                    min_h = min_h.min(line.height);
+                }
+            }
+        }
+    }
+    assert!(
+        min_h.is_finite(),
+        "expected at least one rendered text command in display list"
+    );
+    min_h
+}
+
+fn assert_scales_text(name: &str, view: fn(&(), &Cx) -> El<()>) {
+    let mut rt = Runtime::new((), view, (1100.0, 900.0), 2.0, false);
+    rt.set_system(SystemSettings {
+        text_scale: 1.0,
+        ..SystemSettings::default()
+    });
+    let h1 = min_text_line_height(rt.frame());
+
+    rt.set_system(SystemSettings {
+        text_scale: 2.0,
+        ..SystemSettings::default()
+    });
+    let h2 = min_text_line_height(rt.frame());
+
+    assert!(
+        h2 > h1 * 1.5,
+        "{name}: smallest rendered text height must scale > 1.5x at text_scale 2.0 (1x={h1:.2}px, 2x={h2:.2}px)"
+    );
+}
+
+fn view_showcase_blocks(_: &(), cx: &Cx) -> El<()> {
+    col()
+        .w_full()
+        .gap(12.0)
+        .child(
+            CtaBanner::new(
+                "sc-cta",
+                "Release ready",
+                "Build native apps",
+                "Drop components into Rust.",
+                "Join waitlist",
+            )
+            .bullets(["Zero unsafe code", "MIT licensed"])
+            .email_input("")
+            .build(cx),
+        )
+        .child(
+            ResourceDirectory::new(
+                "sc-dir",
+                ["All", "Motion"],
+                "All",
+                [DirectoryItem::new(
+                    "r1",
+                    "Spring",
+                    "Motion",
+                    "Physics curve",
+                    Builtin::Pin,
+                    Tone::Accent,
+                )],
+            )
+            .build(cx),
+        )
+        .child(
+            SplitShowcase::new(
+                "sc-tour",
+                [ShowcaseStep::new(
+                    "Step one",
+                    "Detail text",
+                    "Preview",
+                    "Live",
+                    Tone::Accent,
+                )],
+                0,
+            )
+            .build(cx),
+        )
+        .child(
+            SlideDeckPreview::new(
+                "sc-deck",
+                [
+                    DeckSlide::new("Intro", "Subtitle", Tone::Accent),
+                    DeckSlide::new("Next", "More", Tone::Success),
+                ],
+                0,
+            )
+            .build(cx),
+        )
+        .child(
+            FooterBlock::new(
+                "sc-foot",
+                "Weft",
+                "Native UI",
+                [FooterColumn::new("Product", ["Docs", "Releases"])],
+            )
+            .build(cx),
+        )
+}
+
+fn view_shaders(_: &(), cx: &Cx) -> El<()> {
+    col().w_full().child(
+        ShaderStudio::new(
+            "sh-studio",
+            ShaderPreset::Borealis,
+            0.25,
+            0.85,
+            false,
+            false,
+        )
+        .build(cx),
+    )
+}
+
+fn view_dataviz(_: &(), cx: &Cx) -> El<()> {
+    col()
+        .w_full()
+        .gap(12.0)
+        .child(
+            FunnelChart::new(
+                "dv-funnel",
+                "Conversion",
+                [
+                    FunnelStage::new("Visitors", 12000.0, Tone::Accent),
+                    FunnelStage::new("Signups", 4200.0, Tone::Success),
+                ],
+            )
+            .build(cx),
+        )
+        .child(
+            CalendarSchedule::new(
+                "dv-cal",
+                2026,
+                12,
+                12,
+                [CalendarEvent {
+                    day: 12,
+                    title: "Release review".into(),
+                    time: "10:00".into(),
+                    tone: Tone::Accent,
+                }],
+            )
+            .build(cx),
+        )
+}
+
+fn view_agent_ui(_: &(), cx: &Cx) -> El<()> {
+    col()
+        .w_full()
+        .gap(10.0)
+        .child(
+            ReasoningCard::new("ag-reason", "Thought for 1.2s", "Plan details")
+                .thinking(true)
+                .open(true)
+                .steps([ReasoningStep::done("Read files").duration("0.4s")])
+                .build(cx),
+        )
+        .child(
+            ToolCallCard::new("ag-tool", "deploy_release", ToolStatus::Pending)
+                .latency("120ms")
+                .args("{\"env\":\"prod\"}")
+                .result("ready")
+                .build(cx),
+        )
+        .child(SourceCitation::new("ag-cite", 1, "WCAG 2.2").build(cx))
+}
+
+fn view_log_viewer(_: &(), cx: &Cx) -> El<()> {
+    col().w_full().child(
+        LogViewer::new(
+            "dev-logs",
+            [LogEntry::new(
+                "12:00:00.001",
+                LogLevel::Info,
+                "weft::kit",
+                "Scaled log entry",
+            )],
+        )
+        .build(cx),
+    )
+}
+
+fn view_trace_waterfall(_: &(), cx: &Cx) -> El<()> {
+    col().w_full().child(
+        TraceWaterfall::new(
+            "dev-trace",
+            [TraceSpan::new("root", "frame", 0, 0.0, 12.5).service("render")],
+        )
+        .build(cx),
+    )
+}
+
+#[test]
+fn all_six_modules_scale_text_under_text_scale_2x() {
+    assert_scales_text("showcase_blocks", view_showcase_blocks);
+    assert_scales_text("shaders", view_shaders);
+    assert_scales_text("dataviz_charts", view_dataviz);
+    assert_scales_text("agent_ui", view_agent_ui);
+    assert_scales_text("log_viewer", view_log_viewer);
+    assert_scales_text("trace_waterfall", view_trace_waterfall);
+}
+
+fn encloses(outer: Rect, inner: Rect, tol: f32) -> bool {
+    outer.x <= inner.x + tol
+        && outer.y <= inner.y + tol
+        && outer.x + outer.w >= inner.x + inner.w - tol
+        && outer.y + outer.h >= inner.y + inner.h - tol
+        && outer.w <= inner.w + 48.0
+        && outer.h <= inner.h + 48.0
+}
+
+fn has_visible_focus_border(list: &DisplayList, target: Rect, expected_color: Color) -> bool {
+    list.cmds.iter().any(|cmd| {
+        if let Cmd::Border {
+            rect,
+            widths,
+            colors,
+            ..
+        } = cmd
+        {
+            widths.top > 0.0
+                && colors.top.a > 0.0
+                && colors.top == expected_color
+                && encloses(*rect, target, 4.0)
+        } else {
+            false
+        }
+    })
+}
+
+fn assert_focus_ring_paints(rt: &mut Runtime<()>, key: &str, expected_color: Color) {
+    // Enter keyboard navigation mode so focus rings are visible.
+    rt.key_down(&KeyEvent::new("Tab"));
+    assert!(rt.focus(key), "control `{key}` must be focusable");
+    let target = rt
+        .rect_of(key)
+        .unwrap_or_else(|| panic!("control `{key}` must have a layout rect"));
+    let list = rt.frame();
+    assert!(
+        has_visible_focus_border(list, target, expected_color),
+        "control `{key}` at {target:?} must paint a visible focus border ({expected_color:?})"
+    );
+}
+
+#[test]
+fn showcase_blocks_controls_paint_focus_indicators() {
+    let mut rt = Runtime::new((), view_showcase_blocks, (1100.0, 2200.0), 2.0, false);
+    rt.frame();
+    let focus_ring = rt.theme().colors.focus_ring;
+    let accent = rt.theme().colors.accent;
+
+    for key in [
+        "sc-dir:cat:All",
+        "sc-dir:save:r1",
+        "sc-tour:step:0",
+        "sc-deck:s:0",
+        "sc-deck:next",
+        "sc-foot:l:Docs",
+    ] {
+        assert_focus_ring_paints(&mut rt, key, focus_ring);
+    }
+
+    // CtaBanner's wrapped email input switches its outer container border to `c.accent`.
+    assert_focus_ring_paints(&mut rt, "sc-cta:email", accent);
+}
+
+#[test]
+fn shaders_and_dataviz_controls_paint_focus_indicators() {
+    let mut rt = Runtime::new((), view_shaders, (1100.0, 1400.0), 2.0, false);
+    rt.frame();
+    let focus_ring = rt.theme().colors.focus_ring;
+    for key in [
+        "sh-studio:sw:Borealis",
+        "sh-studio:step",
+        "sh-studio:frost",
+        "sh-studio:int:Subtle",
+    ] {
+        assert_focus_ring_paints(&mut rt, key, focus_ring);
+    }
+
+    let mut dv = Runtime::new((), view_dataviz, (1100.0, 1400.0), 2.0, false);
+    dv.frame();
+    let dv_ring = dv.theme().colors.focus_ring;
+    assert_focus_ring_paints(&mut dv, "dv-cal:d12", dv_ring);
+}
