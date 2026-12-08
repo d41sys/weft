@@ -191,6 +191,7 @@ mod tree;
 mod tree_table;
 mod typography;
 mod waveform;
+mod workspace;
 mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
@@ -444,6 +445,7 @@ pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
 pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 pub use waveform::{Waveform, fmt_mmss};
+pub use workspace::{Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab};
 pub use zoom_pan::{ZoomPan, ZoomPanModel};
 
 /// Layer 1 — Design-system foundations: hover/surface veils, tones, choices, selection, and
@@ -710,6 +712,9 @@ pub mod modules {
         token_parity_counts,
     };
     pub use crate::waveform::{Waveform, fmt_mmss};
+    pub use crate::workspace::{
+        Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
+    };
     pub use crate::zoom_pan::{ZoomPan, ZoomPanModel};
 }
 
