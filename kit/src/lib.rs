@@ -62,6 +62,7 @@ mod check_tree;
 mod choice;
 mod code_editor;
 mod code_view;
+mod color_button;
 mod color_input;
 mod color_picker;
 mod color_wheel;
@@ -90,9 +91,11 @@ mod dropzone;
 pub mod effects;
 mod enterprise;
 mod field;
+mod fieldset;
 mod file_kind;
 mod filter_bar;
 mod find_bar;
+mod form;
 mod gantt;
 mod gauge;
 mod geo_map;
@@ -162,6 +165,7 @@ mod status_bar;
 mod status_indicator;
 mod strength;
 mod studio_collab;
+mod submit_button;
 mod suggest;
 mod surface;
 mod tab_group;
@@ -231,10 +235,12 @@ pub use chat_ui::{
     WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
 };
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+pub use check::{RadioButton, RadioSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
 pub use choice::{Choice, Tone};
 pub use code_editor::{CodeEditor, IndentStyle, matching_bracket};
 pub use code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
+pub use color_button::{ColorButton, ColorButtonModel};
 pub use color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
 pub use color_picker::{ColorPicker, Hsv};
 pub use color_wheel::{ColorWheel, angle_from_point};
@@ -297,9 +303,11 @@ pub use enterprise::{
     format_query,
 };
 pub use field::Field;
+pub use fieldset::Fieldset;
 pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
+pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
@@ -399,6 +407,7 @@ pub use studio_collab::{
     ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
     fmt_timecode, snap_canvas_box,
 };
+pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
@@ -537,6 +546,8 @@ pub mod controls {
     pub use crate::alignment_matrix::{AlignPos, AlignmentMatrix};
     pub use crate::angle_slider::AngleSlider;
     pub use crate::check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+    pub use crate::check::{RadioButton, RadioSize};
+    pub use crate::color_button::{ColorButton, ColorButtonModel};
     pub use crate::color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
     pub use crate::color_picker::{ColorPicker, Hsv};
     pub use crate::color_wheel::{ColorWheel, angle_from_point};
@@ -682,6 +693,8 @@ pub mod modules {
         QueryCombinator, QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron,
         format_currency, format_query,
     };
+    pub use crate::fieldset::Fieldset;
+    pub use crate::form::{Form, FormDensity, FormField, FormModel, form_rows};
     pub use crate::hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
     pub use crate::image_zoom::ImageZoom;
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
@@ -702,6 +715,7 @@ pub mod modules {
         ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
         fmt_timecode, snap_canvas_box,
     };
+    pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
     pub use crate::tokens_suite::{

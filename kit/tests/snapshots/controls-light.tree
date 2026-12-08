@@ -189,18 +189,21 @@ generic @0,0,1100,900
      heading @535,103,236,36 t="Radio group and segmented control"
      generic @535,151,236,146
       radiogroup #plan @535,151,236,70 lb="Plan"
-       radio #plan:0 @535,151,236,18 lb="Free" ck=false tab
-        generic @535,152,16,16
-         generic @543,160,0,0
-        text @559,151,31.05,18 t="Free"
-       radio #plan:1 @535,177,236,18 lb="Team" ck tab
-        generic @535,178,16,16
-         generic #plan:1:dot @539,182,8,8
-        text @559,177,37.89,18 t="Team"
-       radio #plan:2 @535,203,236,18 lb="Enterprise" ck=false dis
-        generic @535,204,16,16 dis
-         generic @543,212,0,0 dis
-        text @559,203,72.34,18 t="Enterprise" dis
+       generic @535,151,236,18
+        radio #plan:0 @535,151,236,18 lb="Free" ck=false tab
+         generic @535,152,16,16
+          generic @543,160,0,0
+         text @559,151,31.05,18 t="Free"
+       generic @535,177,236,18
+        radio #plan:1 @535,177,236,18 lb="Team" ck tab
+         generic @535,178,16,16
+          generic #plan:1:dot @539,182,8,8
+         text @559,177,37.89,18 t="Team"
+       generic @535,203,236,18
+        radio #plan:2 @535,203,236,18 lb="Enterprise" ck=false dis
+         generic @535,204,16,16 dis
+          generic @543,212,0,0 dis
+         text @559,203,72.34,18 t="Enterprise" dis
       radiogroup #view @535,233,236,36 lb="Layout"
        generic #view:glide @539,237,228,28
         generic #view:pre @539,237,0,28
